@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 082_spine_tenant_user_lifecycle.sql
 --
--- IntegrateWise — Complete Tenant-User Organizational Lifecycle Schema
+-- SpineWorkspace — Complete Tenant-User Organizational Lifecycle Schema
 --
 -- Unifies the previously fragmented pieces (connector extensions, adaptive
 -- workbenches, workbench tuner) into a single lifecycle model:

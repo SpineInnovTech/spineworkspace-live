@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://integratewise.io/schemas/subscription.json",
+  "$id": "https://spineworkspace.io/schemas/subscription.json",
   "title": "Subscription Schema",
   "description": "Canonical schema for subscription/billing entities",
   "type": "object",

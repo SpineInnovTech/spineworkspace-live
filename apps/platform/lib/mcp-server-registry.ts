@@ -51,8 +51,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Claude AI model with tool use, vision, and extended context",
     version: "3.5",
     deployment: "cloudflare",
-    endpoint: "https://mcp-claude.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-claude.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-claude.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-claude.spineworkspace.workers.dev/ws",
     capabilities: ["models", "tools", "vision", "text", "json-mode", "streaming"],
     dependencies: [
       {
@@ -89,8 +89,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "GPT-4, GPT-4o with function calling and vision",
     version: "4.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-openai.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-openai.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-openai.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-openai.spineworkspace.workers.dev/ws",
     capabilities: ["models", "tools", "vision", "text", "embeddings", "streaming"],
     dependencies: [
       {
@@ -127,8 +127,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "GitHub API for repos, issues, PRs, actions, and workflows",
     version: "2024-01-01",
     deployment: "cloudflare",
-    endpoint: "https://mcp-github.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-github.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-github.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-github.spineworkspace.workers.dev/ws",
     capabilities: ["repositories", "issues", "pull_requests", "workflows", "actions"],
     dependencies: [
       {
@@ -165,8 +165,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Slack messaging, channels, workflows, and integrations",
     version: "1.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-slack.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-slack.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-slack.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-slack.spineworkspace.workers.dev/ws",
     capabilities: ["messaging", "channels", "workflows", "blocks", "modal"],
     dependencies: [
       {
@@ -210,8 +210,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "PostgreSQL database access with querying and migrations",
     version: "15.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-postgres.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-postgres.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-postgres.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-postgres.spineworkspace.workers.dev/ws",
     capabilities: ["query", "transaction", "migration", "schema_introspection"],
     dependencies: [
       {
@@ -255,8 +255,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Privacy-focused web search via Brave Search API",
     version: "1.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-brave-search.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-brave-search.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-brave-search.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-brave-search.spineworkspace.workers.dev/ws",
     capabilities: ["web_search", "news_search", "image_search"],
     dependencies: [
       {
@@ -286,8 +286,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Browser automation for web scraping and testing",
     version: "1.45",
     deployment: "cloudflare",
-    endpoint: "https://mcp-playwright.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-playwright.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-playwright.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-playwright.spineworkspace.workers.dev/ws",
     capabilities: ["browser_control", "web_scraping", "screenshot", "pdf_generation"],
     dependencies: [
       {
@@ -324,8 +324,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Error tracking, performance monitoring, and issue management",
     version: "24.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-sentry.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-sentry.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-sentry.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-sentry.spineworkspace.workers.dev/ws",
     capabilities: ["error_tracking", "performance_monitoring", "issue_management"],
     dependencies: [
       {
@@ -369,8 +369,8 @@ export const MCP_SERVERS: Record<string, MCPServer> = {
     description: "Metrics, dashboards, and observability querying",
     version: "10.0",
     deployment: "cloudflare",
-    endpoint: "https://mcp-grafana.integratewise.workers.dev",
-    wsEndpoint: "wss://mcp-grafana.integratewise.workers.dev/ws",
+    endpoint: "https://mcp-grafana.spineworkspace.workers.dev",
+    wsEndpoint: "wss://mcp-grafana.spineworkspace.workers.dev/ws",
     capabilities: ["dashboards", "metrics", "alerts", "datasources"],
     dependencies: [
       {

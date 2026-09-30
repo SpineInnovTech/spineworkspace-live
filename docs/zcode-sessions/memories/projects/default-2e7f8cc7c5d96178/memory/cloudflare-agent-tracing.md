@@ -1,6 +1,6 @@
 ---
 name: cloudflare-agent-tracing
-description: Custom-harness agent tracing implementation for integratewise-live
+description: Custom-harness agent tracing implementation for spineworkspace-live
   iw-agent-runtime
 metadata:
   node_type: memory
@@ -10,7 +10,7 @@ metadata:
 
 **Classification**: Custom harness (NOT Flue / AI SDK) — `ai-sdk-adapter.ts` is diagnostic stub returning `"[stub]"`; inference goes through `gatewayChat()` → `env.AI.run()` (Workers AI binding) or direct REST fallback.
 
-**Files created/changed** in `/Users/nirmal/Github/integratewise-live/services/iw-agent-runtime/`:
+**Files created/changed** in `/Users/nirmal/Github/spineworkspace-live/services/iw-agent-runtime/`:
 
 - `src/tracing.ts` — NEW: `withAgentTurn`, `withChat`, `withToolCall`, `withToolApproval` wrappers around `tracing.enterSpan` from `cloudflare:workers`. Redacts credential-shaped keys, JSON-stringifies payloads (messages + tool args/results), preserves identity attrs (`gen_ai.agent.name/id`, `gen_ai.conversation.id`, `gen_ai.operation.name`).
 - `src/runtime.ts` — `AISDKRuntime.invoke()` wrapped in `withAgentTurn`; provider call nested in `withChat`.

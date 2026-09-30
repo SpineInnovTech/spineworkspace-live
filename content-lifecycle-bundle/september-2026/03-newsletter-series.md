@@ -41,7 +41,7 @@ The teams who fix the context layer first will find their models suddenly, drama
 Next week: what it looks like when AI gets a real workplace instead of a chat window.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -80,7 +80,7 @@ You wouldn't hire a temp with access to everything and review of nothing. Why de
 Next week: the memory architecture that makes all of this trustworthy — and why your AI's scratchpad should never be your company's record.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -119,7 +119,7 @@ The walls are what make freedom safe.
 Next week — the last piece: why execution isn't done when the API says it is.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -162,6 +162,6 @@ Context → workbench → memory walls → reconciled execution. Humans govern. 
 If your organization is wrestling with any of these — context that doesn't survive handoffs, AI with no workplace, memory that can't be trusted, automation that stops at the green check — I'd welcome the conversation. Reply to this email, or connect with me on LinkedIn.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 _Humans govern. AI helps. Spine preserves continuity._

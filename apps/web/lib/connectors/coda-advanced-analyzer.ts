@@ -129,7 +129,7 @@ export const TEMPLATE_OPERATIONAL_MAP: Record<string, CodaTemplate> = {
 
   "commercial-bible": {
     id: "cb-001",
-    name: "IntegrateWise Commercial Bible",
+    name: "SpineWorkspace Commercial Bible",
     type: "doc",
     domain: "Strategy & Finance",
     purpose: "Canonical commercial terms, pricing, and business model",

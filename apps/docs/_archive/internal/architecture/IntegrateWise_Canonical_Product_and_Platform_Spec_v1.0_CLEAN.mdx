@@ -1,4 +1,4 @@
-# IntegrateWise Final UI, Product & Platform Specification
+# SpineWorkspace Final UI, Product & Platform Specification
 
 > **Status: SUPERSEDED PRODUCT-SPEC SNAPSHOT.** Despite the original status
 > below, this file is no longer canonical. L1/L2 labels, permanent Twin surfaces
@@ -22,7 +22,7 @@
 
 ### 1. Product Definition
 
-IntegrateWise is an adaptive Workbench where users perform daily work across connected business systems without repeatedly switching tools or briefing an AI assistant.
+SpineWorkspace is an adaptive Workbench where users perform daily work across connected business systems without repeatedly switching tools or briefing an AI assistant.
 
 The system continuously assembles permitted operational context through the Adaptive Spine. Twin acts as a silent partner that:
 
@@ -42,7 +42,7 @@ The user does not need to open a chat interface or manually provide context.
 
 ### 2. Product Promise
 
-When the user opens IntegrateWise, they should immediately understand:
+When the user opens SpineWorkspace, they should immediately understand:
 
 1. What requires attention?
 2. What changed?
@@ -136,7 +136,7 @@ _Secondary items:_ Connections, Twin Activity, Settings, Help, and Administratio
 
 ##### Left Rail
 
-Contains the IntegrateWise logo, workspace selector, primary navigation, pinned contexts, recent contexts, connection-health indicator, and user profile/settings. Supports expanded state, collapsed icon state, keyboard navigation, and responsive drawer behavior.
+Contains the SpineWorkspace logo, workspace selector, primary navigation, pinned contexts, recent contexts, connection-health indicator, and user profile/settings. Supports expanded state, collapsed icon state, keyboard navigation, and responsive drawer behavior.
 
 ##### Top Bar
 
@@ -561,7 +561,7 @@ The L1 product is complete when:
 
 ### 28. Final Experience Statement
 
-> **IntegrateWise L1 is an adaptive daily Workbench with a silent AI partner. The user works normally across connected business contexts. The Adaptive Spine assembles permitted context and continuity in the background. Twin observes structured operational signals, understands what changed, prepares useful details, and proposes next actions. It remains quiet until assistance is relevant, and it never acts beyond granted authority. The user decides; IntegrateWise executes, synchronizes, and remembers the governed outcome.**
+> **SpineWorkspace L1 is an adaptive daily Workbench with a silent AI partner. The user works normally across connected business contexts. The Adaptive Spine assembles permitted context and continuity in the background. Twin observes structured operational signals, understands what changed, prepares useful details, and proposes next actions. It remains quiet until assistance is relevant, and it never acts beyond granted authority. The user decides; SpineWorkspace executes, synchronizes, and remembers the governed outcome.**
 > _Canonical product line:_ **Your work is already in context. The hard lifting is prepared. You stay in control.**
 
 ---
@@ -570,7 +570,7 @@ The L1 product is complete when:
 
 ### 29. Canonical Platform Definition
 
-IntegrateWise is Operational Continuity Infrastructure with Governed Intelligence.
+SpineWorkspace is Operational Continuity Infrastructure with Governed Intelligence.
 
 The platform connects enterprise systems, tools, AI providers, APIs, MCP runtimes, files, inboxes, and databases into a Common Connected Surface; creates and maintains canonical operational continuity through the Adaptive Spine; composes department- and role-aware Workbenches; provides a context-ready Tandem Twin; resolves work through Capability Fabric; governs authority and consequence; coordinates authorized execution through Hermes; reconciles state through Sync Engine; and promotes validated outcomes through the Continuity Pipeline.
 
@@ -584,7 +584,7 @@ The platform connects enterprise systems, tools, AI providers, APIs, MCP runtime
 2. No model owns canonical truth.
 3. No agent writes directly to Spine.
 4. Product code never imports provider SDKs directly.
-5. No external provider owns an IntegrateWise architectural boundary.
+5. No external provider owns an SpineWorkspace architectural boundary.
 6. Deployment configuration selects implementations; application architecture does not.
 7. Configuration Manager governs platform behavior.
 8. Integration Manager governs external connectivity.
@@ -641,11 +641,11 @@ Field-level override authority is mandatory. Mandatory audit, governance bypass 
 
 ### 32. Swappable Provider Architecture
 
-IntegrateWise enforces a strict abstraction layer between the application core and external third-party services. To guarantee that external vendors never dictate system architecture, the platform implements a decoupled, configuration-driven resolution pipeline:
+SpineWorkspace enforces a strict abstraction layer between the application core and external third-party services. To guarantee that external vendors never dictate system architecture, the platform implements a decoupled, configuration-driven resolution pipeline:
 
 $$\text{Plane} \longrightarrow \text{Contract} \longrightarrow \text{Configuration Binding} \longrightarrow \text{Provider Registry} \longrightarrow \text{Adapter} \longrightarrow \text{Provider}$$
 
-IntegrateWise defines contracts. Configuration Manager compiles effective bindings. Provider Fabric resolves adapters. Providers execute or persist. Product code never imports D1, KV, R2, Vectorize, OpenAI, Anthropic, Supabase, Redis, Descope, Stripe, or another provider SDK directly. Only adapters may import provider SDKs, isolating vendor logic completely behind abstract contracts.
+SpineWorkspace defines contracts. Configuration Manager compiles effective bindings. Provider Fabric resolves adapters. Providers execute or persist. Product code never imports D1, KV, R2, Vectorize, OpenAI, Anthropic, Supabase, Redis, Descope, Stripe, or another provider SDK directly. Only adapters may import provider SDKs, isolating vendor logic completely behind abstract contracts.
 
 #### 32.1 The Core Resolution Pipeline
 
@@ -657,7 +657,7 @@ Every external interaction passes through six discrete architectural stages to r
 | **2. Contract**              | The strictly typed interface (TypeScript/Go) declaring the required capability, inputs, and expected output format.                   | Hard-coded schema structural verification; cannot be altered by downstream configurations. |
 | **3. Configuration Binding** | The runtime directive fetched from the `CompiledTenantConfig` mapping the contract to a specific provider ID based on tenant context. | Asserts that the requested binding conforms to organization safety and compliance rules.   |
 | **4. Provider Registry**     | The system directory tracking active, authenticated adapters, their lifecycle state, and health signatures.                           | Verifies credential validity via the `Secrets Provider` before routing.                    |
-| **5. Adapter**               | The isolated, deterministic translation layer converting IntegrateWise domain models into provider-native schemas.                    | Enforces strict outbound data sanitization and removes proprietary internal metadata.      |
+| **5. Adapter**               | The isolated, deterministic translation layer converting SpineWorkspace domain models into provider-native schemas.                    | Enforces strict outbound data sanitization and removes proprietary internal metadata.      |
 | **6. Provider**              | The external endpoint (API, Model, Database, or Protocol Runtime) executing the localized operation.                                  | Bound by downstream API rate-limits and token constraints.                                 |
 
 #### 32.2 Contract Foundations & Zero-SDK Leakage
@@ -666,7 +666,7 @@ To prevent architectural drift and vendor lock-in, the application layer is stru
 
 - **Dependency Isolation:** All system operations must interact via abstract, internal domain interfaces. Product code is explicitly forbidden from introducing direct vendor dependencies.
 - **The Adapter Boundary:** Provider SDKs are quarantined inside their specific adapter module. If an external provider updates its SDK or introduces breaking API structural shifts, modifications are strictly bound to that single adapter; the core platform remains untouched.
-- **Data Normalization:** External payloads are mapped immediately to canonical IntegrateWise schemas upon ingress, and internal entities are translated to provider formats only at the edge of egress.
+- **Data Normalization:** External payloads are mapped immediately to canonical SpineWorkspace schemas upon ingress, and internal entities are translated to provider formats only at the edge of egress.
 
 #### 32.3 The Adapter Registry & Lifecycle Management
 
@@ -706,7 +706,7 @@ AI Connectors establish a unified gateway over large language models, embedding 
 
 ### 32.7 API Wrapper Boundary
 
-The API Wrapper boundary encapsulates legacy, custom, or un-architected downstream API endpoints, converting non-standard transactional patterns into schema-compliant capabilities that adhere to internal IntegrateWise contracts.
+The API Wrapper boundary encapsulates legacy, custom, or un-architected downstream API endpoints, converting non-standard transactional patterns into schema-compliant capabilities that adhere to internal SpineWorkspace contracts.
 
 - **Structural Contract Enforcement:** Wrappers explicitly declare their inputs and outputs using strict JSON Schema declarations. Any underlying changes to vendor data models are caught, isolated, and normalized at this boundary before touching the application core.
 - **Idempotency Insertion:** For downstream APIs lacking native idempotency guarantees, the API Wrapper dynamically injects unique transaction tokens ($K_{idem}$) tracking states via the `State Substrate` to prevent duplicate writes during execution retries.
@@ -981,7 +981,7 @@ All operational entities traversing the `Adaptive Spine` must conform to strictl
 
 ```json
 {
-  "$schema": "https://schema.integratewise.com/v1/context.account.json",
+  "$schema": "https://schema.spineworkspace.com/v1/context.account.json",
   "type": "object",
   "properties": {
     "contextId": { "type": "string", "format": "uuid" },
@@ -1216,7 +1216,7 @@ The complete execution lifecycle of a single operational transaction traverses t
 
 ## 53. Service and Deployment Doctrine
 
-IntegrateWise isolates compute capabilities from deployment environments, ensuring the platform runs reliably across diverse infrastructure layouts.
+SpineWorkspace isolates compute capabilities from deployment environments, ensuring the platform runs reliably across diverse infrastructure layouts.
 
 ```
 [Edge Runtime Nodes] ──(Shared Contract)──> [Core Container Clusters]
@@ -1234,7 +1234,7 @@ IntegrateWise isolates compute capabilities from deployment environments, ensuri
 The platform code repository organizes modules using a strict monorepo architecture, preventing dependency drift and enforcing clear separation of concerns across service layers:
 
 ```
-integratewise-root/
+spineworkspace-root/
 ├── apps/
 │   ├── l1-workbench/          # User interface web application
 │   └── platform-core/         # Core orchestration service container
@@ -1287,5 +1287,5 @@ This document establishes the primary baseline for the platform's architecture. 
 
 ## 58. Final Canonical Experience Statement
 
-> **IntegrateWise combines distributed execution architecture with context-aware governance. By separating operational data layers from raw model inference, the platform provides users with an intelligent digital workspace that eliminates context gaps and avoids tool-switching fatigue. The Adaptive Spine serves as an authoritative source of operational continuity, ensuring internal data fields reflect actual enterprise realities. Operating under the strict OODA model, the platform maintains silent situational awareness, structures useful drafts, maps systemic risks, and runs complex multi-system transactions under direct human control. Decisions remain entirely in the hands of the user; IntegrateWise coordinates, secures, balances, and records the governed outcome.**
+> **SpineWorkspace combines distributed execution architecture with context-aware governance. By separating operational data layers from raw model inference, the platform provides users with an intelligent digital workspace that eliminates context gaps and avoids tool-switching fatigue. The Adaptive Spine serves as an authoritative source of operational continuity, ensuring internal data fields reflect actual enterprise realities. Operating under the strict OODA model, the platform maintains silent situational awareness, structures useful drafts, maps systemic risks, and runs complex multi-system transactions under direct human control. Decisions remain entirely in the hands of the user; SpineWorkspace coordinates, secures, balances, and records the governed outcome.**
 > _Canonical Doctrine:_ **Truth you own. AI you rent. Approval in between.**

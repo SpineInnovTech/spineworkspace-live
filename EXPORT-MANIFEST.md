@@ -1,4 +1,4 @@
-# IntegrateWise Agent Export — Manifest
+# SpineWorkspace Agent Export — Manifest
 
 **Created:** 2026-09-05
 **Size:** 930KB
@@ -50,10 +50,10 @@ iw-export/
 │   └── LESSONS.md          What worked, what didn't, key insights
 │
 ├── canonical-docs/     46 files — Canonical documentation
-│   ├── 00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md
+│   ├── 00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md
 │   ├── 01-SPINEWORKSPACE-OPERATING-MODEL.md
 │   ├── 02-BUSINESS-CONTEXT-SPINE-6.1.md
-│   ├── 03-INTEGRATEWISE-UPDATED-FULL-FORM.md
+│   ├── 03-SPINEWORKSPACE-UPDATED-FULL-FORM.md
 │   ├── 04-CANONICAL-END-TO-END-SPECIFICATION.md
 │   ├── 05-SPINE-SCHEMA-BUSINESS-CONTEXT-STANDARD.md
 │   ├── 06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md
@@ -110,5 +110,5 @@ iw-export/
 | `settings/AGENTS.md`                                      | Agent operating guide — read this first |
 | `settings/KNOWLEDGEBASE.md`                               | Complete knowledgebase — 19 sections    |
 | `lessons/LESSONS.md`                                      | What worked, what didn't, priority gaps |
-| `canonical-docs/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | The full canon                          |
+| `canonical-docs/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` | The full canon                          |
 | `canonical-docs/18-CANONICAL-GLOSSARY.md`                 | Terminology                             |

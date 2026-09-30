@@ -11,7 +11,7 @@
  *
  * Queue consumers: pipeline.process, accelerator.trigger
  */
-import type { PipelineQueueMessage } from "@integratewise/types";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
 import normalizerWorker from "./normalizer/index";
 import spineWorker, {
   resolveEntityType,
@@ -33,7 +33,7 @@ import type {
   CanonicalContinuityRun,
   CanonicalWorkRecord,
 } from "./canonical/work-continuity-writer";
-import type { ContinuityRunStage } from "@integratewise/spine-schema";
+import type { ContinuityRunStage } from "@spineworkspace/spine-schema";
 import { WorkSignalChainService } from "./canonical/work-signal-chain-service";
 import { loadMappingResolver } from "./canonical/mapping-resolver-loader";
 import type { ComputedMetric } from "./canonical/kpi-ingestion";
@@ -129,7 +129,7 @@ async function uploadContinuityEvent(env: Env, payload: any, tenantId: string): 
   }
 
   // Use the specific instance we have configured
-  const instance = env.AI_SEARCH.get("integratewise-knowledge");
+  const instance = env.AI_SEARCH.get("spineworkspace-knowledge");
 
   const timestamp = payload.timestamp || new Date().toISOString();
   const type = payload.type || "event";
@@ -2345,9 +2345,9 @@ export default {
         // off-platform.
         if (body?.mode === "resolve") {
           const SIGNAL_RESOLVER_SERVICES = new Set([
-            "integratewise-signals",
-            "integratewise-signals-prod",
-            "integratewise-pipeline",
+            "spineworkspace-signals",
+            "spineworkspace-signals-prod",
+            "spineworkspace-pipeline",
             "pipeline-prod",
           ]);
           const resolverRole = request.headers.get("x-signal-resolver-role");
@@ -2667,9 +2667,9 @@ export default {
     // a shared SERVICE_SECRET is not sufficient here.
     if (url.pathname === "/v1/spine/signal/due" && request.method === "GET") {
       const DUE_READERS = new Set([
-        "integratewise-signals",
-        "integratewise-signals-prod",
-        "integratewise-pipeline",
+        "spineworkspace-signals",
+        "spineworkspace-signals-prod",
+        "spineworkspace-pipeline",
         "pipeline-prod",
       ]);
       if (!cfWorkerHeader || !DUE_READERS.has(cfWorkerHeader)) {
@@ -2973,7 +2973,7 @@ export default {
       }
       try {
         const body = (await request.json()) as {
-          binding?: import("@integratewise/capability").ConnectionBinding;
+          binding?: import("@spineworkspace/capability").ConnectionBinding;
         };
         if (!body?.binding?.id) {
           return json({ error: "binding with id required" }, { status: 400 });

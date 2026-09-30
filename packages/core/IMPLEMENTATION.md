@@ -1,4 +1,4 @@
-# IntegrateWise Capability Fabric - Implementation Guide
+# SpineWorkspace Capability Fabric - Implementation Guide
 
 ## Overview
 

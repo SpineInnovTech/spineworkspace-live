@@ -38,7 +38,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 
 ## 2. Frontend App Alignment
 
-### Web App (`apps/web` — `@integratewise/os`)
+### Web App (`apps/web` — `@spineworkspace/os`)
 
 - **Type:** Next.js 16 (primary OS)
 - **Surface Area:** 98 pages, 67 API routes, 38 view components
@@ -46,14 +46,14 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 - **Gateway Usage:** `NEXT_PUBLIC_USE_AI_GATEWAY` config; all projections via Gateway
 - **Status:** ✅ 100% wired to projection-engine via Gateway
 
-### Desktop App (`apps/desktop` — `@integratewise/desktop`)
+### Desktop App (`apps/desktop` — `@spineworkspace/desktop`)
 
 - **Type:** Electron shell wrapping web app
 - **Renderer:** Loads web app from `http://localhost:3000` (dev) or `https://app.spineworkspace.com` (prod)
 - **Backend Contract:** Inherits web app's Gateway calls automatically
 - **Status:** ✅ Thin shell, automatically receives all web app functionality
 
-### Mobile App (`apps/mobile` — `@integratewise/mobile`)
+### Mobile App (`apps/mobile` — `@spineworkspace/mobile`)
 
 - **Type:** Expo / React Native
 - **Surface Area:** 5+ screens (`signals.tsx`, `index.tsx`, etc.)
@@ -64,7 +64,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 ### Local Monitor (`apps/local-monitor`)
 
 - **Type:** Node.js file watcher (`chokidar` + `node-fetch`)
-- **Purpose:** Sync IntegrateWise memory folder with backend live
+- **Purpose:** Sync SpineWorkspace memory folder with backend live
 - **Backend Contract:** Direct HTTP calls (not using SDK)
 - **Status:** ✅ Separate concern, not user-facing
 

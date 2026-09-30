@@ -1,7 +1,7 @@
 /**
  * Pipedream Connect Adapter
  *
- * Bridges IntegrateWise's capability fabric to Pipedream Connect REST API.
+ * Bridges SpineWorkspace's capability fabric to Pipedream Connect REST API.
  *
  * Two modes:
  * 1. Host-Controlled: Platform owns the Pipedream project (PIPEDREAM_CLIENT_ID/SECRET)

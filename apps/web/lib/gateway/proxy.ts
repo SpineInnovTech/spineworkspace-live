@@ -12,7 +12,7 @@
  */
 
 export function resolveGatewayOrigin(env: Record<string, string | undefined>): string | null {
-  const urlStr = env.INTEGRATEWISE_GATEWAY_URL;
+  const urlStr = env.SPINEWORKSPACE_GATEWAY_URL;
   if (!urlStr) return null;
   try {
     const parsed = new URL(urlStr);
@@ -24,7 +24,7 @@ export function resolveGatewayOrigin(env: Record<string, string | undefined>): s
     if (parsed.protocol === "http:") {
       if (
         (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
-        env.INTEGRATEWISE_ALLOW_INSECURE_LOOPBACK_GATEWAY === "true"
+        env.SPINEWORKSPACE_ALLOW_INSECURE_LOOPBACK_GATEWAY === "true"
       ) {
         return parsed.origin;
       }

@@ -1,4 +1,4 @@
--- IntegrateWise Unified Platform D1 Schema
+-- SpineWorkspace Unified Platform D1 Schema
 -- Covers: Auth, Onboarding, RBAC, Entities, Metrics, Activities, Integrations, MCP, ADK, Capability Fabric
 
 -- ─── Users & Authentication ───

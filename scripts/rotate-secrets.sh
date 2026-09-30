@@ -4,9 +4,9 @@ set -e
 # Secret Rotation Script
 # Run this AFTER migrating to Doppler to rotate compromised secrets
 
-PROJECT="integratewise"
+PROJECT="spineworkspace"
 
-echo "🔄 Secret Rotation for IntegrateWise"
+echo "🔄 Secret Rotation for SpineWorkspace"
 echo "====================================="
 echo ""
 

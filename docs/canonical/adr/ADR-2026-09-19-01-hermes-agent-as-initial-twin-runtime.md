@@ -6,9 +6,9 @@
 
 SpineWorkspace has one Human↔AI coordination surface: the **Twin**. The Twin is a persistent product identity, not a model, provider, tool, MCP server, or specialist agent.
 
-The platform already has a Cloudflare-native `TwinAgent` and an older IntegrateWise service named `services/hermes` that coordinates approved execution. Separately, **Hermes Agent** provides a mature agent runtime with persistent sessions, memory, skills, delegation, MCP, plugins, toolsets, cron, checkpoints, and a machine-readable API surface.
+The platform already has a Cloudflare-native `TwinAgent` and an older SpineWorkspace service named `services/hermes` that coordinates approved execution. Separately, **Hermes Agent** provides a mature agent runtime with persistent sessions, memory, skills, delegation, MCP, plugins, toolsets, cron, checkpoints, and a machine-readable API surface.
 
-The founder decision is to use **Hermes Agent as the initial Twin runtime**, grounded in IntegrateWise doctrines, canon, Business Context, Work, and continuity. Models remain hidden implementation-level compute and are not selected by the user.
+The founder decision is to use **Hermes Agent as the initial Twin runtime**, grounded in SpineWorkspace doctrines, canon, Business Context, Work, and continuity. Models remain hidden implementation-level compute and are not selected by the user.
 
 ## Decision
 
@@ -27,7 +27,7 @@ Twin product identity
         ↓
 Hermes Agent runtime
         +
-IntegrateWise doctrines/canon
+SpineWorkspace doctrines/canon
         +
 Business Context + Work
         +
@@ -44,7 +44,7 @@ Hermes Agent is the initial implementation of the Twin runtime. It does not beco
 
 No normal SpineWorkspace surface exposes a model picker for Twin or delegated agents. Cognitive compute is selected automatically beneath the runtime according to capability, policy, availability, latency, cost, privacy, and context requirements.
 
-Hermes provider/model facilities are implementation mechanisms only. Where possible, Hermes should use the IntegrateWise model-routing boundary through an OpenAI-compatible OmniRoute endpoint rather than becoming a second independent product-level router.
+Hermes provider/model facilities are implementation mechanisms only. Where possible, Hermes should use the SpineWorkspace model-routing boundary through an OpenAI-compatible OmniRoute endpoint rather than becoming a second independent product-level router.
 
 ### 4. Configuration Agent learns Hermes as a runtime capability profile
 
@@ -85,9 +85,9 @@ Hermes sessions/state
 
 Historical sessions, messages, tool calls, summaries, and learned memory MUST NOT be bulk-promoted into canonical Spine truth and MUST NOT all be injected into an active prompt.
 
-### 6. IntegrateWise authority boundaries remain intact
+### 6. SpineWorkspace authority boundaries remain intact
 
-Hermes may reason, delegate, use skills, call read capabilities, and propose actions. Consequential action still follows IntegrateWise authority and closure:
+Hermes may reason, delegate, use skills, call read capabilities, and propose actions. Consequential action still follows SpineWorkspace authority and closure:
 
 ```text
 Twin / Agent

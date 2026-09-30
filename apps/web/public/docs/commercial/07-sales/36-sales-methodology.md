@@ -9,7 +9,7 @@ Relationship to `docs/sales/`: this formalizes the stage model those playbooks t
 
 ## Purpose
 
-How IntegrateWise sells, as a method: named stages with exit criteria, a qualification frame, and the principles that make the motion teachable to hire #1 and repeatable after.
+How SpineWorkspace sells, as a method: named stages with exit criteria, a qualification frame, and the principles that make the motion teachable to hire #1 and repeatable after.
 
 **Target audience:** Founder-seller now; first AE later; everyone who touches pipeline.
 

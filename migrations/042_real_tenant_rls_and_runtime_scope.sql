@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Spine — Real Tenant Isolation and Runtime Scope Hardening
+-- SpineWorkspace Spine — Real Tenant Isolation and Runtime Scope Hardening
 -- ============================================================================
 -- Date: 2026-07-28
 -- Applies to: the tenant-level canonical Spine in Neon Postgres.

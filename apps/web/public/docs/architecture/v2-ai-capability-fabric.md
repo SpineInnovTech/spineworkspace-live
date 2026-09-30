@@ -15,7 +15,7 @@
 
 ## 1. Architecture Law
 
-> **No external provider owns an IntegrateWise architectural boundary.**
+> **No external provider owns an SpineWorkspace architectural boundary.**
 
 That applies to AI and every other provider plane:
 
@@ -30,7 +30,7 @@ Observability / Analytics / Billing / Mail / Secrets / Feature flags
 Law:
 
 ```text
-IntegrateWise defines capability contracts
+SpineWorkspace defines capability contracts
       ↓
 Platform resolves configured implementations
       ↓
@@ -642,7 +642,7 @@ then a mock returning only `{ name: "Acme", health: 92 }` is invalid. The mock m
 ## 14. Final Repo Shape
 
 ```text
-integratewise-platform/
+spineworkspace-platform/
 │
 ├── services/
 │   ├── gateway

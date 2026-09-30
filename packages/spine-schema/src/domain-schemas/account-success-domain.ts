@@ -66,7 +66,7 @@ export interface CustomerHealthProfile {
   qbr_status: "scheduled" | "completed" | "overdue" | "not_scheduled";
   /** Customer-side executive sponsor (C-level or VP). */
   executive_sponsor_customer: string;
-  /** IntegrateWise-side executive sponsor. */
+  /** SpineWorkspace-side executive sponsor. */
   executive_sponsor_partner: string;
   /** CSM's unique identifier. */
   csm_id: string;
@@ -386,7 +386,7 @@ export interface TechnicalAccountProfile {
   cloud_strategy: "on_prem" | "hybrid" | "cloud_first" | "multi_cloud";
   /** API management platform in use, e.g. "MuleSoft", "Apigee", "Kong". */
   api_management_platform: string;
-  /** Integration platform in use, e.g. "IntegrateWise", "Workato", "Boomi". */
+  /** Integration platform in use, e.g. "SpineWorkspace", "Workato", "Boomi". */
   integration_platform: string;
   /** How the platform is deployed. */
   deployment_model: "saas" | "on_prem" | "hybrid";
@@ -410,7 +410,7 @@ export interface TechnicalAccountProfile {
   primary_technical_contact: string;
   /** ID or name of the secondary customer-side technical contact. */
   secondary_technical_contact: string;
-  /** ID of the assigned IntegrateWise Solutions Architect. */
+  /** ID of the assigned SpineWorkspace Solutions Architect. */
   solutions_architect_id: string;
   /** Full name of the assigned Solutions Architect. */
   solutions_architect_name: string;
@@ -462,7 +462,7 @@ export interface IntegrationLandscape {
   data_classification: "public" | "internal" | "confidential" | "restricted";
   /** Customer-side owner of this integration. */
   owner_customer: string;
-  /** IntegrateWise-side owner of this integration. */
+  /** SpineWorkspace-side owner of this integration. */
   owner_partner: string;
   /** Current operational status. */
   status: "active" | "deprecated" | "migrating" | "planned";

@@ -79,7 +79,7 @@ export function SettingsView() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" defaultValue="demo@integratewise.online" disabled />
+                  <Input id="email" type="email" defaultValue="demo@spineworkspace.online" disabled />
                 </div>
               </div>
               <div className="space-y-2">

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { z } from "zod";
 
-// Inline schemas — not yet exported from @integratewise/types
+// Inline schemas — not yet exported from @spineworkspace/types
 const DiscordInteractionSchema = z.object({
   id: z.string(),
   type: z.number(),

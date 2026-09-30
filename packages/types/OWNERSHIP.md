@@ -1,4 +1,4 @@
-# @integratewise/types — Ownership
+# @spineworkspace/types — Ownership
 
 ## Purpose
 

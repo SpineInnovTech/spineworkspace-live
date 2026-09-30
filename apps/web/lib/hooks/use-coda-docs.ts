@@ -28,7 +28,7 @@ export interface UseCodaDocsReturn {
 }
 
 /**
- * Hook to fetch and sync IntegrateWise strategic documentation from Coda
+ * Hook to fetch and sync SpineWorkspace strategic documentation from Coda
  */
 export function useCodeDocs(): UseCodaDocsReturn {
   const [docs, setDocs] = useState<CodaDocData[]>([]);

@@ -1,4 +1,4 @@
--- IntegrateWise Row Level Security (RLS) Policies
+-- SpineWorkspace Row Level Security (RLS) Policies
 -- CRITICAL: Run this before going to production!
 -- This migration enables RLS and creates policies for all tables
 

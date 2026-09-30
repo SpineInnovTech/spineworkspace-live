@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ACTIVE_CONTEXT_CONTRACT_VERSION } from "./index.js";
-import type { ActiveContextBundle as CanonicalActiveContextBundle } from "@integratewise/context-contracts";
+import type { ActiveContextBundle as CanonicalActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextBundle, LegacyActiveContextBundleV1 } from "./index.js";
 
 type Equal<Left, Right> =

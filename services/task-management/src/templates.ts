@@ -132,7 +132,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     schedule: null,
     eventPattern: "github.release.published",
     capability: "github.release.process",
-    input: { repositories: ["integratewise-live"], autoCreatePR: false },
+    input: { repositories: ["spineworkspace-live"], autoCreatePR: false },
     governancePolicy: "auto-approve",
     retryPolicy: { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 },
     timeoutSeconds: 120,

@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Canonical Spine — Core Schema
+-- SpineWorkspace Canonical Spine — Core Schema
 -- SQL + JSONB + AI Embeddings (pgvector)
 --
 -- Frozen laws enforced by design:
@@ -140,7 +140,7 @@ create index if not exists spine_memories_embedding_idx on public.spine_memories
 create table if not exists public.spine_connections (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.spine_tenants(id) on delete cascade,
-  connector_id text not null,          -- integratewise.github, ...
+  connector_id text not null,          -- spineworkspace.github, ...
   credential_provider text not null default 'descope', -- descope | supabase-oauth | manual
   authorization_ref text,              -- opaque ref; credentials live with the provider
   status text not null default 'pending', -- pending | connected | error | revoked
@@ -158,7 +158,7 @@ create table if not exists public.spine_connections (
 -- Marketplace — connector registry, apps (plugins), installs
 -- ----------------------------------------------------------------------------
 create table if not exists public.spine_connector_registry (
-  id text primary key,                 -- integratewise.github
+  id text primary key,                 -- spineworkspace.github
   name text not null,
   category text not null,              -- operational | cognitive
   auth_type text not null default 'oauth',
@@ -293,7 +293,7 @@ create policy "events_insert_member" on public.spine_events for insert
   with check (tenant_id in (select public.member_tenant_ids()));
 
 -- ----------------------------------------------------------------------------
--- Customer Zero JIT provisioning — @integratewise.ai auto-joins iw-customer-zero
+-- Customer Zero JIT provisioning — @spineworkspace.ai auto-joins iw-customer-zero
 -- ----------------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger
@@ -308,7 +308,7 @@ begin
   values (new.id, new.email, coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)))
   on conflict (id) do nothing;
 
-  if new.email like '%@integratewise.ai' then
+  if new.email like '%@spineworkspace.ai' then
     select id into tz from public.spine_tenants where slug = 'iw-customer-zero';
     if tz is not null then
       insert into public.workspace_members (tenant_id, user_id, role)

@@ -8,7 +8,7 @@ import { IASidebar } from "@/components/shell/ia-sidebar";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
-import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 const navigation = vi.hoisted(() => ({
   pathname: "/workspace/work/pipeline",

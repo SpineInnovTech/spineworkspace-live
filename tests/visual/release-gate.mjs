@@ -171,7 +171,7 @@ function main() {
   if (checkOnly) {
     steps.push({ name: "Projection contract", status: "skip", detail: "check-only mode" });
   } else {
-    const r = run("pnpm --filter @integratewise/projection-engine test");
+    const r = run("pnpm --filter @spineworkspace/projection-engine test");
     steps.push({
       name: "Projection contract",
       status: r.ok ? "pass" : "fail",
@@ -184,7 +184,7 @@ function main() {
   if (checkOnly) {
     steps.push({ name: "Component tests", status: "skip", detail: "check-only mode" });
   } else {
-    const r = run("pnpm --filter @integratewise/web test");
+    const r = run("pnpm --filter @spineworkspace/web test");
     steps.push({
       name: "Component tests",
       status: r.ok ? "pass" : "fail",

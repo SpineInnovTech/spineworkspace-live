@@ -8,9 +8,9 @@
  * https://spineworkspace.com/clerk/.well-known/jwks.json
  */
 
-import { CUSTOMER_ZERO_DOMAIN, isCustomerZeroEmail } from "@integratewise/types";
+import { CUSTOMER_ZERO_DOMAIN, isCustomerZeroEmail } from "@spineworkspace/types";
 
-export type Surface = "integratewise-web" | "integratewise-api" | "iw-mcp";
+export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
 
 export interface VerifiedPrincipal {
   userId: string;
@@ -54,7 +54,7 @@ export interface ValidateClerkOptions {
  */
 export function mapClerkPrincipal(
   input: ClerkPrincipal,
-  options: MapClerkPrincipalOptions = { surface: "integratewise-web" }
+  options: MapClerkPrincipalOptions = { surface: "spineworkspace-web" }
 ): VerifiedPrincipal {
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const email = input.email?.toLowerCase();
@@ -65,14 +65,14 @@ export function mapClerkPrincipal(
   let organizationId: string | undefined;
   let roles: string[] = [];
 
-  // Map Clerk org_role to IntegrateWise roles
+  // Map Clerk org_role to SpineWorkspace roles
   if (input.org_role) {
     roles = [input.org_role];
   }
 
   if (isCustomerZero) {
     tenantId = "iw-customer-zero";
-    organizationId = "integratewise";
+    organizationId = "spineworkspace";
     if (!roles.length) roles = ["owner"];
   } else if (input.org_id) {
     // Use Clerk organization ID as tenant ID
@@ -106,7 +106,7 @@ export function classifyTenantFromClerk(email?: string, customerZeroDomain?: str
 } {
   if (!email) return { tenantId: "", roles: [] };
   if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
-    return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: ["owner"] };
+    return { tenantId: "iw-customer-zero", organizationId: "spineworkspace", roles: ["owner"] };
   }
   const username = email.split("@")[0];
   return { tenantId: `tenant-${username}`, roles: ["member"] };

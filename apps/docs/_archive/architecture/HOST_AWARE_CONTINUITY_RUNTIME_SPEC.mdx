@@ -1,35 +1,35 @@
 # Host-Aware Continuity Runtime Specification
 
-**Product:** IntegrateWise Customer Zero Workbench
+**Product:** SpineWorkspace Customer Zero Workbench
 **Version:** 1.0
 **Status:** FROZEN architecture specification
 **Date:** 2026-07-29
 **Canonical tenant:** `iw-customer-zero`
-**Relationship:** Normative source for [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) §15.5–15.8. Subordinate to that document for kernel vocabulary and laws; authoritative here for routing, resolution, agent contracts and acceptance.
+**Relationship:** Normative source for [`SPINEWORKSPACE_ARCHITECTURE.md`](SPINEWORKSPACE_ARCHITECTURE.md) §15.5–15.8. Subordinate to that document for kernel vocabulary and laws; authoritative here for routing, resolution, agent contracts and acceptance.
 
 ---
 
 ## 1. Executive decision
 
-IntegrateWise applications are created once and deployed into multiple hosts. Each deployment host is both a **rendering environment** and an **integration context** with its own identity, permissions, tools, data and execution capabilities.
+SpineWorkspace applications are created once and deployed into multiple hosts. Each deployment host is both a **rendering environment** and an **integration context** with its own identity, permissions, tools, data and execution capabilities.
 
-The deployed application MUST prefer authorized host-native capabilities when they are available and suitable. IntegrateWise Spine MUST complete the request with canonical context, historical continuity, relationships, memory, governance, and access to systems not available through the host.
+The deployed application MUST prefer authorized host-native capabilities when they are available and suitable. SpineWorkspace Spine MUST complete the request with canonical context, historical continuity, relationships, memory, governance, and access to systems not available through the host.
 
 > **Host-first access. Spine-complete context. Policy-governed execution. Canonical reconciliation.**
 
-"Direct Spine access" in this specification means governed logical access through the Spine Query API, Spine Cache, Gateway, or IntegrateWise MCP tools. It MUST NOT mean direct access to the Fortress database.
+"Direct Spine access" in this specification means governed logical access through the Spine Query API, Spine Cache, Gateway, or SpineWorkspace MCP tools. It MUST NOT mean direct access to the Fortress database.
 
 ## 2. Objective
 
-One canonical Workbench and continuity runtime, deployable through ChatGPT, IntegrateWise web, Slack, Microsoft surfaces, embedded customer applications, desktop shells, customer-hosted environments, and future marketplaces or agent hosts.
+One canonical Workbench and continuity runtime, deployable through ChatGPT, SpineWorkspace web, Slack, Microsoft surfaces, embedded customer applications, desktop shells, customer-hosted environments, and future marketplaces or agent hosts.
 
-Each deployment MUST: inherit the capabilities exposed by its active host; use host-native integrations before duplicating them; use Spine to fill capability and context gaps; keep material actions inside IntegrateWise governance; reconcile host-native and IntegrateWise-native outcomes into the same canonical Spine; render the same domain semantics across hosts without forking business logic.
+Each deployment MUST: inherit the capabilities exposed by its active host; use host-native integrations before duplicating them; use Spine to fill capability and context gaps; keep material actions inside SpineWorkspace governance; reconcile host-native and SpineWorkspace-native outcomes into the same canonical Spine; render the same domain semantics across hosts without forking business logic.
 
 ## 3. Scope
 
 **In scope.** Host-aware capability routing · host capability declaration and runtime availability · Spine completion and Entity360 enrichment · ADK agent contracts · Hermes orchestration · MCP, HTTP and host-bridge transports · Loader and Normalizer Path · Fortress Spine and Spine Cache · evidence provenance and freshness · governed proposals, approvals, execution and reconciliation · create-once/deploy-anywhere packaging · read and write routing rules · failure handling, observability and acceptance criteria.
 
-**Out of scope.** Replacing host authentication systems · exposing raw Fortress tables to hosts or agents · automatically duplicating every host connection inside IntegrateWise · assuming an IntegrateWise MCP app can introspect or invoke arbitrary unrelated host apps · allowing agents to execute material external writes outside governance · host-specific forks of domain logic, Projection Engine logic or canonical schemas.
+**Out of scope.** Replacing host authentication systems · exposing raw Fortress tables to hosts or agents · automatically duplicating every host connection inside SpineWorkspace · assuming an SpineWorkspace MCP app can introspect or invoke arbitrary unrelated host apps · allowing agents to execute material external writes outside governance · host-specific forks of domain logic, Projection Engine logic or canonical schemas.
 
 ## 4. Definitions
 
@@ -40,13 +40,13 @@ Each deployment MUST: inherit the capabilities exposed by its active host; use h
 | **Spine**                  | Canonical operational truth, entity graph, continuity history, policy references, reconciliation state                                              |
 | **Fortress Spine**         | Authoritative persistence layer. Not directly exposed to hosts or agents                                                                            |
 | **Spine Cache**            | Read-optimised, policy-filtered, LLM-readable projection of Spine                                                                                   |
-| **Spine completion**       | Use of canonical context or IntegrateWise-managed connectors to supply information or actions missing from the host                                 |
+| **Spine completion**       | Use of canonical context or SpineWorkspace-managed connectors to supply information or actions missing from the host                                 |
 | **ADK**                    | Agent Development Kit defining Twin, Co-worker, Triage, governance and specialist agent contracts                                                   |
 | **Hermes**                 | Orchestrator that plans, sequences, tracks, retries and reconciles multi-step work                                                                  |
 | **Loader**                 | Provider-aware ingestion component capturing raw observations and execution outputs                                                                 |
 | **Normalizer Path**        | Pipeline converting provider-specific payloads into canonical Spine records and relationships                                                       |
-| **Capability Fabric**      | IntegrateWise execution plane for governed external capabilities                                                                                    |
-| **Connection Binding**     | Mapping between a host connection, canonical principal and optional IntegrateWise integration                                                       |
+| **Capability Fabric**      | SpineWorkspace execution plane for governed external capabilities                                                                                    |
+| **Connection Binding**     | Mapping between a host connection, canonical principal and optional SpineWorkspace integration                                                       |
 | **Material write**         | Any action changing an external or canonical system, sending communication, creating obligations, changing permissions, or affecting business state |
 
 ## 5. Frozen architecture principles
@@ -61,7 +61,7 @@ Each deployment MUST: inherit the capabilities exposed by its active host; use h
 
 A strictly host-local read MAY be answered without full enrichment when **all** of the following are true: the user asks only about the active host; no canonical entity or cross-system context is needed; no material write is involved; policy permits local execution; provenance is retained; and the result does not claim to represent complete operational truth.
 
-**P5. All material writes are Spine-governed.** Execution route and governance route are separate decisions. A write may execute through a host-native tool or an IntegrateWise connector, but MUST pass through canonical entity resolution → policy evaluation → proposal creation → approval or confirmation → route resolution → execution → receipt capture → reconciliation into Spine.
+**P5. All material writes are Spine-governed.** Execution route and governance route are separate decisions. A write may execute through a host-native tool or an SpineWorkspace connector, but MUST pass through canonical entity resolution → policy evaluation → proposal creation → approval or confirmation → route resolution → execution → receipt capture → reconciliation into Spine.
 
 **P6. Create once, deploy anywhere.** Domain logic, canonical types, projections, capabilities, governance rules and core UI MUST be shared. Host-specific code MUST remain inside adapters.
 
@@ -83,7 +83,7 @@ A strictly host-local read MAY be answered without full enrichment when **all** 
 │ Hermes Orchestrator · Projection Engine · Governance          │
 └───────────────┬──────────────────────────────┬───────────────┘
                 │                              │
-       Host-native execution          IntegrateWise execution
+       Host-native execution          SpineWorkspace execution
                 │                              │
                 ▼                              ▼
        Host-exposed apps/tools     MCP / Gateway / Capability Fabric
@@ -101,14 +101,14 @@ A strictly host-local read MAY be answered without full enrichment when **all** 
 
 In a ChatGPT deployment, ChatGPT is the host orchestrator for apps and tools it exposes to the conversation.
 
-The IntegrateWise MCP server MUST NOT assume it can enumerate every app connected to the user's ChatGPT account, access another app's OAuth token, invoke unrelated apps directly, or bypass ChatGPT's permission, confirmation or workspace controls.
+The SpineWorkspace MCP server MUST NOT assume it can enumerate every app connected to the user's ChatGPT account, access another app's OAuth token, invoke unrelated apps directly, or bypass ChatGPT's permission, confirmation or workspace controls.
 
-Host capabilities MUST enter the IntegrateWise runtime through one or more explicit mechanisms:
+Host capabilities MUST enter the SpineWorkspace runtime through one or more explicit mechanisms:
 
 1. Host-declared capability context supplied to the app invocation
-2. Tool-result handoff — ChatGPT invokes a host app and passes the resulting evidence to an IntegrateWise tool
-3. Workflow-level orchestration — ChatGPT selects both host apps and IntegrateWise MCP tools
-4. Explicit IntegrateWise connection when a capability is not available through the host
+2. Tool-result handoff — ChatGPT invokes a host app and passes the resulting evidence to an SpineWorkspace tool
+3. Workflow-level orchestration — ChatGPT selects both host apps and SpineWorkspace MCP tools
+4. Explicit SpineWorkspace connection when a capability is not available through the host
 5. Installation manifest or policy declaration indicating expected capabilities, which MUST still be validated at runtime
 
 > **Expected availability MUST never be treated as proof of actual runtime access.**
@@ -184,7 +184,7 @@ interface SpineCapability {
 type ExecutionRoute =
   | "host-native"
   | "spine-query"
-  | "integratewise-connector"
+  | "spineworkspace-connector"
   | "spine-cache"
   | "request-connection"
   | "unavailable";
@@ -213,7 +213,7 @@ interface ResolvedCapability {
 
 1. Confirmed host-native live capability
 2. Spine canonical context
-3. IntegrateWise-managed live connector
+3. SpineWorkspace-managed live connector
 4. Spine Cache or historical Spine data
 5. Request connection
 6. Unavailable
@@ -226,7 +226,7 @@ This is not a simple sequential query plan. The resolver MAY combine routes — 
 2. Create proposal
 3. Determine allowed execution routes
 4. Prefer host-native execution when confirmed and policy-approved
-5. Otherwise use IntegrateWise Capability Fabric
+5. Otherwise use SpineWorkspace Capability Fabric
 6. Capture execution receipt
 7. Normalize and reconcile
 8. Rehydrate Workbench and Spine Cache
@@ -245,18 +245,18 @@ interface ConnectionBinding {
     hostConnectionRef?: string;
     scopes?: string[];
   };
-  integratewise?: {
+  spineworkspace?: {
     integrationId: string;
     adapter: "nango" | "mcp" | "native";
     scopes: string[];
   };
-  preference: "host-first" | "integratewise-first" | "policy-decides";
+  preference: "host-first" | "spineworkspace-first" | "policy-decides";
   duplicateCallsAllowed: boolean;
   reconciliationMode: "immediate" | "async" | "manual";
 }
 ```
 
-**Rules.** The same provider MUST NOT be called through host and IntegrateWise merely because both are connected · one primary route MUST be selected per operation · a secondary route MAY be used for fallback, verification or reconciliation when policy allows · principal matching MUST use canonical identity, not display name alone · connection tokens remain inside their owning trust boundary.
+**Rules.** The same provider MUST NOT be called through host and SpineWorkspace merely because both are connected · one primary route MUST be selected per operation · a secondary route MAY be used for fallback, verification or reconciliation when policy allows · principal matching MUST use canonical identity, not display name alone · connection tokens remain inside their owning trust boundary.
 
 ## 11. ADK responsibilities
 
@@ -277,7 +277,7 @@ Every agent invocation MUST receive a policy-filtered `ActiveContextBundle`, not
 
 ## 12. Hermes orchestrator
 
-Hermes MUST convert classified intent into an execution plan; request capability resolution per step; coordinate host-native handoffs and IntegrateWise tools; sequence dependent steps; parallelize independent reads; enforce deadlines, retries and idempotency; persist plan state; wait for approvals without losing context; capture tool outputs as evidence; route observations through Loader and Normalizer; reconcile results into Spine; emit progress and completion events.
+Hermes MUST convert classified intent into an execution plan; request capability resolution per step; coordinate host-native handoffs and SpineWorkspace tools; sequence dependent steps; parallelize independent reads; enforce deadlines, retries and idempotency; persist plan state; wait for approvals without losing context; capture tool outputs as evidence; route observations through Loader and Normalizer; reconcile results into Spine; emit progress and completion events.
 
 ```ts
 interface WorkPlan {
@@ -303,13 +303,13 @@ interface WorkStep {
 
 ### 13.1 Loader
 
-Captures raw observations from host-native tool results, IntegrateWise connectors, MCP calls, sync jobs, webhooks, execution receipts, imported files and manual user evidence.
+Captures raw observations from host-native tool results, SpineWorkspace connectors, MCP calls, sync jobs, webhooks, execution receipts, imported files and manual user evidence.
 
 ```ts
 interface RawObservation {
   id: string;
   workspaceId: string;
-  sourcePlane: "host" | "integratewise" | "import";
+  sourcePlane: "host" | "spineworkspace" | "import";
   host?: string;
   provider: string;
   operation: string;
@@ -377,7 +377,7 @@ Every answer that claims cross-system completeness MUST report `completeness.lev
 ```ts
 interface EvidenceItem {
   id: string;
-  sourcePlane: "host-native" | "spine-canonical" | "integratewise-live" | "spine-cache";
+  sourcePlane: "host-native" | "spine-canonical" | "spineworkspace-live" | "spine-cache";
   provider: string;
   canonicalEntityId?: string;
   externalObjectId?: string;
@@ -397,9 +397,9 @@ Host-native evidence MUST retain host and provider · canonical summaries MUST l
 
 **Host-local.** classify `host-local` → host invokes native capability → retain provenance → optional lightweight Loader ingestion → answer with host-local completeness.
 
-**Entity or continuity.** classify scope → resolve canonical entity → obtain host-native live evidence where available → query Spine Cache / Spine Query API → invoke IntegrateWise connectors for missing live systems → Loader + Normalizer → construct Active Context Bundle → Twin synthesis → return answer with evidence and completeness.
+**Entity or continuity.** classify scope → resolve canonical entity → obtain host-native live evidence where available → query Spine Cache / Spine Query API → invoke SpineWorkspace connectors for missing live systems → Loader + Normalizer → construct Active Context Bundle → Twin synthesis → return answer with evidence and completeness.
 
-**Missing host capability.** check Spine canonical data → check IntegrateWise live connector → use cached/historical data when policy permits → otherwise request connection.
+**Missing host capability.** check Spine canonical data → check SpineWorkspace live connector → use cached/historical data when policy permits → otherwise request connection.
 
 ## 17. Governed write flow
 
@@ -428,7 +428,7 @@ interface GovernedProposal {
 interface ExecutionReceipt {
   id: string;
   proposalId: string;
-  route: "host-native" | "integratewise-connector";
+  route: "host-native" | "spineworkspace-connector";
   provider: string;
   externalOperationId?: string;
   status: "succeeded" | "failed" | "partial" | "unknown";
@@ -439,7 +439,7 @@ interface ExecutionReceipt {
 }
 ```
 
-> A host confirmation prompt does not replace IntegrateWise policy evaluation. IntegrateWise approval and host confirmation may both be required.
+> A host confirmation prompt does not replace SpineWorkspace policy evaluation. SpineWorkspace approval and host confirmation may both be required.
 
 ## 18. MCP, HTTP and host-bridge contracts
 
@@ -485,7 +485,7 @@ interface HostAwareRuntimeConfig {
   tenantId: string;
   transports: { http: boolean; mcp: boolean; hostBridge: boolean };
   routing: {
-    defaultPreference: "host-first" | "integratewise-first" | "policy-decides";
+    defaultPreference: "host-first" | "spineworkspace-first" | "policy-decides";
     contextAwareSpineEnrichment: true;
     allowHostLocalReads: boolean;
     allowHistoricalFallback: boolean;
@@ -501,13 +501,13 @@ interface HostAwareRuntimeConfig {
 
 ## 21. Security and trust boundaries
 
-Every request MUST resolve tenant, workspace, user, role and host session · host credentials MUST remain in the host boundary · IntegrateWise connector credentials MUST remain in Integration Manager or the configured secret system · **no credential may be copied between host and IntegrateWise merely to unify routing** · evidence and canonical data MUST carry workspace and policy tags · Spine Cache MUST be policy-filtered before agent access · MCP tools MUST enforce tenant and user authorization independently of model instructions · external writes MUST be deny-by-default unless policy and deployment configuration allow them · cross-tenant entity resolution is prohibited · raw observations MUST follow configured retention and redaction policies · every proposal, approval, execution and reconciliation event MUST be auditable.
+Every request MUST resolve tenant, workspace, user, role and host session · host credentials MUST remain in the host boundary · SpineWorkspace connector credentials MUST remain in Integration Manager or the configured secret system · **no credential may be copied between host and SpineWorkspace merely to unify routing** · evidence and canonical data MUST carry workspace and policy tags · Spine Cache MUST be policy-filtered before agent access · MCP tools MUST enforce tenant and user authorization independently of model instructions · external writes MUST be deny-by-default unless policy and deployment configuration allow them · cross-tenant entity resolution is prohibited · raw observations MUST follow configured retention and redaction policies · every proposal, approval, execution and reconciliation event MUST be auditable.
 
 ## 22. Consistency and freshness
 
 Live host evidence is authoritative **only for the provider object it represents**. Spine remains canonical for cross-system identity, relationships, continuity and reconciled state. A live provider observation may supersede stale canonical fields after normalization and conflict resolution.
 
-Four timestamps MUST be distinguished: `observedAt` (when the source state existed) · `receivedAt` (when IntegrateWise received it) · `normalizedAt` (when canonical state was updated) · `reconciledAt` (when the operation was confirmed across boundaries).
+Four timestamps MUST be distinguished: `observedAt` (when the source state existed) · `receivedAt` (when SpineWorkspace received it) · `normalizedAt` (when canonical state was updated) · `reconciledAt` (when the operation was confirmed across boundaries).
 
 Stale data MAY be used for context but MUST be labeled. Writes with unknown execution status MUST enter reconciliation rather than being retried blindly.
 
@@ -518,7 +518,7 @@ Stale data MAY be used for context but MUST be labeled. Writes with unknown exec
 | Host capability declared but unavailable    | Fall back to Spine/IW connector or request connection                                  |
 | Host tool returns partial data              | Mark partial completeness; continue with Spine completion when relevant                |
 | Spine Cache unavailable                     | Query governed Spine API if permitted; otherwise degrade without claiming completeness |
-| IntegrateWise connector unavailable         | Use recent canonical data where permitted and disclose staleness                       |
+| SpineWorkspace connector unavailable         | Use recent canonical data where permitted and disclose staleness                       |
 | Entity resolution ambiguous                 | **Block material writes**; request disambiguation or route to review                   |
 | Approval expires                            | Do not execute; require a new decision                                                 |
 | Host execution succeeds but receipt missing | Mark status `unknown` and reconcile; **do not duplicate automatically**                |
@@ -534,17 +534,17 @@ Every plan and execution MUST carry a correlation ID spanning host adapter, Herm
 
 ## 25. Acceptance criteria
 
-**Host-aware routing.** A ChatGPT-hosted request uses a confirmed host Gmail capability when available and policy-approved · the same request obtains Salesforce context through IntegrateWise **without Salesforce being connected to ChatGPT** · the resolver does not call both host Gmail and IntegrateWise Gmail by default · missing host capabilities fall back deterministically.
+**Host-aware routing.** A ChatGPT-hosted request uses a confirmed host Gmail capability when available and policy-approved · the same request obtains Salesforce context through SpineWorkspace **without Salesforce being connected to ChatGPT** · the resolver does not call both host Gmail and SpineWorkspace Gmail by default · missing host capabilities fall back deterministically.
 
 **Spine enrichment.** Entity and continuity requests always produce an `ActiveContextBundle` · host-local requests bypass full enrichment only under the frozen rules · cross-system answers disclose missing systems and completeness · agents receive LLM-readable canonical projections rather than unrestricted raw payloads.
 
-**Governance.** Every material write creates a proposal · no material write executes before required approval · host-native and IntegrateWise-native writes produce the **same canonical receipt structure** · successful, failed, partial and unknown outcomes are all reconciled.
+**Governance.** Every material write creates a proposal · no material write executes before required approval · host-native and SpineWorkspace-native writes produce the **same canonical receipt structure** · successful, failed, partial and unknown outcomes are all reconciled.
 
 **Loader and Normalizer.** Host tool results ingest as `RawObservation` · provider payloads map to canonical records with provenance · duplicate observations are idempotently ignored or merged · conflicts are quarantined without destroying evidence · Spine Cache reflects normalized updates within the configured freshness target.
 
 **Deployment portability.** The same domain and application-service packages serve web and ChatGPT deployments · host adapters contain no duplicated policy or canonical schema · a deployment can switch between Cloudflare and Vercel without changing domain logic · external writes can be disabled by runtime configuration without rebuilding the UI.
 
-**Security.** No raw Fortress access exposed to a host · no host credential stored by IntegrateWise unless the user separately creates an IntegrateWise connection · tenant isolation tests pass · write paths fail closed when policy is unavailable.
+**Security.** No raw Fortress access exposed to a host · no host credential stored by SpineWorkspace unless the user separately creates an SpineWorkspace connection · tenant isolation tests pass · write paths fail closed when policy is unavailable.
 
 ## 26. Implementation sequence
 
@@ -560,12 +560,12 @@ Every plan and execution MUST carry a correlation ID spanning host adapter, Herm
 
 1. Context-aware enrichment is selected. Spine is mandatory for entity, continuity, cross-system, governance and write scopes; host-local reads may remain local under explicit rules.
 2. **Host-first is a preference, not an entitlement.** The host capability must be exposed and confirmed at runtime.
-3. ChatGPT orchestrates its own connected apps. IntegrateWise MCP does not assume direct access to unrelated ChatGPT app connections.
+3. ChatGPT orchestrates its own connected apps. SpineWorkspace MCP does not assume direct access to unrelated ChatGPT app connections.
 4. Spine completes missing context and capabilities.
 5. **Spine Cache is the default agent read surface.**
 6. Fortress Spine is never directly exposed.
 7. All material writes are Spine-governed.
-8. Execution may occur through host-native or IntegrateWise-native routes.
+8. Execution may occur through host-native or SpineWorkspace-native routes.
 9. Every execution is canonically reconciled.
 10. **Domain logic is built once; hosts are adapters.**
 11. Loader and Normalizer Path are mandatory for converting tool-specific observations into canonical, LLM-readable continuity.
@@ -573,6 +573,6 @@ Every plan and execution MUST carry a correlation ID spanning host adapter, Herm
 
 ## 28. Canonical architecture statement
 
-IntegrateWise deploys one canonical Workbench into multiple hosts. The active host contributes its authorized identity, tools and interaction model. IntegrateWise uses those host-native capabilities first when they are confirmed and policy-appropriate, then uses Spine and Integration Manager to supply missing systems, canonical relationships, history, memory and governance. ADK agents reason over policy-filtered Spine Cache context; Hermes coordinates host and IntegrateWise execution; Loader and Normalizer convert every material observation and outcome into canonical Spine state. All material writes are proposed, approved, executed through the selected route, receipted and reconciled.
+SpineWorkspace deploys one canonical Workbench into multiple hosts. The active host contributes its authorized identity, tools and interaction model. SpineWorkspace uses those host-native capabilities first when they are confirmed and policy-appropriate, then uses Spine and Integration Manager to supply missing systems, canonical relationships, history, memory and governance. ADK agents reason over policy-filtered Spine Cache context; Hermes coordinates host and SpineWorkspace execution; Loader and Normalizer convert every material observation and outcome into canonical Spine state. All material writes are proposed, approved, executed through the selected route, receipted and reconciled.
 
 > **One product, created once, deployed anywhere — host-aware at the edge, continuity-governed at the core.**

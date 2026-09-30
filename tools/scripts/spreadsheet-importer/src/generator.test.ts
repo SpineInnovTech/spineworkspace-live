@@ -7,11 +7,11 @@ import { banner, valueToTS } from "./generator.js";
 // TODO: restore the spec fixture under version control — it is the source of truth
 // for role/view/entity coverage. The file lives in the docs wiki at
 // docs/specifications/surfaces/role-workbench-package/
-// (IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx) but was never
+// (SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx) but was never
 // committed, so fresh checkouts fail these tests. Guarding until restored.
 const FIXTURE_PATH = resolve(
   __dirname,
-  "../../../docs/specifications/surfaces/role-workbench-package/IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx"
+  "../../../docs/specifications/surfaces/role-workbench-package/SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx"
 );
 const fixtureAvailable = existsSync(FIXTURE_PATH);
 

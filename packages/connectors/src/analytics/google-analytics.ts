@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 export interface GoogleAnalyticsConfig extends ConnectorConfig {
   accessToken?: string;

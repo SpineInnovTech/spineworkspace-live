@@ -426,7 +426,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "opportunity",
     entityKinds: ["opportunity", "deal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "PipelineKanban",
@@ -450,7 +450,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "deal",
     entityKinds: ["deal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "DealsView",
@@ -474,7 +474,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "contact",
     entityKinds: ["contact"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "ContactsView",
@@ -498,7 +498,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "activity",
     entityKinds: ["activity"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "ActivitiesView",
@@ -522,7 +522,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "sequence",
     entityKinds: ["sequence"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "SequencesView",
@@ -546,7 +546,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "pipeline_metric",
     entityKinds: ["pipeline_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/dashboard.tsx",
       sourceExport: "SalesOpsDashboard",
@@ -570,7 +570,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/views/accounts-view.tsx",
       sourceExport: "SalesopsAccountsView",
@@ -594,7 +594,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/views/clients-view.tsx",
       sourceExport: "ClientsView",
@@ -618,7 +618,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/views/client-detail-view.tsx",
       sourceExport: "ClientDetailView",
@@ -642,7 +642,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "sales_metric",
     entityKinds: ["sales_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/salesops/salesops-views.tsx",
       sourceExport: "SalesAnalyticsView",
@@ -729,7 +729,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "ticket",
     entityKinds: ["ticket"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/service-views.tsx",
       sourceExport: "ServiceTicketsView",
@@ -753,7 +753,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "support_metric",
     entityKinds: ["support_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/dashboard.tsx",
       sourceExport: "ServiceDashboard",
@@ -777,7 +777,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "customer",
     entityKinds: ["customer"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/customers-view.tsx",
       sourceExport: "CustomersView",
@@ -801,7 +801,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "article",
     entityKinds: ["article"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/knowledge-view.tsx",
       sourceExport: "KnowledgeView",
@@ -825,7 +825,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "sla_metric",
     entityKinds: ["sla_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/sla-dashboard-view.tsx",
       sourceExport: "ServiceSLADashboardView",
@@ -849,7 +849,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "csat_metric",
     entityKinds: ["csat_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/satisfaction-view.tsx",
       sourceExport: "SatisfactionView",
@@ -873,7 +873,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "support_metric",
     entityKinds: ["support_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/analytics-view.tsx",
       sourceExport: "ServiceAnalyticsView",
@@ -900,7 +900,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "marketing_metric",
     entityKinds: ["marketing_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/dashboard.tsx",
       sourceExport: "MarketingDashboard",
@@ -924,7 +924,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "campaign",
     entityKinds: ["campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingCampaignsView",
@@ -948,7 +948,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "lead",
     entityKinds: ["lead"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingLeadsView",
@@ -972,7 +972,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "form",
     entityKinds: ["form"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingFormsView",
@@ -996,7 +996,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "email_campaign",
     entityKinds: ["email_campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/email-view.tsx",
       sourceExport: "MarketingEmailView",
@@ -1020,7 +1020,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "content_asset",
     entityKinds: ["content_asset"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/content-view.tsx",
       sourceExport: "ContentLibraryView",
@@ -1044,7 +1044,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "social_metric",
     entityKinds: ["social_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingSocialView",
@@ -1068,7 +1068,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "web_metric",
     entityKinds: ["web_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/website-view.tsx",
       sourceExport: "WebsiteManagerView",
@@ -1092,7 +1092,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "attribution_metric",
     entityKinds: ["attribution_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/attribution-view.tsx",
       sourceExport: "AttributionView",
@@ -1116,7 +1116,7 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "marketing_metric",
     entityKinds: ["marketing_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingAnalyticsView",
@@ -1143,7 +1143,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "revenue_metric",
     entityKinds: ["revenue_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/dashboard.tsx",
       sourceExport: "FinanceDashboard",
@@ -1167,7 +1167,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "revenue_metric",
     entityKinds: ["revenue_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceRevenueView",
@@ -1191,7 +1191,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "expense",
     entityKinds: ["expense"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceExpensesView",
@@ -1215,7 +1215,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "invoice",
     entityKinds: ["invoice"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceInvoicesView",
@@ -1239,7 +1239,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "invoice",
     entityKinds: ["invoice"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/invoice-approvals-view.tsx",
       sourceExport: "InvoiceApprovalsView",
@@ -1263,7 +1263,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "budget",
     entityKinds: ["budget"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceBudgetView",
@@ -1287,7 +1287,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "forecast",
     entityKinds: ["forecast"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceForecastingView",
@@ -1311,7 +1311,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "financial_report",
     entityKinds: ["financial_report"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/finance-views.tsx",
       sourceExport: "FinanceReportsView",
@@ -1335,7 +1335,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "payroll",
     entityKinds: ["payroll"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/views/payroll-view.tsx",
       sourceExport: "FinancePayrollView",
@@ -1359,7 +1359,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "bank_account",
     entityKinds: ["bank_account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/views/banking-view.tsx",
       sourceExport: "FinanceBankingView",
@@ -1383,7 +1383,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "tax_record",
     entityKinds: ["tax_record"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/views/tax-view.tsx",
       sourceExport: "FinanceTaxView",
@@ -1407,7 +1407,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "compliance_record",
     entityKinds: ["compliance_record"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/finance/views/compliance-view.tsx",
       sourceExport: "FinanceComplianceView",
@@ -1479,7 +1479,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "engineering_metric",
     entityKinds: ["engineering_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/dashboard.tsx",
       sourceExport: "ProductDashboard",
@@ -1509,7 +1509,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "feature",
     entityKinds: ["feature"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductRoadmapView",
@@ -1533,7 +1533,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "feature",
     entityKinds: ["feature"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductFeaturesView",
@@ -1560,7 +1560,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "sprint",
     entityKinds: ["sprint"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductSprintsView",
@@ -1584,7 +1584,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "deployment",
     entityKinds: ["deployment"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/releases-view.tsx",
       sourceExport: "ReleasesView",
@@ -1614,7 +1614,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     viewEntity: "code_review",
     entityKinds: ["code_review"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/views/code-reviews-view.tsx",
       sourceExport: "ProductEngineeringCodeReviewsView",
@@ -1692,7 +1692,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "deal",
     entityKinds: ["deal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/dashboard.tsx",
       sourceExport: "RevOpsDashboard",
@@ -1716,7 +1716,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "deal",
     entityKinds: ["deal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/revops-views.tsx",
       sourceExport: "PipelineView",
@@ -1740,7 +1740,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "forecast",
     entityKinds: ["forecast"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/revops-views.tsx",
       sourceExport: "ForecastView",
@@ -1764,7 +1764,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "quota",
     entityKinds: ["quota"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/revops-views.tsx",
       sourceExport: "QuotaView",
@@ -1788,7 +1788,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "deal",
     entityKinds: ["deal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/dashboard.tsx",
       sourceExport: "RevOpsDashboard",
@@ -1812,7 +1812,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "territory",
     entityKinds: ["territory"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/views/territories-view.tsx",
       sourceExport: "RevopsTerritoriesView",
@@ -1836,7 +1836,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "revops_metric",
     entityKinds: ["revops_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/revops/revops-views.tsx",
       sourceExport: "MetricsView",
@@ -1993,7 +1993,7 @@ export const CONTENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "content_metric",
     entityKinds: ["content_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/dashboard-view.tsx",
       sourceExport: "MarketingDashboardView",
@@ -2017,7 +2017,7 @@ export const CONTENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "article",
     entityKinds: ["article"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/content-view.tsx",
       sourceExport: "ContentLibraryView",
@@ -2101,7 +2101,7 @@ export const PERSONAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "personal_metric",
     entityKinds: ["personal_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/personal/dashboard.tsx",
       sourceExport: "PersonalDashboard",
@@ -2125,7 +2125,7 @@ export const PERSONAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "task",
     entityKinds: ["task"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/tasks-view.tsx",
       sourceExport: "TasksView",
@@ -2185,7 +2185,7 @@ export const HUMANRESOURCES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding
     viewEntity: "hr_metric",
     entityKinds: ["hr_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
       sourceExport: "HumanResourcesView",
@@ -2209,7 +2209,7 @@ export const HUMANRESOURCES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding
     viewEntity: "employee",
     entityKinds: ["employee"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
       sourceExport: "HumanResourcesView",
@@ -2233,7 +2233,7 @@ export const HUMANRESOURCES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding
     viewEntity: "position",
     entityKinds: ["position"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
       sourceExport: "HumanResourcesView",
@@ -2291,7 +2291,7 @@ export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "contract",
     entityKinds: ["contract"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
       sourceExport: "LegalComplianceView",
@@ -2315,7 +2315,7 @@ export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "contract",
     entityKinds: ["contract"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
       sourceExport: "LegalComplianceView",
@@ -2339,7 +2339,7 @@ export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "compliance",
     entityKinds: ["compliance"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
       sourceExport: "LegalComplianceView",
@@ -2363,7 +2363,7 @@ export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "regulation",
     entityKinds: ["regulation"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
       sourceExport: "LegalComplianceView",
@@ -2425,7 +2425,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "feature",
     entityKinds: ["feature"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductFeaturesView",
@@ -2449,7 +2449,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "feature",
     entityKinds: ["feature"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductRoadmapView",
@@ -2473,7 +2473,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "feature",
     entityKinds: ["feature"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductFeaturesView",
@@ -2497,7 +2497,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "release",
     entityKinds: ["release"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductReleasesView",
@@ -2521,7 +2521,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "feedback",
     entityKinds: ["feedback"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/product-engineering/product-views.tsx",
       sourceExport: "ProductFeedbackView",
@@ -2577,7 +2577,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "project",
     entityKinds: ["project"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
       sourceExport: "OperationsCenterView",
@@ -2601,7 +2601,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "project",
     entityKinds: ["project"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
       sourceExport: "OperationsCenterView",
@@ -2625,7 +2625,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "sla",
     entityKinds: ["sla"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/sla-dashboard-view.tsx",
       sourceExport: "ServiceSLADashboardView",
@@ -2649,7 +2649,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "resource",
     entityKinds: ["resource"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
       sourceExport: "OperationsCenterView",
@@ -2673,7 +2673,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "schedule",
     entityKinds: ["schedule"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/calendar-view.tsx",
       sourceExport: "CalendarView",
@@ -2790,7 +2790,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "campaign_metric",
     entityKinds: ["campaign_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingAnalyticsView",
@@ -2814,7 +2814,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "campaign",
     entityKinds: ["campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingCampaignsView",
@@ -2838,7 +2838,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "campaign",
     entityKinds: ["campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingCampaignsView",
@@ -2862,7 +2862,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "content_asset",
     entityKinds: ["content_asset"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/content-view.tsx",
       sourceExport: "ContentLibraryView",
@@ -2886,7 +2886,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "email_campaign",
     entityKinds: ["email_campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingEmailView",
@@ -2910,7 +2910,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "social_metric",
     entityKinds: ["social_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingSocialView",
@@ -2934,7 +2934,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "form",
     entityKinds: ["form"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingFormsView",
@@ -2958,7 +2958,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "attribution_metric",
     entityKinds: ["attribution_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/attribution-view.tsx",
       sourceExport: "AttributionView",
@@ -2982,7 +2982,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     viewEntity: "campaign_metric",
     entityKinds: ["campaign_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingAnalyticsView",
@@ -3055,7 +3055,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "knowledge_metric",
     entityKinds: ["knowledge_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
       sourceExport: "KnowledgeManagementView",
@@ -3085,7 +3085,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "article",
     entityKinds: ["article"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
       sourceExport: "KnowledgeManagementView",
@@ -3112,7 +3112,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "article",
     entityKinds: ["article"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
       sourceExport: "KnowledgeManagementView",
@@ -3142,7 +3142,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "document",
     entityKinds: ["document"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/documents-view.tsx",
       sourceExport: "DocumentsView",
@@ -3172,7 +3172,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "policy",
     entityKinds: ["policy"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
       sourceExport: "LegalComplianceView",
@@ -3202,7 +3202,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     viewEntity: "procedure",
     entityKinds: ["procedure"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
       sourceExport: "KnowledgeManagementView",
@@ -3287,7 +3287,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
     viewEntity: "bi_metric",
     entityKinds: ["bi_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
       sourceExport: "BusinessIntelligenceView",
@@ -3317,7 +3317,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
     viewEntity: "data_source",
     entityKinds: ["data_source"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
       sourceExport: "BusinessIntelligenceView",
@@ -3347,7 +3347,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
     viewEntity: "kpi",
     entityKinds: ["kpi"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/metrics-view.tsx",
       sourceExport: "MetricsView",
@@ -3377,7 +3377,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
     viewEntity: "analytics_metric",
     entityKinds: ["analytics_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
       sourceExport: "BusinessIntelligenceView",
@@ -3462,7 +3462,7 @@ export const BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS: readonly BusinessInt
   }));
 
 const OPS_DONOR = {
-  repository: "integratewise/iw-spine-network-mcp",
+  repository: "spineworkspace/iw-spine-network-mcp",
   commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
 } as const;
 
@@ -3697,7 +3697,7 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "content_asset",
     entityKinds: ["content_asset"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/content-view.tsx",
       sourceExport: "ContentLibraryView",
@@ -3721,7 +3721,7 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "asset",
     entityKinds: ["asset"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/views/content-view.tsx",
       sourceExport: "ContentLibraryView",
@@ -3745,7 +3745,7 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     viewEntity: "campaign",
     entityKinds: ["campaign"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/marketing/marketing-views.tsx",
       sourceExport: "MarketingCampaignsView",
@@ -3849,7 +3849,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "strategic_objective",
     entityKinds: ["strategic_objective"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
       sourceExport: "StrategicHubView",
@@ -3873,7 +3873,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "strategic_objective",
     entityKinds: ["strategic_objective"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/strategy-leadership-view.tsx",
       sourceExport: "StrategyLeadershipView",
@@ -3897,7 +3897,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "strategic_objective",
     entityKinds: ["strategic_objective"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
       sourceExport: "StrategicHubView",
@@ -3924,7 +3924,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "ops_metric",
     entityKinds: ["ops_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/metrics-view.tsx",
       sourceExport: "MetricsView",
@@ -3948,7 +3948,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     viewEntity: "kpi",
     entityKinds: ["kpi"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
       sourceExport: "StrategicHubView",
@@ -4104,7 +4104,7 @@ export const BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "project",
     entityKinds: ["project"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/bizops/views/founder-ops-view.tsx",
       sourceExport: "FounderOpsView",
@@ -4240,7 +4240,7 @@ export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRun
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/dashboard.tsx",
       sourceExport: "AccountSuccessDashboard",
@@ -4264,7 +4264,7 @@ export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRun
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/accounts-view.tsx",
       sourceExport: "AccountsView",
@@ -4288,7 +4288,7 @@ export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRun
     viewEntity: "task",
     entityKinds: ["task"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/tasks-view.tsx",
       sourceExport: "TasksView",
@@ -4370,7 +4370,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/at-risk-view.tsx",
       sourceExport: "CSAtRiskView",
@@ -4394,7 +4394,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "renewal",
     entityKinds: ["renewal"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/renewals-view.tsx",
       sourceExport: "RenewalsView",
@@ -4418,7 +4418,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "health_score",
     entityKinds: ["health_score"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/account-health-view.tsx",
       sourceExport: "AccountHealthView",
@@ -4446,7 +4446,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "success_plan",
     entityKinds: ["success_plan"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/success-plans-view.tsx",
       sourceExport: "SuccessPlansView",
@@ -4470,7 +4470,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "risk",
     entityKinds: ["risk"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/risk-register-view.tsx",
       sourceExport: "RiskRegisterView",
@@ -4494,7 +4494,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "engagement",
     entityKinds: ["engagement"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/engagement-log-view.tsx",
       sourceExport: "EngagementLogView",
@@ -4518,7 +4518,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "meeting",
     entityKinds: ["meeting"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/meetings-view.tsx",
       sourceExport: "MeetingsView",
@@ -4542,7 +4542,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "event",
     entityKinds: ["event"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/csm-calendar.tsx",
       sourceExport: "CSMCalendarView",
@@ -4588,7 +4588,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
       ],
     },
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/cs-today-view.tsx",
       sourceExport: "CSTodayView",
@@ -4616,7 +4616,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "contact",
     entityKinds: ["contact"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/contacts-view.tsx",
       sourceExport: "ContactsView",
@@ -4640,7 +4640,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "task",
     entityKinds: ["task"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/tasks-view.tsx",
       sourceExport: "TasksView",
@@ -4664,7 +4664,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "initiative",
     entityKinds: ["initiative"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/initiatives-view.tsx",
       sourceExport: "InitiativesView",
@@ -4688,7 +4688,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "objective",
     entityKinds: ["objective"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/strategic-objectives-view.tsx",
       sourceExport: "StrategicObjectivesView",
@@ -4712,7 +4712,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "outcome",
     entityKinds: ["outcome"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/stakeholder-outcomes-view.tsx",
       sourceExport: "StakeholderOutcomesView",
@@ -4736,7 +4736,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "risk",
     entityKinds: ["risk"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/risk-matrix-view.tsx",
       sourceExport: "RiskMatrixView",
@@ -4760,7 +4760,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "insight",
     entityKinds: ["insight"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/insights-view.tsx",
       sourceExport: "InsightsView",
@@ -4784,7 +4784,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/dashboard.tsx",
       sourceExport: "AccountSuccessDashboard",
@@ -4808,7 +4808,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/accounts-view.tsx",
       sourceExport: "AccountsView",
@@ -4832,7 +4832,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/account-master-view.tsx",
       sourceExport: "AccountMasterView",
@@ -4856,7 +4856,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "project",
     entityKinds: ["project"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/projects-view.tsx",
       sourceExport: "ProjectsView",
@@ -4880,7 +4880,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "document",
     entityKinds: ["document"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/documents-view.tsx",
       sourceExport: "DocumentsView",
@@ -4904,7 +4904,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "team_member",
     entityKinds: ["team_member"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/account-team-view.tsx",
       sourceExport: "AccountTeamView",
@@ -4928,7 +4928,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "team_member",
     entityKinds: ["team_member"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/people-team-view.tsx",
       sourceExport: "PeopleTeamView",
@@ -4956,7 +4956,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
       allowedKinds: ["account", "risk", "insight", "team_member"],
     },
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/intelligence-center.tsx",
       sourceExport: "IntelligenceCenter",
@@ -4980,7 +4980,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/business-context-view.tsx",
       sourceExport: "BusinessContextView",
@@ -5008,7 +5008,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
       allowedKinds: ["account", "objective", "initiative", "outcome"],
     },
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/strategic-account-success.tsx",
       sourceExport: "StrategicAccountSuccess",
@@ -5032,7 +5032,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "growth_metric",
     entityKinds: ["growth_metric"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/company-growth-view.tsx",
       sourceExport: "CompanyGrowthView",
@@ -5056,7 +5056,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "value_stream",
     entityKinds: ["value_stream"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/value-streams-view.tsx",
       sourceExport: "ValueStreamsView",
@@ -5080,7 +5080,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/cs-accounts-view.tsx",
       sourceExport: "CSAccountsView",
@@ -5104,7 +5104,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "account",
     entityKinds: ["account"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/cs-account-detail-view.tsx",
       sourceExport: "CSAccountDetailView",
@@ -5128,7 +5128,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "contact",
     entityKinds: ["contact"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/cs-contacts-view.tsx",
       sourceExport: "CSContactsView",
@@ -5152,7 +5152,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "meeting",
     entityKinds: ["meeting"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/cs-meetings-view.tsx",
       sourceExport: "CSMeetingsView",
@@ -5176,7 +5176,7 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewEntity: "task",
     entityKinds: ["task"],
     donor: {
-      repository: "integratewise/iw-spine-network-mcp",
+      repository: "spineworkspace/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/account-success/views/task-manager-view.tsx",
       sourceExport: "TaskManagerView",

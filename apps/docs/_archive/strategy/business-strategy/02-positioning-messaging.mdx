@@ -7,7 +7,7 @@ visibility: org
 
 # Positioning (canonical statement)
 
-For teams whose work is scattered across dozens of disconnected tools — and whose AI experiments quietly failed — IntegrateWise is the workspace for human and AI collaborative work. Every person works alongside a governed Twin on a shared workbench, over operational truth the organization owns. Unlike copilots bolted onto single apps, automation tools that move data without understanding it, or assistants that forget everything, IntegrateWise gives humans and AI one place to do the work together — with memory that persists, actions that require approval, and truth that never belongs to the AI.
+For teams whose work is scattered across dozens of disconnected tools — and whose AI experiments quietly failed — SpineWorkspace is the workspace for human and AI collaborative work. Every person works alongside a governed Twin on a shared workbench, over operational truth the organization owns. Unlike copilots bolted onto single apps, automation tools that move data without understanding it, or assistants that forget everything, SpineWorkspace gives humans and AI one place to do the work together — with memory that persists, actions that require approval, and truth that never belongs to the AI.
 
 **The two forks nobody else takes** (every competitive conversation resolves here): owned truth above the silo · mandatory approval on memory and action. Silo vendors can't sell truth-above-the-silo; engagement- and autonomy-economics vendors can't gate themselves.
 

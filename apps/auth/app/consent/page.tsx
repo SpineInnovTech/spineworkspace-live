@@ -1,4 +1,4 @@
-import { Badge } from "@integratewise/one-access-ui";
+import { Badge } from "@spineworkspace/one-access-ui";
 import { SubPage, DataTable } from "../../components/subpage";
 import { CONSENTS } from "../../lib/fixtures";
 

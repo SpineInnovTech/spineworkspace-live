@@ -14,7 +14,7 @@ import { User, Mail, Calendar, Star, Sparkles, Save } from "lucide-react"
 export function ProfileView() {
   const [activeTab, setActiveTab] = useState("personal")
   const [name, setName] = useState("Demo User")
-  const [email, setEmail] = useState("demo@integratewise.online")
+  const [email, setEmail] = useState("demo@spineworkspace.online")
   const [dob, setDob] = useState("1990-01-15")
 
   // Numerology calculations (simplified)

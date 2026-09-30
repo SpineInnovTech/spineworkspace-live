@@ -6,7 +6,7 @@
  * this adapter. The three tools exposed here are internal runtime tools used
  * by Hermes / the capability execution path only.
  *
- * Canonical law: IW-Spine-Network MCP exposes IntegrateWise semantics.
+ * Canonical law: IW-Spine-Network MCP exposes SpineWorkspace semantics.
  * Capability Fabric resolves bounded action. Governance authorizes
  * consequence. Hermes coordinates. Descope MCP resolves outbound
  * authorization and executes the activated provider route.

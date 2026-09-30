@@ -18,7 +18,7 @@
 The frontend should call only one base URL:
 
 ```env
-NEXT_PUBLIC_IW_API_URL=https://api.integratewise.ai
+NEXT_PUBLIC_IW_API_URL=https://api.spineworkspace.ai
 ```
 
 All browser requests should flow through:
@@ -838,7 +838,7 @@ To make the current Customer Zero frontend real, the immediate minimum is:
 
 **Partially aligned — the frontend contract is mostly post-onboarding, not the complete marketplace onboarding contract.**
 
-The proposed Platform APIs correctly support the Workbench **after** a marketplace installation has been bound to an IntegrateWise workspace:
+The proposed Platform APIs correctly support the Workbench **after** a marketplace installation has been bound to an SpineWorkspace workspace:
 
 - Workspace discovery
 - Connector catalog
@@ -857,8 +857,8 @@ But marketplace onboarding needs an additional layer before `/api/v1/workspace/d
 ```
 Marketplace installation initiated
 → Validate marketplace installation context
-→ Authenticate or create IntegrateWise user
-→ Select or create IntegrateWise workspace
+→ Authenticate or create SpineWorkspace user
+→ Select or create SpineWorkspace workspace
 → Resolve tenant and Spine Network
 → Review scopes and requested access
 → Reuse existing provider connection when permitted
@@ -883,7 +883,7 @@ This owns the channel-specific onboarding process.
 ```
 Vercel / ChatGPT / GitHub / Notion / Coda
 → marketplace installation API
-→ IntegrateWise identity and workspace selection
+→ SpineWorkspace identity and workspace selection
 → tenant-bound installation
 ```
 
@@ -892,7 +892,7 @@ Vercel / ChatGPT / GitHub / Notion / Coda
 This is the contract already described:
 
 ```
-IntegrateWise Workbench
+SpineWorkspace Workbench
 → workspace discovery
 → projections
 → connectors
@@ -980,7 +980,7 @@ A connector answers:
 
 A marketplace installation answers:
 
-> "Which external Vercel installation is bound to which IntegrateWise tenant, workspace, Spine Network, connector, permissions, and lifecycle?"
+> "Which external Vercel installation is bound to which SpineWorkspace tenant, workspace, Spine Network, connector, permissions, and lifecycle?"
 
 ---
 
@@ -1006,7 +1006,7 @@ POST /api/v1/marketplace/installations/start
 {
   "installationAttemptId": "mai_123",
   "nextStep": "identity_required",
-  "continueUrl": "https://app.integratewise.ai/marketplace/onboarding/mai_123",
+  "continueUrl": "https://app.spineworkspace.ai/marketplace/onboarding/mai_123",
   "expiresAt": "2026-07-29T08:00:00Z"
 }
 ```
@@ -1099,7 +1099,7 @@ POST /api/v1/marketplace/installations/mai_123/activate
     "status": "running",
     "stage": "loading"
   },
-  "redirectUrl": "https://app.integratewise.ai/workbench"
+  "redirectUrl": "https://app.spineworkspace.ai/workbench"
 }
 ```
 

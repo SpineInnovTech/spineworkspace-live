@@ -9,7 +9,7 @@ import {
   signContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
   type ContextScope,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 
 export interface OneAccessContext {
   tenantId: string;

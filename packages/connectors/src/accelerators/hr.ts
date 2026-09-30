@@ -1,4 +1,4 @@
-import { BaseAccelerator } from "@integratewise/connector-contracts";
+import { BaseAccelerator } from "@spineworkspace/connector-contracts";
 
 export class HRAccelerator extends BaseAccelerator {
   async analyzeWorkforce(employees: any[]): Promise<any> {

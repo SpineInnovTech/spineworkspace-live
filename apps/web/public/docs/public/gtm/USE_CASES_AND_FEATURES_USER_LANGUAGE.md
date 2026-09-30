@@ -1,4 +1,4 @@
-# IntegrateWise — Features in User Language
+# SpineWorkspace — Features in User Language
 
 > Nobody buys "governed AI" or "8-stage pipeline."
 > People buy solutions to problems they feel every day.
@@ -12,7 +12,7 @@
 
 Every founder, operator, and account manager starts their day the same way: open Salesforce, check Slack, look at Stripe, scan Jira, read emails, update the spreadsheet. By the time they have context, an hour is gone.
 
-**What IntegrateWise does:** Connect your tools once. See everything in one screen. Accounts, revenue, tasks, calendar, documents, messages — all assembled automatically. No copy-pasting. No tab-switching. Your morning briefing is ready before you are.
+**What SpineWorkspace does:** Connect your tools once. See everything in one screen. Accounts, revenue, tasks, calendar, documents, messages — all assembled automatically. No copy-pasting. No tab-switching. Your morning briefing is ready before you are.
 
 **Use cases:**
 
@@ -27,7 +27,7 @@ Every founder, operator, and account manager starts their day the same way: open
 
 The data was there — in the CRM, in the support tool, in the billing system. But nobody connected the dots. By the time someone noticed, the customer was already gone.
 
-**What IntegrateWise does:** The system watches your connected tools continuously. When something needs your attention — a customer going quiet, a renewal approaching, a payment overdue, usage dropping — it tells you. With evidence. Before it becomes a crisis.
+**What SpineWorkspace does:** The system watches your connected tools continuously. When something needs your attention — a customer going quiet, a renewal approaching, a payment overdue, usage dropping — it tells you. With evidence. Before it becomes a crisis.
 
 **Use cases:**
 
@@ -42,7 +42,7 @@ The data was there — in the CRM, in the support tool, in the billing system. B
 
 You've used ChatGPT or Copilot. It sounds confident. But half the time it's wrong. It invents data, forgets what you told it, and gives different answers to the same question. You can't run a business on guesses.
 
-**What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. As multi-AI support rolls out, any AI you use — Claude, GPT, Gemini — will read from the same verified knowledge. No hallucinations. No guesses.
+**What SpineWorkspace does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. As multi-AI support rolls out, any AI you use — Claude, GPT, Gemini — will read from the same verified knowledge. No hallucinations. No guesses.
 
 **Use cases:**
 
@@ -57,7 +57,7 @@ You've used ChatGPT or Copilot. It sounds confident. But half the time it's wron
 
 One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has its own memory. None of them share context. Your team's knowledge is scattered across AI conversations that nobody else can see.
 
-**What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in an AI conversation, it gets verified and added to the shared knowledge. Now every team member has the same context. As multi-AI integration rolls out, any AI tool will read from this same verified base. Knowledge compounds over time instead of getting lost in chat histories.
+**What SpineWorkspace does:** One shared knowledge base that every AI reads from. When someone discovers something important in an AI conversation, it gets verified and added to the shared knowledge. Now every team member has the same context. As multi-AI integration rolls out, any AI tool will read from this same verified base. Knowledge compounds over time instead of getting lost in chat histories.
 
 **Use cases:**
 
@@ -73,7 +73,7 @@ One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has i
 
 _Technical: 70+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
 
-You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
+You connect Salesforce, Slack, Stripe, Jira — whatever you use. SpineWorkspace pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
 
 ---
 
@@ -104,7 +104,7 @@ Every alert comes with evidence. Not a guess. Not a rule you configured. The sys
 
 _Technical: TruthLayer, Triage Bot, approval-gated memory, Flow C_
 
-Most AI tools that save memory do it automatically — without asking if it's right. They guess, infer, and sometimes invent. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
+Most AI tools that save memory do it automatically — without asking if it's right. They guess, infer, and sometimes invent. SpineWorkspace is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
 
 This means:
 
@@ -119,7 +119,7 @@ This means:
 
 _Technical: Knowledge Memory, consolidated_memories, growing context_
 
-Every day, as you use IntegrateWise, your verified knowledge grows. New customer interactions, new decisions, new insights — all accumulating. The AI doesn't need retraining. It reads from your growing knowledge base. After a month, it knows your business better than any new hire. After a year, it's your institutional memory.
+Every day, as you use SpineWorkspace, your verified knowledge grows. New customer interactions, new decisions, new insights — all accumulating. The AI doesn't need retraining. It reads from your growing knowledge base. After a month, it knows your business better than any new hire. After a year, it's your institutional memory.
 
 This is why it's called a Knowledge Workspace. The workspace itself becomes more intelligent over time.
 
@@ -139,7 +139,7 @@ When an action executes (like creating a task or sending a reminder), the result
 
 _Technical: Identity Resolution, S7.5, HITL merge_
 
-"Acme Corp" in Salesforce, "Acme Corporation" in Zendesk, "acme.com" in Stripe — same company, three records. IntegrateWise detects these automatically. It shows you the potential matches side by side with a confidence score. You decide: merge them, keep them separate, or come back later. No auto-merging. No surprises.
+"Acme Corp" in Salesforce, "Acme Corporation" in Zendesk, "acme.com" in Stripe — same company, three records. SpineWorkspace detects these automatically. It shows you the potential matches side by side with a confidence score. You decide: merge them, keep them separate, or come back later. No auto-merging. No surprises.
 
 ---
 
@@ -175,7 +175,7 @@ Stories are organized by the 3 doors. No product names exposed — sales attache
 
 **The Founder Who Stopped Tab-Switching**
 
-"I used to open Stripe, then HubSpot, then Slack, then Jira, then Google Sheets — every single morning. By the time I had context on my business, an hour was gone. Now I open IntegrateWise and everything is there. Revenue, pipeline, tasks, messages, client health. One screen. The AI even tells me what needs my attention first."
+"I used to open Stripe, then HubSpot, then Slack, then Jira, then Google Sheets — every single morning. By the time I had context on my business, an hour was gone. Now I open SpineWorkspace and everything is there. Revenue, pipeline, tasks, messages, client health. One screen. The AI even tells me what needs my attention first."
 
 _Tools connected: Stripe, HubSpot, Slack, Jira, Google Workspace_
 
@@ -191,7 +191,7 @@ _Tools connected: WhatsApp Business, Razorpay, Google Sheets, Shiprocket_
 
 **The CA Who Never Missed a Filing**
 
-"I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now IntegrateWise pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
+"I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now SpineWorkspace pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
 
 _Tools connected: Tally, Google Sheets, WhatsApp Business, Google Calendar_
 
@@ -201,7 +201,7 @@ _Tools connected: Tally, Google Sheets, WhatsApp Business, Google Calendar_
 
 **The CSM Who Caught Churn Before It Happened**
 
-"We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
+"We had a $125K account that looked healthy on paper. But SpineWorkspace connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without SpineWorkspace, we would have found out at renewal time — too late."
 
 _Tools connected: Salesforce, Zendesk, Amplitude, Slack_
 
@@ -209,7 +209,7 @@ _Tools connected: Salesforce, Zendesk, Amplitude, Slack_
 
 **The Team That Stopped Losing AI Knowledge**
 
-"Our team uses Claude, ChatGPT, and Gemini — different people prefer different tools. The problem was, insights from one AI conversation were invisible to everyone else. Someone would discover something important about a client in ChatGPT, and nobody else knew. Now, when anyone discovers something valuable, it goes through IntegrateWise's verification. Once approved, every AI and every team member has the same context. We stopped losing knowledge."
+"Our team uses Claude, ChatGPT, and Gemini — different people prefer different tools. The problem was, insights from one AI conversation were invisible to everyone else. Someone would discover something important about a client in ChatGPT, and nobody else knew. Now, when anyone discovers something valuable, it goes through SpineWorkspace's verification. Once approved, every AI and every team member has the same context. We stopped losing knowledge."
 
 _Tools connected: Salesforce, Slack, Google Workspace_
 
@@ -286,4 +286,4 @@ _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 
 ---
 
-_This is how we talk about IntegrateWise. Not in architecture language. In the language of the person whose morning we're about to fix._
+_This is how we talk about SpineWorkspace. Not in architecture language. In the language of the person whose morning we're about to fix._

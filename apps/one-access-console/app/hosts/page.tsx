@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button } from "@integratewise/one-access-ui";
+import { Badge, Button } from "@spineworkspace/one-access-ui";
 import { ConnectorSubpage } from "../../components/subpage";
 import { HOST_PROJECTIONS, APP_URLS } from "../../lib/fixtures";
 import { ExternalLink, Network, Shield } from "lucide-react";
@@ -9,7 +9,7 @@ import { ExternalLink, Network, Shield } from "lucide-react";
 const HOST_ICONS: Record<string, string> = {
   chatgpt: "C",
   claude: "A",
-  "integratewise-web": "W",
+  "spineworkspace-web": "W",
   "agent-runtime": "R",
   "mcp-client": "M",
 };

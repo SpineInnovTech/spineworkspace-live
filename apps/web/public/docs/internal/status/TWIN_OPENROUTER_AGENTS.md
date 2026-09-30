@@ -61,7 +61,7 @@ if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": "https://spineworkspace.com",
-      "X-Title": "IntegrateWise Twin Orchestrator",
+      "X-Title": "SpineWorkspace Twin Orchestrator",
     },
     body: JSON.stringify({
       model: "openrouter/auto",
@@ -196,7 +196,7 @@ OpenRouter automatically:
 ### Step 1: Deploy Intelligence Worker
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --config services/intelligence/wrangler.toml --env=""
 ```
@@ -405,7 +405,7 @@ OpenRouter agents support tool calling:
       "type": "function",
       "function": {
         "name": "query_spine",
-        "description": "Query IntegrateWise Spine for entity data",
+        "description": "Query SpineWorkspace Spine for entity data",
         "parameters": { ... }
       }
     }

@@ -16,9 +16,9 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@integratewise/contracts": ["../../packages/contracts/src"],
-      "@integratewise/spine-schema": ["../../packages/spine-schema/src"],
-      "@integratewise/kernel": ["../../packages/kernel/src"]
+      "@spineworkspace/contracts": ["../../packages/contracts/src"],
+      "@spineworkspace/spine-schema": ["../../packages/spine-schema/src"],
+      "@spineworkspace/kernel": ["../../packages/kernel/src"]
     },
     "allowJs": true,
     "incremental": true,

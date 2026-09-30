@@ -1,4 +1,4 @@
-# IntegrateWise — Round-Executable Action Sequence
+# SpineWorkspace — Round-Executable Action Sequence
 
 **Start state:** commit `495a0295` on `main`, clean working tree  
 **Canonical distribution:** IW-Spine-Network MCP only; no separate plugin package  
@@ -36,7 +36,7 @@
 
 ### Actions
 
-1. **P0 #8–9** Inventory current DNS and auth domain state. Produce an explicit remediation checklist for `gateway`, `api`, `marketplace`, `workbench`, `status`, and `auth.integratewise.ai`. Do not guess—state exact Cloudflare/Clerk actions required.
+1. **P0 #8–9** Inventory current DNS and auth domain state. Produce an explicit remediation checklist for `gateway`, `api`, `marketplace`, `workbench`, `status`, and `auth.spineworkspace.ai`. Do not guess—state exact Cloudflare/Clerk actions required.
 2. **P0 #10** Implement the single shared auth node in code/config: Clerk identity + OAuth + tenant/workspace resolution + marketplace installation identity. Wire Gateway and MCP connector service through it.
 3. **P0 #11** Add an environment/tenancy manifest/checklist that proves Dev Internal / Customer Zero / Customer Production isolation.
 4. **P0 #12** Review Neon migration 035 for correctness against live schema; add a verification query or test that proves table/column presence.

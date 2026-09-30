@@ -1,7 +1,7 @@
 /**
  * Merged Corpus Extraction — Extract learnings from 1,440+ sessions
  *
- * Processes the merged session files from IntegrateWise Memory vault:
+ * Processes the merged session files from SpineWorkspace Memory vault:
  * - merged-session-output.txt (Hermes sessions, <session_> markers)
  * - merged_files (3).txt (ChatGPT exports, <filename.md> markers)
  * - merged_files (4).txt (mixed format)
@@ -15,7 +15,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-const MEMORY_ROOT = "/Users/nirmal/Github/IntegrateWise - Memory";
+const MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory";
 const OUTPUT_DIR = "/Users/nirmal/.iw-memory/memory/org";
 
 const MERGED_FILES = [

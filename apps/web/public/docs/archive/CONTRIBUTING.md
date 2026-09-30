@@ -119,8 +119,8 @@ export function processEntity(entity: Entity): Result {
 ### 1. Set Up
 
 ```bash
-git clone https://github.com/NirmalPrinceJ/integratewise-live
-cd integratewise-live
+git clone https://github.com/NirmalPrinceJ/spineworkspace-live
+cd spineworkspace-live
 pnpm install
 ```
 
@@ -214,7 +214,7 @@ export async function executeAction(
 
 ```typescript
 // Services should use spine client
-import { spine } from "@integratewise/spine-client";
+import { spine } from "@spineworkspace/spine-client";
 
 const entities = await spine.query(tenantId, {
   entity_type: "lead",

@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
+import { MappingActivationStore, type MappingVersion } from "@spineworkspace/spine-schema";
 import { MappingResolver } from "../canonical/mapping-resolver";
 import { CanonicalSpineWriter } from "../canonical/canonical-writer";
 import {

@@ -1,4 +1,4 @@
-# IntegrateWise — End-to-End Architecture: Canonical Companion
+# SpineWorkspace — End-to-End Architecture: Canonical Companion
 
 > **Status:** FROZEN — explanatory companion, derived, not authority
 > **Version:** 1.0 (frozen 2026-09-03, after two review rounds)
@@ -396,9 +396,9 @@ A capability entry names its execution path, authority requirement, risk, approv
 ```text
 EXTERNAL AI (ChatGPT, Claude, IDE, external agents)
         ▼
-  IW SPINE NETWORK MCP          ← external access boundary INTO IntegrateWise
+  IW SPINE NETWORK MCP          ← external access boundary INTO SpineWorkspace
         ▼                     (MCP Connector owns client-facing access;
-   INTEGRATEWISE                 exposes governed context, projection,
+   SPINEWORKSPACE                 exposes governed context, projection,
         ▼                       knowledge, memory, proposals, capability
    MCP POOL                     discovery, governed execution)
         ▼
@@ -410,8 +410,8 @@ EXTERNAL AI (ChatGPT, Claude, IDE, external agents)
 Terminology, frozen:
 
 - **MCP** — a protocol. Not the work model, not the product.
-- **IW Spine Network MCP** — the hosted remote boundary through which external AI enters IntegrateWise.
-- **MCP Pool** — a managed capability space/registry and routing mechanism for **approved** MCP capabilities, used by IntegrateWise to reach outward. It is **not** the Spine, not the business-context store, and must not become the default Workbench data plane.
+- **IW Spine Network MCP** — the hosted remote boundary through which external AI enters SpineWorkspace.
+- **MCP Pool** — a managed capability space/registry and routing mechanism for **approved** MCP capabilities, used by SpineWorkspace to reach outward. It is **not** the Spine, not the business-context store, and must not become the default Workbench data plane.
 
 And the two paths that must remain distinct:
 
@@ -589,7 +589,7 @@ Forward sequence after P2.4: memory promotion of staged org memory → three-mem
 
 ## 25. The frozen formulation
 
-> **IntegrateWise is the organizational continuity platform for the human–AI enterprise. It connects an organization's ecosystem into a mandatory, adaptive Business Context Spine; projects that shared reality into human and AI work environments; gives the Twin the context and capabilities to carry cognitive work; governs and coordinates consequential execution; and structurally returns verified outcomes into organizational memory so every subsequent piece of work begins with better context.**
+> **SpineWorkspace is the organizational continuity platform for the human–AI enterprise. It connects an organization's ecosystem into a mandatory, adaptive Business Context Spine; projects that shared reality into human and AI work environments; gives the Twin the context and capabilities to carry cognitive work; governs and coordinates consequential execution; and structurally returns verified outcomes into organizational memory so every subsequent piece of work begins with better context.**
 
 > **Deepest invariant: humans and AI should not have to reconstruct the organization every time they need to do work.**
 
@@ -600,8 +600,8 @@ Forward sequence after P2.4: memory promotion of staged org memory → three-mem
 - [x] **Canon decision (Q1):** ADOPTED as analytical vocabulary — ADR-2026-09-03-02, Option A, ruled 2026-09-03. Lenses never authority.
 - [x] **Implementation evidence (Q2):** governed core verified through Hermes → Connector; route-binding invariant frozen; MCP Pool route implemented and tested; Local scope approved (client-proximity). See `CAPABILITY_ROUTING_EVIDENCE.md`. Remaining: connector terminal leg, folded into P2.4.
 - [ ] **Runtime evidence (Q3):** P2.4 live slice — real provider terminal effect, provider-reality observation, verification/reconciliation. Session plan: `docs/operations/P2.4_LIVE_PROOF_SESSION_PLAN.md`.
-- [ ] **Verify repo framing quotes** against the live `integratewise-live` README and `docs/architecture/total-end-state-contract.json` before quoting them as canonical text.
+- [ ] **Verify repo framing quotes** against the live `spineworkspace-live` README and `docs/architecture/total-end-state-contract.json` before quoting them as canonical text.
 
 ## Source basis
 
-Derived from: `SpineWorkspace_Founder_Canon_2026-08-31.md` (authority); `CANON.md` authority order; `architecture/ROLE_WORKBENCH_PROJECTION_MEMORY_WRITEUP.md`; Stage 2 hardening commits on `integratewise-live` (`ab419e81`, `2ed60598`, `9aea9d47`, `7d0487df`); Final Framing rollout (`3a2b0daf`); and the prior end-to-end writeups (v1, v2, pre-freeze draft) which this frozen version supersedes.
+Derived from: `SpineWorkspace_Founder_Canon_2026-08-31.md` (authority); `CANON.md` authority order; `architecture/ROLE_WORKBENCH_PROJECTION_MEMORY_WRITEUP.md`; Stage 2 hardening commits on `spineworkspace-live` (`ab419e81`, `2ed60598`, `9aea9d47`, `7d0487df`); Final Framing rollout (`3a2b0daf`); and the prior end-to-end writeups (v1, v2, pre-freeze draft) which this frozen version supersedes.

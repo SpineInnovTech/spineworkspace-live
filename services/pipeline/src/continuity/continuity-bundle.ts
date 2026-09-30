@@ -113,7 +113,7 @@ export interface RetrievalTrace {
  * memory store.
  *
  * F-007 repair (RCC-CTX-01 AC3): the canonical `ContinuityBundle` name is owned
- * by `ActiveContextBundle` (@integratewise/context-contracts). This compiled
+ * by `ActiveContextBundle` (@spineworkspace/context-contracts). This compiled
  * projection is an input to assembly, never the assembled bundle itself.
 
  */

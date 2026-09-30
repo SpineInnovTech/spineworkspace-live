@@ -2,7 +2,7 @@ import { GovernanceQueue } from "@/components/governance/governance-queue";
 import { proposals } from "@/lib/data";
 
 export const metadata = {
-  title: "Governance — IntegrateWise Platform",
+  title: "Governance — SpineWorkspace Platform",
 };
 
 export default function GovernancePage() {

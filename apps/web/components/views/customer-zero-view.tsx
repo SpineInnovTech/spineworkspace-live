@@ -55,7 +55,7 @@ export function CustomerZeroView() {
             Customer Zero
           </p>
           <h1 className="text-2xl font-semibold text-foreground">
-            How is IntegrateWise operating today?
+            How is SpineWorkspace operating today?
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             The live internal workspace that runs {org.name} on the same Platform API our customers

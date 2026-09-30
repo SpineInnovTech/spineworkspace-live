@@ -15,9 +15,9 @@
  * the exact browser contract the live path produces.
  */
 
-import { mapToWorkbenchProjection } from "@integratewise/projection-engine";
-import type { SharedWorkbench } from "@integratewise/projection-engine";
-import type { WorkbenchProjection } from "@integratewise/contracts";
+import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
+import type { SharedWorkbench } from "@spineworkspace/projection-engine";
+import type { WorkbenchProjection } from "@spineworkspace/contracts";
 
 import { useProjectionPayload } from "@/lib/hooks/use-hydrate-projection";
 import { Account360View } from "@/components/workbench/account-360";

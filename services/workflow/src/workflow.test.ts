@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Workflow Service - Test Suite
+ * SpineWorkspace Workflow Service - Test Suite
  *
  * Tests for workflow execution, health check, and basic routing.
  */

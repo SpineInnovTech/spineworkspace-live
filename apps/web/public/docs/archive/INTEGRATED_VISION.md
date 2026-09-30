@@ -1,4 +1,4 @@
-# IntegrateWise: Integrated Vision
+# SpineWorkspace: Integrated Vision
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -26,7 +26,7 @@ Continuity Engine owns memory (invisible backbone).
 
 > "Every frontend is a Projection" — Architecture insight
 
-Eight frozen contracts make IntegrateWise replaceable:
+Eight frozen contracts make SpineWorkspace replaceable:
 
 1. PlatformRequest/Response (envelopes)
 2. Capability (atomic work unit)
@@ -36,11 +36,11 @@ Eight frozen contracts make IntegrateWise replaceable:
 6. Projection (how Capability renders per lens)
 7. - two more (ToolAction, ProviderAction)
 
-@integratewise/sdk makes any frontend functional:
+@spineworkspace/sdk makes any frontend functional:
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
-const iw = new IntegrateWise({ tenant, identity, runtime });
+import { SpineWorkspace } from "@spineworkspace/sdk";
+const iw = new SpineWorkspace({ tenant, identity, runtime });
 const health = await iw.accounts.health(accountId);
 ```
 
@@ -50,7 +50,7 @@ When you combine both:
 
 - **Recovery:** Workbench is human-centric, eight lenses (Sales, CS, Finance, Ops, HR, Exec, Personal)
 - **Activation:** Those eight lenses become Projections via iw.workbench.lens()
-- **Result:** Any frontend using @integratewise/sdk becomes an IntegrateWise workbench
+- **Result:** Any frontend using @spineworkspace/sdk becomes an SpineWorkspace workbench
 
 ---
 
@@ -72,7 +72,7 @@ When you combine both:
                             │
                             ▼
             ┌───────────────────────────────┐
-            │  @integratewise/sdk           │
+            │  @spineworkspace/sdk           │
             │  (Frozen Capability APIs)     │
             └───────────────────────────────┘
                             │
@@ -85,7 +85,7 @@ Lovable                   v0                      Replit
                             │
                             ▼
     ════════════════════════════════════════════════════════════
-          IntegrateWise Platform (Frozen Contracts)
+          SpineWorkspace Platform (Frozen Contracts)
     ════════════════════════════════════════════════════════════
                             │
         ┌───────────────────┼───────────────────┐
@@ -120,9 +120,9 @@ Lovable                   v0                      Replit
 ```typescript
 // Behind the scenes: iw.workbench.lens("Sales")
 
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
-const iw = new IntegrateWise({
+const iw = new SpineWorkspace({
   tenant: "acme-corp",
   identity: "sarah@acme.com",
   runtime: "browser", // v0 frontend
@@ -153,7 +153,7 @@ const proposals = await iw.proposals.list({
 ```typescript
 // Behind the scenes: iw.workbench.lens("CustomerSuccess")
 
-const iw = new IntegrateWise({
+const iw = new SpineWorkspace({
   tenant: "acme-corp",
   identity: "marcus@acme.com",
   runtime: "browser", // Replit frontend
@@ -195,7 +195,7 @@ const qbrs = await iw.capability("qbr-brief", {
 ```typescript
 // Behind the scenes: iw.workbench.lens("Executive")
 
-const iw = new IntegrateWise({
+const iw = new SpineWorkspace({
   tenant: "acme-corp",
   identity: "ceo@acme.com",
   runtime: "server", // Next.js server component
@@ -299,7 +299,7 @@ When Twin adds value (daily insights, draft proposals), it surfaces in workbench
 ### 5. The SDK is the Covenant
 
 ```typescript
-@integratewise/sdk is the contract.
+@spineworkspace/sdk is the contract.
 
 iw.accounts.list()               → Same everywhere
 iw.capability("renewal-risk"...)  → Same everywhere
@@ -337,7 +337,7 @@ No business logic hides in a tool.
 
 - Phase A backend services reach v1.0 (Capability Registry, Entity360, Governance, etc.)
 - Platform contracts frozen
-- @integratewise/sdk published and tested
+- @spineworkspace/sdk published and tested
 - Frontend swap validation passes
 
 **Goal:** Business logic provably in Capabilities, not UIs.
@@ -463,7 +463,7 @@ That's what makes the moat.
 | **2** | Evolve     | 1 week   | Spine Schema v1.0          |
 | **A** | Backend    | 6 weeks  | Services at v1.0           |
 | **B** | Contracts  | 2 weeks  | Frozen + Versioned         |
-| **C** | SDK        | 3 weeks  | @integratewise/sdk Ships   |
+| **C** | SDK        | 3 weeks  | @spineworkspace/sdk Ships   |
 | **D** | Validation | 2 weeks  | Acceptance Test Passes     |
 | **E** | Platform   | 3 weeks  | All Surfaces Unified       |
 

@@ -9,7 +9,7 @@
  *   Memory informs truth. Memory is not truth.
  */
 
-import type { CanonicalEntityEnvelope, SpineEvidenceRef, RootConcept } from "@integratewise/types";
+import type { CanonicalEntityEnvelope, SpineEvidenceRef, RootConcept } from "@spineworkspace/types";
 
 // ============================================================================
 // Types

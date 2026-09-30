@@ -1,6 +1,6 @@
-# IntegrateWise — Task Registry
+# SpineWorkspace — Task Registry
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Version:** 1.0
@@ -29,11 +29,11 @@
 
 | #   | Status | Task                                                                     | Layer          | Notes                                                                                                                                                                                                                                        |
 | --- | ------ | ------------------------------------------------------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | ✅     | Apply proposals schema to production                                     | DB             | **SUPERSEDED** — Proposals moved to D1 (not Spine DB). D1 schema applied by Kimi: `proposals` + `governance_audit_log` tables live in `integratewise-spine-cache` (ed1f534a). `032_governed_proposals.sql` no longer needed for proposals.   |
-| 2   | ⬜     | Wire `GET /v1/proposals` into Ops approval queue view                    | Ops UI         | Consume `toOpsProjection()` shape. Wire approve/reject buttons to `POST /v1/proposals/:id/approve` and `/reject`. Target: `integratewise-ops` Vue3 app. Intelligence worker is live at `integratewise-intelligence.connect-a1b.workers.dev`. |
+| 1   | ✅     | Apply proposals schema to production                                     | DB             | **SUPERSEDED** — Proposals moved to D1 (not Spine DB). D1 schema applied by Kimi: `proposals` + `governance_audit_log` tables live in `spineworkspace-spine-cache` (ed1f534a). `032_governed_proposals.sql` no longer needed for proposals.   |
+| 2   | ⬜     | Wire `GET /v1/proposals` into Ops approval queue view                    | Ops UI         | Consume `toOpsProjection()` shape. Wire approve/reject buttons to `POST /v1/proposals/:id/approve` and `/reject`. Target: `spineworkspace-ops` Vue3 app. Intelligence worker is live at `spineworkspace-intelligence.connect-a1b.workers.dev`. |
 | 3   | ✅     | Complete continuity writeback path (govern → D1 → org_memory)            | Backend        | D1 proposals table live. `writebackContinuity()` in `proposal.ts` writes to Spine DB `org_memory` on terminal state. Path: D1 (edge queue) → Spine DB REST (canonical memory).                                                               |
-| 4   | ⬜     | Task A — Sync `integratewise-live/docs/` to reflect current architecture | Docs           | See P2 for breakdown.                                                                                                                                                                                                                        |
-| 5   | ⬜     | Connection 4 — Wire Live → integratewise-ops REST API                    | Infrastructure | No new backend. Wire existing REST API to ops controller board. See AGENTS.md Connection 4.                                                                                                                                                  |
+| 4   | ⬜     | Task A — Sync `spineworkspace-live/docs/` to reflect current architecture | Docs           | See P2 for breakdown.                                                                                                                                                                                                                        |
+| 5   | ⬜     | Connection 4 — Wire Live → spineworkspace-ops REST API                    | Infrastructure | No new backend. Wire existing REST API to ops controller board. See AGENTS.md Connection 4.                                                                                                                                                  |
 
 ---
 
@@ -46,7 +46,7 @@
 | 8   | ⬜     | Create `TRIAGE_BOT_SPEC.md`                             | `docs/tech/TRIAGE_BOT_SPEC.md`               | Sole-writer architecture, proposal schema, governance scoring logic, org_memory write rules.                                            |
 | 9   | ⬜     | Create `SCHEMA_ENHANCEMENT.md`                          | `docs/tech/SCHEMA_ENHANCEMENT.md`            | Postgres+JSONB+Redis+R2 warm/hot/cold/edge layers. New tables: spine.object, spine.document, spine.attachment, spine.link, spine.block. |
 | 10  | ⬜     | Create `AI_INFRASTRUCTURE.md`                           | `docs/tech/AI_INFRASTRUCTURE.md`             | AI ops layer, model registry, shared memory, SignalAnalyzer, OpenRouter S7 sanity, provider chain.                                      |
-| 11  | ⬜     | Update `INTEGRATEWISE_SYSTEM_OVERVIEW.md`               | `docs/tech/INTEGRATEWISE_SYSTEM_OVERVIEW.md` | Dual-product model (BizOps + Account Success). Governed Proposal lifecycle. ZERO PYTHON.                                                |
+| 11  | ⬜     | Update `SPINEWORKSPACE_SYSTEM_OVERVIEW.md`               | `docs/tech/SPINEWORKSPACE_SYSTEM_OVERVIEW.md` | Dual-product model (BizOps + Account Success). Governed Proposal lifecycle. ZERO PYTHON.                                                |
 | 12  | ⬜     | Create `DOMAIN_FIELD_INVENTORY.md`                      | `docs/tech/DOMAIN_FIELD_INVENTORY.md`        | 9 functional domains, tools per domain, KPIs, fields, automation loop mapping.                                                          |
 
 ---
@@ -68,11 +68,11 @@
 
 | #   | Status | Connection                                        | Detail                                                                                                                                                                      |
 | --- | ------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 19  | ⬜     | Memory → Live engine                              | `packages/connectors/memory-repo` does not exist yet. integratewise-memory filesystem → Flow B → Neon knowledge_documents.                                                  |
+| 19  | ⬜     | Memory → Live engine                              | `packages/connectors/memory-repo` does not exist yet. spineworkspace-memory filesystem → Flow B → Neon knowledge_documents.                                                  |
 | 20  | ⬜     | Folder monitor → Live via webhook-ingress         | `services/folder-watcher` does not exist yet (Durable Object). chokidar on ops Mac → CF Queue → webhook-ingress → pipeline.                                                 |
 | 21  | ⬜     | Publication pipeline (org_memory → BrandDoc repo) | `org_memory` WHERE `governance_state = approved` → transform → GitHub API → BrandDoc → sanitize → docs.                                                                     |
-| 22  | ⬜     | Ops controller board consuming Live APIs          | Connection 4. Wire `integratewise-ops` (IW OS) → govern worker REST API. Consume `ProposalOpsProjection` shape. See `docs/OPS_ECOSYSTEM_DOCTRINE.md` for full API contract. |
-| 23  | ⬜     | Sanitizer pipeline (BrandDoc → public docs)       | BrandDoc → sanitize PII/internal → integratewise-docs publication.                                                                                                          |
+| 22  | ⬜     | Ops controller board consuming Live APIs          | Connection 4. Wire `spineworkspace-ops` (IW OS) → govern worker REST API. Consume `ProposalOpsProjection` shape. See `docs/OPS_ECOSYSTEM_DOCTRINE.md` for full API contract. |
+| 23  | ⬜     | Sanitizer pipeline (BrandDoc → public docs)       | BrandDoc → sanitize PII/internal → spineworkspace-docs publication.                                                                                                          |
 
 ---
 
@@ -105,7 +105,7 @@
 | #   | Status | Task                                                 | Detail                                                   |
 | --- | ------ | ---------------------------------------------------- | -------------------------------------------------------- |
 | 32  | ⬜     | Configure OpenCode CLI with MiMo 2.5 Pro provider    | `opencode.json` in repo root                             |
-| 33  | ⬜     | Inject steering document into OpenCode system prompt | `.kiro/steering/integratewise-master.md`                 |
+| 33  | ⬜     | Inject steering document into OpenCode system prompt | `.kiro/steering/spineworkspace-master.md`                 |
 | 34  | ⬜     | Verify steering doc loads                            | Ask "What is the core operating loop?" — validation test |
 
 ---
@@ -114,11 +114,11 @@
 
 | #   | Status | Task                                                                | Detail                |
 | --- | ------ | ------------------------------------------------------------------- | --------------------- |
-| 35  | ⬜     | Sync `systems-architecture-v2-0.md` to `integratewise-live/docs/`   | Already in org memory |
-| 36  | ⬜     | Sync `technical-architecture-v2-0.md` to `integratewise-live/docs/` | Already in org memory |
-| 37  | ⬜     | Sync `deployment-v2-0.md` to `integratewise-live/docs/`             | Already in org memory |
-| 38  | ⬜     | Sync `integration-v2-0.md` to `integratewise-live/docs/`            | Already in org memory |
-| 39  | ⬜     | Sync `development-v2-0.md` to `integratewise-live/docs/`            | Already in org memory |
+| 35  | ⬜     | Sync `systems-architecture-v2-0.md` to `spineworkspace-live/docs/`   | Already in org memory |
+| 36  | ⬜     | Sync `technical-architecture-v2-0.md` to `spineworkspace-live/docs/` | Already in org memory |
+| 37  | ⬜     | Sync `deployment-v2-0.md` to `spineworkspace-live/docs/`             | Already in org memory |
+| 38  | ⬜     | Sync `integration-v2-0.md` to `spineworkspace-live/docs/`            | Already in org memory |
+| 39  | ⬜     | Sync `development-v2-0.md` to `spineworkspace-live/docs/`            | Already in org memory |
 | 40  | ⬜     | Infrastructure Stack — verify sync                                  | Already in org memory |
 
 ---
@@ -201,7 +201,7 @@
 
 | Task                          | Detail                                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| ZERO PYTHON enforcement       | All 22+ workers. `python-client.ts` deleted. `SignalAnalyzer` in `@integratewise/types`.                    |
+| ZERO PYTHON enforcement       | All 22+ workers. `python-client.ts` deleted. `SignalAnalyzer` in `@spineworkspace/types`.                    |
 | Governed Cognition Proposal   | `packages/types/src/proposal.ts`, `services/govern/src/proposal.ts`, 9 routes, migration 032, doctrine doc. |
 | Twin now proposes, not writes | `services/intelligence/src/index.ts` — `POST /v1/proposals` replaces flat `actions` write.                  |
 | Steering file v3.3            | Section 22b added. Architectural completion recorded.                                                       |
@@ -213,7 +213,7 @@
 | Task                       | Detail                                                                                                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MCP transport fix          | `services/mcp-connector/src/mcp-transport.ts` — `Transport` import path corrected to `@modelcontextprotocol/sdk/shared/transport.js`. Typecheck ✅ Tests ✅ (7/7) |
-| MCP deployed to production | Version `80405a7c` live at `integratewise-mcp-connector.connect-a1b.workers.dev`. 16 tools responding.                                                            |
+| MCP deployed to production | Version `80405a7c` live at `spineworkspace-mcp-connector.connect-a1b.workers.dev`. 16 tools responding.                                                            |
 | Layer 1 confirmed live     | Stateless JSON-RPC over HTTP. All 16 tools: `kb.*`, `figma.*`, `memory.*` namespaces.                                                                             |
 
 ## Completed by Kimi (May 28, 2026 — separate session)
@@ -221,24 +221,24 @@
 | Task                       | Detail                                                                                                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MCP transport fix          | `services/mcp-connector/src/mcp-transport.ts` — `Transport` import path corrected to `@modelcontextprotocol/sdk/shared/transport.js`. Typecheck ✅ Tests ✅ (7/7) |
-| MCP deployed to production | Version `80405a7c` live at `integratewise-mcp-connector.connect-a1b.workers.dev`. 16 tools responding.                                                            |
+| MCP deployed to production | Version `80405a7c` live at `spineworkspace-mcp-connector.connect-a1b.workers.dev`. 16 tools responding.                                                            |
 | Layer 1 confirmed live     | Stateless JSON-RPC over HTTP. All 16 tools: `kb.*`, `figma.*`, `memory.*` namespaces.                                                                             |
 
 ## Completed by Kimi (May 28, 2026 — second session)
 
 | Task                                    | Detail                                                                                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1 schema applied to live DB            | `proposals` + `governance_audit_log` tables live in `integratewise-spine-cache` (ed1f534a). Applied via `wrangler d1 execute --remote`.     |
+| D1 schema applied to live DB            | `proposals` + `governance_audit_log` tables live in `spineworkspace-spine-cache` (ed1f534a). Applied via `wrangler d1 execute --remote`.     |
 | Govern service rewritten to D1          | `proposal.ts`, `audit.ts`, `workflow.ts` — all neon()/DATABASE_URL removed. All reads/writes via `env.D1.prepare()`. Zero network hop.      |
-| `@integratewise/types` build fixed      | `package.json` points to `dist/`, tsconfig fixed, types rebuilt. All exports resolve correctly.                                             |
-| Intelligence worker deployed            | Version `6c608e39` live at `integratewise-intelligence.connect-a1b.workers.dev`. D1 binding active. Components: think, act, govern, agents. |
+| `@spineworkspace/types` build fixed      | `package.json` points to `dist/`, tsconfig fixed, types rebuilt. All exports resolve correctly.                                             |
+| Intelligence worker deployed            | Version `6c608e39` live at `spineworkspace-intelligence.connect-a1b.workers.dev`. D1 binding active. Components: think, act, govern, agents. |
 | Architecture decision locked            | D1 = edge governance queue (proposals, audit_log). Spine DB = canonical memory (embeddings, entities, org_memory, lineage).                 |
 | `032_governed_proposals.sql` superseded | Proposals moved to D1. Spine DB migration no longer needed for proposals. P1 task 1 closed.                                                 |
 
 ## Storage Architecture — Locked (May 28, 2026)
 
 ```
-EDGE (D1 — integratewise-spine-cache ed1f534a):
+EDGE (D1 — spineworkspace-spine-cache ed1f534a):
   proposals              ← governance queue, real-time, edge-local
   governance_audit_log   ← decision trail
   entity360_cache        ← hot entity projections
@@ -280,7 +280,7 @@ All architecture decisions confirmed and locked. Four doctrine documents written
 ```
 THE MIND                          THE HANDS
 ─────────                         ─────────
-INTEGRATEWISE                     IW OS (integratewise-ops)
+SPINEWORKSPACE                     IW OS (spineworkspace-ops)
 Single source of truth            Where execution lives
 
 What it does:                     What it does:
@@ -308,7 +308,7 @@ What it never does:               Two execution modes:
 3. `docs/operations/HANDOVER_2026-05-28.md`
 4. `docs/operations/TASK_REGISTRY.md`
 
-**Then starts with P1 task 2: wire `GET /v1/proposals` into Ops approval queue (integratewise-ops).**
+**Then starts with P1 task 2: wire `GET /v1/proposals` into Ops approval queue (spineworkspace-ops).**
 
 ---
 
@@ -318,7 +318,7 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 
 | Decision                         | Detail                                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Three Workspaces named           | Intelligence (apps/web), Knowledge (BrandDocumentations), Execution (integratewise-ops)                                               |
+| Three Workspaces named           | Intelligence (apps/web), Knowledge (BrandDocumentations), Execution (spineworkspace-ops)                                               |
 | Workspace naming principle       | Named by functional split: Think+Decide / Remember+Govern / Act+Log                                                                   |
 | MCP is Spine gateway             | MCP exposes the Spine. Tools feed the Spine. `figma.*`, `kb.*`, `coda-proxy` do not belong in MCP.                                    |
 | Memory layer split               | Personal (private, user-only) + Org (approved, shared) + Conversational (AI sessions, all models)                                     |
@@ -331,7 +331,7 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 
 ## New Tasks Added — May 28, 2026 (Extended Session)
 
-### P14 — Execution Workspace (integratewise-ops)
+### P14 — Execution Workspace (spineworkspace-ops)
 
 | #   | Status | Task                                              | Detail                                                                                           |
 | --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -446,9 +446,9 @@ apps/web/src/components/l1/
 | Decision                               | Detail                                                                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **ARCHITECTURE_CANONICAL.md**          | Written and committed. Supersedes ARCHITECTURE_V2.md and all prior descriptions. This is the single source of truth for architecture. |
-| **Loader + Normalizer are MCP stages** | Not alternatives to MCP. They are internal stages of IntegrateWise's MCP implementation.                                              |
+| **Loader + Normalizer are MCP stages** | Not alternatives to MCP. They are internal stages of SpineWorkspace's MCP implementation.                                              |
 | **Three surfaces (not four)**          | User Workbench, Twin Workbench, Memory View Layer. Twin is embedded inline at bottom of User Workbench.                               |
-| **Execution is outside IntegrateWise** | Handoff to user's agentic claw. User executes in their own stack. IntegrateWise does not execute.                                     |
+| **Execution is outside SpineWorkspace** | Handoff to user's agentic claw. User executes in their own stack. SpineWorkspace does not execute.                                     |
 | **Continuity is the foundation**       | Not a feature. Connects Spine, memory layers, surfaces, and governance into one coherent operating environment.                       |
 | **Six Core Functions**                 | Connect → Remember → Reason → Propose → Govern → Close the Loop                                                                       |
 | **Connect function expanded**          | Load → Normalize → Store → MCP → Tools → NLP — the full chain                                                                         |

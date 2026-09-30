@@ -2,7 +2,7 @@
  * Loader Pipeline - Entry Point for ALL Data Ingestion (KT Note §6, §7)
  *
  * This is the FIRST STAGE of the mandatory pipeline. ALL data, regardless of source,
- * enters IntegrateWise through this path.
+ * enters SpineWorkspace through this path.
  *
  * KT NOTE: "No raw source bypasses the pipeline" (Rule 2)
  *

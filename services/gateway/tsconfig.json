@@ -7,11 +7,11 @@
     "lib": ["ES2022"],
     "moduleResolution": "bundler",
     "paths": {
-      "@integratewise/capability": ["../../packages/capability/src/index.ts"],
-      "@integratewise/context-contracts": ["../../packages/context-contracts/index.ts"],
-      "@integratewise/types": ["../../packages/types/src/index.ts"],
-      "@integratewise/contracts": ["../../packages/contracts/src/index.ts"],
-      "@integratewise/sdk/contracts": ["../../packages/sdk/src/contracts.ts"]
+      "@spineworkspace/capability": ["../../packages/capability/src/index.ts"],
+      "@spineworkspace/context-contracts": ["../../packages/context-contracts/index.ts"],
+      "@spineworkspace/types": ["../../packages/types/src/index.ts"],
+      "@spineworkspace/contracts": ["../../packages/contracts/src/index.ts"],
+      "@spineworkspace/sdk/contracts": ["../../packages/sdk/src/contracts.ts"]
     },
     "types": ["@cloudflare/workers-types"],
     "strict": true,

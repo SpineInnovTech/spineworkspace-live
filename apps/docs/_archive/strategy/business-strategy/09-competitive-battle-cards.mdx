@@ -24,7 +24,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Where they win:** if the evaluation is "AI for writing things," concede it — that's not our deal.
 **Where we win:** operational work across the stack. Copilot cannot see HubSpot + Zendesk + Stripe + Slack as one account truth; it has no canonical state, no approval gates on actions, no cross-tool memory with provenance.
 **Landmine (plant early):** "When your team preps a QBR, how much of that context lives in Office documents — versus your CRM, support desk, and billing?" (Answer is always: mostly outside.)
-**Flip:** "Keep Copilot — it's good at documents. IntegrateWise is where your _operations_ live: one workbench over all the systems Copilot can't see, with approval on anything that acts. They're not substitutes; only one of them knows your accounts."
+**Flip:** "Keep Copilot — it's good at documents. SpineWorkspace is where your _operations_ live: one workbench over all the systems Copilot can't see, with approval on anything that acts. They're not substitutes; only one of them knows your accounts."
 **Proof to show:** Entity360 assembling cross-tool truth; approval + audit on a Twin action.
 **Trap to avoid:** arguing model quality — irrelevant and unwinnable. We rent models too.
 
@@ -35,7 +35,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Where they win:** individual creative/analytical tasks with no org context needed.
 **Where we win:** the Four Enemies. Amnesia (session memory, or auto-written guesses), Babysitting (no follow-through), Hallucination (no grounding in verified truth), Human API (the user still shuttles context in and out by hand).
 **Landmine:** "What does your team actually use it for today — and what did they _stop_ using it for?" (Surfaces the Quiet Demotion — every team has this story.)
-**Flip:** "That's exactly the tool your team demoted to writing emails — not because the model is bad, but because it starts blank, guesses its memory, and can't touch your systems. IntegrateWise is the opposite architecture: the Twin starts _in_ your context, remembers only what you approve, and acts only with your approval. ChatGPT remembers what it wants. IntegrateWise remembers what you approve."
+**Flip:** "That's exactly the tool your team demoted to writing emails — not because the model is bad, but because it starts blank, guesses its memory, and can't touch your systems. SpineWorkspace is the opposite architecture: the Twin starts _in_ your context, remembers only what you approve, and acts only with your approval. ChatGPT remembers what it wants. SpineWorkspace remembers what you approve."
 **Proof to show:** Twin answering from grounded account context with evidence links; TruthLayer approval queue.
 **Trap to avoid:** dismissing the assistant — the team likes it; position as different jobs.
 
@@ -57,7 +57,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Where they win:** large CS orgs with years of configured rules and admin investment — displacement is a slog; consider the feed posture instead.
 **Where we win:** no rules engine to configure and maintain; signals reasoned across the _whole_ stack, not CRM-derived; approval-gated memory (they have none); any-department expansion (they're CS-only); per-seat price vs. $2,500+/mo platform minimums.
 **Landmine:** "How many admin-hours a month go into keeping the health-score rules current — and did the score catch your last surprise churn?"
-**Flip:** "Gainsight tells you what happened in the CRM. IntegrateWise tells you what's happening across everything — and it doesn't ask your team to write rules. If you keep Gainsight, we make it smarter; most teams eventually notice they've stopped opening it."
+**Flip:** "Gainsight tells you what happened in the CRM. SpineWorkspace tells you what's happening across everything — and it doesn't ask your team to write rules. If you keep Gainsight, we make it smarter; most teams eventually notice they've stopped opening it."
 **Proof to show:** signal with cross-stack evidence chain; QBR prep 4 hrs → 12 min.
 **Trap to avoid:** feature-by-feature CS checklists — their turf; keep it on cross-stack truth + governed AI.
 
@@ -68,7 +68,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Where they win:** the find-a-document job. Not our job; say so.
 **Where we win:** search returns _documents_; work needs _state_. Glean can find the renewal deck; it doesn't know the renewal is at risk, can't hold the commitment you made Tuesday, and can't draft-and-gate the follow-up. Read-only vs. read-write-govern.
 **Landmine:** "After someone finds the document — where does the _work_ happen, and what remembers the outcome?"
-**Flip:** "Glean answers 'where is it?' IntegrateWise answers 'what's true, what changed, and what should we do — and did anyone approve it?' Search is a feature of the workspace, not the workspace."
+**Flip:** "Glean answers 'where is it?' SpineWorkspace answers 'what's true, what changed, and what should we do — and did anyone approve it?' Search is a feature of the workspace, not the workspace."
 **Proof to show:** workbench state (commitments, signals, timeline) that no search index holds; Store in Spine.
 **Trap to avoid:** competing on retrieval quality benchmarks.
 
@@ -88,7 +88,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Their real strength:** cheap, familiar, genuinely useful for stateless A→B automation.
 **Where we win:** automation moves data; it doesn't understand it, remember it, or govern it. No canonical state, no evidence, no approval semantics, no memory of _why_. Fragile at exactly the moments that matter (exceptions, judgment).
 **Landmine:** "Who reviews what the AI step decided before it writes to your CRM — and where's that decision recorded?"
-**Flip:** "Keep your automation stack — it's the hands. IntegrateWise is the judgment in front of it: assembled truth, a reasoned proposal, your approval, an audit trail — then governed execution through the tools you already trust. Zapier connects tools. We connect context."
+**Flip:** "Keep your automation stack — it's the hands. SpineWorkspace is the judgment in front of it: assembled truth, a reasoned proposal, your approval, an audit trail — then governed execution through the tools you already trust. Zapier connects tools. We connect context."
 **Proof to show:** governed handoff — proposal → approval → execution with audit.
 **Trap to avoid:** being priced against a $30/mo automation plan — different category, reframe or walk.
 
@@ -98,7 +98,7 @@ Deal-ready material per competitor: how to recognize them, where they beat us, w
 **Their real strength:** pride, sunk cost, custom fit, zero license line item.
 **Where we win:** static vs. reasoning (a dashboard shows the usage drop; the Twin correlates it with the ticket spike and contract date and drafts the response); maintenance forever; **the continuity risk** — the build's logic lives in one engineer's head.
 **Landmine:** "What happens to it when its builder changes teams?"
-**Flip:** "Your dashboard shows data — that took real work, keep it. IntegrateWise adds what a dashboard can't: reasoning, memory, and governed action. And when people change roles, the intelligence stays — because it lives in your Spine, not in someone's head."
+**Flip:** "Your dashboard shows data — that took real work, keep it. SpineWorkspace adds what a dashboard can't: reasoning, memory, and governed action. And when people change roles, the intelligence stays — because it lives in your Spine, not in someone's head."
 **Proof to show:** side-by-side — their metric view vs. the same entity with signals, evidence, and a prepared next step.
 **Trap to avoid:** insulting the build (you're insulting the buyer's team).
 

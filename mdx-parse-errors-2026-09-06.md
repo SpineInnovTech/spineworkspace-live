@@ -27,7 +27,7 @@ Files where MDX content contains what the parser interprets as JSX tags starting
 - architecture/TWIN_BROWSER_EXECUTION.mdx
 - architecture/WORKBENCH_IMPLEMENTATION_GUIDE.mdx
 - architecture/final-e2e-system.mdx
-- architecture/integratewise-architecture-v2.0.mdx
+- architecture/spineworkspace-architecture-v2.0.mdx
 - architecture/locked-v1.0.1.mdx
 - architecture/locked-v1.mdx
 - architecture/one-full-prompt.mdx
@@ -107,16 +107,16 @@ Files with invalid JSX/JS expressions that acorn cannot parse.
 **Affected files:**
 
 - architecture/ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.mdx
-- architecture/integratewise-data-flow-kt.mdx
+- architecture/spineworkspace-data-flow-kt.mdx
 - business/11-workflow-engine.mdx
 - business/PARALLEL_CONTINUITY_ORCHESTRATION.mdx
-- business/integratewise-data-flow-kt.mdx
+- business/spineworkspace-data-flow-kt.mdx
 - business/session-ses_185a.mdx
 - connectors/ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.mdx
 - developers/19-api-contracts.mdx
-- documentation/INTEGRATEWISE_TECHNICAL_DOCS.mdx
+- documentation/SPINEWORKSPACE_TECHNICAL_DOCS.mdx
 - documentation/doctrine-and-sales-narrative.mdx
-- internal/architecture/INTEGRATEWISE_TECHNICAL_DOCS.mdx
+- internal/architecture/SPINEWORKSPACE_TECHNICAL_DOCS.mdx
 - operations/02-operational-spine-canonical-highest-priority.mdx
 - platform/02-operational-spine-canonical-highest-priority.mdx
 - platform/03-workspace-runtime.mdx

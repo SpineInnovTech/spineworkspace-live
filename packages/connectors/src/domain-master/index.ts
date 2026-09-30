@@ -4,7 +4,7 @@
 // Entry point for the Domain Master Connector pattern.
 //
 // Usage:
-//   import { createConnectorRegistry, ConnectorRegistry } from "@integratewise/connectors";
+//   import { createConnectorRegistry, ConnectorRegistry } from "@spineworkspace/connectors";
 //
 //   const registry = createConnectorRegistry();
 //   registry.configure("crm", "salesforce", { instanceUrl: "...", accessToken: "..." });

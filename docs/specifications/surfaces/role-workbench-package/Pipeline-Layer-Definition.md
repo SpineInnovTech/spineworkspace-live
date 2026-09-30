@@ -128,9 +128,9 @@ message time: 2026-08-03 02:43:46
 
 Architecture Reference
 MONDAY, AUGUST 3 2026
-IntegrateWise
+SpineWorkspace
 Final Architecture
-IntegrateWise is an Operational Continuity Platform: a persistent memory layer beneath the SaaS stack and above the models, where foundational models are rented intelligence and enterprise business context is owned infrastructure. Verified against the canonical freeze of 2026-07-27 and the operational-continuity architecture. It solves three failures at once — context fragmentation, AI amnesia, and shadow automation — with one control plane (Auth × Spine), a governed ingress pipeline, and managed MCP. The invariant everywhere: the Spine holds truth, the Projection Engine shapes each view, the Continuity Loop keeps it current, the Twin surfaces evidence on demand, and the Evidence Chain makes every intelligence traceable. Data flows inward asynchronously to build context; actions flow outward only through a human approval gate, then reconcile. The frontend never owns truth, holds credentials, or marks an action complete before reconciliation. Diagrams below map the problem, the system, the flows, the pipeline, and the user loop.
+SpineWorkspace is an Operational Continuity Platform: a persistent memory layer beneath the SaaS stack and above the models, where foundational models are rented intelligence and enterprise business context is owned infrastructure. Verified against the canonical freeze of 2026-07-27 and the operational-continuity architecture. It solves three failures at once — context fragmentation, AI amnesia, and shadow automation — with one control plane (Auth × Spine), a governed ingress pipeline, and managed MCP. The invariant everywhere: the Spine holds truth, the Projection Engine shapes each view, the Continuity Loop keeps it current, the Twin surfaces evidence on demand, and the Evidence Chain makes every intelligence traceable. Data flows inward asynchronously to build context; actions flow outward only through a human approval gate, then reconcile. The frontend never owns truth, holds credentials, or marks an action complete before reconciliation. Diagrams below map the problem, the system, the flows, the pipeline, and the user loop.
 
 Organization / Tenant
 Workspace
@@ -151,7 +151,7 @@ I. The Problem & The Control Plane
 Systemic amnesia: every session is isolated; the model must be re-briefed on account history and past decisions.
 Hallucination: without governed access to real operational data, agents rely on probability and produce confident errors.
 Shadow automation: autonomous agents writing directly to SaaS apps create compliance risk, data corruption, and unauditable actions.
-IntegrateWise answers all three by being an Operational Continuity Platform — a persistent memory layer beneath the SaaS apps and above the models. Foundational models are rented intelligence; enterprise business context is owned infrastructure.
+SpineWorkspace answers all three by being an Operational Continuity Platform — a persistent memory layer beneath the SaaS apps and above the models. Foundational models are rented intelligence; enterprise business context is owned infrastructure.
 
 2. Problem → solution
    Fig. 3 — Fragmented tools and amnesiac AI on the left; the owned continuity layer that resolves them on the right.
@@ -209,7 +209,7 @@ II. The Governing Invariants
 
 2. Connections are inherited, not owned
    Frozen
-   IntegrateWise never creates duplicate provider connections and never distributes raw credentials. The Capability Fabric makes one Spine the center: every connector authenticates once to the Spine, so a host's connected apps become accessible without re-auth. Connections stay owned by an approved authority (Vercel team, tenant account, Descope, enterprise vault); IntegrateWise stores only a reference, provider/authority identity, tenant ownership, granted scopes, capability availability, health, expiry, and authorized hosts — then issues short-lived scoped grants.
+   SpineWorkspace never creates duplicate provider connections and never distributes raw credentials. The Capability Fabric makes one Spine the center: every connector authenticates once to the Spine, so a host's connected apps become accessible without re-auth. Connections stay owned by an approved authority (Vercel team, tenant account, Descope, enterprise vault); SpineWorkspace stores only a reference, provider/authority identity, tenant ownership, granted scopes, capability availability, health, expiry, and authorized hosts — then issues short-lived scoped grants.
 
 3. Twin is not the source of truth
    Frozen
@@ -370,12 +370,12 @@ Composed surfaces: platform + web, platform + ops (each a microfrontend if not a
 
 Inherited from platform: authentication, connectors, projections, Spine schema, business context, KPIs, capability registry + matrices, host grants, policies, platform + admin feature availability. Admin/platform UI renders in apps/web but as inherited/federated modules (route slots, launch cards, embedded previews) — never a duplicated control plane.
 Owned by the repo: agentic memory, personal memory, operational memory, workbench layout preferences, notifications, personal activity. 4. Customer Zero & role-scoped access
-Customer Zero is the full tenant-admin view — it sees everything; every other user sees a role-scoped sidebar. Customer Zero is IntegrateWise operating IntegrateWise: the first fully configured internal tenant on the same platform, with visibility across all departments, Platform, and Administration (the "tail admin" view). Standard users get the same shell but pruned by Role × Department × Industry: Home, My Work, Communications, Personal, Work (their routed views only), and Platform/Administration only when their role permits. The company is modelled by recurring lifecycle events, not only departments — departments and roles are participants and projections over those lifecycles. The half-baked Customer Zero app should surface the complete UI shells, then be ported into apps/web + shared UI packages.
+Customer Zero is the full tenant-admin view — it sees everything; every other user sees a role-scoped sidebar. Customer Zero is SpineWorkspace operating SpineWorkspace: the first fully configured internal tenant on the same platform, with visibility across all departments, Platform, and Administration (the "tail admin" view). Standard users get the same shell but pruned by Role × Department × Industry: Home, My Work, Communications, Personal, Work (their routed views only), and Platform/Administration only when their role permits. The company is modelled by recurring lifecycle events, not only departments — departments and roles are participants and projections over those lifecycles. The half-baked Customer Zero app should surface the complete UI shells, then be ported into apps/web + shared UI packages.
 
 VIII. The Role Workbench (apps/web)
 
 1. One shell, department projections
-   A single configurable shell renders role-aware department workbenches — a department is a projection family, not a separate app. Canonical departments: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support (Customer Zero is the top view, running IntegrateWise on IntegrateWise). Personal is a navigation layer (Home, My Work, Communications, Personal Knowledge), not a department. Selecting a workspace changes the projection, not the shell — same platform, different lens.
+   A single configurable shell renders role-aware department workbenches — a department is a projection family, not a separate app. Canonical departments: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support (Customer Zero is the top view, running SpineWorkspace on SpineWorkspace). Personal is a navigation layer (Home, My Work, Communications, Personal Knowledge), not a department. Selecting a workspace changes the projection, not the shell — same platform, different lens.
 
 2. Projection-driven, resolved server-side
    The Projection Engine is the sole Workbench composer; the frontend receives only the projected shape and never touches a table. A ProjectionRequest (user, role, department, industry, workspace, surface, optional view) returns a ProjectionResponse (entities, KPIs, signals, capabilities, twin_context, memory_refs). Resolution order: global base → department overlay → industry overlay → role overlay → connector/data availability → tenant override → user preference → active context → governance filter → compiled Workbench. Role, field, connector, and capability access are decided in that compile, never inside JSX. Each role projection defines primary entities, a 4-metric KPI strip, default + available views, capabilities, approval boundaries, signal subscriptions, Twin context, and memory scope.
@@ -457,7 +457,7 @@ XI. Build Order & Definition of Done
 
 1. Current state
    Reality check
-   Auth + integration + connections are cleared; the workbench app shell is the active build. The platform + OAuth connector infrastructure prompts are done. In integratewise-live: apps/web (shell, routes, workbench), apps/platform (minimal), apps/one-access (scaffold), the figma design tokens, three scaffolded microfrontend packages. Known blocker: an ESLint pre-commit hook (JSON parse EOF) failing commits; the MCP Pool control board must consume Gateway admin endpoints before showing production indicators.
+   Auth + integration + connections are cleared; the workbench app shell is the active build. The platform + OAuth connector infrastructure prompts are done. In spineworkspace-live: apps/web (shell, routes, workbench), apps/platform (minimal), apps/one-access (scaffold), the figma design tokens, three scaffolded microfrontend packages. Known blocker: an ESLint pre-commit hook (JSON parse EOF) failing commits; the MCP Pool control board must consume Gateway admin endpoints before showing production indicators.
 
 2. Phased build order
    Contracts first, then operational UI, then network visualization, then workbench integration.
@@ -466,7 +466,7 @@ Phase 1 — Contracts & shell: workspace route + switcher, projection-driven sid
 Phase 2 — Operational UI: Configuration Manager, Activation Manager, Discovery Engine, Capability Explorer + Matrix.
 Phase 3 — Network visualization: Spine Network, Agent Communication, Tool Execution Graph, Data Sharing Map, Entity Lineage.
 Phase 4 — Workbench integration: contextual capability dock, invocation, agent delegation, approval cards, execution inspector, memory provenance.
-Phase 5 — Cross-repo SDK: ship @integratewise/\* packages so channel repos consume, never copy. 3. Definition of done
+Phase 5 — Cross-repo SDK: ship @spineworkspace/\* packages so channel repos consume, never copy. 3. Definition of done
 A surface is complete only when the full loop is proven end-to-end. Frontend interaction → SDK request → Gateway → platform service → canonical/operational state → response/event → rendered final state. Owner declared, contract versioned, read/write authority declared, all loading/empty/error/stale states present, tenant isolation tested, verified across development and Customer Zero before external release.
 
 XII. Supersession Ledger
@@ -731,7 +731,7 @@ This is resolvable, but the current wording makes “MCP is internal-only” too
 MCP is a managed interoperability protocol, not a direct provider-binding
 architecture.
 
-External hosts may connect to an IntegrateWise-managed MCP gateway. They never
+External hosts may connect to an SpineWorkspace-managed MCP gateway. They never
 connect directly to provider-specific MCP servers and never receive provider
 credentials or unrestricted provider primitives.
 
@@ -753,7 +753,7 @@ Therefore replace:
 
 With:
 
-> MCP is re-classified as a managed interoperability and ingestion protocol. External MCP access terminates at the IntegrateWise gateway; direct host-to-provider MCP binding is prohibited.
+> MCP is re-classified as a managed interoperability and ingestion protocol. External MCP access terminates at the SpineWorkspace gateway; direct host-to-provider MCP binding is prohibited.
 
 This keeps the MCP Marketplace valid without reopening unmanaged point-to-point connectivity.
 
@@ -953,7 +953,7 @@ The uploaded `final-architecture.html` already contains the corrected status:
 - `memory.propose` remains the **functional closure gate**.
 - The Cloudflare API token is recorded as a **deployment prerequisite supplied separately through an approved secure channel**, with production readiness remaining unverified until `wrangler deploy` and readiness checks succeed.
 
-The document is titled **IntegrateWise Final Architecture**.
+The document is titled **SpineWorkspace Final Architecture**.
 
 ---
 
@@ -1038,7 +1038,7 @@ Sales and Revenue Ops are externally available product domains. Finance remains 
 
 #### Cross-domain authentication
 
-All IntegrateWise subdomains use one Descope identity and one tenant-aware authentication control plane.
+All SpineWorkspace subdomains use one Descope identity and one tenant-aware authentication control plane.
 
 A user does not create separate accounts for Sales, RevOps, Content, Knowledge, or other product domains. The authenticated principal, organization, tenant, and globally stable user ID remain unchanged across subdomains.
 
@@ -1052,7 +1052,7 @@ Customer Zero is the only identity context entitled to every external and intern
 
 #### Pricing and commercial entitlement
 
-IntegrateWise uses one tenant subscription and billing relationship across the platform, with domain-specific packaging, modules, and entitlements.
+SpineWorkspace uses one tenant subscription and billing relationship across the platform, with domain-specific packaging, modules, and entitlements.
 
 Each featured product subdomain may present its own pricing page and sell itself as the customer’s entry point. Purchasing through a domain does not create an independent account, tenant, contract architecture, or isolated billing system.
 
@@ -1089,7 +1089,7 @@ I’m validating the revised domain, auth, pricing, and open-item sections in th
 
 The domain/auth/pricing revisions are present and internally consistent. I found one remaining document defect: the Evidence Chain block has a missing opening `<article>`/label wrapper, leaving an extra closing `</article>` and `</div>`.
 
-The updated **IntegrateWise Final Architecture** file now includes the resolved product-domain decisions.
+The updated **SpineWorkspace Final Architecture** file now includes the resolved product-domain decisions.
 
 Confirmed:
 

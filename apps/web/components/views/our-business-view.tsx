@@ -26,7 +26,7 @@ export function OurBusinessView() {
       <WorkspaceHeader
         eyebrow="Customer Zero"
         title="Our Business Runs Here"
-        description={`${org.name} operates entirely on IntegrateWise. This is the organization, the departments, the systems, and the daily activity that prove it.`}
+        description={`${org.name} operates entirely on SpineWorkspace. This is the organization, the departments, the systems, and the daily activity that prove it.`}
         surfaces={["identity", "integrations", "notifications"]}
       />
 

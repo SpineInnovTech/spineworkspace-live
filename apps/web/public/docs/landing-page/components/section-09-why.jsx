@@ -1,4 +1,4 @@
-// Section 09 — Why IntegrateWise + Data Control + Forest Footer CTA
+// Section 09 — Why SpineWorkspace + Data Control + Forest Footer CTA
 
 const FEATURES = [
   {
@@ -34,7 +34,7 @@ const Why = () => {
   return (
     <section id="why" className="section" style={{ borderTop: "1px solid var(--hairline)" }}>
       <div className="wrap">
-        <div className="section-index reveal">WHY INTEGRATEWISE</div>
+        <div className="section-index reveal">WHY SPINEWORKSPACE</div>
 
         <div
           className="reveal reveal-delay-1"
@@ -268,7 +268,7 @@ const ForestFooter = () => (
         <div className="row gap-10" style={{ alignItems: "center", justifyContent: "center" }}>
           <Logomark size={28} />
           <span style={{ fontWeight: 500, fontSize: 15, letterSpacing: "-0.01em" }}>
-            IntegrateWise
+            SpineWorkspace
           </span>
         </div>
         <div
@@ -328,7 +328,7 @@ const ForestFooter = () => (
           <div className="row gap-10" style={{ alignItems: "center" }}>
             <Logomark size={22} />
             <span style={{ fontWeight: 500, fontSize: 14, letterSpacing: "-0.01em" }}>
-              IntegrateWise
+              SpineWorkspace
             </span>
           </div>
           <p style={{ fontSize: 12, marginTop: 12, opacity: 0.5, maxWidth: 260, lineHeight: 1.5 }}>
@@ -376,7 +376,7 @@ const ForestFooter = () => (
           opacity: 0.4,
         }}
       >
-        <span>© 2026 IntegrateWise, Inc.</span>
+        <span>© 2026 SpineWorkspace, Inc.</span>
         <span className="mono" style={{ letterSpacing: "0.12em" }}>
           CONNECT ONCE · WORK EVERYWHERE
         </span>

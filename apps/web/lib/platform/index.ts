@@ -1,7 +1,7 @@
 /**
  * Platform API — modular surface entrypoint.
  *
- * Every workspace consumes IntegrateWise through these surfaces, the same ones
+ * Every workspace consumes SpineWorkspace through these surfaces, the same ones
  * exposed to customers. Import only the surface a workspace needs:
  *
  *   import { platform } from "@/lib/platform"

@@ -339,7 +339,7 @@ export class SignalEngine {
     const triagePayload = {
       session_id: insight.id,
       tenant_id: tenantId,
-      platform: "integratewise",
+      platform: "spineworkspace",
       content: JSON.stringify({
         type: "ai_insight",
         insight_key: insight.insight_key,

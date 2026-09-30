@@ -1,4 +1,4 @@
-name = "integratewise-tenants"
+name = "spineworkspace-tenants"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -7,7 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 # ─── D1 Database (tenants, tenant_users, workspaces) ───
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 
@@ -181,25 +181,25 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 # --- Service Bindings ---
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [env.staging]
-name = "integratewise-tenants-staging"
+name = "spineworkspace-tenants-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.staging.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 
 [env.production]
-name = "integratewise-tenants"
+name = "spineworkspace-tenants"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 

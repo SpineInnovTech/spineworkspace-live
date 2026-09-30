@@ -1,4 +1,4 @@
-name = "integratewise-schema-ai"
+name = "spineworkspace-schema-ai"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -16,7 +16,7 @@ head_sampling_rate = 1
 ENVIRONMENT = "production"
 
 [env.dev]
-name = "integratewise-schema-ai-dev"
+name = "spineworkspace-schema-ai-dev"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.kv_namespaces]]
@@ -25,7 +25,7 @@ id = "to-be-created-schema-ai-dev-kv"
 
 [[env.dev.d1_databases]]
 binding = "SCHEMA_DB"
-database_name = "integratewise-schema-ai-dev"
+database_name = "spineworkspace-schema-ai-dev"
 database_id = "to-be-created-schema-ai-dev"
 
 [[env.dev.vectorize]]
@@ -33,7 +33,7 @@ binding = "SCHEMA_INDEX"
 index_id = "to-be-created-schema-ai-dev-vectorize"
 
 [env.test]
-name = "integratewise-schema-ai-test"
+name = "spineworkspace-schema-ai-test"
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.kv_namespaces]]
@@ -42,7 +42,7 @@ id = "18f20cce477a4e92a6be398074d21449"
 
 [[env.test.d1_databases]]
 binding = "SCHEMA_DB"
-database_name = "integratewise-schema-ai-test"
+database_name = "spineworkspace-schema-ai-test"
 database_id = "to-be-created-schema-ai-test"
 
 [[env.test.vectorize]]
@@ -50,7 +50,7 @@ binding = "SCHEMA_INDEX"
 index_id = "to-be-created-schema-ai-test-vectorize"
 
 [env.prod]
-name = "integratewise-schema-ai-prod"
+name = "spineworkspace-schema-ai"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.kv_namespaces]]
@@ -59,7 +59,7 @@ id = "to-be-created-schema-ai-prod-kv"
 
 [[env.prod.d1_databases]]
 binding = "SCHEMA_DB"
-database_name = "integratewise-schema-ai-prod"
+database_name = "spineworkspace-schema-ai"
 database_id = "to-be-created-schema-ai-prod"
 
 [[env.prod.vectorize]]

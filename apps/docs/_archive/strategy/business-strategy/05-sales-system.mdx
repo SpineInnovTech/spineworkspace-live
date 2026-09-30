@@ -27,6 +27,6 @@ Pain sentence verbatim (confirmed back) · tool map (count + names) · H/C/N · 
 
 # Kill lines
 
-"Dashboards show work. Workbenches do work." · "Copilots visit your apps. IntegrateWise is where work lives." · "ChatGPT remembers what it wants. IntegrateWise remembers what you approve." · Doctrine anchor once per conversation: "Truth you own. AI you rent. Approval in between."
+"Dashboards show work. Workbenches do work." · "Copilots visit your apps. SpineWorkspace is where work lives." · "ChatGPT remembers what it wants. SpineWorkspace remembers what you approve." · Doctrine anchor once per conversation: "Truth you own. AI you rent. Approval in between."
 
 _Source: repo docs/commercial/07-sales/ (§36–§43) + §09 battle cards + legacy docs/sales/ drills · Synced 2026-07-21_

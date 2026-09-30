@@ -8,8 +8,8 @@
  * 4. Default fallback
  */
 
-import type { TenantId } from "@integratewise/types";
-import { TenantIdUtils } from "@integratewise/types";
+import type { TenantId } from "@spineworkspace/types";
+import { TenantIdUtils } from "@spineworkspace/types";
 import type {
   TenantContext,
   TenantResolutionOptions,

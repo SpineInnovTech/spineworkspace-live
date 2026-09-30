@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://integratewise.io/schemas/client.json",
+  "$id": "https://spineworkspace.io/schemas/client.json",
   "title": "Client/Account Schema",
   "description": "Canonical schema for client/account entities",
   "type": "object",

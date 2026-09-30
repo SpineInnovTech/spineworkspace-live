@@ -1,4 +1,4 @@
-# IntegrateWise — 15-Slide Product Deck
+# SpineWorkspace — 15-Slide Product Deck
 
 > Target audience: Investors, enterprise buyers, SMB buyers, strategic partners.
 > Universal positioning — not industry-specific.
@@ -7,7 +7,7 @@
 
 ## Slide 1: Title
 
-- **IntegrateWise** — A Knowledge Workspace over the Spine, powered by AI
+- **SpineWorkspace** — A Knowledge Workspace over the Spine, powered by AI
 - "Your tools don't talk to each other. Your AI doesn't know context. You are the bridge. The Human API."
 - Logo, website
 
@@ -32,7 +32,7 @@
 
 ## Slide 4: Our Solution
 
-- IntegrateWise connects every tool into one workspace.
+- SpineWorkspace connects every tool into one workspace.
 - 70+ connectors. 8-stage pipeline normalizes and resolves entities.
 - Entity 360 assembles a complete profile. Twin Trigger Engine reasons over it.
 - Three product families: Account Success + Business Ops + Personal Space.
@@ -135,7 +135,7 @@ Revenue target: $13.5K MRR by week 16
 
 ## Slide 14: Competitive Position
 
-| Capability                    | IntegrateWise          | Gainsight / Totango | CDPs          | Internal dashboards |
+| Capability                    | SpineWorkspace          | Gainsight / Totango | CDPs          | Internal dashboards |
 | ----------------------------- | ---------------------- | ------------------- | ------------- | ------------------- |
 | Universal (any industry)      | Yes                    | CS-only             | Marketing     | Custom per team     |
 | Unified entity across sources | Entity 360 (6 layers)  | Partial             | Partial       | No                  |

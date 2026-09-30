@@ -133,10 +133,10 @@ wrangler secrets-store secret get 1fd83fc5881e4cd296ae3c2fbe80693c <SECRET_NAME>
 wrangler deployments view --name intelligence
 
 # MCP connector
-wrangler deployments view --name integratewise-mcp-connector
+wrangler deployments view --name spineworkspace-mcp-connector
 
 # Pipeline
-wrangler deployments view --name integratewise-pipeline
+wrangler deployments view --name spineworkspace-pipeline
 ```
 
 ### Test API Key Availability
@@ -186,7 +186,7 @@ curl https://mcp.spineworkspace.com/health
 
    ```bash
    # This is a worker secret, not Secrets Store
-   wrangler secret list --name integratewise-mcp-connector
+   wrangler secret list --name spineworkspace-mcp-connector
    ```
 
 4. **Verify GitHub token (if loader is still in use):**
@@ -207,7 +207,7 @@ curl https://mcp.spineworkspace.com/health
 **Active (Phase 1):**
 
 - ✅ Cloudflare Workers AI (via `env.AI` binding)
-- ✅ AI Gateway (`integratewise-ai-dev`)
+- ✅ AI Gateway (`spineworkspace-ai-dev`)
 - ✅ OpenRouter free tier (`openrouter/auto`)
 
 **Disabled (Commented Out in wrangler.toml):**

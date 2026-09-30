@@ -2,7 +2,7 @@
 
 Hermes is the execution coordinator. It does not assemble context, make governance decisions, write to the Spine, reconcile provider systems, or select AI models.
 
-For the canonical execution model, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`, `docs/architecture/PRODUCT_ARCHITECTURE.md`, and `docs/internal/operations/API_REFERENCE.md`.
+For the canonical execution model, see `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`, `docs/architecture/PRODUCT_ARCHITECTURE.md`, and `docs/internal/operations/API_REFERENCE.md`.
 
 ## Hermes scope
 
@@ -33,11 +33,11 @@ Execution mode and synchronization mode are independent. Work may execute in one
 
 ## Customer Zero versus external customers
 
-In Customer Zero, native execution and writeback run inside IntegrateWise infrastructure.
+In Customer Zero, native execution and writeback run inside SpineWorkspace infrastructure.
 
-For external customers, execution is handed off, not centralized. The approved proposal becomes a canonical handoff package. The customer’s execution environment runs the work and posts outcomes back to IntegrateWise.
+For external customers, execution is handed off, not centralized. The approved proposal becomes a canonical handoff package. The customer’s execution environment runs the work and posts outcomes back to SpineWorkspace.
 
-This split must be preserved in integration design. Do not assume external tenants have local execution or writeback surfaces inside IntegrateWise.
+This split must be preserved in integration design. Do not assume external tenants have local execution or writeback surfaces inside SpineWorkspace.
 
 ## Handoff layer
 
@@ -58,7 +58,7 @@ All handoffs are async. The Workbench must not block users waiting for execution
 
 ## Outcome ingestion
 
-External execution agents must POST outcomes to IntegrateWise. Outcome ingestion validates governance tokens, updates execution state, records memory signals, refreshes Workbench projections, and advances Timeline.
+External execution agents must POST outcomes to SpineWorkspace. Outcome ingestion validates governance tokens, updates execution state, records memory signals, refreshes Workbench projections, and advances Timeline.
 
 Outcome ingestion is a customer responsibility in the handoff model. If outcomes are not returned, the continuity loop is incomplete.
 

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Intelligence (Consolidated) - Test Suite
+ * SpineWorkspace Intelligence (Consolidated) - Test Suite
  *
  * Tests for health check and route dispatching to
  * think, act, govern, and agents sub-services.

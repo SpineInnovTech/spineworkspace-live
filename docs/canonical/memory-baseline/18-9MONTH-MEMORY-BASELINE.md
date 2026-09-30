@@ -1,4 +1,4 @@
-# 9-Month Memory Baseline — IntegrateWise & SpineWorkspace
+# 9-Month Memory Baseline — SpineWorkspace & SpineWorkspace
 
 ## Historical Build → Founder Canon 2026-08-31 → 6.1 Canonical Suite
 
@@ -15,14 +15,14 @@
 ```text
 [1] Founder Canon, 2026-08-31   ← product framing, memory boundaries, governance
 [2] 6.1 Canonical Suite          ← spine, mapping, capability, continuity contracts
-    00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md
+    00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1.md
     02-BUSINESS-CONTEXT-SPINE-6.1.md
     06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md
 [3] Late-August specs            ← 12-domain × 78-connector × 974-field universal spine
 [4] January 2026 platform docs   ← Genspark implementation, MuleSoft-inspired, Phase 0 enterprise foundation
 [5] 2026-08-23 frozen role workbench definitions (12 roles × 16 sections × 192 views)
 [6] Role Workbench Mapping Master spreadsheets (Jul 25, 2026)
-[7] Repository code (integratewise-live) — evidence of physical implementation
+[7] Repository code (spineworkspace-live) — evidence of physical implementation
 [8] Session logs (Codex, Claude, Gemini, ChatGPT) — narrative continuity
 ```
 
@@ -41,8 +41,8 @@ SPINEWORKSPACE
 + Governed Work and Execution
 ```
 
-- **Product** = SpineWorkspace (visible to users; never called "IntegrateWise" externally).
-- **Platform** = IntegrateWise (infrastructure substrate; never used as a product name).
+- **Product** = SpineWorkspace (visible to users; never called "SpineWorkspace" externally).
+- **Platform** = SpineWorkspace (infrastructure substrate; never used as a product name).
 - **Tier-0 principle:** Business Context is the _semantic foundation_ of everything else. Without it, SpineWorkspace has no meaning.
 
 ---
@@ -362,7 +362,7 @@ Active gap register (priority-ordered by structural consequence, not effort):
 
 # 16. Hard Architectural Invariants (do not redesign)
 
-1. **One Auth** is the only ecosystem entry point. The host controls identity; IntegrateWise projects it.
+1. **One Auth** is the only ecosystem entry point. The host controls identity; SpineWorkspace projects it.
 2. **The host remains authoritative** for identity, credentials, and connector authorization.
 3. **Connectors are governed projections**, not duplicated connections.
 4. **The Spine is the source of truth**; local caches are projections.
@@ -413,14 +413,14 @@ Active gap register (priority-ordered by structural consequence, not effort):
 - Adding a new connector without the 12-stage semantic install and sample-record gate.
 - Stale projections rendered indistinguishable from live data after a revocation (G-21).
 - Bypassing the Capability Fabric from inside an agent.
-- Calling IntegrateWise the product, or SpineWorkspace the company.
+- Calling SpineWorkspace the product, or SpineWorkspace the company.
 - Hard-coding external benchmark claims into the KPI catalog (forbidden — targets are tenant-owned).
 
 ---
 
 # 19. How to Re-Hydrate This Baseline in a New Session
 
-1. Read Founder Canon (00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) and this file.
+1. Read Founder Canon (00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) and this file.
 2. Read 6.1 suite (00, 02, 06) for spine, business context and connector contracts.
 3. Open Implementation Alignment (17) for the current gap register.
 4. Read `services/capability`, `services/govern`, `services/hermes` to ground the _Capability → Governance → Hermes_ chain in code.
@@ -437,24 +437,24 @@ The repository already has 5 of 16 sections fully implemented, 10 partial, 1 mis
 | Need                         | Pointer                                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------------------------- |
 | Product framing              | `docs/canonical/FOUNDER-CANON-2026-08-31.md`                                                 |
-| Canonical spine              | `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md`                                |
+| Canonical spine              | `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1.md`                                |
 | Business context contract    | `docs/canonical/02-BUSINESS-CONTEXT-SPINE-6.1.md`                                            |
 | Connector & mapping contract | `docs/canonical/06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md`                            |
 | Implementation alignment     | `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`                             |
-| Sidebar structure            | `IntegrateWise_Role_Workbench_Mapping_Package/IW_CANONICAL_SIDEBAR_STRUCTURE.md`             |
-| Role dashboards              | `IntegrateWise_Role_Workbench_Mapping_Package/DOMAIN_DASHBOARDS.md`                          |
-| Domain gap analysis          | `IntegrateWise_Role_Workbench_Mapping_Package/GAP_ANALYSIS_APPSWEB.md`                       |
-| Tenant lifecycle v1.1        | `IntegrateWise_Role_Workbench_Mapping_Package/IntegrateWise_Tenant_Lifecycle_Schema_v1.1.md` |
-| Linked views schema          | `IntegrateWise_Role_Workbench_Mapping_Package/tenant-view-link.schema.json`                  |
-| Canonical record envelope    | `IntegrateWise_Role_Workbench_Mapping_Package/canonical-saas-record.schema.json`             |
-| Universal Spine 12 domains   | `files (2).zip / IntegrateWise_Universal_Spine_Schema_12Domains.docx`                        |
-| Connector signal model       | `files (2).zip / IntegrateWise_Connector_Signal_Model.docx`                                  |
-| Memory architecture          | `files (2).zip / IntegrateWise_Memory_Architecture.docx`                                     |
-| Transition layer             | `files (2).zip / IntegrateWise_Transition_Layer_Schemas.docx`                                |
-| Continuity & UI              | `files (2).zip / IntegrateWise_Continuity_UI_Architecture.docx`                              |
-| Customer Zero                | `files (2).zip / IntegrateWise_CustomerZero_Requirements.docx`                               |
+| Sidebar structure            | `SpineWorkspace_Role_Workbench_Mapping_Package/IW_CANONICAL_SIDEBAR_STRUCTURE.md`             |
+| Role dashboards              | `SpineWorkspace_Role_Workbench_Mapping_Package/DOMAIN_DASHBOARDS.md`                          |
+| Domain gap analysis          | `SpineWorkspace_Role_Workbench_Mapping_Package/GAP_ANALYSIS_APPSWEB.md`                       |
+| Tenant lifecycle v1.1        | `SpineWorkspace_Role_Workbench_Mapping_Package/SpineWorkspace_Tenant_Lifecycle_Schema_v1.1.md` |
+| Linked views schema          | `SpineWorkspace_Role_Workbench_Mapping_Package/tenant-view-link.schema.json`                  |
+| Canonical record envelope    | `SpineWorkspace_Role_Workbench_Mapping_Package/canonical-saas-record.schema.json`             |
+| Universal Spine 12 domains   | `files (2).zip / SpineWorkspace_Universal_Spine_Schema_12Domains.docx`                        |
+| Connector signal model       | `files (2).zip / SpineWorkspace_Connector_Signal_Model.docx`                                  |
+| Memory architecture          | `files (2).zip / SpineWorkspace_Memory_Architecture.docx`                                     |
+| Transition layer             | `files (2).zip / SpineWorkspace_Transition_Layer_Schemas.docx`                                |
+| Continuity & UI              | `files (2).zip / SpineWorkspace_Continuity_UI_Architecture.docx`                              |
+| Customer Zero                | `files (2).zip / SpineWorkspace_CustomerZero_Requirements.docx`                               |
 | System architecture docs     | `files (3).zip / 01_SYSTEM_ARCHITECTURE_DOCS.md`                                             |
-| Layered architecture         | `files (3).zip / INTEGRATEWISE_LAYERED_ARCHITECTURE.md`                                      |
+| Layered architecture         | `files (3).zip / SPINEWORKSPACE_LAYERED_ARCHITECTURE.md`                                      |
 | Phase 0 foundation           | `files (4).zip / 00-phase0-enterprise-foundation.md`                                         |
 
 ---

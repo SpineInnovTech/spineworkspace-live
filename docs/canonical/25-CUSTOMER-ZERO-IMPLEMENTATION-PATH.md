@@ -6,7 +6,7 @@
 
 ## 1. The frozen principle
 
-> **Do not build IntegrateWise and then onboard Customer Zero. Build IntegrateWise by making IntegrateWise itself Customer Zero. Every core capability must first operate against our real identity, real hosts, real accounts, real connections, real work, real context and real continuity.**
+> **Do not build SpineWorkspace and then onboard Customer Zero. Build SpineWorkspace by making SpineWorkspace itself Customer Zero. Every core capability must first operate against our real identity, real hosts, real accounts, real connections, real work, real context and real continuity.**
 
 Customer Zero is the reference implementation — not a demo tenant, not a later adoption milestone.
 
@@ -16,20 +16,20 @@ Forbidden:
 
 ```text
 Create fake organization → fake users → fake Salesforce → fake MCPs
-→ fake workflows → demonstrate architecture → later connect IntegrateWise
+→ fake workflows → demonstrate architecture → later connect SpineWorkspace
 ```
 
 Required:
 
 ```text
-IntegrateWise already exists
+SpineWorkspace already exists
  → discover it → map it → normalize it → deduplicate it
  → establish continuity → use it every day
  → find architectural gaps → fix platform
  → Customer Zero gets better → product gets better
 ```
 
-The first organization discovered is **IntegrateWise itself**. The first user is us. The first hosts are the hosts we actually use. The first connections are the accounts already connected inside those hosts.
+The first organization discovered is **SpineWorkspace itself**. The first user is us. The first hosts are the hosts we actually use. The first connections are the accounts already connected inside those hosts.
 
 > **Do not connect things merely because they appear on a list. Discover whether they already exist first.**
 
@@ -88,19 +88,19 @@ The first organization discovered is **IntegrateWise itself**. The first user is
 Canonical identity graph:
 
 ```text
-Organization: IntegrateWise
+Organization: SpineWorkspace
   → Workspace: iw-customer-zero
     → Users → Hosts → External Accounts → Connection identities
 ```
 
-Descope is the IntegrateWise identity boundary. External authentication remains with its existing owner where appropriate.
+Descope is the SpineWorkspace identity boundary. External authentication remains with its existing owner where appropriate.
 
 ### P1 — Host Discovery
 
 Register/discover `Host`, `HostAccount`, `HostSession`, `HostResource`, `HostConnection` for each real host:
 
 ```text
-What environment is this?      Which IntegrateWise user owns it?
+What environment is this?      Which SpineWorkspace user owns it?
 What account is logged in?     What resources exist?
 What providers are connected?  What MCPs / plugins / skills exist?
 What workflows / automations?  What models / agents exist?
@@ -114,7 +114,7 @@ Output: the **Customer Zero Host Inventory** (`continuity-graph.json`).
 Normalize the real provider ecosystem. The critical identity is `provider_id` + `external_account_id` — never the MCP id:
 
 ```text
-github → external account: integratewise org → bindings: Devin, Claude, OpenCode, Codex
+github → external account: spineworkspace org → bindings: Devin, Claude, OpenCode, Codex
 google → external account A → Gmail / Drive / Calendar → host bindings
 ```
 
@@ -127,7 +127,7 @@ Input:  GitHub MCP in Claude + GitHub plugin in ChatGPT
         + GitHub native connection in Devin + gh CLI in OpenCode
 
 Output: Provider: GitHub
-        External account: integratewise
+        External account: spineworkspace
         Access routes: Claude/MCP · ChatGPT/plugin · Devin/native · OpenCode/CLI
 ```
 
@@ -180,7 +180,7 @@ Stage 4: OBSERVE → RECONCILE → UPDATE SPINE
 
 ```text
 [ 1] Log into SpineWorkspace with real identity.
-[ 2] Spine knows the user belongs to IntegrateWise / iw-customer-zero.
+[ 2] Spine knows the user belongs to SpineWorkspace / iw-customer-zero.
 [ 3] It shows the AI/agent environments actually used.
 [ 4] It discovers resources available in those environments.
 [ 5] It discovers the real business systems/accounts already connected.
@@ -201,7 +201,7 @@ Stage 4: OBSERVE → RECONCILE → UPDATE SPINE
 [20] Another host can continue the Work without restarting from zero.
 ```
 
-If these twenty conditions work for IntegrateWise itself, Customer Zero has proven the product architecture.
+If these twenty conditions work for SpineWorkspace itself, Customer Zero has proven the product architecture.
 
 ## 6. Implementation status — First Live Proof (20 September 2026)
 
@@ -222,7 +222,7 @@ Devin host key (Infisical) → Descope access-key exchange
     credential (state: MERGED) → evidence entity persisted + linked
 ```
 
-Persisted plane: production D1 (`integratewise-spine-cache`) —
+Persisted plane: production D1 (`spineworkspace-spine-cache`) —
 `spine_entities` + `spine_entity_links`, source `ecosystem-resolver`
 (~868 graph entities, ~1,398 links). Read path:
 `connected-ecosystem.ts` → Next proxy `app/api/workbench/connected-ecosystem`

@@ -1,7 +1,7 @@
 # Customer Zero Constitution
 
 Status: DRAFT
-Scope: How IntegrateWise runs IntegrateWise itself — departments, roles, objectives, workflows, Twin playbooks, KPIs, approvals, execution.
+Scope: How SpineWorkspace runs SpineWorkspace itself — departments, roles, objectives, workflows, Twin playbooks, KPIs, approvals, execution.
 Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document answers: **How does IntegrateWise run IntegrateWise?**
+This document answers: **How does SpineWorkspace run SpineWorkspace?**
 
 It does not describe UI screens. It describes the company as a governed operation inside the Adaptive Workbench.
 

@@ -14,7 +14,7 @@ Descope becomes the **single source of truth** for all inbound and outbound conn
 
 - **Inbound**: Descope OIDC (customer login) ✅ Already implemented
 - **Outbound**: Descope outbound apps (Salesforce, GitHub, Google Sheets, HubSpot, etc.)
-- **No token materialization** in IntegrateWise: only authorizationRef stored
+- **No token materialization** in SpineWorkspace: only authorizationRef stored
 - **Canonical law**: IW stores reference → Descope owns credentials → MCP executes
 
 ---
@@ -282,7 +282,7 @@ export async function execute(tool: SalesforceToolRequest, context: ExecutionCon
 ### Token Storage Hierarchy
 
 ```
-❌ NOT stored in IntegrateWise state (D1, Spine, cache, localStorage)
+❌ NOT stored in SpineWorkspace state (D1, Spine, cache, localStorage)
 ✅ Stored only in Descope backend (encrypted, managed)
 ✅ Retrieved on-demand when executing capability
 ✅ Credentials never materialized in MCP payload (Descope manages refresh)

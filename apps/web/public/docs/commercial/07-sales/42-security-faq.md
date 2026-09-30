@@ -1,7 +1,7 @@
 # 42 — Security FAQ
 
 Status: CANONICAL · Commercial OS
-Owner: Founder (until security hire) — technical truth sourced from `docs/doctrine/` + `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+Owner: Founder (until security hire) — technical truth sourced from `docs/doctrine/` + `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 Last verified: 2026-07-21
 **Honesty rule:** this document never claims a certification or control we do not hold. Aspirational items carry explicit status. One overclaim in a security review ends the deal and the reference — accuracy outranks impressiveness.
 
@@ -57,7 +57,7 @@ Every proposal, approval, execution, sync, and memory promotion is logged with i
 
 ## 4. The Shadow-AI Argument (offense, not defense)
 
-Your team already uses AI — surveys say ~80% adopted it, and most use it ungoverned, pasting account data into consumer chatbots with auto-written memory. IntegrateWise is the _governed alternative_: same capability class, inside your tenant, with scoped projections, approval gates, and audit. The security conversation isn't "new risk?" — it's "replace unmanaged risk with governed capability."
+Your team already uses AI — surveys say ~80% adopted it, and most use it ungoverned, pasting account data into consumer chatbots with auto-written memory. SpineWorkspace is the _governed alternative_: same capability class, inside your tenant, with scoped projections, approval gates, and audit. The security conversation isn't "new risk?" — it's "replace unmanaged risk with governed capability."
 
 ## 5. Incident Posture
 

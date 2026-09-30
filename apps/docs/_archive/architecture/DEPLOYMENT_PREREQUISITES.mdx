@@ -1,4 +1,4 @@
-# IntegrateWise / SpineWorkspace — Deployment Prerequisites
+# SpineWorkspace / SpineWorkspace — Deployment Prerequisites
 
 **Status:** Release prerequisite — subordinate to canonical architecture
 **Date:** 2026-08-20
@@ -20,7 +20,7 @@ A. Product Engineering
    test tenants
 
 B. Customer Zero
-   IntegrateWise operational tenant
+   SpineWorkspace operational tenant
    production-grade but isolated
 
 C. Customer Production
@@ -87,9 +87,9 @@ must be known before deployment.
 The following ingress surfaces must resolve and terminate correctly before integrated testing:
 
 ```text
-gateway.integratewise.ai
+gateway.spineworkspace.ai
 auth / OneAuth endpoint
-mcp.integratewise.ai
+mcp.spineworkspace.ai
 Workbench / SpineWorkspace domains
 platform control surface
 marketplace/activation routes as required
@@ -393,7 +393,7 @@ ConnectionBinding
 Spine Network
 ```
 
-IntegrateWise should **not copy host tokens** just because the host already has a connection.
+SpineWorkspace should **not copy host tokens** just because the host already has a connection.
 
 Host connections are discovered and projected only where the host exposes an authorized delegation/capability route.
 
@@ -413,7 +413,7 @@ This distinction is already captured in the ecosystem companion.
 
 ## 9. MCP authentication and public MCP boundary
 
-Before any AI-host testing, `mcp.integratewise.ai` needs to be production-ready.
+Before any AI-host testing, `mcp.spineworkspace.ai` needs to be production-ready.
 
 Required:
 

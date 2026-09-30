@@ -1,5 +1,5 @@
 -- =============================================================================
--- INTEGRATEWISE PLATFORM — DYNAMIC MEMORY LAYER
+-- SPINEWORKSPACE PLATFORM — DYNAMIC MEMORY LAYER
 -- Schema: memory_triage.sql
 -- Layer: L3 (Triage)
 -- Target: Cloudflare D1 (SQLite-compatible)

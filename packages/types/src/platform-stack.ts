@@ -2,7 +2,7 @@
  * Cloudflare Native Platform Architecture Stack Contracts
  *
  * Defines the holistic compute, storage, and AI primitives that together
- * instantiate the IntegrateWise Spine Fabric, Ingestion, Context Assembly,
+ * instantiate the SpineWorkspace Spine Fabric, Ingestion, Context Assembly,
  * Workbench Projection, and Capability Execution layers.
  *
  * ARCHITECTURAL INVARIANT (ADR-2026-09-04-18):
@@ -209,7 +209,7 @@ export interface WorkersAIBinding {
 
 /**
  * HolisticSpinePlatformStack represents the full suite of Cloudflare native
- * compute, storage, and AI bindings available to IntegrateWise services.
+ * compute, storage, and AI bindings available to SpineWorkspace services.
  */
 export interface HolisticSpinePlatformStack {
   // Compute

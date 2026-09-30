@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Calendar, User } from "lucide-react";
-import { Button } from "@integratewise/ui";
-import { Card, CardContent } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
+import { Card, CardContent } from "@spineworkspace/ui";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { cms } from "@/lib/cms";

@@ -1,4 +1,4 @@
-# IntegrateWise — Newsletter Series (4 issues)
+# SpineWorkspace — Newsletter Series (4 issues)
 
 **Series Name:** The Continuity Brief
 **Cadence:** Weekly (Wednesdays)
@@ -39,7 +39,7 @@ I call it the reconstruction ritual. And it's costing more than most leaders rea
 That's the question we're exploring in this series. Next week: why adding AI to fragmented operations makes the problem worse, not better.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -83,7 +83,7 @@ In a world where state privacy laws are mandating transparency for AI-generated 
 Next week: what operational continuity actually looks like — and why it's a platform category, not a feature.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -122,7 +122,7 @@ _AI surfaces are grounded, governed, and silent when ungrounded._ AI prepares an
 That gap defines a new platform category. Next week: how it actually works — and how we're building it.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 ---
 
@@ -134,7 +134,7 @@ Founder, IntegrateWise
 - Meet the platform that's silent until it has evidence
 - The operational capability platform for the AI era
 
-**Preview text:** IntegrateWise connects people, AI, and systems through one governed fabric. Here's how.
+**Preview text:** SpineWorkspace connects people, AI, and systems through one governed fabric. Here's how.
 
 ---
 
@@ -144,7 +144,7 @@ Hi —
 
 For the past three weeks, I've described the problem: fragmented operations, ungoverned AI, and lost continuity. This week: the solution.
 
-**IntegrateWise is the Operational Capability Platform for the AI Era.**
+**SpineWorkspace is the Operational Capability Platform for the AI Era.**
 
 One governed fabric connects people, AI surfaces, and operational systems — so work can continue with context, control, and accountability.
 
@@ -179,6 +179,6 @@ If your organization is wrestling with fragmented operations, ungoverned AI capa
 Reply to this email, or connect with me on LinkedIn.
 
 — Nirmal
-Founder, IntegrateWise
+Founder, SpineWorkspace
 
 _Operational Continuity. Governed Intelligence._

@@ -1,4 +1,4 @@
--- IntegrateWise Platform :: Dynamic Memory Layer
+-- SpineWorkspace Platform :: Dynamic Memory Layer
 -- Domain: Health Memory
 -- Description: Ephemeral, AI-generated health observations and healthcheck signals for Spine entities.
 -- Layer: Domain-specific (derived from platform health signals, follows L1-L8 pipeline semantics)

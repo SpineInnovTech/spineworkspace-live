@@ -2,7 +2,7 @@
 /**
  * macOS Folder Monitor Bridge
  *
- * Watches IntegrateWise - Memory/Conversation memory/ for file changes
+ * Watches SpineWorkspace - Memory/Conversation memory/ for file changes
  * and forwards events to Cloudflare Folder Watcher Durable Object.
  *
  * This bridges the gap between local filesystem and CF edge processing,
@@ -27,7 +27,7 @@ const fetch = require("node-fetch");
 const path = require("path");
 
 // Configuration
-const WATCH_DIR = path.resolve(__dirname, "../../IntegrateWise - Memory/Conversation memory/");
+const WATCH_DIR = path.resolve(__dirname, "../../SpineWorkspace - Memory/Conversation memory/");
 const FOLDER_WATCHER_URL =
   process.env.FOLDER_WATCHER_URL || "https://folder-watcher.connect-a1b.workers.dev/api/ingest";
 const AUTH_TOKEN = process.env.FOLDER_WATCHER_KEY;
@@ -42,7 +42,7 @@ if (!AUTH_TOKEN) {
 
 if (!fs.existsSync(WATCH_DIR)) {
   console.error(`[ERROR] Watch directory does not exist: ${WATCH_DIR}`);
-  console.error("Please ensure IntegrateWise - Memory repository is cloned at correct location");
+  console.error("Please ensure SpineWorkspace - Memory repository is cloned at correct location");
   process.exit(1);
 }
 

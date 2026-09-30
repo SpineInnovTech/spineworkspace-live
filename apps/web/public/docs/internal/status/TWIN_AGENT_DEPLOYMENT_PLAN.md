@@ -33,7 +33,7 @@ Phase 3: CUSTOMER ZERO LOADING
 The Twin Orchestrator depends on the Intelligence worker for AI reasoning.
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live/services/intelligence
+cd /Users/nirmal/Github/spineworkspace-live/services/intelligence
 
 # Unset API token (use OAuth session)
 unset CLOUDFLARE_API_TOKEN
@@ -74,7 +74,7 @@ curl https://intelligence.dev.spineworkspace.com/health
 ### Step 1.2: Deploy Twin Orchestrator (The Agent)
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live/services/twin-orchestrator
+cd /Users/nirmal/Github/spineworkspace-live/services/twin-orchestrator
 
 # Unset API token (use OAuth session)
 unset CLOUDFLARE_API_TOKEN
@@ -193,7 +193,7 @@ OWUI → Twin Runtime API → Intelligence → OpenRouter Agents → Response
 
 The Twin Orchestrator needs an OpenAI-compatible `/v1/chat/completions` endpoint so OWUI can talk to it.
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/twin-orchestrator/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/twin-orchestrator/src/index.ts`
 
 **Add this endpoint:**
 
@@ -215,7 +215,7 @@ app.post("/v1/chat/completions", async (c) => {
     // Inject Twin context into system message
     const systemMessage = {
       role: "system",
-      content: `You are the Twin cognitive orchestrator for IntegrateWise.
+      content: `You are the Twin cognitive orchestrator for SpineWorkspace.
 
 Current Twin Context:
 - Memory: ${context.memory.recent.length} recent items
@@ -299,7 +299,7 @@ app.get("/v1/models", (c) => {
         id: "twin-orchestrator",
         object: "model",
         created: 1717900800,
-        owned_by: "integratewise",
+        owned_by: "spineworkspace",
         permission: [],
         root: "twin-orchestrator",
         parent: null,
@@ -314,7 +314,7 @@ app.get("/v1/models", (c) => {
 ### Step 2.2: Redeploy Twin Orchestrator with Chat Endpoint
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live/services/twin-orchestrator
+cd /Users/nirmal/Github/spineworkspace-live/services/twin-orchestrator
 
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --env dev
@@ -440,7 +440,7 @@ Now that Twin Runtime is deployed and OWUI is wired, load Customer Zero data.
 
 ### Step 3.1: Create Load Script
 
-**File:** `/Users/nirmal/Github/integratewise-ops/vps-operations-stack/scripts/load-customer-zero-cf.mjs`
+**File:** `/Users/nirmal/Github/spineworkspace-ops/vps-operations-stack/scripts/load-customer-zero-cf.mjs`
 
 ```javascript
 #!/usr/bin/env node
@@ -468,7 +468,7 @@ const entities = [
   },
   {
     type: "Account",
-    name: "IntegrateWise",
+    name: "SpineWorkspace",
     domain: "spineworkspace.com",
     industry: "SaaS",
     employees: 1,
@@ -631,7 +631,7 @@ loadCustomerZero();
 ### Step 3.2: Run Load Script
 
 ```bash
-cd /Users/nirmal/Github/integratewise-ops/vps-operations-stack/scripts
+cd /Users/nirmal/Github/spineworkspace-ops/vps-operations-stack/scripts
 
 chmod +x load-customer-zero-cf.mjs
 node load-customer-zero-cf.mjs
@@ -644,7 +644,7 @@ node load-customer-zero-cf.mjs
 
 1️⃣  Loading entities...
    ✅ Person: Nirmal Patel → person-123
-   ✅ Account: IntegrateWise → account-456
+   ✅ Account: SpineWorkspace → account-456
    ✅ Deal: Customer Zero Onboarding → deal-789
 
 2️⃣  Loading signals...
@@ -798,7 +798,7 @@ Would you like me to propose any actions?
 
 ```bash
 # Phase 1: Deploy CF Workers
-cd /Users/nirmal/Github/integratewise-live/services/intelligence
+cd /Users/nirmal/Github/spineworkspace-live/services/intelligence
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --env dev
 
@@ -813,7 +813,7 @@ cd /root/vps-operations-stack/openwebui
 docker-compose down && docker-compose up -d
 
 # Phase 3: Load Customer Zero
-cd /Users/nirmal/Github/integratewise-ops/vps-operations-stack/scripts
+cd /Users/nirmal/Github/spineworkspace-ops/vps-operations-stack/scripts
 node load-customer-zero-cf.mjs
 ```
 

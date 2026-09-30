@@ -18,7 +18,7 @@ The value we create, stated in the customer's currency: time, risk, and compound
 
 ## 1. Master Value Proposition
 
-> IntegrateWise returns the hours your team spends being the Human API, makes AI trustworthy enough for consequential work, and turns your organization's context into a compounding asset that survives tools, models, and turnover.
+> SpineWorkspace returns the hours your team spends being the Human API, makes AI trustworthy enough for consequential work, and turns your organization's context into a compounding asset that survives tools, models, and turnover.
 
 Three value streams. Every deal quantifies at least the first; great deals quantify all three.
 
@@ -35,7 +35,7 @@ Three value streams. Every deal quantifies at least the first; great deals quant
 | Context gathering today           | 2–4 hours/day per knowledge worker (use 3 for CSMs)   |
 | Fully loaded hourly cost          | $65–80/hr (use $65 in team math, $80 in per-CSM math) |
 | Annual waste per CSM              | ~$62,000                                              |
-| Time reclaimed with IntegrateWise | 60–80% of gathering time in month one                 |
+| Time reclaimed with SpineWorkspace | 60–80% of gathering time in month one                 |
 | QBR prep (design partner)         | 4 hours → 12 minutes                                  |
 
 **The value equation (quote in every proposal — matches [Close Playbook](../../sales/close-playbook.md)):**

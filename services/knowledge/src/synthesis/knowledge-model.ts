@@ -1,7 +1,7 @@
 /**
  * Knowledge Model — Domain Structure
  *
- * Defines the canonical knowledge organization for IntegrateWise.
+ * Defines the canonical knowledge organization for SpineWorkspace.
  *
  * Hierarchy:
  *   /{domain}/triage              → Working area (UnderstandingObject drafts)

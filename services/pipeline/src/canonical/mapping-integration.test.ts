@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
+import { MappingActivationStore, type MappingVersion } from "@spineworkspace/spine-schema";
 import { MappingResolver } from "./mapping-resolver";
 import {
   CanonicalSpineWriter,

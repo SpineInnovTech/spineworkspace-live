@@ -522,7 +522,7 @@ Primary Goal
 Deploy all apps to SpineWorkspace.com domain with 3 user profiles (dev, customer-zero, external-users) in the workspace.
 
 Current State
-Monorepo: Turborepo + pnpm workspaces (integratewise/integratewise-live)
+Monorepo: Turborepo + pnpm workspaces (spineworkspace/spineworkspace-live)
 Apps: apps/marketing, apps/web, apps/platform, plus apps/portfolio, apps/desktop, apps/mobile
 Problem 1: All 3 app vercel.json files have deploymentEnabled: false → all preview/git deployments are canceled
 Problem 2: Workspace needs 3 user profiles with different access/features: dev, customer-zero, external-users
@@ -3199,7 +3199,7 @@ OAuth
 
 Suggest a connector
 Not seeing what you need? We'll add it next.
-integratewise-live-desktop – Connect – Vercel
+spineworkspace-live-desktop – Connect – Vercel
 
 this managed connectors is the best one to go ahead i think
 
@@ -3207,7 +3207,7 @@ this managed connectors is the best one to go ahead i think
 
 # chatgpt response
 
-Yes—based on your **SpineWorkspace / IntegrateWise** vision, I think **Managed Connectors** are the right default architecture. They give you a consistent user experience while still allowing advanced users to bring their own credentials or MCP servers when needed.
+Yes—based on your **SpineWorkspace / SpineWorkspace** vision, I think **Managed Connectors** are the right default architecture. They give you a consistent user experience while still allowing advanced users to bring their own credentials or MCP servers when needed.
 
 Here's how I'd structure it.
 
@@ -3297,7 +3297,7 @@ WebSocket
 Database
 ```
 
-This is where IntegrateWise becomes extensible.
+This is where SpineWorkspace becomes extensible.
 
 ---
 
@@ -3597,8 +3597,8 @@ Examples:
 
 ```text
 GitHub connector definition
-├── Installation: IntegrateWise GitHub
-├── Account: integratewise
+├── Installation: SpineWorkspace GitHub
+├── Account: spineworkspace
 ├── Workspace: Engineering
 └── Repositories: selected repositories
 ```
@@ -3607,7 +3607,7 @@ A second click could create another instance:
 
 ```text
 GitHub connector definition
-├── Installation 1: IntegrateWise GitHub
+├── Installation 1: SpineWorkspace GitHub
 └── Installation 2: Customer GitHub
 ```
 
@@ -3746,7 +3746,7 @@ In practical UI language:
 - **Activate** enables its capabilities.
 - **Disconnect** removes or disables the connection.
 
-## Best architecture for IntegrateWise
+## Best architecture for SpineWorkspace
 
 Your connector creation workflow should produce the same artifact used by managed connectors:
 

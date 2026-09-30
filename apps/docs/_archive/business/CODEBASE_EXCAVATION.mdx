@@ -188,29 +188,29 @@ Cross-referencing every `name =` declaration against every `service =` reference
 
 | Referenced target                               | Referenced by                                                                              | Actual declared name                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `pipeline`                                      | mcp-connector, twin-orchestrator, workflow                                                 | `integratewise-pipeline`                          |
-| `mcp-connector`                                 | connector                                                                                  | `integratewise-mcp-connector`                     |
-| `connector-sync`                                | gateway                                                                                    | `integratewise-connector-sync`                    |
-| `webhook-ingress-test`                          | gateway (test)                                                                             | `integratewise-webhook-ingress-test`              |
-| `integratewise-connector`, `-test`, `-prod`     | intelligence, iw-agent-runtime, knowledge, pipeline, twin-orchestrator, connector-sync     | `connector` / `connector-test` / `connector-prod` |
-| `integratewise-knowledge`                       | continuity, hermes, intelligence, iw-agent-runtime, knowledge, pipeline, twin-orchestrator | `knowledge`                                       |
-| `integratewise-intelligence`                    | knowledge, pipeline                                                                        | `intelligence`                                    |
-| `integratewise-continuity`                      | hermes                                                                                     | `continuity`                                      |
-| `integratewise-workflow`                        | intelligence                                                                               | `workflow`                                        |
-| `integratewise-bff`                             | hermes                                                                                     | (nothing — `workflow` is the BFF)                 |
-| `integratewise-connector-sync-test`             | workflow                                                                                   | (nothing)                                         |
-| `integratewise-integration-management-mcp-prod` | mcp-pool                                                                                   | `integratewise-integration-management-mcp`        |
+| `pipeline`                                      | mcp-connector, twin-orchestrator, workflow                                                 | `spineworkspace-pipeline`                          |
+| `mcp-connector`                                 | connector                                                                                  | `spineworkspace-mcp-connector`                     |
+| `connector-sync`                                | gateway                                                                                    | `spineworkspace-connector-sync`                    |
+| `webhook-ingress-test`                          | gateway (test)                                                                             | `spineworkspace-webhook-ingress-test`              |
+| `spineworkspace-connector`, `-test`, `-prod`     | intelligence, iw-agent-runtime, knowledge, pipeline, twin-orchestrator, connector-sync     | `connector` / `connector-test` / `connector-prod` |
+| `spineworkspace-knowledge`                       | continuity, hermes, intelligence, iw-agent-runtime, knowledge, pipeline, twin-orchestrator | `knowledge`                                       |
+| `spineworkspace-intelligence`                    | knowledge, pipeline                                                                        | `intelligence`                                    |
+| `spineworkspace-continuity`                      | hermes                                                                                     | `continuity`                                      |
+| `spineworkspace-workflow`                        | intelligence                                                                               | `workflow`                                        |
+| `spineworkspace-bff`                             | hermes                                                                                     | (nothing — `workflow` is the BFF)                 |
+| `spineworkspace-connector-sync-test`             | workflow                                                                                   | (nothing)                                         |
+| `spineworkspace-integration-management-mcp-prod` | mcp-pool                                                                                   | `spineworkspace-integration-management-mcp`        |
 | `hub-controller-api`                            | gateway ×3                                                                                 | declared only in `packages/api/`                  |
 
-The `integratewise-*` prefix is the pre-consolidation naming convention. The core nine were renamed to bare names (`connector`, `knowledge`, `intelligence`, `workflow`, `continuity`, `gateway`) and **the consumers were never updated**. These bindings resolve to nothing at runtime.
+The `spineworkspace-*` prefix is the pre-consolidation naming convention. The core nine were renamed to bare names (`connector`, `knowledge`, `intelligence`, `workflow`, `continuity`, `gateway`) and **the consumers were never updated**. These bindings resolve to nothing at runtime.
 
 ## S3 — Test/prod binding leakage in the Gateway
 
 | Binding                         | test target                       | prod target                                  | Problem                                                         |
 | ------------------------------- | --------------------------------- | -------------------------------------------- | --------------------------------------------------------------- |
 | `HUB_CONTROLLER`                | `hub-controller-api`              | `hub-controller-api`                         | Identical. See S1.                                              |
-| `MCP_POOL`                      | `integratewise-mcp-pool`          | `integratewise-mcp-pool`                     | Identical. `mcp-pool` declares only `dev` and `prod` envs.      |
-| `WEBHOOK_INGRESS`               | `webhook-ingress-test` (dangling) | `integratewise-webhook-ingress` (unsuffixed) | `integratewise-webhook-ingress-prod` exists and is unused.      |
+| `MCP_POOL`                      | `spineworkspace-mcp-pool`          | `spineworkspace-mcp-pool`                     | Identical. `mcp-pool` declares only `dev` and `prod` envs.      |
+| `WEBHOOK_INGRESS`               | `webhook-ingress-test` (dangling) | `spineworkspace-webhook-ingress` (unsuffixed) | `spineworkspace-webhook-ingress-prod` exists and is unused.      |
 | `AGENT_RUNTIME`                 | `iw-agent-runtime-test`           | `iw-agent-runtime` (unsuffixed)              | `iw-agent-runtime-prod` exists and is unused.                   |
 | `ADMIN` / `BILLING` / `TENANTS` | `-staging` workers                | unsuffixed workers                           | Those three services expose only `staging` / `production` envs. |
 
@@ -252,7 +252,7 @@ Two full engine implementations (~35 files) are committed, mutually redundant, a
 - `apps/web/src/components/l1/` — **240 files**, the largest component tree in the repo
 - `l2/` (28), `l4/` (6), `l7/` (6), `layers/` (6)
 - **User-visible leak:** `apps/web/src/components/l1/domains/product-engineering/releases-view.tsx:141` renders the changelog string `"12 L1 domain views + 14 L2 cognitive overlay components"` in a product surface.
-- Dozens of `L1`/`L2` references in comments and section labels (`hub-today-view.tsx:142` — _"Suggested by IntegrateWise — L2 insight card"_).
+- Dozens of `L1`/`L2` references in comments and section labels (`hub-today-view.tsx:142` — _"Suggested by SpineWorkspace — L2 insight card"_).
 - The Gateway also exposes 19 `/api/v1/cognitive/*` routes. "Cognitive" is not one of the 12 kernel terms.
 - `services/intelligence/src/agents/specialized/twin-orchestrator.ts:22` embeds _"CODA L4 & MCP TOOLS… Coda documents are connected L4 projection surfaces"_ directly in a live LLM system prompt — so the retired vocabulary is inside the Twin's reasoning context, not merely in comments.
 
@@ -321,11 +321,11 @@ Plus `src/components/_deprecated/` — **102 tracked files**, excluded in `tscon
 
 ## S12 — Publishability is not gated
 
-`CLAUDE.md`: _"The current publishable packages are `@integratewise/sdk` and `@integratewise/spine-schema`; services and implementation packages remain private deployment units."_
+`CLAUDE.md`: _"The current publishable packages are `@spineworkspace/sdk` and `@spineworkspace/spine-schema`; services and implementation packages remain private deployment units."_
 
 `spine-schema` correctly sets `private: false` and `sdk` correctly omits it (both are intended to publish). But **16 further packages omit `private` entirely**, which npm treats as publishable:
 
-`accelerators` · `adk` · `auth` · `coda-pack` · `connector-contracts` · `connector-utils` · `connectors` · `contracts` · `core` · `db` · `gateway-sdk` · `integratewise-mcp-tool-connector` · `rbac` · `spine-network` · `tenancy` · `webhooks`
+`accelerators` · `adk` · `auth` · `coda-pack` · `connector-contracts` · `connector-utils` · `connectors` · `contracts` · `core` · `db` · `gateway-sdk` · `spineworkspace-mcp-tool-connector` · `rbac` · `spine-network` · `tenancy` · `webhooks`
 
 `packages/connectors` contains ~90 provider integrations and `packages/core` contains the governance engine. Nothing in the tree prevents `npm publish` from a package directory.
 
@@ -381,7 +381,7 @@ Browser (apps/web — Next App Router)
                         reached via mcp-connector and twin-orchestrator
 ```
 
-Shared code that genuinely carries weight: `@integratewise/types` (99 consumers), `@integratewise/connector-contracts` (90), `@integratewise/connectors` (18), `@integratewise/lib` (23).
+Shared code that genuinely carries weight: `@spineworkspace/types` (99 consumers), `@spineworkspace/connector-contracts` (90), `@spineworkspace/connectors` (18), `@spineworkspace/lib` (23).
 
 Everything else — 11 unbound Workers, ~14 zero-consumer packages, 2 dead Capability Fabrics, 2 orphaned application roots, a retired GCP product, 102 `_deprecated` components, 5 abandoned service folders — is inert mass.
 
@@ -403,7 +403,7 @@ Everything else — 11 unbound Workers, ~14 zero-consumer packages, 2 dead Capab
 ### Tier 3 — Delete inert mass (mechanical, large surface reduction)
 
 6. `packages/{ui,design-system,contracts,domain-shells,knowledge-bank-ui,coda-pack,handoff-adapters,hermes-spine-memory,adapters,analytics,webhooks,spine-schema-generator}` — ~200 tracked files, zero consumers.
-7. `packages/core` **or** `packages/lib/capability-fabric` — pick one to delete outright; extract only the types `apps/web` actually imports into `@integratewise/types` (S5).
+7. `packages/core` **or** `packages/lib/capability-fabric` — pick one to delete outright; extract only the types `apps/web` actually imports into `@spineworkspace/types` (S5).
 8. `services/knowledge/server`, `services/{mcp-connector,loader}/src/lib/firestore.ts`, `configs/root/firebase.json` (S11).
 9. `apps/web/{index.html,vite.config.ts,vite.config.d.ts,vite-plugins/,src/main.tsx,src/App.tsx,src/routes.tsx}` and the `vite` devDependency; fix `apps/web/vercel.json` (S10).
 10. `apps/web/src/components/_deprecated/` — 102 files (S10).
@@ -420,7 +420,7 @@ Everything else — 11 unbound Workers, ~14 zero-consumer packages, 2 dead Capab
 
 ### Tier 5 — Decide the orphans
 
-18. Eleven Workers have zero inbound bindings: `agent-registry`, `hermes`, `integration-management-mcp`, `marketplace-installation`, `provider-management-mcp`, `schema-ai`, `signals`, `telemetry`, `twin-orchestrator`, `vercel-mcp`. Each needs an explicit verdict — **wire, archive, or delete**. `hermes` is one of the 13 stages of the frozen runtime sequence yet is unreachable and still points at `integratewise-bff`, a Worker that has never existed. `twin-orchestrator` is 3,470 lines of the Twin's cognitive layer with no caller.
+18. Eleven Workers have zero inbound bindings: `agent-registry`, `hermes`, `integration-management-mcp`, `marketplace-installation`, `provider-management-mcp`, `schema-ai`, `signals`, `telemetry`, `twin-orchestrator`, `vercel-mcp`. Each needs an explicit verdict — **wire, archive, or delete**. `hermes` is one of the 13 stages of the frozen runtime sequence yet is unreachable and still points at `spineworkspace-bff`, a Worker that has never existed. `twin-orchestrator` is 3,470 lines of the Twin's cognitive layer with no caller.
 19. `apps/mobile` and `apps/desktop` are 10 files combined. Either fund them or move them to `docs/archive/` so the workspace stops building them.
 
 ---
@@ -431,7 +431,7 @@ Every claim above rests on one of five mechanical checks, all reproducible:
 
 1. `find` inventory of every folder with build output, `node_modules`, and release tarballs excluded.
 2. Set difference between all `name =` declarations and all `service =` references across the 30 service `wrangler.toml` files → S2, S3.
-3. `grep -rl "@integratewise/<pkg>"` across `apps/*/src`, `services/*/src`, `packages/*/src`, excluding the package's own directory → consumer counts, S3c, S5, S12.
+3. `grep -rl "@spineworkspace/<pkg>"` across `apps/*/src`, `services/*/src`, `packages/*/src`, excluding the package's own directory → consumer counts, S3c, S5, S12.
 4. `git ls-files <path> | wc -l` → distinguishes committed drift from local working-tree residue. This is why `packages/*-backup-*` and the empty service folders are classified as residue rather than drift, and why `_deprecated` (102), `packages/ui` (70), and `services/knowledge/server` (15) are classified as committed.
 5. Direct read of the cited line in the cited file for every quoted string.
 

@@ -1,4 +1,4 @@
--- IntegrateWise Webhook Events Metadata Function
+-- SpineWorkspace Webhook Events Metadata Function
 -- Migration: 028_webhook_events_metadata.sql
 -- Description: Adds function to get webhook events metadata for filtering
 

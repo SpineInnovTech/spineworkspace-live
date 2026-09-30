@@ -902,7 +902,7 @@ export const TOOL_CATALOG = [
   },
   {
     name: "iw_twin_chat",
-    description: "Send a message to the IntegrateWise Twin (context-grounded reasoning).",
+    description: "Send a message to the SpineWorkspace Twin (context-grounded reasoning).",
     inputSchema: {
       type: "object",
       properties: {

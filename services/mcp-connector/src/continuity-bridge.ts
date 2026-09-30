@@ -1,7 +1,7 @@
 /**
  * IW-Spine-Network MCP
  *
- * The single semantic, identity-resolved MCP surface for IntegrateWise. Tools
+ * The single semantic, identity-resolved MCP surface for SpineWorkspace. Tools
  * receive no tenant_id or user_id arguments: the authenticated actor is the
  * authority boundary. Raw storage, provider APIs, and private agent reasoning
  * remain behind this facade.
@@ -20,8 +20,8 @@ import type {
   TwinIntervention,
   TwinTriggerAction,
   WorkbenchContinuityResponse,
-} from "@integratewise/types";
-import { workbenchSurfaceForEntity } from "@integratewise/types";
+} from "@spineworkspace/types";
+import { workbenchSurfaceForEntity } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
 import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";

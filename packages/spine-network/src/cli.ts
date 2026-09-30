@@ -32,7 +32,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 
-  console.error("IntegrateWise Spine Network server started");
+  console.error("SpineWorkspace Spine Network server started");
   console.error(`Gateway: ${gatewayUrl}`);
 }
 

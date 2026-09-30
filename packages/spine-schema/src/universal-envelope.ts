@@ -154,7 +154,7 @@ export function createUniversalSpineEnvelope<TData = Record<string, unknown>>(
   } & Partial<UniversalSpineEnvelope<TData>>
 ): UniversalSpineEnvelope<TData> {
   const now = new Date().toISOString();
-  const sourceSys = params.source_system ?? params.source_primary ?? "integratewise";
+  const sourceSys = params.source_system ?? params.source_primary ?? "spineworkspace";
 
   return {
     id: params.id,

@@ -4,7 +4,7 @@
  */
 
 export interface TenantSpineConfigEnv {
-  /** D1 (integratewise-spine-cache) — the single source for tenant Spine config (DECISION 22). */
+  /** D1 (spineworkspace-spine-cache) — the single source for tenant Spine config (DECISION 22). */
   DB?: D1Database;
 }
 

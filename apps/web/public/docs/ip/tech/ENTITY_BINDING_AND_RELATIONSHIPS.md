@@ -9,7 +9,7 @@
 
 ## Overview
 
-The **Spine** is IntegrateWise's relationship graph - the single source of truth that binds emails, documents, chats, and all entities together. This document describes how entity resolution, binding, and relationships work across the entire system.
+The **Spine** is SpineWorkspace's relationship graph - the single source of truth that binds emails, documents, chats, and all entities together. This document describes how entity resolution, binding, and relationships work across the entire system.
 
 ---
 
@@ -437,7 +437,7 @@ Twin session → Twin proposes memory → Triage Bot scores
 
 ## Related Documents
 
-- `INTEGRATEWISE_PRODUCT_ARCHITECTURE.md` - Overall system design
+- `SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md` - Overall system design
 - `MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md` - MCP tools and routing
 - `CANONICAL_TAXONOMY.md` - S/U/V/CZ layers
 - `LAYER_OWNERSHIP_AND_TWIN_RUNTIME.md` - Twin responsibilities

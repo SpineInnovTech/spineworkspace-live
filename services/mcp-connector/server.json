@@ -2,10 +2,10 @@
   "$schema": "https://modelcontextprotocol.io/schema/2025-03-26/server.json",
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "IntegrateWise Spine Network — 19 semantic tools for governed AI workspace operations. Connects people, AI surfaces, systems, and approved outcomes through a single operational fabric.",
+  "description": "SpineWorkspace Spine Network — 19 semantic tools for governed AI workspace operations. Connects people, AI surfaces, systems, and approved outcomes through a single operational fabric.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/integratewise/integratewise-live"
+    "url": "https://github.com/spineworkspace/spineworkspace-live"
   },
   "website": "https://spineworkspace.com",
   "support": {
@@ -124,6 +124,6 @@
   "metadata": {
     "category": "productivity",
     "tags": ["ai", "workspace", "governance", "continuity", "twin"],
-    "icon": "https://cdn.simpleicons.org/integratewise/1a3a2a"
+    "icon": "https://cdn.simpleicons.org/spineworkspace/1a3a2a"
   }
 }

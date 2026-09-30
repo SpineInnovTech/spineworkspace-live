@@ -2,7 +2,7 @@
 
 **Class:** ALIGNMENT — this document **describes** the repository. It never defines architecture.
 Where it disagrees with
-[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), the
+[`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md), the
 disagreement is a gap to close in code.
 
 Part I maps the nine planes to real code. Part II is the ranked gap register.
@@ -250,14 +250,14 @@ deployment change.
 
 | Sense                        | Where                                               | Example values                           |
 | ---------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| Participant class _(canon)_  | `00-INTEGRATEWISE-CANON.md`                         | Human Workbench, AI Workbench            |
+| Participant class _(canon)_  | `00-SPINEWORKSPACE-CANON.md`                         | Human Workbench, AI Workbench            |
 | Department / domain _(live)_ | `packages/workbench-config`, `packages/workbenches` | cs, finance, engineering, founder        |
 | Surface / modality _(live)_  | `apps/web/components/workbenches/`                  | email, calendar, tasks, inbox, approvals |
 
 ### Action taken
 
 `packages/types/src/projection-layers.ts` **deleted**, and its barrel export removed from
-`@integratewise/types`. Beyond squatting on `WorkbenchType`, it defined **`TwinWorkbench`** — the
+`@spineworkspace/types`. Beyond squatting on `WorkbenchType`, it defined **`TwinWorkbench`** — the
 exact term superseded by [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md)
 — and being barrel-exported made it reachable by autocomplete and adoptable at any time. Same
 shape as `G-06`: dead code encoding a superseded model.
@@ -772,7 +772,7 @@ absent from the resolution model entirely.
   (enabled `spine-canonical` read tools ⇒ `handlerRef
   spine:canonical:{capabilityId}`, granted scopes = union of tool scopes; no
   external binding). `D1SpineCacheLookup` — reads the `spine_read_cache`
-  freshness anchor on `CONNECTIONS_DB` (`integratewise-spine-cache`,
+  freshness anchor on `CONNECTIONS_DB` (`spineworkspace-spine-cache`,
   migration `d1/021`); the anchor is stamped by the materializing plane —
   absent row or absent table answers null, never fabricated freshness.
 - Govern `fabricFor` now composes the full rung:
@@ -823,7 +823,7 @@ unchanged. Boundary veto is eligibility, not authorization.
 | twin `/api/v1/twin/propose` | canonical `resolveCapability` via `resolveGatewayCapability` (manifest = boundary evidence) | canonical |
 | gateway `/api/v1/workbench/capabilities/*` | canonical `resolveCapability` + activated-manifest route pin + signed plans + role gate + `action_runs`/`outcome_events` | canonical |
 | gateway `/api/v1/handoff/*` | canonical `resolveCapability` (host lane) via `resolveGatewayCapability` | canonical |
-| gateway `POST /api/v1/capabilities/resolve` | ADK `createResolver` | **legacy introspection** — marked `resolution_class: "legacy_introspection"`; callers: `apps/web` platform/integratewise clients; retires when canonical surface covers previews; cannot execute, never authorization evidence |
+| gateway `POST /api/v1/capabilities/resolve` | ADK `createResolver` | **legacy introspection** — marked `resolution_class: "legacy_introspection"`; callers: `apps/web` platform/spineworkspace clients; retires when canonical surface covers previews; cannot execute, never authorization evidence |
 | gateway `GET /api/v1/capabilities` | IM bindings → ADK static fallback | legacy introspection (list only) |
 | mcp-servers `routeCapability`/`classifyCapability` | name-prefix router to spine/connector/hermes bindings | bypass-class (role-gated; `spine_connector_call` posts a schema the dispatch rejects — dead path) |
 | `packages/api/src/adk-routes.ts` `/resolve` | inline D1 resolver | unmounted (R15 enforced) |
@@ -865,7 +865,7 @@ regress-clean on the unified path.
    is declared in `SPINE_READ_ENTITY_COVERAGE`, conservative by
    construction (unmapped entity types stamp nothing). Producer/consumer
    agreement is tested through `D1SpineCacheLookup`. `d1/021` applied to
-   `integratewise-spine-cache`; govern redeployed (see production evidence
+   `spineworkspace-spine-cache`; govern redeployed (see production evidence
    below). Loader workspace-scoped stamping is committed on this branch —
    deploy pending `wrangler login` (OAuth refresh exhausted).
 
@@ -924,14 +924,14 @@ regress-clean on the unified path.
    `attached`/`unauthorized` (live 401) → recorded, **not bound** — its
    `crm.*` envelope is an activation gap, not a route; `gmail`/
    `google-calendar` = `attached`/`degraded` (enumeration OK, calls fail);
-   `perplexity`/`integratewise`/`iw-spine` = `unavailable`. `repo.read` and
+   `perplexity`/`spineworkspace`/`iw-spine` = `unavailable`. `repo.read` and
    `repo.pr.read` now carry two host routes (native `host_api` binding +
    `mcp` binding) — the canonical multi-route-per-capability shape. Re-verified
    live: `GET /v1/capabilities` → full surface intact; `prepare repo.read` →
    `resolved_host` unchanged. Seed artifact:
    `scripts/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
 
-   **Deployed + endpoint-verified (2026-09-30):** `integratewise-integration-
+   **Deployed + endpoint-verified (2026-09-30):** `spineworkspace-integration-
    management-mcp-prod` `3a3597a1` — `GET host-inventory` returns the 97-asset
    estate scoped to tenant/workspace; `POST` round-trips idempotently (201 +
    filtered list). Store/endpoint tests cover upsert idempotency, scope
@@ -973,13 +973,13 @@ regress-clean on the unified path.
    full set; drifted live host configs (cursor/kiro/devin/kirocrew/
    opencode 56–85 direct servers incl. literal secrets) rewritten to
    bridge/complement shape; `hosts.json` bridge name corrected
-   (`integratewise` → `iw-mcppool-http`). Guard: 8/8 hosts pass clean.
+   (`spineworkspace` → `iw-mcppool-http`). Guard: 8/8 hosts pass clean.
    Commit `38efea2` (vault).
 
    **Canonical upstream deployed inside spineworkspace.com (2026-09-30,
    `5168a55a3`):** `spine-mcp-gateway-prod` (`apps/mcp-servers`) deployed —
    `mcp-gateway.spineworkspace.com` custom domain + workers.dev. Fixed
-   binding targets (`integratewise-hermes`, `integratewise-intelligence` —
+   binding targets (`spineworkspace-hermes`, `spineworkspace-intelligence` —
    the `-prod` names never existed), added prod bindings that have real
    upstreams (KNOWLEDGE, CONTINUITY, SIGNALS, WORKFLOW); TWIN +
    AGENT_REGISTRY intentionally unbound (no prod deployments — tools report
@@ -994,9 +994,9 @@ regress-clean on the unified path.
    (`E062801`) and remain bridge-side identity claims only. Pool
    `upstreamToken()`: passthrough > JWT-shaped host key > M2M mint
    (cached to exp−60s) > `IW_MCP_TOKEN` fallback; `IW_MCP_URL` repointed
-   `mcp.integratewise.ai` → `mcp-gateway.spineworkspace.com`. Live chain
+   `mcp.spineworkspace.ai` → `mcp-gateway.spineworkspace.com`. Live chain
    proven end-to-end under launchd supervision
-   (`com.integratewise.iw-mcppool`, RunAtLoad+KeepAlive, creds resolved
+   (`com.spineworkspace.iw-mcppool`, RunAtLoad+KeepAlive, creds resolved
    from keychain→Infisical at start — `bin/iw-mcppool-wrap.sh`):
    `X-IW-Host: devin` → `iw-mcppool-http` 127.0.0.1:3456/mcp → M2M JWT →
    `mcp-gateway.spineworkspace.com/api/*` → tenant-resolved dispatch →
@@ -1048,7 +1048,7 @@ regress-clean on the unified path.
   content — a minimal push-triggered workflow on a fresh branch dies
   identically (0s, `path: "BuildFailed"`), repo Actions config is
   `enabled:true / allowed_actions:all`, all 38 workflow files parse
-  cleanly, and the `integratewise` org is on the **GitHub Free** plan
+  cleanly, and the `spineworkspace` org is on the **GitHub Free** plan
   with a private repo. Probable cause: Actions minutes exhausted,
   unpaid invoice, or plan downgrade — billing/admin scope required.
   Owner remediation: Organization → Settings → Billing → check Actions
@@ -1117,12 +1117,12 @@ regress-clean on the unified path.
   `direction` governs health coloring, and connection state derives
   strictly from canonical-read health (`degraded`). Canonical Work
   `active` maps to `in_progress`. Production reachability requires the
-  reconciled Spine worker name (`integratewise-spine-prod`, matching the
+  reconciled Spine worker name (`spineworkspace-spine-prod`, matching the
   Gateway `SPINE` binding) to actually deploy — register closure is held
   until fresh review passes and deployment is verified.
 
   **Public-path proof (2026-09-30, reviewed SHA `7c23154db` frozen):**
-  `integratewise-spine-prod` serving version `03fcd4f4` is the reviewed
+  `spineworkspace-spine-prod` serving version `03fcd4f4` is the reviewed
   build (uploaded `e99290d0` from worktree pinned at
   `7c23154dbb40cada215e9cf5d982c1327fa215f2`; same code + `DATABASE_URL`
   secret-plane). Deployed bundle verified to contain the canonical

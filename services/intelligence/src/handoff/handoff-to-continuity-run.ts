@@ -2,7 +2,7 @@
  * Handoff -> ContinuityRun stage mapping — G-20 (FEAT-004), Canon 6.1 §19.
  *
  * PURE, deterministic mapping from a handoff state-machine transition
- * (@integratewise/types HandoffState) to the corresponding ContinuityRun
+ * (@spineworkspace/types HandoffState) to the corresponding ContinuityRun
  * stage advance. This module performs NO I/O and NO canonical writes.
  *
  * ARCHITECTURE SEAM (do NOT redesign):
@@ -26,7 +26,7 @@
  * completed" are never collapsed.
  */
 
-import type { HandoffState } from "@integratewise/types";
+import type { HandoffState } from "@spineworkspace/types";
 
 /** ContinuityRun stages (mirrors spine-schema ContinuityRunStage). */
 export type ContinuityRunStage =

@@ -1,4 +1,4 @@
-# IntegrateWise Multi-Agent Orchestration System
+# SpineWorkspace Multi-Agent Orchestration System
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -71,11 +71,11 @@
 ### 2. Test Agent Communication
 ```bash
 # Check Twin Agent
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.ai/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Send test message
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -87,11 +87,11 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 ### 3. Try Agent Lee
 ```bash
 # Get a proposal from Agent Lee
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/chat \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "user_message": "Should we pursue lead test-123?",
-    "tenant_id": "integratewise"
+    "tenant_id": "spineworkspace"
   }'
 ```
 
@@ -179,7 +179,7 @@ User (RECEIVES)
 ### Add a New Specialized Agent
 ```bash
 # 1. Register agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.ai/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "analytics-2",
@@ -193,7 +193,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 # (No code changes needed - Agent Lee queries registry)
 
 # 3. Any agent can invoke it
-curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.api/v1/agents/lee-twin-1/send \
   -d '{
     "receiver_agent_id": "analytics-2",
     "payload": { "tool_name": "forecast_revenue", "account_id": "123" }
@@ -212,7 +212,7 @@ curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
 ### Query Shared Memory
 ```bash
 # Save memory
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.ai/v1/memory/save \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "content": "Best practice: High-value accounts convert at 2x rate",
@@ -222,7 +222,7 @@ curl -X POST https://api.integratewise.ai/v1/memory/save \
   }'
 
 # Query memory
-curl -X GET "https://api.integratewise.ai/v1/memory?scope=global&tags=lead_qualification" \
+curl -X GET "https://api.spineworkspace.ai/v1/memory?scope=global&tags=lead_qualification" \
   -H "Authorization: Bearer $TOKEN"
 
 # Memory entries include:
@@ -234,11 +234,11 @@ curl -X GET "https://api.integratewise.ai/v1/memory?scope=global&tags=lead_quali
 ### Monitor Agent Health
 ```bash
 # Get all agents
-curl -X GET https://api.integratewise.api/v1/agents/registry \
+curl -X GET https://api.spineworkspace.api/v1/agents/registry \
   -H "Authorization: Bearer $TOKEN"
 
 # Check specific agent
-curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.api/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected fields: agent_id, status, last_heartbeat, updated_at
@@ -276,7 +276,7 @@ curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
 ### Environment Variables
 ```bash
 # Required
-TENANT_ID=integratewise
+TENANT_ID=spineworkspace
 API_TOKEN=<your_token>
 
 # Optional
@@ -319,7 +319,7 @@ queues = [
 ### Agent Lee Not Responding
 ```bash
 # 1. Check registration
-curl https://api.integratewise.api/v1/agents/lee-twin-1
+curl https://api.spineworkspace.api/v1/agents/lee-twin-1
 
 # 2. Check last heartbeat
 # Should be < 5 minutes ago
@@ -350,7 +350,7 @@ SELECT id, access_count, relevance_score FROM memory ORDER BY updated_at DESC;
 SELECT * FROM pipeline_queue WHERE status='queued' LIMIT 10;
 
 # 2. Check agent inbox
-curl https://api.integratewise.api/v1/agents/csm-agent-1/inbox
+curl https://api.spineworkspace.api/v1/agents/csm-agent-1/inbox
 
 # 3. Check error logs
 SELECT * FROM pipeline_errors WHERE created_at > NOW - INTERVAL 1 HOUR;

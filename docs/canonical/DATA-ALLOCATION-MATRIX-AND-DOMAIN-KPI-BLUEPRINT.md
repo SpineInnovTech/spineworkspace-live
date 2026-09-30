@@ -2,7 +2,7 @@
 
 **Class:** CANONICAL BLUEPRINT  
 **Status:** APPROVED  
-**Related Canon:** [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), [`ADR-2026-09-04-18`](adr/ADR-2026-09-04-18-holistic-spine-cloudflare-native-platform-architecture.md)
+**Related Canon:** [`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md), [`ADR-2026-09-04-18`](adr/ADR-2026-09-04-18-holistic-spine-cloudflare-native-platform-architecture.md)
 
 ---
 
@@ -32,7 +32,7 @@ Spine is a governed multi-tier contextual substrate. The following matrix govern
 
 ## Part 2: Tenant-Wide & Domain-Wide Details and Business KPIs
 
-IntegrateWise organizes all organizational business data around **13 Business Domains** anchored to the **Universal Account (`BaseAccount`)**.
+SpineWorkspace organizes all organizational business data around **13 Business Domains** anchored to the **Universal Account (`BaseAccount`)**.
 
 ### 1. The Universal Gravitational Anchor: `BaseAccount`
 

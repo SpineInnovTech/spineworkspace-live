@@ -5,13 +5,13 @@
 ## Workflow
 
 ```
-integratewise-live/docs (WIP)
+spineworkspace-live/docs (WIP)
     ↓ Weekly commits
 Document Triage Agent
     ↓
 Duplicate Detection → Content Enhancement → Decision Tracking
     ↓
-integratewise-docs-wiki (Production)
+spineworkspace-docs-wiki (Production)
     ↓
 Mintlify Deployment
     ↓
@@ -99,7 +99,7 @@ CREATE TABLE decisions (
 
 ### 1. Intake
 
-- Receive new document from `integratewise-live/docs` (WIP)
+- Receive new document from `spineworkspace-live/docs` (WIP)
 - Extract metadata (title, content, source)
 - Generate content hash for deduplication
 
@@ -124,7 +124,7 @@ CREATE TABLE decisions (
 
 ### 5. Sync to Production
 
-- Approved changes sync to `integratewise-docs`
+- Approved changes sync to `spineworkspace-docs`
 - Trigger Mintlify deployment
 - Update evolutionary memory
 
@@ -132,10 +132,10 @@ CREATE TABLE decisions (
 
 ```bash
 # Run triage on new content
-npm run triage -- --source integratewise-live/docs
+npm run triage -- --source spineworkspace-live/docs
 
 # Sync to production
-npm run sync -- --target integratewise-docs
+npm run sync -- --target spineworkspace-docs
 
 # View evolution history
 npm run history -- --decision-key "spine-architecture"
@@ -148,8 +148,8 @@ npm run history -- --decision-key "spine-architecture"
   "similarityThreshold": 0.95,
   "enhancementThreshold": 0.85,
   "sources": {
-    "wip": "integratewise-live/docs",
-    "production": "integratewise-docs"
+    "wip": "spineworkspace-live/docs",
+    "production": "spineworkspace-docs"
   },
   "neon": {
     "connectionString": process.env.NEON_DATABASE_URL

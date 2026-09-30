@@ -1,4 +1,4 @@
-# IntegrateWise Tenant Lifecycle Schema v1.1
+# SpineWorkspace Tenant Lifecycle Schema v1.1
 
 ## Correction
 

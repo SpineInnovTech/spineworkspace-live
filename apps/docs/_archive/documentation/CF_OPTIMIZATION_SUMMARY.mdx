@@ -411,7 +411,7 @@ POST /api/v1/events/query
 wrangler tail --env production
 
 # Query analytics
-wrangler d1 query integratewise-prod "SELECT COUNT(*) FROM events"
+wrangler d1 query spineworkspace-prod "SELECT COUNT(*) FROM events"
 
 # Monitor queues
 wrangler queues list
@@ -473,6 +473,6 @@ A: Yes, Cloudflare Workers have predictable pricing and optional caps.
 
 ## Conclusion
 
-This Cloudflare-native optimization reduces external API calls by 99%, improves latency by 80%, and cuts costs by 70% while maintaining full compatibility with existing IntegrateWise services.
+This Cloudflare-native optimization reduces external API calls by 99%, improves latency by 80%, and cuts costs by 70% while maintaining full compatibility with existing SpineWorkspace services.
 
 **Ready for production deployment.**

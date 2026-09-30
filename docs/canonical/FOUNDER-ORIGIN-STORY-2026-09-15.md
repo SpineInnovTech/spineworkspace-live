@@ -1,4 +1,4 @@
-# Founder Origin Story — IntegrateWise / SpineWorkspace
+# Founder Origin Story — SpineWorkspace / SpineWorkspace
 
 **Recorded:** 2026-09-15
 **Source:** Founder's own account (voice transcription, cleaned for readability; meaning preserved verbatim in intent)
@@ -24,9 +24,9 @@ The founder built a **master Excel** integrating the multiple tools and connecti
 
 He visualized it, presented it to his manager, and the organization recognized it as a bigger idea — trying to absorb the architecture. Before handing anything over, he had already realized the deeper truth: **this is not only his problem — it is a universal problem.** That is where the instinct for the product began.
 
-## December: the first IntegrateWise
+## December: the first SpineWorkspace
 
-In December he built the first **IntegrateWise (iOS)** — built for himself, to run his own business:
+In December he built the first **SpineWorkspace (iOS)** — built for himself, to run his own business:
 
 - **21 apps connected** into one environment
 - Business data flowed from the 21 apps **via loader and normalizer into the spine**

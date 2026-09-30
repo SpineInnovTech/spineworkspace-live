@@ -1,4 +1,4 @@
-# IntegrateWise Architecture Documentation Index
+# SpineWorkspace Architecture Documentation Index
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -10,13 +10,13 @@
 
 ## 📋 Quick Navigation
 
-This index guides you through the complete IntegrateWise system architecture documentation. Start with the overview, then dive into specific areas.
+This index guides you through the complete SpineWorkspace system architecture documentation. Start with the overview, then dive into specific areas.
 
 ---
 
 ## 🎯 START HERE: One-Line Summary
 
-**IntegrateWise is a three-spine unified intelligence operating system connecting fragmented enterprise tools into one coherent, governed, reasoning workspace.**
+**SpineWorkspace is a three-spine unified intelligence operating system connecting fragmented enterprise tools into one coherent, governed, reasoning workspace.**
 
 - **Three Spines:** Human (ground truth), AI (reasoning), Collaboration (joint decisions)
 - **Unified Lifecycle:** INTAKE → PROMOTION → MEMORY → DECAY → CONTINUITY
@@ -271,7 +271,7 @@ When architecture decisions conflict across docs, trust these in order:
 2. **SPINE_MODEL.md** - Data model canon
 3. **PRODUCT_ARCHITECTURE.md** - Product design canon
 4. **AGENTS.md** - Locked system decisions
-5. Session logs in IntegrateWise Memory
+5. Session logs in SpineWorkspace Memory
 
 ---
 
@@ -309,4 +309,4 @@ This architecture extraction includes:
 **Authority:** Nirmal Prince J (Founder) + Engineering Team  
 **Last Verified:** June 25, 2026
 
-This documentation is the single source of truth for IntegrateWise system architecture. For questions about design decisions or implementation, refer to the appropriate reference document above.
+This documentation is the single source of truth for SpineWorkspace system architecture. For questions about design decisions or implementation, refer to the appropriate reference document above.

@@ -1,12 +1,12 @@
 /**
  * Hermes Spine Memory — Main Exports
  *
- * CouchDB memory substrate for IntegrateWise.
+ * CouchDB memory substrate for SpineWorkspace.
  * Provides namespace isolation, continuity object CRUD,
  * and Twin memory context switching primitives.
  *
  * Usage:
- *   import { CouchDbClient, ContinuityObjectStore, resolveNamespace, routeTwinMemory } from "@integratewise/hermes-spine-memory";
+ *   import { CouchDbClient, ContinuityObjectStore, resolveNamespace, routeTwinMemory } from "@spineworkspace/hermes-spine-memory";
  */
 
 // Client

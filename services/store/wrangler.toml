@@ -1,4 +1,4 @@
-name = "integratewise-store"
+name = "spineworkspace-store"
 [observability]
 enabled = true
 [observability.logs]
@@ -27,14 +27,14 @@ secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 # R2 for file operations
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-prod"
+bucket_name = "spineworkspace-files-prod"
 
 [env.staging]
-name = "integratewise-store-staging"
+name = "spineworkspace-store-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
-name = "integratewise-store"
+name = "spineworkspace-store"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

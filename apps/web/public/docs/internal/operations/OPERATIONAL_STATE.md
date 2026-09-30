@@ -1,8 +1,8 @@
-# IntegrateWise — Live Operational State
+# SpineWorkspace — Live Operational State
 
 ## Verified Ground Truth · Twin Consciousness · Updated: 2026-05-17
 
-> This document is the single source of operational truth for IntegrateWise.
+> This document is the single source of operational truth for SpineWorkspace.
 > It is verified by the Twin (Kimi) on every session.
 > Static documents (CF*WIRE_STATUS.md, CONSOLIDATION*\*.md) are historical snapshots.
 > **This document is the living state.**
@@ -15,18 +15,18 @@
 
 | Service       | Worker Name                 | Status   | Endpoint                                                             | Notes                                                                                                        |
 | ------------- | --------------------------- | -------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| gateway       | integratewise-gateway       | ✅ 200   | `https://gateway.spineworkspace.com/`                                  | Custom domain WORKS. Documented as broken May 9. Fixed since.                                                |
-| think         | integratewise-think         | ✅ 200   | `https://integratewise-think.connect-a1b.workers.dev/health`         |                                                                                                              |
-| govern        | integratewise-govern        | ✅ 200   | `https://integratewise-govern.connect-a1b.workers.dev/health`        | Code expects `governance_policies` table. Table DOES NOT EXIST in Spine DB.                                  |
-| knowledge     | integratewise-knowledge     | ✅ 200   | `https://integratewise-knowledge.connect-a1b.workers.dev/health`     |                                                                                                              |
-| mcp-connector | integratewise-mcp-connector | ✅ 200   | `https://integratewise-mcp-connector.connect-a1b.workers.dev/health` | 12 tools: kb._, figma._                                                                                      |
-| act           | integratewise-act           | ✅ 200   | `https://integratewise-act.connect-a1b.workers.dev/health`           |                                                                                                              |
-| bff           | integratewise-bff           | ✅ 200   | `https://integratewise-bff.connect-a1b.workers.dev/health`           |                                                                                                              |
-| connector     | integratewise-connector     | ✅ 200   | `https://integratewise-connector.connect-a1b.workers.dev/health`     |                                                                                                              |
-| normalizer    | integratewise-normalizer    | ✅ 200   | `https://integratewise-normalizer.connect-a1b.workers.dev/health`    |                                                                                                              |
-| billing       | integratewise-billing       | ✅ 200   | `https://integratewise-billing.connect-a1b.workers.dev/health`       |                                                                                                              |
-| loader        | integratewise-loader        | ⚠️ 404   | `https://integratewise-loader.connect-a1b.workers.dev/`              | No /health route. Worker may serve on `/` only.                                                              |
-| pipeline      | integratewise-pipeline      | ✅ 200\* | `https://integratewise-pipeline.connect-a1b.workers.dev/health`      | \*Requires CF Access service token. Returns: `{"components":["normalizer","spine-v2"]}`. Without token: 403. |
+| gateway       | spineworkspace-gateway       | ✅ 200   | `https://gateway.spineworkspace.com/`                                  | Custom domain WORKS. Documented as broken May 9. Fixed since.                                                |
+| think         | spineworkspace-think         | ✅ 200   | `https://spineworkspace-think.connect-a1b.workers.dev/health`         |                                                                                                              |
+| govern        | spineworkspace-govern        | ✅ 200   | `https://spineworkspace-govern.connect-a1b.workers.dev/health`        | Code expects `governance_policies` table. Table DOES NOT EXIST in Spine DB.                                  |
+| knowledge     | spineworkspace-knowledge     | ✅ 200   | `https://spineworkspace-knowledge.connect-a1b.workers.dev/health`     |                                                                                                              |
+| mcp-connector | spineworkspace-mcp-connector | ✅ 200   | `https://spineworkspace-mcp-connector.connect-a1b.workers.dev/health` | 12 tools: kb._, figma._                                                                                      |
+| act           | spineworkspace-act           | ✅ 200   | `https://spineworkspace-act.connect-a1b.workers.dev/health`           |                                                                                                              |
+| bff           | spineworkspace-bff           | ✅ 200   | `https://spineworkspace-bff.connect-a1b.workers.dev/health`           |                                                                                                              |
+| connector     | spineworkspace-connector     | ✅ 200   | `https://spineworkspace-connector.connect-a1b.workers.dev/health`     |                                                                                                              |
+| normalizer    | spineworkspace-normalizer    | ✅ 200   | `https://spineworkspace-normalizer.connect-a1b.workers.dev/health`    |                                                                                                              |
+| billing       | spineworkspace-billing       | ✅ 200   | `https://spineworkspace-billing.connect-a1b.workers.dev/health`       |                                                                                                              |
+| loader        | spineworkspace-loader        | ⚠️ 404   | `https://spineworkspace-loader.connect-a1b.workers.dev/`              | No /health route. Worker may serve on `/` only.                                                              |
+| pipeline      | spineworkspace-pipeline      | ✅ 200\* | `https://spineworkspace-pipeline.connect-a1b.workers.dev/health`      | \*Requires CF Access service token. Returns: `{"components":["normalizer","spine-v2"]}`. Without token: 403. |
 
 **Worker health: 11/12 reachable, 1 requires service token, 1 has no /health.**
 
@@ -80,7 +80,7 @@
 - **Provider**: GitHub Copilot (`claude-sonnet-4.6`) — NOT OpenRouter
 - **Config**: `~/.hermes/config.yaml`
 - **MCP servers RUNNING**: coda, google-workspace, spineDb, figma, context7, playwright, github
-- **MCP servers FAILING**: `integratewise`, `cloudflare` — permanent connection failures
+- **MCP servers FAILING**: `spineworkspace`, `cloudflare` — permanent connection failures
 - **Last cron**: `iw-library-sync` completed 2026-05-17 01:09
 - **OpenRouter key**: Commented out in `~/.hermes/.env` (Hermes uses Copilot)
 
@@ -103,7 +103,7 @@
 
 ## 3. Repository Layer
 
-### 3.1 integratewise-live (Production)
+### 3.1 spineworkspace-live (Production)
 
 - **Branch**: main
 - **Behind origin**: 0 commits (up to date)
@@ -111,14 +111,14 @@
 - **Migrations**: 79 SQL files, application status UNKNOWN
 - **Services**: 15+ wrangler.toml files, none have explicit `account_id`
 
-### 3.2 integratewise-ops (Ops Dashboard)
+### 3.2 spineworkspace-ops (Ops Dashboard)
 
 - **Branch**: main
 - **Uncommitted**: Massive (40+ files changed, many new pages)
 - **Status**: Active development, not deployed
 - **Python violation**: `hermes-runner/main.py` exists (violates ZERO-PYTHON law)
 
-### 3.3 integratewise-ops-bench (Open WebUI)
+### 3.3 spineworkspace-ops-bench (Open WebUI)
 
 - **Branch**: main
 - **Version**: 0.9.5
@@ -163,9 +163,9 @@
 | 5   | spine_blocks exists           | Assumed in schema    | ❌ TABLE MISSING                                    | —              | Never        | Twin May 17 |
 | 6   | twin_insights exists          | Assumed in schema    | ❌ TABLE MISSING                                    | —              | Never        | Twin May 17 |
 | 7   | Wrangler not auth             | May 9 CF_WIRE_STATUS | OAuth expired, API token valid but wrangler blocked | May 9          | Never        | Twin May 17 |
-| 8   | OpenRouter key blank          | May 9 CF_WIRE_STATUS | ✅ VALID in `integratewise-live/.env`               | May 9          | Unknown date | Twin May 17 |
+| 8   | OpenRouter key blank          | May 9 CF_WIRE_STATUS | ✅ VALID in `spineworkspace-live/.env`               | May 9          | Unknown date | Twin May 17 |
 | 9   | Hermes uses OpenRouter        | `~/.hermes/.env`     | ❌ Uses GitHub Copilot                              | —              | Config drift | Twin May 17 |
-| 10  | MCP `integratewise` connected | May 12 CONSOLIDATION | ❌ PERMANENTLY FAILING                              | May 17         | Never        | Twin May 17 |
+| 10  | MCP `spineworkspace` connected | May 12 CONSOLIDATION | ❌ PERMANENTLY FAILING                              | May 17         | Never        | Twin May 17 |
 | 11  | MCP `cloudflare` connected    | Assumed              | ❌ PERMANENTLY FAILING                              | May 17         | Never        | Twin May 17 |
 | 12  | OpenCode running              | Not documented       | ✅ RUNNING (5h+)                                    | May 17         | N/A          | Twin May 17 |
 | 13  | Tenants in Spine DB           | Assumed              | ❌ 0 rows                                           | May 17         | N/A          | Twin May 17 |
@@ -178,7 +178,7 @@
 1. **Add `account_id` to all wrangler.toml** → Restore deployment capability
 2. **Run missing Spine DB migrations** → `governance_policies`, `governance_rules`, `spine_blocks`, `twin_insights`
 3. **Seed governance policies** → Move `defaultRules` from `policies.ts` into database
-4. **Fix Hermes MCP connections** → Diagnose why `integratewise` and `cloudflare` MCP servers fail
+4. **Fix Hermes MCP connections** → Diagnose why `spineworkspace` and `cloudflare` MCP servers fail
 5. **Determine OpenCode purpose** → Either integrate, document, or terminate
 6. **Establish VPS SSH/Tailscale** → Gain visibility into runtime plane
 7. **Create continuous verification cron** → This document must be re-verified every 24h

@@ -1,10 +1,10 @@
 /**
- * IntegrateWise — Spine Entity Store.
+ * SpineWorkspace — Spine Entity Store.
  *
  * Generic entity store backed by Cloudflare D1 by default.
  * This is the platform's single source of truth for operational entities.
  */
-import type { TimelineEventCategory } from "@integratewise/spine-entities";
+import type { TimelineEventCategory } from "@spineworkspace/spine-entities";
 
 export interface EntityStoreOptions {
   /** Entity type name, used as D1 table name. */

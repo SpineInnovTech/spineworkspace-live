@@ -15,8 +15,8 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "outputs" / "IntegrateWise_End_to_End_Product_and_Platform_Architecture.md"
-OUTPUT = ROOT / "outputs" / "IntegrateWise_End_to_End_Product_and_Platform_Architecture.docx"
+SOURCE = ROOT / "outputs" / "SpineWorkspace_End_to_End_Product_and_Platform_Architecture.md"
+OUTPUT = ROOT / "outputs" / "SpineWorkspace_End_to_End_Product_and_Platform_Architecture.docx"
 DIAGRAM_DIR = ROOT / "work" / "architecture_diagrams"
 
 BLUE = "2E74B5"
@@ -269,8 +269,8 @@ def build_diagrams():
     img = Image.new("RGB", (1800, 1030), "white")
     d = ImageDraw.Draw(img)
     rounded_box(d, (80, 55, 1720, 225), "Connected AI Hosts", ["ChatGPT  •  Claude  •  Perplexity  •  Future MCP-capable hosts"], title_fill="#1F4D78")
-    rounded_box(d, (80, 310, 1720, 535), "IntegrateWise Product Runtime", ["Host adapters and plugin UI", "Workbench • projections • operational cache • agent working memory"], title_fill="#2E74B5")
-    rounded_box(d, (80, 620, 1720, 900), "IntegrateWise Platform Runtime", ["Identity • Activation Hub • Integration Manager • Capability Manager", "Pipeline • Spine • Knowledge • Continuity • Governance • Audit"], title_fill="#526D82")
+    rounded_box(d, (80, 310, 1720, 535), "SpineWorkspace Product Runtime", ["Host adapters and plugin UI", "Workbench • projections • operational cache • agent working memory"], title_fill="#2E74B5")
+    rounded_box(d, (80, 620, 1720, 900), "SpineWorkspace Platform Runtime", ["Identity • Activation Hub • Integration Manager • Capability Manager", "Pipeline • Spine • Knowledge • Continuity • Governance • Audit"], title_fill="#526D82")
     arrow(d, (900, 225), (900, 310))
     arrow(d, (900, 535), (900, 620))
     d.text((80, 950), "One product contract. Host-specific adapters. Platform-owned canonical continuity.", font=pil_font(26, True), fill="#172B4D")
@@ -499,7 +499,7 @@ def setup_sections(doc: Document):
             header_p._p.remove(run._r)
         header_p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         header_p.paragraph_format.space_after = Pt(0)
-        run = header_p.add_run("INTEGRATEWISE  |  END-TO-END ARCHITECTURE")
+        run = header_p.add_run("SPINEWORKSPACE  |  END-TO-END ARCHITECTURE")
         set_run_font(run, size=8.5, color=MUTED, bold=True)
         footer_p = section.footer.paragraphs[0]
         for run in list(footer_p.runs):
@@ -805,10 +805,10 @@ def build_docx():
 
     setup_sections(doc)
     core_props = doc.core_properties
-    core_props.title = "IntegrateWise End-to-End Product and Platform Architecture"
+    core_props.title = "SpineWorkspace End-to-End Product and Platform Architecture"
     core_props.subject = "Product architecture, platform design, data flows, integrations, and user journeys"
-    core_props.author = "IntegrateWise"
-    core_props.keywords = "IntegrateWise, architecture, Workbench, Spine, MCP, marketplace, integrations"
+    core_props.author = "SpineWorkspace"
+    core_props.keywords = "SpineWorkspace, architecture, Workbench, Spine, MCP, marketplace, integrations"
     core_props.comments = "End-state design baseline dated 30 July 2026"
     doc.save(OUTPUT)
 

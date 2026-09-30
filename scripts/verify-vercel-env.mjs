@@ -49,7 +49,7 @@ const required = loadRequired(contractPath, envName);
 
 const missing = required.filter((key) => !process.env[key]);
 
-console.log("IntegrateWise deployment environment check");
+console.log("SpineWorkspace deployment environment check");
 if (contractPath) console.log(`Contract: ${contractPath}`);
 console.log(`Environment: ${envName}`);
 console.log(`Required variables: ${required.length}`);

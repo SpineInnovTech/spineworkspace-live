@@ -6,8 +6,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 1. Claude (Anthropic)
 
-- **Endpoint**: `https://mcp-claude.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-claude.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-claude.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-claude.spineworkspace.workers.dev/ws`
 - **Auth**: API Key
 - **Dependencies**:
   - `ANTHROPIC_API_KEY` (required)
@@ -15,8 +15,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 2. OpenAI (GPT-4, GPT-4o)
 
-- **Endpoint**: `https://mcp-openai.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-openai.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-openai.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-openai.spineworkspace.workers.dev/ws`
 - **Auth**: API Key
 - **Dependencies**:
   - `OPENAI_API_KEY` (required)
@@ -24,8 +24,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 3. GitHub
 
-- **Endpoint**: `https://mcp-github.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-github.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-github.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-github.spineworkspace.workers.dev/ws`
 - **Auth**: Bearer Token
 - **Dependencies**:
   - `GITHUB_TOKEN` (required)
@@ -33,8 +33,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 4. Slack
 
-- **Endpoint**: `https://mcp-slack.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-slack.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-slack.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-slack.spineworkspace.workers.dev/ws`
 - **Auth**: OAuth2
 - **Dependencies**:
   - `SLACK_BOT_TOKEN` (required)
@@ -43,8 +43,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 5. PostgreSQL
 
-- **Endpoint**: `https://mcp-postgres.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-postgres.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-postgres.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-postgres.spineworkspace.workers.dev/ws`
 - **Auth**: Bearer Token
 - **Dependencies**:
   - `DATABASE_URL` (required)
@@ -53,16 +53,16 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 6. Brave Search
 
-- **Endpoint**: `https://mcp-brave-search.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-brave-search.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-brave-search.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-brave-search.spineworkspace.workers.dev/ws`
 - **Auth**: API Key
 - **Dependencies**:
   - `BRAVE_SEARCH_API_KEY` (required)
 
 ### 7. Playwright
 
-- **Endpoint**: `https://mcp-playwright.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-playwright.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-playwright.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-playwright.spineworkspace.workers.dev/ws`
 - **Auth**: None
 - **Dependencies**:
   - `PLAYWRIGHT_HEADLESS` (optional, default: true)
@@ -70,8 +70,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 8. Sentry
 
-- **Endpoint**: `https://mcp-sentry.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-sentry.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-sentry.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-sentry.spineworkspace.workers.dev/ws`
 - **Auth**: Bearer Token
 - **Dependencies**:
   - `SENTRY_AUTH_TOKEN` (required)
@@ -80,8 +80,8 @@ All MCP servers are deployed to Cloudflare Workers with full dependency manageme
 
 ### 9. Grafana
 
-- **Endpoint**: `https://mcp-grafana.integratewise.workers.dev`
-- **WebSocket**: `wss://mcp-grafana.integratewise.workers.dev/ws`
+- **Endpoint**: `https://mcp-grafana.spineworkspace.workers.dev`
+- **WebSocket**: `wss://mcp-grafana.spineworkspace.workers.dev/ws`
 - **Auth**: Bearer Token
 - **Dependencies**:
   - `GRAFANA_URL` (required)
@@ -144,10 +144,10 @@ wrangler deploy --env staging
 
 ```bash
 # Check health
-curl https://mcp-claude.integratewise.workers.dev/health
+curl https://mcp-claude.spineworkspace.workers.dev/health
 
 # Get registry
-curl https://mcp-claude.integratewise.workers.dev/registry
+curl https://mcp-claude.spineworkspace.workers.dev/registry
 ```
 
 ## Local Development
@@ -271,7 +271,7 @@ wrangler tail --env staging
 ```bash
 # Check token validity
 curl -H "Authorization: Bearer YOUR_TOKEN" \
-  https://mcp-claude.integratewise.workers.dev/health
+  https://mcp-claude.spineworkspace.workers.dev/health
 ```
 
 ### 2. Rate Limiting
@@ -301,4 +301,4 @@ console.log("Errors:", result.errors);
 
 ## Support
 
-For issues or questions about MCP servers, contact the IntegrateWise platform team.
+For issues or questions about MCP servers, contact the SpineWorkspace platform team.

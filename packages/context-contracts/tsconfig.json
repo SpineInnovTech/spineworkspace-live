@@ -6,7 +6,7 @@
     "composite": false,
     "baseUrl": ".",
     "paths": {
-      "@integratewise/types": ["../types/src/index.ts"]
+      "@spineworkspace/types": ["../types/src/index.ts"]
     }
   },
   "include": ["index.ts", "src/**/*"],

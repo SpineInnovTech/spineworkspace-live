@@ -1,6 +1,6 @@
 # Action Completion Architecture
 
-> How actions flow from insight to execution in IntegrateWise.
+> How actions flow from insight to execution in SpineWorkspace.
 > Canonical reference for agents working on the HITL/approval/execution layer.
 > Last updated: April 12, 2026
 

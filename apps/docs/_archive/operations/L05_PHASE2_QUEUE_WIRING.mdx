@@ -219,7 +219,7 @@ wrangler queues delete execution-outcomes
 ### Step 1: Deploy continuity Worker
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --env="" services/continuity
 ```
@@ -351,7 +351,7 @@ wrangler tail continuity
 ### Phase 3: AI Search Migration
 
 1. Request AI Search beta access (if not already available)
-2. Create AI Search namespace: `integratewise-knowledge`
+2. Create AI Search namespace: `spineworkspace-knowledge`
 3. Bulk upload org_memory content
 4. Update search endpoints in knowledge service
 5. Deprecate manual Vectorize flow

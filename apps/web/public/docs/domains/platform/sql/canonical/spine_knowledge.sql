@@ -3,7 +3,7 @@
 -- =============================================================================
 --
 -- Platform-level canonical entity representing informational content,
--- documentation, facts, and knowledge artifacts across the IntegrateWise
+-- documentation, facts, and knowledge artifacts across the SpineWorkspace
 -- platform. This is one of the 16 root conceptual entities in the Canonical Spine.
 --
 -- Domain-specific knowledge types (e.g., KB Articles, FAQ entries, SOPs,

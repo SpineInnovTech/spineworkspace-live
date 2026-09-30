@@ -8,7 +8,7 @@
 
 ## What SpineVault Is
 
-SpineVault is the verified, approval-gated memory layer that sits on the Spine. It is the reason IntegrateWise exists as a trusted platform rather than another AI dashboard.
+SpineVault is the verified, approval-gated memory layer that sits on the Spine. It is the reason SpineWorkspace exists as a trusted platform rather than another AI dashboard.
 
 Every AI interaction — conversations, tool outputs, data syncs, agent suggestions — passes through a triage bot before anything becomes truth. The triage bot proposes memory entries. You approve or reject. Only approved entries become Spine truth. That truth is open — any AI, any tool, any agent can read from it via MCP. But nothing writes without your approval.
 
@@ -257,7 +257,7 @@ That trust delta is worth the entire pricing gap between Basic Twin and Full Twi
 
 ## The Positioning Line
 
-> "Every AI remembers. Only IntegrateWise remembers the truth."
+> "Every AI remembers. Only SpineWorkspace remembers the truth."
 
 > "AI proposes. You approve. Truth is written once. Every AI reads from it. Nothing hallucinated. Nothing assumed. Nothing written without your say."
 
@@ -275,7 +275,7 @@ That trust delta is worth the entire pricing gap between Basic Twin and Full Twi
 
 ## Summary
 
-TruthLayer is not product #21. It is the architectural reason IntegrateWise exists.
+TruthLayer is not product #21. It is the architectural reason SpineWorkspace exists.
 
 The Spine without verified memory is just a database.
 The Spine with approval-gated memory is the first AI platform people can actually trust.

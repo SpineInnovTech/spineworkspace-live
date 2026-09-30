@@ -1,6 +1,6 @@
 # Knowledge Bank UI
 
-Canonical in-repo replacement for the former `integratewise-knowledge-bank` folder.
+Canonical in-repo replacement for the former `spineworkspace-knowledge-bank` folder.
 
 ## Purpose
 
@@ -10,8 +10,8 @@ Canonical in-repo replacement for the former `integratewise-knowledge-bank` fold
 
 ## Current status
 
-- Canonical owner: `integratewise-live/packages/knowledge-bank-ui`
-- Legacy external source: `integratewise-knowledge-bank`
+- Canonical owner: `spineworkspace-live/packages/knowledge-bank-ui`
+- Legacy external source: `spineworkspace-knowledge-bank`
 - Runtime role: reference/embeddable React package; main product Knowledge UI still lives in `apps/web` and `services/knowledge`
 
 ## Notes

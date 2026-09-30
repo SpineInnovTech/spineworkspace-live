@@ -1,8 +1,8 @@
-# IntegrateWise — Architecture Lock v1.0
+# SpineWorkspace — Architecture Lock v1.0
 
 **Status**: FROZEN
 **Date**: July 17, 2026
-**Source**: Code excavation of `integratewise-live` codebase
+**Source**: Code excavation of `spineworkspace-live` codebase
 
 ---
 
@@ -103,7 +103,7 @@ Promotion
 
 **Service**: `services/gateway/` (46 files)
 **Domain**: `gateway.dev.spineworkspace.com`
-**D1**: `integratewise-spine-cache`
+**D1**: `spineworkspace-spine-cache`
 
 ### Env Bindings (Frozen)
 
@@ -400,7 +400,7 @@ Continuity, Governance, Integrations, Configuration, Activation, Network Graphs,
 
 ```typescript
 type DomainId =
-  | "integratewise-apac" // Founder / Customer Zero
+  | "spineworkspace-apac" // Founder / Customer Zero
   | "personal" // Personal workspace
   | "account-success" // Customer Success
   | "revops" // Revenue Operations
@@ -528,7 +528,7 @@ The Workbench reads from Spine via:
 
 ## Source Documents
 
-- `docs/architecture/source/integratewise-data-flow.md` — Canonical data flow KT
+- `docs/architecture/source/spineworkspace-data-flow.md` — Canonical data flow KT
 - `docs/architecture/source/code-map-appendix.md` — Code implementation map
 - `docs/architecture/source/product-service-offers.md` — Productized service offers
 - `docs/architecture/source/app-landing-page.md` — App landing page content
@@ -605,7 +605,7 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
 | Database                    | Binding      | Purpose                    |
 | --------------------------- | ------------ | -------------------------- |
-| `integratewise-spine-cache` | DB (gateway) | Auth, tenant, user records |
+| `spineworkspace-spine-cache` | DB (gateway) | Auth, tenant, user records |
 
 ## KV (Hot Cache)
 

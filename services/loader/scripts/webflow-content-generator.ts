@@ -45,7 +45,7 @@ const SAMPLE_TESTIMONIALS = [
   },
   {
     quote:
-      "Before IntegrateWise: hours lost copying notes, missing follow-ups, arguing over numbers. After: everything just works, our team trusts the data, and we close faster.",
+      "Before SpineWorkspace: hours lost copying notes, missing follow-ups, arguing over numbers. After: everything just works, our team trusts the data, and we close faster.",
     author: "Sales Leader",
     role: "SaaS Company",
     hat: "Practitioner",

@@ -12,7 +12,7 @@ Secure, encrypted tunnels connect Cloudflare Workers to Neon PostgreSQL database
 
 ```yaml
 profile: dev
-endpoint: neon.dev.integratewise.internal:5432
+endpoint: neon.dev.spineworkspace.internal:5432
 type: tcp
 encryption: TLS 1.2
 auth_method: JWT
@@ -30,15 +30,15 @@ neon branches create --project-id dev-project --branch dev-branch
 
 ```bash
 neon connection-string --project-id dev-project --branch dev-branch
-# postgresql://user:pass@neon.dev.integratewise.internal/dev_db
+# postgresql://user:pass@neon.dev.spineworkspace.internal/dev_db
 ```
 
 3. **Configure in Wrangler**:
 
 ```toml
 [env.dev.vars]
-NEON_DATABASE_URL = "postgresql://user:pass@neon.dev.integratewise.internal/dev_db"
-NEON_TUNNEL_ENDPOINT = "neon.dev.integratewise.internal"
+NEON_DATABASE_URL = "postgresql://user:pass@neon.dev.spineworkspace.internal/dev_db"
+NEON_TUNNEL_ENDPOINT = "neon.dev.spineworkspace.internal"
 ```
 
 4. **Generate JWT token**:
@@ -51,7 +51,7 @@ openssl rsa -in dev_key.pem -pubout -out dev_pub.pem
 cat > dev_jwt_payload.json <<EOF
 {
   "aud": "neon-tunnel-dev",
-  "iss": "integratewise-dev",
+  "iss": "spineworkspace-dev",
   "sub": "dev-worker",
   "iat": $(date +%s),
   "exp": $(($(date +%s) + 86400))
@@ -81,7 +81,7 @@ await client.connect();
 
 ```bash
 # Check tunnel status
-curl https://neon.dev.integratewise.internal/health
+curl https://neon.dev.spineworkspace.internal/health
 
 # Monitor latency
 neon telemetry --project-id dev-project
@@ -98,7 +98,7 @@ SELECT count(*) FROM pg_stat_activity;
 
 ```yaml
 profile: customer-zero
-endpoint: neon.customer-zero.integratewise.internal:5432
+endpoint: neon.customer-zero.spineworkspace.internal:5432
 type: tcp
 encryption: TLS 1.3
 auth_method: mTLS (certificate pinning)
@@ -111,7 +111,7 @@ backup_certificates: 2
 1. **Create dedicated Neon project for Customer Zero**:
 
 ```bash
-neon projects create --name "IntegrateWise Customer Zero"
+neon projects create --name "SpineWorkspace Customer Zero"
 neon branches create --project-id customer-zero-project --branch production
 ```
 
@@ -121,7 +121,7 @@ neon branches create --project-id customer-zero-project --branch production
 neon connection-string \
   --project-id customer-zero-project \
   --branch production
-# postgresql://user:pass@neon.customer-zero.integratewise.internal/customer_zero_db
+# postgresql://user:pass@neon.customer-zero.spineworkspace.internal/customer_zero_db
 ```
 
 3. **Generate mTLS certificates** (Let's Encrypt):
@@ -130,15 +130,15 @@ neon connection-string \
 # Primary certificate (rotate every 60 days)
 certbot certonly \
   --standalone \
-  --domain neon.customer-zero.integratewise.internal \
-  --email ops@integratewise.com
+  --domain neon.customer-zero.spineworkspace.internal \
+  --email ops@spineworkspace.com
 
 # Private key
-openssl pkcs8 -in /etc/letsencrypt/live/neon.customer-zero.integratewise.internal/privkey.pem \
+openssl pkcs8 -in /etc/letsencrypt/live/neon.customer-zero.spineworkspace.internal/privkey.pem \
   -topk8 -nocrypt -out customer_zero_private.key
 
 # Public cert
-cp /etc/letsencrypt/live/neon.customer-zero.integratewise.internal/fullchain.pem \
+cp /etc/letsencrypt/live/neon.customer-zero.spineworkspace.internal/fullchain.pem \
   customer_zero_cert.pem
 
 # CA bundle
@@ -149,8 +149,8 @@ curl https://letsencrypt.org/certs/isrgrootx1.pem > ca_bundle.pem
 
 ```toml
 [env.customer-zero.vars]
-NEON_DATABASE_URL = "postgresql://user:pass@neon.customer-zero.integratewise.internal/customer_zero_db"
-NEON_TUNNEL_ENDPOINT = "neon.customer-zero.integratewise.internal"
+NEON_DATABASE_URL = "postgresql://user:pass@neon.customer-zero.spineworkspace.internal/customer_zero_db"
+NEON_TUNNEL_ENDPOINT = "neon.customer-zero.spineworkspace.internal"
 NEON_TUNNEL_REGIONS = "us-east"
 NEON_CONNECTION_POOL_MIN = "10"
 NEON_CONNECTION_POOL_MAX = "100"
@@ -206,7 +206,7 @@ FROM pg_stat_activity
 GROUP BY database, user, state;
 
 # Health check
-curl -X GET https://neon.customer-zero.integratewise.internal/health \
+curl -X GET https://neon.customer-zero.spineworkspace.internal/health \
   --cert customer_zero_cert.pem \
   --key customer_zero_private.key
 ```
@@ -217,14 +217,14 @@ curl -X GET https://neon.customer-zero.integratewise.internal/health \
 # Day 1: Create backup cert 1
 certbot certonly \
   --standalone \
-  --domain neon.customer-zero.integratewise.internal-backup-1 \
-  --email ops@integratewise.com
+  --domain neon.customer-zero.spineworkspace.internal-backup-1 \
+  --email ops@spineworkspace.com
 
 # Day 30: Create backup cert 2
 certbot certonly \
   --standalone \
-  --domain neon.customer-zero.integratewise.internal-backup-2 \
-  --email ops@integratewise.com
+  --domain neon.customer-zero.spineworkspace.internal-backup-2 \
+  --email ops@spineworkspace.com
 
 # Day 60: Rotate primary cert
 certbot renew --force-renewal
@@ -243,9 +243,9 @@ wrangler secret put NEON_TUNNEL_CERT_BACKUP_2 --env customer-zero < backup2_cert
 ```yaml
 profile: external-users
 endpoints:
-  - us-east.neon.integratewise.io:5432
-  - eu-west.neon.integratewise.io:5432
-  - ap-south.neon.integratewise.io:5432
+  - us-east.neon.spineworkspace.io:5432
+  - eu-west.neon.spineworkspace.io:5432
+  - ap-south.neon.spineworkspace.io:5432
 type: tcp
 encryption: TLS 1.3 + TLS 1.2 fallback
 auth_method: mTLS with certificate pinning
@@ -262,7 +262,7 @@ circuit_breaker:
 1. **Create multi-tenant Neon project**:
 
 ```bash
-neon projects create --name "IntegrateWise External Users"
+neon projects create --name "SpineWorkspace External Users"
 neon branches create --project-id external-users-project --branch production
 
 # Enable read replicas for each region
@@ -290,21 +290,21 @@ neon connection-string \
   --project-id external-users-project \
   --branch production \
   --replica us-east
-# postgresql://user:pass@us-east.neon.integratewise.io/multi_tenant_db
+# postgresql://user:pass@us-east.neon.spineworkspace.io/multi_tenant_db
 
 # EU West
 neon connection-string \
   --project-id external-users-project \
   --branch production \
   --replica eu-west
-# postgresql://user:pass@eu-west.neon.integratewise.io/multi_tenant_db
+# postgresql://user:pass@eu-west.neon.spineworkspace.io/multi_tenant_db
 
 # AP South
 neon connection-string \
   --project-id external-users-project \
   --branch production \
   --replica ap-south
-# postgresql://user:pass@ap-south.neon.integratewise.io/multi_tenant_db
+# postgresql://user:pass@ap-south.neon.spineworkspace.io/multi_tenant_db
 ```
 
 3. **Generate DigiCert EV certificates** (1-year validity):
@@ -314,16 +314,16 @@ neon connection-string \
 certbot certonly \
   --dns-cloudflare \
   --dns-cloudflare-credentials ~/.secrets/cloudflare.ini \
-  --domain neon.integratewise.io \
-  --domain "*.neon.integratewise.io" \
+  --domain neon.spineworkspace.io \
+  --domain "*.neon.spineworkspace.io" \
   --preferred-chain "DigiCert Global Root CA" \
-  --email ops@integratewise.com
+  --email ops@spineworkspace.com
 
 # Extract keys for each region
-openssl pkcs8 -in /etc/letsencrypt/live/neon.integratewise.io/privkey.pem \
+openssl pkcs8 -in /etc/letsencrypt/live/neon.spineworkspace.io/privkey.pem \
   -topk8 -nocrypt -out external_users_private.key
 
-openssl x509 -in /etc/letsencrypt/live/neon.integratewise.io/fullchain.pem \
+openssl x509 -in /etc/letsencrypt/live/neon.spineworkspace.io/fullchain.pem \
   -out external_users_cert.pem
 
 # Create region-specific cert aliases (SANs already included)
@@ -336,7 +336,7 @@ cp external_users_cert.pem ap_south_cert.pem
 
 ```toml
 [env.external-users.vars]
-NEON_TUNNEL_ENDPOINT = "neon.integratewise.io"
+NEON_TUNNEL_ENDPOINT = "neon.spineworkspace.io"
 NEON_TUNNEL_REGIONS = "us-east,eu-west,ap-south"
 NEON_CONNECTION_POOL_MIN = "50"
 NEON_CONNECTION_POOL_MAX = "500"
@@ -448,7 +448,7 @@ done
 # Multi-region connection pool status
 for region in us-east eu-west ap-south; do
   echo "=== $region region ==="
-  curl -X GET "https://$region.neon.integratewise.io/health" \
+  curl -X GET "https://$region.neon.spineworkspace.io/health" \
     --cert external_users_cert.pem \
     --key external_users_private.key \
     --insecure  # In prod, verify cert
@@ -500,7 +500,7 @@ check_certificate_expiry() {
     # Rotate certificates
     certbot renew --force-renewal \
       --dns-cloudflare \
-      --domain neon.integratewise.io
+      --domain neon.spineworkspace.io
 
     # Update backups (shift them)
     mv backup2_cert.pem backup3_cert.pem
@@ -531,10 +531,10 @@ check_certificate_expiry "external_users_cert.pem"
 
 ```bash
 # Connect directly
-psql "postgresql://user:pass@neon.dev.integratewise.internal/dev_db"
+psql "postgresql://user:pass@neon.dev.spineworkspace.internal/dev_db"
 
 # Test from Worker
-curl -X POST https://api.dev.integratewise.internal/test-db \
+curl -X POST https://api.dev.spineworkspace.internal/test-db \
   -H "Content-Type: application/json" \
   -d '{"query": "SELECT 1"}'
 ```
@@ -543,13 +543,13 @@ curl -X POST https://api.dev.integratewise.internal/test-db \
 
 ```bash
 # Verify certificate
-openssl s_client -connect neon.customer-zero.integratewise.internal:5432 \
+openssl s_client -connect neon.customer-zero.spineworkspace.internal:5432 \
   -cert customer_zero_cert.pem \
   -key customer_zero_private.key \
   -CAfile ca_bundle.pem
 
 # Test from Worker
-curl -X POST https://api.customer-zero.integratewise.com/test-db \
+curl -X POST https://api.customer-zero.spineworkspace.com/test-db \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{"query": "SELECT 1"}'
@@ -560,9 +560,9 @@ curl -X POST https://api.customer-zero.integratewise.com/test-db \
 ```bash
 # Test each region
 for region in us-east eu-west ap-south; do
-  echo "Testing $region.neon.integratewise.io..."
+  echo "Testing $region.neon.spineworkspace.io..."
 
-  curl -X POST "https://api.integratewise.com/test-db" \
+  curl -X POST "https://api.spineworkspace.com/test-db" \
     -H "Content-Type: application/json" \
     -H "X-Region: $region" \
     -d '{"query": "SELECT 1"}' \
@@ -585,7 +585,7 @@ openssl x509 -in cert.pem -noout -text
 openssl verify -CAfile ca_bundle.pem cert.pem
 
 # Extract certificate from running connection
-echo | openssl s_client -connect neon.integratewise.io:5432 2>/dev/null | openssl x509
+echo | openssl s_client -connect neon.spineworkspace.io:5432 2>/dev/null | openssl x509
 ```
 
 ### Connection Pool Issues
@@ -605,12 +605,12 @@ LIMIT 10;
 
 ```bash
 # Measure tunnel latency
-time psql "postgresql://user:pass@neon.integratewise.io/multi_tenant_db" \
+time psql "postgresql://user:pass@neon.spineworkspace.io/multi_tenant_db" \
   -c "SELECT 1"
 
 # Check network latency
-ping neon.integratewise.io
+ping neon.spineworkspace.io
 
 # Trace network path
-traceroute neon.integratewise.io
+traceroute neon.spineworkspace.io
 ```

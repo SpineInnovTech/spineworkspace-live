@@ -406,11 +406,11 @@ export const PRODUCT_HEADLINE =
 
 export const PRODUCT_PRINCIPLES = [
   "Normalize Once, Render Anywhere",
-  "Keep your tools — IntegrateWise connects them",
+  "Keep your tools — SpineWorkspace connects them",
 ];
 
 export const PRODUCT_TAGLINE =
-  "Normalize Once, Render Anywhere. Keep your tools — IntegrateWise connects them.";
+  "Normalize Once, Render Anywhere. Keep your tools — SpineWorkspace connects them.";
 
 // Terminology lock
 export const TERMINOLOGY = {

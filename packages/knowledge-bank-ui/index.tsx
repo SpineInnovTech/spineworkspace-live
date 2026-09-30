@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@integratewise/design-system/styles.css";
+import "@spineworkspace/design-system/styles.css";
 import "./index.css";
 import App from "./App";
 

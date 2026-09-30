@@ -8,7 +8,7 @@ import type {
   JSONSchema,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export type NeonSqlFunction = (
   strings: TemplateStringsArray,

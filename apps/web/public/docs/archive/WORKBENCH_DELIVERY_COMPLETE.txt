@@ -213,7 +213,7 @@ USAGE EXAMPLES
 1. RENDER A WORKBENCH
 
   import { SalesRevOpsWorkbench, MetricEngine, METRICS_BY_DOMAIN } from 
-    '@integratewise/domain-shells/workbenches';
+    '@spineworkspace/domain-shells/workbenches';
 
   export default function SalesPage() {
     const spineRows = useSpineRows('sales_revops');

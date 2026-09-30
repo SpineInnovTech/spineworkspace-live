@@ -1,6 +1,6 @@
 # Domain Cleanup Plan
 
-## IntegrateWise Worker Domains — Post Deep Code Analysis
+## SpineWorkspace Worker Domains — Post Deep Code Analysis
 
 > **Date**: 2026-05-29  
 > **Status**: Ready for Execution  
@@ -14,11 +14,11 @@ Based on the deep code analysis, we need to clean up Worker domains to enforce t
 
 ---
 
-## 1. Retire `api.integratewise.online`
+## 1. Retire `api.spineworkspace.online`
 
 ### Current State
 
-- Custom domain: `api.integratewise.online`
+- Custom domain: `api.spineworkspace.online`
 - Points to: `hub-api-prod` Worker
 - Status: Operational but redundant
 
@@ -33,7 +33,7 @@ Based on the deep code analysis, we need to clean up Worker domains to enforce t
 
 ```bash
 # Execute cleanup script
-cd /Users/nirmal/Github/integratewise-live/scripts
+cd /Users/nirmal/Github/spineworkspace-live/scripts
 chmod +x cleanup-api-online-domain.sh
 ./cleanup-api-online-domain.sh
 ```
@@ -41,7 +41,7 @@ chmod +x cleanup-api-online-domain.sh
 ### Steps
 
 1. ✅ Remove custom domain from `hub-api-prod` Worker
-2. ✅ Set up 301 redirect: `api.integratewise.online` → `gateway.spineworkspace.com`
+2. ✅ Set up 301 redirect: `api.spineworkspace.online` → `gateway.spineworkspace.com`
 3. ✅ Update any hardcoded references in:
    - Frontend code (check for `VITE_API_BASE_URL` overrides)
    - Documentation
@@ -52,7 +52,7 @@ chmod +x cleanup-api-online-domain.sh
 
 ```bash
 # Test redirect
-curl -I https://api.integratewise.online/health
+curl -I https://api.spineworkspace.online/health
 # Should return: 301 Moved Permanently
 # Location: https://gateway.spineworkspace.com/health
 ```
@@ -78,7 +78,7 @@ Staging Workers accessible via **both**:
 
 ```bash
 # Execute cleanup script
-cd /Users/nirmal/Github/integratewise-live/scripts
+cd /Users/nirmal/Github/spineworkspace-live/scripts
 chmod +x cleanup-staging-route-overlaps.sh
 ./cleanup-staging-route-overlaps.sh
 ```
@@ -87,9 +87,9 @@ chmod +x cleanup-staging-route-overlaps.sh
 
 | Worker                          | Keep (Custom Domain)               | Remove (Route Pattern)               |
 | ------------------------------- | ---------------------------------- | ------------------------------------ |
-| `integratewise-loader-staging`  | `staging-loader.spineworkspace.com`  | `loader-staging.spineworkspace.com/*`  |
-| `integratewise-hooks-staging`   | `staging-hooks.spineworkspace.com`   | `hooks-staging.spineworkspace.com/*`   |
-| `integratewise-gateway-staging` | `staging-gateway.spineworkspace.com` | `gateway-staging.spineworkspace.com/*` |
+| `spineworkspace-loader-staging`  | `staging-loader.spineworkspace.com`  | `loader-staging.spineworkspace.com/*`  |
+| `spineworkspace-hooks-staging`   | `staging-hooks.spineworkspace.com`   | `hooks-staging.spineworkspace.com/*`   |
+| `spineworkspace-gateway-staging` | `staging-gateway.spineworkspace.com` | `gateway-staging.spineworkspace.com/*` |
 
 ### Verification
 
@@ -124,14 +124,14 @@ Internal operations dashboard for:
 
 ```bash
 # Execute setup script
-cd /Users/nirmal/Github/integratewise-live/scripts
+cd /Users/nirmal/Github/spineworkspace-live/scripts
 chmod +x setup-platform-domain.sh
 ./setup-platform-domain.sh
 ```
 
 ### Steps
 
-1. ✅ Attach custom domain `platform.spineworkspace.com` to `integratewise-admin` Worker
+1. ✅ Attach custom domain `platform.spineworkspace.com` to `spineworkspace-admin` Worker
 2. ✅ Configure Cloudflare Access (email allowlist)
 3. ✅ Verify Worker has all necessary bindings:
    - `SPINE_URL`
@@ -174,7 +174,7 @@ curl https://platform.spineworkspace.com/admin/health
 ### Current State
 
 - Not deployed
-- Documentation lives in `integratewise-docs` repo (public) and `BrandDocumentations` repo (internal)
+- Documentation lives in `spineworkspace-docs` repo (public) and `BrandDocumentations` repo (internal)
 
 ### Recommendation
 
@@ -185,17 +185,17 @@ curl https://platform.spineworkspace.com/admin/health
 #### Option A: GitHub Pages (Public Docs)
 
 ```bash
-# In integratewise-docs repo
+# In spineworkspace-docs repo
 # 1. Enable GitHub Pages in repo settings
 # 2. Set custom domain: docs.spineworkspace.com
 # 3. Add CNAME record in Cloudflare DNS:
-#    docs.spineworkspace.com → integratewise.github.io
+#    docs.spineworkspace.com → spineworkspace.github.io
 ```
 
 #### Option B: Cloudflare Pages (Recommended)
 
 ```bash
-# 1. Connect integratewise-docs repo to Cloudflare Pages
+# 1. Connect spineworkspace-docs repo to Cloudflare Pages
 # 2. Build command: (depends on static site generator)
 # 3. Output directory: (depends on static site generator)
 # 4. Custom domain: docs.spineworkspace.com
@@ -245,7 +245,7 @@ staging-loader.spineworkspace.com   → Loader Worker (staging)
 ### Retired
 
 ```
-❌ api.integratewise.online       → 301 redirect to gateway.spineworkspace.com
+❌ api.spineworkspace.online       → 301 redirect to gateway.spineworkspace.com
 ```
 
 ---
@@ -255,7 +255,7 @@ staging-loader.spineworkspace.com   → Loader Worker (staging)
 ### Phase 1: Immediate (Today)
 
 - [ ] Run `cleanup-api-online-domain.sh`
-- [ ] Verify redirect: `api.integratewise.online` → `gateway.spineworkspace.com`
+- [ ] Verify redirect: `api.spineworkspace.online` → `gateway.spineworkspace.com`
 - [ ] Update hardcoded references in codebase
 - [ ] Run `cleanup-staging-route-overlaps.sh`
 - [ ] Test staging services via custom domains only
@@ -282,11 +282,11 @@ staging-loader.spineworkspace.com   → Loader Worker (staging)
 
 If issues arise:
 
-### Rollback `api.integratewise.online` Retirement
+### Rollback `api.spineworkspace.online` Retirement
 
 ```bash
 # Re-attach custom domain
-wrangler deployments domain add api.integratewise.online --name hub-api-prod
+wrangler deployments domain add api.spineworkspace.online --name hub-api-prod
 
 # Remove redirect rule in Cloudflare Dashboard
 ```
@@ -295,15 +295,15 @@ wrangler deployments domain add api.integratewise.online --name hub-api-prod
 
 ```bash
 # Re-add route patterns
-wrangler routes add "loader-staging.spineworkspace.com/*" --name integratewise-loader-staging --env staging
-wrangler routes add "hooks-staging.spineworkspace.com/*" --name integratewise-hooks-staging --env staging
+wrangler routes add "loader-staging.spineworkspace.com/*" --name spineworkspace-loader-staging --env staging
+wrangler routes add "hooks-staging.spineworkspace.com/*" --name spineworkspace-hooks-staging --env staging
 ```
 
 ### Rollback Platform Domain
 
 ```bash
 # Remove custom domain
-wrangler deployments domain remove platform.spineworkspace.com --name integratewise-admin
+wrangler deployments domain remove platform.spineworkspace.com --name spineworkspace-admin
 
 # Delete Cloudflare Access application
 ```

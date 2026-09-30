@@ -1,4 +1,4 @@
-# INTEGRATEWISE CONTINUITY BRIDGE v1.0
+# SPINEWORKSPACE CONTINUITY BRIDGE v1.0
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -23,8 +23,8 @@
 
 ### Today's Session
 
-- integratewise-ai-workspace features (all runners, agents, workflows)
-- integratewise-live repo features (chat, recovery vision, projections)
+- spineworkspace-ai-workspace features (all runners, agents, workflows)
+- spineworkspace-live repo features (chat, recovery vision, projections)
 - Complete architecture diagram (15 layers, final platform)
 - Backend locking strategy (Gateway as single contract)
 
@@ -370,7 +370,7 @@ npm run setup:connectors
 
 ```bash
 # All frontends use same Gateway URL
-export REACT_APP_GATEWAY_URL="https://integratewise-gateway.workers.dev"
+export REACT_APP_GATEWAY_URL="https://spineworkspace-gateway.workers.dev"
 
 # Web
 cd apps/web

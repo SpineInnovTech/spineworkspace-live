@@ -1,6 +1,6 @@
-# IntegrateWise Sales Docs
+# SpineWorkspace Sales Docs
 
-Sales documentation layer for IntegrateWise, derived from the canonical spec.
+Sales documentation layer for SpineWorkspace, derived from the canonical spec.
 
 **Brand doctrine:** Truth you own. AI you rent. Approval in between.
 

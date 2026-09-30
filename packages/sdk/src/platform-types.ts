@@ -96,7 +96,7 @@ export interface ConnectedEcosystemResponse {
 
 /** Read-only discovery response served by the public Platform API catalogue. */
 export interface PlatformCatalogue {
-  version: "integratewise-platform-catalog.v1";
+  version: "spineworkspace-platform-catalog.v1";
   apiVersion: "v1";
   gateway: {
     origin: string;
@@ -112,7 +112,7 @@ export interface PlatformCatalogue {
 }
 
 export interface PublicPlatformPackage {
-  name: "@integratewise/sdk" | "@integratewise/spine-schema";
+  name: "@spineworkspace/sdk" | "@spineworkspace/spine-schema";
   version: string;
   description: string;
   install: string;
@@ -138,18 +138,18 @@ export interface PlatformEndpointDescriptor {
 }
 
 export interface PlatformPackagesResponse {
-  version: "integratewise-platform-catalog.v1";
+  version: "spineworkspace-platform-catalog.v1";
   packages: readonly PublicPlatformPackage[];
 }
 
 export interface PlatformServicesResponse {
-  version: "integratewise-platform-catalog.v1";
+  version: "spineworkspace-platform-catalog.v1";
   services: readonly PlatformServiceDescriptor[];
   notice: string;
 }
 
 export interface PlatformEndpointsResponse {
-  version: "integratewise-platform-catalog.v1";
+  version: "spineworkspace-platform-catalog.v1";
   endpoints: readonly PlatformEndpointDescriptor[];
 }
 
@@ -159,8 +159,8 @@ export type AccessTokenProvider = () =>
   | undefined
   | Promise<string | null | undefined>;
 
-export interface IntegrateWiseClientConfig {
-  /** Absolute URL of the IntegrateWise Gateway; no service URLs are exposed. */
+export interface SpineWorkspaceClientConfig {
+  /** Absolute URL of the SpineWorkspace Gateway; no service URLs are exposed. */
   baseUrl: string;
   /** Supplies a short-lived session token, for example from Clerk. Required for governed operations. */
   getAccessToken?: AccessTokenProvider;

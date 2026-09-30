@@ -100,18 +100,18 @@ function main() {
   // Generate D1 commands for shared databases
   for (const service of spineCacheServices) {
     for (const env of ["test", "prod"]) {
-      commands.push(generateD1Command("integratewise-spine-cache", env, service));
+      commands.push(generateD1Command("spineworkspace-spine-cache", env, service));
     }
   }
 
   // Spine database needs isolation
   for (const env of ["test", "prod"]) {
-    commands.push(generateD1Command("integratewise-spine-staging", env, "spine"));
+    commands.push(generateD1Command("spineworkspace-spine-staging", env, "spine"));
   }
 
   // Workflow database needs isolation
   for (const env of ["test", "prod"]) {
-    commands.push(generateD1Command("integratewise-workflow", env, "workflow"));
+    commands.push(generateD1Command("spineworkspace-workflow", env, "workflow"));
   }
 
   // Missing D1 databases identified in audit

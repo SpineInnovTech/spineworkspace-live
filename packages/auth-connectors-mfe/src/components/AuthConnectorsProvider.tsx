@@ -40,7 +40,7 @@ const AuthConnectorsContext = createContext<AuthConnectorsContextValue | null>(n
 
 export function AuthConnectorsProvider({
   children,
-  initialHost = "integratewise-web",
+  initialHost = "spineworkspace-web",
 }: {
   children: ReactNode;
   initialHost?: string;

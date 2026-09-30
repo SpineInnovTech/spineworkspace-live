@@ -1,4 +1,4 @@
-# ✅ IntegrateWise - Ready for Testing
+# ✅ SpineWorkspace - Ready for Testing
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -13,14 +13,14 @@
 ### Option 1: Interactive Quick Start
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/quick-start.sh
 ```
 
 ### Option 2: Direct Commands
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 
 # Dev server (uses placeholder values)
 npm run dev
@@ -32,7 +32,7 @@ doppler run -- npm run dev
 ### Option 3: Full Verification
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/preflight-check.sh
 ```
 
@@ -136,7 +136,7 @@ cd /Users/nirmal/Github/integratewise-live
 ### Build Testing
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run build
 ```
 
@@ -165,7 +165,7 @@ brew install doppler
 ### 2. Configure Doppler
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 doppler login
 doppler setup
 # Add your Supabase secrets

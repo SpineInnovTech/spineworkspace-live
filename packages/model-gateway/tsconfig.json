@@ -15,8 +15,8 @@
     "isolatedModules": true,
     "noEmit": false,
     "paths": {
-      "@integratewise/*": ["../*"],
-      "@integratewise/types": ["../types/src/index.ts"]
+      "@spineworkspace/*": ["../*"],
+      "@spineworkspace/types": ["../types/src/index.ts"]
     }
   },
   "include": ["src/**/*"],

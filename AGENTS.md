@@ -1,4 +1,4 @@
-# IntegrateWise / SpineWorkspace — Agent Operating Guide
+# SpineWorkspace / SpineWorkspace — Agent Operating Guide
 
 **Last updated:** 2026-09-15
 **Purpose:** Give every coding agent immediate context about the project, architecture, and current state. This file is the runtime orientation and safety contract for every implementation agent — not generic coding instructions.
@@ -10,8 +10,8 @@
 Canonical identity (ADR-2026-09-28-01): **SpineWorkspace** is the single
 identity — company-facing brand, product, and platform (compact form is
 canonical everywhere; "Spine Workspace" is informal prose only).
-Code identifiers keep `@integratewise/*`, repo/service names, and the
-`integratewise` tenant slug pending mechanical migration. "IntegrateWise"
+Code identifiers keep `@spineworkspace/*`, repo/service names, and the
+`spineworkspace` tenant slug pending mechanical migration. "SpineWorkspace"
 survives only as the legal/historical entity reference (IntegrateWise LLP)
 and in code identifiers.
 
@@ -48,7 +48,7 @@ When sources conflict, higher wins:
 
 ```text
 Founder Canon / founder decisions
-> docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md + ADRs
+> docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md + ADRs
 > docs/canonical/01 operating model + downstream canonical specs
 > docs/canon/ operating pack + frozen contracts / Book of Record
 > repository docs and ADRs
@@ -66,7 +66,7 @@ Read `docs/canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md` before
 working across services or making architecture-level changes.
 
 It provides the product and ecosystem orientation for: SpineWorkspace,
-IntegrateWise Platform, Human Workbench, AI Workbench, Spine, Work,
+SpineWorkspace Platform, Human Workbench, AI Workbench, Spine, Work,
 One Access, connectors, MCP, governance, execution, verification,
 continuity, and evidence.
 
@@ -102,7 +102,7 @@ reported separately from code status.
 ## Repository structure
 
 ```text
-integratewise-live/
+spineworkspace-live/
 ├── apps/                    # Frontend applications
 │   ├── web/                 # Main Next.js app (workbench, projections, views)
 │   ├── platform/            # Platform console
@@ -567,7 +567,7 @@ The TypeScript types exist but they're not yet connected to:
 
 ### Capability-First Connectivity Canon
 
-IntegrateWise does **not** own provider connectors or provider connections as its primary integration model.
+SpineWorkspace does **not** own provider connectors or provider connections as its primary integration model.
 
 SpineWorkspace operates above the connector layer.
 
@@ -575,7 +575,7 @@ Business data, events, observations, and actions reach Spine through authorized 
 
 1. **Host-controlled capabilities** — host MCP servers, host plugins, host APIs, host-connected tools, customer-controlled execution environments.
 2. **Managed capability providers** — Pipedream, Composio, or equivalent managed providers.
-3. **IW-native adapters** — IntegrateWise-maintained provider adapters used only when the required capability cannot be supplied through the preferred paths.
+3. **IW-native adapters** — SpineWorkspace-maintained provider adapters used only when the required capability cannot be supplied through the preferred paths.
 
 The canonical precedence is: **Host-controlled → Managed provider → IW-native**
 
@@ -590,7 +590,7 @@ The system that owns the connection retains responsibility for that connection.
 - A ChatGPT-hosted Salesforce connection remains host controlled.
 - A customer-operated Salesforce MCP remains customer controlled.
 - A Pipedream-managed connection remains managed-provider controlled.
-- An IW-native Salesforce adapter may use IntegrateWise-owned connection infrastructure.
+- An IW-native Salesforce adapter may use SpineWorkspace-owned connection infrastructure.
 
 Spine retains connection references, capability metadata, provenance, authority information, health state, execution evidence, and reconciliation state **without taking custody** of the underlying provider credential.
 
@@ -609,9 +609,9 @@ An authorization failure is not equivalent to capability absence. If a host capa
 
 #### Connector boundary
 
-A connector is an execution adapter. It is **not** the architectural center of IntegrateWise, the canonical representation of a business capability, the owner of all provider connections, or the universal execution plane.
+A connector is an execution adapter. It is **not** the architectural center of SpineWorkspace, the canonical representation of a business capability, the owner of all provider connections, or the universal execution plane.
 
-`services/connector/` and `packages/connectors/` serve only execution paths that require IntegrateWise-controlled adapters. Host-controlled capabilities may execute without passing through the Connector service.
+`services/connector/` and `packages/connectors/` serve only execution paths that require SpineWorkspace-controlled adapters. Host-controlled capabilities may execute without passing through the Connector service.
 
 #### Source-system authority
 
@@ -673,13 +673,13 @@ Business Need / Signal / Work / Twin / Host
 
 The agent-facing MCP surface is governed by three config layers. **Persist broadly, discover dynamically, resolve semantically, activate minimally, govern execution.**
 
-1. **L1 — `config/capabilities/mcp-global.json`** is the canonical registry: every MCP/plugin/API IntegrateWise knows (~77 entries). Each carries `state` (registered/configured/authenticated/available/degraded/disabled/revoked/unreachable/deprecated), `activation` (dormant/eligible/active), `owner_plane`, and semantic `capabilities`. Persisted ≠ loaded: `disabled`/`deprecated` entries stay for audit.
+1. **L1 — `config/capabilities/mcp-global.json`** is the canonical registry: every MCP/plugin/API SpineWorkspace knows (~77 entries). Each carries `state` (registered/configured/authenticated/available/degraded/disabled/revoked/unreachable/deprecated), `activation` (dormant/eligible/active), `owner_plane`, and semantic `capabilities`. Persisted ≠ loaded: `disabled`/`deprecated` entries stay for audit.
 2. **L2 — tenant catalog**: what this org has connected/licensed/authorized (tenant bindings, health, scopes — runtime data, not this file).
 3. **L3 — `config/profiles/<profile>.json`**: per-workload projections. `always_loaded` is the only static surface; everything else resolves through `iw-spine` via `CapabilityIntent` → discovery → binding → govern → execute.
 
 **Hard rules:**
 
-- **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.spineworkspace.com`, `spine.spineworkspace.com/mcp`, and `integratewise-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.spineworkspace.com` is the platform API, not an MCP authority.
+- **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.spineworkspace.com`, `spine.spineworkspace.com/mcp`, and `spineworkspace-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.spineworkspace.com` is the platform API, not an MCP authority.
 - **Two planes stay separate**: OmniRoute is the model gateway (IntelligenceIntent → Model Router → `iw-*` combo → provider/model). Spine MCP is the capability gateway (CapabilityIntent → resolver → tool/provider). Neither absorbs the other; agents never see provider/model topology.
 - **Generated IDE configs are projections, not sources.** `.mcp.json`, `~/.cursor/mcp.json`, `~/.claude.json` etc. are rendered from the registry by **Perplexity Command Center** (local developer control plane). Do not hand-edit them — update `mcp-global.json` / profiles and regenerate. Do not build another IDE-sync framework.
 - **Semantic names only.** Agents and skills reference capabilities (`crm.account.update`, `email.send`), never servers (`hubspot`, `salesforce-mcp`). Capability contracts live in `packages/capability` + `config/capabilities/capability-registry.json`.

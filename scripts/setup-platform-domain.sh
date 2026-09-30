@@ -1,18 +1,18 @@
 #!/bin/bash
-# Set up platform.spineworkspace.com → integratewise-admin Worker
+# Set up platform.spineworkspace.com → spineworkspace-admin Worker
 # This becomes the internal operations dashboard
 
 set -e
 
-ZONE_ID="your-zone-id-for-integratewise-ai"
+ZONE_ID="your-zone-id-for-spineworkspace-ai"
 ACCOUNT_ID="a1bbbb12a32cdbb68dd170b09fe8b5f3"
-WORKER_NAME="integratewise-admin"
+WORKER_NAME="spineworkspace-admin"
 CUSTOM_DOMAIN="platform.spineworkspace.com"
 
 echo "🚀 Setting up platform.spineworkspace.com..."
 echo ""
 echo "This will:"
-echo "  1. Attach custom domain platform.spineworkspace.com to integratewise-admin Worker"
+echo "  1. Attach custom domain platform.spineworkspace.com to spineworkspace-admin Worker"
 echo "  2. Configure Cloudflare Access for email-based authentication"
 echo "  3. Set up as internal operations dashboard"
 echo ""
@@ -52,7 +52,7 @@ echo "1. Go to: https://dash.cloudflare.com/$ACCOUNT_ID/access/apps"
 echo "2. Click 'Add an application'"
 echo "3. Select 'Self-hosted'"
 echo "4. Configure:"
-echo "   Name: IntegrateWise Platform (Internal Ops)"
+echo "   Name: SpineWorkspace Platform (Internal Ops)"
 echo "   Subdomain: platform"
 echo "   Domain: spineworkspace.com"
 echo "   Session Duration: 24 hours"
@@ -80,7 +80,7 @@ echo "   - System metrics and logs"
 echo ""
 echo "🔗 Access at: https://platform.spineworkspace.com"
 echo ""
-echo "⚠️  IMPORTANT: Ensure integratewise-admin Worker has all necessary bindings:"
+echo "⚠️  IMPORTANT: Ensure spineworkspace-admin Worker has all necessary bindings:"
 echo "   - SUPABASE_URL"
 echo "   - SUPABASE_SERVICE_ROLE_KEY"
 echo "   - D1 binding: CACHE_DB"

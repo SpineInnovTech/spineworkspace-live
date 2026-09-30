@@ -177,7 +177,7 @@ dedicated pass, not opportunistic. **Status: Pending.**
    referenced paths verified present (2026-09-18 static check: three
    service test files, `tests/thesis/`, intelligence D1 migrations
    0001–0003, both `wrangler.toml`s). Residual: `deploy-rc1.sh` applies D1
-   migrations to `integratewise-spine-cache` and deploys only
+   migrations to `spineworkspace-spine-cache` and deploys only
    `intelligence` + `gateway` — written before the PostgreSQL-canonical
    ruling and the current 12-Worker release set, so its coverage of the
    current deploy topology is unverified.

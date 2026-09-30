@@ -3,8 +3,8 @@ import type {
   CrossAppUrls,
   GrantStatus,
   HealthStatus,
-} from "@integratewise/one-access-ui";
-import { HOST_CLIENTS } from "@integratewise/one-access-ui";
+} from "@spineworkspace/one-access-ui";
+import { HOST_CLIENTS } from "@spineworkspace/one-access-ui";
 
 export const APP_URLS: CrossAppUrls = {
   auth: process.env.NEXT_PUBLIC_ONE_ACCESS_AUTH_URL ?? "http://localhost:3010",

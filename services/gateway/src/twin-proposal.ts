@@ -18,7 +18,7 @@ import {
   workbenchCapabilitySurface,
 } from "./workbench-capabilities";
 import { resolveGatewayCapability } from "./canonical-resolution";
-import { safeParseJson } from "@integratewise/types";
+import { safeParseJson } from "@spineworkspace/types";
 
 export interface TwinProposalActor {
   tenantId: string;

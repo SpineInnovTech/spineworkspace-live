@@ -5,7 +5,7 @@ export default defineConfig({
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
-      "**/integratewise-ai-workspace/**",
+      "**/spineworkspace-ai-workspace/**",
       "**/packages/integration-tests/**",
       "**/apps/web/**",
       "**/apps/web.old/**",

@@ -1,6 +1,6 @@
 # Repo Guardian Policy
 
-**Repository:** integratewise-live
+**Repository:** spineworkspace-live
 **Guardian:** OpenCode (AI Agent — claude-opus-4.6)
 **Owner:** @NirmalPrinceJ
 **Effective:** April 13, 2026
@@ -18,7 +18,7 @@ The AI Guardian acts as the first line of defense for code quality, architecture
 1. **Security scan** — No secrets, tokens, or credentials in committed files
 2. **Architecture compliance** — Changes follow established patterns (schema-driven, tenant-scoped, no hardcoded data)
 3. **Type safety** — All packages must pass `pnpm typecheck` (31/31 clean)
-4. **Forbidden terms** — No "IntegrateWise OS", "platform", "AI tool", "Start Free Trial" in code/comments/UI
+4. **Forbidden terms** — No "SpineWorkspace OS", "platform", "AI tool", "Start Free Trial" in code/comments/UI
 5. **Data access patterns** — Reads go through Supabase RPC from frontend, writes go through Gateway. No cross-contamination.
 6. **Tenant isolation** — All data reads must be scoped by `tenant_id`. No unscoped queries.
 
@@ -44,7 +44,7 @@ The AI Guardian acts as the first line of defense for code quality, architecture
 - Force push to main
 - Skip pre-commit hooks without user consent
 - Make architecture decisions unilaterally
-- Touch the integratewise-ops or BrandDocumentations repos unless explicitly asked
+- Touch the spineworkspace-ops or BrandDocumentations repos unless explicitly asked
 
 ## Escalation
 

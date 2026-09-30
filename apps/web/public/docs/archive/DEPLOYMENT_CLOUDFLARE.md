@@ -4,7 +4,7 @@
 
 ## Overview
 
-This deployment optimizes IntegrateWise for **Cloudflare Workers** using:
+This deployment optimizes SpineWorkspace for **Cloudflare Workers** using:
 
 - **Durable Objects** for stateful services at the edge
 - **Service Bindings** for inter-worker communication (no HTTP overhead)
@@ -93,9 +93,9 @@ wrangler tail PROPOSAL_ORCHESTRATOR
 
 ```bash
 # Create 3 queues
-wrangler publish --name integratewise-signals-prod
-wrangler publish --name integratewise-proposals-prod
-wrangler publish --name integratewise-events-prod
+wrangler publish --name spineworkspace-signals-prod
+wrangler publish --name spineworkspace-proposals-prod
+wrangler publish --name spineworkspace-events-prod
 ```
 
 #### KV Namespace
@@ -110,10 +110,10 @@ wrangler kv:namespace create "KV_CACHE" --preview
 
 ```bash
 # Create D1 database
-wrangler d1 create integratewise-prod
+wrangler d1 create spineworkspace-prod
 
 # Run migrations
-wrangler d1 execute integratewise-prod --file ./infra/db/schema.sql
+wrangler d1 execute spineworkspace-prod --file ./infra/db/schema.sql
 ```
 
 ### 3. Configure Environment
@@ -132,7 +132,7 @@ id = "kv_prod_cache"
 
 # Replace DO script name
 [[env.production.bindings.durable_objects.bindings]]
-script_name = "integratewise-gateway-prod"
+script_name = "spineworkspace-gateway-prod"
 ```
 
 ### 4. Build and Deploy

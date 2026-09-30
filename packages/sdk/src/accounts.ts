@@ -1,5 +1,5 @@
 /**
- * @integratewise/sdk/accounts — Account & Organization Management
+ * @spineworkspace/sdk/accounts — Account & Organization Management
  *
  * Provides account/organization access, user management, and role administration.
  */
@@ -83,7 +83,7 @@ export interface AccountsClient {
   revokeApiKey(accountId: string, keyId: string): Promise<void>;
 }
 
-export class IntegrateWiseAccounts implements AccountsClient {
+export class SpineWorkspaceAccounts implements AccountsClient {
   private baseUrl: string;
   private token: string;
 

@@ -69,7 +69,7 @@ export function FooterCTA() {
             Your tools already contain the work.
           </h2>
           <p className="text-xl text-muted-foreground text-balance">
-            IntegrateWise turns it into a working environment.
+            SpineWorkspace turns it into a working environment.
           </p>
           <div className="flex flex-wrap justify-center gap-3 py-2 text-sm text-muted-foreground">
             {[
@@ -92,7 +92,7 @@ export function FooterCTA() {
             <Link href="/workspace">Activate Workspace</Link>
           </Button>
           <p className="text-xs text-muted-foreground pt-2">
-            IntegrateWise — where work arrives organized and AI works in context.
+            SpineWorkspace — where work arrives organized and AI works in context.
           </p>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function FooterCTA() {
       {/* Footer nav */}
       <div className="py-8 border-t border-border">
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <span className="text-sm font-semibold text-foreground">IntegrateWise</span>
+          <span className="text-sm font-semibold text-foreground">SpineWorkspace</span>
           <div className="flex flex-wrap justify-center gap-6 text-xs text-muted-foreground">
             <Link href="/workspace" className="hover:text-foreground transition-colors">
               Product
@@ -127,7 +127,7 @@ export function FooterCTA() {
               Pricing
             </Link>
           </div>
-          <span className="text-xs text-muted-foreground">© 2026 IntegrateWise</span>
+          <span className="text-xs text-muted-foreground">© 2026 SpineWorkspace</span>
         </div>
       </div>
     </footer>

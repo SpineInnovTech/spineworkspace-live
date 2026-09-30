@@ -1,4 +1,4 @@
-# Triage Documentation Reconciliation — IntegrateWise / SpineWorkspace
+# Triage Documentation Reconciliation — SpineWorkspace / SpineWorkspace
 
 **Status:** CANONICAL RECONCILIATION TARGET
 **Date:** 2026-08-24

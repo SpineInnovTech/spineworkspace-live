@@ -16,7 +16,7 @@ const WEBUI_PASS = process.env.WEBUI_PASS;
 if (!WEBUI_PASS) {
   throw new Error("CRITICAL: WEBUI_PASS environment variable is not set.");
 }
-const GCP_PROJECT = "integratewise-4a649";
+const GCP_PROJECT = "spineworkspace-4a649";
 
 export const KB_IDS = {
   session: "fb05c6ae-8be9-4079-8612-a4f097b610a5",

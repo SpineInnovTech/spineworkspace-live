@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge — One Full Prompt to Replit
+# SpineWorkspace Continuity Bridge — One Full Prompt to Replit
 
 > **Status: SUPERSEDED BUILD HANDOFF.** This prompt must not be used as a current
 > implementation source. Its product name, Descope authority, UI layers and
@@ -35,7 +35,7 @@ A multi-tenant continuity bridge that preserves organizational context, memory, 
 
 ## 2. What Exists (The Live Repo)
 
-You are continuing from the `integratewise-live/` codebase. It contains:
+You are continuing from the `spineworkspace-live/` codebase. It contains:
 
 - **19 of 26 services** as Cloudflare Workers (with `wrangler.toml`)
 - **Vite + React frontend** (`apps/web`) with shadcn/ui
@@ -133,7 +133,7 @@ All 26 are Cloudflare Workers with `wrangler.toml`. All wired into `gateway` as 
 
 | Service           | Worker Name             | Purpose                                                          | Binding Name      |
 | ----------------- | ----------------------- | ---------------------------------------------------------------- | ----------------- |
-| `gateway`         | `integratewise-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A (entry)       |
+| `gateway`         | `spineworkspace-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A (entry)       |
 | `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
 
 #### Tier 1 — Tenant & Sync
@@ -266,7 +266,7 @@ Consumers → [Gateway] → Spine → [Integration Router] → Provider Tools
 
 ### 7.1 Inbound MCP Pool (North Plane)
 
-**Endpoint:** `mcp.integratewise.ai/v1/mcp` (SSE/stdio)
+**Endpoint:** `mcp.spineworkspace.ai/v1/mcp` (SSE/stdio)
 **Role:** AI assistants (ChatGPT, Claude, Cursor, Perplexity) connect **to us** to read scoped Spine/Memory.
 **Primary ingress:** This is the **primary** front door. Traditional SaaS webhooks are secondary.
 
@@ -315,20 +315,20 @@ app.post("/invoke", async (c) => {
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
+      "url": "https://mcp.spineworkspace.ai/v1/mcp",
       "headers": {
-        "Authorization": "Bearer ${input:integratewise_jwt}"
+        "Authorization": "Bearer ${input:spineworkspace_jwt}"
       },
-      "description": "IntegrateWise Continuity Bridge — OODA Engine for Business Continuity"
+      "description": "SpineWorkspace Continuity Bridge — OODA Engine for Business Continuity"
     }
   },
   "inputs": [
     {
-      "id": "integratewise_jwt",
+      "id": "spineworkspace_jwt",
       "type": "promptString",
-      "description": "IntegrateWise Gateway JWT — from Settings → API Keys",
+      "description": "SpineWorkspace Gateway JWT — from Settings → API Keys",
       "password": true
     }
   ]
@@ -352,7 +352,7 @@ Inside Integration Router. We connect **to provider MCP servers** (Salesforce MC
 - **shadcn/ui** (installed, used in `components/ui/`)
 - **Tailwind CSS**
 - **Deploy target:** Cloudflare Pages (`wrangler.toml` in `apps/web/`)
-- **API client:** `@integratewise/sdk` (packages/sdk/) — capability-first, NEVER direct Supabase calls
+- **API client:** `@spineworkspace/sdk` (packages/sdk/) — capability-first, NEVER direct Supabase calls
 
 ### 8.2 What to Build (8 Lenses, Not 12)
 
@@ -470,13 +470,13 @@ Every infrastructure layer is swappable. The Integration Manager owns the adapte
 ### 12.1 Distribution
 
 - **Primary:** MCP app in ChatGPT Store, Claude connectors, Perplexity apps
-- **Secondary:** Web landing (Webflow, not in app) → `app.integratewise.ai`
+- **Secondary:** Web landing (Webflow, not in app) → `app.spineworkspace.ai`
 - **Tertiary:** Direct API signup for enterprise
 
 ### 12.2 Signup Flow
 
-1. User clicks "Add IntegrateWise" in ChatGPT
-2. MCP connects to `mcp.integratewise.ai/v1/mcp`
+1. User clicks "Add SpineWorkspace" in ChatGPT
+2. MCP connects to `mcp.spineworkspace.ai/v1/mcp`
 3. User authenticates (Google/GitHub/email) → Gateway issues JWT
 4. Schema AI (gpt-5-mini) hydrates tenant: entity types, relationships, RBAC
 5. D1 partition created, `tenant_spine_config` row, memory tables
@@ -550,8 +550,8 @@ pnpm deploy:workbench
 pnpm deploy:workers  # all 26
 
 # Verify:
-curl https://mcp.integratewise.ai/v1/health
-curl https://api.integratewise.ai/api/v1/discovery -H "Authorization: Bearer $JWT"
+curl https://mcp.spineworkspace.ai/v1/health
+curl https://api.spineworkspace.ai/api/v1/discovery -H "Authorization: Bearer $JWT"
 ```
 
 ---
@@ -560,7 +560,7 @@ curl https://api.integratewise.ai/api/v1/discovery -H "Authorization: Bearer $JW
 
 | Do NOT Build                             | Why                                             | Where It Goes Instead                                                                                                          |
 | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`integratewise.ai`)                                                                                                   |
+| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`spineworkspace.ai`)                                                                                                   |
 | Marketplace UI                           | We list in THEIR marketplaces (ChatGPT, Claude) | Not our app                                                                                                                    |
 | Partner portal                           | Not needed for CZ                               | Future, not now                                                                                                                |
 | Per-app OAuth flows                      | Nango handles this                              | `services/connector/`                                                                                                          |

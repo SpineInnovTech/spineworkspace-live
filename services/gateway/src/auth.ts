@@ -11,7 +11,7 @@
 
 import { signJWT, verifyJWT } from "./lib/jwt";
 
-// Auth issuer/audience — canonical defaults for the IntegrateWise deployment;
+// Auth issuer/audience — canonical defaults for the SpineWorkspace deployment;
 // every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
 const DEFAULT_AUTH_ISSUER = "https://auth.spineworkspace.com";
 const DEFAULT_AUTH_AUDIENCE = "https://app.spineworkspace.com";
@@ -660,7 +660,7 @@ async function handleOAuthCallback(
     } else {
       const ghHeaders = {
         Authorization: `Bearer ${accessToken}`,
-        "User-Agent": "integratewise-auth",
+        "User-Agent": "spineworkspace-auth",
         Accept: "application/vnd.github+json",
       };
       const u = (await (await fetch(cfg.userinfo, { headers: ghHeaders })).json()) as any;

@@ -9,7 +9,7 @@
  * bounded-delegation machinery).
  */
 
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
 
 export interface GovernanceDecision {
   /** Canonical union member — normalized to allowed/approval_required/blocked at this seam. */

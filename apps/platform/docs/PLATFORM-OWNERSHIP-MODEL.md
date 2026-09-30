@@ -35,7 +35,7 @@ Multiple hosts can connect to the platform:
    - Vercel's built-in integrations
    - Stripe, Supabase, Neon, Shopify, etc.
 
-2. **IntegrateWise Platform** (`host-projections.ts`)
+2. **SpineWorkspace Platform** (`host-projections.ts`)
    - Custom connector registry
    - Enterprise connectors
    - Custom integrations
@@ -65,7 +65,7 @@ Multiple hosts can connect to the platform:
          │               │                │
          ▼               ▼                ▼
     ┌─────────┐    ┌──────────┐    ┌──────────┐
-    │ Vercel  │    │IntegrateWise  Enterprise│
+    │ Vercel  │    │SpineWorkspace  Enterprise│
     │Market.  │    │  Platform    │Registry  │
     │         │    │         │    │          │
     │Stripe   │    │ Custom  │    │Private   │

@@ -5,7 +5,7 @@ Created: 2026-07-21
 
 ## What this is
 
-The commercial canon packaged as **KB articles in the exact `iw_kb_write` schema**, ready to hydrate the product's own knowledge base. This is Customer Zero made real: once seeded, the Twin briefs from the commercial canon, `iw_semantic_search` finds it, and IntegrateWise becomes its own commercial control center — the operations surface these documents were always meant to live on.
+The commercial canon packaged as **KB articles in the exact `iw_kb_write` schema**, ready to hydrate the product's own knowledge base. This is Customer Zero made real: once seeded, the Twin briefs from the commercial canon, `iw_semantic_search` finds it, and SpineWorkspace becomes its own commercial control center — the operations surface these documents were always meant to live on.
 
 Repo (`docs/commercial/`) remains canonical; the KB is the operational projection. Re-seeding is idempotent (`iw_kb_write` updates by title).
 

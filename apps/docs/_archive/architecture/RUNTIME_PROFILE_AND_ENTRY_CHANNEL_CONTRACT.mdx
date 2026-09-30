@@ -40,8 +40,8 @@ type EntryChannel = "connected_tool" | "mcp_workbench" | "plugin_host";
 
 | Channel          | Identity source                                                             | UI surface                           | Connector origin                                    |
 | ---------------- | --------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
-| `connected_tool` | OAuth with a provider the user already holds (Notion, Vercel, GitHub, Coda) | IntegrateWise browser Workbench      | The authenticating provider is the first connection |
-| `mcp_workbench`  | IW OAuth via MCP registry/marketplace                                       | IntegrateWise browser Workbench      | Chosen in the Workbench after landing               |
+| `connected_tool` | OAuth with a provider the user already holds (Notion, Vercel, GitHub, Coda) | SpineWorkspace browser Workbench      | The authenticating provider is the first connection |
+| `mcp_workbench`  | IW OAuth via MCP registry/marketplace                                       | SpineWorkspace browser Workbench      | Chosen in the Workbench after landing               |
 | `plugin_host`    | Host installation grant (ChatGPT, Claude, Perplexity)                       | Embedded surface **inside the host** | **Inherited from the host's existing connections**  |
 
 ### 2.3 Surface — _infrastructure isolation only_
@@ -155,7 +155,7 @@ Consequence: on the live path there was no state machine. `consent_required` was
 - `/api/v1/marketplace/installations*` forwards to the state machine with the path unchanged (the service registers the full `/api/v1/marketplace/installations` prefix, so no rewrite is required), carrying the Gateway-injected `x-tenant-id`.
 - A missing binding now returns **503 with an explicit reason** rather than silently degrading to Spine table writes. Failing closed on a governance gate is the correct behaviour.
 - Bindings added to all three surfaces with correct isolation:
-  `integratewise-marketplace-installation` (top-level) · `-test` (`env.test`) · `-prod` (`env.prod`).
+  `spineworkspace-marketplace-installation` (top-level) · `-test` (`env.test`) · `-prod` (`env.prod`).
 
 `/api/v1/marketplace/apps` is unchanged and still reads `spine/marketplace_apps` — correct, because the catalogue **is** Spine data. Only installation _state_ needed the state machine.
 
@@ -167,7 +167,7 @@ The `plugin_host` channel differs from the other two in a way that is easy to un
 
 ### 5.1 The host supplies the agent
 
-In `plugin_host`, IntegrateWise does **not** ship inference. ChatGPT, Claude or Perplexity is the reasoning runtime. IntegrateWise supplies:
+In `plugin_host`, SpineWorkspace does **not** ship inference. ChatGPT, Claude or Perplexity is the reasoning runtime. SpineWorkspace supplies:
 
 - the **tool surface** (public MCP tools),
 - the **truth** (Spine),
@@ -175,11 +175,11 @@ In `plugin_host`, IntegrateWise does **not** ship inference. ChatGPT, Claude or 
 - the **governance gate** (approval before any external mutation),
 - the **embedded UI** (host-rendered resource).
 
-The Twin's silence law is unchanged, but its enforcement point moves: in `mcp_workbench` the Twin is IntegrateWise's own runtime; in `plugin_host` the host's model is doing the reasoning, so **the approval boundary must be enforced server-side at the Gateway, not in UI**. A host model cannot be trusted to respect a client-side gate. This is already the correct design (`Governance is a hard gate. No approval token means no external mutation`) — the plugin channel is simply the case that proves why it must be server-side.
+The Twin's silence law is unchanged, but its enforcement point moves: in `mcp_workbench` the Twin is SpineWorkspace's own runtime; in `plugin_host` the host's model is doing the reasoning, so **the approval boundary must be enforced server-side at the Gateway, not in UI**. A host model cannot be trusted to respect a client-side gate. This is already the correct design (`Governance is a hard gate. No approval token means no external mutation`) — the plugin channel is simply the case that proves why it must be server-side.
 
 ### 5.2 Host connector inheritance
 
-The host arrives already connected to N applications. Those connections become a readable ecosystem in the Workbench without IntegrateWise re-authorising each one.
+The host arrives already connected to N applications. Those connections become a readable ecosystem in the Workbench without SpineWorkspace re-authorising each one.
 
 `services/gateway/src/connected-ecosystem.ts` is the right facade for this and is already correctly scoped — read-only, and deliberately excluding "connection identifiers, remote endpoints, credentials, and raw provider metadata."
 

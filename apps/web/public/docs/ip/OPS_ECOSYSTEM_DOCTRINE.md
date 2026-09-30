@@ -1,15 +1,15 @@
-# IntegrateWise — Ops Ecosystem Doctrine
+# SpineWorkspace — Ops Ecosystem Doctrine
 
 **v1.0 · May 28, 2026**  
 **Author:** Nirmal, Founder  
-**Scope:** Internal reference. Defines the boundary between IntegrateWise and the Ops Ecosystem.  
+**Scope:** Internal reference. Defines the boundary between SpineWorkspace and the Ops Ecosystem.  
 **Companion to:** `docs/ARCHITECTURE_V2.md`, `docs/OPERATOR_LOOP_DOCTRINE.md`, `docs/SELF_DEMONSTRATION_DOCTRINE.md`
 
 ---
 
-> IntegrateWise is the single source of truth and the intelligence layer.  
+> SpineWorkspace is the single source of truth and the intelligence layer.  
 > The Ops Ecosystem is the separate ground where execution happens.  
-> Everything not running inside IntegrateWise runs outside it.
+> Everything not running inside SpineWorkspace runs outside it.
 
 ---
 
@@ -17,7 +17,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE                             │
+│                    SPINEWORKSPACE                             │
 │                                                              │
 │  Single source of truth.                                     │
 │  Normalizes. Detects. Reasons. Surfaces. Recommends.         │
@@ -37,7 +37,7 @@
 │  Where humans act. Where agents run.                         │
 │  Where things that can't be automated get done.              │
 │                                                              │
-│  Input: Playbook from IntegrateWise                          │
+│  Input: Playbook from SpineWorkspace                          │
 │  Output: Actions in the world (tools, meetings, content)     │
 │                                                              │
 └─────────────────────────────────────────────────────────────┘
@@ -47,13 +47,13 @@
 
 ## The Two Modes of Execution
 
-Execution has two modes. Both live in the Ops Ecosystem. Neither lives inside IntegrateWise.
+Execution has two modes. Both live in the Ops Ecosystem. Neither lives inside SpineWorkspace.
 
 ### Mode 1 — Tool-Mediated Execution
 
 Actions that go through connected tools. Can be automated or semi-automated.
 
-| Example                 | Tool            | Returns to IntegrateWise?       |
+| Example                 | Tool            | Returns to SpineWorkspace?       |
 | ----------------------- | --------------- | ------------------------------- |
 | Create a task in Jira   | Jira            | Yes — MCP re-reads on next sync |
 | Update a HubSpot record | HubSpot         | Yes — MCP re-reads on next sync |
@@ -61,7 +61,7 @@ Actions that go through connected tools. Can be automated or semi-automated.
 | Schedule a meeting      | Calendar        | Yes — MCP re-reads on next sync |
 | Post to Slack           | Slack           | Yes — MCP re-reads on next sync |
 
-These actions write to tools. IntegrateWise sees the results on the next MCP sync. The loop closes automatically.
+These actions write to tools. SpineWorkspace sees the results on the next MCP sync. The loop closes automatically.
 
 ### Mode 2 — Human-Grounded Execution
 
@@ -76,15 +76,15 @@ Actions that require human presence, judgment, creativity, or physical reality. 
 | Make a strategic decision            | Requires context, values, accountability                   |
 | Negotiate a contract                 | Requires human judgment, legal authority                   |
 
-These actions happen in the world. IntegrateWise may learn about them (via memory write or MCP re-read), but it cannot perform them.
+These actions happen in the world. SpineWorkspace may learn about them (via memory write or MCP re-read), but it cannot perform them.
 
 ---
 
 ## What the Ops Ecosystem Is
 
-The Ops Ecosystem is a **separate application surface** — not inside IntegrateWise — that:
+The Ops Ecosystem is a **separate application surface** — not inside SpineWorkspace — that:
 
-1. **Receives the playbook** from IntegrateWise (via the Handover Agent)
+1. **Receives the playbook** from SpineWorkspace (via the Handover Agent)
 2. **Routes actions** to the right executor (Hermes for orchestration, Claw for tool-mediated, human for grounded)
 3. **Tracks execution state** — what's been done, what's pending, what's blocked
 4. **Surfaces human-grounded tasks** — the things that need a human to show up
@@ -92,9 +92,9 @@ The Ops Ecosystem is a **separate application surface** — not inside Integrate
 
 ### What it is NOT
 
-- It is not a second source of truth. IntegrateWise is the only source of truth.
-- It is not a reasoning layer. IntegrateWise reasons. The Ops Ecosystem executes.
-- It is not a data store. It reads from IntegrateWise. It writes back to IntegrateWise (via MCP or memory).
+- It is not a second source of truth. SpineWorkspace is the only source of truth.
+- It is not a reasoning layer. SpineWorkspace reasons. The Ops Ecosystem executes.
+- It is not a data store. It reads from SpineWorkspace. It writes back to SpineWorkspace (via MCP or memory).
 - It is not the product. It is the operator's ground.
 
 ---
@@ -106,9 +106,9 @@ The Ops Ecosystem is a **separate application surface** — not inside Integrate
 │                    OPS ECOSYSTEM                              │
 │                                                              │
 │  ┌─────────────────────────────────────────────────────────┐ │
-│  │  Ops Surface (integratewise-ops / IW OS)                │ │
+│  │  Ops Surface (spineworkspace-ops / IW OS)                │ │
 │  │                                                          │ │
-│  │  Playbook Viewer      — What IntegrateWise recommends    │ │
+│  │  Playbook Viewer      — What SpineWorkspace recommends    │ │
 │  │  Action Queue         — What needs to be done today      │ │
 │  │  Human Task Board     — What requires human presence     │ │
 │  │  Execution Log        — What has been done               │ │
@@ -133,7 +133,7 @@ The Ops Ecosystem is a **separate application surface** — not inside Integrate
               │            │            │
               ▼            ▼            ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE                              │
+│                    SPINEWORKSPACE                              │
 │  Spine updates. SignalAnalyzer re-evaluates.                  │
 │  Memory records. Next playbook generated.                     │
 └──────────────────────────────────────────────────────────────┘
@@ -143,11 +143,11 @@ The Ops Ecosystem is a **separate application surface** — not inside Integrate
 
 ## The Three Return Paths
 
-When execution happens in the Ops Ecosystem, results return to IntegrateWise via one of three paths:
+When execution happens in the Ops Ecosystem, results return to SpineWorkspace via one of three paths:
 
 ### Path 1 — MCP Sync (automatic)
 
-Tool-mediated actions write to connected tools. MCP re-reads on the next sync cycle. IntegrateWise detects the change automatically. No manual reporting needed.
+Tool-mediated actions write to connected tools. MCP re-reads on the next sync cycle. SpineWorkspace detects the change automatically. No manual reporting needed.
 
 ```
 Claw creates Jira task → MCP reads Jira → Spine updates → loop closes
@@ -155,7 +155,7 @@ Claw creates Jira task → MCP reads Jira → Spine updates → loop closes
 
 ### Path 2 — Memory Write (semi-automatic)
 
-Human-grounded actions that produce a recordable outcome. The Operator writes a memory entry via the Ops Surface. IntegrateWise receives it as org_memory (staging → approved → published).
+Human-grounded actions that produce a recordable outcome. The Operator writes a memory entry via the Ops Surface. SpineWorkspace receives it as org_memory (staging → approved → published).
 
 ```
 CSM attends meeting → Operator writes: "Met with Acme CTO. Agreed on QBR June 10."
@@ -164,7 +164,7 @@ CSM attends meeting → Operator writes: "Met with Acme CTO. Agreed on QBR June 
 
 ### Path 3 — Manual Log (human-initiated)
 
-Actions that don't produce a tool artifact or a memory entry. The Operator logs the outcome manually. IntegrateWise records it as an activity.
+Actions that don't produce a tool artifact or a memory entry. The Operator logs the outcome manually. SpineWorkspace records it as an activity.
 
 ```
 LinkedIn post designed and published → Operator logs: "Posted roadmap update on LinkedIn.
@@ -173,12 +173,12 @@ LinkedIn post designed and published → Operator logs: "Posted roadmap update o
 
 ---
 
-## The Ops Surface — `integratewise-ops` / IW OS
+## The Ops Surface — `spineworkspace-ops` / IW OS
 
-The `integratewise-ops` repository is the correct home for the Ops Ecosystem surface. It is:
+The `spineworkspace-ops` repository is the correct home for the Ops Ecosystem surface. It is:
 
 - **Separate** from the customer-facing product (`apps/web`)
-- **Separate** from the IntegrateWise engine (`integratewise-live`)
+- **Separate** from the SpineWorkspace engine (`spineworkspace-live`)
 - The **operator's ground** — where Nirmal, Hermes, and Claw work
 - The **internal power surface** — not shown to customers
 
@@ -186,13 +186,13 @@ It should evolve into **IW OS** — the full operator environment:
 
 | Section          | What it shows                                                         |
 | ---------------- | --------------------------------------------------------------------- |
-| Playbook         | Today's recommendations from IntegrateWise, ordered by priority       |
+| Playbook         | Today's recommendations from SpineWorkspace, ordered by priority       |
 | Action Queue     | Proposals pending approval or execution                               |
 | Human Task Board | Things that require human presence — meetings, content, relationships |
 | Hermes Console   | Orchestration status, active workflows, pending decisions             |
 | Claw Log         | Tool-mediated execution history, success/failure                      |
-| Memory Panel     | Write human-grounded outcomes back to IntegrateWise                   |
-| Signal Feed      | Live signals from IntegrateWise — what changed, what's at risk        |
+| Memory Panel     | Write human-grounded outcomes back to SpineWorkspace                   |
+| Signal Feed      | Live signals from SpineWorkspace — what changed, what's at risk        |
 | Lineage View     | Full reasoning chain for any proposal                                 |
 
 ---
@@ -200,29 +200,29 @@ It should evolve into **IW OS** — the full operator environment:
 ## The Decision — Locked
 
 ```
-IntegrateWise (integratewise-live + apps/web)
+SpineWorkspace (spineworkspace-live + apps/web)
   → Customer-facing product
   → Single source of truth
   → Intelligence, reasoning, governance
   → What the customer buys
 
-Ops Ecosystem (integratewise-ops → IW OS)
+Ops Ecosystem (spineworkspace-ops → IW OS)
   → Internal operator surface
   → Where Nirmal, Hermes, Claw execute
-  → Receives playbook from IntegrateWise
+  → Receives playbook from SpineWorkspace
   → Feeds results back via MCP / memory / log
   → NOT the customer product
   → NOT a second source of truth
 ```
 
-**Everything not running inside IntegrateWise runs in the Ops Ecosystem.**  
+**Everything not running inside SpineWorkspace runs in the Ops Ecosystem.**  
 **SpineWorkspace provides the intelligence. The Ops Ecosystem provides the ground.**
 
 ---
 
 ## The API Contract
 
-The Ops Ecosystem consumes IntegrateWise via:
+The Ops Ecosystem consumes SpineWorkspace via:
 
 ```
 GET  /v1/proposals?ops_surface=command_center   → critical proposals
@@ -246,12 +246,12 @@ The response shape is `ProposalOpsProjection` — defined in `packages/types/src
 
 ## The One-Line Statement
 
-> **IntegrateWise is the mind. The Ops Ecosystem is the hands.**
+> **SpineWorkspace is the mind. The Ops Ecosystem is the hands.**
 
-IntegrateWise knows what needs to happen and why. The Ops Ecosystem is where it gets done — by Hermes, by Claw, by a human attending a meeting, by a CSM designing a LinkedIn post. The two are connected by the playbook going out and results coming back. Neither replaces the other.
+SpineWorkspace knows what needs to happen and why. The Ops Ecosystem is where it gets done — by Hermes, by Claw, by a human attending a meeting, by a CSM designing a LinkedIn post. The two are connected by the playbook going out and results coming back. Neither replaces the other.
 
 ---
 
-_Document: IntegrateWise Ops Ecosystem Doctrine v1.0_  
+_Document: SpineWorkspace Ops Ecosystem Doctrine v1.0_  
 _Author: Nirmal, Founder_  
 _Companion to: `docs/ARCHITECTURE_V2.md`, `docs/OPERATOR_LOOP_DOCTRINE.md`, `docs/SELF_DEMONSTRATION_DOCTRINE.md`_

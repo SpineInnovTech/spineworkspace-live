@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/docs",
+  "name": "@spineworkspace/docs",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,10 +11,10 @@
     "typecheck": "pnpm run type-check"
   },
   "dependencies": {
-    "@integratewise/design-system": "workspace:*",
-    "@integratewise/sdk": "workspace:*",
-    "@integratewise/types": "workspace:*",
-    "@integratewise/ui": "workspace:*",
+    "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/sdk": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
+    "@spineworkspace/ui": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.3.6",
     "react": "^18.3.0",

@@ -1,8 +1,8 @@
-# IntegrateWise Universal Tenant Spine + Customer Zero Schema v1
+# SpineWorkspace Universal Tenant Spine + Customer Zero Schema v1
 
 **Status:** Canonical design baseline  
-**Tenant:** `tnt_integratewise_customer_zero`  
-**Primary workspace:** `wsp_integratewise_ops`
+**Tenant:** `tnt_spineworkspace_customer_zero`  
+**Primary workspace:** `wsp_spineworkspace_ops`
 
 > One tenant owns one Spine. Departments do not own separate databases. Each department is a governed projection over shared tenant truth, memory, knowledge, communications, capabilities, and execution state.
 
@@ -239,7 +239,7 @@ Customer Zero is not a separate schema. It is the first fully populated tenant u
 
 ```yaml
 tenant:
-  id: tnt_integratewise_customer_zero
+  id: tnt_spineworkspace_customer_zero
   name: IntegrateWise LLP
   industry: b2b_saas_continuity_platform
   schema_version: tenant-spine-v1
@@ -291,11 +291,11 @@ Each connection seeds connector capabilities, sync policy, health, cursors, sour
 ### 6.3 Cross-Department Seed Entities
 
 - **Company:** IntegrateWise LLP.
-- **Products/surfaces:** IntegrateWise Workbench, IW-Spine-Network Plugin,
+- **Products/surfaces:** SpineWorkspace Workbench, IW-Spine-Network Plugin,
   IW-Spine-Network MCP and Connector Marketplace.
 - **Projects:** Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
 - **Customers/Prospects:** Customer Zero plus realistic SaaS accounts and current founder-led opportunities.
-- **Repositories:** `integratewise-live`, `work-bench`, AI workspace and marketplace packages.
+- **Repositories:** `spineworkspace-live`, `work-bench`, AI workspace and marketplace packages.
 - **Connectors:** the existing connector catalogue, with production/beta/preview/internal release states.
 - **Documents:** canonical architecture, marketplace package, onboarding specifications, deployment runbooks, security policies.
 - **Decisions:** provider choices, connector ownership doctrine, one-Spine projection rule, Twin/Triage boundaries.
@@ -370,7 +370,7 @@ Required replacement seams:
 
 ## 9. Implementation Sequence
 
-1. Convert this document into portable SQL migrations and typed contracts in `integratewise-live`.
+1. Convert this document into portable SQL migrations and typed contracts in `spineworkspace-live`.
 2. Add deterministic Customer Zero seed fixtures.
 3. Implement projection queries for Home, My Work, Communications, twelve departments, Platform, and Administration.
 4. Wire Work-Bench to those contracts.

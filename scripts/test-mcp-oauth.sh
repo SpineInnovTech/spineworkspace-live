@@ -1,11 +1,11 @@
 #!/bin/bash
-# Test IntegrateWise MCP OAuth flow (client_credentials + protected endpoints)
+# Test SpineWorkspace MCP OAuth flow (client_credentials + protected endpoints)
 set -euo pipefail
 
-MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.spineworkspace.com}"
-TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
+MCP_URL="${SPINEWORKSPACE_MCP_URL:-https://mcp.spineworkspace.com}"
+TENANT_ID="${SPINEWORKSPACE_TENANT_ID:-spineworkspace}"
 
-echo "🔐 Testing IntegrateWise MCP OAuth"
+echo "🔐 Testing SpineWorkspace MCP OAuth"
 echo "   MCP URL: $MCP_URL"
 echo "   Tenant:  $TENANT_ID"
 echo ""

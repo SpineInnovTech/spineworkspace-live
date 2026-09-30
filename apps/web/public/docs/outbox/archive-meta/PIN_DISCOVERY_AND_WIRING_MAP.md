@@ -1,4 +1,4 @@
-# IntegrateWise: Pin Discovery & Wiring Map
+# SpineWorkspace: Pin Discovery & Wiring Map
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -197,7 +197,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 
 ### Layer 7: SDK (API Contracts)
 
-**@integratewise/sdk** (`packages/sdk/`)
+**@spineworkspace/sdk** (`packages/sdk/`)
 
 - ✅ Accounts client
 - ✅ Capability client
@@ -211,13 +211,13 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
   - `SDK.getContext()`
   - `SDK.propose()`
 
-**@integratewise/types** (`packages/types/`)
+**@spineworkspace/types** (`packages/types/`)
 
 - ✅ TypeScript contracts
 - ✅ Domain models
 - ✅ API schemas
 
-**@integratewise/adk** (`packages/adk/`)
+**@spineworkspace/adk** (`packages/adk/`)
 
 - ✅ Accelerator Development Kit
 - ✅ Tool building framework

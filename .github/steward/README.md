@@ -1,6 +1,6 @@
 # Repository Steward
 
-Repo-level automation for `integratewise-live`: Repository Steward + Maintenance
+Repo-level automation for `spineworkspace-live`: Repository Steward + Maintenance
 Controller. Broader than the runtime-conformance suite (`services/conformance`) —
 it keeps the repo clean, buildable, secure, internally consistent, and moving
 toward release without redesigning it.
@@ -22,11 +22,11 @@ Create one scheduled automation in Devin (devin.ai → Automations):
 - **Trigger:** schedule, `FREQ=DAILY` (a single daily run covers all three clock
   tiers — the steward decides DAILY/WEEKLY scope from `lastDailyRunAt` /
   `lastWeeklyRunAt` in state).
-- **Action:** new session on `integratewise/integratewise-live` with prompt:
+- **Action:** new session on `spineworkspace/spineworkspace-live` with prompt:
 
   ```text
   Read .github/steward/INSTRUCTION.md and execute it exactly for
-  integratewise/integratewise-live. Follow its Maintenance clocks, state
+  spineworkspace/spineworkspace-live. Follow its Maintenance clocks, state
   protocol (Appendix B), command surface (Appendix A), and constraints
   (Appendix C). Produce the §24 report as your final output.
   ```
@@ -45,7 +45,7 @@ Runs `devin` non-interactively with the instruction file as the prompt.
 Schedule it with cron/launchd if you want it unattended, e.g. daily at 09:00:
 
 ```cron
-0 9 * * * cd /path/to/integratewise-live && scripts/repository-steward.sh >> /tmp/repository-steward.log 2>&1
+0 9 * * * cd /path/to/spineworkspace-live && scripts/repository-steward.sh >> /tmp/repository-steward.log 2>&1
 ```
 
 Requires `devin auth login` once. Permission mode defaults to `smart`

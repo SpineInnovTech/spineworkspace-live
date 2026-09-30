@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 
 // Jira API Configuration
 export interface JiraConfig extends ConnectorConfig {

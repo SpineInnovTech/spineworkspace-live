@@ -1,4 +1,4 @@
--- IntegrateWise Platform: Dynamic Memory Layer
+-- SpineWorkspace Platform: Dynamic Memory Layer
 -- Table: memory_usage
 -- Database: SQLite (Cloudflare D1 compatible)
 --
@@ -7,7 +7,7 @@
 -- DESCRIPTION:
 --   This table stores ephemeral, AI-generated usage memories that capture
 --   how canonical Spine entities are accessed, interacted with, and consumed
---   across the IntegrateWise platform. Usage memories are opinionated projections
+--   across the SpineWorkspace platform. Usage memories are opinionated projections
 --   derived from telemetry signals, designed for analytics, optimization, and
 --   operational intelligence. They follow the same 8-layer pipeline pattern as
 --   core memories but are classified as domain-specific due to their origin in

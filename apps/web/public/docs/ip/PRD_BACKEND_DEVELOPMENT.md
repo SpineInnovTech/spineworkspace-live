@@ -2,7 +2,7 @@
 
 > **Date:** June 5, 2026 | **Authority:** Nirmal (Founder)
 > **Objective:** Make all backend layers development-complete before any frontend wiring.
-> **Reference:** `docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md` (Sections A–D)
+> **Reference:** `docs/tech/SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md` (Sections A–D)
 
 ---
 
@@ -32,7 +32,7 @@ When this PRD is complete:
 
 ### 3.1 D1 Schema — Complete Data Layer
 
-All tables needed by the system must exist in D1 (integratewise-spine-cache).
+All tables needed by the system must exist in D1 (spineworkspace-spine-cache).
 
 ```
 MIGRATION 0001: tenants, tenant_users, workspaces                    ✅ DONE
@@ -349,7 +349,7 @@ After every Pipeline D1 write:
 
 IMPLEMENTATION:
   services/pipeline — after D1 write, env.FILES.put() one JSONL line
-  R2 binding already exists on connector service (integratewise-files-prod)
+  R2 binding already exists on connector service (spineworkspace-files-prod)
   Pipeline needs FILES binding added to wrangler.toml
 ```
 
@@ -360,7 +360,7 @@ IMPLEMENTATION:
 ```
 STEP 1: D1 Migrations (0002–0008)
   No external dependency. Pure SQL.
-  Apply: wrangler d1 migrations apply integratewise-spine-cache --remote
+  Apply: wrangler d1 migrations apply spineworkspace-spine-cache --remote
 
 STEP 2: Auth flow (signup/login/me)
   Depends on: D1 tenants table (✅ done)
@@ -440,7 +440,7 @@ NEXT SESSION STARTS AT:
   Then Step 4 — Pipeline D1 write
 
 READ BEFORE STARTING:
-  docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md
+  docs/tech/SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md
   docs/tech/IW_FRONTEND_ARCHITECTURE.md (Section 4 — API contract)
   services/gateway/src/projections.ts (projection pattern)
   services/tenants/migrations/0001_init_tenants.sql (schema pattern)

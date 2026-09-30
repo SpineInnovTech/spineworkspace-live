@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTERNAL_PLATFORM_TENANT_ID } from "@integratewise/types";
+import { INTERNAL_PLATFORM_TENANT_ID } from "@spineworkspace/types";
 import {
   resolveContextEvidence,
   ResolutionContextError,

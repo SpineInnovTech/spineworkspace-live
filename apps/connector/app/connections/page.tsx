@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Banner, Button, HealthBadge, Panel } from "@integratewise/design-system";
+import { Badge, Banner, Button, HealthBadge, Panel } from "@spineworkspace/design-system";
 import { ConnectorSubpage } from "../../components/subpage";
 import { CONNECTIONS, type Connection } from "../../lib/fixtures";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";

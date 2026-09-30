@@ -1,11 +1,11 @@
 #!/bin/bash
-# IntegrateWise Repo Cleanup — Safe Deletes
+# SpineWorkspace Repo Cleanup — Safe Deletes
 # Run from repo root: bash scripts/cleanup.sh
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-echo "🧹 IntegrateWise Repo Cleanup"
+echo "🧹 SpineWorkspace Repo Cleanup"
 echo "Working in: $ROOT"
 echo ""
 

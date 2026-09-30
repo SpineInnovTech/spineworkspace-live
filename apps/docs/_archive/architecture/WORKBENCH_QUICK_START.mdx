@@ -16,7 +16,7 @@ import {
   SalesRevOpsWorkbench,
   MetricEngine,
   METRICS_BY_DOMAIN,
-} from '@integratewise/domain-shells/workbenches';
+} from '@spineworkspace/domain-shells/workbenches';
 
 export default function SalesPage() {
   const spineRows = useSpineRows('sales_revops');
@@ -79,7 +79,7 @@ export const SALES_REVOPS_METRICS: MetricDefinition[] = [
 ## Step 4: Test
 
 ```tsx
-import { MetricEngine } from '@integratewise/domain-shells/workbenches';
+import { MetricEngine } from '@spineworkspace/domain-shells/workbenches';
 
 const metric = MetricEngine.computeMetric(
   { formula: 'SUM(amount)', field_refs: ['amount'] },

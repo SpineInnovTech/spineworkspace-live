@@ -1,5 +1,5 @@
 /**
- * Electron-Vite config for IntegrateWise Desktop
+ * Electron-Vite config for SpineWorkspace Desktop
  * Loads the web app in a native window (dev: localhost:3000, prod: app URL)
  */
 import { defineConfig } from "electron-vite";

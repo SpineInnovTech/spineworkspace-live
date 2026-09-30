@@ -2,19 +2,19 @@
   "version": "1.0.0",
   "workspace": {
     "id": "iw-customer-zero",
-    "name": "IntegrateWise Live",
-    "organization": "integratewise",
+    "name": "SpineWorkspace Live",
+    "organization": "spineworkspace",
     "created_at": "2024-01-01T00:00:00Z",
     "description": "The self-organizing shared workspace where humans and AI work from the same governed business context",
     "type": "enterprise",
     "status": "active",
-    "path": "/Users/nirmal/Github/integratewise-live",
-    "kiro_path": "/Users/nirmal/Github/integratewise-live/.kiro"
+    "path": "/Users/nirmal/Github/spineworkspace-live",
+    "kiro_path": "/Users/nirmal/Github/spineworkspace-live/.kiro"
   },
   "architecture": {
     "core_concepts": [
       "SpineWorkspace",
-      "IntegrateWise",
+      "SpineWorkspace",
       "Spine Fabric"
     ],
     "core_thesis": "Account is the gravitational center. Everything that happens is counted against an Account. Then classified by Domain. Then categorized by Connector Category.",

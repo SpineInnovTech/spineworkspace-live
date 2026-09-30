@@ -1,7 +1,7 @@
 import type { ReactNode, CSSProperties } from "react";
 
 // SpineWorkspace Design Language v1 — foundation tokens (packages/design-system).
-// Values are CSS variables from @integratewise/design-system/styles.css, so every
+// Values are CSS variables from @spineworkspace/design-system/styles.css, so every
 // surface follows the foundation's light/dark modes. No hex/rgb literals (contract §7.1).
 export const colors = {
   background: "var(--iw-bg-primary)",

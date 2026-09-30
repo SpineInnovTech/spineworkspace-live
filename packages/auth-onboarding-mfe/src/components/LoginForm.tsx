@@ -50,7 +50,7 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
           Welcome back
         </h1>
         <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.base }}>
-          Sign in to your IntegrateWise account
+          Sign in to your SpineWorkspace account
         </p>
       </div>
 

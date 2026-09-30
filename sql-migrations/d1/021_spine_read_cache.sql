@@ -11,7 +11,7 @@
 --   materialization track); resolution and writing stay separate duties.
 --
 --   This table lives on the shared edge cache database
---   (integratewise-spine-cache) — the designated Spine Cache plane — not on
+--   (spineworkspace-spine-cache) — the designated Spine Cache plane — not on
 --   the canonical Neon spine, and carries no business records.
 
 CREATE TABLE IF NOT EXISTS spine_read_cache (

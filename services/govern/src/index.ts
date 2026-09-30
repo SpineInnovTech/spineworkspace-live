@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Governance Service — one decision engine.
+ * SpineWorkspace Governance Service — one decision engine.
  *
  * Governance Law: confidence never grants authority. Every proposed action
  * resolves deterministically to exactly one of allowed | approval_required |
@@ -46,7 +46,7 @@ import {
   type ExecutionContext,
   type PolicySnapshot,
   type ReconciliationResult,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import { IntegrationManagementRegistryClient } from "./integration-management-client";
 
 export interface Env {
@@ -182,7 +182,7 @@ function fabricFor(
       new SpineCanonicalSourceProvider(registry, new RegistrySpineCanonicalLookup(registry)),
       new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
       new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
-      // Cache reads: CONNECTIONS_DB is bound to integratewise-spine-cache —
+      // Cache reads: CONNECTIONS_DB is bound to spineworkspace-spine-cache —
       // the designated cache plane. The d1/021 anchor stamps freshness;
       // absent/stale anchors never resolve.
       new SpineCacheSourceProvider(

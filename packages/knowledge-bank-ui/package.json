@@ -1,9 +1,9 @@
 {
-  "name": "@integratewise/knowledge-bank-ui",
+  "name": "@spineworkspace/knowledge-bank-ui",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Canonical in-repo Knowledge Bank UI package for IntegrateWise",
+  "description": "Canonical in-repo Knowledge Bank UI package for SpineWorkspace",
   "main": "./index.tsx",
   "types": "./types.ts",
   "exports": {
@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@integratewise/design-system": "workspace:*",
+    "@spineworkspace/design-system": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",

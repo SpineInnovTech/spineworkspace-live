@@ -1,10 +1,10 @@
 @import "tailwindcss";
-@import "@integratewise/design-system/styles.css";
+@import "@spineworkspace/design-system/styles.css";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* IntegrateWise docs — corporate blue/white theme (mirrors apps/web); brand blue from the design-language foundation */
+/* SpineWorkspace docs — corporate blue/white theme (mirrors apps/web); brand blue from the design-language foundation */
 :root {
   --background: oklch(0.985 0.002 250);
   --foreground: oklch(0.2 0.02 250);

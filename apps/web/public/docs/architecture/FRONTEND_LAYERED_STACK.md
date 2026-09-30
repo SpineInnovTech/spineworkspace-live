@@ -1,6 +1,6 @@
-# IntegrateWise — FrontEnd Layered Stack
+# SpineWorkspace — FrontEnd Layered Stack
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -96,7 +96,7 @@
 ## 2. Monorepo Package Structure (Frontend)
 
 ```
-integratewise-live/
+spineworkspace-live/
 ├── apps/
 │   └── web/                          # Next.js 14 SPA
 │       ├── src/
@@ -449,7 +449,7 @@ Step 4 Connectors (5 recommended, OAuth via Nango) → Step 5 Hydration (honest 
 
 ---
 
-_This document is the canonical frontend architecture of IntegrateWise v3.7. It specifies both the engine (Systems View) and the experience (User View), with the bridge between them._
+_This document is the canonical frontend architecture of SpineWorkspace v3.7. It specifies both the engine (Systems View) and the experience (User View), with the bridge between them._
 
 ---
 

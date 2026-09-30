@@ -1,4 +1,4 @@
-# IntegrateWise Live - Service Architecture Report
+# SpineWorkspace Live - Service Architecture Report
 
 # Generated: 2026-05-25
 
@@ -128,7 +128,7 @@
 **Files:** src/index.ts, src/sync-producer.ts, src/sync-consumer.ts, src/token-refresh.ts, src/types.ts, src/entitlement-gate.ts, src/routes/internal.ts, src/connector.test.ts
 **What it does:** Consolidated Connector Worker that merges loader + mcp-connector + store. Handles webhook reception, connector polling, MCP tool server, file storage, and action execution write-back. Routes requests to appropriate sub-service.
 
-**Imports:** hono (indirectly via sub-services), @integratewise/types, @integratewise/accelerators, @integratewise/lib
+**Imports:** hono (indirectly via sub-services), @spineworkspace/types, @spineworkspace/accelerators, @spineworkspace/lib
 **Database:** Supabase (REST API) + D1 (EDGE_DB for MCP) + KV (MCP_IDEMPOTENCY) + R2 (FILES)
 **Tables READ:** Various via sub-services
 **Tables WRITE:** Various via sub-services
@@ -154,7 +154,7 @@
 **Files:** src/index.ts
 **What it does:** Universal Connector Sync Service - scheduled + on-demand sync for ALL connector providers (30+ providers). Schema-driven: entity types resolved from tenant_spine_config. Supports creamy (initial), full, and delta sync phases.
 
-**Imports:** hono, hono/cors, @integratewise/types
+**Imports:** hono, hono/cors, @spineworkspace/types
 **Database:** Supabase (REST API for tenant_spine_config, sync_checkpoints) + KV (CONNECTOR_STATUS)
 **Tables READ:** tenant_spine_config, sync_checkpoints
 **Tables WRITE:** sync_checkpoints
@@ -298,9 +298,9 @@
 ## 11. INTELLIGENCE SERVICE (services/intelligence/)
 
 **Files:** src/index.ts, src/signal-analyzer.ts, src/intelligence.test.ts
-**What it does:** Consolidated Intelligence Worker that merges think + act + govern + agents + cognitive-brain. Routes requests to appropriate sub-service. Processes signal queue messages with TypeScript-native signal analysis (via SignalAnalyzer from @integratewise/types), manages HITL approval workflows, and handles intelligence event processing.
+**What it does:** Consolidated Intelligence Worker that merges think + act + govern + agents + cognitive-brain. Routes requests to appropriate sub-service. Processes signal queue messages with TypeScript-native signal analysis (via SignalAnalyzer from @spineworkspace/types), manages HITL approval workflows, and handles intelligence event processing.
 
-**Imports:** Imports think/act/govern/agents sub-services directly, SignalAnalyzer from @integratewise/types
+**Imports:** Imports think/act/govern/agents sub-services directly, SignalAnalyzer from @spineworkspace/types
 **Database:** Supabase (REST API for actions, signals) + D1 (entity360_cache)
 **Tables READ:** entity360_cache (D1), actions, signals (Supabase)
 **Tables WRITE:** actions (Supabase), signals (Supabase)
@@ -325,7 +325,7 @@
 **Files:** src/index.ts, src/chunking/_.ts, src/embedding/_.ts, src/search/_.ts, src/synthesis/_.ts, src/iq-hub.ts, src/memory-consolidator.ts, src/triage-bot.ts, src/embeddings.ts, src/services/_.ts, server/src/_.ts
 **What it does:** Semantic search, document chunking, embedding management, triage bot (Cloudflare AI), memory consolidation, IQ Hub for MCP sessions, and knowledge ingestion pipeline.
 
-**Imports:** hono, @neondatabase/serverless (neon), zod, hono/cors, @integratewise/connector-utils, OpenAI/OpenRouter APIs
+**Imports:** hono, @neondatabase/serverless (neon), zod, hono/cors, @spineworkspace/connector-utils, OpenAI/OpenRouter APIs
 **Database:** Neon PostgreSQL (DATABASE_URL) + Supabase (optional for spine config)
 **Tables READ:** triage_results, document_chunks, session_embeddings, knowledge_documents, topics, triage_sessions (inferred)
 **Tables WRITE:** triage_results, document_chunks, session_embeddings, knowledge_documents, topics
@@ -381,7 +381,7 @@
 **Files:** src/index.ts, src/pipeline.ts, src/pipeline-stages.ts, src/types.ts, src/lib/_.ts, src/handlers/_.ts, src/jobs/_.ts, scripts/_.ts
 **What it does:** Schema-Driven Extraction - handles creamy layer sync (Phase 1), background sync (Phase 2 - needed/delta), and scheduled polling. Extracts data from connectors based on tenant_spine_config schema.
 
-**Imports:** hono, zod, @neondatabase/serverless (neon), @integratewise/connectors (universalSync), @integratewise/types, token-refresh
+**Imports:** hono, zod, @neondatabase/serverless (neon), @spineworkspace/connectors (universalSync), @spineworkspace/types, token-refresh
 **Database:** Neon PostgreSQL (DATABASE_URL for tenant_spine_config, sync_jobs) + KV (CONNECTOR_STATUS for job state)
 **Tables READ:** tenant_spine_config, sync_jobs, tenant_onboarding_state
 **Tables WRITE:** sync_jobs, tenant_onboarding_state
@@ -407,7 +407,7 @@
 **Files:** src/index.ts, src/handlers/tools.ts, src/handlers/coda-proxy.ts, src/lib/\*.ts, src/index.test.ts
 **What it does:** MCP Tool Server - provides 12 tools for Knowledge Bank operations and Figma integration. Handles AI session memory capture with entity linking, auto-embedding, and triage bot integration.
 
-**Imports:** hono, hono/cors, zod, @integratewise/connector-utils, ./lib/logging, ./handlers/tools, ./handlers/coda-proxy
+**Imports:** hono, hono/cors, zod, @spineworkspace/connector-utils, ./lib/logging, ./handlers/tools, ./handlers/coda-proxy
 **Database:** D1 (DB for ai_sessions, ai_session_memories) + KV (MCP_IDEMPOTENCY)
 **Tables READ:** ai_sessions, ai_session_memories (D1)
 **Tables WRITE:** ai_sessions, ai_session_memories (D1)
@@ -434,7 +434,7 @@
 **Files:** src/index.ts, src/types.ts, src/normalize.ts, src/dlq.ts, src/identity-mapper.ts, src/idempotency.ts, src/normalizer-accelerator.ts, src/schemas/index.ts, src/identity-resolution-api.ts, src/normalize.test.ts
 **What it does:** 8-Stage Pipeline (KT Note §7) - mandatory normalization pipeline that ALL data must pass through before becoming canonical truth in the Spine. Stages: Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize.
 
-**Imports:** @integratewise/types (resolveTenantAdaptiveSchema, SchemaAccessor, etc.), @supabase/supabase-js, ./identity-resolution-api
+**Imports:** @spineworkspace/types (resolveTenantAdaptiveSchema, SchemaAccessor, etc.), @supabase/supabase-js, ./identity-resolution-api
 **Database:** Supabase (REST API + @supabase/supabase-js for quarantine, identity resolution) + KV (SCHEMA_CACHE)
 **Tables READ:** pipeline_quarantine, spine_schema_registry, identity resolution tables
 **Tables WRITE:** pipeline_quarantine (Supabase)
@@ -456,7 +456,7 @@
 **Files:** src/index.ts, src/pipeline.test.ts
 **What it does:** Consolidated Pipeline Worker that merges normalizer + spine-v2. The ONLY service with Spine write credentials. Handles 8-stage pipeline processing and Spine SSOT reads/writes.
 
-**Imports:** @supabase/supabase-js, @integratewise/types, imports normalizer and spine-v2 sub-services
+**Imports:** @supabase/supabase-js, @spineworkspace/types, imports normalizer and spine-v2 sub-services
 **Database:** Supabase (createClient for spine queries, REST API) + D1 (CACHE_DB) + KV (CACHE, SIGNAL_CACHE, METRICS) + R2 (SPINE_STORAGE)
 **Tables READ:** spine_schema_registry, entities (public), plus all schema-specific tables (spine.account, sales.deal, etc.)
 **Tables WRITE:** All schema-specific tables via spine-v2
@@ -484,7 +484,7 @@
 **Files:** src/index.ts, src/entity360-assembler.ts, src/spine-v2.test.ts
 **What it does:** Spine SSOT (Single Source of Truth) - entity type → schema.table router with 100+ entity type mappings. Handles spine-routed writes, entity 360 assembly, and schema field observation.
 
-**Imports:** @supabase/supabase-js, @integratewise/types, ./entity360-assembler
+**Imports:** @supabase/supabase-js, @spineworkspace/types, ./entity360-assembler
 **Database:** Supabase (createClient with schema routing) + KV (CACHE) + D1 (CACHE_DB) + R2 (SPINE_STORAGE)
 **Tables READ:** All schema-specific tables (spine.account, sales.deal, cs.renewal, etc.) + public.entities (fallback)
 **Tables WRITE:** All schema-specific tables via upsert/insert + public.entities (fallback)
@@ -532,7 +532,7 @@
 **Files:** src/index.ts, src/types.ts, src/context.ts, src/oauth-configs.ts, src/flow-c-config.ts
 **What it does:** Multi-tenant context resolution, tenant CRUD, invitation system, SSO/OAuth configuration, connector management, workspace management, and tenant management API.
 
-**Imports:** hono, hono/cors, @neondatabase/serverless (neon), @integratewise/connectors (getSerializableCatalog), @integratewise/types, @integratewise/lib/crypto
+**Imports:** hono, hono/cors, @neondatabase/serverless (neon), @spineworkspace/connectors (getSerializableCatalog), @spineworkspace/types, @spineworkspace/lib/crypto
 **Database:** Neon PostgreSQL (DATABASE_URL) + Supabase (REST API for tenant_spine_config)
 **Tables READ:** tenants, subscriptions, tenant_users, workspaces, connectors, tenant_spine_config, tenant_onboarding_state
 **Tables WRITE:** tenants, workspaces, tenant_users, connectors, tenant_spine_config, tenant_onboarding_state
@@ -571,7 +571,7 @@
 **Files:** src/index.ts, src/engine.ts, src/actions.ts, src/ai-provider.ts, src/context.ts, src/fusion.ts, src/narrative.ts, src/semantic-lookup.ts, src/tenant-config.ts, src/twin-triggers.ts, src/entity360-client.ts, src/cognitive-brain.ts, src/cognitive-routes/_.ts, src/use-cases/_.ts, src/\*.test.ts
 **What it does:** Think Engine (Layer 2) - signal analysis, situation detection, entity analysis, brainstorm layer, success intelligence routing, digital twin, and cognitive brain. Routes signals to appropriate sections based on entity type.
 
-**Imports:** hono, zod, hono/cors, hono/secure-headers, @integratewise/types, SignalEngine, tenant-config
+**Imports:** hono, zod, hono/cors, hono/secure-headers, @spineworkspace/types, SignalEngine, tenant-config
 **Database:** Supabase (REST API for signals, situations, action_proposals) + D1 (edge cache)
 **Tables READ:** signals, situations, action_proposals, entity360_cache (D1)
 **Tables WRITE:** action_proposals (via Supabase)
@@ -603,7 +603,7 @@
 **Files:** src/index.ts, src/handlers/slack-workflow.ts
 **What it does:** Receives webhooks from external systems (HubSpot, Salesforce, Stripe, GitHub, Slack) and broadcasts real-time updates. Verifies webhook signatures, deduplicates deliveries, forwards to pipeline, and broadcasts via Stream Gateway.
 
-**Imports:** hono, hono/cors, @integratewise/types (resolveEntityTypeAlias)
+**Imports:** hono, hono/cors, @spineworkspace/types (resolveEntityTypeAlias)
 **Database:** KV (WEBHOOK_LOG, WEBHOOK_SECRETS, CONNECTOR_STATUS)
 **Tables READ:** KV (tenant mappings)
 **Tables WRITE:** KV (webhook logs, delivery dedup)
@@ -629,7 +629,7 @@
 **Files:** src/index.ts, src/views.ts, src/analytics.ts, src/stream-gateway.ts, src/tenant-spine-config.ts, src/durable-objects/hitl.ts, src/transformers/\*.ts, src/workflow.test.ts, src/analytics.test.ts
 **What it does:** Backend-for-Frontend (BFF) - workspace runtime, HITL approval queue, analytics, real-time streaming (SSE/WebSocket via Durable Objects), spine initialization, connector registration, schema templates, and onboarding state management.
 
-**Imports:** hono (indirectly via stream-gateway), @integratewise/types, @integratewise/connectors, Durable Objects (HITLGate, SignalStreamDO, PresenceDO, RoomDO)
+**Imports:** hono (indirectly via stream-gateway), @spineworkspace/types, @spineworkspace/connectors, Durable Objects (HITLGate, SignalStreamDO, PresenceDO, RoomDO)
 **Database:** Supabase (REST API + createClient for spine queries, schema registry) + D1 (ANALYTICS_DB for analytics) + KV (CONNECTION_META, RATE_LIMIT, CONNECTOR_STATUS)
 **Tables READ:** spine_schema_registry, connectors, tenant_spine_config, tenant_onboarding_state, entities (public + schema-specific)
 **Tables WRITE:** tenant_spine_config, tenant_onboarding_state, spine_schema_registry
@@ -732,5 +732,5 @@
 2. `knowledge/src/index.ts:2050` — "Tenant-scoped consumer (CONSOLIDATED_AGENT_TODO D.19)"
 3. `knowledge/src/chunking/chunker.ts:273` — "TODO: list preservation (extractLists)"
 4. `workflow/src/index.ts:2327` — "TODO: Connect to Supabase Realtime and forward events"
-5. `loader/src/handlers/ai-relay.ts:4` — "TODO: Move AIRelayWebhookSchema to @integratewise/types"
+5. `loader/src/handlers/ai-relay.ts:4` — "TODO: Move AIRelayWebhookSchema to @spineworkspace/types"
 6. `webhook-ingress/src/handlers/slack-workflow.ts:60,69` — "TODO: Store/query mapping in tenant_spine_config"

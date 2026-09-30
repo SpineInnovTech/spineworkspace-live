@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Service - Schema Index (v11.7 Mastering SSOT)
+ * SpineWorkspace Normalizer Service - Schema Index (v11.7 Mastering SSOT)
  *
  * Exports all entity schemas for use in validation
  */

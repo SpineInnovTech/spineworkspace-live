@@ -23,7 +23,7 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   schema_version: "2.0",
   agent_id: "iw-twin-agent",
   tenant_id: "dynamic",
-  name: "IntegrateWise Twin Agent",
+  name: "SpineWorkspace Twin Agent",
   description:
     "Cloudflare-native user-facing stateful Twin Agent runtime. Powered by Durable Objects, Workers AI, and JWT-secured isolated tenant spaces.",
   runtime: {
@@ -43,9 +43,9 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   },
   retrieval: {
     transport: "binding_first",
-    knowledge: { binding: "KNOWLEDGE", service: "integratewise-knowledge" },
+    knowledge: { binding: "KNOWLEDGE", service: "spineworkspace-knowledge" },
     conversational_cache: { binding: "CACHE", shared_kv: "18aa20dfeb304f0ba592d9070964dd31" },
-    mcp: { binding: "CONNECTOR", service: "integratewise-connector" },
+    mcp: { binding: "CONNECTOR", service: "spineworkspace-connector" },
   },
   memory: {
     write_rule: "continuity_pipeline_writes",
@@ -57,7 +57,7 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   },
   tools: {
     protocol: "mcp",
-    server: "integratewise-connector",
+    server: "spineworkspace-connector",
     read_tools: [
       "kb.search",
       "memory.search_org",

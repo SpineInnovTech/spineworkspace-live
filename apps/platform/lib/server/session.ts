@@ -9,7 +9,7 @@ import type { UserProfile } from "../env";
  * Shared session layer.
  *
  * One HMAC-SHA256-signed session token, issued once and honored by every
- * IntegrateWise app. The cookie is scoped to AUTH_COOKIE_DOMAIN
+ * SpineWorkspace app. The cookie is scoped to AUTH_COOKIE_DOMAIN
  * (e.g. `.spineworkspace.com`) so platform, web, and marketing all read the
  * same session — sign in once, authenticated everywhere.
  *

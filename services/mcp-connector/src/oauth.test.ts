@@ -161,7 +161,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
         iss: "https://auth.spineworkspace.com",
         aud: "https://mcp.spineworkspace.com",
         sub: "cursor-mcp",
-        tenant_id: "integratewise",
+        tenant_id: "spineworkspace",
         role: "Member",
         scope: "mcp:tools",
         exp: Math.floor(Date.now() / 1000) + 3600,
@@ -189,7 +189,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
     await env.MCP_IDEMPOTENCY.put(
       `oauth_code:${code}`,
       JSON.stringify({
-        tenant_id: "integratewise",
+        tenant_id: "spineworkspace",
         scope: "mcp:tools",
         expires_at: Date.now() + 600000,
       })
@@ -217,7 +217,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "x-tenant-id": "integratewise",
+          "x-tenant-id": "spineworkspace",
         },
         body: "grant_type=client_credentials&scope=mcp:tools",
       },
@@ -339,7 +339,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(body.integratewise_availability).toBe("enabled");
+    expect(body.spineworkspace_availability).toBe("enabled");
   });
 
   it("availability metadata reports 'private_alpha' when public OAuth is disabled", async () => {
@@ -351,7 +351,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(body.integratewise_availability).toBe("private_alpha");
+    expect(body.spineworkspace_availability).toBe("private_alpha");
   });
 });
 
@@ -676,7 +676,7 @@ describe("G-18 browser-bound consent flow", () => {
         iss: `https://api.descope.com/v1/apps/${PID}`,
         aud: [PID],
         sub: "U_human_42",
-        email: "human@integratewise.dev",
+        email: "human@spineworkspace.dev",
         dct: "iw-customer-zero",
         nonce,
         exp: Math.floor(Date.now() / 1000) + 600,
@@ -837,7 +837,7 @@ describe("G-18 browser-bound consent flow", () => {
     const html = await resume.text();
     expect(html).toContain("consent_nonce");
     expect(html).not.toContain("session_token");
-    expect(html).toContain("human@integratewise.dev");
+    expect(html).toContain("human@spineworkspace.dev");
 
     const nonceField = html.match(/name="consent_nonce" value="([^"]+)"/)![1];
     const txnField = html.match(/name="txn" value="([^"]+)"/)![1];

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This implementation adds multi-tenant support to IntegrateWise via subdomain-based routing. Each tenant lives on its own subdomain (e.g., `saas-corp.integratewise.com`) and serves a branded landing page. The middleware handles subdomain resolution and tenant context injection, making all downstream code automatically tenant-scoped.
+This implementation adds multi-tenant support to SpineWorkspace via subdomain-based routing. Each tenant lives on its own subdomain (e.g., `saas-corp.spineworkspace.com`) and serves a branded landing page. The middleware handles subdomain resolution and tenant context injection, making all downstream code automatically tenant-scoped.
 
 ## Architecture
 
@@ -108,7 +108,7 @@ Design patterns from v0 templates:
 
 **TenantPicker** (`components/tenant/tenant-picker.tsx`):
 
-Workspace selection hub served at `app.integratewise.com`:
+Workspace selection hub served at `app.spineworkspace.com`:
 
 - Lists all active tenants with branding
 - Displays tenant logo, name, industry, tagline, status
@@ -124,17 +124,17 @@ Workspace selection hub served at `app.integratewise.com`:
   layout.tsx                       # TenantProvider wrapper
   page.tsx                         # Per-tenant branded landing
 
-app/                               # Reserved subdomain (app.integratewise.com)
+app/                               # Reserved subdomain (app.spineworkspace.com)
   page.tsx                         # Tenant picker
 ```
 
 ### 8. Routing Model
 
 ```
-integratewise.com            → public ecosystem (future: marketplace, docs, etc.)
-www.integratewise.com        → same as apex
-{tenant}.integratewise.com   → tenant landing page + app entry
-app.integratewise.com        → tenant picker (lists workspaces user can access)
+spineworkspace.com            → public ecosystem (future: marketplace, docs, etc.)
+www.spineworkspace.com        → same as apex
+{tenant}.spineworkspace.com   → tenant landing page + app entry
+app.spineworkspace.com        → tenant picker (lists workspaces user can access)
 *.localhost:3000             → local dev equivalent (tenant.localhost)
 ```
 
@@ -227,7 +227,7 @@ All existing features automatically benefit from tenant scoping:
 
 ### Custom Domains
 
-The `customDomain` field supports CNAME mappings (e.g., `acme.com` → `acme.integratewise.com`). Implementation requires:
+The `customDomain` field supports CNAME mappings (e.g., `acme.com` → `acme.spineworkspace.com`). Implementation requires:
 
 - DNS validation flow
 - Middleware enhancement to handle custom domain → slug lookup

@@ -1,4 +1,4 @@
-# IntegrateWise — 30-Day Content Calendar
+# SpineWorkspace — 30-Day Content Calendar
 
 **Period:** July 24 – August 22, 2026
 **Phase:** Foundation (pre-launch, category demand creation)
@@ -44,12 +44,12 @@
 | Mon Aug 11 | LinkedIn Post           | "We built 70+ connectors. Then realized connectors aren't the product. Continuity is."                      | Continuous Outcome | LinkedIn (Founder) | Draft ready |
 | Wed Aug 13 | Newsletter #3           | "Beyond Integration: What Operational Continuity Actually Looks Like"                                       | Continuous Outcome | Email              | Draft ready |
 
-## Week 4 (Aug 14–22): The Product — IntegrateWise
+## Week 4 (Aug 14–22): The Product — SpineWorkspace
 
 | Day        | Format                  | Title / Hook                                                                                                  | Pillar              | Channel            | Status      |
 | ---------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ | ----------- |
 | Thu Aug 14 | LinkedIn Post           | "We didn't build another iPaaS. We built the governed layer between your AI, your people, and your systems."  | All Three           | LinkedIn (Founder) | Draft ready |
-| Fri Aug 15 | LinkedIn Article (800w) | "Introducing IntegrateWise: The Operational Capability Platform for the AI Era"                               | All Three           | LinkedIn (Founder) | Draft ready |
+| Fri Aug 15 | LinkedIn Article (800w) | "Introducing SpineWorkspace: The Operational Capability Platform for the AI Era"                               | All Three           | LinkedIn (Founder) | Draft ready |
 | Mon Aug 18 | LinkedIn Post           | "Four buttons. That's the entire control surface. Store. Ask. Assign. Approve."                               | Governed Capability | LinkedIn (Founder) | Draft ready |
 | Wed Aug 20 | Newsletter #4           | "The Platform That Prepares, Proposes, and Waits for You to Decide" — product intro with the Maya story       | All Three           | Email              | Draft ready |
 | Fri Aug 22 | LinkedIn Post           | "The Twin prepares. You approve. The audit trail writes itself. That's not a feature — it's the whole point." | Governed Capability | LinkedIn (Founder) | Draft ready |

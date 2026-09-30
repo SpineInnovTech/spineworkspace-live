@@ -1,5 +1,5 @@
 /**
- * @integratewise/sdk/memory — Memory & Context Management
+ * @spineworkspace/sdk/memory — Memory & Context Management
  *
  * Store, retrieve, and manage context across conversations and sessions.
  */
@@ -35,7 +35,7 @@ export interface MemoryClient {
   getMostRelevant(query: string, limit?: number): Promise<Memory[]>;
 }
 
-export class IntegrateWiseMemory implements MemoryClient {
+export class SpineWorkspaceMemory implements MemoryClient {
   private baseUrl: string;
   private token: string;
   private tenantId: string;

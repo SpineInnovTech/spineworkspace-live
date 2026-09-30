@@ -1,7 +1,7 @@
 import { McpHub } from "@/components/network/mcp-hub";
 
 export const metadata = {
-  title: "MCP Connection Hub — IntegrateWise Platform",
+  title: "MCP Connection Hub — SpineWorkspace Platform",
 };
 
 export default function NetworkMcpPage() {

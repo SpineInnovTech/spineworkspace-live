@@ -1,4 +1,4 @@
-name = "integratewise-integration-management-mcp"
+name = "spineworkspace-integration-management-mcp"
 workers_dev = false
 main = "src/worker.ts"
 compatibility_date = "2026-04-01"
@@ -39,8 +39,8 @@ binding = "SERVICE_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SERVICE_SECRET"
 
-# customer-zero profile. Deploys as integratewise-integration-management-mcp-test
-# and is the INTEGRATION_MANAGEMENT target for integratewise-mcp-pool-test.
+# customer-zero profile. Deploys as spineworkspace-integration-management-mcp-test
+# and is the INTEGRATION_MANAGEMENT target for spineworkspace-mcp-pool-test.
 [env.test]
 vars = { ENVIRONMENT = "test" }
 # env.test uses plain Worker secrets (wrangler secret put). The secrets-store
@@ -56,7 +56,7 @@ vars = { ENVIRONMENT = "test" }
 # secret_name = "SERVICE_SECRET"
 
 [env.prod]
-name = "integratewise-integration-management-mcp-prod"
+name = "spineworkspace-integration-management-mcp"
 vars = { ENVIRONMENT = "production" }
 [[env.prod.secrets_store_secrets]]
 binding = "DATABASE_URL"

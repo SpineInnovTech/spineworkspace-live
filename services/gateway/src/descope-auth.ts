@@ -9,9 +9,9 @@
  * assigned when the Descope principal carries explicit roles.
  */
 
-import { isCustomerZeroEmail } from "@integratewise/types";
+import { isCustomerZeroEmail } from "@spineworkspace/types";
 
-export type Surface = "integratewise-web" | "integratewise-api" | "iw-mcp";
+export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
 
 export interface VerifiedPrincipal {
   userId: string;
@@ -55,7 +55,7 @@ export interface ValidateDescopeOptions {
 
 export function mapDescopePrincipal(
   input: DescopePrincipal,
-  options: MapDescopePrincipalOptions = { surface: "integratewise-web" }
+  options: MapDescopePrincipalOptions = { surface: "spineworkspace-web" }
 ): VerifiedPrincipal {
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const email = input.email?.toLowerCase();
@@ -68,7 +68,7 @@ export function mapDescopePrincipal(
 
   if (isCustomerZero) {
     tenantId = "iw-customer-zero";
-    organizationId = "integratewise";
+    organizationId = "spineworkspace";
     // Do NOT auto-assign owner — only use roles the principal actually carries.
     // If Descope provides no roles, the principal gets no privileges.
   } else if (input.tenants?.length) {
@@ -87,7 +87,7 @@ export function mapDescopePrincipal(
         : matched?.id && matched.id.length > 0
           ? matched.id
           : "";
-    if (tenantId === "iw-customer-zero") organizationId = "integratewise";
+    if (tenantId === "iw-customer-zero") organizationId = "spineworkspace";
     // Host identity class (canon 26): a principal with no email carrying a
     // tenant binding is a Descope access key — a runtime, not a human.
     // "host" is an identity class, not a privilege: it is narrower than
@@ -122,7 +122,7 @@ export function classifyTenantFromDescope(email?: string, customerZeroDomain?: s
   if (!email) return { tenantId: "", roles: [] };
   if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
     // Customer Zero: known tenant, but no auto-role from email alone.
-    return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: [] };
+    return { tenantId: "iw-customer-zero", organizationId: "spineworkspace", roles: [] };
   }
   // Non-Customer Zero: no email-based tenant fabrication.
   // Tenant must come from a trusted Descope tenant binding, not from email.

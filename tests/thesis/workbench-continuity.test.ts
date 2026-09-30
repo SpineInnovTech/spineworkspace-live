@@ -5,7 +5,7 @@
  * Can a user complete their daily work without opening the source systems?
  *
  * This is not an infrastructure thesis. It is a human workflow thesis.
- * It proves IntegrateWise stops being "a system that connects tools"
+ * It proves SpineWorkspace stops being "a system that connects tools"
  * and becomes the continuity layer where work actually happens.
  *
  * VERIFICATION:
@@ -158,7 +158,7 @@ describe("Thesis 4: Workbench Continuity", () => {
   describe("Source systems are updated WITHOUT user visiting them", () => {
     it("HubSpot updated via Handoff execution — user never logged in", () => {
       // HandoffPackage dispatched → customer agent → HubSpot API
-      // The user stays in IntegrateWise Workbench the entire time
+      // The user stays in SpineWorkspace Workbench the entire time
       expect(isValidTransition("APPROVED", "EXECUTING")).toBe(true);
       expect(isValidTransition("EXECUTING", "AWAITING_OUTCOME")).toBe(true);
       expect(isValidTransition("AWAITING_OUTCOME", "COMPLETED")).toBe(true);
@@ -247,17 +247,17 @@ describe("Thesis 4: Workbench Continuity", () => {
       // 5. Notify team (Handoff → Slack)
       //
       // Tools touched: 4 (HubSpot, Jira, Zendesk, Slack)
-      // Tabs opened: 1 (IntegrateWise Workbench)
+      // Tabs opened: 1 (SpineWorkspace Workbench)
       // Context switches: 0
       //
-      // THIS is what makes IntegrateWise a continuity layer, not a connector.
+      // THIS is what makes SpineWorkspace a continuity layer, not a connector.
       expect(true).toBe(true);
     });
 
-    it("IntegrateWise is not where you connect tools — it's where you DO work", () => {
+    it("SpineWorkspace is not where you connect tools — it's where you DO work", () => {
       // The transition:
-      // Before: "IntegrateWise connects my tools"
-      // After:  "IntegrateWise IS where I work"
+      // Before: "SpineWorkspace connects my tools"
+      // After:  "SpineWorkspace IS where I work"
       //
       // When the Workbench becomes the primary surface for daily operations,
       // the source systems become the backend, not the frontend.

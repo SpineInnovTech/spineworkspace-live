@@ -1,4 +1,4 @@
-# IntegrateWise — Platform Lock v1.0
+# SpineWorkspace — Platform Lock v1.0
 
 **Status**: FROZEN
 **Date**: July 17, 2026

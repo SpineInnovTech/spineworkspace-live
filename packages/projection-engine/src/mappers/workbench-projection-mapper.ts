@@ -37,7 +37,7 @@ import type {
   DomainCoverage,
   ContextFreshness,
   ActionLifecycleState,
-} from "@integratewise/contracts";
+} from "@spineworkspace/contracts";
 
 import type { SharedWorkbench, Signal, AvailableAction, Proposal, SpineEntity } from "../types";
 

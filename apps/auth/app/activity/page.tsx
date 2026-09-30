@@ -1,4 +1,4 @@
-import { Badge } from "@integratewise/one-access-ui";
+import { Badge } from "@spineworkspace/one-access-ui";
 import { SubPage } from "../../components/subpage";
 import { AUTH_ACTIVITY } from "../../lib/fixtures";
 

@@ -403,12 +403,12 @@ function WorkspaceShellContent() {
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
             <img
-              src="/integratewise-logomark-woven.svg"
-              alt="IntegrateWise"
+              src="/spineworkspace-logomark-woven.svg"
+              alt="SpineWorkspace"
               className="size-7 rounded-md"
             />
             <div className="flex flex-col">
-              <span className="text-sm font-semibold leading-none">IntegrateWise</span>
+              <span className="text-sm font-semibold leading-none">SpineWorkspace</span>
               <span className="mt-0.5 text-xs text-muted-foreground">Workspace One</span>
             </div>
           </div>
@@ -489,11 +489,11 @@ function WorkspaceShellContent() {
           {/* Brand footer */}
           <div className="flex items-center gap-2 px-2 pt-2 border-t border-border/50">
             <img
-              src="/integratewise-logomark-woven.svg"
-              alt="IntegrateWise"
+              src="/spineworkspace-logomark-woven.svg"
+              alt="SpineWorkspace"
               className="w-4 h-4 rounded opacity-50"
             />
-            <span className="text-[10px] text-muted-foreground/50">Powered by IntegrateWise</span>
+            <span className="text-[10px] text-muted-foreground/50">Powered by SpineWorkspace</span>
           </div>
         </SidebarFooter>
       </Sidebar>

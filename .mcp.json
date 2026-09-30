@@ -7,7 +7,7 @@
       "headers": {
         "Authorization": "Bearer ${input:descope_host_key_devin}",
         "X-Tenant-ID": "iw-customer-zero",
-        "X-Organization-ID": "integratewise"
+        "X-Organization-ID": "spineworkspace"
       }
     },
     "github": {
@@ -96,7 +96,7 @@
     {
       "id": "descope_host_key_devin",
       "type": "promptString",
-      "description": "Devin host identity key — Infisical iw-providers (DESCOPE_HOST_KEY_DEVIN). Descope access key exchanged by the Spine gateway; identifies this Devin installation to IntegrateWise.",
+      "description": "Devin host identity key — Infisical iw-providers (DESCOPE_HOST_KEY_DEVIN). Descope access key exchanged by the Spine gateway; identifies this Devin installation to SpineWorkspace.",
       "password": true
     },
     {

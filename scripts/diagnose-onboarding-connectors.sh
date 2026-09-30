@@ -11,10 +11,10 @@ echo ""
 
 # Step 1: Check BFF Worker deployment
 echo "📦 Step 1: Checking BFF Worker deployment..."
-BFF_STATUS=$(wrangler deployments list --name integratewise-bff 2>&1 || echo "NOT_DEPLOYED")
+BFF_STATUS=$(wrangler deployments list --name spineworkspace-bff 2>&1 || echo "NOT_DEPLOYED")
 
 if echo "$BFF_STATUS" | grep -q "NOT_DEPLOYED"; then
-  echo "❌ BFF Worker (integratewise-bff) is NOT deployed"
+  echo "❌ BFF Worker (spineworkspace-bff) is NOT deployed"
   echo ""
   echo "Fix: Deploy the BFF Worker"
   echo "  cd services/workflow"
@@ -36,7 +36,7 @@ else
   echo "Fix: Add BFF service binding to services/gateway/wrangler.toml:"
   echo '  [[services]]'
   echo '  binding = "BFF"'
-  echo '  service = "integratewise-bff"'
+  echo '  service = "spineworkspace-bff"'
   echo ""
 fi
 
@@ -85,11 +85,11 @@ echo ""
 echo "Required bindings in services/workflow/wrangler.toml:"
 echo "  ✓ SUPABASE_URL (secret)"
 echo "  ✓ SUPABASE_SERVICE_ROLE_KEY (secret)"
-echo "  ✓ SPINE service binding → integratewise-pipeline"
-echo "  ✓ CONNECTOR service binding → integratewise-connector"
-echo "  ✓ KNOWLEDGE service binding → integratewise-knowledge"
-echo "  ✓ THINK service binding → integratewise-intelligence"
-echo "  ✓ ACT service binding → integratewise-intelligence"
+echo "  ✓ SPINE service binding → spineworkspace-pipeline"
+echo "  ✓ CONNECTOR service binding → spineworkspace-connector"
+echo "  ✓ KNOWLEDGE service binding → spineworkspace-knowledge"
+echo "  ✓ THINK service binding → spineworkspace-intelligence"
+echo "  ✓ ACT service binding → spineworkspace-intelligence"
 echo "  ✓ ANALYTICS_DB (D1 database)"
 echo "  ✓ CONNECTION_META (KV namespace)"
 echo "  ✓ RATE_LIMIT (KV namespace)"
@@ -124,7 +124,7 @@ echo ""
 echo "3. Test endpoints manually with curl (see Step 4 & 5 above)"
 echo ""
 echo "4. Check Cloudflare Workers logs for errors:"
-echo "   wrangler tail integratewise-bff --env production"
+echo "   wrangler tail spineworkspace-bff --env production"
 echo ""
 echo "5. If all else fails, frontend fallback should work:"
 echo "   - Fallback endpoint: /api/v1/connectors/catalog"

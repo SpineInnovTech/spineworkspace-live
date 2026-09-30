@@ -184,7 +184,7 @@ VPS (187.127.166.105)
 **Implementation:**
 
 ```typescript
-// integratewise-ops/vps-operations-stack/browser-agent/
+// spineworkspace-ops/vps-operations-stack/browser-agent/
 import { chromium } from "playwright";
 
 const app = express();
@@ -475,7 +475,7 @@ async function monitorOutcomes(env: Env, tenantId: string) {
 
 **Tasks:**
 
-1. Create `integratewise-ops/vps-operations-stack/browser-agent/`
+1. Create `spineworkspace-ops/vps-operations-stack/browser-agent/`
 2. Dockerfile with Playwright + dependencies
 3. Express API: POST `/v1/execute` (steps, session management)
 4. Docker Compose: Add browser-agent service
@@ -498,7 +498,7 @@ async function monitorOutcomes(env: Env, tenantId: string) {
 
 **Tasks:**
 
-1. Create `integratewise-live/services/browser-agent/`
+1. Create `spineworkspace-live/services/browser-agent/`
 2. Wrangler config with Browser Rendering API binding
 3. Puppeteer launch + execute steps
 4. Screenshot storage → R2

@@ -1,6 +1,6 @@
 # SpineWorkspace product Architecture Document
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -18,13 +18,13 @@
 
 ## 1. Product Positioning
 
-IntegrateWise is the system that understands, remembers, reasons, and prepares execution — while execution happens in the customer's own environment.
+SpineWorkspace is the system that understands, remembers, reasons, and prepares execution — while execution happens in the customer's own environment.
 
 We do not compete with workflow engines, agent runtimes, or automation platforms. We compete with the chaos of fragmented tools, disconnected context, and blind operational decisions.
 
 ### 1.1 Workbench Doctrine Alignment
 
-The Workbench is the primary operating surface of IntegrateWise. Every customer-facing, internal, AI, governance, knowledge, and domain experience is a governed projection over the same Adaptive Spine. No Workbench owns data or canonical truth; each Workbench consumes governed context and presents the right perspective for its purpose.
+The Workbench is the primary operating surface of SpineWorkspace. Every customer-facing, internal, AI, governance, knowledge, and domain experience is a governed projection over the same Adaptive Spine. No Workbench owns data or canonical truth; each Workbench consumes governed context and presents the right perspective for its purpose.
 
 This document's L1-L7 surfaces should therefore be read as specialized Workbench projections, not as independent applications or systems of record. The Human Workbench is one projection alongside the Twin Workbench, Governance Workbench, Knowledge/Memory Workbench, Operations Workbench, Execution Workbench, and role-specific Domain Workbenches.
 
@@ -32,7 +32,7 @@ Canonical doctrine: [Workbench Doctrine](./WORKBENCH_DOCTRINE.md).
 
 ### The Wedge
 
-Every enterprise has 15+ tools. None of them talk to each other. The human operator becomes the integration layer — cross-referencing, reconciling, deciding, then manually updating each system. IntegrateWise replaces that human integration burden with a unified intelligence layer that:
+Every enterprise has 15+ tools. None of them talk to each other. The human operator becomes the integration layer — cross-referencing, reconciling, deciding, then manually updating each system. SpineWorkspace replaces that human integration burden with a unified intelligence layer that:
 
 - **Connects** — ingests and normalizes data from all tools (S1–S3)
 - **Unifies** — resolves entities and builds a single source of truth (S4–S5)
@@ -47,12 +47,12 @@ Every enterprise has 15+ tools. None of them talk to each other. The human opera
 
 ## 2. The Two Modes
 
-### 2.1 Customer Zero Mode (IntegrateWise Internal)
+### 2.1 Customer Zero Mode (SpineWorkspace Internal)
 
 **Full Stack — All 7 Layers + 12 Backend Stages**  
 Used for:
 
-- Internal IntegrateWise operations
+- Internal SpineWorkspace operations
 - Sales demos showcasing end-to-end capability
 - Customer Zero verification and dogfooding
 
@@ -68,7 +68,7 @@ Used for:
 | L6    | Execution Workbench       | Internal Only |
 | L7    | Governance Workbench      | Internal Only |
 
-In Customer Zero mode, L5 and L6 are visible. S11 (Execution) and S12 (Writeback) run natively. The full loop is closed inside IntegrateWise.
+In Customer Zero mode, L5 and L6 are visible. S11 (Execution) and S12 (Writeback) run natively. The full loop is closed inside SpineWorkspace.
 
 ### 2.2 External Customer Mode
 
@@ -237,8 +237,8 @@ _HARD GATE invariant:_ No handoff package can be generated without an L7 approva
 
 ### 4.1 Philosophy
 
-IntegrateWise does not execute for external customers. It prepares, governs, and hands off.  
-The handoff layer is the bridge between IntegrateWise's intelligence and the customer's execution infrastructure.
+SpineWorkspace does not execute for external customers. It prepares, governs, and hands off.  
+The handoff layer is the bridge between SpineWorkspace's intelligence and the customer's execution infrastructure.
 
 ### 4.2 Canonical Handoff Contract
 
@@ -374,7 +374,7 @@ Canonical Handoff
 │ JSON (raw)       │ — Direct export, human-readable
 │ MCP              │ — Model Context Protocol tool calls
 │ LangGraph        │ — LangChain/LangGraph state graph
-│ Hermes           │ — IntegrateWise internal runtime (Customer Zero)
+│ Hermes           │ — SpineWorkspace internal runtime (Customer Zero)
 │ OpenClaw         │ — Customer's agent runtime
 │ n8n              │ — n8n workflow JSON
 │ Zapier           │ — Zapier action payload
@@ -621,7 +621,7 @@ L0.5's escalation bypass path (where `TenantBrainDO` can mint an `escalation-byp
          ↓
 [OpenClaw POSTs outcome to /api/v1/handoff/outcome]
          ↓
-[IntegrateWise validates governance token]
+[SpineWorkspace validates governance token]
          ↓
 [Status: COMPLETED]
          ↓
@@ -641,7 +641,7 @@ L0.5's escalation bypass path (where `TenantBrainDO` can mint an `escalation-byp
          ↓
 [Canonical contract adapted to Hermes format]
          ↓
-[Hermes (S11) executes directly on IntegrateWise infrastructure]
+[Hermes (S11) executes directly on SpineWorkspace infrastructure]
          ↓
 [S12 Writeback records outcomes to Spine]
          ↓
@@ -656,12 +656,12 @@ L0.5's escalation bypass path (where `TenantBrainDO` can mint an `escalation-byp
 2. **HARD GATE:** Approval Center is the only surface that can mint an approval token. No handoff package can be generated without it.
 3. **No Auto-Dispatch:** The user must explicitly dispatch an approved proposal. Twin does not auto-execute.
 4. **Async Execution:** All handoffs are async. The UI never blocks waiting for execution.
-5. **Vendor-Neutral Contract:** The canonical handoff format is adapter-agnostic. IntegrateWise does not lock customers into a specific execution runtime.
+5. **Vendor-Neutral Contract:** The canonical handoff format is adapter-agnostic. SpineWorkspace does not lock customers into a specific execution runtime.
 6. **Mutations Included:** Handoffs support state changes (writes, updates, deletes), not just workflow triggers.
-7. **Outcome Feedback:** Customer execution agents must POST outcomes back to IntegrateWise. Without this, the loop is broken.
+7. **Outcome Feedback:** Customer execution agents must POST outcomes back to SpineWorkspace. Without this, the loop is broken.
 8. **Domain Differentiation:** L1 and L4 are differentiated by domain. L2, L3, Approval Center, and handoff layer are shared.
 9. **No Direct Execution for External Customers:** S11 and S12 are bypassed for external customers. Execution happens in the customer's environment.
-10. **L0.5 Escalation Bypass — Customer Zero Only:** The alarm timeout escalation path is restricted to internal IntegrateWise operations.
+10. **L0.5 Escalation Bypass — Customer Zero Only:** The alarm timeout escalation path is restricted to internal SpineWorkspace operations.
 
 ---
 
@@ -728,7 +728,7 @@ L0.5's escalation bypass path (where `TenantBrainDO` can mint an `escalation-byp
 | **Adapter**            | A translator that converts the canonical contract into a target execution format (MCP, Hermes, etc.)      |
 | **HITL**               | Human-in-the-Loop — mandatory human approval before any action leaves the system                          |
 | **HARD GATE**          | The invariant that no execution token can exist without L7/Approval Center approval                       |
-| **Customer Zero**      | IntegrateWise's own internal operations — the dogfood tenant that uses the full stack                     |
+| **Customer Zero**      | SpineWorkspace's own internal operations — the dogfood tenant that uses the full stack                     |
 | **Domain**             | The user's chosen work context (CUSTOMER_SUCCESS, SALES, BIZOPS, etc.)                                    |
 | **L0.5**               | The always-on background operating layer (DOs, crons, agents)                                             |
 

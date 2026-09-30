@@ -1,17 +1,17 @@
-# IntegrateWise End-to-End Runtime Verification & Certification
+# SpineWorkspace End-to-End Runtime Verification & Certification
 
 > **Lifecycle.** This spec executes **only after the 61 implementation tasks are green**
 > (`.kiro/specs/runtime-canon-conformance/`). Its job is not to build another layer; it is to
-> prove that the **running IntegrateWise system conforms to the locked canon end-to-end**.
+> prove that the **running SpineWorkspace system conforms to the locked canon end-to-end**.
 >
 > The specification deliberately treats the **whole platform** as the subject of verification.
 > Account Follow-Up is only one certification scenario, not the scope.
 
 ## 1. Purpose
 
-This specification defines the final spec-driven verification run for IntegrateWise after the implementation program has reached its implementation-complete milestone.
+This specification defines the final spec-driven verification run for SpineWorkspace after the implementation program has reached its implementation-complete milestone.
 
-The purpose of this run is to establish, with executable evidence, that the implemented and deployed IntegrateWise runtime conforms to the locked architectural canon.
+The purpose of this run is to establish, with executable evidence, that the implemented and deployed SpineWorkspace runtime conforms to the locked architectural canon.
 
 This is a **verification and certification specification, not a rebuild specification**.
 
@@ -35,11 +35,11 @@ The verification run SHALL NOT introduce duplicate architectural layers merely t
 
 # 2. Governing Doctrine
 
-The verification SHALL be anchored to the locked IntegrateWise canon.
+The verification SHALL be anchored to the locked SpineWorkspace canon.
 
 The central invariant is:
 
-> **Spine is the living, adaptive continuity substrate of IntegrateWise and the single contextual foundation connecting Humans, Organizations and AI.**
+> **Spine is the living, adaptive continuity substrate of SpineWorkspace and the single contextual foundation connecting Humans, Organizations and AI.**
 
 The canonical runtime boundary is:
 
@@ -89,7 +89,7 @@ The architecture documentation establishes the same component ownership: One-Aut
 
 The final verification MUST answer one question:
 
-> **Does the running IntegrateWise system actually behave as the locked architecture says it should behave?**
+> **Does the running SpineWorkspace system actually behave as the locked architecture says it should behave?**
 
 The answer SHALL be evidence-based.
 
@@ -99,7 +99,7 @@ Documentation, source-code declarations, or green unit tests alone SHALL NOT be 
 
 # 4. Scope
 
-The verification covers the complete IntegrateWise runtime:
+The verification covers the complete SpineWorkspace runtime:
 
 1. Identity and authentication
 2. Tenant and scope resolution
@@ -389,9 +389,9 @@ Trusted Runtime
 * role and grants are available;
 * unauthorized scopes are rejected;
 * provider authorization remains provider-owned;
-* IntegrateWise interprets the validated principal rather than duplicating provider authentication.
+* SpineWorkspace interprets the validated principal rather than duplicating provider authentication.
 
-The canonical goal is a unified IntegrateWise identity with authorized provider bindings, capability grants and policy—not removal of provider authorization boundaries.
+The canonical goal is a unified SpineWorkspace identity with authorized provider bindings, capability grants and policy—not removal of provider authorization boundaries.
 
 ---
 
@@ -563,7 +563,7 @@ The Bridge SHALL NOT:
 
 Verify OmniRoute as the reused AI ecosystem layer.
 
-The verification SHALL confirm that IntegrateWise is not rebuilding capabilities already provided by OmniRoute.
+The verification SHALL confirm that SpineWorkspace is not rebuilding capabilities already provided by OmniRoute.
 
 Verify applicable access to:
 
@@ -601,7 +601,7 @@ Host B
 
         ↓
 
-IntegrateWise federation
+SpineWorkspace federation
         ↓
 Spine Context / Capability Layer
         ↓
@@ -975,7 +975,7 @@ Customer Zero SHALL be used as the canonical reference environment where applica
 
 The principle is:
 
-> **If the platform cannot operate IntegrateWise itself using its own canonical architecture, the implementation is not considered fully proven.**
+> **If the platform cannot operate SpineWorkspace itself using its own canonical architecture, the implementation is not considered fully proven.**
 
 Customer Zero can simultaneously serve as:
 
@@ -1538,6 +1538,6 @@ CERTIFICATION
 
 The 61 tasks therefore establish the implemented baseline.
 
-This verification specification establishes whether that baseline actually conforms to the locked IntegrateWise architecture.
+This verification specification establishes whether that baseline actually conforms to the locked SpineWorkspace architecture.
 
 **Implementation completion and architectural certification are intentionally separate states.**

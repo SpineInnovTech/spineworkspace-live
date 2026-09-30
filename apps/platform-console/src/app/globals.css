@@ -1,6 +1,6 @@
 /* SpineWorkspace Design Language v1 — platform console (operator, compact density).
    All tokens come from the design-system foundation; this surface defines none. */
-@import "@integratewise/design-system/styles.css";
+@import "@spineworkspace/design-system/styles.css";
 
 @layer components {
   /* Page container */

@@ -32,9 +32,9 @@ import {
   isReadCapabilityId,
   resolveGatewayCapability,
 } from "./canonical-resolution";
-import { safeParseJson } from "@integratewise/types";
+import { safeParseJson } from "@spineworkspace/types";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
-import { verifyOutcome, type OutcomeVerification } from "@integratewise/capability";
+import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 
 export interface HostExecutionActor {
   tenantId: string;

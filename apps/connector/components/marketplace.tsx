@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Badge, Button, HealthBadge, PageHeader } from "@integratewise/design-system";
+import { Badge, Button, HealthBadge, PageHeader } from "@spineworkspace/design-system";
 import { Search, ShieldCheck, Star } from "lucide-react";
 import { ConnectorShell } from "./connector-shell";
 import { ARTIFACTS, type ArtifactType } from "../lib/fixtures";

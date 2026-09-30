@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/skills",
+  "name": "@spineworkspace/skills",
   "version": "1.0.0",
-  "description": "IntegrateWise agent skills — governed access to Spine, OODA, MCP, Auth, Projections, Canvas",
+  "description": "SpineWorkspace agent skills — governed access to Spine, OODA, MCP, Auth, Projections, Canvas",
   "private": true,
   "type": "module",
   "main": "src/index.ts",

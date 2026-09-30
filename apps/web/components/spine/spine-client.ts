@@ -34,7 +34,7 @@ export function useSpine(): SpineState {
   return {
     userName: name,
     userEmail: email,
-    workspaceName: "IntegrateWise",
+    workspaceName: "SpineWorkspace",
     connectedApps: ["Salesforce", "Slack", "HubSpot", "Jira"],
     isConnected: true,
     lastSyncAt: new Date().toISOString(),

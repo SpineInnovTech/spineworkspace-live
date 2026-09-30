@@ -124,7 +124,7 @@ export interface ObjectReference {
  * AI-continuity grounding on the continuity object model.
  *
  * These shapes MIRROR the canonical grounding contract in
- * `@integratewise/spine-schema` (`grounding.ts`: `BusinessContextRef`,
+ * `@spineworkspace/spine-schema` (`grounding.ts`: `BusinessContextRef`,
  * `GroundingState`). They are re-declared locally so hermes-spine-memory keeps
  * its zero-runtime-dependency footprint, and so the CRUD layer can carry the
  * fields without importing the whole schema barrel. The authoritative

@@ -10,10 +10,10 @@
 
 ### Code (committed)
 
-- ZERO PYTHON across all 22+ workers — `python-client.ts` deleted, `SignalAnalyzer` in `@integratewise/types`
+- ZERO PYTHON across all 22+ workers — `python-client.ts` deleted, `SignalAnalyzer` in `@spineworkspace/types`
 - Governed Cognition Proposal — `packages/types/src/proposal.ts`, `services/govern/src/proposal.ts`, 9 routes
 - Govern service rewritten to D1 — zero neon()/DATABASE_URL, all reads/writes via `env.D1.prepare()`
-- D1 schema live — `proposals` + `governance_audit_log` in `integratewise-spine-cache` (ed1f534a)
+- D1 schema live — `proposals` + `governance_audit_log` in `spineworkspace-spine-cache` (ed1f534a)
 - Intelligence worker deployed — version `6c608e39` live
 - MCP transport fix deployed — version `80405a7c`, 16 tools live
 - `sql-migrations/` archived to `_archived/sql-migrations/`
@@ -35,7 +35,7 @@
 ## The Architecture — Final State
 
 ```
-INTEGRATEWISE — Canonical Architecture
+SPINEWORKSPACE — Canonical Architecture
 
 INTERACTION LAYER (dual-channel)
   Human: NLP + Tools → Operational Workbench / Twin
@@ -63,7 +63,7 @@ THREE MEMORY LAYERS
 
 GOVERNANCE LAYER
   AI proposes → human approves → handoff to user's agentic claw
-  User executes in their own stack (outside IntegrateWise)
+  User executes in their own stack (outside SpineWorkspace)
   Every action has lineage. Nothing executes without approval.
 
 CONTINUITY
@@ -82,22 +82,22 @@ CONTINUITY
 4. Governance & Control & Security — nothing without your approval
 5. Continuity — between systems, work, and memory
 6. MCP — The Universal Connector
-7. Handoff, Not Execution — IntegrateWise thinks, your AI executes
+7. Handoff, Not Execution — SpineWorkspace thinks, your AI executes
 
 ---
 
 ## The User View (No Layer Labels)
 
 ```
-MY WORKSPACE  (app.integratewise.ai)
+MY WORKSPACE  (app.spineworkspace.ai)
   Everything the system knows. My domain. My accounts. My signals.
   Twin embedded inline. Governance overlay. ⌘K / ⌘J.
 
-MY OPS  (ops.integratewise.ai — User's own AI)
+MY OPS  (ops.spineworkspace.ai — User's own AI)
   Where I act. My tools. My playbook. My automations.
-  IntegrateWise hands off here. User owns this surface.
+  SpineWorkspace hands off here. User owns this surface.
 
-MY KNOWLEDGE  (knowledge.integratewise.ai)
+MY KNOWLEDGE  (knowledge.spineworkspace.ai)
   What my org remembers. 5 boards. 3 memory layers. Triage Bot.
 ```
 
@@ -106,7 +106,7 @@ MY KNOWLEDGE  (knowledge.integratewise.ai)
 ## Storage Architecture — Locked
 
 ```
-EDGE (D1 — integratewise-spine-cache ed1f534a):
+EDGE (D1 — spineworkspace-spine-cache ed1f534a):
   proposals, governance_audit_log, entity360_cache
 
 CANONICAL (Spine DB — PostgreSQL + pgvector):
@@ -141,7 +141,7 @@ RULE: No external entity touches Spine DB directly.
 | #   | Task                                                           |
 | --- | -------------------------------------------------------------- |
 | 6   | `memory.propose` MCP tool — replace `memory.upsert_org` bypass |
-| 7   | Connection 4: Wire Live → integratewise-ops REST API           |
+| 7   | Connection 4: Wire Live → spineworkspace-ops REST API           |
 | 8   | docs/ sync — Task A (7 files in docs/tech/)                    |
 | 9   | CS Execution Workspace — reference implementation              |
 | 10  | Knowledge Governance Workbench — 5 boards                      |

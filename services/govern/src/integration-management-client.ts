@@ -14,7 +14,7 @@ import type {
   ConnectionBindingLookup,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export interface RegistryFetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
@@ -58,7 +58,7 @@ export class IntegrationManagementRegistryClient
       // Service-binding fetches do not reliably inject cf-worker in this
       // estate, so the caller stamps the internal trust assertion itself.
       // Public callers cannot forge it — the edge strips inbound cf-worker.
-      "cf-worker": "integratewise-govern-worker",
+      "cf-worker": "spineworkspace-govern-worker",
     };
     if (options.serviceSecret) {
       this.headers["x-service-secret"] = options.serviceSecret;

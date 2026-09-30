@@ -265,7 +265,7 @@ export function AccountTeamView() {
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-foreground px-1">IntegrateWise Team</h2>
+        <h2 className="text-sm font-semibold text-foreground px-1">SpineWorkspace Team</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {internalTeam.map(renderMemberCard)}
         </div>

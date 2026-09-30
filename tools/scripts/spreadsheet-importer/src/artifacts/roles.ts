@@ -1,6 +1,6 @@
 import { banner, valueToTS } from "../generator.js";
 import type { RoleIndexEntry, ViewRegistryEntry } from "../types.js";
-import type { RoleConfig, RoleId, ConnectorCategory } from "@integratewise/workbench-config";
+import type { RoleConfig, RoleId, ConnectorCategory } from "@spineworkspace/workbench-config";
 
 interface WritableRoleConfig extends RoleConfig {
   projectionViewIds: string[];

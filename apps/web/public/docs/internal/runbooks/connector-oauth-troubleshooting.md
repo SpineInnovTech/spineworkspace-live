@@ -26,7 +26,7 @@ Use this runbook when connector authorization, callback handling, or tenant-scop
 - requested scopes match current product behavior
 - provider app is not disabled, rate limited, or restricted
 
-## Verify IntegrateWise Configuration
+## Verify SpineWorkspace Configuration
 
 - Gateway and connector routes are deployed and healthy
 - callback route matches current code and environment

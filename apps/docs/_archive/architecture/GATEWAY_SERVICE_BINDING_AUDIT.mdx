@@ -17,14 +17,14 @@
 | `BFF`                      | ✅       | workflow                               | workflow-test                 | workflow-prod                 | ✅                  |
 | `AGENT_RUNTIME`            | ✅       | iw-agent-runtime                       | iw-agent-runtime-test         | iw-agent-runtime              | ⚠️ **PROD = DEV**   |
 | `HUB_CONTROLLER`           | ✅       | hub-controller-api                     | hub-controller-api            | hub-controller-api            | ❌ **SAME ALL ENV** |
-| `ADMIN`                    | ✅       | integratewise-admin                    | integratewise-admin-staging   | integratewise-admin           | ✅                  |
-| `BILLING`                  | ✅       | integratewise-billing                  | integratewise-billing-staging | integratewise-billing         | ✅                  |
-| `TENANTS`                  | ✅       | integratewise-tenants                  | integratewise-tenants-staging | integratewise-tenants         | ✅                  |
+| `ADMIN`                    | ✅       | spineworkspace-admin                    | spineworkspace-admin-staging   | spineworkspace-admin           | ✅                  |
+| `BILLING`                  | ✅       | spineworkspace-billing                  | spineworkspace-billing-staging | spineworkspace-billing         | ✅                  |
+| `TENANTS`                  | ✅       | spineworkspace-tenants                  | spineworkspace-tenants-staging | spineworkspace-tenants         | ✅                  |
 | `CONNECTOR_SYNC`           | opt      | connector-sync                         | connector-sync-test           | connector-sync-prod           | ✅                  |
-| `SPINE`                    | opt      | integratewise-spine                    | integratewise-spine-test      | integratewise-spine-prod      | ✅                  |
-| `MCP_POOL`                 | opt      | integratewise-mcp-pool                 | integratewise-mcp-pool        | integratewise-mcp-pool        | ❌ **SAME ALL ENV** |
-| `MARKETPLACE_INSTALLATION` | opt      | integratewise-marketplace-installation | ...-test                      | ...-prod                      | ✅                  |
-| `WEBHOOK_INGRESS`          | opt      | integratewise-webhook-ingress          | webhook-ingress-test          | integratewise-webhook-ingress | ✅                  |
+| `SPINE`                    | opt      | spineworkspace-spine                    | spineworkspace-spine-test      | spineworkspace-spine-prod      | ✅                  |
+| `MCP_POOL`                 | opt      | spineworkspace-mcp-pool                 | spineworkspace-mcp-pool        | spineworkspace-mcp-pool        | ❌ **SAME ALL ENV** |
+| `MARKETPLACE_INSTALLATION` | opt      | spineworkspace-marketplace-installation | ...-test                      | ...-prod                      | ✅                  |
+| `WEBHOOK_INGRESS`          | opt      | spineworkspace-webhook-ingress          | webhook-ingress-test          | spineworkspace-webhook-ingress | ✅                  |
 | `FOLDER_WATCHER`           | opt      | —                                      | folder-watcher-test           | folder-watcher-prod           | ✅                  |
 
 ---
@@ -54,7 +54,7 @@
 | Binding            | Dev → Test → Prod                                                        | Risk                                                       |
 | ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | **HUB_CONTROLLER** | hub-controller-api = hub-controller-api = hub-controller-api             | ❌ CRITICAL — unauthenticated `/api` catch-all same Worker |
-| **MCP_POOL**       | integratewise-mcp-pool = integratewise-mcp-pool = integratewise-mcp-pool | ❌ HIGH — capability control plane shared                  |
+| **MCP_POOL**       | spineworkspace-mcp-pool = spineworkspace-mcp-pool = spineworkspace-mcp-pool | ❌ HIGH — capability control plane shared                  |
 | **AGENT_RUNTIME**  | iw-agent-runtime → iw-agent-runtime-test → iw-agent-runtime              | ⚠️ MEDIUM — prod = dev                                     |
 
 ---

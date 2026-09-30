@@ -1,5 +1,5 @@
 /** Coda Connector Service
- * Fetches IntegrateWise strategic documentation from Coda workspace
+ * Fetches SpineWorkspace strategic documentation from Coda workspace
  * Syncs docs, tables, and sections into Spine knowledge base
  */
 
@@ -61,7 +61,7 @@ export interface CodaDocMetadata {
 }
 
 /**
- * CodaConnector - Fetch and sync IntegrateWise documentation
+ * CodaConnector - Fetch and sync SpineWorkspace documentation
  * Maps key docs: Technical Architecture, Spine Schema, Commercial Bible, etc.
  */
 export class CodaConnector {
@@ -70,12 +70,12 @@ export class CodaConnector {
   private docMappings: Record<string, string> = {
     "technical-architecture": "Technical Architecture",
     "spine-schema": "Spine Schema",
-    "commercial-bible": "IntegrateWise Commercial Bible",
+    "commercial-bible": "SpineWorkspace Commercial Bible",
     "launch-checklist": "Launch checklist",
     crm: "CRM",
     "product-roadmap": "Product roadmap",
     "sales-hub": "Sales team hub",
-    "ai-pack": "IntegrateWise Canonical AI Pack",
+    "ai-pack": "SpineWorkspace Canonical AI Pack",
     "atlas-memory": "IW ATLAS MEMORY",
     "decision-log": "Decision log",
   };

@@ -2,7 +2,7 @@
 set -e
 
 ENV="${1:-staging}"
-echo "[Deploy] Deploying IntegrateWise to Cloudflare ($ENV)"
+echo "[Deploy] Deploying SpineWorkspace to Cloudflare ($ENV)"
 
 # 1. Build all services and packages
 echo "[Build] Building all services and packages..."

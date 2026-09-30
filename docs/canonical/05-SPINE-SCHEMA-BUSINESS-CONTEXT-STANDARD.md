@@ -3,8 +3,8 @@ title: "Spine Schema & Business Context Standard"
 description: "Architectural standard for tenant org, departmental, and domain-based schema design: Account as universal anchor, cross-domain interaction contracts, and fixed base with adaptive growth."
 status: approved-canonical
 authority: founder-authoritative
-owner: IntegrateWise
-product: SpineWorkspace / IntegrateWise
+owner: SpineWorkspace
+product: SpineWorkspace / SpineWorkspace
 version: 1.0.0
 effective_date: 2026-09-04
 last_reviewed: 2026-09-04
@@ -16,7 +16,7 @@ source_of_truth: true
 
 ## 1. Executive Summary
 
-This standard defines the rules, invariants, and architectural contracts for creating and evolving the **IntegrateWise Business Context Spine Schema**.
+This standard defines the rules, invariants, and architectural contracts for creating and evolving the **SpineWorkspace Business Context Spine Schema**.
 
 The fundamental requirements are:
 
@@ -77,7 +77,7 @@ In B2B business operations, every transaction, communication, problem, and dolla
 
 If systems link to each other peer-to-peer (e.g. Zendesk linking directly to Jira, Jira to Stripe, Stripe to Salesforce), the result is an unmaintainable $N \times M$ integration tangle.
 
-In IntegrateWise, **all domains link to the Account anchor**:
+In SpineWorkspace, **all domains link to the Account anchor**:
 
 ```text
                                ACCOUNT
@@ -178,7 +178,7 @@ Domains do not operate in silos. An event in one domain cascades context into ot
 
 - **Schema Freeze** is rigid and fails because every business has unique tools, custom CRM fields, and industry-specific metrics.
 - **Schema Drift** is chaotic and fails because uncontrolled custom fields break standardized queries, projections, and AI models.
-- **IntegrateWise Solution**: **Fixed Base + Adaptive Extensions**.
+- **SpineWorkspace Solution**: **Fixed Base + Adaptive Extensions**.
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐

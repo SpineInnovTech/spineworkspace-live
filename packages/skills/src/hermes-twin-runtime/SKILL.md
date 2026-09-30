@@ -1,12 +1,12 @@
 ---
 name: hermes-twin-runtime
 description: >
-  Teaches the IntegrateWise Configuration Agent how to discover, verify, and
+  Teaches the SpineWorkspace Configuration Agent how to discover, verify, and
   configure Hermes Agent as the sole human-facing Twin runtime while preserving
   One Auth, Spine, governance, continuity, capability, and reconciliation boundaries.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: core
 ---
@@ -27,7 +27,7 @@ Hermes is not exposed as a model/provider selector. Models, providers, MCP serve
 tools, skills, and delegated agents remain implementation details behind the Twin.
 
 This skill is consumed by the **Configuration Agent** to learn Hermes' capability
-surface, compare discovered runtime state with IntegrateWise desired state, and
+surface, compare discovered runtime state with SpineWorkspace desired state, and
 compile a readiness/profile result for Activation Hub.
 
 ## Capability inventory to discover
@@ -178,7 +178,7 @@ Business Context, principal, policy, health, and capability need.
 Use Hermes identity/context primitives according to responsibility:
 
 - **SOUL** — Twin identity and stable behavioral character.
-- **Project/workspace context** — IntegrateWise doctrine, canon, repository/workspace rules.
+- **Project/workspace context** — SpineWorkspace doctrine, canon, repository/workspace rules.
 - **USER/personal profile** — user-specific preferences and stable personal context.
 - **Persistent memory** — curated continuity, not canonical business truth.
 - **Session store/search** — historical evidence and recall.
@@ -250,7 +250,7 @@ Twin / delegated Agent
 
 The normal user never selects a model.
 
-Hermes model/provider configuration is internal. Prefer a single IntegrateWise
+Hermes model/provider configuration is internal. Prefer a single SpineWorkspace
 routing boundary (OmniRoute) as Hermes' upstream OpenAI-compatible endpoint where
 supported. Do not create a second product-level routing policy in Hermes.
 

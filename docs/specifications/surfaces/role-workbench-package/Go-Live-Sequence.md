@@ -10,7 +10,7 @@ external users gets mcp only , Also every user will not login or use mcp, they c
 
 # chatgpt response
 
-The access model should not assume that every user logs into the full IntegrateWise platform or consumes MCP. It needs two independent entry paths.
+The access model should not assume that every user logs into the full SpineWorkspace platform or consumes MCP. It needs two independent entry paths.
 
 **Document Title: **
 
@@ -54,7 +54,7 @@ One Auth owns:
 - Connector Marketplace discovery
 - MCP installation and activation
 
-MCP users authenticate for MCP access and do not require access to the complete IntegrateWise platform.
+MCP users authenticate for MCP access and do not require access to the complete SpineWorkspace platform.
 
 MCP Auth must still integrate with One Auth for connector authorization, credential ownership and tenant mapping, but it exposes an MCP-specific user experience.
 
@@ -124,7 +124,7 @@ The marketplace is therefore not only a platform-management dashboard. It is a d
 ### 6. Architectural Relationship
 
 ```text
-                         IntegrateWise Ecosystem
+                         SpineWorkspace Ecosystem
 
              ┌─────────────────────────────────────┐
              │       Shared Identity and Policy    │
@@ -178,7 +178,7 @@ A user may:
 
 The system must therefore authorize access at the **capability level**, rather than treating platform login, connector access and MCP access as one bundled entitlement.
 
-The main correction is: **external users are MCP-scoped, but MCP is not mandatory for every IntegrateWise user; the Connector Marketplace serves both the One Auth/API lane and the MCP lane.**
+The main correction is: **external users are MCP-scoped, but MCP is not mandatory for every SpineWorkspace user; the Connector Marketplace serves both the One Auth/API lane and the MCP lane.**
 
 ---
 
@@ -198,15 +198,15 @@ Below is the consolidated architecture, separating the **ecosystem**, **product 
 
 **Document Title: **
 
-# IntegrateWise — Complete Platform, Product and Package Map
+# SpineWorkspace — Complete Platform, Product and Package Map
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                      INTEGRATEWISE                                            │
+│                                      SPINEWORKSPACE                                            │
 │                         Operational Continuity Platform                                       │
 │                                                                                              │
 │  Models provide rented intelligence.                                                         │
-│  IntegrateWise owns identity, capabilities, business context, memory, evidence and control.  │
+│  SpineWorkspace owns identity, capabilities, business context, memory, evidence and control.  │
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
@@ -320,7 +320,7 @@ Below is the consolidated architecture, separating the **ecosystem**, **product 
 
                                      PRODUCT PACKAGE LAYER
 ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
-│                          INTEGRATEWISE PRODUCT PACKAGE                                        │
+│                          SPINEWORKSPACE PRODUCT PACKAGE                                        │
 │                  Deployable per tenant, workspace, product or host                            │
 │                                                                                              │
 │  A package is the governed runtime unit through which a user, agent, API or MCP client       │
@@ -359,7 +359,7 @@ Below is the consolidated architecture, separating the **ecosystem**, **product 
 │  │ API wrappers                 Webhook adapters            MCP connector                  │  │
 │  │ MCP client/server adapter    Event adapters              Credential references         │  │
 │  │                                                                                        │  │
-│  │ Managed connector: maintained and operated by IntegrateWise.                           │  │
+│  │ Managed connector: maintained and operated by SpineWorkspace.                           │  │
 │  │ Host-projected connector: projection of a connection already owned by the host.        │  │
 │  └──────────────────────────────────────┬─────────────────────────────────────────────────┘  │
 │                                         │                                                    │
@@ -714,7 +714,7 @@ EXTERNAL USER
 
 EMBEDDED HOST USER
     └── Host-controlled auth + host-projected connectors + entitled packages
-        No separate IntegrateWise login is required unless the product demands it.
+        No separate SpineWorkspace login is required unless the product demands it.
 ```
 
 ## Canonical Architectural Invariants
@@ -760,7 +760,7 @@ EMBEDDED HOST USER
 The principal hierarchy is:
 
 ```text
-IntegrateWise Platform
+SpineWorkspace Platform
     ├── Product Surfaces
     │     ├── User Workbench
     │     ├── MCP Workspace
@@ -804,7 +804,7 @@ What is the core promise
 
 ## Core promise
 
-**IntegrateWise gives every user, agent, application, and MCP client the right business context, the right capabilities, and a governed path to act—without losing continuity, control, or evidence.**
+**SpineWorkspace gives every user, agent, application, and MCP client the right business context, the right capabilities, and a governed path to act—without losing continuity, control, or evidence.**
 
 In one line:
 
@@ -837,9 +837,9 @@ You are right—the core promise starts with the **human work experience**, not 
 
 **Document Title: **
 
-# IntegrateWise Core Promise
+# SpineWorkspace Core Promise
 
-**IntegrateWise gives every user one intelligent workbench where humans and AI work together across the entire connected business environment—without switching between tools, searching for context, or manually coordinating fragmented work.**
+**SpineWorkspace gives every user one intelligent workbench where humans and AI work together across the entire connected business environment—without switching between tools, searching for context, or manually coordinating fragmented work.**
 
 The user works from a single screen.
 
@@ -1095,7 +1095,7 @@ Both paths feed the same governed capability and connection ecosystem underneath
 
 ## Complete Product Thesis
 
-**IntegrateWise is an AI-native workbench where each user works with a persistent Twin and specialised AI coworkers from one unified screen.**
+**SpineWorkspace is an AI-native workbench where each user works with a persistent Twin and specialised AI coworkers from one unified screen.**
 
 The Workbench gives them the context, content, priorities, communications and actions they need without forcing them to navigate the underlying applications.
 
@@ -1117,7 +1117,7 @@ The result is:
 
 ## Canonical Core Promise
 
-> **IntegrateWise is the single intelligent workbench where humans and AI work together with complete business context, clear boundaries and governed access to every connected tool, application and agent—so the user can focus on the work rather than managing the software.**
+> **SpineWorkspace is the single intelligent workbench where humans and AI work together with complete business context, clear boundaries and governed access to every connected tool, application and agent—so the user can focus on the work rather than managing the software.**
 
 The architecture should therefore be communicated in this order:
 
@@ -1157,9 +1157,9 @@ The defining promise is not “connect everything.” It is that **the user no l
 
 **Document Title: **
 
-# IntegrateWise Core Product Promise
+# SpineWorkspace Core Product Promise
 
-**IntegrateWise gives every user one intelligent Workbench where they can understand, decide, communicate and complete their work without managing multiple applications, connections, agents or sources of context.**
+**SpineWorkspace gives every user one intelligent Workbench where they can understand, decide, communicate and complete their work without managing multiple applications, connections, agents or sources of context.**
 
 The user does not repeatedly connect the same tools.
 
@@ -1256,7 +1256,7 @@ Disconnected context
 ```
 
 ```text
-IntegrateWise environment
+SpineWorkspace environment
 
 User / Host / Agent
          │
@@ -1293,7 +1293,7 @@ It also includes repeatedly reconstructing:
 - what another person or agent has already completed,
 - and what still requires action.
 
-IntegrateWise continuously assembles this context for the user.
+SpineWorkspace continuously assembles this context for the user.
 
 The Workbench presents the work as one connected operational situation rather than as records scattered across separate applications.
 
@@ -1329,7 +1329,7 @@ AI responds
 ```
 
 ```text
-IntegrateWise AI
+SpineWorkspace AI
 
 Systems and work change
        │
@@ -1435,7 +1435,7 @@ Together, they prevent the user and AI from restarting from zero in every sessio
 
 ## Communication Across the Ecosystem
 
-IntegrateWise coordinates communication among:
+SpineWorkspace coordinates communication among:
 
 - users,
 - Twins,
@@ -1528,7 +1528,7 @@ The work belongs to the user.
 
 ## Canonical Core Promise
 
-> **IntegrateWise gives the user one intelligent Workbench where they can focus entirely on their work while their Twin, AI coworkers and the connected ecosystem continuously organise context, surface priorities, coordinate tools and agents, complete permitted work and keep every system, memory and decision in continuity.**
+> **SpineWorkspace gives the user one intelligent Workbench where they can focus entirely on their work while their Twin, AI coworkers and the connected ecosystem continuously organise context, surface priorities, coordinate tools and agents, complete permitted work and keep every system, memory and decision in continuity.**
 
 ## Simplified Promise
 
@@ -1560,11 +1560,11 @@ The sharpest external positioning is:
 
 message time: 2026-08-06 11:44:30
 
-IntegrateWise — The Workbench
+SpineWorkspace — The Workbench
 
 One screen. One Workbench. Human and AI working together, with clear boundaries.
 
-The user opens IntegrateWise, works in one place, and stays focused on the job at hand.
+The user opens SpineWorkspace, works in one place, and stays focused on the job at hand.
 
 No multiple connections. No context switching. No tab juggling. No searching for context across tools. No repeatedly probing AI to remember what matters.
 
@@ -1600,7 +1600,7 @@ The Spine
 
 SSOT + Universal Intelligence Layer
 
-The Spine is the intelligent foundation of IntegrateWise. It acts as the single source of truth and the universal intelligence layer that connects all the tools, systems, and information you use every day.
+The Spine is the intelligent foundation of SpineWorkspace. It acts as the single source of truth and the universal intelligence layer that connects all the tools, systems, and information you use every day.
 
 Most organizations operate across dozens of disconnected tools — CRMs, messaging apps, documents, analytics systems, and AI tools. Information becomes fragmented, context is lost, and AI systems operate without understanding the full picture.
 
@@ -1641,7 +1641,7 @@ It connects business systems such as:
 
 By bringing these systems together, the Spine creates a single continuously evolving nervous system for your organization.
 
-This is what enables IntegrateWise to combine:
+This is what enables SpineWorkspace to combine:
 
 Truth + Context + AI-driven Insights
 
@@ -1681,9 +1681,9 @@ into a single decision-making surface.
 
 ---
 
-The Core Moat of IntegrateWise
+The Core Moat of SpineWorkspace
 
-The Spine is the foundational innovation behind IntegrateWise.
+The Spine is the foundational innovation behind SpineWorkspace.
 
 Most platforms focus on:
 
@@ -1691,7 +1691,7 @@ Most platforms focus on:
 - Automation
 - Isolated AI assistants
 
-IntegrateWise focuses on building the intelligence layer that sits underneath everything.
+SpineWorkspace focuses on building the intelligence layer that sits underneath everything.
 
 By organising truth, context, and signals into a unified system, the Spine enables AI and humans to operate with shared understanding and reliable knowledge. Over time, this becomes the primary moat of the platform — because the intelligence accumulated in the Spine cannot be easily replicated. It represents the living memory and operational understanding of an organisation.
 
@@ -1707,7 +1707,7 @@ Every step is driven by the Adaptive Spine (tenant Spine schema + Depth Matrix).
 
 UI Philosophy — The Operational Workbench
 
-The IntegrateWise UI is not a dashboard. It is an operational workbench — a single, interactive surface where the user does real work without juggling tabs, tools, or context switches.
+The SpineWorkspace UI is not a dashboard. It is an operational workbench — a single, interactive surface where the user does real work without juggling tabs, tools, or context switches.
 
 The distinction matters:
 
@@ -1730,7 +1730,7 @@ The user never manually syncs anything. The platform keeps everything current.
 
 Why AI Works Differently Here
 
-In most tools, AI has no persistent context — the user re-explains themselves every session. In IntegrateWise, AI operates on the Spine — which already contains the user’s full operational context: their role, department, industry, active pipelines, tasks, communications, and history. The AI does not wait to be asked. It guides the user based on pipeline policy and current state, surfacing the right thing at the right time.
+In most tools, AI has no persistent context — the user re-explains themselves every session. In SpineWorkspace, AI operates on the Spine — which already contains the user’s full operational context: their role, department, industry, active pipelines, tasks, communications, and history. The AI does not wait to be asked. It guides the user based on pipeline policy and current state, surfacing the right thing at the right time.
 
 The user does not feed the AI. The AI reads the Spine and acts.
 
@@ -1741,7 +1741,7 @@ The Capability Network — Unified Connectivity
 Every AI and tool connects once — to the Spine — not to each other.
 
 - Claude connected to 10 apps + ChatGPT connected to 5 apps = 15 apps accessible to both, with no duplicate OAuth flows, no repeated connections, no multiplied credentials.
-- Agents from different platforms can communicate bi-directionally through the Spine. An IntegrateWise agent can query Claude; Claude can respond on behalf of a ChatGPT query — all via the Spine as the shared communication layer.
+- Agents from different platforms can communicate bi-directionally through the Spine. An SpineWorkspace agent can query Claude; Claude can respond on behalf of a ChatGPT query — all via the Spine as the shared communication layer.
 
 Connectivity is achieved through: MCP connectors, ADK, API wrappers, AI connectors, and tool-based connectors — all routed through the MCP + ADK + Spine Orchestrator.
 
@@ -1768,7 +1768,7 @@ Column 1 Column 2
 
 # Workspace
 
-0 Customer Zero — top view, all departments, runs IntegrateWise on IW
+0 Customer Zero — top view, all departments, runs SpineWorkspace on IW
 1 Account Success
 2 Sales
 3 Business Operations
@@ -1894,13 +1894,13 @@ Repo Architecture — Platform and Frontends
 
 The Model
 
-integratewise-live is the Platform. Every other repo is a frontend that calls the Platform API. Nothing moves out of integratewise-live. No backend is ported. No code is copied. The Platform stays where it is. Every other repo is a frontend-only application that authenticates via Clerk, gets a JWT, and calls the Gateway. The Spine is shared. The connectors are shared. The entities are shared. Only the UI surface changes.
+spineworkspace-live is the Platform. Every other repo is a frontend that calls the Platform API. Nothing moves out of spineworkspace-live. No backend is ported. No code is copied. The Platform stays where it is. Every other repo is a frontend-only application that authenticates via Clerk, gets a JWT, and calls the Gateway. The Spine is shared. The connectors are shared. The entities are shared. Only the UI surface changes.
 
 What Each Repo Serves
 
 Column 1 Column 2 Column 3
 Repo Who Problem
-integratewise-live Platform only Makes the Spine network accessible via HTTP
+spineworkspace-live Platform only Makes the Spine network accessible via HTTP
 customerzero Operator / Founder “I run 10 departments from 15 tools and need to work, not switch tabs”
 Business_Intelligence CFO / BI Lead / Board “I need cross-functional visibility from one surface, not six spreadsheets”
 ai-workspace Power users / AI-first Twin-led three-panel cognitive surface
@@ -1919,7 +1919,7 @@ Three repos, one domain, zero extra cost (Pro plan includes 2 child apps):
 - spineworkspace.com/ai/\* → ai-workspace (Twin interface)
 - spineworkspace.com/bi/\* → Business_Intelligence (analytics surface)
 
-integratewise-live runs on Cloudflare Workers — not on Vercel. It is never in the microfrontends group. The Gateway is a backend API that the frontend apps call directly via fetch.
+spineworkspace-live runs on Cloudflare Workers — not on Vercel. It is never in the microfrontends group. The Gateway is a backend API that the frontend apps call directly via fetch.
 
 ---
 
@@ -1959,13 +1959,13 @@ This is what "one click to total continuity" means at the system level. The clic
 
 The LOOP Doctrine
 
-The LOOP is the five-stage compounding cycle that separates IntegrateWise from standard AI:
+The LOOP is the five-stage compounding cycle that separates SpineWorkspace from standard AI:
 
 THINK → ACT → GOVERN → REPEAT → ADJUST ↺
 
 Most AI: Prompt → Answer
 
-IntegrateWise: Memory → Intelligence → Action → Governance → Truth → Memory
+SpineWorkspace: Memory → Intelligence → Action → Governance → Truth → Memory
 
 Every architectural decision traces back to enabling this loop:
 
@@ -1982,11 +1982,11 @@ Platform vs Product Separation Doctrine
 
 The Core Principle
 
-IntegrateWise is a Business Continuity Platform. It consists of independent platform services that manage identity, connectivity, continuity, intelligence, governance, execution, knowledge, and operational state. Each Platform exposes a versioned API and event surface. A Platform may be replaced in place without requiring Experience replacement.
+SpineWorkspace is a Business Continuity Platform. It consists of independent platform services that manage identity, connectivity, continuity, intelligence, governance, execution, knowledge, and operational state. Each Platform exposes a versioned API and event surface. A Platform may be replaced in place without requiring Experience replacement.
 
 The User Workbench is the primary human Experience built on top of the Platform. It adapts itself to the user, role, context, permissions, and connected ecosystem. The Experience does not implement Platform logic.
 
-The OS analogy: IntegrateWise is to the Workbench what the Windows Kernel is to the Desktop. The two layers are real, serve different consumers, and evolve at different rates.
+The OS analogy: SpineWorkspace is to the Workbench what the Windows Kernel is to the Desktop. The two layers are real, serve different consumers, and evolve at different rates.
 
 22 Named Platform Services
 
@@ -3495,7 +3495,7 @@ This is the architectural guarantee that makes “normalize once, render anywher
 
 ---
 
-This document is the IA contract for the IntegrateWise Workbench. Every navigation item must map to a row in this document before it is built. Updated Jul 2026.
+This document is the IA contract for the SpineWorkspace Workbench. Every navigation item must map to a row in this document before it is built. Updated Jul 2026.
 
 ---
 
@@ -3505,7 +3505,7 @@ The Self-Organizing Workspace
 
 Tables, views, and docs — unified by your Twin
 
-IntegrateWise is not another dashboard, database interface, or document editor.
+SpineWorkspace is not another dashboard, database interface, or document editor.
 
 It is a self-organizing workspace where structured truth, operational views, and working context stay continuously connected.
 
@@ -3631,7 +3631,7 @@ It can prepare and propose. It does not silently change business truth or execut
 
 How the workspace organizes itself
 
-As work happens, IntegrateWise continuously maintains the relationships between structured records, operational views, documents, decisions, and actions.
+As work happens, SpineWorkspace continuously maintains the relationships between structured records, operational views, documents, decisions, and actions.
 
 When new information arrives, the workspace can:
 
@@ -3654,7 +3654,7 @@ The product promise
 
 Your workspace should understand how your work fits together.
 
-IntegrateWise keeps truth, context, decisions, and action connected — so people spend less time reconstructing what happened and more time moving work forward.
+SpineWorkspace keeps truth, context, decisions, and action connected — so people spend less time reconstructing what happened and more time moving work forward.
 
 Nothing is forgotten.
 Context follows the work.
@@ -3666,8 +3666,8 @@ Canonical decision: One tenant owns one Spine. Departments do not own separate d
 All Departments + Customer Zero — Spine Schema v1
 
 Status: Canonical design baseline
-Tenant: tnt_integratewise_customer_zero
-Primary workspace: wsp_integratewise_ops
+Tenant: tnt_spineworkspace_customer_zero
+Primary workspace: wsp_spineworkspace_ops
 Purpose: Define the shared tenant schema, twelve departmental extensions, projection contracts, and believable Customer Zero seed data used by Work-Bench, Twin, Triage, MCP tools, and marketplace surfaces.
 
 1. Governing Rules
@@ -3917,7 +3917,7 @@ Customer Zero is not a separate schema. It is the first fully populated tenant u
 7.1 Tenant and Workspaces
 
 tenant:
-id: tnt_integratewise_customer_zero
+id: tnt_spineworkspace_customer_zero
 name: IntegrateWise LLP
 industry: b2b_saas_continuity_platform
 schema_version: tenant-spine-v1
@@ -3974,7 +3974,7 @@ Each connection seeds connector capabilities, sync policy, health, cursors, sour
 - Products: IW Spine Network, Connector Marketplace, Work-Bench, Continuity Bridge/Fabric.
 - Projects: Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
 - Customers/Prospects: Customer Zero plus realistic SaaS accounts and current founder-led opportunities.
-- Repositories: integratewise-live, work-bench, AI workspace and marketplace packages.
+- Repositories: spineworkspace-live, work-bench, AI workspace and marketplace packages.
 - Connectors: the existing connector catalogue, with production/beta/preview/internal release states.
 - Documents: canonical architecture, marketplace package, onboarding specifications, deployment runbooks, security policies.
 - Decisions: Cloud/service provider choices, connector ownership doctrine, one-Spine projection rule, Twin/Triage boundaries.
@@ -4049,7 +4049,7 @@ Required replacement seams:
 
 10. Implementation Sequence
 
-1. Convert this document into portable SQL migrations and typed contracts in integratewise-live.
+1. Convert this document into portable SQL migrations and typed contracts in spineworkspace-live.
 1. Add deterministic Customer Zero seed fixtures.
 1. Implement projection queries for Home, My Work, Communications, twelve departments, Platform, and Administration.
 1. Wire Work-Bench to those contracts.
@@ -4067,17 +4067,17 @@ The schema is operationally complete when:
 - Every high-risk write passes Governance and appears on the audit/timeline history.
 - Work-Bench can switch departments without changing tenant truth or reconnecting infrastructure.SUPERSEDED — 2026-07-28SUPPORTING REFERENCE — reconciled 2026-07-28
 
-This v2.0 reference may support architecture and implementation mapping, but the [IntegrateWise Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/IntegrateWise-Book-of-Record_suU3jT9P) is the governing canon.
+This v2.0 reference may support architecture and implementation mapping, but the [SpineWorkspace Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/SpineWorkspace-Book-of-Record_suU3jT9P) is the governing canon.
 
 Apply the current repository split, Cloudflare/Descope/D1 decisions, environment partitions, Marketplace connection-reuse model, public Spine MCP versus internal Customer Zero MCP Pool boundary, and closed-loop reconciliation rule. Any claims of implementation, deployment, health or production readiness remain unverified until linked runtime evidence is present.
 
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the SpineWorkspace Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
-1. What IntegrateWise Is
+1. What SpineWorkspace Is
 
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+Historical positioning (superseded): SpineWorkspace was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
 
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. SpineWorkspace exists so no one has to be the Human API again.
 
 The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
 
@@ -4105,13 +4105,13 @@ Historical, unverified platform snapshot as of Jul 21 2026:
 - Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
 - Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the SpineWorkspace Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
-1. What IntegrateWise Is
+1. What SpineWorkspace Is
 
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+Historical positioning (superseded): SpineWorkspace was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
 
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. SpineWorkspace exists so no one has to be the Human API again.
 
 The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
 
@@ -4143,7 +4143,7 @@ Historical, unverified platform snapshot as of Jul 21 2026:
 
 The OS Analogy
 
-IntegrateWise is to the Workbench exactly what a kernel is to the desktop. Two distinct layers. Different consumers. Different evolution rates. The Platform never has client-side rendering semantics. The Workbench never implements Platform logic.
+SpineWorkspace is to the Workbench exactly what a kernel is to the desktop. Two distinct layers. Different consumers. Different evolution rates. The Platform never has client-side rendering semantics. The Workbench never implements Platform logic.
 
 The One Rule (Architectural Contract)
 
@@ -4151,7 +4151,7 @@ No surface reads directly from a database. Every read goes through the Projectio
 
 The Four Flows
 
-Every piece of data entering or leaving IntegrateWise travels through exactly one of four flows:
+Every piece of data entering or leaving SpineWorkspace travels through exactly one of four flows:
 
 Flow A — Structured Data (Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
@@ -4191,7 +4191,7 @@ Each service owns canonical state and exposes it only through contracts. No prod
 
 Identity · Tenant · Integration · Discovery · Marketplace · Schema · Pipeline · Spine · Knowledge · Memory · Entity · Intelligence · Twin · Governance · Capability · Automation · Signal · Projection · Search · Analytics · Notification · API
 
-IntegrateWise — End-to-End Architecture
+SpineWorkspace — End-to-End Architecture
 
 Status: CANONICAL · Version: 5.0 · Last Updated: 2026-08-06
 
@@ -4199,7 +4199,7 @@ Status: CANONICAL · Version: 5.0 · Last Updated: 2026-08-06
 
 1. Executive Summary
 
-IntegrateWise is a governed Workbench where the user and AI work together in one screen while the connected ecosystem runs underneath. The architecture strictly separates how a customer enters, where the user works, and the platform engine that coordinates tools, data, agents, memory, and execution.
+SpineWorkspace is a governed Workbench where the user and AI work together in one screen while the connected ecosystem runs underneath. The architecture strictly separates how a customer enters, where the user works, and the platform engine that coordinates tools, data, agents, memory, and execution.
 
 The Golden Rule:
 
@@ -4415,7 +4415,7 @@ The three-layer model maps to the three repos:
 
 Column 1 Column 2
 Conceptual Layer Repo Equivalent
-Package one-access + @integratewise/\* packages — entry contracts, host bridge, public tool declarations
+Package one-access + @spineworkspace/\* packages — entry contracts, host bridge, public tool declarations
 Product apps/product (formerly apps/web) — frontend workbench
 Platform apps/platform — backend runtime
 
@@ -4424,7 +4424,7 @@ The two Flows are explicitly defined:
 - Activation Flow (Zero to Value): Entry Package → One Auth → Workspace + Consent → Discovery → Business Context → Spine Hydration → Product Workbench → Twin / Work / Action Flows.
 - Work Flow (Governed Execution): Workbench intent → Business Context → Spine + Memory → ADK capability resolution → Orchestrator → Governance approval → Hermes execution → Connected application → Reconciliation → Spine update → Memory promotion → Workbench refresh.
 
-The Connector Projection model is confirmed. Connectors are projections of the host environment’s connection state, not maintained in IntegrateWise’s own registry. The Package declares the host bridge and public tool declarations; the Platform’s One Auth resolves the actual connections.
+The Connector Projection model is confirmed. Connectors are projections of the host environment’s connection state, not maintained in SpineWorkspace’s own registry. The Package declares the host bridge and public tool declarations; the Platform’s One Auth resolves the actual connections.
 
 ---
 
@@ -4772,7 +4772,7 @@ Platform-provided templates (system manifests):
 - Finance Manager — role: finance_manager, department: finance — entities: accounts (ARR, ACV, billing fields), account_initiatives (ROI fields), value_streams (business value)
 - Engineering — role: sa, department: engineering — entities: API_portfolio, platform_health_metrics, account_risks (technical_debt category), account_initiatives
 - Executive — role: exec, department: all — entities: accounts (portfolio level), account_health_logs (trend), account_signals (critical only), account_success_plans
-- Customer Zero — role: admin, department: all — all entities, all fields, no filter — IntegrateWise running on IntegrateWise
+- Customer Zero — role: admin, department: all — all entities, all fields, no filter — SpineWorkspace running on SpineWorkspace
 
 Tenant-customized templates:
 Any tenant can fork a system manifest and customize it — add views, change KPI definitions, adjust signal subscriptions, add connector-specific columns. Customized manifests are stored with is_system = false and tenant_id scoped.
@@ -4819,13 +4819,13 @@ The Projection
 Role × Department × Industry → Projection Manifest → entity_types + kpi_definitions + available_views + signal_subscriptions + capability_ids → shaped workbench for this user
 
 The Invariant
-The core Spine schema never changes per user. tenant_id, entity_spine_id, spine_created_at, spine_updated_at, source_system, approval_id, approved_by, origin, confidence, source_links — these are on every entity, for every user, in every projection. Always.IntegrateWise — Final Canonical Model
+The core Spine schema never changes per user. tenant_id, entity_spine_id, spine_created_at, spine_updated_at, source_system, approval_id, approved_by, origin, confidence, source_links — these are on every entity, for every user, in every projection. Always.SpineWorkspace — Final Canonical Model
 
 Status: Canonical architecture summary · Updated: 2026-08-06
 
 Governing product model
 
-IntegrateWise is a single Workbench where the human and AI work together within clear boundaries. The user does not manage multiple connections, switch between tools, search for scattered context, or repeatedly probe AI. The Workbench is the visible product; the ecosystem underneath does the coordination.
+SpineWorkspace is a single Workbench where the human and AI work together within clear boundaries. The user does not manage multiple connections, switch between tools, search for scattered context, or repeatedly probe AI. The Workbench is the visible product; the ecosystem underneath does the coordination.
 
 Layer model
 
@@ -5035,15 +5035,15 @@ Approval Center (Queue)
 
 - Backend: governance_records JOIN account_tasks (type = approval) JOIN source_links (supporting docs)
 - Write path: Approve → PATCH governance_records.status + PATCH account_tasks.status → Hermes executes approved action
-- Twin trigger: Click approval item → Projection Platform fetches full approval context + policy check + similar past decisions (Org Memory) → Twin opensThis v1.0 platform document is retained for historical lineage only and must not guide current implementation. It is superseded by the IntegrateWise Book of Record v1.1 and the Customer Zero Operating Canvas contract.
+- Twin trigger: Click approval item → Projection Platform fetches full approval context + policy check + similar past decisions (Org Memory) → Twin opensThis v1.0 platform document is retained for historical lineage only and must not guide current implementation. It is superseded by the SpineWorkspace Book of Record v1.1 and the Customer Zero Operating Canvas contract.
 
 In particular, current canon separates Platform and Frontend repositories, uses Cloudflare-first infrastructure with D1 as the V0 tenant Spine, uses Descope for V0 identity, and supersedes conflicting Clerk and product-plane Neon/Postgres statements.
 
-Historical assertion superseded on 2026-07-28. This page is retained only for lineage; the IntegrateWise Book of Record v1.1 and its accepted decisions govern all conflicts. Current implementation sequence and release gates live in Book of Record pages 07.1 and 08.
+Historical assertion superseded on 2026-07-28. This page is retained only for lineage; the SpineWorkspace Book of Record v1.1 and its accepted decisions govern all conflicts. Current implementation sequence and release gates live in Book of Record pages 07.1 and 08.
 
-Part 1 — What IntegrateWise Is
+Part 1 — What SpineWorkspace Is
 
-IntegrateWise is the Operational Capability Platform for the AI Era.
+SpineWorkspace is the Operational Capability Platform for the AI Era.
 
 It is not an integration tool. It is not a dashboard. It is not a chatbot wrapper. It is the foundational layer that unifies every tool, process, team, and AI model a business uses — into a single governed fabric where work gets done seamlessly, securely, and at scale.
 
@@ -5067,7 +5067,7 @@ This is the architectural contract. Break it and the entire model collapses — 
 
 The Four Flows
 
-All data entering and leaving IntegrateWise travels through exactly one of four flows. Every connector, every tool, every AI model, every user action belongs to one of these flows.
+All data entering and leaving SpineWorkspace travels through exactly one of four flows. Every connector, every tool, every AI model, every user action belongs to one of these flows.
 
 Flow A — Structured Data (User Workbench — Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
@@ -5190,7 +5190,7 @@ The Core Principle
 
 The schema never changes based on role, department, or industry. Only the projection changes.
 
-This is the most important thing to understand about IntegrateWise’s data model. There is one Spine. Every tenant shares the same table structure. What varies is:
+This is the most important thing to understand about SpineWorkspace’s data model. There is one Spine. Every tenant shares the same table structure. What varies is:
 
 - Which tables are read for a given role
 - Which columns surface in the workbench
@@ -5290,11 +5290,11 @@ Communications — Channel surface. Flow B data with Spine entity links attached
 Workspaces — Domain surface. Role × Department × Industry determines what renders.
 
 - 12 departmental views: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support
-- Customer Zero is the top view — IntegrateWise running on IntegrateWise
+- Customer Zero is the top view — SpineWorkspace running on SpineWorkspace
 - Each workspace has View 1…View N — filters + layouts + column configs over the same Spine entities
 - Selecting a workspace changes the projection, not the shell
 
-Platform — Operational layer of IntegrateWise itself.
+Platform — Operational layer of SpineWorkspace itself.
 
 - Integration Manager, Connector Marketplace, Activation Hub, Capability Manager, MCP Pool, AI Models, Knowledge, Memory, Automation, Pipelines, Governance, Observability
 
@@ -5394,7 +5394,7 @@ What the Capability Fabric Actually Is
 
 The Capability Fabric is the runtime layer that makes capabilities composable. Any connector, module, API, or agent can be plugged in and the rest of the system adapts automatically — schema changes, signals arm, views rebuild, the Twin learns. Nothing is hardcoded. Everything is registered.
 
-This is the architectural differentiator. Every other integration platform connects tools to each other. IntegrateWise connects tools to a shared operational truth — the Spine — and then makes that truth accessible to every surface, every agent, and every user through a single governed interface.
+This is the architectural differentiator. Every other integration platform connects tools to each other. SpineWorkspace connects tools to a shared operational truth — the Spine — and then makes that truth accessible to every surface, every agent, and every user through a single governed interface.
 
 The Spine Network — The Core Insight
 
@@ -5416,7 +5416,7 @@ The Spine is the center. Every connector authenticates once to the Spine. The Sp
 - Claude’s 10 apps connect to the Spine → Claude can access all 10 through one interface
 - ChatGPT’s 5 apps connect to the Spine → ChatGPT can access all 5 through one interface
 - Both Claude and ChatGPT connect to the Spine → all 15 apps are now accessible to both, without any re-authentication
-- An IntegrateWise agent can query Claude, Claude can respond to a ChatGPT query — all routed through the Spine
+- An SpineWorkspace agent can query Claude, Claude can respond to a ChatGPT query — all routed through the Spine
 - Connections grow as O(n) — every new tool connects once to the Spine, instantly accessible to everything already connected
 
 The Spine Network is not a hub-and-spoke integration. It is a shared operational memory that every connected system reads from and writes to through the same governed interface. The Spine does not pass messages between tools. It holds the canonical truth that all tools share.
@@ -5444,7 +5444,7 @@ The Spine Network enables agent-to-agent communication through the shared operat
 
 How it works:
 
-1. Agent A (an IntegrateWise platform agent) needs to answer a question about an account
+1. Agent A (an SpineWorkspace platform agent) needs to answer a question about an account
 2. The answer requires data from a system that Agent A is not directly connected to — but Agent B (Claude, ChatGPT, or another MCP-connected agent) is
 3. Agent A queries the Spine — the Spine already has the data because Agent B’s connector wrote it to the Spine on the last sync
 4. Agent A gets the answer without ever talking to Agent B directly
@@ -5461,7 +5461,7 @@ The key principle: Agents do not own data. The Spine owns data. Agents read from
 
 The MCP Pool — How It Fits
 
-MCP was designed for tool calling — giving AI models access to external tools through a standardized protocol. IntegrateWise uses MCP for something deeper: meaningful context analysis over a shared operational truth.
+MCP was designed for tool calling — giving AI models access to external tools through a standardized protocol. SpineWorkspace uses MCP for something deeper: meaningful context analysis over a shared operational truth.
 
 What this means in practice:
 
@@ -5520,7 +5520,7 @@ Putting the Capability Fabric and Spine Network together, the following become p
    Because all data flows through the Spine, the Twin has access to the complete operational truth of the business — not just what was explicitly shared in a chat. When the Twin activates on a task, it reads the account’s health history, the linked signals, the relevant call transcripts, the contract clauses, the NPS verbatim — all from the Spine, all without the user providing any context.
 
 4. Agents That Collaborate Without Friction
-   Because the Spine is the shared state, agents do not need direct connections to each other. An IntegrateWise agent can use data that a Claude agent wrote to the Spine. A ChatGPT agent can use data that an IntegrateWise agent wrote. The Spine is the collaboration layer.
+   Because the Spine is the shared state, agents do not need direct connections to each other. An SpineWorkspace agent can use data that a Claude agent wrote to the Spine. A ChatGPT agent can use data that an SpineWorkspace agent wrote. The Spine is the collaboration layer.
 
 5. Governance That Scales
    Every capability addition is governed by the same 8 rules. Every AI write requires HITL. Every schema change is versioned and reversible. As the number of connectors grows, the governance model does not get more complex — it stays constant. The Fabric is extensible without becoming ungovernable.
@@ -5575,13 +5575,13 @@ Part 8 — The Capability Fabric
 
 What It Is
 
-The Capability Fabric is what makes IntegrateWise a platform rather than an integration tool. It is the connective tissue between connectors, the Spine, the workbench, and the Twin.
+The Capability Fabric is what makes SpineWorkspace a platform rather than an integration tool. It is the connective tissue between connectors, the Spine, the workbench, and the Twin.
 
 The Core Problem It Solves
 
 Claude is connected to 10 applications. ChatGPT is connected to 5. Every time one wants access to the other’s connections, the user re-authenticates. Connections multiply. Context fragments. The user becomes the integration layer.
 
-What the Fabric does: The Spine is the center. Every connector authenticates once to the Spine. Claude’s 10 apps and ChatGPT’s 5 apps both connect to the Spine — so 15 apps become accessible to both, without re-auth. Any agent can communicate with any other agent through the Spine. An IntegrateWise agent can query Claude, and Claude can respond to a ChatGPT query — all routed through the Spine’s capability network.
+What the Fabric does: The Spine is the center. Every connector authenticates once to the Spine. Claude’s 10 apps and ChatGPT’s 5 apps both connect to the Spine — so 15 apps become accessible to both, without re-auth. Any agent can communicate with any other agent through the Spine. An SpineWorkspace agent can query Claude, and Claude can respond to a ChatGPT query — all routed through the Spine’s capability network.
 
 The 5 Fabric Layers
 
@@ -5602,7 +5602,7 @@ The 5 Fabric Layers
 
 MCP Integration
 
-MCP was built for tool calling. IntegrateWise uses it for something deeper — meaningful context analysis.
+MCP was built for tool calling. SpineWorkspace uses it for something deeper — meaningful context analysis.
 
 Whatever comes via MCP enters the Spine through the Normalization Engine. The Normalization Engine strips tool-specific formatting and maps fields to the canonical Spine schema. Once in the Spine, MCP data is indistinguishable from any other source — it carries the same tenant_id, entity_spine_id, source_system, and spine_created_at as everything else.
 
@@ -5637,7 +5637,7 @@ Part 10 — The Onboarding Flow
 The user never configures a schema. The schema configures itself based on what the user connects.
 
 Step 1 — Entry Point
-User discovers IntegrateWise via MCP marketplace, product website, or partner referral. Clicks install / Start Free / Book a Demo.
+User discovers SpineWorkspace via MCP marketplace, product website, or partner referral. Clicks install / Start Free / Book a Demo.
 
 Step 2 — Identity
 Stack Auth: Google / GitHub / Email. If tenant exists → direct connect. If new → tenant created, user created, identity established, connectivity established. Same flow HubSpot follows.
@@ -5825,7 +5825,7 @@ Step 3 — Mapping
 
 Step 4 — Release
 
-- Customer Zero goes live (IntegrateWise running on IntegrateWise)
+- Customer Zero goes live (SpineWorkspace running on SpineWorkspace)
 - First external tenant onboarded
 - MCP connectors published to MCP marketplace
 - Connector Marketplace live with first 10 connectors across 6 categories
@@ -5842,26 +5842,26 @@ Working Artifacts (Reference Only)
 
 These pages exist as working artifacts and snapshots. They are not superseded — they contain detail that supplements this document. But this document takes precedence on any conflict.
 
-- SUPERSEDED — IntegrateWise Mental Model — Architectural narrative
+- SUPERSEDED — SpineWorkspace Mental Model — Architectural narrative
 - Account Success — Spine Schema — Full 6-layer schema with Connector Algorithm and Evidence Chain
-- IntegrateWise Universal Tenant Spine Schema v1 — All department schemas
+- SpineWorkspace Universal Tenant Spine Schema v1 — All department schemas
 - SUPPORTING — Workbench IA & Spine Projection Map — Every sidebar section mapped to its Spine source
 - SUPPORTING — Account Intelligence Schema v1.0 — 14 tables, 233 fields, pages, templates, reconciliation checklist
 - All Departments + Customer Zero — Spine Schema v1 — Cross-department schema
 - Platform Architecture — Architecture reference
 - Evolution Trace — Sep 2025 to Jul 2026 — How we got hereSUPPORTING REFERENCE — reconciled 2026-07-28
 
-This v2.0 reference may support architecture and implementation mapping, but the [IntegrateWise Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/IntegrateWise-Book-of-Record_suU3jT9P) is the governing canon.
+This v2.0 reference may support architecture and implementation mapping, but the [SpineWorkspace Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/SpineWorkspace-Book-of-Record_suU3jT9P) is the governing canon.
 
 Apply the current repository split, Cloudflare/Descope/D1 decisions, environment partitions, Marketplace connection-reuse model, public Spine MCP versus internal Customer Zero MCP Pool boundary, and closed-loop reconciliation rule. Any claims of implementation, deployment, health or production readiness remain unverified until linked runtime evidence is present.
 
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the SpineWorkspace Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
-1. What IntegrateWise Is
+1. What SpineWorkspace Is
 
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+Historical positioning (superseded): SpineWorkspace was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
 
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. SpineWorkspace exists so no one has to be the Human API again.
 
 The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
 
@@ -5889,13 +5889,13 @@ Historical, unverified platform snapshot as of Jul 21 2026:
 - Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
 - Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the SpineWorkspace Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
-1. What IntegrateWise Is
+1. What SpineWorkspace Is
 
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+Historical positioning (superseded): SpineWorkspace was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
 
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. SpineWorkspace exists so no one has to be the Human API again.
 
 The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
 
@@ -5927,7 +5927,7 @@ Historical, unverified platform snapshot as of Jul 21 2026:
 
 The OS Analogy
 
-IntegrateWise is to the Workbench exactly what a kernel is to the desktop. Two distinct layers. Different consumers. Different evolution rates. The Platform never has client-side rendering semantics. The Workbench never implements Platform logic.
+SpineWorkspace is to the Workbench exactly what a kernel is to the desktop. Two distinct layers. Different consumers. Different evolution rates. The Platform never has client-side rendering semantics. The Workbench never implements Platform logic.
 
 The One Rule (Architectural Contract)
 
@@ -5935,7 +5935,7 @@ No surface reads directly from a database. Every read goes through the Projectio
 
 The Four Flows
 
-Every piece of data entering or leaving IntegrateWise travels through exactly one of four flows:
+Every piece of data entering or leaving SpineWorkspace travels through exactly one of four flows:
 
 Flow A — Structured Data (Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
@@ -5985,11 +5985,11 @@ Your material resolves into the following governing product model. It preserves 
 
 **Document Title: **
 
-# IntegrateWise — Canonical Product Model
+# SpineWorkspace — Canonical Product Model
 
 ## Category
 
-**IntegrateWise is a self-organizing operational Workbench.**
+**SpineWorkspace is a self-organizing operational Workbench.**
 
 It gives every user one place to understand, decide, communicate, and complete their work while their Twin, AI coworkers, tools, agents, memory, knowledge, and connected applications coordinate continuously underneath.
 
@@ -6011,7 +6011,7 @@ The user focuses on the work:
 - What is blocked?
 - What has actually been completed?
 
-IntegrateWise handles the surrounding complexity.
+SpineWorkspace handles the surrounding complexity.
 
 ## Product Promise
 
@@ -6676,7 +6676,7 @@ Connection sprawl
 ```
 
 ```text
-IntegrateWise model
+SpineWorkspace model
 
 Users · Hosts · Agents · Applications
                  │
@@ -6856,7 +6856,7 @@ Users should feel that they are working—not configuring an integration platfor
 
 ## External one-line positioning
 
-> **IntegrateWise is the self-organizing Workbench where humans and AI work together while the entire connected business ecosystem operates underneath.**
+> **SpineWorkspace is the self-organizing Workbench where humans and AI work together while the entire connected business ecosystem operates underneath.**
 
 ## Product promise
 
@@ -6868,7 +6868,7 @@ Users should feel that they are working—not configuring an integration platfor
 
 ## User outcome
 
-> **The user focuses on the job. IntegrateWise organizes the context, coordinates the ecosystem, and keeps the work moving.**
+> **The user focuses on the job. SpineWorkspace organizes the context, coordinates the ecosystem, and keeps the work moving.**
 
 One technical contradiction still requires an explicit freeze: some retained material defines **Neon/Postgres as canonical truth with D1 as cache**, while older Book-of-Record language defines **D1 as the V0 tenant Spine**. The August 6 v5.0 model supports the first interpretation: canonical relational truth behind the Platform contract, with D1 used for bounded state and projections.
 
@@ -6884,14 +6884,14 @@ One Auth + Connector Market Place (projections of host connector) + Plugin marke
 
 # chatgpt response
 
-Your list defines a **larger deployable Product Package**, not merely a marketplace manifest. To avoid ambiguity, IntegrateWise should distinguish the **Entry Package** from the **Runtime Package**.
+Your list defines a **larger deployable Product Package**, not merely a marketplace manifest. To avoid ambiguity, SpineWorkspace should distinguish the **Entry Package** from the **Runtime Package**.
 
 **Document Title: **
 
-# IntegrateWise — Entry, Marketplace and Runtime Package Model
+# SpineWorkspace — Entry, Marketplace and Runtime Package Model
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 │
 ├── 1. ECOSYSTEM ENTRY
 │
@@ -6901,7 +6901,7 @@ INTEGRATEWISE
 │
 ├── 4. PRODUCT — THE WORKBENCH
 │
-└── 5. INTEGRATEWISE RUNTIME PACKAGE
+└── 5. SPINEWORKSPACE RUNTIME PACKAGE
 ```
 
 # 1. Ecosystem Entry
@@ -6937,7 +6937,7 @@ One Auth is the primary entry for:
 - managed and custom connections,
 - and Workbench access.
 
-A user does not need MCP to use IntegrateWise.
+A user does not need MCP to use SpineWorkspace.
 
 ## MCP Auth
 
@@ -6994,7 +6994,7 @@ CONNECTOR MARKETPLACE PROJECTION
 It shows:
 
 - connectors already available through the host,
-- tenant-owned IntegrateWise connections,
+- tenant-owned SpineWorkspace connections,
 - managed connectors,
 - custom connectors,
 - API wrappers,
@@ -7031,7 +7031,7 @@ The Plugin Marketplace distributes packages into supported host environments.
 
 A plugin may provide:
 
-- an embedded IntegrateWise entry,
+- an embedded SpineWorkspace entry,
 - Workbench access,
 - host-context handoff,
 - public capabilities,
@@ -7054,7 +7054,7 @@ Enterprise Portal Plugin
 
 The MCP Marketplace distributes MCP-facing access to:
 
-- IntegrateWise semantic tools,
+- SpineWorkspace semantic tools,
 - connector-backed MCP capabilities,
 - MCP servers,
 - resources,
@@ -7149,7 +7149,7 @@ The goal is:
                                │
                                │ intent and projections
                                ▼
-                    IntegrateWise Runtime Package
+                    SpineWorkspace Runtime Package
 ```
 
 The Workbench is the Product.
@@ -7158,13 +7158,13 @@ Everything listed below operates underneath it.
 
 ---
 
-# 5. IntegrateWise Runtime Package
+# 5. SpineWorkspace Runtime Package
 
-The IntegrateWise Runtime Package is the complete governed runtime required to power the Workbench inside a tenant, host, workspace or distribution channel.
+The SpineWorkspace Runtime Package is the complete governed runtime required to power the Workbench inside a tenant, host, workspace or distribution channel.
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE RUNTIME PACKAGE                        │
+│                    SPINEWORKSPACE RUNTIME PACKAGE                        │
 │                                                                         │
 │  Context + Intelligence + Capabilities + Continuity + Connectivity     │
 │  + Execution + Storage + AI Infrastructure + Security                  │
@@ -7174,7 +7174,7 @@ The IntegrateWise Runtime Package is the complete governed runtime required to p
 ## Runtime Package Composition
 
 ```text
-INTEGRATEWISE RUNTIME PACKAGE
+SPINEWORKSPACE RUNTIME PACKAGE
 │
 ├── A. Context and Discovery
 │   ├── Business Context
@@ -7759,7 +7759,7 @@ USERS · HOSTS · AGENTS · MCP CLIENTS
                            │
                            ▼
 ┌───────────────────────────────────────────────────────┐
-│             INTEGRATEWISE RUNTIME PACKAGE             │
+│             SPINEWORKSPACE RUNTIME PACKAGE             │
 │                                                       │
 │ Business Context · Discovery Engine · ADK             │
 │ Cognitive Capabilities · Tool Capabilities            │
@@ -7796,9 +7796,9 @@ ONE AUTH
 + MCP MARKETPLACE
 + ONBOARDING
 + WORKBENCH
-+ INTEGRATEWISE RUNTIME PACKAGE
++ SPINEWORKSPACE RUNTIME PACKAGE
 + CLOUDFLARE RUNTIME FABRIC
-= INTEGRATEWISE ECOSYSTEM
+= SPINEWORKSPACE ECOSYSTEM
 ```
 
 # Boundary Rule
@@ -7828,7 +7828,7 @@ remain underneath as providers, sources and execution targets.
 
 # Core Product Statement
 
-> **IntegrateWise gives the user one Workbench while One Auth, marketplaces, connectors, MCP, the Spine Network, agents, memory, intelligence, capabilities, orchestration, continuity and the Cloudflare runtime operate invisibly underneath.**
+> **SpineWorkspace gives the user one Workbench while One Auth, marketplaces, connectors, MCP, the Spine Network, agents, memory, intelligence, capabilities, orchestration, continuity and the Cloudflare runtime operate invisibly underneath.**
 
 The most important taxonomy correction is:
 
@@ -7863,7 +7863,7 @@ I’ve also **explicitly frozen the Neon vs D1 contradiction** so the implementa
 
 ---
 
-# IntegrateWise — End-to-End Technical Spec
+# SpineWorkspace — End-to-End Technical Spec
 
 **Status:** Canonical implementation spec  
 **Date:** 2026-08-06  
@@ -7875,7 +7875,7 @@ I’ve also **explicitly frozen the Neon vs D1 contradiction** so the implementa
 
 ## 1.1 Category
 
-**IntegrateWise is a self-organizing operational Workbench.**
+**SpineWorkspace is a self-organizing operational Workbench.**
 
 It is the single human operating surface where users work, while the platform underneath continuously coordinates identity, connectors, context, memory, capabilities, agents, governance, execution, and reconciliation.
 
@@ -8348,10 +8348,10 @@ Connectors may be **native**, **wrapped**, or **host-projected**.
 
 ```text
 native connector
-  IntegrateWise owns the connector implementation
+  SpineWorkspace owns the connector implementation
 
 wrapped connector
-  IntegrateWise uses provider API wrappers under platform control
+  SpineWorkspace uses provider API wrappers under platform control
 
 host-projected connector
   connector availability is projected from a connected host environment
@@ -8395,7 +8395,7 @@ Plugin Marketplace is the **distribution layer** for packages, embedded surfaces
 It answers:
 
 ```text
-Where can IntegrateWise enter?
+Where can SpineWorkspace enter?
 How is it launched?
 What host bridge exists?
 What entry package is installed?
@@ -9281,7 +9281,7 @@ hostname / route hint
 
 ## 20.3 Host-projected connector availability
 
-If a host already provides connector context, IntegrateWise can project that into the tenant connector surface without duplicating ownership.
+If a host already provides connector context, SpineWorkspace can project that into the tenant connector surface without duplicating ownership.
 
 ---
 
@@ -9466,7 +9466,7 @@ The spec is operationally satisfied when all of the following are true:
 Use this as the governing summary:
 
 ```text
-IntegrateWise has two entry modes and one shared substrate.
+SpineWorkspace has two entry modes and one shared substrate.
 
 Human users enter through One Auth into the Workbench, where they work with
 projections, Twin assistance, approvals, evidence, and governed actions.
@@ -11508,7 +11508,7 @@ Recommended V0:
 
 ```text
 AI Search namespace:
-  integratewise-tenants
+  spineworkspace-tenants
 
 AI Search instance:
   tenant-{tenant_id}
@@ -11699,7 +11699,7 @@ Below is the consolidated final version, with the product doctrine, runtime boun
 
 **Document Title: **
 
-# IntegrateWise — Canonical Platform Specification
+# SpineWorkspace — Canonical Platform Specification
 
 **Status:** Implementation baseline  
 **Version:** 1.0  
@@ -11708,9 +11708,9 @@ Below is the consolidated final version, with the product doctrine, runtime boun
 
 ---
 
-# 1. What IntegrateWise Is
+# 1. What SpineWorkspace Is
 
-IntegrateWise is a **self-organizing operational Workbench**.
+SpineWorkspace is a **self-organizing operational Workbench**.
 
 It gives every user one place to understand, decide, communicate, approve, and complete their work while the connected ecosystem coordinates continuously underneath.
 
@@ -11745,7 +11745,7 @@ Verification before completion.
 
 # 2. Product Boundary Model
 
-IntegrateWise is divided into four explicit architectural boundaries.
+SpineWorkspace is divided into four explicit architectural boundaries.
 
 ## 2.1 Entry
 
@@ -11841,7 +11841,7 @@ The canonical flows are:
 
 # 3. Final Storage Authority Freeze
 
-IntegrateWise uses a dual-tier storage topology.
+SpineWorkspace uses a dual-tier storage topology.
 
 ```text
 Logical truth contract
@@ -11976,7 +11976,7 @@ Clients never provide an authoritative tenant runtime destination.
 
 # 4. Entry and Marketplace Model
 
-IntegrateWise has two entry modes and three marketplace surfaces.
+SpineWorkspace has two entry modes and three marketplace surfaces.
 
 ## 4.1 One Auth
 
@@ -12869,7 +12869,7 @@ Recommended V0 model:
 
 ```text
 AI Search namespace
-    integratewise-tenants
+    spineworkspace-tenants
 
 Tenant instance
     tenant-{tenant_id}
@@ -13334,7 +13334,7 @@ The baseline is operationally complete when:
 
 # 23. Final Canonical Statement
 
-> **IntegrateWise is the single operational Workbench where humans and AI work together while the connected business ecosystem operates underneath.**
+> **SpineWorkspace is the single operational Workbench where humans and AI work together while the connected business ecosystem operates underneath.**
 
 Human users enter through One Auth.
 
@@ -13374,7 +13374,7 @@ This version is ready to serve as the Book-of-Record architecture baseline. The 
 
 message time: 2026-08-06 12:53:34
 
-[@github](plugin://github@openai-curated-remote) [https://github.com/integratewise/integratewise-live/tree/main/apps/platform](https://github.com/integratewise/integratewise-live/tree/main/apps/platform)
+[@github](plugin://github@openai-curated-remote) [https://github.com/spineworkspace/spineworkspace-live/tree/main/apps/platform](https://github.com/spineworkspace/spineworkspace-live/tree/main/apps/platform)
 
 ---
 
@@ -13388,7 +13388,7 @@ The first finding is significant: `apps/platform` is currently a Next.js applica
 
 The correct classification is:
 
-> **`apps/platform` is the Platform Management Console frontend. It is not the IntegrateWise Platform runtime.**
+> **`apps/platform` is the Platform Management Console frontend. It is not the SpineWorkspace Platform runtime.**
 
 Its current package is a Next.js 16 application with UI-oriented workspace dependencies, including projection contracts and connectors. It does not represent the Cloudflare service kernel, per-tenant D1 runtime, orchestration services, or governed execution plane.
 
@@ -13900,16 +13900,16 @@ Get me one prompt so v0 does it all and maps the backend
 
 # chatgpt response
 
-Paste this into v0 with the `integratewise-live` repository attached.
+Paste this into v0 with the `spineworkspace-live` repository attached.
 
 **Document Title: **
 
-# IntegrateWise Platform — Complete v0 Implementation Prompt
+# SpineWorkspace Platform — Complete v0 Implementation Prompt
 
 You are working inside the existing repository:
 
 ```text
-integratewise/integratewise-live
+spineworkspace/spineworkspace-live
 ```
 
 Primary implementation scope:
@@ -13918,7 +13918,7 @@ Primary implementation scope:
 apps/platform
 ```
 
-Your task is to transform `apps/platform` from a fixture-driven admin shell into the production-ready **IntegrateWise Platform Management Console**, fully mapped to the existing backend services, Gateway contracts, projection APIs, governed command path, evidence system, and reconciliation runtime.
+Your task is to transform `apps/platform` from a fixture-driven admin shell into the production-ready **SpineWorkspace Platform Management Console**, fully mapped to the existing backend services, Gateway contracts, projection APIs, governed command path, evidence system, and reconciliation runtime.
 
 Do not create another disconnected dashboard. Build a coherent operational console where every surface corresponds to a real backend domain.
 
@@ -13926,7 +13926,7 @@ Do not create another disconnected dashboard. Build a coherent operational conso
 
 # 1. Product Definition
 
-IntegrateWise is a self-organizing operational Workbench and governed platform.
+SpineWorkspace is a self-organizing operational Workbench and governed platform.
 
 The architecture follows:
 
@@ -15586,7 +15586,7 @@ Do not create only page shells.
 
 Do not replace backend integration with placeholder success responses.
 
-Deliver a coherent Platform Management Console mapped to the real IntegrateWise backend architecture.
+Deliver a coherent Platform Management Console mapped to the real SpineWorkspace backend architecture.
 
 Use this as a single repo-level build prompt; it tells v0 to inspect existing contracts rather than inventing a second backend.
 
@@ -15911,11 +15911,11 @@ Send this correction to v0:
 
 **Document Title: **
 
-# Correct the IntegrateWise Deployment Configuration
+# Correct the SpineWorkspace Deployment Configuration
 
 Do not generate a `vercel.json` that deploys every directory under `services/`.
 
-The IntegrateWise deployment boundary is already frozen:
+The SpineWorkspace deployment boundary is already frozen:
 
 ```text
 Vercel
@@ -16023,13 +16023,13 @@ Create a configuration equivalent to:
 {
   "$schema": "https://openapi.vercel.sh/microfrontends.json",
   "applications": {
-    "integratewise-marketing": {
-      "packageName": "@integratewise/marketing",
+    "spineworkspace-marketing": {
+      "packageName": "@spineworkspace/marketing",
       "development": {
         "fallback": "https://spineworkspace.com"
       }
     },
-    "integratewise-workbench": {
+    "spineworkspace-workbench": {
       "packageName": "my-v0-project",
       "routing": [
         {
@@ -16038,8 +16038,8 @@ Create a configuration equivalent to:
         }
       ]
     },
-    "integratewise-platform": {
-      "packageName": "@integratewise/platform",
+    "spineworkspace-platform": {
+      "packageName": "@spineworkspace/platform",
       "routing": [
         {
           "group": "platform",
@@ -16047,8 +16047,8 @@ Create a configuration equivalent to:
         }
       ]
     },
-    "integratewise-one-access": {
-      "packageName": "@integratewise/one-access",
+    "spineworkspace-one-access": {
+      "packageName": "@spineworkspace/one-access",
       "routing": [
         {
           "group": "auth",
@@ -16073,7 +16073,7 @@ my-v0-project
 to:
 
 ```text
-@integratewise/workbench
+@spineworkspace/workbench
 ```
 
 Update workspace references safely if it is renamed.
@@ -16217,7 +16217,7 @@ Gateway and Platform services
   → Cloudflare Workers
 ```
 
-One naming issue should also be corrected: `apps/web` still identifies itself as `"my-v0-project"`, while the other apps use IntegrateWise package names.
+One naming issue should also be corrected: `apps/web` still identifies itself as `"my-v0-project"`, while the other apps use SpineWorkspace package names.
 
 ---
 
@@ -16302,7 +16302,7 @@ The manifest is committed and ready for Vercel deployment validation; it has **n
 
 message time: 2026-08-06 13:23:33
 
-[https://github.com/integratewise/integratewise-live/pull/120](https://github.com/integratewise/integratewise-live/pull/120) Merge this and then 121
+[https://github.com/spineworkspace/spineworkspace-live/pull/120](https://github.com/spineworkspace/spineworkspace-live/pull/120) Merge this and then 121
 
 ---
 
@@ -16570,7 +16570,7 @@ Confirmed again: the merge operation completed successfully.
 
 Final repository state:
 
-- ✅ `integratewise-live` PR #120 merged
+- ✅ `spineworkspace-live` PR #120 merged
   - Commit: `f517d03a57df2286b77dbd2de32d533aca32e8e6`
 
 - ✅ PR #121 deployment architecture changes are merged on `main`
@@ -16823,7 +16823,7 @@ Cloudflare makes go live faster or Netilfy or Vercel or so ?
 
 I’m comparing the three specifically for your current monorepo: multiple Next.js apps, Hono-style services, shared routing, and the need to get a live environment up quickly.
 
-## Best choice for IntegrateWise
+## Best choice for SpineWorkspace
 
 **Fastest real go-live: Vercel for the UI + Cloudflare for the existing backend services.**
 
@@ -16939,26 +16939,26 @@ The current delay is not caused by Cloudflare being intrinsically slower. It is 
 
 message time: 2026-08-06 15:01:27
 
-Update the [https://github.com/integratewise/integratewise-live](https://github.com/integratewise/integratewise-live) Repo readme
+Update the [https://github.com/spineworkspace/spineworkspace-live](https://github.com/spineworkspace/spineworkspace-live) Repo readme
 
 ---
 
 # chatgpt response
 
-I’ll update the `integratewise-live` README to match the current canonical architecture and go-live state.
+I’ll update the `spineworkspace-live` README to match the current canonical architecture and go-live state.
 
 The README should be changed from a generic repo description into a **platform engineering README** covering:
 
 ## New README structure
 
 ```md
-# IntegrateWise Platform
+# SpineWorkspace Platform
 
 Operational Continuity Platform — One Workbench, One Spine, Many Projections.
 
 ## Overview
 
-IntegrateWise connects business systems, AI agents, MCP tools, and workflows
+SpineWorkspace connects business systems, AI agents, MCP tools, and workflows
 into a governed operational intelligence layer.
 
 Core principles:
@@ -17196,7 +17196,7 @@ Create **separate README files per deployment/runtime boundary**.
 Recommended structure:
 
 ```text
-integratewise-live/
+spineworkspace-live/
 
 README.md
 │
@@ -17368,7 +17368,7 @@ Suggested file:
 docs/platform-map.md
 ```
 
-# IntegrateWise Platform Map
+# SpineWorkspace Platform Map
 
 ```text
                            USERS / HOSTS / AGENTS
@@ -17903,7 +17903,7 @@ Only Platform
 For **only the Platform**, keep the map focused on `apps/platform` and the backend services it directly consumes.
 
 ```md
-# IntegrateWise Platform — Frontend to Backend Map
+# SpineWorkspace Platform — Frontend to Backend Map
 
 ## Platform Application
 
@@ -18653,7 +18653,7 @@ Here is the **One Auth–only frontend-to-backend map**.
 
 **Document Title: **
 
-# IntegrateWise One Auth — Frontend to Backend Map
+# SpineWorkspace One Auth — Frontend to Backend Map
 
 ## One Auth Application
 
@@ -18661,7 +18661,7 @@ Here is the **One Auth–only frontend-to-backend map**.
 apps/one-access
 ```
 
-One Auth is the single identity entry point for the IntegrateWise ecosystem.
+One Auth is the single identity entry point for the SpineWorkspace ecosystem.
 
 It authenticates:
 
@@ -18688,7 +18688,7 @@ One tenant membership
         +
 One governed session
         =
-Access to projected IntegrateWise experiences
+Access to projected SpineWorkspace experiences
 ```
 
 One Auth owns identity establishment.
@@ -18825,7 +18825,7 @@ Examples of identity-provider responsibilities:
 
 The identity provider proves who the user is.
 
-IntegrateWise determines:
+SpineWorkspace determines:
 
 - which organization they belong to
 - which tenant they can access
@@ -18838,7 +18838,7 @@ Identity Provider
        │
        │ proves identity
        ▼
-IntegrateWise One Auth
+SpineWorkspace One Auth
        │
        │ resolves enterprise context
        ▼
@@ -19020,7 +19020,7 @@ They may display different projections, but they must not maintain independent i
 
 # Host-Controlled Authentication
 
-When IntegrateWise is opened from an approved host application:
+When SpineWorkspace is opened from an approved host application:
 
 ```text
 Host session
@@ -19032,18 +19032,18 @@ Host identity assertion
 One Auth validation
     │
     ▼
-IntegrateWise user mapping
+SpineWorkspace user mapping
     │
     ▼
 Tenant and organization mapping
     │
     ▼
-IntegrateWise session
+SpineWorkspace session
 ```
 
-The host may initiate authentication, but it does not become the owner of IntegrateWise tenant truth.
+The host may initiate authentication, but it does not become the owner of SpineWorkspace tenant truth.
 
-One Auth validates the host assertion and creates the governed IntegrateWise session.
+One Auth validates the host assertion and creates the governed SpineWorkspace session.
 
 ---
 
@@ -19084,7 +19084,7 @@ The integration service owns connector installation and credentials.
 
 # Connector Projection Rule
 
-Host-connected integrations may be projected inside IntegrateWise after identity and tenant mapping.
+Host-connected integrations may be projected inside SpineWorkspace after identity and tenant mapping.
 
 ```text
 Host connector
@@ -19093,7 +19093,7 @@ Host connector
 Host identity and tenant mapping
       │
       ▼
-IntegrateWise connector projection
+SpineWorkspace connector projection
       │
       ▼
 Tenant-governed activation
@@ -19431,7 +19431,7 @@ Connector marketplace purely as host projections
 
 Correct. The **Connector Marketplace is purely a projection of connectors available through the authenticated host ecosystem**.
 
-It is not an independent IntegrateWise-owned connector catalog.
+It is not an independent SpineWorkspace-owned connector catalog.
 
 **Document Title: **
 
@@ -19439,7 +19439,7 @@ It is not an independent IntegrateWise-owned connector catalog.
 
 ## Canonical Definition
 
-The IntegrateWise Connector Marketplace is a tenant-aware projection of connectors exposed by the authenticated host.
+The SpineWorkspace Connector Marketplace is a tenant-aware projection of connectors exposed by the authenticated host.
 
 ```text
 Host Connector Ecosystem
@@ -19462,7 +19462,7 @@ Connector Marketplace projection
 
 The marketplace does not create a parallel connector ecosystem.
 
-It projects the connectors already available through the host into the IntegrateWise experience.
+It projects the connectors already available through the host into the SpineWorkspace experience.
 
 ---
 
@@ -19473,7 +19473,7 @@ The host owns connector availability.
 
 The tenant owns connector activation.
 
-IntegrateWise owns the governed projection and operational use.
+SpineWorkspace owns the governed projection and operational use.
 ```
 
 ---
@@ -19485,7 +19485,7 @@ One Auth establishes the trusted relationship between:
 - the human user,
 - the host account,
 - the organization,
-- the IntegrateWise tenant,
+- the SpineWorkspace tenant,
 - and the host connector ecosystem.
 
 ```text
@@ -19493,7 +19493,7 @@ Host identity
     +
 Host organization
     +
-IntegrateWise tenant
+SpineWorkspace tenant
     =
 Connector projection context
 ```
@@ -19524,7 +19524,7 @@ The marketplace must clearly distinguish:
 ```text
 Available in Host
 Connected in Host
-Projected into IntegrateWise
+Projected into SpineWorkspace
 Activated for Tenant
 Hydrating
 Operational
@@ -19568,7 +19568,7 @@ Connector Marketplace UI
 
 ## Activation Flow
 
-Selecting a projected connector does not mean IntegrateWise creates a connector independently.
+Selecting a projected connector does not mean SpineWorkspace creates a connector independently.
 
 ```text
 User selects projected connector
@@ -19613,7 +19613,7 @@ Host connection checked
 - connection lifecycle;
 - raw connector installation state.
 
-### IntegrateWise tenant owns
+### SpineWorkspace tenant owns
 
 - activation decision;
 - tenant binding;
@@ -19624,7 +19624,7 @@ Host connection checked
 - synchronization state;
 - operational use.
 
-### IntegrateWise owns
+### SpineWorkspace owns
 
 - projection;
 - normalization;
@@ -19761,7 +19761,7 @@ Restricted by Policy
 Unavailable
 ```
 
-It should not imply that every catalog card represents an independently managed IntegrateWise connector.
+It should not imply that every catalog card represents an independently managed SpineWorkspace connector.
 
 ---
 
@@ -19776,7 +19776,7 @@ The Connector Marketplace projects that availability.
 
 The tenant governs activation.
 
-IntegrateWise operationalizes the connector through capabilities, hydration, the Spine, governance, and reconciliation.
+SpineWorkspace operationalizes the connector through capabilities, hydration, the Spine, governance, and reconciliation.
 ```
 
 ---
@@ -19791,15 +19791,15 @@ Package
 
 # chatgpt response
 
-The **Package** is the reusable IntegrateWise operational runtime embedded behind the host experience. The host supplies connectors and execution infrastructure; the Package turns them into governed business context, capabilities, projections, and outcomes.
+The **Package** is the reusable SpineWorkspace operational runtime embedded behind the host experience. The host supplies connectors and execution infrastructure; the Package turns them into governed business context, capabilities, projections, and outcomes.
 
 **Document Title: **
 
-# IntegrateWise Product Package
+# SpineWorkspace Product Package
 
 ## Canonical Definition
 
-The IntegrateWise Product Package is the reusable operational intelligence boundary deployed for a host, product, or tenant.
+The SpineWorkspace Product Package is the reusable operational intelligence boundary deployed for a host, product, or tenant.
 
 ```text
 Host Ecosystem
@@ -19814,7 +19814,7 @@ Host Ecosystem
 └── Provider execution
         │
         ▼
-IntegrateWise Product Package
+SpineWorkspace Product Package
         │
         ▼
 User Workbench Projection
@@ -19890,7 +19890,7 @@ It does not silently create canonical truth.
 
 # 2. Loader
 
-The Loader brings host data and metadata into the IntegrateWise ingress pipeline.
+The Loader brings host data and metadata into the SpineWorkspace ingress pipeline.
 
 ```text
 Host source
@@ -19912,7 +19912,7 @@ The Loader does not decide the canonical business meaning of the source data.
 
 # 3. Normalizer
 
-The Normalizer converts provider-specific structures into canonical IntegrateWise structures.
+The Normalizer converts provider-specific structures into canonical SpineWorkspace structures.
 
 ```text
 Provider-specific record
@@ -20458,7 +20458,7 @@ Product Package
         +
 User Workbench
         =
-IntegrateWise Product
+SpineWorkspace Product
 ```
 
 The Package is the operational runtime.

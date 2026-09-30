@@ -1,4 +1,4 @@
-# IntegrateWise Implementation Guide
+# SpineWorkspace Implementation Guide
 
 ## How to Set Up Each Step — Plain Language
 
@@ -10,7 +10,7 @@
 
 ### What This Step Does
 
-Plug in the apps you already use. IntegrateWise connects to them securely — you don't move any data, you just give permission to read (and optionally write).
+Plug in the apps you already use. SpineWorkspace connects to them securely — you don't move any data, you just give permission to read (and optionally write).
 
 ---
 
@@ -38,7 +38,7 @@ Plug in the apps you already use. IntegrateWise connects to them securely — yo
 2. Click **+ Add Connection**
 3. Select **Slack** from the list
 4. Click **Authorize**
-5. Slack will ask: "Allow IntegrateWise to access your workspace?"
+5. Slack will ask: "Allow SpineWorkspace to access your workspace?"
 6. Click **Allow**
 7. Done! Slack is now connected.
 
@@ -208,7 +208,7 @@ _Find this in Settings → Audit Log_
 
 ### What This Step Does
 
-After connecting tools and setting up teams, this step actually brings your data into IntegrateWise. Think of it as the "sync" that keeps everything up to date.
+After connecting tools and setting up teams, this step actually brings your data into SpineWorkspace. Think of it as the "sync" that keeps everything up to date.
 
 ---
 
@@ -227,7 +227,7 @@ After connecting tools and setting up teams, this step actually brings your data
 ### How Import Works
 
 ```
-Your Tool                IntegrateWise              Your Dashboard
+Your Tool                SpineWorkspace              Your Dashboard
 ─────────                ─────────────              ──────────────
 
  HubSpot  ───── API ─────▶  Import  ─────▶  Cleaned &  ─────▶  Ready
@@ -334,13 +334,13 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 
 ### Why This Matters
 
-**Before IntegrateWise:**
+**Before SpineWorkspace:**
 
 - Great idea in ChatGPT last week? Gone.
 - That perfect solution Claude gave you? Can't find it.
 - Brainstorm from 3 months ago? Lost forever.
 
-**After IntegrateWise:**
+**After SpineWorkspace:**
 
 - Everything searchable
 - Ideas connected across tools
@@ -365,7 +365,7 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 
 **Option 1: Browser Extension (Easiest)**
 
-1. Install the IntegrateWise browser extension
+1. Install the SpineWorkspace browser extension
 2. Log in with your account
 3. Go to ChatGPT, Claude, or Gemini
 4. Start chatting — conversations auto-save
@@ -610,7 +610,7 @@ All AI suggestions land here:
 
 ### What This Step Does
 
-Take any data from IntegrateWise and turn it into documents, reports, slides, emails, or plans — in one click.
+Take any data from SpineWorkspace and turn it into documents, reports, slides, emails, or plans — in one click.
 
 ---
 
@@ -947,14 +947,14 @@ Everything works on mobile:
 
 | Question              | Where to Go                 |
 | --------------------- | --------------------------- |
-| **General questions** | help.integratewise.com      |
-| **Technical issues**  | support@integratewise.com   |
-| **Feature requests**  | feedback.integratewise.com  |
-| **Community**         | community.integratewise.com |
+| **General questions** | help.spineworkspace.com      |
+| **Technical issues**  | support@spineworkspace.com   |
+| **Feature requests**  | feedback.spineworkspace.com  |
+| **Community**         | community.spineworkspace.com |
 
 ---
 
-**IntegrateWise**  
+**SpineWorkspace**  
 _Normalize Once. Render Anywhere._
 
 One workspace. All your tools. AI-powered.

@@ -1,6 +1,6 @@
-# IntegrateWise — Canonical Platform Architecture
+# SpineWorkspace — Canonical Platform Architecture
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** Canonical — Authoritative Platform Architecture
@@ -19,7 +19,7 @@
 
 > **Truth you own. AI you rent. Approval in between.**
 
-IntegrateWise is operational continuity infrastructure with governed intelligence. It connects the systems an organization already runs, converts their activity into canonical operational truth, composes role-aware Workbenches on top of that truth, and lets humans and their Tandem Twin operate together under explicit authority and approval. Every intent, evidence trail, outcome, and approval flows through a Continuity Pipeline that returns to the Adaptive Spine, so the next OODA loop begins with more context than the last.
+SpineWorkspace is operational continuity infrastructure with governed intelligence. It connects the systems an organization already runs, converts their activity into canonical operational truth, composes role-aware Workbenches on top of that truth, and lets humans and their Tandem Twin operate together under explicit authority and approval. Every intent, evidence trail, outcome, and approval flows through a Continuity Pipeline that returns to the Adaptive Spine, so the next OODA loop begins with more context than the last.
 
 The organization owns its operational truth in the Adaptive Spine. The Twin provides rented intelligence — reasoning, drafting, retrieval, and proposals — but never gets a direct Act button. Every consequential execution is gated by human approval and by Governance.
 
@@ -64,7 +64,7 @@ The fourth button is deliberately **Approve Twin's Action** — not Run Twin, no
 
 ## 1. Signup and Tenant Activation
 
-The IntegrateWise lifecycle begins when an organization creates a workspace. The platform establishes:
+The SpineWorkspace lifecycle begins when an organization creates a workspace. The platform establishes:
 
 - Organization
 - Tenant
@@ -99,7 +99,7 @@ Configuration Manager owns the compiled operating configuration of the tenant. I
 
 **Composition Policy** — Which fields, data, memories, and capabilities are relevant to each role and department.
 
-Configuration Manager produces the **Compiled Tenant Config**. The platform runtime is driven by configuration. Infrastructure remains provider-configurable behind stable IntegrateWise contracts. Configuration Manager does not connect systems or execute capabilities — it defines how the organization operates.
+Configuration Manager produces the **Compiled Tenant Config**. The platform runtime is driven by configuration. Infrastructure remains provider-configurable behind stable SpineWorkspace contracts. Configuration Manager does not connect systems or execute capabilities — it defines how the organization operates.
 
 ---
 
@@ -107,7 +107,7 @@ Configuration Manager produces the **Compiled Tenant Config**. The platform runt
 
 ### Connect the organization's operating ecosystem.
 
-IntegrateWise does not treat every connection as an API integration. Different systems expose different operating contracts. IntegrateWise preserves those differences through four distinct paths.
+SpineWorkspace does not treat every connection as an API integration. Different systems expose different operating contracts. SpineWorkspace preserves those differences through four distinct paths.
 
 | Path              | Purpose                                                  | Contract                        |
 | ----------------- | -------------------------------------------------------- | ------------------------------- |
@@ -130,7 +130,7 @@ Connects operational systems. Owns provider authentication, OAuth lifecycle, pro
 
 ### API Wrapper — Capability Abstraction Contract
 
-Converts an existing callable operation into an IntegrateWise capability. The source may be an API endpoint, an internal service, a serverless function, a workflow, a legacy operation, or a private enterprise service. The wrapper defines intent, inputs, outputs, authority, evidence requirements, execution mode, risk, and governance policy. API Wrapper creates **capabilities**.
+Converts an existing callable operation into an SpineWorkspace capability. The source may be an API endpoint, an internal service, a serverless function, a workflow, a legacy operation, or a private enterprise service. The wrapper defines intent, inputs, outputs, authority, evidence requirements, execution mode, risk, and governance policy. API Wrapper creates **capabilities**.
 
 ### The Four-Path Law
 
@@ -166,7 +166,7 @@ The workspace becomes useful immediately and deepens continuously.
 
 ### The Common Connected Surface
 
-IntegrateWise does not present each connected tool as an isolated integration. The platform creates a **Common Connected Surface** across every connected category:
+SpineWorkspace does not present each connected tool as an isolated integration. The platform creates a **Common Connected Surface** across every connected category:
 
 ```
 CRM · Support · Communication · Billing · Product · Projects
@@ -174,7 +174,7 @@ Finance · Engineering · Hiring · Legal · Marketing · Operations
 Files · AI systems · MCP tools · Internal services · Knowledge bases
 ```
 
-Each system retains its provider boundary. IntegrateWise creates a shared operational layer across them. The surface allows data and context from multiple tools to participate in the same operational work — without forcing the user to manually reconstruct relationships across systems.
+Each system retains its provider boundary. SpineWorkspace creates a shared operational layer across them. The surface allows data and context from multiple tools to participate in the same operational work — without forcing the user to manually reconstruct relationships across systems.
 
 ### Creamy Load — Build the Initial Connected State
 
@@ -205,7 +205,7 @@ PROMOTE       Promote approved operational state into the Adaptive Spine
 HYDRATE       Build Spine Cache, Entity 360, continuity bundles, Workbench surfaces
 ```
 
-**Creamy Load = Deep Initial Context Formation.** The goal is not to copy every connected database — the goal is to create enough normalized and related operational state for the organization to begin working from IntegrateWise.
+**Creamy Load = Deep Initial Context Formation.** The goal is not to copy every connected database — the goal is to create enough normalized and related operational state for the organization to begin working from SpineWorkspace.
 
 ### Delta Load — Continuously Absorb What Changed
 
@@ -242,7 +242,7 @@ REHYDRATE ACTIVE CONTEXT
 
 ### Spine Networking — The Network Effect
 
-IntegrateWise changes the integration topology. Without a continuity layer, organizations create point-to-point integration complexity — every new system increases integration proportional to N × M. IntegrateWise replaces that with a governed canonical context network:
+SpineWorkspace changes the integration topology. Without a continuity layer, organizations create point-to-point integration complexity — every new system increases integration proportional to N × M. SpineWorkspace replaces that with a governed canonical context network:
 
 ```
 POINT-TO-POINT
@@ -255,7 +255,7 @@ Tool C ↔ Tool D
         integration relationships
 
 
-INTEGRATEWISE
+SPINEWORKSPACE
 Tool A ─┐
 Tool B ─┤
 Tool C ─┼──► IW CONNECTED SURFACE / SPINE NETWORK
@@ -269,7 +269,7 @@ Tool E ─┘
 
 The Spine is not an ESB routing hub. It is the canonical context and continuity network.
 
-> **Tools connect once to IntegrateWise. Canonical entities and governed context become reusable across every authorized Workbench, Twin, agent, and capability.**
+> **Tools connect once to SpineWorkspace. Canonical entities and governed context become reusable across every authorized Workbench, Twin, agent, and capability.**
 
 The Spine network enables:
 
@@ -289,7 +289,7 @@ The Spine does not blindly replicate every field to every system. It understands
 | Spine Discipline     | Meaning                                                             |
 | -------------------- | ------------------------------------------------------------------- |
 | **Source Ownership** | Which system owns the authoritative source field                    |
-| **Canonical State**  | What operational truth IntegrateWise currently understands          |
+| **Canonical State**  | What operational truth SpineWorkspace currently understands          |
 | **Consumer Scope**   | Which Workbench / Twin / agent / capability / system may consume it |
 | **Write Authority**  | Which system or capability may change the state                     |
 | **Sync Policy**      | When a resulting mutation should return to a connected source       |
@@ -312,7 +312,7 @@ CONNECTED SYSTEMS + CREAMY LOAD + DELTA LOAD + ADAPTIVE SPINE
 
 ## 6. Normalized Data and Memory Pipeline
 
-Connected operational data enters the IntegrateWise pipeline:
+Connected operational data enters the SpineWorkspace pipeline:
 
 ```
 CONNECT → CAPTURE → PARSE → NORMALIZE → SYNTHESIZE → GOVERN → PROMOTE → HYDRATE
@@ -338,7 +338,7 @@ Changes reach canonical state through governed promotion.
 
 ## 8. The IW State Planes
 
-IntegrateWise separates state according to semantic ownership.
+SpineWorkspace separates state according to semantic ownership.
 
 | Plane                 | Ownership                                                                           |
 | --------------------- | ----------------------------------------------------------------------------------- |
@@ -496,7 +496,7 @@ The User Workbench is not a dashboard that shows data from other tools. The User
 
 **The user never leaves the Workbench to do work in another tool. The Workbench reaches into every connected system and executes on the user's behalf.**
 
-Every department works across a different combination of tools, data, memory, and workflows. IntegrateWise composes them into a role-aware User Workbench.
+Every department works across a different combination of tools, data, memory, and workflows. SpineWorkspace composes them into a role-aware User Workbench.
 
 ### Every Tool Category Is Represented
 
@@ -903,7 +903,7 @@ Every department works across a different combination of tools, data, memory, an
 
 ### Customer Zero — One User, Every Walk, Every Day
 
-The discipline started at home. Customer Zero is the IntegrateWise team itself running the company on the platform. A Customer Zero founder touches every category in a single day, with no team to delegate to.
+The discipline started at home. Customer Zero is the SpineWorkspace team itself running the company on the platform. A Customer Zero founder touches every category in a single day, with no team to delegate to.
 
 No functional teams. No department walls. Just one founder, one company, every walk of work, every day.
 
@@ -1143,7 +1143,7 @@ REPEAT           the connected surface continuously evolves
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                            INTEGRATEWISE                                    │
+│                            SPINEWORKSPACE                                    │
 │              OPERATIONAL CONTINUITY + GOVERNED INTELLIGENCE                 │
 └─────────────────────────────────────────────────────────────────────────────┘
 
@@ -1450,7 +1450,7 @@ Configuration Manager
 
 ---
 
-## INTEGRATEWISE
+## SPINEWORKSPACE
 
 One operational hub for every department.
 
@@ -1472,4 +1472,4 @@ Local work with policy-driven synchronization. Canonical truth that no model own
 
 ## Your Data. Your Twin. Your Model. Your Yes / No Matters.
 
-## IntegrateWise is Operational Continuity Infrastructure with Governed Intelligence.
+## SpineWorkspace is Operational Continuity Infrastructure with Governed Intelligence.

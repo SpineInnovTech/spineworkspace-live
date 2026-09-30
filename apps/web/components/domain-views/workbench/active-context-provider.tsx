@@ -12,7 +12,7 @@ export function ActiveContextProvider({ children }: { children: ReactNode }) {
 export function useActiveContext() {
   const publishContext = useCallback((context: ActiveContext) => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("integratewise:active-context", { detail: context }));
+      window.dispatchEvent(new CustomEvent("spineworkspace:active-context", { detail: context }));
     }
   }, []);
 

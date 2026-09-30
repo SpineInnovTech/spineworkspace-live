@@ -15,7 +15,7 @@ interface Bindings {
 
 const app = new Hono<{ Bindings: Bindings }>();
 
-app.get("/health", (c) => c.json({ ok: true, service: "integratewise-spine" }));
+app.get("/health", (c) => c.json({ ok: true, service: "spineworkspace-spine" }));
 
 // Connector Registry — serves catalog from D1 spine_connector_catalog
 app.get("/api/v1/spine/connector_registry", async (c) => {

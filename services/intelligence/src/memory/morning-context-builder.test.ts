@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { MorningContextBuilder } from "./morning-context-builder";
-import { MorningContextSchema } from "@integratewise/types";
+import { MorningContextSchema } from "@spineworkspace/types";
 
 describe("MorningContextBuilder", () => {
   it("should compile a fully populated MorningContext that satisfies the validation schema", async () => {

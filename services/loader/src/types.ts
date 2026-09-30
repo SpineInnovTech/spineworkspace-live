@@ -5,7 +5,7 @@
  * At runtime, `env` is the Connector worker's Env, which provides all bindings below.
  */
 
-import type { PipelineQueueMessage } from "@integratewise/types";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
 
 export interface Env {
   [key: string]: unknown;
@@ -47,7 +47,7 @@ export interface Env {
   NANGO_BASE_URL?: string;
 }
 
-/** @deprecated Use PipelineQueueMessage from @integratewise/types instead */
+/** @deprecated Use PipelineQueueMessage from @spineworkspace/types instead */
 export interface PipelineMessage {
   job_id: string;
   tenant_id: string;

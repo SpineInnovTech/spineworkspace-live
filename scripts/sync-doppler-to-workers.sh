@@ -17,7 +17,7 @@ set -e
 #   ./sync-doppler-to-workers.sh production pipeline  # Sync one service
 # ============================================================================
 
-PROJECT="integratewise"
+PROJECT="spineworkspace"
 TARGET_ENV="${1:-production}"
 TARGET_SERVICE="${2:-}"
 

@@ -19,8 +19,8 @@ decision lives in ADR-2026-09-28-01. This note is wording only.
   Canonical form is compact (`SpineWorkspace`) in all technical
   identifiers, code, domains and scanned user-facing surfaces;
   "Spine Workspace" is the informal prose rendering.
-- **IntegrateWise** — legacy/legal/historical terminology only.
-  Survives as IntegrateWise LLP, `@integratewise/*` identifiers, tenant
+- **SpineWorkspace** — legacy/legal/historical terminology only.
+  Survives as IntegrateWise LLP, `@spineworkspace/*` identifiers, tenant
   slugs, URLs and code symbols pending the dedicated mechanical
   migration. It is never a product, platform or AI-system name.
 
@@ -82,16 +82,16 @@ SpineWorkspace                  the workspace around the work
 The following must never appear in new prose (R18 enforces the
 user-facing subset; this list is the normative definition):
 
-- "IntegrateWise platform", "IntegrateWise product", "IntegrateWise AI",
-  "IntegrateWise OS", "the IntegrateWise platform"
-- "IntegrateWise powers Spine Workspace", "IntegrateWise enables…",
-  "IntegrateWise provides…", "IntegrateWise delivers…"
-- "IntegrateWise is the platform"
-- Any framing that presents IntegrateWise as the active product or
+- "SpineWorkspace platform", "SpineWorkspace product", "SpineWorkspace AI",
+  "SpineWorkspace OS", "the SpineWorkspace platform"
+- "SpineWorkspace powers Spine Workspace", "SpineWorkspace enables…",
+  "SpineWorkspace provides…", "SpineWorkspace delivers…"
+- "SpineWorkspace is the platform"
+- Any framing that presents SpineWorkspace as the active product or
   company brand rather than the legal/legacy entity
 - A second accepted product spelling of SpineWorkspace
 
-Permitted: `IntegrateWise LLP`, `@integratewise/*` package names,
+Permitted: `IntegrateWise LLP`, `@spineworkspace/*` package names,
 tenant slugs, repository/service/deployment identifiers, URLs, and
 historical references clearly marked as lineage.
 

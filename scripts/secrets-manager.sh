@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ################################################################################
-# IntegrateWise Secrets Manager
+# SpineWorkspace Secrets Manager
 # 
 # Centralized secret distribution CLI
 # Distributes secrets from infrastructure/secrets/registry.yaml to:
@@ -282,7 +282,7 @@ main() {
       ;;
     help|--help|-h)
       cat << EOF
-IntegrateWise Secrets Manager
+SpineWorkspace Secrets Manager
 
 USAGE:
   ./scripts/secrets-manager.sh <command> [options]

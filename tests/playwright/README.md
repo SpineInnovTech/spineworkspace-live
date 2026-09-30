@@ -1,4 +1,4 @@
-# IntegrateWise Playwright Verification Matrix
+# SpineWorkspace Playwright Verification Matrix
 
 ## Purpose
 

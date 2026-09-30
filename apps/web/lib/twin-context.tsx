@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import type { InteractionControl } from "@integratewise/workbench-config";
+import type { InteractionControl } from "@spineworkspace/workbench-config";
 
 export type TwinState = "silent" | "material_signal";
 export type TwinPlacement = "contextual" | "globalSticky";

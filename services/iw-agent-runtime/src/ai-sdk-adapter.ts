@@ -1,9 +1,9 @@
 /**
- * AI SDK execution substrate for IntegrateWise — REAL IMPLEMENTATION.
+ * AI SDK execution substrate for SpineWorkspace — REAL IMPLEMENTATION.
  *
  * Boundaries:
  * - AI SDK = agent execution, model abstraction, tool orchestration, streaming.
- * - IntegrateWise = Spine, governance, connectors, approvals, audit, memory.
+ * - SpineWorkspace = Spine, governance, connectors, approvals, audit, memory.
  *
  * This adapter connects AI SDK to OmniRoute as the execution gateway.
  * OmniRoute holds provider credentials, health, fallback, and routing.
@@ -73,7 +73,7 @@ export function createOmniRouteAIProvider(config: AIProviderConfig = {}) {
     baseURL,
     apiKey,
     headers: {
-      "User-Agent": "integratewise-agent-runtime/1.0",
+      "User-Agent": "spineworkspace-agent-runtime/1.0",
     },
   });
 }

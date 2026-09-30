@@ -12,7 +12,7 @@
  *   provider transport → Connector observe → reconcile → Pipeline promote.
  */
 
-import type { D1Like, D1StatementLike } from "@integratewise/capability";
+import type { D1Like, D1StatementLike } from "@spineworkspace/capability";
 
 // ── Shared identifiers ──────────────────────────────────────────────────────
 

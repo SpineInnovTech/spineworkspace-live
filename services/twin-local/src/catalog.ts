@@ -136,7 +136,7 @@ export class DynamicCatalog {
   private cacheTTL: number;
 
   constructor(opts?: { cachePath?: string; cacheTTL?: number }) {
-    this.cachePath = opts?.cachePath || `${process.env.HOME}/.integratewise/models.dev.cache.json`;
+    this.cachePath = opts?.cachePath || `${process.env.HOME}/.spineworkspace/models.dev.cache.json`;
     this.cacheTTL = opts?.cacheTTL || 3600;
   }
 
@@ -177,7 +177,7 @@ export class DynamicCatalog {
   private async fetch(): Promise<CatalogSnapshot> {
     try {
       const resp = await fetch("https://models.dev/api.json", {
-        headers: { "User-Agent": "integratewise-twin-local/1.0" },
+        headers: { "User-Agent": "spineworkspace-twin-local/1.0" },
         signal: AbortSignal.timeout(15000),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);

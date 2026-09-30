@@ -1,6 +1,6 @@
-# IntegrateWise Entity Inventory (31 Core Entities)
+# SpineWorkspace Entity Inventory (31 Core Entities)
 
-This document is the canonical inventory of the 31 primary entities in the IntegrateWise Spine DB and domain schemas under Architecture v3.0. It defines their purpose, key attributes, relationships, and how they bridge L1 Workspaces and L2 Cognitive Overlays.
+This document is the canonical inventory of the 31 primary entities in the SpineWorkspace Spine DB and domain schemas under Architecture v3.0. It defines their purpose, key attributes, relationships, and how they bridge L1 Workspaces and L2 Cognitive Overlays.
 
 ---
 

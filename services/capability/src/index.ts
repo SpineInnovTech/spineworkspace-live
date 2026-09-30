@@ -1,5 +1,5 @@
 /**
- * @integratewise/service-capability
+ * @spineworkspace/service-capability
  *
  * Read-only view over the canonical Capability Fabric registry.
  *
@@ -14,7 +14,7 @@ import {
   type JSONSchema,
   type SemanticCapability,
   type ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import capabilityRegistryConfig from "../../../config/capabilities/capability-registry.json";
 
 type EffectClass = "read" | "write";

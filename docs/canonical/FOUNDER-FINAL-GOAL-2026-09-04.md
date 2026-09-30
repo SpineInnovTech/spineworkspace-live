@@ -1,6 +1,6 @@
 ---
 title: "Founder Final Goal"
-description: "The ultimate product and business destination for IntegrateWise and SpineWorkspace."
+description: "The ultimate product and business destination for SpineWorkspace and SpineWorkspace."
 ---
 
 # SpineWorkspace — Final End-to-End Writeup
@@ -12,7 +12,7 @@ description: "The ultimate product and business destination for IntegrateWise an
 The foundational product relationship is:
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 Infrastructure / Platform
         │
         ▼

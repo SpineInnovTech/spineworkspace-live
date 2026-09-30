@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/marketing",
+  "name": "@spineworkspace/marketing",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
-    "@integratewise/design-system": "workspace:*",
+    "@spineworkspace/design-system": "workspace:*",
     "@vercel/analytics": "1.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

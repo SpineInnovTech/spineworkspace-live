@@ -52,7 +52,7 @@ import {
   ChevronDown,
   Shield as ShieldIcon,
 } from "lucide-react";
-import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
+import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
 // Icon map keyed to discovery nav IDs
 const navIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -272,7 +272,7 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
           <div className="flex size-8 items-center justify-center rounded-md bg-forest-600">
             <ShieldIcon className="size-4.5 text-white" />
           </div>
-          <span className="text-sm font-semibold tracking-tight text-white">IntegrateWise</span>
+          <span className="text-sm font-semibold tracking-tight text-white">SpineWorkspace</span>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
           <p className="text-neutral-500 text-sm">Loading navigation…</p>
@@ -291,7 +291,7 @@ export function Sidebar({ discovery, isOpen, onClose }: SidebarProps) {
         <div className="flex size-8 items-center justify-center rounded-md bg-forest-600">
           <ShieldIcon className="size-4.5 text-white" />
         </div>
-        <span className="text-sm font-semibold tracking-tight text-white">IntegrateWise</span>
+        <span className="text-sm font-semibold tracking-tight text-white">SpineWorkspace</span>
       </div>
 
       {/* Workspace badge */}

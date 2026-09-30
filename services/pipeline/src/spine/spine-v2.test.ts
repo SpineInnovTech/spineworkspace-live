@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Spine v2 Service - Test Suite
+ * SpineWorkspace Spine v2 Service - Test Suite
  *
  * Tests for entity upsert, read, signals, dashboard stats,
  * cache invalidation, and tenant scoping.

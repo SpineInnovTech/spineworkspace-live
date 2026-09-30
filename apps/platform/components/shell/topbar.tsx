@@ -12,7 +12,7 @@ import {
   Sparkles,
   LayoutDashboard,
 } from "lucide-react";
-import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
+import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
 interface TopbarProps {
   discovery: WorkspaceDiscoveryProjection | null;

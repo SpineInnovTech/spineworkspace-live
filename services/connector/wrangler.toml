@@ -131,14 +131,14 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 
 [[d1_databases]]
 binding = "EDGE_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # --- R2 for file storage (from store) ---
 
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-prod"
+bucket_name = "spineworkspace-files-prod"
 
 # Optional MCP auth: wrangler secret put MCP_CONNECTOR_API_KEY
 # MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke.
@@ -160,19 +160,19 @@ bucket_name = "integratewise-files-prod"
 # Wave 1 decoupling: route to standalone Loader, MCP-Connector, and Store workers.
 [[services]]
 binding = "LOADER"
-service = "integratewise-loader"
+service = "spineworkspace-loader"
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "STORE"
-service = "integratewise-store"
+service = "spineworkspace-store"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp"
+service = "spineworkspace-integration-management-mcp"
 
 [env.test]
 name = "connector-test"
@@ -180,7 +180,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.test.d1_databases]]
 binding = "EDGE_DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.kv_namespaces]]
@@ -201,7 +201,7 @@ binding = "KNOWLEDGE_QUEUE"
 
 [[env.test.r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-staging"
+bucket_name = "spineworkspace-files-staging"
 
 [[env.test.services]]
 binding = "MCP"
@@ -218,15 +218,15 @@ service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "LOADER"
-service = "integratewise-loader-staging"
+service = "spineworkspace-loader-staging"
 
 [[env.test.services]]
 binding = "STORE"
-service = "integratewise-store-staging"
+service = "spineworkspace-store-staging"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp"
+service = "spineworkspace-integration-management-mcp"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"
@@ -259,12 +259,12 @@ service = "integratewise-integration-management-mcp"
 # secret_name = "OPENROUTER_API_KEY"
 
 [env.prod]
-name = "connector-prod"
+name = "spineworkspace-connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.prod.d1_databases]]
 binding = "EDGE_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.kv_namespaces]]
@@ -285,11 +285,11 @@ binding = "KNOWLEDGE_QUEUE"
 
 [[env.prod.r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-prod"
+bucket_name = "spineworkspace-files-prod"
 
 # [[env.prod.services]]
 # binding = "MCP"
-# service = "mcp-connector-prod"
+# service = "spineworkspace-mcp-connector"
 
 # [[env.prod.services]]
 # binding = "KNOWLEDGE"
@@ -301,7 +301,7 @@ bucket_name = "integratewise-files-prod"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp"
+service = "spineworkspace-integration-management-mcp"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"

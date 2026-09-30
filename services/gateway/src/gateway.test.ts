@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Gateway - Test Suite
+ * SpineWorkspace Gateway - Test Suite
  *
  * Tests for CORS, JWT auth, rate limiting, tenant isolation,
  * route dispatching, and webhook signature verification.
@@ -409,7 +409,7 @@ describe("Gateway", () => {
     });
 
     it("serves the canonical connector catalog without calling Nango", async () => {
-      // The catalog is composed from @integratewise/connectors — the canonical
+      // The catalog is composed from @spineworkspace/connectors — the canonical
       // 65+ connector list — not Nango's provider API. Even with a Secrets
       // Store NANGO_SECRET_KEY binding present, the catalog path must not
       // depend on Nango (whose outages/401s previously degraded production to
@@ -432,7 +432,7 @@ describe("Gateway", () => {
 
         expect(res.status).toBe(200);
         expect(fetchSpy).not.toHaveBeenCalled();
-        expect(body.source).toBe("integratewise-connectors");
+        expect(body.source).toBe("spineworkspace-connectors");
         expect(body.connectors.length).toBeGreaterThan(3);
       } finally {
         fetchSpy.mockRestore();
@@ -500,11 +500,11 @@ describe("Gateway", () => {
 
       expect(res.status).toBe(200);
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
-      expect(body.version).toBe("integratewise-platform-catalog.v1");
+      expect(body.version).toBe("spineworkspace-platform-catalog.v1");
       expect(body.services).toEqual(
         expect.arrayContaining([expect.objectContaining({ id: "gateway", access: "gateway_only" })])
       );
-      expect(JSON.stringify(body)).not.toContain("integratewise-connector");
+      expect(JSON.stringify(body)).not.toContain("spineworkspace-connector");
       expect(JSON.stringify(body)).not.toContain("service binding");
       expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
     });
@@ -582,7 +582,7 @@ describe("Gateway", () => {
           "x-tenant-id": "tenant-attacker",
           "x-user-id": "user-attacker",
           "x-user-role": "Admin",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
         },
         body: JSON.stringify({ event: {} }),
       });

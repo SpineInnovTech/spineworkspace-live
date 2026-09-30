@@ -13,7 +13,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { getProjectionFixture } from "../fixtures/account-projections";
-import type { WorkbenchProjection } from "@integratewise/contracts";
+import type { WorkbenchProjection } from "@spineworkspace/contracts";
 
 const DEEP_LINK = "/workspace/accounts/acme-corp";
 const DOMAIN_ROUTE = "/workspace/work/account-360";

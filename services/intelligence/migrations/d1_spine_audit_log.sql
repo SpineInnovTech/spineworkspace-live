@@ -1,5 +1,5 @@
 -- Spine Audit Log Migration
--- Database: integratewise-spine-cache (D1)
+-- Database: spineworkspace-spine-cache (D1)
 -- Purpose: Track every Spine access for SOC 2, GDPR compliance
 -- Authority: AGENTS.md Rule 8 (Agent Continuity Protocol)
 -- Created: 2026-06-09

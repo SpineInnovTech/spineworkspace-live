@@ -17,7 +17,7 @@ The primary table for triage candidates. Lives in Neon (Fortress) with D1 mirror
 CREATE TABLE triage_results (
   id UUID PRIMARY KEY,
   message_id TEXT,
-  platform TEXT,              -- 'ai_conversation', 'integratewise_session', etc.
+  platform TEXT,              -- 'ai_conversation', 'spineworkspace_session', etc.
   content TEXT,
   priority TEXT,              -- 'low', 'medium', 'high', 'urgent'
   category TEXT,

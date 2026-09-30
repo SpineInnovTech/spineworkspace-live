@@ -1,9 +1,9 @@
 ---
-title: "IntegrateWise Master Full Form"
+title: "SpineWorkspace Master Full Form"
 description: "Complete unified writeup: 3 operational lifecycles, human-in-the-loop governance, 12 platform surfaces, OODA loop, and commercial model."
 ---
 
-# IntegrateWise — Updated Full Form
+# SpineWorkspace — Updated Full Form
 
 **Status:** Canonical Product and Architectural Specification  
 **Date:** 2026-09-04  
@@ -34,7 +34,7 @@ The industry is currently focused heavily on questions such as:
 - Which human jobs can AI automate?
 - Where are humans still required?
 
-IntegrateWise approaches the problem differently.
+SpineWorkspace approaches the problem differently.
 
 The fundamental issue is not **human versus AI**.
 
@@ -82,7 +82,7 @@ Therefore:
                        SPINE
 ```
 
-This is the foundation of IntegrateWise.
+This is the foundation of SpineWorkspace.
 
 ---
 
@@ -141,7 +141,7 @@ What is still pending?
 
 That is the **context tax**.
 
-IntegrateWise changes the model to:
+SpineWorkspace changes the model to:
 
 ```text
 YESTERDAY
@@ -165,7 +165,7 @@ The Spine is the continuity mechanism.
 
 # 3. The Entry Point: AI Host Marketplace
 
-The user does not initially need to enter a complicated IntegrateWise ecosystem.
+The user does not initially need to enter a complicated SpineWorkspace ecosystem.
 
 The entry point is the AI environment they already use.
 
@@ -175,22 +175,22 @@ For example:
 ChatGPT Marketplace
        │
        ▼
-IntegrateWise Spine Network
+SpineWorkspace Spine Network
        │
        ▼
 Authorize
        │
        ▼
-IntegrateWise
+SpineWorkspace
 ```
 
 The same principle applies to other AI environments.
 
 The important architectural distinction is:
 
-> **IntegrateWise's marketplace plugin is the front door. It is not the entire platform.**
+> **SpineWorkspace's marketplace plugin is the front door. It is not the entire platform.**
 
-Once installed, it establishes the connection into the IntegrateWise continuity network.
+Once installed, it establishes the connection into the SpineWorkspace continuity network.
 
 ---
 
@@ -249,7 +249,7 @@ Recent activity
 Relevant business discussions
 ```
 
-This gives IntegrateWise its first understanding of:
+This gives SpineWorkspace its first understanding of:
 
 > **Who the user is and what world the user operates in.**
 
@@ -259,7 +259,7 @@ This gives IntegrateWise its first understanding of:
 
 This distinction is critical.
 
-IntegrateWise does **not** become an ETL system that copies every record from every application.
+SpineWorkspace does **not** become an ETL system that copies every record from every application.
 
 Suppose the user has:
 
@@ -267,7 +267,7 @@ Suppose the user has:
 10 connectors
 ```
 
-IntegrateWise does not need:
+SpineWorkspace does not need:
 
 ```text
 10 complete databases
@@ -1182,7 +1182,7 @@ Day 3 → Explain context again
 Day 4 → Explain context again
 ```
 
-### IntegrateWise
+### SpineWorkspace
 
 ```text
 Day 1
@@ -1285,7 +1285,7 @@ Context disappears into another session
 Repeat
 ```
 
-IntegrateWise changes this to:
+SpineWorkspace changes this to:
 
 ```text
 Data exists
@@ -1313,7 +1313,7 @@ It is to **stop repeatedly rebuilding what is already known**.
 
 The entire architecture can now be expressed very simply:
 
-> **IntegrateWise connects the AI environment a user already works in with the user's business ecosystem, discovers and preserves the business context that matters, and projects that context into a shared Workbench where humans and AI can work together toward the same business objective.**
+> **SpineWorkspace connects the AI environment a user already works in with the user's business ecosystem, discovers and preserves the business context that matters, and projects that context into a shared Workbench where humans and AI can work together toward the same business objective.**
 
 And the mechanism is:
 
@@ -1321,7 +1321,7 @@ And the mechanism is:
 
 ---
 
-# 30. Final IntegrateWise Architecture
+# 30. Final SpineWorkspace Architecture
 
 ```text
                          AI HOST
@@ -1424,7 +1424,7 @@ And the mechanism is:
 **Industry problem:**  
 AI and humans are being treated as competing systems, while the deeper problem is that neither has persistent, shared business context.
 
-**IntegrateWise answer:**  
+**SpineWorkspace answer:**  
 Create a governed continuity layer where humans and AI operate against the same evolving business context.
 
 **Spine:**  

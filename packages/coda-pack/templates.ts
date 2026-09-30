@@ -1,4 +1,4 @@
-// Shared Coda HTML Templates for IntegrateWise Control Surface
+// Shared Coda HTML Templates for SpineWorkspace Control Surface
 
 export const TEMPLATES: Record<string, string> = {
   "home.html": `<!-- Title: Home -->
@@ -6,7 +6,7 @@ export const TEMPLATES: Record<string, string> = {
 <!-- CoverImage: https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=80 -->
 
 <div>
-  <p><i>Welcome to the central operations control surface. This workspace manages the IntegrateWise cognitive nervous system, following the Customer Zero doctrine.</i></p>
+  <p><i>Welcome to the central operations control surface. This workspace manages the SpineWorkspace cognitive nervous system, following the Customer Zero doctrine.</i></p>
   
   <hr />
   
@@ -41,7 +41,7 @@ export const TEMPLATES: Record<string, string> = {
   </table>
 
   <h2 style="color: #111827; margin-bottom: 8px;">Workspace Overview</h2>
-  <p style="color: #4b5563;">This Coda workspace is directly wired to the IntegrateWise Spine through our custom Pack. Updates to any database will populate here, and actions taken here propagate back to the execution layer.</p>
+  <p style="color: #4b5563;">This Coda workspace is directly wired to the SpineWorkspace Spine through our custom Pack. Updates to any database will populate here, and actions taken here propagate back to the execution layer.</p>
 
   <h3 style="color: #1f2937; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-top: 24px;">Quick Directory</h3>
   <ul style="line-height: 1.6; color: #4b5563; padding-left: 20px;">
@@ -69,7 +69,7 @@ export const TEMPLATES: Record<string, string> = {
     Enterprise operations are fundamentally fragmented. Knowledge is stored in Slack threads, email conversations, Jira tickets, and document files. When developers leave, systems change, or new integrations are onboarded, massive cognitive overhead is spent reconstructing context.
   </p>
   <p style="color: #4b5563; line-height: 1.6;">
-    IntegrateWise solves this by establishing a <strong>Core Memory Substrate</strong>. By running our own software to operate, monitor, and synchronize our own company, we serve as <i>Customer Zero</i>, proving our cognitive engine and Spine architecture in real-time.
+    SpineWorkspace solves this by establishing a <strong>Core Memory Substrate</strong>. By running our own software to operate, monitor, and synchronize our own company, we serve as <i>Customer Zero</i>, proving our cognitive engine and Spine architecture in real-time.
   </p>
 
   <h3 style="color: #1f2937; margin-top: 24px;">Core Pillars</h3>
@@ -86,7 +86,7 @@ export const TEMPLATES: Record<string, string> = {
 <!-- CoverImage:  -->
 
 <div>
-  <p><i>Our values direct how we build the IntegrateWise engine, how we write memory, and how we handle customer data.</i></p>
+  <p><i>Our values direct how we build the SpineWorkspace engine, how we write memory, and how we handle customer data.</i></p>
   
   <hr />
 
@@ -110,7 +110,7 @@ export const TEMPLATES: Record<string, string> = {
             <span style="font-size: 20px; margin-right: 8px;">⚖️</span> Balanced Responsibility
           </h3>
           <p style="margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5;">
-            We respect boundaries. IntegrateWise compiles dynamic Playbooks (context + tasks) but hands off execution to the customer's own local environment. This local execution boundary prevents cost-prohibitive cloud fees and respects client data isolation.
+            We respect boundaries. SpineWorkspace compiles dynamic Playbooks (context + tasks) but hands off execution to the customer's own local environment. This local execution boundary prevents cost-prohibitive cloud fees and respects client data isolation.
           </p>
         </div>
 
@@ -155,7 +155,7 @@ export const TEMPLATES: Record<string, string> = {
 <!-- CoverImage: https://images.unsplash.com/photo-1502224562085-639556652f33?auto=format&fit=crop&w=1200&q=80 -->
 
 <div>
-  <p><i>The strategic objectives and engineering roadmaps of the IntegrateWise platform.</i></p>
+  <p><i>The strategic objectives and engineering roadmaps of the SpineWorkspace platform.</i></p>
   
   <hr />
 
@@ -250,8 +250,8 @@ export const TEMPLATES: Record<string, string> = {
     <li><strong>Connection 1: Memory → Live</strong>: Build the <code>packages/connectors/memory-repo</code> bridge to push filesystem vault promotions directly to our Neon knowledge documents database.</li>
     <li><strong>Connection 2: Folder Monitor → Live</strong>: Deploy the macOS file monitor tool using <code>chokidar</code>, pushing events directly to Cloudflare Queues through <code>webhook-ingress</code> and the <code>pipeline</code> service.</li>
     <li><strong>Connection 3: CouchDB → Supabase</strong>: Rewrite <code>continuity</code> and <code>intelligence</code> services to deprecate CouchDB and use <code>conversational_memory</code>, <code>org_memory</code>, and <code>personal_memory</code> tables in Supabase.</li>
-    <li><strong>Connection 4: Live → integratewise-ops</strong>: Wire the gateway REST API to the Vue3 operations control board.</li>
-    <li><strong>Connection 5: Live → BrandDoc</strong>: Establish the publication pipeline to transform approved org memory records and publish them to <code>integratewise-docs</code> via GitHub API.</li>
+    <li><strong>Connection 4: Live → spineworkspace-ops</strong>: Wire the gateway REST API to the Vue3 operations control board.</li>
+    <li><strong>Connection 5: Live → BrandDoc</strong>: Establish the publication pipeline to transform approved org memory records and publish them to <code>spineworkspace-docs</code> via GitHub API.</li>
   </ul>
 </div>`,
 

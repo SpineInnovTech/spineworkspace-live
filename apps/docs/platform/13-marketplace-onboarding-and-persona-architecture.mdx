@@ -1,4 +1,4 @@
-# IntegrateWise — Marketplace Onboarding & Persona Architecture (Final Spec)
+# SpineWorkspace — Marketplace Onboarding & Persona Architecture (Final Spec)
 
 > **EXTRACTED / NOT CANONICAL.** Useful marketplace/persona source material, but
 > its L1–L4, permanent Twin panel, Descope, D1-canonical and schema-variant
@@ -9,11 +9,11 @@
 
 ## The Threshold Question First
 
-Does ChatGPT pass the user's role, department, or industry when they install an IntegrateWise app from its marketplace?
+Does ChatGPT pass the user's role, department, or industry when they install an SpineWorkspace app from its marketplace?
 
 **No. Marketplace OAuth passes identity only, never business context.**
 
-What `ChatGPT's` app-install OAuth (and Claude's connector OAuth, and Perplexity's app OAuth) actually return to IntegrateWise:
+What `ChatGPT's` app-install OAuth (and Claude's connector OAuth, and Perplexity's app OAuth) actually return to SpineWorkspace:
 
 | OAuth claim                        | Source                                                                         | What we get                           | What it does                                           |
 | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------ |
@@ -87,7 +87,7 @@ This row is the **single artifact that makes the rest of the platform persona-sh
 Per the doctrine ("Distribution is ingress"): the onboarding interstitial **runs inside the marketplace trial**, not after the user bounces to a separate web app. Two viable implementations:
 
 - **(A) MCP tool-based onboarding** — `iw.onboard` tool with structured input schema (input rendered by ChatGPT), simple/cross-assistant but constrained by ChatGPT's form affordances.
-- **(B) Webview interstitial** — short redirect to `app.integratewise.ai/onboard?jwt=…`, full 4-step wizard reused from the web app, post-completion the webview posts back and the Marketplace MCP reconnects with `onboarding_complete=true`.
+- **(B) Webview interstitial** — short redirect to `app.spineworkspace.ai/onboard?jwt=…`, full 4-step wizard reused from the web app, post-completion the webview posts back and the Marketplace MCP reconnects with `onboarding_complete=true`.
 
 Recommended: **Option B** — reusable, full UI depth, single component (`apps/web/src/components/activation/onboarding/`), no ChatGPT-form dependency.
 
@@ -95,7 +95,7 @@ Recommended: **Option B** — reusable, full UI depth, single component (`apps/w
 
 OAuth against an external tool (Salesforce, HubSpot, Slack, Zendesk) **cannot run inside ChatGPT** because that requires a SaaS-provider consent screen, not an AI-assistant one. The onboarding step that says "Connect your world" runs the **Descope outbound connection authorization** (canonical authorization authority where supported; Nango retained as dormant compatibility for providers Descope outbound does not yet support), which redirects out of the marketplace (specifically by OAuth design) to Salesforce/HubSpot/Slack's own consent pages. This is per-tool, per-tenant, with `connectionId = tenant_id` for isolation.
 
-The five-minute gating holds: OAuth (5s) → Onboarding interstitial (60s) → First connector Nango OAuth (45s) → Creamy layer pull + Pipeline 8 stages + Spine writes (60s under p99 2-second normalizer) → Dashboard renders. **Under 5 minutes from "Add IntegrateWise" to first data on the workbench.**
+The five-minute gating holds: OAuth (5s) → Onboarding interstitial (60s) → First connector Nango OAuth (45s) → Creamy layer pull + Pipeline 8 stages + Spine writes (60s under p99 2-second normalizer) → Dashboard renders. **Under 5 minutes from "Add SpineWorkspace" to first data on the workbench.**
 
 ---
 
@@ -481,7 +481,7 @@ The Knowledge Layer surfaces memory.
 - **Governance status** — staging → approved → published. The visual state of every memory card carries its lifecycle state.
 - **Pinned items, full document excerpts, semantic search.**
 
-The Promotion Queue **is the single most important screen in IntegrateWise**: it is where AI learns, human approves, organization remembers. It is a per-persona queue — Maya sees sales pattern candidates; Sana sees compliance pattern candidates; Nadia sees flight-risk pattern candidates.
+The Promotion Queue **is the single most important screen in SpineWorkspace**: it is where AI learns, human approves, organization remembers. It is a per-persona queue — Maya sees sales pattern candidates; Sana sees compliance pattern candidates; Nadia sees flight-risk pattern candidates.
 
 ### Persona-shaped memory surfacing
 
@@ -548,7 +548,7 @@ User message  →  Twin Reasoning (L3)  →  Response (proposal + grounded evide
 
 ### Why it is essential and persona-distinct
 
-The Brainstorming Layer is **the layer where AI's value compounds**. Without it, every Twin chat is ephemeral. With it, every chat session is an observation candidate that _may_ become a knowledge artifact that _will_ serve the whole tenant. **Without the Brainstorming Layer, IntegrateWise is a great AI assistant. With it, IntegrateWise is an AI assistant that builds the company's own institutional intelligence from its actual work.**
+The Brainstorming Layer is **the layer where AI's value compounds**. Without it, every Twin chat is ephemeral. With it, every chat session is an observation candidate that _may_ become a knowledge artifact that _will_ serve the whole tenant. **Without the Brainstorming Layer, SpineWorkspace is a great AI assistant. With it, SpineWorkspace is an AI assistant that builds the company's own institutional intelligence from its actual work.**
 
 Persona distinction: the Triage Bot's classification logic is department-tagged. Maya's chat messages get triaged as [sales: observation|decision|fact|relationship|playbook candidate]. Sana's get [cs: observation|decision|fact|playbook candidate, healthcare: phi_flag]. Tomás's get [eng: incident|deploy-pattern|post-mortem candidate]. Nadia's get [hr: people-observation|playbook candidate, governance: scope-restricted].
 
@@ -631,7 +631,7 @@ table        — inline structured data (headers + rows)
 | One-action-at-a-time, actionable                            | ✅ recommendation + chips                                       | Connect to Capability Fabric persona-aware chips                          |
 | User approves before any execution                          | ✅ Approve button → Bench                                       | Wire to L7 governance token minting + audit                               |
 
-The architecture, components, types, and render code are all in place. The live data binding is the work — and that work is the difference between IntegrateWise as a product and IntegrateWise as a demo.
+The architecture, components, types, and render code are all in place. The live data binding is the work — and that work is the difference between SpineWorkspace as a product and SpineWorkspace as a demo.
 
 ---
 
@@ -729,7 +729,7 @@ Compose, gate, execute:
 6. **Atomic commit across all systems** — single transaction, single audit entry.
 7. **Capability complete** — user sees in their workbench view, all systems updated, audit logged.
 
-Capabilities compose across tools. Workbench is capable. Persona-aware. Governed. **This is the action-doctrine of IntegrateWise made visible in the L1 surface.**
+Capabilities compose across tools. Workbench is capable. Persona-aware. Governed. **This is the action-doctrine of SpineWorkspace made visible in the L1 surface.**
 
 ### Recap table — Where every capability lives
 
@@ -771,15 +771,15 @@ Proactivity is wired, never interrogative.
 
 **Truth you own. AI you rent. Approval in between. Continuity over asking.**
 
-That is the entire marketplace onboarding × persona design, grounded in the source code, the doctrinal foundation of IntegrateWise.txt, and the structural reality that ChatGPT and Claude authenticators cannot and will not pass persona context — only an in-place onboarding phase can.
+That is the entire marketplace onboarding × persona design, grounded in the source code, the doctrinal foundation of SpineWorkspace.txt, and the structural reality that ChatGPT and Claude authenticators cannot and will not pass persona context — only an in-place onboarding phase can.
 
-# IntegrateWise Onboarding & Persona-First Design — Final Doc
+# SpineWorkspace Onboarding & Persona-First Design — Final Doc
 
 ---
 
 ## 1. The Marketplace Threshold Question (Read This First)
 
-**ChatGPT does not pass role, department, industry, or company size.** OAuth from ChatGPT/Claude/Perplexity to IntegrateWise passes only:
+**ChatGPT does not pass role, department, industry, or company size.** OAuth from ChatGPT/Claude/Perplexity to SpineWorkspace passes only:
 
 | Field                           | Source                      | Verdict                             |
 | ------------------------------- | --------------------------- | ----------------------------------- |
@@ -857,13 +857,13 @@ This row drives: L1 workbench surface, L2 Intelligence Overlay signals, L3 Twin 
 | Option                            | UX                                                                                                                                  | Trade-off                                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | **(A) MCP tool-based onboarding** | `iw.onboard` tool with structured input schema → ChatGPT renders the form itself                                                    | Stays fully inside ChatGPT but constrained by ChatGPT's form schema                          |
-| **(B) Webview interstitial**      | Short redirect to `app.integratewise.ai/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
+| **(B) Webview interstitial**      | Short redirect to `app.spineworkspace.ai/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
 
 **Recommended: B.** One component, full UI depth, no ChatGPT-form dependency.
 
 ### The 5-Minute Hard Gate
 
-OAuth (5s) → Onboarding Interstitial (60s) → First connector Nango OAuth (45s) → Creamy layer pull + Pipeline 8 stages + Spine writes (60s, p99 normalizer 2s) → Dashboard renders. **Under 5 minutes from "Add IntegrateWise" to first persona-shaped data on the workbench.**
+OAuth (5s) → Onboarding Interstitial (60s) → First connector Nango OAuth (45s) → Creamy layer pull + Pipeline 8 stages + Spine writes (60s, p99 normalizer 2s) → Dashboard renders. **Under 5 minutes from "Add SpineWorkspace" to first persona-shaped data on the workbench.**
 
 ---
 
@@ -1159,7 +1159,7 @@ Continuity (Meaning Layer)             ← MEMORY LIVES HERE
 └── Metrics
 ```
 
-**The Promotion Queue is "the single most important screen in IntegrateWise"** — it is where AI learns, human approves, organization remembers. Per-persona queue: Maya sees sales pattern candidates, Sana sees compliance pattern candidates, Nadia sees flight-risk pattern candidates.
+**The Promotion Queue is "the single most important screen in SpineWorkspace"** — it is where AI learns, human approves, organization remembers. Per-persona queue: Maya sees sales pattern candidates, Sana sees compliance pattern candidates, Nadia sees flight-risk pattern candidates.
 
 ### L4 Component Functionality
 
@@ -1239,8 +1239,8 @@ warm-turns DO SQLite                  emitTriageInput(intent + message + propose
 
 - **Without the Brainstorming Layer**, every Twin chat is ephemeral.
 - **With it**, every chat is an observation candidate that _may_ become a knowledge artifact that _will_ serve the whole tenant.
-- **Without the Brainstorming Layer**, IntegrateWise is a great AI assistant.
-- **With it**, IntegrateWise is an AI assistant that **builds the company's own institutional intelligence from its actual work**.
+- **Without the Brainstorming Layer**, SpineWorkspace is a great AI assistant.
+- **With it**, SpineWorkspace is an AI assistant that **builds the company's own institutional intelligence from its actual work**.
 
 **Persona distinction:** Triage Bot classification is department-tagged. Maya's messages → `[sales: observation|decision|fact|relationship|playbook candidate]`. Sana's → `[cs: observation|decision|fact|playbook candidate, healthcare: phi_flag]`. Tomás's → `[eng: incident|deploy-pattern|post-mortem candidate]`. Nadia's → `[hr: people-observation|playbook candidate, governance: scope-restricted]`. **Brainstorming Layer is persona-aware from intake onward.**
 
@@ -1321,7 +1321,7 @@ Message {
 | One-action-at-a-time, actionable                            | ✅ Recommendation + chips                                       | Connect to Capability Fabric persona-aware chips                        |
 | User approves before any execution                          | ✅ Approve button → Bench                                       | Wire to L7 governance token minting + audit                             |
 
-**The architecture, components, types, render code — all intact. The live data binding is the work.** That binding is the difference between IntegrateWise as a product and IntegrateWise as a demo.
+**The architecture, components, types, render code — all intact. The live data binding is the work.** That binding is the difference between SpineWorkspace as a product and SpineWorkspace as a demo.
 
 ---
 
@@ -1445,7 +1445,7 @@ Compose, gate, execute:
 6. **Atomic commit across all systems** — single transaction, single audit entry.
 7. **Capability complete** — user sees in workbench view, all systems updated, audit logged.
 
-**Capabilities compose across tools. Workbench is capable. Persona-aware. Governed.** That is the action-doctrine of IntegrateWise made visible in L1.
+**Capabilities compose across tools. Workbench is capable. Persona-aware. Governed.** That is the action-doctrine of SpineWorkspace made visible in L1.
 
 ---
 
@@ -1457,4 +1457,4 @@ The marketplace user is Maya, Sana, Tomás, Nadia, Lila, or Arjun — one of six
 
 **Truth you own. AI you rent. Approval in between. Continuity over asking.**
 
-That is the entire marketplace onboarding × persona design, grounded in the source code, the IntegrateWise doctrinal foundation, and the **structural reality that ChatGPT and Claude authenticators cannot and will not pass persona context** — only an in-place onboarding phase can.
+That is the entire marketplace onboarding × persona design, grounded in the source code, the SpineWorkspace doctrinal foundation, and the **structural reality that ChatGPT and Claude authenticators cannot and will not pass persona context** — only an in-place onboarding phase can.

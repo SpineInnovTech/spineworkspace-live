@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/omni-router",
+  "name": "@spineworkspace/omni-router",
   "version": "0.1.0",
   "description": "Provider-agnostic tool execution layer — routes any agent call to the correct connector",
   "type": "module",
@@ -18,9 +18,9 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/connector-contracts": "workspace:*",
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/connector-contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

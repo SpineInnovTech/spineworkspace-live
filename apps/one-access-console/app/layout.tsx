@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "One Access — Connector Workspace",
   description:
-    "Universal marketplace, connections, discovery, capabilities, hosts, grants, publications, and activity for the IntegrateWise One Access Network.",
+    "Universal marketplace, connections, discovery, capabilities, hosts, grants, publications, and activity for the SpineWorkspace One Access Network.",
 };
 
 export const viewport: Viewport = {

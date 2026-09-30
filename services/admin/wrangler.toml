@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-admin"
+name = "spineworkspace-admin"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -20,11 +20,11 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
 [env.staging]
-name = "integratewise-admin-staging"
+name = "spineworkspace-admin-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
-name = "integratewise-admin"
+name = "spineworkspace-admin"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

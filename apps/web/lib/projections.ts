@@ -228,7 +228,7 @@ const HOME_GROUP: ProjectionGroup = {
   label: "Home",
   items: [
     shell("workspace/home", "IWHome", Home, "workspace", "dashboard", "work:read", {
-      description: "Your IntegrateWise home dashboard",
+      description: "Your SpineWorkspace home dashboard",
       capabilityRef: "workspace.home",
       syncModes: ["webhook"],
     }),

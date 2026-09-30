@@ -1,4 +1,4 @@
-import type { EvidenceItem } from "@integratewise/context-contracts";
+import type { EvidenceItem } from "@spineworkspace/context-contracts";
 import type {
   ForgetRequest,
   MemoryProvider,
@@ -10,7 +10,7 @@ import type {
   SearchInput,
 } from "../../provider";
 import type { MemoryLevel, MemoryRecord } from "../../types";
-import { INTERNAL_PLATFORM_TENANT_ID } from "@integratewise/types";
+import { INTERNAL_PLATFORM_TENANT_ID } from "@spineworkspace/types";
 import type { SessionVaultBackend, SessionVaultHit, SessionVaultProvenance } from "./types";
 
 export class SessionVaultError extends Error {

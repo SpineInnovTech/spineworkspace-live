@@ -302,4 +302,4 @@ CROSS-AGENT CONTINUATION
 
 > **Spine Fabric is the unified data fabric. It handles structured data (Neon), unstructured data (R2 + documents), edge data (D1), and knowledge (embeddings). Views are complete projections of this unified fabric — not separate data stores.**
 
-> **Connected hosts contribute observations. IntegrateWise owns canonicalization. Every host obeys the same governance. Every view reads from the same Spine.**
+> **Connected hosts contribute observations. SpineWorkspace owns canonicalization. Every host obeys the same governance. Every view reads from the same Spine.**

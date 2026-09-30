@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
   "server": {
-    "name": "integratewise-mcp",
+    "name": "spineworkspace-mcp",
     "version": "1.0.0",
-    "description": "IntegrateWise Universal Knowledge Workspace — MCP Server. Provides Spine-driven tool discovery, context queries, and governed action execution."
+    "description": "SpineWorkspace Universal Knowledge Workspace — MCP Server. Provides Spine-driven tool discovery, context queries, and governed action execution."
   },
   "tools": [
     {
       "name": "query_context",
-      "description": "Query the IntegrateWise Spine for architecture, gaps, timeline, or current status",
+      "description": "Query the SpineWorkspace Spine for architecture, gaps, timeline, or current status",
       "parameters": {
         "type": "object",
         "properties": {

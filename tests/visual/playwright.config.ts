@@ -47,7 +47,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm --filter @integratewise/web dev",
+    command: "pnpm --filter @spineworkspace/web dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120 * 1000,

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# IntegrateWise MCP Connector Local Startup Script
+# SpineWorkspace MCP Connector Local Startup Script
 # =============================================================================
 
 # Ensure we use Browser OAuth and clear any overriding token env variables
@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
 echo "---------------------------------------------------------"
-echo "🚀 Starting IntegrateWise MCP Connector on localhost:8787"
+echo "🚀 Starting SpineWorkspace MCP Connector on localhost:8787"
 echo "🌐 Connected Account ID: a1bbbb12a32cdbb68dd170b09fe8b5f3"
 echo "---------------------------------------------------------"
 

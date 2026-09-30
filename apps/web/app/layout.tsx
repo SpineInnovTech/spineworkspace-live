@@ -18,7 +18,7 @@ const _sourceSerif4 = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "SpineWorkspace — The Self-Organizing Workspace | IntegrateWise",
+  title: "SpineWorkspace — The Self-Organizing Workspace | SpineWorkspace",
   description:
     "SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
   generator: "v0.app",

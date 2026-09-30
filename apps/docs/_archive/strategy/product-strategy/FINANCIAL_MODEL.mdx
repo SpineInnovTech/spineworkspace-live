@@ -1,4 +1,4 @@
-# IntegrateWise — Financial Model
+# SpineWorkspace — Financial Model
 
 Status: TIER_A
 Scope: Product/Business documentation
@@ -11,7 +11,7 @@ Last Verified: 2026-07-12
 
 ### Per-Seat SaaS with Three AI Tiers
 
-IntegrateWise revenue is driven by per-seat subscriptions across three markets and three AI tiers. Revenue grows through three expansion vectors: connector activations, AI tier upgrades, and entity volume growth.
+SpineWorkspace revenue is driven by per-seat subscriptions across three markets and three AI tiers. Revenue grows through three expansion vectors: connector activations, AI tier upgrades, and entity volume growth.
 
 ### Pricing Grid
 
@@ -218,7 +218,7 @@ _Assumptions: Starter has higher churn (5%/mo → 18mo avg), Growth moderate (3%
 
 ### The Compounding Economics
 
-IntegrateWise's margins improve over time due to five structural factors:
+SpineWorkspace's margins improve over time due to five structural factors:
 
 **1. Pay-per-use infrastructure (Cloudflare)**
 
@@ -325,7 +325,7 @@ _Base case reaches Series A readiness ($85K MRR) within seed runway. Aggressive 
 
 ### SaaS Benchmarks
 
-| Metric                | IntegrateWise Target | Industry Benchmark | Notes                                              |
+| Metric                | SpineWorkspace Target | Industry Benchmark | Notes                                              |
 | --------------------- | -------------------- | ------------------ | -------------------------------------------------- |
 | Gross Margin          | 97-99%               | 70-85%             | Pay-per-use infrastructure is rare advantage       |
 | Net Revenue Retention | 115-125%             | 100-120%           | Expansion from connector upsell + AI tier upgrades |
@@ -344,14 +344,14 @@ _Base case reaches Series A readiness ($85K MRR) within seed runway. Aggressive 
 | Notion (2016)    | Seed  | $3M | 10x      | Knowledge workspace, productivity     |
 | Linear (2019)    | Seed  | $1M | 10x      | Dev tooling, product-led growth       |
 
-**IntegrateWise positioning:** Higher gross margins than all comparables (97-99% vs 70-85%), broader TAM (operational intelligence vs single category), and unique defensibility (TruthLayer moat).
+**SpineWorkspace positioning:** Higher gross margins than all comparables (97-99% vs 70-85%), broader TAM (operational intelligence vs single category), and unique defensibility (TruthLayer moat).
 
 ---
 
 ## 8. THE FINANCIAL STORY IN ONE PARAGRAPH
 
-IntegrateWise is a per-seat SaaS business with three pricing tiers (Starter/Growth/Command) across three markets (India/UAE/Enterprise). Revenue is driven by connector activations, AI tier upgrades, and entity volume expansion. Gross margins are 97-99% because the core infrastructure runs on Cloudflare's pay-per-use model (no fixed infrastructure cost) and AI inference costs are controlled through tiered access, TruthLayer caching, and trigger rate limiting. The business has a natural land-and-expand motion: customers start with 3 connectors and no AI (Starter at $12-299/mo), prove value, then upgrade to more connectors, faster sync, and governed AI intelligence (Growth at $36-999/mo, Command at $96-1,500+/mo). The multi-market approach provides revenue diversification: India SMB at ₹999/mo provides volume (63M+ addressable), UAE FZE at $49/mo provides margin (200K+ addressable), and Enterprise at $299-$999/mo provides ACV (50K+ addressable). Unit economics target: blended CAC of $400-800 with 2-4 month payback, LTV/CAC of 3.6-7.2x, and net revenue retention of 115-125%. The TruthLayer moat — approval-gated AI memory with no competitor equivalent — creates switching costs that compound with usage: the more verified knowledge an organization accumulates, the more valuable IntegrateWise becomes, and the harder it is to leave. Year 3 targets: $6-8M ARR, 3,000-5,000 customers, 25-35 person team, monthly cash flow positive with 25-35% net margins.
+SpineWorkspace is a per-seat SaaS business with three pricing tiers (Starter/Growth/Command) across three markets (India/UAE/Enterprise). Revenue is driven by connector activations, AI tier upgrades, and entity volume expansion. Gross margins are 97-99% because the core infrastructure runs on Cloudflare's pay-per-use model (no fixed infrastructure cost) and AI inference costs are controlled through tiered access, TruthLayer caching, and trigger rate limiting. The business has a natural land-and-expand motion: customers start with 3 connectors and no AI (Starter at $12-299/mo), prove value, then upgrade to more connectors, faster sync, and governed AI intelligence (Growth at $36-999/mo, Command at $96-1,500+/mo). The multi-market approach provides revenue diversification: India SMB at ₹999/mo provides volume (63M+ addressable), UAE FZE at $49/mo provides margin (200K+ addressable), and Enterprise at $299-$999/mo provides ACV (50K+ addressable). Unit economics target: blended CAC of $400-800 with 2-4 month payback, LTV/CAC of 3.6-7.2x, and net revenue retention of 115-125%. The TruthLayer moat — approval-gated AI memory with no competitor equivalent — creates switching costs that compound with usage: the more verified knowledge an organization accumulates, the more valuable SpineWorkspace becomes, and the harder it is to leave. Year 3 targets: $6-8M ARR, 3,000-5,000 customers, 25-35 person team, monthly cash flow positive with 25-35% net margins.
 
 ---
 
-_IntegrateWise — Financial Model · Tier A · Canonical_
+_SpineWorkspace — Financial Model · Tier A · Canonical_

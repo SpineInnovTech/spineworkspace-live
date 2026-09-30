@@ -1,4 +1,4 @@
-# IntegrateWise — Cloudflare Zero Trust → Twin/OpenWebUI Provisioning
+# SpineWorkspace — Cloudflare Zero Trust → Twin/OpenWebUI Provisioning
 
 > ⚠️ **SUPERSEDED (v3.7, June 12 2026) — see AGENTS.md DECISION 22.**
 > The product Twin is **NOT** OpenWebUI/Agent Zero on a VPS. The Twin runs **entirely in Cloudflare**
@@ -20,7 +20,7 @@
 
 ## 1. Executive Decision
 
-Because Cloudflare Zero Trust is already implemented, IntegrateWise does not need OpenWebUI-native signup, password auth, or SCIM as the primary path.
+Because Cloudflare Zero Trust is already implemented, SpineWorkspace does not need OpenWebUI-native signup, password auth, or SCIM as the primary path.
 
 The correct provisioning model is:
 
@@ -124,7 +124,7 @@ OpenWebUI user records are only runtime convenience records. They are not the pr
 
 ### Why this is the right model
 
-Since Twin is behind Cloudflare Zero Trust, IntegrateWise can safely pass identity downstream only after the request crosses the Cloudflare/Gateway boundary.
+Since Twin is behind Cloudflare Zero Trust, SpineWorkspace can safely pass identity downstream only after the request crosses the Cloudflare/Gateway boundary.
 
 OpenWebUI should receive a trusted identity envelope such as:
 
@@ -164,7 +164,7 @@ Access JWT issuer expiration
 email claim
 ```
 
-Then Gateway maps the identity into IntegrateWise's internal model.
+Then Gateway maps the identity into SpineWorkspace's internal model.
 
 ---
 
@@ -940,7 +940,7 @@ The system never starts cold because every session, signal, decision, and memory
 ### Final Architecture Statement
 
 ```
-IntegrateWise is an edge-native continuity system.
+SpineWorkspace is an edge-native continuity system.
 
 Cloudflare provides the identity membrane, routing layer, compute substrate,
 queues, cache, encrypted operational store, and semantic memory infrastructure.
@@ -1017,7 +1017,7 @@ L1/L2 POST /v1/twin/handoff { entityId, domain, source }  (hints only)
 
 | Component                          | Target                        | Live today                                                   | Gap                                        |
 | ---------------------------------- | ----------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
-| `twin.spineworkspace.com`            | Primary L3 surface            | ✅ Traefik + OWUI (`integratewise-ops/vps-operations-stack`) | —                                          |
+| `twin.spineworkspace.com`            | Primary L3 surface            | ✅ Traefik + OWUI (`spineworkspace-ops/vps-operations-stack`) | —                                          |
 | `twin.operations.spineworkspace.com` | Ops-branded first-win Twin    | ❌ DNS/route not provisioned                                 | See CONTINUITY_BRIDGE_DEPLOYMENT_STATUS §8 |
 | `continuity-tool-server`           | Bridge read path to pipeline  | ✅ Container in openwebui compose                            | Extend for `session/resolve`               |
 | `agentzero-tool-server`            | Multi-step execution          | ✅ Container live                                            | —                                          |
@@ -1041,14 +1041,14 @@ L1/L2 POST /v1/twin/handoff { entityId, domain, source }  (hints only)
 
 | Artifact                            | Path                                                                               |
 | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| Client handoff library              | `integratewise-live/apps/web/src/lib/twin-owui-handoff.ts`                         |
-| L2 Twin insights + Open Twin button | `integratewise-live/apps/web/src/components/l2/insights/twin-insights-surface.tsx` |
-| OWUI handoff inlet filter           | `integratewise-ops/vps-operations-stack/openwebui/filters/iw-l1-handoff-inlet.py`  |
-| VPS Twin compose                    | `integratewise-ops/vps-operations-stack/openwebui/docker-compose.yml`              |
-| Continuity tool server              | `integratewise-ops/vps-operations-stack/tool-servers/tool_server.py`               |
-| Gateway CF Access verification      | `integratewise-live/services/gateway/src/index.ts`                                 |
-| L2 surface contract                 | `integratewise-docs/docs/internal/architecture/l2-twin-surface-contract.md`        |
-| MCP / Bridge canon                  | `integratewise-docs/docs/internal/architecture/mcp-continuity-bridge.md`           |
+| Client handoff library              | `spineworkspace-live/apps/web/src/lib/twin-owui-handoff.ts`                         |
+| L2 Twin insights + Open Twin button | `spineworkspace-live/apps/web/src/components/l2/insights/twin-insights-surface.tsx` |
+| OWUI handoff inlet filter           | `spineworkspace-ops/vps-operations-stack/openwebui/filters/iw-l1-handoff-inlet.py`  |
+| VPS Twin compose                    | `spineworkspace-ops/vps-operations-stack/openwebui/docker-compose.yml`              |
+| Continuity tool server              | `spineworkspace-ops/vps-operations-stack/tool-servers/tool_server.py`               |
+| Gateway CF Access verification      | `spineworkspace-live/services/gateway/src/index.ts`                                 |
+| L2 surface contract                 | `spineworkspace-docs/docs/internal/architecture/l2-twin-surface-contract.md`        |
+| MCP / Bridge canon                  | `spineworkspace-docs/docs/internal/architecture/mcp-continuity-bridge.md`           |
 
 ### 26.6 Next implementation sequence
 

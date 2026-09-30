@@ -1,4 +1,4 @@
--- IntegrateWise OS: Webhook Notifications View (v2)
+-- SpineWorkspace OS: Webhook Notifications View (v2)
 -- Fixes the PGRST205 404 error by providing a unified view over the webhooks table
 -- with flexible column mapping to handle schema variations
 

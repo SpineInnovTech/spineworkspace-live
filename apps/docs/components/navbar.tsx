@@ -12,7 +12,7 @@ export default function Navbar() {
             <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground font-mono text-xs">
               IW
             </span>
-            <span>IntegrateWise Docs</span>
+            <span>SpineWorkspace Docs</span>
           </Link>
           <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-muted-foreground">
             <Link href="/docs" className="hover:text-foreground transition-colors">
@@ -31,7 +31,7 @@ export default function Navbar() {
         </div>
         <div className="flex items-center gap-3">
           <Link
-            href="https://github.com/integratewise"
+            href="https://github.com/spineworkspace"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"

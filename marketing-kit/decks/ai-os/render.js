@@ -1,5 +1,5 @@
 /**
- * IntegrateWise AI OS slide renderer.
+ * SpineWorkspace AI OS slide renderer.
  * Renders the 30 playlist slides (1280x720 HTML) to PNG @2x (2560x1440)
  * using Playwright Chromium via the installed Microsoft Edge channel
  * (no ms-playwright browser download needed).
@@ -10,7 +10,7 @@ const path = require("path");
 const fs = require("fs");
 
 const ROOT = __dirname;
-const SLIDES = path.join(ROOT, "integratewise-ai-os.slides", "slides");
+const SLIDES = path.join(ROOT, "spineworkspace-ai-os.slides", "slides");
 const OUT = path.join(ROOT, "render");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -35,7 +35,7 @@ function loadChromium() {
 
 (async () => {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "integratewise-ai-os.slides", "manifest.json"), "utf8")
+    fs.readFileSync(path.join(ROOT, "spineworkspace-ai-os.slides", "manifest.json"), "utf8")
   );
   const chromium = loadChromium();
   const browser = await chromium.launch({ headless: true, channel: "msedge" });

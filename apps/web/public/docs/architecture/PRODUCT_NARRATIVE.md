@@ -1,4 +1,4 @@
-# IntegrateWise: Your Work, Ready for You
+# SpineWorkspace: Your Work, Ready for You
 
 ## The real problem
 
@@ -15,7 +15,7 @@ The pain is simple:
 
 **Your work, ready for you. The hard lifting, handled. You stay in control.**
 
-IntegrateWise connects the tools a person already uses and prepares their work before they arrive. It brings together the information behind the active task, notices what changed, keeps the thread of work intact, and helps the user start from a strong draft instead of a blank page.
+SpineWorkspace connects the tools a person already uses and prepares their work before they arrive. It brings together the information behind the active task, notices what changed, keeps the thread of work intact, and helps the user start from a strong draft instead of a blank page.
 
 It should feel like this:
 
@@ -23,7 +23,7 @@ It should feel like this:
 
 ## The daily cycle
 
-| Moment             | Before                                                        | With IntegrateWise                                                                                 |
+| Moment             | Before                                                        | With SpineWorkspace                                                                                 |
 | ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Morning            | Reconstruct the day across email, chat, CRM, and notes.       | Open one place. See what changed, what matters, and what needs you.                                |
 | Preparing work     | Gather account, project, or issue context from several tools. | Open the work item. The relevant history, people, changes, and open threads are already assembled. |

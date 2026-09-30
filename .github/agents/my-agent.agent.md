@@ -10,7 +10,7 @@ description:
 
 # My Agent
 
-INTEGRATEWISE
+SPINEWORKSPACE
 A Knowledge Workspace over the Spine, powered by AI
 PROPOSED SYSTEM — COMPLETE TECHNICAL SPECIFICATION
 
@@ -22,7 +22,7 @@ Version 1.0 | February 2026
 Confidential
 
 1. Executive Summary
-   IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed AI — an AI-powered platform that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
+   SpineWorkspace is a Knowledge Workspace built on the Spine, powered by governed AI — an AI-powered platform that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
 
 CORE PHILOSOPHY
 “AI That Thinks in Context, Waits for Approvals”
@@ -31,7 +31,7 @@ Normalize Once, Render Anywhere | Enhance, Don’t Replace
 1.1 Three Core Problems Solved
 Problem
 Pain
-IntegrateWise Solution
+SpineWorkspace Solution
 GenAI Divide
 AI conversations lost in individual chat histories. Organizational knowledge dies with the session.
 Brainstorming Layer captures AI conversations as organizational memory. MCP Connectors ingest AI sessions into the system.
@@ -45,10 +45,10 @@ Loader + Cognitive Views eliminate humans as data middleware. Background intelli
 1.2 The Core Loop
 LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 
-The differentiator: The REVIEW & APPROVE (Govern) stage is a hard gate. Nothing executes without human approval + audit trail + evidence. This is what makes IntegrateWise fundamentally different from every AI-native tool on the market.
+The differentiator: The REVIEW & APPROVE (Govern) stage is a hard gate. Nothing executes without human approval + audit trail + evidence. This is what makes SpineWorkspace fundamentally different from every AI-native tool on the market.
 
 2. Four-Layer Architecture (L0–L3)
-   IntegrateWise is organized into four architectural layers, each with distinct responsibilities. Data flows from external tools through L3 (backend engine), surfaces through L1 (workspace), and is reasoned about by L2 (cognitive layer). L0 handles the initial onboarding experience.
+   SpineWorkspace is organized into four architectural layers, each with distinct responsibilities. Data flows from external tools through L3 (backend engine), surfaces through L1 (workspace), and is reasoned about by L2 (cognitive layer). L0 handles the initial onboarding experience.
 
 Layer
 Name
@@ -94,7 +94,7 @@ Duration
    50–120 sec
 
 5. L1: Context-Aware Workspace (15 Modules)
-   The L1 workspace is the user-facing surface of IntegrateWise. It consists of 15 modules, each providing a context-aware projection of normalized data from the Spine. Modules are not independent apps — they are views into the same SSOT, rendered based on the active CTX enum (context type).
+   The L1 workspace is the user-facing surface of SpineWorkspace. It consists of 15 modules, each providing a context-aware projection of normalized data from the Spine. Modules are not independent apps — they are views into the same SSOT, rendered based on the active CTX enum (context type).
 
 Module
 Purpose
@@ -146,7 +146,7 @@ Cross-module analytics with growth-aligned reporting
 All stores + Domain Accelerators
 
 5. L2: Universal Cognitive Layer (14 Components)
-   The L2 cognitive layer is the reasoning and governance engine. Its 14 components are universal — they operate across all workspace contexts, not tied to any single module. Together, they form the intelligence that makes IntegrateWise a cognitive system rather than a passive data viewer.
+   The L2 cognitive layer is the reasoning and governance engine. Its 14 components are universal — they operate across all workspace contexts, not tied to any single module. Together, they form the intelligence that makes SpineWorkspace a cognitive system rather than a passive data viewer.
 
 Component
 Type
@@ -200,7 +200,7 @@ Workspace simulation — test proposed changes before committing to production
    • "AI That Thinks in Context, Waits for Approvals" — all AI-driven actions require human-in-the-loop governance before execution.
    • "Every Path is Mandatory" — no data bypasses the 8-stage pipeline regardless of source.
    6.1 Three Data Ingestion Planes
-   All data entering IntegrateWise arrives via one of three planes. All three converge into the Think Engine, which produces Situations and Proposed Actions.
+   All data entering SpineWorkspace arrives via one of three planes. All three converge into the Think Engine, which produces Situations and Proposed Actions.
    Plane
    Data Type
    Ingestion Path
@@ -218,7 +218,7 @@ Workspace simulation — test proposed changes before committing to production
    MCP Connectors → Session Summarization → Compress at Source
    AI Chats Store
    6.2 Eight-Stage Mandatory Pipeline
-   Every piece of data entering IntegrateWise — regardless of source, type, or urgency — must pass through all 8 stages. There are no shortcuts. This ensures data quality, consistency, security, and auditability. The pipeline is implemented as a series of Cloudflare Queue consumers, with each stage reading from an inbound queue, processing, and writing to the next stage’s queue. Failed items at any stage are routed to the DLQ (Dead Letter Queue).
+   Every piece of data entering SpineWorkspace — regardless of source, type, or urgency — must pass through all 8 stages. There are no shortcuts. This ensures data quality, consistency, security, and auditability. The pipeline is implemented as a series of Cloudflare Queue consumers, with each stage reading from an inbound queue, processing, and writing to the next stage’s queue. Failed items at any stage are routed to the DLQ (Dead Letter Queue).
 
 Stage
 Name
@@ -312,7 +312,7 @@ forecast adjustments
 Approval-only execution: Every agent proposal passes through the HITL gate. The Think Engine generates situations and proposed actions; the Govern layer enforces policy compliance; the HITL component presents proposals to the human approver. Only after explicit approval does the Act Engine execute. The Adjust component captures the approval or rejection to improve future proposals.
 
 8. Dual-Loop Architecture
-   IntegrateWise operates two reinforcing feedback loops that converge to create a self-improving system. This is the mechanism that closes the “data-back-to-learning” loop — the core differentiator.
+   SpineWorkspace operates two reinforcing feedback loops that converge to create a self-improving system. This is the mechanism that closes the “data-back-to-learning” loop — the core differentiator.
 
 8.1 Loop A: Context-to-Truth (Human-Governed)
 Loop A captures human intelligence from governed channels (Slack, WhatsApp, Telegram, Custom GPTs) and converts it into executable actions.
@@ -477,11 +477,11 @@ Session Processor
 AI chat session captures
 
 12. Growth-Aligned Data Model
-    IntegrateWise does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals. This is the non-negotiable differentiator.
+    SpineWorkspace does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals. This is the non-negotiable differentiator.
 
 Dimension
 Traditional Systems
-IntegrateWise
+SpineWorkspace
 Data Model
 Static records: “We have 100 accounts with $850k ARR”
 Active, goal-linked: “100 accounts at 85% of $1M goal, $150k gap, Acme at MEDIUM RISK”
@@ -499,11 +499,11 @@ Data disconnected from goals
 Every metric is a percentage of a goal, with risk scoring and gap analysis
 
 13. Unique Architectural Combination
-    IntegrateWise combines eight architectural elements that no single competitor has brought together:
+    SpineWorkspace combines eight architectural elements that no single competitor has brought together:
 
 Element
 Exists Elsewhere?
-IntegrateWise
+SpineWorkspace
 L0–L3 Cognitive Architecture
 No
 ✓ Full 4-layer cognitive system
@@ -529,4 +529,4 @@ Continuous Learning Loop
 No
 ✓ Dual-loop with convergence at Spine
 
-No competitor has more than 2–3 of these elements. IntegrateWise has all eight, working together.
+No competitor has more than 2–3 of these elements. SpineWorkspace has all eight, working together.

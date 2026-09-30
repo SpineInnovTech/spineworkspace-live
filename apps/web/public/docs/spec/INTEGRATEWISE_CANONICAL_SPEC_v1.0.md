@@ -1,8 +1,8 @@
-# IntegrateWise Canonical Product and Platform Specification
+# SpineWorkspace Canonical Product and Platform Specification
 
 **Version:** 1.0  
 **Status:** SUPERSEDED (2026-08-31) — was CANONICAL  
-**Superseded by:** `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (Founder Canon, 2026-08-31)  
+**Superseded by:** `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` (Founder Canon, 2026-08-31)  
 **Retention:** lineage only. This spec is no longer authority. Notable drift vs current canon: §20
 describes Twin Memory and Spine Memory as two substrates; the canonical model is **three
 continuity scopes** (`org` / `personal` / `ai`) per ADR-2026-08-31-02, and "Twin AI Memory" is
@@ -78,13 +78,13 @@ It often requires the user to gather the same information that the AI was suppos
 
 And when AI is allowed to act freely, the user loses visibility and control.
 
-IntegrateWise removes this daily cycle.
+SpineWorkspace removes this daily cycle.
 
 ---
 
 ### 2. The Product
 
-IntegrateWise gives the user one place to work and an AI Twin that stays with the work.
+SpineWorkspace gives the user one place to work and an AI Twin that stays with the work.
 
 The user's work is brought together from the tools they already use.
 
@@ -118,7 +118,7 @@ The work continues with context.
 
 #### See what matters
 
-Open IntegrateWise.
+Open SpineWorkspace.
 
 Your current work is already there.
 
@@ -180,7 +180,7 @@ The user reviews it.
 
 The user approves it.
 
-Then IntegrateWise helps get it done.
+Then SpineWorkspace helps get it done.
 
 #### Continue with context
 
@@ -206,7 +206,7 @@ The Twin does not begin every session as a stranger.
 
 **You stay in control.**
 
-That is IntegrateWise.
+That is SpineWorkspace.
 
 Everything else in this specification exists to make those four promises reliable.
 
@@ -270,9 +270,9 @@ The Workbench and the Twin are two parts of the same daily experience.
 
 ---
 
-### 7. What IntegrateWise Must Remove
+### 7. What SpineWorkspace Must Remove
 
-IntegrateWise succeeds when the user spends less time:
+SpineWorkspace succeeds when the user spends less time:
 
 - finding information;
 - switching between tools;
@@ -297,7 +297,7 @@ The user buys a simpler working day.
 
 The platform exists to make that experience dependable.
 
-| What the user expects                | What IntegrateWise uses internally |
+| What the user expects                | What SpineWorkspace uses internally |
 | ------------------------------------ | ---------------------------------- |
 | My work is together                  | User Workbench                     |
 | I do not search five tools           | Common Connected Surface           |
@@ -863,9 +863,9 @@ Some fields are platform-only:
 
 ### 24. Integration Manager and Four Connection Paths
 
-IntegrateWise preserves four distinct connection and capability paths.
+SpineWorkspace preserves four distinct connection and capability paths.
 
-**Authorization authority:** Descope is the canonical external authorization authority for supported outbound connections (where supported). IntegrateWise owns connector semantics, connection bindings, tenant/workspace ownership, configuration, wiring, activation, capability definitions, governance, routing, and continuity. Descope owns external authorization, outbound connection authorization state, credential/token lifecycle, and external authorization resource identity. Nango is classified as legacy/dormant compatibility until provider-specific runtime evidence proves it is still required; it is not the default architecture.
+**Authorization authority:** Descope is the canonical external authorization authority for supported outbound connections (where supported). SpineWorkspace owns connector semantics, connection bindings, tenant/workspace ownership, configuration, wiring, activation, capability definitions, governance, routing, and continuity. Descope owns external authorization, outbound connection authorization state, credential/token lifecycle, and external authorization resource identity. Nango is classified as legacy/dormant compatibility until provider-specific runtime evidence proves it is still required; it is not the default architecture.
 
 Spine does not eliminate future authorization requirements. Descope owns the authorization lifecycle; Spine retains canonical operational continuity so future work does not start with empty context.
 
@@ -873,7 +873,7 @@ Spine does not eliminate future authorization requirements. Descope owns the aut
 
 Routing selects. Governance authorizes. Hermes coordinates. The activated execution adapter executes. Pipeline promotes the result. Spine retains canonical continuity.
 
-**MCP surface boundary:** IW-Continuity-Bridge is the public semantic MCP surface (fixed IntegrateWise semantic contract). External AI clients (ChatGPT, Claude, Perplexity, Hermes) connect through the Bridge. The Descope MCP Adapter (established at commit `5c15413e`) is an internal execution adapter that resolves Descope-managed outbound authorization and executes an already selected, governed, activated provider route. External AI clients must not connect directly to the Descope MCP execution surface.
+**MCP surface boundary:** IW-Continuity-Bridge is the public semantic MCP surface (fixed SpineWorkspace semantic contract). External AI clients (ChatGPT, Claude, Perplexity, Hermes) connect through the Bridge. The Descope MCP Adapter (established at commit `5c15413e`) is an internal execution adapter that resolves Descope-managed outbound authorization and executes an already selected, governed, activated provider route. External AI clients must not connect directly to the Descope MCP execution surface.
 
 #### 24.1 MCP
 
@@ -905,7 +905,7 @@ API Connector connects systems.
 
 #### 24.4 API Wrapper
 
-Converts an API, function, workflow, or service into an IntegrateWise capability.
+Converts an API, function, workflow, or service into an SpineWorkspace capability.
 
 Defines intent, inputs, outputs, authority, evidence requirements, execution mode, risk, governance policy.
 
@@ -977,7 +977,7 @@ One logical operational surface across independent systems.
 
 Connected tools retain provider boundaries.
 
-IntegrateWise creates a shared operational layer.
+SpineWorkspace creates a shared operational layer.
 
 The Common Connected Surface understands provider identity, tool category, objects, fields, schemas, entities, relationships, capabilities, events, authority, sync behavior, and data ownership.
 
@@ -987,7 +987,7 @@ Deep initial continuity formation.
 
 Discover -> Select -> Extract -> Parse -> Normalize -> Synthesize -> Relate -> Govern -> Promote -> Hydrate
 
-Goal: create enough normalized and related operational state for the organization to begin working from IntegrateWise.
+Goal: create enough normalized and related operational state for the organization to begin working from SpineWorkspace.
 
 #### 26.3 Delta Load
 
@@ -1005,7 +1005,7 @@ The Spine is the canonical context and continuity network.
 
 It is not an ESB.
 
-Tools connect once to IntegrateWise.
+Tools connect once to SpineWorkspace.
 
 Canonical entities and governed context become reusable across every authorized Workbench, Twin, agent, and capability.
 
@@ -1048,13 +1048,13 @@ Spine Networking understands:
 
 #### 27.3 Swappable Provider Architecture
 
-IntegrateWise defines capability contracts.
+SpineWorkspace defines capability contracts.
 
 The Configuration Manager resolves configured implementations.
 
 Providers execute through adapters.
 
-No external provider owns an IntegrateWise architectural boundary.
+No external provider owns an SpineWorkspace architectural boundary.
 
 Deployment configuration selects infrastructure.
 
@@ -1416,7 +1416,7 @@ A proposed architecture, service, data model, or UI interaction is canonical onl
 
 ### 37. Final Canonical Statement
 
-IntegrateWise gives every department one connected operational Workbench.
+SpineWorkspace gives every department one connected operational Workbench.
 
 Every user works with a persistent Twin that understands operational continuity.
 

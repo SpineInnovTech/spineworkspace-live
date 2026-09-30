@@ -3,7 +3,7 @@ import type {
   ProjectionManifestSource,
   ProjectionProfileAuthority,
   ProjectionSourceManifest,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import { adaptiveDepartmentToLegacy, ProjectionEngine } from "./projection-engine";
 import type { ProjectionRequest } from "./types";

@@ -1,4 +1,4 @@
--- IntegrateWise Tenant Linked Views — Cloudflare D1 / SQLite schema
+-- SpineWorkspace Tenant Linked Views — Cloudflare D1 / SQLite schema
 -- Version: 2.0
 -- JSONB contracts from the PostgreSQL reference are stored as JSON TEXT.
 -- Every application query MUST bind tenant_id explicitly; D1 has no PostgreSQL RLS.

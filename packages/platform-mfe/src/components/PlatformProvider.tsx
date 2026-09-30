@@ -68,7 +68,7 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
   principal: {
     userId: "usr_cz_001",
     displayName: "Customer Zero Admin",
-    email: "admin@integratewise.com",
+    email: "admin@spineworkspace.com",
     roles: ["admin", "operator"],
     permissions: ["*"],
   },
@@ -87,8 +87,8 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
     projected: [
       {
         connectorId: "slack",
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context", "agents"],
         name: "Slack",
         domain: "Communication",
@@ -104,8 +104,8 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
       },
       {
         connectorId: "salesforce",
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context"],
         name: "Salesforce",
         domain: "CRM",
@@ -120,8 +120,8 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
       },
       {
         connectorId: "github",
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context", "agents"],
         name: "GitHub",
         domain: "Dev Tools",
@@ -136,8 +136,8 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
       },
       {
         connectorId: "gmail",
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context"],
         name: "Gmail",
         domain: "Communication",
@@ -152,8 +152,8 @@ const MOCK_DISCOVERY: DiscoveryEngineResponse = {
       },
       {
         connectorId: "stripe",
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context"],
         name: "Stripe",
         domain: "Finance",

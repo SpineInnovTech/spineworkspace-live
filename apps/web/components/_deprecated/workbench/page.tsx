@@ -3,9 +3,9 @@ import { CustomerZeroWorkbench } from "@/components/customer-zero/customer-zero-
 import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
-  title: "Customer Zero Workbench | IntegrateWise",
+  title: "Customer Zero Workbench | SpineWorkspace",
   description:
-    "The IntegrateWise operating control board for continuity-backed decisions and governed execution.",
+    "The SpineWorkspace operating control board for continuity-backed decisions and governed execution.",
 };
 
 export default function WorkbenchPage() {

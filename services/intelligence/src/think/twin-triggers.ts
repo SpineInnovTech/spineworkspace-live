@@ -13,7 +13,7 @@
  * PRINCIPLE: Twin reads ONLY from Entity360. Never from scattered sources.
  */
 
-import type { Entity360 } from "@integratewise/types";
+import type { Entity360 } from "@spineworkspace/types";
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES

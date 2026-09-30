@@ -58,7 +58,7 @@ export const connectorLogos: Record<string, string> = {
   "help-scout": "https://cdn.worldvectorlogo.com/logos/help-scout.svg",
 
   // MCP & Infrastructure
-  "iw-mcp-bridge": "https://cdn.worldvectorlogo.com/logos/integratewise.svg",
+  "iw-mcp-bridge": "https://cdn.worldvectorlogo.com/logos/spineworkspace.svg",
   "cloudflare-mcp": "https://cdn.worldvectorlogo.com/logos/cloudflare.svg",
   "github-copilot-mcp": "https://github.githubassets.com/images/modules/copilot/copilot-icon.svg",
   "memory-mcp": "https://cdn.worldvectorlogo.com/logos/anthropic-claude.svg",

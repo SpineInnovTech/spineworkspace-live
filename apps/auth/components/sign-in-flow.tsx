@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Descope, getSessionToken } from "@descope/react-sdk";
-import { Banner, Button, Panel } from "@integratewise/one-access-ui";
+import { Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
 

@@ -6,7 +6,7 @@
 > (`apps/web/public/docs/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md`). Confidence never grants
 > authority (Authority Law, ARCHITECTURE_LOCK_v2.md). "MCP Pool" below actually refers to the
 > IW-Spine-Network MCP client (`apps/web/lib/mcp-pool/client.ts`), not `services/mcp-pool`.
-> Read as history; the canonical contract is `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`.
+> Read as history; the canonical contract is `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`.
 
 ## What Was Built
 

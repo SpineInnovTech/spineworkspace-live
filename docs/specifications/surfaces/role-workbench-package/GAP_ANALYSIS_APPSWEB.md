@@ -1,4 +1,4 @@
-# IntegrateWise Workbench Gap Analysis: Spec vs apps/web
+# SpineWorkspace Workbench Gap Analysis: Spec vs apps/web
 
 **Date**: 2026-08-23
 **Status**: Complete
@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-The `integratewise-live/apps/web` implementation has **substantial architectural infrastructure** already in place, including a working Projection Engine, ProjectionRouteRuntime, OODA Actions, domain views, and a projection-driven sidebar. However, several of the 16 canonical workbench sections are either missing dedicated components, implemented as placeholders/stubs, or partially implemented.
+The `spineworkspace-live/apps/web` implementation has **substantial architectural infrastructure** already in place, including a working Projection Engine, ProjectionRouteRuntime, OODA Actions, domain views, and a projection-driven sidebar. However, several of the 16 canonical workbench sections are either missing dedicated components, implemented as placeholders/stubs, or partially implemented.
 
 **Score: 5 of 16 sections fully implemented, 10 partially implemented, 1 missing.**
 
@@ -303,7 +303,7 @@ Each view links to other views via shared anchors (e.g., `sales_to_cs_account`, 
 
 ## References
 
-- **Master xlsx**: `IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx`
-- **v2.0 Schema**: `IntegrateWise_Tenant_Linked_Views_v2.0/IntegrateWise_Tenant_Linked_Views_Schema_v2.0.xlsx`
-- **v1.0 Schema**: `IntegrateWise_Tenant_Linked_Views_Schema_v1.0.xlsx`
-- **apps/web**: `/Users/nirmal/Github/integratewise-live/apps/web/`
+- **Master xlsx**: `SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx`
+- **v2.0 Schema**: `SpineWorkspace_Tenant_Linked_Views_v2.0/SpineWorkspace_Tenant_Linked_Views_Schema_v2.0.xlsx`
+- **v1.0 Schema**: `SpineWorkspace_Tenant_Linked_Views_Schema_v1.0.xlsx`
+- **apps/web**: `/Users/nirmal/Github/spineworkspace-live/apps/web/`

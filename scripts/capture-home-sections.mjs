@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { chromium } from "/Users/nirmal/Github/integratewise-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
 import { mkdirSync } from "fs";
 
 const OUT = "/tmp/iw-site/shots/home-sections";

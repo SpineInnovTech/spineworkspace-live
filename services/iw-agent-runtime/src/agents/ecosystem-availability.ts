@@ -20,7 +20,7 @@ import type {
   ContextDomainCoverage,
   ContextQualityStatus,
   SourceReference,
-} from "@integratewise/spine-schema";
+} from "@spineworkspace/spine-schema";
 
 export type { ContextDomain, ContextDomainCoverage };
 
@@ -47,7 +47,7 @@ export type EcosystemAvailability =
 /**
  * Provider key → business-context domains it can supply. Conservative and
  * extendable; an unlisted provider contributes no asserted domain rather than
- * a guessed one. Domain vocabulary is canonical (`@integratewise/spine-schema`).
+ * a guessed one. Domain vocabulary is canonical (`@spineworkspace/spine-schema`).
  */
 export const PROVIDER_CONTEXT_DOMAINS: Record<string, ContextDomain[]> = {
   salesforce: ["commercial", "relationship"],

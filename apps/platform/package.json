@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/platform",
+  "name": "@spineworkspace/platform",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,11 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/config": "workspace:*",
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/design-system": "workspace:*",
-    "@integratewise/omni-router": "workspace:*",
-    "@integratewise/projection-contracts": "workspace:*",
+    "@spineworkspace/config": "workspace:*",
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/omni-router": "workspace:*",
+    "@spineworkspace/projection-contracts": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.487.0",
     "tailwind-merge": "^3.3.1",

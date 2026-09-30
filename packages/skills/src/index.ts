@@ -1,7 +1,7 @@
 /**
- * @integratewise/skills
+ * @spineworkspace/skills
  *
- * IntegrateWise agent skills — governed access to Spine, OODA, MCP, Auth, Projections, Canvas.
+ * SpineWorkspace agent skills — governed access to Spine, OODA, MCP, Auth, Projections, Canvas.
  *
  * Each skill defines:
  * - Operations (read, write, blocked)
@@ -65,7 +65,7 @@ export const SKILLS = {
     id: "agent-roles",
     version: "1.0.0",
     pack: "core",
-    description: "Well-defined roles and responsibilities for all IntegrateWise agents",
+    description: "Well-defined roles and responsibilities for all SpineWorkspace agents",
   },
   "hermes-twin-runtime": {
     id: "hermes-twin-runtime",
@@ -78,7 +78,7 @@ export const SKILLS = {
 
 export const PACKS = {
   core: {
-    name: "@integratewise/skill-pack-core",
+    name: "@spineworkspace/skill-pack-core",
     skills: [
       "spine-schema",
       "ooda",
@@ -88,19 +88,19 @@ export const PACKS = {
     ],
   },
   auth: {
-    name: "@integratewise/skill-pack-auth",
+    name: "@spineworkspace/skill-pack-auth",
     skills: ["one-auth", "host-connectors"],
   },
   mcp: {
-    name: "@integratewise/skill-pack-mcp",
+    name: "@spineworkspace/skill-pack-mcp",
     skills: ["mcp-pool"],
   },
   canvas: {
-    name: "@integratewise/skill-pack-canvas",
+    name: "@spineworkspace/skill-pack-canvas",
     skills: ["jsonb-canvas", "projection-surface"],
   },
   full: {
-    name: "@integratewise/skill-pack-full",
+    name: "@spineworkspace/skill-pack-full",
     skills: [
       "spine-schema",
       "ooda",

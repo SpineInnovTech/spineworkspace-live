@@ -1,4 +1,4 @@
-# IntegrateWise — Strategic Build Plan
+# SpineWorkspace — Strategic Build Plan
 
 Status: ACTIVE
 Owner: Founder

@@ -7,14 +7,14 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-marketplace-installation"
+name = "spineworkspace-marketplace-installation"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 
 # D1 Database for marketplace installation state
 [env.dev]
-name = "integratewise-marketplace-installation-dev"
+name = "spineworkspace-marketplace-installation-dev"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.d1_databases]]
@@ -25,10 +25,10 @@ database_id = "2982a5ef-9083-4ec4-8f65-6030f4b59c66"
 # Loader owns the initial hydration (creamy) extract that activate dispatches.
 [[env.dev.services]]
 binding = "LOADER"
-service = "integratewise-loader-staging"
+service = "spineworkspace-loader-staging"
 
 [env.test]
-name = "integratewise-marketplace-installation-test"
+name = "spineworkspace-marketplace-installation-test"
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
@@ -38,10 +38,10 @@ database_id = "cb6ca3e7-b708-4272-a171-bc1d7e56886a"
 
 [[env.test.services]]
 binding = "LOADER"
-service = "integratewise-loader-staging"
+service = "spineworkspace-loader-staging"
 
 [env.prod]
-name = "integratewise-marketplace-installation-prod"
+name = "spineworkspace-marketplace-installation"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]
@@ -51,4 +51,4 @@ database_id = "6086c9ff-83a1-4bba-9f02-ea1c6f541b31"
 
 [[env.prod.services]]
 binding = "LOADER"
-service = "integratewise-loader"
+service = "spineworkspace-loader"

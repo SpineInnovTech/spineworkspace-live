@@ -1,7 +1,7 @@
 import {
   NormalizedConnectorEvent,
   NormalizedConnectorEventSchema,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 import axios from "axios";
 import { randomUUID } from "crypto";
 

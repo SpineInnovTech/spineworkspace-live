@@ -1,5 +1,5 @@
 /**
- * AI SDK runtime substrate for IntegrateWise.
+ * AI SDK runtime substrate for SpineWorkspace.
  *
  * Responsible for:
  * 1. Loading provider/model config from env
@@ -10,7 +10,7 @@
  * 6. Returning structured responses
  * 7. Emitting correlation IDs and telemetry
  *
- * Operational truth remains in IntegrateWise services; this file only owns
+ * Operational truth remains in SpineWorkspace services; this file only owns
  * agent execution.
  */
 
@@ -164,7 +164,7 @@ export class AISDKRuntime {
 
   private buildContinuitySystemPrompt(request: RuntimeInvocationRequest): string {
     const parts = [
-      "You are an IntegrateWise agent operating under approved governance.",
+      "You are an SpineWorkspace agent operating under approved governance.",
       `Agent: ${request.agentId}`,
       request.context?.tenantId ? `Tenant: ${request.context.tenantId}` : null,
       request.context?.userId ? `User: ${request.context.userId}` : null,

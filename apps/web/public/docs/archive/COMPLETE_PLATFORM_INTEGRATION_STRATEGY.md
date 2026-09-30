@@ -1,4 +1,4 @@
-# IntegrateWise Complete Platform Integration Strategy
+# SpineWorkspace Complete Platform Integration Strategy
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -138,7 +138,7 @@ pnpm add @tanstack/react-query @radix-ui/* recharts sonner framer-motion react-d
 
 ```json
 {
-  "name": "integratewise-live",
+  "name": "spineworkspace-live",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -153,7 +153,7 @@ pnpm add @tanstack/react-query @radix-ui/* recharts sonner framer-motion react-d
 
 **Update apps/live/app/globals.css**:
 
-- Merge IntegrateWise design tokens (Forest/Paper/Gold from new-project)
+- Merge SpineWorkspace design tokens (Forest/Paper/Gold from new-project)
 - Keep Tailwind v4 + animations
 - Add all CSS utilities from new-project
 
@@ -441,7 +441,7 @@ After merge and deployment:
 
 ## The Platform You're Building
 
-After this integration, IntegrateWise becomes a **complete enterprise platform** with:
+After this integration, SpineWorkspace becomes a **complete enterprise platform** with:
 
 - 12 department domains
 - 130+ specialized UIs

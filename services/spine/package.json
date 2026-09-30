@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/spine",
+  "name": "@spineworkspace/spine",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
-    "@integratewise/spine-entities": "workspace:*",
+    "@spineworkspace/spine-entities": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.24.0"
   },

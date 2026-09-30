@@ -1,6 +1,6 @@
 -- =============================================================================
 -- spine_policies.sql
--- IntegrateWise Platform :: Canonical Spine
+-- SpineWorkspace Platform :: Canonical Spine
 --
 -- Entity: spine_policies
 -- Description: Platform-level governance and operational rules that constrain

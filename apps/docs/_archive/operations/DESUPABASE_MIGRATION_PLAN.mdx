@@ -3,7 +3,7 @@
 **Status:** DRAFT  
 **Created:** 2026-06-18  
 **Authority:** DECISION 22 (100% Cloudflare Product Plane)  
-**Scope:** Active Supabase consumers in integratewise-live
+**Scope:** Active Supabase consumers in spineworkspace-live
 
 ---
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /Users/nirmal/Documents/kimi/workspace/integratewise/packages/api
+cd /Users/nirmal/Documents/kimi/workspace/spineworkspace/packages/api
 /Users/nirmal/.npm-global/bin/wrangler tail --config wrangler.toml --format pretty > /tmp/wrangler-tail.log 2>&1 &
 WRANGLER_PID=$!
 sleep 3

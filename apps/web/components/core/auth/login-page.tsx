@@ -61,11 +61,11 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       {/* Logo */}
-      <Link href="/" className="mb-8 flex items-center gap-2 group" aria-label="IntegrateWise home">
+      <Link href="/" className="mb-8 flex items-center gap-2 group" aria-label="SpineWorkspace home">
         <div className="flex size-9 items-center justify-center rounded-xl bg-primary font-mono text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
           IW
         </div>
-        <span className="text-xl font-semibold tracking-tight">IntegrateWise</span>
+        <span className="text-xl font-semibold tracking-tight">SpineWorkspace</span>
       </Link>
 
       {/* Card */}

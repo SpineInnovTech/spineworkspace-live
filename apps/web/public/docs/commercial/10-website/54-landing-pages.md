@@ -50,7 +50,7 @@ Six months ago you rolled it out. Today your team uses it to write emails. Not b
 
 Here's what the demotion actually proved: **AI without shared context, memory you control, and approval on actions cannot be trusted with real work.** Your team's instinct was right.
 
-IntegrateWise is AI built for the day after the demotion:
+SpineWorkspace is AI built for the day after the demotion:
 
 - **It starts in context** — it shares your workbench and your organization's assembled truth.
 - **It remembers what you approve** — and nothing else. Ever.

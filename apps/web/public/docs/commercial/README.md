@@ -1,10 +1,10 @@
-# IntegrateWise Commercial OS
+# SpineWorkspace Commercial OS
 
 Status: CANONICAL · Single source of commercial truth
 Owner: Founder
 Created: 2026-07-21
 
-This is the commercial operating system for IntegrateWise: 79 interconnected documents covering strategy, positioning, product marketing, sales, customer success, GTM, corporate narrative, and revenue operations. It sits beside — and never contradicts — the product doctrine (`../doctrine/`) and canonical spec (`../spec/`).
+This is the commercial operating system for SpineWorkspace: 79 interconnected documents covering strategy, positioning, product marketing, sales, customer success, GTM, corporate narrative, and revenue operations. It sits beside — and never contradicts — the product doctrine (`../doctrine/`) and canonical spec (`../spec/`).
 
 **Reading rule:** the [Terminology Guide](03-positioning-messaging/18-terminology-guide.md) wins every language conflict. The [Pricing Strategy](05-value-pricing/30-pricing-strategy.md) wins every number conflict. Newer dates win narrative conflicts; record evolutions, don't mix eras.
 

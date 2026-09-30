@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ToolCapability } from "@integratewise/capability";
+import type { ToolCapability } from "@spineworkspace/capability";
 import app from "../src/routes/capability";
 
 const TENANT = "ten_acme";

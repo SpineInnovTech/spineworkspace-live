@@ -1,6 +1,6 @@
-# IntegrateWise Marketing Documentation
+# SpineWorkspace Marketing Documentation
 
-> **Source of truth:** `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`  
+> **Source of truth:** `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`  
 > **Layer:** Customer-facing marketing rewrite only, architecture-light  
 > **Brand doctrine:** Truth you own. AI you rent. Approval in between.
 

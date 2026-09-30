@@ -85,7 +85,7 @@ credentials:
     sensitivity: "secret"
     storage:
       provider: "doppler"
-      path: "/integratewise/prd_web-unified/DESCOPE_MANAGEMENT_KEY"
+      path: "/spineworkspace/prd_web-unified/DESCOPE_MANAGEMENT_KEY"
       encrypted: true
     consumers:
       - service: "gateway"
@@ -181,7 +181,7 @@ connectors:
         authorize_url: "https://login.salesforce.com/services/oauth2/authorize"
         token_url: "https://login.salesforce.com/services/oauth2/token"
         scopes: ["api", "refresh_token"]
-        redirect_uri_template: "https://gateway.integratewise.ai/api/v1/connectors/{slug}/callback"
+        redirect_uri_template: "https://gateway.spineworkspace.ai/api/v1/connectors/{slug}/callback"
       credential_ref: "salesforce_oauth_client"
     sync:
       direction: "bidirectional"
@@ -288,7 +288,7 @@ mcp_registry:
         tenant_scoped: true
         permissions: ["read:entities"]
       implementation:
-        worker: "integratewise-spine"
+        worker: "spineworkspace-spine"
         timeout_ms: 5000
         retry_policy: "exponential"
       status: "available"

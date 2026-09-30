@@ -2,7 +2,7 @@
 title: SpineWorkspace Canonical Glossary — Ubiquitous Language
 status: proposed
 authority: human-approved-canonical (downstream of Founder Canon §32)
-owner: IntegrateWise
+owner: SpineWorkspace
 product: SpineWorkspace
 version: 0.1.0
 effective_date: 2026-09-04
@@ -29,7 +29,7 @@ providing governed connectivity, communication, capability and execution.
 | Term                  | Frozen meaning                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**   | The canonical identity: company-facing brand, product, and platform (`spineworkspace.com`). Compact form is canonical everywhere; "Spine Workspace" is informal prose only. (ADR-2026-09-28-01) |
-| **IntegrateWise**     | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
+| **SpineWorkspace**     | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
 | **Spine**             | The governed contextual / business operating layer underneath the workspace.                                                                         |
 | **Spine Fabric**      | The context, truth, relationship, signal, and continuity fabric (see Context, memory and state).                                                       |
 | **Spine Workbench**   | The human work surface — see **Human Workbench**.                                                                                                    |
@@ -48,9 +48,9 @@ providing governed connectivity, communication, capability and execution.
 | **OneAuth**                | The single host-controlled entry and trust boundary: resolves identity, org, workspace, host identity, roles, existing host connections, allowed connector projections, plugins, MCP capabilities, activation policy. Never copies provider credentials. |
 | **Host**                   | A runtime in which the Workbench is deployed (ChatGPT, web, Slack, Microsoft, embedded, desktop, customer-hosted, marketplace, agent host). Both a rendering environment and an integration context.                                                     |
 | **Host-native capability** | A read/action capability exposed by the active host under current user/workspace permissions; availability is `confirmed \| declared \| unknown`.                                                                                                        |
-| **ConnectionBinding**      | Mapping between a host connection, a canonical principal, and an optional IntegrateWise integration.                                                                                                                                                     |
+| **ConnectionBinding**      | Mapping between a host connection, a canonical principal, and an optional SpineWorkspace integration.                                                                                                                                                     |
 | **Connector projection**   | A governed per-workload projection of a host-owned connection (read / sync / search / event / approved-write); carries scopes, approval requirements, retention, classification, rate limits, revocation state. Never a credential copy.                 |
-| **Managed connector**      | An IntegrateWise-owned connector used only as managed completion where host-native capability is absent; consented, scoped, mapping-activated, revocable.                                                                                                |
+| **Managed connector**      | An SpineWorkspace-owned connector used only as managed completion where host-native capability is absent; consented, scoped, mapping-activated, revocable.                                                                                                |
 
 ## Context, memory and state
 

@@ -28,7 +28,7 @@ export interface WorkerTenantOptions extends TenantResolutionOptions {
  *
  * Usage:
  * ```ts
- * import { tenantMiddleware } from '@integratewise/tenancy/worker';
+ * import { tenantMiddleware } from '@spineworkspace/tenancy/worker';
  *
  * app.use('*', tenantMiddleware({
  *   defaultTenantId: 'ten_demo' as TenantId,

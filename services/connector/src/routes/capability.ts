@@ -13,7 +13,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
-import type { ObservedEffect, ToolCapability } from "@integratewise/capability";
+import type { ObservedEffect, ToolCapability } from "@spineworkspace/capability";
 import {
   getDurableTool,
   listDurableTools,

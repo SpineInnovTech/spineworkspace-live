@@ -1,4 +1,4 @@
-IntegrateWise — Core Features
+SpineWorkspace — Core Features
 
 Based on everything defined across the architecture, product, and platform evolution, here are the core features organized by layer.
 
@@ -388,7 +388,7 @@ That is the product.
 
 ---
 
-One click to make tools and AI work for humans. That is IntegrateWise. Everything else — the pipelines, the workers, the triage, the governance, the agnostic layers — is the architecture that makes that one click possible.
+One click to make tools and AI work for humans. That is SpineWorkspace. Everything else — the pipelines, the workers, the triage, the governance, the agnostic layers — is the architecture that makes that one click possible.
 
 Simply to say Human User should not give the context even after this point to ai, asking this and that, Since AI is already having context it should be proactive as its there in the screenshot
 

@@ -1,6 +1,6 @@
 /**
  * Platform API Proxy
- * Forwards requests to the IntegrateWise Gateway with the caller's session
+ * Forwards requests to the SpineWorkspace Gateway with the caller's session
  * credential. The browser never supplies tenant identity — the Gateway
  * resolves principal + tenant from the bearer (Descope session JWT via
  * iw_session/DS cookie, or an explicit Authorization header).

@@ -8,7 +8,7 @@ The credentials pasted during scoping are compromised and must be rotated before
 
 Candidate hosts: Kiro, Cursor, OpenCode, Devin, Codex/Claude, Zed, KiroCrew, and A2A/ACP hosts.
 
-Spine endpoint: `https://integratewise-pipeline.connect-a1b.workers.dev`. Authentication references only: `${SPINE_SYNC_SECRET}`, `${CF_ACCESS_CLIENT_ID}`, `${CF_ACCESS_CLIENT_SECRET}`.
+Spine endpoint: `https://spineworkspace-pipeline.connect-a1b.workers.dev`. Authentication references only: `${SPINE_SYNC_SECRET}`, `${CF_ACCESS_CLIENT_ID}`, `${CF_ACCESS_CLIENT_SECRET}`.
 
 ## Requirements
 
@@ -125,7 +125,7 @@ Required fields: tenant, principal, purpose, allowed operations, correlation ID,
 - The Spine endpoint is fixed as specified above.
 - Credentials are referenced by environment variable only.
 - Rollback is independent per host.
-- Current upstream OmniRoute must not be assumed to support arbitrary third-party MCP aggregation; the owned IntegrateWise runtime/fork or an owned adapter must provide the composition contract.
+- Current upstream OmniRoute must not be assumed to support arbitrary third-party MCP aggregation; the owned SpineWorkspace runtime/fork or an owned adapter must provide the composition contract.
 
 ## Assumptions and dependencies
 

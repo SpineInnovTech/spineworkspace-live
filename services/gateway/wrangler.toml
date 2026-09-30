@@ -1,4 +1,4 @@
-name = "gateway"
+name = "spineworkspace-gateway"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
@@ -10,11 +10,11 @@ compatibility_flags = ["nodejs_compat"]
 # ─── D1 Database (auth reads tenant/user records) ───
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
-# Config: integratewise-neon. Credentials live in the Hyperdrive config, not here.
+# Config: spineworkspace-neon. Credentials live in the Hyperdrive config, not here.
 [[hyperdrive]]
 binding = "HYPERDRIVE"
 id = "61b606441e3946b59c8861154a315573"
@@ -102,7 +102,7 @@ ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-# (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
+# (dev) AI Gateway — was spineworkspace-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:8786,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com"
@@ -119,7 +119,7 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 
 # [[services]]
 # binding = "AGENT_RUNTIME"
-# service = "iw-agent-runtime"
+# service = "spineworkspace-agent-runtime"
 
 # [[services]]
 # binding = "INTELLIGENCE"
@@ -147,7 +147,7 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 # reach an undefined fetcher and degrade to 503.
 [[services]]
 binding = "SPINE"
-service = "integratewise-live"
+service = "spineworkspace-live"
 
 # [[services]]
 # binding = "BFF"
@@ -155,18 +155,18 @@ service = "integratewise-live"
 
 # [[services]]
 # binding = "WEBHOOK_INGRESS"
-# service = "integratewise-webhook-ingress"
+# service = "spineworkspace-webhook-ingress"
 
 # [[services]]
 # binding = "MCP_POOL"
-# service = "integratewise-mcp-pool"
+# service = "spineworkspace-mcp-pool"
 
 # MarketplaceInstallation state machine. Owns the governed onboarding sequence
 # for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
 # consent_required is a governance gate; only this service enforces it.
 # [[services]]
 # binding = "MARKETPLACE_INSTALLATION"
-# service = "integratewise-marketplace-installation"
+# service = "spineworkspace-marketplace-installation"
 
 # [[services]]
 # binding = "HUB_CONTROLLER"
@@ -174,15 +174,15 @@ service = "integratewise-live"
 
 # [[services]]
 # binding = "ADMIN"
-# service = "integratewise-admin"
+# service = "spineworkspace-admin"
 
 # [[services]]
 # binding = "BILLING"
-# service = "integratewise-billing"
+# service = "spineworkspace-billing"
 
 # [[services]]
 # binding = "TENANTS"
-# service = "integratewise-tenants"
+# service = "spineworkspace-tenants"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live on Cloudflare.
@@ -193,11 +193,11 @@ service = "integratewise-live"
 # Bound services — orchestration and infrastructure
 # [[services]]
 # binding = "HERMES"
-# service = "integratewise-hermes"
+# service = "spineworkspace-hermes"
 
 # [[services]]
 # binding = "AGENT_REGISTRY"
-# service = "integratewise-agent-registry"
+# service = "spineworkspace-agent-registry"
 
 # [[services]]
 # binding = "CONTINUITY"
@@ -215,53 +215,53 @@ service = "continuity"
 # must read the same tenant store this Gateway writes.
 [[services]]
 binding = "PROJECTION_AUTHORITY"
-service = "gateway"
+service = "spineworkspace-gateway"
 entrypoint = "AuthorityResolver"
 
 [[services]]
 binding = "PROJECTION_AUDIENCE"
-service = "gateway"
+service = "spineworkspace-gateway"
 entrypoint = "AudienceResolver"
 
 # [[services]]
 # binding = "LOADER"
-# service = "integratewise-loader"
+# service = "spineworkspace-loader"
 
 # [[services]]
 # binding = "STORE"
-# service = "integratewise-store"
+# service = "spineworkspace-store"
 
 # [[services]]
 # binding = "SIGNALS"
-# service = "integratewise-signals"
+# service = "spineworkspace-signals"
 
 # [[services]]
 # binding = "TELEMETRY"
-# service = "integratewise-telemetry"
+# service = "spineworkspace-telemetry"
 
 # [[services]]
 # binding = "TWIN_ORCHESTRATOR"
-# service = "twin-orchestrator"
+# service = "spineworkspace-twin-orchestrator"
 
 # [[services]]
 # binding = "INTEGRATION_MANAGEMENT_MCP"
-# service = "integratewise-integration-management-mcp"
+# service = "spineworkspace-integration-management-mcp"
 
 # [[services]]
 # binding = "PROVIDER_MANAGEMENT_MCP"
-# service = "integratewise-provider-management-mcp"
+# service = "spineworkspace-provider-management-mcp"
 
 # [[services]]
 # binding = "SCHEMA_AI"
-# service = "integratewise-schema-ai"
+# service = "spineworkspace-schema-ai"
 
 # [[services]]
 # binding = "TASK_MANAGEMENT"
-# service = "integratewise-task-management"
+# service = "spineworkspace-task-management"
 
 # [[services]]
 # binding = "VERCEL_MCP"
-# service = "integratewise-vercel-mcp"
+# service = "spineworkspace-vercel-mcp"
 
 # AI binding (routes through AI Gateway in code)
 [ai]
@@ -367,7 +367,7 @@ service = "knowledge-test"
 
 [[env.test.services]]
 binding = "SPINE"
-service = "integratewise-spine-test"
+service = "spineworkspace-spine-test"
 
 [[env.test.services]]
 binding = "BFF"
@@ -384,23 +384,23 @@ service = "hub-controller-api-test"
 
 [[env.test.services]]
 binding = "ADMIN"
-service = "integratewise-admin-staging"
+service = "spineworkspace-admin-staging"
 
 [[env.test.services]]
 binding = "BILLING"
-service = "integratewise-billing-staging"
+service = "spineworkspace-billing-staging"
 
 [[env.test.services]]
 binding = "TENANTS"
-service = "integratewise-tenants-staging"
+service = "spineworkspace-tenants-staging"
 
 [[env.test.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-test"
+service = "spineworkspace-mcp-pool-test"
 
 [[env.test.services]]
 binding = "MARKETPLACE_INSTALLATION"
-service = "integratewise-marketplace-installation-test"
+service = "spineworkspace-marketplace-installation-test"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
@@ -408,11 +408,11 @@ service = "integratewise-marketplace-installation-test"
 # service = "folder-watcher-test"
 [[env.test.services]]
 binding = "HERMES"
-service = "integratewise-hermes-test"
+service = "spineworkspace-hermes-test"
 
 [[env.test.services]]
 binding = "AGENT_REGISTRY"
-service = "integratewise-agent-registry-test"
+service = "spineworkspace-agent-registry-test"
 
 [[env.test.services]]
 binding = "CONTINUITY"
@@ -420,19 +420,19 @@ service = "continuity-test"
 
 [[env.test.services]]
 binding = "LOADER"
-service = "integratewise-loader-test"
+service = "spineworkspace-loader-test"
 
 [[env.test.services]]
 binding = "STORE"
-service = "integratewise-store-test"
+service = "spineworkspace-store-test"
 
 [[env.test.services]]
 binding = "SIGNALS"
-service = "integratewise-signals-test"
+service = "spineworkspace-signals-test"
 
 [[env.test.services]]
 binding = "TELEMETRY"
-service = "integratewise-telemetry-test"
+service = "spineworkspace-telemetry-test"
 
 [[env.test.services]]
 binding = "TWIN_ORCHESTRATOR"
@@ -440,21 +440,21 @@ service = "twin-orchestrator-test"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "integratewise-integration-management-mcp-test"
+service = "spineworkspace-integration-management-mcp-test"
 
 [[env.test.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "integratewise-provider-management-mcp-test"
+service = "spineworkspace-provider-management-mcp-test"
 
 [[env.test.services]]
 binding = "SCHEMA_AI"
-service = "integratewise-schema-ai-test"
+service = "spineworkspace-schema-ai-test"
 
 [[env.test.services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management-test"
+service = "spineworkspace-task-management-test"
 
-# VERCEL_MCP unbound in test — integratewise-vercel-mcp-test is not declared
+# VERCEL_MCP unbound in test — spineworkspace-vercel-mcp-test is not declared
 # by any wrangler in the repo (services/vercel-mcp has no prod/test names).
 # Restore once that service declares a deployable identity.
 
@@ -497,12 +497,12 @@ id = "072dd2265c824a2abf44c2d338ddaae8"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 # ─── Hyperdrive — pooled TCP to the Neon TEST branch ───
-# Config: integratewise-neon-test → cz-test branch of iw-evolutional-memory.
-# Isolated from the prod canonical pool (env.prod binds integratewise-neon)
+# Config: spineworkspace-neon-test → cz-test branch of iw-evolutional-memory.
+# Isolated from the prod canonical pool (env.prod binds spineworkspace-neon)
 # per storage doctrine: test and prod never share canonical pools.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
@@ -514,7 +514,7 @@ id = "0a275ba61e2647efa1a47fd23dc96a35"
 # ═══════════════════════════════════════════════
 
 [env.prod]
-name = "gateway"
+name = "spineworkspace-gateway"
 routes = [
   { pattern = "gateway.spineworkspace.com", custom_domain = true },
   { pattern = "auth.spineworkspace.com", custom_domain = true },
@@ -542,8 +542,8 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 binding = "AI"
 
 # ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
-# Canonical write/read authority for prod (integratewise-neon). env.test binds
-# a separate isolated pool (integratewise-neon-test → cz-test branch) — test
+# Canonical write/read authority for prod (spineworkspace-neon). env.test binds
+# a separate isolated pool (spineworkspace-neon-test → cz-test branch) — test
 # and prod never share canonical pools.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
@@ -595,23 +595,23 @@ secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
-service = "mcp-connector-prod"
+service = "spineworkspace-mcp-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -619,19 +619,19 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "integratewise-spine-prod"
+service = "spineworkspace-spine-prod"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "spineworkspace-agent-runtime"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+service = "spineworkspace-webhook-ingress"
 
 [[env.prod.services]]
 binding = "HUB_CONTROLLER"
@@ -639,66 +639,66 @@ service = "hub-controller-api"
 
 [[env.prod.services]]
 binding = "ADMIN"
-service = "integratewise-admin"
+service = "spineworkspace-admin"
 
 [[env.prod.services]]
 binding = "BILLING"
-service = "integratewise-billing"
+service = "spineworkspace-billing"
 
 [[env.prod.services]]
 binding = "TENANTS"
-service = "integratewise-tenants"
+service = "spineworkspace-tenants"
 
 
 [[env.prod.services]]
 binding = "HERMES"
-service = "integratewise-hermes"
+service = "spineworkspace-hermes"
 
-# [[env.prod.services]] — AGENT_REGISTRY unbound: integratewise-agent-registry-prod not deployed (only -test deployed)
+# [[env.prod.services]] — AGENT_REGISTRY unbound: spineworkspace-agent-registry-prod not deployed (only -test deployed)
 # binding = "AGENT_REGISTRY"
-# service = "integratewise-agent-registry-prod"
+# service = "spineworkspace-agent-registry-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "LOADER"
-service = "integratewise-loader"
+service = "spineworkspace-loader"
 
 [[env.prod.services]]
 binding = "STORE"
-service = "integratewise-store"
+service = "spineworkspace-store"
 
 [[env.prod.services]]
 binding = "SIGNALS"
-service = "integratewise-signals"
+service = "spineworkspace-signals"
 
 [[env.prod.services]]
 binding = "TELEMETRY"
-service = "integratewise-telemetry"
+service = "spineworkspace-telemetry"
 
 [[env.prod.services]]
 binding = "TWIN_ORCHESTRATOR"
-service = "twin-orchestrator"
+service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "integratewise-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "integratewise-provider-management-mcp"
+service = "spineworkspace-provider-management-mcp"
 
-# [[env.prod.services]] — SCHEMA_AI unbound: integratewise-schema-ai-prod not deployed (only -test deployed)
+# [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
 # binding = "SCHEMA_AI"
-# service = "integratewise-schema-ai-prod"
+# service = "spineworkspace-schema-ai-prod"
 
-# [[env.prod.services]] — TASK_MANAGEMENT unbound: integratewise-task-management not deployed (only -test deployed)
+# [[env.prod.services]] — TASK_MANAGEMENT unbound: spineworkspace-task-management not deployed (only -test deployed)
 # binding = "TASK_MANAGEMENT"
-# service = "integratewise-task-management"
+# service = "spineworkspace-task-management"
 
-# VERCEL_MCP unbound in prod — integratewise-vercel-mcp-prod is not declared
+# VERCEL_MCP unbound in prod — spineworkspace-vercel-mcp-prod is not declared
 # anywhere (services/vercel-mcp env names are unset). Restore on first deploy.
 
 # [[env.prod.services]] — FOLDER_WATCHER unbound: folder-watcher-prod not deployed (no deployment exists)
@@ -707,23 +707,23 @@ service = "integratewise-provider-management-mcp"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-prod"
+service = "spineworkspace-mcp-pool-prod"
 
 # One Access — trusted claims producers for the projection boundary.
 # Co-hosted on this worker (loopback bindings).
 [[env.prod.services]]
 binding = "PROJECTION_AUTHORITY"
-service = "gateway"
+service = "spineworkspace-gateway"
 entrypoint = "AuthorityResolver"
 
 [[env.prod.services]]
 binding = "PROJECTION_AUDIENCE"
-service = "gateway"
+service = "spineworkspace-gateway"
 entrypoint = "AudienceResolver"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"
-service = "integratewise-marketplace-installation-prod"
+service = "spineworkspace-marketplace-installation-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"
@@ -751,7 +751,7 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # env.prod FILES removed — R2 not enabled on this account (10136) and no code

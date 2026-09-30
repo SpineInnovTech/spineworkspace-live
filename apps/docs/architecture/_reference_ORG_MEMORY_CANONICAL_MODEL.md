@@ -1,6 +1,6 @@
 # Organizational Memory — Canonical Model
 
-**Company:** IntegrateWise
+**Company:** SpineWorkspace
 **Product:** SpineWorkspace
 **Foundation:** Spine Fabric
 

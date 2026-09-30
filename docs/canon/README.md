@@ -1,7 +1,7 @@
 # docs/canon — Agent-Ready Operating Pack
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
-**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` >
+**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` >
 ADRs > `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` > this pack > generated
 reports/audits.
 **Purpose:** Give any coding agent — Devin, Cursor, MiMo, CI agents — one short,
@@ -30,7 +30,7 @@ Read
 [`docs/canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md`](../canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md)
 before working across services or making architecture-level changes. It is
 the founder's total explanation of the product, platform, runtime, and
-ecosystem — the orientation layer for SpineWorkspace, IntegrateWise
+ecosystem — the orientation layer for SpineWorkspace, SpineWorkspace
 Platform, Human Workbench, AI Workbench, Spine, Work, One Access,
 connectors, MCP, governance, execution, verification, continuity, and
 evidence.

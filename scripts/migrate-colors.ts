@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * IntegrateWise — Design Token Migration Script
+ * SpineWorkspace — Design Token Migration Script
  * Replaces raw Tailwind color classes with canonical iw-* semantic tokens
  * across all L1 components + activation/onboarding
  *
@@ -209,7 +209,7 @@ function walkDir(dir: string): string[] {
   return files;
 }
 
-const ROOT = "/Users/nirmal/Github/integratewise-live";
+const ROOT = "/Users/nirmal/Github/spineworkspace-live";
 let changed = 0;
 let total = 0;
 

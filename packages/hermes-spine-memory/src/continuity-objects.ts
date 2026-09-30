@@ -191,7 +191,7 @@ export class ContinuityObjectStore {
    * when its business context has moved — G-10 half two). This only stamps the
    * honest-degradation `groundingState`; it never merges the item into
    * canonical org truth. The pure invalidation decision lives in
-   * `@integratewise/spine-schema` (`assessGrounding`); this persists its result.
+   * `@spineworkspace/spine-schema` (`assessGrounding`); this persists its result.
    */
   async recordGroundingState(
     scope: MemoryScope,

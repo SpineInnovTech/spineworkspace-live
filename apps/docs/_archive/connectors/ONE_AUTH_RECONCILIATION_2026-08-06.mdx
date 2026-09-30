@@ -53,7 +53,7 @@ The report is **substantially aligned** with the locked constitution. Its core d
 Descope is the exclusive auth provider (Alignment Rule 4). The report's One Auth is a **broker**, not an IdP. Mapping:
 
 - Host Identity Authority → Descope (OIDC, PKCE, code flow).
-- One Auth → thin broker layer in `@integratewise/auth`: validates Descope assertions, mints short-lived audience-bound ecosystem access tokens, materialises ConnectorProjections. It must NOT become an identity silo or store passwords/provider tokens.
+- One Auth → thin broker layer in `@spineworkspace/auth`: validates Descope assertions, mints short-lived audience-bound ecosystem access tokens, materialises ConnectorProjections. It must NOT become an identity silo or store passwords/provider tokens.
 
 ### 3.4 CONFLICT: Fail-open vs fail-closed
 
@@ -74,7 +74,7 @@ Descope is the exclusive auth provider (Alignment Rule 4). The report's One Auth
 
 1. Ratify terminology split (ConnectorProjection vs ViewProjection) — blocks everything else.
 2. Extend `CONNECTOR_CONSTITUTION.md` with delegation/lease + revocation contract.
-3. Define One Auth broker contract in `@integratewise/auth` (Descope-backed).
+3. Define One Auth broker contract in `@spineworkspace/auth` (Descope-backed).
 4. Amend fallback rules in both constitutions per §3.4.
 5. Pin MCP baseline; add negotiation flag.
 6. Only then mark `ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.md` as CANONICAL.

@@ -2,7 +2,7 @@
  * Provider Management MCP — schema discovery / registration tools.
  *
  * These tools expose the data contract of each provider, which is what
- * distinguishes IntegrateWise from a generic ETL tool:
+ * distinguishes SpineWorkspace from a generic ETL tool:
  * - providers declare their entities/capabilities up front
  * - schema contracts are normalized
  * - materializers/DDL are derived from that contract

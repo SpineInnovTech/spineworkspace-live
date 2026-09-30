@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Network, ShieldCheck, GitMerge, Cpu, Lock, RefreshCw } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Spine Network | IntegrateWise",
+  title: "Spine Network | SpineWorkspace",
   description:
     "The connected engine behind SpineWorkspace. One governed context layer across authorized applications, agents, knowledge, memory, and operational capabilities.",
 };
@@ -105,7 +105,7 @@ export default function PlatformPage() {
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-base tracking-tight">
             SpineWorkspace
-            <span className="text-muted-foreground font-normal text-sm ml-2">by IntegrateWise</span>
+            <span className="text-muted-foreground font-normal text-sm ml-2">by SpineWorkspace</span>
           </Link>
           <div className="hidden lg:flex items-center gap-6 text-sm">
             <Link
@@ -161,13 +161,13 @@ export default function PlatformPage() {
       <section className="py-20 border-b border-border">
         <div className="max-w-4xl mx-auto px-6 text-center space-y-5">
           <p className="text-xs font-semibold text-primary uppercase tracking-widest">
-            IntegrateWise Spine Network
+            SpineWorkspace Spine Network
           </p>
           <h1 className="text-5xl font-bold tracking-tight text-balance">
             The connected engine behind SpineWorkspace.
           </h1>
           <p className="text-xl text-muted-foreground text-balance max-w-2xl mx-auto leading-relaxed">
-            SpineWorkspace runs on the IntegrateWise Spine Network — connecting authorized
+            SpineWorkspace runs on the SpineWorkspace Spine Network — connecting authorized
             applications, agents, knowledge, memory, and operational capabilities into one governed
             context layer.
           </p>
@@ -266,10 +266,10 @@ export default function PlatformPage() {
               Deploy Anywhere
             </p>
             <h2 className="text-3xl font-bold text-balance">
-              IntegrateWise can meet you inside your existing environment.
+              SpineWorkspace can meet you inside your existing environment.
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed text-pretty">
-              The IntegrateWise Spine Network can be distributed through supported AI, developer,
+              The SpineWorkspace Spine Network can be distributed through supported AI, developer,
               productivity, and SaaS marketplaces. Connect once and give authorized environments
               governed access to the same work context and permitted capabilities.
             </p>
@@ -302,7 +302,7 @@ export default function PlatformPage() {
             Connect your ecosystem. Assign the heavy lifting.
           </h2>
           <p className="text-muted-foreground">
-            SpineWorkspace is powered by the IntegrateWise Operational Continuity Platform — one
+            SpineWorkspace is powered by the SpineWorkspace Operational Continuity Platform — one
             governed Spine Network connecting systems, data, knowledge, AI, and execution.
           </p>
           <div className="flex items-center justify-center gap-3">

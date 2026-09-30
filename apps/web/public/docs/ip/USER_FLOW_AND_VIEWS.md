@@ -1,6 +1,6 @@
 # USER FLOW AND VIEW ARCHITECTURE
 
-**IntegrateWise Complete User Journey**  
+**SpineWorkspace Complete User Journey**  
 _From Login → Workspace → Entity 360 → AI Actions_
 
 ---
@@ -89,7 +89,7 @@ _From Login → Workspace → Entity 360 → AI Actions_
 │ HEADER (Fixed Top) │
 │ ┌──────────────┬─────────────────────────────────┬──────────────┐ │
 │ │ Logo │ Search (⌘K) │ Notifications│ │
-│ │ IntegrateWise│ │ User Menu │ │
+│ │ SpineWorkspace│ │ User Menu │ │
 │ └──────────────┴─────────────────────────────────┴──────────────┘ │
 ├────────────────────────────────────────────────────────────────────┤
 │ ┌──────────┬─────────────────────────────────────────────────────┐│
@@ -798,7 +798,7 @@ PATCH /api/v1/knowledge/triage/:id
 **Frontend**:
 
 - **Platform**: Cloudflare Pages
-- **Preview**: `https://fa598630.integratewise.pages.dev`
+- **Preview**: `https://fa598630.spineworkspace.pages.dev`
 - **Production**: `app.spineworkspace.com` (manual promotion)
 - **Build**: Vite + React + TypeScript
 - **Deploy**: GitHub Actions → Cloudflare Pages

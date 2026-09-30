@@ -5,11 +5,11 @@
   "status": "completed",
   "steps": [
     "Confirm node_modules is present at repo root; if any scoped filter fails on missing deps, run `pnpm install --frozen-lockfile` once (Node 22, pnpm 10.4.1).",
-    "Run and record output of: `pnpm --filter @integratewise/spine-schema test` (expect 101 passed / 10 files).",
-    "Run and record: `pnpm --filter @integratewise/pipeline test` (expect 122 passed, 136 skipped).",
-    "Run and record: `pnpm --filter @integratewise/projection-engine test` (expect 55 passed).",
-    "Run and record: `pnpm --filter @integratewise/context-fetch test` (expect 42 passed, 1 FAILED in src/d1-context-fetch.integration.test.ts — this is a known BASELINE failure, not our regression).",
-    "Run and record baseline typecheck error counts: `pnpm --filter @integratewise/pipeline typecheck` (baseline ~30 errors incl. 6x 'Cannot find name fields' in canonical-writer.ts), `pnpm --filter @integratewise/spine-schema typecheck` (baseline ~33), `pnpm --filter @integratewise/projection-engine typecheck` (baseline 0).",
+    "Run and record output of: `pnpm --filter @spineworkspace/spine-schema test` (expect 101 passed / 10 files).",
+    "Run and record: `pnpm --filter @spineworkspace/pipeline test` (expect 122 passed, 136 skipped).",
+    "Run and record: `pnpm --filter @spineworkspace/projection-engine test` (expect 55 passed).",
+    "Run and record: `pnpm --filter @spineworkspace/context-fetch test` (expect 42 passed, 1 FAILED in src/d1-context-fetch.integration.test.ts — this is a known BASELINE failure, not our regression).",
+    "Run and record baseline typecheck error counts: `pnpm --filter @spineworkspace/pipeline typecheck` (baseline ~30 errors incl. 6x 'Cannot find name fields' in canonical-writer.ts), `pnpm --filter @spineworkspace/spine-schema typecheck` (baseline ~33), `pnpm --filter @spineworkspace/projection-engine typecheck` (baseline 0).",
     "Record the exact observed numbers in this feature's `findings` field so subsequent features can compute baseline-vs-new deltas.",
     "Do NOT run root `turbo build` or `turbo test` — the full workspace build is baseline RED (spine-schema DTS duplicate-export)."
   ],
@@ -19,10 +19,10 @@
     "findings contains the exact observed numbers."
   ],
   "verification": [
-    "pnpm --filter @integratewise/spine-schema test",
-    "pnpm --filter @integratewise/pipeline test",
-    "pnpm --filter @integratewise/projection-engine test",
-    "pnpm --filter @integratewise/context-fetch test"
+    "pnpm --filter @spineworkspace/spine-schema test",
+    "pnpm --filter @spineworkspace/pipeline test",
+    "pnpm --filter @spineworkspace/projection-engine test",
+    "pnpm --filter @spineworkspace/context-fetch test"
   ],
   "blocked_reason": null,
   "findings": {
@@ -40,13 +40,13 @@
     },
     "baseline_confirmation": "All four scoped test commands and all three typecheck error counts reproduce context.json baseline_measurements EXACTLY. No drift. These counts are the ceiling for FEAT-002..006. Root `turbo build`/`turbo test` intentionally NOT run (baseline RED spine-schema DTS duplicate-export).",
     "commands_run": [
-      "pnpm --filter @integratewise/spine-schema test",
-      "pnpm --filter @integratewise/pipeline test",
-      "pnpm --filter @integratewise/projection-engine test",
-      "pnpm --filter @integratewise/context-fetch test",
-      "pnpm --filter @integratewise/pipeline typecheck",
-      "pnpm --filter @integratewise/spine-schema typecheck",
-      "pnpm --filter @integratewise/projection-engine typecheck"
+      "pnpm --filter @spineworkspace/spine-schema test",
+      "pnpm --filter @spineworkspace/pipeline test",
+      "pnpm --filter @spineworkspace/projection-engine test",
+      "pnpm --filter @spineworkspace/context-fetch test",
+      "pnpm --filter @spineworkspace/pipeline typecheck",
+      "pnpm --filter @spineworkspace/spine-schema typecheck",
+      "pnpm --filter @spineworkspace/projection-engine typecheck"
     ]
   }
 }

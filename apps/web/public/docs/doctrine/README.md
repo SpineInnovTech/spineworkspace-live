@@ -1,9 +1,9 @@
-# IntegrateWise Doctrine
+# SpineWorkspace Doctrine
 
 These documents keep four things deliberately separate:
 
 1. **Experience** — the feeling that a person's work already knows its context, AI has prepared the hard parts, and the person decides.
-2. **Product** — the role-composed IntegrateWise User Workbench that delivers that experience.
+2. **Product** — the role-composed SpineWorkspace User Workbench that delivers that experience.
 3. **Platform** — continuity infrastructure for connected human and AI work.
 4. **Access and distribution** — IW-Continuity-Bridge, which makes bounded platform capabilities available in approved entry points.
 

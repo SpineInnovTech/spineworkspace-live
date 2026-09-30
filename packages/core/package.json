@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/core",
+  "name": "@spineworkspace/core",
   "version": "1.0.0",
-  "description": "IntegrateWise Capability Fabric - Runtime execution layer for organizational capabilities",
+  "description": "SpineWorkspace Capability Fabric - Runtime execution layer for organizational capabilities",
   "main": "index.ts",
   "types": "index.ts",
   "files": [

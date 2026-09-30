@@ -5,7 +5,7 @@
  * common subdomain → tenant-id resolution patterns.
  */
 
-import type { TenantId } from "@integratewise/types";
+import type { TenantId } from "@spineworkspace/types";
 import type { SubdomainLookupFn } from "./types";
 
 /**

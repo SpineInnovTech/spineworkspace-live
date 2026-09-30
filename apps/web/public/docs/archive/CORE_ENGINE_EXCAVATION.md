@@ -2,13 +2,13 @@
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-**The Precious Gold: integratewise-core-engine (Jan 2026)**
+**The Precious Gold: spineworkspace-core-engine (Jan 2026)**
 
 ---
 
 ## What We Found
 
-The **integratewise-core-engine** is the missing backbone of IntegrateWise. It's the **event ingestion → Spine → AI routing → task generation** pipeline that makes the Human Workbench continuous and adaptive.
+The **spineworkspace-core-engine** is the missing backbone of SpineWorkspace. It's the **event ingestion → Spine → AI routing → task generation** pipeline that makes the Human Workbench continuous and adaptive.
 
 ---
 
@@ -16,10 +16,10 @@ The **integratewise-core-engine** is the missing backbone of IntegrateWise. It's
 
 | Version          | Location                                             | Status                    | What It Is               |
 | ---------------- | ---------------------------------------------------- | ------------------------- | ------------------------ |
-| **CURRENT**      | NirmalPrinceJ/integratewise-core-engine (standalone) | Updated 20h ago (62676c0) | Live production version  |
-| **MONOREPO**     | apps/integratewise-core-engine in ai-workspace       | Jan 2026                  | Archived production code |
-| **v0-VARIANT**   | NirmalPrinceJ/v0-integratewise-core-engine           | Jan 25                    | Abandoned                |
-| **v0-VARIANT-2** | NirmalPrinceJ/v0-integratewise-core-engine-yu        | Jan 25                    | Abandoned                |
+| **CURRENT**      | NirmalPrinceJ/spineworkspace-core-engine (standalone) | Updated 20h ago (62676c0) | Live production version  |
+| **MONOREPO**     | apps/spineworkspace-core-engine in ai-workspace       | Jan 2026                  | Archived production code |
+| **v0-VARIANT**   | NirmalPrinceJ/v0-spineworkspace-core-engine           | Jan 25                    | Abandoned                |
+| **v0-VARIANT-2** | NirmalPrinceJ/v0-spineworkspace-core-engine-yu        | Jan 25                    | Abandoned                |
 | **EMBEDDED**     | integrationwise-os app/api route                     | v11                       | Merged into monorepo     |
 
 **The Precious Gold Lives In:** Monorepo version (v1.0.0, production-ready)
@@ -271,11 +271,11 @@ npm run deploy:staging
 npm run deploy:prod
 
 # Health check
-curl https://core-engine.integratewise.com/health
-→ { status: "ok", database: "connected", service: "integratewise-core-engine", version: "1.0.0" }
+curl https://core-engine.spineworkspace.com/health
+→ { status: "ok", database: "connected", service: "spineworkspace-core-engine", version: "1.0.0" }
 
 # Send event
-curl -X POST https://core-engine.integratewise.com/events \
+curl -X POST https://core-engine.spineworkspace.com/events \
   -H "Content-Type: application/json" \
   -d '{
     "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -293,13 +293,13 @@ curl -X POST https://core-engine.integratewise.com/events \
 
 ### Lost in Consolidation
 
-- Original v0-integratewise-core-engine variants (abandoned)
+- Original v0-spineworkspace-core-engine variants (abandoned)
 - Desktop client code for event ingestion
 - Mobile event handler
 
 ### Still Needed
 
-- Webhook workers (integratewise-webhooks) normalizes → Core Engine
+- Webhook workers (spineworkspace-webhooks) normalizes → Core Engine
 - Consumer code that calls /events, /ai/route
 - Twin daily routine service (consumes events)
 - Memory consolidation service (events → memories)

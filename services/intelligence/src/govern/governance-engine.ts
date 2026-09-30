@@ -4,7 +4,7 @@
  * Data quality rules, validation, and transformation.
  * Enforces policies on data before storage.
  *
- * @integratewise/govern
+ * @spineworkspace/govern
  */
 
 export type RuleAction = "allow" | "redact" | "mask" | "flag" | "reject" | "transform" | "encrypt";

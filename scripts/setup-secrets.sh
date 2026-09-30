@@ -1,6 +1,6 @@
 
 #!/bin/bash
-# IntegrateWise - Cloudflare Worker Secrets Setup
+# SpineWorkspace - Cloudflare Worker Secrets Setup
 # Usage: ./scripts/setup-secrets.sh [staging|production]
 #
 # Prerequisites:
@@ -19,7 +19,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  IntegrateWise - Secrets Setup${NC}"
+echo -e "${BLUE}  SpineWorkspace - Secrets Setup${NC}"
 echo -e "${BLUE}  Environment: ${YELLOW}$ENVIRONMENT${NC}"
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 
@@ -105,4 +105,4 @@ echo -e "${GREEN}  ✓ Secrets configured for $ENVIRONMENT${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════════════${NC}"
 echo -e "\nNext steps:"
 echo -e "  1. Deploy workers: pnpm deploy:workers:$ENVIRONMENT"
-echo -e "  2. Verify health: curl https://integratewise-spine-$ENVIRONMENT.workers.dev/health"
+echo -e "  2. Verify health: curl https://spineworkspace-spine-$ENVIRONMENT.workers.dev/health"

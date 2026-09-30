@@ -3,9 +3,9 @@
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Audit date:** July 11, 2026  
-**Repository:** `NirmalPrinceJ/integratewise-live`  
+**Repository:** `NirmalPrinceJ/spineworkspace-live`  
 **Branch:** `v0/integratewi-1ebfc754`  
-**Primary runnable frontend:** `apps/live` (`@integratewise/live`, Next.js 15.5.20 at runtime)  
+**Primary runnable frontend:** `apps/live` (`@spineworkspace/live`, Next.js 15.5.20 at runtime)  
 **Audit viewport:** 593 × 765 CSS px, with a 375 × 667 responsive check  
 **Method:** Browser-first route rendering with `agent-browser`, interaction testing, screenshots, console inspection, then source tracing only where rendering was blocked.
 
@@ -25,7 +25,7 @@ The repository contains a very large UI component inventory, but the currently r
 
 | Evidence                                                                                                                             | Observation                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`audit-evidence/v0-rendered-ui/landing-593x765.png`](audit-evidence/v0-rendered-ui/landing-593x765.png)                             | The nominal landing journey resolves to Clerk's generic development sign-in card, not IntegrateWise marketing UI.             |
+| [`audit-evidence/v0-rendered-ui/landing-593x765.png`](audit-evidence/v0-rendered-ui/landing-593x765.png)                             | The nominal landing journey resolves to Clerk's generic development sign-in card, not SpineWorkspace marketing UI.             |
 | [`audit-evidence/v0-rendered-ui/onboarding-department-593x765.png`](audit-evidence/v0-rendered-ui/onboarding-department-593x765.png) | Department onboarding at the active preview width: overlapping wordmarks and a Clerk environment warning obscure the product. |
 | [`audit-evidence/v0-rendered-ui/onboarding-department-375x667.png`](audit-evidence/v0-rendered-ui/onboarding-department-375x667.png) | On mobile, the same header collision persists; warning UI obscures middle choices and footer text wraps poorly.               |
 
@@ -42,7 +42,7 @@ Browser console evidence included:
 
 ### 3.1 Which frontend actually boots
 
-The root `package.json` points `dev` to `@integratewise/live`. `vercel.json` also targets `apps/live/.next`, although its build filter says `live` while the package is named `@integratewise/live`. `apps/web` exists as a separate Next.js 16 package but currently has no `app/**/page.tsx` route inventory in this checkout. No runnable `apps/workspace` package was found.
+The root `package.json` points `dev` to `@spineworkspace/live`. `vercel.json` also targets `apps/live/.next`, although its build filter says `live` while the package is named `@spineworkspace/live`. `apps/web` exists as a separate Next.js 16 package but currently has no `app/**/page.tsx` route inventory in this checkout. No runnable `apps/workspace` package was found.
 
 `apps/live` does boot directly with `pnpm dev` and compiled the tested public routes. However, the root Turbo configuration contains unresolved Git conflict markers around `concurrency`, so the normal monorepo task path is invalid.
 
@@ -80,7 +80,7 @@ The root Next.js application is wrapped in `ClerkProvider`; middleware and the p
 
 ### Browser-observed onboarding defects
 
-1. **Header collision:** a green `Integrate Wise` mark and black `IntegrateWise` title occupy the same horizontal position. This is visible at both tested widths.
+1. **Header collision:** a green `Integrate Wise` mark and black `SpineWorkspace` title occupy the same horizontal position. This is visible at both tested widths.
 2. **Environment prompt blocks the flow:** Clerk's dark missing-keys card overlays department options.
 3. **Interaction can dead-end:** selecting Customer Success and clicking `Next: Business Goals` changed the button to disabled `Continuing...`, but the URL remained `/onboarding/department` after the check.
 4. **Cards are generic clickable containers:** the accessibility tree exposes department cards as generic clickable elements, not radio inputs or buttons with selected state.
@@ -219,7 +219,7 @@ A real Leads surface needs one consistent grammar:
 
 The UI is not one design system in practice. Observed and source-traced patterns include:
 
-- Clerk's purple generic auth UI versus IntegrateWise forest/gold product styling.
+- Clerk's purple generic auth UI versus SpineWorkspace forest/gold product styling.
 - Onboarding's pale blue cards and black CTA versus the forest/gold workspace.
 - Simple dashboard cards using direct Tailwind slate/blue/green/purple/orange values.
 - Workspace modules using `--iw-*` tokens, semantic tokens, direct hex values, inline styles, gradients, and emoji in parallel.
@@ -355,7 +355,7 @@ Density also varies sharply: onboarding is spacious and card-heavy, the dashboar
 
 ## 14. Recommended acceptance criteria for the next audit
 
-- Public landing renders IntegrateWise at `/landing` without external/keyless detours.
+- Public landing renders SpineWorkspace at `/landing` without external/keyless detours.
 - One login creates a session recognized by all product routes.
 - Every main navigation item has a refresh-safe URL.
 - `/leads` collection and `/leads/:id` detail both render and complete create/update flows.
@@ -367,4 +367,4 @@ Density also varies sharply: onboarding is spacious and card-heavy, the dashboar
 
 ## 15. Bottom line
 
-IntegrateWise has enough component breadth to demonstrate the intended operating-system vision, but the rendered product is currently governed by competing runtimes rather than a coherent UI contract. The fastest route to a real product is not adding more domain screens; it is consolidating auth, routing, shell, and state grammar, then turning Leads into the first fully operational L1 reference surface.
+SpineWorkspace has enough component breadth to demonstrate the intended operating-system vision, but the rendered product is currently governed by competing runtimes rather than a coherent UI contract. The fastest route to a real product is not adding more domain screens; it is consolidating auth, routing, shell, and state grammar, then turning Leads into the first fully operational L1 reference surface.

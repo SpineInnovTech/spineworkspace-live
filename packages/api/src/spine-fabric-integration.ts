@@ -13,7 +13,7 @@ import type {
   CanonicalEntityEnvelope,
   SpineEvidenceRef,
   RootConcept,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 // ============================================================================
 // Types

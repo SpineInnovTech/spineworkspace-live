@@ -8,7 +8,7 @@ _Evidence hierarchy: file-level anchors below; runtime probes via gateway are au
 Cycle-1 recorded G5 as "intelligence→govern unbound (`env.GOVERN?.fetch`)". Cycle-4 audit **corrects** that classification:
 
 > **MUTED-to-HEALTHY for the merged path, DISCONNECTED at the canonical level.**
-> No `GOVERN` service binding exists (cycle-1 was binding-true), but governance was **deliberately re-homed inside the intelligence worker in v3.6** — `services/intelligence/wrangler.toml:171` comment + commits `b8ff3b27b`, `f05bbbd42` — and every call site degrades gracefully. Nothing 500s unbound. The real defect is **architectural**: the internal engine is non-canonical and fully decoupled from the still-deployed, still-bound canonical worker `integratewise-govern-worker`.
+> No `GOVERN` service binding exists (cycle-1 was binding-true), but governance was **deliberately re-homed inside the intelligence worker in v3.6** — `services/intelligence/wrangler.toml:171` comment + commits `b8ff3b27b`, `f05bbbd42` — and every call site degrades gracefully. Nothing 500s unbound. The real defect is **architectural**: the internal engine is non-canonical and fully decoupled from the still-deployed, still-bound canonical worker `spineworkspace-govern-worker`.
 
 ## 2. What actually resolves today (merged path)
 
@@ -26,11 +26,11 @@ Cycle-1 recorded G5 as "intelligence→govern unbound (`env.GOVERN?.fetch`)". Cy
 | --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
 | 1   | Governance = hard gate: intent → capability → **governance → approval token → Hermes → provider → reconciliation** | Intelligence executes its own approvals inside the worker (direct D1 writes, `proposal.ts:946-1040`)                                                                     | DISCONNECTED       |
 | 2   | Approval requires matching authority record + immutable plan                                                       | `approval_id = proposal_id` — `proposal.ts:735` comment "approval same as proposal for now"; no authority store                                                          | BROKEN             |
-| 3   | Browser/Twin governed command → Capability Fabric (writePath)                                                      | `POST /v1/twin/act` (`cognitive-brain.ts:1387`) → self-referential internal govern; **0** `@integratewise/capability` imports in `services/intelligence/src`             | DISCONNECTED       |
+| 3   | Browser/Twin governed command → Capability Fabric (writePath)                                                      | `POST /v1/twin/act` (`cognitive-brain.ts:1387`) → self-referential internal govern; **0** `@spineworkspace/capability` imports in `services/intelligence/src`             | DISCONNECTED       |
 | 4   | Twin-handoff surface                                                                                               | `src/handoff/*` written but never mounted — `index.ts:25` exports only `HandoffTimeoutDO`; no `/v1/twin/handoff` route                                                   | BROKEN (dead code) |
-| 5   | Hermes executes only canonical GOVERN authorizations                                                               | Hermes bound to `integratewise-govern-worker` (`services/hermes/wrangler.toml:20,101`); any intelligence-issued approval would never validate in Hermes' authority store | DISCONNECTED       |
+| 5   | Hermes executes only canonical GOVERN authorizations                                                               | Hermes bound to `spineworkspace-govern-worker` (`services/hermes/wrangler.toml:20,101`); any intelligence-issued approval would never validate in Hermes' authority store | DISCONNECTED       |
 
-Boundary evidence: `services/govern/wrangler.toml:10` `name = "integratewise-govern-worker"`; Cloudflare connector (read-only): workers `integratewise-govern` + `govern-test` **live**, plus `intelligence`/`-test`/`-prod`/`integratewise-intelligence`. Intelligence binds **no** GOVERN in dev/test/prod (only CONNECTOR/WORKFLOW/KNOWLEDGE/PIPELINE).
+Boundary evidence: `services/govern/wrangler.toml:10` `name = "spineworkspace-govern-worker"`; Cloudflare connector (read-only): workers `spineworkspace-govern` + `govern-test` **live**, plus `intelligence`/`-test`/`-prod`/`spineworkspace-intelligence`. Intelligence binds **no** GOVERN in dev/test/prod (only CONNECTOR/WORKFLOW/KNOWLEDGE/PIPELINE).
 
 ## 4. Gate invariants (verify:intelligence-govern, honest RED)
 
@@ -48,7 +48,7 @@ Boundary evidence: `services/govern/wrangler.toml:10` `name = "integratewise-gov
 ## 5. Owner decision — D14: which governance is canonical?
 
 - **D14a — Legitimize the internal engine**: mint canonical authority records (authority store + non-self-referential approval ids), add Capability Fabric checks, and make Hermes consume intelligence approvals. Largest change; aligns with the v3.6 merge direction. Contact surface: `proposal.ts:685-745`, `execution_packages` insert.
-- **D14b — Restore the canonical binding**: point `env.GOVERN` at `integratewise-govern-worker` in all three env blocks (dev/test/prod), route intelligence's check/propose through it, delete/alias the internal engine. Smallest config change but contradicts the v3.6 merge commit — needs a decision on the merge claim itself.
+- **D14b — Restore the canonical binding**: point `env.GOVERN` at `spineworkspace-govern-worker` in all three env blocks (dev/test/prod), route intelligence's check/propose through it, delete/alias the internal engine. Smallest config change but contradicts the v3.6 merge commit — needs a decision on the merge claim itself.
 - **D14c — Accept and document**: keep the internal engine as the product's governance; update the canonical contract (wrapper writePath) to match reality; delete `src/handoff/*` or mark deprecated; drop "canonical worker" claims from docs.
 
 ## 6. Unknowns (U)

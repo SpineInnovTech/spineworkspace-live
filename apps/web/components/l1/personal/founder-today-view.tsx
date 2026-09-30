@@ -28,7 +28,7 @@ function SuggestedCard({
         </div>
         <div className="flex-1 min-w-0">
           <span className="text-xs font-semibold text-iw-gold-light/90 uppercase tracking-wide">
-            Suggested by IntegrateWise
+            Suggested by SpineWorkspace
           </span>
           <h2 className="text-lg font-bold text-white mt-2 mb-2">{insight.title}</h2>
           {insight.whyItMatters && (

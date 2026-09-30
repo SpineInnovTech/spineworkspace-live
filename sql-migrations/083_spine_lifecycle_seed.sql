@@ -248,7 +248,7 @@ INSERT INTO platform.org_roles (id, name, category, description, is_system_role)
   ('role-legal-ops',   'Legal Ops',           'operational', 'Legal operations / paralegal',            true),
   ('role-it-admin',    'IT Admin',            'operational', 'IT administration',                       true),
   -- Platform
-  ('role-platform-admin','Platform Admin',    'platform',    'IntegrateWise platform administrator',    true),
+  ('role-platform-admin','Platform Admin',    'platform',    'SpineWorkspace platform administrator',    true),
   ('role-viewer',        'Viewer',            'platform',    'Read-only platform access',               true)
 ON CONFLICT (id) DO NOTHING;
 
@@ -422,9 +422,9 @@ INSERT INTO platform.tenant_users (
   tenant_id, external_user_id, email, name, org_role_id, department, title,
   seniority, lifecycle_state, onboarded_at
 ) VALUES
-  ('iw-customer-zero', 'user-nirmal-cz', 'nirmal@integratewise.ai', 'Nirmal Prince',
+  ('iw-customer-zero', 'user-nirmal-cz', 'nirmal@spineworkspace.ai', 'Nirmal Prince',
    'role-founder', 'bizops', 'Founder & CEO', 'founder', 'active', now()),
-  ('iw-customer-zero', 'user-connect-cz', 'connect@integratewise.ai', 'IntegrateWise Connect',
+  ('iw-customer-zero', 'user-connect-cz', 'connect@spineworkspace.ai', 'SpineWorkspace Connect',
    'role-platform-admin', 'platform', 'Platform Service Account', 'ic', 'active', now())
 ON CONFLICT (tenant_id, email) DO NOTHING;
 
@@ -438,7 +438,7 @@ SELECT
   'system'
 FROM platform.tenant_users tu
 WHERE tu.tenant_id = 'iw-customer-zero'
-  AND tu.email IN ('nirmal@integratewise.ai', 'connect@integratewise.ai')
+  AND tu.email IN ('nirmal@spineworkspace.ai', 'connect@spineworkspace.ai')
 ON CONFLICT (tenant_id, user_id, org_role_id) DO NOTHING;
 
 -- Recompute RBAC for founder users

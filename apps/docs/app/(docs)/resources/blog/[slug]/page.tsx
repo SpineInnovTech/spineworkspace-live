@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, User, Clock } from "lucide-react";
-import { Button } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { cms } from "@/lib/cms";
@@ -112,7 +112,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <div className="mt-16 rounded-lg border-2 border-primary/20 bg-primary/5 p-8 text-center">
             <h3 className="text-2xl font-bold">Ready to experience effortless work?</h3>
             <p className="mt-3 text-muted-foreground">
-              Start using IntegrateWise today and transform how your team works.
+              Start using SpineWorkspace today and transform how your team works.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <Button size="lg" asChild>

@@ -10,7 +10,7 @@ import type {
   CapabilityRouteDescriptor,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import { Hono } from "hono";
 import { ConnectorManager } from "./connector-manager";
 import { SyncJobManager } from "./sync-manager";

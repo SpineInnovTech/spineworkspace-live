@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-workflow-service",
+  "name": "spineworkspace-workflow-service",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -12,8 +12,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^4.3.6"
   },

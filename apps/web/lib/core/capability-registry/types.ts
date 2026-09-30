@@ -1,6 +1,6 @@
 /**
  * Capability System - Type Definitions
- * Core types for IntegrateWise capability execution model
+ * Core types for SpineWorkspace capability execution model
  */
 
 export enum CapabilityDomain {

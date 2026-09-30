@@ -23,7 +23,7 @@ This document lists all BYOK (Bring Your Own Key) API tokens extracted from your
 - **Value**: `a1bbbb12a32cdbb68dd170b09fe8b5f3`
 - **API URL**: `https://api.cloudflare.com/client/v4/accounts/[account-id]/ai/v1`
 - **Models**: Llama 3.3 70B, Qwen 2.5 Coder 32B, GPT-OSS 120B, etc.
-- **Token**: Loaded from macOS Keychain (IntegrateWise-Cloudflare-\* entries)
+- **Token**: Loaded from macOS Keychain (SpineWorkspace-Cloudflare-\* entries)
 
 ### 4. Twin Workbench
 
@@ -36,13 +36,13 @@ This document lists all BYOK (Bring Your Own Key) API tokens extracted from your
 ### Run the extraction script:
 
 ```bash
-source /Users/nirmal/Github/integratewise-live/scripts/export-byok-tokens.sh
+source /Users/nirmal/Github/spineworkspace-live/scripts/export-byok-tokens.sh
 ```
 
 ### Or use the main export script:
 
 ```bash
-source /Users/nirmal/Github/integratewise-live/export-tokens.sh
+source /Users/nirmal/Github/spineworkspace-live/export-tokens.sh
 ```
 
 ## Tokens Not Extracted (Manual Setup Required)
@@ -115,7 +115,7 @@ echo "GLM_API_KEY: ${GLM_API_KEY:0:20}..."
 
 ## Files Created
 
-- `/Users/nirmal/Github/integratewise-live/scripts/export-byok-tokens.sh` - Main extraction script
-- `/Users/nirmal/Github/integratewise-live/export-tokens.sh` - Environment export script
-- `/Users/nirmal/Github/integratewise-live/.envrc` - Direnv configuration
-- `/Users/nirmal/Github/integratewise-live/.env.example` - Template file
+- `/Users/nirmal/Github/spineworkspace-live/scripts/export-byok-tokens.sh` - Main extraction script
+- `/Users/nirmal/Github/spineworkspace-live/export-tokens.sh` - Environment export script
+- `/Users/nirmal/Github/spineworkspace-live/.envrc` - Direnv configuration
+- `/Users/nirmal/Github/spineworkspace-live/.env.example` - Template file

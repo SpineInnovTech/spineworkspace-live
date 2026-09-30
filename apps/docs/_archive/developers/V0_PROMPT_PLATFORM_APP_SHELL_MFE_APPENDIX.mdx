@@ -6,9 +6,9 @@ The Platform Control Board is implemented as a **microfrontend** — one of thre
 
 | #   | Package                              | Role                                                  |
 | --- | ------------------------------------ | ----------------------------------------------------- |
-| 1   | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray |
-| 2   | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                      |
-| 3   | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features          |
+| 1   | `@spineworkspace/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray |
+| 2   | `@spineworkspace/auth-onboarding-mfe` | Login / signup / onboarding flow                      |
+| 3   | `@spineworkspace/platform-mfe`        | Platform Control Board — all kernel features          |
 
 ### Host detection architecture
 
@@ -35,6 +35,6 @@ The host is **identified during onboarding**, not selected at runtime:
 
 ### Design tokens
 
-All MFEs use `packages/*/src/lib/design-tokens.ts` as the single source of truth. Derived from `apps/web/src/integratewise-figma-tokens.json`.
+All MFEs use `packages/*/src/lib/design-tokens.ts` as the single source of truth. Derived from `apps/web/src/spineworkspace-figma-tokens.json`.
 
 See [`docs/architecture/MICROFRONTENDS.md`](docs/architecture/MICROFRONTENDS.md) for complete specification.

@@ -221,7 +221,7 @@ function getFlowForConnector(c: CatalogConnector): "A" | "B" | "C" {
 }
 
 // ── Connection Mechanism ─────────────────────────────────────────────────────
-// IntegrateWise supports exactly four connection mechanisms. Every connector
+// SpineWorkspace supports exactly four connection mechanisms. Every connector
 // in the tray reaches the Spine through one of these. Nango is a first-class
 // mechanism — it brokers OAuth for the majority of SaaS tools.
 export type ConnectionMethod = "mcp" | "ai_provider" | "nango" | "api_wrapper";
@@ -613,7 +613,7 @@ export function ConnectorsStep({
         <p className="text-[16px] md:text-[18px] leading-[1.12] text-muted-foreground font-medium mb-4">
           Select tools to integrate (you can add more later)
         </p>
-        {/* Connection mechanisms — IntegrateWise supports exactly these four */}
+        {/* Connection mechanisms — SpineWorkspace supports exactly these four */}
         <div className="flex items-center justify-center gap-2 flex-wrap">
           {(["mcp", "ai_provider", "nango", "api_wrapper"] as ConnectionMethod[]).map((m) => {
             const meta = CONNECTION_METHOD_META[m];

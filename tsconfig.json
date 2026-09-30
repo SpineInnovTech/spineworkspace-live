@@ -3,7 +3,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@integratewise/*": ["packages/*/src"]
+      "@spineworkspace/*": ["packages/*/src"]
     }
   },
   "files": [],

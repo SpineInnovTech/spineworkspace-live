@@ -12,14 +12,14 @@
 // authorize, or execute anything (Discovery != execution).
 //
 // The class union is intentionally duplicated here as a string-literal type so
-// the connectors package need not take a dependency on @integratewise/spine-schema.
+// the connectors package need not take a dependency on @spineworkspace/spine-schema.
 // It MUST stay in sync with ProviderObjectClass in
 // packages/spine-schema/src/mapping.ts.
 // ============================================================================
 
 /**
  * Classification of a provider object, mirroring
- * `ProviderObjectClass` in @integratewise/spine-schema.
+ * `ProviderObjectClass` in @spineworkspace/spine-schema.
  */
 export type ProviderObjectClass =
   | "IDENTITY"

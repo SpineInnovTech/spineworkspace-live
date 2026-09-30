@@ -1,7 +1,7 @@
 # Phase B evidence — Identity and Trust (live, local gateway)
 
 **Date:** 2026-09-13
-**Environment:** local dev — gateway worker `gateway` on `http://127.0.0.1:8786` (wrangler dev --local, explicit `--config ./wrangler.toml`), D1 `integratewise-spine-cache` local with `sql-migrations/d1/{0001,016}` applied + Customer Zero seed
+**Environment:** local dev — gateway worker `gateway` on `http://127.0.0.1:8786` (wrangler dev --local, explicit `--config ./wrangler.toml`), D1 `spineworkspace-spine-cache` local with `sql-migrations/d1/{0001,016}` applied + Customer Zero seed
 **Audited branch:** `spec/runtime-canon-conformance` @ working tree of 2026-09-13
 **Evidence classes:** E4 (live runtime), E6 (governance/authorization), E7 (failure)
 

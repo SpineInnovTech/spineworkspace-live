@@ -8,7 +8,7 @@
 
 ## Overview
 
-The macOS Folder Monitor Bridge watches the `IntegrateWise - Memory/Conversation memory/` directory for file changes and forwards events to the Cloudflare Folder Watcher Durable Object. This enables:
+The macOS Folder Monitor Bridge watches the `SpineWorkspace - Memory/Conversation memory/` directory for file changes and forwards events to the Cloudflare Folder Watcher Durable Object. This enables:
 
 - Real-time session log processing
 - Spine audit log ingestion to D1 + AI Search
@@ -18,7 +18,7 @@ The macOS Folder Monitor Bridge watches the `IntegrateWise - Memory/Conversation
 ## Architecture
 
 ```
-IntegrateWise - Memory/Conversation memory/
+SpineWorkspace - Memory/Conversation memory/
     ↓ (file change detected)
 chokidar watcher (macOS process)
     ↓ (HTTP POST)
@@ -32,9 +32,9 @@ D1 spine_audit_log + AI Search
 ## Prerequisites
 
 - **Node.js:** v18+ installed
-- **IntegrateWise - Memory:** Cloned at `/Users/$USER/Github/IntegrateWise - Memory/`
+- **SpineWorkspace - Memory:** Cloned at `/Users/$USER/Github/SpineWorkspace - Memory/`
 - **Cloudflare Folder Watcher:** Deployed with audit-handler.ts
-- **D1 Database:** `integratewise-spine-cache` with `spine_audit_log` table
+- **D1 Database:** `spineworkspace-spine-cache` with `spine_audit_log` table
 - **PM2 (optional):** For production daemon mode
 
 ---
@@ -44,7 +44,7 @@ D1 spine_audit_log + AI Search
 ### Step 1: Run Setup Script
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/setup-folder-monitor.sh
 ```
 
@@ -52,7 +52,7 @@ This will:
 
 - Check prerequisites
 - Install dependencies (chokidar, node-fetch@2)
-- Verify IntegrateWise - Memory location
+- Verify SpineWorkspace - Memory location
 - Display next steps
 
 ### Step 2: Set Environment Variable
@@ -86,7 +86,7 @@ node scripts/folder-monitor-bridge.js
 
 ```
 [2026-06-09T18:30:00.000Z] 🚀 Folder Monitor Bridge started
-[2026-06-09T18:30:00.000Z] 📂 Watching: /Users/nirmal/Github/IntegrateWise - Memory/Conversation memory
+[2026-06-09T18:30:00.000Z] 📂 Watching: /Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory
 [2026-06-09T18:30:00.000Z] 🎯 Target: https://folder-watcher.connect-a1b.workers.dev/api/ingest
 [2026-06-09T18:30:00.000Z] 🔐 Auth: 8a3f9e2c1b...
 [2026-06-09T18:30:00.000Z] 👤 Tenant: iw-internal
@@ -95,7 +95,7 @@ node scripts/folder-monitor-bridge.js
 **Test by creating a file:**
 
 ```bash
-echo "test" > "../IntegrateWise - Memory/Conversation memory/test-$(date +%s).txt"
+echo "test" > "../SpineWorkspace - Memory/Conversation memory/test-$(date +%s).txt"
 ```
 
 **Expected output:**
@@ -205,12 +205,12 @@ pm2 monit
 
 ### Watch Directory
 
-Default: `/Users/nirmal/Github/IntegrateWise - Memory/Conversation memory/`
+Default: `/Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory/`
 
 To change, edit `scripts/folder-monitor-bridge.js`:
 
 ```javascript
-const WATCH_DIR = path.resolve(__dirname, "../../IntegrateWise - Memory/Conversation memory/");
+const WATCH_DIR = path.resolve(__dirname, "../../SpineWorkspace - Memory/Conversation memory/");
 ```
 
 ### Ignored Patterns
@@ -316,10 +316,10 @@ export FOLDER_WATCHER_KEY="your-secret-key"
 ### "Watch directory does not exist"
 
 **Solution:**
-Ensure IntegrateWise - Memory is cloned at:
+Ensure SpineWorkspace - Memory is cloned at:
 
 ```bash
-/Users/$USER/Github/IntegrateWise - Memory/
+/Users/$USER/Github/SpineWorkspace - Memory/
 ```
 
 Or update `WATCH_DIR` in `scripts/folder-monitor-bridge.js`.
@@ -373,7 +373,7 @@ pm2 logs iw-folder-monitor --err
 ### 1. Create a test audit log
 
 ```bash
-cat > "../IntegrateWise - Memory/Conversation memory/2026-06-09/audit-spine-test-$(date +%s).jsonl" << 'EOF'
+cat > "../SpineWorkspace - Memory/Conversation memory/2026-06-09/audit-spine-test-$(date +%s).jsonl" << 'EOF'
 {"timestamp":"2026-06-09T18:00:00Z","session_id":"test-session-123","event":"spine_read","entity_type":"account","entity_id":"acc_test123","via":"mcp","tool":"spine.entityget","tenant_id":"iw-internal","result":"success","duration_ms":45}
 {"timestamp":"2026-06-09T18:00:05Z","session_id":"test-session-123","event":"spine_write","entity_type":"contact","entity_id":"cont_test456","via":"pipeline","operation":"update","fields_changed":["email","phone"],"tenant_id":"iw-internal","result":"success","duration_ms":120}
 EOF
@@ -394,7 +394,7 @@ pm2 logs iw-folder-monitor --lines 20
 ### 3. Verify D1 ingestion
 
 ```bash
-wrangler d1 execute integratewise-spine-cache \
+wrangler d1 execute spineworkspace-spine-cache \
   --command="SELECT * FROM spine_audit_log WHERE session_id = 'test-session-123';" \
   --remote
 ```

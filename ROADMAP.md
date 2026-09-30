@@ -1,8 +1,8 @@
-# IntegrateWise / SpineWorkspace — Product & Platform Roadmap
+# SpineWorkspace / SpineWorkspace — Product & Platform Roadmap
 
 **Status:** Maintained  
 **Current framing:** 2026-08-25  
-**Owner:** IntegrateWise  
+**Owner:** SpineWorkspace  
 **Product:** SpineWorkspace
 
 This roadmap tracks the implementation path from the current repository state toward the current product framing. It is a delivery map, not a replacement for frozen technical contracts.
@@ -59,7 +59,7 @@ Next Work
 
 **Status: DONE**
 
-- [x] Separate IntegrateWise (company/platform builder) from SpineWorkspace (product).
+- [x] Separate SpineWorkspace (company/platform builder) from SpineWorkspace (product).
 - [x] Lock `spineworkspace.com` as the company/platform domain.
 - [x] Lock `spineworkspace.com` as the product domain.
 - [x] Establish Business Context as the top-level product concept.
@@ -202,7 +202,7 @@ Next Work
 - [ ] Unit-of-operational-work metering and cost attribution.
 - [ ] Reliability/SLO model for the complete work loop.
 
-**Exit:** IntegrateWise can operate the platform substrate reliably and attribute platform consumption to operational work.
+**Exit:** SpineWorkspace can operate the platform substrate reliably and attribute platform consumption to operational work.
 
 ## Phase 10 — Validation, go-live and continuous adaptation
 
@@ -228,10 +228,10 @@ Next Work
 The product has one conceptual system; the UI must express one design language, not several brands. Contract: [`SPINE_DESIGN_LANGUAGE_V1.md`](apps/web/public/docs/designs/SPINE_DESIGN_LANGUAGE_V1.md). Mirrors the frozen architecture: Spine = context, Twin = cognition, Workbench = human experience. Twin components are contextual grammar only — never a sidebar, panel, or standing column (Twin Law).
 
 - [x] Freeze Spine Workspace Design Language v1 (foundation, Core/Spine/Twin/Platform layers, acceptance rules).
-- [x] Single token + component package: `@integratewise/design-system` v2 (enterprise-standard tokens, light + dark).
+- [x] Single token + component package: `@spineworkspace/design-system` v2 (enterprise-standard tokens, light + dark).
 - [x] Twin contextual grammar: Invocation, ContextAssembly, Proposal, Approval, Verification receipt (no panel).
-- [x] Migrate `apps/activation` + `apps/connector` from `@integratewise/one-access-ui`.
-- [x] Deprecate `@integratewise/one-access-ui` and `@integratewise/ui`.
+- [x] Migrate `apps/activation` + `apps/connector` from `@spineworkspace/one-access-ui`.
+- [x] Deprecate `@spineworkspace/one-access-ui` and `@spineworkspace/ui`.
 - [x] Migrate `packages/knowledge-bank-ui`.
 - [x] Migrate `apps/platform-console` (inline token objects → foundation tokens).
 - [x] Migrate `apps/marketing` onto foundation tokens (component-level hex cleanup + Twin-grammar re-expression of the landing mock remain).
@@ -239,7 +239,7 @@ The product has one conceptual system; the UI must express one design language, 
 
 Note: `apps/workspace` is a non-product placeholder — the Workspace exists only inside `apps/web`. It is out of scope for this phase.
 
-**Exit:** every UI surface renders from `@integratewise/design-system` tokens and components with no app-local brand system; Twin appears only as contextual grammar; no hex literals or layer names in product UI.
+**Exit:** every UI surface renders from `@spineworkspace/design-system` tokens and components with no app-local brand system; Twin appears only as contextual grammar; no hex literals or layer names in product UI.
 
 ## Current priority order
 

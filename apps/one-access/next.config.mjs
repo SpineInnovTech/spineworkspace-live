@@ -2,9 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: [
-    "@integratewise/contracts",
-    "@integratewise/spine-schema",
-    "@integratewise/kernel",
+    "@spineworkspace/contracts",
+    "@spineworkspace/spine-schema",
+    "@spineworkspace/kernel",
   ],
   experimental: {
     esmExternals: "loose",

@@ -1,14 +1,14 @@
-# IntegrateWise — Firm Documentation
+# SpineWorkspace — Firm Documentation
 
-> What IntegrateWise is, what it does, and what it delivers.
+> What SpineWorkspace is, what it does, and what it delivers.
 > Written for investors, partners, advisors, and internal alignment.
 > Feature language only — no architecture jargon.
 
 ---
 
-## What IntegrateWise Is
+## What SpineWorkspace Is
 
-IntegrateWise is a Knowledge Workspace that connects every tool a business uses into one intelligent system. It watches your data, surfaces what matters, and only acts with your approval. Your business gets smarter every day — without retraining anything.
+SpineWorkspace is a Knowledge Workspace that connects every tool a business uses into one intelligent system. It watches your data, surfaces what matters, and only acts with your approval. Your business gets smarter every day — without retraining anything.
 
 **Category:** Knowledge Workspace
 **Not:** A platform, an OS, a tool, or a SaaS dashboard.
@@ -21,7 +21,7 @@ Every business runs on 5–200 tools. Data is fragmented. Nobody has a single vi
 
 AI made it worse. ChatGPT, Copilot, and Gemini all auto-write their memory. They guess your context. They invent data. 82% of consumers see AI data collection as a threat. 76% of enterprises require human oversight. Nobody trusts AI without verification.
 
-IntegrateWise fixes both problems:
+SpineWorkspace fixes both problems:
 
 1. Connect your tools → see everything in one screen
 2. AI thinks in full context — your data, your conversations, your accumulated knowledge — and only acts with your approval
@@ -72,7 +72,7 @@ All three layers meet in one complete view per entity. The AI reasons across all
 
 ### Your Business Gets Smarter Every Day
 
-- Every day, as you use IntegrateWise, your verified knowledge grows
+- Every day, as you use SpineWorkspace, your verified knowledge grows
 - New customer interactions, new decisions, new insights — all accumulating
 - After a month, the system knows your business better than any new hire
 - After a year, it's your institutional memory
@@ -187,7 +187,7 @@ This matters because:
 
 All three layers compound over time. That's why it's called a Knowledge Workspace — the workspace itself gets smarter every day.
 
-**Why it matters:** ChatGPT, Gemini, Copilot, and Mem0 all let AI write to memory automatically. None have triage scoring, approval gates, or open-read architecture. IntegrateWise is the only system where AI thinks in full context and only writes to memory with your approval.
+**Why it matters:** ChatGPT, Gemini, Copilot, and Mem0 all let AI write to memory automatically. None have triage scoring, approval gates, or open-read architecture. SpineWorkspace is the only system where AI thinks in full context and only writes to memory with your approval.
 
 ---
 
@@ -203,7 +203,7 @@ All three layers compound over time. That's why it's called a Knowledge Workspac
 
 ## Competitive Position
 
-| Capability                       | IntegrateWise           | Gainsight/Totango | CDPs           | Internal Dashboards |
+| Capability                       | SpineWorkspace           | Gainsight/Totango | CDPs           | Internal Dashboards |
 | -------------------------------- | ----------------------- | ----------------- | -------------- | ------------------- |
 | Works for any industry           | Yes                     | CS-only           | Marketing-only | Custom per team     |
 | Complete view across all sources | Yes                     | Partial           | Partial        | No                  |
@@ -217,9 +217,9 @@ All three layers compound over time. That's why it's called a Knowledge Workspac
 
 ## Founding Story
 
-The founder was a CSM managing a portfolio of MuleSoft accounts. He was the Human API — copy-pasting context across 14 tools every morning, briefing platforms, watching AI forget it all by tomorrow. When an $8M account went red and everyone else gave up, he built the Adaptive Spine to save it. That save became the foundation for IntegrateWise.
+The founder was a CSM managing a portfolio of MuleSoft accounts. He was the Human API — copy-pasting context across 14 tools every morning, briefing platforms, watching AI forget it all by tomorrow. When an $8M account went red and everyone else gave up, he built the Adaptive Spine to save it. That save became the foundation for SpineWorkspace.
 
-From Mule Nexus (2024) to IntegrateWise — the product went from saving one account to becoming a universal Knowledge Workspace for any industry.
+From Mule Nexus (2024) to SpineWorkspace — the product went from saving one account to becoming a universal Knowledge Workspace for any industry.
 
 ---
 
@@ -245,4 +245,4 @@ Personal Space is waitlist until M6.
 
 ---
 
-_IntegrateWise. A Knowledge Workspace over the Spine, powered by AI. Your data, your conversations, your knowledge — connected, contextual, and governed._
+_SpineWorkspace. A Knowledge Workspace over the Spine, powered by AI. Your data, your conversations, your knowledge — connected, contextual, and governed._

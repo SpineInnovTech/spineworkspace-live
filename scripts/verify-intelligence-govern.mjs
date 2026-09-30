@@ -129,7 +129,7 @@ add(
 
 // ---------- I5: canonical conformance ----------
 const proposalSrc = read("services/intelligence/src/govern/proposal.ts");
-const capImports = /@integratewise\/capability/.test(
+const capImports = /@spineworkspace\/capability/.test(
   read("services/intelligence/src/govern/index.ts") + proposalSrc + actionLoopSrc
 )
   ? 1
@@ -140,7 +140,7 @@ add(
   "I5",
   "Canonical conformance (authority token / Capability Fabric)",
   canonicalFail ? "FAIL (non-canonical)" : "PASS",
-  `@integratewise/capability import: ${capImports}; self-referential approval_id: ${selfRefApproval ? "present (proposal.ts:735 'approval same as proposal for now' — approval_id = proposal_id)" : "absent"} — internal engine mints no canonical authority record consumable by services/govern`
+  `@spineworkspace/capability import: ${capImports}; self-referential approval_id: ${selfRefApproval ? "present (proposal.ts:735 'approval same as proposal for now' — approval_id = proposal_id)" : "absent"} — internal engine mints no canonical authority record consumable by services/govern`
 );
 
 // ---------- I6: handoff surface mounted (literal route registration only) ----------

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://integratewise.io/schemas/deal.json",
+  "$id": "https://spineworkspace.io/schemas/deal.json",
   "title": "Deal/Opportunity Schema",
   "description": "Canonical schema for deal/opportunity entities",
   "type": "object",

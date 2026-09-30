@@ -3,12 +3,12 @@
 ## ✅ Current Recommended Config
 
 Project provides:
-- `.cursor/mcp.json` — primary for Cursor (uses `integratewise` server)
+- `.cursor/mcp.json` — primary for Cursor (uses `spineworkspace` server)
 - `.vscode/mcp.json` — fallback / VS Code compat
 
 Both use the stdio bridge + `cursor-iw` OAuth client (registered). Bridge auto-acquires short-lived tokens via client_credentials. No long-lived tokens stored in the json.
 
-Global `~/.cursor/mcp.json` is also wired (use `integratewise`).
+Global `~/.cursor/mcp.json` is also wired (use `spineworkspace`).
 
 The old direct `https://.../mcp` entry and old mcp-connector URL are deprecated — bridge is required (DECISION 27).
 
@@ -25,20 +25,20 @@ The old direct `https://.../mcp` entry and old mcp-connector URL are deprecated 
 1. Open Cursor Settings (`Cmd+,`)
 2. Search for "MCP"
 3. You should see (at minimum):
-   - ✅ integratewise   ← this is the one for IW (uses cursor-iw client)
+   - ✅ spineworkspace   ← this is the one for IW (uses cursor-iw client)
    - github / playwright etc.
 
 ### Step 3: Test in Agent / Chat
 1. Open a new chat or Agent
 2. Look for the tools / hammer icon
-3. You should see IntegrateWise tools (spine.*, kb.*, memory.read*, proposal.*, search.semantic, signal.* etc.)
+3. You should see SpineWorkspace tools (spine.*, kb.*, memory.read*, proposal.*, search.semantic, signal.* etc.)
 
 ### Quick local test (from repo root)
 ```bash
-INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com \
-INTEGRATEWISE_TENANT_ID=integratewise \
-INTEGRATEWISE_CLIENT_ID=cursor-iw \
-node scripts/integratewise-mcp-bridge.mjs <<'J' 2>&1 | head -c 200
+SPINEWORKSPACE_MCP_URL=https://mcp.spineworkspace.com \
+SPINEWORKSPACE_TENANT_ID=spineworkspace \
+SPINEWORKSPACE_CLIENT_ID=cursor-iw \
+node scripts/spineworkspace-mcp-bridge.mjs <<'J' 2>&1 | head -c 200
 {"jsonrpc":"2.0","id":1,"method":"tools/list"}
 J
 ```
@@ -48,8 +48,8 @@ Expect tool count ~18-20 and a "Token acquired" log line.
 
 ### Check 1: Bridge with cursor client
 ```bash
-cd /Users/nirmal/Github/integratewise-live
-INTEGRATEWISE_CLIENT_ID=cursor-iw node scripts/integratewise-mcp-bridge.mjs <<'J' 2>&1 | head -c 300
+cd /Users/nirmal/Github/spineworkspace-live
+SPINEWORKSPACE_CLIENT_ID=cursor-iw node scripts/spineworkspace-mcp-bridge.mjs <<'J' 2>&1 | head -c 300
 {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
 J
 ```
@@ -57,17 +57,17 @@ J
 ### Check 2: Cursor MCP logs
 1. Open Cursor DevTools (`Cmd+Option+I`)
 2. Go to Console tab
-3. Filter for "mcp", "integratewise", or "iw-mcp-bridge"
+3. Filter for "mcp", "spineworkspace", or "iw-mcp-bridge"
 4. Check Output panel → MCP if available.
 
 ### Check 3: Paths & reload
-- args must point at the relative `scripts/integratewise-mcp-bridge.mjs`
-- Cursor cwd = the integratewise-live folder
+- args must point at the relative `scripts/spineworkspace-mcp-bridge.mjs`
+- Cursor cwd = the spineworkspace-live folder
 - After editing mcp.json files: always run "Developer: Reload Window"
 
 ## 🔄 Direct HTTP MCP
 
-Not supported for agents. Per DECISION 27 the bridge (stdio + client_credentials) is required. The configured `integratewise` server uses the bridge.
+Not supported for agents. Per DECISION 27 the bridge (stdio + client_credentials) is required. The configured `spineworkspace` server uses the bridge.
 
 ## 🆘 Still Broken?
 

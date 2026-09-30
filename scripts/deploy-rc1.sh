@@ -13,7 +13,7 @@
 set -e
 
 echo "═══════════════════════════════════════════════"
-echo "  IntegrateWise RC1 Deploy — v3.7 External Customer Surface"
+echo "  SpineWorkspace RC1 Deploy — v3.7 External Customer Surface"
 echo "═══════════════════════════════════════════════"
 echo ""
 
@@ -26,11 +26,11 @@ echo ""
 # ─── Step 2: Apply D1 migrations ───
 echo "Step 2: Applying D1 migrations..."
 echo "  → 0001_create_tenant_config.sql"
-wrangler d1 execute integratewise-spine-cache --file=services/intelligence/migrations/0001_create_tenant_config.sql --remote
+wrangler d1 execute spineworkspace-spine-cache --file=services/intelligence/migrations/0001_create_tenant_config.sql --remote
 echo "  → 0002_create_handoff_tables.sql"
-wrangler d1 execute integratewise-spine-cache --file=services/intelligence/migrations/0002_create_handoff_tables.sql --remote
+wrangler d1 execute spineworkspace-spine-cache --file=services/intelligence/migrations/0002_create_handoff_tables.sql --remote
 echo "  → 0003_create_outcome_events.sql"
-wrangler d1 execute integratewise-spine-cache --file=services/intelligence/migrations/0003_create_outcome_events.sql --remote
+wrangler d1 execute spineworkspace-spine-cache --file=services/intelligence/migrations/0003_create_outcome_events.sql --remote
 echo "✅ D1 migrations applied"
 echo ""
 

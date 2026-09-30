@@ -1,5 +1,5 @@
 /**
- * @integratewise/signals — Signal Event Bus with Event Sourcing
+ * @spineworkspace/signals — Signal Event Bus with Event Sourcing
  *
  * Standalone, replayable service that implements observe() + replay() pattern.
  * All platform events flow through signals for:
@@ -23,7 +23,7 @@ import {
   type AssembledRecord,
   type ContextDomain,
   type ContextDomainCoverage,
-} from "@integratewise/spine-schema";
+} from "@spineworkspace/spine-schema";
 
 export interface Env {
   SIGNALS_DB: D1Database;

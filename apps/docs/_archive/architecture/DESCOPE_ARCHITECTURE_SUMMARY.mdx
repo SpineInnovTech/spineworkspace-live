@@ -9,10 +9,10 @@
 
 ## Executive Summary
 
-We've architected Descope as the universal connection hub for IntegrateWise with clear ownership boundaries and **zero vendor lock-in**:
+We've architected Descope as the universal connection hub for SpineWorkspace with clear ownership boundaries and **zero vendor lock-in**:
 
 - **Descope owns**: Identity, credentials, OAuth, token lifecycle
-- **IntegrateWise owns**: Operations, continuity, governance, memory
+- **SpineWorkspace owns**: Operations, continuity, governance, memory
 - **Provider Management MCP**: Abstraction layer enabling pluggable identity providers
 
 This is **not** Descope-specific architecture. It's a provider-neutral pattern that happens to use Descope for V0.
@@ -207,7 +207,7 @@ class Auth0Adapter implements ProviderAdapter {
 - Token expiry + auto-refresh
 - Authorization references (authorizationRef generation)
 
-### IntegrateWise Manages
+### SpineWorkspace Manages
 
 - Connection metadata (status, lastValidatedAt, health)
 - Capability routing + selection

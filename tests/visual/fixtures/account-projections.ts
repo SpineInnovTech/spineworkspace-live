@@ -26,7 +26,7 @@ import type {
   ContextFreshness,
   DomainCoverage,
   ActionLifecycleState,
-} from "@integratewise/contracts";
+} from "@spineworkspace/contracts";
 
 export interface AccountProjectionFixture {
   state: string;

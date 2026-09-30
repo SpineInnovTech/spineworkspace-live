@@ -1,4 +1,4 @@
-import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 export interface ProjectionProfileClient {
   getProfile(requestedView: string): Promise<ResolvedProjectionProfile>;

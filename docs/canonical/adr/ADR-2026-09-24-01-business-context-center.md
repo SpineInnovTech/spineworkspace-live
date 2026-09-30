@@ -113,7 +113,7 @@ Twin can still have an internal agent/runtime representation (`services/twin-orc
 
 ## Related
 
-- `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — master canon (supplements, does not replace)
+- `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` — master canon (supplements, does not replace)
 - `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` — operating model
 - `docs/canon/RUNTIME_FLOWS.md` — product loop (update required: hierarchy)
 - `docs/canon/ECOSYSTEM_MAP.md` — ecosystem layers

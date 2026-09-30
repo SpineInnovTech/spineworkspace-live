@@ -1,12 +1,12 @@
-# IntegrateWise Dual-Write Memory Substrate (D1 + Supabase + Vault)
+# SpineWorkspace Dual-Write Memory Substrate (D1 + Supabase + Vault)
 
-This document specifies the hybrid three-tier database substrate used by IntegrateWise under Architecture v3.0. It maps the Edge Cache (Cloudflare D1/KV), the permanent relational database of record (Supabase + pgvector), and the persistent offline Markdown Vault.
+This document specifies the hybrid three-tier database substrate used by SpineWorkspace under Architecture v3.0. It maps the Edge Cache (Cloudflare D1/KV), the permanent relational database of record (Supabase + pgvector), and the persistent offline Markdown Vault.
 
 ---
 
 ## 1. High-Level Substrate Topography
 
-To satisfy both **Law 6 (Memory)** and edge-local performance requirements, IntegrateWise operates a decoupled read-write memory substrate:
+To satisfy both **Law 6 (Memory)** and edge-local performance requirements, SpineWorkspace operates a decoupled read-write memory substrate:
 
 ```
                   ┌──────────────────────────────────────────────┐

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Core Engine Service
+ * SpineWorkspace Core Engine Service
  *
  * Core execution runtime orchestrating cross-service calls, task routing,
  * and unified spine state transitions.

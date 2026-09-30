@@ -4,7 +4,7 @@ import { createKernelConnector, KernelConnector } from "./index";
 describe("KernelConnector", () => {
   it("creates kernel connector for development profile", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
@@ -22,12 +22,12 @@ describe("KernelConnector", () => {
 
   it("returns correct MCP config for development", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
     const mcpConfig = kernel.getMCPConfig();
-    expect(mcpConfig.tenant_id).toBe("integratewise-dev");
+    expect(mcpConfig.tenant_id).toBe("spineworkspace-dev");
     expect(mcpConfig.profile).toBe("development");
     expect(mcpConfig.pool.max_connections).toBe(10);
   });
@@ -46,18 +46,18 @@ describe("KernelConnector", () => {
 
   it("returns cloudflare bindings", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
     const bindings = kernel.getCloudflareBindings();
     expect(bindings).toBeDefined();
-    expect(bindings?.D1?.CACHE_DB).toBe("integratewise-cache-dev");
+    expect(bindings?.D1?.CACHE_DB).toBe("spineworkspace-cache-dev");
   });
 
   it("returns neon config", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
@@ -68,7 +68,7 @@ describe("KernelConnector", () => {
 
   it("returns agent memory config", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
@@ -79,7 +79,7 @@ describe("KernelConnector", () => {
 
   it("returns gateway config", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
@@ -90,23 +90,23 @@ describe("KernelConnector", () => {
 
   it("returns spine config", () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
     const spine = kernel.getSpineConfig();
     expect(spine).toBeDefined();
-    expect(spine?.CACHE_DB).toBe("integratewise-cache-dev");
+    expect(spine?.CACHE_DB).toBe("spineworkspace-cache-dev");
   });
 
   it("discovers available resources", async () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
     const result = await kernel.discover({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       user_id: "user-1",
       role: "user",
       tier: "pro",
@@ -120,12 +120,12 @@ describe("KernelConnector", () => {
 
   it("resolves capabilities", async () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
     const capabilities = await kernel.resolveCapabilities("read account", {
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       user_id: "user-1",
       role: "user",
       tier: "pro",
@@ -137,7 +137,7 @@ describe("KernelConnector", () => {
 
   it("sends agent-to-agent message", async () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });
@@ -154,7 +154,7 @@ describe("KernelConnector", () => {
 
   it("records tool memory", async () => {
     const kernel = createKernelConnector({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       project_id: "iw-dev",
       profile: "development",
     });

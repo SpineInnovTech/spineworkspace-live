@@ -2,7 +2,7 @@
 
 # Import Codex sessions from iCloud to repository
 SOURCE_DIR="/Users/nirmal/Library/Mobile Documents/com~apple~CloudDocs/Documents/Codex"
-TARGET_DIR="/Users/nirmal/Github/integratewise-live/docs/codex-sessions"
+TARGET_DIR="/Users/nirmal/Github/spineworkspace-live/docs/codex-sessions"
 
 # Create target directory if it doesn't exist
 mkdir -p "$TARGET_DIR"

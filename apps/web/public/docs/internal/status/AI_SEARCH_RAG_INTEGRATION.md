@@ -8,14 +8,14 @@
 
 ## Architecture Decision
 
-**REJECTED:** Standalone `integratewise-ai-orchestrator` worker  
+**REJECTED:** Standalone `spineworkspace-ai-orchestrator` worker  
 **ADOPTED:** Integrate AI Search RAG into existing `intelligence` worker
 
 **Rationale:**
 
 - v3.6 architecture already consolidates AI functionality into `intelligence`
 - Existing AI router (Workers AI + OpenRouter + AI Gateway) is working
-- AI Search namespace already created: `integratewise-intelligence`
+- AI Search namespace already created: `spineworkspace-intelligence`
 - Adding RAG is a feature enhancement, not a new service
 
 ---
@@ -30,7 +30,7 @@
 # AI Search for RAG
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "integratewise-intelligence"
+namespace = "spineworkspace-intelligence"
 
 # Workers AI for fast inference
 [ai]
@@ -44,7 +44,7 @@ secret_name = "OPENROUTER_API_KEY"
 
 # Env vars
 [vars]
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 ```
 
 ### ✅ AI Router with RAG Support
@@ -109,7 +109,7 @@ export interface AIResponse {
 {
   "success": true,
   "data": {
-    "content": "IntegrateWise supports...",
+    "content": "SpineWorkspace supports...",
     "model": "@cf/meta/llama-3.1-8b-instruct",
     "cached": false,
     "provider": "workers-ai",
@@ -132,7 +132,7 @@ export interface AIResponse {
 ### Step 1: Deploy Intelligence Worker
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --config services/intelligence/wrangler.toml --env=""
 ```
@@ -153,7 +153,7 @@ wrangler deploy --config services/intelligence/wrangler.toml --env=""
 curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "What is IntegrateWise and what does it do?",
+    "question": "What is SpineWorkspace and what does it do?",
     "tier": "fast"
   }'
 
@@ -161,7 +161,7 @@ curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
 curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "How does IntegrateWise handle entity resolution?",
+    "question": "How does SpineWorkspace handle entity resolution?",
     "tier": "balanced"
   }'
 
@@ -169,7 +169,7 @@ curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
 curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "Compare IntegrateWise to other integration platforms",
+    "question": "Compare SpineWorkspace to other integration platforms",
     "tier": "critical"
   }'
 ```
@@ -186,7 +186,7 @@ curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
 ### Step 3: Verify AI Gateway Logs
 
 1. Open Cloudflare Dashboard
-2. Navigate to **AI Gateway** → `integratewise-ai-dev`
+2. Navigate to **AI Gateway** → `spineworkspace-ai-dev`
 3. Check logs for:
    - Cache hit rate
    - Request counts by provider (workers-ai, openrouter)
@@ -199,7 +199,7 @@ curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
 
 ### Current Status
 
-**Namespace:** `integratewise-intelligence`  
+**Namespace:** `spineworkspace-intelligence`  
 **Status:** ✅ Created  
 **Content:** ⚠️ EMPTY (needs bulk upload)
 
@@ -214,7 +214,7 @@ curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
 # 3. Trigger initial crawl:
 
 curl -X POST \
-  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/integratewise-intelligence/refresh" \
+  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/spineworkspace-intelligence/refresh" \
   -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
   -H "Content-Type: application/json"
 ```
@@ -414,7 +414,7 @@ async function criticalDecision(env: Env, context: unknown) {
    ```bash
    curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
      -H "Content-Type: application/json" \
-     -d '{"question":"What is IntegrateWise?","tier":"fast"}'
+     -d '{"question":"What is SpineWorkspace?","tier":"fast"}'
    ```
 
 3. **Verify AI Gateway logs:**

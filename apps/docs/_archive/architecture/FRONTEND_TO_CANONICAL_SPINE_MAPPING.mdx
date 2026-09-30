@@ -99,48 +99,48 @@
 | `/api/v1/billing`                    | INTERNAL_BILLING           | (in-gateway)                  | —                   | ✅                     |
 | `/api/v1/tenants`                    | INTERNAL_TENANTS           | (in-gateway)                  | —                   | ✅                     |
 | `/api/v1/support`                    | INTERNAL_SUPPORT           | (in-gateway)                  | —                   | ✅                     |
-| `/api/v1/analytics`                  | BFF                        | integratewise-workflow        | D1 (analytics)      | ✅                     |
-| `/api/v1/agents`                     | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/workspace`                  | BFF                        | integratewise-workflow        | D1 (spine-cache)    | ✅                     |
-| `/api/v1/spine-network`              | MCP_CONNECTOR              | integratewise-mcp-connector   | D1 + Neon           | ✅                     |
-| `/api/v1/connectors`                 | CONNECTOR                  | integratewise-connector       | D1                  | ✅                     |
-| `/api/v1/connector`                  | CONNECTOR                  | integratewise-connector       | D1                  | ✅                     |
-| `/api/v1/loader`                     | CONNECTOR                  | integratewise-connector       | D1                  | ✅                     |
-| `/api/v1/pipeline`                   | PIPELINE                   | integratewise-pipeline        | D1 + KV + Queues    | ✅                     |
-| `/api/v1/spine`                      | SPINE                      | integratewise-spine           | D1 + Neon           | ✅                     |
-| `/api/v1/mcp-pool`                   | MCP_POOL                   | integratewise-mcp-pool        | —                   | ✅                     |
-| `/api/v1/intelligence`               | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/spine`            | PIPELINE                   | integratewise-pipeline        | D1                  | ✅                     |
-| `/api/v1/cognitive/entity360`        | PIPELINE                   | integratewise-pipeline        | D1                  | ✅                     |
-| `/api/v1/entity360`                  | PIPELINE                   | integratewise-pipeline        | D1                  | ✅                     |
-| `/api/v1/identity`                   | PIPELINE                   | integratewise-pipeline        | D1                  | ✅                     |
-| `/api/v1/cognitive/evidence`         | BFF                        | integratewise-workflow        | D1                  | ✅                     |
-| `/api/v1/cognitive/memories`         | KNOWLEDGE                  | integratewise-knowledge       | D1 + R2 + Vectorize | ✅                     |
-| `/api/v1/cognitive/signals`          | INTELLIGENCE               | integratewise-intelligence    | D1                  | ✅                     |
-| `/api/v1/cognitive/think`            | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/act`              | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/govern`           | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/context-to-truth` | INTELLIGENCE               | integratewise-intelligence    | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/hitl`             | BFF                        | integratewise-workflow        | D1                  | ✅                     |
-| `/api/v1/brainstorm`                 | INTELLIGENCE               | integratewise-intelligence    | D1                  | ✅                     |
-| `/api/v1/knowledge`                  | KNOWLEDGE                  | integratewise-knowledge       | D1 + R2 + Vectorize | ✅                     |
+| `/api/v1/analytics`                  | BFF                        | spineworkspace-workflow        | D1 (analytics)      | ✅                     |
+| `/api/v1/agents`                     | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/workspace`                  | BFF                        | spineworkspace-workflow        | D1 (spine-cache)    | ✅                     |
+| `/api/v1/spine-network`              | MCP_CONNECTOR              | spineworkspace-mcp-connector   | D1 + Neon           | ✅                     |
+| `/api/v1/connectors`                 | CONNECTOR                  | spineworkspace-connector       | D1                  | ✅                     |
+| `/api/v1/connector`                  | CONNECTOR                  | spineworkspace-connector       | D1                  | ✅                     |
+| `/api/v1/loader`                     | CONNECTOR                  | spineworkspace-connector       | D1                  | ✅                     |
+| `/api/v1/pipeline`                   | PIPELINE                   | spineworkspace-pipeline        | D1 + KV + Queues    | ✅                     |
+| `/api/v1/spine`                      | SPINE                      | spineworkspace-spine           | D1 + Neon           | ✅                     |
+| `/api/v1/mcp-pool`                   | MCP_POOL                   | spineworkspace-mcp-pool        | —                   | ✅                     |
+| `/api/v1/intelligence`               | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/spine`            | PIPELINE                   | spineworkspace-pipeline        | D1                  | ✅                     |
+| `/api/v1/cognitive/entity360`        | PIPELINE                   | spineworkspace-pipeline        | D1                  | ✅                     |
+| `/api/v1/entity360`                  | PIPELINE                   | spineworkspace-pipeline        | D1                  | ✅                     |
+| `/api/v1/identity`                   | PIPELINE                   | spineworkspace-pipeline        | D1                  | ✅                     |
+| `/api/v1/cognitive/evidence`         | BFF                        | spineworkspace-workflow        | D1                  | ✅                     |
+| `/api/v1/cognitive/memories`         | KNOWLEDGE                  | spineworkspace-knowledge       | D1 + R2 + Vectorize | ✅                     |
+| `/api/v1/cognitive/signals`          | INTELLIGENCE               | spineworkspace-intelligence    | D1                  | ✅                     |
+| `/api/v1/cognitive/think`            | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/act`              | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/govern`           | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/context-to-truth` | INTELLIGENCE               | spineworkspace-intelligence    | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/hitl`             | BFF                        | spineworkspace-workflow        | D1                  | ✅                     |
+| `/api/v1/brainstorm`                 | INTELLIGENCE               | spineworkspace-intelligence    | D1                  | ✅                     |
+| `/api/v1/knowledge`                  | KNOWLEDGE                  | spineworkspace-knowledge       | D1 + R2 + Vectorize | ✅                     |
 | `/api/v1/cognitive/twin`             | AGENT_RUNTIME              | iw-agent-runtime              | Durable Objects     | ✅                     |
 | `/api/v1/cognitive/brain`            | AGENT_RUNTIME              | iw-agent-runtime              | Durable Objects     | ✅                     |
 | `/api/v1/execution-packages`         | AGENT_RUNTIME              | iw-agent-runtime              | Durable Objects     | ✅                     |
-| `/api/v1/cognitive/insights`         | INTELLIGENCE               | integratewise-intelligence    | D1                  | ✅                     |
-| `/api/v1/cognitive/audit`            | BFF                        | integratewise-workflow        | D1                  | ✅                     |
-| `/api/v1/cognitive/agents`           | INTELLIGENCE               | integratewise-intelligence    | D1                  | ✅                     |
-| `/api/v1/cognitive/memory`           | KNOWLEDGE                  | integratewise-knowledge       | D1                  | ✅                     |
-| `/api/v1/cognitive/truth`            | KNOWLEDGE                  | integratewise-knowledge       | D1 + Neon           | ✅                     |
-| `/api/v1/cognitive/projects`         | KNOWLEDGE                  | integratewise-knowledge       | D1                  | ✅                     |
-| `/api/v1/cognitive/status`           | KNOWLEDGE                  | integratewise-knowledge       | D1                  | ✅                     |
-| `/ws`, `/sse`, `/stream`             | BFF                        | integratewise-workflow        | —                   | ✅                     |
+| `/api/v1/cognitive/insights`         | INTELLIGENCE               | spineworkspace-intelligence    | D1                  | ✅                     |
+| `/api/v1/cognitive/audit`            | BFF                        | spineworkspace-workflow        | D1                  | ✅                     |
+| `/api/v1/cognitive/agents`           | INTELLIGENCE               | spineworkspace-intelligence    | D1                  | ✅                     |
+| `/api/v1/cognitive/memory`           | KNOWLEDGE                  | spineworkspace-knowledge       | D1                  | ✅                     |
+| `/api/v1/cognitive/truth`            | KNOWLEDGE                  | spineworkspace-knowledge       | D1 + Neon           | ✅                     |
+| `/api/v1/cognitive/projects`         | KNOWLEDGE                  | spineworkspace-knowledge       | D1                  | ✅                     |
+| `/api/v1/cognitive/status`           | KNOWLEDGE                  | spineworkspace-knowledge       | D1                  | ✅                     |
+| `/ws`, `/sse`, `/stream`             | BFF                        | spineworkspace-workflow        | —                   | ✅                     |
 | `/admin`                             | INTERNAL_ADMIN             | (in-gateway)                  | —                   | ✅                     |
 | `/oauth`                             | INTERNAL_AUTH              | (in-gateway)                  | —                   | ✅                     |
-| `/webhooks/slack-workflow`           | WEBHOOK_INGRESS            | integratewise-webhook-ingress | —                   | ✅                     |
-| `/webhooks/slack/interactivity`      | WEBHOOK_INGRESS            | integratewise-webhook-ingress | —                   | ✅                     |
+| `/webhooks/slack-workflow`           | WEBHOOK_INGRESS            | spineworkspace-webhook-ingress | —                   | ✅                     |
+| `/webhooks/slack/interactivity`      | WEBHOOK_INGRESS            | spineworkspace-webhook-ingress | —                   | ✅                     |
 | `/webhooks/billing`                  | INTERNAL_BILLING           | (in-gateway)                  | —                   | ✅                     |
-| `/webhooks`                          | WEBHOOK_INGRESS            | integratewise-webhook-ingress | —                   | ✅                     |
+| `/webhooks`                          | WEBHOOK_INGRESS            | spineworkspace-webhook-ingress | —                   | ✅                     |
 | `/api`                               | HUB_CONTROLLER             | hub-controller-api            | D1                  | ⚠️ **UNAUTHENTICATED** |
 
 ### 3.2 Gateway → Service: GAPS
@@ -162,10 +162,10 @@
 
 | Store                 | Technology                              | Purpose                                                                       | Owner                  |
 | --------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------- |
-| **Operational Spine** | D1 (`integratewise-spine-staging/prod`) | Connections, connectors, sync jobs, webhooks, schemas, capabilities, timeline | Spine service          |
-| **Spine Cache**       | D1 (`integratewise-spine-cache`)        | Shared operational cache across all services                                  | Multiple services      |
+| **Operational Spine** | D1 (`spineworkspace-spine-staging/prod`) | Connections, connectors, sync jobs, webhooks, schemas, capabilities, timeline | Spine service          |
+| **Spine Cache**       | D1 (`spineworkspace-spine-cache`)        | Shared operational cache across all services                                  | Multiple services      |
 | **Canonical Spine**   | Neon (`FORTRESS_DATABASE_URL`)          | Canonical entities, relationships, lineage, promotion, audit                  | Pipeline (sole writer) |
-| **Analytics**         | D1 (`integratewise-analytics`)          | Conversion events, performance metrics, daily aggregates                      | Workflow               |
+| **Analytics**         | D1 (`spineworkspace-analytics`)          | Conversion events, performance metrics, daily aggregates                      | Workflow               |
 | **Knowledge**         | D1 + R2 + Vectorize                     | Document chunks, embeddings, memories, search                                 | Knowledge              |
 | **Intelligence**      | D1 + Neon + Supabase REST               | Governance policies, actions, signals, agent decisions                        | Intelligence           |
 | **Agent Runtime**     | Durable Objects                         | Twin conversations, agent working memory                                      | iw-agent-runtime       |

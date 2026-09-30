@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/spine-schema-generator",
+  "name": "@spineworkspace/spine-schema-generator",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/provider-base": "workspace:*",
-    "@integratewise/spine-entities": "workspace:*"
+    "@spineworkspace/provider-base": "workspace:*",
+    "@spineworkspace/spine-entities": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.5.0"

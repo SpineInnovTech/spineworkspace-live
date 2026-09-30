@@ -14,7 +14,7 @@ import type {
   SpineEvidenceRef,
   TimelineEvent,
   RootConcept,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 // ============================================================================
 // Types

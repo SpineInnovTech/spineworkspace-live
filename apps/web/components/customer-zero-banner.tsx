@@ -59,7 +59,7 @@ export function CustomerZeroBanner() {
             <Zap className="w-5 h-5 text-blue-500" />
             <span className="font-semibold text-white text-sm">Customer Zero</span>
           </div>
-          <span className="text-xs text-slate-400">Running IntegrateWise</span>
+          <span className="text-xs text-slate-400">Running SpineWorkspace</span>
         </div>
 
         {/* Divider */}
@@ -140,7 +140,7 @@ export function CustomerZeroBanner() {
 
       {/* Info Text */}
       <div className="mt-3 text-xs text-slate-400 border-t border-slate-700 pt-3">
-        This workspace is how IntegrateWise runs its own company. All data is real-time from the
+        This workspace is how SpineWorkspace runs its own company. All data is real-time from the
         Platform API.
       </div>
     </Card>

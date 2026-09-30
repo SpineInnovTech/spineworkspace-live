@@ -1,4 +1,4 @@
-# IntegrateWise — Canonical Architecture Index
+# SpineWorkspace — Canonical Architecture Index
 
 > **Version:** 1.1 | **Date:** 2026-06-09 | **Status:** CURRENT SOURCE OF TRUTH
 > **Authority:** Nirmal (Founder)
@@ -28,7 +28,7 @@ CONSUMPTION (happens every session, every agent):
 UNCONNECTED APP (the hard boundary):
   If an agent (e.g. ChatGPT) asks for data from an app that is NOT connected:
     • It must NOT connect to that tool directly.
-    • The path is: authorize the connection THROUGH IntegrateWise → data lands
+    • The path is: authorize the connection THROUGH SpineWorkspace → data lands
       in the Spine → the agent then fetches the state/data FROM the Spine.
     • Until connected through IW, the Bridge returns connector_not_available
       with a connect_url. The agent cannot route around the Spine to the tool.
@@ -80,7 +80,7 @@ WRITE DISCIPLINE
 PUBLIC + INTERNAL DOCS (governed projections)
   ALL docs — internal (engineering/product/ops) and public (docs.spineworkspace.com)
   — are governed PROJECTIONS of org_memory via the docs-publish flow
-  (propose → govern → promote → project → publish). integratewise-docs is an
+  (propose → govern → promote → project → publish). spineworkspace-docs is an
   OUTPUT repo — never hand-edited. INITIAL LOAD ONLY runs on a separate bulk queue
   (not the live pipeline-process queue) for backpressure isolation; steady-state
   uses the normal governed flow.
@@ -126,7 +126,7 @@ CONTEXT (three distinct meanings — do not conflate)
 | Docs publication pipeline (internal+public) | `docs/tech/DOCS_PUBLICATION_PIPELINE.md`                       | 1.1      |
 | Canonical taxonomy (S/U/V/CZ paths)         | `docs/tech/CANONICAL_TAXONOMY.md`                              | 1.0      |
 | Auth migration (complete)                   | `docs/tech/AUTH_MIGRATION_DESIGN.md`                           | COMPLETE |
-| Product architecture + requirements         | `docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md`              | —        |
+| Product architecture + requirements         | `docs/tech/SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md`              | —        |
 | Frontend layer map (views→routes→APIs)      | `docs/FRONTEND_LAYER_MAP.md`                                   | 1.0      |
 | Decision log                                | `ARCHITECTURE_DECISIONS.md` + `~/.iw-memory/memory/decisions/` | —        |
 
@@ -139,7 +139,7 @@ CONTEXT (three distinct meanings — do not conflate)
 • "Supabase auth" / Supabase login   → Cloudflare Access + Gateway JWT
 • "Twin reads via MCP"               → Twin reads via Continuity Bridge (MCP = external door)
 • figma.* MCP namespace              → removed (purged 2026-06-06)
-• integratewise-docs/ copies         → align via Triage promotion, not direct edit
+• spineworkspace-docs/ copies         → align via Triage promotion, not direct edit
 ```
 
 ---

@@ -9,7 +9,7 @@ export function Footer() {
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div>
-            <h3 className="text-xl font-semibold text-white mb-4">IntegrateWise</h3>
+            <h3 className="text-xl font-semibold text-white mb-4">SpineWorkspace</h3>
             <p className="text-white/60 text-sm leading-relaxed">
               The Operational Continuity Platform. One spine. Every operation. Governed.
             </p>
@@ -66,7 +66,7 @@ export function Footer() {
 
         <div className="mt-8 pt-8 border-t border-white/008 text-center">
           <p className="text-xs text-white/40">
-            &copy; {new Date().getFullYear()} IntegrateWise, Inc. All rights reserved.
+            &copy; {new Date().getFullYear()} SpineWorkspace, Inc. All rights reserved.
           </p>
           <p className="mt-1 text-xs text-white/40">Reasoning is rented. Continuity is owned.</p>
         </div>

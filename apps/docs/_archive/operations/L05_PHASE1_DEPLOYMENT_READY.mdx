@@ -8,7 +8,7 @@
 
 ## What Was Built
 
-Phase 1 adds L0.5 Operating Layer cron triggers to make IntegrateWise autonomous:
+Phase 1 adds L0.5 Operating Layer cron triggers to make SpineWorkspace autonomous:
 
 ### 1. connector-sync: Hourly Backup Sweep
 
@@ -76,7 +76,7 @@ unset CLOUDFLARE_API_TOKEN
 
 # Verify OAuth session is active
 wrangler whoami
-# Should show: connect@integratewise.ai (Account: IntegrateWise)
+# Should show: connect@spineworkspace.ai (Account: SpineWorkspace)
 
 # Deploy Phase 1 changes (dev environment = no --env flag)
 wrangler deploy services/connector-sync
@@ -92,7 +92,7 @@ wrangler deploy services/intelligence
 
 ```bash
 # Verify crons are scheduled
-wrangler deployments list --name integratewise-connector-sync
+wrangler deployments list --name spineworkspace-connector-sync
 wrangler deployments list --name continuity
 wrangler deployments list --name intelligence
 ```

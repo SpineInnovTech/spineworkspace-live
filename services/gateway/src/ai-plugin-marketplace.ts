@@ -28,12 +28,12 @@ async function readSecret(v: any): Promise<string> {
 export async function getPluginManifest(): Promise<Response> {
   const manifest = {
     schema_version: "v1",
-    name_for_human: "IntegrateWise",
-    name_for_model: "integratewise",
+    name_for_human: "SpineWorkspace",
+    name_for_model: "spineworkspace",
     description_for_human:
       "Connect all your apps (GitHub, Notion, Slack, Salesforce, etc.) and AI providers (OpenAI, Anthropic, Perplexity) to a unified workspace. Search, act, and reason across all your data.",
     description_for_model:
-      "IntegrateWise connects your external apps and AI providers to a unified workspace. Use it to search across all connected data, create/update entities, trigger syncs, and reason over your entire knowledge graph.",
+      "SpineWorkspace connects your external apps and AI providers to a unified workspace. Use it to search across all connected data, create/update entities, trigger syncs, and reason over your entire knowledge graph.",
     auth: {
       type: "oauth",
       client_url: "https://auth.spineworkspace.com",
@@ -103,7 +103,7 @@ export async function handlePluginInstall(request: Request, env: Env): Promise<R
       marketplace_url: `https://app.spineworkspace.com/marketplace`,
       capabilities_enabled: ["search", "reasoning", "spine.query", "sync", "act"],
       message:
-        "Welcome to IntegrateWise! Your workspace is ready. Install connectors from the Marketplace.",
+        "Welcome to SpineWorkspace! Your workspace is ready. Install connectors from the Marketplace.",
     });
   } catch (error: any) {
     console.error("[Plugin Install] Error:", error);

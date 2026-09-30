@@ -24,12 +24,12 @@ import {
   type KnowledgeContext,
   type MemoryScopes,
   type PolicySnapshot,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationInput,
   Entity360Projection,
   EntityContextUncertainty,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 import { gateEntity360 } from "./entity360-gate.js";
 import {
@@ -221,7 +221,7 @@ function stripEntityContextEvidence(
  * deterministic business-priority rank. When absent the KPI-only honest
  * partial is preserved (chainComplete:false, no fabricated objective).
  *
- * Kept structural (not a hard import of @integratewise/projection-engine) so
+ * Kept structural (not a hard import of @spineworkspace/projection-engine) so
  * this contract-shaped module stays backward-compatible and free of a runtime
  * dependency on the engine package. Mirrors EntityObjectiveChain.
  */

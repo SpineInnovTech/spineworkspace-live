@@ -14,7 +14,7 @@
  * Capability routes come from useConnectedEcosystem().
  *
  * The connector set is the REAL, implemented catalog from
- * @integratewise/connectors (65+ connectors) — wired in via
+ * @spineworkspace/connectors (65+ connectors) — wired in via
  * connector-catalog-web.ts. Accelerators and MCP servers are surfaced too.
  */
 import { useState, useMemo, useCallback } from "react";

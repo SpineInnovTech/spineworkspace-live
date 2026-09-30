@@ -75,7 +75,7 @@ head_sampling_rate = 0.1
 
 [vars]
 ENVIRONMENT = "dev"
-VECTORIZE_INDEX = "integratewise-embeddings"
+VECTORIZE_INDEX = "spineworkspace-embeddings"
 AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "debug"
@@ -137,7 +137,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[workflows]]
-name = "integratewise-intelligence"
+name = "spineworkspace-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
@@ -154,35 +154,35 @@ new_classes = ["HandoffTimeoutDO"]
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "spineworkspace-connector"
 
 [[services]]
 binding = "WORKFLOW"
-service = "integratewise-workflow"
+service = "spineworkspace-workflow"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 # NOTE: GOVERN binding removed — govern was merged into intelligence in v3.6 (self-reference was misleading)
 
 [[d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "integratewise-intelligence"
+namespace = "spineworkspace-intelligence"
 
 # R2 bucket — memory content storage (DOC-09 Section 3)
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-prod"
+bucket_name = "spineworkspace-files-prod"
 
 # Custom domain for dev
 
@@ -298,7 +298,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[env.test.workflows]]
-name = "integratewise-intelligence"
+name = "spineworkspace-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
@@ -325,12 +325,12 @@ service = "pipeline-test"
 
 [[env.test.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "integratewise-intelligence"
+namespace = "spineworkspace-intelligence"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -441,7 +441,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[env.prod.workflows]]
-name = "integratewise-intelligence"
+name = "spineworkspace-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
@@ -452,11 +452,11 @@ bindings = [
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -464,13 +464,13 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "integratewise-intelligence"
+namespace = "spineworkspace-intelligence"

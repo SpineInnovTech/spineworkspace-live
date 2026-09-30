@@ -153,7 +153,7 @@ function LoginContent() {
         <div className="space-y-2">
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <img
-              src="/integratewise-logomark-woven.svg"
+              src="/spineworkspace-logomark-woven.svg"
               alt="SpineWorkspace"
               className="w-7 h-7 rounded"
             />

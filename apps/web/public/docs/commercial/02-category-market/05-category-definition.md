@@ -53,7 +53,7 @@ To qualify as a Workspace for Human and AI Collaborative Work, a system must hav
 4. **Persistent continuity** — context survives sessions, tools, personnel, and AI-model changes.
 5. **Capability execution** — approved actions actually execute across connected systems (not advice-only).
 
-The rubric is our analyst artifact ([66](../12-corporate/66-analyst-relations.md)) and evaluation checklist for buyers ([43 Procurement FAQ](../07-sales/43-procurement-faq.md)). Scoring competitors against it: [08 Competitive Landscape](08-competitive-landscape.md). By construction and honest audit, only IntegrateWise currently meets all five — requirement 2 (owned truth with provenance) and 3 (mandatory approval) are the fork most vendors cannot take.
+The rubric is our analyst artifact ([66](../12-corporate/66-analyst-relations.md)) and evaluation checklist for buyers ([43 Procurement FAQ](../07-sales/43-procurement-faq.md)). Scoring competitors against it: [08 Competitive Landscape](08-competitive-landscape.md). By construction and honest audit, only SpineWorkspace currently meets all five — requirement 2 (owned truth with provenance) and 3 (mandatory approval) are the fork most vendors cannot take.
 
 ---
 

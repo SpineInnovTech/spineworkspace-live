@@ -88,7 +88,7 @@ function CSInsightCard({
             </div>
             <div>
               <Badge variant="secondary" className="mb-1 text-xs">
-                Suggested by IntegrateWise
+                Suggested by SpineWorkspace
               </Badge>
               <CardTitle className="text-sm font-semibold">{insight.title}</CardTitle>
             </div>

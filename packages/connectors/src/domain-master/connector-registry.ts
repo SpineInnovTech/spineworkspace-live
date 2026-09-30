@@ -1,4 +1,4 @@
-import { ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 import { DomainMasterConnector } from "./domain-master-connector";
 import { ConfigChangeEvent, DomainHealthSummary, DomainId } from "./types";
 import { classifyProviderObjectOrDefault, type ProviderObjectClass } from "./provider-object-class";

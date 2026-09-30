@@ -19,7 +19,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import type { WorkbenchProjection } from "@integratewise/contracts";
+import type { WorkbenchProjection } from "@spineworkspace/contracts";
 import { Account360View } from "@/components/workbench/account-360";
 
 declare global {

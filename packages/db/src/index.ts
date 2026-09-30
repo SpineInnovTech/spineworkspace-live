@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Database Package
+ * SpineWorkspace Database Package
  *
  * Supabase-only implementation (Neon removed)
  * Provides database clients for Workers and server environments
@@ -22,6 +22,6 @@ export {
 
 // Backward compatibility - redirects to Supabase
 export function createDb(_connectionString?: string) {
-  console.warn("createDb() is deprecated, use createDbClient() from @integratewise/db");
+  console.warn("createDb() is deprecated, use createDbClient() from @spineworkspace/db");
   return createDbClient();
 }

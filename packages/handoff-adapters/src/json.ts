@@ -12,7 +12,7 @@
  * Requirements: 5.2, 5.3, 5.4, 5.5, 5.6
  */
 
-import type { HandoffPackage } from "@integratewise/types/handoff";
+import type { HandoffPackage } from "@spineworkspace/types/handoff";
 import type { HandoffAdapter, DispatchTarget, DispatchResult } from "./types";
 
 export const JsonAdapter: HandoffAdapter = {

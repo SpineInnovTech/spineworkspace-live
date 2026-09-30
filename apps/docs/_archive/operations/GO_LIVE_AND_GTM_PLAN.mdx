@@ -12,7 +12,7 @@ positioning, pricing, and launch claims.
 
 ## 1. Decision and purpose
 
-This is the single operating plan for taking IntegrateWise from a source-ready
+This is the single operating plan for taking SpineWorkspace from a source-ready
 platform to a controlled technical release, design-partner proof, and then a
 public narrative launch. It deliberately separates those moments:
 
@@ -37,8 +37,8 @@ claims rules in the Commercial OS.
 
 | Surface                         | Consumer promise                                                                           | Boundary                                                                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `@integratewise/sdk`            | Typed Gateway client for discovery, preparation, approval, and audit-aware action flows    | It does not expose direct provider execution. A caller resolves, prepares, and presents an approval before an action can run. |
-| `@integratewise/spine-schema`   | Shared TypeScript contracts for canonical Spine entities and workbench projections         | It is a schema contract, not a direct database client.                                                                        |
+| `@spineworkspace/sdk`            | Typed Gateway client for discovery, preparation, approval, and audit-aware action flows    | It does not expose direct provider execution. A caller resolves, prepares, and presents an approval before an action can run. |
+| `@spineworkspace/spine-schema`   | Shared TypeScript contracts for canonical Spine entities and workbench projections         | It is a schema contract, not a direct database client.                                                                        |
 | Gateway Platform catalogue      | Read-only discovery at `/api/v1/platform/*` for packages, services, endpoints, and OpenAPI | It exposes Gateway contracts only; Worker bindings, service addresses, provider credentials, and tenant data stay private.    |
 | Gateway and core Worker profile | Governed platform entry point and the supporting runtime path                              | Workers are deployed test first, production second, with Gateway last.                                                        |
 
@@ -66,7 +66,7 @@ The following is a dated evidence record, not a claim of launch readiness.
 | Source baseline       | Public SDK/schema preparation is on `main` at `e0a4e3e0`; the worktree was clean when recorded.                                                       | Green     | Tag the exact release commit once versions are approved.                                                                                                                    |
 | Package quality       | `pnpm release:packages:check` passed: both public packages typecheck, build, test where applicable, and produce inspected tarballs.                   | Green     | Repeat on the release commit.                                                                                                                                               |
 | Static release shape  | `pnpm release:check -- --environment test` and `prod` passed.                                                                                         | Green     | Repeat before each release.                                                                                                                                                 |
-| npm registry          | The active environment is not authenticated to the `@integratewise` npm scope. No package was published.                                              | Blocked   | Authenticate to the correct organization, verify package ownership and new versions, then run the guarded publish workflow.                                                 |
+| npm registry          | The active environment is not authenticated to the `@spineworkspace` npm scope. No package was published.                                              | Blocked   | Authenticate to the correct organization, verify package ownership and new versions, then run the guarded publish workflow.                                                 |
 | Cloudflare validation | Core test dry-run found seven Wrangler warning sets; the matching prod dry-run found eight. Neither dry run published a Worker.                       | Blocked   | Correct every warning; a warning-free dry-run is mandatory.                                                                                                                 |
 | Test isolation        | Core test bindings still share production D1, KV, Queue, Vectorize, and Secrets Store resources; some test service bindings also target legacy names. | Blocked   | Provision/use isolated test D1, KV, Queue, R2, Vectorize, Durable Object, secret, and service-binding targets; apply migrations and verify no test/prod resource is shared. |
 | Remote rollout        | No new test or production release is authorized by this plan.                                                                                         | Pending   | Complete the technical go/no-go gates below.                                                                                                                                |
@@ -86,7 +86,7 @@ stage; it is not bypassed with a blanket override.
 | --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Release scope frozen        | Founder + Platform        | Exact commit, package versions, supported endpoints, and customer-facing change summary approved.                                                                        |
 | Build and package integrity | Platform                  | `pnpm release:packages:check` passes on the exact commit; tarballs contain no secrets, environment files, or implementation-only dependencies.                           |
-| Registry authorization      | Release owner             | `@integratewise` organization access verified; each package version is new; provenance/access policy is confirmed before publish.                                        |
+| Registry authorization      | Release owner             | `@spineworkspace` organization access verified; each package version is new; provenance/access policy is confirmed before publish.                                        |
 | Environment separation      | Platform                  | A binding inventory proves test and prod use different D1, KV, Queue, R2, Durable Object, secret, and service-binding targets. Test migrations are applied only to test. |
 | Configuration correctness   | Platform                  | `pnpm release:check` passes for test and prod and Cloudflare dry-runs complete with **zero** warnings.                                                                   |
 | Test deployment             | Platform                  | Core profile deployed in the locked order to test, with Gateway last; health, route, connector, queue, storage, and service-binding checks pass.                         |

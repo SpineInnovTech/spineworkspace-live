@@ -19,12 +19,12 @@ How to tell the execution layer — where prepared work becomes real work in rea
 
 Everything before this layer is preparation: the Spine assembled the truth; the Twin prepared and proposed; you approved. Now something has to actually happen — the email sends, the CRM updates, the task creates, the invoice adjusts. In every other AI product, this is where the story gets vague ("...and then it does it!") or scary ("the agent took 47 actions").
 
-Here it is neither. An approved action executes through your **connected tools' own capabilities** — the same operations your team performs by hand today, now performed under a governance stamp: who proposed, on what evidence, who approved, what executed, what resulted. Every step recorded. Your tools remain the hands; your people remain the authority; IntegrateWise is the governed connection between judgment and execution.
+Here it is neither. An approved action executes through your **connected tools' own capabilities** — the same operations your team performs by hand today, now performed under a governance stamp: who proposed, on what evidence, who approved, what executed, what resulted. Every step recorded. Your tools remain the hands; your people remain the authority; SpineWorkspace is the governed connection between judgment and execution.
 
 Two honest boundaries, always stated:
 
 1. **Approval precedes execution.** A prepared plan is never described as completed work; an AI message is never treated as an approval (product doctrine, verbatim rule).
-2. **Your execution stack stays yours.** Where customers run their own automation (n8n, Zapier, agent runtimes), IntegrateWise prepares, governs, and **hands off** a vendor-neutral execution package (Canonical Handoff Contract) — "IntegrateWise is the Mind. Your stack provides the Hands."
+2. **Your execution stack stays yours.** Where customers run their own automation (n8n, Zapier, agent runtimes), SpineWorkspace prepares, governs, and **hands off** a vendor-neutral execution package (Canonical Handoff Contract) — "SpineWorkspace is the Mind. Your stack provides the Hands."
 
 ## 2. Why It Exists (the argument)
 

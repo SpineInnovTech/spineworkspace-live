@@ -220,10 +220,10 @@ validate_secrets() {
     
     log_step "Verifying Doppler config: $DOPPLER_CONFIG..."
     
-    if ! doppler configs get "$DOPPLER_CONFIG" --project integratewise &> /dev/null; then
+    if ! doppler configs get "$DOPPLER_CONFIG" --project spineworkspace &> /dev/null; then
         log_error "Doppler config '$DOPPLER_CONFIG' not found"
         log "Available configs:"
-        doppler configs --project integratewise 2>/dev/null || true
+        doppler configs --project spineworkspace 2>/dev/null || true
         exit 1
     fi
     
@@ -246,7 +246,7 @@ validate_secrets() {
     local MISSING=()
     
     for secret in "${REQUIRED_SECRETS[@]}"; do
-        if ! doppler secrets get "$secret" --config "$DOPPLER_CONFIG" --project integratewise &> /dev/null; then
+        if ! doppler secrets get "$secret" --config "$DOPPLER_CONFIG" --project spineworkspace &> /dev/null; then
             MISSING+=("$secret")
         fi
     done
@@ -293,7 +293,7 @@ run_validation() {
     # Build
     log_step "Building application..."
     cd apps/web
-    if doppler run --config "$DOPPLER_CONFIG" --project integratewise -- pnpm build 2>&1 | tee -a "$LOG_FILE" | tail -30; then
+    if doppler run --config "$DOPPLER_CONFIG" --project spineworkspace -- pnpm build 2>&1 | tee -a "$LOG_FILE" | tail -30; then
         log_success "Build successful"
     else
         log_error "Build failed"
@@ -315,11 +315,11 @@ deploy_frontend() {
     echo "{\"deployment_id\":\"$DEPLOYMENT_ID\",\"commit\":\"$(git rev-parse HEAD)\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"environment\":\"$ENV\"}" > public/deployment.json
     
     log_step "Building production bundle..."
-    doppler run --config "$DOPPLER_CONFIG" --project integratewise -- pnpm build 2>&1 | tee -a "$LOG_FILE" | tail -20
+    doppler run --config "$DOPPLER_CONFIG" --project spineworkspace -- pnpm build 2>&1 | tee -a "$LOG_FILE" | tail -20
     
     if [[ "$DRY_RUN" == true ]]; then
         log_warning "DRY RUN: Skipping actual deployment"
-        log "Would deploy to: integratewise.pages.dev (branch: $CF_BRANCH)"
+        log "Would deploy to: spineworkspace.pages.dev (branch: $CF_BRANCH)"
         return 0
     fi
     
@@ -334,13 +334,13 @@ deploy_frontend() {
     fi
 
     log_step "Deploying to Cloudflare Pages..."
-    log "  Project: integratewise"
+    log "  Project: spineworkspace"
     log "  Branch: $CF_BRANCH"
     log "  Deployment ID: $DEPLOYMENT_ID"
     
     # Deploy with atomic flag
     if wrangler pages deploy dist \
-        --project-name="integratewise" \
+        --project-name="spineworkspace" \
         --branch="$CF_BRANCH" \
         --commit-dirty=true \
         2>&1 | tee -a "$LOG_FILE"; then
@@ -355,7 +355,7 @@ deploy_frontend() {
     # Output URLs
     log ""
     log "${CYAN}Deployment URLs:${NC}"
-    log "  Preview: https://$CF_BRANCH.integratewise.pages.dev"
+    log "  Preview: https://$CF_BRANCH.spineworkspace.pages.dev"
     if [[ "$IS_PRODUCTION" == true ]]; then
         log "  Production: https://spineworkspace.com"
     fi
@@ -464,7 +464,7 @@ health_check() {
         if [[ "$IS_PRODUCTION" == true ]]; then
             ENDPOINTS+=("https://spineworkspace.com/deployment.json")
         else
-            ENDPOINTS+=("https://$CF_BRANCH.integratewise.pages.dev/deployment.json")
+            ENDPOINTS+=("https://$CF_BRANCH.spineworkspace.pages.dev/deployment.json")
         fi
     fi
     
@@ -500,7 +500,7 @@ rollback() {
     # Workers can be rolled back via wrangler rollback
     
     log "To rollback manually:"
-    log "  1. For Pages: Use Cloudflare Dashboard → Pages → integratewise"
+    log "  1. For Pages: Use Cloudflare Dashboard → Pages → spineworkspace"
     log "  2. For Workers: wrangler rollback -c <wrangler.toml>"
     
     log "Rollback instructions logged to: $LOG_FILE"
@@ -514,7 +514,7 @@ main() {
     # Header
     log ""
     log "${MAGENTA}╔══════════════════════════════════════════════════════════════════════╗${NC}"
-    log "${MAGENTA}║     IntegrateWise Production Deployment - Best Practices          ║${NC}"
+    log "${MAGENTA}║     SpineWorkspace Production Deployment - Best Practices          ║${NC}"
     log "${MAGENTA}╚══════════════════════════════════════════════════════════════════════╝${NC}"
     log ""
     log "Deployment ID: ${CYAN}$DEPLOYMENT_ID${NC}"

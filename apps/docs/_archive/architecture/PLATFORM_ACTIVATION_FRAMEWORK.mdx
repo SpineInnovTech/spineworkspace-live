@@ -2,7 +2,7 @@
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-**The Frozen Architecture: Proving IntegrateWise is a Platform**
+**The Frozen Architecture: Proving SpineWorkspace is a Platform**
 
 ---
 
@@ -27,7 +27,7 @@ The breakthrough: **The product is not the UI. The product is the Capability API
 
 ## The Eight Frozen Contracts
 
-These are the load-bearing API of IntegrateWise. No frontend invents payloads. Every interaction flows through these envelopes.
+These are the load-bearing API of SpineWorkspace. No frontend invents payloads. Every interaction flows through these envelopes.
 
 ### 1. PlatformRequest — Every request enters through this
 
@@ -136,7 +136,7 @@ interface Projection {
 
 ---
 
-## The SDK Surface (`@integratewise/sdk`)
+## The SDK Surface (`@spineworkspace/sdk`)
 
 Every method in the SDK compiles to one `PlatformRequest` envelope and unwraps one `PlatformResponse`. From any framework.
 
@@ -213,9 +213,9 @@ iw.analytics.run(query: AnalyticsQuery):          Promise<PlatformResponse<Analy
 ## How a Frontend Connects (Three Lines)
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
-const iw = new IntegrateWise({
+const iw = new SpineWorkspace({
   tenant:   process.env.IW_TENANT!,
   identity: process.env.IW_IDENTITY!,    // OAuth or service token
   runtime:  "browser" | "electron" | "server" | "mobile"
@@ -250,13 +250,13 @@ if (health.result?.atRisk) {
 └─────────────────────────────────────────────┘
                     ↓
 ┌─────────────────────────────────────────────┐
-│  Capability SDK (@integratewise/sdk)        │
+│  Capability SDK (@spineworkspace/sdk)        │
 │  iw.accounts | iw.capability | iw.memory    │
 │  iw.proposals | iw.provider | iw.workflows  │
 └─────────────────────────────────────────────┘
                     ↓
 ═══════════════════════════════════════════════════════════════════
-            INTEGRATEWISE PLATFORM (Frozen Contracts)
+            SPINEWORKSPACE PLATFORM (Frozen Contracts)
 ═══════════════════════════════════════════════════════════════════
 ┌─────────────────────────────────────────────┐
 │  PlatformRequest / PlatformResponse         │
@@ -361,14 +361,14 @@ Complete all services behind Capability contracts:
 
 ### Phase C — Capability APIs + SDK (3 weeks, blocked on Phase B)
 - ✓ Publish Capability APIs (no /accounts endpoints)
-- ✓ Publish @integratewise/sdk (TS first; Python + Go follow)
+- ✓ Publish @spineworkspace/sdk (TS first; Python + Go follow)
 - ✓ Reference SDK tests against Capability spec
 - ✓ Idempotency documented on every Provider call
 
 ### Phase D — Frontend Swap Validation (acceptance test)
 1. Pick one Capability: `renewal-risk`
 2. Build the same screen 3 ways: Lovable, Replit, v0
-3. Each consumes `@integratewise/sdk` against same tenant
+3. Each consumes `@spineworkspace/sdk` against same tenant
 4. Diff outputs — must be byte-identical
 5. Repeat for: `account-health`, `memory.search`, `strategy.summary`
 6. **Acceptance:** business logic untouched across 3 builds
@@ -388,7 +388,7 @@ When you can answer YES to all five:
 
 1. ☑ Phase A services are at v1.0, all behind Capability contracts
 2. ☑ Platform contracts are frozen, versioned, and published as spec
-3. ☑ `@integratewise/sdk` ships, and a Capability looks identical from Lovable, v0, Replit, Electron, Vercel UI
+3. ☑ `@spineworkspace/sdk` ships, and a Capability looks identical from Lovable, v0, Replit, Electron, Vercel UI
 4. ☑ Same tenant + same Capability ⇒ swapping UI surface produces byte-identical outputs
 5. ☑ A new Workbench lens is built in days by composing Capability APIs — no new backend code
 
@@ -430,7 +430,7 @@ The **Human Workbench Recovery** + **Platform Activation** are not competing—t
 1. ✓ The workbench is human-centric (Recovery)
 2. ✓ The workbench is a platform, not a tool (Platform Activation)
 3. ✓ Business logic is in Capabilities, not UIs (Platform)
-4. ✓ Any frontend can become IntegrateWise (Activation)
+4. ✓ Any frontend can become SpineWorkspace (Activation)
 
 ---
 

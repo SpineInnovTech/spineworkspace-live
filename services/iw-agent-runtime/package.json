@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/agent-runtime",
+  "name": "@spineworkspace/agent-runtime",
   "version": "1.0.0",
   "private": true,
-  "description": "Tenant-isolated, Cloudflare-native user-facing agent runtime for IntegrateWise",
+  "description": "Tenant-isolated, Cloudflare-native user-facing agent runtime for SpineWorkspace",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.0",
-    "@integratewise/spine-schema": "workspace:*",
+    "@spineworkspace/spine-schema": "workspace:*",
     "agents": "^0.15.0",
     "ai": "^4.0.0",
     "hono": "^4.6.0",

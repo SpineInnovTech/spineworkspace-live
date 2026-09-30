@@ -15,7 +15,7 @@ Usage: implement verbatim. Bracketed [FILM], [SCREENSHOT] notes are asset slots,
 
 # Work with your Twin. Not with thirty tabs.
 
-IntegrateWise is the workspace for human and AI collaborative work. One shared workbench, a Twin that prepares the hard parts, and truth your organization owns.
+SpineWorkspace is the workspace for human and AI collaborative work. One shared workbench, a Twin that prepares the hard parts, and truth your organization owns.
 
 **[Get started]** **[See the morning →]**
 
@@ -63,7 +63,7 @@ Every fact carries its source. AI can propose knowledge — only you can approve
 ## Design partners measure the difference in hours.
 
 **4 hrs → 12 min** QBR preparation time · **89%** daily active use within two weeks · **8 tabs → 1 workbench** to understand an account
-_Results from IntegrateWise design-partner teams, 2026._
+_Results from SpineWorkspace design-partner teams, 2026._
 
 ### Trust band
 
@@ -154,7 +154,7 @@ The Spine ingests from your connected tools, resolves duplicates across systems,
 
 ## Memory with a gate.
 
-AI can propose knowledge into your Spine. It cannot write it. Every addition to organizational memory passes a human approval — so your company's memory contains only what someone verified. **Every AI remembers. Only IntegrateWise remembers the truth.**
+AI can propose knowledge into your Spine. It cannot write it. Every addition to organizational memory passes a human approval — so your company's memory contains only what someone verified. **Every AI remembers. Only SpineWorkspace remembers the truth.**
 
 ## Owned, not hosted.
 
@@ -168,7 +168,7 @@ Your Spine is yours: export it anytime, in open formats. Swap AI providers by co
 
 # The AI your security team will approve. Literally.
 
-IntegrateWise doesn't ask for trust. It removes the need for it.
+SpineWorkspace doesn't ask for trust. It removes the need for it.
 
 **Memory is gated.** AI proposes; a human approves; only then does knowledge enter your organization's memory.
 **Action is gated.** Proposal → review → approval → execution → audit. The only path. An AI message is never an approval.
@@ -188,7 +188,7 @@ Teams give consequential work to AI they can supervise. The approval gate isn't 
 
 # Stop losing accounts to churn you didn't see coming.
 
-Your CSMs check eight tools to understand one account — and the churn signals live in the gaps between them. IntegrateWise gives every CSM one workbench over the whole stack, with a Twin that watches, prepares, and proposes.
+Your CSMs check eight tools to understand one account — and the churn signals live in the gaps between them. SpineWorkspace gives every CSM one workbench over the whole stack, with a Twin that watches, prepares, and proposes.
 
 **The morning:** what changed across every account overnight — usage dips, ticket spikes, silent champions — with evidence.
 **The QBR:** prepared by your Twin from the account's full truth. Design partners cut prep from 4 hours to 12 minutes.
@@ -240,7 +240,7 @@ Then an $8 million account went red. The warning signs had been there for months
 
 The lesson wasn't the save. It was that **the picture always exists, and nothing is responsible for holding it.** Not the CRM. Not the dashboards. And not the new AI assistants — they forgot, stalled, and invented.
 
-So he built what should have existed: **IntegrateWise — the workspace for human and AI collaborative work.** One place where people and their Twins work over truth the organization owns. Where AI prepares and people decide. Where the next piece of work starts where the last one ended.
+So he built what should have existed: **SpineWorkspace — the workspace for human and AI collaborative work.** One place where people and their Twins work over truth the organization owns. Where AI prepares and people decide. Where the next piece of work starts where the last one ended.
 
 **Truth you own. AI you rent. Approval in between.**
 

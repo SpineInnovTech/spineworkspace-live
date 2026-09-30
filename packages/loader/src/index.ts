@@ -1,7 +1,7 @@
 /**
- * @integratewise/loader — Data Ingestion Kernel
+ * @spineworkspace/loader — Data Ingestion Kernel
  *
- * The entry point for ALL data ingestion into IntegrateWise.
+ * The entry point for ALL data ingestion into SpineWorkspace.
  * No raw source bypasses the pipeline (Rule 2).
  *
  * Data Flow:
@@ -11,7 +11,7 @@
  * Without the loader and normalizer, the entire capability system is just a shell.
  */
 
-import type { FlowType } from "@integratewise/types";
+import type { FlowType } from "@spineworkspace/types";
 
 // ─── Types ───────────────────────────────────────────────────────────
 

@@ -1,4 +1,4 @@
-# IntegrateWise — Per User View
+# SpineWorkspace — Per User View
 
 **v1.0 · May 28, 2026**  
 **Author:** Nirmal, Founder  
@@ -14,10 +14,10 @@
 
 ## The Four Layers
 
-Every user interacts with IntegrateWise across four layers. Each layer has a distinct role.
+Every user interacts with SpineWorkspace across four layers. Each layer has a distinct role.
 
 ```
-L1 — PROJECTION LAYER     (Intelligence Workspace — app.integratewise.ai)
+L1 — PROJECTION LAYER     (Intelligence Workspace — app.spineworkspace.ai)
      What the system knows. Read-only projection of the Spine.
      The user reads, decides, approves.
 
@@ -25,11 +25,11 @@ L2 — COGNITIVE LAYER      (Inside Intelligence Workspace — ⌘K / ⌘J)
      The Twin. AI reasoning over full Spine context.
      Surfaces insights, proposes actions, answers questions.
 
-L3 — EXECUTION LAYER      (Execution Workspace — ops.integratewise.ai)
+L3 — EXECUTION LAYER      (Execution Workspace — ops.spineworkspace.ai)
      Where the user acts. Connected to their tools.
      Playbook, KPIs, workflows, execution log.
 
-L4 — KNOWLEDGE LAYER      (Knowledge Workspace — knowledge.integratewise.ai)
+L4 — KNOWLEDGE LAYER      (Knowledge Workspace — knowledge.spineworkspace.ai)
      Where the org remembers. Governed institutional knowledge.
      Personal + Org + Conversational memory. Triage Bot.
 ```
@@ -185,15 +185,15 @@ The L2 layer is the Twin — accessible via ⌘K (command palette) and ⌘J (cog
 
 ## L3 — Execution Layer (User's AI — Execution Workspace)
 
-⚠️ IntegrateWise does not provide this surface. It provides the handoff to the user's AI. The Execution Workspace (integratewise-ops / IW OS) is the user's own environment — Hermes, Claw, Agent Zero, n8n, or any agent they choose.
+⚠️ SpineWorkspace does not provide this surface. It provides the handoff to the user's AI. The Execution Workspace (spineworkspace-ops / IW OS) is the user's own environment — Hermes, Claw, Agent Zero, n8n, or any agent they choose.
 
-The L3 layer is the Execution Workspace. It receives the playbook from IntegrateWise and surfaces it alongside the tools the user needs to execute. Every department has its own execution workspace.
+The L3 layer is the Execution Workspace. It receives the playbook from SpineWorkspace and surfaces it alongside the tools the user needs to execute. Every department has its own execution workspace.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  EXECUTION WORKSPACE  (L3 — CS Ops example)                     │
 │                                                                 │
-│  PLAYBOOK (from IntegrateWise — ordered by priority)            │
+│  PLAYBOOK (from SpineWorkspace — ordered by priority)            │
 │  🔴 Escalate ACME-234 in Jira — SLA breached, 14 days          │
 │  🟠 Schedule QBR with Acme CTO — renewal in 42 days            │
 │  🟡 Send roadmap update — champion asking about features        │
@@ -371,6 +371,6 @@ Next day  Intelligence Workspace (L1) shows updated picture
 
 ---
 
-_Document: IntegrateWise Per User View v1.0_  
+_Document: SpineWorkspace Per User View v1.0_  
 _Author: Nirmal, Founder_  
 _Status: Locked. This is what one user sees across all surfaces._

@@ -21,7 +21,7 @@ Open WebUI (twin.spineworkspace.com)
 User (hearing)
 ```
 
-**Location:** `integratewise-ops/vps-operations-stack/openwebui/`
+**Location:** `spineworkspace-ops/vps-operations-stack/openwebui/`
 
 **Components:**
 
@@ -205,7 +205,7 @@ app.post("/v1/chat/completions", async (c) => {
 **OWUI Configuration:**
 
 ```env
-# In integratewise-ops/vps-operations-stack/openwebui/.env
+# In spineworkspace-ops/vps-operations-stack/openwebui/.env
 OPENAI_API_BASE_URL=https://twin.dev.spineworkspace.com/v1
 OPENAI_API_KEY=<twin-runtime-api-key>
 ```

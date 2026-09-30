@@ -1,4 +1,4 @@
-# IntegrateWise — Definitive System Flow
+# SpineWorkspace — Definitive System Flow
 
 > Founder's design. Canonical. All code and docs must conform to this.
 > Last updated based on complete architectural review conversation.
@@ -7,7 +7,7 @@
 
 ## Current Surface-Binding & MCP Nervous System Doctrine (v3.0)
 
-- **MCP as the System Nervous System**: The Model Context Protocol (MCP) is not just a gateway or a set of wrappers; it is the primary communication fabric of IntegrateWise. All tool integrations, workflow triggers, memory access, and worker coordination occur via standard MCP schemas.
+- **MCP as the System Nervous System**: The Model Context Protocol (MCP) is not just a gateway or a set of wrappers; it is the primary communication fabric of SpineWorkspace. All tool integrations, workflow triggers, memory access, and worker coordination occur via standard MCP schemas.
 - **Loader & Normalizer Integration**: Loader and Normalizer are implemented as internal execution steps under the unified MCP framework, ensuring that any incoming data payload conforms to the system's strict protocol contracts before spine insertion.
 - **Zero-Trust Database Isolation**: No agent, worker, or twin can write directly to the Supabase database. All database writes are delegated through the `PIPELINE` Fetcher binding's `/api/v1/db-proxy` endpoint, preserving complete tenant and schema boundaries.
 - **Operational Workbench & Twin**: The primary human interface is the Operational Workbench with the collapsible Twin sidebar. The Twin generates playbooks (JSON action sequences) and context locally, and hands them off to the client environment for execution, enforcing a strict boundary on compute costs.
@@ -340,7 +340,7 @@ Agents and the Twin live ONLY in ACT. They do not participate in truth formation
 
 Unlike other AI systems where you have to retrain or re-explain context every time:
 
-- IntegrateWise already knows the context (from the Spine)
+- SpineWorkspace already knows the context (from the Spine)
 - It already knows the truth (from structured data)
 - It acts based on accumulated knowledge (from the growing memory)
 - When the system updates, that update flows back through Flow A, and the cycle continues

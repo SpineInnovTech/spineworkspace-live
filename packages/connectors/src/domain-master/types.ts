@@ -1,4 +1,4 @@
-import { BaseConnector, ConnectorConfig } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig } from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // DOMAIN MASTER CONNECTOR — TYPES
@@ -45,7 +45,7 @@ export interface ProviderState {
 }
 
 /**
- * Domain identifiers — matches IntegrateWise domain model.
+ * Domain identifiers — matches SpineWorkspace domain model.
  */
 export type DomainId =
   | "crm"

@@ -1,4 +1,4 @@
-name = "integratewise-dev"
+name = "spineworkspace-dev"
 main = "src/index.ts"
 env = "dev"
 compatibility_date = "2024-12-01"
@@ -9,10 +9,10 @@ workers_dev = true
 
 # Environments
 [env.dev]
-name = "integratewise-dev"
+name = "spineworkspace-dev"
 routes = [
-  { pattern = "*.dev.integratewise.internal", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" },
-  { pattern = "dev.integratewise.internal/*", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" }
+  { pattern = "*.dev.spineworkspace.internal", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" },
+  { pattern = "dev.spineworkspace.internal/*", zone_id = "${CLOUDFLARE_ZONE_ID_DEV}" }
 ]
 
 # KV Namespace (Dev)
@@ -32,8 +32,8 @@ database_name = "dev_db"
 DEPLOYMENT_PROFILE = "dev"
 ENVIRONMENT = "development"
 LOG_LEVEL = "debug"
-NEON_TUNNEL_ENDPOINT = "neon.dev.integratewise.internal"
-MCP_POOL_ENDPOINT = "mcp-dev.integratewise.internal"
+NEON_TUNNEL_ENDPOINT = "neon.dev.spineworkspace.internal"
+MCP_POOL_ENDPOINT = "mcp-dev.spineworkspace.internal"
 MCP_POOL_REPLICAS = "2"
 RATE_LIMIT_REQUESTS_PER_SEC = "1000"
 RATE_LIMIT_BURST = "2000"

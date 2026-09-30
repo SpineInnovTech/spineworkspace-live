@@ -1,4 +1,4 @@
-import { PageHeader } from "@integratewise/design-system";
+import { PageHeader } from "@spineworkspace/design-system";
 import { ActivationShell } from "../../components/activation-shell";
 import { ReadinessPanel } from "../../components/readiness-data";
 

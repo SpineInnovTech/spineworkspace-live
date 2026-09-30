@@ -1,4 +1,4 @@
-# IntegrateWise Documentation
+# SpineWorkspace Documentation
 
 Status: CURRENT
 Scope: Documentation index and canonical document set
@@ -28,7 +28,7 @@ When any document contradicts the canon below, **the canon wins**.
 
 ## 2. CANONICAL DOCUMENT SET
 
-These documents are the authoritative source for IntegrateWise architecture, product, and platform truth.
+These documents are the authoritative source for SpineWorkspace architecture, product, and platform truth.
 
 | Document                                             | Subject                              | Tier | Status               | Canonical Owner  |
 | ---------------------------------------------------- | ------------------------------------ | ---- | -------------------- | ---------------- |
@@ -65,7 +65,7 @@ These documents are the authoritative source for IntegrateWise architecture, pro
 | `CUSTOMER-ZERO.md`       | First real tenant activation               | A    | CURRENT | Platform        |
 | `MIGRATION-STATE.md`     | Option B and product reconciliation state  | A    | CURRENT | Platform        |
 | `READINESS.md`           | Evidence-based operational readiness       | A    | CURRENT | Platform        |
-| `PRODUCT.md`             | What IntegrateWise is                      | A    | CURRENT | Product         |
+| `PRODUCT.md`             | What SpineWorkspace is                      | A    | CURRENT | Product         |
 | `PLATFORM.md`            | Platform capability model                  | A    | CURRENT | Platform        |
 | `ARCHITECTURE.md`        | System composition and architectural laws  | A    | CURRENT | Platform        |
 | `L1-WORKBENCH.md`        | Human product grammar                      | A    | CURRENT | Product         |

@@ -2,22 +2,22 @@
  * Tenants Service
  *
  * Multi-tenant context resolution, tenant CRUD, invitation system,
- * SSO configuration, and tenant management API for IntegrateWise.
+ * SSO configuration, and tenant management API for SpineWorkspace.
  *
- * Storage: D1 (integratewise-spine-cache) for tenants, tenant_users, workspaces.
+ * Storage: D1 (spineworkspace-spine-cache) for tenants, tenant_users, workspaces.
  * Connector OAuth tokens remain in Supabase (connectors table).
  */
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { getSerializableCatalog } from "@integratewise/connectors";
+import { getSerializableCatalog } from "@spineworkspace/connectors";
 import {
   syncTenantConnectedConnector,
   classifyConnector,
   getFlowTypeDescription,
-} from "@integratewise/types";
-import { encryptToken } from "@integratewise/lib/crypto";
-import type { ConnectorStatus as ConnectorFormalStatus } from "@integratewise/types";
+} from "@spineworkspace/types";
+import { encryptToken } from "@spineworkspace/lib/crypto";
+import type { ConnectorStatus as ConnectorFormalStatus } from "@spineworkspace/types";
 import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context";
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
@@ -1416,7 +1416,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       if (installationId) providerWorkspaceId = String(installationId);
       try {
         const userRes = await fetch("https://api.github.com/user", {
-          headers: { Authorization: `Bearer ${accessToken}`, "User-Agent": "IntegrateWise" },
+          headers: { Authorization: `Bearer ${accessToken}`, "User-Agent": "SpineWorkspace" },
         });
         if (userRes.ok) {
           const user: any = await userRes.json();

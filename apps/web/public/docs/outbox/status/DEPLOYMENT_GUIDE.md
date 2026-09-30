@@ -1,6 +1,6 @@
-# IntegrateWise Deployment Guide
+# SpineWorkspace Deployment Guide
 
-Complete step-by-step guide to deploy IntegrateWise to production using **Doppler** for secrets management.
+Complete step-by-step guide to deploy SpineWorkspace to production using **Doppler** for secrets management.
 
 ---
 
@@ -26,12 +26,12 @@ doppler login
 
 ```bash
 # Create project
-doppler projects create integratewise
+doppler projects create spineworkspace
 
 # Setup local configuration
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 doppler setup
-# Select: integratewise → dev
+# Select: spineworkspace → dev
 ```
 
 ### 1.3 Configure Secrets
@@ -64,7 +64,7 @@ doppler secrets set N8N_WEBHOOK_SECRET "your-secret"
 1. Go to [supabase.com](https://supabase.com) and sign in
 2. Click "New Project"
 3. Fill in:
-   - Name: `integratewise-prod`
+   - Name: `spineworkspace-prod`
    - Database Password: Generate a strong one
    - Region: Choose closest to your users
 4. Wait for project creation (~2 minutes)
@@ -89,7 +89,7 @@ supabase login
 supabase link --project-ref your-project-ref
 
 # Run migrations
-for f in integratewise-complete/sql-migrations/*.sql; do
+for f in spineworkspace-complete/sql-migrations/*.sql; do
   echo "Applying: $f"
   supabase db execute < "$f"
 done
@@ -142,28 +142,28 @@ All should show `rls_enabled = true`.
 ### 4.1 Install Dependencies
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm install
 ```
 
 ### 4.2 Run Deployment Check
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/deploy-check.sh
 ```
 
 ### 4.3 Run Tests
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 doppler run -- npm test
 ```
 
 ### 4.4 Build for Production
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 doppler run -- npm run build
 ```
 
@@ -183,10 +183,10 @@ Output in `dist/` folder.
 ### 5.2 Deploy via CLI
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 
 # Deploy with Doppler secrets
-doppler run -- wrangler pages deploy dist --project-name=integratewise
+doppler run -- wrangler pages deploy dist --project-name=spineworkspace
 ```
 
 ### 5.3 Set Custom Domain (Optional)
@@ -310,7 +310,7 @@ Before going live:
 ## Environment Structure
 
 ```
-Doppler Project: integratewise
+Doppler Project: spineworkspace
 ├── dev          # Local development
 ├── staging      # Pre-production
 └── prod         # Production

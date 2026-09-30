@@ -1,5 +1,5 @@
 /**
- * @integratewise/sdk/types — Type exports
+ * @spineworkspace/sdk/types — Type exports
  *
  * Re-export contracts and common types for SDK consumers.
  */

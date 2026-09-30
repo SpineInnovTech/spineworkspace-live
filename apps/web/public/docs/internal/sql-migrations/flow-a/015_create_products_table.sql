@@ -1,4 +1,4 @@
--- IntegrateWise Products Table
+-- SpineWorkspace Products Table
 -- Covers all 5 tiers: Professional Services, Recurring Revenue, Scalable, Digital Products + SaaS, Community
 
 CREATE TABLE IF NOT EXISTS products (

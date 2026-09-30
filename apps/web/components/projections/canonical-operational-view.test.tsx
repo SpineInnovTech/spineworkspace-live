@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { ResolvedWorkView } from "@integratewise/workbench-config";
+import type { ResolvedWorkView } from "@spineworkspace/workbench-config";
 
 import { CanonicalOperationalView } from "./canonical-operational-view";
 import type {

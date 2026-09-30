@@ -1,5 +1,5 @@
 /**
- * @integratewise/sdk/capability — Capability Discovery & Execution
+ * @spineworkspace/sdk/capability — Capability Discovery & Execution
  *
  * Discover available capabilities and execute them through the platform.
  */
@@ -39,7 +39,7 @@ export interface CapabilityClient {
   requiresApproval(capabilityId: string): Promise<boolean>;
 }
 
-export class IntegrateWiseCapability implements CapabilityClient {
+export class SpineWorkspaceCapability implements CapabilityClient {
   private baseUrl: string;
   private token: string;
   private context: PlatformContext;

@@ -1,4 +1,4 @@
--- IntegrateWise Webhook Ingress Schema
+-- SpineWorkspace Webhook Ingress Schema
 -- Migration: 001_webhook_ingress.sql
 -- Description: Core tables for webhook event processing
 

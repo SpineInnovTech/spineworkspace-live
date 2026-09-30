@@ -6,7 +6,7 @@ echo "=== Merging MCP Configurations ==="
 echo ""
 
 SPINE_WORKSPACE="${SPINE_WORKSPACE:-$HOME/Github}"
-EXPORT_DIR="${SPINE_WORKSPACE}/integratewise-live/mcp-export"
+EXPORT_DIR="${SPINE_WORKSPACE}/spineworkspace-live/mcp-export"
 
 # Create unified merged config
 cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
@@ -15,13 +15,13 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
     "iw-mcp": {
       "command": "node",
       "args": [
-        "${env:SPINE_WORKSPACE}/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
+        "${env:SPINE_WORKSPACE}/spineworkspace-live/scripts/spineworkspace-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
-        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero",
-        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "iw-customer-zero"
+        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
+        "SPINEWORKSPACE_TENANT_ID": "iw-customer-zero",
+        "SPINEWORKSPACE_ORGANIZATION_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "iw-customer-zero"
       }
     },
     "omniroute": {
@@ -212,7 +212,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
     "firecrawl": {
       "url": "https://mcp.firecrawl.dev/${FIRECRAWL_API_KEY}/v2/mcp"
     },
-    "openapi-integratewise": {
+    "openapi-spineworkspace": {
       "command": "uvx",
       "args": [
         "awslabs.openapi-mcp-server@latest"
@@ -221,7 +221,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
         "OPENAPI_SPEC_URL": "https://api.spineworkspace.com/openapi.json",
         "API_BASE_URL": "https://api.spineworkspace.com",
         "CUS0_TENANT_ID": "iw-customer-zero",
-        "CUS0_ORGANIZATION_ID": "integratewise"
+        "CUS0_ORGANIZATION_ID": "spineworkspace"
       }
     },
     "pipedrive-openapi": {
@@ -234,15 +234,15 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
         "API_BASE_URL": "https://api.pipedrive.com",
         "PIPEDRIVE_API_TOKEN": "${PIPEDRIVE_API_TOKEN}",
         "CUS0_TENANT_ID": "iw-customer-zero",
-        "CUS0_ORGANIZATION_ID": "integratewise"
+        "CUS0_ORGANIZATION_ID": "spineworkspace"
       }
     },
-    "filesystem-integratewise": {
+    "filesystem-spineworkspace": {
       "command": "npx",
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "${SPINE_WORKSPACE}/integratewise-live"
+        "${SPINE_WORKSPACE}/spineworkspace-live"
       ]
     },
     "filesystem-workspace": {

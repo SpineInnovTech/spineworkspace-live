@@ -1,9 +1,9 @@
 # Account Success Flow Trace
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-> Step-by-step trace of a Salesforce account flowing through the entire IntegrateWise pipeline.
+> Step-by-step trace of a Salesforce account flowing through the entire SpineWorkspace pipeline.
 
 ---
 
@@ -67,7 +67,7 @@ Loader Worker triggered by connector activation event
 
 ```
 Normalizer Worker consumes message from normalizer-queue
-→ Reads field mapping config for Salesforce Account → IntegrateWise Account
+→ Reads field mapping config for Salesforce Account → SpineWorkspace Account
 → Maps: SF.Name → iw.name, SF.Industry → iw.industry, SF.AnnualRevenue → iw.arr
 → Applies transformations: currency normalization, date format standardization
 → Validates required fields present (name, external_id)

@@ -1,4 +1,4 @@
--- OAuth 2.0 tables for MCP connector (D1: integratewise-spine-cache)
+-- OAuth 2.0 tables for MCP connector (D1: spineworkspace-spine-cache)
 -- Adds client registry, refresh tokens, and revocation support.
 
 -- Registered OAuth clients (applications that can request access)

@@ -306,7 +306,7 @@ export default {
 
       if (path === "/")
         return json({
-          service: "integratewise-schema-ai",
+          service: "spineworkspace-schema-ai",
           version: "2.0.0",
           endpoints: [
             "POST /schema/infer",
@@ -354,7 +354,7 @@ function buildSchemaGenerationPrompt(
     ? `\nTenant Context:\n- Industry: ${tenantContext.industry}\n- Goals: ${tenantContext.goals.join(", ")}\n- Needs: ${tenantContext.needs.join(", ")}`
     : "";
 
-  return `You are a schema generation agent for IntegrateWise SpineWorkspace.
+  return `You are a schema generation agent for SpineWorkspace SpineWorkspace.
 
 Given the following normalized entities from a connector:
 ${entityList}

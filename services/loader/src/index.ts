@@ -9,14 +9,14 @@
  * ARCHITECTURAL PRINCIPLE:
  *   The SCHEMA drives everything. Only entity types defined in tenant_spine_config
  *   get extracted. No placeholders, no guessing. The schema is the SSOT for what
- *   the user needs — this is what makes IntegrateWise a Knowledge Workspace,
+ *   the user needs — this is what makes SpineWorkspace a Knowledge Workspace,
  *   not an ETL tool.
  */
 
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
-import type { PipelineQueueMessage } from "@integratewise/types";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
 import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
 import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
 import {
@@ -26,8 +26,8 @@ import {
   hasProviderAdapter,
   ConnectorBindingError,
   type SyncOptions,
-} from "@integratewise/connectors";
-import { stampSpineReadAnchors } from "@integratewise/capability";
+} from "@spineworkspace/connectors";
+import { stampSpineReadAnchors } from "@spineworkspace/capability";
 
 // ───────────────────────────────────────────────────────────────────────
 // Types

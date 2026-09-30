@@ -2,7 +2,7 @@
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-The binding contract between all frontends and the IntegrateWise platform. Every HTTP request flows through this contract. No exceptions.
+The binding contract between all frontends and the SpineWorkspace platform. Every HTTP request flows through this contract. No exceptions.
 
 ## Core Principle
 
@@ -219,7 +219,7 @@ Frontends subscribe to Spine changes via WebSocket:
 
 ```
 WebSocket Connection:
-wss://gateway.integratewise.com/realtime?token=<gateway_token>
+wss://gateway.spineworkspace.com/realtime?token=<gateway_token>
 
 Subscribe:
 {
@@ -498,7 +498,7 @@ const gateway = createMockGateway({
 ### Gateway Sandbox (for integration testing)
 
 ```
-POST https://sandbox-gateway.integratewise.com/...
+POST https://sandbox-gateway.spineworkspace.com/...
 
 Uses in-memory Spine and Memory. Resets on new test.
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/spreadsheet-importer",
+  "name": "@spineworkspace/spreadsheet-importer",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@integratewise/workbench-config": "workspace:*",
+    "@spineworkspace/workbench-config": "workspace:*",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {

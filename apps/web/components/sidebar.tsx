@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Sparkles } from "lucide-react";
-import { IntegrateWiseLogo } from "@/components/integratewise-logo";
+import { SpineWorkspaceLogo } from "@/components/spineworkspace-logo";
 import { resolveViewerFromDepartment, visibleProjectionGroups } from "@/lib/projections";
 import { useDepartment } from "@/components/providers/department-provider";
 
@@ -42,11 +42,11 @@ export function Sidebar({ onAIClick }: SidebarProps) {
       <div className="flex-shrink-0 border-b border-sidebar-border p-4">
         <Link href="/workspace" className="flex items-center gap-3">
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3F3182] to-[#E94B8A] shadow-sm">
-            <IntegrateWiseLogo className="h-5 w-5 text-white" />
+            <SpineWorkspaceLogo className="h-5 w-5 text-white" />
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-semibold text-sidebar-foreground">
-              IntegrateWise
+              SpineWorkspace
             </h1>
             <p className="truncate text-xs text-sidebar-foreground/60">Twin-projected workspace</p>
           </div>

@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Setup script for OpenClaw MCP integration with IntegrateWise
-# This script configures OpenClaw to work with the IntegrateWise MCP system
+# Setup script for OpenClaw MCP integration with SpineWorkspace
+# This script configures OpenClaw to work with the SpineWorkspace MCP system
 #
 
 set -e
@@ -9,7 +9,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-echo "🦞 OpenClaw MCP Setup for IntegrateWise"
+echo "🦞 OpenClaw MCP Setup for SpineWorkspace"
 echo "========================================"
 echo ""
 

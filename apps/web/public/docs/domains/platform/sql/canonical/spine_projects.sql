@@ -9,7 +9,7 @@
 -- Generated    : 2026-07-06T02:24:18+0530
 --
 -- Description:
---   Represents a structured unit of work within the IntegrateWise platform.
+--   Represents a structured unit of work within the SpineWorkspace platform.
 --   Projects are the primary container for organizing activities, tracking
 --   progress, and managing lifecycle state across the platform. They are
 --   intentionally generic to support integration initiatives, data migrations,

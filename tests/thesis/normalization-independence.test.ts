@@ -2,7 +2,7 @@
  * Thesis 2 — Normalization Independence
  *
  * CORE QUESTION:
- * Can IntegrateWise transform tool-specific data into canonical
+ * Can SpineWorkspace transform tool-specific data into canonical
  * organizational understanding that any LLM can reason over
  * without knowing the source system?
  *

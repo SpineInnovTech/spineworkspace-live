@@ -130,7 +130,7 @@ packages/domain-shells/account-success-shell-v0.tsx
 ### Basic Implementation
 
 ```typescript
-import { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+import { AccountSuccessShellV0 } from '@spineworkspace/domain-shells';
 
 export default function Page() {
   return <AccountSuccessShellV0 />;
@@ -354,7 +354,7 @@ gap-4 // increase from 16px to 20px
 
 **Exports:**
 ```typescript
-export { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+export { AccountSuccessShellV0 } from '@spineworkspace/domain-shells';
 ```
 
 ---
@@ -366,9 +366,9 @@ If upgrading from `AccountSuccessShellRedesigned`:
 1. **Replace import:**
    ```typescript
    // Old
-   import { AccountSuccessShellRedesigned } from '@integratewise/domain-shells';
+   import { AccountSuccessShellRedesigned } from '@spineworkspace/domain-shells';
    // New
-   import { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+   import { AccountSuccessShellV0 } from '@spineworkspace/domain-shells';
    ```
 
 2. **No prop changes needed** — Both use same integration hooks

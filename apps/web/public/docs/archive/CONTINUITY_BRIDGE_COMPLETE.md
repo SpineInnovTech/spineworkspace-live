@@ -1,4 +1,4 @@
-# IntegrateWise - Continuity Bridge: Complete Implementation
+# SpineWorkspace - Continuity Bridge: Complete Implementation
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -79,7 +79,7 @@ MCP Pool (20+ external service bridges)
 
 **Connected Services:**
 
-- **IntegrateWise Platform**: Knowledge, Memory, Spine, Signals, Proposals, Books
+- **SpineWorkspace Platform**: Knowledge, Memory, Spine, Signals, Proposals, Books
 - **Development**: GitHub, Figma, Notion, Playwright, VS Code
 - **Infrastructure**: Cloudflare (Workers, D1, KV), AWS (DynamoDB, Lambda), Firebase
 - **Services**: Supabase, Stripe, Slack
@@ -312,8 +312,8 @@ MCP_URL=https://mcp.spineworkspace.com
 MCP_TOKEN=...
 
 # Tenant Info
-INTEGRATEWISE_TENANT_ID=integratewise
-INTEGRATEWISE_CLIENT_ID=app-frontend
+SPINEWORKSPACE_TENANT_ID=spineworkspace
+SPINEWORKSPACE_CLIENT_ID=app-frontend
 
 # Auth Provider Selection
 NEXT_PUBLIC_AUTH_PROVIDER=clerk|supabase
@@ -480,7 +480,7 @@ Cost: $$  | Setup: 60min  | Reliability: ⭐⭐⭐⭐⭐
 
 ## Summary
 
-**IntegrateWise - Continuity Bridge** is a complete, production-ready ecosystem platform built on three foundations:
+**SpineWorkspace - Continuity Bridge** is a complete, production-ready ecosystem platform built on three foundations:
 
 1. **Provider Agnostic** - 24 combinations, zero lock-in, zero code changes
 2. **One Connector** - Single entry point, unified ecosystem access
@@ -493,5 +493,5 @@ The platform is ready for production deployment and can scale to support unlimit
 ---
 
 _Deployment: https://v0-integrate-wise-operating-system.vercel.app/_
-_Repository: https://github.com/NirmalPrinceJ/integratewise-live_
+_Repository: https://github.com/NirmalPrinceJ/spineworkspace-live_
 _Status: Production Ready ✅_

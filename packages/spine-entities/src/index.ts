@@ -1,5 +1,5 @@
 /**
- * @integratewise/spine-entities
+ * @spineworkspace/spine-entities
  *
  * Canonical entity definitions for the Adaptive Spine.
  * Every MCP and service reads/writes through these types.

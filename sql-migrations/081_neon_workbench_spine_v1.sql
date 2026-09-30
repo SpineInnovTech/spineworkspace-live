@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 081_neon_workbench_spine_v1.sql
 --
--- IntegrateWise canonical PostgreSQL implementation for the Spine database.
+-- SpineWorkspace canonical PostgreSQL implementation for the Spine database.
 --
 -- The database is intentionally organised by the frozen product contracts:
 --   platform   configuration, connections, capabilities, governance, outbox
@@ -276,7 +276,7 @@ CREATE TABLE IF NOT EXISTS spine.activities (
   completed_at          TIMESTAMPTZ,
   assigned_to           TEXT,
   related_canonical_id  TEXT,
-  source_provider       TEXT NOT NULL DEFAULT 'integratewise',
+  source_provider       TEXT NOT NULL DEFAULT 'spineworkspace',
   source_reference      TEXT,
   sync_state            TEXT NOT NULL DEFAULT 'local_only'
                         CHECK (sync_state IN ('local_only', 'synced', 'pending_sync', 'conflict', 'failed')),
@@ -649,7 +649,7 @@ BEGIN
       WHEN COALESCE(p_patch ->> 'status', status) <> 'done' THEN NULL
       ELSE completed_at
     END,
-    sync_state = CASE WHEN source_provider <> 'integratewise' THEN 'pending_sync' ELSE sync_state END,
+    sync_state = CASE WHEN source_provider <> 'spineworkspace' THEN 'pending_sync' ELSE sync_state END,
     updated_at = now()
   WHERE id = p_activity_id AND tenant_id = p_tenant_id
   RETURNING * INTO v_after;
@@ -661,7 +661,7 @@ BEGIN
     jsonb_build_object('before', to_jsonb(v_before), 'after', to_jsonb(v_after))
   );
 
-  IF v_after.source_provider <> 'integratewise' THEN
+  IF v_after.source_provider <> 'spineworkspace' THEN
     INSERT INTO platform.outbox_events (
       tenant_id, event_type, subject_kind, subject_id, destination_provider, payload, status
     ) VALUES (

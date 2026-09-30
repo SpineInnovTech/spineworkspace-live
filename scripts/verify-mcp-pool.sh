@@ -57,7 +57,7 @@ fi
 
 failed=0
 for binding in "${REQUIRED_BINDINGS[@]}"; do
-  # Match a line like: env.SPINE (integratewise-spine-test)  Worker
+  # Match a line like: env.SPINE (spineworkspace-spine-test)  Worker
   line="$(grep -E "env\.${binding} \(" "$DRY_LOG" || true)"
   if [[ -z "$line" ]]; then
     echo "❌ MISSING binding: ${binding}"

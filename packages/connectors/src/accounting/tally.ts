@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Tally ERP / Tally Prime Connector
@@ -12,7 +12,7 @@ import {
 // Tally exposes data via its HTTP API (port 9000 by default).
 // Supports both on-prem Tally (via gateway URL) and Tally Prime Server.
 // Data is exchanged in XML (Tally's native format); this connector handles
-// XML→JSON conversion for the IntegrateWise pipeline.
+// XML→JSON conversion for the SpineWorkspace pipeline.
 // ============================================================================
 
 export interface TallyConfig extends ConnectorConfig {

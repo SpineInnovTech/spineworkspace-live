@@ -4,7 +4,7 @@
 -- Table:         spine_conversations
 -- Description:   Platform-level canonical entity representing a generic thread
 --                 of communication between two or more participants. A Conversation
---                 is a universal root concept in the IntegrateWise platform,
+--                 is a universal root concept in the SpineWorkspace platform,
 --                 applicable across all business domains (support, sales, marketing,
 --                 operations, internal collaboration, etc.). It serves as the base
 --                 type for any multi-message interaction record.

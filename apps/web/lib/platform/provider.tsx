@@ -40,8 +40,8 @@ function PlatformProviderWithClerk({
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    const token = process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN;
-    const tenantId = process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID;
+    const token = process.env.NEXT_PUBLIC_SPINEWORKSPACE_API_TOKEN;
+    const tenantId = process.env.NEXT_PUBLIC_SPINEWORKSPACE_TENANT_ID;
 
     if (token && tenantId && user) {
       const config: PlatformConfig = {
@@ -62,8 +62,8 @@ function PlatformProviderWithClerk({
         client,
         isReady,
         config: {
-          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || "",
-          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || "",
+          token: process.env.NEXT_PUBLIC_SPINEWORKSPACE_API_TOKEN || "",
+          tenantId: process.env.NEXT_PUBLIC_SPINEWORKSPACE_TENANT_ID || "",
         },
       }}
     >
@@ -91,8 +91,8 @@ export function PlatformProvider({
         client: null,
         isReady: false,
         config: {
-          token: process.env.NEXT_PUBLIC_INTEGRATEWISE_API_TOKEN || "",
-          tenantId: process.env.NEXT_PUBLIC_INTEGRATEWISE_TENANT_ID || "",
+          token: process.env.NEXT_PUBLIC_SPINEWORKSPACE_API_TOKEN || "",
+          tenantId: process.env.NEXT_PUBLIC_SPINEWORKSPACE_TENANT_ID || "",
         },
       }}
     >

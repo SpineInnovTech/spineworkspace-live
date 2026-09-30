@@ -2,7 +2,7 @@
 
 **Generated:** September 2, 2026
 **Phase:** Post-introduction deepening — from category naming to mechanism
-**Authority:** [SpineWorkspace / IntegrateWise Canon](../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) (effective 2026-08-31)
+**Authority:** [SpineWorkspace / SpineWorkspace Canon](../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) (effective 2026-08-31)
 **Predecessor:** [`../`](../README.md) — the July–August 2026 cycle, retained as lineage. Its naming and several framings are superseded; see the drift banner in that README.
 
 ---
@@ -28,7 +28,7 @@ deeper — from _what_ SpineWorkspace is to _why the mechanism works_ — in fou
 
 ## Compliance Rules (canon-derived — blockers, not preferences)
 
-1. **SpineWorkspace is the product. IntegrateWise is the company and the infrastructure beneath the product.** Never reversed. Hashtags follow: `#SpineWorkspace` for product posts.
+1. **SpineWorkspace is the product. SpineWorkspace is the company and the infrastructure beneath the product.** Never reversed. Hashtags follow: `#SpineWorkspace` for product posts.
 2. Say **AI Workbench**. "Twin Workbench" is retired. The Twin is the human-facing contextual AI coworker operating **inside** the AI Workbench.
 3. **Spine Agents** are governed digital employees — identity, authority, memory namespace, capabilities, audit trail. Do not call them bots, copilots, or "smart automations."
 4. **Three continuity scopes:** Business/Organizational Memory, Personal Contextual Memory, AI Continuity Memory. Never imply AI output becomes organizational truth by being written down — promotion is governed.

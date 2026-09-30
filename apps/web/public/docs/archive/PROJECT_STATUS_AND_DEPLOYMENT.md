@@ -1,4 +1,4 @@
-# IntegrateWise Project Status & Deployment Overview
+# SpineWorkspace Project Status & Deployment Overview
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -13,8 +13,8 @@
 ### Live Application
 
 - **URL:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/
-- **Project:** integratewise-live (Vercel)
-- **Team:** integratewises-projects
+- **Project:** spineworkspace-live (Vercel)
+- **Team:** spineworkspaces-projects
 - **Last Deployment:** 2h ago
 - **Status:** ✅ Active & Running
 
@@ -62,9 +62,9 @@
 
 **21 Consolidated MCP Servers:**
 
-1. **IntegrateWise Platform**
-   - `integratewise` - KB, Memory, Spine, Signals, Proposals, Books (read)
-   - `integratewise-full` - Governed writes (memory.propose, kb.write)
+1. **SpineWorkspace Platform**
+   - `spineworkspace` - KB, Memory, Spine, Signals, Proposals, Books (read)
+   - `spineworkspace-full` - Governed writes (memory.propose, kb.write)
 
 2. **Development Tools**
    - `github` - Repository access and operations
@@ -198,9 +198,9 @@ NEXT_PUBLIC_AI_PROVIDER=claude|gpt|groq
 NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai|langchain
 
 # MCP Configuration
-INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com
-INTEGRATEWISE_MCP_TOKEN=<jwt_or_bearer>
-INTEGRATEWISE_TENANT_ID=integratewise
+SPINEWORKSPACE_MCP_URL=https://mcp.spineworkspace.com
+SPINEWORKSPACE_MCP_TOKEN=<jwt_or_bearer>
+SPINEWORKSPACE_TENANT_ID=spineworkspace
 ```
 
 ### Vercel Project Status
@@ -329,8 +329,8 @@ vercel list
 
 ### Repositories
 
-- **Main Repo:** https://github.com/NirmalPrinceJ/integratewise-live
-- **PR #26:** https://github.com/NirmalPrinceJ/integratewise-live/pull/26 (MERGED)
+- **Main Repo:** https://github.com/NirmalPrinceJ/spineworkspace-live
+- **PR #26:** https://github.com/NirmalPrinceJ/spineworkspace-live/pull/26 (MERGED)
 - **Latest Commit:** `ab4532ad` - feat: implement complete provider-agnostic architecture
 
 ### Services
@@ -338,13 +338,13 @@ vercel list
 - **Deployment:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/
 - **MCP Gateway:** https://mcp.spineworkspace.com
 - **API Gateway:** https://gateway.spineworkspace.com/api/v1
-- **Vercel:** https://vercel.com/integratewises-projects
+- **Vercel:** https://vercel.com/spineworkspaces-projects
 
 ---
 
 ## Summary
 
-**IntegrateWise is production-ready with:**
+**SpineWorkspace is production-ready with:**
 
 - ✅ Complete provider-agnostic architecture (4 layers, 24 combinations)
 - ✅ Consolidated MCP server pool (21 servers)

@@ -17,8 +17,8 @@ const REPO_ROOT = resolve(new URL("../../../..", import.meta.url).pathname);
 const GH = process.env.IW_REPO_ROOT ?? join(REPO_ROOT, "..");
 
 export const REPOS = {
-  agentPlatform: process.env.IW_AGENT_PLATFORM ?? join(GH, "integratewise-agent-platform"),
-  modelFabric: process.env.IW_MODEL_FABRIC ?? join(GH, "integratewise-model-fabric"),
+  agentPlatform: process.env.IW_AGENT_PLATFORM ?? join(GH, "spineworkspace-agent-platform"),
+  modelFabric: process.env.IW_MODEL_FABRIC ?? join(GH, "spineworkspace-model-fabric"),
 } as const;
 
 export const FILES = {

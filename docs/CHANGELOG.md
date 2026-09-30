@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SpineWorkspace and the IntegrateWise Platform
+All notable changes to SpineWorkspace and the SpineWorkspace Platform
 are recorded here.
 
 This changelog is evidence-oriented: each entry states what changed,
@@ -141,7 +141,7 @@ architecture decisions
   identity claims cannot reach trusted-header consumers. Production
   Spine worker: `workers_dev = false` (trusted-header routes are only
   reachable via service bindings) and worker name aligned to
-  `integratewise-spine-prod`; Gateway default-env `SPINE` service binding
+  `spineworkspace-spine-prod`; Gateway default-env `SPINE` service binding
   restored for development. Canonical readers now also enforce
   `status_lifecycle` on signals, `visibility_scope`/`classification` on
   KPI/Signal rows, and `context_contract.sensitivity_level` on shared
@@ -175,7 +175,7 @@ architecture decisions
     apps/web; eslint zero new errors on touched files; architecture
     boundary checks all pass.
   - Boundary: no deployment performed — `workers_dev = false` and the
-    `integratewise-spine-prod` identity are configuration until deployed
+    `spineworkspace-spine-prod` identity are configuration until deployed
     and verified against the live worker. Per-record visibility is
     fail-closed coarse (tenant-wide scope only) until record-level ACL
     exists. JIT role map covers owner/admin/member; unmapped roles
@@ -207,7 +207,7 @@ architecture decisions
   → `it.todo`, `scripts/pre-deploy-verify.sh` V10 → skipped). Three stray
   zero-byte files received explicit state declarations:
   `packages/ui/src/views/home-view.tsx` (Deprecated — canonical home
-  surfaces in `apps/web`), `services/intelligence/integratewise-spine-cache`
+  surfaces in `apps/web`), `services/intelligence/spineworkspace-spine-cache`
   (defect notice, pending deletion), two `DONOR_MIGRATION_REGISTER.mdx`
   archive placeholders (Deprecated).
   - Proof: `bash -n scripts/pre-deploy-verify.sh` clean;
@@ -290,7 +290,7 @@ architecture decisions
   (ChatGPT / Claude / Perplexity), surfaces one UI over all host-connected
   applications, resolves missing apps through Spine-mediated host/agent
   routes, and splits ownership as operational memory/DB + agent memory in
-  `integratewise-live` vs platform concerns in the platform repo with
+  `spineworkspace-live` vs platform concerns in the platform repo with
   operational→canonical sync between them. Also records the doctrine
   "builds successfully ≠ what is actually needed" against the maturity
   ladder.
@@ -517,7 +517,7 @@ architecture decisions
     deploy; the runtime path was not re-exercised at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #167).
 
-- **[SPINE-AUTH / SPINE-CAP]** `@integratewise/descope-mcp` — a Descope
+- **[SPINE-AUTH / SPINE-CAP]** `@spineworkspace/descope-mcp` — a Descope
   management MCP server exposing eight tools (`descope_validate_session`,
   `descope_get_user`, `descope_list_users`, `descope_create_user`,
   `descope_list_roles`, `descope_create_role`,
@@ -661,9 +661,9 @@ architecture decisions
 
 - **[SPINE-DOC / SPINE-ECO]**
   `docs/canonical/25-CUSTOMER-ZERO-IMPLEMENTATION-PATH.md` — frozen
-  implementation standard: IntegrateWise is Customer Zero, so every core
+  implementation standard: SpineWorkspace is Customer Zero, so every core
   capability must first discover, deduplicate, and operate on the real
-  IntegrateWise estate (identity, hosts, accounts, work, context) rather
+  SpineWorkspace estate (identity, hosts, accounts, work, context) rather
   than fabricated demo tenants. `discover-host-estate.mjs` now captures
   host account observations: Claude Code contributes a hashed user id and
   GitHub CLI contributes configured user identities; Codex currently emits
@@ -741,7 +741,7 @@ architecture decisions
 
 - **[SPINE-AUTH]** Gateway JWT issuer/audience are configurable per
   deployment via `AUTH_ISSUER` / `AUTH_AUDIENCE`, defaulting to the
-  IntegrateWise auth URLs. `.mcp.json` and scripts shed machine-specific
+  SpineWorkspace auth URLs. `.mcp.json` and scripts shed machine-specific
   absolute paths and a hard-coded API key — `${env:HOME}` /
   `${env:SPINE_WORKSPACE}` paths and env credential placeholders instead.
   - Proof: `AUTH_ISSUER` / `AUTH_AUDIENCE` present in
@@ -831,7 +831,7 @@ architecture decisions
 
 ### Proof
 
-- `pnpm --filter @integratewise/spine-schema exec vitest run src/kpi-evaluator.test.ts` — 23/23 pass (gate matrix, dedupe stability, missing-input blocking, lifecycle transitions, work policy).
+- `pnpm --filter @spineworkspace/spine-schema exec vitest run src/kpi-evaluator.test.ts` — 23/23 pass (gate matrix, dedupe stability, missing-input blocking, lifecycle transitions, work policy).
 - `pnpm --filter ./services/pipeline exec vitest run src/canonical/` — 62/62 pass (writer upsert, update-only resolve, tenant-scoped chain).
 - `pnpm --filter ./services/signals exec tsc --noEmit` — clean.
 - `pnpm --filter ./apps/web exec tsc --noEmit` — clean.

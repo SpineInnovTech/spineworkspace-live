@@ -7,7 +7,7 @@ Trace: `SPINE-KPI → SPINE-SIG → SPINE-WORK → SPINE-UI`.
 
 | Check                              | Command                                                                               | Result                                                |
 | ---------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| KPI evaluator + policy             | `pnpm --filter @integratewise/spine-schema exec vitest run src/kpi-evaluator.test.ts` | 23/23 pass                                            |
+| KPI evaluator + policy             | `pnpm --filter @spineworkspace/spine-schema exec vitest run src/kpi-evaluator.test.ts` | 23/23 pass                                            |
 | Pipeline canonical writers + chain | `pnpm --filter ./services/pipeline exec vitest run src/canonical/`                    | 62/62 pass                                            |
 | Signals typecheck                  | `pnpm --filter ./services/signals exec tsc --noEmit`                                  | clean                                                 |
 | Web typecheck                      | `pnpm --filter ./apps/web exec tsc --noEmit`                                          | clean                                                 |

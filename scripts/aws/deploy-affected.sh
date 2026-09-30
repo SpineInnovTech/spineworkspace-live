@@ -10,7 +10,7 @@ SERVICE="${1:-}"
 TAG="${2:-latest}"
 REGION="${AWS_REGION:-ap-southeast-2}"
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-PROJECT="integratewise-live"
+PROJECT="spineworkspace-live"
 ENV="dev"
 
 if [ -z "$SERVICE" ]; then

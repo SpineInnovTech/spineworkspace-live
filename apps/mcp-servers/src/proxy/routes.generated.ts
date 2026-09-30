@@ -178,7 +178,7 @@ export const UPSTREAM_ROUTES: Record<string, UpstreamRoute> = {
       "Authorization": "Bearer ${ZAI_API_KEY}"
     }
   },
-  "integratewise-docs": {
+  "spineworkspace-docs": {
     "endpoint": "https://docs.spineworkspace.com/mcp",
     "headers": {}
   }

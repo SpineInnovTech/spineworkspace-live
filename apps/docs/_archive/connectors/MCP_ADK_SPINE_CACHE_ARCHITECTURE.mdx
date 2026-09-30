@@ -5,7 +5,7 @@
 
 ## Executive Summary
 
-IntegrateWise provides **three distinct connectivity paths** all converging on the **Spine** (Cloudflare D1 + KV + R2 + Vectorize), enabling universal agent-to-agent communication regardless of runtime location or protocol:
+SpineWorkspace provides **three distinct connectivity paths** all converging on the **Spine** (Cloudflare D1 + KV + R2 + Vectorize), enabling universal agent-to-agent communication regardless of runtime location or protocol:
 
 1. **Connector Path** — External tools (HubSpot, Jira, Slack, etc.) through standardized Loader/Normalizer/Spine ingestion
 2. **MCP-to-MCP Path** — Direct protocol communication between MCP-capable systems (AI clients, agents, tools)
@@ -144,9 +144,9 @@ Every entity preserves its origin:
 - Supported by: Claude, ChatGPT (native), Notion, custom integrations
 - Enables: structured tool discovery, typed schemas, async function calls
 
-### MCP Endpoint in IntegrateWise
+### MCP Endpoint in SpineWorkspace
 
-**Deployed endpoint:** `https://mcp.integratewise.ai` (live June 9, 2026)
+**Deployed endpoint:** `https://mcp.spineworkspace.ai` (live June 9, 2026)
 
 **Authentication:** OAuth 2.0 RS256 JWT (scope-bound)
 
@@ -166,12 +166,12 @@ Every entity preserves its origin:
 ```
 AI Client (Notion / Claude)
     │
-    ├─ Discover MCP tools at mcp.integratewise.ai
+    ├─ Discover MCP tools at mcp.spineworkspace.ai
     ├─ Authenticate with OAuth JWT
     └─ Call tool (e.g., kb.search)
          │
          ▼
-    IntegrateWise MCP-CONNECTOR Worker
+    SpineWorkspace MCP-CONNECTOR Worker
          │
          ├─ Verify scope (e.g., "kb:read")
          ├─ Authorize based on tenant + principal
@@ -303,7 +303,7 @@ Agent A receives result from Spine Cache
   agent_name: "Cloudflare Intelligence Agent",
   runtime: "cloudflare_do",
   capabilities: ["coda_write", "hubspot_update", "memory_propose"],
-  endpoint: "https://cf-agent.integratewise.ai/invoke",
+  endpoint: "https://cf-agent.spineworkspace.ai/invoke",
   status: "active",
   tenant_id: "tenant_acme",
   updated_at: "2026-06-19T14:35:00Z",
@@ -405,7 +405,7 @@ Each agent: Process independently, write result to own state
 ```
 External AI Client (Claude, ChatGPT, Notion)
     │
-    └─ Connect to mcp.integratewise.ai
+    └─ Connect to mcp.spineworkspace.ai
          │
          ├─ WebSocket (real-time streaming) OR
          └─ HTTP/SSE (request-response)
@@ -569,7 +569,7 @@ Agent Proposal
               ├─ Package proposal in canonical contract
               ├─ Select target adapter (MCP, JSON, Zapier, etc.)
               └─ Dispatch to customer execution environment
-                   │ (customer infrastructure, not IntegrateWise)
+                   │ (customer infrastructure, not SpineWorkspace)
                    │
                    └─ Customer executes (they own execution)
 ```
@@ -632,7 +632,7 @@ WHERE tenant_id = ? AND org_id = ? -- RLS enforces
 Token payload:
 {
   "sub": "user_abc123",
-  "aud": "mcp.integratewise.ai",
+  "aud": "mcp.spineworkspace.ai",
   "scope": ["kb:read", "memory:propose"],
   "tenant_id": "tenant_acme",
   "iat": 1718819400,
@@ -667,8 +667,8 @@ Token payload:
 | Environment | Agents | Spine | MCP | Governance |
 |-------------|--------|-------|-----|-----------|
 | **dev** | Local + Cloudflare | D1 dev DB | localhost MCP | Auto-approve |
-| **test** | Cloudflare staging | D1 test DB | test.mcp.integratewise.ai | HITL simulated |
-| **prod** | Cloudflare prod | D1 prod DB | mcp.integratewise.ai | HITL real |
+| **test** | Cloudflare staging | D1 test DB | test.mcp.spineworkspace.ai | HITL simulated |
+| **prod** | Cloudflare prod | D1 prod DB | mcp.spineworkspace.ai | HITL real |
 
 ### Monitoring & Observability
 
@@ -745,7 +745,7 @@ Governance metrics:
    ├─ Receive handoff package
    ├─ Execute HubSpot API call (in their environment)
    ├─ Capture outcome
-   └─ Send outcome back to IntegrateWise
+   └─ Send outcome back to SpineWorkspace
 
 8. Outcome Ingestion (Return Loop)
    ├─ Receive: {status: "success", hubspot_id: "deal_456"}

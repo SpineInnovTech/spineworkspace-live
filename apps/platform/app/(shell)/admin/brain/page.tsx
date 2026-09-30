@@ -122,4 +122,4 @@ export default function BrainControlPage() {
   );
 }
 
-export const metadata = { title: "Platform Brain | IntegrateWise Admin" };
+export const metadata = { title: "Platform Brain | SpineWorkspace Admin" };

@@ -1,7 +1,7 @@
 /**
  * Step 1: Welcome + Use Case Selection
  *
- * User selects how they'll use IntegrateWise:
+ * User selects how they'll use SpineWorkspace:
  * - Personal: Organize personal work
  * - Work: Professional workflow
  * - Business: Company data & workflows
@@ -57,13 +57,13 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
     <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
       <div className="text-center mb-10">
         <h2 className="text-[28px] md:text-[36px] leading-[1.06] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
-          Welcome to IntegrateWise
+          Welcome to SpineWorkspace
         </h2>
         <p className="text-[16px] md:text-[18px] leading-[1.14] font-medium text-muted-foreground mb-2">
           Your adaptive knowledge workspace
         </p>
         <p className="text-[15px] text-foreground font-semibold mt-4">
-          How will you use IntegrateWise?
+          How will you use SpineWorkspace?
         </p>
       </div>
 

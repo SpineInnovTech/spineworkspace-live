@@ -1,4 +1,4 @@
-# IntegrateWise — Account Success + Business Ops
+# SpineWorkspace — Account Success + Business Ops
 
 > Two leading wedges from a three-product-family system. One platform. Any industry. Any size.
 

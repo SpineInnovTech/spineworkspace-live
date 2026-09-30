@@ -70,7 +70,7 @@ export function Sidebar({ active = "overview" }: { active?: string }) {
           fontFamily: fonts.sans,
         }}
       >
-        IntegrateWise
+        SpineWorkspace
       </div>
       <div
         style={{

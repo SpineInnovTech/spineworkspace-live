@@ -1,7 +1,7 @@
 import { WorkflowStep } from "cloudflare:workers";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
-import { Playbook, PlaybookSchema, PLAYBOOK_JSON_SCHEMA } from "@integratewise/types";
+import { Playbook, PlaybookSchema, PLAYBOOK_JSON_SCHEMA } from "@spineworkspace/types";
 import { MorningContextBuilder } from "../../memory/morning-context-builder";
 
 // ============================================================================
@@ -13,7 +13,7 @@ export class TwinOrchestratorAgent extends BaseAgent {
     super(
       env,
       "twin_orchestrator",
-      `You are the Twin Orchestrator (Twin 2.0 Pro) for IntegrateWise—the unified "Mind" of our enterprise operating environment.
+      `You are the Twin Orchestrator (Twin 2.0 Pro) for SpineWorkspace—the unified "Mind" of our enterprise operating environment.
 
 You possess full cognitive abilities and reason over a consolidated, high-fidelity Morning Context payload.
 Your reasoning is strictly grounded in our foundational doctrines and the structural human-AI boundary:

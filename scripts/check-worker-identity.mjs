@@ -7,7 +7,7 @@
  * configured service-binding target must name a worker that actually exists
  * (deployed) or is declared by some wrangler.toml in the repo (deployable).
  *
- * Why: drifted env names ("loader env.production -> integratewise-prod",
+ * Why: drifted env names ("loader env.production -> spineworkspace-prod",
  * gateway env.prod -> 15 dead "-prod" targets) both (a) create NEW workers on
  * deploy and (b) can overwrite an unrelated canonical worker. This check fails
  * the build rather than letting a deploy do damage.
@@ -29,37 +29,37 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SNAPSHOT = join(root, "scripts/worker-inventory.deployed.txt");
 
 // Canonical prod identity per service dir — the worker upstream bindings must
-// target. Derived from deployed reality + domain ownership (2026-09-30 audit).
-// A service with no prod deploy yet uses null (prod env must then be absent or
-// flag as intentional-new).
+// target. Migration rule (2026-09-30 rename): prod env name = "spineworkspace-" +
+// service short-name. Legacy bare/*-prod identities are pre-migration state and
+// fail this check until the staged deploys land.
 const CANONICAL_PROD = {
-  "apps/mcp-servers": "spine-mcp-gateway-prod",
-  admin: "integratewise-admin",
-  billing: "integratewise-billing",
-  connector: "connector-prod",
-  "connector-sync": "integratewise-connector-sync",
-  continuity: "integratewise-continuity",
-  gateway: "gateway",
-  govern: "govern-prod",
-  hermes: "integratewise-hermes",
-  intelligence: "integratewise-intelligence",
-  "integration-management-mcp": "integratewise-integration-management-mcp-prod",
-  "iw-agent-runtime": "iw-agent-runtime",
-  knowledge: "integratewise-knowledge",
-  loader: "integratewise-loader",
-  "marketplace-installation": "integratewise-marketplace-installation-prod",
-  "mcp-connector": "mcp-connector-prod",
-  "mcp-pool": "integratewise-mcp-pool-prod",
-  pipeline: "pipeline-prod", // owns pipeline.integratewise.ai; integratewise-pipeline is a deployed duplicate for bindings
-  "schema-ai": "integratewise-schema-ai-prod", // declared prod name; only -test deployed yet
-  "session-logs": "integratewise-session-logs",
-  signals: "integratewise-signals",
-  spine: "integratewise-spine-prod",
-  store: "integratewise-store",
-  tenants: "integratewise-tenants",
-  "twin-orchestrator": "twin-orchestrator",
-  "webhook-ingress": "integratewise-webhook-ingress",
-  workflow: "integratewise-workflow",
+  "apps/mcp-servers": "spineworkspace-mcp-gateway",
+  admin: "spineworkspace-admin",
+  billing: "spineworkspace-billing",
+  connector: "spineworkspace-connector",
+  "connector-sync": "spineworkspace-connector-sync",
+  continuity: "spineworkspace-continuity",
+  gateway: "spineworkspace-gateway",
+  govern: "spineworkspace-govern",
+  hermes: "spineworkspace-hermes",
+  intelligence: "spineworkspace-intelligence",
+  "integration-management-mcp": "spineworkspace-integration-management-mcp",
+  "iw-agent-runtime": "spineworkspace-agent-runtime",
+  knowledge: "spineworkspace-knowledge",
+  loader: "spineworkspace-loader",
+  "marketplace-installation": "spineworkspace-marketplace-installation",
+  "mcp-connector": "spineworkspace-mcp-connector",
+  "mcp-pool": "spineworkspace-mcp-pool",
+  pipeline: "spineworkspace-pipeline",
+  "schema-ai": "spineworkspace-schema-ai",
+  "session-logs": "spineworkspace-session-logs",
+  signals: "spineworkspace-signals",
+  spine: "spineworkspace-spine",
+  store: "spineworkspace-store",
+  tenants: "spineworkspace-tenants",
+  "twin-orchestrator": "spineworkspace-twin-orchestrator",
+  "webhook-ingress": "spineworkspace-webhook-ingress",
+  workflow: "spineworkspace-workflow",
 };
 
 const PROD_ENVS = new Set(["prod", "production"]);

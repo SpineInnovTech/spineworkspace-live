@@ -1,6 +1,6 @@
-# GENSPARK OPUS: IntegrateWise Core App Completion & Integration Prompt
+# GENSPARK OPUS: SpineWorkspace Core App Completion & Integration Prompt
 
-**Project:** IntegrateWise AI Workspace Platform  
+**Project:** SpineWorkspace AI Workspace Platform  
 **Version:** Production Ready v1.0  
 **Date:** January 2026  
 **Objective:** Complete the core application, integrate all separated components into one cohesive platform, and apply dual-theme design system (MailerLite-style for Individual users, Corporate Blue for Enterprise)
@@ -9,7 +9,7 @@
 
 ## 🎯 MISSION OVERVIEW
 
-You are tasked with completing the IntegrateWise AI Workspace platform—a universal productivity platform that helps businesses connect their tools, sync data, automate workflows, and leverage AI intelligence. The application is currently ~52% complete with components scattered across multiple repositories. Your mission is to:
+You are tasked with completing the SpineWorkspace AI Workspace platform—a universal productivity platform that helps businesses connect their tools, sync data, automate workflows, and leverage AI intelligence. The application is currently ~52% complete with components scattered across multiple repositories. Your mission is to:
 
 1. **Consolidate** all separated app parts into ONE unified Next.js application
 2. **Complete** the remaining 48% of core functionality
@@ -188,7 +188,7 @@ Infrastructure:
 ### Directory Structure
 
 ```
-integratewise/
+spineworkspace/
 ├── apps/
 │   └── web/                          # Main Next.js application
 │       ├── app/
@@ -1235,8 +1235,8 @@ Notion API: https://api.notion.com/
 ### Internal Services
 
 ```
-Edge Workers: https://api.integratewise.com/
-n8n: https://n8n.integratewise.com/
+Edge Workers: https://api.spineworkspace.com/
+n8n: https://n8n.spineworkspace.com/
 ```
 
 ---

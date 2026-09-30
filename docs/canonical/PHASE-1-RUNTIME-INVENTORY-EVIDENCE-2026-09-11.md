@@ -1,14 +1,14 @@
-# IntegrateWise Live — Phase 1 Runtime Inventory Evidence
+# SpineWorkspace Live — Phase 1 Runtime Inventory Evidence
 
 **Classification:** EVIDENCE / READINESS REPORT — not canon and not an architecture change  
 **Survey date:** 2026-09-11  
 **Public probe timestamp:** 2026-09-11T13:33:46Z  
-**Repository:** `integratewise/integratewise-live`  
+**Repository:** `spineworkspace/spineworkspace-live`  
 **Branch:** `main`  
 **Source SHA:** `d4203efaf9997c5162d374a330febd295a58046f`  
 **Source tree SHA:** `16c220abbd1d55ea5016dc64ead230487276ce18`  
 **Commit timestamp:** `2026-09-11T11:51:21Z`  
-**Commit:** `Merge pull request #168 from integratewise/gaps/wave2-continuity-agent-planes`  
+**Commit:** `Merge pull request #168 from spineworkspace/gaps/wave2-continuity-agent-planes`  
 **Deployment SHA:** **UNVERIFIED**  
 **Runtime environment:** **UNVERIFIED**  
 **Release posture:** **Customer Zero / Controlled Beta**
@@ -19,12 +19,12 @@ This report inventories the current source tree, declared deployment topology, a
 
 It validates implementation evidence against the locked canon; it does not amend the canon. The working-tree control documents are:
 
-- `.kiro/steering/integratewise-locked-canon.md`
-- `.kiro/steering/integratewise-runtime-conformance.md`
+- `.kiro/steering/spineworkspace-locked-canon.md`
+- `.kiro/steering/spineworkspace-runtime-conformance.md`
 
 Both were untracked when this survey began and therefore are **not part of source SHA `d4203ef`**. This report is also generated after that SHA and must not be represented as evidence already contained in the commit.
 
-Evidence maturity follows the controlled vocabulary in `.kiro/steering/integratewise-runtime-conformance.md`:
+Evidence maturity follows the controlled vocabulary in `.kiro/steering/spineworkspace-runtime-conformance.md`:
 
 | Maturity                 | Meaning                                                                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ Key results:
 5. Cloudflare account inventory is unavailable: the sandbox has no Cloudflare credentials/profile, Wrangler reports unauthenticated, GitHub deployment/Pages APIs return 403, and no provider resource mapping is available.
 6. At `2026-09-11T13:33:46Z`, public DNS probes for production Gateway and Intelligence failed, while test/dev and several other declared domains returned a Cloudflare managed challenge that blocked machine health evaluation. These observations do not prove that provider routes are absent.
 7. MCP protected-resource metadata was probe-observed and reports `private_alpha`; the advertised production authorization-origin probe returned Cloudflare 522 and the test authorization-origin DNS probe failed. OAuth activation is not demonstrated from the observed endpoints.
-8. OmniRoute-shaped contracts and clients exist, but the audited-source Twin path bypasses them and independently routes through Intelligence to OpenRouter/Workers AI. A coherent deployed IntegrateWise Runtime based on the accepted vendored OmniRoute fork is not established.
+8. OmniRoute-shaped contracts and clients exist, but the audited-source Twin path bypasses them and independently routes through Intelligence to OpenRouter/Workers AI. A coherent deployed SpineWorkspace Runtime based on the accepted vendored OmniRoute fork is not established.
 9. The best-aligned observed IW Spine Tools source surface is the exact 19-tool public Continuity Bridge catalog. This does not establish the authoritative catalog for every runtime caller. MCP Pool is a module-scoped, pre-wired, in-memory router with isolate-local mutation—not completed host federation; discovery, registration, binding, and invocation do not form one durable chain.
 10. A separate specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work, a P0 violation of the canonical Twin→proposal→Governance→ExecutionPlan→Hermes boundary. The same source path contains a hard-coded bearer fallback; the value is omitted and requires managed-secret remediation.
 11. Hermes contains meaningful governed dispatch, observation, reconciliation, and promotion code, but no real-provider execution trace tied to this SHA exists. Its control flow has an unconditional Connector preflight before route selection and independent background recording/promotion/cache tasks. The asynchronous Pipeline promotion attempt does not check non-2xx responses, swallows rejected requests, and has no proved durable retry.
@@ -184,9 +184,9 @@ The source nevertheless contains direct Worker routes, alternate gateway/base UR
 |     6 | continuity       | `continuity-test`             | `continuity-prod`             |
 |     7 | intelligence     | `intelligence-test`           | `intelligence-prod`           |
 |     8 | iw-agent-runtime | `iw-agent-runtime-test`       | `iw-agent-runtime-prod`       |
-|     9 | hermes           | `integratewise-hermes-test`   | `integratewise-hermes-prod`   |
+|     9 | hermes           | `spineworkspace-hermes-test`   | `spineworkspace-hermes-prod`   |
 |    10 | workflow         | `workflow-test`               | `workflow-prod`               |
-|    11 | mcp-pool         | `integratewise-mcp-pool-test` | `integratewise-mcp-pool-prod` |
+|    11 | mcp-pool         | `spineworkspace-mcp-pool-test` | `spineworkspace-mcp-pool-prod` |
 |    12 | gateway          | `gateway-test`                | `gateway-prod`                |
 
 Both static release validators passed:
@@ -412,7 +412,7 @@ Source also contains:
 - An older raw MCP server with direct D1 entity/signal/proposal access.
 - A stubbed vault MCP server.
 - `apps/mcp-servers`, a parallel static gateway with incomplete bearer validation.
-- `packages/integratewise-mcp-tool-connector`, a direct-D1 MCP without tenant/auth/governance boundaries.
+- `packages/spineworkspace-mcp-tool-connector`, a direct-D1 MCP without tenant/auth/governance boundaries.
 - Provider/Integration/Task MCP workers with in-memory or direct-storage behavior.
 
 They are not targeted by the canonical 12-Worker release script, but their continued presence and deployment declarations create ambiguity and potential bypass risk.
@@ -421,7 +421,7 @@ They are not targeted by the canonical 12-Worker release script, but their conti
 
 At the recorded probe timestamp, production and test protected-resource metadata responded and reported `private_alpha`; health/config routes returned an interactive challenge. The production JWKS probe returned 522 and the test JWKS DNS probe failed. These bounded observations do not establish provider-route absence, but they also do not demonstrate that a host can complete the advertised OAuth/JWKS activation flow.
 
-## 9. OmniRoute / IntegrateWise Runtime inventory
+## 9. OmniRoute / SpineWorkspace Runtime inventory
 
 ### 9.1 Source surfaces present
 
@@ -460,15 +460,15 @@ These are source-level ownership risks; no duplicate deployed routing behavior w
 
 ### 9.3 Accepted target and runtime evidence
 
-`docs/canonical/adr/ADR-2026-09-06-02-integratewise-runtime-fork-vendored-omniroute.md` is accepted and mandates the owned vendored OmniRoute fork—the IntegrateWise Runtime. Implementation selection is therefore not open in Phase 3. Duplicate routing/MCP plumbing may be retired only after representative workloads are proved through that accepted runtime.
+`docs/canonical/adr/ADR-2026-09-06-02-spineworkspace-runtime-fork-vendored-omniroute.md` is accepted and mandates the owned vendored OmniRoute fork—the SpineWorkspace Runtime. Implementation selection is therefore not open in Phase 3. Duplicate routing/MCP plumbing may be retired only after representative workloads are proved through that accepted runtime.
 
 Available runtime evidence is insufficient:
 
 - `OMNIROUTE_BASE_URL` and `OMNIROUTE_API_KEY` were unset in the available environment.
 - No service listened on `127.0.0.1:20128`.
-- No accessible remote IntegrateWise Runtime endpoint, deployment descriptor, version record, health trace, or current-SHA invocation was found.
+- No accessible remote SpineWorkspace Runtime endpoint, deployment descriptor, version record, health trace, or current-SHA invocation was found.
 
-**Verdict: relevant code is present, but implementation, deployment, and runtime-invocation proof for the accepted vendored IntegrateWise Runtime are absent. OmniRoute reuse is not Runtime verified.**
+**Verdict: relevant code is present, but implementation, deployment, and runtime-invocation proof for the accepted vendored SpineWorkspace Runtime are absent. OmniRoute reuse is not Runtime verified.**
 
 ## 10. Security and governance findings
 
@@ -513,7 +513,7 @@ The locked canon names Gate 7 **Bridge boundary**; the runtime-conformance steer
 |   1 | Spine authority                   | **Code present**              | No               | No                   | Provider state unavailable; exclusive authorized-writer proof absent.                                  |
 |   2 | Canonical ingestion               | **Code present**              | No               | No                   | No attributable real source-to-Spine trace.                                                            |
 |   3 | Unified continuity                | **Code present**              | No               | No                   | Authenticated cross-scope runtime and denial evidence absent.                                          |
-|   4 | OmniRoute reuse                   | **Code present**              | No               | No                   | Accepted vendored IntegrateWise Runtime not demonstrated.                                              |
+|   4 | OmniRoute reuse                   | **Code present**              | No               | No                   | Accepted vendored SpineWorkspace Runtime not demonstrated.                                              |
 |   5 | Federated connectivity            | **Code present**              | No               | No                   | In-memory registry; no durable authorized binding chain.                                               |
 |   6 | Semantic Spine interface          | **Code present**              | No               | No                   | No authenticated semantic-tool invocation tied to the SHA.                                             |
 |   7 | Bridge boundary                   | **Code present**              | No               | No                   | Deployment/auth evidence and completed delivery adapter absent.                                        |
@@ -539,10 +539,10 @@ No row is a pass: each gate still lacks attributable runtime evidence and requir
 | RI-G08 | P0       | Canonical release closure and Wrangler config integrity are incomplete in source.                                                                                                             | Gateway/Pool/Hermes bind Workers outside the 12 targets; names drift; 20 scoped configs mis-scope entry fields, two are invalid TOML, and one has no entrypoint.                                                                                                       | A clean 12-target release cannot be assumed self-contained or deployable as declared.                                         | Produce a resolved binding graph, fix/validate parsed root entrypoints, and reconcile deployment ownership.                                                            |
 | RI-G09 | P0       | Customer-zero Connector closure is not demonstrated.                                                                                                                                          | Test-profile declarations were inspected, but provider attachments and an attributable Connector→downstream invocation are unavailable; unresolved release-target dependencies remain.                                                                                 | The Phase 2 customer-zero ingestion path cannot yet be trusted.                                                               | Resolve the customer-zero binding graph and prove one authenticated invocation before the transactional trace.                                                         |
 | RI-G10 | P0       | Connector production profile drifts from test/top-level declarations.                                                                                                                         | Production omits the downstream service bindings present elsewhere in source.                                                                                                                                                                                          | A production Connector path may lack required internal dependencies.                                                          | Make environment intent explicit and verify the resolved production attachment graph.                                                                                  |
-| RI-G11 | P0       | Agent Runtime production profile and Phase 3 target drift from lower environments.                                                                                                            | Production omits AI, seven Durable Objects, five service bindings, and runtime security/config fields.                                                                                                                                                                 | The accepted IntegrateWise Runtime/agent proof cannot rely on this profile.                                                   | Reconcile declarations with the accepted runtime ADR and verify deployed attachments.                                                                                  |
+| RI-G11 | P0       | Agent Runtime production profile and Phase 3 target drift from lower environments.                                                                                                            | Production omits AI, seven Durable Objects, five service bindings, and runtime security/config fields.                                                                                                                                                                 | The accepted SpineWorkspace Runtime/agent proof cannot rely on this profile.                                                   | Reconcile declarations with the accepted runtime ADR and verify deployed attachments.                                                                                  |
 | RI-G12 | P0       | A specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work.                                                                                          | `services/intelligence/src/agents/specialized/twin-orchestrator.ts` selected-path inspection.                                                                                                                                                                          | Twin bypasses the required proposal→Governance→immutable ExecutionPlan→Hermes→Runtime Adapter boundary.                       | Remove direct execution; emit proposals and route all consequential work through the canonical governed execution chain.                                               |
 | RI-G13 | P0       | Hermes routing has preflight, binding, and identity-contract mismatches.                                                                                                                      | Connector is required before route selection; `MCP_POOL` is mis-scoped; Hermes sends `actorId` while Pool requires/reads `userId`.                                                                                                                                     | An approved MCP execution can be blocked before route resolution, unavailable, or lose required caller identity.              | Correct preflight/route ownership and identity contracts, validate attachment scope, and prove identity-preserving invocation.                                         |
-| RI-G14 | P0       | The accepted vendored OmniRoute/IntegrateWise Runtime is not implemented or runtime-proved in the selected path.                                                                              | The `services/twin-orchestrator` path bypasses model-gateway; no attributable runtime endpoint/invocation found.                                                                                                                                                       | Gate 4 and Phase 3 cannot pass.                                                                                               | Implement and prove the already accepted vendored runtime ADR; do not reopen implementation selection or retire duplicates before workload proof.                      |
+| RI-G14 | P0       | The accepted vendored OmniRoute/SpineWorkspace Runtime is not implemented or runtime-proved in the selected path.                                                                              | The `services/twin-orchestrator` path bypasses model-gateway; no attributable runtime endpoint/invocation found.                                                                                                                                                       | Gate 4 and Phase 3 cannot pass.                                                                                               | Implement and prove the already accepted vendored runtime ADR; do not reopen implementation selection or retire duplicates before workload proof.                      |
 | RI-G15 | P0       | Host discovery/federation is disconnected and MCP Pool has source-level authorization/catalog contract risks.                                                                                 | No deployable durable discovery→authorization→registration→binding chain; Pool guard permits requests when no key is configured; static names differ from Workers; advertised 20-tool Continuity catalog has no matching `/invoke`; no runtime collision was observed. | Federation cannot be certified and capabilities may be unauthorized, ambiguously advertised, or fail if deployed as declared. | Require fail-closed Pool auth, prove one authorized durable host binding, then generate/validate manifests against actual handlers and the runtime-authorized catalog. |
 | RI-G16 | P1       | Multiple raw/direct-D1 alternate MCP implementations remain.                                                                                                                                  | Selected source trace; deployment/reachability not established.                                                                                                                                                                                                        | Canonical semantic/governance boundaries could be bypassed if exposed.                                                        | Quarantine or prove unreachable; add boundary checks before retirement decisions.                                                                                      |
 | RI-G17 | P1       | Release validator scope and workflow/operator interfaces drift from the 12-target script.                                                                                                     | Validators use lexical checks; workflow individual choices and displayed sequence omit three canonical targets; validator help text says nine, although `core` reaches the 12-target script/array.                                                                     | A validator pass or operator UI can be misread as broader/complete release conformance.                                       | Parse TOML in validation, document exact scope, and align workflow choices/help/summary with the canonical 12-target release.                                          |
@@ -667,7 +667,7 @@ The next proof should validate the runtime-authorized catalog, beginning with th
 
 ```text
 Workbench/host
-  → accepted owned vendored OmniRoute fork / IntegrateWise Runtime
+  → accepted owned vendored OmniRoute fork / SpineWorkspace Runtime
       → authorized customer catalog / MCP-A2A orchestrator
       → runtime invokes IW Business Context Spine Tools
       → canonical Spine / IQ governed context assembly
@@ -714,7 +714,7 @@ The snapshot must identify its collection timestamp and the Git/deployment SHA i
 | MCP metadata                            | **PROBE-OBSERVED; REPORTS PRIVATE ALPHA; NOT RUNTIME-VERIFIED**                                                                        |
 | MCP OAuth activation                    | **NOT DEMONSTRATED FROM OBSERVED ENDPOINTS**                                                                                           |
 | OmniRoute-related source                | **CODE PRESENT; AUDITED TWIN PATH BYPASSES IT**                                                                                        |
-| Accepted vendored IntegrateWise Runtime | **IMPLEMENTATION/DEPLOYMENT/INVOCATION UNVERIFIED**                                                                                    |
+| Accepted vendored SpineWorkspace Runtime | **IMPLEMENTATION/DEPLOYMENT/INVOCATION UNVERIFIED**                                                                                    |
 | IW semantic Spine Tools                 | **BEST-ALIGNED EXACT 19-TOOL PUBLIC CATALOG PRESENT; INTERNAL DEFINITIONS ALSO EXIST; RUNTIME AUTHORITY UNVERIFIED**                   |
 | Host MCP federation                     | **NOT ESTABLISHED**                                                                                                                    |
 | Twin execution responsibility           | **P0 STATIC VIOLATION: SPECIALIZED INTELLIGENCE TWIN DIRECTLY EXECUTES MODEL-PRODUCED STEPS**                                          |

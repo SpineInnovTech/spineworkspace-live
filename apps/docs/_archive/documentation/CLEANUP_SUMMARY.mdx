@@ -164,7 +164,7 @@ Landing Page → CTA → Login → App Dashboard
 ## 🚀 Ready for Deployment
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 
 # Install (if needed)
 npm install

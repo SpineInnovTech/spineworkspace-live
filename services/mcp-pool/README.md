@@ -1,4 +1,4 @@
-# MCP Pool (`integratewise-mcp-pool`)
+# MCP Pool (`spineworkspace-mcp-pool`)
 
 Internal control plane for capability routing and MCP lifecycle. The Pool
 registers pre-wired MCP services (over Cloudflare service bindings), health-checks
@@ -94,8 +94,8 @@ The Pool is part of the canonical release surface (`CORE_SERVICES` in
 `scripts/release/deploy-platform.sh`), deployed after the services it binds to
 and before the Gateway. After deploy, binding attachment is verified by
 `scripts/verify-mcp-pool.sh <env>` (also run automatically inside the deploy
-script). Worker names are `integratewise-mcp-pool` (dev),
-`integratewise-mcp-pool-test`, and `integratewise-mcp-pool-prod`.
+script). Worker names are `spineworkspace-mcp-pool` (dev),
+`spineworkspace-mcp-pool-test`, and `spineworkspace-mcp-pool-prod`.
 
 ```bash
 pnpm run deploy:mcp-pool:test     # deploy + verify bindings (customer-zero)

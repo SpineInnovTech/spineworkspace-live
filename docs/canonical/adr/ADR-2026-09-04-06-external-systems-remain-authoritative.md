@@ -1,4 +1,4 @@
-# ADR-2026-09-04-06 — External systems remain authoritative; IntegrateWise connectors are projections
+# ADR-2026-09-04-06 — External systems remain authoritative; SpineWorkspace connectors are projections
 
 **Status:** ACCEPTED — 2026-09-04 (founder direction: "we connect the already-connected"; Auth-Ecosystem entry model; host-aware continuity spec §10)
 
@@ -13,12 +13,12 @@ The business's tools are already connected — to hosts, to each other, to SaaS 
 - **Source systems remain authoritative for their own operational transactions.** The Spine is
   the governed cross-system business context — it connects their meaning; it does not replace
   them.
-- IntegrateWise connectors are **projections of already-owned connections** (host-owned or
+- SpineWorkspace connectors are **projections of already-owned connections** (host-owned or
   Integration-Manager-owned): per-workload projections (workbench read, loader sync, Twin search,
   approved write) carrying scopes, approval requirements, retention, classification, rate limits
   and revocation state — never copied credentials, never wider permissions than the host allows.
 - **Host-first access:** confirmed host-native capabilities are preferred for reads and
-  policy-approved writes; IntegrateWise connectors are the managed completion for gaps;
+  policy-approved writes; SpineWorkspace connectors are the managed completion for gaps;
   connection duplication is avoided unless policy explicitly requires it (ConnectionBinding maps
   host connection ↔ canonical principal ↔ optional IW integration).
 - The Connector Marketplace first discovers eligible tenant connections and offers **connection

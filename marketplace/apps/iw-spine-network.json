@@ -3,8 +3,8 @@
   "name": "IW Spine Network",
   "kind": "plugin",
   "version": "1.0.0",
-  "publisher": "IntegrateWise",
-  "description": "The IntegrateWise activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
+  "publisher": "SpineWorkspace",
+  "description": "The SpineWorkspace activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
   "icon": "spine",
   "categories": ["continuity", "activation"],
   "capabilities": [
@@ -14,30 +14,30 @@
     "memory.bootstrap"
   ],
   "tools": [
-    "integratewise.get_my_continuity",
-    "integratewise.get_active_context",
-    "integratewise.get_my_focus",
-    "integratewise.get_context",
-    "integratewise.get_changes",
-    "integratewise.get_related",
-    "integratewise.get_history",
-    "integratewise.get_commitments",
-    "integratewise.get_decisions",
-    "integratewise.get_permitted_memory",
-    "integratewise.get_relevant_knowledge",
-    "integratewise.ask_twin",
-    "integratewise.assign_twin",
-    "integratewise.get_prepared_work",
-    "integratewise.get_available_actions",
-    "integratewise.prepare_action",
-    "integratewise.get_action_plan",
-    "integratewise.approve_action",
-    "integratewise.store_in_spine"
+    "spineworkspace.get_my_continuity",
+    "spineworkspace.get_active_context",
+    "spineworkspace.get_my_focus",
+    "spineworkspace.get_context",
+    "spineworkspace.get_changes",
+    "spineworkspace.get_related",
+    "spineworkspace.get_history",
+    "spineworkspace.get_commitments",
+    "spineworkspace.get_decisions",
+    "spineworkspace.get_permitted_memory",
+    "spineworkspace.get_relevant_knowledge",
+    "spineworkspace.ask_twin",
+    "spineworkspace.assign_twin",
+    "spineworkspace.get_prepared_work",
+    "spineworkspace.get_available_actions",
+    "spineworkspace.prepare_action",
+    "spineworkspace.get_action_plan",
+    "spineworkspace.approve_action",
+    "spineworkspace.store_in_spine"
   ],
   "triggers": [{ "event": "app.installed", "action": "onboarding.start" }],
   "governance": { "requiresApproval": true, "auditActions": true },
   "ownership": {
     "credentials": "provider",
-    "metadata": "integratewise"
+    "metadata": "spineworkspace"
   }
 }

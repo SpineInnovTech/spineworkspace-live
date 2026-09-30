@@ -40,7 +40,7 @@ service = "connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
@@ -57,14 +57,14 @@ service = "intelligence"
 # D1 analytics database
 [[d1_databases]]
 binding = "ANALYTICS_DB"
-database_name = "integratewise-analytics"
+database_name = "spineworkspace-analytics"
 database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
 migrations_dir = "d1_migrations"
 
 # D1 Spine Cache Database
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # Durable Objects for real-time streaming (Hot Memory)
@@ -124,12 +124,12 @@ binding = "ACT_QUEUE"
 
 [[env.test.d1_databases]]
 binding = "ANALYTICS_DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.test.durable_objects]
@@ -150,7 +150,7 @@ id = "4a54bcf8dbf04afaaa49a860e7fa8908"
 
 [[env.test.r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files-staging"
+bucket_name = "spineworkspace-files-staging"
 
 [[env.test.services]]
 binding = "SPINE"
@@ -162,7 +162,7 @@ service = "connector-test"
 
 [[env.test.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync-test"
+service = "spineworkspace-connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -177,7 +177,7 @@ binding = "ACT"
 service = "intelligence-test"
 
 [env.prod]
-name = "integratewise-workflow"
+name = "spineworkspace-workflow"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
@@ -199,12 +199,12 @@ binding = "ACT_QUEUE"
 
 [[env.prod.d1_databases]]
 binding = "ANALYTICS_DB"
-database_name = "integratewise-analytics"
+database_name = "spineworkspace-analytics"
 database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.prod.durable_objects]
@@ -225,15 +225,15 @@ id = "8f61d841d2574061ac1d547187d72a58"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -241,11 +241,11 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "THINK"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "ACT"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [dev]
 inspector_port = 9271

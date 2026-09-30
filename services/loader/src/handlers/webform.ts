@@ -158,7 +158,7 @@ export async function webformInfoHandler(c: Context) {
       name: "John Doe",
       email: "john@example.com",
       company: "Acme Corp",
-      message: "Interested in learning more about IntegrateWise",
+      message: "Interested in learning more about SpineWorkspace",
       source: "contact",
     },
   });

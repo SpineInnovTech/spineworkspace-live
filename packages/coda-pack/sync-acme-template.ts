@@ -65,7 +65,7 @@ const SI_PLAN_ROWS_DATA = [
     component: "packages/connectors/memory-repo",
     status: "Staging",
     owner: "Hermes",
-    goal: "Flow B sync: IntegrateWise Memory filesystem vault → Neon knowledge_documents database",
+    goal: "Flow B sync: SpineWorkspace Memory filesystem vault → Neon knowledge_documents database",
   },
   {
     name: "Connection 2: Folder Monitor → Live",
@@ -82,15 +82,15 @@ const SI_PLAN_ROWS_DATA = [
     goal: "Rewrite continuity & intelligence caching and states from CouchDB to Supabase conversational, org, and personal memory tables",
   },
   {
-    name: "Connection 4: Live → integratewise-ops",
-    component: "integratewise-ops / gateway API",
+    name: "Connection 4: Live → spineworkspace-ops",
+    component: "spineworkspace-ops / gateway API",
     status: "In Progress",
     owner: "Nirmal",
     goal: "Wire the REST API gateway proposal queue and actions to the Vue3 ops dashboard panel",
   },
   {
     name: "Connection 5: Live → BrandDoc",
-    component: "integratewise-docs publication pipeline",
+    component: "spineworkspace-docs publication pipeline",
     status: "Pending",
     owner: "Hermes",
     goal: "Establish automatic documentation publication: org_memory (governance_state = approved) → BrandDoc transformer → docs site via GitHub API",
@@ -142,7 +142,7 @@ async function main() {
   // 1. Executive Summary HTML
   const summaryHtml = `
   <div>
-    <h2 style="color: #111827; margin-top: 0;">⭐ Executive summary - IntegrateWise</h2>
+    <h2 style="color: #111827; margin-top: 0;">⭐ Executive summary - SpineWorkspace</h2>
     <p style="color: #4b5563; line-height: 1.6;">
       Executive overview: opportunities, risks, and next steps for the 5 Connections (SI Plan) as we move toward the Customer Zero Mandate.
     </p>
@@ -151,7 +151,7 @@ async function main() {
     <div style="background-color: #f3f4f6; border-radius: 8px; padding: 16px; margin-bottom: 24px; border-left: 4px solid #3b82f6;">
       <h4 style="margin: 0 0 4px 0; color: #1f2937;">🎯 Core Mandate: Customer Zero</h4>
       <p style="margin: 0; font-size: 13px; color: #4b5563; line-height: 1.5;">
-        We run IntegrateWise to operate, monitor, and synchronize IntegrateWise itself. Every surface we keep is a real-world operational node of our own company running on our own engine.
+        We run SpineWorkspace to operate, monitor, and synchronize SpineWorkspace itself. Every surface we keep is a real-world operational node of our own company running on our own engine.
       </p>
     </div>
 
@@ -178,7 +178,7 @@ async function main() {
       <tr>
         <td style="width: 50%; padding-right: 12px; border: none; vertical-align: top;">
           <div style="background-color: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; min-height: 120px;">
-            <div style="font-size: 15px; font-weight: bold; color: #92400e; margin-bottom: 8px;">🏔️ IntegrateWise Vision</div>
+            <div style="font-size: 15px; font-weight: bold; color: #92400e; margin-bottom: 8px;">🏔️ SpineWorkspace Vision</div>
             <p style="font-size: 12px; color: #78350f; margin: 0; line-height: 1.5;">
               Build the unified, secure cognitive nervous system that integrates, governs, and automates institutional memory across all platforms, making operations self-documenting.
             </p>
@@ -261,7 +261,7 @@ async function main() {
     
     <h3 style="color: #1f2937;">📐 Trait Detection & Identity Resolution</h3>
     <p style="color: #4b5563; line-height: 1.5; font-size: 13px;">
-      IntegrateWise utilizes 18 core traits and 7 canonical resource types to identify business entities across platforms.
+      SpineWorkspace utilizes 18 core traits and 7 canonical resource types to identify business entities across platforms.
       A HubSpot Contact, Salesforce Lead, or Jira Reporter resolving to the same physical person are linked in the relationship graph.
     </p>
 

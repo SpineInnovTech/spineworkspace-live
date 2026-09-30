@@ -27,7 +27,7 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       subject: "Re: Project Proposal Review - TechCorp Architecture",
       sender_name: "John Smith",
       sender_email: "john@techcorp.com",
-      recipient_emails: ["nirmal@integratewise.co"],
+      recipient_emails: ["nirmal@spineworkspace.co"],
       cc_emails: ["procurement@techcorp.com"],
       preview: "Thanks for sending over the proposal. We reviewed it with our team and...",
       body: "Thanks for sending over the proposal. We reviewed it with our team and have a few questions about the implementation timeline. Can we schedule a call this week to discuss?",
@@ -40,7 +40,7 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
           filename: "techcorp_feedback_redline.pdf",
           mime_type: "application/pdf",
           size_bytes: 456000,
-          url: "https://files.integratewise.co/attachments/techcorp_feedback_redline.pdf",
+          url: "https://files.spineworkspace.co/attachments/techcorp_feedback_redline.pdf",
         },
       ],
       thread_id: "th_987",
@@ -54,7 +54,7 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
     };
 
     expect(email.sender_email).toBe("john@techcorp.com");
-    expect(email.recipient_emails).toContain("nirmal@integratewise.co");
+    expect(email.recipient_emails).toContain("nirmal@spineworkspace.co");
     expect(email.attachments).toHaveLength(1);
     expect(email.extracted_action_items).toHaveLength(2);
   });
@@ -103,8 +103,8 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       end_time: "2026-03-06T12:00:00Z",
       duration_minutes: 60,
       meeting_url: "https://meet.google.com/abc-defg-hij",
-      attendees: ["priya.sharma@finserve.com", "nirmal@integratewise.co"],
-      organizer: "nirmal@integratewise.co",
+      attendees: ["priya.sharma@finserve.com", "nirmal@spineworkspace.co"],
+      organizer: "nirmal@spineworkspace.co",
       is_all_day: false,
       transcript_summary:
         "Discussed 6-month retainer scope. Focus on CI/CD and API-led connectivity.",

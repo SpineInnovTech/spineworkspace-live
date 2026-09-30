@@ -6,7 +6,7 @@ import { PROJECTION_HINT_HEADER } from "@/lib/entry-context";
 import type { DepartmentSlug } from "@/lib/department-context";
 
 export const metadata = {
-  title: { template: "%s | IntegrateWise", default: "Workspace | IntegrateWise" },
+  title: { template: "%s | SpineWorkspace", default: "Workspace | SpineWorkspace" },
   description: "The common SpineWorkspace workbench for governed projected work.",
 };
 

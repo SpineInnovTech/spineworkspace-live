@@ -1,6 +1,6 @@
-# IntegrateWise — Whole System Overview
+# SpineWorkspace — Whole System Overview
 
-> Canonical internal reference for the whole IntegrateWise system.
+> Canonical internal reference for the whole SpineWorkspace system.
 > Descriptive first-read document for team members, operators, builders, and internal documentation consumers.
 > **Architecture reference:** See `docs/ARCHITECTURE_CANONICAL.md` for the locked canonical architecture (May 28, 2026).
 
@@ -10,13 +10,13 @@
 
 - Document family: Whole-system internal reference
 - Audience: internal team, operators, builders, reviewers, new contributors
-- Purpose: explain the full IntegrateWise system in one place before readers go deeper into product, architecture, operations, design, playbooks, or runbooks
+- Purpose: explain the full SpineWorkspace system in one place before readers go deeper into product, architecture, operations, design, playbooks, or runbooks
 - Canonical stance: descriptive, cross-cutting, system-wide
 - Reading rule: use this page first, then branch into specialized docs
 
 ### Canonical statement
 
-IntegrateWise is a continuity-native operating environment over the Adaptive Spine.
+SpineWorkspace is a continuity-native operating environment over the Adaptive Spine.
 It connects external systems into structured truth, linked context, governed AI memory, and controlled action.
 
 Every user works in the **Operational Workbench** — the primary surface where projected truth is shown and work happens. The Twin is embedded as a collapsible sidebar that surfaces insights and requests approvals only when needed. The **Twin Workbench** is the full AI environment (OpenWebUI-style: skills, knowledge, agents, prompts, conversational library). The **Memory View** is a documentation-site-style surface for browsing and managing org, personal, and conversational memory.
@@ -41,14 +41,14 @@ It is the internal descriptive map of the whole system.
 
 ## 1. What the System Is
 
-IntegrateWise exists to solve a compound organizational problem:
+SpineWorkspace exists to solve a compound organizational problem:
 
 - business truth is scattered across too many tools
 - context is buried in conversations, documents, and operational traces
 - AI systems are often asked to reason without real organizational grounding
 - automation is risky when governance is weak or invisible
 
-IntegrateWise addresses this by creating one governed system with four essential properties:
+SpineWorkspace addresses this by creating one governed system with four essential properties:
 
 1. truth is normalized and structured into the Spine
 2. context is linked to entities and operational situations
@@ -123,7 +123,7 @@ MCP Pipeline: Loader -> Normalizer -> Spine + Context + Memory Stores
 
 ### Reading this map correctly
 
-- external systems remain external systems; IntegrateWise does not require a wholesale tool replacement thesis
+- external systems remain external systems; SpineWorkspace does not require a wholesale tool replacement thesis
 - the Spine is the governed truth substrate, not a marketing abstraction
 - Entity 360 is the convergence point for truth, context, governed memory, and signals
 - the three surfaces are different projections over one system, not three unrelated products
@@ -275,7 +275,7 @@ This plane handles:
 ### 8.3 External operating systems and tools
 
 External tools remain important.
-IntegrateWise is designed to read from them, reason across them, and write back to them through governed channels where appropriate.
+SpineWorkspace is designed to read from them, reason across them, and write back to them through governed channels where appropriate.
 They are part of the operating surface of the customer, not noise to ignore.
 
 ### 8.4 Documentation and knowledge surfaces
@@ -363,8 +363,8 @@ They are part of the internal language of the system.
 
 ### Workflow execution (Cloudflare Workflows)
 
-Cloudflare Workflows + Queues are the workflow and execution fabric of IntegrateWise
-(`services/workflow`). n8n is NOT used as IntegrateWise infrastructure — it is only ever
+Cloudflare Workflows + Queues are the workflow and execution fabric of SpineWorkspace
+(`services/workflow`). n8n is NOT used as SpineWorkspace infrastructure — it is only ever
 a customer-owned tool that the Twin may hand a playbook to, or whose run traces the
 workbench absorbs for visibility.
 It matters because governed execution should remain visible and orchestrated rather
@@ -380,7 +380,7 @@ These are indicators, not the final architectural truth.
 ### Runtime state (May 2026)
 
 - 22+ CF Workers deployed
-- IntegrateWise MCP = connected (20 tools)
+- SpineWorkspace MCP = connected (20 tools)
 - Cloudflare Workflows/Queues = live (services/workflow)
 - Hermes Agent = connected
 - Active Memory Layer = live on Cloudflare (D1, KV, AI Search) with Supabase (memory.\* schema) as the Fortress backup
@@ -462,7 +462,7 @@ They should help a serious internal reader understand:
 
 ## 15. Final Summary
 
-IntegrateWise should be understood as one governed operating environment with:
+SpineWorkspace should be understood as one governed operating environment with:
 
 - one Adaptive Spine
 - three surfaces (Operational Workbench, Twin Workbench, Memory View)

@@ -6,14 +6,14 @@ description: >
   not the platform.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: auth
 ---
 
 # One Auth Skill
 
-One Auth is the single entry point into the IntegrateWise ecosystem.
+One Auth is the single entry point into the SpineWorkspace ecosystem.
 It provides identity, connector authorization, and ecosystem routing.
 Host-controlled — the host remains authoritative for identity and credentials.
 
@@ -48,7 +48,7 @@ The host remains authoritative for:
 - Credential ownership
 - Access revocation
 
-IntegrateWise receives the minimum authorized context required to operate.
+SpineWorkspace receives the minimum authorized context required to operate.
 
 ### Identity Resolution
 
@@ -57,7 +57,7 @@ Headers set by the host/Gateway:
 ```
 x-tenant-id: tn_acme
 x-user-id: usr_nirmal
-x-host-id: integratewise-web
+x-host-id: spineworkspace-web
 x-scopes: read,write
 x-capabilities: entity360.*, tasks.*
 ```
@@ -101,7 +101,7 @@ Three dimensions: hosts, roles, agents.
 ```
 GET /api/v1/capabilities/matrix
 → {
-    "hosts": { "integratewise-web": { "salesforce": "authorized" } },
+    "hosts": { "spineworkspace-web": { "salesforce": "authorized" } },
     "roles": { "founder": { "entity360.*": "full" } },
     "agents": { "twin": { "spine.entity.read": "read" } }
   }
@@ -111,7 +111,7 @@ GET /api/v1/capabilities/matrix
 
 1. **One Auth is the only ecosystem entry point**
 2. **The host remains authoritative for identity, credentials, and connector authorization**
-3. **Connectors inside IntegrateWise are governed projections, not duplicated connections**
+3. **Connectors inside SpineWorkspace are governed projections, not duplicated connections**
 4. **Authentication grants identity; capability entitlements determine what can be consumed**
 5. **Frontend visibility must never substitute for backend enforcement**
 

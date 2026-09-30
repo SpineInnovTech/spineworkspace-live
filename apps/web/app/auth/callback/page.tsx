@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { extractSessionToken } from "@/lib/integratewise";
+import { extractSessionToken } from "@/lib/spineworkspace";
 
 /**
  * Identity Plane callback — the single return surface identity flows land on.

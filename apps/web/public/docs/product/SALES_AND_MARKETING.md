@@ -1,4 +1,4 @@
-# IntegrateWise — Sales & Marketing
+# SpineWorkspace — Sales & Marketing
 
 Status: TIER_A
 Scope: Product/Business documentation
@@ -50,11 +50,11 @@ Every business runs on 5–200 tools. Nobody has a single view. The human become
 
 Your tools do not talk to each other. Your AI does not know context. You are the bridge — the Human API. You copy-paste between Salesforce and Zendesk. You summarize Slack threads for your CRM. You check WhatsApp, then Tally, then Razorpay, then Sheets — every single morning.
 
-IntegrateWise connects your tools, builds a single source of truth (the Spine), assembles a complete 360-degree view of every entity, and uses AI to surface evidence-backed insights. But the AI only acts with your approval, and only remembers what you verify.
+SpineWorkspace connects your tools, builds a single source of truth (the Spine), assembles a complete 360-degree view of every entity, and uses AI to surface evidence-backed insights. But the AI only acts with your approval, and only remembers what you verify.
 
 **One-liner:** AI that remembers what you told it, finishes what it started, and doesn't make things up.
 
-**Trust line:** Every AI remembers. Only IntegrateWise remembers the truth.
+**Trust line:** Every AI remembers. Only SpineWorkspace remembers the truth.
 
 **Hero anchor:** YOUR TOOLS DON'T TALK TO EACH OTHER. YOUR AI DOESN'T KNOW CONTEXT. You are the bridge. The Human API.
 
@@ -178,19 +178,19 @@ All three layers meet in one complete view per entity. The AI reasons across all
 
 ### Versus AI Tools (ChatGPT, Copilot, Gemini, Mem0)
 
-| Dimension   | They                                   | IntegrateWise                                                                 |
+| Dimension   | They                                   | SpineWorkspace                                                                 |
 | ----------- | -------------------------------------- | ----------------------------------------------------------------------------- |
 | Memory      | Auto-writes (guesses and infers)       | AI proposes → you review → you approve → only then it enters knowledge memory |
 | Context     | Works on raw data only                 | Thinks in full context — data + conversations + accumulated knowledge         |
 | Proactivity | Answers only when asked                | Watches continuously, surfaces what matters before you ask                    |
 | Portability | Lose memory if you switch AI           | Any AI reads from the same verified knowledge — switch anytime                |
-| Trust       | 82% see AI data collection as a threat | Every AI remembers. Only IntegrateWise remembers the truth.                   |
+| Trust       | 82% see AI data collection as a threat | Every AI remembers. Only SpineWorkspace remembers the truth.                   |
 
-**One-liner:** ChatGPT remembers what it wants. IntegrateWise remembers what you approve.
+**One-liner:** ChatGPT remembers what it wants. SpineWorkspace remembers what you approve.
 
 ### Versus Internal Builds / Dashboards
 
-| Dimension     | Internal Builds                 | IntegrateWise                                     |
+| Dimension     | Internal Builds                 | SpineWorkspace                                     |
 | ------------- | ------------------------------- | ------------------------------------------------- |
 | Data view     | Shows data                      | Surfaces insights                                 |
 | Intelligence  | Static reports                  | Twin Trigger Engine correlates across all systems |
@@ -198,11 +198,11 @@ All three layers meet in one complete view per entity. The AI reasons across all
 | Time to value | 3-6 months engineering          | Connect 1 tool, see data in minutes               |
 | AI capability | None (just dashboards)          | 10 evidence-backed triggers with reasoning        |
 
-**One-liner:** Internal dashboards show data. IntegrateWise tells you what to do about it.
+**One-liner:** Internal dashboards show data. SpineWorkspace tells you what to do about it.
 
 ### Versus CRM-Adjacent Tools (Gainsight, Totango)
 
-| Dimension     | Gainsight/Totango                      | IntegrateWise                                                   |
+| Dimension     | Gainsight/Totango                      | SpineWorkspace                                                   |
 | ------------- | -------------------------------------- | --------------------------------------------------------------- |
 | Industry      | CS-only                                | Any industry — accounts, clients, customers, patients, students |
 | Data approach | Manual data entry + rule configuration | Auto-ingests from 70+ sources, no rule-building                 |
@@ -211,22 +211,22 @@ All three layers meet in one complete view per entity. The AI reasons across all
 | Price         | $2,500/mo+                             | ₹999 to $999/mo                                                 |
 | Memory        | No governed memory                     | TruthLayer — approval-gated, any-AI-readable                    |
 
-**One-liner:** Gainsight tells you what happened in the CRM. IntegrateWise tells you what's happening across everything.
+**One-liner:** Gainsight tells you what happened in the CRM. SpineWorkspace tells you what's happening across everything.
 
 ### Versus CDPs (Segment, mParticle)
 
-| Dimension | CDPs                              | IntegrateWise                                                   |
+| Dimension | CDPs                              | SpineWorkspace                                                   |
 | --------- | --------------------------------- | --------------------------------------------------------------- |
 | Focus     | Marketing audiences               | Operational intelligence — account health, CS workflows, BizOps |
 | DNA       | Identity resolution for marketing | Identity resolution for operational context                     |
 | User      | Marketing team                    | CSMs, Founders, Ops leads, everyone                             |
 | AI        | Audience scoring                  | Evidence-backed insights with approval gates                    |
 
-**One-liner:** CDPs optimize your marketing. IntegrateWise optimizes your operations.
+**One-liner:** CDPs optimize your marketing. SpineWorkspace optimizes your operations.
 
 ### Versus Chatbots / Copilots
 
-| Dimension  | Chatbots/Copilots           | IntegrateWise                                            |
+| Dimension  | Chatbots/Copilots           | SpineWorkspace                                            |
 | ---------- | --------------------------- | -------------------------------------------------------- |
 | Memory     | Session-based (resets)      | Persistent (Spine-backed, survives sessions)             |
 | Context    | Single tool or conversation | 70+ tools, all conversations, all knowledge              |
@@ -234,11 +234,11 @@ All three layers meet in one complete view per entity. The AI reasons across all
 | Governance | None                        | Full audit trail, HITL on every consequential action     |
 | Trust      | Hallucination risk          | TruthLayer ensures only verified knowledge enters memory |
 
-**One-liner:** Chatbots answer questions. IntegrateWise runs your business.
+**One-liner:** Chatbots answer questions. SpineWorkspace runs your business.
 
 ### Versus Doing Nothing (Status Quo)
 
-| Dimension   | Status Quo                              | IntegrateWise                               |
+| Dimension   | Status Quo                              | SpineWorkspace                               |
 | ----------- | --------------------------------------- | ------------------------------------------- |
 | Cost        | 2-4 hours/day wasted per person         | Time reclaimed from day 1                   |
 | Risk        | Missed signals, surprises, firefighting | Proactive intelligence catches issues early |
@@ -246,7 +246,7 @@ All three layers meet in one complete view per entity. The AI reasons across all
 | AI          | Every session starts cold               | AI remembers everything, always             |
 | Competitive | Falling behind peers who adopt AI       | Governed AI advantage                       |
 
-**One-liner:** The status quo costs you $62K/year per CSM in wasted time. IntegrateWise pays for itself in the first month.
+**One-liner:** The status quo costs you $62K/year per CSM in wasted time. SpineWorkspace pays for itself in the first month.
 
 ---
 
@@ -286,14 +286,14 @@ AI difference: **Your AI starts in context.**
 Governance law: **Twin prepares. Human approves.**
 Ownership doctrine: **Truth you own. AI you rent. Approval in between.**
 Primary CTA: **Connect Your Ecosystem.**
-IntegrateWise is the continuity layer between your tools, your people, and the AI working with them.
+SpineWorkspace is the continuity layer between your tools, your people, and the AI working with them.
 Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONTINUE → ACT → REMEMBER ↺.
 
 ### 6.2 Value Propositions (by persona)
 
 **For CS Leaders:**
 
-> "Stop losing accounts to churn you didn't see coming. IntegrateWise watches every signal across every tool and tells you what needs attention — before the score moves."
+> "Stop losing accounts to churn you didn't see coming. SpineWorkspace watches every signal across every tool and tells you what needs attention — before the score moves."
 
 **For Founders/CEOs:**
 
@@ -311,11 +311,11 @@ Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONT
 
 **Taglines:**
 
-- "Every AI remembers. Only IntegrateWise remembers the truth."
+- "Every AI remembers. Only SpineWorkspace remembers the truth."
 - "Stop being the Human API."
 - "Your tools don't talk. Your AI doesn't know. We fix both."
 - "Normalize Once, Render Anywhere."
-- "IntegrateWise is the Mind. Your stack provides the Hands."
+- "SpineWorkspace is the Mind. Your stack provides the Hands."
 
 **Social proof hooks:**
 
@@ -327,7 +327,7 @@ Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONT
 
 > He adopted AI six months ago. He told his team about it. He genuinely believed it would change how he works. Today he uses it to write emails. Not because he stopped believing in AI — because every time he trusted it with something real (a client brief, a sales sequence, an account query) it let him down in a way that cost him time, not saved it. It forgot what he told it. It stopped halfway through. It gave him a confident, completely wrong answer. So he demoted it. Quietly. Without announcing it.
 >
-> **That is the gap IntegrateWise was built to close.**
+> **That is the gap SpineWorkspace was built to close.**
 
 ### 6.5 The Market = The 80% Who Quietly Demoted AI
 
@@ -381,13 +381,13 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 | #   | Objection                                        | Response                                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | "We already use Gainsight/Totango."              | "Those tools require manual data entry and rule configuration. IntegrateWise auto-ingests from 70+ sources and uses Twin triggers that reason over assembled entities — no rule-building required. We complement your CS platform by feeding it better data." |
-| 2   | "We built internal dashboards."                  | "Internal dashboards show data. IntegrateWise surfaces _insights_. The Twin Trigger Engine doesn't just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you _why_ and _what to do_."             |
+| 1   | "We already use Gainsight/Totango."              | "Those tools require manual data entry and rule configuration. SpineWorkspace auto-ingests from 70+ sources and uses Twin triggers that reason over assembled entities — no rule-building required. We complement your CS platform by feeding it better data." |
+| 2   | "We built internal dashboards."                  | "Internal dashboards show data. SpineWorkspace surfaces _insights_. The Twin Trigger Engine doesn't just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you _why_ and _what to do_."             |
 | 3   | "Our data is too messy."                         | "That's exactly why you need identity resolution. Our 8-stage pipeline normalizes, deduplicates, and resolves entities across systems. Messy data is our input — clean, unified profiles are our output."                                                     |
 | 4   | "We don't have 70 tools."                        | "Most customers start with 5-8 connectors. The platform scales with you. Starter tier includes 10 connectors at $499/mo. You only pay for what you connect."                                                                                                  |
-| 5   | "How is this different from a CDP?"              | "CDPs focus on marketing audiences. IntegrateWise focuses on operational intelligence — account health, CS workflows, BizOps dashboards. We share the identity resolution DNA but serve a completely different user."                                         |
+| 5   | "How is this different from a CDP?"              | "CDPs focus on marketing audiences. SpineWorkspace focuses on operational intelligence — account health, CS workflows, BizOps dashboards. We share the identity resolution DNA but serve a completely different user."                                         |
 | 6   | "What about data security?"                      | "Spine DB RLS enforces tenant isolation at the database level. Every data point carries source attribution and confidence scores. Govern module gates destructive actions behind approval workflows. SOC 2 Type II in progress."                              |
-| 7   | "We can't afford another tool."                  | "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 CSMs wastes $620K/year. IntegrateWise pays for itself in the first month."                                                                         |
+| 7   | "We can't afford another tool."                  | "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 CSMs wastes $620K/year. SpineWorkspace pays for itself in the first month."                                                                         |
 | 8   | "Our team won't adopt it."                       | "The CSM Hub replaces tab-switching, not adds to it. Morning briefings and one-click QBR prep mean CSMs _want_ to open it. We've seen 89% DAU in design partner teams within 2 weeks."                                                                        |
 | 9   | "What if a connector breaks?"                    | "Each pipeline stage has independent retry logic and a dead-letter queue. Connector health is monitored in real-time. If Salesforce rate-limits us, the Loader backs off and retries — downstream stages are unaffected."                                     |
 | 10  | "We need enterprise features (SSO, audit, SLA)." | "Enterprise tier includes SAML SSO, full audit trail, 99.9% SLA, dedicated support, and custom connector development. We're built for enterprise from day one — Cloudflare Workers, Spine DB RLS, schema-level security."                                     |
@@ -406,7 +406,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 ### Theme 2: AI Trust Crisis
 
-**Angle:** "Every AI remembers. Only IntegrateWise remembers the truth."
+**Angle:** "Every AI remembers. Only SpineWorkspace remembers the truth."
 
 - Research: "The State of AI Trust in Business" (survey + data)
 - Comparison: "ChatGPT vs. Governed AI: What Your Business Actually Needs"
@@ -469,7 +469,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 - Intelligence that improves daily (vs static snapshots)
 
 **When to use:** When prospect says "we built our own"
-**Landmine:** "What happens when the engineer who built it leaves? That knowledge leaves with them. IntegrateWise captures institutional memory permanently."
+**Landmine:** "What happens when the engineer who built it leaves? That knowledge leaves with them. SpineWorkspace captures institutional memory permanently."
 
 ### Battle Card: vs. ChatGPT/Copilot/Gemini
 
@@ -521,7 +521,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 | First connectors | Salesforce + Zendesk + Stripe                                                                                                         |
 | Distribution     | Founder-led demos, content marketing, MuleSoft partner channel                                                                        |
 | Wedge            | Account Success — ChurnShield + SuccessCommand for enterprise CS                                                                      |
-| Key message      | "Your CSMs manage 40 accounts across 8 tools. IntegrateWise gives them one view — with AI that catches churn before the score moves." |
+| Key message      | "Your CSMs manage 40 accounts across 8 tools. SpineWorkspace gives them one view — with AI that catches churn before the score moves." |
 
 ### Segment 4: MuleSoft / iPaaS (Focus Vertical)
 
@@ -560,7 +560,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 - **Starter:** Entry point. Connect 3 tools, see unified data, prove value. No AI — pure data + dashboards. Designed for the "show me" moment.
 - **Growth:** Where trust builds. AI observes + suggests — helpful but not autonomous. 5-10 connectors cover most SMB needs.
-- **Command:** Where IntegrateWise becomes irreplaceable. TruthLayer AI proposes + learns. Full Entity 360. Board-level intelligence. The product that justifies enterprise pricing.
+- **Command:** Where SpineWorkspace becomes irreplaceable. TruthLayer AI proposes + learns. Full Entity 360. Board-level intelligence. The product that justifies enterprise pricing.
 
 ### Multi-Market Strategy
 
@@ -574,7 +574,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 | Competitor            | One-Liner                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
-| **ChatGPT/Copilot**   | "ChatGPT auto-writes its memory. IntegrateWise requires your approval."                         |
+| **ChatGPT/Copilot**   | "ChatGPT auto-writes its memory. SpineWorkspace requires your approval."                         |
 | **Gainsight**         | "Gainsight tells you what happened in the CRM. We tell you what's happening across everything." |
 | **Segment/mParticle** | "CDPs optimize your marketing. We optimize your operations."                                    |
 | **Internal builds**   | "Your dashboard shows data. Our AI tells you what to do about it."                              |
@@ -590,10 +590,10 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 ### For case studies and testimonials:
 
 **Prompt 1 (CSM):**
-"How much time did you spend each morning gathering data across tools before IntegrateWise? How much time do you spend now?"
+"How much time did you spend each morning gathering data across tools before SpineWorkspace? How much time do you spend now?"
 
 **Prompt 2 (Founder):**
-"What was the moment you realized you were the Human API — the one copy-pasting between tools? How has IntegrateWise changed that?"
+"What was the moment you realized you were the Human API — the one copy-pasting between tools? How has SpineWorkspace changed that?"
 
 **Prompt 3 (VP CS):**
 "Have you ever been surprised by a churned account? What would it mean to catch churn signals weeks before the score moves?"
@@ -602,7 +602,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 "How many expansion signals were you missing because they lived in different tools? How has DealDesk changed that?"
 
 **Prompt 5 (IT/Security):**
-"What were your security concerns about AI accessing business data? How did IntegrateWise address them?"
+"What were your security concerns about AI accessing business data? How did SpineWorkspace address them?"
 
 ### For social proof:
 
@@ -628,7 +628,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 **Don't:**
 
-- Call IntegrateWise an "Operating System" or "Platform" (DECISION 23)
+- Call SpineWorkspace an "Operating System" or "Platform" (DECISION 23)
 - Use "Capability Fabric" in customer-facing language
 - Promise AI autonomy — always emphasize human approval
 - Compare to competitors by name in advertising (only in sales conversations)
@@ -637,7 +637,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 ### Voice Examples
 
-**Good:** "Your CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. IntegrateWise pays for itself in the first month."
+**Good:** "Your CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. SpineWorkspace pays for itself in the first month."
 
 **Bad:** "Our cognitive orchestration layer leverages the Spine's entity resolution pipeline to synthesize cross-tool signals into actionable intelligence."
 
@@ -651,7 +651,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 - **Sharp form:** "AI that doesn't forget what you told it — and finishes what you started."
 - **Architecture sub-line:** "One Surface. One Spine. One Twin. One Protocol."
 - **Founder frame:** "You stopped being the integration between your own tools."
-- **Trust line:** "Every AI remembers. Only IntegrateWise remembers the truth."
+- **Trust line:** "Every AI remembers. Only SpineWorkspace remembers the truth."
 - **One-liner:** "A Knowledge Workspace over the Spine, powered by AI."
 
 ### What We Never Say
@@ -675,9 +675,9 @@ MECHANISM   Spine (memory/truth) · Twin (follow-through) · Governance (approva
 OUTCOME     You tell it once. It remembers. It follows through. It finishes the work.
 ```
 
-### Frustration → What IntegrateWise Does
+### Frustration → What SpineWorkspace Does
 
-| What he says                   | What IntegrateWise does                                               |
+| What he says                   | What SpineWorkspace does                                               |
 | ------------------------------ | --------------------------------------------------------------------- |
 | "Remember what I told you."    | Briefed once, it holds — governed memory on the Spine                 |
 | "Don't make me repeat myself." | Context persists across sessions, tools, and AIs                      |
@@ -703,4 +703,4 @@ OUTCOME     You tell it once. It remembers. It follows through. It finishes the 
 
 ---
 
-_IntegrateWise — Sales & Marketing · Tier A · Canonical_
+_SpineWorkspace — Sales & Marketing · Tier A · Canonical_

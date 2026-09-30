@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Store Service - Test Suite
+ * SpineWorkspace Store Service - Test Suite
  *
  * Tests for file upload, R2 storage, tenant isolation,
  * file listing, and knowledge ingest triggering.

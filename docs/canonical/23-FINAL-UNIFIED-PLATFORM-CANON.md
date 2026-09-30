@@ -1,4 +1,4 @@
-# IntegrateWise / SpineWorkspace — Final Unified Platform Canon
+# SpineWorkspace / SpineWorkspace — Final Unified Platform Canon
 
 **Status:** Architecture freeze
 **Date:** 19 September 2026
@@ -7,7 +7,7 @@
 
 **SpineWorkspace is a human–AI shared workspace organized around Business Context and Work.**
 
-IntegrateWise provides the governed platform underneath it.
+SpineWorkspace provides the governed platform underneath it.
 
 ```text
 SpineWorkspace
@@ -19,7 +19,7 @@ Human Workbench
 + Contextual projections of the Connected Ecosystem
 
 
-IntegrateWise Platform
+SpineWorkspace Platform
 =
 Connected Ecosystem Fabric
 + Spine Fabric
@@ -154,16 +154,16 @@ The human experiences **one AI counterpart: the Twin**.
 
 ### Initial Twin = Hermes
 
-For the initial implementation, the SpineWorkspace Twin is **Hermes**, instantiated with IntegrateWise doctrines, canonical architecture, operating principles, Business Context and continuity.
+For the initial implementation, the SpineWorkspace Twin is **Hermes**, instantiated with SpineWorkspace doctrines, canonical architecture, operating principles, Business Context and continuity.
 
 Hermes is not starting as a generic assistant. Its effective identity is:
 
 ```text
 Hermes runtime
 +
-IntegrateWise doctrines
+SpineWorkspace doctrines
 +
-IntegrateWise canons
+SpineWorkspace canons
 +
 Workspace configuration
 +
@@ -530,7 +530,7 @@ host Skill
 
 HOST-CONTROLLED
 
-IntegrateWise owns:
+SpineWorkspace owns:
 runtime
 integration implementation
 managed execution path
@@ -942,7 +942,7 @@ Reconciliation
 
 Its boundary is:
 
-> **Perplexity discovers and composes. The IntegrateWise control plane authorizes, activates and executes.**
+> **Perplexity discovers and composes. The SpineWorkspace control plane authorizes, activates and executes.**
 
 ---
 
@@ -1780,7 +1780,7 @@ Agents never become peers of the human. The Twin owns delegation, context given 
 
 > **Govern and the Execution Engine control consequential execution. Observe and Reconcile prove what happened. Spine records the resulting operational truth. The result returns through the Twin to the human.**
 
-> **The human interacts only with the Twin. Initially, the Twin is powered by Hermes, grounded in IntegrateWise doctrines, canonical architecture, Business Context, Work and continuity. The Twin performs the complete intelligence and coordination loop — OODA, reasoning, delegation, synthesis, approvals and communication. The Twin delegates bounded responsibilities to its authorized Agent Fleet; Agents use Skills, Workflows, MCPs, tools and semantic capabilities programmatically and return their results to the Twin. Models are invisible implementation-level cognitive compute, automatically selected underneath the runtime. No model, Agent, MCP, Skill or provider becomes a separate human-facing AI surface.**
+> **The human interacts only with the Twin. Initially, the Twin is powered by Hermes, grounded in SpineWorkspace doctrines, canonical architecture, Business Context, Work and continuity. The Twin performs the complete intelligence and coordination loop — OODA, reasoning, delegation, synthesis, approvals and communication. The Twin delegates bounded responsibilities to its authorized Agent Fleet; Agents use Skills, Workflows, MCPs, tools and semantic capabilities programmatically and return their results to the Twin. Models are invisible implementation-level cognitive compute, automatically selected underneath the runtime. No model, Agent, MCP, Skill or provider becomes a separate human-facing AI surface.**
 
 ## Final compressed canon
 

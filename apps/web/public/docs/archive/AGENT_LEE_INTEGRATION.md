@@ -4,7 +4,7 @@
 
 ## Overview
 
-Agent Lee is now the **orchestrator** for IntegrateWise's multi-agent network. Agent Lee coordinates with specialized agents (CSM Agent, Lead Qualification, etc.) through:
+Agent Lee is now the **orchestrator** for SpineWorkspace's multi-agent network. Agent Lee coordinates with specialized agents (CSM Agent, Lead Qualification, etc.) through:
 
 - **Tool Sharing** - Discover and invoke other agents' capabilities
 - **Memory Sharing** - Access tenant-scoped shared memory with decay/promotion
@@ -80,7 +80,7 @@ const profile = twinState.learned_profile;
 
 ```typescript
 // Query agent registry for scoring capability
-const scorers = await queryAgentsByCapability(db, "integratewise", "score_lead");
+const scorers = await queryAgentsByCapability(db, "spineworkspace", "score_lead");
 
 // Get highest-confidence agent
 const bestAgent = scorers.sort((a, b) => b.confidence - a.confidence)[0];
@@ -109,7 +109,7 @@ await sendMessage(db, cache, {
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, "lee-twin-1", "integratewise");
+const responses = await getInbox(db, "lee-twin-1", "spineworkspace");
 const result = responses.find((m) => m.correlation_id === correlationId);
 // Result: { score: 0.92, reason: "High-value, good industry fit" }
 ```
@@ -131,7 +131,7 @@ Next Step: Awaiting your approval to assign to sales team
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, "integratewise", {
+await emitTriageInput(env, "spineworkspace", {
   kind: "twin_proposal",
   content: reasoning,
   agent_id: "lee-twin-1",

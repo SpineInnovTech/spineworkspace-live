@@ -22,7 +22,7 @@
 
 - continuity (https://continuity.connect-a1b.workers.dev)
 - intelligence (https://intelligence.dev.spineworkspace.com)
-- connector-sync (https://integratewise-connector-sync.connect-a1b.workers.dev)
+- connector-sync (https://spineworkspace-connector-sync.connect-a1b.workers.dev)
 
 ✅ **Queue Producers:**
 
@@ -150,7 +150,7 @@ wrangler tail intelligence
 
 ### Phase 3: AI Search Migration
 
-1. Verify AI Search namespace: `integratewise-intelligence`
+1. Verify AI Search namespace: `spineworkspace-intelligence`
 2. Bulk upload org_memory content
 3. Update knowledge service search endpoints
 4. Test MCP integration

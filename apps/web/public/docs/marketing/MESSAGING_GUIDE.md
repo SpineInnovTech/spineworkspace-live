@@ -1,10 +1,10 @@
-# IntegrateWise Messaging Guide
+# SpineWorkspace Messaging Guide
 
 ## Core message
 
 **Your work, ready for you. The hard lifting, handled. You stay in control.**
 
-IntegrateWise connects the tools your team already uses, brings together the context behind the work, and prepares what matters before you start your day.
+SpineWorkspace connects the tools your team already uses, brings together the context behind the work, and prepares what matters before you start your day.
 
 ## Homepage hero
 
@@ -12,7 +12,7 @@ IntegrateWise connects the tools your team already uses, brings together the con
 
 **Stop spending your day finding the work.**
 
-IntegrateWise brings together what changed, what needs your attention, and the context behind your next decision—so you can start ready, not start searching.
+SpineWorkspace brings together what changed, what needs your attention, and the context behind your next decision—so you can start ready, not start searching.
 
 **Primary CTA:** See your work ready for you
 
@@ -24,7 +24,7 @@ Connect the tools you already use. Get the context, changes, and draft work you 
 
 ## Product description
 
-IntegrateWise is an AI work partner for teams that are tired of jumping between tools to understand what is happening. It reads across the systems you already use, pulls together the right context, remembers the thread of work, notices changes that matter, and prepares grounded drafts. It never acts without your approval.
+SpineWorkspace is an AI work partner for teams that are tired of jumping between tools to understand what is happening. It reads across the systems you already use, pulls together the right context, remembers the thread of work, notices changes that matter, and prepares grounded drafts. It never acts without your approval.
 
 ## Message pillars
 

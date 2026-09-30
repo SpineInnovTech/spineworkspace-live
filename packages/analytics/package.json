@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/analytics",
+  "name": "@spineworkspace/analytics",
   "version": "0.1.0",
   "private": true,
-  "description": "Cross-platform analytics for IntegrateWise",
+  "description": "Cross-platform analytics for SpineWorkspace",
   "main": "./src/index.ts",
   "module": "./dist/index.mjs",
   "types": "./src/index.ts",

@@ -1,4 +1,4 @@
-# IntegrateWise — AI Workbench Specification
+# SpineWorkspace — AI Workbench Specification
 
 > **Version:** 1.0.0 | **Date:** 2026-07-03 | **Status:** Human-First AI Management Surface  
 > **Philosophy:** The AI Workbench is where humans manage the AI's work. It is separate from the human workbench. It is organized. It is human-controlled.
@@ -525,7 +525,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  [IntegrateWise Logo]  [Workbench]  [AI Workbench]  [Settings]  │
+│  [SpineWorkspace Logo]  [Workbench]  [AI Workbench]  [Settings]  │
 │                         ▲            ↑                           │
 │                         │            │                           │
 │              Default (human)    Secondary (AI management)        │

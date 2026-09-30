@@ -1,7 +1,7 @@
 # Consolidated Pipeline Worker (v3.6 Architecture)
 # Merges: normalizer + spine-v2
 # SECURITY: This is the ONLY service with Spine write credentials
-name = "integratewise-pipeline"
+name = "spineworkspace-pipeline"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -101,27 +101,27 @@ binding = "MEMORY_PROMOTE"
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "spineworkspace-intelligence"
 
 # --- D1 edge cache (dev) ---
 [[d1_databases]]
 binding = "CACHE_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 
 # --- Canonical Spine D1 (16 root concepts + relationship graph + timeline) ---
 [[d1_databases]]
 binding = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine"
+database_name = "spineworkspace-canonical-spine"
 database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
 
 # --- KV hot entity cache (dev) ---
@@ -257,13 +257,13 @@ service = "intelligence-test"
 
 [[env.test.d1_databases]]
 binding = "CACHE_DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 # --- Canonical Spine D1 (test) ---
 [[env.test.d1_databases]]
 binding = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine-test"
+database_name = "spineworkspace-canonical-spine-test"
 database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
 
 [[env.test.kv_namespaces]]
@@ -292,7 +292,7 @@ id = "18f20cce477a4e92a6be398074d21449"
 # ═══════════════════════════════════════════════
 
 [env.prod]
-name = "pipeline-prod"
+name = "spineworkspace-pipeline"
 routes = [{ pattern = "pipeline.spineworkspace.com", custom_domain = true }]
 
 # [[env.prod.secrets_store_secrets]]
@@ -361,11 +361,11 @@ binding = "MEMORY_PROMOTE"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -373,21 +373,21 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "MCP"
-service = "mcp-connector-prod"
+service = "spineworkspace-mcp-connector"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.d1_databases]]
 binding = "CACHE_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # --- Canonical Spine D1 (prod) ---
 [[env.prod.d1_databases]]
 binding = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine"
+database_name = "spineworkspace-canonical-spine"
 database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
 
 [[env.prod.kv_namespaces]]

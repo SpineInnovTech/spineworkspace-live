@@ -1,4 +1,4 @@
-# IntegrateWise Platform Thesis v1.0
+# SpineWorkspace Platform Thesis v1.0
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -12,11 +12,11 @@
 
 ## Executive Summary
 
-IntegrateWise is **Organizational Continuity Infrastructure**.
+SpineWorkspace is **Organizational Continuity Infrastructure**.
 
 It sits above every business system of record and preserves operational continuity across people, AI, workflows, and software. Its purpose is not to replace existing systems, but to connect them into one governed continuity layer that compounds organizational memory, protects canonical truth, and makes execution auditable.
 
-IntegrateWise is built on a simple constitutional principle:
+SpineWorkspace is built on a simple constitutional principle:
 
 > **Truth you own. AI you rent. Approval in between.**
 
@@ -26,13 +26,13 @@ This means:
 - **AI** is a replaceable reasoning layer, not the authority center.
 - **Approval** is the control point that prevents automation from bypassing governance.
 
-The product is **the LOOP**. Every connector, workflow, user action, AI proposal, approval, and automated execution participates in this loop. The LOOP is how IntegrateWise creates continuity over time.
+The product is **the LOOP**. Every connector, workflow, user action, AI proposal, approval, and automated execution participates in this loop. The LOOP is how SpineWorkspace creates continuity over time.
 
 ---
 
 ## 1. Product Identity
 
-IntegrateWise is **not** a CRM.
+SpineWorkspace is **not** a CRM.
 
 It is **not** an AI assistant.
 
@@ -318,7 +318,7 @@ The Twin proposes. The workflow executes approved actions. This preserves the do
 
 Source systems remain authoritative.
 
-IntegrateWise does not replace:
+SpineWorkspace does not replace:
 
 - CRM,
 - support tools,
@@ -336,7 +336,7 @@ That allows the organization to unify operational context without forcing every 
 
 ## 11. Workbench Doctrine
 
-The Workbench is the primary operating surface of IntegrateWise.
+The Workbench is the primary operating surface of SpineWorkspace.
 
 People do not work inside applications. AI does not work inside applications. Governance does not happen inside applications. Everything operates through governed Workbenches that project continuity from the Adaptive Spine.
 
@@ -410,7 +410,7 @@ The backend follows these principles:
 
 ## 13. The Seven Agnostic Principles
 
-IntegrateWise is:
+SpineWorkspace is:
 
 - model agnostic,
 - provider agnostic,
@@ -432,7 +432,7 @@ That flexibility is critical for long-lived continuity infrastructure.
 
 These are the platform's constitutional laws:
 
-1. Identity belongs to IntegrateWise.
+1. Identity belongs to SpineWorkspace.
 2. The Adaptive Spine is the only canonical operational truth.
 3. Memory compounds; truth remains canonical.
 4. Nothing writes without governance.
@@ -531,7 +531,7 @@ It is then:
 9. written back to source systems,
 10. and returned as evidence and memory.
 
-This is how IntegrateWise compounds continuity.
+This is how SpineWorkspace compounds continuity.
 
 The platform does not merely store data. It turns data into operational memory, governed action, and reusable organizational learning.
 
@@ -558,7 +558,7 @@ This keeps the platform swappable without exposing topology to every consumer.
 
 For stakeholders, the most important idea is simple:
 
-IntegrateWise is the organizational continuity layer for the business.
+SpineWorkspace is the organizational continuity layer for the business.
 
 It keeps truth, memory, governance, and execution aligned across many tools and many frontends. It allows AI to help without letting AI become the authority. It lets the organization modernize without losing continuity.
 
@@ -577,7 +577,7 @@ A governed system for organizational continuity.
 
 If this platform must be reduced to one sentence, it is this:
 
-> **IntegrateWise is Organizational Continuity Infrastructure that preserves operational continuity across people, AI, workflows, and software through a governed continuity loop, while allowing unlimited frontends to project the same canonical operational truth.**
+> **SpineWorkspace is Organizational Continuity Infrastructure that preserves operational continuity across people, AI, workflows, and software through a governed continuity loop, while allowing unlimited frontends to project the same canonical operational truth.**
 
 That sentence should remain the anchor for every future product, engineering, and architecture decision.
 

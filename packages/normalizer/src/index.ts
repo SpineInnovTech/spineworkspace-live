@@ -1,5 +1,5 @@
 /**
- * @integratewise/normalizer — Data Normalization Kernel
+ * @spineworkspace/normalizer — Data Normalization Kernel
  *
  * The 6-stage normalizer that transforms raw SaaS API data into governed,
  * strongly-typed Spine business entities without dropping core operational fields.

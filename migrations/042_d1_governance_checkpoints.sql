@@ -1,5 +1,5 @@
 -- Governance Hardening — Durable Orchestration Checkpoints
--- Home: D1 database `integratewise-governance-state`
+-- Home: D1 database `spineworkspace-governance-state`
 -- Runtime state only; canonical truth remains in Neon spine_proposals/spine_approvals
 
 CREATE TABLE IF NOT EXISTS orchestration_checkpoints (

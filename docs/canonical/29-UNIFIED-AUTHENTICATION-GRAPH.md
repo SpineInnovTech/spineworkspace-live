@@ -2,12 +2,12 @@
 
 **Status:** Frozen canon — 2026-09-20 (corrected same-day: authority SET,
 separated dimensions, credential-keyed bindings)
-**Scope:** The single authentication plane for IntegrateWise. Supersedes any
+**Scope:** The single authentication plane for SpineWorkspace. Supersedes any
 reading of "One Auth" as one credential for every provider.
 
 ## The canonical rule
 
-> **IntegrateWise supports an Identity Authority Set per tenant. Identity
+> **SpineWorkspace supports an Identity Authority Set per tenant. Identity
 > providers establish principals, groups, roles, and application
 > entitlements. Host discovery establishes actual connections. Provider
 > probes establish authenticated provider principals and external accounts.
@@ -113,7 +113,7 @@ AUTHORIZED_ACCOUNT_UNRESOLVED   CONNECTED_ACCOUNT_VERIFIED
 
 Example enterprise read: `Salesforce — SSO: authorized, connection: not
 discovered` vs `GitHub — SSO: authorized, connection: devin OAuth,
-principal: NirmalPrinceJ, auth: verified`. IntegrateWise knows the user is
+principal: NirmalPrinceJ, auth: verified`. SpineWorkspace knows the user is
 *entitled* to 150 apps and separately *proves* which are reachable — a
 security-trust distinction, not a claim of access.
 
@@ -133,7 +133,7 @@ sessions invalidated → connector/agent/MCP access constrained → audit event.
 
 ## 7. The two authentication levels (unchanged)
 
-**Level 1 — IntegrateWise (unified):** tenant, principal, role, host,
+**Level 1 — SpineWorkspace (unified):** tenant, principal, role, host,
 session, Work, policy. **Level 2 — provider (native):** GitHub OAuth,
 Salesforce OAuth, Vercel token… The unified plane binds Level-2
 relationships to one Level-1 principal — without owning provider

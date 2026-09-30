@@ -255,10 +255,10 @@ wrangler deploy --env=""
 
 ```bash
 # Check health
-curl https://twin.dev.integratewise.ai/health
+curl https://twin.dev.spineworkspace.ai/health
 
 # Manual observe trigger (for testing)
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 
@@ -418,7 +418,7 @@ wrangler tail twin-orchestrator
 ### Manual Trigger
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 

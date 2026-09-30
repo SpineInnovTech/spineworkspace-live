@@ -176,7 +176,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 color: cssVars.foreground,
               }}
             >
-              Welcome to IntegrateWise!
+              Welcome to SpineWorkspace!
             </h3>
             <p
               style={{

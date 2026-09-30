@@ -1,4 +1,4 @@
-# Agent Brain — integratewise-live
+# Agent Brain — spineworkspace-live
 
 Curated long-term memory for coding agents on this repo. Distilled state, not
 raw logs — daily session notes live in `.devin/memory/YYYY-MM-DD.md`. The
@@ -87,10 +87,10 @@ components/projections/domain-view-shell.test.tsx && npx tsc --noEmit`
 
 ## External memory stores (seeded 2026-09-18)
 
-- `memory` MCP knowledge graph: `integratewise-live` project entity +
+- `memory` MCP knowledge graph: `spineworkspace-live` project entity +
   `iw-credential-rotation-runbook` (linked).
 - Supermemory (api.supermemory.ai): 5 project documents under metadata
-  `project=integratewise-live`. Creds: vault
+  `project=spineworkspace-live`. Creds: vault
   `home_.supermemory-opencode/credentials.json`. Skill wrappers are
   uninstalled (empty dirs; `~/.agents` symlink broken →
   `dev-spine-vault/agent-tools/home_.agents` missing).

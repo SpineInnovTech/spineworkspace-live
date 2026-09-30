@@ -10,7 +10,7 @@ describe("Descope auth adapter", () => {
         name: "Nirmal",
         roles: ["founder"],
       },
-      { surface: "integratewise-web" }
+      { surface: "spineworkspace-web" }
     );
 
     expect(principal).toEqual({
@@ -19,8 +19,8 @@ describe("Descope auth adapter", () => {
       name: "Nirmal",
       roles: ["founder"],
       tenantId: "iw-customer-zero",
-      organizationId: "integratewise",
-      surface: "integratewise-web",
+      organizationId: "spineworkspace",
+      surface: "spineworkspace-web",
       issuedAt: expect.any(Number),
       expiresAt: expect.any(Number),
     });
@@ -33,7 +33,7 @@ describe("Descope auth adapter", () => {
         email: "operator@example.com",
         name: "Operator",
       },
-      { surface: "integratewise-web" }
+      { surface: "spineworkspace-web" }
     );
 
     // Authentication is not tenant membership: without a trusted Descope
@@ -50,7 +50,7 @@ describe("Descope auth adapter", () => {
         email: "operator@example.com",
         tenants: ["tenant-abc", { id: "tenant-xyz" }],
       },
-      { surface: "integratewise-api" }
+      { surface: "spineworkspace-api" }
     );
 
     expect(principal.tenantId).toBe("tenant-abc");
@@ -66,11 +66,11 @@ describe("Descope auth adapter", () => {
         roles: ["host"],
         tenants: [{ id: "iw-customer-zero" }],
       },
-      { surface: "integratewise-api" }
+      { surface: "spineworkspace-api" }
     );
 
     expect(principal.tenantId).toBe("iw-customer-zero");
-    expect(principal.organizationId).toBe("integratewise");
+    expect(principal.organizationId).toBe("spineworkspace");
     expect(principal.roles).toEqual(["host"]);
   });
 
@@ -84,7 +84,7 @@ describe("Descope auth adapter", () => {
         name: "iw-host-devin",
         tenants: [{ id: "iw-customer-zero" }],
       },
-      { surface: "integratewise-api" }
+      { surface: "spineworkspace-api" }
     );
 
     expect(principal.tenantId).toBe("iw-customer-zero");
@@ -96,7 +96,7 @@ describe("Descope auth adapter", () => {
     // materializes for the access-key shape (no email + tenant binding).
     const principal = mapDescopePrincipal(
       { userId: "u-1", email: "nirmal@spineworkspace.com", tenants: [] },
-      { surface: "integratewise-web" }
+      { surface: "spineworkspace-web" }
     );
     expect(principal.roles).toEqual([]);
   });
@@ -105,7 +105,7 @@ describe("Descope auth adapter", () => {
     // Email domain identifies the tenant; it never grants privileges.
     expect(classifyTenantFromDescope("nirmal@spineworkspace.com")).toEqual({
       tenantId: "iw-customer-zero",
-      organizationId: "integratewise",
+      organizationId: "spineworkspace",
       roles: [],
     });
   });

@@ -6,7 +6,7 @@ import type {
   EntityContextUncertainty,
   KnownEntityRelationship,
   UnresolvedEntityLink,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 export type {
   Entity360FormationAssessment,
@@ -23,7 +23,7 @@ export type {
   LiveEntity,
   ResolvedRelatedEntity,
   UnresolvedEntityLink,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 function uniqueByTuple<T>(values: T[], tuple: (value: T) => string[]): T[] {
   return values.filter(

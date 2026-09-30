@@ -169,7 +169,7 @@ async function routeSpineCapability(
   if (!env.SPINE) {
     return {
       success: false,
-      error: "Spine service not deployed yet. Deploy integratewise-spine Worker first.",
+      error: "Spine service not deployed yet. Deploy spineworkspace-spine Worker first.",
       metadata: { source: "spine", duration_ms: Date.now() - startTime, cached: false },
     };
   }
@@ -326,7 +326,7 @@ async function routeConnectorCapability(
   if (!env.CONNECTOR) {
     return {
       success: false,
-      error: "Connector service not deployed yet. Deploy integratewise-connector Worker first.",
+      error: "Connector service not deployed yet. Deploy spineworkspace-connector Worker first.",
       metadata: { source: "connector", duration_ms: Date.now() - startTime, cached: false },
     };
   }
@@ -409,7 +409,7 @@ async function routeGovernanceCapability(
   if (!env.GOVERN) {
     return {
       success: false,
-      error: "Govern service not deployed yet. Deploy integratewise-govern Worker first.",
+      error: "Govern service not deployed yet. Deploy spineworkspace-govern Worker first.",
       metadata: { source: "govern", duration_ms: Date.now() - startTime, cached: false },
     };
   }
@@ -488,7 +488,7 @@ async function routeA2ACapability(
   if (!env.HERMES) {
     return {
       success: false,
-      error: "Hermes service not deployed yet. Deploy integratewise-hermes Worker first.",
+      error: "Hermes service not deployed yet. Deploy spineworkspace-hermes Worker first.",
       metadata: { source: "hermes", duration_ms: Date.now() - startTime, cached: false },
     };
   }

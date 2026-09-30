@@ -1,4 +1,4 @@
-# IntegrateWise — Campaign Playbook
+# SpineWorkspace — Campaign Playbook
 
 > Campaign structures for launch and ongoing growth.
 > All messaging in feature/user language. No architecture jargon.

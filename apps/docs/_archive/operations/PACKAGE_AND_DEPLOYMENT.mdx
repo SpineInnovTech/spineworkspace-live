@@ -1,6 +1,6 @@
 # Package and Deployment
 
-IntegrateWise is packaged and deployed as a Cloudflare Workers platform. The separate frontend-only repositories described in historical material are not deployment targets for this repository.
+SpineWorkspace is packaged and deployed as a Cloudflare Workers platform. The separate frontend-only repositories described in historical material are not deployment targets for this repository.
 
 The cross-functional release decision, design-partner rollout, and public launch
 sequence live in [Go-Live and GTM Plan](GO_LIVE_AND_GTM_PLAN.md). This document
@@ -40,7 +40,7 @@ pnpm release:package -- --ref <commit-or-tag>
 
 ## Publish public packages
 
-Only `@integratewise/sdk` and `@integratewise/spine-schema` are currently
+Only `@spineworkspace/sdk` and `@spineworkspace/spine-schema` are currently
 publishable frontend contracts. Services and implementation packages stay
 private; frontends call the Gateway through the SDK instead of importing service
 code.
@@ -49,7 +49,7 @@ code.
 # Builds, typechecks, tests, and inspects both npm tarballs.
 pnpm release:packages:check
 
-# Requires a clean worktree, npm authentication for @integratewise, and new versions.
+# Requires a clean worktree, npm authentication for @spineworkspace, and new versions.
 pnpm release:packages:publish
 ```
 

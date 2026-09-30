@@ -61,7 +61,7 @@ export async function isAdminByEmail(db: D1Database, email: string): Promise<boo
 
   try {
     // Check if email is in the founder/admin list
-    const founderEmail = "nirmpapri@gmail.com"; // IntegrateWise founder
+    const founderEmail = "nirmpapri@gmail.com"; // SpineWorkspace founder
     if (email === founderEmail) return true;
 
     // Check D1 admin allowlist (if table exists)

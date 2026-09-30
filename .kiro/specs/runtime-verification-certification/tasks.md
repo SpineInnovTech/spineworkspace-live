@@ -1,4 +1,4 @@
-# Implementation Plan: IntegrateWise End-to-End Runtime Verification & Certification
+# Implementation Plan: SpineWorkspace End-to-End Runtime Verification & Certification
 
 ## Overview
 

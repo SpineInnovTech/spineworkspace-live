@@ -1,4 +1,4 @@
-# IntegrateWise July 30 Launch Infrastructure Freeze
+# SpineWorkspace July 30 Launch Infrastructure Freeze
 
 **Status:** Approved
 
@@ -10,7 +10,7 @@
 
 ## Context
 
-IntegrateWise has less than three days to freeze and launch the authenticated
+SpineWorkspace has less than three days to freeze and launch the authenticated
 Connector Marketplace, Customer Zero path, and supporting publication
 infrastructure. The repository contains competing browser identity paths,
 multiple connector-credential adapters, a Next.js server application paired
@@ -31,11 +31,11 @@ The July 30 launch uses the following production ownership:
 | Browser identity and session           | Clerk                            | Clerk production instance                               |
 | User and organization claims           | Clerk                            | Signed session token                                    |
 | Internal account and tenant resolution | Gateway                          | Cloudflare Worker                                       |
-| Product web application                | IntegrateWise Workbench          | Vercel at `app.integratewise.ai`                        |
+| Product web application                | SpineWorkspace Workbench          | Vercel at `app.spineworkspace.ai`                        |
 | Provider OAuth and token refresh       | Nango                            | Server-side credential wall                             |
 | Connector binding state                | Gateway and Integration services | Bounded operational store                               |
 | Canonical entities and relationships   | Adaptive Spine                   | Neon, written through Pipeline                          |
-| MCP client authorization               | Gateway OAuth boundary           | `auth.integratewise.ai`                                 |
+| MCP client authorization               | Gateway OAuth boundary           | `auth.spineworkspace.ai`                                 |
 | Public semantic MCP                    | MCP Connector                    | Exact frozen 19-tool surface                            |
 | Plugin marketplace package             | IW-Spine-Network Plugin          | MCP-backed app UI, skills and host activation           |
 | MCP marketplace package                | IW-Spine-Network MCP             | Remote 19 tools, optional widgets and browser Workbench |
@@ -61,12 +61,12 @@ This is a frontend hosting correction, not a backend migration.
 
 ```text
 Browser
-  -> app.integratewise.ai (Next.js Workbench on Vercel)
+  -> app.spineworkspace.ai (Next.js Workbench on Vercel)
   -> Clerk production identity
-  -> gateway.integratewise.ai (Cloudflare Worker)
+  -> gateway.spineworkspace.ai (Cloudflare Worker)
       -> account and tenant resolution
       -> connector control APIs
-      -> auth.integratewise.ai (MCP OAuth)
+      -> auth.spineworkspace.ai (MCP OAuth)
       -> Nango credential wall
       -> Pipeline
       -> Adaptive Spine / Neon

@@ -1,4 +1,4 @@
-# IntegrateWise - Project Status
+# SpineWorkspace - Project Status
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -126,7 +126,7 @@ scripts/
 ### Quick Start
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/quick-start.sh
 ```
 

@@ -1,6 +1,6 @@
 /**
  * SPINE Contracts v1.0
- * Unified data model for IntegrateWise
+ * Unified data model for SpineWorkspace
  * All entities must conform to these schemas with versioning
  */
 

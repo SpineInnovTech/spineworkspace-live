@@ -101,7 +101,7 @@ jobs:
 
       - name: Build web
         if: ${{ inputs.target == 'web' }}
-        run: pnpm --filter @integratewise/web build
+        run: pnpm --filter @spineworkspace/web build
         env:
           NEXT_PUBLIC_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           NEXT_PUBLIC_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
@@ -112,7 +112,7 @@ jobs:
 
       - name: Build marketing
         if: ${{ inputs.target == 'marketing' }}
-        run: pnpm --filter @integratewise/marketing build
+        run: pnpm --filter @spineworkspace/marketing build
 
       - name: Publish selected Pages application
         if: ${{ inputs.dry_run != true }}
@@ -131,10 +131,10 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "web" ]; then
-            project="integratewise"
+            project="spineworkspace"
             output="apps/web/out"
           else
-            project="integratewise-marketing"
+            project="spineworkspace-marketing"
             output="apps/marketing/out"
           fi
 

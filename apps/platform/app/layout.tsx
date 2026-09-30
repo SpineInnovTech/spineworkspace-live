@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Platform",
+  title: "SpineWorkspace Platform",
   description:
     "AI-native integration platform. Workspace, agents, connectors, and marketplace — human approves, AI proposes.",
 };

@@ -1,6 +1,6 @@
 import { Code, Terminal } from "lucide-react";
-import { Button } from "@integratewise/ui";
-import { Card, CardContent } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
+import { Card, CardContent } from "@spineworkspace/ui";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
@@ -17,7 +17,7 @@ export default function APIPage() {
               API Reference
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              Build custom integrations and automations with the IntegrateWise API.
+              Build custom integrations and automations with the SpineWorkspace API.
             </p>
           </div>
         </div>
@@ -30,7 +30,7 @@ export default function APIPage() {
             <div>
               <h2 className="text-3xl font-bold">REST API</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">
-                The IntegrateWise REST API allows you to programmatically access and manipulate your
+                The SpineWorkspace REST API allows you to programmatically access and manipulate your
                 workspace data, integrations, and AI agents.
               </p>
               <div className="mt-8 space-y-4">
@@ -40,7 +40,7 @@ export default function APIPage() {
                     <span className="font-mono text-sm font-medium">Base URL</span>
                   </div>
                   <code className="mt-2 block rounded bg-muted p-2 text-sm">
-                    https://api.integratewise.com/v1
+                    https://api.spineworkspace.com/v1
                   </code>
                 </div>
                 <div className="rounded-lg border border-border bg-card p-4">
@@ -63,7 +63,7 @@ export default function APIPage() {
               <div className="mt-4 rounded-lg border border-border bg-card p-6">
                 <p className="text-sm text-muted-foreground">Example: Fetch workspace data</p>
                 <pre className="mt-4 overflow-x-auto rounded bg-muted p-4 text-xs">
-                  <code>{`curl https://api.integratewise.com/v1/workspace \\
+                  <code>{`curl https://api.spineworkspace.com/v1/workspace \\
   -H "Authorization: Bearer YOUR_API_KEY"
 
 {
@@ -126,9 +126,9 @@ export default function APIPage() {
           </div>
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-3">
             {[
-              { name: "JavaScript / TypeScript", npm: "npm i @integratewise/sdk" },
-              { name: "Python", npm: "pip install integratewise" },
-              { name: "Go", npm: "go get github.com/integratewise/go-sdk" },
+              { name: "JavaScript / TypeScript", npm: "npm i @spineworkspace/sdk" },
+              { name: "Python", npm: "pip install spineworkspace" },
+              { name: "Go", npm: "go get github.com/spineworkspace/go-sdk" },
             ].map((sdk) => (
               <Card key={sdk.name} className="border-border">
                 <CardContent className="p-6">

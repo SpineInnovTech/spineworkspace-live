@@ -1,4 +1,4 @@
-# IntegrateWise — MCP + ADK + Routing + Spine Cache + Memory Architecture
+# SpineWorkspace — MCP + ADK + Routing + Spine Cache + Memory Architecture
 
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.2
 > **Status:** Canonical | LIVE — MCP server (20 tools), Spine, and memory loop responding
@@ -217,7 +217,7 @@ JWKS:            https://mcp.spineworkspace.com/.well-known/jwks.json
 Grant Types:    authorization_code, client_credentials, refresh_token
 Token Format:   RS256 JWT (1hr access, 30d refresh)
 Scopes:         mcp:tools, mcp:resources, tenant:read, tenant:write, memory:read, memory:write
-Client Registry: D1 oauth_clients table (integratewise-spine-cache)
+Client Registry: D1 oauth_clients table (spineworkspace-spine-cache)
 Scope Enforcement: per-tool filtering in oauth-scopes.ts
 
 Tool count:     20 (memory.* · spine.* · signal.* · task.* · proposal.* · book.* · kb.*)
@@ -271,7 +271,7 @@ GATEWAY DOES NOT:
 ## 5. ADK — The Capability Resolver (the MuleSoft of AI)
 
 MuleSoft: stable API contract (RAML) + swappable routing (Anypoint) + changing
-backends. IntegrateWise applies the same one layer up: stable **capability
+backends. SpineWorkspace applies the same one layer up: stable **capability
 contract** (MCP tools) + swappable routing (ADK) + changing Spine/Memory/services.
 
 The client declares a _capability it needs_; it never names an implementation.
@@ -325,7 +325,7 @@ NANGO_PROXY     Live pass-through to a tool via Nango token (rare; write/act).
 
 ### 5.4 Schema binding — dynamic, not static
 
-The ADK binds to the existing schema system in `@integratewise/types`
+The ADK binds to the existing schema system in `@spineworkspace/types`
 (`DOMAIN_SPINE_CONFIG` + `INDUSTRY_SPINE_BASE` via `SchemaAccessor`):
 **12 departments × 11 industry overlays, 130+ canonical entity types.**
 
@@ -425,7 +425,7 @@ so the LLM gets sub-10ms, normalized, assembled context without ever touching
 the durable record.
 
 ```
-D1 (integratewise-spine-cache)   Read-optimized Spine + Memory mirror.
+D1 (spineworkspace-spine-cache)   Read-optimized Spine + Memory mirror.
   spine_vault                    Entities, encrypted (AES-256-GCM, opaque k,v,t,c).
                                  SPINE_ENCRYPTION_KEY in CF Secrets.
   org_memory (metadata)          governance_state: staging|approved|published
@@ -682,13 +682,13 @@ The architecture is fully implemented across the following codebase locations:
 
 | Architectural Layer           | Implementation Directory                                                                        | Active Status | Files & Entrypoints                                                                                                                                                                                              |
 | :---------------------------- | :---------------------------------------------------------------------------------------------- | :------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ADK (Capability Resolver)** | [packages/adk](file:///Users/nirmal/Github/integratewise-live/packages/adk)                     | Fully Active  | [`registry.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/registry.ts), [`resolver.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/resolver.ts)                       |
-| **MCP Tool Server**           | [services/mcp-connector](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector) | Fully Active  | [`index.ts`](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector/src/index.ts), [`tools.ts`](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts)      |
-| **Registry & Spine Cache**    | [packages/adk/src](file:///Users/nirmal/Github/integratewise-live/packages/adk/src)             | Fully Active  | [`agent-registry.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/agent-registry.ts), [`spine-cache.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/spine-cache.ts)     |
-| **Spine & Normalizer**        | [services/pipeline](file:///Users/nirmal/Github/integratewise-live/services/pipeline)           | Fully Active  | Normalizer pipeline [`src/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts), [`src/spine/`](file:///Users/nirmal/Github/integratewise-live/services/pipeline/src/spine/) |
-| **Session Logs & Events**     | [services/continuity](file:///Users/nirmal/Github/integratewise-live/services/continuity)       | Fully Active  | [`src/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts), `memory.session_events` in Supabase/D1                                                                        |
-| **LLM Communication**         | [packages/lib](file:///Users/nirmal/Github/integratewise-live/packages/lib)                     | Fully Active  | Universal provider wrapper [`src/ai-provider.ts`](file:///Users/nirmal/Github/integratewise-live/packages/lib/src/ai-provider.ts)                                                                                |
-| **A2A Communication**         | [services/intelligence](file:///Users/nirmal/Github/integratewise-live/services/intelligence)   | Fully Active  | Sync delegate [`agents/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/index.ts), work-flows, and `http/mcp` client invocations                                       |
+| **ADK (Capability Resolver)** | [packages/adk](file:///Users/nirmal/Github/spineworkspace-live/packages/adk)                     | Fully Active  | [`registry.ts`](file:///Users/nirmal/Github/spineworkspace-live/packages/adk/src/registry.ts), [`resolver.ts`](file:///Users/nirmal/Github/spineworkspace-live/packages/adk/src/resolver.ts)                       |
+| **MCP Tool Server**           | [services/mcp-connector](file:///Users/nirmal/Github/spineworkspace-live/services/mcp-connector) | Fully Active  | [`index.ts`](file:///Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/index.ts), [`tools.ts`](file:///Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts)      |
+| **Registry & Spine Cache**    | [packages/adk/src](file:///Users/nirmal/Github/spineworkspace-live/packages/adk/src)             | Fully Active  | [`agent-registry.ts`](file:///Users/nirmal/Github/spineworkspace-live/packages/adk/src/agent-registry.ts), [`spine-cache.ts`](file:///Users/nirmal/Github/spineworkspace-live/packages/adk/src/spine-cache.ts)     |
+| **Spine & Normalizer**        | [services/pipeline](file:///Users/nirmal/Github/spineworkspace-live/services/pipeline)           | Fully Active  | Normalizer pipeline [`src/index.ts`](file:///Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts), [`src/spine/`](file:///Users/nirmal/Github/spineworkspace-live/services/pipeline/src/spine/) |
+| **Session Logs & Events**     | [services/continuity](file:///Users/nirmal/Github/spineworkspace-live/services/continuity)       | Fully Active  | [`src/index.ts`](file:///Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts), `memory.session_events` in Supabase/D1                                                                        |
+| **LLM Communication**         | [packages/lib](file:///Users/nirmal/Github/spineworkspace-live/packages/lib)                     | Fully Active  | Universal provider wrapper [`src/ai-provider.ts`](file:///Users/nirmal/Github/spineworkspace-live/packages/lib/src/ai-provider.ts)                                                                                |
+| **A2A Communication**         | [services/intelligence](file:///Users/nirmal/Github/spineworkspace-live/services/intelligence)   | Fully Active  | Sync delegate [`agents/index.ts`](file:///Users/nirmal/Github/spineworkspace-live/services/intelligence/src/agents/index.ts), work-flows, and `http/mcp` client invocations                                       |
 | **Voice Interface**           | External (twin.spineworkspace.com)                                                                | Fully Active  | Managed via L3 Open WebUI + Grok-4.3 + Kokoro TTS / Whisper STT                                                                                                                                                  |
 
 ### 11.2 Verification Details
@@ -759,7 +759,7 @@ TOOL MCP        Capability invocation. "Do a thing in the world."
 
 ## 4. ADK — Capability Resolution (stateless)
 
-The ADK (`@integratewise/adk`) turns a stable **capability name** into a concrete
+The ADK (`@spineworkspace/adk`) turns a stable **capability name** into a concrete
 **implementation** at call time. Tools change; capabilities do not.
 
 ```

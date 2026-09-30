@@ -1,6 +1,6 @@
 # User Journey ≠ System Journey — Canonical Blueprint
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -98,7 +98,7 @@ flowchart TB
     %% Data Plane
     subgraph Data["🗄️ Cloudflare Data Plane (Single Source of Truth)"]
         direction TB
-        D1["D1 (integratewise-spine-cache)<br/>tenant_spine_config<br/>decide_data | build_data | grow_data | run_data | cross_data"]
+        D1["D1 (spineworkspace-spine-cache)<br/>tenant_spine_config<br/>decide_data | build_data | grow_data | run_data | cross_data"]
         KV["KV (hot cache + signals)"]
         Vectorize["Vectorize + AI Search<br/>(semantic knowledge)"]
         DOs["Durable Objects<br/>Twin sessions • FolderWatcher • HITL"]
@@ -221,7 +221,7 @@ _Important:_ The UI (all layers) only ever reads projections assembled from the 
 - **Single Source of Truth:** D1 (`tenant_spine_config` + domain partitions). Gateway serves many reads directly.
 - **Design System:** `--iw-forest` / `--iw-gold` + `iw-` classes (old blue/purple leaks have been cleaned in active paths).
 - **Customer Zero Verification:** 7 real checkpoints (identity, connectors, hydration, spine, memory, continuity, twin) — all D1 queries, visible in admin.
-- **No direct execution in product** except for IntegrateWise's own ops (Customer Zero).
+- **No direct execution in product** except for SpineWorkspace's own ops (Customer Zero).
 
 ---
 
@@ -242,7 +242,7 @@ Every execution proposal inside the product follows a governed, immutable lifecy
 1. **Proposal Draft / Pending:** When the Twin or background intelligence normalizers detect a high-risk situation, a proposal is written to the D1 `governance_data` table in a `pending_review` status.
 2. **Governance Workbench (L7) Approval:**
    - The operator opens L7 and clicks "Approve".
-   - The web app sends a POST request to `/api/v1/intelligence/proposals/:id/approve` handled by `approveProposal()` in [services/govern/src/proposal.ts](file:///Users/nirmal/Github/integratewise-live/services/govern/src/proposal.ts).
+   - The web app sends a POST request to `/api/v1/intelligence/proposals/:id/approve` handled by `approveProposal()` in [services/govern/src/proposal.ts](file:///Users/nirmal/Github/spineworkspace-live/services/govern/src/proposal.ts).
    - The system checks `canTransition(status, 'approved')` to enforce valid state transition.
    - The status is updated to `approved`, the decision is cryptographically signed using a `signatureKey` via `logDecision()`, and written to the Spine audit logs.
 3. **Execution Package Minting:**
@@ -311,7 +311,7 @@ graph TD
 
 ## 10. Customer Zero Verification: The 7-Stage Checklist
 
-The Customer Zero Verification state (implemented in [services/gateway/src/workspace-spine.ts](file:///Users/nirmal/Github/integratewise-live/services/gateway/src/workspace-spine.ts)) is a D1-direct checklist used to verify that a tenant is fully hydrated and functioning:
+The Customer Zero Verification state (implemented in [services/gateway/src/workspace-spine.ts](file:///Users/nirmal/Github/spineworkspace-live/services/gateway/src/workspace-spine.ts)) is a D1-direct checklist used to verify that a tenant is fully hydrated and functioning:
 
 | Stage | Checkpoint Label | D1 Verification Query                                  | Target Done Condition                             |
 | :---- | :--------------- | :----------------------------------------------------- | :------------------------------------------------ |

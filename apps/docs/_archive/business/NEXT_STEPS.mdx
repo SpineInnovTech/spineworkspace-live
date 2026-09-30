@@ -107,11 +107,11 @@ You've successfully:
 
 ```typescript
 // 1. In domain shell, add Platform awareness
-import { usePlatform } from '@integratewise/bootstrap';
+import { usePlatform } from '@spineworkspace/bootstrap';
 const { user, permissions, orgId } = usePlatform();
 
 // 2. Fetch real signals instead of mocks
-import { useGateway } from '@integratewise/gateway-sdk';
+import { useGateway } from '@spineworkspace/gateway-sdk';
 const { getSignals } = useGateway();
 const signals = await getSignals(orgId, user.id);
 

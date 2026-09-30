@@ -1,7 +1,7 @@
 /**
  * Provider Base — canonical provider contract.
  *
- * Every integration in IntegrateWise MUST implement this interface.
+ * Every integration in SpineWorkspace MUST implement this interface.
  * Providers are not just ETL connectors; they are schema-contributing
  * first-class citizens of the Spine. They declare their entities,
  * capabilities, auth strategy, and health contract up front.

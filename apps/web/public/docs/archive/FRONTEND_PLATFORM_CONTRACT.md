@@ -223,16 +223,16 @@ const { data, unsubscribe } = useGatewaySubscription(
 
 All frontends deploy to the same Vercel organization:
 
-- AI Workspace → `ai-workspace.integratewise.com`
-- Wise Docs → `docs.integratewise.com`
-- Wise Ops → `ops.integratewise.com`
-- Marketing → `integratewise.com`
+- AI Workspace → `ai-workspace.spineworkspace.com`
+- Wise Docs → `docs.spineworkspace.com`
+- Wise Ops → `ops.spineworkspace.com`
+- Marketing → `spineworkspace.com`
 - etc.
 
 Environment variables are set **once** per frontend:
 
 ```
-NEXT_PUBLIC_GATEWAY_URL=https://gateway.integratewise.com
+NEXT_PUBLIC_GATEWAY_URL=https://gateway.spineworkspace.com
 NEXT_PUBLIC_STACK_PROJECT_ID=...
 NEXT_PUBLIC_AUTH_SDK_CONFIG=...
 ```

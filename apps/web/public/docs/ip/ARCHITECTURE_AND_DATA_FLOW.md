@@ -1,4 +1,4 @@
-# IntegrateWise — Overall Architecture & Data Flow
+# SpineWorkspace — Overall Architecture & Data Flow
 
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.2
 > **Status:** Canonical | LIVE — all services deployed and responding
@@ -63,7 +63,7 @@
 │                                                                                  │
 │  ┌───────────────────────────────────────────────────────────────┐              │
 │  │                    ADK (Capability Resolver)                   │              │
-│  │    @integratewise/adk | Capability → Implementation routing   │              │
+│  │    @spineworkspace/adk | Capability → Implementation routing   │              │
 │  │    Agent Registry | Spine Cache | Tier Gating | Fallback      │              │
 │  └───────────────────────────────────────────────────────────────┘              │
 │                                                                                  │
@@ -560,9 +560,9 @@ RESULT — NEXT TIME IS SMARTER
   gateway.dev.spineworkspace.com       ✅ ALIVE (all services healthy)
   pipeline.dev.spineworkspace.com      ✅ ALIVE (secured, SERVICE_SECRET)
   mcp.spineworkspace.com               ✅ ALIVE (20 tools, auth required)
-  integratewise-knowledge             ✅ ALIVE (Workers AI embeddings)
-  integratewise-intelligence          ✅ ALIVE
-  integratewise-mcp-connector         ✅ ALIVE
+  spineworkspace-knowledge             ✅ ALIVE (Workers AI embeddings)
+  spineworkspace-intelligence          ✅ ALIVE
+  spineworkspace-mcp-connector         ✅ ALIVE
   bff/workflow                        ✅ ALIVE
   webhook-ingress                     ✅ ALIVE
   continuity                          ✅ ALIVE (new)
@@ -574,7 +574,7 @@ RESULT — NEXT TIME IS SMARTER
 ## Customer Zero vs External Users
 
 ```
-CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
+CUSTOMER ZERO (SpineWorkspace running on SpineWorkspace):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   Tenant:     iw-customer-zero
@@ -588,7 +588,7 @@ CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
   L4: Coda projection (12 org memory entries, growing)
 
   ADDITIONAL (Customer Zero only):
-    • integratewise-ops (Vue3 ops board) — internal control surface
+    • spineworkspace-ops (Vue3 ops board) — internal control surface
     • .iw-memory global vault — filesystem memory substrate
     • All AI agents (Kiro, Claude, Gemini, Kimi) contribute to ONE memory
     • Agent swarm for bulk operations (BulkCleanupSwarmWorkflow)
@@ -596,7 +596,7 @@ CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
     • Direct D1 access (wrangler CLI)
 
   PURPOSE:
-    Run IntegrateWise to operate IntegrateWise.
+    Run SpineWorkspace to operate SpineWorkspace.
     Every surface is a real operational node.
     The product dogfoods itself daily.
 
@@ -614,7 +614,7 @@ EXTERNAL USERS (customers):
   L4: Coda projection (their org memory, tenant-isolated)
 
   THEY DO NOT HAVE:
-    ✗ integratewise-ops access
+    ✗ spineworkspace-ops access
     ✗ .iw-memory vault access
     ✗ D1 CLI access
     ✗ Multi-agent contribution to memory
@@ -651,12 +651,12 @@ EXTERNAL USERS (customers):
 ## The Spine Abstraction Principle
 
 ```
-  BEFORE IntegrateWise:
+  BEFORE SpineWorkspace:
     Claude → HubSpot (direct, stateless, no memory)
     ChatGPT → HubSpot (direct, stateless, no memory)
     3 agents × 10 tools = 30 connections. No shared truth.
 
-  AFTER IntegrateWise:
+  AFTER SpineWorkspace:
     All tools → Spine (one normalized truth, once)
     Claude → Spine via MCP (never touches HubSpot)
     ChatGPT → Spine via MCP (never touches HubSpot)
@@ -681,7 +681,7 @@ EXTERNAL USERS (customers):
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│  L0 — ONBOARDING (integratewise-live/apps/web)                              │
+│  L0 — ONBOARDING (spineworkspace-live/apps/web)                              │
 │  Entry point. Setup. First value in <2 minutes.                              │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
@@ -691,7 +691,7 @@ EXTERNAL USERS (customers):
 │  │    No password. No email form. One-click SSO.                          │  │
 │  │                                                                        │  │
 │  │  SCREEN 2: WELCOME          (Stage 1)                                  │  │
-│  │    "Welcome to IntegrateWise" — sets expectation ~15s                  │  │
+│  │    "Welcome to SpineWorkspace" — sets expectation ~15s                  │  │
 │  │                                                                        │  │
 │  │  SCREEN 3: PROFILE          (Stage 2.1 → 2.3)                         │  │
 │  │    Use case: Personal / Work / Business                                │  │
@@ -725,7 +725,7 @@ EXTERNAL USERS (customers):
                               ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│  L1 — WORKSPACE (integratewise-live/apps/web)                               │
+│  L1 — WORKSPACE (spineworkspace-live/apps/web)                               │
 │  Where you WORK. Personal + Work toggle. Forest + Paper.                     │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │

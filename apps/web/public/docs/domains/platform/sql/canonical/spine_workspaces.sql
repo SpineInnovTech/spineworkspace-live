@@ -7,7 +7,7 @@
 -- Target       : Cloudflare D1 (SQLite-compatible)
 --
 -- Description:
---   Represents the Workspace operational primitive within the IntegrateWise
+--   Represents the Workspace operational primitive within the SpineWorkspace
 --   platform. A workspace is the primary container for user context, module
 --   configuration, and Twin continuity within a tenant. It defines the unit
 --   of work as Personal, Work, or Business, and serves as the mount point for

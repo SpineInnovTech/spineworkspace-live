@@ -1,4 +1,4 @@
--- IntegrateWise Message Persistence & Reliability Enhancements
+-- SpineWorkspace Message Persistence & Reliability Enhancements
 -- Migration: 027_message_persistence_enhancements.sql
 -- Description: Enhance webhook event persistence with retry mechanisms, dead letter queues, and improved reliability
 
@@ -229,4 +229,4 @@ COMMENT ON TABLE event_processing_metrics IS 'Daily metrics for webhook event pr
 COMMENT ON FUNCTION schedule_event_retry(UUID, INTEGER, TEXT) IS 'Schedules next retry for failed event with exponential backoff';
 COMMENT ON FUNCTION move_to_dead_letter_queue(UUID, TEXT, VARCHAR) IS 'Moves permanently failed event to dead letter queue';
 COMMENT ON FUNCTION update_event_metrics(VARCHAR, VARCHAR, VARCHAR, INTEGER) IS 'Updates daily processing metrics for events';</content>
-<parameter name="filePath">/Users/nirmal/Downloads/New Folder With Items/integratewise-knowledge-bank/sql-migrations/027_message_persistence_enhancements.sql
+<parameter name="filePath">/Users/nirmal/Downloads/New Folder With Items/spineworkspace-knowledge-bank/sql-migrations/027_message_persistence_enhancements.sql

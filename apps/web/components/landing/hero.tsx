@@ -91,7 +91,7 @@ export function Hero() {
             Your work arrives organized.
           </h1>
           <p className="animate-fade-up stagger-3 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed text-pretty">
-            IntegrateWise brings work from every connected application into one adaptive Workbench —
+            SpineWorkspace brings work from every connected application into one adaptive Workbench —
             so you can immediately see what changed, what matters, what is blocked, and what your AI
             Co-worker can handle next.
           </p>
@@ -147,7 +147,7 @@ export function Hero() {
                 <span className="w-3 h-3 rounded-full bg-border" />
               </div>
               <span className="text-xs text-muted-foreground ml-2 font-mono">
-                IntegrateWise Workbench
+                SpineWorkspace Workbench
               </span>
             </div>
             {/* Source app logos */}

@@ -7,7 +7,7 @@ Resolution options: (a) upgrade Coda MCP for unlimited access, (b) wait for week
 
 ## ✅ Already synced to Coda (verify visually)
 
-**[IntegrateWise Commercial Bible](https://docs.superhuman.com/d/IntegrateWise-Commercial-Bible_dVzYuy1Bp00)** — hub page renamed ("Commercial Bible — Hub", 📚 icon, sync-stamped subtitle) and populated with: canon callout · Canon at a Glance (canonical lines, three pillars, Four Enemies, never-say rules) · Positioning statement · Price book + deal math · Metrics north star + targets · GTM one-liner. Three stray pages deleted; doc is clean, single-hub.
+**[SpineWorkspace Commercial Bible](https://docs.superhuman.com/d/SpineWorkspace-Commercial-Bible_dVzYuy1Bp00)** — hub page renamed ("Commercial Bible — Hub", 📚 icon, sync-stamped subtitle) and populated with: canon callout · Canon at a Glance (canonical lines, three pillars, Four Enemies, never-say rules) · Positioning statement · Price book + deal math · Metrics north star + targets · GTM one-liner. Three stray pages deleted; doc is clean, single-hub.
 
 ---
 
@@ -25,7 +25,7 @@ Resolution options: (a) upgrade Coda MCP for unlimited access, (b) wait for week
 - **[Decision log](https://docs.superhuman.com/d/Decision-log_d8AC7TD-TFV)** — canonical decisions and evolution ledger
 - **[Content library](https://docs.superhuman.com/d/Content-library_dmIVRxc_RXs)** — the essay engine: five themes, six formats, weekly rhythm _(§§56–63)_
 - **[Product roadmap](https://docs.superhuman.com/d/Product-roadmap_dlboYpDdtZu)** — the four-theme roadmap grammar: now/next/later _(§69)_
-- **[Integratewise Company Wiki](https://docs.superhuman.com/d/Copy-of-Company-Wiki_dwtrtrfr9D8)** — vision, mission, quarterly OKRs _(§§02, 03, 76)_
+- **[Spineworkspace Company Wiki](https://docs.superhuman.com/d/Copy-of-Company-Wiki_dwtrtrfr9D8)** — vision, mission, quarterly OKRs _(§§02, 03, 76)_
 - **[CRM](https://docs.superhuman.com/d/CRM_dq0C3EimSmW)** — pipeline operations (stages mirror the methodology; log ICP score, personas engaged, competitor + card used)
 - **[Technical Architecture](https://docs.superhuman.com/d/Technical-Architecture_dPTrLuDA25W)** — platform truth for technical evaluations _(note: pre-July pages use prior-era "OS" framing — superseded by the category canon above)_
 
@@ -98,7 +98,7 @@ _Full versions: repo docs/commercial/01-foundation/02 + 03. Synced 2026-07-21._
 **Destination:** [Sales team hub](https://docs.superhuman.com/d/Sales-team-hub_dBb9Kxuu5Ck) → "Enablement content" page → append.
 
 ```markdown
-# The IntegrateWise Sales System (from the Commercial OS)
+# The SpineWorkspace Sales System (from the Commercial OS)
 
 **Method:** Continuity Selling — sell the way the product works: assemble truth → prepare with evidence → propose → the buyer approves. Five principles: sell the cycle not the software · quantify with their numbers immediately · prove on real work (POV) · govern the risk visibly · land the wedge, earn the org.
 
@@ -110,7 +110,7 @@ _Full versions: repo docs/commercial/01-foundation/02 + 03. Synced 2026-07-21._
 
 **Objection canon:** every objection maps to a root — will it work (amnesia/hallucination scars) · will they use it (babysitting scars) · is it safe (anarchy fear) · is it worth it (ROI) · is it real (startup risk). Canon answers: repo §41. Competitor cards ×8: repo §09.
 
-**Kill lines:** "Dashboards show work. Workbenches do work." · "Copilots visit your apps. IntegrateWise is where work lives." · "ChatGPT remembers what it wants. IntegrateWise remembers what you approve." · "Truth you own. AI you rent. Approval in between." (once per conversation)
+**Kill lines:** "Dashboards show work. Workbenches do work." · "Copilots visit your apps. SpineWorkspace is where work lives." · "ChatGPT remembers what it wants. SpineWorkspace remembers what you approve." · "Truth you own. AI you rent. Approval in between." (once per conversation)
 
 **ROI napkin:** H × 22 × C × A × N. Defaults H=3.0, C=$65, A=0.4 conservative. 20 Command seats: ~$34K/mo value vs $2.4K cost — 14x conservative.
 

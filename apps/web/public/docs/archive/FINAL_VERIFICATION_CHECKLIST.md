@@ -4,7 +4,7 @@
 
 ## ✅ TYPE SYSTEM & INFRASTRUCTURE
 
-- [x] L1Projection types defined in @integratewise/types
+- [x] L1Projection types defined in @spineworkspace/types
 - [x] L2Twin memory types defined
 - [x] TwinMemory, KnowledgeDocument types exported
 - [x] WorkbenchContext type defined
@@ -107,7 +107,7 @@
 - [x] personal workspace with 3+ views
 - [x] revops workspace with 3+ views
 - [x] salesops workspace with 3+ views
-- [x] integratewise-apac workspace with 3+ views
+- [x] spineworkspace-apac workspace with 3+ views
 - [x] workspace-shell.tsx main container
 - [x] domain-sidebar.tsx for navigation
 - [x] domain-views.tsx for view switching

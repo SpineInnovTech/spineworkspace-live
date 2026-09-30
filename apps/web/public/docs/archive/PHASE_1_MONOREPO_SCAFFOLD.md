@@ -85,7 +85,7 @@ Add workspace scripts:
 
 ```json
 {
-  "name": "integratewise-platform",
+  "name": "spineworkspace-platform",
   "version": "1.0.0",
   "private": true,
   "workspaces": ["apps/*", "packages/*", "services/*"],
@@ -158,7 +158,7 @@ strict-peer-dependencies=false
 After running scaffold commands:
 
 ```
-integratewise-platform/
+spineworkspace-platform/
 │
 ├── apps/
 │   ├── ai-workspace/          (Current Next.js 16 app)

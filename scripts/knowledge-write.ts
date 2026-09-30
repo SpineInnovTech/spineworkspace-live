@@ -19,7 +19,7 @@ if (!WEBUI_PASS) {
   console.error("CRITICAL: WEBUI_PASS environment variable is not set. Exiting.");
   process.exit(1);
 }
-const GCP_PROJECT = "integratewise-4a649";
+const GCP_PROJECT = "spineworkspace-4a649";
 
 const KNOWLEDGE_BASES: Record<string, string> = {
   session: "fb05c6ae-8be9-4079-8612-a4f097b610a5", // 3 Day Session History

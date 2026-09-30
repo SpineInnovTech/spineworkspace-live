@@ -1,5 +1,5 @@
 -- spine_capabilities.sql
--- IntegrateWise Platform Canonical Spine
+-- SpineWorkspace Platform Canonical Spine
 -- Target: Cloudflare D1 (SQLite-compatible)
 -- 
 -- Entity: Capability

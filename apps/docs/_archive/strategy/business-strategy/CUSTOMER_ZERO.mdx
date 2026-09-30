@@ -17,9 +17,9 @@ Superseded By: none
 Customer Zero means:
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 USES
-INTEGRATEWISE
+SPINEWORKSPACE
 AS ITS FIRST REAL TENANT
 ```
 
@@ -135,7 +135,7 @@ Absent evidence, classify this path as UNKNOWN.
 
 Do not infer that MCP is required for Customer Zero activation.
 
-Authorization issues such as the reported `tenant: integratewise`, `client: kiro-iw` 403 response block that path but do not establish MCP as the primary Customer Zero path unless alternative product routing proves it.
+Authorization issues such as the reported `tenant: spineworkspace`, `client: kiro-iw` 403 response block that path but do not establish MCP as the primary Customer Zero path unless alternative product routing proves it.
 
 Customer Zero activation documentation must state:
 

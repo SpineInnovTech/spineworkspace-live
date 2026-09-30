@@ -8,14 +8,14 @@ last_updated: "2026-07-25"
 
 connector:
   id: iw-spine-network
-  name: IntegrateWise Spine Network
-  display_name: IntegrateWise
+  name: SpineWorkspace Spine Network
+  display_name: SpineWorkspace
   short_name: IW Spine
-  description: "Unified connector to IntegrateWise Spine Network. Access your connected applications, organizational data, and AI-powered insights from ChatGPT, Claude, Cursor, and other tools."
+  description: "Unified connector to SpineWorkspace Spine Network. Access your connected applications, organizational data, and AI-powered insights from ChatGPT, Claude, Cursor, and other tools."
   long_description: |
-    The IntegrateWise Spine Network is your unified data and intelligence layer.
+    The SpineWorkspace Spine Network is your unified data and intelligence layer.
 
-    Connect once to IntegrateWise, then:
+    Connect once to SpineWorkspace, then:
     - Access data from 65+ connected applications (Salesforce, Slack, GitHub, HubSpot, etc.)
     - Query your organizational data with natural language
     - Get AI-powered insights and recommendations via Twin
@@ -27,10 +27,10 @@ connector:
     One connection. All your data.
 
   vendor:
-    name: IntegrateWise
+    name: SpineWorkspace
     website: https://spineworkspace.com
     support_email: support@spineworkspace.com
-    logo: https://api.spineworkspace.com/logos/integratewise.svg
+    logo: https://api.spineworkspace.com/logos/spineworkspace.svg
     company_logo: https://api.spineworkspace.com/company/logo.svg
 
   # ─────────────────────────────────────────────────────────────────────────
@@ -56,11 +56,11 @@ connector:
   connection_flow:
     steps:
       - step: 1
-        action: "Click 'Connect IntegrateWise'"
+        action: "Click 'Connect SpineWorkspace'"
         result: "Opens auth.spineworkspace.com in new window"
 
       - step: 2
-        action: "Sign in with your IntegrateWise credentials (Descope)"
+        action: "Sign in with your SpineWorkspace credentials (Descope)"
         result: "Identity verified, workspace resolved"
 
       - step: 3
@@ -161,8 +161,8 @@ connector:
       status: ready_for_submission
       type: openai_plugin
       manifest_url: https://api.spineworkspace.com/.well-known/openai-plugin.json
-      logo: https://api.spineworkspace.com/logos/integratewise-chatgpt.png
-      description: "ChatGPT plugin for IntegrateWise Spine Network"
+      logo: https://api.spineworkspace.com/logos/spineworkspace-chatgpt.png
+      description: "ChatGPT plugin for SpineWorkspace Spine Network"
       capabilities_subset: [spine, memory, twin, actions, connectors]
       authentication: oauth2
       availability: public
@@ -173,8 +173,8 @@ connector:
       status: ready_for_submission
       type: claude_connector
       manifest_url: https://api.spineworkspace.com/.well-known/claude-manifest.json
-      logo: https://api.spineworkspace.com/logos/integratewise-claude.png
-      description: "Claude connector for IntegrateWise Spine Network"
+      logo: https://api.spineworkspace.com/logos/spineworkspace-claude.png
+      description: "Claude connector for SpineWorkspace Spine Network"
       capabilities_subset: [spine, memory, twin, actions, connectors]
       authentication: oauth2
       availability: public
@@ -185,8 +185,8 @@ connector:
       status: ready_for_submission
       type: notion_integration
       manifest_url: https://api.spineworkspace.com/.well-known/notion-manifest.json
-      logo: https://api.spineworkspace.com/logos/integratewise-notion.png
-      description: "Notion integration for querying IntegrateWise data"
+      logo: https://api.spineworkspace.com/logos/spineworkspace-notion.png
+      description: "Notion integration for querying SpineWorkspace data"
       capabilities_subset: [spine, entity-360, traverse-relationships]
       authentication: oauth2
       availability: public
@@ -198,7 +198,7 @@ connector:
       type: mcp_server
       endpoint: https://mcp.spineworkspace.com/mcp/v1
       manifest_url: https://api.spineworkspace.com/.well-known/mcp-manifest.json
-      logo: https://api.spineworkspace.com/logos/integratewise-mcp.png
+      logo: https://api.spineworkspace.com/logos/spineworkspace-mcp.png
       description: "MCP server for Model Context Protocol compatible tools"
       capabilities_subset: [all]
       authentication: service_token
@@ -207,12 +207,12 @@ connector:
     # JavaScript/TypeScript SDK
     js_sdk:
       platform: npm
-      package_name: "@integratewise/spine-sdk"
+      package_name: "@spineworkspace/spine-sdk"
       status: ready_for_submission
       type: npm_package
-      repository: https://github.com/integratewise/spine-sdk
+      repository: https://github.com/spineworkspace/spine-sdk
       documentation: https://docs.spineworkspace.com/sdk
-      logo: https://api.spineworkspace.com/logos/integratewise-sdk.png
+      logo: https://api.spineworkspace.com/logos/spineworkspace-sdk.png
       description: "Official SDK for Node.js and browser environments"
       capabilities_subset: [all]
       authentication: oauth2, api_key
@@ -221,12 +221,12 @@ connector:
     # Python SDK
     python_sdk:
       platform: pypi
-      package_name: "integratewise-spine"
+      package_name: "spineworkspace-spine"
       status: ready_for_submission
       type: pypi_package
-      repository: https://github.com/integratewise/spine-python
+      repository: https://github.com/spineworkspace/spine-python
       documentation: https://docs.spineworkspace.com/python
-      logo: https://api.spineworkspace.com/logos/integratewise-sdk.png
+      logo: https://api.spineworkspace.com/logos/spineworkspace-sdk.png
       description: "Official SDK for Python"
       capabilities_subset: [all]
       authentication: oauth2, api_key
@@ -238,17 +238,17 @@ connector:
       app_store_id: "6451234567"
       status: ready_for_submission
       type: native_ios_app
-      description: "IntegrateWise for iOS"
+      description: "SpineWorkspace for iOS"
       capabilities_subset: [spine, memory, twin, signals]
       authentication: oauth2
       availability: public
 
     mobile_android:
       platform: android
-      google_play_id: "com.integratewise.app"
+      google_play_id: "com.spineworkspace.app"
       status: ready_for_submission
       type: native_android_app
-      description: "IntegrateWise for Android"
+      description: "SpineWorkspace for Android"
       capabilities_subset: [spine, memory, twin, signals]
       authentication: oauth2
       availability: public
@@ -297,7 +297,7 @@ connector:
     documentation: https://docs.spineworkspace.com
     api_reference: https://docs.spineworkspace.com/api
     quickstart_guide: https://docs.spineworkspace.com/quickstart
-    examples_repository: https://github.com/integratewise/examples
+    examples_repository: https://github.com/spineworkspace/examples
     blog: https://blog.spineworkspace.com
     community_forum: https://community.spineworkspace.com
     support_email: support@spineworkspace.com

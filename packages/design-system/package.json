@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/design-system",
+  "name": "@spineworkspace/design-system",
   "version": "1.0.0",
-  "description": "IntegrateWise design system — UI primitives, shell components, and shared hooks",
+  "description": "SpineWorkspace design system — UI primitives, shell components, and shared hooks",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

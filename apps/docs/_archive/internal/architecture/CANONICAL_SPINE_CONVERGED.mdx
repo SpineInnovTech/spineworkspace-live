@@ -6,7 +6,7 @@
 
 > The configuration/projection doctrine remains useful, but D1 provisioning and
 > deployment claims in this file do not override Neon truth and D1/KV bounds in
-> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2.
+> [`SPINEWORKSPACE_ARCHITECTURE.md`](SPINEWORKSPACE_ARCHITECTURE.md) v2.2.
 
 ---
 
@@ -77,7 +77,7 @@ The persisted graph:
 
 ## The 16 Root Concepts
 
-Every business entity in IntegrateWise maps to one of these canonical types:
+Every business entity in SpineWorkspace maps to one of these canonical types:
 
 | Root Concept   | Prefix  | What it is                          |
 | -------------- | ------- | ----------------------------------- |
@@ -277,7 +277,7 @@ Stored in `spine_operational_definitions`. Adapts fields, relationships, connect
 | Adaptive Bridge          | ✅ Complete | `services/gateway/src/canonical-spine-bridge.ts`              |
 | SQL Schema (core)        | ✅ Complete | `sql-migrations/080_canonical_spine_entities.sql`             |
 | SQL Schema (operational) | ✅ Complete | `sql-migrations/081_operational_definitions.sql`              |
-| D1 Database              | ⏳ Pending  | Create via `wrangler d1 create integratewise-canonical-spine` |
+| D1 Database              | ⏳ Pending  | Create via `wrangler d1 create spineworkspace-canonical-spine` |
 | Pipeline Integration     | ✅ Complete | `services/pipeline/src/index.ts`                              |
 | Projection Engine        | ⏳ Pending  | Assemble role-specific views                                  |
 | Memory → Spine Reads     | ⏳ Pending  | Memory should consume Spine                                   |
@@ -286,7 +286,7 @@ Stored in `spine_operational_definitions`. Adapts fields, relationships, connect
 
 ## Next Steps
 
-1. **Create D1 database**: `wrangler d1 create integratewise-canonical-spine`
+1. **Create D1 database**: `wrangler d1 create spineworkspace-canonical-spine`
 2. **Run migrations**: Apply `080` and `081` SQL files
 3. **Update wrangler.toml**: Add actual D1 database IDs
 4. **Deploy pipeline**: `wrangler deploy` in `services/pipeline/`

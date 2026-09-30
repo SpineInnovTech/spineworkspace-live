@@ -1,14 +1,14 @@
-# IntegrateWise — Figma Design Context
+# SpineWorkspace — Figma Design Context
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-> Everything a designer needs to build the IntegrateWise website and product screens.
+> Everything a designer needs to build the SpineWorkspace website and product screens.
 > This document is the single source of truth for Figma work.
 
 ---
 
-## PART 1: WHAT IS INTEGRATEWISE
+## PART 1: WHAT IS SPINEWORKSPACE
 
 ### One-liner
 
@@ -16,7 +16,7 @@ A Knowledge Workspace over the Spine, powered by AI.
 
 ### What that means in plain English
 
-IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Stripe, Slack, etc.) into one workspace. It normalizes the data into a single source of truth called the Spine, then uses AI to surface insights — but the AI always shows its evidence and never acts without human approval.
+SpineWorkspace connects all the tools a business uses (Salesforce, Zendesk, Stripe, Slack, etc.) into one workspace. It normalizes the data into a single source of truth called the Spine, then uses AI to surface insights — but the AI always shows its evidence and never acts without human approval.
 
 ### Who it's for
 
@@ -203,7 +203,7 @@ Toggle for Monthly / Annual (save 20%). Highlight "Pro" as recommended.
 I built this because I spent 8 years watching
 teams drown in tabs and distrust their AI.
 
-IntegrateWise is what I wished existed.
+SpineWorkspace is what I wished existed.
 Try it. 2 minutes to connect your first tool.
 
 — Nirmal

@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Dynamic Memory Layer
+-- SpineWorkspace Dynamic Memory Layer
 -- Table: memory_recommendations
 -- Layer: L4-L5 (Evolution → Promotion Queue)
 -- =============================================================================

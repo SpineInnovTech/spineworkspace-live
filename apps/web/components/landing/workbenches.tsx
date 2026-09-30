@@ -306,7 +306,7 @@ export function Workbenches() {
           <p className="text-xs font-semibold text-primary uppercase tracking-widest">Workbench</p>
           <h2 className="text-4xl font-bold text-balance">Your work is the source of truth.</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-pretty leading-relaxed">
-            IntegrateWise is not an entity browser or another static dashboard. The centre of the
+            SpineWorkspace is not an entity browser or another static dashboard. The centre of the
             product is your operational work — priorities, tasks, queues, approvals, decisions,
             blockers, commitments, and outcomes.
           </p>

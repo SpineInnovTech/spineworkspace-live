@@ -1,7 +1,7 @@
 /**
  * Platform API — reference operational data.
  *
- * This is IntegrateWise's own live-shaped operating data ("Customer Zero").
+ * This is SpineWorkspace's own live-shaped operating data ("Customer Zero").
  * It is the single source of truth the Platform API surfaces read from, so
  * no view hardcodes business numbers — they project this instead.
  *
@@ -28,8 +28,8 @@ const minutesAgo = (m: number) => new Date(now - m * 60_000).toISOString();
 const hoursAgo = (h: number) => new Date(now - h * 3_600_000).toISOString();
 
 export const organization: Organization = {
-  id: "org_integratewise",
-  name: "IntegrateWise",
+  id: "org_spineworkspace",
+  name: "SpineWorkspace",
   tagline: "Customer Zero — Internal Operations",
   foundedYear: 2023,
   employees: 24,

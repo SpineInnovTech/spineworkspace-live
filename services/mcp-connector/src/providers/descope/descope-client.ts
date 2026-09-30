@@ -1,13 +1,13 @@
 /**
  * Descope MCP Adapter — server-side client boundary.
  *
- * Translates between IntegrateWise authorization references and Descope
+ * Translates between SpineWorkspace authorization references and Descope
  * outbound connection state. Uses environment bindings only; never hardcodes
  * credentials. Descope SDK types stay adapter-local (we call the management
  * HTTP API directly to avoid leaking SDK shapes across the boundary).
  *
- * Canonical law: IntegrateWise stores the reference. Descope owns
- * authorization state. No tokens are materialized into IntegrateWise state.
+ * Canonical law: SpineWorkspace stores the reference. Descope owns
+ * authorization state. No tokens are materialized into SpineWorkspace state.
  */
 
 import type {
@@ -27,7 +27,7 @@ export interface DescopeClientConfig {
 const DESCOPE_API_BASE = "https://api.descope.com";
 
 /**
- * Parse an IntegrateWise authorizationRef into its components.
+ * Parse an SpineWorkspace authorizationRef into its components.
  *
  * Canonical shape: `descope:<provider>:<integration>`
  * Example:          `descope:github:integration`

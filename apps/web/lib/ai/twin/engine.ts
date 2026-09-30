@@ -62,7 +62,7 @@ export interface TwinProposal {
   }>;
   status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
   governance: {
-    policyDecision: import("@integratewise/capability").GovernanceDecisionOutcome;
+    policyDecision: import("@spineworkspace/capability").GovernanceDecisionOutcome;
     policyRefs: string[];
     riskLevel: "low" | "medium" | "high";
     requiredApprovers?: string[];

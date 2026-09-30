@@ -290,7 +290,7 @@ app.get("/tools/local_llm_health", async (c) => {
 
 app.get("/", (c) => {
   return c.json({
-    name: "integratewise-mcp-pool",
+    name: "spineworkspace-mcp-pool",
     version: "1.0.0",
     registered: pool.registry.list().length,
     capabilities: pool.capabilities().length,

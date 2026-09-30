@@ -7,8 +7,8 @@ import {
 } from "./entity360-formation.js";
 import { createEntityContext } from "./entity-context.js";
 
-// @ts-expect-error ActiveContextBundle must not also be an unversioned export of @integratewise/types.
-type PrematureDuplicateActiveContextBundle = import("@integratewise/types").ActiveContextBundle;
+// @ts-expect-error ActiveContextBundle must not also be an unversioned export of @spineworkspace/types.
+type PrematureDuplicateActiveContextBundle = import("@spineworkspace/types").ActiveContextBundle;
 
 const policy = {
   version: "entity360-policy.v1",

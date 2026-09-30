@@ -53,12 +53,12 @@ resolve via wildcard; middleware maps them per `HOST_TO_PROJECTION`.
 
 ### Public product edge
 
-- Apex, `app`, `www`, `preview` → `integratewise.pages.dev` (CF Pages).
-- `auth`, `webhooks` → `integratewise-gateway.connect-a1b.workers.dev`
+- Apex, `app`, `www`, `preview` → `spineworkspace.pages.dev` (CF Pages).
+- `auth`, `webhooks` → `spineworkspace-gateway.connect-a1b.workers.dev`
   (Workers) — One Access entry lives on this domain.
 - `aigateway` → `gateway.ai.cloudflare.com`.
 - `omniroute` → Cloudflare Tunnel `62ea46f6-…`.
-- `ops` → Firebase (`integratewise-ops.web.app`); `stage` → Lovable;
+- `ops` → Firebase (`spineworkspace-ops.web.app`); `stage` → Lovable;
   `iw-twin` → Railway open-webui; `twin`, `junior-twin`, `os`, `platform`,
   `zerocustomer`, `changelog`, `int-docs`, `docs`, `wisecenter`, `figma` →
   Vercel/Mintlify/Figma hosting.

@@ -2,7 +2,7 @@
  * Provider Management MCP — Connection invocation tools.
  *
  * Proxies API calls through an established connection using Descope's
- * credential management. No tokens ever reach IntegrateWise storage;
+ * credential management. No tokens ever reach SpineWorkspace storage;
  * the authorizationRef acts as a handle to Descope's credential vault.
  */
 
@@ -32,7 +32,7 @@ interface InvokeResult {
  *
  * The provider adapter uses the authorizationRef to retrieve credentials
  * from Descope's backend, then makes the API call on behalf of the user.
- * The IntegrateWise frontend never sees the raw access token.
+ * The SpineWorkspace frontend never sees the raw access token.
  */
 export async function handleConnInvoke(
   adapter: ProviderAdapter,

@@ -16,7 +16,7 @@
  *   authenticated— a live probe proved provider auth (get_me / auth_status)
  *   unauthorized — a live probe returned an auth error (e.g. Pipedrive 401)
  *   degraded     — enumerated but calls fail (gmail / google-calendar)
- *   unavailable  — enumeration itself failed (perplexity, integratewise, iw-spine)
+ *   unavailable  — enumeration itself failed (perplexity, spineworkspace, iw-spine)
  *
  * Usage:
  *   SERVICE_SECRET=… node scripts/inventory-devin-host-estate.mjs
@@ -86,12 +86,12 @@ const MCP_SERVERS = [
   ["hugging-face", "huggingface", ["ml.model.discover", "ml.dataset.discover", "ml.paper.read"], discovered],
   ["genspark", "genspark", ["agent.task.execute"], discovered],
   ["infisical", "infisical", ["secrets.read", "secrets.manage"], discovered],
-  ["hermes", "integratewise", ["execution.run", "workflow.execute"], discovered],
-  ["omniroute", "integratewise", ["model.route", "model.infer"], { lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, probe: "omniroute_get_health", probeResult: "api_404_routes", note: "server up; /v1/api/* endpoints 404 — API surface version mismatch" } }],
-  ["iw-mcppool", "integratewise", ["connector.route", "capability.execute", "tool.invoke"], discovered],
-  ["iw-mcppool-http", "integratewise", ["connector.route", "capability.execute", "tool.invoke"], discovered],
-  ["integratewise", "integratewise", ["spine.work.read", "spine.work.manage"], unreachable("list_tools failed")],
-  ["iw-spine", "integratewise", ["spine.entity.read", "spine.entity.manage"], unreachable("list_tools failed")],
+  ["hermes", "spineworkspace", ["execution.run", "workflow.execute"], discovered],
+  ["omniroute", "spineworkspace", ["model.route", "model.infer"], { lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, probe: "omniroute_get_health", probeResult: "api_404_routes", note: "server up; /v1/api/* endpoints 404 — API surface version mismatch" } }],
+  ["iw-mcppool", "spineworkspace", ["connector.route", "capability.execute", "tool.invoke"], discovered],
+  ["iw-mcppool-http", "spineworkspace", ["connector.route", "capability.execute", "tool.invoke"], discovered],
+  ["spineworkspace", "spineworkspace", ["spine.work.read", "spine.work.manage"], unreachable("list_tools failed")],
+  ["iw-spine", "spineworkspace", ["spine.entity.read", "spine.entity.manage"], unreachable("list_tools failed")],
   // cloudflare plane
   ["cloudflare-observability", "cloudflare", ["observability.logs.read", "observability.metrics.read"], discovered],
   ["cloudflare-builds", "cloudflare", ["builds.inspect", "builds.logs.read"], discovered],
@@ -116,7 +116,7 @@ const MCP_SERVERS = [
   ["deepwiki", "deepwiki", ["repo.docs.read", "repo.docs.ask"], discovered],
   ["openaiDeveloperDocs", "openai", ["docs.read"], discovered],
   ["SuperhumanDocs", "superhuman", ["docs.read"], discovered],
-  ["integratewise-docs", "integratewise", ["docs.read"], discovered],
+  ["spineworkspace-docs", "spineworkspace", ["docs.read"], discovered],
   ["perplexity", "perplexity", ["research.search", "research.query", "research.report"], unreachable("list_tools failed")],
   ["Perplexity", "perplexity", ["research.search", "research.query"], discovered],
   ["perplexity-ask", "perplexity", ["research.query"], discovered],
@@ -126,7 +126,7 @@ const MCP_SERVERS = [
   ["time", "time", ["time.read", "time.convert"], discovered],
   ["memory", "memory", ["memory.entity.read", "memory.entity.write", "memory.graph.query"], discovered],
   ["filesystem", "filesystem", ["file.read", "file.write"], discovered],
-  ["filesystem-integratewise", "filesystem", ["file.read", "file.write"], discovered],
+  ["filesystem-spineworkspace", "filesystem", ["file.read", "file.write"], discovered],
   ["filesystem-docs", "filesystem", ["file.read", "file.write"], discovered],
   ["filesystem-workspace", "filesystem", ["file.read", "file.write"], discovered],
 ];
@@ -138,9 +138,9 @@ const AGENTS = [
   ["data-analyst", ["agent.execute", "analytics.read", "kpi.analyze"]],
   ["devops-engineer", ["agent.execute", "infra.manage", "ci.manage"]],
   ["documentation-writer", ["agent.execute", "docs.write"]],
-  ["integratewise-human-ai-twin", ["agent.execute", "twin.interact"]],
-  ["integratewise-twin-orchestrator", ["agent.execute", "twin.orchestrate"]],
-  ["integratewise-twin-workbench", ["agent.execute", "twin.workbench"]],
+  ["spineworkspace-human-ai-twin", ["agent.execute", "twin.interact"]],
+  ["spineworkspace-twin-orchestrator", ["agent.execute", "twin.orchestrate"]],
+  ["spineworkspace-twin-workbench", ["agent.execute", "twin.workbench"]],
   ["integration-architect", ["agent.execute", "integration.design"]],
   ["spine-developer", ["agent.execute", "spine.schema.manage"]],
   ["subagent_explore", ["agent.execute", "repo.read"]],
@@ -153,7 +153,7 @@ const AGENTS = [
 }));
 
 const HOST_SURFACES = [
-  { assetId: "model:omniroute", assetKind: "model", provider: "integratewise", transport: "local", capabilityClasses: ["model.infer", "model.route"], lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, surface: "omniroute dv/* iw-*", probe: "omniroute_get_health", probeResult: "api_404_routes" } },
+  { assetId: "model:omniroute", assetKind: "model", provider: "spineworkspace", transport: "local", capabilityClasses: ["model.infer", "model.route"], lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, surface: "omniroute dv/* iw-*", probe: "omniroute_get_health", probeResult: "api_404_routes" } },
   { assetId: "model:devin-embedded", assetKind: "model", provider: "devin", transport: "local", capabilityClasses: ["model.infer"], ...listed(undefined, { surface: "host runtime model" }) },
   { assetId: "skills:repo", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: ".agents/skills, .devin/skills" }) },
   { assetId: "skills:global", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: "~/.claude, ~/.cursor, ~/.agents skills" }) },
@@ -161,7 +161,7 @@ const HOST_SURFACES = [
   // Devin-native primitives (via the devin MCP server's manage tools) —
   // epoch 2: verified live against org-ea954b43a41346f881b94bf64e828923
   // via DEVIN_SERVICE_USER_KEY + X-Org-Id.
-  { assetId: "primitive:automations", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.manage", "automation.trigger"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_automation_manage", instances: 6, ids: ["auto-54edba4470324ec9a678b14d2ac6709f", "auto-f07722d371d44d9aa43015159ecba1bd", "auto-4fd7c1439de34588bd2b30cbe79a0340", "auto-263dd078eeab416e93fe000c0641643f", "auto-3b88193f9b6e4c07a82948a3c2a7e682", "auto-b457b04afe874b278e413ee22cc69f68"], names: ["Weekly Changelog", "Dependency Vulnerability Scanner", "Code Pattern Enforcer", "Weekly Status Digest", "Cloudflare Security Audit", "Changelog maintenance (integratewise-live)"] } },
+  { assetId: "primitive:automations", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.manage", "automation.trigger"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_automation_manage", instances: 6, ids: ["auto-54edba4470324ec9a678b14d2ac6709f", "auto-f07722d371d44d9aa43015159ecba1bd", "auto-4fd7c1439de34588bd2b30cbe79a0340", "auto-263dd078eeab416e93fe000c0641643f", "auto-3b88193f9b6e4c07a82948a3c2a7e682", "auto-b457b04afe874b278e413ee22cc69f68"], names: ["Weekly Changelog", "Dependency Vulnerability Scanner", "Code Pattern Enforcer", "Weekly Status Digest", "Cloudflare Security Audit", "Changelog maintenance (spineworkspace-live)"] } },
   { assetId: "primitive:schedules", assetKind: "schedule", provider: "devin", transport: "mcp", capabilityClasses: ["schedule.manage", "session.schedule"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_schedule_manage", instances: 0, note: "empty — no scheduled sessions" } },
   { assetId: "primitive:sessions", assetKind: "task", provider: "devin", transport: "mcp", capabilityClasses: ["session.create", "session.interact", "session.search"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_session_search", instances: 104 } },
   { assetId: "primitive:playbooks", assetKind: "workflow", provider: "devin", transport: "mcp", capabilityClasses: ["playbook.manage"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_playbook_manage", instances: 0 } },
@@ -182,7 +182,7 @@ const HOST_SURFACES = [
   { assetId: "automation:auto-4fd7c1439de34588bd2b30cbe79a0340", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Code Pattern Enforcer", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
   { assetId: "automation:auto-263dd078eeab416e93fe000c0641643f", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.message"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Weekly Status Digest", trigger: "schedule:recurring", action: "message_session", orgScope: true, enabled: true } },
   { assetId: "automation:auto-3b88193f9b6e4c07a82948a3c2a7e682", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Cloudflare Security Audit", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
-  { assetId: "automation:auto-b457b04afe874b278e413ee22cc69f68", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Changelog maintenance (integratewise-live)", trigger: "github:pull_request", action: "start_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-b457b04afe874b278e413ee22cc69f68", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Changelog maintenance (spineworkspace-live)", trigger: "github:pull_request", action: "start_session", orgScope: true, enabled: true } },
 ];
 
 const ASSETS = [

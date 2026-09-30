@@ -6,7 +6,7 @@ import {
   type ProjectionManifestSource,
   type ProjectionProfileAuthority,
   type ProjectionSourceManifest,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 import type { ProjectionRequest } from "../types";
 import { ProjectionProfileResolver } from "./projection-profile-resolver";
 

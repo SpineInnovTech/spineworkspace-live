@@ -10,7 +10,7 @@ REGION="${AWS_REGION:-ap-southeast-2}"
 
 if [ -z "$INSTANCE_ID" ]; then
   echo "Usage: $0 <instance-id>"
-  echo "Find it with: aws ec2 describe-instances --filters Name=tag:Name,Values=integratewise-live-dev-devbox-01 --query 'Reservations[].Instances[].InstanceId' --output text"
+  echo "Find it with: aws ec2 describe-instances --filters Name=tag:Name,Values=spineworkspace-live-dev-devbox-01 --query 'Reservations[].Instances[].InstanceId' --output text"
   exit 1
 fi
 

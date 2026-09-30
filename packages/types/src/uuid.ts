@@ -1,11 +1,11 @@
 /**
- * IntegrateWise - UUID Type System
+ * SpineWorkspace - UUID Type System
  *
  * This module provides branded UUID types for compile-time type safety.
  * All entity IDs in the system should use these branded types to ensure
  * type-safe ID handling across services, APIs, and UI components.
  *
- * @module @integratewise/types/uuid
+ * @module @spineworkspace/types/uuid
  */
 
 // ============================================

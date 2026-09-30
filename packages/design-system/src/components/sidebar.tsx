@@ -40,7 +40,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useState } from "react";
-import { IntegrateWiseLogo } from "./integratewise-logo";
+import { SpineWorkspaceLogo } from "./spineworkspace-logo";
 
 interface SidebarProps {
   onSearchClick: () => void;
@@ -122,10 +122,10 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
       <div className="p-5 pb-6">
         <Link href="/" className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-lg bg-sidebar-primary flex items-center justify-center">
-            <IntegrateWiseLogo className="h-6 w-6 text-sidebar-primary-foreground" />
+            <SpineWorkspaceLogo className="h-6 w-6 text-sidebar-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-base font-semibold text-sidebar-foreground">IntegrateWise OS</h1>
+            <h1 className="text-base font-semibold text-sidebar-foreground">SpineWorkspace OS</h1>
           </div>
         </Link>
       </div>
@@ -341,7 +341,7 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
           </div>
           <div>
             <p className="text-sm font-medium text-sidebar-foreground">Demo User</p>
-            <p className="text-xs text-sidebar-foreground/60">demo@integratewise.online</p>
+            <p className="text-xs text-sidebar-foreground/60">demo@spineworkspace.online</p>
           </div>
         </Link>
       </div>

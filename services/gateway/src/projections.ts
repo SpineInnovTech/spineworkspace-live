@@ -10,14 +10,14 @@ import {
   ProjectionCompositionError,
   ProjectionEngine,
   type ProjectionRequest,
-} from "@integratewise/projection-engine";
+} from "@spineworkspace/projection-engine";
 import type {
   ProjectionContextLimits,
   ProjectionManifestSource,
   ProjectionProfileFieldPolicy,
   ProjectionSourceManifest,
-} from "@integratewise/workbench-config";
-import { MAX_PROJECTION_CONTEXT_LIMITS } from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
+import { MAX_PROJECTION_CONTEXT_LIMITS } from "@spineworkspace/workbench-config";
 
 import {
   HOST_TO_PROJECTION,

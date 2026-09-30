@@ -32,7 +32,7 @@ The good news: most go through **two client chokepoints**, so this is far less t
 1. **`createDbClient/createAdminClient(...).from(table).select/insert/update`** — relational reads/writes → **D1** (`env.SPINE_CACHE_DB` or service D1 binding).
 2. **Direct REST `fetch(${SUPABASE_URL}/rest/v1/...)`** (e.g. `services/think/src/tenant-config.ts`) → **D1 query** against `tenant_spine_config` (already partly on D1 — see migration 033).
 3. **`.rpc("exec_sql", ...)`** (raw SQL helper, already `@deprecated`) → **D1 prepared statements** (parameterized). Remove the RPC path.
-4. **pgvector similarity** (memory/knowledge search) → **Vectorize** or **AI Search** (`integratewise-knowledge`).
+4. **pgvector similarity** (memory/knowledge search) → **Vectorize** or **AI Search** (`spineworkspace-knowledge`).
 5. **Browser auth** (`packages/supabase` client) → **already replaced** by CF Gateway credential auth (DECISION 20). Just remove dead imports.
 
 ---
@@ -54,7 +54,7 @@ Gateway/workspace already read D1-direct. Confirm no Supabase fallback remains.
 
 ### Phase 2 — Memory & knowledge (pgvector → Vectorize/AI Search)
 
-- [ ] `services/knowledge/src/{index,iq-hub,memory-consolidator}.ts`, `search/service.ts`, `embedding/storage.ts` — move pgvector → AI Search (`integratewise-knowledge`) / Vectorize.
+- [ ] `services/knowledge/src/{index,iq-hub,memory-consolidator}.ts`, `search/service.ts`, `embedding/storage.ts` — move pgvector → AI Search (`spineworkspace-knowledge`) / Vectorize.
 - [ ] `services/intelligence/src/memory/morning-context-builder.ts` — read memory from D1/KV/AI Search.
 - [ ] `services/continuity/src/{index,supabase}.ts` — conversational/org/personal memory → D1 + DO SQLite.
 

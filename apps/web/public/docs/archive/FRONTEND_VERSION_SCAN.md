@@ -1,4 +1,4 @@
-# IntegrateWise Frontend — Final Version Scan
+# SpineWorkspace Frontend — Final Version Scan
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-IntegrateWise is a **fully-implemented, enterprise-grade React/Next.js SPA** with:
+SpineWorkspace is a **fully-implemented, enterprise-grade React/Next.js SPA** with:
 
 - ✅ **98 app routes** across 5 domain lenses (Personal, Business, CS, Auth, App)
 - ✅ **67 API endpoints** (workflows, webhooks, cron, billing, loaders)
@@ -587,7 +587,7 @@ Full stack with 7 layers (+ Operations, Execution, Governance workbenches visibl
 
 ## Conclusion
 
-**IntegrateWise Frontend (v1.0.0) is a complete, production-ready, enterprise-grade SPA with:**
+**SpineWorkspace Frontend (v1.0.0) is a complete, production-ready, enterprise-grade SPA with:**
 
 - 98 app routes across 5 domain lenses
 - 67 API endpoints (workflows, webhooks, cron, billing, loaders)

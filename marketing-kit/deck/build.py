@@ -1,7 +1,7 @@
 """SpineWorkspace pitch deck — 10 slides, dark enterprise theme.
 
 Built on the repo's design-system v1 foundation tokens and the canonical
-product language in docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md.
+product language in docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md.
 
 Usage: python3 marketing-kit/deck/build.py
 """
@@ -127,7 +127,7 @@ def eyebrow(s, label, x=0.55, y=0.42):
 
 
 def chrome(s, idx, total=10):
-    text(s, 0.55, 7.06, 6, 0.3, [("SPINEWORKSPACE  ·  BY INTEGRATEWISE", {"caps_spc": 250})],
+    text(s, 0.55, 7.06, 6, 0.3, [("SPINEWORKSPACE  ·  BY SPINEWORKSPACE", {"caps_spc": 250})],
          size=10, color=FAINT)
     text(s, 12.35, 7.06, 0.45, 0.3, f"{idx:02d}", size=10, color=FAINT, align=PP_ALIGN.RIGHT)
 
@@ -143,7 +143,7 @@ glow.fill.transparency = 0.93
 
 s.shapes.add_picture(os.path.join(HERE, "assets", "logomark.png"), Inches(0.55), Inches(0.5), Inches(0.62), Inches(0.62))
 text(s, 1.32, 0.62, 4, 0.4, "SpineWorkspace", size=16, color=HI, bold=True)
-text(s, 9.6, 0.68, 3.18, 0.3, [("BY INTEGRATEWISE", {"caps_spc": 280})], size=10.5, color=FAINT, align=PP_ALIGN.RIGHT)
+text(s, 9.6, 0.68, 3.18, 0.3, [("BY SPINEWORKSPACE", {"caps_spc": 280})], size=10.5, color=FAINT, align=PP_ALIGN.RIGHT)
 
 eyebrow(s, "The Self-Organizing Workspace", y=1.72)
 text(s, 0.52, 2.18, 10.5, 3.2, [
@@ -427,10 +427,10 @@ text(s, 0.55, 6.45, 11.5, 0.4, [("“The projection changes. The business realit
 chrome(s, 8)
 notes(s, "Collapsing the five views breaks all five. Pipeline detail in the user view leaks infrastructure into daily work; user framing in the platform view hides operational reality.")
 
-# ── 9 · IntegrateWise substrate ──────────────────────────────────────────────
+# ── 9 · SpineWorkspace substrate ──────────────────────────────────────────────
 s = slide_new()
 eyebrow(s, "The Infrastructure Underneath")
-text(s, 0.55, 1.02, 12.2, 0.7, [("IntegrateWise runs the substrate. ", {}), ("SpineWorkspace runs the work.", {"color": PRI_HV})],
+text(s, 0.55, 1.02, 12.2, 0.7, [("SpineWorkspace runs the substrate. ", {}), ("SpineWorkspace runs the work.", {"color": PRI_HV})],
      size=28, bold=True, color=HI)
 
 flow = ["IW ONE AUTH", "CONNECTIVITY", "DISCOVERY", "ACTIVATION", "INGESTION", "BUSINESS CONTEXT SPINE",
@@ -449,14 +449,14 @@ for i, lbl in enumerate(flow):
         text(s, x + fw - 0.02, y + 0.18, fgap + 0.06, 0.4, "→", size=12, color=FAINT, align=PP_ALIGN.CENTER)
 
 text(s, 0.55, 4.85, 12.2, 0.75, [
-    ("IntegrateWise provides the infrastructure substrate — identity, connectivity, the Spine, capabilities, governance, execution and continuity.  ", {"color": MUTED}),
+    ("SpineWorkspace provides the infrastructure substrate — identity, connectivity, the Spine, capabilities, governance, execution and continuity.  ", {"color": MUTED}),
     ("SpineWorkspace is the business work environment on top.", {"color": HI, "bold": True}),
 ], size=13.5, line=1.4)
 text(s, 0.55, 5.85, 12.2, 0.6,
      "The architecture is complex so the experience does not have to be. OODA, projections, model routing and reconciliation are internal — users see relevant work, assembled context, and verified outcomes.",
      size=12, color=MUTED, line=1.35)
 chrome(s, 9)
-notes(s, "Position the two brands precisely: IntegrateWise is the company and the platform substrate; SpineWorkspace is the product the customer buys and logs into.")
+notes(s, "Position the two brands precisely: SpineWorkspace is the company and the platform substrate; SpineWorkspace is the product the customer buys and logs into.")
 
 # ── 10 · Closing ─────────────────────────────────────────────────────────────
 s = slide_new()

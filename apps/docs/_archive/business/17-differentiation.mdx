@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-The defensible differences — what only IntegrateWise can claim, why competitors structurally can't follow, and how each difference converts to a sales argument. This is the moat register; [09 Battle Cards](../02-category-market/09-competitive-battle-cards.md) applies it per competitor.
+The defensible differences — what only SpineWorkspace can claim, why competitors structurally can't follow, and how each difference converts to a sales argument. This is the moat register; [09 Battle Cards](../02-category-market/09-competitive-battle-cards.md) applies it per competitor.
 
 **Target audience:** Sales, marketing, founders, investors.
 
@@ -30,7 +30,7 @@ The defensible differences — what only IntegrateWise can claim, why competitor
 
 **Why others can't follow:** Auto-memory is their engagement engine; gating it degrades their core metric. For us, gating _is_ the product philosophy.
 
-**Sales argument:** "ChatGPT remembers what it wants. IntegrateWise remembers what you approve."
+**Sales argument:** "ChatGPT remembers what it wants. SpineWorkspace remembers what you approve."
 
 ### Moat 3 — The Adaptive Spine: Truth Outside the Apps (the data moat)
 

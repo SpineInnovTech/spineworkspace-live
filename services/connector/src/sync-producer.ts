@@ -12,10 +12,10 @@ import type {
   SyncMetadata,
   SchemaContext,
   FieldScope,
-} from "@integratewise/types";
-import { ACCELERATOR_SYNC_REGISTRY } from "@integratewise/accelerators";
+} from "@spineworkspace/types";
+import { ACCELERATOR_SYNC_REGISTRY } from "@spineworkspace/accelerators";
 import { SyncEntitlementGate } from "./entitlement-gate";
-import { generateCorrelationId, generateMessageId, logWithContext } from "@integratewise/lib";
+import { generateCorrelationId, generateMessageId, logWithContext } from "@spineworkspace/lib";
 
 export interface QueueProducerConfig {
   idempotencyTtlSeconds: number;
@@ -178,8 +178,8 @@ export class SyncQueueProducer {
    * Build schema context from accelerator scope
    */
   private buildSchemaContext(
-    scope: import("@integratewise/types").AcceleratorSyncScope,
-    entitlements: import("@integratewise/types").SyncEntitlements
+    scope: import("@spineworkspace/types").AcceleratorSyncScope,
+    entitlements: import("@spineworkspace/types").SyncEntitlements
   ): SchemaContext {
     // Filter entity types by entitlements
     const allowedEntityTypes = [...scope.primaryEntities, ...scope.secondaryEntities].filter(

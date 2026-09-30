@@ -1,4 +1,4 @@
-# IntegrateWise — Pitch Deck Contents
+# SpineWorkspace — Pitch Deck Contents
 
 > 15 slides. Feature language. For investors, enterprise buyers, and strategic partners.
 > Only the Platform slide (Slide 12) uses technical language.
@@ -10,7 +10,7 @@
 **Your tools don't talk to each other. Your AI doesn't know context.**
 **You are the bridge. The Human API.**
 
-IntegrateWise — A Knowledge Workspace over the Spine, powered by AI.
+SpineWorkspace — A Knowledge Workspace over the Spine, powered by AI.
 
 ---
 
@@ -106,14 +106,14 @@ The AI reads three layers — not just your CRM data:
 
 The $67 billion hallucination problem — and our answer:
 
-| Other AI                                | IntegrateWise                                                                 |
+| Other AI                                | SpineWorkspace                                                                 |
 | --------------------------------------- | ----------------------------------------------------------------------------- |
 | Auto-writes memory (guesses and infers) | AI proposes → you review → you approve → only then it enters knowledge memory |
 | Works on raw data only                  | Thinks in full context — data + conversations + accumulated knowledge         |
 | Answers only when asked                 | Watches continuously, surfaces what matters before you ask                    |
 | Lose memory if you switch AI            | Any AI reads from the same verified knowledge — switch anytime                |
 
-"Every AI remembers. Only IntegrateWise remembers in context."
+"Every AI remembers. Only SpineWorkspace remembers in context."
 
 ---
 
@@ -210,7 +210,7 @@ Annual: 20% off (2 months free)
 - Multi-market pricing from ₹999 to $999/mo
 - 6 services deployed globally
 
-**"Every AI remembers. Only IntegrateWise remembers the truth."**
+**"Every AI remembers. Only SpineWorkspace remembers the truth."**
 
 Book a Demo → spineworkspace.com
 

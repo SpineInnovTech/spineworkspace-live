@@ -1,17 +1,17 @@
 # Architecture Overview
 
-This page gives developers and partners a compact but practical view of IntegrateWise platform architecture. It is not a marketing summary. It is oriented around integration points, ownership boundaries, runtime behavior, and operational expectations.
+This page gives developers and partners a compact but practical view of SpineWorkspace platform architecture. It is not a marketing summary. It is oriented around integration points, ownership boundaries, runtime behavior, and operational expectations.
 
 For the complete canonical platform specification, see:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
 - `docs/architecture/WORKBENCH_DOCTRINE.md`
 - `docs/architecture/SPINE_MODEL.md`
 
 ## High-level architecture
 
-IntegrateWise has three major responsibilities:
+SpineWorkspace has three major responsibilities:
 
 - Assemble permitted operational context across connected systems.
 - Provide a governed execution and continuity loop.
@@ -76,7 +76,7 @@ Execution follows a governed contract chain:
 - Sync reconciles provider state.
 - Outcome and promotion evaluate whether resulting state becomes canonical.
 
-For external customers, the handoff layer replaces native execution. Execution happens in the customer environment, and outcomes are ingested back into IntegrateWise.
+For external customers, the handoff layer replaces native execution. Execution happens in the customer environment, and outcomes are ingested back into SpineWorkspace.
 
 ## Security and tenant boundaries
 

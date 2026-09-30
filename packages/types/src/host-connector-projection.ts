@@ -7,7 +7,7 @@
  *
  * The model: a host (ChatGPT, Claude, Perplexity, Cursor, Devin, …) or a
  * managed provider layer (Pipedream/Composio/Zapier) OWNS the connection.
- * IntegrateWise never receives credentials — reports carry identity, status,
+ * SpineWorkspace never receives credentials — reports carry identity, status,
  * and scope metadata only, projected into `tenant_integrations` with a
  * `managed:` sentinel connection ref so every authorized host discovers the
  * same tenant-global connector surface.

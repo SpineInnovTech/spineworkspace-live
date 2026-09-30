@@ -1,8 +1,8 @@
-# Claude Code Prompt: Fix IntegrateWise Vercel Build + Numerology Service
+# Claude Code Prompt: Fix SpineWorkspace Vercel Build + Numerology Service
 
 ## Context
 
-IntegrateWise is an AI-powered workspace platform. The Vercel build is failing due to pnpm workspace protocol incompatibility.
+SpineWorkspace is an AI-powered workspace platform. The Vercel build is failing due to pnpm workspace protocol incompatibility.
 
 ## Brand Identity
 
@@ -43,7 +43,7 @@ IntegrateWise is an AI-powered workspace platform. The Vercel build is failing d
 
 ### Problem
 
-Branch `claude/implement-integratewise-system-SQDMY` failing with:
+Branch `claude/implement-spineworkspace-system-SQDMY` failing with:
 
 ```
 npm error Unsupported URL Type "workspace:": workspace:*
@@ -54,7 +54,7 @@ Vercel detects pnpm-lock.yaml but runs `npm install` in subdirectory instead of 
 ### Repository Structure
 
 ```
-integratewise-ai-workspace/
+spineworkspace-ai-workspace/
 ├── apps/
 │   └── integrationwise-os/     # Next.js 14 app
 │       └── package.json        # Has workspace:* dependencies
@@ -113,7 +113,7 @@ integratewise-ai-workspace/
 
 ```json
 {
-  "name": "integratewise-ai-workspace",
+  "name": "spineworkspace-ai-workspace",
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "engines": {
@@ -140,12 +140,12 @@ integratewise-ai-workspace/
 
 ### Context
 
-IntegrateWise shows personalized insights IMMEDIATELY after user enters name (Step 2 of onboarding). This creates the "wow" moment before asking for email.
+SpineWorkspace shows personalized insights IMMEDIATELY after user enters name (Step 2 of onboarding). This creates the "wow" moment before asking for email.
 
 ### File Location
 
 ```
-apps/integrationwise-os/lib/integratewise/
+apps/integrationwise-os/lib/spineworkspace/
 ├── numerology/                 ❌ CREATE THIS
 │   ├── numerology-service.ts
 │   └── index.ts
@@ -155,7 +155,7 @@ apps/integrationwise-os/lib/integratewise/
 
 ```typescript
 /**
- * IntegrateWise Numerology Service
+ * SpineWorkspace Numerology Service
  * Pythagorean calculation for personality insights
  * Used in onboarding Step 2: Persona Reveal
  */
@@ -382,7 +382,7 @@ export * from "./numerology-service";
 
 ### File 3: Update main index.ts
 
-Add to `apps/integrationwise-os/lib/integratewise/index.ts`:
+Add to `apps/integrationwise-os/lib/spineworkspace/index.ts`:
 
 ```typescript
 // ... existing exports ...
@@ -400,7 +400,7 @@ pnpm turbo build --filter=integrationwise-os
 
 # Test numerology service
 node -e "
-const { NumerologyService } = require('./apps/integrationwise-os/lib/integratewise/numerology/numerology-service');
+const { NumerologyService } = require('./apps/integrationwise-os/lib/spineworkspace/numerology/numerology-service');
 const svc = new NumerologyService();
 console.log(svc.analyze('Nirmal'));
 "

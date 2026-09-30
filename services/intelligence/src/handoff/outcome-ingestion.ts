@@ -11,8 +11,8 @@
 
 import { z } from "zod";
 import { transitionTo, type ContinuityRunAdvanceContext } from "./state-machine";
-import type { HandoffState } from "@integratewise/types";
-import { verifyOutcome } from "@integratewise/capability";
+import type { HandoffState } from "@spineworkspace/types";
+import { verifyOutcome } from "@spineworkspace/capability";
 
 export const OutcomeEventSchema = z.object({
   handoff_id: z.string().uuid(),

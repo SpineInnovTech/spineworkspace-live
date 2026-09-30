@@ -11,7 +11,7 @@ For canonical state, also review:
 
 ## Current cloud-native runtime
 
-IntegrateWise is 100% Cloudflare product plane for production runtime.
+SpineWorkspace is 100% Cloudflare product plane for production runtime.
 
 Primary bindings:
 
@@ -52,7 +52,7 @@ These rules are hard:
 
 ## Developer-facing boundaries
 
-When building against IntegrateWise:
+When building against SpineWorkspace:
 
 - Use the gateway routes in `docs/internal/operations/API_REFERENCE.md` as the stable integration surface.
 - Do not assume direct database access from custom code.
@@ -74,7 +74,7 @@ Expect:
 
 ## Deployment orientation
 
-IntegrateWise isolates compute capabilities from deployment environments. Core engines are packaged as immutable runtime units. Deployment manifests determine whether capabilities live in a unified container profile or mapped isolated instances.
+SpineWorkspace isolates compute capabilities from deployment environments. Core engines are packaged as immutable runtime units. Deployment manifests determine whether capabilities live in a unified container profile or mapped isolated instances.
 
 Edge routing handles light read tasks and context projection updates. State isolation is enforced by tenant keys.
 

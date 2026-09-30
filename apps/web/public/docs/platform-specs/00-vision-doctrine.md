@@ -8,7 +8,7 @@
 
 00 — Vision & Doctrine
 0.1 Mission
-IntegrateWise is the persona-shaped operating system that sits between third-party AI assistants (ChatGPT, Claude, Perplexity, future agents) and the human systems of record (CRM, ERP, ITSM, support, finance). It converts distribution traffic into tenant truth, then operates a Twin on that truth.
+SpineWorkspace is the persona-shaped operating system that sits between third-party AI assistants (ChatGPT, Claude, Perplexity, future agents) and the human systems of record (CRM, ERP, ITSM, support, finance). It converts distribution traffic into tenant truth, then operates a Twin on that truth.
 
 0.2 Doctrines
 Distribution is ingress — every AI assistant marketplace is a tenant-acquisition channel.

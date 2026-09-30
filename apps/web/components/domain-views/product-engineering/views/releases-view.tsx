@@ -400,7 +400,7 @@ export function ReleaseControlView() {
               {[
                 {
                   name: "Production",
-                  url: "https://os.integratewise.online",
+                  url: "https://os.spineworkspace.online",
                   status: "live",
                   version: "v2.4.1",
                   lastDeploy: "2 hours ago",
@@ -408,7 +408,7 @@ export function ReleaseControlView() {
                 },
                 {
                   name: "Staging",
-                  url: "https://staging.integratewise.online",
+                  url: "https://staging.spineworkspace.online",
                   status: "live",
                   version: "v2.3.9",
                   lastDeploy: "5 hours ago",
@@ -416,7 +416,7 @@ export function ReleaseControlView() {
                 },
                 {
                   name: "Development",
-                  url: "https://dev.integratewise.online",
+                  url: "https://dev.spineworkspace.online",
                   status: "live",
                   version: "v2.4.2-dev",
                   lastDeploy: "1 hour ago",

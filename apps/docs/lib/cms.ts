@@ -91,12 +91,12 @@ export const cms = {
   async getBlogPosts(): Promise<BlogPost[]> {
     return [
       {
-        slug: "introducing-integratewise-spine",
-        title: "Introducing the IntegrateWise Adaptive Spine",
+        slug: "introducing-spineworkspace-spine",
+        title: "Introducing the SpineWorkspace Adaptive Spine",
         summary: "How adaptive context projections solve enterprise AI data fragmentation.",
         content: "Enterprise AI needs structured operational context...",
         publishedAt: "2026-08-01",
-        author: { name: "IntegrateWise Team" },
+        author: { name: "SpineWorkspace Team" },
         tags: ["Architecture", "AI", "Spine"],
       },
     ];

@@ -1,4 +1,4 @@
-import type { HandoffPackage } from "@integratewise/types";
+import type { HandoffPackage } from "@spineworkspace/types";
 import type { HandoffAdapter, DispatchResult } from "./types.js";
 
 /**

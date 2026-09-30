@@ -17,7 +17,7 @@ Every objection traces back to one of the four daily frustrations the customer a
 | Hallucination | “It says things confidently — and they’re wrong.” | No grounding in verified truth    |
 | Human API     | “I’m the one copy-pasting between tools.”         | The user is the integration layer |
 
-When in doubt, name the enemy back to them and show how IntegrateWise resolves it using the brand doctrine.
+When in doubt, name the enemy back to them and show how SpineWorkspace resolves it using the brand doctrine.
 
 ---
 
@@ -25,13 +25,13 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 ### 1. “We already use a CS platform.”
 
-**Reframe:** That is your system of record. IntegrateWise is your layer across every system.
+**Reframe:** That is your system of record. SpineWorkspace is your layer across every system.
 
 **Response:**
 
-> “That tool captures what happens inside it. IntegrateWise captures what happens across all of them. It can feed better data into that platform — and surface signals the platform cannot see because they live in support, finance, and conversation.”
+> “That tool captures what happens inside it. SpineWorkspace captures what happens across all of them. It can feed better data into that platform — and surface signals the platform cannot see because they live in support, finance, and conversation.”
 
-**Proof anchor:** IntegrateWise does not replace tools. It preserves context across tools.
+**Proof anchor:** SpineWorkspace does not replace tools. It preserves context across tools.
 
 ---
 
@@ -41,7 +41,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “Messy data is exactly why you need IntegrateWise. We normalize, deduplicate, and resolve entities across systems. Your data enters as it is. The Spine assembles it into one operational view.”
+> “Messy data is exactly why you need SpineWorkspace. We normalize, deduplicate, and resolve entities across systems. Your data enters as it is. The Spine assembles it into one operational view.”
 
 **Proof anchor:** Identity resolution is a first-class workload. Incomplete normalization is a project killer, not a prospect killer.
 
@@ -53,7 +53,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “IntegrateWise never gives the AI a direct execute button. The Twin proposes. The user approves. Nothing changes a record, sends a message, or executes without explicit approval. Even high-confidence actions carry an audit trail.”
+> “SpineWorkspace never gives the AI a direct execute button. The Twin proposes. The user approves. Nothing changes a record, sends a message, or executes without explicit approval. Even high-confidence actions carry an audit trail.”
 
 **Proof anchor:** Approval in between.
 
@@ -61,11 +61,11 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 ### 4. “It’s just another dashboard.”
 
-**Reframe:** Dashboards show what already happened. IntegrateWise prepares what happens next.
+**Reframe:** Dashboards show what already happened. SpineWorkspace prepares what happens next.
 
 **Response:**
 
-> “Internal dashboards show yesterday. IntegrateWise surfaces signals with evidence, prepares grounded drafts, and proposes next steps using the Twin. Dashboards are passive. IntegrateWise is operational.”
+> “Internal dashboards show yesterday. SpineWorkspace surfaces signals with evidence, prepares grounded drafts, and proposes next steps using the Twin. Dashboards are passive. SpineWorkspace is operational.”
 
 **Proof anchor:** The Twin prepares before the user asks. Signals arrive before the score moves.
 
@@ -77,7 +77,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “The average knowledge worker spends 2–4 hours a day gathering context across tools. At team size X, that is $[calc]/year in wasted time. IntegrateWise replaces that ritual with one surface. Most customers see time reclaimed on day one.”
+> “The average knowledge worker spends 2–4 hours a day gathering context across tools. At team size X, that is $[calc]/year in wasted time. SpineWorkspace replaces that ritual with one surface. Most customers see time reclaimed on day one.”
 
 **Proof anchor:** Measurable time saved is the first-month payback argument.
 
@@ -101,9 +101,9 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “ChatGPT starts blank every conversation. Copilot lives inside one tool. IntegrateWise remembers what the user approved, reasons across connected systems, and proposes actions with evidence. The difference is continuity plus governance.”
+> “ChatGPT starts blank every conversation. Copilot lives inside one tool. SpineWorkspace remembers what the user approved, reasons across connected systems, and proposes actions with evidence. The difference is continuity plus governance.”
 
-**Proof anchor:** Every AI remembers. Only IntegrateWise remembers the truth.
+**Proof anchor:** Every AI remembers. Only SpineWorkspace remembers the truth.
 
 ---
 
@@ -125,9 +125,9 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “No. IntegrateWise preserves your tool choices. It connects them through the Spine so you do not have to be the integration layer. Your CRM stays, your chat stays, your finance tool stays. They share the same truth.”
+> “No. SpineWorkspace preserves your tool choices. It connects them through the Spine so you do not have to be the integration layer. Your CRM stays, your chat stays, your finance tool stays. They share the same truth.”
 
-**Proof anchor:** IntegrateWise is not a replacement product. It is the governed middle layer beneath all of them.
+**Proof anchor:** SpineWorkspace is not a replacement product. It is the governed middle layer beneath all of them.
 
 ---
 
@@ -137,7 +137,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 
 **Response:**
 
-> “A CDP optimizes marketing audiences. An automation engine moves data between apps. IntegrateWise preserves identity, context, memory, governance, and execution across every consumer in your organization. The category is operational continuity.”
+> “A CDP optimizes marketing audiences. An automation engine moves data between apps. SpineWorkspace preserves identity, context, memory, governance, and execution across every consumer in your organization. The category is operational continuity.”
 
 **Proof anchor:** Spine Networking is governed context topology, not an ESB. Capability contracts resolve at runtime, workflow definitions do not.
 
@@ -148,7 +148,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 If the prospect asks for a reference customer:
 
 1. Lead with the problem, not the logo.
-2. “They were checking [X] tools to understand one account. After IntegrateWise, QBR prep dropped from [Y] hours to [Z] minutes.”
+2. “They were checking [X] tools to understand one account. After SpineWorkspace, QBR prep dropped from [Y] hours to [Z] minutes.”
 3. If no exact vertical reference exists, use the closest analog role and context.
 4. If you still cannot reference: propose a protected pilot with one real work item.
 

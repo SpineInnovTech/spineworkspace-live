@@ -124,7 +124,7 @@ export function dbNameFromPath(path: string): string {
   return buildDbName(parsed.scope, parsed.subjectId);
 }
 
-/** List all IntegrateWise memory databases on a CouchDB instance */
+/** List all SpineWorkspace memory databases on a CouchDB instance */
 export async function listMemoryDatabases(config: {
   url: string;
   username: string;

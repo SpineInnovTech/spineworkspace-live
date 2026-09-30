@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Webhook Ingress Worker
+ * SpineWorkspace Webhook Ingress Worker
  * Cloudflare Worker for receiving webhooks from multiple providers
  */
 
@@ -804,7 +804,7 @@ export default {
       return new Response(
         JSON.stringify({
           status: "healthy",
-          service: "integratewise-webhooks",
+          service: "spineworkspace-webhooks",
           version: "1.0.0",
           timestamp: new Date().toISOString(),
           db_configured: !!env.NEON_CONNECTION_STRING,

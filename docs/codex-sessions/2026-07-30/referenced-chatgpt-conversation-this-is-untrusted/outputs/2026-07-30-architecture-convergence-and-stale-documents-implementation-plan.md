@@ -1,4 +1,4 @@
-# IntegrateWise Architecture Convergence and Stale Documents Implementation Plan
+# SpineWorkspace Architecture Convergence and Stale Documents Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -10,12 +10,12 @@
 
 ## Global Constraints
 
-- Preserve the user's dirty checkout at `/Users/nirmal/Github/integratewise-live`; execute in a dedicated Git worktree created from `main` at `d941a422`.
+- Preserve the user's dirty checkout at `/Users/nirmal/Github/spineworkspace-live`; execute in a dedicated Git worktree created from `main` at `d941a422`.
 - Do not copy, delete, stage, or overwrite the uncommitted Gateway, MCP Pool UI, runtime-profile, resource-isolation, or outbox work in the existing checkout.
 - Installation enables already-deployed code; it does not deploy code per user.
 - Profiles are `standard-development`, `customer-zero`, and `external-user`; deployment environments remain independently `dev`, `test`, and `prod`.
 - External users use public tenant-scoped MCP. Standard Development and Customer Zero may use the internal MCP Pool.
-- Host-connected apps do not transfer their OAuth credentials to IntegrateWise.
+- Host-connected apps do not transfer their OAuth credentials to SpineWorkspace.
 - The product runtime owns sessions, operational projections, drafts, host orchestration, and agent working memory.
 - The platform runtime owns identity, Integration Manager, canonical Pipeline/Spine, durable Knowledge/Continuity, Capability Manager, Governance, Audit, Billing, and Observability.
 - Product-to-platform synchronization uses versioned commands, events, and projections; repositories and databases do not synchronize directly.
@@ -120,11 +120,11 @@ This strict state/snapshot set is 91 tracked documents at HEAD `d941a422`. Git h
 **Files:**
 
 - No repository content changes.
-- Worktree target: `/Users/nirmal/Documents/Codex/2026-07-30/referenced-chatgpt-conversation-this-is-untrusted/work/integratewise-live-architecture-convergence`
+- Worktree target: `/Users/nirmal/Documents/Codex/2026-07-30/referenced-chatgpt-conversation-this-is-untrusted/work/spineworkspace-live-architecture-convergence`
 
 **Interfaces:**
 
-- Consumes: `main` at `d941a422` from `/Users/nirmal/Github/integratewise-live`.
+- Consumes: `main` at `d941a422` from `/Users/nirmal/Github/spineworkspace-live`.
 - Produces: a clean isolated worktree for all following tasks.
 
 - [ ] **Step 1: Verify the source checkout and preserve its dirty state**
@@ -132,8 +132,8 @@ This strict state/snapshot set is 91 tracked documents at HEAD `d941a422`. Git h
 Run:
 
 ```bash
-git -C /Users/nirmal/Github/integratewise-live rev-parse --short HEAD
-git -C /Users/nirmal/Github/integratewise-live status --short
+git -C /Users/nirmal/Github/spineworkspace-live rev-parse --short HEAD
+git -C /Users/nirmal/Github/spineworkspace-live status --short
 ```
 
 Expected: HEAD is `d941a422`; the existing Gateway, MCP Pool, runtime-profile, isolation-audit, and outbox changes remain visible and untouched.
@@ -306,7 +306,7 @@ git commit -m "test: enforce canonical documentation policy"
 
 **Interfaces:**
 
-- Consumes: the approved specification `IntegrateWise_End_to_End_Product_and_Platform_Architecture.md` dated 30 July 2026.
+- Consumes: the approved specification `SpineWorkspace_End_to_End_Product_and_Platform_Architecture.md` dated 30 July 2026.
 - Produces: one normative architecture path used by contributors and automation.
 
 - [ ] **Step 1: Copy the approved Markdown specification**

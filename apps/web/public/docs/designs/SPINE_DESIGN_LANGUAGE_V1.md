@@ -1,9 +1,9 @@
 # SpineWorkspace Design Language v1
 
 > **Status: FROZEN (v1.0)** — 2026-09-02
-> This document is the design-language contract for all IntegrateWise / SpineWorkspace surfaces.
+> This document is the design-language contract for all SpineWorkspace / SpineWorkspace surfaces.
 > It mirrors the frozen architecture: **Spine = context. Twin = cognition. Workbench = human experience.**
-> Product: **SpineWorkspace**. Company/platform: **IntegrateWise**.
+> Product: **SpineWorkspace**. Company/platform: **SpineWorkspace**.
 
 ---
 
@@ -90,7 +90,7 @@ Rules:
 ## 4. Component layers
 
 ```text
-IW Design System (@integratewise/design-system)
+IW Design System (@spineworkspace/design-system)
 ├── Foundation        tokens.css + typed tokens (this contract, machine-readable)
 ├── Core              Button, IconButton, Input, Textarea, Badge, Card, Dialog,
 │                     Sheet, Table, CommandBar, Tabs, Select, Checkbox, Switch,
@@ -168,11 +168,11 @@ Surfaces select density and compose from the same layers. A surface may not ship
 
 ## 6. Package topology (frozen for v1)
 
-- **Single package**: `@integratewise/design-system` (workspace `packages/design-system`).
-- `@integratewise/ui` — **deprecated** (content merged here).
-- `@integratewise/one-access-ui` — **deprecated** (platform components and access-context models moved here).
-- `@integratewise/knowledge-bank-ui` — migrates in a later step.
-- Consumers import: components from `@integratewise/design-system`, tokens via `@integratewise/design-system/styles.css`.
+- **Single package**: `@spineworkspace/design-system` (workspace `packages/design-system`).
+- `@spineworkspace/ui` — **deprecated** (content merged here).
+- `@spineworkspace/one-access-ui` — **deprecated** (platform components and access-context models moved here).
+- `@spineworkspace/knowledge-bank-ui` — migrates in a later step.
+- Consumers import: components from `@spineworkspace/design-system`, tokens via `@spineworkspace/design-system/styles.css`.
 
 ### Migration order
 
@@ -187,9 +187,9 @@ Surfaces select density and compose from the same layers. A surface may not ship
 ## 7. Acceptance rules (enforced in review)
 
 1. No hex/rgb literals in app components — tokens only.
-2. No new UI package may be created; extensions go into `@integratewise/design-system`.
+2. No new UI package may be created; extensions go into `@spineworkspace/design-system`.
 3. Twin components follow §4.3 — any persistent Twin panel is a contract violation.
 4. No layer names (L1/L2/…) in UI copy, routes, or component names.
 5. Governance states (pending/approved/rejected) always use the approval grammar, never plain buttons.
 6. Every consequential Twin action renders a verification receipt path.
-7. Naming: **IntegrateWise** (company/platform), **SpineWorkspace** (product), **One Access** (access network surface).
+7. Naming: **SpineWorkspace** (company/platform), **SpineWorkspace** (product), **One Access** (access network surface).

@@ -261,7 +261,7 @@ wrangler pages deploy dist
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_API_URL=https://api.integratewise.com
+VITE_API_URL=https://api.spineworkspace.com
 ```
 
 ---

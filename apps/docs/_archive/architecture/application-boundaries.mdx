@@ -1,4 +1,4 @@
-# IntegrateWise application boundaries
+# SpineWorkspace application boundaries
 
 Status: **Frozen for implementation**
 
@@ -8,7 +8,7 @@ Status: **Frozen for implementation**
 | ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `apps/marketing`        | Public website, blog, changelog and public connector catalogue | Prospects and public visitors                                      |
 | `apps/docs`             | Public product, API, SDK and MCP documentation                 | Customers and developers                                           |
-| `apps/platform-console` | IntegrateWise platform control plane                           | Platform operators, support engineers and delegated administrators |
+| `apps/platform-console` | SpineWorkspace platform control plane                           | Platform operators, support engineers and delegated administrators |
 | `apps/workspace`        | Complete customer-facing continuity product                    | Customer users and workspace administrators                        |
 | `apps/desktop`          | Native shell over Workspace contracts                          | Customer users                                                     |
 | `apps/mobile`           | Mobile shell over Workspace contracts                          | Customer users                                                     |
@@ -57,7 +57,7 @@ It must not expose worker topology, queue internals, gateway routing rules, mode
 
 | Scope                    | Location                                | Operates                                                                   |
 | ------------------------ | --------------------------------------- | -------------------------------------------------------------------------- |
-| Platform administration  | `apps/platform-console`                 | The IntegrateWise platform and its infrastructure                          |
+| Platform administration  | `apps/platform-console`                 | The SpineWorkspace platform and its infrastructure                          |
 | Workspace administration | `apps/workspace` under Settings         | One customer workspace, its members, permissions, policies and connections |
 | Personal settings        | `apps/workspace` under user preferences | One user's profile, notifications, sessions and preferences                |
 
@@ -95,7 +95,7 @@ Applications consume platform APIs, SDKs and contracts. Platform services and pa
 
 | Vercel project                        | Root directory          |
 | ------------------------------------- | ----------------------- |
-| `integratewise-live-platform-console` | `apps/platform-console` |
-| `integratewise-live-workspace`        | `apps/workspace`        |
+| `spineworkspace-live-platform-console` | `apps/platform-console` |
+| `spineworkspace-live-workspace`        | `apps/workspace`        |
 
-The existing `integratewise-live-web` project remains during migration. It must not be repointed until replacement routes are verified.
+The existing `spineworkspace-live-web` project remains during migration. It must not be repointed until replacement routes are verified.

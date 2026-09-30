@@ -3,8 +3,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
 
 import {
   DomainViewShell,

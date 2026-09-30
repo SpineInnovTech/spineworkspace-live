@@ -44,7 +44,7 @@ Each level:
 **Audience:** CEO, Investors, Enterprise Architects
 **Contents:**
 
-- Company-Product Boundary (IntegrateWise vs SpineWorkspace)
+- Company-Product Boundary (SpineWorkspace vs SpineWorkspace)
 - North Star (Business Outcomes)
 - Core Problem (4 Generations of Fragmentation)
 - Ultimate Abstraction (Your Ontology as Flowchart)
@@ -195,7 +195,7 @@ These diagrams are **fully aligned** with your existing documentation:
 All **108 points** from your ontology are **mapped to diagrams** across these levels, including:
 
 - The ultimate abstraction (#1)
-- IntegrateWise vs SpineWorkspace boundary (#2)
+- SpineWorkspace vs SpineWorkspace boundary (#2)
 - Three-level definition (#3)
 - Four generations of problems (#4)
 - Central thesis (#5)

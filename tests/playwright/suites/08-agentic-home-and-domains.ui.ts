@@ -11,12 +11,12 @@
 
 import { test, expect } from "@playwright/test";
 
-test.describe("IntegrateWise Public Landing Page", () => {
+test.describe("SpineWorkspace Public Landing Page", () => {
   test("renders the public landing page with branding and CTAs", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/IntegrateWise/);
+    await expect(page).toHaveTitle(/SpineWorkspace/);
     await expect(
-      page.getByRole("navigation").getByRole("link", { name: "IntegrateWise" })
+      page.getByRole("navigation").getByRole("link", { name: "SpineWorkspace" })
     ).toBeVisible();
     await expect(page.getByRole("navigation").getByRole("link", { name: "Sign In" })).toBeVisible();
     await expect(
@@ -25,7 +25,7 @@ test.describe("IntegrateWise Public Landing Page", () => {
   });
 });
 
-test.describe("IntegrateWise Workspace Shell & Domain Navigation", () => {
+test.describe("SpineWorkspace Workspace Shell & Domain Navigation", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/workspace/home");
   });
@@ -33,7 +33,7 @@ test.describe("IntegrateWise Workspace Shell & Domain Navigation", () => {
   test("renders the workspace sidebar with branding and primary navigation groups", async ({
     page,
   }) => {
-    await expect(page.getByRole("heading", { name: "IntegrateWise" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "SpineWorkspace" })).toBeVisible();
     await expect(page.getByText("Twin-projected workspace")).toBeVisible();
     await expect(page.getByRole("button", { name: "My Work" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Platform" })).toBeVisible();

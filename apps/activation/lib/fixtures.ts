@@ -1,5 +1,5 @@
-import type { AccessContext, CrossAppUrls } from "@integratewise/design-system";
-import { HOST_CLIENTS } from "@integratewise/design-system";
+import type { AccessContext, CrossAppUrls } from "@spineworkspace/design-system";
+import { HOST_CLIENTS } from "@spineworkspace/design-system";
 
 export const APP_URLS: CrossAppUrls = {
   auth: process.env.NEXT_PUBLIC_ONE_ACCESS_AUTH_URL ?? "http://localhost:3010",

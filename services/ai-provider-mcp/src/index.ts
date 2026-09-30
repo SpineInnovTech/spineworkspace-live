@@ -1,5 +1,5 @@
 /**
- * IntegrateWise AI Provider MCP Router Service
+ * SpineWorkspace AI Provider MCP Router Service
  *
  * Provides a unified MCP endpoint routing requests to Anthropic, OpenAI,
  * Perplexity, and Workers AI providers with schema enforcement.

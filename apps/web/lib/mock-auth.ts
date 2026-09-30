@@ -3,7 +3,7 @@
 
 export const MOCK_USER = {
   id: "demo-user-001",
-  email: "demo@integratewise.online",
+  email: "demo@spineworkspace.online",
   user_metadata: {
     full_name: "Demo User",
     avatar_url: null,
@@ -23,7 +23,7 @@ export const MOCK_SESSION = {
 };
 
 export const DEMO_CREDENTIALS = {
-  email: "demo@integratewise.online",
+  email: "demo@spineworkspace.online",
   password: "demo123",
 };
 

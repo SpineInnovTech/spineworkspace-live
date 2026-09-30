@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConnectionBinding } from "@integratewise/capability";
+import type { ConnectionBinding } from "@spineworkspace/capability";
 import { ConnectionBindingCanonicalStore, type NeonSqlFunction } from "./connection-binding-store";
 
 interface SqlCall {

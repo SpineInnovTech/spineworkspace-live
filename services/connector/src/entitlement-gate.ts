@@ -10,9 +10,9 @@ import type {
   SyncEntitlements,
   SyncRequest,
   EntitlementResult,
-} from "@integratewise/types";
-import { PLAN_SYNC_ENTITLEMENTS } from "@integratewise/types";
-import { ACCELERATOR_SYNC_REGISTRY } from "@integratewise/accelerators";
+} from "@spineworkspace/types";
+import { PLAN_SYNC_ENTITLEMENTS } from "@spineworkspace/types";
+import { ACCELERATOR_SYNC_REGISTRY } from "@spineworkspace/accelerators";
 
 export interface SubscriptionInfo {
   tier: SkuTier;

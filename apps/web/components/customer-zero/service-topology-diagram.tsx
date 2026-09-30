@@ -21,21 +21,21 @@ const SERVICES = [
   },
   {
     name: "Connector Service",
-    url: "integratewise-connector",
+    url: "spineworkspace-connector",
     role: "Integration management",
     features: ["OAuth Flow", "Connector Catalog", "Status Tracking", "Sync Jobs"],
     icon: "🔌",
   },
   {
     name: "Pipeline Service",
-    url: "integratewise-pipeline",
+    url: "spineworkspace-pipeline",
     role: "Data processing",
     features: ["Extraction", "Transformation", "Loading", "Validation"],
     icon: "⚙️",
   },
   {
     name: "Intelligence Service",
-    url: "integratewise-intelligence",
+    url: "spineworkspace-intelligence",
     role: "AI/ML operations",
     features: ["Brainstorm", "Capabilities", "Cognitive", "Reasoning"],
     icon: "🧠",
@@ -49,42 +49,42 @@ const SERVICES = [
   },
   {
     name: "BFF Service",
-    url: "integratewise-bff",
+    url: "spineworkspace-bff",
     role: "Backend for Frontend",
     features: ["Workbench", "Composition", "Projection", "Cache"],
     icon: "🎨",
   },
   {
     name: "Knowledge Service",
-    url: "integratewise-knowledge",
+    url: "spineworkspace-knowledge",
     role: "Knowledge base",
     features: ["Semantic Search", "Memory", "Continuity", "Learning"],
     icon: "📚",
   },
   {
     name: "Webhook Ingress",
-    url: "integratewise-webhook-ingress",
+    url: "spineworkspace-webhook-ingress",
     role: "Event ingestion",
     features: ["Webhook Parsing", "Signature Verification", "Event Routing", "Retry"],
     icon: "🪝",
   },
   {
     name: "Admin Service",
-    url: "integratewise-admin",
+    url: "spineworkspace-admin",
     role: "Administration",
     features: ["Tenant Management", "Governance", "Audit", "Configuration"],
     icon: "⚙️",
   },
   {
     name: "Billing Service",
-    url: "integratewise-billing",
+    url: "spineworkspace-billing",
     role: "Billing operations",
     features: ["Pricing", "Invoicing", "Quotas", "Metering"],
     icon: "💰",
   },
   {
     name: "Tenants Service",
-    url: "integratewise-tenants",
+    url: "spineworkspace-tenants",
     role: "Tenant lifecycle",
     features: ["Provisioning", "Scaling", "Isolation", "Metadata"],
     icon: "🏢",
@@ -97,7 +97,7 @@ export function ServiceTopologyDiagram() {
       <div>
         <h2 className="text-2xl font-bold mb-2">Service Architecture</h2>
         <p className="text-muted-foreground">
-          IntegrateWise uses a microservices architecture with Cloudflare Workers and D1
+          SpineWorkspace uses a microservices architecture with Cloudflare Workers and D1
         </p>
       </div>
 

@@ -54,13 +54,13 @@ chown -R ubuntu:ubuntu /workspace
 # ─── Clone repo (requires gh auth or SSH key set up separately) ──────────────
 sudo -u ubuntu bash -c '
   cd /workspace
-  if [ ! -d integratewise-live ]; then
-    git clone https://github.com/integratewise/integratewise-live.git 2>/dev/null || echo "Clone pending — run gh auth login first"
+  if [ ! -d spineworkspace-live ]; then
+    git clone https://github.com/spineworkspace/spineworkspace-live.git 2>/dev/null || echo "Clone pending — run gh auth login first"
   fi
-  if [ -d integratewise-live ]; then
-    cd integratewise-live
+  if [ -d spineworkspace-live ]; then
+    cd spineworkspace-live
     pnpm install --frozen-lockfile 2>/dev/null || echo "pnpm install pending — run after clone"
   fi
 '
 
-echo "Dev box bootstrap complete. SSH in and run: cd /workspace/integratewise-live"
+echo "Dev box bootstrap complete. SSH in and run: cd /workspace/spineworkspace-live"

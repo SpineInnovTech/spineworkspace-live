@@ -195,7 +195,7 @@ function setupDb() {
   ).run("t1", "ent-1", "account", "Acme Corp", "active", "SALES", "saas", "2026-01-01");
   ins(
     `INSERT INTO knowledge.documents (tenant_id, canonical_id, title, document_type, source_provider, updated_at) VALUES (?, ?, ?, ?, ?, ?)`
-  ).run("t1", "doc-1", "Q1 Strategy", "strategy", "integratewise", "2026-01-01");
+  ).run("t1", "doc-1", "Q1 Strategy", "strategy", "spineworkspace", "2026-01-01");
   ins(
     `INSERT INTO continuity.memories (tenant_id, canonical_id, memory_type, scope, lifecycle, content, relevance, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).run("t1", "mem-1", "insight", "org", "promoted", "Strategic insight", 0.9, "2026-01-01");
@@ -227,7 +227,7 @@ function setupDb() {
   ).run(
     "pkgv-1",
     "pkg-1",
-    JSON.stringify({ name: "IntegrateWise Spine Network", description: "Canonical package" }),
+    JSON.stringify({ name: "SpineWorkspace Spine Network", description: "Canonical package" }),
     "2026-01-01"
   );
   ins(
@@ -539,7 +539,7 @@ describe("canonical read routes — projection authorization", () => {
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/kpis",
-      { headers: hdrs("user-new", "new@integratewise.ai", "admin") },
+      { headers: hdrs("user-new", "new@spineworkspace.ai", "admin") },
       env
     );
     expect(res.status).toBe(200);
@@ -547,7 +547,7 @@ describe("canonical read routes — projection authorization", () => {
     expect(insert).toBeDefined();
     expect(insert?.query).toContain("ON CONFLICT (tenant_id, email)");
     expect(insert?.params).toEqual(
-      expect.arrayContaining(["t1", "user-new", "new@integratewise.ai", "role-platform-admin"])
+      expect.arrayContaining(["t1", "user-new", "new@spineworkspace.ai", "role-platform-admin"])
     );
     // Role assignment + grant recompute complete the authority bridge —
     // gated on RETURNING, so they fire only on real provisioning change.
@@ -567,7 +567,7 @@ describe("canonical read routes — projection authorization", () => {
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/kpis",
-      { headers: hdrs("user-1", "member@integratewise.ai", "member") },
+      { headers: hdrs("user-1", "member@spineworkspace.ai", "member") },
       env
     );
     expect(res.status).toBe(200);
@@ -584,7 +584,7 @@ describe("canonical read routes — projection authorization", () => {
     jitProvisioned = true;
     const res = await app.request(
       "/api/v1/spine/kpis",
-      { headers: hdrs("user-new", "new@integratewise.ai", "member") },
+      { headers: hdrs("user-new", "new@spineworkspace.ai", "member") },
       env
     );
     // role-viewer is partial_read everywhere — excluded by the strict

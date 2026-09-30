@@ -10,8 +10,8 @@
 ## 1. Commands run
 
 ```bash
-pnpm --filter @integratewise/conformance test        # static + authority + gates + ownership + canon scans
-pnpm --filter @integratewise/conformance typecheck   # tsc --noEmit
+pnpm --filter @spineworkspace/conformance test        # static + authority + gates + ownership + canon scans
+pnpm --filter @spineworkspace/conformance typecheck   # tsc --noEmit
 ```
 
 ## 2. Aggregate result
@@ -45,7 +45,7 @@ All 6 skips are `live.test.ts`, gated on `CONFORMANCE_LIVE=1`.
 
 ### 4a. Pre-existing, out of repair scope (10)
 
-`static.test.ts` and the INV-* half of `authority.test.ts` scan **sibling repositories** via `src/lib/sources.ts` (`~/Github/integratewise-agent-platform`, `~/Github/integratewise-model-fabric`). Those repositories are present on this machine, so the checks executed and genuinely failed — but the offending source is **not in `integratewise-live`** and cannot be repaired at this SHA.
+`static.test.ts` and the INV-* half of `authority.test.ts` scan **sibling repositories** via `src/lib/sources.ts` (`~/Github/spineworkspace-agent-platform`, `~/Github/spineworkspace-model-fabric`). Those repositories are present on this machine, so the checks executed and genuinely failed — but the offending source is **not in `spineworkspace-live`** and cannot be repaired at this SHA.
 
 | Check | Owning repo |
 |---|---|
@@ -88,7 +88,7 @@ Three initial scans over-matched. Each was narrowed with the reason recorded in 
 `gates.test.ts` (15 assertions, all passing) and `ownership.test.ts` (7 assertions, all passing):
 
 - `GATE-01…GATE-12` exist in canon order; `INV-01…INV-08` are all retained.
-- **Every gate's canon quote is verbatim-present in its cited controlling document.** This is why the gates carry `authority: "verified"` while five INV-* do not: each quote was located in `.kiro/steering/integratewise-locked-canon.md` § *Running-code conformance gates*, not recalled.
+- **Every gate's canon quote is verbatim-present in its cited controlling document.** This is why the gates carry `authority: "verified"` while five INV-* do not: each quote was located in `.kiro/steering/spineworkspace-locked-canon.md` § *Running-code conformance gates*, not recalled.
 - No gate cites an archived document; every cited document exists at this SHA.
 - No stop-ship gate rests on an unverified citation.
 - The three designed reuses are wired and not duplicated: **GATE-04→INV-08**, **GATE-07→INV-07**, **GATE-09→INV-02/INV-03** — asserted from both directions (`reuses` on the gate and the `GATE_REUSE` table) so the two cannot drift.
@@ -110,12 +110,12 @@ Additional findings recorded from this inspection:
 |---|---|---|
 | **F-005** | Provider OAuth token exchange + userinfo lives in the Next.js app rather than the Gateway trust boundary | `apps/web/app/api/connectors/[provider]/callback/route.ts` |
 | **F-006** | The durable continuity writer targets CouchDB; it must be shown to be a governed Spine region and not an independent authority (GATE-03) | `packages/hermes-spine-memory/src/client.ts` (`CouchDbClient`) |
-| **F-007** | `services/continuity/src/continuity-assembler.ts:35` declares its own `ContinuityBundle` interface rather than the frozen `@integratewise/context-contracts` contract — context proliferation (RCC-CTX-01 AC3) | `services/continuity/src/continuity-assembler.ts` |
+| **F-007** | `services/continuity/src/continuity-assembler.ts:35` declares its own `ContinuityBundle` interface rather than the frozen `@spineworkspace/context-contracts` contract — context proliferation (RCC-CTX-01 AC3) | `services/continuity/src/continuity-assembler.ts` |
 | **F-008** | `assembleEntity360` defined twice (see above) | `packages/context-contracts/src/entity360-formation.ts:132`, `services/pipeline/src/spine/entity360-assembler.ts:76` |
 
 ## 7. Typecheck
 
-`pnpm --filter @integratewise/conformance typecheck` — **1 pre-existing error**, unrelated to this phase:
+`pnpm --filter @spineworkspace/conformance typecheck` — **1 pre-existing error**, unrelated to this phase:
 
 ```text
 src/live.test.ts(122,43): error TS2339: Property 'requestBody' does not exist on type '{}'.
@@ -129,13 +129,13 @@ Recorded as **F-009**. All files added this phase (`invariants.ts` extension, `o
 GATE / BOUNDARY: Phase 0 — conformance framework (GATE-01…12 + 12 static canon scans)
 CANON LAW:       "Before calling the implementation finally locked or canon-compliant, validation
                   evidence must show that the running code enforces every gate below."
-                  — .kiro/steering/integratewise-locked-canon.md § Running-code conformance gates
+                  — .kiro/steering/spineworkspace-locked-canon.md § Running-code conformance gates
 AUDITED SHA:     afd76e63b2e1bd91316a890e3b7243fe184659c4
                  source-tree: b3067ad02a224c62d5bed67eb8d889e3eb35aba0 | env: none (static only)
 CODE EVIDENCE:   services/conformance/src/{invariants.ts,ownership.ts,lib/repo.ts,
                  static-canon.test.ts,gates.test.ts,ownership.test.ts}
 STATIC:          12 canon scans implemented → 8 PASS, 4 FAIL (F-001…F-004, all real)
-TEST:            pnpm --filter @integratewise/conformance test
+TEST:            pnpm --filter @spineworkspace/conformance test
                  → 40 passed, 14 failed, 6 skipped (60)
                  skips: 6 × live probe, CONFORMANCE_LIVE unset — classified `disabled`, not passed
 RUNTIME PROOF:   NONE — deployment SHA unmappable (release-evidence-manifest.md §3)

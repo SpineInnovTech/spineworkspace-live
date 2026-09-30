@@ -51,7 +51,7 @@
 | IP filter | OmniRoute API | Applied | Whitelist enforced after restart |
 | MCP global | `spine-desk/config/mcp-global.json` | Synced | 69 servers |
 | Model routing | `spine-desk/config/model-routing.toml` | Active | Evidence-based |
-| ADRs | `integratewise-live/docs/canonical/adr/` | Committed | 01 SUPERSEDED, 02/03/04 ACCEPTED |
+| ADRs | `spineworkspace-live/docs/canonical/adr/` | Committed | 01 SUPERSEDED, 02/03/04 ACCEPTED |
 | Kiro settings | `~/Library/.../User/settings.json` | Needs cleanup | 49 duplicates |
 
 ## Next steps

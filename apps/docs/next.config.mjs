@@ -6,10 +6,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
   transpilePackages: [
-    "@integratewise/ui",
-    "@integratewise/sdk",
-    "@integratewise/types",
-    "@integratewise/config",
+    "@spineworkspace/ui",
+    "@spineworkspace/sdk",
+    "@spineworkspace/types",
+    "@spineworkspace/config",
   ],
   turbopack: { root: path.resolve(__dirname, "../..") },
   images: { unoptimized: true },

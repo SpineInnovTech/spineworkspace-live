@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/integration-tests",
+  "name": "@spineworkspace/integration-tests",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -14,8 +14,8 @@
   },
   "devDependencies": {
     "vitest": "^1.2.1",
-    "@integratewise/connector-contracts": "workspace:*",
-    "@integratewise/connector-utils": "workspace:*",
+    "@spineworkspace/connector-contracts": "workspace:*",
+    "@spineworkspace/connector-utils": "workspace:*",
     "typescript": "^5.0.0"
   }
 }

@@ -1,6 +1,6 @@
 # Product doctrine: the role-composed User Workbench
 
-The IntegrateWise product is a role-composed workbench. Its job is to help a person complete current work with context already assembled and difficult preparation already done. It is not a thin shell around a generic assistant.
+The SpineWorkspace product is a role-composed workbench. Its job is to help a person complete current work with context already assembled and difficult preparation already done. It is not a thin shell around a generic assistant.
 
 ## Product promise
 

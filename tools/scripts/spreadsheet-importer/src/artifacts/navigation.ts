@@ -3,7 +3,7 @@ import type { ViewRegistryEntry } from "../types.js";
 import type {
   CommonNavigationItem,
   EcosystemNavigationItem,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 /**
  * Common sidebar navigation — User Path surface.

@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document defines how IntegrateWise connects to external applications.
+This document defines how SpineWorkspace connects to external applications.
 
 External applications are execution providers. They are not workspaces.
 

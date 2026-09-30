@@ -166,7 +166,7 @@ export function PlatformSidebar({
                 whiteSpace: "nowrap",
               }}
             >
-              IntegrateWise
+              SpineWorkspace
             </div>
             <div style={{ fontSize: "10px", color: cssVars.mutedForeground, whiteSpace: "nowrap" }}>
               Platform Control Board

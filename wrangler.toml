@@ -1,16 +1,16 @@
-# IntegrateWise Monorepo Cloudflare Deployment Config
+# SpineWorkspace Monorepo Cloudflare Deployment Config
 # Root workspace orchestrates all services via pnpm workspaces
 
 [env.production]
-name = "integratewise-prod"
+name = "spineworkspace-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.staging]
-name = "integratewise-staging"
+name = "spineworkspace-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.development]
-name = "integratewise-dev"
+name = "spineworkspace-dev"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 # Service deployment order and bindings

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { IconButton } from "@integratewise/design-system";
+import { IconButton } from "@spineworkspace/design-system";
 
 const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
   const [copied, setCopied] = useState(false);
@@ -69,11 +69,11 @@ const DemoPage: React.FC = () => {
     attachments: [
       {
         name: "initial-wireframes.pdf",
-        gcs_path: `gs://integratewise-kb/demo-tenant/sessions/${sessionId}/attachments/initial-wireframes.pdf`,
+        gcs_path: `gs://spineworkspace-kb/demo-tenant/sessions/${sessionId}/attachments/initial-wireframes.pdf`,
       },
       {
         name: "api-contract-draft.json",
-        gcs_path: `gs://integratewise-kb/demo-tenant/sessions/${sessionId}/attachments/api-contract-draft.json`,
+        gcs_path: `gs://spineworkspace-kb/demo-tenant/sessions/${sessionId}/attachments/api-contract-draft.json`,
       },
     ],
     project: "Project Phoenix",

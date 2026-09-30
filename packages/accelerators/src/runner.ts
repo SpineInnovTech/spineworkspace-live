@@ -2,7 +2,7 @@ import {
   SubscriptionMetricsAccelerator,
   FinanceAccelerator,
   SupportMarketingAccelerator,
-} from "@integratewise/connectors";
+} from "@spineworkspace/connectors";
 import { registry } from "./index";
 
 // Instantiate with dummy config for stateless execution

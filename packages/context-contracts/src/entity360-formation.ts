@@ -3,7 +3,7 @@ import type {
   Entity360FormationInput,
   Entity360FormationPolicy,
   Entity360Projection,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 import { createEntityContext } from "./entity-context";
 

@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/spine-schema",
+  "name": "@spineworkspace/spine-schema",
   "version": "1.0.0",
   "private": false,
-  "description": "Canonical IntegrateWise Spine v1 schema, workbench definitions, field semantics, and registry.",
+  "description": "Canonical SpineWorkspace Spine v1 schema, workbench definitions, field semantics, and registry.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -28,14 +28,14 @@
     "access": "public"
   },
   "keywords": [
-    "integratewise",
+    "spineworkspace",
     "spine",
     "schema",
     "workbench",
     "field-semantics",
     "registry"
   ],
-  "author": "IntegrateWise",
+  "author": "SpineWorkspace",
   "license": "UNLICENSED",
   "sideEffects": false,
   "devDependencies": {

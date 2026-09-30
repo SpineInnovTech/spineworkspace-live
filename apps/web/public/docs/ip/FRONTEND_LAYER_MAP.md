@@ -1,7 +1,7 @@
-# IntegrateWise — Frontend Layer Map
+# SpineWorkspace — Frontend Layer Map
 
 > **Version:** 2.0 | **Date:** June 9, 2026 | **Status:** FINAL
-> **Repo:** integratewise-live/apps/web/
+> **Repo:** spineworkspace-live/apps/web/
 > **Design:** Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)
 > **Data Layer:** CF Gateway (`gateway.dev.spineworkspace.com`) — zero Supabase frontend dependency
 > **Auth:** OAuth 2.0 via `auth.spineworkspace.com` (RS256 JWT, 1hr access, 30d refresh)
@@ -244,7 +244,7 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 
 **Purpose:** Where you THINK. Full reasoning. Voice. Agent execution.re
 **URL:** `twin.spineworkspace.com` (Hostinger)
-**Code:** `integratewise-ops/vps-operations-stack/openwebui/`
+**Code:** `spineworkspace-ops/vps-operations-stack/openwebui/`
 **Embed:** `apps/web/src/components/l1/twin/twin-workbench.tsx` (iframe)
 
 | Component              | Purpose                         | Technology                             |

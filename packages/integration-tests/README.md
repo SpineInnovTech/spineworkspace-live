@@ -1,4 +1,4 @@
-# Integration Tests for IntegrateWise
+# Integration Tests for SpineWorkspace
 
 This package contains end-to-end (E2E) tests for the three main data flows:
 

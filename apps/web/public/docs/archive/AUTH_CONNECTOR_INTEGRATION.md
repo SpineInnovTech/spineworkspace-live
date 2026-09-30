@@ -2,7 +2,7 @@
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-## IntegrateWise - Continuity Bridge: Complete Flow
+## SpineWorkspace - Continuity Bridge: Complete Flow
 
 The authentication system is seamlessly integrated with the One Connector to create a unified ecosystem experience.
 
@@ -335,8 +335,8 @@ MCP_URL=https://mcp.spineworkspace.com
 MCP_TOKEN=...
 
 # Tenant info
-INTEGRATEWISE_TENANT_ID=integratewise
-INTEGRATEWISE_CLIENT_ID=app-frontend
+SPINEWORKSPACE_TENANT_ID=spineworkspace
+SPINEWORKSPACE_CLIENT_ID=app-frontend
 
 # Auth provider (Clerk or Supabase)
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=...
@@ -442,7 +442,7 @@ const { showModal, context, isConnected, approve, dismiss, disconnect } = useCon
 
 ## Summary
 
-**IntegrateWise - Continuity Bridge** creates a seamless path from authentication to full ecosystem access:
+**SpineWorkspace - Continuity Bridge** creates a seamless path from authentication to full ecosystem access:
 
 1. **Identity** - Know who the user is
 2. **Authorization** - Know what they can do

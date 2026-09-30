@@ -1,4 +1,4 @@
-import type { SectionContract, SuccessPageProjection } from "@integratewise/types";
+import type { SectionContract, SuccessPageProjection } from "@spineworkspace/types";
 import type { Account, Contact, Insight, Renewal, Risk, Task } from "@/lib/api-cs";
 
 export interface SuccessSummaryData {

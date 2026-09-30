@@ -35,7 +35,7 @@ P = price per seat/month                               (tier price — [30 Prici
 | Base         | 0.6 | **$51,480**                             | $2,380       | **21.6x** |
 | Aggressive   | 0.8 | **$68,640**                             | $2,380       | **28.8x** |
 
-Payback: under one week in all scenarios. Canonical spoken form (matches [close playbook](../../sales/close-playbook.md)): _"Three hours a day, twenty people, $65 an hour — that's $85,800 a month in reconstruction work. Even if we only capture 40%, IntegrateWise pays for itself in the first week."_
+Payback: under one week in all scenarios. Canonical spoken form (matches [close playbook](../../sales/close-playbook.md)): _"Three hours a day, twenty people, $65 an hour — that's $85,800 a month in reconstruction work. Even if we only capture 40%, SpineWorkspace pays for itself in the first week."_
 
 **Rules:** H and C always come from the customer's own discovery answers — never defaults in a live proposal. A never exceeds 0.8 in writing. Present conservative _first_; let the buyer argue upward (they will — it's their own number).
 

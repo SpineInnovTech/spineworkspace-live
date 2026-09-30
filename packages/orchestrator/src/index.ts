@@ -1,5 +1,5 @@
 /**
- * @integratewise/orchestrator — Execution Engine
+ * @spineworkspace/orchestrator — Execution Engine
  *
  * Manages capability execution across agents, connectors, and MCP tools.
  * Tenant-scoped: each tenant gets own execution context.
@@ -7,7 +7,7 @@
  * Data flow: Neon (canonical) → D1 (cache/binding) → Orchestrator → Execution
  */
 
-import type { CapabilityRequest, CapabilityResponse, RoutingContext } from "@integratewise/adk";
+import type { CapabilityRequest, CapabilityResponse, RoutingContext } from "@spineworkspace/adk";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 

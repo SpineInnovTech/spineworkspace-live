@@ -1,4 +1,4 @@
-name = "integratewise-mcp-connector"
+name = "spineworkspace-mcp-connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -58,7 +58,7 @@ INFISICAL_ENV = "prod"
 INFISICAL_SECRET_PATH = "/"
 ENVIRONMENT = "development"
 # Cloudflare Access OAuth for MCP
-CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 # OAuth issuer is the shared auth server; resource is the MCP endpoint.
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
@@ -128,7 +128,7 @@ service = "pipeline"
 # get_available_actions all resolve through the Governance decision engine.
 [[services]]
 binding = "GOVERN"
-service = "govern-prod"
+service = "spineworkspace-govern"
 
 [[services]]
 binding = "INTELLIGENCE"
@@ -136,14 +136,14 @@ service = "intelligence"
 
 [[services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "spineworkspace-agent-runtime"
 
 # D1 for Flow C sessions / entity linking
 # NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
 # env.EDGE_DB as env.DB at runtime. This standalone D1 binding is for dev/testing only.
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.test]
@@ -223,7 +223,7 @@ binding = "PIPELINE_QUEUE"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.services]]
@@ -252,7 +252,7 @@ service = "iw-agent-runtime-test"
 
 [env.test.vars]
 ENVIRONMENT = "test"
-CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
 MCP_OAUTH_REQUIRED = "true"
@@ -261,14 +261,14 @@ MCP_OAUTH_REQUIRED = "true"
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
-ORG_ID = "integratewise"
+ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-test"
 INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
 INFISICAL_ENV = "prod"
 INFISICAL_SECRET_PATH = "/"
 
 [env.prod]
-name = "mcp-connector-prod"
+name = "spineworkspace-mcp-connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 routes = [{ pattern = "mcp.spineworkspace.com", custom_domain = true }]
 
@@ -331,7 +331,7 @@ binding = "PIPELINE_QUEUE"
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.services]]
@@ -340,36 +340,36 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 # NOTE: services/govern/wrangler.toml has no [env.prod] section yet, so there is
 # no isolated `govern-prod` Worker to bind here. Provision it (with its own D1,
 # SERVICE_SECRET and APPROVAL_SIGNING_SECRET) before enabling governed actions
-# in prod; binding the shared `integratewise-govern-worker` here would put prod
+# in prod; binding the shared `spineworkspace-govern-worker` here would put prod
 # on test's governance database.
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 MCP_OAUTH_REQUIRED = "true"
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
-ORG_ID = "integratewise"
+ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-private-alpha"
 
 [dev]

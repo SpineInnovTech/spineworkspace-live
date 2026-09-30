@@ -12,7 +12,7 @@
 
 ## 5.1 Domain Overview
 
-The Continuity Layer is the **moat** of the IntegrateWise Continuity Bridge. It is the only place where context is written, compounded, and governed. No consumer, agent, or provider touches the Spine directly. Every inbound signal flows through the Normalizer. Every outbound action is gated by Governance. Every memory decays on a schedule. Every audit log is immutable.
+The Continuity Layer is the **moat** of the SpineWorkspace Continuity Bridge. It is the only place where context is written, compounded, and governed. No consumer, agent, or provider touches the Spine directly. Every inbound signal flows through the Normalizer. Every outbound action is gated by Governance. Every memory decays on a schedule. Every audit log is immutable.
 
 **The 6-Layer Architecture Context:**
 
@@ -499,7 +499,7 @@ export async function handleDLQ(batch: NormalizationBatch, error: NormalizerErro
 
 ## 5.5 Schema Provider
 
-The Schema Provider is a **contractual layer** between the proprietary IntegrateWise mechanism and the tenant-owned context. It defines what entities exist, what fields they carry, and how they map to provider schemas — without exposing the mechanism itself.
+The Schema Provider is a **contractual layer** between the proprietary SpineWorkspace mechanism and the tenant-owned context. It defines what entities exist, what fields they carry, and how they map to provider schemas — without exposing the mechanism itself.
 
 ### 5.5.1 Schema Architecture
 
@@ -526,7 +526,7 @@ The Schema Provider is a **contractual layer** between the proprietary Integrate
 │               └─────────────────┘         └─────────────────┘              │
 │                                                                             │
 │   Ownership Split:                                                          │
-│   • Base Schema = IntegrateWise IP (proprietary, not exposed)              │
+│   • Base Schema = SpineWorkspace IP (proprietary, not exposed)              │
 │   • Tenant Overlay = Customer context (data sovereignty)                   │
 │   • Provider Map = Adapter configuration (swappable)                       │
 │                                                                             │
@@ -550,7 +550,7 @@ export interface EntityTypeDef {
   fields: FieldDef[];
   requiredTraits: string[];
   displayTemplate: string; // e.g., "{{name}} ({{industry}})"
-  // IntegrateWise-owned; never exposed to tenant
+  // SpineWorkspace-owned; never exposed to tenant
 }
 
 export interface TenantOverlay {
@@ -1399,4 +1399,4 @@ The Continuity + Governance domain is implemented across **9 of the 26 services*
 
 ---
 
-_End of §5 — Continuity Layer & Governance. This section is a Stage 1/2 deep-dive for the IntegrateWise Continuity Bridge v2.0 Canonical Architecture. It will be merged into the final canonical document after review._
+_End of §5 — Continuity Layer & Governance. This section is a Stage 1/2 deep-dive for the SpineWorkspace Continuity Bridge v2.0 Canonical Architecture. It will be merged into the final canonical document after review._

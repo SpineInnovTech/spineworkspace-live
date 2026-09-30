@@ -1,7 +1,7 @@
 # Twin Orchestrator — Cognitive Orchestration Layer
 # NOT an AI infrastructure worker — this is the reasoning/coordination layer
 
-name = "twin-orchestrator"
+name = "spineworkspace-twin-orchestrator"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-06-09"
@@ -31,7 +31,7 @@ OBSERVE_INTERVAL_MINUTES = "5"
 # Service bindings — Twin orchestrates via these
 [[services]]
 binding = "MCP_CONNECTOR"
-service = "integratewise-mcp-connector"
+service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "INTELLIGENCE"
@@ -39,11 +39,11 @@ service = "intelligence"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "CONTINUITY"
@@ -52,7 +52,7 @@ service = "continuity"
 # D1 for Twin state + proposals
 [[d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # KV for Twin context cache
@@ -63,12 +63,12 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 # Vectorize for semantic search over memory/knowledge
 [[vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # AI Search for semantic search (uses same index)
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workflows — Phase 4 (placeholders, not yet implemented)
 # [[workflows]]
@@ -117,17 +117,17 @@ service = "continuity-test"
 
 [[env.test.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.test.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workers AI binding for embeddings
 [env.test.ai]
@@ -139,7 +139,7 @@ binding = "AI"
 
 # Production environment
 [env.prod]
-name = "twin-orchestrator"
+name = "spineworkspace-twin-orchestrator"
 route = { pattern = "twin.spineworkspace.com", custom_domain = true }
 
 [env.prod.vars]
@@ -148,15 +148,15 @@ LOG_LEVEL = "warn"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
-service = "mcp-connector-prod"
+service = "spineworkspace-mcp-connector"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -164,21 +164,21 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "spineworkspace-continuity"
 
 [[env.prod.d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.prod.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workers AI binding for embeddings
 [env.prod.ai]

@@ -65,7 +65,7 @@ _(Take their answer seriously — click into whatever they name. Then:)_
 
 > "Two more things nobody else will show you.
 >
-> First — what it _won't_ do. _(attempt an action without approval path / show a memory-write proposal)_ — the AI wants to remember 'Meridian is at risk of churn.' It cannot write that. It can only propose it. _(show the TruthLayer queue)_ You approve it, it becomes organizational memory. You reject it, it never existed. Every AI you've used auto-writes its memory — it guesses about your business. Here, your organization's memory contains only what a human verified. **Every AI remembers. Only IntegrateWise remembers the truth.**
+> First — what it _won't_ do. _(attempt an action without approval path / show a memory-write proposal)_ — the AI wants to remember 'Meridian is at risk of churn.' It cannot write that. It can only propose it. _(show the TruthLayer queue)_ You approve it, it becomes organizational memory. You reject it, it never existed. Every AI you've used auto-writes its memory — it guesses about your business. Here, your organization's memory contains only what a human verified. **Every AI remembers. Only SpineWorkspace remembers the truth.**
 >
 > Second — the audit trail. _(scroll it, slowly)_ Every proposal, approval, execution. I know it's boring. **Boring is the point.** This is the tab your security team reads, and it's why they'll say yes."
 

@@ -1,13 +1,13 @@
-# IntegrateWise AI OS — slide deck (skill: integratewise-ai-os)
+# SpineWorkspace AI OS — slide deck (skill: spineworkspace-ai-os)
 
 30-slide light-theme presentation (1280×720 → 16:9 PPTX) built from the
-**integratewise-ai-os** skill template pack (user-provided zip, migrated from
+**spineworkspace-ai-os** skill template pack (user-provided zip, migrated from
 a legacy template). Built and canon-adapted 2026-09-03.
 
 ## Adaptations applied to the migrated templates
 
 - **Terminology:** "Atlas Spine" → "Spine Network" (incl. the uppercase badge);
-  cover/quote "IntegrateWise AI Workspace" → "IntegrateWise AI OS";
+  cover/quote "SpineWorkspace AI Workspace" → "SpineWorkspace AI OS";
   "AI Workspace Flow" → "AI OS Flow".
 - **Palette:** legacy Tailwind blues re-tokened to design-system v1 light
   primary (#2563eb→#0176d3, #1e40af→#014486, #3b82f6→#0284c7, light tints to
@@ -34,7 +34,7 @@ QA: judge-verified all 30 rendered pages (2026-09-03). QA previews live in
 ## Notes
 
 - The pristine (pre-adaptation) template pack is also installed at
-  `~/.openclaw-autoclaw/skills/integratewise-ai-os/` with the adapted slides
+  `~/.openclaw-autoclaw/skills/spineworkspace-ai-os/` with the adapted slides
   synced back — this repo copy is the working home.
 - Slide content is the template's AI-OS narrative (May 2026 vintage); deeper
   copy rewrites toward the current Founder Canon are a content follow-up —

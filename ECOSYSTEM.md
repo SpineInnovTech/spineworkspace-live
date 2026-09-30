@@ -1,11 +1,11 @@
-# IntegrateWise Ecosystem Map
+# SpineWorkspace Ecosystem Map
 
 > Version: 1.4.0 | Date: 2026-09-03 | Authority: Nirmal (Founder)
 > This file exists in every repo. Any agent reading it immediately knows the full ecosystem.
 
 ---
 
-## STOP — READ THIS IF YOU ARE IN ANY INTEGRATEWISE REPO
+## STOP — READ THIS IF YOU ARE IN ANY SPINEWORKSPACE REPO
 
 You are inside one node of a connected ecosystem. This file tells you what the other repos are, what they do, and how they relate to this one. **Do not treat this repo as isolated.**
 
@@ -67,12 +67,12 @@ to the Internet. Cloudflare is the public front door.
 ```text
 GOAL.md                                          ← standing intent
 docs/canonical/FOUNDER-CANON-2026-08-31.md       ← authority
-docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md
+docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md
 docs/canonical/adr/                              ← ADRs
 ```
 
 Precedence: Founder Canon > canon statement > ADRs > companions/evidence > this map.
-**⚠** Broken pointer flag: `/Users/nirmal/Github/IntegrateWise - Memory/AGENTS.md`
+**⚠** Broken pointer flag: `/Users/nirmal/Github/SpineWorkspace - Memory/AGENTS.md`
 does not exist (memory repo is `iw-evolutional-memory`). Restore or deprecate.
 
 **Frozen invariants:** route binding, Twin never writes, ack ≠ done,
@@ -86,14 +86,14 @@ SDK on DO (not Cloudflare Agents SDK).
 
 | Repo                                      | Role                                                                                                                                                                                        | Stack                                       | Status            |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
-| `integratewise-live`                      | **Backend engine + architecture authority** — 25 Cloudflare Workers (D1→PostgreSQL migration pending). AI SDK Agent Runtime deploys to DigitalOcean. 86-test CZ gate; route-binding frozen. | TypeScript, Cloudflare Workers → PG, AI SDK | PRODUCTION        |
+| `spineworkspace-live`                      | **Backend engine + architecture authority** — 25 Cloudflare Workers (D1→PostgreSQL migration pending). AI SDK Agent Runtime deploys to DigitalOcean. 86-test CZ gate; route-binding frozen. | TypeScript, Cloudflare Workers → PG, AI SDK | PRODUCTION        |
 | `Business Intelligence`                   | **BI Hub frontend** — TanStack Start.                                                                                                                                                       | TypeScript                                  | ACTIVE            |
 | `Account Success & TAM`                   | **Account Success frontend** — TanStack Start.                                                                                                                                              | TypeScript                                  | ACTIVE            |
 | `iw-evolutional-memory`                   | Org memory content repo — not architecture authority.                                                                                                                                       | Markdown, JSON                              | CANONICAL-CONTENT |
-| `integratewise-ops`                       | **Ops platform** — Vue 3 dashboard + 3 CF Workers + VPS ops stack; **agent runtime deploys to DigitalOcean**.                                                                               | TypeScript, Vue 3, DO                       | ACTIVE            |
-| `integratewise-docs`                      | Public documentation                                                                                                                                                                        | TypeScript                                  | PLANNED           |
-| `org-mem.bookofprojects-integratewise`    | Book of Projects front door                                                                                                                                                                 | React, TypeScript                           | ACTIVE            |
-| `integratewise-business-intelligence-hub` | Deprecated — superseded by `Business Intelligence`.                                                                                                                                         | —                                           | DEPRECATED        |
+| `spineworkspace-ops`                       | **Ops platform** — Vue 3 dashboard + 3 CF Workers + VPS ops stack; **agent runtime deploys to DigitalOcean**.                                                                               | TypeScript, Vue 3, DO                       | ACTIVE            |
+| `spineworkspace-docs`                      | Public documentation                                                                                                                                                                        | TypeScript                                  | PLANNED           |
+| `org-mem.bookofprojects-spineworkspace`    | Book of Projects front door                                                                                                                                                                 | React, TypeScript                           | ACTIVE            |
+| `spineworkspace-business-intelligence-hub` | Deprecated — superseded by `Business Intelligence`.                                                                                                                                         | —                                           | DEPRECATED        |
 
 ---
 
@@ -144,7 +144,7 @@ The Triage Bot is the ONLY writer to Shared Memory.
 
 Write-class clarification: Triage writes the working/staging plane (L1–L3).
 Canonical truth (L7–L8) is written only by the governed pipeline writers in
-`integratewise-live` after verification and reconciliation. Different
+`spineworkspace-live` after verification and reconciliation. Different
 planes, different authorities.
 
 ---
@@ -163,13 +163,13 @@ Known violation: `hermes-runner/main.py` — must be rewritten as TypeScript.
 - **AI SDK Agents, not Cloudflare Agents SDK**: agent runtime on DigitalOcean
 - **PostgreSQL canonical** (replacing D1-as-truth): Neon dev, DO Managed Postgres prod
 - **Memory Fabric** with business-context-in-memory design (ADR-2026-09-03-03)
-- **D1 → PostgreSQL migration**: 25 D1-bound services in `integratewise-live`
+- **D1 → PostgreSQL migration**: 25 D1-bound services in `spineworkspace-live`
 - **Memory provider abstraction**: Mem0 · Zep · Graphiti · Letta · NativeSpine
 
 ---
 
 ## This File
 
-This file is propagated to every repo (currently: `integratewise-ops`, `integratewise-live`).
+This file is propagated to every repo (currently: `spineworkspace-ops`, `spineworkspace-live`).
 If you update it in one repo, propagate to all. Do not diverge it.
 Subordinate to the Canonical Authority Chain above.

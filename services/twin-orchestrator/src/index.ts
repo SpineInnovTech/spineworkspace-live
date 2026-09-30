@@ -164,7 +164,7 @@ app.get("/v1/models", (c) => {
         id: "twin-orchestrator",
         object: "model",
         created: 1717900800,
-        owned_by: "integratewise",
+        owned_by: "spineworkspace",
         permission: [],
         root: "twin-orchestrator",
         parent: null,
@@ -180,7 +180,7 @@ app.get("/v1/models", (c) => {
 function buildTwinSystemPrompt(params: { context: any; tenantId: string; userId: string }): string {
   const { context, tenantId, userId } = params;
 
-  return `You are the Twin — a persistent cognitive orchestrator for IntegrateWise.
+  return `You are the Twin — a persistent cognitive orchestrator for SpineWorkspace.
 
 # YOUR ROLE
 You observe, reason, propose, coordinate, and learn. You do NOT execute actions directly.

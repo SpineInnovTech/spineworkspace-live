@@ -1,4 +1,4 @@
--- IntegrateWise CRM Schema
+-- SpineWorkspace CRM Schema
 -- Tables for Leads, Campaigns, Activities, and Data Source Sync
 
 -- =====================

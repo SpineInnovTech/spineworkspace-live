@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/desktop",
+  "name": "@spineworkspace/desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "IntegrateWise Desktop App",
+  "description": "SpineWorkspace Desktop App",
   "main": "dist/main/index.js",
   "scripts": {
     "dev:electron": "electron-vite dev",
@@ -27,8 +27,8 @@
     "vite": "^6.4.1"
   },
   "build": {
-    "appId": "com.integratewise.desktop",
-    "productName": "IntegrateWise",
+    "appId": "com.spineworkspace.desktop",
+    "productName": "SpineWorkspace",
     "directories": {
       "output": "release"
     },

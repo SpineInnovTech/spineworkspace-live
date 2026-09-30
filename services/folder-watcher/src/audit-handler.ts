@@ -139,9 +139,9 @@ async function insertAuditEvent(db: D1Database, event: SpineAuditEvent): Promise
  * Enables queries like: "show me all failed account writes in last 24h"
  */
 async function indexAuditEventToAISearch(aiSearch: any, event: SpineAuditEvent): Promise<void> {
-  const instance = aiSearch.get("integratewise-knowledge");
+  const instance = aiSearch.get("spineworkspace-knowledge");
   if (!instance) {
-    console.warn(`[AuditHandler] AI Search instance 'integratewise-knowledge' not found`);
+    console.warn(`[AuditHandler] AI Search instance 'spineworkspace-knowledge' not found`);
     return;
   }
 

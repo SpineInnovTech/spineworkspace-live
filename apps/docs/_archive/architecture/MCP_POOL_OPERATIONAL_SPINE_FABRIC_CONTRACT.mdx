@@ -1,7 +1,7 @@
 # MCP Pool — Operational Spine Capability Fabric Contract
 
 **Status:** Frozen implementation contract for PR #109  
-**Public boundary:** `https://mcp.integratewise.ai`  
+**Public boundary:** `https://mcp.spineworkspace.ai`  
 **Internal boundary:** Cloudflare service bindings, queues, D1, and KV only
 
 ## 1. Decision
@@ -88,7 +88,7 @@ Every invocation runs through:
 5. primary route selection;
 6. explicitly permitted fallback.
 
-The Pool must import `@integratewise/adk`; it must not maintain a second independent
+The Pool must import `@spineworkspace/adk`; it must not maintain a second independent
 capability policy engine.
 
 ### 3.3 Operational Spine context resolver
@@ -156,7 +156,7 @@ The Pool never writes canonical truth directly.
 
 Embedded dependency:
 
-- `@integratewise/adk`
+- `@spineworkspace/adk`
 
 Responsibilities:
 
@@ -367,7 +367,7 @@ Client
   +-> IW MCP
 ```
 
-It bypasses the IntegrateWise trust boundary, fragments identity and audit, exposes raw
+It bypasses the SpineWorkspace trust boundary, fragments identity and audit, exposes raw
 provider semantics, and prevents Operational Spine continuity.
 
 The accepted topology is:
@@ -397,7 +397,7 @@ The following existing code must not remain canonical without correction:
 
 ## 9. Implementation sequence for PR #109
 
-1. Add `@integratewise/adk` to MCP Pool and make ADK resolution mandatory.
+1. Add `@spineworkspace/adk` to MCP Pool and make ADK resolution mandatory.
 2. Add Operational Spine tenant-context adapter using D1/KV or a dedicated Spine Fabric
    service contract.
 3. Add runtime adapter registry; stop assuming every downstream service uses `/invoke`.

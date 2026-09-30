@@ -1,4 +1,4 @@
-# IntegrateWise Master Execution Plan
+# SpineWorkspace Master Execution Plan
 
 **Status**: Authoritative reference — all architectural work aligns here.
 

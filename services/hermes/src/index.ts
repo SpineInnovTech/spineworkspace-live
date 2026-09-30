@@ -26,7 +26,7 @@ import {
   projectionInvalidationKeys,
   type AuthorizedExecutionCommand,
   type GovernedExecutionResult,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 import {
   GovernApprovalReplayStore,

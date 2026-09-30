@@ -45,7 +45,7 @@ payload; no contract change to `ResolvedWorkView` or the gateway compose path.
   data-derived board stages.
 - `domain-view-shell.test.tsx`: 16/16 unchanged.
 - Full web suite: 241/241. Typecheck: only pre-existing
-  `@integratewise/contracts` unbuilt-workspace errors (reproduced on clean
+  `@spineworkspace/contracts` unbuilt-workspace errors (reproduced on clean
   tree).
 
 ## Residuals / notes

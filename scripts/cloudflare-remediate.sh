@@ -116,7 +116,7 @@ ACCESS_APP_RES=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/
      -H "$API_HEADER" \
      -H "Content-Type: application/json" \
      --data '{
-       "name": "IntegrateWise MCP Access Application",
+       "name": "SpineWorkspace MCP Access Application",
        "domain": "mcp.spineworkspace.com",
        "type": "self_hosted",
        "session_duration": "24h"
@@ -166,8 +166,8 @@ AI_GW_RES=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${CLO
      -H "$API_HEADER" \
      -H "Content-Type: application/json" \
      --data '{
-       "id": "integratewise-gateway",
-       "name": "IntegrateWise AI Gateway",
+       "id": "spineworkspace-gateway",
+       "name": "SpineWorkspace AI Gateway",
        "settings": {
          "cache_ttl": 3600,
          "rate_limiter": {
@@ -178,10 +178,10 @@ AI_GW_RES=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${CLO
      }')
 
 if echo "$AI_GW_RES" | grep -q '"success":true'; then
-    echo -e "  ${GREEN}✓ AI Gateway \"integratewise-gateway\" created successfully${NC}"
+    echo -e "  ${GREEN}✓ AI Gateway \"spineworkspace-gateway\" created successfully${NC}"
 else
     if echo "$AI_GW_RES" | grep -q "already exists"; then
-        echo -e "  ${YELLOW}⚠ AI Gateway \"integratewise-gateway\" already exists${NC}"
+        echo -e "  ${YELLOW}⚠ AI Gateway \"spineworkspace-gateway\" already exists${NC}"
     else
         echo -e "  ${RED}✗ Failed to create AI Gateway: $AI_GW_RES${NC}"
     fi

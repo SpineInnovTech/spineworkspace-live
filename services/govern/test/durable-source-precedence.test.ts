@@ -5,7 +5,7 @@ import type {
   ConnectionBinding,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import runtime from "../src/runtime";
 import type { Env } from "../src/index";
 import { FakeD1 } from "./fake-d1";

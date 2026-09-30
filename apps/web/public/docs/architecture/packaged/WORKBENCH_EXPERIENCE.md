@@ -1,4 +1,4 @@
-# IntegrateWise — Workbench Experience Package
+# SpineWorkspace — Workbench Experience Package
 
 **Status**: DRAFT — for product/experience review  
 **Source of truth**: `docs/architecture/WORKBENCH_MATRIX.md`, `docs/architecture/PLATFORM_LOCK_v1.0.md`  

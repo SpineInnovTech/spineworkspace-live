@@ -1,4 +1,4 @@
-# IntegrateWise Core Platform - Complete Implementation Prompt
+# SpineWorkspace Core Platform - Complete Implementation Prompt
 
 ## For Genspark Opus AI Agent
 
@@ -6,7 +6,7 @@
 
 ## MISSION
 
-You are tasked with implementing the complete IntegrateWise AI Workspace platform - a universal business intelligence and automation system. This is a production-ready SaaS application that consolidates data from multiple business tools, calculates health scores, enables automations, and generates documents using AI.
+You are tasked with implementing the complete SpineWorkspace AI Workspace platform - a universal business intelligence and automation system. This is a production-ready SaaS application that consolidates data from multiple business tools, calculates health scores, enables automations, and generates documents using AI.
 
 **Company:** IntegrateWise LLP (Bengaluru, India)
 **Founder:** Nirmal - 12+ years MuleSoft Integration Architect
@@ -19,7 +19,7 @@ You are tasked with implementing the complete IntegrateWise AI Workspace platfor
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE 8-LAYER ARCHITECTURE                        │
+│                    SPINEWORKSPACE 8-LAYER ARCHITECTURE                        │
 └─────────────────────────────────────────────────────────────────────────────┘
 
 Layer 1: EDGE (Cloudflare)
@@ -83,7 +83,7 @@ Layer 8: RENDER LAYER
 
 ```bash
 # Initialize monorepo structure
-integratewise/
+spineworkspace/
 ├── apps/
 │   ├── web/                 # React dashboard (Vite + React Router)
 │   ├── api/                 # Cloudflare Workers API
@@ -107,7 +107,7 @@ Implement the complete Atlas Spine schema:
 
 ```sql
 -- ============================================
--- INTEGRATEWISE CORE DATABASE SCHEMA
+-- SPINEWORKSPACE CORE DATABASE SCHEMA
 -- ============================================
 
 -- Enable extensions
@@ -772,7 +772,7 @@ app.use("*", secureHeaders());
 app.use(
   "*",
   cors({
-    origin: ["https://app.integratewise.com", "http://localhost:3000"],
+    origin: ["https://app.spineworkspace.com", "http://localhost:3000"],
     credentials: true,
   })
 );
@@ -1899,7 +1899,7 @@ export class DocumentGenerator {
     // System message
     messages.push({
       role: "system",
-      content: `You are an expert business writer for IntegrateWise, a customer success platform. 
+      content: `You are an expert business writer for SpineWorkspace, a customer success platform. 
 Generate professional ${type} documents in ${options.format} format.
 Be concise, data-driven, and actionable.
 ${template?.ai_instructions || ""}`,
@@ -2219,7 +2219,7 @@ export function AccountsPage() {
 
 ```toml
 # wrangler.toml
-name = "integratewise-api"
+name = "spineworkspace-api"
 main = "src/index.ts"
 compatibility_date = "2024-01-01"
 
@@ -2238,12 +2238,12 @@ id = "xxx"
 # R2 Buckets
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "integratewise-files"
+bucket_name = "spineworkspace-files"
 
 # D1 Database
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-edge"
+database_name = "spineworkspace-edge"
 database_id = "xxx"
 
 # Queues
@@ -2261,14 +2261,14 @@ crons = ["*/15 * * * *"]  # Every 15 minutes for sync
 
 # Environment-specific
 [env.staging]
-name = "integratewise-api-staging"
+name = "spineworkspace-api-staging"
 vars = { ENVIRONMENT = "staging" }
 
 [env.production]
-name = "integratewise-api"
+name = "spineworkspace-api"
 vars = { ENVIRONMENT = "production" }
 routes = [
-  { pattern = "api.integratewise.com/*", zone_name = "integratewise.com" }
+  { pattern = "api.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]
 ```
 

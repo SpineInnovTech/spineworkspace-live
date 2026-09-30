@@ -4,7 +4,7 @@
 
 ## Executive Summary
 
-IntegrateWise is now a **fully distributed multi-agent system** where:
+SpineWorkspace is now a **fully distributed multi-agent system** where:
 
 - **Agent Lee** (Twin Agent) orchestrates with specialized agents
 - **Tool Sharing** across agents enables capability discovery & reuse
@@ -78,14 +78,14 @@ Agents register with capabilities:
 await registerAgent(db, {
   agent_id: "lee-twin-1",
   agent_name: "Lee Twin Agent",
-  tenant_id: "integratewise",
+  tenant_id: "spineworkspace",
   capabilities: ["orchestrate", "reason", "propose", "learn"],
   runtime: "cloudflare",
   status: "active",
 });
 
 // Query agents by capability
-const scorers = await queryAgentsByCapability(db, "integratewise", "score_lead");
+const scorers = await queryAgentsByCapability(db, "spineworkspace", "score_lead");
 ```
 
 **DB Schema:**
@@ -121,7 +121,7 @@ const result = await sendMessage(db, cache, {
 });
 
 // CSM Agent receives message
-const inbox = await getInbox(db, "csm-agent-1", "integratewise");
+const inbox = await getInbox(db, "csm-agent-1", "spineworkspace");
 
 // Mark as processed
 await markProcessed(db, message_id);
@@ -163,7 +163,7 @@ User's personal orchestrator:
 // Twin receives query
 const response = await twinAgent.chat({
   user_message: "Should we pursue lead #123?",
-  tenant_id: "integratewise",
+  tenant_id: "spineworkspace",
 });
 
 // Twin loop:
@@ -185,7 +185,7 @@ Task routing to agents:
 POST /api/v1/pipelines/execute {
   task_type: 'lead_score',
   params: { lead_id: '123' },
-  tenant_id: 'integratewise'
+  tenant_id: 'spineworkspace'
 }
 
 // Pipeline:
@@ -291,7 +291,7 @@ curl -X POST https://api.spineworkspace.com/v1/pipelines/execute \
   -d '{
     "task_type": "lead_score",
     "params": { "lead_id": "test-123" },
-    "tenant_id": "integratewise"
+    "tenant_id": "spineworkspace"
   }'
 
 # Expected: { task_id, status: "queued", agent_id: "csm-agent-1" }
@@ -354,7 +354,7 @@ const profile = twinState.learned_profile;
 
 ```typescript
 // Find CSM Agent capable of scoring
-const csm = await queryAgentsByCapability(db, "integratewise", "score_lead");
+const csm = await queryAgentsByCapability(db, "spineworkspace", "score_lead");
 
 // Send scoring request
 await sendMessage(db, cache, {
@@ -373,7 +373,7 @@ await sendMessage(db, cache, {
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, "lee-twin-1", "integratewise");
+const responses = await getInbox(db, "lee-twin-1", "spineworkspace");
 const result = responses.find((m) => m.correlation_id === correlationId);
 ```
 
@@ -391,7 +391,7 @@ Recommendation: PURSUE (confidence: 0.88)
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, "integratewise", {
+await emitTriageInput(env, "spineworkspace", {
   kind: "twin_proposal",
   content: reasoning,
   agent_id: "lee-twin-1",

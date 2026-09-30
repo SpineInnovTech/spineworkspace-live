@@ -1,4 +1,4 @@
-# IntegrateWise Architecture v2.2
+# SpineWorkspace Architecture v2.2
 
 **Status:** CANONICAL  
 **Date:** 2026-08-11  
@@ -6,7 +6,7 @@
 
 ## 1. Product statement
 
-IntegrateWise is an Operational Continuity Platform. It preserves governed business context across systems, humans, models and agents while keeping execution bounded by explicit authority.
+SpineWorkspace is an Operational Continuity Platform. It preserves governed business context across systems, humans, models and agents while keeping execution bounded by explicit authority.
 
 The surface/product boundary is:
 
@@ -53,7 +53,7 @@ Governance → orchestrated execution/Hermes → provider → reconciliation
 | ------------------------ | ---------------------------------------------------- | --------------------------------------------------- |
 | Host identity            | Host / One Auth trust boundary                       | Provider business data truth                        |
 | Provider credentials     | Host connector authority / approved credential vault | Workbench, agents, Twin, projection records         |
-| Connector projection     | IntegrateWise projection registry                    | Raw provider refresh tokens                         |
+| Connector projection     | SpineWorkspace projection registry                    | Raw provider refresh tokens                         |
 | Canonical business truth | Business Context / governed Spine writers            | Memory, UI state, agents                            |
 | Operational cache        | Spine Cache / D1/KV                                  | Irreplaceable canonical history                     |
 | Memory                   | Platform Memory                                      | Canonical operational truth                         |
@@ -67,7 +67,7 @@ Governance → orchestrated execution/Hermes → provider → reconciliation
 
 ## 4. One Auth
 
-One Auth is the ecosystem entry. It validates host identity/session assertions, resolves tenant membership and binds the user to IntegrateWise without duplicating host-owned connector authority.
+One Auth is the ecosystem entry. It validates host identity/session assertions, resolves tenant membership and binds the user to SpineWorkspace without duplicating host-owned connector authority.
 
 A connector projection contains references, effective capability grants, policy bindings, health/lifecycle state, schema/version metadata and tenant/principal constraints. It does not contain provider refresh tokens, provider client secrets or unrestricted host authority.
 
@@ -88,7 +88,7 @@ Each Product Package composes ten responsibilities:
 
 ## 6. Shared frontend architecture
 
-Every IntegrateWise frontend shares the same four platform capabilities:
+Every SpineWorkspace frontend shares the same four platform capabilities:
 
 ```text
 Auth + Connectors + MCP + Platform

@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { getTenantCanonicalEntityTypes } from "@integratewise/types";
+import { getTenantCanonicalEntityTypes } from "@spineworkspace/types";
 
 export type ErrorClassification = "RETRY" | "MANUAL_REVIEW" | "PERMANENT_FAILURE";
 

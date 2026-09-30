@@ -36,7 +36,7 @@ describe("capability registry internal auth", () => {
 
     const res = await worker.fetch(
       new Request("https://integration-management/api/v1/capability-registry/tools", {
-        headers: { "cf-worker": "integratewise-govern-worker" },
+        headers: { "cf-worker": "spineworkspace-govern-worker" },
       }),
       env
     );

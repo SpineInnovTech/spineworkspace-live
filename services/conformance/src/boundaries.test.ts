@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { TWIN_TRIGGER_ACTIONS } from "@integratewise/types";
+import { TWIN_TRIGGER_ACTIONS } from "@spineworkspace/types";
 import { triggerFor } from "../../mcp-connector/src/continuity-bridge";
 import type { ActiveContextEvent } from "../../mcp-connector/src/active-context";
 

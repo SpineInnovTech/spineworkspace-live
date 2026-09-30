@@ -1,6 +1,6 @@
 # SpineWorkspace — Brand Voice Canon
 
-**Product:** SpineWorkspace · **Platform:** IntegrateWise
+**Product:** SpineWorkspace · **Platform:** SpineWorkspace
 **Version:** 0.1 — _draft for founder review (not yet ratified)_
 **Date:** 3 September 2026
 **Owner:** Prince (Nirmal Prince J), Founder & CEO, IntegrateWise LLP
@@ -10,7 +10,7 @@
 > We sound like the senior architect in the room who has watched tools come and go —
 > calm, exact, and loyal to what lasts.
 
-This document defines _how IntegrateWise/SpineWorkspace speaks_. It is the standard that brand review, marketing drafts, deck copy, and site content are measured against. It deliberately does **not** re-decide product strategy — it codifies the voice that the existing canon already implies.
+This document defines _how SpineWorkspace/SpineWorkspace speaks_. It is the standard that brand review, marketing drafts, deck copy, and site content are measured against. It deliberately does **not** re-decide product strategy — it codifies the voice that the existing canon already implies.
 
 ---
 
@@ -32,7 +32,7 @@ They are calm, precise, and quietly confident. They never shout, never inflate, 
 
 ## 2. Voice Attributes
 
-Four attributes define how IntegrateWise communicates. Each is written as _what it means_, _what it is not_ (to prevent drift), and paired examples.
+Four attributes define how SpineWorkspace communicates. Each is written as _what it means_, _what it is not_ (to prevent drift), and paired examples.
 
 ### Continuity-first
 
@@ -92,7 +92,7 @@ Four pillars, in priority order. Public messaging leads with 1; 2–4 support it
 1. **Continuity over tools.** _Your tools change. Your continuity doesn't._ The enemy is **continuity debt** — the cost of humans and AI rebuilding the organization every time they work. → speaks to the fear of losing context.
 2. **Humans govern, AI helps.** _Truth you own. AI you rent. Approval in between._ Consequential authority is never delegated. → speaks to the need for control and trust.
 3. **One surface over your whole stack.** _One Surface. One Spine. One Twin._ Stop being the human integration layer — work already knows its context. → speaks to the exhaustion of fragmentation.
-4. **Proof, not claims.** Verified closure: nothing is done until re-ingestion, verification, and reconciliation confirm reality changed. → speaks to the buyer burned by AI theater; also the most _un-crowded_ thing IntegrateWise can say (see open question 1).
+4. **Proof, not claims.** Verified closure: nothing is done until re-ingestion, verification, and reconciliation confirm reality changed. → speaks to the buyer burned by AI theater; also the most _un-crowded_ thing SpineWorkspace can say (see open question 1).
 
 **Guardrail:** avoid claiming that "shared context," "enterprise graph," "agent governance," or "human-agent teamwork" is _uniquely_ ours. The differentiation is the **combined operating model**, not any single piece.
 
@@ -100,7 +100,7 @@ Four pillars, in priority order. Public messaging leads with 1; 2–4 support it
 
 ## 5. Tone Spectrum
 
-The voice attributes stay fixed. Tone dials them up or down by context — and IntegrateWise has one unusual, load-bearing rule: **register switches by audience.**
+The voice attributes stay fixed. Tone dials them up or down by context — and SpineWorkspace has one unusual, load-bearing rule: **register switches by audience.**
 
 ### The register rule (most important)
 
@@ -148,7 +148,7 @@ Public vocabulary is **version-controlled**. Parallel-session drift is a known r
 | Spine · Workspace · Twin · Approval · Loop · Digital Memory · Continuity | Spine · Entity 360 · Pipeline · 3 Flows | Workbench · Cognitive Layer · Entity 360 · Three Flows / 3 Flows · Adaptive Spine · TruthLayer · MCP Pool · Flow A–D · ADK · Hermes |
 
 - **"Spine"** = the architect's word · **"Digital Memory"** = the user's word.
-- Product identity: **SpineWorkspace** is the product; **IntegrateWise** is the infrastructure/platform powering it. Don't collapse the two.
+- Product identity: **SpineWorkspace** is the product; **SpineWorkspace** is the infrastructure/platform powering it. Don't collapse the two.
 
 ---
 

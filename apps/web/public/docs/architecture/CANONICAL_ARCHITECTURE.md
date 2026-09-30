@@ -1,4 +1,4 @@
-# IntegrateWise — Complete Canonical Architecture & Product Doctrine
+# SpineWorkspace — Complete Canonical Architecture & Product Doctrine
 
 **Status**: CANONICAL — FROZEN
 **Date**: July 12–14, 2026
@@ -10,7 +10,7 @@ _See attached PDF for full content. Key extracts below._
 
 ## The Product Promise
 
-**IntegrateWise removes the daily cycle of context reconstruction.**
+**SpineWorkspace removes the daily cycle of context reconstruction.**
 
 1. Your work is already in context.
 2. Your Twin remembers the work.

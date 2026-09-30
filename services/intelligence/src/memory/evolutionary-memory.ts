@@ -138,7 +138,7 @@ export async function uploadEvolutionaryMemory(
   // B. Write to AI Search (Semantic Vector Sink)
   if (env.AI_SEARCH) {
     try {
-      const aiSearch = env.AI_SEARCH.get("integratewise-knowledge");
+      const aiSearch = env.AI_SEARCH.get("spineworkspace-knowledge");
       if (aiSearch) {
         await aiSearch.items.upload(chapterId, markdown, {
           type: event.type,
@@ -170,7 +170,7 @@ async function synthesizePreface(
   existingContent: string,
   newEvent: string
 ): Promise<string> {
-  const prompt = `You are the IntegrateWise Memory Compiler.
+  const prompt = `You are the SpineWorkspace Memory Compiler.
 You manage the "Book of Projects", maintaining the Evolutionary Memory of the organization.
 You are given an existing Chapter (with its history) and a NEW Event that just occurred.
 

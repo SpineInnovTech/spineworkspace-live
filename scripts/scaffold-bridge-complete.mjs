@@ -5,9 +5,9 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TARGET_DIR = path.resolve(__dirname, "..", "integratewise-continuity-bridge");
+const TARGET_DIR = path.resolve(__dirname, "..", "spineworkspace-continuity-bridge");
 
-console.log(`🚀 Scaffolding Complete IntegrateWise Continuity Bridge Monorepo at: ${TARGET_DIR}`);
+console.log(`🚀 Scaffolding Complete SpineWorkspace Continuity Bridge Monorepo at: ${TARGET_DIR}`);
 
 // Helper to write files
 function write(filePath, content) {
@@ -432,7 +432,7 @@ write(
   "apps/gateway/src/middleware/auth.ts",
   `
 import { Env } from '../bindings.js';
-import { AuthRouter } from '@integratewise/integration-manager';
+import { AuthRouter } from '@spineworkspace/integration-manager';
 
 export async function verifyGatewayJwt(jwt: string, env: Env): Promise<{ verified: boolean; tenantId?: string }> {
   if (!jwt) return { verified: false };
@@ -660,7 +660,7 @@ export default app;
 write(
   "apps/mcp-server/src/auth.ts",
   `
-import { AuthRouter } from '@integratewise/integration-manager';
+import { AuthRouter } from '@spineworkspace/integration-manager';
 
 export async function exchangeToken(hmacToken: string): Promise<string> {
   console.log('[MCP Token Exchange] Exchanging client credentials');

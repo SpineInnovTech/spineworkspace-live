@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.1-FINAL
+# SpineWorkspace Continuity Bridge — Canonical Architecture Specification v1.0.1-FINAL
 
 > **Status: SUPERSEDED ARCHITECTURE LINEAGE.** This file is not a current lock.
 > Its product name, service removal, storage and runtime decisions are retained
@@ -24,7 +24,7 @@ The Integration Manager is **not a separate service**. It is a **pattern** imple
 
 > **Context you own. AI you rent. Approval in between.**
 
-The IntegrateWise Continuity Bridge is an OODA Engine for Business Continuity. It preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents through one stable continuity contract.
+The SpineWorkspace Continuity Bridge is an OODA Engine for Business Continuity. It preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents through one stable continuity contract.
 
 **Product Name:** IW Continuity Bridge  
 **Category:** The Operational Continuity Platform  
@@ -294,7 +294,7 @@ All services run on every deployment and serve all tenants. Customer-Zero is a t
 
 | Service           | Worker Name             | Purpose                                                          | Binding           |
 | ----------------- | ----------------------- | ---------------------------------------------------------------- | ----------------- |
-| `gateway`         | `integratewise-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A               |
+| `gateway`         | `spineworkspace-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A               |
 | `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
 
 ### Tier 1 — Tenant & Sync
@@ -377,7 +377,7 @@ The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (
 
 ### 8.1 Inbound MCP Pool (North Plane)
 
-**Endpoint:** `mcp.integratewise.ai/v1/mcp` (SSE/stdio)  
+**Endpoint:** `mcp.spineworkspace.ai/v1/mcp` (SSE/stdio)  
 **Role:** AI assistants (ChatGPT, Claude, Perplexity, Cursor) connect to us to read scoped Spine/Memory context.  
 **Primary ingress:** This is the primary front door. Traditional SaaS webhooks are secondary.
 
@@ -395,10 +395,10 @@ The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
-      "headers": { "Authorization": "Bearer ${input:integratewise_jwt}" }
+      "url": "https://mcp.spineworkspace.ai/v1/mcp",
+      "headers": { "Authorization": "Bearer ${input:spineworkspace_jwt}" }
     }
   }
 }
@@ -479,7 +479,7 @@ The swappability is achieved through **adapter modules**, not a separate Integra
 | --- | ------------------------------- | ------------------------------------------------ | ----------------- |
 | 1   | Billing still on Supabase       | Migrate to D1 + Workers billing                  | `billing`         |
 | 2   | Gateway rate-limiter fails open | Add Cloudflare Rate Limiting; fail-closed        | `gateway`         |
-| 3   | CORS reflects arbitrary origins | Whitelist `app.integratewise.ai` + Pages domains | `gateway`         |
+| 3   | CORS reflects arbitrary origins | Whitelist `app.spineworkspace.ai` + Pages domains | `gateway`         |
 | 4   | MCP JWT bypass                  | Close P0 #9 first                                | `mcp-connector`   |
 | 5   | Unsigned-webhook auto-approve   | Verify Nango webhook signatures; reject unsigned | `loader`          |
 | 6   | Webhook replay/timing leaks     | Add idempotency keys; deduplicate                | `webhook-ingress` |
@@ -502,4 +502,4 @@ All §14 conflicts from v1.0.0-FINAL remain locked. The only change in v1.0.1 is
 
 **END OF DOCUMENT**
 
-_IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.1-FINAL. The Integration Manager is not a separate service. It is the adapter pattern inside the services that actually touch providers. Native builds and deployments are faster this way._
+_SpineWorkspace Continuity Bridge — Canonical Architecture Specification v1.0.1-FINAL. The Integration Manager is not a separate service. It is the adapter pattern inside the services that actually touch providers. Native builds and deployments are faster this way._

@@ -11,9 +11,9 @@
 The correct name is **Host Identity Federation through Descope**.
 
 Not "all tools/agents connected to Descope" and not "one auth absorbs
-everything": provider credentials do **not** move into the IntegrateWise
+everything": provider credentials do **not** move into the SpineWorkspace
 authentication system. Descope federates *host installation identity* —
-it answers "which installation of which host is calling IntegrateWise" —
+it answers "which installation of which host is calling SpineWorkspace" —
 and nothing more.
 
 ---
@@ -35,7 +35,7 @@ HOST IDENTITY
         ▼
 EXTERNAL ACCOUNT IDENTITY
     provider + account            (which external account is touched)
-    e.g. GitHub: integratewise
+    e.g. GitHub: spineworkspace
          Apollo: workspace-X
          Google: account-Y
 ```
@@ -47,7 +47,7 @@ A real execution principal eventually resembles:
   "tenant": "iw-customer-zero",
   "actor":            { "type": "user",  "id": "..." },
   "host":             { "type": "devin", "installation_id": "hostinst_..." },
-  "external_account": { "provider": "github", "account_id": "github-org-integratewise" },
+  "external_account": { "provider": "github", "account_id": "github-org-spineworkspace" },
   "work_id":          "work_...",
   "capability":       "github.issue.create",
   "auth": {
@@ -67,12 +67,12 @@ ability to say *which existing connection was reused*.
 `DESCOPE_HOST_KEY_*` credentials (Descope access keys per host
 installation) are explicitly **permitted** under "preserve existing
 connections / don't create new integrations" because they are
-**IntegrateWise ↔ Host identity credentials** — not new provider
+**SpineWorkspace ↔ Host identity credentials** — not new provider
 connections.
 
 ```text
 Devin
- ├── Descope host credential      → identifies Devin TO IntegrateWise
+ ├── Descope host credential      → identifies Devin TO SpineWorkspace
  └── existing GitHub credential   → remains owned by Devin, untouched
 ```
 
@@ -191,15 +191,15 @@ Every discovered thing needs an identity strong enough for dedup:
 Goal resolution — distinguish:
 
 ```text
-GitHub / integratewise / Claude   / MCP
-GitHub / integratewise / Devin    / native
-GitHub / integratewise / OpenCode / CLI
+GitHub / spineworkspace / Claude   / MCP
+GitHub / spineworkspace / Devin    / native
+GitHub / spineworkspace / OpenCode / CLI
 ```
 
 into:
 
 ```text
-Provider: GitHub → External Account: integratewise
+Provider: GitHub → External Account: spineworkspace
 Routes: [Claude/MCP, Devin/native, OpenCode/CLI]
 ```
 
@@ -249,7 +249,7 @@ PR #196 (host identity + declared discovery)
 (8 hosts authenticate) is not product success. Product success:
 
 ```text
-open SpineWorkspace → IntegrateWise / Customer Zero → Ecosystem
+open SpineWorkspace → SpineWorkspace / Customer Zero → Ecosystem
 → 8 discovered hosts with their real MCPs/plugins/skills/agents/
   models/workflows/automations
 → existing GitHub/Google/Apollo/... connections

@@ -11,7 +11,7 @@ four-plane infrastructure, Write Law, Language Law — propagated to every repo)
 ## The total ecosystem
 
 ```text
-IntegrateWise Ecosystem
+SpineWorkspace Ecosystem
 │
 ├── Product Layer
 │   ├── SpineWorkspace

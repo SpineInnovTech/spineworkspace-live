@@ -6,7 +6,7 @@
  * fast-check tries to break.
  *
  * Properties 1, 2 and 5 execute against the real exported contracts in
- * `@integratewise/capability`, so a change to promotion, governance or plan hashing
+ * `@spineworkspace/capability`, so a change to promotion, governance or plan hashing
  * fails here rather than during certification.
  *
  * Properties 3 and 4 (idempotent re-ingestion, tenant isolation) are stated against
@@ -35,7 +35,7 @@ import {
   type ResolvedCapability,
   type Reversibility,
   type RiskClass,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 // ── Generators ───────────────────────────────────────────────────────────────
 

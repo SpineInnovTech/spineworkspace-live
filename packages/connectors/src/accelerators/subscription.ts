@@ -1,4 +1,4 @@
-import { BaseAccelerator, AcceleratorConfig } from "@integratewise/connector-contracts";
+import { BaseAccelerator, AcceleratorConfig } from "@spineworkspace/connector-contracts";
 
 export interface SubscriptionMetricsConfig extends AcceleratorConfig {
   providers: string[]; // e.g. ["stripe", "razorpay"]

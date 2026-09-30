@@ -17,7 +17,7 @@ import {
   type Connection,
   type SemanticCapability,
   type ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import {
   hasProjectableContextScope,
   projectBoundaryContext,
@@ -239,7 +239,7 @@ describe("11.4 · no secret-shaped material in log statements", () => {
 
 describe("11.4 · failure states never present completion", () => {
   it("the lifecycle vocabulary has exactly the seven canon states", async () => {
-    const { COMPLETE_LIFECYCLE_STATES } = await import("@integratewise/capability");
+    const { COMPLETE_LIFECYCLE_STATES } = await import("@spineworkspace/capability");
     expect(COMPLETE_LIFECYCLE_STATES).toEqual(["reconciled", "promoted"]);
   });
 

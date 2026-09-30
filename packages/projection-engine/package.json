@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/projection-engine",
+  "name": "@spineworkspace/projection-engine",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -18,10 +18,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@integratewise/capability": "workspace:*",
-    "@integratewise/contracts": "workspace:*",
-    "@integratewise/types": "workspace:*",
-    "@integratewise/workbench-config": "workspace:*",
+    "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
+    "@spineworkspace/workbench-config": "workspace:*",
     "@neondatabase/serverless": "^1.1.0"
   },
   "devDependencies": {

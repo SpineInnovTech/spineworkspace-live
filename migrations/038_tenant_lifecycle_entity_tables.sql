@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Tenant Lifecycle Entity Tables
+-- SpineWorkspace Tenant Lifecycle Entity Tables
 -- ============================================================================
 -- Date: 2026-07-28
 -- Purpose:

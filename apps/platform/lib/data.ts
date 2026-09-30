@@ -1,4 +1,4 @@
-// Canonical Discovery + doctrine model for the IntegrateWise browser Workbench.
+// Canonical Discovery + doctrine model for the SpineWorkspace browser Workbench.
 // All shapes mirror the Gateway semantic contracts (Discovery manifest,
 // projections, Active Context, governance gates). This module is a bounded UI
 // projection — never canonical truth. In production these are hydrated from
@@ -1483,7 +1483,7 @@ export const spineTools: SpineTool[] = [
     name: "inbox.list",
     badge: "read",
     description:
-      "List items in the IntegrateWise inbox — pending approvals, triage items, signals awaiting review, and proposals queued for HITL.",
+      "List items in the SpineWorkspace inbox — pending approvals, triage items, signals awaiting review, and proposals queued for HITL.",
     example: '{"filter": "pending", "type": "all", "limit": 20}',
   },
   {
@@ -1497,7 +1497,7 @@ export const spineTools: SpineTool[] = [
     name: "twin.ask",
     badge: "read",
     description:
-      "Ask the IntegrateWise Twin a question about your business data. Answers are grounded in Spine records — all claims traceable.",
+      "Ask the SpineWorkspace Twin a question about your business data. Answers are grounded in Spine records — all claims traceable.",
     example: '{"question": "Which deals closed last month and what were the key blockers?"}',
   },
   {

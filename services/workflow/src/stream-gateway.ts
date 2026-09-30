@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Stream Gateway
+ * SpineWorkspace - Stream Gateway
  *
  * Real-time WebSocket/SSE service using Cloudflare Durable Objects.
  *
@@ -621,7 +621,7 @@ app.use(
 app.get("/", (c) => {
   return c.json({
     status: "ok",
-    service: "integratewise-stream-gateway",
+    service: "spineworkspace-stream-gateway",
     description: "Real-time WebSocket/SSE service using Durable Objects",
     endpoints: {
       websocket: "/ws/signals?tenantId=...&userId=...",

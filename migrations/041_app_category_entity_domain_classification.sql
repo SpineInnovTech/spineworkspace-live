@@ -122,7 +122,7 @@ VALUES
   ('ac_knowledge_docs', 'knowledge_docs', 'Knowledge / Docs', 'Document, note and knowledge source.'),
   ('ac_executive_board', 'executive_board', 'Executive / Board', 'Board, investor and company-planning source.'),
   ('ac_marketplace_platform', 'marketplace_platform', 'Marketplace / Platform', 'Integration and platform-runtime source.'),
-  ('ac_integratewise_native', 'integratewise_native', 'IntegrateWise Native', 'Human-created or governed IntegrateWise record.')
+  ('ac_spineworkspace_native', 'spineworkspace_native', 'SpineWorkspace Native', 'Human-created or governed SpineWorkspace record.')
 ON CONFLICT (key) DO UPDATE
 SET name = EXCLUDED.name,
     description = EXCLUDED.description,

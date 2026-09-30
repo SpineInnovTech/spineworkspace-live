@@ -1,4 +1,4 @@
-import { HealthBadge } from "@integratewise/one-access-ui";
+import { HealthBadge } from "@spineworkspace/one-access-ui";
 import { SubPage, DataTable } from "../../components/subpage";
 import { PROVIDERS } from "../../lib/fixtures";
 

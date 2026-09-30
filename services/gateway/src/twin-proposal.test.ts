@@ -158,7 +158,7 @@ describe("Twin proposal", () => {
           data: JSON.stringify({
             proposed_action: {
               kind: "repo.write",
-              target: "integratewise-live",
+              target: "spineworkspace-live",
               capabilities: ["repo.read", "action.execute"],
             },
           }),

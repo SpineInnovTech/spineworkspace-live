@@ -14,17 +14,17 @@ The canonical answers to the questions every audience asks — one source so the
 
 ---
 
-## What is IntegrateWise?
+## What is SpineWorkspace?
 
 The workspace for human and AI collaborative work. Your tools connect into a spine of truth your organization owns; you and your AI Twin work together on shared workbenches; the Twin prepares and proposes, you approve, and everything is auditable. Plainly: AI that remembers what you told it, finishes what it started, and doesn't make things up.
 
 ## Is this an AI assistant / chatbot / copilot?
 
-No — and the difference is structural, not marketing. Assistants and copilots are conversation surfaces beside your work, inside one app's silo, with memory they control. IntegrateWise is a _workspace_: you and your Twin share the same workbench and the same organizational truth. The Twin's help lands inside the work, with evidence; it can't write to memory or act without your approval.
+No — and the difference is structural, not marketing. Assistants and copilots are conversation surfaces beside your work, inside one app's silo, with memory they control. SpineWorkspace is a _workspace_: you and your Twin share the same workbench and the same organizational truth. The Twin's help lands inside the work, with evidence; it can't write to memory or act without your approval.
 
 ## Does it replace our CRM / support desk / other tools?
 
-No. Your tools stay and keep doing their jobs. IntegrateWise assembles their truth into one governed picture and gives your team one place to work over it. "Salesforce is one of the tools we connect."
+No. Your tools stay and keep doing their jobs. SpineWorkspace assembles their truth into one governed picture and gives your team one place to work over it. "Salesforce is one of the tools we connect."
 
 ## What's a Twin?
 

@@ -1,4 +1,4 @@
-# IntegrateWise — Post-Cleanup System Report
+# SpineWorkspace — Post-Cleanup System Report
 
 > What the system looks like after all 11 collision categories are resolved.
 > This is the target state. Every path is singular. Every file has one job.
@@ -256,13 +256,13 @@ Panel components from l2/cognitive/panels/
 
 ```
 ACTIVE WORKERS (7):
-├── integratewise-gateway        — API routing, auth, CORS
-├── integratewise-bff            — Workflow service (HITL, DOs, real-time)
-├── integratewise-intelligence   — Think + Act + Govern + Agents (consolidated)
-├── integratewise-pipeline       — Normalizer + Spine-v2 (consolidated)
-├── integratewise-knowledge      — Knowledge service + Memory Consolidator
-├── integratewise-connector      — Connector + Loader + MCP + Store (consolidated)
-└── integratewise-connector-sync — Connector sync scheduling
+├── spineworkspace-gateway        — API routing, auth, CORS
+├── spineworkspace-bff            — Workflow service (HITL, DOs, real-time)
+├── spineworkspace-intelligence   — Think + Act + Govern + Agents (consolidated)
+├── spineworkspace-pipeline       — Normalizer + Spine-v2 (consolidated)
+├── spineworkspace-knowledge      — Knowledge service + Memory Consolidator
+├── spineworkspace-connector      — Connector + Loader + MCP + Store (consolidated)
+└── spineworkspace-connector-sync — Connector sync scheduling
 
 QUEUES (9, all properly consumed):
 ├── pipeline-process       → pipeline
@@ -279,7 +279,7 @@ QUEUES (9, all properly consumed):
 **What's eliminated:**
 
 - 6 deprecated wrangler.toml files (act, agents, govern, normalizer, spine-v2, think)
-- Worker name collision (integratewise-mcp-connector — one wrangler.toml kept)
+- Worker name collision (spineworkspace-mcp-connector — one wrangler.toml kept)
 - Placeholder D1 ID in mcp-connector
 
 ---

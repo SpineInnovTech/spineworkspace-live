@@ -1,7 +1,7 @@
 /**
- * @integratewise/rbac
+ * @spineworkspace/rbac
  *
- * Role-Based Access Control (RBAC) engine for IntegrateWise
+ * Role-Based Access Control (RBAC) engine for SpineWorkspace
  *
  * Features:
  * - Fine-grained permission system

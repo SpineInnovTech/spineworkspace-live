@@ -83,7 +83,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
       customer_notify: 1,
       total_count: 120, // Example: 10 years
       customer_id: customerId,
-      notes: { source: "integratewise" },
+      notes: { source: "spineworkspace" },
     } as any);
 
     return this.mapToUnifiedSubscription(response);
@@ -236,7 +236,7 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
         name: plan.name || "Default Plan",
         amount: (plan.amount || 0) * 100, // Amount in paise
         currency: plan.currency || "INR",
-        description: "Created via IntegrateWise",
+        description: "Created via SpineWorkspace",
       },
       notes: plan.metadata,
     } as any);

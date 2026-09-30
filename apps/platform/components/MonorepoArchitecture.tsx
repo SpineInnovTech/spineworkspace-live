@@ -208,7 +208,7 @@ export default function MonorepoArchitecture() {
     <div className="w-full max-w-6xl mx-auto p-6 bg-white rounded-lg shadow-lg">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          IntegrateWise Monorepo Architecture
+          SpineWorkspace Monorepo Architecture
         </h1>
         <p className="text-gray-600">
           Complete mapping of all services, packages, and integrations with CDN logos
@@ -348,7 +348,7 @@ export default function MonorepoArchitecture() {
 
       {/* Footer */}
       <div className="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-600">
-        <p>IntegrateWise Monorepo Architecture Map v1.0</p>
+        <p>SpineWorkspace Monorepo Architecture Map v1.0</p>
         <p>Last updated: August 6, 2026</p>
         <p className="mt-2 text-xs text-gray-500">
           All logos sourced from{" "}

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import useSWR from "swr";
-import { useAuthSession } from "@/lib/integratewise";
+import { useAuthSession } from "@/lib/spineworkspace";
 import {
   getEntityTypes,
   getEntities,

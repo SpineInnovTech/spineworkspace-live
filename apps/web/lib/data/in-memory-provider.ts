@@ -265,7 +265,7 @@ class InMemoryStorage {
       userId: "user-demo-001",
       tenantId: "saas-demo",
       name: "Demo User",
-      email: "demo@integratewise.com",
+      email: "demo@spineworkspace.com",
       role: "founder",
       department: "engineering",
       industry: "saas",

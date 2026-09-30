@@ -85,7 +85,7 @@ export async function handleSseMessage(request: Request, server: Server): Promis
       params: {
         protocolVersion: "2025-03-26",
         capabilities: {},
-        clientInfo: { name: "integratewise-sse-client", version: "1.0.0" },
+        clientInfo: { name: "spineworkspace-sse-client", version: "1.0.0" },
       },
     } as JSONRPCMessage);
     await new Promise((r) => setTimeout(r, 20));

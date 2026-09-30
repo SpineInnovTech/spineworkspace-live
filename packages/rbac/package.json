@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/rbac",
+  "name": "@spineworkspace/rbac",
   "version": "1.0.0",
-  "description": "Role-Based Access Control engine for IntegrateWise",
+  "description": "Role-Based Access Control engine for SpineWorkspace",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {

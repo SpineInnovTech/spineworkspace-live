@@ -1,5 +1,5 @@
 /**
- * Live Gateway API Client for IntegrateWise UI
+ * Live Gateway API Client for SpineWorkspace UI
  *
  * Communicates directly with the Edge Gateway for entity streams,
  * projection manifests, signals, decisions, proposals, and HITL actions.

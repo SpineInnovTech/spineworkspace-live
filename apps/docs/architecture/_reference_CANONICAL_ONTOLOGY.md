@@ -1,6 +1,6 @@
 # SpineWorkspace — Complete Canonical Ontology
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Reference document provided by founder (2026-08-24). Master conceptual model for
@@ -18,7 +18,7 @@ Everything exists to make **business context continuously available, projectable
 ## 1. The Complete Ontology at One Glance
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 │
 │  COMPANY — spineworkspace.com
 │
@@ -81,16 +81,16 @@ INTEGRATEWISE
 
 **This is the actual dual-domain model** (the one referenced as "dual domain architecture").
 
-### Domain 1 — IntegrateWise
+### Domain 1 — SpineWorkspace
 
 ```text
 spineworkspace.com
 ```
 
-> **IntegrateWise, the company, platform builder, technology provider and corporate authority.**
+> **SpineWorkspace, the company, platform builder, technology provider and corporate authority.**
 
 ```text
-IntegrateWise
+SpineWorkspace
 ├── Company · Platform · Technology · Solutions
 ├── Resources · Documentation · Corporate
 ```
@@ -112,7 +112,7 @@ SpineWorkspace
 So:
 
 ```text
-INTEGRATEWISE (spineworkspace.com)
+SPINEWORKSPACE (spineworkspace.com)
        │ builds / operates
        ▼
 SPINEWORKSPACE (spineworkspace.com)
@@ -539,7 +539,7 @@ BUSINESS PURPOSE → NEED → GOAL/OBJECTIVE → WORK → BUSINESS CONTEXT → S
 
 ## 53. The Architecture in One Sentence
 
-> **IntegrateWise builds SpineWorkspace, a human–AI work coordination platform centered on Spine
+> **SpineWorkspace builds SpineWorkspace, a human–AI work coordination platform centered on Spine
 > Fabric—the contextual business memory and operational continuity layer through which fragmented
 > organizational reality is normalized, assembled into relevant Business Context, projected by
 > role and responsibility into the Spine Workbench, consumed by a user's bounded Twin through an

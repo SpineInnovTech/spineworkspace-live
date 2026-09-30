@@ -3,11 +3,11 @@ const pptxgen = require("pptxgenjs");
 const p = new pptxgen();
 p.layout = "LAYOUT_WIDE";
 p.author = "Nirmal";
-p.company = "IntegrateWise";
-p.title = "IntegrateWise — Full End-to-End Architecture";
+p.company = "SpineWorkspace";
+p.title = "SpineWorkspace — Full End-to-End Architecture";
 p.subject = "Founder full end-to-end framing, 2026-09-03";
 
-// ---------- design tokens: @integratewise/design-system v2, dark theme (--iw-*) ----------
+// ---------- design tokens: @spineworkspace/design-system v2, dark theme (--iw-*) ----------
 const C = {
   bg: "0F1115",
   surface: "161A22",
@@ -171,7 +171,7 @@ function network(s, nodes, edges) {
 {
   const s = p.addSlide();
   s.background = { color: C.bg };
-  mx(s, "$ integratewise --end-to-end --architecture --planes 9", {
+  mx(s, "$ spineworkspace --end-to-end --architecture --planes 9", {
     x: 0.6,
     y: 1.3,
     w: 8.5,
@@ -2522,7 +2522,7 @@ function network(s, nodes, edges) {
   );
   tx(
     s,
-    "Not \u201Cthe frontend loads.\u201D The first real operating environment of SpineWorkspace \u2014 IntegrateWise runs on itself.",
+    "Not \u201Cthe frontend loads.\u201D The first real operating environment of SpineWorkspace \u2014 SpineWorkspace runs on itself.",
     { x: 0.8, y: 3.95, w: 5.5, h: 0.55, fontSize: 12.5, color: C.muted, lineSpacingMultiple: 1.15 }
   );
   mx(
@@ -2598,7 +2598,7 @@ function network(s, nodes, edges) {
 {
   const s = p.addSlide();
   s.background = { color: C.bg };
-  mx(s, "$ integratewise --freeze", {
+  mx(s, "$ spineworkspace --freeze", {
     x: 0.6,
     y: 0.55,
     w: 8,
@@ -2651,7 +2651,7 @@ function network(s, nodes, edges) {
   });
   tx(
     s,
-    "IntegrateWise is the organizational continuity platform for the human\u2013AI enterprise. It connects an organization\u2019s ecosystem into a mandatory, adaptive Business Context Spine; projects that shared reality into human and AI work environments; gives the Twin the context and capabilities to carry cognitive work; governs and coordinates consequential execution; and structurally returns verified outcomes into organizational memory so every subsequent piece of work begins with better context.",
+    "SpineWorkspace is the organizational continuity platform for the human\u2013AI enterprise. It connects an organization\u2019s ecosystem into a mandatory, adaptive Business Context Spine; projects that shared reality into human and AI work environments; gives the Twin the context and capabilities to carry cognitive work; governs and coordinates consequential execution; and structurally returns verified outcomes into organizational memory so every subsequent piece of work begins with better context.",
     { x: 0.9, y: 3.4, w: 7.5, h: 1.85, fontSize: 13, color: C.text, lineSpacingMultiple: 1.22 }
   );
   mx(s, "the machinery around the loop \u2014 not competing architectures:", {
@@ -2717,6 +2717,6 @@ function network(s, nodes, edges) {
   );
 }
 
-p.writeFile({ fileName: "integratewise-end-to-end-architecture.pptx" }).then(() =>
-  console.log("WROTE integratewise-end-to-end-architecture.pptx")
+p.writeFile({ fileName: "spineworkspace-end-to-end-architecture.pptx" }).then(() =>
+  console.log("WROTE spineworkspace-end-to-end-architecture.pptx")
 );

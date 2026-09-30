@@ -16,7 +16,7 @@
 ## Missing Service 1: spine-writer
 
 **Purpose**: Canonical write path for the Operational Spine  
-**Current Workaround**: `integratewise-pipeline` may be handling writes (legacy role)  
+**Current Workaround**: `spineworkspace-pipeline` may be handling writes (legacy role)  
 **Required Inputs**:
 
 - Entity mutations from workflows, actions, decisions
@@ -37,14 +37,14 @@
 2. Implement entity write handler (POST /entities)
 3. Connect to D1 Spine database
 4. Publish continuity events
-5. Deploy as `integratewise-spine-writer`
+5. Deploy as `spineworkspace-spine-writer`
 
 ---
 
 ## Missing Service 2: governance
 
 **Purpose**: Policy evaluation, approval chains, governance decisions  
-**Current Workaround**: `integratewise-govern` (wrong name) may have partial logic  
+**Current Workaround**: `spineworkspace-govern` (wrong name) may have partial logic  
 **Required Inputs**:
 
 - Capability proposal or action request
@@ -64,9 +64,9 @@
 2. Load tenant policies from policy store
 3. Evaluate against capability request
 4. Route to approval chain if needed
-5. Deploy as `integratewise-governance`
+5. Deploy as `spineworkspace-governance`
 
-**Note**: Rename or deprecate `integratewise-govern` to avoid naming conflict.
+**Note**: Rename or deprecate `spineworkspace-govern` to avoid naming conflict.
 
 ---
 
@@ -92,7 +92,7 @@
 2. Integrate HuggingFace inference for schema generation
 3. Store inferred schemas in store service
 4. Cache common patterns
-5. Deploy as `integratewise-schema-synthesis`
+5. Deploy as `spineworkspace-schema-synthesis`
 
 ---
 
@@ -118,7 +118,7 @@
 2. Implement model inference handler
 3. Support multiple model types (text generation, embeddings, classification)
 4. Add caching layer for common queries
-5. Deploy as `integratewise-huggingface-inference`
+5. Deploy as `spineworkspace-huggingface-inference`
 
 ---
 

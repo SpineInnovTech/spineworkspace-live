@@ -86,7 +86,7 @@ Reserved labels (never projection hints): `www`, `app`, `api`, `auth`,
 Browser request
   → apps/web/middleware.ts
     → resolveSubdomainFromHost(hostname)     [lib/workspace/subdomain.ts]
-      → parseEntryHostname(hostname)          [@integratewise/workbench-config]
+      → parseEntryHostname(hostname)          [@spineworkspace/workbench-config]
     → strips client-supplied entry headers    [anti-spoofing]
     → sets x-iw-projection-hint               [non-authoritative]
     → sets x-iw-tenant-slug-hint              [non-authoritative]

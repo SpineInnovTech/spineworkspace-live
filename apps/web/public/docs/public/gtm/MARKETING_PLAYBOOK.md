@@ -1,4 +1,4 @@
-# IntegrateWise — Marketing Playbook
+# SpineWorkspace — Marketing Playbook
 
 > All messaging in feature/user language. No architecture jargon.
 > Speak in what the person gets, not how it works.
@@ -53,7 +53,7 @@
 
 ### Hero
 
-- Headline: "Every AI remembers. Only IntegrateWise remembers the truth."
+- Headline: "Every AI remembers. Only SpineWorkspace remembers the truth."
 - Sub-headline: "The market has a $67 billion hallucination problem. ChatGPT and Copilot auto-write their memory, guess your context, and invent data. We built the cure. AI proposes. You approve."
 - CTA: "Book a Demo" (M1-3) / "Join Early Access"
 - Trust line: "Connect your tools. See the truth. Trust the AI."
@@ -76,9 +76,9 @@
 
 ### Competitive Section
 
-- Headline: "The AI Status Quo vs. IntegrateWise"
+- Headline: "The AI Status Quo vs. SpineWorkspace"
 
-| Feature           | Other AI                              | IntegrateWise                                                         |
+| Feature           | Other AI                              | SpineWorkspace                                                         |
 | ----------------- | ------------------------------------- | --------------------------------------------------------------------- |
 | Context awareness | Works on raw data or chat history     | Thinks in full context — data + conversations + accumulated knowledge |
 | Memory creation   | Auto-writes (guesses and infers)      | You approve before anything enters knowledge memory                   |
@@ -133,7 +133,7 @@
 
 **Feature Post:**
 
-> We built the complete account view because no single tool knows who your customer really is. Your CRM knows the deal. Your support tool knows the tickets. Your analytics knows the usage. IntegrateWise knows all of it — assembled, scored, and ready in one click. #ProductBuilding
+> We built the complete account view because no single tool knows who your customer really is. Your CRM knows the deal. Your support tool knows the tickets. Your analytics knows the usage. SpineWorkspace knows all of it — assembled, scored, and ready in one click. #ProductBuilding
 
 **Trust Post:**
 
@@ -173,7 +173,7 @@
 
 ## Launch Announcement
 
-**Headline:** IntegrateWise Launches Universal Knowledge Workspace
+**Headline:** SpineWorkspace Launches Universal Knowledge Workspace
 
 **Key points:**
 

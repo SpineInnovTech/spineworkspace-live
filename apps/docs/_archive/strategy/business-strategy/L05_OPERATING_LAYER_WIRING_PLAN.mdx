@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-This document outlines the systematic wiring of the **L0.5 Operating Layer** (Cloudflare Durable Execution substrate) to transform IntegrateWise from a reactive application into an autonomous operating system.
+This document outlines the systematic wiring of the **L0.5 Operating Layer** (Cloudflare Durable Execution substrate) to transform SpineWorkspace from a reactive application into an autonomous operating system.
 
 **L0.5 Components:**
 
@@ -23,12 +23,12 @@ This document outlines the systematic wiring of the **L0.5 Operating Layer** (Cl
 
 ### ✅ CONNECTED (Working)
 
-- `pipeline-process` queue → `integratewise-pipeline` consumer
-- `signals` queue → `integratewise-intelligence` consumer
-- `intelligence-events` queue → `integratewise-intelligence` consumer
-- `knowledge-ingest` queue → `integratewise-knowledge` consumer
-- `memory-consolidation` → `integratewise-knowledge` consumer
-- `ops-dlq` → `integratewise-intelligence` consumer
+- `pipeline-process` queue → `spineworkspace-pipeline` consumer
+- `signals` queue → `spineworkspace-intelligence` consumer
+- `intelligence-events` queue → `spineworkspace-intelligence` consumer
+- `knowledge-ingest` queue → `spineworkspace-knowledge` consumer
+- `memory-consolidation` → `spineworkspace-knowledge` consumer
+- `ops-dlq` → `spineworkspace-intelligence` consumer
 - `connector-sync` queue → `connector-sync` consumer (webhook-driven + hourly cron)
 - **`intelligence-act` queue → producer binding added (Phase 2)** ✅
 
@@ -266,9 +266,9 @@ Knowledge content → AI Search index → /search API + /chat/completions + MCP
 #### Step 1: Create AI Search Index
 
 ```bash
-wrangler ai-search create integratewise-knowledge \
+wrangler ai-search create spineworkspace-knowledge \
   --namespace=knowledge \
-  --description="IntegrateWise L4 Library - org_memory + KB" \
+  --description="SpineWorkspace L4 Library - org_memory + KB" \
   --embedding-model=@cf/baai/bge-base-en-v1.5
 ```
 
@@ -279,7 +279,7 @@ wrangler ai-search create integratewise-knowledge \
 ```toml
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "integratewise-knowledge"
+namespace = "spineworkspace-knowledge"
 ```
 
 #### Step 3: Migrate Content
@@ -436,7 +436,7 @@ app.get("/search", async (c) => {
 ### Check Deployed Crons
 
 ```bash
-wrangler deployments list --name integratewise-connector-sync
+wrangler deployments list --name spineworkspace-connector-sync
 wrangler deployments list --name continuity
 wrangler deployments list --name intelligence
 ```
@@ -457,7 +457,7 @@ wrangler queues consumer list intelligence-act
 ### Test Webhook Flow
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/nango' \
+curl -X POST 'https://ingress.dev.spineworkspace.ai/webhooks/nango' \
   -H 'Content-Type: application/json' \
   -d '{"type":"sync.success","connectionId":"iw-customer-zero","provider":"hubspot"}'
 ```

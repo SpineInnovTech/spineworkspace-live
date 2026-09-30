@@ -17,10 +17,10 @@
  * ───────────────────────────────────────────────────────────────────────────
  */
 
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 
-export type { ActiveContextBundle } from "@integratewise/context-contracts";
-export { ACTIVE_CONTEXT_CONTRACT_VERSION } from "@integratewise/context-contracts";
+export type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+export { ACTIVE_CONTEXT_CONTRACT_VERSION } from "@spineworkspace/context-contracts";
 
 export interface SharedWorkbenchProjection {
   /** Projection identifier */
@@ -137,7 +137,7 @@ export interface ApprovalReference {
   requiredAuthority: "user" | "manager" | "admin" | "human_approval";
 }
 
-/** @deprecated Use ActiveContextBundle from @integratewise/context-contracts. */
+/** @deprecated Use ActiveContextBundle from @spineworkspace/context-contracts. */
 export interface LegacyActiveContextBundleV1 {
   contextId: string;
   contextVersion: string;

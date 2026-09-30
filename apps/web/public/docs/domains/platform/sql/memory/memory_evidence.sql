@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Platform: Dynamic Memory Layer
+-- SpineWorkspace Platform: Dynamic Memory Layer
 -- Domain: memory_evidence
 -- Database: Cloudflare D1 (SQLite-compatible)
 -- =============================================================================

@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document defines how IntegrateWise governs execution.
+This document defines how SpineWorkspace governs execution.
 
 No capability mutates canonical state without governance. No external side effect occurs without approval.
 

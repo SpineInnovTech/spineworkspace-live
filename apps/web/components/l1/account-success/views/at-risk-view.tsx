@@ -30,7 +30,7 @@ import { useProposals } from "@/hooks/use-proposals";
 import { useSignals } from "@/hooks/use-signals";
 import type { AccountMaster } from "../csm-intelligence-data";
 import { formatCurrency, healthColor, riskColor, getHealthLabel } from "../csm-intelligence-data";
-import type { ProposalOpsProjection } from "@integratewise/types";
+import type { ProposalOpsProjection } from "@spineworkspace/types";
 
 type RiskFilter = "all" | "critical" | "high" | "medium" | "low";
 type SortBy = "health" | "arr" | "renewal" | "last-engagement";

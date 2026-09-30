@@ -5,7 +5,7 @@
  * OmniRoute resolves the actual model, provider, agent runtime, MCP runtime,
  * fallback, health, cost, quota, and latency.
  *
- * Architecture: IntegrateWise sends a context-aware, capability-governed
+ * Architecture: SpineWorkspace sends a context-aware, capability-governed
  * runtime request. OmniRoute resolves the technical runtime.
  *
  * "Agents do not carry provider keys or hardcoded provider ownership.
@@ -19,12 +19,12 @@
  * Stable route profiles that agents and capabilities use.
  * OmniRoute resolves the actual model/provider behind each profile.
  *
- * The frozen vocabulary lives in `@integratewise/types` (`route-profile.ts`) so
+ * The frozen vocabulary lives in `@spineworkspace/types` (`route-profile.ts`) so
  * every surface — agents, projection bindings, capabilities — shares one
  * contract and no parallel routing vocabulary can form (GATE-04).
  */
-export type { RouteProfile } from "@integratewise/types";
-import type { RouteProfile } from "@integratewise/types";
+export type { RouteProfile } from "@spineworkspace/types";
+import type { RouteProfile } from "@spineworkspace/types";
 
 /**
  * Execution modes that control how the runtime request is handled.
@@ -48,7 +48,7 @@ export type GovernanceStatus =
 
 /**
  * The context-aware, capability-governed runtime request sent to OmniRoute.
- * This is what IntegrateWise sends. OmniRoute resolves the actual runtime.
+ * This is what SpineWorkspace sends. OmniRoute resolves the actual runtime.
  */
 export interface OmniRouteRequest {
   /** Tenant boundary */
@@ -139,7 +139,7 @@ export interface OmniRouteResponse {
   /** Error if resolution failed */
   error?: string;
 
-  /** Telemetry data for IntegrateWise to record */
+  /** Telemetry data for SpineWorkspace to record */
   telemetry: {
     route_id: string;
     resolved_at: string;
@@ -274,7 +274,7 @@ export interface OmniRouteAdapter {
 
 /**
  * Build an OmniRouteRequest from capability context.
- * This is the standard way IntegrateWise requests a runtime.
+ * This is the standard way SpineWorkspace requests a runtime.
  */
 export function buildOmniRouteRequest(params: {
   tenant_id: string;

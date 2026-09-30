@@ -8,7 +8,7 @@
  * authorization, or workspace authority. Those are resolved server-side by
  * OneAuth (identity) and the Gateway (tenant/workspace/grants).
  *
- * The grammar itself lives in `@integratewise/workbench-config` so the Gateway
+ * The grammar itself lives in `@spineworkspace/workbench-config` so the Gateway
  * and the web proxy cannot drift apart.
  */
 
@@ -16,7 +16,7 @@ import {
   parseEntryHostname as parseSharedEntryHostname,
   type EntryHost,
   type EntryHostKind,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import type { ProjectionId } from "./projection-registry/types";
 import { PROJECTION_REGISTRY } from "./projection-registry/registry";

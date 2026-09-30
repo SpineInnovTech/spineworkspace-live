@@ -96,7 +96,7 @@ export interface RelationshipRule {
 
 /**
  * Source precedence across connector categories, as defined in
- * Connector Signal Model (file (2).zip — `IntegrateWise_Connector_Signal_Model.docx`).
+ * Connector Signal Model (file (2).zip — `SpineWorkspace_Connector_Signal_Model.docx`).
  * Tied to the provider's connector category at activation time.
  */
 export type SourcePrecedence = "tenant_authoritative" | "category_weighted" | "explicit_priority";

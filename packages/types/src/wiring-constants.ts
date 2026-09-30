@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Wiring Constants
+ * SpineWorkspace - Wiring Constants
  *
  * Constant: The flow sequence (never changes)
  * Variable: The schema (differs by dept/industry)

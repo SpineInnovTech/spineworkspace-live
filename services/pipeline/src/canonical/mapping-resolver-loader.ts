@@ -14,7 +14,7 @@
  * pre-G-18 legacy behaviour exactly.
  */
 
-import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
+import { MappingActivationStore, type MappingVersion } from "@spineworkspace/spine-schema";
 import { MappingResolver } from "./mapping-resolver";
 
 /** Neon SQL tagged template function (from @neondatabase/serverless). */

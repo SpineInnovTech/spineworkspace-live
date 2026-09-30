@@ -18,7 +18,7 @@ The platform playbook for our single most important channel: where CS leaders, R
 
 The founder's profile is a landing page — optimize it once, properly:
 
-- **Headline:** `Building IntegrateWise — the workspace for human and AI collaborative work. Ex-MuleSoft architect & CSM. I was the Human API; now I'm retiring the job.`
+- **Headline:** `Building SpineWorkspace — the workspace for human and AI collaborative work. Ex-MuleSoft architect & CSM. I was the Human API; now I'm retiring the job.`
 - **About:** the 60-second founder story ([14 §2](../01-foundation/14-founder-story.md)) verbatim, ending with the doctrine line and a "see the morning" link.
 - **Featured:** the manifesto ([54 LP-1](../10-website/54-landing-pages.md)) · the Day film · the POV page ([54 LP-6](../10-website/54-landing-pages.md)).
 - **Experience entries** tell the two-sided credential (architect + CSM) as narrative, not job bullets.

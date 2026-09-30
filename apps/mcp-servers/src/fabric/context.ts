@@ -3,7 +3,7 @@
  *
  * Context is the primary capability of the Spine fabric: every tool call,
  * agent turn, and connector dispatch should be grounded in an
- * ActiveContextBundle (@integratewise/context-contracts).
+ * ActiveContextBundle (@spineworkspace/context-contracts).
  *
  * Canonical path: CONTEXT_FETCH service binding →
  *   POST /v1/tenants/:tenantId/context:fetch

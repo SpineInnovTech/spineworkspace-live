@@ -110,7 +110,7 @@ async function checkEndpoint(path: string, expectAuth: boolean) {
 }
 
 async function main() {
-  console.log("\n🔐 IntegrateWise Security Audit\n");
+  console.log("\n🔐 SpineWorkspace Security Audit\n");
   console.log("=".repeat(50));
 
   // Check environment variables

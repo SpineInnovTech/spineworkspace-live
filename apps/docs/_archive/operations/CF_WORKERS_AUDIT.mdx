@@ -19,41 +19,41 @@ deployed worker (deleting a binding target breaks its caller at runtime):
 
 `gateway-prod` · `pipeline-prod` · `connector-prod` · `intelligence-prod` ·
 `knowledge-prod` · `workflow-prod` · `l2-prod` · `continuity-prod` ·
-`mcp-connector-prod` · `folder-watcher-prod` · `integratewise-tenants` ·
-`integratewise-admin` · `integratewise-billing` · `integratewise-think` ·
-`integratewise-webhook-ingress` · `integratewise-mcp-pool-prod` ·
-`integratewise-integration-management-mcp-prod` · `integratewise-spine` ·
-`iw-agent-runtime` · `hub-controller-api` · `integratewise-connector-sync` ·
-`integratewise-mcp-connector`
+`mcp-connector-prod` · `folder-watcher-prod` · `spineworkspace-tenants` ·
+`spineworkspace-admin` · `spineworkspace-billing` · `spineworkspace-think` ·
+`spineworkspace-webhook-ingress` · `spineworkspace-mcp-pool-prod` ·
+`spineworkspace-integration-management-mcp-prod` · `spineworkspace-spine` ·
+`iw-agent-runtime` · `hub-controller-api` · `spineworkspace-connector-sync` ·
+`spineworkspace-mcp-connector`
 
 Also currently bound (conservative keep — bound by _some_ repo config, often
 deprecated ones; re-audit after the deprecated services are retired):
 `connector` · `knowledge` · `intelligence` · `continuity` · `workflow` ·
-`pipeline` · `gateway` · `integratewise-pipeline` · `integratewise-knowledge` ·
-`integratewise-bff` · `integratewise-connector` · `integratewise-intelligence` ·
-`integratewise-l2` · `integratewise-loader` · `integratewise-store` ·
-`integratewise-continuity` · `integratewise-workflow` · `l2-test` ·
-`integratewise-admin-staging` · `integratewise-loader-staging` ·
-`integratewise-store-staging`
+`pipeline` · `gateway` · `spineworkspace-pipeline` · `spineworkspace-knowledge` ·
+`spineworkspace-bff` · `spineworkspace-connector` · `spineworkspace-intelligence` ·
+`spineworkspace-l2` · `spineworkspace-loader` · `spineworkspace-store` ·
+`spineworkspace-continuity` · `spineworkspace-workflow` · `l2-test` ·
+`spineworkspace-admin-staging` · `spineworkspace-loader-staging` ·
+`spineworkspace-store-staging`
 
 ## Tier 2 — VERIFY before touching (19)
 
 Recently active or repo-known but not bound by anything. Check routes/custom
 domains in the dashboard before deciding:
 
-- `integratewise-anthropic-mcp-prod`, `integratewise-perplexity-mcp-prod` —
+- `spineworkspace-anthropic-mcp-prod`, `spineworkspace-perplexity-mcp-prod` —
   the AI provider MCPs (KEEP; source not yet repatriated into the repo — see
   `docs/architecture/AI_CONNECTOR_MCP_FLOW.md`)
-- `integratewise-live`, `integratewise-live-prod` — active in July; unknown
+- `spineworkspace-live`, `spineworkspace-live-prod` — active in July; unknown
   role (possibly old app hosts with routes). Verify routes before deleting.
-- `integratewise-hermes` — stale deploy of `services/hermes` (redeploy from
+- `spineworkspace-hermes` — stale deploy of `services/hermes` (redeploy from
   repo, don't delete)
-- `integratewise-webhooks`, `integratewise-folder-watcher`,
-  `twin-orchestrator`, `folder-watcher-test`, `integratewise-agent-registry`,
-  `integratewise-telemetry-staging` — repo-known, idle since June
-- Deprecated pipeline stages, unbound: `integratewise-act`,
-  `integratewise-govern`, `integratewise-normalizer` (+ their `-staging`
-  twins, `integratewise-think-staging`) — deletable once the deprecated
+- `spineworkspace-webhooks`, `spineworkspace-folder-watcher`,
+  `twin-orchestrator`, `folder-watcher-test`, `spineworkspace-agent-registry`,
+  `spineworkspace-telemetry-staging` — repo-known, idle since June
+- Deprecated pipeline stages, unbound: `spineworkspace-act`,
+  `spineworkspace-govern`, `spineworkspace-normalizer` (+ their `-staging`
+  twins, `spineworkspace-think-staging`) — deletable once the deprecated
   services are formally retired (HERMES.md migration table)
 - `misty-brook-99b1d` — unknown/personal, active July 8; confirm owner
 
@@ -61,7 +61,7 @@ domains in the dashboard before deciding:
 
 Old duplicates and dead ends. After a one-time glance for routes/DO data in
 the dashboard, delete with local wrangler (OAuth session — per AGENTS.md,
-`unset CLOUDFLARE_API_TOKEN` first so the connect@integratewise.ai session is
+`unset CLOUDFLARE_API_TOKEN` first so the connect@spineworkspace.ai session is
 used):
 
 ```bash
@@ -70,17 +70,17 @@ for w in \
   modelflare browser-agent workflows-starter-template \
   ops-iw-agent-runtime ops-ai-bridge ops-litellm-proxy ops-memory-pipeline \
   twin twin-agent \
-  integratewise-gateway integratewise-gateway-staging \
-  integratewise-live-dev integratewise-live-production \
-  integratewise-pipeline-staging integratewise-mcp-connector-staging \
-  integratewise-bff-staging integratewise-connector-staging \
-  integratewise-intelligence-staging integratewise-knowledge-staging \
-  integratewise-spine-staging integratewise-iq-hub-staging \
-  integratewise-mcp-tool-server-staging \
-  integratewise-spine-v2 integratewise-spine-v2-production integratewise-spine-v2-staging \
-  integratewise-iq-hub integratewise-mcp-tool-server integratewise-connector-manager \
-  integratewise-agents \
-  integratewise-maketingsite integratewise-marketingsite \
+  spineworkspace-gateway spineworkspace-gateway-staging \
+  spineworkspace-live-dev spineworkspace-live-production \
+  spineworkspace-pipeline-staging spineworkspace-mcp-connector-staging \
+  spineworkspace-bff-staging spineworkspace-connector-staging \
+  spineworkspace-intelligence-staging spineworkspace-knowledge-staging \
+  spineworkspace-spine-staging spineworkspace-iq-hub-staging \
+  spineworkspace-mcp-tool-server-staging \
+  spineworkspace-spine-v2 spineworkspace-spine-v2-production spineworkspace-spine-v2-staging \
+  spineworkspace-iq-hub spineworkspace-mcp-tool-server spineworkspace-connector-manager \
+  spineworkspace-agents \
+  spineworkspace-maketingsite spineworkspace-marketingsite \
   orange-cell-7c67 orange-paper-439c glowing-pancake \
   continurityops cus0 \
   v1-portfolio-hire hub-api-prod hub-controller \
@@ -93,9 +93,9 @@ Notes:
 - Deletion is irreversible and drops any Durable Object storage attached to
   the worker. None of the Tier-3 names are DO-bearing per repo configs, but
   the dashboard glance is the final check.
-- `integratewise-maketingsite`/`-marketingsite` (March) are superseded by the
-  `integratewise-marketing` Cloudflare Pages deploy; `hub-api-prod`/`hub-controller`
-  are superseded by `hub-controller-api`; `integratewise-gateway` (June 9) is the
+- `spineworkspace-maketingsite`/`-marketingsite` (March) are superseded by the
+  `spineworkspace-marketing` Cloudflare Pages deploy; `hub-api-prod`/`hub-controller`
+  are superseded by `hub-controller-api`; `spineworkspace-gateway` (June 9) is the
   pre-consolidation gateway superseded by `gateway-prod`.
 - `v1-portfolio-hire`, `agents-starter`, `misty-brook-99b1d`, `modelflare`,
   `browser-agent` look personal/experimental — confirm before deleting.

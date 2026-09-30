@@ -2,15 +2,15 @@
 
 ## Introduction
 
-This document is the **implementation contract** for the `runtime-canon-conformance` program in the repository at `/projects/sandbox/integratewise-live`. It is derived directly from the locked design at `/projects/sandbox/integratewise-live/.kiro/specs/runtime-canon-conformance/design.md`, and it is bound to the two authoritative steering documents:
+This document is the **implementation contract** for the `runtime-canon-conformance` program in the repository at `/projects/sandbox/spineworkspace-live`. It is derived directly from the locked design at `/projects/sandbox/spineworkspace-live/.kiro/specs/runtime-canon-conformance/design.md`, and it is bound to the two authoritative steering documents:
 
-- **Highest authority (locked canon):** `/projects/sandbox/integratewise-live/.kiro/steering/integratewise-locked-canon.md`
-- **Conformance program (validation authority):** `/projects/sandbox/integratewise-live/.kiro/steering/integratewise-runtime-conformance.md`
+- **Highest authority (locked canon):** `/projects/sandbox/spineworkspace-live/.kiro/steering/spineworkspace-locked-canon.md`
+- **Conformance program (validation authority):** `/projects/sandbox/spineworkspace-live/.kiro/steering/spineworkspace-runtime-conformance.md`
 
 **Framing (non-negotiable).** This is a runtime **conformance + verification** program, **not** a greenfield build and **not** a re-opening of architecture. The architecture is locked canon. Nearly every canonical component already exists in the repository. These requirements do three things and nothing else:
 
 1. **Map** the locked canon onto the existing services and packages (verified ownership).
-2. **Make the running runtime conform** — introducing new code *only* where the canon assigns IntegrateWise an explicit differentiated responsibility, or where a conformance gate/check is missing.
+2. **Make the running runtime conform** — introducing new code *only* where the canon assigns SpineWorkspace an explicit differentiated responsibility, or where a conformance gate/check is missing.
 3. **Prove conformance** end-to-end through runtime evidence, defaulting every unproven runtime claim to `UNVERIFIED`.
 
 Where running code diverges from canon, the divergence is recorded as a **conformance finding** and repaired through the Repair Discipline (Finding → Confirm → Minimum Repair → Test → Runtime Verify → Update Evidence). **The canon is never edited to make code look compliant.**
@@ -22,17 +22,17 @@ Where running code diverges from canon, the divergence is recorded as a **confor
 
 The correct posture is to use this requirements baseline to inspect the existing implementation, classify each requirement as one of `CONFORMANT | PARTIAL | NON-CONFORMANT | MISSING | STALE | DUPLICATE | UNVERIFIED`, repair **only** the gaps through the Repair Discipline, and then produce runtime evidence. The requirements document itself is **not** runtime-conformance proof; the canon distinguishes architecture from implementation evidence, and no requirement may be marked `CONFORMANT` from documentation alone.
 
-**Scope framing — platform first, not account-centric.** This is the **Full IntegrateWise Runtime Conformance Program**. Its scope is the entire connected organization: one Spine owning all canonical business context and continuity across Humans, Organization, and AI; OmniRoute routing/federation; IW Spine Tools; Continuity Bridge; the Capability Framework; and the general closed-loop operating mechanism (the **IW-Loop**). Requirements are organized around **platform invariants and runtime boundaries first** (ingestion, continuity/context, governed execution, closed-loop return), and are then **validated through representative business-entity scenarios**.
+**Scope framing — platform first, not account-centric.** This is the **Full SpineWorkspace Runtime Conformance Program**. Its scope is the entire connected organization: one Spine owning all canonical business context and continuity across Humans, Organization, and AI; OmniRoute routing/federation; IW Spine Tools; Continuity Bridge; the Capability Framework; and the general closed-loop operating mechanism (the **IW-Loop**). Requirements are organized around **platform invariants and runtime boundaries first** (ingestion, continuity/context, governed execution, closed-loop return), and are then **validated through representative business-entity scenarios**.
 
 The architecture MUST remain **domain-agnostic**. Business context is defined by the Spine, never by any single business object. The same Spine, fabric, governance, capability resolution, and loop MUST work identically for **any canonical business entity** — including accounts, customers, opportunities, projects, tickets, employees, contracts, invoices, products, incidents, workflows, operational processes, KPIs, business events, and documents/communications. An account is one projection of the underlying Spine, not the shape of the platform. No requirement may make the Spine, business context, ingestion, continuity, capability, governance, or execution boundaries account-specific.
 
-The **Account Follow-Up Loop — Controlled Beta Certification** is the **first executable certification scenario** used to prove the domain-agnostic architecture end-to-end — it is **not** the scope of IntegrateWise and **not** the scope of the 53-section conformance program. It is one concrete workflow (of many) exercised over the same platform invariants. Broader connector/model/agent breadth is staged behind this first scenario passing, but the *requirements and invariants themselves are written for the platform, provable by additional entity-domain scenarios*. No requirement in this document may re-open a locked architectural decision, merge/reassign a canonical ownership boundary, introduce a second router/marketplace/memory product, narrow a platform boundary to a single business domain, or mark any behavior `CONFORMANT` from documentation alone.
+The **Account Follow-Up Loop — Controlled Beta Certification** is the **first executable certification scenario** used to prove the domain-agnostic architecture end-to-end — it is **not** the scope of SpineWorkspace and **not** the scope of the 53-section conformance program. It is one concrete workflow (of many) exercised over the same platform invariants. Broader connector/model/agent breadth is staged behind this first scenario passing, but the *requirements and invariants themselves are written for the platform, provable by additional entity-domain scenarios*. No requirement in this document may re-open a locked architectural decision, merge/reassign a canonical ownership boundary, introduce a second router/marketplace/memory product, narrow a platform boundary to a single business domain, or mark any behavior `CONFORMANT` from documentation alone.
 
 **Reconciliation with the REQ-numbered baseline.** This document reconciles the full REQ-numbered requirements baseline (**REQ-001 … REQ-273**, the 12 named conformance gates, the §31 final runtime acceptance chain, the §32 seven-value implementation classification, and the §33 Kiro implementation order) into this pre-existing RCC-numbered contract. The reconciliation is an **ADD / EXTEND / CROSS-REFERENCE** pass, not a rewrite: the 32 existing `### Requirement N` blocks, their EARS acceptance criteria, and their nine-field conformance metadata blocks are preserved as-is; the status vocabulary is extended to the baseline's seven values (adding `STALE` and `DUPLICATE`); a small number of baseline items not yet expressed as their own requirement are added as new requirements; and the two numbering schemes are made traceable through the **Requirement Traceability (REQ-ID ↔ RCC-ID)** appendix at the end of this document. Where a baseline REQ is already fully covered by an existing RCC requirement, it is cross-referenced in the appendix rather than duplicated.
 
 **Top-level platform requirement (§34 final system invariant).** Above every individual requirement, the entire platform MUST satisfy one architectural invariant, reaffirmed here as the top-level requirement of this document:
 
-> **IntegrateWise SHALL connect Humans, Organizations, and AI through one living Spine Fabric. External reality enters through Loader and Normalizer; Spine establishes canonical business context and continuity; IW Business Context Spine Tools and the Continuity Bridge make that context available to authorized work environments; OmniRoute supplies the existing AI ecosystem; the Capability Framework resolves what can be done; Twin reasons and proposes; Governance authorizes; Plan Builder creates the executable plan; Hermes coordinates; Runtime Adapters execute; Sync/Verification reconciles; Promotion evaluates; Spine authors canonical state; and the resulting context becomes available to the next Human or AI interaction.**
+> **SpineWorkspace SHALL connect Humans, Organizations, and AI through one living Spine Fabric. External reality enters through Loader and Normalizer; Spine establishes canonical business context and continuity; IW Business Context Spine Tools and the Continuity Bridge make that context available to authorized work environments; OmniRoute supplies the existing AI ecosystem; the Capability Framework resolves what can be done; Twin reasons and proposes; Governance authorizes; Plan Builder creates the executable plan; Hermes coordinates; Runtime Adapters execute; Sync/Verification reconciles; Promotion evaluates; Spine authors canonical state; and the resulting context becomes available to the next Human or AI interaction.**
 
 This is the **platform requirement** — it is domain-agnostic and Spine-centered. The **Account Follow-Up Loop is one certification scenario (CS-001)** that proves this general mechanism works end-to-end; it is **not** the platform scope. The architecture MUST NOT become account-centric: accounts are one projection of the Spine, exactly like customers, opportunities, projects, tickets, incidents, contracts, employees, invoices, products, workflows, KPIs, business events, and documents/communications.
 
@@ -49,14 +49,14 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 ## Glossary
 
-- **Canon**: The architectural invariants, ownership boundaries, governance model, Spine model, runtime boundaries, and reuse rules defined in `integratewise-locked-canon.md`. Highest authority; never edited to accommodate code.
+- **Canon**: The architectural invariants, ownership boundaries, governance model, Spine model, runtime boundaries, and reuse rules defined in `spineworkspace-locked-canon.md`. Highest authority; never edited to accommodate code.
 - **Requirements baseline (REQ-IDs)**: The full REQ-numbered requirements specification (`REQ-001 … REQ-273`, 12 conformance gates, §31 final runtime acceptance chain, §32 implementation classification, §33 implementation order, §34 final system invariant) reconciled into this document. Its REQ-IDs are cross-referenced to this document's RCC-IDs in the **Requirement Traceability** appendix.
 - **RCC-ID**: The requirement identifier used natively by this document (e.g. `RCC-SPINE-01`, `RCC-GOV-01`). Each `### Requirement N` block carries exactly one RCC-ID in its conformance metadata. RCC-IDs are the authoritative dependency references within this document.
-- **Conformance program**: The validation program in `integratewise-runtime-conformance.md` that proves the implementation obeys the canon. It does not expand or reinterpret the canon.
+- **Conformance program**: The validation program in `spineworkspace-runtime-conformance.md` that proves the implementation obeys the canon. It does not expand or reinterpret the canon.
 - **Conformance gate**: One of the 12 mandatory checks (`GATE-01`…`GATE-12`) that the running implementation must prove with positive and negative evidence. Designed as additions to `services/conformance/src/invariants.ts`, reusing its `Invariant`/`Severity`/`AuthorityStatus` framework and the existing `INV-01…08`.
 - **Conformance finding**: A recorded divergence between running code and canon. Repaired via the Repair Discipline; never resolved by changing canon.
 - **ConnectionBinding**: The reusable, tenant/workspace-scoped, revocable authorization relationship among Tenant, Workspace, Principal, Provider, Scopes, Consent, Grants, Health, Freshness, and Authorized Consumers. Federates capability, never copies credentials or provider sessions. Realized by `packages/connector-contracts` / `Connection` in `packages/capability/src/contracts.ts`.
-- **ContinuityBundle / ActiveContextBundle**: The governed context object the AI reasons over. `ContinuityBundle` is the canon name; `ActiveContextBundle` (`active-context.v1`, `@integratewise/context-contracts`) is its single existing realization, assembled from `Entity360Projection`. No parallel "context" object may be introduced outside `@integratewise/context-contracts`.
+- **ContinuityBundle / ActiveContextBundle**: The governed context object the AI reasons over. `ContinuityBundle` is the canon name; `ActiveContextBundle` (`active-context.v1`, `@spineworkspace/context-contracts`) is its single existing realization, assembled from `Entity360Projection`. No parallel "context" object may be introduced outside `@spineworkspace/context-contracts`.
 - **ExecutionPlan / planHash**: The immutable, versioned representation of the exact approved work (`packages/capability/src/execution-plan.ts`), a deep-frozen object graph with a `planHash` re-derived by Hermes. Governance approval binds to the exact `planHash`; material mutation invalidates approval.
 - **PromotionDecision / PromotionEnvelope**: The controlled admission outcome for a reconciled execution (`packages/capability/src/promotion.ts`). `promotable` is derived from the reconciliation state, never asserted by the caller; the outcome is exactly one of `PROMOTE`, `HOLD`, `REJECT`, or `NO_OP`.
 - **OutcomeEvent**: Provider acknowledgement plus independently observed effects (`ReconciliationResult` + `ObservedEffect`, `packages/capability/src/reconciliation.ts`). Provider ACK is dispatch evidence only; **Provider ACK ≠ verified outcome**.
@@ -91,7 +91,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-BASE-01
 - **Rationale**: "Documented boundaries are not enforced boundaries. Code presence is not runtime proof." Every downstream gate depends on an attributable baseline.
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *Evidence-source distinction*, *Release evidence manifest*, *Phase 1 — Establish an exact Git-to-runtime baseline*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *Evidence-source distinction*, *Release evidence manifest*, *Phase 1 — Establish an exact Git-to-runtime baseline*.
 - **Design reference**: design.md *Verification and Evidence Model* (evidence vocabulary); *Implementation Order* Phase 1.
 - **Existing implementation owner**: NONE — new evidence artifact required (produced by the conformance program; not application code).
 - **Verification method**: static check (SHA↔artifact mapping) / runtime-live probe (service, queue, DB, storage, auth, MCP, provider health).
@@ -113,7 +113,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-REPO-01
 - **Rationale**: Conformance requires each canonical responsibility to have exactly one enforced owner; ambiguity is a finding, not an architectural change.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Locked ownership boundary*, *Lock discipline*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Locked ownership boundary*, *Lock discipline*.
 - **Design reference**: design.md *Component ownership matrix (canon → owns → repo path → evidence status)*.
 - **Existing implementation owner**: `services/conformance/src/invariants.ts`, `authority.test.ts` (ownership assertions) — verified present.
 - **Verification method**: static check (path existence + `authority.test.ts` "every concrete cited path exists") / code review.
@@ -130,12 +130,12 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 1. WHEN a request enters the Gateway, THE IW_One_Auth SHALL derive `{tenant, workspace, principal, roles, grants}` from validated identity and policy context only.
 2. WHEN a downstream service receives scope, THE Gateway SHALL be the only trust boundary permitted to assert that scope, and downstream services SHALL treat scope as authoritative only when signed/forwarded by the Gateway.
 3. IF an inbound request supplies `x-tenant-id`, `x-workspace-id`, `x-actor-id`, or any scope header that is not Gateway-signed, THEN THE IW_One_Auth SHALL ignore the supplied value and SHALL NOT let it override JWT-derived scope.
-4. WHEN one IntegrateWise identity is authorized, THE IW_One_Auth SHALL preserve every downstream provider's authorization boundary rather than granting blanket provider access.
+4. WHEN one SpineWorkspace identity is authorized, THE IW_One_Auth SHALL preserve every downstream provider's authorization boundary rather than granting blanket provider access.
 5. IF identity cannot be validated, THEN THE IW_One_Auth SHALL deny the request and emit a traceable audit event with no state change.
 
 - **ID**: RCC-AUTH-01
 - **Rationale**: A downstream service trusting `x-tenant-id` without proof of Gateway derivation enables tenant spoofing / cross-tenant reads.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *IW-One-Auth and ConnectionBinding*; `integratewise-runtime-conformance.md` — *Security and binding entry gates* ("Inbound headers may not override JWT-derived scope").
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *IW-One-Auth and ConnectionBinding*; `spineworkspace-runtime-conformance.md` — *Security and binding entry gates* ("Inbound headers may not override JWT-derived scope").
 - **Design reference**: design.md *Components and Interfaces §1 Auth* (GATE-01); *Verification Matrix* Auth/Gateway row.
 - **Existing implementation owner**: `services/gateway`; `packages/auth`, `packages/rbac`; trusted-header forwarding in `services/govern/src/index.ts` (`resolveActor`).
 - **Verification method**: static check (header-override scan) / unit (tenant isolation) / runtime-live probe (cross-tenant denial trace).
@@ -157,7 +157,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-BIND-01
 - **Rationale**: "The Bridge federates capabilities, not credentials." An expired/revoked binding that remains invocable is a security breach.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *IW-One-Auth and ConnectionBinding*, *Host-connected MCP federation*, *Immutable law 10*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *IW-One-Auth and ConnectionBinding*, *Host-connected MCP federation*, *Immutable law 10*.
 - **Design reference**: design.md *Components and Interfaces §2 ConnectionBinding* (GATE-05, GATE-07).
 - **Existing implementation owner**: `packages/connector-contracts`; `Connection` in `packages/capability/src/contracts.ts`; `D1ConnectionLookup` used by `services/govern`.
 - **Verification method**: static check (credential-copy scan) / unit (binding revocation) / runtime-live probe (revoked-binding fails closed).
@@ -179,7 +179,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-DISC-01
 - **Rationale**: "Discovery is never automatic ingestion"; fake discovery invalidates the ingestion proof.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Discovery doctrine*, *Host-connected MCP federation*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Discovery doctrine*, *Host-connected MCP federation*.
 - **Design reference**: design.md *Components and Interfaces §3 Discovery* (GATE-05, static demo-entity check).
 - **Existing implementation owner**: `services/mcp-pool`, `services/connector` discovery paths; `packages/host-platform-connector`.
 - **Verification method**: static check (demo-entity/fixture scan) / integration / runtime-live probe (real discovery, not fixture).
@@ -201,7 +201,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-LOAD-01
 - **Rationale**: "Loader is not the canonical store." Direct Loader writes bypass the mandatory ingestion path. The Loader is the mandatory intake surface for *operational* reality only; cognitive artifacts use their designated cognitive intake path (RCC-INTAKE-01), not forced operational ingestion.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §2 *Loader Runtime*, *Immutable law 3*, *One Spine, two canonical regions* (operational vs. cognitive intake distinction).
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §2 *Loader Runtime*, *Immutable law 3*, *One Spine, two canonical regions* (operational vs. cognitive intake distinction).
 - **Design reference**: design.md *Components and Interfaces §4 Loader* (GATE-02); *Data Models* (operational vs. cognitive).
 - **Existing implementation owner**: `services/loader`, `packages/loader`.
 - **Verification method**: static check (Loader→Spine direct-write scan) / integration (ingestion trace with provenance).
@@ -215,13 +215,13 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 #### Acceptance Criteria
 
-1. WHEN heterogeneous source data is normalized, THE Normalizer SHALL convert it into provider-independent canonical IntegrateWise semantics.
+1. WHEN heterogeneous source data is normalized, THE Normalizer SHALL convert it into provider-independent canonical SpineWorkspace semantics.
 2. WHEN normalization completes, THE Normalizer SHALL NOT let provider schemas determine the internal business model.
 3. IF provider-specific fields (e.g. `sfdc_*`, `hubspot_*`) leak into canonical entities, THEN THE Conformance_Program SHALL record a conformance finding (provider-specific-field scan).
 
 - **ID**: RCC-NORM-01
 - **Rationale**: Provider-specific fields in canonical entities recreate a provider-specific business model, violating canon.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §3 *Normalization Engine*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §3 *Normalization Engine*.
 - **Design reference**: design.md *Components and Interfaces §5 Normalizer* (GATE-02, provider-specific-field check).
 - **Existing implementation owner**: `services/normalizer`, `packages/normalizer`.
 - **Verification method**: static check (provider-specific-field scan) / contract (normalize contract test).
@@ -243,7 +243,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-PIPE-01
 - **Rationale**: Non-deterministic ER with no recorded confidence, or promotion-bypassing writes, corrupt canonical truth. The operational pipeline is the path for operational reality only; cognitive artifacts follow the designated cognitive intake path (RCC-INTAKE-01).
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — Path A (`Mapping Plane + canonical validation`); `integratewise-locked-canon.md` *Immutable law 3*, *One Spine, two canonical regions* (operational vs. cognitive intake distinction).
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — Path A (`Mapping Plane + canonical validation`); `spineworkspace-locked-canon.md` *Immutable law 3*, *One Spine, two canonical regions* (operational vs. cognitive intake distinction).
 - **Design reference**: design.md *Components and Interfaces §6 Pipeline* (GATE-02, GATE-10); *Data Models* (operational vs. cognitive), *Closed-Loop Wiring*.
 - **Existing implementation owner**: `services/pipeline`.
 - **Verification method**: unit (ER determinism) / integration (one source id → one Account) / runtime-live probe.
@@ -264,7 +264,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-SPINE-01
 - **Rationale**: "SPINE OWNS TRUTH." Any other canonical writer is a competing source of truth.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §4 *Adaptive Spine*, *Mandatory closed-loop invariants*, *Immutable laws 1–2*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §4 *Adaptive Spine*, *Mandatory closed-loop invariants*, *Immutable laws 1–2*.
 - **Design reference**: design.md *Components and Interfaces §7 Spine* (GATE-01); static-canon.test.ts GATE-01 example.
 - **Existing implementation owner**: `services/spine/src/canonical-store.ts` (single authorized writer), `entity-store.ts`, `neon-workbench.ts`; `packages/spine-entities`, `packages/spine-schema`, `packages/spine-network`.
 - **Verification method**: static check (direct-write / Hermes→Spine / raw-SQL scans) / runtime-live probe (projection maps to Spine).
@@ -286,8 +286,8 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 5. WHEN the program certifies the platform, THE Conformance_Program SHALL prove the loop with the Account Follow-Up scenario first AND SHALL treat it as one representative scenario, requiring at least one additional distinct entity-domain scenario before broad platform certification.
 
 - **ID**: RCC-PLAT-01
-- **Rationale**: "We should not architect IntegrateWise around accounts." The platform is Spine + business context + continuity + capability + governed execution; accounts are one projection used to prove it.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Canonical product definition*, *One Spine*, *Business context is the linking layer*, *Universal user interaction grammar*.
+- **Rationale**: "We should not architect SpineWorkspace around accounts." The platform is Spine + business context + continuity + capability + governed execution; accounts are one projection used to prove it.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Canonical product definition*, *One Spine*, *Business context is the linking layer*, *Universal user interaction grammar*.
 - **Design reference**: design.md *Overview* (full 53-concern program vs. first proof slice); *Canonical Boundary Topology*; *Closed-Loop Wiring* (IW-Loop both paths).
 - **Existing implementation owner**: `packages/spine-entities`, `packages/spine-schema`, `packages/context-contracts`, `packages/capability` (entity-neutral contracts) — verified present.
 - **Verification method**: static check (domain-specialization scan) / contract (entity-type-neutral contract tests) / integration (multi-entity scenario reuse).
@@ -308,7 +308,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-CONT-01
 - **Rationale**: Continuity is a governed scope of the one Spine; separate memory products fragment truth and authority.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *One Spine*, *One Spine, two canonical regions*, *Immutable law 3*, *Continuity assembly*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *One Spine*, *One Spine, two canonical regions*, *Immutable law 3*, *Continuity assembly*.
 - **Design reference**: design.md *Components and Interfaces §8 Business Context* (GATE-03); ownership matrix Continuity Bridge / IQ Hub rows.
 - **Existing implementation owner**: `services/continuity`; durable writer `packages/hermes-spine-memory`; `packages/context-contracts`, `packages/memory`.
 - **Verification method**: static check (separate-memory-DB scan) / runtime-live probe (continuity resolves from Spine scope).
@@ -329,7 +329,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-TOOLS-01
 - **Rationale**: "IW Spine Tools expose business meaning, never storage implementation." Storage-shaped tools leak internals and bypass governance.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §13 *IW Business Context Spine Tools*; `integratewise-runtime-conformance.md` — Phase 3 (forbidden storage tools).
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §13 *IW Business Context Spine Tools*; `spineworkspace-runtime-conformance.md` — Phase 3 (forbidden storage tools).
 - **Design reference**: design.md *Components and Interfaces §8 Business Context* (GATE-06); static check #5 (raw SQL), #8.
 - **Existing implementation owner**: `services/context`, `services/context-fetch`; `packages/context`, `packages/context-contracts`.
 - **Verification method**: static check (storage-shaped tool-name scan / raw-SQL scan) / runtime-live probe (tool responses carry evidence/provenance).
@@ -345,13 +345,13 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 1. WHEN context is assembled for reasoning, THE IQ_Hub SHALL produce a single `ActiveContextBundle` (the `ContinuityBundle` realization) assembled from `Entity360Projection`, carrying principal, scope, entity360, and provenance.
 2. WHEN business context egresses to an external model or provider, THE Governance SHALL apply Membrane A (tenant, identity, role, purpose, sensitivity, provider, scope, and data minimization) before external cognition sees data.
-3. IF a parallel "context" object is introduced outside `@integratewise/context-contracts`, THEN THE Conformance_Program SHALL record a conformance finding (no context proliferation).
+3. IF a parallel "context" object is introduced outside `@spineworkspace/context-contracts`, THEN THE Conformance_Program SHALL record a conformance finding (no context proliferation).
 4. IF truth egress is attempted without policy evaluation, THEN THE Governance SHALL deny the egress and emit a traceable audit event.
 5. WHEN model routing is unavailable, THE Workbench SHALL remain useful from governed Spine state (AI may explain/prepare/draft/propose but SHALL NOT be required to display trustworthy state).
 
 - **ID**: RCC-CTX-01
 - **Rationale**: One canonical context object plus enforced truth-egress policy prevents context proliferation and data leakage.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Two governance membranes* (Membrane A), §5 *IQ Hub*, *Continuity assembly*, *Context precedes cognition*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Two governance membranes* (Membrane A), §5 *IQ Hub*, *Continuity assembly*, *Context precedes cognition*.
 - **Design reference**: design.md *Components and Interfaces §8* (GATE-06, GATE-03); *Data Models* anti-proliferation rule.
 - **Existing implementation owner**: `services/context`, `services/context-fetch`; `packages/context`, `packages/context-contracts` (`assembleEntity360`, `ActiveContextBundle`, `PrincipalContext`, `ContextScope`).
 - **Verification method**: contract (active-context compat test) / security (egress-policy) / runtime-live probe (governed bundle with scope).
@@ -373,7 +373,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-CAP-01
 - **Rationale**: "Capability belongs to the enterprise… providers are execution sources." Vendor-keyed identity breaks provider independence.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §9 *Capability Fabric*, *Immutable laws 8–9*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §9 *Capability Fabric*, *Immutable laws 8–9*.
 - **Design reference**: design.md *Components and Interfaces §9 Capability Registry + Fabric* (GATE-08).
 - **Existing implementation owner**: `packages/capability/src/registry.ts`, `fabric.ts`, `catalog.ts`, `resolution.test.ts`, `semantic-capability.test.ts`; `CapabilityContract` in `packages/contracts/src/capabilities/index.ts`.
 - **Verification method**: static check (vendor-id scan) / unit (resolution test) / runtime-live probe (same capability resolves across sources).
@@ -383,18 +383,18 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 ### Requirement 15: OmniRoute Integration — No Second Router
 
-**User Story:** As a platform architect, I want model/agent/tool/MCP routing to remain in the vendored OmniRoute runtime, so that IntegrateWise never builds a competing generic router.
+**User Story:** As a platform architect, I want model/agent/tool/MCP routing to remain in the vendored OmniRoute runtime, so that SpineWorkspace never builds a competing generic router.
 
 #### Acceptance Criteria
 
-1. WHEN the Runtime routes a model, agent, tool, or MCP, THE IntegrateWise_Runtime SHALL use the vendored OmniRoute fork (`packages/omni-router`, `packages/model-gateway`).
+1. WHEN the Runtime routes a model, agent, tool, or MCP, THE SpineWorkspace_Runtime SHALL use the vendored OmniRoute fork (`packages/omni-router`, `packages/model-gateway`).
 2. WHEN a capability is resolved, THE Capability_Fabric SHALL emit a route profile plus required capabilities and SHALL NOT select a concrete model/provider.
 3. IF the Capability Fabric selects a concrete provider/model (stacking a second router), THEN THE Conformance_Program SHALL fail the existing invariant `INV-08` (`SINGLE_ROUTER`).
 4. IF a literal model id or connector selection appears outside OmniRoute/Fabric config, THEN THE Conformance_Program SHALL record a conformance finding (hardcoded routing scan).
 
 - **ID**: RCC-OMNI-01
 - **Rationale**: "Do not build a second generic router." Model selection stays below the business-context layer.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §11 *OmniRoute*, *Explicitly forbidden duplication*, *Immutable law 11*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §11 *OmniRoute*, *Explicitly forbidden duplication*, *Immutable law 11*.
 - **Design reference**: design.md *Components and Interfaces §10 OmniRoute federation* (GATE-04, reuse INV-08).
 - **Existing implementation owner**: `packages/omni-router`, `packages/model-gateway`; existing invariant `INV-08` in `services/conformance/src/invariants.ts`.
 - **Verification method**: static check (reuse INV-08 `static.test.ts` "one router") / runtime-live probe (reuse INV-01/INV-04 family contract + disclosure).
@@ -415,7 +415,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-ROUTE-01
 - **Rationale**: Business context must not depend on one model; routing policy must be provider-neutral and portable.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Model and agent doctrine*; `integratewise-runtime-conformance.md` — *Model routing policy*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Model and agent doctrine*; `spineworkspace-runtime-conformance.md` — *Model routing policy*.
 - **Design reference**: design.md *Components and Interfaces §10* (GATE-04); *Verification Matrix* OmniRoute row.
 - **Existing implementation owner**: `packages/omni-router`, `packages/model-gateway`; `services/ai-provider-mcp`.
 - **Verification method**: integration (routing decision) / runtime-live probe (fallback, outage, policy denial, cost/latency).
@@ -436,7 +436,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-TWIN-01
 - **Rationale**: "Twin proposes; it never directly changes reality."
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §6 *Twin*, *Immutable law 12*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §6 *Twin*, *Immutable law 12*.
 - **Design reference**: design.md *Components and Interfaces §11 Twin + TwinProposal* (GATE-09, Twin→provider check).
 - **Existing implementation owner**: `services/twin-local`, `services/twin-orchestrator`.
 - **Verification method**: static check (Twin→provider execution scan) / unit (proposal-only) / runtime-live probe (no provider call from Twin).
@@ -459,7 +459,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-GOV-01
 - **Rationale**: "Confidence can increase trust… Confidence never grants authority." Indeterminate authority must fail closed.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §7 *Governance*, *Two governance membranes*, *Immutable law 13*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §7 *Governance*, *Two governance membranes*, *Immutable law 13*.
 - **Design reference**: design.md *Components and Interfaces §12 Governance* (GATE-09, reuse INV-02/INV-03); *Error Handling* (indeterminate governance).
 - **Existing implementation owner**: `services/govern/src/index.ts` → `packages/capability/src/governance.ts` (`GovernanceDecisionOutcome`, `PolicySnapshot.approvalRiskThreshold`); existing `INV-02` (`FAIL_CLOSED`).
 - **Verification method**: unit (`governance.test.ts` + INV-02) / PBT (Property 2 fail-closed) / runtime-live probe (indeterminate denial trace).
@@ -481,7 +481,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-PLAN-01
 - **Rationale**: "Only the approved, immutable/versioned ExecutionPlan may leave the boundary for Hermes." Hash binding prevents stale/tampered dispatch.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §8 *Plan Builder*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §8 *Plan Builder*.
 - **Design reference**: design.md *Components and Interfaces §13 Plan Builder* (GATE-09); *Error Handling* (stale/mismatched plan hash); Correctness Property 5.
 - **Existing implementation owner**: `packages/capability/src/execution-plan.ts` (deep-frozen graph + `planHash`).
 - **Verification method**: PBT (Property 5 plan immutability) / unit / runtime-live probe (stale-plan rejected at Hermes).
@@ -502,7 +502,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-HERMES-01
 - **Rationale**: "Hermes coordinates. Hermes is not a second reasoning or capability-resolution engine."
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §14 *Hermes*, *Immutable law 14*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §14 *Hermes*, *Immutable law 14*.
 - **Design reference**: design.md *Components and Interfaces §14 Hermes* (GATE-09, Hermes→Spine scan).
 - **Existing implementation owner**: `services/hermes/src/orchestrator.ts`, `execution-engine.ts`, `authority.ts`, `connector-adapter.ts`, `mcp-pool-adapter.ts`.
 - **Verification method**: static check (Hermes→Spine mutation scan) / unit (orchestrator) / runtime-live probe (dispatch trace, no canonical write).
@@ -523,7 +523,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-ADPT-01
 - **Rationale**: "Provider ACK ≠ Verified outcome." Mock adapters on critical paths invalidate proof.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Locked ownership boundary* (Runtime Adapters/Tools); `integratewise-runtime-conformance.md` — mandatory attributable certification trace.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Locked ownership boundary* (Runtime Adapters/Tools); `spineworkspace-runtime-conformance.md` — mandatory attributable certification trace.
 - **Design reference**: design.md *Components and Interfaces §15 Runtime Adapter* (GATE-11, mock-adapter scan).
 - **Existing implementation owner**: `services/hermes/src/connector-adapter.ts`, `mcp-pool-adapter.ts`; `services/connector`, `packages/connectors`, `packages/adapters`.
 - **Verification method**: static check (mock-adapter scan) / contract (adapter contract test) / runtime-live probe (provider object id captured).
@@ -545,7 +545,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-RECON-01
 - **Rationale**: "A successful API call is not automatically canonical truth." Verification and reconciliation are mandatory.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Execution and outcome reconciliation*, *Immutable law 15*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Execution and outcome reconciliation*, *Immutable law 15*.
 - **Design reference**: design.md *Closed-Loop Wiring* (`ingestOutcome`); *Components and Interfaces §16*; *Error Handling* (timeout/partial/uncertain).
 - **Existing implementation owner**: `packages/capability/src/reconciliation.ts`; `services/connector-sync`, `services/webhook-ingress`.
 - **Verification method**: unit (reconciliation) / integration (webhook/poll/read-after-write) / runtime-live probe (verified-only completion trace).
@@ -567,7 +567,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-PROMO-01
 - **Rationale**: "Approval changes authority, never origin." Promotion must be derived, provenance immutable, and spawn-not-transform enforced.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Spawn, never transform*, *Immutable provenance*, *Two governance membranes* (Membrane B), *Immutable laws 5–7*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Spawn, never transform*, *Immutable provenance*, *Two governance membranes* (Membrane B), *Immutable laws 5–7*.
 - **Design reference**: design.md *Closed-Loop Wiring* (promotion mapping); *Components and Interfaces §16* (GATE-10); Correctness Property 1.
 - **Existing implementation owner**: `packages/capability/src/promotion.ts` (`buildPromotionEnvelope`, `promotable`, `projectionInvalidationKeys`); `services/pipeline`, `services/spine`.
 - **Verification method**: PBT (Property 1 promotion policy) / unit / runtime-live probe (`promotable` derived from reconciliation state).
@@ -588,7 +588,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-SYNC-01
 - **Rationale**: Non-idempotent ingestion produces duplicate canonical records; replay must be safe.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *The IW-Loop* (return path), §2 *Loader* (idempotency); `integratewise-runtime-conformance.md` — acceptance matrix (duplicate/replay/recovery).
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *The IW-Loop* (return path), §2 *Loader* (idempotency); `spineworkspace-runtime-conformance.md` — acceptance matrix (duplicate/replay/recovery).
 - **Design reference**: design.md *Closed-Loop Wiring*; *Error Handling* (idempotent/duplicate ingestion); Correctness Property 3.
 - **Existing implementation owner**: `services/connector-sync`, `services/webhook-ingress`, `services/loader`, `services/pipeline`.
 - **Verification method**: PBT (Property 3 idempotent ingestion) / integration (replay) / runtime-live probe (recovery trace).
@@ -609,7 +609,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-PROJ-01
 - **Rationale**: "Workbenches are projections. No Workbench becomes a parallel source of truth." True for every domain, not just accounts.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §15 *Projection Engine / Workbenches*, *Immutable law 16*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §15 *Projection Engine / Workbenches*, *Immutable law 16*.
 - **Design reference**: design.md *Components and Interfaces §17 Workbench projection* (GATE-01, GATE-11, UI→provider scan).
 - **Existing implementation owner**: `services/projection`, `packages/projection-engine`, `packages/projection-contracts` (`SharedWorkbenchProjection`); `packages/workbenches`, `packages/workbench-config`.
 - **Verification method**: static check (UI→provider scan) / contract (projection contract test) / runtime-live probe (refresh after invalidation).
@@ -632,7 +632,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-SEC-01
 - **Rationale**: "Each scenario must fail closed, emit a traceable policy/audit event, avoid unintended mutation, and disclose no restricted content."
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *Mandatory authorization and isolation tests (P0)*, *Security and binding entry gates*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *Mandatory authorization and isolation tests (P0)*, *Security and binding entry gates*.
 - **Design reference**: design.md *Error Handling* (cross-tenant/isolation); *Testing Strategy* (Security); Correctness Property 4.
 - **Existing implementation owner**: `services/gateway`, `services/govern`; `packages/auth`, `packages/rbac`; `services/conformance` (`authority.test.ts`, `live.test.ts`).
 - **Verification method**: security (isolation suite) / PBT (Property 4 tenant isolation) / runtime-live probe (denial traces, zero cross-tenant effects).
@@ -653,7 +653,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-OBS-01
 - **Rationale**: Attributable, correlated, redacted telemetry is required to certify either path; secrets must never leak.
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *P2 observability and automated canon enforcement*, *Mandatory attributable certification trace*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *P2 observability and automated canon enforcement*, *Mandatory attributable certification trace*.
 - **Design reference**: design.md *Testing Strategy* (Runtime — correlated distributed trace); *Verification and Evidence Model*.
 - **Existing implementation owner**: `services/telemetry`; `services/conformance/src/live.test.ts`; `INV-07` credential-redaction (existing).
 - **Verification method**: static check (secret-in-log scan, reuse INV-07) / runtime-live probe (single correlated trace across both paths).
@@ -674,7 +674,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-FAIL-01
 - **Rationale**: Fail-closed defaults across every boundary prevent false success and canonical corruption.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Execution and outcome reconciliation*; `integratewise-runtime-conformance.md` — acceptance matrix (timeout/non-2xx/ambiguity/recovery), *P1* SLOs.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Execution and outcome reconciliation*; `spineworkspace-runtime-conformance.md` — acceptance matrix (timeout/non-2xx/ambiguity/recovery), *P1* SLOs.
 - **Design reference**: design.md *Error Handling* (all scenarios); *Closed-Loop Wiring* (promotion mapping).
 - **Existing implementation owner**: `packages/capability/src/reconciliation.ts`, `promotion.ts`; `services/connector-sync`, `services/hermes`.
 - **Verification method**: unit (state→outcome mapping) / integration (timeout/outage/recovery) / runtime-live probe.
@@ -696,7 +696,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-LOOP-01
 - **Rationale**: A pass requires coherent correlated traces across both paths, including the mandatory return; and the loop must generalize beyond one domain.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *The IW-Loop*; `integratewise-runtime-conformance.md` — *Single canonical acceptance test — two joined paths, one loop*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *The IW-Loop*; `spineworkspace-runtime-conformance.md` — *Single canonical acceptance test — two joined paths, one loop*.
 - **Design reference**: design.md *Closed-Loop Wiring* (IW-Loop both paths); *Implementation Order* Phases 2–5.
 - **Existing implementation owner**: cross-cutting — `services/conformance` (orchestration of evidence); all boundary owners above.
 - **Verification method**: integration (both-path slice) / runtime-live probe (one correlated cross-path trace).
@@ -719,7 +719,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-GATE-01 (umbrella for GATE-01…GATE-12)
 - **Rationale**: The gates and checks are the "missing half" of the executable conformance framework; they make the canon enforceable.
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *Mandatory conformance gates*, *Evidence package required for each gate*; `integratewise-locked-canon.md` — *Running-code conformance gates*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *Mandatory conformance gates*, *Evidence package required for each gate*; `spineworkspace-locked-canon.md` — *Running-code conformance gates*.
 - **Design reference**: design.md *Conformance Gate Design* (extended INVARIANTS table + static search checks + `static-canon.test.ts`).
 - **Existing implementation owner**: `services/conformance/src/invariants.ts`, `static.test.ts`, `live.test.ts`, `authority.test.ts` (extend, never replace).
 - **Verification method**: static check (all 12 scans) / unit (gate framework) / runtime-live probe (live gate checks) / contract (`authority.test.ts`).
@@ -731,7 +731,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 **User Story:** As a certification owner, I want the Account Follow-Up Loop — **certification scenario CS-001** — proven as the first concrete scenario over the platform invariants, so that every acceptance-matrix row passes with correlated evidence without making the platform account-centric.
 
-> **CS-001 — Account Follow-Up Loop.** This requirement is certification scenario **CS-001**: the first executable proof of the domain-agnostic platform. The generic IntegrateWise runtime supports many such workflows over the same platform invariants (Account Follow-Up, Opportunity, Project, Incident, Customer, Contract, and other business work). CS-001 **proves** the platform; it does **not define** it.
+> **CS-001 — Account Follow-Up Loop.** This requirement is certification scenario **CS-001**: the first executable proof of the domain-agnostic platform. The generic SpineWorkspace runtime supports many such workflows over the same platform invariants (Account Follow-Up, Opportunity, Project, Incident, Customer, Contract, and other business work). CS-001 **proves** the platform; it does **not define** it.
 
 #### Acceptance Criteria
 
@@ -747,11 +747,11 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 10. IF a replay or duplicate webhook arrives, THEN THE System SHALL not create a duplicate canonical outcome and SHALL record the deduplication decision.
 11. IF a cross-tenant attempt occurs, THEN THE System SHALL prevent Tenant B from reading or acting on Tenant A context or provider objects with proof of zero cross-tenant effects.
 12. WHEN a temporary outage resolves, THE System SHALL safely converge (reconciliation recovery); AND WHEN an authorized later session/user resumes, THE System SHALL show correct rationale and open/completed state (continuity handoff) with context-bundle reference, work state, timeline, provenance, and audit/evidence records.
-13. WHEN CS-001 is certified, THE Conformance_Program SHALL treat it as one representative certification scenario that proves — but does not define — the generic IntegrateWise runtime, which supports many such workflows (Account Follow-Up, Opportunity, Project, Incident, Customer, Contract, and other business work) over the identical platform invariants, and SHALL require at least one additional distinct entity-domain certification scenario beyond CS-001 before broad platform certification (per RCC-LOOP-01 and RCC-CERT-01).
+13. WHEN CS-001 is certified, THE Conformance_Program SHALL treat it as one representative certification scenario that proves — but does not define — the generic SpineWorkspace runtime, which supports many such workflows (Account Follow-Up, Opportunity, Project, Incident, Customer, Contract, and other business work) over the identical platform invariants, and SHALL require at least one additional distinct entity-domain certification scenario beyond CS-001 before broad platform certification (per RCC-LOOP-01 and RCC-CERT-01).
 
 - **ID**: RCC-AFL-01 (certification scenario **CS-001**)
 - **Rationale**: The Account Follow-Up Loop is the first executable proof of the domain-agnostic architecture; it exercises every invariant end-to-end but does not define platform scope.
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *Active execution mandate — Account Follow-Up Loop*, *Controlled-beta acceptance matrix*, *Milestone completion gate*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *Active execution mandate — Account Follow-Up Loop*, *Controlled-beta acceptance matrix*, *Milestone completion gate*.
 - **Design reference**: design.md *Account Follow-Up Loop — milestone slice*; *Implementation Order* Phases 2–5.
 - **Existing implementation owner**: cross-cutting scenario over all boundary owners (Gateway, Loader, Normalizer, Pipeline, Spine, Context, Capability, Govern, Hermes, connector/connector-sync/webhook-ingress, Projection).
 - **Verification method**: integration (full scenario) / security (isolation rows) / runtime-live probe (per-row correlated sanitized evidence).
@@ -774,7 +774,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-CERT-01
 - **Rationale**: The program is complete only when the full runtime certification and Verification Matrix are satisfied with attributable, correlated, positive-and-negative evidence — never from documentation alone.
-- **Canonical source/boundary**: `integratewise-runtime-conformance.md` — *Milestone completion gate*, *Stop/go criteria*, *Evidence package required for each gate*; `integratewise-locked-canon.md` — *Canon, implementation, and validation*.
+- **Canonical source/boundary**: `spineworkspace-runtime-conformance.md` — *Milestone completion gate*, *Stop/go criteria*, *Evidence package required for each gate*; `spineworkspace-locked-canon.md` — *Canon, implementation, and validation*.
 - **Design reference**: design.md *Verification and Evidence Model* (Verification Matrix, per-phase template, evidence vocabulary, Repair Discipline); *Overview* (full 53-concern program).
 - **Existing implementation owner**: `services/conformance` (matrix + evidence orchestration) — verified present; program-level artifacts NONE — new evidence packages required.
 - **Verification method**: static check + unit + contract + integration + security + runtime-live probe + PBT (aggregate of all gates) / code review (Definition of Done).
@@ -797,7 +797,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-PRIN-01
 - **Rationale**: "Human and execution principals SHALL remain distinguishable. Hermes execution identity SHALL NOT be treated as the human principal." Conflating the two launders authorship of governed actions.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *IW-One-Auth and ConnectionBinding*, §14 *Hermes* (coordinates, does not own authority); reconciled baseline REQ-011.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *IW-One-Auth and ConnectionBinding*, §14 *Hermes* (coordinates, does not own authority); reconciled baseline REQ-011.
 - **Design reference**: design.md *Components and Interfaces §1 Auth* (GATE-01) and §14 Hermes (GATE-09); *Verification Matrix* Auth/Gateway and Hermes rows.
 - **Existing implementation owner**: `services/gateway`, `services/hermes`; `packages/auth`, `packages/rbac` (canon-correct RBAC owner; the requested `packages/auth/rbac` sub-path does not exist and is recorded as a naming clarification per RCC-REPO-01).
 - **Verification method**: static check (principal-vs-execution-identity substitution scan) / unit (identity separation) / runtime-live probe (audit records both principal and execution identity).
@@ -819,7 +819,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-ONBOARD-01
 - **Rationale**: "Configured connections SHALL NOT be considered operational until activation materializes the applicable runtime configuration." Compilation-before-activation prevents acting on un-materialized tenant config.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Continuity assembly* (Compiled Configuration), *IW-One-Auth and ConnectionBinding*, *Discovery doctrine*; reconciled baseline REQ-020, REQ-021, REQ-023.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Continuity assembly* (Compiled Configuration), *IW-One-Auth and ConnectionBinding*, *Discovery doctrine*; reconciled baseline REQ-020, REQ-021, REQ-023.
 - **Design reference**: design.md *Data Models* (Canonical contract table: `CompiledTenantConfig` → tenant config/`PolicySnapshot`; `ActivationManifest` → connector activation manifest); *Canonical Boundary Topology* (`CTC → ConnectionContract/ConnectionBinding → ActivationManifest → LoadPlan`).
 - **Existing implementation owner**: `services/tenants` (tenant config / `CompiledTenantConfig`), `services/connector` + `packages/connector-contracts` (`ActivationManifest`), `packages/bootstrap` (platform/config bootstrap; canon-correct owner — the requested `packages/bootstrap/config` sub-path does not exist and is recorded as a naming clarification per RCC-REPO-01); `PolicySnapshot` in `packages/capability/src/governance.ts`.
 - **Verification method**: static check (pre-activation operational-use scan) / contract (CompiledTenantConfig / ActivationManifest contract tests) / runtime-live probe (connection non-operational until activation).
@@ -840,7 +840,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-CONNPATH-01
 - **Rationale**: "API Connector / MCP / AI Connector / API Wrapper SHALL remain distinguishable even when implemented over shared infrastructure." Collapsing them erases connection semantics needed for governance and routing.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §1 *Provider Adapter Layer*, §10 *MCP Pool*, *Native and federated capabilities*, *AI provider federation*; reconciled baseline REQ-030.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §1 *Provider Adapter Layer*, §10 *MCP Pool*, *Native and federated capabilities*, *AI provider federation*; reconciled baseline REQ-030.
 - **Design reference**: design.md *Components and Interfaces §2 ConnectionBinding* and §3 Discovery (GATE-05, GATE-07); *Canonical Boundary Topology*.
 - **Existing implementation owner**: `services/connector`, `packages/connector-contracts`; `services/mcp-connector`; `services/ai-provider-mcp`.
 - **Verification method**: static check (connector-path-collapse scan) / contract (connection-path classification test) / runtime-live probe (path retained across shared transport).
@@ -862,7 +862,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-MEM-01
 - **Rationale**: "Promoted memory SHALL NOT be treated as equivalent to canonical operational truth." The four-way distinction (Spine / Promoted Memory / Knowledge / Twin Memory) is explicitly required by the reconciliation material and complements — without duplicating — the one-Spine continuity requirement.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *One Spine, two canonical regions*, §4 *Adaptive Spine*, *Immutable laws 1–4*; reconciled baseline REQ-070..REQ-075.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *One Spine, two canonical regions*, §4 *Adaptive Spine*, *Immutable laws 1–4*; reconciled baseline REQ-070..REQ-075.
 - **Design reference**: design.md *Components and Interfaces §7 Spine* and §8 Business Context (GATE-01, GATE-03); *Data Models* (region/scope separation).
 - **Existing implementation owner**: `services/spine` (canonical truth + regions), `packages/memory` (promoted/governed memory), `services/knowledge` (retrievable knowledge); Twin memory via `services/twin-local` / `services/twin-orchestrator` continuity.
 - **Verification method**: static check (memory-as-truth conflation scan) / contract (region/scope distinction test) / runtime-live probe (promoted memory not readable as canonical truth).
@@ -884,7 +884,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-TWINTRIG-01
 - **Rationale**: "The existing architecture explicitly rejects indiscriminate continuous inference." A deterministic trigger policy keeps the Twin context-ready without always-on cost or ungoverned cognition.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §6 *Twin*, §5 *IQ Hub* (context precedes cognition), *Immutable laws 12, 17*; reconciled baseline REQ-140, REQ-141.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §6 *Twin*, §5 *IQ Hub* (context precedes cognition), *Immutable laws 12, 17*; reconciled baseline REQ-140, REQ-141.
 - **Design reference**: design.md *Components and Interfaces §11 Twin + TwinProposal* (GATE-09); *Error Handling* (Twin trigger resolution).
 - **Existing implementation owner**: `services/twin-orchestrator`, `services/twin-local`, `services/signals` (context events).
 - **Verification method**: static check (continuous-inference / always-on scan) / unit (event→single-trigger resolution) / runtime-live probe (NO_INFERENCE default, no busy-loop inference).
@@ -906,7 +906,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-GRAMMAR-01
 - **Rationale**: "These are Workbench interaction primitives, not account-specific actions." The interaction grammar is part of the domain-agnostic platform surface, complementing the Workbench-as-projection requirement.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Universal user interaction grammar*, §15 *Projection Engine / Workbenches*, *Immutable law 16*; reconciled baseline REQ-223.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Universal user interaction grammar*, §15 *Projection Engine / Workbenches*, *Immutable law 16*; reconciled baseline REQ-223.
 - **Design reference**: design.md *Components and Interfaces §17 Workbench projection* (GATE-01, GATE-11); *Overview* (domain-agnostic platform surface).
 - **Existing implementation owner**: `packages/workbenches`, `packages/workbench-config`, `packages/ui`; `services/projection`, `packages/projection-engine`, `packages/projection-contracts`.
 - **Verification method**: static check (account-specific-primitive scan) / contract (grammar-neutrality test) / runtime-live probe (same primitives across entity domains).
@@ -916,19 +916,19 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 ### Requirement 39: Continuity Bridge Reachable from Onboarding and Marketplace
 
-**User Story:** As a platform architect, I want the Continuity Bridge to be usable from onboarding and the IntegrateWise Marketplace via the same connection/federation mechanisms, delivering the ContinuityBundle to multiple authorized destinations, so that continuity federation is not restricted to a single AI destination.
+**User Story:** As a platform architect, I want the Continuity Bridge to be usable from onboarding and the SpineWorkspace Marketplace via the same connection/federation mechanisms, delivering the ContinuityBundle to multiple authorized destinations, so that continuity federation is not restricted to a single AI destination.
 
 #### Acceptance Criteria
 
-1. WHEN a tenant onboards or installs from the IntegrateWise Marketplace, THE Continuity_Bridge SHALL be usable from both entry points using the same underlying connection/federation mechanisms (ConnectionBinding-based federation, never credential copying).
+1. WHEN a tenant onboards or installs from the SpineWorkspace Marketplace, THE Continuity_Bridge SHALL be usable from both entry points using the same underlying connection/federation mechanisms (ConnectionBinding-based federation, never credential copying).
 2. WHEN continuity is federated, THE Continuity_Bridge SHALL deliver a governed `ContinuityBundle` to the applicable authorized destinations — Workbench, Twin, agents, capabilities, and AI runtimes — and SHALL NOT restrict delivery to a single AI destination.
 3. IF the Continuity Bridge federates raw provider credentials or provider sessions (instead of capabilities/context), THEN THE Conformance_Program SHALL record a conformance finding (complements RCC-BIND-01).
 4. IF the Continuity Bridge durably persists canonical continuity itself (rather than routing persistence through a governed Spine writer with provenance), THEN THE Conformance_Program SHALL record a conformance finding.
 5. WHEN a `ContinuityBundle` is delivered, THE Continuity_Bridge SHALL emit attributable audit/continuity events for each authorized destination.
 
 - **ID**: RCC-BRIDGE-01
-- **Rationale**: "IW-Continuity-Bridge SHALL be usable from Onboarding + IntegrateWise Marketplace using the same underlying connection/federation mechanisms" and delivers to Workbench/Twin/agents/capabilities/AI runtimes, "not restricted to a single AI destination."
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — §12 *IW Continuity Bridge*, *Host-connected MCP federation*, *Immutable laws 10, 19*; reconciled baseline REQ-100..REQ-103.
+- **Rationale**: "IW-Continuity-Bridge SHALL be usable from Onboarding + SpineWorkspace Marketplace using the same underlying connection/federation mechanisms" and delivers to Workbench/Twin/agents/capabilities/AI runtimes, "not restricted to a single AI destination."
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §12 *IW Continuity Bridge*, *Host-connected MCP federation*, *Immutable laws 10, 19*; reconciled baseline REQ-100..REQ-103.
 - **Design reference**: design.md *Components and Interfaces §8 Business Context* (GATE-03, GATE-07); ownership matrix Continuity Bridge row.
 - **Existing implementation owner**: `services/continuity`; durable writer `packages/hermes-spine-memory`; `services/marketplace-installation`; `packages/handoff-adapters`.
 - **Verification method**: static check (credential-federation / Bridge-durable-write scan) / integration (onboarding + marketplace entry) / runtime-live probe (multi-destination ContinuityBundle delivery).
@@ -952,7 +952,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-INTAKE-01
 - **Rationale**: The canon distinguishes **operational** ingestion from **AI/cognitive** continuity: not all external information passes through Loader → Normalizer. Operational truth uses the governed operational path; cognitive artifacts use a designated cognitive intake path. Collapsing the two (forcing cognition through operational ingestion, or letting the Normalizer reason) violates the "One Spine, two canonical regions" model.
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *One Spine, two canonical regions*, operational-vs-cognitive distinction, §3 *Normalization Engine* (deterministic transformation), *Immutable law 3*; `integratewise-runtime-conformance.md` — Path A (operational ingestion) vs. cognitive continuity.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *One Spine, two canonical regions*, operational-vs-cognitive distinction, §3 *Normalization Engine* (deterministic transformation), *Immutable law 3*; `spineworkspace-runtime-conformance.md` — Path A (operational ingestion) vs. cognitive continuity.
 - **Design reference**: design.md *Data Models* (operational vs. cognitive), *Closed-Loop Wiring* (both paths).
 - **Existing implementation owner**: operational — `services/loader`, `services/normalizer`, `services/pipeline`; cognitive — `services/twin-orchestrator`, `services/continuity`, `packages/memory`, `packages/hermes-spine-memory`.
 - **Verification method**: static check (cognitive-through-operational-ingestion scan; Normalizer-as-reasoner scan) / contract (operational-path vs. cognitive-path intake tests) / runtime-live probe (cognitive artifact enters cognitive region without operational Loader/Normalizer; operational truth only via governed promotion).
@@ -962,19 +962,19 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 ### Requirement 41: Ecosystem Reuse Before Build (Immutable Law)
 
-**User Story:** As a platform architect, I want ecosystem reuse to be a formal first-class, immutable architectural law rather than a scattered constraint, so that IntegrateWise integrates or federates existing ecosystem capabilities before building any new infrastructure that would duplicate them.
+**User Story:** As a platform architect, I want ecosystem reuse to be a formal first-class, immutable architectural law rather than a scattered constraint, so that SpineWorkspace integrates or federates existing ecosystem capabilities before building any new infrastructure that would duplicate them.
 
 #### Acceptance Criteria
 
 1. BEFORE implementing any platform capability, THE System SHALL determine whether an existing ecosystem component already provides it, evaluating at least: OmniRoute, MCP, AI providers, Agents, IDE runtimes, Hermes, Workflows, Extensions, Skills, gstack, Superpowers, Provider APIs, and existing connectors.
-2. IF an existing ecosystem capability satisfies the requirement, THEN IntegrateWise SHALL integrate or federate it rather than recreating equivalent infrastructure.
+2. IF an existing ecosystem capability satisfies the requirement, THEN SpineWorkspace SHALL integrate or federate it rather than recreating equivalent infrastructure.
 3. IF new infrastructure that duplicates an existing ecosystem capability is introduced, THEN THE Conformance_Program SHALL record a conformance finding (this is an immutable architectural law, not a preference).
 4. WHEN a build-vs-reuse decision is made for a platform capability, THE Conformance_Program SHALL be able to trace the recorded reuse evaluation (which ecosystem components were considered and why integration/federation was or was not chosen).
 5. IF a second generic router, agent platform, MCP product, connector product, memory product, or marketplace is introduced as a duplicate of an existing ecosystem capability, THEN THE Conformance_Program SHALL record a `stop-ship` conformance finding (complements RCC-OMNI-01 single-router and RCC-CONT-01 single-memory-authority).
 
 - **ID**: RCC-REUSE-01
 - **Rationale**: "Existing ecosystem first" and "Explicitly forbidden duplication" are immutable laws (Immutable laws 11 & 20), not preferences. Duplicating an existing ecosystem capability is an architectural violation recorded as a conformance finding. This complements — and does not duplicate — the OmniRoute single-router requirement (RCC-OMNI-01).
-- **Canonical source/boundary**: `integratewise-locked-canon.md` — *Explicitly forbidden duplication*, *Existing ecosystem first*, *Immutable laws 11 & 20*.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — *Explicitly forbidden duplication*, *Existing ecosystem first*, *Immutable laws 11 & 20*.
 - **Design reference**: design.md *Overview* (non-goals) + *Conformance Gate Design* (Existing-ecosystem reuse gate).
 - **Existing implementation owner**: `packages/omni-router`, `packages/model-gateway`, `services/mcp-pool`, `packages/skills`, `marketplace/`; reuse assertions in `services/conformance`.
 - **Verification method**: static check (duplicate-infrastructure / reuse-before-build scan) / code review (recorded reuse evaluation) / runtime-live probe (no duplicate ecosystem product on a certification path).

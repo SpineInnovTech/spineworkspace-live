@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/normalizer-service",
+  "name": "@spineworkspace/normalizer-service",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@integratewise/normalizer": "workspace:*",
+    "@spineworkspace/normalizer": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.22.4"
   },

@@ -10,7 +10,7 @@ Side bar for platform
 
 # chatgpt response
 
-## IntegrateWise Platform Sidebar
+## SpineWorkspace Platform Sidebar
 
 ### Workspace
 
@@ -140,9 +140,9 @@ Platform management console
 
 # chatgpt response
 
-# IntegrateWise Platform Management Console
+# SpineWorkspace Platform Management Console
 
-The **Management Console** should operate as the administrative control plane for configuring, governing, deploying, and observing the entire IntegrateWise platform. Customer-facing work should remain in the Workspace or Workbench.
+The **Management Console** should operate as the administrative control plane for configuring, governing, deploying, and observing the entire SpineWorkspace platform. Customer-facing work should remain in the Workspace or Workbench.
 
 ## Sidebar
 
@@ -347,7 +347,7 @@ System Administration
 The product should visibly separate its major operating surfaces:
 
 ```text
-IntegrateWise
+SpineWorkspace
 ├── Workspace
 ├── Workbench
 ├── Management Console
@@ -400,7 +400,7 @@ For example, opening an MCP server, connector, capability, model, pipeline, or w
 
 message time: 2026-08-05 22:15:12
 
-@GitHub Analyse the full repo Integratewise-live
+@GitHub Analyse the full repo Spineworkspace-live
 
 ---
 
@@ -408,7 +408,7 @@ message time: 2026-08-05 22:15:12
 
 I’ll map the repository structure, identify the main applications and shared contracts, then assess architecture, implementation maturity, risks, and the exact Management Console/sidebar implications.
 
-The repository resolves to **`integratewise/integratewise-live`** on `main`. I’m now tracing the monorepo boundaries, runtime entry points, navigation model, auth/session contract, data layer, and deployment configuration rather than judging it from the README alone.
+The repository resolves to **`spineworkspace/spineworkspace-live`** on `main`. I’m now tracing the monorepo boundaries, runtime entry points, navigation model, auth/session contract, data layer, and deployment configuration rather than judging it from the README alone.
 
 A key structural issue has surfaced: the repo contains **multiple administrative surfaces**—`apps/platform`, `apps/platform-console`, and admin routes inside `apps/web`. I’m checking which one is canonical and where responsibilities currently overlap, because that directly affects the sidebar and console design.
 
@@ -430,7 +430,7 @@ Use this as the **single master remediation prompt**. It prioritizes the frozen 
 
 You are the lead staff engineer responsible for consolidating and production-hardening the private repository:
 
-`integratewise/integratewise-live`
+`spineworkspace/spineworkspace-live`
 
 Work from the latest `main` branch.
 
@@ -810,15 +810,15 @@ Fix all mismatches.
 Known areas requiring verification include:
 
 - `gateway`
-- `integratewise-pipeline`
+- `spineworkspace-pipeline`
 - `connector`
-- `integratewise-mcp-connector`
+- `spineworkspace-mcp-connector`
 - `knowledge`
 - `intelligence`
 - `continuity`
 - `workflow`
 - `l2`
-- `integratewise-mcp-pool`
+- `spineworkspace-mcp-pool`
 - Integration Management MCP
 - Provider Management MCP
 - Hermes
@@ -1703,7 +1703,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 
 **Document Title: **
 
-# IntegrateWise Platform Console
+# SpineWorkspace Platform Console
 
 ## Overview
 
@@ -1918,7 +1918,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 
 **Document Title: **
 
-# IntegrateWise Platform Management Console
+# SpineWorkspace Platform Management Console
 
 ## Work
 
@@ -2138,7 +2138,7 @@ For the customer-facing product, **Work** should instead contain **Home, My Work
 
 message time: 2026-08-05 23:28:39
 
-https://github.com/integratewise/integratewise-live @Deep research
+https://github.com/spineworkspace/spineworkspace-live @Deep research
 
 ---
 
@@ -2146,7 +2146,7 @@ https://github.com/integratewise/integratewise-live @Deep research
 
 I’ll inspect the repository’s current architecture, application boundaries, capability/work model, runtime wiring, and deployment state, then return a prioritized remediation assessment grounded in the live repo.
 
-# Deep research: `integratewise/integratewise-live`
+# Deep research: `spineworkspace/spineworkspace-live`
 
 ## Executive assessment
 
@@ -3110,7 +3110,7 @@ Not every page needs every selector, but the resolved context must always be vis
 Example:
 
 ```text
-IntegrateWise
+SpineWorkspace
 Customer Zero
 Production
 India
@@ -3352,7 +3352,7 @@ These must be executable checks, not review guidelines.
 
 # Final conclusion
 
-The correct IntegrateWise product model is:
+The correct SpineWorkspace product model is:
 
 ```text
 WORK is the objective moving through state.
@@ -3394,7 +3394,7 @@ One answer that will stop all confusion is if this repo should be platform repo 
 
 ## Final decision
 
-**`integratewise-live` should be the canonical IntegrateWise platform monorepo, including its official UI projections.**
+**`spineworkspace-live` should be the canonical SpineWorkspace platform monorepo, including its official UI projections.**
 
 It should be neither:
 
@@ -3404,7 +3404,7 @@ It should be neither:
 The correct model is:
 
 ```text
-integratewise-live
+spineworkspace-live
 │
 ├── Platform kernel, contracts and runtime
 ├── Platform services
@@ -3490,7 +3490,7 @@ apps/
 └── mobile
 ```
 
-These applications belong in the repository because they are the official projections of the IntegrateWise platform contracts.
+These applications belong in the repository because they are the official projections of the SpineWorkspace platform contracts.
 
 # What UI projections may own
 
@@ -3622,7 +3622,7 @@ Do not create another admin, dashboard, capability, workbench, or control-plane 
 
 # The one-sentence rule
 
-> **`integratewise-live` is the platform monorepo, and its apps are governed UI projections of that platform—not separate sources of truth or business logic.**
+> **`spineworkspace-live` is the platform monorepo, and its apps are governed UI projections of that platform—not separate sources of truth or business logic.**
 
 That should be written into the root architecture documentation and enforced in CI.
 
@@ -3638,18 +3638,18 @@ message time: 2026-08-05 23:49:47
 
 # chatgpt response
 
-I’m locating the exact Customer Zero repository and checking its current role relative to `integratewise-live`.
+I’m locating the exact Customer Zero repository and checking its current role relative to `spineworkspace-live`.
 
 The repository is not merely tenant configuration today—it contains a second product shell, admin surfaces, platform clients, API/MCP routes, migrations, and architectural documentation. I’m checking the main duplication points before giving the final boundary.
 
-## Final decision for `integratewise/customer-zero`
+## Final decision for `spineworkspace/customer-zero`
 
 **Customer Zero should not be a second platform repository or a second product implementation.**
 
-Customer Zero is a **tenant and operating environment of IntegrateWise**, not an independently evolving codebase.
+Customer Zero is a **tenant and operating environment of SpineWorkspace**, not an independently evolving codebase.
 
 ```text
-integratewise-live
+spineworkspace-live
 ├── canonical platform runtime
 ├── canonical contracts
 ├── canonical Platform Console
@@ -3667,7 +3667,7 @@ The current `customer-zero` repository is effectively a competing product fork.
 It contains:
 
 - a complete Next.js application generated and continuously deployed through v0
-- a public IntegrateWise marketing homepage and activation flow
+- a public SpineWorkspace marketing homepage and activation flow
 - its own admin application using Supabase authentication
 - tenant connector-management UI
 - platform service-topology documentation describing Gateway, Pipeline, Intelligence, BFF, Admin, Billing, Tenants and other services
@@ -3692,22 +3692,22 @@ This is exactly the duplication causing the architectural confusion.
 
 Customer Zero should be:
 
-> **The first production tenant running the exact same IntegrateWise platform and Workspace that future customers will use.**
+> **The first production tenant running the exact same SpineWorkspace platform and Workspace that future customers will use.**
 
 It should validate the product, not fork it.
 
 ```text
 Canonical code:
-integratewise/integratewise-live
+spineworkspace/spineworkspace-live
 
 Canonical tenant:
 iw-customer-zero
 
 Canonical customer UI:
-integratewise-live/apps/workspace
+spineworkspace-live/apps/workspace
 
 Canonical operator UI:
-integratewise-live/apps/platform-console
+spineworkspace-live/apps/platform-console
 ```
 
 Customer Zero should receive tenant-specific behavior through:
@@ -3733,7 +3733,7 @@ It should not receive tenant-specific copies of platform source code.
 
 ## Recommended outcome
 
-Decompose `integratewise/customer-zero`, migrate the reusable work, and then archive the current application repository.
+Decompose `spineworkspace/customer-zero`, migrate the reusable work, and then archive the current application repository.
 
 ```text
 customer-zero
@@ -3745,7 +3745,7 @@ customer-zero
 └── archive duplicated product implementation
 ```
 
-## Migrate into `integratewise-live`
+## Migrate into `spineworkspace-live`
 
 ### Move to `apps/workspace`
 
@@ -3793,7 +3793,7 @@ A smaller private repository may remain, but only as a **Customer Zero operation
 A suitable replacement would be:
 
 ```text
-integratewise/customer-zero-ops
+spineworkspace/customer-zero-ops
 ├── tenant/
 │   ├── tenant.yaml
 │   ├── environments.yaml
@@ -3875,7 +3875,7 @@ It must not publish a tenant-specific fork of the public MCP contract.
 # Deployment model
 
 ```text
-integratewise-live/apps/workspace
+spineworkspace-live/apps/workspace
         ↓ deploy once
 workspace.spineworkspace.com
         ↓ tenant resolution
@@ -3905,7 +3905,7 @@ should point to the canonical Platform Console, with Customer Zero selected as t
 Therefore, the unambiguous repository model is:
 
 ```text
-integratewise-live
+spineworkspace-live
 = platform + official UI projections
 
 customer-zero
@@ -3921,7 +3921,7 @@ customer-zero
 ≠ another Platform Console
 ```
 
-The existing `integratewise/customer-zero` repository should be treated as a **migration source and prototype archive**, not as a continuing canonical application.
+The existing `spineworkspace/customer-zero` repository should be treated as a **migration source and prototype archive**, not as a continuing canonical application.
 
 ---
 
@@ -3944,7 +3944,7 @@ The current `customer-zero` repository already contains a usable Next.js product
 ```text
 Existing Customer Zero UI
         ↓ temporary API adapter
-Canonical integratewise-live Gateway
+Canonical spineworkspace-live Gateway
         ↓
 Platform services being repaired
         ↓
@@ -3977,7 +3977,7 @@ customer-zero
 ≠ canonical authentication system
 ```
 
-The UI may remain deployed, but its internal platform implementations should progressively be replaced with calls to `integratewise-live`.
+The UI may remain deployed, but its internal platform implementations should progressively be replaced with calls to `spineworkspace-live`.
 
 ## Use three operating modes
 
@@ -4031,7 +4031,7 @@ The UI must not retain local execution logic merely to make buttons appear funct
 
 ### Track A — Platform repair
 
-Work inside `integratewise-live` on:
+Work inside `spineworkspace-live` on:
 
 - Gateway
 - identity and tenant resolution
@@ -4073,13 +4073,13 @@ Supabase authentication
 Move validated UI into:
 
 ```text
-integratewise-live/apps/workspace
+spineworkspace-live/apps/workspace
 ```
 
 for customer-facing surfaces, and:
 
 ```text
-integratewise-live/apps/platform-console
+spineworkspace-live/apps/platform-console
 ```
 
 for platform administration.
@@ -4124,7 +4124,7 @@ Keep the UI visible.
 Freeze its architecture.
 Connect it to the canonical platform.
 Validate every repair through it.
-Migrate validated projections into integratewise-live.
+Migrate validated projections into spineworkspace-live.
 Archive the duplicate implementation only after parity.
 ```
 

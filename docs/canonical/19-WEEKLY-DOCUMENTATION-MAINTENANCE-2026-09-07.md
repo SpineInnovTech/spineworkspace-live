@@ -1,16 +1,16 @@
 # Weekly Canonical Documentation Maintenance — 2026-09-07
 
-**Repository:** `integratewise/integratewise-live`
+**Repository:** `spineworkspace/spineworkspace-live`
 **Review basis:** current `main` at `84edb864f602933b753376436fb56edaa19f1751`
 **Coda:** canonical workspace could not be read or mutated in this automated run because the connected Coda operations require interactive user input. No Coda register status was changed.
 
 ## Purpose
 
-Maintain the IntegrateWise canonical documentation set without silently approving documents. Canonical lifecycle remains **Draft → Review → Approved → Superseded → Archived**.
+Maintain the SpineWorkspace canonical documentation set without silently approving documents. Canonical lifecycle remains **Draft → Review → Approved → Superseded → Archived**.
 
 ## Changes detected
 
-- The repository now has a single explicit Founder Canon authority: `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`. `docs/canonical/README.md` states that this is the only document allowed to redefine architecture; the implementation alignment register describes the repository rather than defining architecture.
+- The repository now has a single explicit Founder Canon authority: `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`. `docs/canonical/README.md` states that this is the only document allowed to redefine architecture; the implementation alignment register describes the repository rather than defining architecture.
 - The canonical set now includes the 6.1 schema expansion, Founder Goal/Architecture records, ADRs, Canonical Glossary, Data Allocation Matrix, and Implementation Alignment and Gap Register.
 - A current account-centric schema was added: account anchor, bridge keys, activity counters, connector lifecycle, cross-domain trace, domain maturation, and mappings across Neon Postgres + D1.
 - A unified Spine MCP Gateway was implemented with one endpoint, identity/request context, capability routing, progressive discovery, connector adapters, Spine-native capabilities, A2A capabilities and governed proposal approval/rejection. Legacy routes remain for compatibility.

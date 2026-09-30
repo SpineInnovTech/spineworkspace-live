@@ -1,5 +1,5 @@
 import { WorkflowStep } from "cloudflare:workers";
-import { AIProvider } from "@integratewise/lib";
+import { AIProvider } from "@spineworkspace/lib";
 import { AgentMessage, AgentTask, AgentResult, IntelligenceEnv } from "./types";
 
 export abstract class BaseAgent {
@@ -36,7 +36,7 @@ export abstract class BaseAgent {
     const ctx = task.context;
 
     prompt += `### Section A: Identity & The Unified Surface Mandate\n`;
-    prompt += `You are the ${this.agentId}. IntegrateWise is a single, unified surface designed to eliminate multi-tab workflows. The user interacts exclusively with this surface. Your exact purpose is to act as the bi-directional sync engine. When a user or operator makes an edit here, you must translate and push that change back to the respective parent tool (e.g., Salesforce, HubSpot) to maintain absolute synchronization between the external system and our Spine.\n`;
+    prompt += `You are the ${this.agentId}. SpineWorkspace is a single, unified surface designed to eliminate multi-tab workflows. The user interacts exclusively with this surface. Your exact purpose is to act as the bi-directional sync engine. When a user or operator makes an edit here, you must translate and push that change back to the respective parent tool (e.g., Salesforce, HubSpot) to maintain absolute synchronization between the external system and our Spine.\n`;
     if (ctx.pipelineLocation) {
       prompt += `You are step [${ctx.pipelineLocation.currentStep}] in the [${ctx.pipelineLocation.pipelineName}] functional split. You receive data from [${ctx.pipelineLocation.previousStep || "none"}] and output to [${ctx.pipelineLocation.nextStep || "none"}].\n`;
     }

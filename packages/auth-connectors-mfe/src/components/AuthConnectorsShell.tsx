@@ -190,7 +190,7 @@ export function AuthConnectorsShell({
             </svg>
           </div>
           <span style={{ fontWeight: 600, fontSize: iwTokens.typography.fontSize.lg }}>
-            IntegrateWise
+            SpineWorkspace
           </span>
         </div>
 

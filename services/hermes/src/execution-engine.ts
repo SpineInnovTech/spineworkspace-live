@@ -10,8 +10,8 @@
  * this state can never mistake "dispatched" for "done".
  */
 
-import type { ExecutionLifecycleState } from "@integratewise/capability";
-import { isPresentableAsComplete } from "@integratewise/capability";
+import type { ExecutionLifecycleState } from "@spineworkspace/capability";
+import { isPresentableAsComplete } from "@spineworkspace/capability";
 
 interface ExecutionRecord {
   executionId: string;

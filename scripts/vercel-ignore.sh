@@ -15,6 +15,6 @@ if [ "$PROJECT" = "spineworkspace" ]; then
   exit 1
 fi
 
-# All other projects (integratewise-live, integratewise-live-7163, code-base-analysis, marketing, etc.)
+# All other projects (spineworkspace-live, spineworkspace-live-7163, code-base-analysis, marketing, etc.)
 echo "🛑 Ignored project: '$PROJECT'. Skipping build."
 exit 0

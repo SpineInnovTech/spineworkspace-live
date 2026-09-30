@@ -23,13 +23,13 @@ from collections import defaultdict
 # Configuration
 PHASE1_INDEX = Path.home() / ".iw-memory/dev-spine-staging/phase1/index/sessions.index.jsonl"
 PHASE1_PROJECTS = Path.home() / ".iw-memory/dev-spine-staging/phase1/projects/registry.json"
-D1_DB = "integratewise-spine-cache"
+D1_DB = "spineworkspace-spine-cache"
 TENANT_ID = "iw-customer-zero"
 ENVIRONMENT = "development"
 BATCH_SIZE = 20  # D1 batch size limit
 
 # Paths
-WORKDIR = Path.home() / "Github/integratewise-live/services/continuity"
+WORKDIR = Path.home() / "Github/spineworkspace-live/services/continuity"
 
 def compute_hash(content: str) -> str:
     """Compute SHA-256 hash for content-based dedup."""

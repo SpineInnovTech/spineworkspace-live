@@ -17,7 +17,7 @@ export function OneAccessMark({ className }: { className?: string }) {
       <span className="flex flex-col leading-none">
         <span className="text-sm font-semibold tracking-tight">One Access</span>
         <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          IntegrateWise
+          SpineWorkspace
         </span>
       </span>
     </span>

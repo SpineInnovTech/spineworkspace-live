@@ -1,8 +1,8 @@
-# IntegrateWise Three-Repository Architecture Specification
+# SpineWorkspace Three-Repository Architecture Specification
 
 **Status:** Proposed final repository and wiring contract
 **Date:** 31 July 2026
-**Product:** IntegrateWise SpineWorkspace
+**Product:** SpineWorkspace SpineWorkspace
 **Distribution surfaces:** Plugin Marketplace and MCP Marketplace
 **Supersedes:** REPOSITORY_TOPOLOGY_AND_MIGRATION_SPEC.md (D8 two-repo decision)
 
@@ -10,10 +10,10 @@
 
 # 1. Architecture Decision
 
-IntegrateWise will operate through exactly three active product repositories:
+SpineWorkspace will operate through exactly three active product repositories:
 
 ```text
-1. IntegrateWise Monorepo
+1. SpineWorkspace Monorepo
 2. Spine Plugin Marketplace
 3. Spine MCP Marketplace
 ```
@@ -21,7 +21,7 @@ IntegrateWise will operate through exactly three active product repositories:
 The split is based on **authority and runtime ownership**, not merely UI packaging.
 
 ```text
-IntegrateWise Monorepo
+SpineWorkspace Monorepo
     owns canonical truth, institutional memory,
     model infrastructure, platform agents and the full Workbench.
 
@@ -34,7 +34,7 @@ MCP Marketplace
     MCP sessions, MCP agent memory and MCP agents.
 ```
 
-Both channel repositories consume the published IntegrateWise Platform SDK.
+Both channel repositories consume the published SpineWorkspace Platform SDK.
 
 They never access the Canonical Spine, model providers, Governance, Hermes, provider credentials, or Platform databases directly.
 
@@ -103,25 +103,25 @@ Rejected.
 ## Repository 1
 
 ```text
-integratewise/integratewise
+spineworkspace/spineworkspace
 ```
 
 Canonical logical name:
 
 ```text
-IntegrateWise Monorepo
+SpineWorkspace Monorepo
 ```
 
 Migration source:
 
 ```text
-integratewise/integratewise-live
+spineworkspace/spineworkspace-live
 ```
 
 ## Repository 2
 
 ```text
-integratewise/spine-plugin-marketplace
+spineworkspace/spine-plugin-marketplace
 ```
 
 Canonical logical name:
@@ -139,7 +139,7 @@ IW-Spine-Network Plugin
 ## Repository 3
 
 ```text
-integratewise/spine-mcp-marketplace
+spineworkspace/spine-mcp-marketplace
 ```
 
 Canonical logical name:
@@ -156,7 +156,7 @@ IW-Spine-Network MCP
 
 ---
 
-# 4. Repository 1 — IntegrateWise Monorepo
+# 4. Repository 1 — SpineWorkspace Monorepo
 
 ## 4.1 Purpose
 
@@ -454,7 +454,7 @@ CI must fail when:
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ REPOSITORY 1 — INTEGRATEWISE MONOREPO                       │
+│ REPOSITORY 1 — SPINEWORKSPACE MONOREPO                       │
 │                                                             │
 │ Marketing · Workbench · Docs · Changelog · Portfolio       │
 │                                                             │

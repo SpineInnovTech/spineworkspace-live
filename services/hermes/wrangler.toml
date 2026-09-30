@@ -1,4 +1,4 @@
-name = "integratewise-hermes"
+name = "spineworkspace-hermes"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -18,7 +18,7 @@ head_sampling_rate = 0.1
 # GOVERN is the authority source: Hermes verifies every execution against it.
 [[services]]
 binding = "GOVERN"
-service = "govern-prod"
+service = "spineworkspace-govern"
 
 # CONNECTOR owns provider credentials and protocols. Hermes never sees a credential.
 [[services]]
@@ -29,7 +29,7 @@ service = "connector"
 # Fail-closed: plans routed here 503 unless this binding + MCP_POOL_API_KEY exist.
 [[services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "spineworkspace-mcp-pool"
 
 # PIPELINE receives reconciled outcomes for canonical promotion.
 [[services]]
@@ -89,7 +89,7 @@ N8N_FALLBACK_MODE = "durable_object"
 
 # ─── Customer-Zero Test Environment ──────────────────────────────────────────
 [env.test]
-name = "integratewise-hermes-test"
+name = "spineworkspace-hermes-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.test.vars]
@@ -114,7 +114,7 @@ service = "connector-test"
 # MCP_POOL (test): governed outward MCP capability surface.
 [[env.test.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-test"
+service = "spineworkspace-mcp-pool-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -149,20 +149,20 @@ queue = "ops-dlq-test"
 binding = "OUTCOMES_QUEUE"
 
 [env.staging]
-name = "integratewise-hermes-staging"
+name = "spineworkspace-hermes-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 # ─── External Production Environment ─────────────────────────────────────────
 # Canonical prod profile: the release pipeline deploys with `--env prod`
 # (deploy-platform.sh maps external -> prod). The Worker name must end in -prod
 # to satisfy the platform env-isolation validator, and the Gateway already
-# binds HERMES prod as integratewise-hermes-prod.
+# binds HERMES prod as spineworkspace-hermes-prod.
 #
 # Wrangler environments do NOT inherit top-level config, so services, durable
 # objects, migrations, KV, queues and vars are all redefined here (mirroring
 # env.test) with -prod targets and prod-provisioned resource IDs.
 [env.prod]
-name = "integratewise-hermes"
+name = "spineworkspace-hermes"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
@@ -178,24 +178,24 @@ bindings = [
 
 [[env.prod.services]]
 binding = "GOVERN"
-service = "govern-prod"
+service = "spineworkspace-govern"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 # MCP_POOL (prod): governed outward MCP capability surface.
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-prod"
+service = "spineworkspace-mcp-pool-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -203,11 +203,11 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.kv_namespaces]]
 binding = "EXECUTION_META"

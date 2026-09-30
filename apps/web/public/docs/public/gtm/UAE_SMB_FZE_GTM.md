@@ -187,7 +187,7 @@ E-commerce sees: Shopify/Noon, PayTabs, Aramex, WhatsApp, Google Sheets
 
 - Zoho One: $45/user/mo (but per-user pricing kills teams)
 - Monday.com: $36/user/mo (project management only, no accounting/payments)
-- IntegrateWise: $49-199/mo flat (connects everything, not per-user)
+- SpineWorkspace: $49-199/mo flat (connects everything, not per-user)
 
 ---
 

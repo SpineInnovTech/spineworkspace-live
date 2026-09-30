@@ -40,8 +40,8 @@ From wrangler manifests across services/ and packages/:
 | twin-orchestrator      | services/twin-orchestrator                | twin.dev.spineworkspace.com         | cron trigger + custom domain documented |
 | mcp-connector          | services/mcp-connector                    | mcp.spineworkspace.com              | MCP route documented                    |
 | hub-controller-api     | packages/api                              | no explicit custom domain         | deployable package worker               |
-| iw-mcp-tool-connector  | packages/integratewise-mcp-tool-connector | no explicit custom domain         | deployable package worker               |
-| integratewise-webhooks | packages/webhooks                         | webhook route in manifest         | package worker                          |
+| iw-mcp-tool-connector  | packages/spineworkspace-mcp-tool-connector | no explicit custom domain         | deployable package worker               |
+| spineworkspace-webhooks | packages/webhooks                         | webhook route in manifest         | package worker                          |
 
 Many additional service manifests deploy without documented routes and are presumed to be accessible via internal service bindings from gateway or adjacent Workers.
 

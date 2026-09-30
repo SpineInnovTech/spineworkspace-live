@@ -2,7 +2,7 @@
 
 ## The Pattern
 
-IntegrateWise does not sell a platform. It sells a simpler working day with a trusted Twin.
+SpineWorkspace does not sell a platform. It sells a simpler working day with a trusted Twin.
 
 Every stage of the pipeline trains on the same narrative:
 
@@ -68,11 +68,11 @@ Use their actual tools, roles, and vocabulary from discovery.
 
 ### 3. Solution Mapping (20–35 min)
 
-**Goal:** Show how IntegrateWise removes each phase of the pain cycle.
+**Goal:** Show how SpineWorkspace removes each phase of the pain cycle.
 
 Map every pain to a product outcome:
 
-| Pain                                         | IntegrateWise outcome                       |
+| Pain                                         | SpineWorkspace outcome                       |
 | -------------------------------------------- | ------------------------------------------- |
 | Opening five tools to understand one account | One work item, one view, one Twin           |
 | Re-briefing AI every morning                 | Twin already knows the work                 |
@@ -101,7 +101,7 @@ Map every pain to a product outcome:
 
 1. “You don’t want another tool that solves one moment in time.”
 2. “Point solutions connect systems today and leave tomorrow.”
-3. “IntegrateWise connects your context across time.”
+3. “SpineWorkspace connects your context across time.”
 4. “The longer your team uses it, the less work they have to do.”
 5. “Every next decision is faster, grounded, and governed.”
 

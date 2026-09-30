@@ -4,17 +4,17 @@
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** Code recovered. Deployment analysis complete.  
-**Recovery Branch:** `recovery/integratewise-os-deployed`  
+**Recovery Branch:** `recovery/spineworkspace-os-deployed`  
 **Current State:** Build has 13 errors requiring fixes.
 
 ---
 
 ## Executive Summary
 
-The deployed `IntegrateWise Operating System` app was successfully recovered from the source repository and restored to `apps/web`. This was a **Next.js 16 + React 19** application that existed separately during the Dec 14 - Jan 15 period, then was consolidated into this monorepo during the June 23-24 code excavation.
+The deployed `SpineWorkspace Operating System` app was successfully recovered from the source repository and restored to `apps/web`. This was a **Next.js 16 + React 19** application that existed separately during the Dec 14 - Jan 15 period, then was consolidated into this monorepo during the June 23-24 code excavation.
 
 **What Happened:**
-1. **Dec 14 - Jan 15:** Deployed app lived in separate repo (`integratewise/integratewise-ai-workspace@consolidation/monorepo-v11-features`)
+1. **Dec 14 - Jan 15:** Deployed app lived in separate repo (`spineworkspace/spineworkspace-ai-workspace@consolidation/monorepo-v11-features`)
 2. **Jun 23-24:** Code consolidation into main repo (branch merges, v0 work, Replit handoff)
 3. **Jun 25:** Deployed app source recovered and restored to `apps/web`
 
@@ -38,7 +38,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 - Built 25 lib utility directories
 - Deployed to Vercel (integratewize org)
 
-**Note:** This period's commits are in `integratewise-ai-workspace@consolidation/monorepo-v11-features`, not in this repo's main branch.
+**Note:** This period's commits are in `spineworkspace-ai-workspace@consolidation/monorepo-v11-features`, not in this repo's main branch.
 
 ### Phase 3: Platform Services Build (Jan 15 - Jun 23)
 **Visible commits showing service implementation:**
@@ -203,7 +203,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ### June 25 (Recovery)
 - **Deployed app source recovered** from separate repo
 - Restored to `apps/web` in main repo
-- Created `recovery/integratewise-os-deployed` branch
+- Created `recovery/spineworkspace-os-deployed` branch
 - 13 build errors identified
 - Ready for fixing and re-deployment
 
@@ -212,9 +212,9 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 ## What Was Lost & How It Was Recovered
 
 ### Loss Timeline
-1. **Source Location:** `integratewise/integratewise-ai-workspace@consolidation/monorepo-v11-features`
+1. **Source Location:** `spineworkspace/spineworkspace-ai-workspace@consolidation/monorepo-v11-features`
 2. **Why Lost:** During branch consolidation, the deployed code wasn't in the main GitHub repo history visible here
-3. **Where It Was:** In separate organization (integratewise) under integratewize account
+3. **Where It Was:** In separate organization (spineworkspace) under integratewize account
 
 ### Recovery Method
 1. Extracted from deployed URL metadata
@@ -226,7 +226,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 
 ### Current State
 - ✅ **Code is recovered and in repo**
-- ✅ **Recovery branch created:** `recovery/integratewise-os-deployed`
+- ✅ **Recovery branch created:** `recovery/spineworkspace-os-deployed`
 - ✅ **Full structure intact:** 56 routes, 16 components, 25 lib utils
 - ⚠️ **Build needs fixes:** 13 errors require component additions
 - ⚠️ **Route conflicts:** Need de-duplication
@@ -243,7 +243,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 5. Push to production branch
 
 ### Short Term (Verify Deployment)
-1. Deploy to Vercel via `recovery/integratewise-os-deployed` branch
+1. Deploy to Vercel via `recovery/spineworkspace-os-deployed` branch
 2. Test production URL
 3. Verify API connections to backend services
 4. Test auth flow
@@ -260,7 +260,7 @@ The deployed `IntegrateWise Operating System` app was successfully recovered fro
 
 **Recovery Branch:**
 ```bash
-git checkout recovery/integratewise-os-deployed
+git checkout recovery/spineworkspace-os-deployed
 ```
 
 **App Location:**
@@ -284,6 +284,6 @@ PIPELINE_SERVICE_AUDIT.md             # Queue/binding architecture
 
 ## Conclusion
 
-The deployed `IntegrateWise Operating System` has been successfully recovered from branch consolidation. The Next.js application with 56 routes and comprehensive component library is now available in the recovery branch. With 13 fixable build errors identified, the path forward is clear: resolve dependencies, test, and re-deploy to production.
+The deployed `SpineWorkspace Operating System` has been successfully recovered from branch consolidation. The Next.js application with 56 routes and comprehensive component library is now available in the recovery branch. With 13 fixable build errors identified, the path forward is clear: resolve dependencies, test, and re-deploy to production.
 
 **Status: RECOVERY SUCCESSFUL. READY FOR FIX & DEPLOY.**

@@ -1,10 +1,10 @@
-# IntegrateWise Web App — Bootable State Plan
+# SpineWorkspace Web App — Bootable State Plan
 
 ## Current Architecture (What Actually Exists)
 
 ### Codebase Location
 
-- **Source:** `/Users/nirmal/Github/integratewise-live/integratewise-complete/apps/web/`
+- **Source:** `/Users/nirmal/Github/spineworkspace-live/spineworkspace-complete/apps/web/`
 - **Build copy:** `/tmp/iw-build/` (bypasses macOS `com.apple.provenance` permission block)
 - **Package manager:** pnpm@9 (monorepo with 41 workspace projects)
 - **Framework:** Next.js 16.0.10 (Turbopack)

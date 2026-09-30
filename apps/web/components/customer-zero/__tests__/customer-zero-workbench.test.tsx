@@ -11,7 +11,7 @@ describe("Customer Zero Workbench", () => {
     render(<CustomerZeroWorkbench embedded />);
 
     expect(screen.getByRole("heading", { name: "Customer Zero Workbench" })).toBeTruthy();
-    expect(screen.getByText("How IntegrateWise is operating today")).toBeTruthy();
+    expect(screen.getByText("How SpineWorkspace is operating today")).toBeTruthy();
     expect(screen.queryByText("GTM Command Center")).toBeNull();
     expect(screen.getByText("Website narrative refresh")).toBeTruthy();
   });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { StripePaymentEventSchema } from "@integratewise/connector-contracts";
+import { StripePaymentEventSchema } from "@spineworkspace/connector-contracts";
 
 describe("Stripe Integration Flow", () => {
   // This test simulates the receipt of a Stripe webhook and its processing

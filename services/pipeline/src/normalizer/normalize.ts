@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Service - Core Normalization Module
+ * SpineWorkspace Normalizer Service - Core Normalization Module
  * Handles validation, normalization, deduplication, and version management
  * for all canonical entity types.
  */
@@ -101,7 +101,7 @@ async function resolveTenantAdaptiveSchemaViaNeon(
 
     // Use the existing adaptive schema resolution logic
     const { resolveSuccessSchema, normalizeAdaptiveSchemaDomains, getBaselineAdaptiveEntityTypes } =
-      await import("@integratewise/types");
+      await import("@spineworkspace/types");
 
     const domainKeys = normalizeAdaptiveSchemaDomains(domains);
     const baselineEntityTypes = new Set<string>(

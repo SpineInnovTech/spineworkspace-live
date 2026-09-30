@@ -2,7 +2,7 @@
 set -e
 
 echo "═══════════════════════════════════════════════"
-echo "  IntegrateWise Multi-Environment Verification"
+echo "  SpineWorkspace Multi-Environment Verification"
 echo "═══════════════════════════════════════════════"
 echo ""
 
@@ -67,5 +67,5 @@ echo ""
 echo "Next steps:"
 echo "  1. Create DNS records (mcp.*.spineworkspace.com CNAMEs)"
 echo "  2. Create 3 Zero Trust Access apps (dev/test/prod)"
-echo "  3. Create 3 AI Gateways (integratewise-ai-dev/test/prod)"
+echo "  3. Create 3 AI Gateways (spineworkspace-ai-dev/test/prod)"
 echo "  4. Deploy to dev: npm run deploy:dev"

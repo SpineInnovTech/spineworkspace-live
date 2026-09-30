@@ -21,8 +21,8 @@ import type {
   ProviderCapabilityAdapter,
   ProviderDispatch,
   ProviderDispatchResult,
-} from "@integratewise/capability";
-import { structuredError } from "@integratewise/capability";
+} from "@spineworkspace/capability";
+import { structuredError } from "@spineworkspace/capability";
 
 export interface McpPoolBinding {
   fetch(input: Request): Promise<Response>;

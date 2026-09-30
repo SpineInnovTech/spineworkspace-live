@@ -1,5 +1,5 @@
--- IntegrateWise Webhooks Table
--- Matches the structure from integratewise-webhooks repo
+-- SpineWorkspace Webhooks Table
+-- Matches the structure from spineworkspace-webhooks repo
 
 CREATE TABLE IF NOT EXISTS webhooks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

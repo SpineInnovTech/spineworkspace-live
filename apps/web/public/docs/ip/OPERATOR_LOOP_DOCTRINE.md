@@ -1,4 +1,4 @@
-# IntegrateWise — Operator Loop Doctrine
+# SpineWorkspace — Operator Loop Doctrine
 
 **v1.0 · May 28, 2026**  
 **Author:** Nirmal, Founder  
@@ -15,16 +15,16 @@
 
 | Agent                      | What It Is                                 | What It Does                                                                   |
 | -------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------ |
-| **IntegrateWise**          | The engine                                 | Normalizes, detects, reasons, surfaces, recommends, routes                     |
-| **IntegrateWise Ops**      | The operational layer inside IntegrateWise | Manages the playbook — what needs to happen, in what order, with what priority |
-| **IntegrateWise Operator** | The human CSM                              | Executes in native tools (HubSpot, Jira, Slack, Calendar)                      |
+| **SpineWorkspace**          | The engine                                 | Normalizes, detects, reasons, surfaces, recommends, routes                     |
+| **SpineWorkspace Ops**      | The operational layer inside SpineWorkspace | Manages the playbook — what needs to happen, in what order, with what priority |
+| **SpineWorkspace Operator** | The human CSM                              | Executes in native tools (HubSpot, Jira, Slack, Calendar)                      |
 
 ---
 
 ## The Handoff Point
 
 ```
-INTEGRATEWISE ENGINE                    OPERATOR (Human)
+SPINEWORKSPACE ENGINE                    OPERATOR (Human)
 ───────────────────                    ────────────────
 Spine: data normalized
         │
@@ -79,7 +79,7 @@ In HubSpot: sends roadmap email    ✓
         │
         │ ← RETURN (via MCP read)
         ▼
-INTEGRATEWISE ENGINE (next sync)
+SPINEWORKSPACE ENGINE (next sync)
         │
         ▼
 MCP connector re-reads HubSpot + Jira
@@ -136,7 +136,7 @@ The handoff is the **intelligent routing output** — the ordered, prioritized, 
 │   ✓ What specific action                                     │
 │                                                              │
 │   This is INTELLIGENCE.            This is EXECUTION.        │
-│   IntegrateWise owns this.         The Operator owns this.   │
+│   SpineWorkspace owns this.         The Operator owns this.   │
 │                                                              │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -149,7 +149,7 @@ The handoff is not a button click. It's not "approve and we'll send the email." 
 
 ## How the Results Return
 
-The Operator doesn't "submit results" back to IntegrateWise. The MCP connectors **pull the results automatically** on the next sync cycle.
+The Operator doesn't "submit results" back to SpineWorkspace. The MCP connectors **pull the results automatically** on the next sync cycle.
 
 ```
 Operator executes in Jira (escalates ticket)
@@ -181,7 +181,7 @@ Memory records the outcome
 Next playbook reflects the new state
 ```
 
-**The Operator never "reports back."** IntegrateWise sees the results because it reads the same tools the Operator writes to. The loop closes automatically. That's the architecture — the Operator is inside the loop, not outside it.
+**The Operator never "reports back."** SpineWorkspace sees the results because it reads the same tools the Operator writes to. The loop closes automatically. That's the architecture — the Operator is inside the loop, not outside it.
 
 ---
 
@@ -191,15 +191,15 @@ Next playbook reflects the new state
 
 | Phase           | What Happens                                | Where It Happens                      | Proof                                                         |
 | --------------- | ------------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
-| **1. Detect**   | SignalAnalyzer identifies Acme Corp at risk | IntegrateWise engine                  | Risk signal appears in At-Risk Brief                          |
-| **2. Route**    | Intelligent playbook generated              | IntegrateWise Ops                     | Playbook shows prioritized actions with tool, reason, impact  |
+| **1. Detect**   | SignalAnalyzer identifies Acme Corp at risk | SpineWorkspace engine                  | Risk signal appears in At-Risk Brief                          |
+| **2. Route**    | Intelligent playbook generated              | SpineWorkspace Ops                     | Playbook shows prioritized actions with tool, reason, impact  |
 | **3. Handoff**  | Operator receives the playbook              | Workbench (Account detail)            | Operator reads it, understands it, knows what to do           |
-| **4. Execute**  | Operator acts in native tools               | HubSpot, Jira (outside IntegrateWise) | Jira ticket escalated, QBR scheduled, email sent              |
-| **5. Return**   | MCP connectors re-read the tools            | IntegrateWise engine                  | Changes detected, entities updated                            |
-| **6. Close**    | SignalAnalyzer re-evaluates                 | IntegrateWise engine                  | Risk score drops, memory records outcome                      |
-| **7. Compound** | Next playbook generated from enriched state | IntegrateWise Ops                     | New playbook reflects what was done, what worked, what's next |
+| **4. Execute**  | Operator acts in native tools               | HubSpot, Jira (outside SpineWorkspace) | Jira ticket escalated, QBR scheduled, email sent              |
+| **5. Return**   | MCP connectors re-read the tools            | SpineWorkspace engine                  | Changes detected, entities updated                            |
+| **6. Close**    | SignalAnalyzer re-evaluates                 | SpineWorkspace engine                  | Risk score drops, memory records outcome                      |
+| **7. Compound** | Next playbook generated from enriched state | SpineWorkspace Ops                     | New playbook reflects what was done, what worked, what's next |
 
-**The proof moment:** When the Operator executes step 4, and IntegrateWise sees the results in step 5 without the Operator doing anything to "report back." The architecture proves itself when the loop closes automatically.
+**The proof moment:** When the Operator executes step 4, and SpineWorkspace sees the results in step 5 without the Operator doing anything to "report back." The architecture proves itself when the loop closes automatically.
 
 ---
 
@@ -208,7 +208,7 @@ Next playbook reflects the new state
 ```
 [Minute 0-2]
 "I manage 25 accounts. My data lives in HubSpot and Jira.
-IntegrateWise connected to both. Read-only. My tools aren't affected."
+SpineWorkspace connected to both. Read-only. My tools aren't affected."
 
 [Minute 2-4]
 "The engine ran. It normalized my HubSpot companies and Jira projects
@@ -223,7 +223,7 @@ no engagement in 18 days."
 intelligence canvas. I used to build this picture in my head from 4 tabs."
 
 [Minute 8-10]
-"Intelligent routing. IntegrateWise didn't just tell me 'Acme is at risk.'
+"Intelligent routing. SpineWorkspace didn't just tell me 'Acme is at risk.'
 It told me: 'Escalate ACME-234 in Jira today. Schedule QBR this week.
 Send roadmap update.' In that order. With that priority.
 For that reason. In that tool."
@@ -235,19 +235,19 @@ I schedule the QBR in HubSpot.
 I send the email."
 
 [Minute 12-14]
-"Now watch what happens. The next sync runs. IntegrateWise sees that
+"Now watch what happens. The next sync runs. SpineWorkspace sees that
 ACME-234 was escalated. It sees the QBR is scheduled. It sees the email
 was sent. Risk score drops from HIGH to MEDIUM.
 The loop closed. Automatically."
 
 [Minute 14-16]
-"Next playbook. IntegrateWise says: 'QBR is in 6 days. Prepare the
+"Next playbook. SpineWorkspace says: 'QBR is in 6 days. Prepare the
 pre-read. Here's the account history. Here are the talking points.
 Here's what to cover.' The engine got smarter because it saw my actions."
 
 [Minute 16-17]
 "Normalize Once, Render Anywhere. Two tools in. Intelligent routing out.
-I execute. The loop closes. Memory compounds. This is IntegrateWise."
+I execute. The loop closes. Memory compounds. This is SpineWorkspace."
 ```
 
 ---
@@ -257,7 +257,7 @@ I execute. The loop closes. Memory compounds. This is IntegrateWise."
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                                                          │
-│  INTEGRATEWISE ENGINE                                    │
+│  SPINEWORKSPACE ENGINE                                    │
 │                                                          │
 │  MCP ──→ Loader ──→ Normalizer ──→ Spine                │
 │                                      │                   │
@@ -288,7 +288,7 @@ I execute. The loop closes. Memory compounds. This is IntegrateWise."
 │      │                                                    │
 │      └──────────── Loop continues ────────────────────┘  │
 │                                                          │
-│  INTEGRATEWISE OWNS: Memory, Intelligence, Routing       │
+│  SPINEWORKSPACE OWNS: Memory, Intelligence, Routing       │
 │  OPERATOR OWNS: Execution, Judgment, Timing              │
 │  MCP CONNECTS THE TWO                                    │
 │                                                          │
@@ -303,10 +303,10 @@ I execute. The loop closes. Memory compounds. This is IntegrateWise."
 
 This is what Architecture v2.0 means. The Operator IS the execution stack. The playbook IS the handoff. The MCP re-read IS the return path. The loop IS the proof.
 
-This is IntegrateWise.
+This is SpineWorkspace.
 
 ---
 
-_Document: IntegrateWise Operator Loop Doctrine v1.0_  
+_Document: SpineWorkspace Operator Loop Doctrine v1.0_  
 _Author: Nirmal, Founder_  
 _Companion to: `docs/ARCHITECTURE_V2.md`_

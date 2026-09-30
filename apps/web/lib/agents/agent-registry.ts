@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Agent Registry & Activation Engine
+ * SpineWorkspace Agent Registry & Activation Engine
  *
  * Defines the canonical agent taxonomy:
  * 1. Core System Agents (Triage Bot, Silent Twin, Hermes, Governed Executor, Discovery, Schema AI, Autotuner)
@@ -10,14 +10,14 @@
  * The Fortress Spine stays untouchable by autonomous unverified agents.
  */
 
-import { registerBuiltinConnectors, omniRouter } from "@integratewise/omni-router";
+import { registerBuiltinConnectors, omniRouter } from "@spineworkspace/omni-router";
 import type {
   ToolInvocationRequest,
   ToolInvocationResult,
   ToolRuntimePort,
-} from "@integratewise/model-gateway";
-import { ToolRuntimeAdapter } from "@integratewise/model-gateway";
-import type { RouteProfile } from "@integratewise/types";
+} from "@spineworkspace/model-gateway";
+import { ToolRuntimeAdapter } from "@spineworkspace/model-gateway";
+import type { RouteProfile } from "@spineworkspace/types";
 
 // Register default built-in connectors into the global Omni Router instance.
 // This registration is the adapter BOOTSTRAP — it happens here (the one place
@@ -140,7 +140,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
     description:
       "Observes all incoming signals — webhooks, events, messages — classifies them against canonical entity schemas, and manages memory promotion.",
     systemPrompt:
-      "You are the IntegrateWise Triage Bot. Your responsibility is classifying raw webhook signals into canonical Spine entities and qualifying memory promotions.",
+      "You are the SpineWorkspace Triage Bot. Your responsibility is classifying raw webhook signals into canonical Spine entities and qualifying memory promotions.",
     status: "active",
     autonomyLevel: "autonomous",
     routeProfile: "fast-interactive",
@@ -187,7 +187,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
     description:
       "Context-bound reasoning partner. Assembles Active Context from focused records, evaluates continuity state, and generates high-confidence action proposals.",
     systemPrompt:
-      "You are the IntegrateWise Silent Twin. You observe entity context silently and propose optimal operational decisions when asked or when high-severity signals emerge.",
+      "You are the SpineWorkspace Silent Twin. You observe entity context silently and propose optimal operational decisions when asked or when high-severity signals emerge.",
     status: "active",
     autonomyLevel: "supervised",
     routeProfile: "reasoning-deep",
@@ -240,7 +240,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
     description:
       "Orchestrates 140+ registered tools and specialized skills. Routes tasks dynamically between reasoning, fast-path, and code synthesis models.",
     systemPrompt:
-      "You are Hermes, the IntegrateWise Skill Orchestrator. You decompose complex multi-step user intents into governed skill sequences and coordinate specialized subagents.",
+      "You are Hermes, the SpineWorkspace Skill Orchestrator. You decompose complex multi-step user intents into governed skill sequences and coordinate specialized subagents.",
     status: "active",
     autonomyLevel: "supervised",
     routeProfile: "reasoning-standard",
@@ -986,7 +986,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       },
     ],
     samplePrompts: [
-      "Verify that all partner landing pages use the official 2026 IntegrateWise logo vector",
+      "Verify that all partner landing pages use the official 2026 SpineWorkspace logo vector",
       "Audit typography and color contrast compliance on public pricing table",
     ],
   },
@@ -1167,7 +1167,7 @@ export const SPECIALIZED_SUBAGENTS: AgentDefinition[] = [
   },
 ];
 
-export const ALL_INTEGRATEWISE_AGENTS: AgentDefinition[] = [
+export const ALL_SPINEWORKSPACE_AGENTS: AgentDefinition[] = [
   ...CORE_SYSTEM_AGENTS,
   ...DOMAIN_SPECIALIZED_AGENTS,
   ...SPECIALIZED_SUBAGENTS,
@@ -1176,7 +1176,7 @@ export const ALL_INTEGRATEWISE_AGENTS: AgentDefinition[] = [
 // ─── HELPER FUNCTIONS ─────────────────────────────────────────────────────────────
 
 export function getAgentById(id: string): AgentDefinition | undefined {
-  return ALL_INTEGRATEWISE_AGENTS.find((agent) => agent.id === id);
+  return ALL_SPINEWORKSPACE_AGENTS.find((agent) => agent.id === id);
 }
 
 export function getAgentsForDomain(domain: string): {

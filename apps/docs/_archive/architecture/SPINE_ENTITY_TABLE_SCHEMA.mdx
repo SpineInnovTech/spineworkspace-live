@@ -9,7 +9,7 @@
 This document closes the gap between:
 
 - the canonical `spine_entities` identity kernel;
-- the strongly typed entity-domain rule requested for IntegrateWise; and
+- the strongly typed entity-domain rule requested for SpineWorkspace; and
 - the Workbench requirement that RBAC projections read from durable entity
   tables rather than inventing sidebar-shaped truth tables.
 
@@ -24,9 +24,9 @@ one shared public schema
 
 The tenant-level lifecycle extension register is:
 
-- [TENANT_LIFECYCLE_SCHEMA_REGISTER.md](/Users/nirmal/Github/integratewise-live/docs/architecture/TENANT_LIFECYCLE_SCHEMA_REGISTER.md)
-- [TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md](/Users/nirmal/Github/integratewise-live/docs/architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
-- [APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md](/Users/nirmal/Github/integratewise-live/docs/architecture/APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md)
+- [TENANT_LIFECYCLE_SCHEMA_REGISTER.md](/Users/nirmal/Github/spineworkspace-live/docs/architecture/TENANT_LIFECYCLE_SCHEMA_REGISTER.md)
+- [TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md](/Users/nirmal/Github/spineworkspace-live/docs/architecture/TENANT_SPINE_FORTRESS_OPERATIONAL_FLOW_MODEL.md)
+- [APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md](/Users/nirmal/Github/spineworkspace-live/docs/architecture/APP_CATEGORY_ENTITY_DOMAIN_CLASSIFICATION.md)
 
 ## Canonical storage rule
 
@@ -50,7 +50,7 @@ The tenant-level lifecycle extension register is:
 
 ## User SSOT
 
-The user does not come to IntegrateWise to inspect raw storage categories like
+The user does not come to SpineWorkspace to inspect raw storage categories like
 `teams`, `projects`, `assets`, and `signals` as isolated nouns.
 
 The user comes to:
@@ -85,11 +85,11 @@ reason the user opens the product.
 
 The live additive migration is:
 
-- [037_pure_entity_spine_tables.sql](/Users/nirmal/Github/integratewise-live/migrations/037_pure_entity_spine_tables.sql)
-- [038_tenant_lifecycle_entity_tables.sql](/Users/nirmal/Github/integratewise-live/migrations/038_tenant_lifecycle_entity_tables.sql)
-- [039_tenant_network_scope_and_promotion_flow.sql](/Users/nirmal/Github/integratewise-live/migrations/039_tenant_network_scope_and_promotion_flow.sql)
-- [040_scope_global_events_provenance_and_evidence.sql](/Users/nirmal/Github/integratewise-live/migrations/040_scope_global_events_provenance_and_evidence.sql)
-- [041_app_category_entity_domain_classification.sql](/Users/nirmal/Github/integratewise-live/migrations/041_app_category_entity_domain_classification.sql)
+- [037_pure_entity_spine_tables.sql](/Users/nirmal/Github/spineworkspace-live/migrations/037_pure_entity_spine_tables.sql)
+- [038_tenant_lifecycle_entity_tables.sql](/Users/nirmal/Github/spineworkspace-live/migrations/038_tenant_lifecycle_entity_tables.sql)
+- [039_tenant_network_scope_and_promotion_flow.sql](/Users/nirmal/Github/spineworkspace-live/migrations/039_tenant_network_scope_and_promotion_flow.sql)
+- [040_scope_global_events_provenance_and_evidence.sql](/Users/nirmal/Github/spineworkspace-live/migrations/040_scope_global_events_provenance_and_evidence.sql)
+- [041_app_category_entity_domain_classification.sql](/Users/nirmal/Github/spineworkspace-live/migrations/041_app_category_entity_domain_classification.sql)
 
 It introduces these typed entity tables:
 

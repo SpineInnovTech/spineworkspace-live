@@ -47,7 +47,7 @@ npm run deploy
 **Verification**:
 
 ```bash
-curl https://integratewise.com/auth/authorize \
+curl https://spineworkspace.com/auth/authorize \
   -G \
   --data-urlencode "app=claude" \
   --data-urlencode "redirect_uri=claude-extension://callback" \
@@ -80,11 +80,11 @@ app.use(featureGate);
 
 ```bash
 # Without token:
-curl https://gateway.integratewise.com/api/v1/spine/accounts
+curl https://gateway.spineworkspace.com/api/v1/spine/accounts
 # Response: 401 Unauthorized
 
 # With token:
-curl https://gateway.integratewise.com/api/v1/spine/accounts \
+curl https://gateway.spineworkspace.com/api/v1/spine/accounts \
   -H "Authorization: Bearer eyJhbGc..."
 # Response: 200 OK (accounts for this tenant)
 ```

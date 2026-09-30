@@ -1,4 +1,4 @@
-# IntegrateWise - Unified Vite App
+# SpineWorkspace - Unified Vite App
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -10,7 +10,7 @@
 
 ### Unified Vite Application
 
-Location: `integratewise-complete/apps/web-vite/`
+Location: `spineworkspace-complete/apps/web-vite/`
 
 Combines **Marketing Site** + **App Dashboard** in a single clean codebase.
 
@@ -130,7 +130,7 @@ Create `.env.local`:
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_API_URL=https://api.integratewise.com
+VITE_API_URL=https://api.spineworkspace.com
 ```
 
 ---

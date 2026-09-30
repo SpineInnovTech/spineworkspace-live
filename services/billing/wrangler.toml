@@ -1,4 +1,4 @@
-name = "integratewise-billing"
+name = "spineworkspace-billing"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -23,11 +23,11 @@ id = "5f0718b2fb7048cf97a077f9787651ee"
 WEBHOOK_REPLAY_TTL_SECONDS = "86400"
 
 [env.staging]
-name = "integratewise-billing-staging"
+name = "spineworkspace-billing-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
-name = "integratewise-billing"
+name = "spineworkspace-billing"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

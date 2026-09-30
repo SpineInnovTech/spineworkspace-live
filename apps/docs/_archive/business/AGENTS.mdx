@@ -4,7 +4,7 @@
 
 The canonical architecture source of truth is:
 
-`docs/architecture/INTEGRATEWISE_ARCHITECTURE.md`
+`docs/architecture/SPINEWORKSPACE_ARCHITECTURE.md`
 
 This AGENTS.md defines repository execution and implementation constraints
 derived from that architecture. If this file conflicts with the canonical
@@ -16,7 +16,7 @@ implemented.
 Authority hierarchy:
 
 ```
-1. docs/architecture/INTEGRATEWISE_ARCHITECTURE.md
+1. docs/architecture/SPINEWORKSPACE_ARCHITECTURE.md
    = architecture SSOT (Parts I-VII, includes consolidated Master Reference
      in Part V and Book-of-Record Baseline in Part VII)
 
@@ -43,7 +43,7 @@ that captures the essential structure from the Master Index:
 - Platform UI Design System
 - Workbench IA & Spine Projection Map
 
-The full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
+The full Master Index (`SpineWorkspace_Master_Index.md`) remains as a detailed
 supporting document for implementation specifics.
 
 ### Consolidated Canon
@@ -111,7 +111,7 @@ defines the unified architecture:
 - 914 tests previously reported passing; not independently verified in this review (command exceeded timeout)
 - 2 pre-existing import path failures unrelated to changes
 
-### Architecture Authority Compliance (per INTEGRATEWISE_ARCHITECTURE.md)
+### Architecture Authority Compliance (per SPINEWORKSPACE_ARCHITECTURE.md)
 
 | Rule                                     | Status                                                            |
 | ---------------------------------------- | ----------------------------------------------------------------- |
@@ -126,7 +126,7 @@ defines the unified architecture:
 
 ### Final Canonical Story (mapped onto existing repo)
 
-> **SpineWorkspace is the Self-Organizing Workspace by IntegrateWise. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
+> **SpineWorkspace is the Self-Organizing Workspace by SpineWorkspace. It brings the relevant context from the systems a team already uses into one continuous work environment. Twin understands and prepares the work, governance controls what executes, and the Adaptive Spine keeps operational continuity intact underneath.**
 
 The wiring model is respected as architectural intent, but mapped onto the **existing repository structure** before creating any new top-level applications.
 
@@ -136,7 +136,7 @@ All 16 existing apps. Zero newly invented apps.
 
 | App                       | Domain                                    | Purpose                                                         |
 | ------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `apps/marketing`          | integratewise.ai                          | Company + category + platform marketing                         |
+| `apps/marketing`          | spineworkspace.ai                          | Company + category + platform marketing                         |
 | `apps/marketing-sites`    | spineworkspace.com                        | SpineWorkspace product marketing                               |
 | `apps/web`                | app.spineworkspace.com                    | Primary authenticated workspace (one runtime, many projections) |
 | `apps/auth`               | auth.spineworkspace.com                   | Authentication                                                  |
@@ -144,13 +144,13 @@ All 16 existing apps. Zero newly invented apps.
 | `apps/connector`          | connector.spineworkspace.com              | Connector / OAuth / provider runtime implementation             |
 | `apps/platform-console`   | platform.spineworkspace.com               | Customer control plane UI                                       |
 | `apps/platform`           | backend/runtime                           | Trusted backend / runtime (Gateway + capabilities)              |
-| `apps/mcp-servers`        | mcp.integratewise.ai                      | Governed MCP boundary                                           |
+| `apps/mcp-servers`        | mcp.spineworkspace.ai                      | Governed MCP boundary                                           |
 | `apps/one-access`         | session / identity / tenant runtime       | Identity and session management                                 |
 | `apps/one-access-console` | identity administration                   | Identity administration console                                 |
 | `apps/desktop`            | SpineWorkspace desktop                   | Desktop client                                                  |
 | `apps/mobile`             | SpineWorkspace mobile                    | Mobile client                                                   |
-| `apps/docs`               | docs.integratewise.ai                     | Company documentation                                           |
-| `apps/portfolio`          | IntegrateWise internal operations         | Internal operations                                             |
+| `apps/docs`               | docs.spineworkspace.ai                     | Company documentation                                           |
+| `apps/portfolio`          | SpineWorkspace internal operations         | Internal operations                                             |
 | `apps/workspace`          | reusable workspace/projection composition | Workspace composition package                                   |
 
 ### Key Execution Path
@@ -169,14 +169,14 @@ Confirmed: Zero new `apps/api`, `apps/ingress`, `apps/worker`, `apps/marketplace
 
 ### Design System
 
-- Leveraged existing `@integratewise/design-system` package
+- Leveraged existing `@spineworkspace/design-system` package
 - Dark Glass + Operational Precision visual language
 - All claims discipline rules followed (no invented metrics, logos, certifications)
 
 ### Verification Against Wiring Model §19 (mapped onto existing repo)
 
 ```
-One company: IntegrateWise
+One company: SpineWorkspace
 One flagship product: SpineWorkspace
 One category: Self-Organizing Workspace
 One authenticated workspace: app.spineworkspace.com
@@ -217,7 +217,7 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 ### Canonical Package Model
 
-Physical namespace: `@integratewise/*` (not `@spine/*`).
+Physical namespace: `@spineworkspace/*` (not `@spine/*`).
 
 ```
 packages/
@@ -397,11 +397,11 @@ bypass governance or replace canonical Spine ownership.
 For packages crossing the browser boundary:
 
 ```
-@integratewise/auth/client       @integratewise/auth/server
-@integratewise/context/client    @integratewise/context/server
-@integratewise/projection/client @integratewise/projection/server
-@integratewise/capability/client @integratewise/capability/server
-@integratewise/twin/client       @integratewise/twin/server
+@spineworkspace/auth/client       @spineworkspace/auth/server
+@spineworkspace/context/client    @spineworkspace/context/server
+@spineworkspace/projection/client @spineworkspace/projection/server
+@spineworkspace/capability/client @spineworkspace/capability/server
+@spineworkspace/twin/client       @spineworkspace/twin/server
 ```
 
 Server-only: spine-store, connector/server, normalizer, governance
@@ -411,7 +411,7 @@ adapters, Cloudflare storage bindings, model credentials.
 #### Package Invariant
 
 ```
-@integratewise/*    = physical repository namespace
+@spineworkspace/*    = physical repository namespace
 packages/           = reusable behavior + contracts
 context             = shared Active Context compiler/runtime
 workbenches/*       = first-party projections

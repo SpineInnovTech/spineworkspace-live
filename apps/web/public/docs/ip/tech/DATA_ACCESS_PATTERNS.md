@@ -1,6 +1,6 @@
 # Data Access Patterns — When to Use What
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Definitive guide: Spine DB direct vs Gateway API vs Cloudflare operational layer.
@@ -116,7 +116,7 @@ Writes need validation, pipeline processing, audit logging, and downstream effec
 
 ## Rule 3: CLOUDFLARE OPERATIONAL — The Active Memory Plane
 
-Cloudflare D1 (`spine_vault`), KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of IntegrateWise. The Twin Workspace reads Zod-validated context edge-locally from this plane.
+Cloudflare D1 (`spine_vault`), KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of SpineWorkspace. The Twin Workspace reads Zod-validated context edge-locally from this plane.
 
 For **promoted tenants**, Supabase (fortress) and the Filesystem Vault serve as the underlying **Core Memory Substrate** for permanent synchronization, external client access (via MCP), and auditability. Supabase is **usage-allocated, not default**: initial/edge-only tenants run entirely on D1 + KV + R2 + AI Search (D1 is their record of truth, R2 spine-backup is the replay path) and have **no Supabase footprint**. Supabase is added only when a tenant is promoted (data volume / retention / compliance / plan). Internal reasoning loops are always sandboxed from Supabase. All writes go Cloudflare Worker first; for promoted tenants they also update Supabase via the CF MCP Worker and propagate back. See `docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md` §7.7.
 

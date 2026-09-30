@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
  * GET /api/v1/auth/session - Get current session
  */
 export async function GET(request: NextRequest) {
-  const tenantId = request.headers.get("x-tenant-id") || "integratewise-dev";
+  const tenantId = request.headers.get("x-tenant-id") || "spineworkspace-dev";
   const userId = request.headers.get("x-user-id");
 
   return NextResponse.json({
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   // and return a session token. Here we return a mock response.
   if (action === "sign-in" && email && password) {
     return NextResponse.json({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       user_id: "user_123",
       token: "mock_jwt_token",
       redirectTo: "/work",
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
   if (action === "sign-up" && email) {
     return NextResponse.json({
-      tenant_id: "integratewise-dev",
+      tenant_id: "spineworkspace-dev",
       user_id: "user_new",
       token: "mock_jwt_token",
       redirectTo: "/onboarding",

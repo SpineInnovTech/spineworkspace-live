@@ -2,7 +2,7 @@ import { MessageSquare, Circle } from "lucide-react";
 import { conversations } from "@/lib/data";
 
 export const metadata = {
-  title: "Communications — IntegrateWise Platform",
+  title: "Communications — SpineWorkspace Platform",
 };
 
 export default function CommunicationsPage() {

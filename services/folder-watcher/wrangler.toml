@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-folder-watcher"
+name = "spineworkspace-folder-watcher"
 main = "src/index.ts"
 compatibility_date = "2024-04-05"
 
@@ -26,12 +26,12 @@ binding = "PIPELINE_QUEUE"
 
 [[d1_databases]]
 binding = "SPINE_CACHE_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [env.test]
 name = "folder-watcher-test"

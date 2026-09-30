@@ -7,7 +7,7 @@ End-to-End** framing (2026-09-03) on top of the **SpineWorkspace Founder Canon
 **Source of truth:** the founder's Full End-to-End framing (chat, 2026-09-03)
 as interpreted against the Founder Canon v6.0.0
 (`~/Downloads/SpineWorkspace_Founder_Canon_2026-08-31.md`; in-tree statement:
-`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`). This deck is a
+`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`). This deck is a
 **visualization, not canon** — changing canon requires an ADR.
 
 **Terminology guards applied:** "AI Workbench (Twin)" everywhere (never the
@@ -31,12 +31,12 @@ Spine Network MCP and MCP Pool; Spine Cache never becomes truth.
 cd marketing-kit/decks/end-to-end-architecture
 npm install pptxgenjs@3.12.0        # or NODE_PATH to a shared install
 NODE_PATH=<path-to-pptxgenjs> node build.js
-python3 postfix_qa.py integratewise-end-to-end-architecture.pptx
+python3 postfix_qa.py spineworkspace-end-to-end-architecture.pptx
 # render for review (LibreOffice):
 /Applications/LibreOffice.app/Contents/MacOS/soffice --headless \
   -env:UserInstallation=file:///tmp/lo-qa-profile --convert-to pdf --outdir render \
-  integratewise-end-to-end-architecture.pptx
-pdftoppm -png -r 100 render/integratewise-end-to-end-architecture.pdf render/slide
+  spineworkspace-end-to-end-architecture.pptx
+pdftoppm -png -r 100 render/spineworkspace-end-to-end-architecture.pdf render/slide
 ```
 
 Design: design-system v2 dark tokens (`--iw-*`: bg #0F1115, primary #00A1E0,

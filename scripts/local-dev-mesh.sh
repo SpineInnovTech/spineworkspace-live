@@ -130,7 +130,7 @@ case "$cmd" in
   migrate)
     echo "Applying D1 migration set to shared state $IW_LOCAL_STATE ..."
     apply() { # file, config
-      npx wrangler d1 execute integratewise-spine-cache --local \
+      npx wrangler d1 execute spineworkspace-spine-cache --local \
         --persist-to "$IW_LOCAL_STATE" -c "$2" --file="$1" 2>&1 | grep -q "✘" \
         && echo "  (conflict/skip) $1" || echo "  ok $1"
     }
@@ -150,14 +150,14 @@ src = "sql-migrations/080_canonical_spine_entities.sql"
 fixed = open(src).read().replace("\n    WHERE valid_until IS NULL;", ";")
 open("/tmp/080_fixed.sql", "w").write(fixed)
 EOF
-    npx wrangler d1 execute integratewise-spine-cache --local \
+    npx wrangler d1 execute spineworkspace-spine-cache --local \
       --persist-to "$IW_LOCAL_STATE" -c services/gateway/wrangler.toml \
       --file=/tmp/080_fixed.sql 2>&1 | grep -q "✘" && echo "  (conflict/skip) 080-fixed" || echo "  ok 080-fixed"
     # Seed Customer Zero tenant + test user (password hash = sha256("TestPass123!" + "iw-salt-2026"))
-    npx wrangler d1 execute integratewise-spine-cache --local \
+    npx wrangler d1 execute spineworkspace-spine-cache --local \
       --persist-to "$IW_LOCAL_STATE" -c services/gateway/wrangler.toml --command "
       INSERT OR IGNORE INTO tenants (id, name, slug, plan, status, settings, metadata)
-        VALUES ('tenant-iw-customer-zero','IntegrateWise (Customer Zero)','iw-customer-zero','enterprise','active','{}','{}');
+        VALUES ('tenant-iw-customer-zero','SpineWorkspace (Customer Zero)','iw-customer-zero','enterprise','active','{}','{}');
       INSERT OR IGNORE INTO tenant_users (id, tenant_id, email, name, role, status, department, plan, metadata)
         VALUES ('user-cz-test-c0','tenant-iw-customer-zero','test+c0@spineworkspace.com','test-c0','admin','active','platform','enterprise',
           '{\"password_hash\":\"03c20cd61727d4b3b904ebe3c69cf18f13017df72523653901cfa6d67fde0b39\"}');

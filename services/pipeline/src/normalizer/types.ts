@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Service - Type Definitions
+ * SpineWorkspace Normalizer Service - Type Definitions
  *
  * Best Practice: All types include correlation_id for end-to-end tracing
  */

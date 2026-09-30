@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/hermes",
+  "name": "@spineworkspace/hermes",
   "version": "1.0.0",
   "private": true,
-  "description": "Hermes — Orchestration intelligence worker for IntegrateWise execution layer",
+  "description": "Hermes — Orchestration intelligence worker for SpineWorkspace execution layer",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
@@ -14,10 +14,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.24.0",
-    "@integratewise/capability": "workspace:*"
+    "@spineworkspace/capability": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

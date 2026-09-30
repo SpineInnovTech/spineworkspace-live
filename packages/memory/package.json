@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/memory",
+  "name": "@spineworkspace/memory",
   "version": "0.1.0",
   "private": true,
   "main": "src/index.ts",
@@ -15,8 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/context-contracts": "workspace:*",
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/context-contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

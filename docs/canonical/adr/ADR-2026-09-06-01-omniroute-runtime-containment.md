@@ -1,8 +1,8 @@
 # ADR-2026-09-06-01 — OmniRoute runtime containment
 
 **Status:** SUPERSEDED — 2026-09-06 by
-[ADR-2026-09-06-02](./ADR-2026-09-06-02-integratewise-runtime-fork-vendored-omniroute.md)
-(IntegrateWise Runtime: vendored OmniRoute fork)
+[ADR-2026-09-06-02](./ADR-2026-09-06-02-spineworkspace-runtime-fork-vendored-omniroute.md)
+(SpineWorkspace Runtime: vendored OmniRoute fork)
 
 > Containment was correct while the fork was unfunded. The founder subsequently committed to the
 > fork preconditions listed under "Alternatives considered" below, so the vendored-fork option was
@@ -12,14 +12,14 @@
 ## Context
 
 A proposal was raised to make OmniRoute the single AI/agent runtime and the single MCP surface:
-load the IntegrateWise capability bundle (Spine tools, agents, skills, workflows, cognitive
+load the SpineWorkspace capability bundle (Spine tools, agents, skills, workflows, cognitive
 adapters, governance) into OmniRoute and repoint `mcp.spineworkspace.com` at that runtime.
 
 Investigation of the installed OmniRoute (v3.8.49) established four facts:
 
 1. **Third-party ownership.** `package.json` → author `diegosouzapw`, repository
    `github.com/diegosouzapw/OmniRoute`, MIT, homepage `omniroute.online`. It is not an
-   IntegrateWise product.
+   SpineWorkspace product.
 2. **No third-party MCP composition.** Its MCP surface exposes only its own code-defined
    `omniroute_*` tools (≈37–42: routing, combos, quota, cost, cache, compression/CCR, oneproxy,
    agent-skills, web search/fetch). The bundled OpenAPI contains no MCP aggregation/registration
@@ -35,8 +35,8 @@ Investigation of the installed OmniRoute (v3.8.49) established four facts:
 
 ## Decision
 
-**`iw-mcp` remains the IntegrateWise-owned public MCP product surface. OmniRoute is an internal,
-optional, replaceable model/runtime dependency accessed through an IntegrateWise-owned adapter.**
+**`iw-mcp` remains the SpineWorkspace-owned public MCP product surface. OmniRoute is an internal,
+optional, replaceable model/runtime dependency accessed through an SpineWorkspace-owned adapter.**
 
 ```
 mcp.spineworkspace.com  →  IW-owned iw-mcp gateway  →  Spine APIs / governed capability layer
@@ -54,7 +54,7 @@ runtime traces, route telemetry, cost signals; derived summaries and compression
 
 ### OmniRoute must not own
 
-Customer authentication or tenant isolation; public MCP discovery and authorization; IntegrateWise
+Customer authentication or tenant isolation; public MCP discovery and authorization; SpineWorkspace
 tool-registration contracts; canonical business memory or continuity; approval-gated writes;
 governance and audit records; durable workflow state; organizational entities, relationships,
 decisions or work history; the DNS/edge contract for `mcp.spineworkspace.com`.
@@ -71,7 +71,7 @@ outrank verified source-system facts.
 The orchestrator calls a provider-neutral interface, never OmniRoute directly across the codebase:
 
 ```
-IntegrateWise Orchestrator → Model Runtime Interface
+SpineWorkspace Orchestrator → Model Runtime Interface
                                ├── OmniRouteAdapter
                                ├── DirectProviderAdapter
                                └── FutureRuntimeAdapter
@@ -93,10 +93,10 @@ IntegrateWise Orchestrator → Model Runtime Interface
 ## Consequences
 
 - The public contract at `mcp.spineworkspace.com` terminates at an IW-controlled service and retains
-  `INTEGRATEWISE_MCP_TOKEN` / OAuth / Cloudflare Access, tenant claims, policy evaluation and
+  `SPINEWORKSPACE_MCP_TOKEN` / OAuth / Cloudflare Access, tenant claims, policy evaluation and
   audit generation. OmniRoute administration/infrastructure tools are never exposed through it.
 - **Anti-duplication still binds.** No second model router, provider registry, generic MCP pool,
-  generic agent runtime, or generic memory/routing infrastructure inside IntegrateWise. Existing
+  generic agent runtime, or generic memory/routing infrastructure inside SpineWorkspace. Existing
   duplicate generic plumbing is retired rather than extended — notably the session/event store in
   `services/continuity/src/types.ts` (`session_containers`, `session_events`,
   `continuity_checkpoints`), which duplicates OmniRoute's runtime context/memory plane.

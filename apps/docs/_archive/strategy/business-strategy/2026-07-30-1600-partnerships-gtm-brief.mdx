@@ -1,4 +1,4 @@
-# IntegrateWise — 16:00 IST Partnerships & GTM Execution Brief
+# SpineWorkspace — 16:00 IST Partnerships & GTM Execution Brief
 
 **Date:** 2026-07-30  
 **Phase:** P0 Prove (technical go-live gates remain No-Go; public T1 launch remains No-Go)  
@@ -31,7 +31,7 @@
 
 ### What’s Live
 
-- Marketing site CTAs migrated to marketplace activation language (`Activate IntegrateWise`, `Explore the Spine Network`) — header and hero complete
+- Marketing site CTAs migrated to marketplace activation language (`Activate SpineWorkspace`, `Explore the Spine Network`) — header and hero complete
 - 64 connectors catalogued in Neon fortress; 23 connectors in marketplace index (operational: 20, cognitive: 3)
 - IW-Spine-Network packaging and manifest alignment committed (`495a02950`, `d941a422d`)
 - Infrastructure registry complete (secrets, connectors, MCP, ADK)
@@ -40,7 +40,7 @@
 ### What’s Gate-Blocked
 
 - **Technical release:** No-Go until:
-  1. `@integratewise` npm org access + authenticated package publish
+  1. `@spineworkspace` npm org access + authenticated package publish
   2. Warning-free Cloudflare dry-run (currently 7–8 warning groups)
   3. Strict test/production binding isolation (test/prod resources currently overlap)
 - **Public T1 launch:** No-Go until:
@@ -86,7 +86,7 @@
 
 ### Wiring & Runtime Blockers
 
-- **10 broken Cloudflare service bindings** + **1 name collision** (`integratewise-mcp-connector` declared in both `services/mcp-connector` and `packages/integratewise-mcp-tool-connector`)
+- **10 broken Cloudflare service bindings** + **1 name collision** (`spineworkspace-mcp-connector` declared in both `services/mcp-connector` and `packages/spineworkspace-mcp-tool-connector`)
 - Core cognitive/knowledge/connector chains are severed until Plane 1 is fixed
 - 115 frontend `fetch()` call sites with inconsistent API base resolution (partial-breakage risk in production)
 - 8 shared library packages are island libraries (0 external importers)
@@ -119,9 +119,9 @@
 
 ### Immediate (Next 48–72 Hours)
 
-1. **Fix Cloudflare service-binding names** + resolve `integratewise-mcp-connector` collision — this unblocks the entire cognitive/knowledge/connector mesh.
+1. **Fix Cloudflare service-binding names** + resolve `spineworkspace-mcp-connector` collision — this unblocks the entire cognitive/knowledge/connector mesh.
 2. **Achieve warning-free test dry-run** and provision isolated test D1/KV/Queue/R2/Vectorize/DO resources.
-3. **Authenticate to `@integratewise` npm org** and run guarded publish workflow on the release commit.
+3. **Authenticate to `@spineworkspace` npm org** and run guarded publish workflow on the release commit.
 4. **Run the 4-step TruthLayer verification** (D1 buffer → Triage Bot → Human Approval → Entity 360 → Twin reads verified memory).
 5. **Audit connector count** — how many pass the 4-point production test (OAuth, creamy load, field mapping, delta sync)?
 6. **Decide Entity 360 demo format** — recommend static JSON (Option A) for launch to avoid live API instability on marketing site.
@@ -132,7 +132,7 @@
    - Mid-market SaaS CS team (HubSpot + Zendesk + Stripe stack)
    - Founder/operator in personal network (run-your-business demo)
    - MuleSoft/Salesforce ecosystem contact (integration-landscape angle)
-8. **Complete marketing CTA migration** — update `contact`, `why`, `product`, `business-ops`, `account-success`, `personal-ops`, `pricing`, `services`, `security`, `solutions/*` pages from “Get started” → “Activate IntegrateWise”.
+8. **Complete marketing CTA migration** — update `contact`, `why`, `product`, `business-ops`, `account-success`, `personal-ops`, `pricing`, `services`, `security`, `solutions/*` pages from “Get started” → “Activate SpineWorkspace”.
 9. **Finalize demo/recording** showing a governed path (context → capability → human-approved receipt) + fail-closed refusal.
 
 ### This Sprint
@@ -145,7 +145,7 @@
 ### Partnership-Specific (Seed Mode)
 
 14. **Maintain warm relationships** — send 1 thoughtful touchpoint/week to the 5 SI/architect contacts and 3 CS consultancy contacts. No formal program paper until ≥ 10 paying customers.
-15. **Co-author 1 piece** with a MuleSoft/Salesforce architect on _“integration health IS account health”_ — positions IntegrateWise as what SIs recommend after the integration project.
+15. **Co-author 1 piece** with a MuleSoft/Salesforce architect on _“integration health IS account health”_ — positions SpineWorkspace as what SIs recommend after the integration project.
 16. **Partner KPI discipline:** track partner-sourced pipeline from now (expected ≈ 0); formal program activates only after 2 organic wins from a partner type.
 
 ---

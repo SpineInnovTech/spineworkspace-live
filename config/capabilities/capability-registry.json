@@ -103,7 +103,7 @@
       "mcpflare",
       "netlify",
       "omniroute",
-      "openapi-integratewise",
+      "openapi-spineworkspace",
       "perplexity-ask",
       "postman",
       "postman-code",
@@ -1366,11 +1366,11 @@
       ]
     },
     {
-      "id": "docs.integratewise.search",
+      "id": "docs.spineworkspace.search",
       "domain": "docs",
-      "name": "docs \u00b7 integratewise \u00b7 search",
-      "description": "Provider-neutral semantic capability for docs \u00b7 integratewise \u00b7 search.",
-      "semantic_intent": "Satisfy docs.integratewise.search without requiring the caller to choose a provider or transport.",
+      "name": "docs \u00b7 spineworkspace \u00b7 search",
+      "description": "Provider-neutral semantic capability for docs \u00b7 spineworkspace \u00b7 search.",
+      "semantic_intent": "Satisfy docs.spineworkspace.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
         "additionalProperties": true
@@ -1393,7 +1393,7 @@
         {
           "route_kind": "mcp_pool",
           "source_kind": "host",
-          "integration_id": "integratewise-docs",
+          "integration_id": "spineworkspace-docs",
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
         }

@@ -8,7 +8,7 @@
  * Requirements: 6.1, 6.2, 6.3, 6.4
  */
 
-import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@integratewise/types";
+import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@spineworkspace/types";
 import { mapHandoffToContinuityRun, type ContinuityRunStage } from "./handoff-to-continuity-run";
 
 export interface TransitionResult {

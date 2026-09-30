@@ -1,6 +1,6 @@
-# @integratewise/tenancy
+# @spineworkspace/tenancy
 
-Shared tenant resolution and context middleware for IntegrateWise.
+Shared tenant resolution and context middleware for SpineWorkspace.
 
 ## Features
 
@@ -26,7 +26,7 @@ Shared tenant resolution and context middleware for IntegrateWise.
 ## Installation
 
 ```bash
-npm install @integratewise/tenancy
+npm install @spineworkspace/tenancy
 ```
 
 ## Usage
@@ -34,8 +34,8 @@ npm install @integratewise/tenancy
 ### Next.js Middleware
 
 ```typescript
-import { createTenantMiddleware } from "@integratewise/tenancy/middleware";
-import type { TenantId } from "@integratewise/types";
+import { createTenantMiddleware } from "@spineworkspace/tenancy/middleware";
+import type { TenantId } from "@spineworkspace/types";
 
 const tenantMiddleware = createTenantMiddleware({
   defaultTenantId: "ten_demo" as TenantId,
@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
 
 ```typescript
 import { Hono } from "hono";
-import { tenantMiddleware, getTenantFromContext } from "@integratewise/tenancy/worker";
+import { tenantMiddleware, getTenantFromContext } from "@spineworkspace/tenancy/worker";
 
 const app = new Hono<{ Bindings: Env & TenantContextEnv }>();
 
@@ -80,7 +80,7 @@ app.get("/api/data", async (c) => {
 ### Raw Cloudflare Workers
 
 ```typescript
-import { resolveTenantForWorker } from "@integratewise/tenancy/worker";
+import { resolveTenantForWorker } from "@spineworkspace/tenancy/worker";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -141,7 +141,7 @@ Raw Cloudflare Worker function for tenant resolution.
 ### Subdomain Lookup Table
 
 ```typescript
-import { createTenantMiddleware } from "@integratewise/tenancy/middleware";
+import { createTenantMiddleware } from "@spineworkspace/tenancy/middleware";
 
 const tenantMiddleware = createTenantMiddleware({
   subdomainLookup: async (subdomain: string) => {
@@ -156,7 +156,7 @@ const tenantMiddleware = createTenantMiddleware({
 ### Error Handling
 
 ```typescript
-import { resolveTenant, TenantResolutionErrorCode } from "@integratewise/tenancy";
+import { resolveTenant, TenantResolutionErrorCode } from "@spineworkspace/tenancy";
 
 const result = await resolveTenant(request);
 

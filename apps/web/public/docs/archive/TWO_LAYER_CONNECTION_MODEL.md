@@ -4,25 +4,25 @@
 
 ## Overview
 
-IntegrateWise operates on a **two-layer connection model**:
+SpineWorkspace operates on a **two-layer connection model**:
 
-1. **Identity Layer** - AI Client ↔ IntegrateWise (user identity)
-2. **Connectivity Layer** - IntegrateWise ↔ Customer Systems (system credentials)
+1. **Identity Layer** - AI Client ↔ SpineWorkspace (user identity)
+2. **Connectivity Layer** - SpineWorkspace ↔ Customer Systems (system credentials)
 
-This creates a **multiplicative effect**: One AI client connected to IntegrateWise automatically gets access to ALL systems IntegrateWise is connected to.
+This creates a **multiplicative effect**: One AI client connected to SpineWorkspace automatically gets access to ALL systems SpineWorkspace is connected to.
 
 ---
 
-## Layer 1: Identity (AI Client → IntegrateWise)
+## Layer 1: Identity (AI Client → SpineWorkspace)
 
 ### What Happens
 
-User clicks IntegrateWise in marketplace app (Claude, ChatGPT, Perplexity, Replit, Lovable):
+User clicks SpineWorkspace in marketplace app (Claude, ChatGPT, Perplexity, Replit, Lovable):
 
 ```
 Step 1: Marketplace App
-  User: "Click IntegrateWise"
-  → Redirects to: https://integratewise.com/auth/authorize?app=claude&redirect_uri=...
+  User: "Click SpineWorkspace"
+  → Redirects to: https://spineworkspace.com/auth/authorize?app=claude&redirect_uri=...
 
 Step 2: Identity Creation
   User enters: email@company.com + organization_name
@@ -42,43 +42,43 @@ Step 4: AI Client Ready
   → All calls include: Authorization: Bearer {JWT}
 ```
 
-**Result**: IntegrateWise knows which user/tenant is using Claude. Claude has a persistent identity in IntegrateWise.
+**Result**: SpineWorkspace knows which user/tenant is using Claude. Claude has a persistent identity in SpineWorkspace.
 
 ---
 
-## Layer 2: Connectivity (IntegrateWise ↔ Customer Systems)
+## Layer 2: Connectivity (SpineWorkspace ↔ Customer Systems)
 
 ### What Happens
 
-Meanwhile, the company's admin has already connected customer systems to IntegrateWise:
+Meanwhile, the company's admin has already connected customer systems to SpineWorkspace:
 
 ```
 Step 1: Admin Connects HubSpot
   Admin: "Connect HubSpot"
   → Redirects to HubSpot OAuth
   → User authorizes
-  → IntegrateWise receives HubSpot OAuth token
+  → SpineWorkspace receives HubSpot OAuth token
   → Creates "Connectivity" record: tenant_id=X → hubspot_token=abc123
 
 Step 2: Admin Connects Salesforce
   Admin: "Connect Salesforce"
   → Same flow
-  → IntegrateWise receives Salesforce OAuth token
+  → SpineWorkspace receives Salesforce OAuth token
   → Creates "Connectivity" record: tenant_id=X → salesforce_token=def456
 
 Step 3: Admin Connects Stripe
   Admin: "Connect Stripe"
   → Same flow
-  → IntegrateWise receives Stripe OAuth token
+  → SpineWorkspace receives Stripe OAuth token
   → Creates "Connectivity" record: tenant_id=X → stripe_token=ghi789
 
 Step 4: Admin Connects 7 More Systems
   → Zendesk, Slack, GitHub, Jira, Google Workspace, Microsoft 365, Notion
   → Each creates a "Connectivity" record
-  → Total: 10 systems connected to IntegrateWise for this tenant
+  → Total: 10 systems connected to SpineWorkspace for this tenant
 ```
 
-**Result**: IntegrateWise has credentials for 10 customer systems. IntegrateWise can query/write to all of them on behalf of the tenant.
+**Result**: SpineWorkspace has credentials for 10 customer systems. SpineWorkspace can query/write to all of them on behalf of the tenant.
 
 ---
 
@@ -96,11 +96,11 @@ When Claude user asks: "Show me top 5 deals"
 ```
 Claude (in MPC): GET /api/v1/spine/opportunities?limit=5
 
-IntegrateWise receives:
+SpineWorkspace receives:
   • JWT token: identifies tenant=CompanyA, user=alice@companyA.com
   • Request: opportunities (deals)
 
-IntegrateWise logic:
+SpineWorkspace logic:
   1. Validate JWT → Tenant=CompanyA
   2. Look up Connectivity records for CompanyA
      → Found: HubSpot, Salesforce, Stripe
@@ -157,9 +157,9 @@ All 3 AI clients have access to ALL 10 systems.
 
 ```
 1. User opens Claude Desktop
-2. Searches for "IntegrateWise"
-3. Clicks "Connect IntegrateWise"
-4. Redirected to: https://integratewise.com/auth/authorize?app=claude&redirect_uri=claude-extension://callback
+2. Searches for "SpineWorkspace"
+3. Clicks "Connect SpineWorkspace"
+4. Redirected to: https://spineworkspace.com/auth/authorize?app=claude&redirect_uri=claude-extension://callback
 5. User enters:
    - Email: alice@company.com
    - Organization: Acme Corp
@@ -175,14 +175,14 @@ All 3 AI clients have access to ALL 10 systems.
 ```
 
 **Time**: 2 minutes
-**Result**: Claude can make authenticated calls to IntegrateWise
+**Result**: Claude can make authenticated calls to SpineWorkspace
 
 ---
 
 ### For Admin Connecting Systems (Connectivity Layer)
 
 ```
-1. Admin goes to IntegrateWise dashboard (e.g., CloudFlare Pages frontend)
+1. Admin goes to SpineWorkspace dashboard (e.g., CloudFlare Pages frontend)
 2. Clicks "Connect Salesforce"
 3. Redirected to Salesforce OAuth
 4. Admin authorizes
@@ -194,7 +194,7 @@ All 3 AI clients have access to ALL 10 systems.
 ```
 
 **Time**: 5 minutes per system (10 systems = 50 minutes)
-**Result**: IntegrateWise has credentials for 10 systems
+**Result**: SpineWorkspace has credentials for 10 systems
 
 ---
 
@@ -207,7 +207,7 @@ All 3 AI clients have access to ALL 10 systems.
    MPC Call: GET /api/v1/spine/metrics/cash_position
    Headers: Authorization: Bearer {JWT_token}
 
-2. IntegrateWise Gateway (Cloudflare Worker):
+2. SpineWorkspace Gateway (Cloudflare Worker):
    • Validates JWT
    • Identifies: tenant="Acme Corp", user="alice@company.com"
    • Applies tenant_id filter automatically
@@ -243,7 +243,7 @@ All 3 AI clients have access to ALL 10 systems.
    Displays: "Your cash position is $2M"
 ```
 
-**Key Insight**: Claude doesn't need to know about Stripe, Bank API, or Gusto. Claude just asks Spine. IntegrateWise figures out where to get the data.
+**Key Insight**: Claude doesn't need to know about Stripe, Bank API, or Gusto. Claude just asks Spine. SpineWorkspace figures out where to get the data.
 
 ---
 
@@ -360,8 +360,8 @@ All users in that company can query those systems (if they have permission).
 
 ### Verification (Day 2)
 
-- [ ] Claude → IntegrateWise → Salesforce (full chain)
-- [ ] ChatGPT → IntegrateWise → HubSpot (full chain)
+- [ ] Claude → SpineWorkspace → Salesforce (full chain)
+- [ ] ChatGPT → SpineWorkspace → HubSpot (full chain)
 - [ ] Multiple AI clients see same Spine data
 - [ ] Failover: One system down, others still work
 
@@ -380,13 +380,13 @@ Slack → Salesforce (direct OAuth)
 Each connection: Separate OAuth, separate credentials, separate logic
 ```
 
-### New Way (Via IntegrateWise)
+### New Way (Via SpineWorkspace)
 
 ```
-Claude → IntegrateWise → Salesforce (OAuth once at Salesforce level)
-ChatGPT → IntegrateWise → Salesforce (same Salesforce credentials)
-Perplexity → IntegrateWise → Salesforce (same Salesforce credentials)
-Slack → IntegrateWise → Salesforce (same Salesforce credentials)
+Claude → SpineWorkspace → Salesforce (OAuth once at Salesforce level)
+ChatGPT → SpineWorkspace → Salesforce (same Salesforce credentials)
+Perplexity → SpineWorkspace → Salesforce (same Salesforce credentials)
+Slack → SpineWorkspace → Salesforce (same Salesforce credentials)
 
 One connection: Shared OAuth, shared credentials, merged logic
 ```
@@ -417,10 +417,10 @@ One connection: Shared OAuth, shared credentials, merged logic
 
 ## Summary
 
-**Layer 1 (Identity)**: ChatGPT connects to IntegrateWise (user authenticated)
-**Layer 2 (Connectivity)**: IntegrateWise connects to HubSpot, Salesforce, Stripe (company authorized)
+**Layer 1 (Identity)**: ChatGPT connects to SpineWorkspace (user authenticated)
+**Layer 2 (Connectivity)**: SpineWorkspace connects to HubSpot, Salesforce, Stripe (company authorized)
 
-**Result**: ChatGPT can query all 10 systems through IntegrateWise Spine.
+**Result**: ChatGPT can query all 10 systems through SpineWorkspace Spine.
 
 **Multiplicative**: Add 5 AI clients and all 5 can query all 10 systems.
 

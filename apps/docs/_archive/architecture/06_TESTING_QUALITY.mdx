@@ -1,4 +1,4 @@
-# IntegrateWise Testing & Quality Documentation
+# SpineWorkspace Testing & Quality Documentation
 
 ## Testing Strategy, Quality Assurance, and Validation
 
@@ -833,7 +833,7 @@ test.describe("Network-dependent tests", () => {
 
 ---
 
-**IntegrateWise Testing & Quality Documentation**  
+**SpineWorkspace Testing & Quality Documentation**  
 _Version 1.0 — January 2026_
 
-For questions: qa@integratewise.com
+For questions: qa@spineworkspace.com

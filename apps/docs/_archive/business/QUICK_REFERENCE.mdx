@@ -1,4 +1,4 @@
-# IntegrateWise Quick Reference Card
+# SpineWorkspace Quick Reference Card
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -60,10 +60,10 @@ const url = getActionNavigationUrl(quickAction)
 | `marketing_analyst` | `personal` | `lead-sources` |
 | `engineering_lead` | `personal` | `projects` |
 | `engineering_manager` | `personal` | `team-velocity` |
-| `ops_manager` | `integratewise-apac` | `operations` |
+| `ops_manager` | `spineworkspace-apac` | `operations` |
 | `ops_analyst` | `revops` | `process-health` |
 | `hr_manager` | `personal` | `team` |
-| `ceo` | `integratewise-apac` | `executive` |
+| `ceo` | `spineworkspace-apac` | `executive` |
 
 ---
 
@@ -74,7 +74,7 @@ personal              — Individual productivity hub
 account-success       — CS health & renewals (25+ views)
 revops                — Revenue operations & forecasting
 salesops              — Sales execution & pipeline
-integratewise-apac    — Admin console & full platform control
+spineworkspace-apac    — Admin console & full platform control
 ```
 
 ---
@@ -186,7 +186,7 @@ apps/web/
 │   │   ├── salesops/               ← Sales views
 │   │   ├── revops/                 ← Finance views
 │   │   ├── personal/               ← Personal views
-│   │   └── integratewise-apac/     ← Admin views
+│   │   └── spineworkspace-apac/     ← Admin views
 │   ├── workspace-shell.tsx         ← Main container
 │   ├── sidebar.tsx                 ← Domain picker
 │   ├── top-bar.tsx                 ← Header
@@ -234,7 +234,7 @@ Navigate to /workspace/{domain}/{view}
 
 - [ ] Load as sales_rep → redirects to salesops
 - [ ] Load as cs_manager → redirects to account-success
-- [ ] Load as ceo → redirects to integratewise-apac
+- [ ] Load as ceo → redirects to spineworkspace-apac
 - [ ] Click "Schedule EBR" → navigates to meetings-view
 - [ ] Click "Create Deal" → navigates to pipeline
 - [ ] All 40+ action routes working

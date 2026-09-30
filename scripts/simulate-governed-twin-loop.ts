@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Live Governed Twin & Context 360 End-to-End Simulation
+ * SpineWorkspace Live Governed Twin & Context 360 End-to-End Simulation
  *
  * Demonstrates:
  * 1. Multi-source Ingress (HubSpot + Stripe + Zendesk + Slack)
@@ -11,12 +11,12 @@
  * 7. Hermes Execution & Spine Data Plane Commit
  */
 
-import { assembleEntity360, assessEntity360Formation } from "@integratewise/context-contracts";
+import { assembleEntity360, assessEntity360Formation } from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationInput,
   LiveEntity,
   ResolvedRelatedEntity,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 const TIMESTAMP = new Date().toISOString();
 
@@ -50,7 +50,7 @@ async function sleep(ms: number) {
 }
 
 async function runSimulation() {
-  header("INTEGRATEWISE: LIVE GOVERNED TWIN & CONTEXT 360 SIMULATION");
+  header("SPINEWORKSPACE: LIVE GOVERNED TWIN & CONTEXT 360 SIMULATION");
   console.log(
     `${colors.dim}Tenant: iw-customer-zero | Environment: Serverless Edge (CF Workers + Neon Postgres)${colors.reset}\n`
   );

@@ -21,7 +21,7 @@
 
 import { test, expect } from "@playwright/test";
 import { getProjectionFixture } from "../fixtures/account-projections";
-import type { WorkbenchProjection } from "@integratewise/contracts";
+import type { WorkbenchProjection } from "@spineworkspace/contracts";
 
 test.describe("Spine-to-screen causality", () => {
   test("canonical context update refreshes the rendered projection", async ({ page }) => {

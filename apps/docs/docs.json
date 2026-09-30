@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "IntegrateWise SpineWorkspace",
+  "name": "SpineWorkspace SpineWorkspace",
   "theme": "mint",
   "favicon": "/logo/light.svg",
   "logo": {
@@ -55,7 +55,7 @@
             "collapsed": false,
             "pages": [
               "the-solution/what-is-spine-workspace",
-              "the-solution/what-is-integratewise",
+              "the-solution/what-is-spineworkspace",
               "the-solution/core-principles",
               "the-solution/business-context-first"
             ]
@@ -172,13 +172,13 @@
             "group": "00 · Founder Canon",
             "collapsed": false,
             "pages": [
-              "canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1",
-              "canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON",
+              "canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1",
+              "canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON",
               "canonical/01-SPINEWORKSPACE-OPERATING-MODEL",
               "canonical/01-PRODUCT-AND-EXPERIENCE",
               "canonical/02-BUSINESS-CONTEXT-SPINE-6.1",
               "canonical/02-BUSINESS-CONTEXT-SPINE",
-              "canonical/03-INTEGRATEWISE-UPDATED-FULL-FORM",
+              "canonical/03-SPINEWORKSPACE-UPDATED-FULL-FORM",
               "canonical/04-CANONICAL-END-TO-END-SPECIFICATION",
               "canonical/05-SPINE-SCHEMA-BUSINESS-CONTEXT-STANDARD",
               "canonical/03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY",
@@ -296,8 +296,8 @@
             "group": "Platform & Architecture (Legacy)",
             "collapsed": true,
             "pages": [
-              "architecture/INTEGRATEWISE_PLATFORM",
-              "architecture/INTEGRATEWISE_CANONICAL_REFERENCE",
+              "architecture/SPINEWORKSPACE_PLATFORM",
+              "architecture/SPINEWORKSPACE_CANONICAL_REFERENCE",
               "architecture/CANONICAL_ONTOLOGY",
               "architecture/GLOSSARY"
             ]
@@ -308,7 +308,7 @@
             "pages": [
               "architecture/ARCHITECTURE_END_STATE",
               "architecture/ROLES_AND_AGENTS",
-              "architecture/INTEGRATEWISE_USER_JOURNEY",
+              "architecture/SPINEWORKSPACE_USER_JOURNEY",
               "architecture/WORKBENCH_INTERACTION_LIFECYCLE",
               "architecture/WORKBENCH_CANONICAL_MODEL"
             ]
@@ -355,7 +355,7 @@
           {
             "group": "Company",
             "collapsed": true,
-            "pages": ["company/about-integratewise", "company/contact", "company/careers"]
+            "pages": ["company/about-spineworkspace", "company/contact", "company/careers"]
           }
         ]
       }
@@ -365,7 +365,7 @@
     "links": [
       {
         "label": "GitHub",
-        "href": "https://github.com/IntegrateWise/integratewise-live"
+        "href": "https://github.com/SpineWorkspace/spineworkspace-live"
       },
       {
         "label": "Internal Docs",
@@ -379,8 +379,8 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/IntegrateWise/integratewise-live",
-      "twitter": "https://twitter.com/IntegrateWise"
+      "github": "https://github.com/SpineWorkspace/spineworkspace-live",
+      "twitter": "https://twitter.com/SpineWorkspace"
     }
   },
   "contextual": {

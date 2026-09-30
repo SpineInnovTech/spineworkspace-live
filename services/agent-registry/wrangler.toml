@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-agent-registry"
+name = "spineworkspace-agent-registry"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -17,39 +17,39 @@ ENVIRONMENT = "production"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [env.dev]
-name = "integratewise-agent-registry-dev"
+name = "spineworkspace-agent-registry-dev"
 
 [env.dev.vars]
 ENVIRONMENT = "development"
 
 [[env.dev.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-dev"
+database_name = "spineworkspace-spine-cache-dev"
 database_id = "to-be-created-agent-registry-dev"
 
 [env.test]
-name = "integratewise-agent-registry-test"
+name = "spineworkspace-agent-registry-test"
 
 [env.test.vars]
 ENVIRONMENT = "test"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-test"
+database_name = "spineworkspace-spine-cache-test"
 database_id = "to-be-created-agent-registry-test"
 
 [env.prod]
-name = "integratewise-agent-registry-prod"
+name = "spineworkspace-agent-registry-prod"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache-prod"
+database_name = "spineworkspace-spine-cache-prod"
 database_id = "to-be-created-agent-registry-prod"
 
 [dev]

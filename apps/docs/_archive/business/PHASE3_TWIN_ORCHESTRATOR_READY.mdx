@@ -159,7 +159,7 @@ COGNITIVE ORCHESTRATION (Twin)
 ### Step 1: Deploy
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 ```
@@ -167,7 +167,7 @@ wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 ### Step 2: Test Manual Trigger
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 
@@ -316,7 +316,7 @@ Twin monitors outcomes
 2. **Test Manual Trigger:**
 
    ```bash
-   curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+   curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
      -H "x-tenant-id: iw-customer-zero"
    ```
 

@@ -1,5 +1,5 @@
 # Deployment MCP — the Spine coding-tool boundary (doctrine spine-model/1.3.1)
-name = "integratewise-deployment-mcp"
+name = "spineworkspace-deployment-mcp"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
@@ -13,10 +13,10 @@ invocation_logs = true
 # wrangler.toml environment blocks or the release scripts provision these.
 # [[services]]
 # binding = "SPINE"
-# service = "integratewise-spine"
+# service = "spineworkspace-spine"
 # [[services]]
 # binding = "GOVERN"
-# service = "integratewise-govern"
+# service = "spineworkspace-govern"
 
 # Secrets — held by THIS service alone; agents never carry them:
 #   wrangler secret put CLOUDFLARE_API_TOKEN

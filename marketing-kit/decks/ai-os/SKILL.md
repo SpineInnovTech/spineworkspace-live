@@ -1,10 +1,10 @@
 ---
-name: integratewise-ai-os
-description: A comprehensive 20-slide presentation showcasing IntegrateWise AI OS
+name: spineworkspace-ai-os
+description: A comprehensive 20-slide presentation showcasing SpineWorkspace AI OS
   - a universal, persona-aware productivity operating system. Covers the vision, core
   architecture, customization capabilities, application examples, services, tech stack,
   UI wireframes, and the complete mental model from fragmented tools to governed outcomes.
-display_name: IntegrateWise AI OS
+display_name: SpineWorkspace AI OS
 lang: en-US
 previews:
   - previews/cover-title-subtitle.png
@@ -79,9 +79,9 @@ source:
   migrated_at: "2026-05-13T15:29:08.588635+00:00"
 ---
 
-# IntegrateWise AI OS
+# SpineWorkspace AI OS
 
-A comprehensive 20-slide presentation showcasing IntegrateWise AI OS - a universal, persona-aware productivity operating system. Covers the vision, core architecture, customization capabilities, application examples, services, tech stack, UI wireframes, and the complete mental model from fragmented tools to governed outcomes.
+A comprehensive 20-slide presentation showcasing SpineWorkspace AI OS - a universal, persona-aware productivity operating system. Covers the vision, core architecture, customization capabilities, application examples, services, tech stack, UI wireframes, and the complete mental model from fragmented tools to governed outcomes.
 
 ## Usage
 

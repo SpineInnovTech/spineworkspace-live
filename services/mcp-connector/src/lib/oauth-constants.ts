@@ -1,4 +1,4 @@
-/** OAuth scopes supported by the IntegrateWise MCP resource server. */
+/** OAuth scopes supported by the SpineWorkspace MCP resource server. */
 export const MCP_OAUTH_SCOPES = [
   "mcp:tools",
   "mcp:resources",

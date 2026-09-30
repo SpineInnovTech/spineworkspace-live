@@ -1,7 +1,7 @@
 {
   "$schema": "./mcp-global.schema.json",
   "version": "2026-09-18.freeze",
-  "description": "L1 Global MCP Capability Registry \u2014 every MCP server IntegrateWise knows exists. Persisted does NOT mean loaded. Projections (config/profiles/*.json) decide what an agent actually sees.",
+  "description": "L1 Global MCP Capability Registry \u2014 every MCP server SpineWorkspace knows exists. Persisted does NOT mean loaded. Projections (config/profiles/*.json) decide what an agent actually sees.",
   "lifecycle_states": [
     "registered",
     "configured",
@@ -36,7 +36,7 @@
       "headers": {
         "Authorization": "Bearer ${DESCOPE_HOST_KEY_<HOST>}",
         "X-Tenant-ID": "iw-customer-zero",
-        "X-Organization-ID": "integratewise"
+        "X-Organization-ID": "spineworkspace"
       },
       "auth": {
         "scheme": "descope-access-key",
@@ -51,7 +51,7 @@
       "owner_plane": "spine-capability",
       "notes": "Canonical capability/trust gateway \u2014 the ONLY agent-facing public MCP surface. All capability resolution, governance, and execution routing happens behind this.",
       "capabilities": [],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "known_aliases": [
         "spine-mcp"
       ],
@@ -1118,13 +1118,13 @@
       "transport": "stdio",
       "command": "node",
       "args": [
-        "${HOME}/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
+        "${HOME}/Github/spineworkspace-live/scripts/spineworkspace-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_CLIENT_ID": "iw-customer-zero",
-        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
-        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
-        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero"
+        "SPINEWORKSPACE_CLIENT_ID": "iw-customer-zero",
+        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
+        "SPINEWORKSPACE_ORGANIZATION_ID": "spineworkspace",
+        "SPINEWORKSPACE_TENANT_ID": "iw-customer-zero"
       },
       "state": "deprecated",
       "activation": "dormant",
@@ -1133,7 +1133,7 @@
       "owner_plane": "spine-capability",
       "state_reason": "retired \u2014 superseded by canonical gateway mcp.spineworkspace.com/mcp",
       "capabilities": [],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "connected_hosts": [
         "claude-code",
         "claude-desktop",
@@ -1262,7 +1262,7 @@
       "owner_plane": "engineering",
       "state_reason": "replaced by canonical registry + Spine gateway discovery",
       "capabilities": [],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "connected_hosts": [
         "claude-code",
         "codex",
@@ -1414,7 +1414,7 @@
       ]
     },
     {
-      "id": "openapi-integratewise",
+      "id": "openapi-spineworkspace",
       "type": "mcp",
       "transport": "stdio",
       "command": "uvx",
@@ -1423,7 +1423,7 @@
       ],
       "env": {
         "API_BASE_URL": "https://api.spineworkspace.com",
-        "CUS0_ORGANIZATION_ID": "integratewise",
+        "CUS0_ORGANIZATION_ID": "spineworkspace",
         "CUS0_TENANT_ID": "iw-customer-zero",
         "OPENAPI_SPEC_URL": "https://api.spineworkspace.com/openapi.json"
       },
@@ -1434,7 +1434,7 @@
       "owner_plane": "spine-capability",
       "state_reason": "duplicates canonical gateway \u2014 api.spineworkspace.com remains the platform API, not an MCP surface",
       "capabilities": [],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "connected_hosts": [
         "claude-code",
         "codex",
@@ -1452,7 +1452,7 @@
       ],
       "env": {
         "API_BASE_URL": "https://api.pipedrive.com",
-        "CUS0_ORGANIZATION_ID": "integratewise",
+        "CUS0_ORGANIZATION_ID": "spineworkspace",
         "CUS0_TENANT_ID": "iw-customer-zero",
         "OPENAPI_SPEC_URL": "${PIPEDRIVE_OPENAPI_SPEC_URL}",
         "PIPEDRIVE_API_TOKEN": "${PIPEDRIVE_API_TOKEN}"
@@ -1809,7 +1809,7 @@
       ]
     },
     {
-      "id": "integratewise-docs",
+      "id": "spineworkspace-docs",
       "type": "mcp",
       "transport": "http",
       "endpoint": "https://docs.spineworkspace.com/mcp",
@@ -1819,9 +1819,9 @@
       "discoverable": true,
       "owner_plane": "workflow",
       "capabilities": [
-        "docs.integratewise.search"
+        "docs.spineworkspace.search"
       ],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "connected_hosts": [
         "claude-code",
         "codex",
@@ -1838,7 +1838,7 @@
       "args": [
         "${env:SPINE_WORKSPACE}/iw-mcppool/dist/index.js"
       ],
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "owner_plane": "mcp-pool",
       "connected_hosts": [
         "claude-code",
@@ -1858,7 +1858,7 @@
       "type": "mcp",
       "transport": "http",
       "endpoint": "http://127.0.0.1:3456/mcp",
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "owner_plane": "mcp-pool",
       "connected_hosts": [
         "claude-code",
@@ -1938,7 +1938,7 @@
       "type": "mcp",
       "transport": "stdio",
       "command": "python3",
-      "binding_key": "integratewise",
+      "binding_key": "spineworkspace",
       "owner_plane": "twin-runtime",
       "connected_hosts": [
         "windsurf"

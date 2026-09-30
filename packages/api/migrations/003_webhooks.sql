@@ -1,5 +1,5 @@
 -- ============================================
--- IntegrateWise Hub Controller - Webhook Tables
+-- SpineWorkspace Hub Controller - Webhook Tables
 -- Migration: 003_webhooks.sql
 -- Created: 2024-12-12
 -- ============================================

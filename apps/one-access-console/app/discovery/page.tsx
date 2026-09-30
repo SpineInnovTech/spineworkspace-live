@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Badge, Banner, Button, Panel } from "@integratewise/one-access-ui";
+import { Badge, Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { ConnectorSubpage } from "../../components/subpage";
 import { DISCOVERED_RESOURCES, DISCOVERY_RUNS, type DiscoveredResource } from "../../lib/fixtures";
 import { CheckCircle2, Loader2, Play, Zap } from "lucide-react";

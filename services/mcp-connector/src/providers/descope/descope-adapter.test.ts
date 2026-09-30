@@ -34,7 +34,7 @@ function makeAdapter(emitCollector: unknown[] = []) {
 
 const baseResolve = {
   tenantId: "iw-customer-zero",
-  organizationId: "integratewise",
+  organizationId: "spineworkspace",
   connectorId: "github",
   connectionId: "conn_github_customer_zero",
   authorizationRef: "descope:github:integration",
@@ -46,7 +46,7 @@ const baseResolve = {
 const baseInvoke = {
   correlationId: "corr-1",
   tenantId: "iw-customer-zero",
-  organizationId: "integratewise",
+  organizationId: "spineworkspace",
   principalId: "hermes-iw-customer-zero",
   capabilityId: "github.issue.create",
   connectionId: "conn_github_customer_zero",

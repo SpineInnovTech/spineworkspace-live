@@ -1,8 +1,8 @@
-# IntegrateWise MCP - Quick Start
+# SpineWorkspace MCP - Quick Start
 
 ## ✅ Setup Complete
 
-Your Kiro MCP configuration is ready with **12 IntegrateWise tools** (Knowledge Bank + Memory Layer).
+Your Kiro MCP configuration is ready with **12 SpineWorkspace tools** (Knowledge Bank + Memory Layer).
 
 **Note**: Figma is NOT included - it's a connector (product feature), not an MCP tool for Kiro.
 
@@ -13,8 +13,8 @@ Your Kiro MCP configuration is ready with **12 IntegrateWise tools** (Knowledge 
 Add to `~/.zshrc`:
 
 ```bash
-export INTEGRATEWISE_MCP_TOKEN="your_jwt_or_api_key"
-export INTEGRATEWISE_TENANT_ID="your_tenant_uuid"
+export SPINEWORKSPACE_MCP_TOKEN="your_jwt_or_api_key"
+export SPINEWORKSPACE_TENANT_ID="your_tenant_uuid"
 ```
 
 Then: `source ~/.zshrc`
@@ -26,7 +26,7 @@ Restart Kiro or reconnect MCP servers from the MCP Server view.
 ### 3. Test Connection
 
 ```bash
-cd ~/Github/integratewise-live
+cd ~/Github/spineworkspace-live
 ./scripts/test-mcp-connection.sh
 ```
 

@@ -1,4 +1,4 @@
-# IntegrateWise GTM Motion: "One Connection, Infinite Intelligence"
+# SpineWorkspace GTM Motion: "One Connection, Infinite Intelligence"
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -10,7 +10,7 @@
 
 **The Promise:**
 
-- Connect IntegrateWise in Claude Desktop, ChatGPT, Perplexity, Replit, Lovable, Cursor, or Windsurf
+- Connect SpineWorkspace in Claude Desktop, ChatGPT, Perplexity, Replit, Lovable, Cursor, or Windsurf
 - One OAuth flow establishes identity (tenant + user)
 - Every AI activity automatically writes to your Spine
 - All AI tools indirectly access Salesforce, HubSpot, Stripe, NetSuite, etc. via MCP
@@ -22,14 +22,14 @@
 
 ### Step 1: Discovery (30 seconds)
 
-User is in Claude Desktop and sees **"IntegrateWise"** in the marketplace or app gallery.
+User is in Claude Desktop and sees **"SpineWorkspace"** in the marketplace or app gallery.
 
 ```
 ┌─────────────────────────────────────────┐
 │  Claude Desktop - App Marketplace       │
 ├─────────────────────────────────────────┤
 │                                         │
-│  📱 IntegrateWise                       │
+│  📱 SpineWorkspace                       │
 │  "Wired business intelligence for AI"   │
 │                                         │
 │  [CONNECT]                              │
@@ -43,7 +43,7 @@ User clicks "Connect" → MCP client talks to your MCP server → Server redirec
 
 ```
 Flow:
-  Claude (MCP Client) → IntegrateWise MCP Server
+  Claude (MCP Client) → SpineWorkspace MCP Server
                           ↓
                        [401 Unauthorized]
                           ↓
@@ -51,7 +51,7 @@ Flow:
                           ↓
   Claude redirects → User's browser → OAuth flow
                           ↓
-                       IntegrateWise Continuity Bridge
+                       SpineWorkspace Continuity Bridge
                           ↓
                        [Tenant + User Created]
                           ↓
@@ -62,14 +62,14 @@ Flow:
 
 ### Step 3: Marketplace Activation (30 seconds)
 
-User's IntegrateWise app is now active in Claude. Claude MCP client loads tools and resources.
+User's SpineWorkspace app is now active in Claude. Claude MCP client loads tools and resources.
 
 ```
 ┌─────────────────────────────────────────┐
 │  Claude Desktop                         │
 ├─────────────────────────────────────────┤
 │                                         │
-│  IntegrateWise                          │
+│  SpineWorkspace                          │
 │  ✓ Connected & Authorized               │
 │                                         │
 │  Available Tools:                       │
@@ -86,7 +86,7 @@ User's IntegrateWise app is now active in Claude. Claude MCP client loads tools 
 
 User asks Claude: "Should we pursue lead #123?"
 
-Claude calls IntegrateWise MCP tools:
+Claude calls SpineWorkspace MCP tools:
 
 1. Query Spine for lead data (HubSpot account, Salesforce opportunity, Stripe payment info)
 2. Query memory for similar deals
@@ -99,7 +99,7 @@ User: "Should we pursue lead #123?"
   ↓
 Claude MCP Client
   ↓
-IntegrateWise MCP Server (tools):
+SpineWorkspace MCP Server (tools):
   - read_spine(lead_123) → HubSpot + Salesforce + Stripe data
   - query_memory("similar_deals")
   - invoke_agent_lee(decision_request)
@@ -148,7 +148,7 @@ Responsible for:
 **Flow:**
 
 ```
-MCP Client                  IntegrateWise
+MCP Client                  SpineWorkspace
     │
     ├─ GET /mcp/auth/init
     │  └─ Returns oauth_url + state
@@ -170,7 +170,7 @@ MCP Client                  IntegrateWise
   "capabilities": ["read_spine", "write_spine", "invoke_agents"],
   "iat": 1234567890,
   "exp": 1234654290,
-  "iss": "integratewise.continuity"
+  "iss": "spineworkspace.continuity"
 }
 ```
 
@@ -190,7 +190,7 @@ Three marketplace integrations:
 #### B. ChatGPT/OpenAI
 
 - Marketplace: OpenAI action/tool marketplace
-- Integration: Custom action → calls IntegrateWise MCP
+- Integration: Custom action → calls SpineWorkspace MCP
 - Auth: OAuth → Session token
 - Tools: Subset of Spine data, decision logging
 
@@ -253,7 +253,7 @@ tools.create_task({
                        │
                        ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ IntegrateWise MCP Server                                        │
+│ SpineWorkspace MCP Server                                        │
 │                                                                 │
 │  tools.create_task({                                            │
 │    title: "Follow up with acme.com",                           │
@@ -323,17 +323,17 @@ tools.create_task({
 
 ### Subheading
 
-> **"Connect IntegrateWise in Claude, ChatGPT, Perplexity, or Replit. Every AI decision gets stored, learned from, and shared across all your tools."**
+> **"Connect SpineWorkspace in Claude, ChatGPT, Perplexity, or Replit. Every AI decision gets stored, learned from, and shared across all your tools."**
 
 ### 3-Pillar Positioning
 
 #### Pillar 1: One-Click Connection
 
-"No integration complexity. No API keys. Click IntegrateWise in your favorite AI marketplace. Authorize once. Done."
+"No integration complexity. No API keys. Click SpineWorkspace in your favorite AI marketplace. Authorize once. Done."
 
 #### Pillar 2: Always Current
 
-"Your AI sees your live Salesforce, HubSpot, Stripe, NetSuite, Jira, Slack—without them talking directly. IntegrateWise bridges it all."
+"Your AI sees your live Salesforce, HubSpot, Stripe, NetSuite, Jira, Slack—without them talking directly. SpineWorkspace bridges it all."
 
 #### Pillar 3: Composable Intelligence
 
@@ -366,7 +366,7 @@ tools.create_task({
 - [ ] Build Continuity Bridge (OAuth + JWT)
 - [ ] Enhance MCP server with Spine → tool adapter
 - [ ] Create Claude Desktop marketplace app
-- [ ] Test OAuth flow (Claude ↔ IntegrateWise)
+- [ ] Test OAuth flow (Claude ↔ SpineWorkspace)
 - [ ] Verify Spine write from MCP client
 
 ### Phase 2: Multi-Platform (Week 3-4)
@@ -467,10 +467,10 @@ tools.create_task({
 
 ## Messaging for Investors
 
-> "IntegrateWise is positioning itself as the **Spine layer for AI operations**. Instead of every AI tool building integrations with Salesforce, HubSpot, Stripe, and 100+ other systems, they integrate once with IntegrateWise. We handle the connectors. The Spine is the single source of truth. Every AI decision gets logged, learned from, and shared. This is the MCP marketplace thesis—one managed endpoint that every AI client connects to."
+> "SpineWorkspace is positioning itself as the **Spine layer for AI operations**. Instead of every AI tool building integrations with Salesforce, HubSpot, Stripe, and 100+ other systems, they integrate once with SpineWorkspace. We handle the connectors. The Spine is the single source of truth. Every AI decision gets logged, learned from, and shared. This is the MCP marketplace thesis—one managed endpoint that every AI client connects to."
 
 ---
 
 ## The One Headline
 
-> **"Connect IntegrateWise once in your AI marketplace. All your AI tools now read and write from your organizational Spine."**
+> **"Connect SpineWorkspace once in your AI marketplace. All your AI tools now read and write from your organizational Spine."**

@@ -5,7 +5,7 @@ import type {
   ConnectionBinding,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import {
   NeonCapabilityRegistryStore,
   type CapabilityToolRegistration,

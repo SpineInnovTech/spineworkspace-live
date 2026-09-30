@@ -2,7 +2,7 @@
  * Hub Today — Execution layer for today
  *
  * L2: useL2Insights for cross-domain AI signals (personal-today view).
- * "Suggested by IntegrateWise" card: What it found + Why it matters + Approve/Dismiss.
+ * "Suggested by SpineWorkspace" card: What it found + Why it matters + Approve/Dismiss.
  *
  * Priority Cards + Next Steps are derived from real task/calendar data.
  * No hardcoded fake values.
@@ -27,7 +27,7 @@ import { useL2Insights, useL2DismissInsight } from "@/hooks/use-l2";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import type { L2Insight } from "@/lib/l2-client";
 
-function SuggestedByIntegrateWiseCard({
+function SuggestedBySpineWorkspaceCard({
   insight,
   onApprove,
   onDismiss,
@@ -47,7 +47,7 @@ function SuggestedByIntegrateWiseCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-6">
             <span className="text-xs font-semibold text-iw-gold-light/90 uppercase tracking-wide">
-              Suggested by IntegrateWise
+              Suggested by SpineWorkspace
             </span>
           </div>
           <h2 className="text-lg font-bold text-white mb-2">What it found</h2>
@@ -139,10 +139,10 @@ export function HubTodayView() {
           </p>
         </div>
 
-        {/* Suggested by IntegrateWise — L2 insight card (Approval-First pattern) */}
+        {/* Suggested by SpineWorkspace — L2 insight card (Approval-First pattern) */}
         {visibleInsights.length > 0 ? (
           visibleInsights.map((insight: L2Insight) => (
-            <SuggestedByIntegrateWiseCard
+            <SuggestedBySpineWorkspaceCard
               key={insight.id}
               insight={insight}
               onApprove={() => {
@@ -167,7 +167,7 @@ export function HubTodayView() {
               <div className="flex-1 min-w-0">
                 <h2 className="text-lg font-bold text-white mb-2">AI Insights</h2>
                 <p className="text-sm text-foreground/90 mb-4">
-                  IntegrateWise is analyzing your workspace data. AI-generated insights and
+                  SpineWorkspace is analyzing your workspace data. AI-generated insights and
                   recommendations will appear here as patterns emerge.
                 </p>
               </div>

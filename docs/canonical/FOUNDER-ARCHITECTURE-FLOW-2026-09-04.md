@@ -538,11 +538,11 @@ FINAL GOAL ALIGNMENT INCLUDING UI AND MARKETING WITH ALL SHELLS AND WORKSPACE FO
 
 # chatgpt response
 
-# FINAL GOAL ALIGNMENT — INTEGRATEWISE + SPINEWORKSPACE
+# FINAL GOAL ALIGNMENT — SPINEWORKSPACE + SPINEWORKSPACE
 
 This is the consolidated goal I would now treat as the **founder-level product, UI, architecture, and marketing alignment**.
 
-The latest Founder Canon explicitly establishes **SpineWorkspace as the product**, **IntegrateWise as the infrastructure/platform**, with a **Human Workbench and AI Workbench operating over the same Business Context Spine**, while personal and AI continuity remain separately scoped.
+The latest Founder Canon explicitly establishes **SpineWorkspace as the product**, **SpineWorkspace as the infrastructure/platform**, with a **Human Workbench and AI Workbench operating over the same Business Context Spine**, while personal and AI continuity remain separately scoped.
 
 ---
 
@@ -552,7 +552,7 @@ The latest Founder Canon explicitly establishes **SpineWorkspace as the product*
 
 And:
 
-> **IntegrateWise is the infrastructure platform that makes SpineWorkspace possible.**
+> **SpineWorkspace is the infrastructure platform that makes SpineWorkspace possible.**
 
 The core idea is therefore:
 
@@ -588,7 +588,7 @@ The user gets a workspace where the right work, context, information and capabil
 This hierarchy should remain fixed.
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 Infrastructure Platform
         │
         ▼
@@ -1382,7 +1382,7 @@ The employee becomes the integration layer.
 
 ### Infrastructure
 
-**IntegrateWise connects, normalizes, preserves, projects, governs and executes underneath.**
+**SpineWorkspace connects, normalizes, preserves, projects, governs and executes underneath.**
 
 ### Outcome
 
@@ -1436,7 +1436,7 @@ That is the product.
 
 ---
 
-# 22. What IntegrateWise is doing underneath
+# 22. What SpineWorkspace is doing underneath
 
 The infrastructure story can then be shown after the product story:
 
@@ -1476,7 +1476,7 @@ The infrastructure enables the experience; it does not become the experience.
 
 | Concept                        | Final meaning                                                           |
 | ------------------------------ | ----------------------------------------------------------------------- |
-| **IntegrateWise**              | Infrastructure platform/company                                         |
+| **SpineWorkspace**              | Infrastructure platform/company                                         |
 | **SpineWorkspace**             | Product/shared workspace                                                |
 | **Workspace**                  | Environment where business work happens                                 |
 | **Shell**                      | Stable navigation and product structure                                 |
@@ -1506,7 +1506,7 @@ These definitions are directly aligned with the latest canonical vocabulary.
 # 24. Final founder-level architecture
 
 ```text
-                         INTEGRATEWISE
+                         SPINEWORKSPACE
                     Platform / Infrastructure
                               │
                               ▼
@@ -1570,7 +1570,7 @@ These definitions are directly aligned with the latest canonical vocabulary.
 
 > **The human works through the Human Workbench. The Twin and Spine Agents work through the AI Workbench. Both operate over the same governed Business Context and Work.**
 
-> **IntegrateWise is the infrastructure underneath—connecting systems, ingesting and normalizing information, preserving organizational continuity, projecting context, providing capabilities, enforcing governance, executing authorized work, and reconciling outcomes back into the Spine.**
+> **SpineWorkspace is the infrastructure underneath—connecting systems, ingesting and normalizing information, preserving organizational continuity, projecting context, providing capabilities, enforcing governance, executing authorized work, and reconciling outcomes back into the Spine.**
 
 And the shortest expression of the entire vision:
 
@@ -3228,14 +3228,14 @@ There are **three marketplace/distribution surfaces**, but they have different j
 
 | Entry                     | Purpose                                      | What happens                                         |
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| **Plugin Marketplace**    | External acquisition + embedded activation   | User installs the IntegrateWise Spine Network Plugin |
-| **MCP Marketplace**       | External acquisition + tool-first activation | MCP client connects to IntegrateWise                 |
+| **Plugin Marketplace**    | External acquisition + embedded activation   | User installs the SpineWorkspace Spine Network Plugin |
+| **MCP Marketplace**       | External acquisition + tool-first activation | MCP client connects to SpineWorkspace                 |
 | **Connector Marketplace** | In-product activation + expansion            | Existing workspace connects another business system  |
-| **Direct Workbench**      | Direct acquisition                           | User starts IntegrateWise directly                   |
+| **Direct Workbench**      | Direct acquisition                           | User starts SpineWorkspace directly                   |
 
 The important distinction is:
 
-> **Plugin and MCP Marketplace bring the customer into IntegrateWise. Connector Marketplace expands the customer's connected operating environment.**
+> **Plugin and MCP Marketplace bring the customer into SpineWorkspace. Connector Marketplace expands the customer's connected operating environment.**
 
 ---
 
@@ -4544,7 +4544,7 @@ Development
 
 ## Final product/GTM sentence
 
-> **IntegrateWise brings a customer's existing systems into one connected operational environment, turns that environment into a living Business Context Spine, projects the right work into each person's Workbench, gives the Twin and AI the same governed working context, enables approved capabilities to act across connected systems, and continuously reconciles the results back into the Spine—so every new connection and every completed piece of Work makes the workspace more useful.**
+> **SpineWorkspace brings a customer's existing systems into one connected operational environment, turns that environment into a living Business Context Spine, projects the right work into each person's Workbench, gives the Twin and AI the same governed working context, enables approved capabilities to act across connected systems, and continuously reconciles the results back into the Spine—so every new connection and every completed piece of Work makes the workspace more useful.**
 
 That is the complete **Connector → Ingestion → Pipeline → Spine → Projection → Human/AI Workbench → Execution → Reconciliation → GTM/Expansion → Go-Live** story, with the marketplace and release paths kept distinct.
 
@@ -4563,10 +4563,10 @@ END TO END WRITEUP
 # SpineWorkspace — End-to-End Product, Platform, Connector, Ingestion, Memory, AI, Work, GTM and Go-Live Writeup
 
 **Canonical product:** SpineWorkspace  
-**Infrastructure platform:** IntegrateWise  
+**Infrastructure platform:** SpineWorkspace  
 **Operating doctrine:** **Humans govern. AI helps. Spine preserves continuity.**
 
-The 31 August Founder Canon defines SpineWorkspace as the product and daily working environment, while IntegrateWise is the infrastructure underneath it. The product has a primary **Human Workbench**, a first-class **AI Workbench**, shared Business Context, separate human and AI continuity, durable Work, governed capabilities, and a closed execution/reconciliation loop.
+The 31 August Founder Canon defines SpineWorkspace as the product and daily working environment, while SpineWorkspace is the infrastructure underneath it. The product has a primary **Human Workbench**, a first-class **AI Workbench**, shared Business Context, separate human and AI continuity, durable Work, governed capabilities, and a closed execution/reconciliation loop.
 
 ---
 
@@ -4650,7 +4650,7 @@ The system has three distinct levels.
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **SpineWorkspace**                    | Product and daily working experience                                                                               |
 | **Spine Context & Continuity System** | Shared Business Context Spine + Personal Contextual Memory + AI Continuity Memory                                  |
-| **IntegrateWise Platform**            | Connectivity, ingestion, intelligence, projection, capability, governance, execution and continuity infrastructure |
+| **SpineWorkspace Platform**            | Connectivity, ingestion, intelligence, projection, capability, governance, execution and continuity infrastructure |
 
 The Founder Canon explicitly establishes this separation.
 
@@ -4665,7 +4665,7 @@ SPINE CONTEXT & CONTINUITY
        ↓
 the shared context and continuity substrate
 
-INTEGRATEWISE
+SPINEWORKSPACE
        ↓
 the infrastructure that makes it work
 ```
@@ -4724,7 +4724,7 @@ There are multiple distribution surfaces, but they have different roles.
 
 ### Plugin Marketplace
 
-Brings IntegrateWise into a compatible host through the **IW-Spine-Network Plugin**.
+Brings SpineWorkspace into a compatible host through the **IW-Spine-Network Plugin**.
 
 ### MCP Marketplace
 
@@ -4822,7 +4822,7 @@ Salesforce
 
 The system does not merely create a Salesforce page.
 
-It establishes a tenant-scoped connection into the IntegrateWise operating environment.
+It establishes a tenant-scoped connection into the SpineWorkspace operating environment.
 
 ```text
 CONNECTOR
@@ -6217,7 +6217,7 @@ The projection adapts to the worker.
 
 Customer Zero is not a demo environment.
 
-IntegrateWise itself becomes the first real operating tenant.
+SpineWorkspace itself becomes the first real operating tenant.
 
 The Customer Zero workspace should exercise:
 
@@ -6336,7 +6336,7 @@ Discovery-first composition
 RBAC projections
 ```
 
-The MCP surface remains an access/distribution boundary into IntegrateWise rather than becoming the core business-data plane.
+The MCP surface remains an access/distribution boundary into SpineWorkspace rather than becoming the core business-data plane.
 
 ---
 
@@ -6689,7 +6689,7 @@ Spine → Memory → Projection → Next Work
 
 ### Final definition
 
-> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine while maintaining separate personal and AI continuity. IntegrateWise is the infrastructure platform underneath that connects the organization's systems, hydrates and preserves its business context, assembles authorized projections and AI context, coordinates capabilities and governed execution, and closes every action through verification, reconciliation and continuous rehydration.**
+> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine while maintaining separate personal and AI continuity. SpineWorkspace is the infrastructure platform underneath that connects the organization's systems, hydrates and preserves its business context, assembles authorized projections and AI context, coordinates capabilities and governed execution, and closes every action through verification, reconciliation and continuous rehydration.**
 
 The complete doctrine remains:
 
@@ -6755,7 +6755,7 @@ The workspace already knows the relevant context, history, relationships, eviden
 
 The customer sees **SpineWorkspace**.
 
-Underneath it is the **IntegrateWise platform**.
+Underneath it is the **SpineWorkspace platform**.
 
 ```text
 CUSTOMER
@@ -6771,7 +6771,7 @@ SPINEWORKSPACE
    └── Shared Business Context
              │
              ▼
-      INTEGRATEWISE PLATFORM
+      SPINEWORKSPACE PLATFORM
              │
       ├── Identity
       ├── Configuration
@@ -6789,7 +6789,7 @@ SPINEWORKSPACE
       └── Reconciliation
 ```
 
-IntegrateWise is therefore the **infrastructure platform underneath SpineWorkspace**, not the primary daily destination for ordinary users.
+SpineWorkspace is therefore the **infrastructure platform underneath SpineWorkspace**, not the primary daily destination for ordinary users.
 
 ---
 
@@ -8300,7 +8300,7 @@ RECONCILIATION
 And underneath:
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 =
 IDENTITY
 +
@@ -8427,7 +8427,7 @@ GO-LIVE / SCALE
 
 ## Final positioning
 
-> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine while maintaining separate human and AI continuity. IntegrateWise is the infrastructure platform underneath it, connecting the organization's software ecosystem, ingesting and governing business context, composing the right projections and AI context, enabling governed capabilities, executing approved work, and continuously reconciling reality back into the Spine.**
+> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine while maintaining separate human and AI continuity. SpineWorkspace is the infrastructure platform underneath it, connecting the organization's software ecosystem, ingesting and governing business context, composing the right projections and AI context, enabling governed capabilities, executing approved work, and continuously reconciling reality back into the Spine.**
 
 The architectural doctrine remains:
 
@@ -8455,7 +8455,7 @@ END TO END TECH SPEC AND DATA FLOW SPEC IN ALIGNED WITH GTM
 
 # SpineWorkspace — End-to-End Technical Specification & Data Flow Specification
 
-**Alignment:** SpineWorkspace product + IntegrateWise platform + GTM + connector ingestion + projection + Human Workbench + AI Workbench + governed execution + go-live.
+**Alignment:** SpineWorkspace product + SpineWorkspace platform + GTM + connector ingestion + projection + Human Workbench + AI Workbench + governed execution + go-live.
 
 **Canonical principle:**
 
@@ -8478,7 +8478,7 @@ SpineWorkspace has **three marketplace surfaces**, but they have different jobs.
 | **Connector Marketplace** | In-product activation + expansion            | Customer's connected systems |
 | **Direct Workbench**      | Direct acquisition                           | SpineWorkspace tenant        |
 
-Plugin and MCP marketplaces bring the customer into IntegrateWise.
+Plugin and MCP marketplaces bring the customer into SpineWorkspace.
 
 The Connector Marketplace expands the customer's existing workspace.
 

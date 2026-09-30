@@ -5,7 +5,7 @@ import type {
   SlackWebhook,
   DiscordInteraction,
   NotionWebhook,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 // Normalize Stripe webhook to SpineEvent
 export function normalizeStripeEvent(event: StripeWebhook): SpineEvent {

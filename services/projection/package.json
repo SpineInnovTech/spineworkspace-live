@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/service-projection",
+  "name": "@spineworkspace/service-projection",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/context": "workspace:*",
-    "@integratewise/workbenches": "workspace:*"
+    "@spineworkspace/context": "workspace:*",
+    "@spineworkspace/workbenches": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

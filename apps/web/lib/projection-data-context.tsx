@@ -12,7 +12,7 @@
  */
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { SharedWorkbench } from "@integratewise/projection-engine";
+import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import {
   adaptWorkbench,
   type ViewKind,

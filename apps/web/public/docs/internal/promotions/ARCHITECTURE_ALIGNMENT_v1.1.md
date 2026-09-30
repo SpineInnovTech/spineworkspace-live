@@ -10,13 +10,13 @@
 > overriding the Triage-first default for this batch. Founder is the owner of the
 > governance rule and explicitly directed direct application. Manifest update still required.
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder)
-> **Source of truth:** `integratewise-live/docs/ARCHITECTURE_INDEX.md`
+> **Source of truth:** `spineworkspace-live/docs/ARCHITECTURE_INDEX.md`
 
 ---
 
 ## Why
 
-Architecture facts drifted across `integratewise-docs` and internal docs. This
+Architecture facts drifted across `spineworkspace-docs` and internal docs. This
 package freezes the canonical v1.1 facts and lists every change required so the
 public/governed docs match the source repo.
 
@@ -50,7 +50,7 @@ public/governed docs match the source repo.
 
 8. SPINE ABSTRACTION (operating model)
    Tools push to Spine once; agents read from Spine forever; agents never read tools directly.
-   Unconnected app → authorize THROUGH IntegrateWise → data lands in Spine → agent reads Spine.
+   Unconnected app → authorize THROUGH SpineWorkspace → data lands in Spine → agent reads Spine.
    Never agent → direct tool.
 
 9. CANONICAL TAXONOMY (four orthogonal path-series — stop using one L-number)
@@ -62,14 +62,14 @@ public/governed docs match the source repo.
 
 10. DOCS PUBLICATION (how docs.spineworkspace.com + internal docs are produced)
    Governed PROJECTION of org_memory via the docs-publish flow
-   (propose → govern → promote → project → publish). integratewise-docs is an
+   (propose → govern → promote → project → publish). spineworkspace-docs is an
    OUTPUT repo — never hand-edited. Classification routes the surface:
    internal → CF Access gated; public → open. INITIAL LOAD ONLY runs on a separate
    bulk queue (not the live pipeline-process queue); steady-state uses the normal flow.
    See docs/tech/DOCS_PUBLICATION_PIPELINE.md.
 ```
 
-## Target files in integratewise-docs (audit list)
+## Target files in spineworkspace-docs (audit list)
 
 ```
 docs/internal/gtm/positioning-framework.md      (tool count, multi-AI via MCP wording)
@@ -91,12 +91,12 @@ docs/internal/product/spinevault-spec.md          (verify auth/bridge framing)
 □ Layer language uses S-series (surfaces) / U-series (stages); no L/H ambiguity.
 □ Approval described as U4 Decide, surfaced on S2 Awareness, never in S3 Twin chat.
 □ Docs publication described as governed projection (initial-load carve-out noted).
-□ Manifest entry added/updated in IntegrateWise_Document_Manifest.md.
+□ Manifest entry added/updated in SpineWorkspace_Document_Manifest.md.
 □ Promoted via Triage Bot (governance_state: approved) before publish.
 ```
 
 ---
 
 _Submit this package to Triage. On approval, apply the changes above to the
-governed docs and update the Document Manifest. Until then, integratewise-docs
+governed docs and update the Document Manifest. Until then, spineworkspace-docs
 remains untouched._

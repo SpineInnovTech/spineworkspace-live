@@ -1,4 +1,4 @@
-# IntegrateWise v4.2 - Complete Platform Status
+# SpineWorkspace v4.2 - Complete Platform Status
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -26,7 +26,7 @@
 - **Components**: 30+ reusable UI components
   - Core UI: Button, Input, Card, Badge, Separator, Progress, Tabs, etc.
   - Layout: AppShell, SidebarNav, WorkspaceShell
-  - Domain: CapabilityShell, IntegratewiseLogo, Footer
+  - Domain: CapabilityShell, SpineworkspaceLogo, Footer
 
 - **Styling**: Tailwind CSS v4 with design tokens
 - **Authentication**: Clerk integration (login, signup, middleware, protected routes)
@@ -68,7 +68,7 @@ Located in `packages/core/`:
 ### User Journey (Frontend)
 
 ```
-User visits https://integratewise.com
+User visits https://spineworkspace.com
   ↓
 Landing page (market copy)
   ↓
@@ -273,7 +273,7 @@ packages/core/
 - **Landing Page**: /landing
 - **Capabilities Dashboard**: /capabilities (auth required)
 - **Integration Manager**: /integrations (auth required)
-- **GitHub**: NirmalPrinceJ/integratewise-live (branch: v0/integratewi-a2d6d137)
+- **GitHub**: NirmalPrinceJ/spineworkspace-live (branch: v0/integratewi-a2d6d137)
 - **Vercel Project**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4
 
 ---

@@ -1,6 +1,6 @@
 /**
  * Health Gauge — Circular health score visualization
- * Cherry-picked from Project Task Organizer, adapted for IntegrateWise
+ * Cherry-picked from Project Task Organizer, adapted for SpineWorkspace
  */
 import { cn } from "@/components/ui/utils";
 

@@ -29,7 +29,7 @@ const steps = [
     icon: LayoutDashboard,
     title: "Work from one adaptive surface",
     description:
-      "IntegrateWise projects the right work for each user. Founders see the operating picture. Customer teams see accounts and commitments. Individual contributors see their priorities, approvals, and current work.",
+      "SpineWorkspace projects the right work for each user. Founders see the operating picture. Customer teams see accounts and commitments. Individual contributors see their priorities, approvals, and current work.",
   },
   {
     number: "04",
@@ -50,7 +50,7 @@ const steps = [
     icon: RefreshCw,
     title: "Return verified outcomes",
     description:
-      "Execution status, failures, evidence, and outcomes return to IntegrateWise. Triage processes the result, verification updates the work state, and the latest context becomes available to the Workbench and Twin.",
+      "Execution status, failures, evidence, and outcomes return to SpineWorkspace. Triage processes the result, verification updates the work state, and the latest context becomes available to the Workbench and Twin.",
   },
 ];
 

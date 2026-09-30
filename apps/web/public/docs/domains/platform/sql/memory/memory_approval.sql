@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Platform — Dynamic Memory Layer
+-- SpineWorkspace Platform — Dynamic Memory Layer
 -- Table: memory_approval
 -- Layer: L6 (Approval)
 -- Target: Cloudflare D1 (SQLite-compatible)

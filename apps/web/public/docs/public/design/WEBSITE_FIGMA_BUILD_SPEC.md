@@ -1,6 +1,6 @@
-# IntegrateWise Website — Complete Figma Build Spec
+# SpineWorkspace Website — Complete Figma Build Spec
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Frame-by-frame homepage design prompts + full sitemap for every page.
@@ -11,7 +11,7 @@
 
 ## DESIGN SYSTEM FOUNDATION
 
-This document follows the canonical IntegrateWise system language.
+This document follows the canonical SpineWorkspace system language.
 
 ### Surface boundary doctrine
 
@@ -66,7 +66,7 @@ This document follows the canonical IntegrateWise system language.
 1. Eyebrow: "THE END OF AI HALLUCINATIONS"
    - Inter/Bold/14px, #64748B, letter-spacing 0.15em, uppercase
 
-2. H1: "Every AI remembers. Only IntegrateWise remembers the **truth**."
+2. H1: "Every AI remembers. Only SpineWorkspace remembers the **truth**."
    - Inter/Black/64px, #FFFFFF
    - The word "truth" highlighted with Trust Green #10B981 underline or color
 
@@ -119,7 +119,7 @@ This document follows the canonical IntegrateWise system language.
 - Aesthetic: Gray tones (#374151 bg), red X icons (#EF4444), low trust feeling
 - Label below: "Auto-written memory. No approval. No evidence."
 
-**Right column — "IntegrateWise":**
+**Right column — "SpineWorkspace":**
 
 - Card with dark background, Trust Green accent border with subtle glow
 - Visual: Clean Entity 360 card for "Acme Corp" showing:
@@ -244,7 +244,7 @@ Card 3 — Personal Space
 
 ### Frame 5: Competitive Advantage — "The Proof"
 
-**Purpose:** Us vs. Them. Visual proof that the competition is a liability and IntegrateWise is the upgrade.
+**Purpose:** Us vs. Them. Visual proof that the competition is a liability and SpineWorkspace is the upgrade.
 
 **Layout:** Centered comparison table, max-width 1000px. Dark background.
 
@@ -255,7 +255,7 @@ Card 3 — Personal Space
 
 **Comparison table (4 rows, 3 columns):**
 
-| Feature            | Other AI (ChatGPT, Copilot)           | IntegrateWise                              |
+| Feature            | Other AI (ChatGPT, Copilot)           | SpineWorkspace                              |
 | ------------------ | ------------------------------------- | ------------------------------------------ |
 | Memory Creation    | Auto-writes (guesses and infers)      | Approval-Gated (nothing enters unchecked)  |
 | Hallucination Risk | High (mixes fiction with data)        | Zero (based on Spine Truth)                |
@@ -274,7 +274,7 @@ Card 3 — Personal Space
 - Elevated, Trust Green border with subtle glow
 - Soft green background tint (rgba(16,185,129,0.05))
 - Bright green checkmarks (#10B981)
-- Header: "IntegrateWise" in white, bold
+- Header: "SpineWorkspace" in white, bold
 
 **Below table — stat badges (horizontal row):**
 
@@ -328,7 +328,7 @@ Layout: Two-column (image left, text right) or single column centered.
 
 Column 1 — Brand:
 
-- Logo (IntegrateWise mark + wordmark)
+- Logo (SpineWorkspace mark + wordmark)
 - Tagline: "A Knowledge Workspace over the Spine, powered by AI."
 - Social icons: Twitter/X, LinkedIn, GitHub (circle buttons, ghost style)
 
@@ -359,7 +359,7 @@ Column 4 — Resources:
 
 **Bottom bar:**
 
-- Left: "© 2026 IntegrateWise. All rights reserved."
+- Left: "© 2026 SpineWorkspace. All rights reserved."
 - Right: Privacy | Terms | Cookies
 
 ---
@@ -649,4 +649,4 @@ Product app: Optimize for desktop-first (product is used on desktop).
 
 ---
 
-_This document + POSITIONING_FRAMEWORK.md + PRODUCT_CATALOG_20.md = everything needed to build the complete IntegrateWise website from scratch. No other context required._
+_This document + POSITIONING_FRAMEWORK.md + PRODUCT_CATALOG_20.md = everything needed to build the complete SpineWorkspace website from scratch. No other context required._

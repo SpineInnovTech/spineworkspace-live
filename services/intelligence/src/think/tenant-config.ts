@@ -7,7 +7,7 @@
  * packages/types/src/schema.ts — the SINGLE SOURCE OF TRUTH.
  * Do NOT maintain a separate entity type list here.
  */
-import { resolveTenantAdaptiveSchema, getTenantCanonicalEntityTypes } from "@integratewise/types";
+import { resolveTenantAdaptiveSchema, getTenantCanonicalEntityTypes } from "@spineworkspace/types";
 
 export type ThinkEnv = {
   FORTRESS_DATABASE_URL?: string;

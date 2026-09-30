@@ -1,5 +1,5 @@
 /**
- * @integratewise/context
+ * @spineworkspace/context
  * Canonical context contracts — Business Context and Continuity.
  * Spine Fabric holds context sequences (why/when/evolved), not raw tool dumps.
  * LLMs reason over ActiveContextBundle (Gateway-assembled, evidence-bound) — never direct DB.
@@ -18,4 +18,4 @@ export interface ContextFrame {
 }
 
 // Re-export canonical bundle for convenience
-export type { ActiveContextBundle } from "@integratewise/context-contracts";
+export type { ActiveContextBundle } from "@spineworkspace/context-contracts";

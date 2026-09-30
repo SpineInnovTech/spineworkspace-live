@@ -1,33 +1,33 @@
 #!/bin/bash
-# Wire IntegrateWise MCP into local AI tool configs (Kiro, Kimi, shell env).
+# Wire SpineWorkspace MCP into local AI tool configs (Kiro, Kimi, shell env).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE="$REPO/scripts/integratewise-mcp-bridge.mjs"
+BRIDGE="$REPO/scripts/spineworkspace-mcp-bridge.mjs"
 MCP_URL="https://mcp.spineworkspace.com"
-TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
+TENANT_ID="${SPINEWORKSPACE_TENANT_ID:-spineworkspace}"
 
-echo "🔗 IntegrateWise MCP — AI client setup"
+echo "🔗 SpineWorkspace MCP — AI client setup"
 echo ""
 
-# 1. OAuth token → ~/.integratewise-mcp.env
+# 1. OAuth token → ~/.spineworkspace-mcp.env
 "$REPO/scripts/mcp-get-token.sh" --write-env
 # shellcheck disable=SC1091
-source "${HOME}/.integratewise-mcp.env"
+source "${HOME}/.spineworkspace-mcp.env"
 echo ""
 
 # 2. Shell profile hook (idempotent)
 PROFILE="${HOME}/.zshrc"
-MARKER="# IntegrateWise MCP OAuth"
+MARKER="# SpineWorkspace MCP OAuth"
 if ! grep -q "$MARKER" "$PROFILE" 2>/dev/null; then
   cat >> "$PROFILE" <<'EOF'
 
-# IntegrateWise MCP OAuth
-[ -f ~/.integratewise-mcp.env ] && source ~/.integratewise-mcp.env
+# SpineWorkspace MCP OAuth
+[ -f ~/.spineworkspace-mcp.env ] && source ~/.spineworkspace-mcp.env
 EOF
   echo "✅ Added source hook to ~/.zshrc"
 else
-  echo "✅ ~/.zshrc already sources ~/.integratewise-mcp.env"
+  echo "✅ ~/.zshrc already sources ~/.spineworkspace-mcp.env"
 fi
 echo ""
 
@@ -41,7 +41,7 @@ path, bridge, mcp_url = sys.argv[1:4]
 with open(path) as f:
     cfg = json.load(f)
 servers = cfg.setdefault("mcpServers", {})
-servers["integratewise"] = {
+servers["spineworkspace"] = {
     "type": "http",
     "url": f"{mcp_url}/mcp",
     "autoApprove": [
@@ -50,15 +50,15 @@ servers["integratewise"] = {
         "book.get_episodes", "book.get_episode", "book.search_by_entity",
     ],
 }
-servers["integratewise-cloud"] = {
+servers["spineworkspace-cloud"] = {
     "command": "node",
     "args": [bridge],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_MCP_TOKEN": "${INTEGRATEWISE_MCP_TOKEN}",
-        "INTEGRATEWISE_TENANT_ID": "${INTEGRATEWISE_TENANT_ID}",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_MCP_TOKEN": "${SPINEWORKSPACE_MCP_TOKEN}",
+        "SPINEWORKSPACE_TENANT_ID": "${SPINEWORKSPACE_TENANT_ID}",
     },
-    "autoApprove": servers.get("integratewise-cloud", {}).get("autoApprove", [
+    "autoApprove": servers.get("spineworkspace-cloud", {}).get("autoApprove", [
         "kb.list_recent", "kb.get_artifact", "kb.search", "kb.topic_list",
         "memory.read_conversational", "memory.search_org",
     ]),
@@ -84,13 +84,13 @@ if os.path.exists(path):
     with open(path) as f:
         cfg = json.load(f)
 servers = cfg.setdefault("mcpServers", {})
-servers["integratewise"] = {
+servers["spineworkspace"] = {
     "command": "node",
     "args": [bridge],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_MCP_TOKEN": "${INTEGRATEWISE_MCP_TOKEN}",
-        "INTEGRATEWISE_TENANT_ID": "${INTEGRATEWISE_TENANT_ID}",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_MCP_TOKEN": "${SPINEWORKSPACE_MCP_TOKEN}",
+        "SPINEWORKSPACE_TENANT_ID": "${SPINEWORKSPACE_TENANT_ID}",
     },
 }
 with open(path, "w") as f:
@@ -116,23 +116,23 @@ if os.path.exists(path):
 # Support both Cursor (mcpServers) and VSCode-style (servers) shapes
 key = "mcpServers" if "mcpServers" in cfg or not cfg.get("servers") else "servers"
 servers = cfg.setdefault(key, {})
-servers["integratewise"] = {
+servers["spineworkspace"] = {
     "command": "node",
-    "args": [bridge] if key == "mcpServers" else ["scripts/integratewise-mcp-bridge.mjs"],
+    "args": [bridge] if key == "mcpServers" else ["scripts/spineworkspace-mcp-bridge.mjs"],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw",
     },
 }
 # Also keep a -full variant for governed writes when user explicitly enables
-servers["integratewise-full"] = {
+servers["spineworkspace-full"] = {
     "command": "node",
-    "args": [bridge] if key == "mcpServers" else ["scripts/integratewise-mcp-bridge.mjs"],
+    "args": [bridge] if key == "mcpServers" else ["scripts/spineworkspace-mcp-bridge.mjs"],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw",
     },
 }
 with open(path, "w") as f:
@@ -158,13 +158,13 @@ if os.path.exists(path):
         except Exception:
             cfg = {}
 mcp = cfg.setdefault("mcp", {})
-mcp["integratewise"] = {
+mcp["spineworkspace"] = {
     "command": "node",
     "args": [bridge],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw",
     },
     "enabled": True,
 }
@@ -189,14 +189,14 @@ try:
         cfg = json.load(f)
 except:
     pass
-cfg.setdefault("mcpServers", {})["integratewise"] = {
-    "name": "IntegrateWise (Codex)",
+cfg.setdefault("mcpServers", {})["spineworkspace"] = {
+    "name": "SpineWorkspace (Codex)",
     "command": "node",
     "args": [bridge],
     "env": {
-        "INTEGRATEWISE_MCP_URL": mcp_url,
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+        "SPINEWORKSPACE_MCP_URL": mcp_url,
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw",
         "NODE_ENV": "production"
     },
     "autoApprove": [
@@ -206,7 +206,7 @@ cfg.setdefault("mcpServers", {})["integratewise"] = {
         "signal.list", "proposal.list", "search.semantic"
     ],
     "disabled": False,
-    "description": "Bridge to IntegrateWise Continuity Bridge. Follow IW Agent Continuity Protocol (declare read, use handoffs, KANBAN, bridge only)."
+    "description": "Bridge to SpineWorkspace Continuity Bridge. Follow IW Agent Continuity Protocol (declare read, use handoffs, KANBAN, bridge only)."
 }
 with open(path, "w") as f:
     json.dump(cfg, f, indent=2)
@@ -223,7 +223,7 @@ echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Done. Restart your AI tools, then:"
 echo ""
-echo "  Cursor / VS Code  → project .cursor/mcp.json or .vscode/mcp.json server \"integratewise\""
+echo "  Cursor / VS Code  → project .cursor/mcp.json or .vscode/mcp.json server \"spineworkspace\""
 echo "                    → uses cursor-iw client + bridge (auto token)"
 echo ""
 echo "  OpenCode          → ~/.config/opencode/opencode.json  (and ~/.opencode)"
@@ -231,10 +231,10 @@ echo "                    → uses stdio bridge + cursor-iw"
 echo "  Codex.app         → ~/Library/Application Support/Codex/mcp.json"
 echo "                    → uses stdio bridge + cursor-iw (auto-written by setup)"
 echo ""
-echo "  Kiro              → server \"integratewise\" (HTTP OAuth)"
-echo "                    → or \"integratewise-cloud\" (stdio bridge)"
+echo "  Kiro              → server \"spineworkspace\" (HTTP OAuth)"
+echo "                    → or \"spineworkspace-cloud\" (stdio bridge)"
 echo ""
-echo "  Kimi              → server \"integratewise\" (stdio bridge)"
+echo "  Kimi              → server \"spineworkspace\" (stdio bridge)"
 echo ""
 echo "  Token refresh     → ./scripts/mcp-get-token.sh --write-env"
 echo "  (Note: bridge does not need the token env; it fetches via client_id)"

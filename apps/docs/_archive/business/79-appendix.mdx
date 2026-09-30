@@ -58,7 +58,7 @@ Every document carries Status/Owner/Last-verified · precedence: [18 Terminology
 | Source                                              | Owns                                                                                                 |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `docs/doctrine/00–04`                               | Product/platform/experience/distribution truth — the layer model, control grammar, boundary contract |
-| `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`    | Platform technical truth                                                                             |
+| `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`    | Platform technical truth                                                                             |
 | `docs/STRATEGIC_BUILD_PLAN.md`                      | Execution sequencing truth (180-day plan)                                                            |
 | `docs/product/FINANCIAL_MODEL.md`                   | Financial model (per-seat re-basing noted in [30 §6], [77 §1])                                       |
 | `docs/product/INVESTOR_WRITEUP.md` + `FUNDRAISE.md` | Investor fact archive (narrative evolved in [67]/[68])                                               |

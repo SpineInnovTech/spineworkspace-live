@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import {
   digestContextRequestBody,
   signContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 
 vi.mock("cloudflare:workers", () => ({
   DurableObject: class {

@@ -2,7 +2,7 @@
 name: xlsx
 description: Parse, generate, format, and manipulate Excel (.xlsx) files using SheetJS (xlsx package) in Node.js and TypeScript. Use when working with spreadsheets, workbook data, sheet_to_json, inlineStr parsing, or emitting Excel reports and artifacts.
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
 ---
 

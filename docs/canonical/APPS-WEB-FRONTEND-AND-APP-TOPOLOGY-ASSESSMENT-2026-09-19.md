@@ -5,7 +5,7 @@
 **Date:** 2026-09-19
 
 This document **measures** current state and recommends direction; it does not redefine
-canon. Where it disagrees with `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` or the frozen
+canon. Where it disagrees with `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` or the frozen
 contracts in `docs/canonical/`, the disagreement is a gap to close in code.
 
 ---
@@ -23,7 +23,7 @@ The most accurate status is **functional breadth with incomplete convergence**. 
 | Framework foundation | Strong | Next.js 16, React 19, TypeScript, Tailwind CSS v4, SWR, Clerk, Vercel AI SDK, Vitest, Testing Library, and Playwright are declared in the app. |
 | Route and surface coverage | Broad | The App Router contains workspace, personal, communications, sales, platform, administration, projects, clients, integrations, onboarding, customer-zero, and other product surfaces. |
 | Shared design language | Contract complete | SpineWorkspace Design Language v1 is frozen and defines one identity, semantic tokens, light/dark modes, density modes, and contextual Twin grammar. |
-| Shared component package | Substantial | `@integratewise/design-system` exports foundation tokens, core primitives, Spine components, Twin interaction grammar, platform components, and shell elements. |
+| Shared component package | Substantial | `@spineworkspace/design-system` exports foundation tokens, core primitives, Spine components, Twin interaction grammar, platform components, and shell elements. |
 | `apps/web` migration | Incomplete | The active roadmap explicitly leaves `apps/web` migration unchecked and requires retiring `spine-theme.css` plus removing layer terminology. |
 | Visual consistency | Mixed | Global CSS imports the shared design-system stylesheet, but the root layout still imports the legacy spine theme and source audit finds hard-coded colors and old design artifacts. |
 | Component consolidation | Incomplete | `apps/web` still maintains a large local `components/ui` library, while direct shared-package imports in app/component source are effectively absent except for the CSS import. |
@@ -45,7 +45,7 @@ The intended design direction is clear and mature. The frozen v1 contract specif
 
 The shared package is also structurally meaningful: it exposes primitives, status components, tables, command bars, entity context, evidence, timelines, work items, KPI components, Twin invocation/proposal/approval/verification grammar, and platform shell components.
 
-The implementation gap is adoption inside `apps/web`. The app imports the package's stylesheet globally, but app and component code still relies primarily on local UI primitives; the audit found only the CSS file directly referring to `@integratewise/design-system`, while approximately fifty local primitive files remain under `components/ui`.
+The implementation gap is adoption inside `apps/web`. The app imports the package's stylesheet globally, but app and component code still relies primarily on local UI primitives; the audit found only the CSS file directly referring to `@spineworkspace/design-system`, while approximately fifty local primitive files remain under `components/ui`.
 
 ## Design debt
 
@@ -74,7 +74,7 @@ Therefore, the current tests support architectural confidence in selected module
 ## Recommended sequence
 
 1. **Freeze the canonical shell and route model.** Choose `(workspace)` plus projection runtime as the sole product path, map every top-level donor route to it, and classify remaining routes as redirect, admin-only, development-only, or removable.
-2. **Complete package migration.** Replace local `components/ui` imports with `@integratewise/design-system` equivalents where available; add missing primitives to the shared package only when genuinely cross-surface.
+2. **Complete package migration.** Replace local `components/ui` imports with `@spineworkspace/design-system` equivalents where available; add missing primitives to the shared package only when genuinely cross-surface.
 3. **Remove the second brand system.** Eliminate `spine-theme.css`, legacy warm-copper variables, unapproved hex literals, and redundant app-local global styles after visual parity is established.
 4. **Correct Twin and layer semantics.** Replace persistent pane/column treatments with contextual invocation, proposal, approval, and receipt components; rename or remove `l1`/`l2` directories and visible terminology.
 5. **Separate live, demo, and mock modes.** Every simulated screen or endpoint should be explicit, environment-gated, and visually labeled; production paths should fail honestly rather than silently substituting mock data.
@@ -104,7 +104,7 @@ The frontend is beyond prototype stage in code volume and architectural ambition
 ## Main design debt
 
 - `spine-theme.css` remains active even though the roadmap explicitly requires retiring it.
-- The app duplicates many primitives already available from `@integratewise/design-system`.
+- The app duplicates many primitives already available from `@spineworkspace/design-system`.
 - Legacy `l1` structures and Twin-pane patterns conflict with the frozen "no UI layers" and "Twin is not a persistent panel" rules.
 - Multiple route and shell families coexist: `(workspace)`, `/workspace`, `/app`, plus top-level domain and platform routes.
 - Hard-coded colors remain in tenant components and legacy styles.
@@ -169,8 +169,8 @@ Recommended hosts:
 - `auth.spineworkspace.com` — sign-in, sign-up, recovery, SSO, invitation acceptance, activation, and redirect broker.
 - `{tenant}.spineworkspace.com` — the user's live Workbench, served by the canonical product frontend.
 - `platform.spineworkspace.com` — connector, MCP server, capability, governance, and tenant-control-plane operations.
-- `admin.spineworkspace.com` — internal IntegrateWise operator access only, if retained separately.
-- `spineworkspace.com` — company/platform narrative, developer ecosystem, and marketplace discovery; it should link into the same One Access intent flow rather than own user sessions. The roadmap already separates IntegrateWise as the company/platform builder from SpineWorkspace as the product.
+- `admin.spineworkspace.com` — internal SpineWorkspace operator access only, if retained separately.
+- `spineworkspace.com` — company/platform narrative, developer ecosystem, and marketplace discovery; it should link into the same One Access intent flow rather than own user sessions. The roadmap already separates SpineWorkspace as the company/platform builder from SpineWorkspace as the product.
 
 A direct tenant URL must never depend on a client-side `localStorage` tenant ID. The current One Access sign-in screen stores a mock token and tenant identifier locally before navigating to `/work`; this is suitable only for a prototype, not cross-subdomain identity or marketplace callbacks.
 
@@ -187,7 +187,7 @@ A direct tenant URL must never depend on a client-side `localStorage` tenant ID.
 | `mobile` | **Later mobile host client** | Keep as an optional host client; use browser/system auth plus secure token handling and the same session contract. |
 | `docs` | Documentation product | Keep if it supports public/private documentation; it should not own product authorization. |
 | `platform-console` | Candidate duplicate of Platform | Decide whether it is an internal operator console or merge it into `platform`; its name overlaps the canonical control-plane role. |
-| `one-access-console` | Candidate duplicate of One Access administration | Fold into `platform` or clearly retain it as `admin.spineworkspace.com`; it still depends on `@integratewise/one-access-ui`, which the roadmap says is deprecated. |
+| `one-access-console` | Candidate duplicate of One Access administration | Fold into `platform` or clearly retain it as `admin.spineworkspace.com`; it still depends on `@spineworkspace/one-access-ui`, which the roadmap says is deprecated. |
 | `workspace` | Placeholder / migration target only | Do not deploy as a parallel product: the roadmap calls it a non-product placeholder, while its page itself says product routes remain in `apps/web` pending parity. |
 | `auth` | Deprecated | Archive or remove from workspace execution; its README says it has been absorbed into One Access. |
 | `activation` | Deprecated | Archive or remove from workspace execution; its README says it has been absorbed into One Access. |
@@ -196,14 +196,14 @@ A direct tenant URL must never depend on a client-side `localStorage` tenant ID.
 
 ### Odd men out
 
-The clearest odd man out is `apps/portfolio`; it has no stated relationship to SpineWorkspace, IntegrateWise, identity, connectors, or the product topology.
+The clearest odd man out is `apps/portfolio`; it has no stated relationship to SpineWorkspace, SpineWorkspace, identity, connectors, or the product topology.
 
 The next class of oddity is **active-looking duplicate apps with unclear authority**:
 
 - `apps/workspace` presents itself as a customer-facing product but is explicitly a placeholder while `apps/web` remains the live Workbench.
 - `apps/auth`, `apps/activation`, and `apps/connector` remain workspace packages even though their READMEs declare them absorbed.
 - `apps/one-access-console` keeps a dependency on a UI package already marked deprecated in the active UI-consolidation roadmap.
-- `apps/platform` and `apps/platform-console` need an explicit split: **customer tenant control plane versus internal IntegrateWise operator plane**, or one should be merged/retired.
+- `apps/platform` and `apps/platform-console` need an explicit split: **customer tenant control plane versus internal SpineWorkspace operator plane**, or one should be merged/retired.
 
 These are more dangerous than merely untidy folders because they invite divergent auth flows, visual systems, deployment domains, and stale developer assumptions.
 
@@ -312,7 +312,7 @@ Avoid starting with a multi-tenant agent marketplace, a broad orchestration UI, 
 
 Start with one executable contract:
 
-> **"Continue the highest-leverage verified next slice of IntegrateWise."**
+> **"Continue the highest-leverage verified next slice of SpineWorkspace."**
 
 A correct response from the system should be one of only four outcomes:
 
@@ -343,7 +343,7 @@ If something enters this loop, it becomes trackable, resumable, delegable, and f
 Create these before another major feature:
 
 ```text
-.integratewise/
+.spineworkspace/
   active-work.md
   decisions.md
   evidence/
@@ -399,4 +399,4 @@ Build **one internal `/today` or Founder Command Center view** before expanding 
 - "Proof received today"
 - "Quick capture: turn this thought into a governed work item"
 
-The core principle: speed does **not** come from having the most agents. It comes from making agents **stateful, tool-capable, constrained, and evidence-driven**. Once this reliably moves the founder from intent to verified shipped change, it becomes both a private force multiplier and the most authentic Customer Zero foundation for IntegrateWise.
+The core principle: speed does **not** come from having the most agents. It comes from making agents **stateful, tool-capable, constrained, and evidence-driven**. Once this reliably moves the founder from intent to verified shipped change, it becomes both a private force multiplier and the most authentic Customer Zero foundation for SpineWorkspace.

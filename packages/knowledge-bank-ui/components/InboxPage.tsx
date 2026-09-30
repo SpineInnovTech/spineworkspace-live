@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-} from "@integratewise/design-system";
+} from "@spineworkspace/design-system";
 import { getSessions } from "../services/api";
 import type { Session } from "../types";
 import { ProviderIcon } from "./icons/ProviderIcons";

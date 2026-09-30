@@ -1,5 +1,5 @@
 /**
- * @integratewise/workbenches
+ * @spineworkspace/workbenches
  * Canonical domain workbenches export surface.
  * Map of domain subdomains (*.spineworkspace.com) to Workbench projection keys.
  */

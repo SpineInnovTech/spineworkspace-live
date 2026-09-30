@@ -7,7 +7,7 @@
  *   npx tsx scripts/register-oauth-client.ts
  *
  * Or deploy the migration first then use wrangler d1 execute:
- *   wrangler d1 execute integratewise-spine-cache --file ./migrations/0001_oauth_tables.sql
+ *   wrangler d1 execute spineworkspace-spine-cache --file ./migrations/0001_oauth_tables.sql
  *
  * Then register clients via SQL or this script (local dev via Miniflare D1).
  */
@@ -23,7 +23,7 @@ const CLIENTS = [
     client_name: "Claude Desktop (Customer Zero)",
     redirect_uris: ["http://localhost:3000/oauth/callback", "http://127.0.0.1/oauth/callback"],
     allowed_scopes: ["mcp:tools", "mcp:resources", "memory:read", "memory:write", "tenant:read"],
-    tenant_id: "integratewise",
+    tenant_id: "spineworkspace",
     grant_types: ["authorization_code", "client_credentials", "refresh_token"],
   },
   {
@@ -32,7 +32,7 @@ const CLIENTS = [
     client_name: "Cursor IDE",
     redirect_uris: ["http://localhost:3000/oauth/callback", "vscode://"],
     allowed_scopes: ["mcp:tools", "mcp:resources", "memory:read", "tenant:read"],
-    tenant_id: "integratewise",
+    tenant_id: "spineworkspace",
     grant_types: ["authorization_code", "client_credentials", "refresh_token"],
   },
   {
@@ -48,7 +48,7 @@ const CLIENTS = [
       "tenant:read",
       "tenant:write",
     ],
-    tenant_id: "integratewise",
+    tenant_id: "spineworkspace",
     grant_types: ["authorization_code", "client_credentials", "refresh_token"],
   },
 ];
@@ -57,7 +57,7 @@ const CLIENTS = [
 
 async function main() {
   console.log("-- OAuth Client Registration SQL");
-  console.log('-- Run via: wrangler d1 execute integratewise-spine-cache --command "<SQL>"');
+  console.log('-- Run via: wrangler d1 execute spineworkspace-spine-cache --command "<SQL>"');
   console.log("-- IMPORTANT: Store the client_secret values securely before deploying.\n");
 
   for (const client of CLIENTS) {

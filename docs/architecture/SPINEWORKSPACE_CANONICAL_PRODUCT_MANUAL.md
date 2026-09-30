@@ -4,7 +4,7 @@
 >
 > **This document is no longer the source of truth.** It is retained as lineage.
 >
-> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md),
+> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md),
 > which is the only document permitted to redefine architecture.
 >
 > Superseded in these areas:
@@ -26,7 +26,7 @@
 
 ## The Final Doctrine
 
-> **IntegrateWise provides the infrastructure substrate. SpineWorkspace provides the business operating environment. Business Context is the foundation. Spine provides the shared contextual business memory and operational continuity that connect organizational reality across systems, people and time. Each user receives an authorized projection of that organizational context through the Human Workbench, while their Twin operates in a scoped operational environment to help understand, allocate, coordinate and execute work. The Coworker gathers contextual information from the user's active work. The Communication Bridge enables governed exchange between Spine, humans, Twins, agents, workflows and connected systems through the appropriate runtime and communication mechanisms. Actions execute against the systems that remain authoritative, results are re-ingested and reconciled, loop state is updated, and validated outcomes become organizational memory and knowledge for the next work.**
+> **SpineWorkspace provides the infrastructure substrate. SpineWorkspace provides the business operating environment. Business Context is the foundation. Spine provides the shared contextual business memory and operational continuity that connect organizational reality across systems, people and time. Each user receives an authorized projection of that organizational context through the Human Workbench, while their Twin operates in a scoped operational environment to help understand, allocate, coordinate and execute work. The Coworker gathers contextual information from the user's active work. The Communication Bridge enables governed exchange between Spine, humans, Twins, agents, workflows and connected systems through the appropriate runtime and communication mechanisms. Actions execute against the systems that remain authoritative, results are re-ingested and reconciled, loop state is updated, and validated outcomes become organizational memory and knowledge for the next work.**
 
 ---
 
@@ -187,7 +187,7 @@ RECONCILIATION
 
 ## Company vs Product
 
-### IntegrateWise — Company + Platform Infrastructure
+### SpineWorkspace — Company + Platform Infrastructure
 
 ```text
 Identity
@@ -542,7 +542,7 @@ MEMORY
 
 ### One-line company
 
-> **IntegrateWise builds the governed infrastructure that lets humans, AI, workflows, and connected systems work together around shared business context.**
+> **SpineWorkspace builds the governed infrastructure that lets humans, AI, workflows, and connected systems work together around shared business context.**
 
 ### One-line product
 

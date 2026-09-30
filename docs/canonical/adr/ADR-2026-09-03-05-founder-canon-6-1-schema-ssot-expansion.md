@@ -10,7 +10,7 @@ into this tree:
 
 | Document                                                                                                  | Class                                             | Role                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md`](../00-SPINEWORKSPACE-INTEGRATEWISE-CANON-6.1.md)         | Canonical downstream expansion (v6.1.0)           | Logical Business Context Spine contract: universal record envelope (§3), canonical entity model (§4), KPI contract (§6), human/AI interaction metadata (§7), Work (§8), Signal (§9), connector → Spine mapping (§11), source precedence (§13), four flows (§14), canonical write rule (§15), capability (§16), governance (§17), execution/closure (§18), ContinuityRun (§19), completeness invariant (§21) |
+| [`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1.md`](../00-SPINEWORKSPACE-SPINEWORKSPACE-CANON-6.1.md)         | Canonical downstream expansion (v6.1.0)           | Logical Business Context Spine contract: universal record envelope (§3), canonical entity model (§4), KPI contract (§6), human/AI interaction metadata (§7), Work (§8), Signal (§9), connector → Spine mapping (§11), source precedence (§13), four flows (§14), canonical write rule (§15), capability (§16), governance (§17), execution/closure (§18), ContinuityRun (§19), completeness invariant (§21) |
 | [`02-BUSINESS-CONTEXT-SPINE-6.1.md`](../02-BUSINESS-CONTEXT-SPINE-6.1.md)                                 | Canonical downstream schema specification         | Fills the Appendix B `02-` slot: SSOT rule, canonical object inventory, domain coverage, connector-to-object mapping, KPI → Signal → Work chain, completeness test                                                                                                                                                                                                                                          |
 | [`06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md`](../06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md) | Canonical downstream implementation specification | Universal connector mapping spec: 12-stage semantic install, mapping precedence, conflict states, capability/KPI/signal activation, revocation lifecycle, connector independence                                                                                                                                                                                                                            |
 
@@ -19,11 +19,11 @@ order — but only within the scope it claims for itself. By its own authority s
 **expands the logical Business Context Spine contract without changing** the Founder Canon's
 product hierarchy, memory boundaries, authority model, execution model or four-flow architecture.
 Where the suite and the Founder Canon disagree on those boundaries, the Founder Canon and
-[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) govern.
+[`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) govern.
 
 ## What this changes
 
-- The constitutional statement in `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` is **not** rewritten;
+- The constitutional statement in `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` is **not** rewritten;
   it remains the in-tree statement of the Founder Canon. The 6.1 suite extends it below the
   constitutional layer.
 - `02-BUSINESS-CONTEXT-SPINE-6.1.md` occupies the Appendix B `02-` slot as a versioned delivery.

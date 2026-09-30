@@ -1,11 +1,11 @@
 #!/bin/bash
-# Load IntegrateWise secrets from macOS Keychain into current shell
+# Load SpineWorkspace secrets from macOS Keychain into current shell
 # Usage: source scripts/load-keychain.sh
 
-SERVICE="IntegrateWise"
+SERVICE="SpineWorkspace"
 
 get_keychain() {
-  security find-generic-password -s "$SERVICE-$1" -a "integratewise" -w 2>/dev/null
+  security find-generic-password -s "$SERVICE-$1" -a "spineworkspace" -w 2>/dev/null
 }
 
 export CLOUDFLARE_ACCOUNT_ID=$(get_keychain CLOUDFLARE_ACCOUNT_ID)

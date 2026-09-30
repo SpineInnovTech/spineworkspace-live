@@ -95,7 +95,7 @@ async function run() {
 
   if (!command || command === "help") {
     console.log(`
-🔒 IntegrateWise Secrets Manager (with Infisical Vault Integration)
+🔒 SpineWorkspace Secrets Manager (with Infisical Vault Integration)
 
 Usage:
   npx tsx scripts/manage-secrets.ts set <key> <value>    Set a secret locally (and syncs to Infisical if configured)
@@ -244,7 +244,7 @@ Usage:
 
       const sortedKeys = Array.from(allKeys).sort();
 
-      console.log("\n🔑 IntegrateWise Secrets Status:\n");
+      console.log("\n🔑 SpineWorkspace Secrets Status:\n");
       console.log(`Local Store: .iw/secrets.json (${localKeys.length} keys)`);
       if (isInfisicalConfigured()) {
         console.log(

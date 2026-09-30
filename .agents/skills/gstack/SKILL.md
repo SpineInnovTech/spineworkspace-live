@@ -87,7 +87,7 @@ GStack transforms AI assistants from generic autocompletes into a virtual high-c
 
 ---
 
-## GStack Execution Rules for IntegrateWise
+## GStack Execution Rules for SpineWorkspace
 
 1. **Architecture First**: Never write code without passing through Plan (CEO/Eng review).
 2. **Spine Fortress Invariant**: The Fortress Spine is single source of truth; external tools mutate ONLY through minted human approval tokens.

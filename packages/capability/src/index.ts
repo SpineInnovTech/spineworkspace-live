@@ -1,5 +1,5 @@
 /**
- * @integratewise/capability
+ * @spineworkspace/capability
  *
  * Canonical Capability Fabric: the single runtime contract for
  *

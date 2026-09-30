@@ -1,6 +1,6 @@
 # AI Integration Guide
 
-Complete documentation for AI models, agents, and insights throughout the Integratewise application.
+Complete documentation for AI models, agents, and insights throughout the Spineworkspace application.
 
 ## Overview
 

@@ -8,7 +8,7 @@ metadata:
   originSessionId: sess_2e2e4d48-95da-47e3-9a38-921fd276dbb3
 ---
 
-**Source**: ChatGPT design conversation (2026-08-24) — canonical reference for integratewise-live implementation.
+**Source**: ChatGPT design conversation (2026-08-24) — canonical reference for spineworkspace-live implementation.
 
 ## Core Architecture
 
@@ -68,9 +68,9 @@ The custom spans in `iw-agent-runtime` map directly:
 - Identity attrs: `gen_ai.agent.name=id=twin`, `gen_ai.conversation.id=session`
 - Payload recording: messages + tool args/results
 
-## Documentation Wiki (Integratewise-docs-wiki)
+## Documentation Wiki (Spineworkspace-docs-wiki)
 
-**Location**: `/Users/nirmal/Github/Integratewise-docs-wiki.zip` → extracted at `/tmp/iw-docs-wiki/Integratewise-docs-wiki/`
+**Location**: `/Users/nirmal/Github/Spineworkspace-docs-wiki.zip` → extracted at `/tmp/iw-docs-wiki/Spineworkspace-docs-wiki/`
 
 **Three-View Abstraction Model** (from wiki README):
 
@@ -109,6 +109,6 @@ The custom spans in `iw-agent-runtime` map directly:
 
 **apps/web pins `ai@5.0.115` + `@ai-sdk/*@^4.x`** — below Cloudflare-supported `ai@^6.0.0 || ^7.0.0` range. `wrapAISDK` requires v6/v7. **Do not upgrade silently** — ask before any web-app AI SDK migration.
 
-**Why**: This is the canonical architecture doc that the integratewise-live repo implements. All agent/runtime code should conform to these invariants.
+**Why**: This is the canonical architecture doc that the spineworkspace-live repo implements. All agent/runtime code should conform to these invariants.
 
 **How to apply**: Reference when designing new agents, modifying Twin behavior, or adding tracing spans. Verify new code doesn't violate Twin-centric orchestration or the three-loop model.

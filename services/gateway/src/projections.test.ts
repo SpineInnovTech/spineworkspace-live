@@ -341,7 +341,7 @@ describe("trusted projection authority boundary", () => {
   describe("oneAccess resolution boundary", () => {
     const projection = {
       providerConfigKey: "github",
-      connectionReference: "managed:github:integratewise",
+      connectionReference: "managed:github:spineworkspace",
       status: "active",
       host: "devin",
       scopes: ["repo:read"],

@@ -28,7 +28,7 @@
 | **Database**   | Dedicated Neon database or schema                     | Separate `DATABASE_URL` binding                                |
 | **Workers**    | Dedicated or tagged Cloudflare Workers                | `IW_CUSTOMER_ZERO=true` env                                    |
 | **Connectors** | Real production connectors, real providers            | Full credential set in Secret Store                            |
-| **Auth**       | Clerk production, `@integratewise.ai` domain          | Clerk org `iw-customer-zero`                                   |
+| **Auth**       | Clerk production, `@spineworkspace.ai` domain          | Clerk org `iw-customer-zero`                                   |
 | **Secrets**    | `CUSTOMER_ZERO_*` namespace in Secret Store           | Cloudflare Workers secrets                                     |
 | **Routines**   | Full diagnostic routes, internal tools, seed controls | Tenant ID gate                                                 |
 | **Isolation**  | Tenant-level (dedicated DB, dedicated Workers)        | Gateway tenant resolution                                      |
@@ -119,7 +119,7 @@ const discovery = await fetch(`${NEXT_PUBLIC_IW_API_URL}/api/v1/workspace/discov
 
 | Check                         | Command                                                     | Expected                             |
 | ----------------------------- | ----------------------------------------------------------- | ------------------------------------ |
-| Dev Internal: local DB        | `DATABASE_URL=... pnpm --filter @integratewise/spine dev`   | Connects to local DB                 |
+| Dev Internal: local DB        | `DATABASE_URL=... pnpm --filter @spineworkspace/spine dev`   | Connects to local DB                 |
 | Customer Zero: dedicated DB   | Query Neon: `SELECT current_database()`                     | Returns Customer Zero DB name        |
 | External: RLS enforced        | Query Neon as external tenant                               | Returns only rows matching tenant_id |
 | Gateway: tenant isolation     | `curl -H "x-tenant-id: iw-customer-zero" ...`               | Returns Customer Zero data           |

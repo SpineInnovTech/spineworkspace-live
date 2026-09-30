@@ -36,8 +36,8 @@ Home → My Work → Communications → Personal → Work → Platform → Admin
 
 ## Proof
 
-- `pnpm --filter @integratewise/web typecheck` — clean (0 errors)
-- `pnpm --filter @integratewise/workbench-config typecheck` — clean
+- `pnpm --filter @spineworkspace/web typecheck` — clean (0 errors)
+- `pnpm --filter @spineworkspace/workbench-config typecheck` — clean
 - `vitest run src/navigation.test.ts` (workbench-config) — 10/10 pass
 - `vitest run projection-profile-resolver.test.ts` (projection-engine) — 21/21
 - `vitest run department-provider.test.tsx domain-view-shell.test.tsx

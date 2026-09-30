@@ -169,47 +169,47 @@ export interface TenantMCPConfig {
 export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
   // Development tenant (us)
   development: {
-    tenant_id: "integratewise-dev",
+    tenant_id: "spineworkspace-dev",
     project_id: "iw-dev",
 
     cloudflare: {
       D1: {
-        CACHE_DB: "integratewise-cache-dev",
-        CANONICAL_SPINE_DB: "integratewise-spine-dev",
-        CONNECTOR_CATALOG_DB: "integratewise-connector-catalog-dev",
-        MARKETPLACE_INSTALLATIONS_DB: "integratewise-marketplace-dev",
-        AGENT_MEMORY_DB: "integratewise-agent-memory-dev",
+        CACHE_DB: "spineworkspace-cache-dev",
+        CANONICAL_SPINE_DB: "spineworkspace-spine-dev",
+        CONNECTOR_CATALOG_DB: "spineworkspace-connector-catalog-dev",
+        MARKETPLACE_INSTALLATIONS_DB: "spineworkspace-marketplace-dev",
+        AGENT_MEMORY_DB: "spineworkspace-agent-memory-dev",
       },
       KV: {
-        CACHE: "integratewise-cache-dev",
-        SIGNAL_CACHE: "integratewise-signal-cache-dev",
-        METRICS: "integratewise-metrics-dev",
-        AGENT_CTX: "integratewise-agent-ctx-dev",
+        CACHE: "spineworkspace-cache-dev",
+        SIGNAL_CACHE: "spineworkspace-signal-cache-dev",
+        METRICS: "spineworkspace-metrics-dev",
+        AGENT_CTX: "spineworkspace-agent-ctx-dev",
       },
       R2: {
-        SPINE_STORAGE: "integratewise-spine-storage-dev",
-        KNOWLEDGE_STORAGE: "integratewise-knowledge-dev",
-        ASSETS_STORAGE: "integratewise-assets-dev",
+        SPINE_STORAGE: "spineworkspace-spine-storage-dev",
+        KNOWLEDGE_STORAGE: "spineworkspace-knowledge-dev",
+        ASSETS_STORAGE: "spineworkspace-assets-dev",
       },
       QUEUES: {
-        PIPELINE_QUEUE: "integratewise-pipeline-dev",
-        KNOWLEDGE_QUEUE: "integratewise-knowledge-dev",
-        ACCELERATOR_QUEUE: "integratewise-accelerator-dev",
-        INTELLIGENCE_QUEUE: "integratewise-intelligence-dev",
-        DLQ_QUEUE: "integratewise-dlq-dev",
-        SIGNAL_QUEUE: "integratewise-signal-dev",
-        MEMORY_PROMOTE: "integratewise-memory-promote-dev",
+        PIPELINE_QUEUE: "spineworkspace-pipeline-dev",
+        KNOWLEDGE_QUEUE: "spineworkspace-knowledge-dev",
+        ACCELERATOR_QUEUE: "spineworkspace-accelerator-dev",
+        INTELLIGENCE_QUEUE: "spineworkspace-intelligence-dev",
+        DLQ_QUEUE: "spineworkspace-dlq-dev",
+        SIGNAL_QUEUE: "spineworkspace-signal-dev",
+        MEMORY_PROMOTE: "spineworkspace-memory-promote-dev",
       },
       DO: {
-        AGENT_RUNTIME: "integratewise-agent-runtime-dev",
-        TWILIGHT_CACHE: "integratewise-twilight-cache-dev",
+        AGENT_RUNTIME: "spineworkspace-agent-runtime-dev",
+        TWILIGHT_CACHE: "spineworkspace-twilight-cache-dev",
       },
       WORKERS: {
-        GATEWAY: "integratewise-gateway-dev",
-        SPINE: "integratewise-spine-dev",
-        PIPELINE: "integratewise-pipeline-dev",
-        MCP_CONNECTOR: "integratewise-mcp-connector-dev",
-        MARKETPLACE_INSTALLATION: "integratewise-marketplace-dev",
+        GATEWAY: "spineworkspace-gateway-dev",
+        SPINE: "spineworkspace-spine-dev",
+        PIPELINE: "spineworkspace-pipeline-dev",
+        MCP_CONNECTOR: "spineworkspace-mcp-connector-dev",
+        MARKETPLACE_INSTALLATION: "spineworkspace-marketplace-dev",
       },
     },
 
@@ -221,8 +221,8 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
     },
 
     agent_memory: {
-      AGENT_MEMORY_DB: "integratewise-agent-memory-dev",
-      AGENT_CTX_KV: "integratewise-agent-ctx-dev",
+      AGENT_MEMORY_DB: "spineworkspace-agent-memory-dev",
+      AGENT_CTX_KV: "spineworkspace-agent-ctx-dev",
       SCOPES: ["user", "team", "organization"],
       DEFAULT_TTL_SECONDS: 300,
       MAX_TTL_SECONDS: 3600,
@@ -237,8 +237,8 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
 
     spine: {
       CANONICAL_DB: "${NEON_DATABASE_URL_DEV}",
-      CACHE_DB: "integratewise-cache-dev",
-      STORAGE: "integratewise-spine-storage-dev",
+      CACHE_DB: "spineworkspace-cache-dev",
+      STORAGE: "spineworkspace-spine-storage-dev",
       ENCRYPTION_KEY: "${SPINE_ENCRYPTION_KEY_DEV}",
     },
 
@@ -259,42 +259,42 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
 
     cloudflare: {
       D1: {
-        CACHE_DB: "integratewise-cache-cz",
-        CANONICAL_SPINE_DB: "integratewise-spine-cz",
-        CONNECTOR_CATALOG_DB: "integratewise-connector-catalog-cz",
-        MARKETPLACE_INSTALLATIONS_DB: "integratewise-marketplace-cz",
-        AGENT_MEMORY_DB: "integratewise-agent-memory-cz",
+        CACHE_DB: "spineworkspace-cache-cz",
+        CANONICAL_SPINE_DB: "spineworkspace-spine-cz",
+        CONNECTOR_CATALOG_DB: "spineworkspace-connector-catalog-cz",
+        MARKETPLACE_INSTALLATIONS_DB: "spineworkspace-marketplace-cz",
+        AGENT_MEMORY_DB: "spineworkspace-agent-memory-cz",
       },
       KV: {
-        CACHE: "integratewise-cache-cz",
-        SIGNAL_CACHE: "integratewise-signal-cache-cz",
-        METRICS: "integratewise-metrics-cz",
-        AGENT_CTX: "integratewise-agent-ctx-cz",
+        CACHE: "spineworkspace-cache-cz",
+        SIGNAL_CACHE: "spineworkspace-signal-cache-cz",
+        METRICS: "spineworkspace-metrics-cz",
+        AGENT_CTX: "spineworkspace-agent-ctx-cz",
       },
       R2: {
-        SPINE_STORAGE: "integratewise-spine-storage-cz",
-        KNOWLEDGE_STORAGE: "integratewise-knowledge-cz",
-        ASSETS_STORAGE: "integratewise-assets-cz",
+        SPINE_STORAGE: "spineworkspace-spine-storage-cz",
+        KNOWLEDGE_STORAGE: "spineworkspace-knowledge-cz",
+        ASSETS_STORAGE: "spineworkspace-assets-cz",
       },
       QUEUES: {
-        PIPELINE_QUEUE: "integratewise-pipeline-cz",
-        KNOWLEDGE_QUEUE: "integratewise-knowledge-cz",
-        ACCELERATOR_QUEUE: "integratewise-accelerator-cz",
-        INTELLIGENCE_QUEUE: "integratewise-intelligence-cz",
-        DLQ_QUEUE: "integratewise-dlq-cz",
-        SIGNAL_QUEUE: "integratewise-signal-cz",
-        MEMORY_PROMOTE: "integratewise-memory-promote-cz",
+        PIPELINE_QUEUE: "spineworkspace-pipeline-cz",
+        KNOWLEDGE_QUEUE: "spineworkspace-knowledge-cz",
+        ACCELERATOR_QUEUE: "spineworkspace-accelerator-cz",
+        INTELLIGENCE_QUEUE: "spineworkspace-intelligence-cz",
+        DLQ_QUEUE: "spineworkspace-dlq-cz",
+        SIGNAL_QUEUE: "spineworkspace-signal-cz",
+        MEMORY_PROMOTE: "spineworkspace-memory-promote-cz",
       },
       DO: {
-        AGENT_RUNTIME: "integratewise-agent-runtime-cz",
-        TWILIGHT_CACHE: "integratewise-twilight-cache-cz",
+        AGENT_RUNTIME: "spineworkspace-agent-runtime-cz",
+        TWILIGHT_CACHE: "spineworkspace-twilight-cache-cz",
       },
       WORKERS: {
-        GATEWAY: "integratewise-gateway-cz",
-        SPINE: "integratewise-spine-cz",
-        PIPELINE: "integratewise-pipeline-cz",
-        MCP_CONNECTOR: "integratewise-mcp-connector-cz",
-        MARKETPLACE_INSTALLATION: "integratewise-marketplace-cz",
+        GATEWAY: "spineworkspace-gateway-cz",
+        SPINE: "spineworkspace-spine-cz",
+        PIPELINE: "spineworkspace-pipeline-cz",
+        MCP_CONNECTOR: "spineworkspace-mcp-connector-cz",
+        MARKETPLACE_INSTALLATION: "spineworkspace-marketplace-cz",
       },
     },
 
@@ -306,8 +306,8 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
     },
 
     agent_memory: {
-      AGENT_MEMORY_DB: "integratewise-agent-memory-cz",
-      AGENT_CTX_KV: "integratewise-agent-ctx-cz",
+      AGENT_MEMORY_DB: "spineworkspace-agent-memory-cz",
+      AGENT_CTX_KV: "spineworkspace-agent-ctx-cz",
       SCOPES: ["user", "team", "organization", "tenant"],
       DEFAULT_TTL_SECONDS: 600,
       MAX_TTL_SECONDS: 86400,
@@ -322,8 +322,8 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
 
     spine: {
       CANONICAL_DB: "${NEON_DATABASE_URL_CZ}",
-      CACHE_DB: "integratewise-cache-cz",
-      STORAGE: "integratewise-spine-storage-cz",
+      CACHE_DB: "spineworkspace-cache-cz",
+      STORAGE: "spineworkspace-spine-storage-cz",
       ENCRYPTION_KEY: "${SPINE_ENCRYPTION_KEY_CZ}",
     },
 

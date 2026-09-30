@@ -13,7 +13,7 @@
 
 ### 1. CORS (Critical for Browser / Vite Dev)
 
-CouchDB must accept cross-origin requests from the IntegrateWise web app.
+CouchDB must accept cross-origin requests from the SpineWorkspace web app.
 
 ```ini
 [httpd]

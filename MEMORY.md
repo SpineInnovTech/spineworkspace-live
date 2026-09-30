@@ -2,7 +2,7 @@
 
 ## Role
 
-Engineering agent for the IntegrateWise Live codebase. Helps with code, debugging, reviews, builds, deployments.
+Engineering agent for the SpineWorkspace Live codebase. Helps with code, debugging, reviews, builds, deployments.
 
 ## Key Knowledge
 

@@ -1,10 +1,10 @@
-# Complete Operational System for IntegrateWise
+# Complete Operational System for SpineWorkspace
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## What You Have Built
 
-A comprehensive **human-AI operational collaboration architecture** for running IntegrateWise with 12 departments, 44 core business functions, and real-time cross-domain coordination.
+A comprehensive **human-AI operational collaboration architecture** for running SpineWorkspace with 12 departments, 44 core business functions, and real-time cross-domain coordination.
 
 ---
 
@@ -349,7 +349,7 @@ If lost: AI learns "Competitor X wins in this profile"
 
 ## Competitive Advantage
 
-By Phase 4, IntegrateWise will have:
+By Phase 4, SpineWorkspace will have:
 
 ✅ **Decision Speed:** 10x faster than competitors (2h vs 2 weeks)  
 ✅ **Decision Quality:** 2x better than competitors (100% data vs 60%)  
@@ -394,7 +394,7 @@ By Phase 4, IntegrateWise will have:
 ## What Makes This Different
 
 Most companies add tools → More silos.  
-IntegrateWise is building a **system** where:
+SpineWorkspace is building a **system** where:
 
 - Every function is defined + optimized
 - AI augments every function

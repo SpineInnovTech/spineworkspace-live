@@ -287,8 +287,8 @@ async function buildDashboard(workspaceId: string) {
 ### For Frontend Developers
 
 ```typescript
-import { getGateway } from "@integratewise/lib";
-import type { WorkspaceDashboard } from "@integratewise/lib";
+import { getGateway } from "@spineworkspace/lib";
+import type { WorkspaceDashboard } from "@spineworkspace/lib";
 
 const gateway = getGateway();
 const dashboard = await gateway.workspace.dashboard();

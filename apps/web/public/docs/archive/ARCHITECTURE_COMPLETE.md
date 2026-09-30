@@ -1,4 +1,4 @@
-# IntegrateWise Complete Architecture - Tasks 1-3 Built & Documented
+# SpineWorkspace Complete Architecture - Tasks 1-3 Built & Documented
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -94,7 +94,7 @@
 └─────────────────────────────────────────────────────────────────────────────┘
 
 6. ChatGPT Enterprise
-   ├─ Settings → Connectors → IntegrateWise Spine
+   ├─ Settings → Connectors → SpineWorkspace Spine
    ├─ OAuth → get MCP token (same token format)
    └─ Ask question: "What accounts are at risk?"
 
@@ -494,7 +494,7 @@ ChatGPT calls: spine.query(entity_type="account", filters={status: "active"})
 - `CHATGPT_CONNECTOR_GUIDE.md` — 342 lines, task 2
 - `SPINE_HYDRATION_IMPLEMENTATION.md` — 431 lines, task 3
 - `IMPLEMENTATION_COMPLETE_TASKS_1_3.md` — 503 lines, this summary
-- `v0_memories/user/integratewise-pipeline-implementation.md` — 236 lines, quick ref
+- `v0_memories/user/spineworkspace-pipeline-implementation.md` — 236 lines, quick ref
 
 ### Task 1: Onboarding (9 files)
 

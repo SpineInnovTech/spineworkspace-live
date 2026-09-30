@@ -22,7 +22,7 @@ This ADR is that implementation/deployment ADR for the current deployment shape.
 
 ### 1. The Spine is a logical contract, not a database
 
-No single store is "the Spine." The Business Context Spine is the canonical **logical** authority for organizational truth, continuity, provenance, and reconciliation state. Its contract is defined in `packages/spine-schema` and `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`. Any code path that reads or writes business-context records must satisfy the logical contract — tenancy, provenance, source authority, lifecycle, evidence linkage, reconciliation state — regardless of which engine hosts the rows.
+No single store is "the Spine." The Business Context Spine is the canonical **logical** authority for organizational truth, continuity, provenance, and reconciliation state. Its contract is defined in `packages/spine-schema` and `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`. Any code path that reads or writes business-context records must satisfy the logical contract — tenancy, provenance, source authority, lifecycle, evidence linkage, reconciliation state — regardless of which engine hosts the rows.
 
 ### 2. Current record-to-store map (evidence-based, 2026-09-15)
 
@@ -63,7 +63,7 @@ Physical substrate may change via a new ADR, but these product semantics may not
    - Discovery does not decide what matters. Business Context and KPIs decide what information is needed; discovery determines which permitted sources can supply it.
    - No source coverage, KPI score, signal, AI inference, or provider acknowledgement becomes trusted business truth without the required evidence, authorization, governance, and verification.
 
-   Coverage (a permitted source exists) is reported separately from quality (the data is current and usable) — a domain technically covered but stale is stale, never silently current. Declarative KPI requirements (`@integratewise/spine-schema` `kpi-requirements.ts`) name required domains, inputs, freshness policy, and signal policy per KPI; evaluation on unmet coverage reports `unmet` and low confidence rather than fabricating a score.
+   Coverage (a permitted source exists) is reported separately from quality (the data is current and usable) — a domain technically covered but stale is stale, never silently current. Declarative KPI requirements (`@spineworkspace/spine-schema` `kpi-requirements.ts`) name required domains, inputs, freshness policy, and signal policy per KPI; evaluation on unmet coverage reports `unmet` and low confidence rather than fabricating a score.
 
 ### 4. Explicitly open placement questions
 

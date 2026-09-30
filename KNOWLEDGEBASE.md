@@ -1,4 +1,4 @@
-# IntegrateWise / SpineWorkspace — Complete Agent Knowledgebase
+# SpineWorkspace / SpineWorkspace — Complete Agent Knowledgebase
 
 **Version:** 1.0
 **Date:** 2026-09-05
@@ -12,7 +12,7 @@
 
 ```
 SpineWorkspace  →  the product   →  humans + AI work from the same governed context
-IntegrateWise   →  the platform  →  connects ecosystem, preserves continuity, governs execution
+SpineWorkspace   →  the platform  →  connects ecosystem, preserves continuity, governs execution
 Spine Fabric    →  the fabric    →  SSOT for business context and connection state
 ```
 
@@ -643,7 +643,7 @@ Each object has:
 
 ### Understanding the canon
 
-12. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — The full canon
+12. `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` — The full canon
 13. `ROADMAP.md` — What's planned
 14. `GOAL.md` — What we're building toward
 
@@ -654,7 +654,7 @@ Each object has:
 | Term           | Meaning                                       |
 | -------------- | --------------------------------------------- |
 | SpineWorkspace | The product — human+AI workspace              |
-| IntegrateWise  | The platform — infrastructure                 |
+| SpineWorkspace  | The platform — infrastructure                 |
 | Spine Fabric   | The data fabric — SSOT                        |
 | Account        | Root business entity — the universal anchor   |
 | Domain         | Business area (Sales, Support, Finance, etc.) |
@@ -680,7 +680,7 @@ Each object has:
 
 ## 18. The Canonical Laws
 
-1. IntegrateWise is the company; SpineWorkspace is the product.
+1. SpineWorkspace is the company; SpineWorkspace is the product.
 2. Business Context is the core product concern.
 3. Spine Fabric is contextual business memory and operational continuity.
 4. One canonical organizational reality; many governed projections.
@@ -699,7 +699,7 @@ Each object has:
 17. Memory informs organizational truth; it does not silently become organizational truth.
 18. Organizational Memory is published only through governed promotion.
 19. Personal/reversible adaptation may auto-tune; shared/consequential change requires governance.
-20. IntegrateWise Platform remains substrate, not a second Workbench.
+20. SpineWorkspace Platform remains substrate, not a second Workbench.
 
 ---
 

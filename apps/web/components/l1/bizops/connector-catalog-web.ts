@@ -1,7 +1,7 @@
 /**
  * Web-side connector catalog adapter.
  *
- * Imports ONLY the browser-safe catalog/registry from @integratewise/connectors
+ * Imports ONLY the browser-safe catalog/registry from @spineworkspace/connectors
  * (the package's root index pulls in Node-only deps via spine-emitter, so we
  * import the `.catalog` / `.registry` scopes defined in the package exports).
  *

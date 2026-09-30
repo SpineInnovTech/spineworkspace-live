@@ -1,4 +1,4 @@
-# @integratewise/core — Ownership
+# @spineworkspace/core — Ownership
 
 ## Purpose
 
@@ -22,8 +22,8 @@ Capability registry, engine, and browser-compatible utilities for the web app.
 
 ## Allowed Dependencies
 
-- `@integratewise/types`
-- `@integratewise/workbench-config`
+- `@spineworkspace/types`
+- `@spineworkspace/workbench-config`
 
 ## Forbidden Dependencies
 

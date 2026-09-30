@@ -1,11 +1,11 @@
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
 import type {
   CanonicalEntityEnvelope,
   RelationshipWrite,
   RootConcept,
   RelationshipType,
   SpineEvidenceRef,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 /**
  * Projection Engine — Canonical Types

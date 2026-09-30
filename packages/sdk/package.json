@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/sdk",
+  "name": "@spineworkspace/sdk",
   "version": "1.0.0",
-  "description": "Governed client for the IntegrateWise Workbench capability API",
+  "description": "Governed client for the SpineWorkspace Workbench capability API",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

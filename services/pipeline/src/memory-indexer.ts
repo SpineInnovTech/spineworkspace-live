@@ -47,7 +47,7 @@ export async function indexOrgMemoryBulk(
     throw new Error("CACHE_DB (D1) binding not configured");
   }
 
-  const instance = env.AI_SEARCH.get("integratewise-knowledge");
+  const instance = env.AI_SEARCH.get("spineworkspace-knowledge");
 
   // Query all approved org_memory entries
   const query = tenantId
@@ -152,7 +152,7 @@ export async function indexSingleMemory(
 ): Promise<boolean> {
   if (!env.AI_SEARCH) return false;
 
-  const instance = env.AI_SEARCH.get("integratewise-knowledge");
+  const instance = env.AI_SEARCH.get("spineworkspace-knowledge");
 
   const markdownContent = `
 # ${entry.topic}

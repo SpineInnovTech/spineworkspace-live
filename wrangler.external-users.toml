@@ -1,4 +1,4 @@
-name = "integratewise-external-users"
+name = "spineworkspace-external-users"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
@@ -8,12 +8,12 @@ workers_dev = false
 
 # Environments
 [env.external-users]
-name = "integratewise-external-users"
+name = "spineworkspace-external-users"
 routes = [
-  { pattern = "app.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "api.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "mcp.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "*.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" }
+  { pattern = "app.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "api.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "mcp.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
+  { pattern = "*.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" }
 ]
 
 # KV Namespace (External Users - Multi-region)
@@ -31,19 +31,19 @@ database_name = "multi_tenant_db"
 [[durable_objects.bindings]]
 name = "MCP_POOL_EXTERNAL_USERS"
 class_name = "MCPPoolExternalUsers"
-script_name = "integratewise-external-users"
+script_name = "spineworkspace-external-users"
 environment = "external-users"
 
 [[durable_objects.bindings]]
 name = "CONNECTOR_STATE_EXTERNAL_USERS"
 class_name = "ConnectorStateExternalUsers"
-script_name = "integratewise-external-users"
+script_name = "spineworkspace-external-users"
 environment = "external-users"
 
 [[durable_objects.bindings]]
 name = "RATE_LIMITER"
 class_name = "RateLimiter"
-script_name = "integratewise-external-users"
+script_name = "spineworkspace-external-users"
 environment = "external-users"
 
 # Environment Variables (External Users - Production)
@@ -51,11 +51,11 @@ environment = "external-users"
 DEPLOYMENT_PROFILE = "external-users"
 ENVIRONMENT = "production"
 LOG_LEVEL = "warn"
-NEON_TUNNEL_ENDPOINT = "neon.integratewise.io"
+NEON_TUNNEL_ENDPOINT = "neon.spineworkspace.io"
 NEON_TUNNEL_REGIONS = "us-east,eu-west,ap-south"
 NEON_CONNECTION_POOL_MIN = "50"
 NEON_CONNECTION_POOL_MAX = "500"
-MCP_POOL_ENDPOINT = "mcp.integratewise.com"
+MCP_POOL_ENDPOINT = "mcp.spineworkspace.com"
 MCP_POOL_REPLICAS = "auto"
 MCP_POOL_MAX_REPLICAS = "50"
 MCP_POOL_MIN_REPLICAS = "10"
@@ -106,23 +106,23 @@ max_requests_per_sec = 10000
 # Service Bindings (External Users)
 [[services]]
 binding = "AUTH_SERVICE"
-service = "integratewise-auth"
+service = "spineworkspace-auth"
 environment = "external-users"
 
 [[services]]
 binding = "BILLING_SERVICE"
-service = "integratewise-billing"
+service = "spineworkspace-billing"
 environment = "external-users"
 
 # Queues (External Users - Event processing)
 [[queues.producers]]
 binding = "EVENTS_QUEUE"
-queue = "integratewise-events"
+queue = "spineworkspace-events"
 
 [[queues.consumers]]
 max_batch_size = 100
 max_batch_timeout = 30
 max_retries = 5
-dead_letter_queue = "integratewise-events-dlq"
-queue = "integratewise-events"
-script_name = "integratewise-external-users"
+dead_letter_queue = "spineworkspace-events-dlq"
+queue = "spineworkspace-events"
+script_name = "spineworkspace-external-users"

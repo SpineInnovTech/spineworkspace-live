@@ -1,4 +1,4 @@
-# IntegrateWise: Complete Implementation Summary
+# SpineWorkspace: Complete Implementation Summary
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -9,7 +9,7 @@ A **unified operational platform** where:
 - **Spine** is the single source of truth (unified data via merge fields)
 - **L1 Projections** render tailored workbenches per role
 - **L2 Twin Memory** learns patterns and stores knowledge
-- **5 Domain Workspaces** (personal, account-success, revops, salesops, integratewise-apac) provide specialized tools
+- **5 Domain Workspaces** (personal, account-success, revops, salesops, spineworkspace-apac) provide specialized tools
 - **Connectors** ingest data from 15+ sources and hydrate the Spine
 
 ## What Was Built
@@ -211,8 +211,8 @@ A **unified operational platform** where:
 | support_agent     | account-success    | my-queue         | zendesk, slack                 |
 | marketing_manager | personal           | campaigns        | hubspot, linkedin, google-ads  |
 | engineering_lead  | personal           | projects         | github, jira, slack            |
-| ops_manager       | integratewise-apac | operations       | slack, google-workspace, jira  |
-| ceo               | integratewise-apac | executive        | salesforce, stripe, quickbooks |
+| ops_manager       | spineworkspace-apac | operations       | slack, google-workspace, jira  |
+| ceo               | spineworkspace-apac | executive        | salesforce, stripe, quickbooks |
 
 ## Quick Action Routing (40+ Mappings)
 
@@ -310,7 +310,7 @@ const { suggestedConnectors } = useL1Projection();
 
 - [ ] Load as sales_rep → salesops/pipeline
 - [ ] Load as cs_manager → account-success/health-dashboard
-- [ ] Load as ceo → integratewise-apac/executive
+- [ ] Load as ceo → spineworkspace-apac/executive
 - [ ] Click sales action → routes to salesops view
 - [ ] Click CS action → routes to account-success view
 - [ ] Click finance widget → routes to revops view
@@ -325,7 +325,7 @@ const { suggestedConnectors } = useL1Projection();
 
 ## Summary
 
-**IntegrateWise now has:**
+**SpineWorkspace now has:**
 
 1. **Unified Data** — Spine with merge fields
 2. **Intelligent Rendering** — L1 projections per role

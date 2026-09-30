@@ -47,7 +47,7 @@ Self-critique: retain option 1's quiet light navigation and legibility, but prom
 
 ## Baseline evidence
 
-- `pnpm --filter @integratewise/web exec vitest run components/providers/department-provider.test.tsx components/projections/domain-view-shell.test.tsx lib/projection-route-loader.test.ts`: PASS, 3 files / 34 tests.
+- `pnpm --filter @spineworkspace/web exec vitest run components/providers/department-provider.test.tsx components/projections/domain-view-shell.test.tsx lib/projection-route-loader.test.ts`: PASS, 3 files / 34 tests.
 - Global `git diff --check`: FAIL before edits, existing trailing whitespace in README and apps/web/public/docs files outside scope.
 - Baseline web typecheck: running at scope capture; result to be recorded.
 

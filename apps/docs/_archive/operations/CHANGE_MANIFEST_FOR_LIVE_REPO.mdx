@@ -1,4 +1,4 @@
-# Change Manifest — IntegrateWise Live Repo
+# Change Manifest — SpineWorkspace Live Repo
 
 > Changelog of all changes made in this session. Build fixes, APIs, engines, UIs, views, and documentation.
 

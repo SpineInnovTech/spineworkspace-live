@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge v2.0 — Security Model & Zero-Trust
+# SpineWorkspace Continuity Bridge v2.0 — Security Model & Zero-Trust
 
 # Domain Specification — Stage 1/2 Deep-Dive
 
@@ -94,7 +94,7 @@ Close within **30 days** of first production tenant onboarding.
 | ---- | ------------------------------- | --------------------------------------------------------------------------------------- | ----------------- | --- |
 | P1-1 | Billing on Supabase             | Migrate billing to D1. Usage aggregation in `billing` service.                          | `billing`         | 30d |
 | P1-2 | Rate-limiter fails open         | CF Rate Limiting: 100/min per JWT, 1000/min per tenant. Fail-closed → 429.              | `gateway`         | 14d |
-| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.spineworkspace.com`, `*.integratewise.pages.dev`, `localhost:5173` (dev). | `gateway`         | 14d |
+| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.spineworkspace.com`, `*.spineworkspace.pages.dev`, `localhost:5173` (dev). | `gateway`         | 14d |
 | P1-4 | MCP JWT bypass (residual)       | Close P0-9 + scope verification on every invocation (`scope: read` vs `write`).         | `mcp-connector`   | 7d  |
 | P1-5 | Unsigned webhook auto-approve   | `loader` verifies Nango `X-Nango-Signature`. Unsigned → 401.                            | `loader`          | 14d |
 | P1-6 | Webhook replay/timing           | `webhook-ingress` idempotency keys. KV dedup: 24h window.                               | `webhook-ingress` | 14d |
@@ -1034,4 +1034,4 @@ export interface PortabilityExport {
 
 **END OF SECURITY DOMAIN SPECIFICATION**
 
-_IntegrateWise Continuity Bridge v2.0 — Security Model and Zero-Trust Architecture. Stage 1/2 deep-dive. P0 must close before production. P1 within 30 days of launch._
+_SpineWorkspace Continuity Bridge v2.0 — Security Model and Zero-Trust Architecture. Stage 1/2 deep-dive. P0 must close before production. P1 within 30 days of launch._

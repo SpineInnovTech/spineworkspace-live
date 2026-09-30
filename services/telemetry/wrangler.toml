@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-telemetry"
+name = "spineworkspace-telemetry"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -15,16 +15,16 @@ compatibility_date = "2024-12-01"
 # Logs DB — D1 spine cache for worker logs
 [[d1_databases]]
 binding = "LOGS_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.staging]
-name = "integratewise-telemetry-staging"
+name = "spineworkspace-telemetry-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.staging.d1_databases]]
 binding = "LOGS_DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [dev]

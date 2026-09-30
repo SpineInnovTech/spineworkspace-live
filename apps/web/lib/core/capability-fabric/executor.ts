@@ -2,7 +2,7 @@
  * ⚠️ SIMULATED — NOT THE CANONICAL CAPABILITY FABRIC.
  *
  * This executor simulates tool/MCP/agent/local routes for UI prototyping.
- * It does NOT import @integratewise/capability and does NOT pass through
+ * It does NOT import @spineworkspace/capability and does NOT pass through
  * Governance, approval tokens, planHash integrity or Hermes.
  *
  * Canonical routing evidence: apps/web/public/docs/architecture/CAPABILITY_ROUTING_EVIDENCE.md

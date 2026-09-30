@@ -6,14 +6,14 @@
 // Views rendered → user acts → governed capability → receipt → Spine updated → next tool continues.
 // From tools we extract context and business context, not raw dumps.
 
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
 import { useRef, useState, type ElementRef, type KeyboardEvent, type ReactNode } from "react";
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type {
   ResolvedBindingDescriptor,
   ResolvedProjectionProfile,
   ResolvedWorkView,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/types";
 
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";

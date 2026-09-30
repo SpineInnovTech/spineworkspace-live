@@ -57,7 +57,7 @@ Each theme includes:
 ### 1. Apply Theme Globally
 
 ```typescript
-import { applyTheme, getStoredTheme } from "@integratewise/domain-shells";
+import { applyTheme, getStoredTheme } from "@spineworkspace/domain-shells";
 
 // Get stored user preference or default
 const { theme, mode } = getStoredTheme();
@@ -69,7 +69,7 @@ applyTheme("brand-blue", "light"); // or 'dark'
 ### 2. Use Theme in Components
 
 ```typescript
-import { getBrandConfig, getThemeColors } from '@integratewise/domain-shells';
+import { getBrandConfig, getThemeColors } from '@spineworkspace/domain-shells';
 
 export function Header() {
   const config = getBrandConfig('forest');
@@ -86,7 +86,7 @@ export function Header() {
 ### 3. Theme Switcher Component
 
 ```typescript
-import { ThemeSwitcher } from '@integratewise/domain-shells';
+import { ThemeSwitcher } from '@spineworkspace/domain-shells';
 
 export function Settings() {
   return (
@@ -169,7 +169,7 @@ public/logos/
 Add to settings panel:
 
 ```typescript
-import { ThemeSwitcher } from '@integratewise/domain-shells';
+import { ThemeSwitcher } from '@spineworkspace/domain-shells';
 
 export function SettingsPanel() {
   return (

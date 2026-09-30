@@ -12,7 +12,7 @@ the SpineWorkspace platform has multiple services that read from the Adaptive Sp
 
 ## Decision
 
-The `@integratewise/projection-engine` package is the **sole component** that produces a `SharedWorkbench`. No other package, service, or route handler may construct this shape.
+The `@spineworkspace/projection-engine` package is the **sole component** that produces a `SharedWorkbench`. No other package, service, or route handler may construct this shape.
 
 The gateway (BFF) delegates all composition to `ProjectionEngine.compose()`. It handles auth, routing, and response formatting — but never assembles entities, relationships, or capabilities directly.
 

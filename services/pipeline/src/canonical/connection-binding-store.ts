@@ -4,7 +4,7 @@ import type {
   ConnectionBindingHealth,
   ConnectionBindingLookup,
   CapabilityTransport,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export type NeonSqlFunction = (
   strings: TemplateStringsArray,

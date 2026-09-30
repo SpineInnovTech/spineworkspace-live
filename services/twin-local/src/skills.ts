@@ -1,5 +1,5 @@
 /**
- * Skill Loader — loads from ~/.agents/skills/ and IntegrateWise skill registry.
+ * Skill Loader — loads from ~/.agents/skills/ and SpineWorkspace skill registry.
  * Skills provide domain context and governance rules to the agent.
  */
 
@@ -20,8 +20,8 @@ export interface SkillDefinition {
   };
 }
 
-// IntegrateWise built-in skills
-export const INTEGRATEWISE_SKILLS: Record<string, SkillDefinition> = {
+// SpineWorkspace built-in skills
+export const SPINEWORKSPACE_SKILLS: Record<string, SkillDefinition> = {
   "spine-schema": {
     id: "spine-schema",
     name: "Spine Schema",
@@ -58,7 +58,7 @@ export class SkillRegistry {
   private active = new Set<string>();
 
   constructor() {
-    for (const [id, skill] of Object.entries(INTEGRATEWISE_SKILLS)) {
+    for (const [id, skill] of Object.entries(SPINEWORKSPACE_SKILLS)) {
       this.skills.set(id, skill);
     }
   }

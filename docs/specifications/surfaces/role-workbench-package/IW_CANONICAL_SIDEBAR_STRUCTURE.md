@@ -1,4 +1,4 @@
-# IntegrateWise — Canonical Sidebar Structure for All Sub Domains
+# SpineWorkspace — Canonical Sidebar Structure for All Sub Domains
 
 **Date**: 2026-08-23
 **Status**: FROZEN — Canonical Definition
@@ -7,9 +7,9 @@
 
 ## Overview
 
-This document defines the **canonical sidebar structure** for every IntegrateWise sub domain. Every role gets the same common sidebar structure, but the **Work** section is role-specific with unique views, skills, workflows, and agent capabilities.
+This document defines the **canonical sidebar structure** for every SpineWorkspace sub domain. Every role gets the same common sidebar structure, but the **Work** section is role-specific with unique views, skills, workflows, and agent capabilities.
 
-The sidebar is the single surface through which every user interacts with IntegrateWise. There are no L1/L2/L4/L7 layers in the UI — only **Operational** sections and **Platform** sections.
+The sidebar is the single surface through which every user interacts with SpineWorkspace. There are no L1/L2/L4/L7 layers in the UI — only **Operational** sections and **Platform** sections.
 
 ---
 
@@ -801,7 +801,7 @@ The Platform section is provided by `apps/platform` in common and is shared by a
 
 ## References
 
-- **Master xlsx**: `IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx`
-- **v2.0 Schema**: `IntegrateWise_Tenant_Linked_Views_v2.0/IntegrateWise_Tenant_Linked_Views_Schema_v2.0.xlsx`
-- **apps/web**: `/Users/nirmal/Github/integratewise-live/apps/web/`
-- **apps/platform**: `/Users/nirmal/Github/integratewise-live/apps/platform/`
+- **Master xlsx**: `SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx`
+- **v2.0 Schema**: `SpineWorkspace_Tenant_Linked_Views_v2.0/SpineWorkspace_Tenant_Linked_Views_Schema_v2.0.xlsx`
+- **apps/web**: `/Users/nirmal/Github/spineworkspace-live/apps/web/`
+- **apps/platform**: `/Users/nirmal/Github/spineworkspace-live/apps/platform/`

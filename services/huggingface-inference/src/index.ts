@@ -1,5 +1,5 @@
 /**
- * IntegrateWise HuggingFace Inference Worker Service
+ * SpineWorkspace HuggingFace Inference Worker Service
  *
  * Provides a serverless proxy and router for HuggingFace model inference endpoints.
  */

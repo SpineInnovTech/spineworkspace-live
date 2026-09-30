@@ -1,12 +1,12 @@
-# IntegrateWise — Architecture Lock v1.1
+# SpineWorkspace — Architecture Lock v1.1
 
-**Status**: SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Implementation details amended by
+**Status**: SUPERSEDED — absorbed into SPINEWORKSPACE_ARCHITECTURE.md v2.1. Implementation details amended by
 [`IMPLEMENTATION_CONTRACT_v1.1.md`](IMPLEMENTATION_CONTRACT_v1.1.md); runtime
 terminology clarified by
 [`CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md`](CONSOLIDATED_PRODUCT_PLATFORM_CONTRACT_v1.2.md)
 **Original freeze**: July 17, 2026
 **v1.1 clarification**: July 28, 2026
-**Source**: Code excavation of `integratewise-live` codebase
+**Source**: Code excavation of `spineworkspace-live` codebase
 
 ---
 
@@ -137,16 +137,16 @@ and
 Go-to-market (GTM) is the complete path from discovery to retained governed
 value. A marketplace listing is one acquisition mechanism within that path.
 
-IntegrateWise has three marketplace surfaces with different jobs:
+SpineWorkspace has three marketplace surfaces with different jobs:
 
 | Marketplace               | GTM role                                       | Published or activated item                                                                   | Primary experience                                                                                                                    |
 | ------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Plugin Marketplace**    | External acquisition and embedded activation   | **IW-Spine-Network Plugin**                                                                   | A focused MCP-backed UI, skills and approvals inside an AI host. The host controls conversation and model orchestration.              |
 | **MCP Marketplace**       | External acquisition and tool-first activation | **IW-Spine-Network MCP**                                                                      | The exact 19 public tools, meaningful text/JSON fallback, optional widgets and launch into the full browser Workbench.                |
-| **Connector Marketplace** | In-product capability activation and expansion | A tenant-scoped provider `Connection`, connector binding, schema mapping and capability grant | Users connect, reuse, monitor, revoke and replace operational systems inside IntegrateWise. It does not install IntegrateWise itself. |
+| **Connector Marketplace** | In-product capability activation and expansion | A tenant-scoped provider `Connection`, connector binding, schema mapping and capability grant | Users connect, reuse, monitor, revoke and replace operational systems inside SpineWorkspace. It does not install SpineWorkspace itself. |
 
-Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace
-expands what an activated IntegrateWise workspace can observe and govern. They
+Plugin and MCP marketplaces distribute SpineWorkspace. Connector Marketplace
+expands what an activated SpineWorkspace workspace can observe and govern. They
 converge on the same tenant, Workspace, Adaptive Spine, Gateway, public tool
 semantics and governed execution path.
 
@@ -202,9 +202,9 @@ truth.
 ## The Gateway (Entry Point)
 
 **Service**: `services/gateway/` (46 files)
-**Domain**: `gateway.dev.integratewise.ai`
+**Domain**: `gateway.dev.spineworkspace.ai`
 **Canonical truth**: Neon Postgres  
-**Bounded edge state**: D1 `integratewise-spine-cache`
+**Bounded edge state**: D1 `spineworkspace-spine-cache`
 
 ### Env Bindings (Frozen)
 
@@ -553,7 +553,7 @@ Continuity, Governance, Integrations, Configuration, Activation, Network Graphs,
 
 ```typescript
 type DomainId =
-  | "integratewise-apac" // Founder / Customer Zero
+  | "spineworkspace-apac" // Founder / Customer Zero
   | "personal" // Personal workspace
   | "account-success" // Customer Success
   | "revops" // Revenue Operations
@@ -681,7 +681,7 @@ The Workbench reads from Spine via:
 
 ## Source Documents
 
-- `docs/architecture/source/integratewise-data-flow.md` — Canonical data flow KT
+- `docs/architecture/source/spineworkspace-data-flow.md` — Canonical data flow KT
 - `docs/architecture/source/code-map-appendix.md` — Code implementation map
 - `docs/architecture/source/product-service-offers.md` — Productized service offers
 - `docs/architecture/source/app-landing-page.md` — App landing page content
@@ -786,7 +786,7 @@ artifacts, and promoted outcomes. Pipeline promotion is its sole writer.
 
 | Database                    | Binding      | Purpose                                                   |
 | --------------------------- | ------------ | --------------------------------------------------------- |
-| `integratewise-spine-cache` | DB (gateway) | Active context, idempotency, projections, runtime indexes |
+| `spineworkspace-spine-cache` | DB (gateway) | Active context, idempotency, projections, runtime indexes |
 
 ## KV (Hot Cache)
 

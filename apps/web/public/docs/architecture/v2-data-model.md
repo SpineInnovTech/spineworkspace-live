@@ -1,4 +1,4 @@
-# Data Model and Entity Relationships — IntegrateWise Continuity Bridge v2.0
+# Data Model and Entity Relationships — SpineWorkspace Continuity Bridge v2.0
 
 **Domain:** Data Model, Entity Relationships, Spine Schema, Memory Schema, Tenant Schema, Governance Schema, D1 Table Definitions  
 **Version:** 2.0.0  
@@ -29,7 +29,7 @@
 
 ## 1. Overview & Design Philosophy
 
-The Data Model of the IntegrateWise Continuity Bridge is not a passive storage layer. It is the **living substrate** of organizational context — the Continuity Kernel that preserves identity, memory, governance, and execution state across all tools, humans, and AI agents. The model is organized into four primary schemas, each with a distinct trust boundary, lifecycle, and access pattern.
+The Data Model of the SpineWorkspace Continuity Bridge is not a passive storage layer. It is the **living substrate** of organizational context — the Continuity Kernel that preserves identity, memory, governance, and execution state across all tools, humans, and AI agents. The model is organized into four primary schemas, each with a distinct trust boundary, lifecycle, and access pattern.
 
 ### The Four Schemas
 
@@ -685,7 +685,7 @@ Human-in-the-Loop sessions for 0.70–0.85 confidence proposals. Each session is
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
-│                              INTEGRATEWISE SPINE ERD v2.0                            │
+│                              SPINEWORKSPACE SPINE ERD v2.0                            │
 ├─────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                      │
 │  ┌───────────────┐         ┌───────────────┐         ┌───────────────┐              │
@@ -1994,4 +1994,4 @@ interface LineageRecord {
 
 **END OF SPECIFICATION**
 
-_IntegrateWise Continuity Bridge v2.0 — Data Model & Entity Relationships. This document is Stage 1/2 deep-dive output feeding the canonical architecture document. All schemas, interfaces, and flows are production-intended and must be validated against P0 security requirements before deployment._
+_SpineWorkspace Continuity Bridge v2.0 — Data Model & Entity Relationships. This document is Stage 1/2 deep-dive output feeding the canonical architecture document. All schemas, interfaces, and flows are production-intended and must be validated against P0 security requirements before deployment._

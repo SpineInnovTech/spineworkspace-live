@@ -38,7 +38,7 @@ The merge joined histories for which a local common merge-base was not available
 | State                         | Evidence                                                                                                            |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Pre-conflict                  | No common merge-base object was available; no file was altered or reconstructed                                     |
-| Ours — `42236ce8`             | Valid JSON; `dev` is `pnpm --filter @integratewise/live dev`; `dev:all` is `turbo dev`; no exact `esbuild` override |
+| Ours — `42236ce8`             | Valid JSON; `dev` is `pnpm --filter @spineworkspace/live dev`; `dev:all` is `turbo dev`; no exact `esbuild` override |
 | Theirs — `251ba7d5`           | Valid JSON; `dev` is `turbo dev`; no `dev:all`; exact `esbuild` override is `0.25.0`                                |
 | Merge result — `ebd3e9c5`     | `package.json` is absent from the committed merge tree while the worktree carried unresolved merge content          |
 | Current — `7b5d27ad` worktree | Valid JSON; combines ours `dev` and `dev:all` with theirs exact `esbuild` override `0.25.0`                         |

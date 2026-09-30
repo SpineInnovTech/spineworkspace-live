@@ -6,14 +6,14 @@ description: >
   Shared across ALL workbench surfaces (sales, CS, finance, marketing, support).
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: auth
 ---
 
 # Host Controlled Connectors Skill
 
-Connectors shown inside IntegrateWise are projections of connectors already
+Connectors shown inside SpineWorkspace are projections of connectors already
 connected and authorized in the host environment. The platform does NOT own
 connectors — it projects them.
 
@@ -28,7 +28,7 @@ Reference this skill when:
 
 ## Core Invariant
 
-> A connector may appear in IntegrateWise only when the host confirms that the
+> A connector may appear in SpineWorkspace only when the host confirms that the
 > connector exists, is authorized, and is visible to the current tenant or user.
 
 ## Projection Model
@@ -88,7 +88,7 @@ Available in:
 
 ## Multi-Host Aggregation
 
-Host types: `vercel | integratewise | custom | enterprise`
+Host types: `vercel | spineworkspace | custom | enterprise`
 
 ```typescript
 // Fetch from all active hosts

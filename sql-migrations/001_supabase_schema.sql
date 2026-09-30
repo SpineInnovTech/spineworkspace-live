@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise OS - Supabase Schema
+-- SpineWorkspace OS - Supabase Schema
 -- ============================================================================
 -- This migration creates all tables organized by architectural layer:
 --   P0: Governance Plane (cross-cutting)

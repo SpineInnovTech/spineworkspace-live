@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/normalizer",
+  "name": "@spineworkspace/normalizer",
   "version": "0.1.0",
-  "description": "IntegrateWise Normalizer — 6-stage data normalization kernel for LLM-readable output",
+  "description": "SpineWorkspace Normalizer — 6-stage data normalization kernel for LLM-readable output",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

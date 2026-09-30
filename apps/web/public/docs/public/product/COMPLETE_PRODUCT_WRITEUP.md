@@ -1,6 +1,6 @@
-# IntegrateWise — The Complete Product Writeup
+# SpineWorkspace — The Complete Product Writeup
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Founder's complete vision. The definitive document.
@@ -19,17 +19,17 @@ Giving the user a unified view of their tools does not solve this. A dashboard t
 
 The root cause is deeper than workflow friction. It is platform lock-in. Every tool is designed to keep data in, not let data out. Every platform creates a silo. Users cannot use their complete data because no platform lets them. They work with fragments. They make decisions on partial information. They hold the full picture in their heads because no system holds it for them. And because of that lock-in, no tool speaks to another, no AI has the full context, and the human is the only bridge between siloed systems.
 
-IntegrateWise solves the problem the problem actually is: the absence of persistent, operational, model-independent memory that keeps the AI in sync with the user across every session, every tool change, every model change, and every provider change — permanently.
+SpineWorkspace solves the problem the problem actually is: the absence of persistent, operational, model-independent memory that keeps the AI in sync with the user across every session, every tool change, every model change, and every provider change — permanently.
 
 ---
 
 ## THE ORIGIN
 
-IntegrateWise was not built after a career in customer success. It was built during it.
+SpineWorkspace was not built after a career in customer success. It was built during it.
 
 Nirmal was a Customer Success Manager and a MuleSoft Architect. The CSM side gave him the operational pain — managing 30+ accounts across six tools that refused to talk to each other, being the human API who shuttled context between systems because no system would connect them. The MuleSoft Architect side gave him the architectural discipline — years of designing enterprise integration platforms, building secure data flows between systems that were never meant to connect, enforcing security policies, applying best practices, and architecting solutions at scale.
 
-These two experiences converged in one person. The CSM knew what needed to exist. The architect knew how to build it. And because the architect had spent years building integration platforms for enterprises, every architectural principle, every best practice, every security policy, every design pattern that governs enterprise-grade integration is embedded in IntegrateWise by default. Not bolted on. Not added as an afterthought. Inherent in the foundation.
+These two experiences converged in one person. The CSM knew what needed to exist. The architect knew how to build it. And because the architect had spent years building integration platforms for enterprises, every architectural principle, every best practice, every security policy, every design pattern that governs enterprise-grade integration is embedded in SpineWorkspace by default. Not bolted on. Not added as an afterthought. Inherent in the foundation.
 
 **The insight came first.** As a CSM, Nirmal saw what every CSM sees: tools do not talk to each other. CRM does not speak to support desk. Support desk does not speak to communication tools. Communication tools do not speak to documentation. Every platform has lock-in. Every platform keeps its data siloed. The user pays the price. The user becomes the bridge between platforms that refuse to connect.
 
@@ -180,7 +180,7 @@ Everything connects. A risk links to a capability, which links to a strategic ob
 
 ### Product 2: Business Intelligence (Business Ops)
 
-**Origin:** Born from running IntegrateWise. The founder needed to see the whole business from one surface. No existing tool gave him that view. He built Business Ops — first connected to 21 systems via webhooks, then evolved into a Spine-native operational nervous system. He built it to run his own company. Now it runs any company.
+**Origin:** Born from running SpineWorkspace. The founder needed to see the whole business from one surface. No existing tool gave him that view. He built Business Ops — first connected to 21 systems via webhooks, then evolved into a Spine-native operational nervous system. He built it to run his own company. Now it runs any company.
 
 **What it is:** A complete operational nervous system for running any organization from one surface. Covers ALL functional departments.
 
@@ -205,7 +205,7 @@ Everything connects. A risk links to a capability, which links to a strategic ob
 
 **The Starting Point — Goals and Milestones:** Business Ops does not start with data. It starts with intent. What are the goals of the organization? What tools are being used for each category? What is the ROI on each tool? Is the tool performing? Every department's activity connects back to goals.
 
-**Proof:** IntegrateWise runs IntegrateWise on this system. Not in a demo environment. In production. The dogfood product IS the quality gate.
+**Proof:** SpineWorkspace runs SpineWorkspace on this system. Not in a demo environment. In production. The dogfood product IS the quality gate.
 
 ---
 
@@ -237,7 +237,7 @@ Nothing runs without approval.
 
 **VPS Stack — Hostinger (internal ops-plane only — Customer Zero; NOT product infrastructure):** Five directories. Four healthy containers. Three Docker networks (iw-public, iw-cognition, iw-spine). Single .env source of truth. Domain: operations.spineworkspace.com.
 
-**Cloudflare — 11 Workers:** integratewise-mcp-connector (v2.0.0-semantic, 12 tools), act, connector, gateway, think, knowledge, normalizer, billing, bff, govern, pipeline.
+**Cloudflare — 11 Workers:** spineworkspace-mcp-connector (v2.0.0-semantic, 12 tools), act, connector, gateway, think, knowledge, normalizer, billing, bff, govern, pipeline.
 
 **Providers:** OpenRouter (365 models), Google Gemini (direct), Cloudflare Workers AI, GitHub Copilot.
 
@@ -253,7 +253,7 @@ Nirmal opens one surface every morning and operates the company from it. Connect
 
 The human becomes the decision maker. The system becomes the memory. The AI becomes the intelligence. The Operator becomes the executor. The Spine becomes the living record that grows every day.
 
-That is IntegrateWise.
+That is SpineWorkspace.
 
 ---
 

@@ -101,7 +101,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       sections: [
         {
           heading: "Category",
-          body: "IntegrateWise is a self-organizing work environment that turns fragmented activity into structured, governed operational context before it reaches the user.",
+          body: "SpineWorkspace is a self-organizing work environment that turns fragmented activity into structured, governed operational context before it reaches the user.",
         },
         {
           heading: "Core promise",
@@ -118,7 +118,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       ],
       nextAction: {
         action: "Publish as the controlled messaging source",
-        target: "IntegrateWise Brand Workspace",
+        target: "SpineWorkspace Brand Workspace",
         requiresApproval: true,
       },
     },
@@ -127,7 +127,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       title: "Website homepage",
       type: "Website copy",
       domain: "Marketing",
-      audience: "Operational leaders evaluating IntegrateWise",
+      audience: "Operational leaders evaluating SpineWorkspace",
       objective: "Make the category and operating model understandable in one pass.",
       status: "ready-for-review",
       version: "v1.0",
@@ -138,7 +138,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       sections: [
         {
           heading: "Hero",
-          body: "One surface for decisions. One spine for memory. One approval gate for governed execution. IntegrateWise turns scattered work into operational context your team can trust and act on.",
+          body: "One surface for decisions. One spine for memory. One approval gate for governed execution. SpineWorkspace turns scattered work into operational context your team can trust and act on.",
         },
         {
           heading: "Problem",
@@ -184,7 +184,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
         },
         {
           heading: "The thesis",
-          body: "IntegrateWise turns that manual memory into a governed operating system. The Spine preserves truth, Triage organizes new activity, and the Workbench brings decisions to the right person.",
+          body: "SpineWorkspace turns that manual memory into a governed operating system. The Spine preserves truth, Triage organizes new activity, and the Workbench brings decisions to the right person.",
         },
         {
           heading: "The boundary",
@@ -212,7 +212,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       ],
       sections: [
         {
-          heading: "What IntegrateWise is",
+          heading: "What SpineWorkspace is",
           body: "A self-organizing work environment for teams whose decisions span multiple systems. It creates one governed surface for priorities, evidence, approvals, and next actions.",
         },
         {
@@ -258,7 +258,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
         },
         {
           heading: "Slide 3 — A self-organizing work environment",
-          body: "IntegrateWise continuously classifies, connects, prioritizes, and routes incoming activity so operational context is organized before a user sees it.",
+          body: "SpineWorkspace continuously classifies, connects, prioritizes, and routes incoming activity so operational context is organized before a user sees it.",
         },
         {
           heading: "Slide 4 — Triage organizes the work",
@@ -311,7 +311,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       sections: [
         {
           heading: "Email 1 — The hidden operating layer",
-          body: "Subject: Who carries the story between your systems? Most teams have tools for every function, but one person still reconstructs what changed before an important decision. We are building IntegrateWise to turn that manual memory into an evidence-backed Workbench. Would a 20-minute comparison with your current workflow be useful?",
+          body: "Subject: Who carries the story between your systems? Most teams have tools for every function, but one person still reconstructs what changed before an important decision. We are building SpineWorkspace to turn that manual memory into an evidence-backed Workbench. Would a 20-minute comparison with your current workflow be useful?",
         },
         {
           heading: "Email 2 — One bounded workflow",
@@ -319,7 +319,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
         },
         {
           heading: "Email 3 — Customer Zero view",
-          body: "Subject: The control board we use ourselves. Our Customer Zero Workbench shows priorities, source evidence, content, and approval-ready actions inside ChatGPT. It is the operating surface we are using to shape IntegrateWise itself. I can show the complete decision trail in a short working session.",
+          body: "Subject: The control board we use ourselves. Our Customer Zero Workbench shows priorities, source evidence, content, and approval-ready actions inside ChatGPT. It is the operating surface we are using to shape SpineWorkspace itself. I can show the complete decision trail in a short working session.",
         },
       ],
       nextAction: {
@@ -366,7 +366,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       ],
       nextAction: {
         action: "Schedule the approved launch series",
-        target: "IntegrateWise LinkedIn Calendar",
+        target: "SpineWorkspace LinkedIn Calendar",
         requiresApproval: true,
       },
     },
@@ -386,7 +386,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       sections: [
         {
           heading: "Open — The surface",
-          body: "We are inside ChatGPT, but the panel is our Customer Zero Workbench. It is one operating surface for how IntegrateWise itself is being built, marketed, sold, and governed.",
+          body: "We are inside ChatGPT, but the panel is our Customer Zero Workbench. It is one operating surface for how SpineWorkspace itself is being built, marketed, sold, and governed.",
         },
         {
           heading: "Orient — Today",
@@ -420,7 +420,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       title: "30-day content calendar",
       type: "Editorial calendar",
       domain: "Marketing",
-      audience: "IntegrateWise owned audiences",
+      audience: "SpineWorkspace owned audiences",
       objective:
         "Sequence category education, product proof, and founder perspective over four weeks.",
       status: "ready-for-review",
@@ -449,7 +449,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
       ],
       nextAction: {
         action: "Approve calendar and create scheduled tasks",
-        target: "IntegrateWise Editorial Calendar",
+        target: "SpineWorkspace Editorial Calendar",
         requiresApproval: true,
       },
     },

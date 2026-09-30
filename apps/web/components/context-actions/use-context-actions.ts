@@ -17,8 +17,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 import type {
   AuthorizedAction,
   AuthorizedProposal,

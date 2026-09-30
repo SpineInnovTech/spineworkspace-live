@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 
 // IndiaFilings API Configuration
 export interface IndiaFilingsConfig extends ConnectorConfig {

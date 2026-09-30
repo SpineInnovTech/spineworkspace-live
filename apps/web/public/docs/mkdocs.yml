@@ -1,7 +1,7 @@
-site_name: IntegrateWise Developer & Partner Docs
-site_description: IntegrateWise developer and partner documentation
-site_author: IntegrateWise
-repo_url: https://github.com/integratewise/integratewise-live
+site_name: SpineWorkspace Developer & Partner Docs
+site_description: SpineWorkspace developer and partner documentation
+site_author: SpineWorkspace
+repo_url: https://github.com/spineworkspace/spineworkspace-live
 
 theme:
   name: material
@@ -31,7 +31,7 @@ theme:
 extra:
   social:
     - icon: material/github
-      link: https://github.com/integratewise
+      link: https://github.com/spineworkspace
   version:
     provider: mike
 

@@ -1,8 +1,8 @@
 /**
- * Internal Platform Owner — IntegrateWise operating on itself as builder/operator.
+ * Internal Platform Owner — SpineWorkspace operating on itself as builder/operator.
  *
  * Distinct from Customer Zero (`iw-customer-zero`): Customer Zero is
- * IntegrateWise exercising the product AS a customer. The platform tenant
+ * SpineWorkspace exercising the product AS a customer. The platform tenant
  * carries builder-side continuity (dev/agent session history, tooling
  * evidence) and platform-operations context. Session-vault memory may only
  * ever resolve under this tenant — never under a customer tenant.

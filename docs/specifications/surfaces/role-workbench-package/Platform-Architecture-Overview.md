@@ -34,7 +34,7 @@ Hard Constraints like connector aware routing in configuration manager, activcat
 
 # chatgpt response
 
-Below is a consolidated product architecture for the **IntegrateWise Platform**, with connector-aware routing treated as a cross-cutting hard constraint rather than a feature owned by one module.
+Below is a consolidated product architecture for the **SpineWorkspace Platform**, with connector-aware routing treated as a cross-cutting hard constraint rather than a feature owned by one module.
 
 ## 1. Platform Architecture
 

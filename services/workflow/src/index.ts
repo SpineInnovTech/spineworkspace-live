@@ -23,8 +23,8 @@ import {
   resolveEntityTypeAlias,
   type SpineConfigShape,
   SignalAnalyzer,
-} from "@integratewise/types";
-import { getSerializableCatalog } from "@integratewise/connectors";
+} from "@spineworkspace/types";
+import { getSerializableCatalog } from "@spineworkspace/connectors";
 
 export { SignalStreamDO, PresenceDO, RoomDO };
 
@@ -1091,7 +1091,7 @@ async function getAuditLog(env: Env, tenantId: string, params: URLSearchParams):
   });
 }
 
-// ─── Schema imports from @integratewise/types ────────────────────────────────
+// ─── Schema imports from @spineworkspace/types ────────────────────────────────
 // DOMAIN_SPINE_CONFIG, getSpineConfig, DEPARTMENT_TO_CONFIG_KEY, INDUSTRY_SPINE_BASE,
 // ORGANIC_CAPABILITY_MAP, normalizeDepartmentId, SpineConfigShape — all imported at top.
 // Removed 1588-line duplicate block. Single source of truth: packages/types/src/schema.ts
@@ -2593,8 +2593,8 @@ async function getBootstrapDiscovery(
         : "disconnected";
       return {
         connectorId: entry.id,
-        hostId: "integratewise-web",
-        hostLabel: "IntegrateWise Web",
+        hostId: "spineworkspace-web",
+        hostLabel: "SpineWorkspace Web",
         hostCapabilities: ["workbench", "context", "agents"],
         name: entry.name || entry.id,
         domain: entry.domain || entry.category || "General",

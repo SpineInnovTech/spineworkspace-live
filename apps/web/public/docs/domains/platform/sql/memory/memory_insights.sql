@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
--- IntegrateWise Platform :: Dynamic Memory Layer
+-- SpineWorkspace Platform :: Dynamic Memory Layer
 -- Table: memory_insights
 -- Target: Cloudflare D1 (SQLite-compatible)
 --

@@ -8,7 +8,7 @@
 > Do not implement the domain-first shell, permanent Twin sidebar, direct
 > service mapping or older environment claims below.
 
-# Original Snapshot: IntegrateWise v0 Definitive Specification
+# Original Snapshot: SpineWorkspace v0 Definitive Specification
 
 **Status:** Canonical v0 implementation handoff  
 **Date:** July 24, 2026  
@@ -277,7 +277,7 @@ Workbench updates
 
 ## 4. IW Shared Environment Registry
 
-All IntegrateWise applications share one centrally managed environment and secret stack. Applications do not receive raw provider credentials. They receive IntegrateWise API endpoints and client identifiers only.
+All SpineWorkspace applications share one centrally managed environment and secret stack. Applications do not receive raw provider credentials. They receive SpineWorkspace API endpoints and client identifiers only.
 
 ### 4.1 Central Configuration Model
 
@@ -309,10 +309,10 @@ Implementation status: shared environment module scaffolded in `packages/config`
 
 ### 4.2 Public Application Environment
 
-Frontend and public applications receive only IntegrateWise variables from the shared module:
+Frontend and public applications receive only SpineWorkspace variables from the shared module:
 
 ```env
-NEXT_PUBLIC_IW_API_URL=https://gateway.integratewise.ai
+NEXT_PUBLIC_IW_API_URL=https://gateway.spineworkspace.ai
 NEXT_PUBLIC_IW_AUTH_URL=
 NEXT_PUBLIC_IW_CLIENT_ID=
 NEXT_PUBLIC_IW_ENVIRONMENT=development
@@ -320,7 +320,7 @@ NEXT_PUBLIC_IW_ENVIRONMENT=development
 
 Fallback behavior:
 
-- If `NEXT_PUBLIC_IW_API_URL` is missing, the client defaults to `https://gateway.integratewise.ai`.
+- If `NEXT_PUBLIC_IW_API_URL` is missing, the client defaults to `https://gateway.spineworkspace.ai`.
 - Seed fallback is disabled unless `NEXT_PUBLIC_IW_SPINE_SEED_FALLBACK=1`.
 
 They must not receive:
@@ -337,10 +337,10 @@ They must not receive:
 
 ### 4.3 Server-Side Application Environment
 
-Server-side applications receive IntegrateWise service credentials only:
+Server-side applications receive SpineWorkspace service credentials only:
 
 ```env
-IW_API_URL=https://api.integratewise.ai
+IW_API_URL=https://api.spineworkspace.ai
 IW_SERVICE_TOKEN=...
 IW_ENVIRONMENT=production
 ```
@@ -397,13 +397,13 @@ The central registry owns:
 
 ```text
 Configure infrastructure once
-→ expose IntegrateWise APIs
+→ expose SpineWorkspace APIs
 → reuse them across every application
 ```
 
 The base rule is:
 
-> **One centrally managed environment and secret stack for all IntegrateWise applications.**
+> **One centrally managed environment and secret stack for all SpineWorkspace applications.**
 
 ### 4.7 Adapter Contract
 
@@ -1013,7 +1013,7 @@ Twin is not a separate chat sidebar. Twin is contextual inside each work surface
 ### 9.1 Local Implementation
 
 - Implement and test the MCP connector contract locally in the project
-- Use the supplied IntegrateWise MCP URL and tenant context only through server-side configuration
+- Use the supplied SpineWorkspace MCP URL and tenant context only through server-side configuration
 - Add provider health checks, capability discovery, tenant envelopes, auditable tool execution, and safe failure states
 
 ### 9.2 Public Contract

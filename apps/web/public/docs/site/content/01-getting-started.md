@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide is for developers and technical partners who want to understand IntegrateWise as an integration and extension target, not just as an end-user product.
+This guide is for developers and technical partners who want to understand SpineWorkspace as an integration and extension target, not just as an end-user product.
 
 ## Prerequisites
 
@@ -10,13 +10,13 @@ This guide is for developers and technical partners who want to understand Integ
 
 Recommended reading before integration work:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
 - `docs/internal/operations/API_REFERENCE.md`
 
-## What IntegrateWise is
+## What SpineWorkspace is
 
-IntegrateWise is a governed operational continuity platform. At the product layer, it gives users a connected Workbench and a persistent Twin. At the platform layer, it normalizes operational context, reasons across connected systems, and executes approved actions with full traceability.
+SpineWorkspace is a governed operational continuity platform. At the product layer, it gives users a connected Workbench and a persistent Twin. At the platform layer, it normalizes operational context, reasons across connected systems, and executes approved actions with full traceability.
 
 For partners and integrators, the most important concept is the **four-path integration model**:
 

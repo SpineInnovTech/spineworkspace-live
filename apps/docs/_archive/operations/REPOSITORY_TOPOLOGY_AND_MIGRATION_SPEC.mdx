@@ -2,7 +2,7 @@
 
 **Status:** Proposed
 **Document type:** Specification (records decision **D8**)
-**Authority:** Subordinate to [`INTEGRATEWISE_ARCHITECTURE.md`](../../architecture/INTEGRATEWISE_ARCHITECTURE.md)
+**Authority:** Subordinate to [`SPINEWORKSPACE_ARCHITECTURE.md`](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md)
 **Canonical sections implemented:** §8 (Truth) · §15.5 (Create once, deploy anywhere) · §16.7 (Product/Platform ownership) · §17 (Environments)
 **Owner:** Founder + Platform
 **Version:** 1.0
@@ -66,7 +66,7 @@ evidence (§8.2c) and belong with the surfaces that generate them.
 
 ## 2. Repository contents
 
-### 2.1 `integratewise-platform`
+### 2.1 `spineworkspace-platform`
 
 ```
 services/          gateway · pipeline · spine · connector · connector-sync
@@ -80,13 +80,13 @@ apps/              marketing                  ← no truth authority, no runtime
 docs/              architecture · specifications · adr · runbooks · evidence · changelog
 ```
 
-Publishes `@integratewise/sdk` and `@integratewise/spine-schema`. Nothing else is publishable
+Publishes `@spineworkspace/sdk` and `@spineworkspace/spine-schema`. Nothing else is publishable
 (architecture S12 — 16 packages currently omit `private`; fix during the split, not after).
 
 `apps/marketing` stays here because it carries no truth authority and no
 runtime coupling. Moving it buys nothing and costs a deployment path.
 
-### 2.2 `integratewise-product`
+### 2.2 `spineworkspace-product`
 
 ```
 packages/
@@ -106,7 +106,7 @@ apps/
   preview/
 ```
 
-Consumes `@integratewise/sdk` and `@integratewise/spine-schema`. **One** operational store.
+Consumes `@spineworkspace/sdk` and `@spineworkspace/spine-schema`. **One** operational store.
 **One** agent-memory implementation. Three adapters over them.
 
 **No adapter may redefine canonical entities, governance policy or projection semantics.**
@@ -126,14 +126,14 @@ two Twin implementations is a Twin Law violation.
 | Model providers and model selection                                           | **Platform** | Policy decision, not a surface decision                |
 
 In `plugin_host` the platform ships **no inference at all** — the host's model reasons, and
-IntegrateWise supplies tools, truth, memory, governance and UI. The agent runtime in Platform
+SpineWorkspace supplies tools, truth, memory, governance and UI. The agent runtime in Platform
 serves the `web` and `mcp_workbench` channels.
 
 ---
 
 ## 3. The SDK is not a boundary yet
 
-Verified at HEAD: `@integratewise/sdk` has **zero dependencies** and **six consumers, all
+Verified at HEAD: `@spineworkspace/sdk` has **zero dependencies** and **six consumers, all
 inside `services/gateway`**. Nothing in `apps/web` imports it.
 
 Making an unexercised interface the contract between two repositories is how contracts get
@@ -143,7 +143,7 @@ frozen wrong. Therefore:
    (`/api/v1/workspace/discovery` is the obvious candidate; it is already the first canonical
    read). If the SDK cannot serve that path, the split has found a gap and the gap is the
    work.
-2. **During the split** — publish `@integratewise/sdk` and `@integratewise/spine-schema` at
+2. **During the split** — publish `@spineworkspace/sdk` and `@spineworkspace/spine-schema` at
    **`0.x`, explicitly unstable**, with a note that the contract is not frozen until S0 closes.
 3. **After S0 closes** — freeze to `1.0`. Not before. A `1.0` around a canonical store that
    does not persist is a promise about behaviour nobody has observed.
@@ -192,7 +192,7 @@ repair is the dangerous part.
 | 1     | Freeze the shared contract surface: `spine-schema`, `types`, `contracts/shared-workbench`. Version at `0.x` unstable                                   | These become a cross-repo API the moment the split lands                                                                                                                                                                                                                                 |
 | 2     | Make `apps/web` consume the SDK on one real path                                                                                                       | Proves the seam before it becomes a boundary (§3)                                                                                                                                                                                                                                        |
 | 3     | Add `"private": true` to the 16 unmarked packages                                                                                                      | Cheaper now than after; prevents accidental publish from either repo                                                                                                                                                                                                                     |
-| 4     | Create `integratewise-product`; move `apps/web`, UI packages, adapters. Preserve git history (`git subtree split` or `filter-repo`)                    | The move itself                                                                                                                                                                                                                                                                          |
+| 4     | Create `spineworkspace-product`; move `apps/web`, UI packages, adapters. Preserve git history (`git subtree split` or `filter-repo`)                    | The move itself                                                                                                                                                                                                                                                                          |
 | 5     | Wire Product → Platform via workspace link, then published `0.x`                                                                                       |                                                                                                                                                                                                                                                                                          |
 | 6     | Repair S0 fully — route canonical writes through `SPINE` to Neon; delete `CANONICAL_SPINE_DB`                                                          | In Platform, where it lives                                                                                                                                                                                                                                                              |
 | 7     | Resolve S8 — one surviving Spine writer; retire `pipeline/src/spine/`                                                                                  |                                                                                                                                                                                                                                                                                          |
@@ -222,7 +222,7 @@ should be spent deliberately, not discovered.
 3. No adapter redefines canonical entities, governance policy or projection semantics
 4. The same `packages/domain` serves web, MCP and plugin apps
 5. Profile is resolved server-side and never becomes a build variant
-6. Only `@integratewise/sdk` and `@integratewise/spine-schema` are publishable, from Platform
+6. Only `@spineworkspace/sdk` and `@spineworkspace/spine-schema` are publishable, from Platform
 7. No `env.test` target equals any `env.prod` target, in either repository, for any binding class
 8. A canonical write that fails or is skipped **never** returns success
 9. Neither repository contains a second credential store, provider-execution path or canonical database
@@ -240,6 +240,6 @@ should be spent deliberately, not discovered.
 
 ---
 
-**Related:** [Architecture §8, §15.5, §16.7](../../architecture/INTEGRATEWISE_ARCHITECTURE.md) ·
+**Related:** [Architecture §8, §15.5, §16.7](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md) ·
 [Host-Aware Continuity Runtime Spec §19](../../architecture/HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md) ·
 [Marketplace Channels and Data Flow Spec](../surfaces/MARKETPLACE_CHANNELS_AND_DATA_FLOW_SPEC.md)

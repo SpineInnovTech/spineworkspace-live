@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/loader",
+  "name": "@spineworkspace/loader",
   "version": "0.1.0",
-  "description": "IntegrateWise Loader — data ingestion kernel for all data flows",
+  "description": "SpineWorkspace Loader — data ingestion kernel for all data flows",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

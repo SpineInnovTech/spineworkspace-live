@@ -7,14 +7,14 @@ description: >
   the memory hierarchy (session/user/work/entity/org).
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: core
 ---
 
 # Spine Schema Skill
 
-Governed access to the IntegrateWise Spine — the connected business fabric that
+Governed access to the SpineWorkspace Spine — the connected business fabric that
 holds structured truth, memory, relationships, and evidence.
 
 ## When to Apply

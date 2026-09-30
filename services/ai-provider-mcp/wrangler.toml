@@ -1,4 +1,4 @@
-name = "integratewise-ai-provider-mcp"
+name = "spineworkspace-ai-provider-mcp"
 [observability]
 enabled = true
 [observability.logs]

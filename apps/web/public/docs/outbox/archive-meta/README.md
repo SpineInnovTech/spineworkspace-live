@@ -1,23 +1,23 @@
 > **Tier C — Historical.** This document is a point-in-time snapshot. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-# integratewise-live
+# spineworkspace-live
 
-**Deployable runtime for IntegrateWise: gateway, services, workers, SDK, APIs, and frontends.**
+**Deployable runtime for SpineWorkspace: gateway, services, workers, SDK, APIs, and frontends.**
 
-This repository contains everything that runs in production. Architecture, doctrine, ADRs, capability specifications, and platform contracts live in [`integratewise-ai-workspace`](https://github.com/NirmalPrinceJ/integratewise-ai-workspace) — the canonical source of truth for what this repo implements.
+This repository contains everything that runs in production. Architecture, doctrine, ADRs, capability specifications, and platform contracts live in [`spineworkspace-ai-workspace`](https://github.com/NirmalPrinceJ/spineworkspace-ai-workspace) — the canonical source of truth for what this repo implements.
 
 ---
 
 ## What this repo contains
 
-This repository is the active IntegrateWise monorepo.
+This repository is the active SpineWorkspace monorepo.
 
 - **Product surface:** `apps/web` is the canonical L1 Workbench target. Other app directories are implementation evidence only and must not be documented as separate products without verified canonical proof.
 - **Gateway-first backend:** `services/gateway` is the single public ingress. Downstream workers are reachable through service bindings; public traffic should not bypass the Gateway.
 - **Platform capability model:** ingest, normalize, synthesize, canonicalize, remember, understand, propose, govern, execute, continue.
 - **Product grammar:** context lens → entity collection → entity 360 → activity → contextual intelligence → action → governance when required → execution state → continuity.
 - **Twin inside L1:** Store in Spine, Ask Your Twin, Assign Your Twin, Approve Twin's Action. The Twin is a silent partner inside L1, not a separate chat surface.
-- **Customer Zero:** IntegrateWise is its own first real tenant. Customer Zero is activation evidence, not a demo wizard.
+- **Customer Zero:** SpineWorkspace is its own first real tenant. Customer Zero is activation evidence, not a demo wizard.
 
 ## Memory & Logging Architecture
 
@@ -73,7 +73,7 @@ For boundary rules and migration state, see the sections above and [`MIGRATION-S
 pnpm install
 
 # Run web app (localhost:3001)
-pnpm --filter @integratewise/web dev
+pnpm --filter @spineworkspace/web dev
 
 # Type check
 pnpm typecheck
@@ -121,7 +121,7 @@ Do not reintroduce retired product-plane dependencies. If local setup docs drift
 
 Architecture, doctrine, DECISIONs, and capability specifications are maintained in:
 
-**[integratewise-ai-workspace](https://github.com/NirmalPrinceJ/integratewise-ai-workspace)**
+**[spineworkspace-ai-workspace](https://github.com/NirmalPrinceJ/spineworkspace-ai-workspace)**
 
 The contract bridge between the two repositories is `packages/types`. When AI Workspace freezes a contract, `packages/types` is updated to match.
 

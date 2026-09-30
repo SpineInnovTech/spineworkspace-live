@@ -37,7 +37,7 @@ Price $5,500 setup + $1,500/month
 Updated Demo Flow
 The architecture-grounded demo sequence (20–25 minutes):
 
-Open with the pipeline story (2 min): "Before I show you anything, I want to show you where the data comes from. Every piece of data that enters IntegrateWise passes through 8 normalization stages before it becomes truth. This is why everything you're about to see is reliable."
+Open with the pipeline story (2 min): "Before I show you anything, I want to show you where the data comes from. Every piece of data that enters SpineWorkspace passes through 8 normalization stages before it becomes truth. This is why everything you're about to see is reliable."
 
 Live Account 360 (5 min): Show a real account assembled from the Spine — structured CRM data, email thread context, support history, product usage, prior AI session summary. "This was assembled from 4 connected systems through the same pipeline. It took 2 seconds."
 
@@ -52,13 +52,13 @@ Discovery question (2 min): "Which account in your portfolio right now has the m
 10 Updated Objections and Responses
 Objection Sharp Response
 Objection Sharp Response
-"We already have Gainsight" "Gainsight has a C360 view. IntegrateWise has an Entity 360 assembled through an 8-stage normalization pipeline from every connected system. Gainsight shows you what's in Gainsight. The Spine shows you what's actually true across all your systems."
-"We don't trust AI to act on our accounts" "That's the right instinct. In IntegrateWise, AI cannot act without your approval — not as a policy toggle, as the architecture. The approval card shows you the evidence, the reasoning chain, and the source. You approve, edit, or reject. Every decision is logged."
+"We already have Gainsight" "Gainsight has a C360 view. SpineWorkspace has an Entity 360 assembled through an 8-stage normalization pipeline from every connected system. Gainsight shows you what's in Gainsight. The Spine shows you what's actually true across all your systems."
+"We don't trust AI to act on our accounts" "That's the right instinct. In SpineWorkspace, AI cannot act without your approval — not as a policy toggle, as the architecture. The approval card shows you the evidence, the reasoning chain, and the source. You approve, edit, or reject. Every decision is logged."
 "Our data is too messy to connect" "Messy data is why the 8-stage pipeline exists. It cleans, deduplicates, and links before anything reaches the Spine. You don't clean before connecting — the pipeline cleans as it connects."
 "Integration will take months" "50 pre-built connectors through the canonical pipeline. Average time from contract to first Spine write: 14 days. We've done this. You haven't. That's the difference."
 "What happens when the AI makes a mistake?" "Nothing. Because it cannot act without approval. If the proposal is wrong, you reject it. The rejection is logged and feeds back into the system. It learns from what you reject."
 "We tried AI tools before and they hallucinated" "They reasoned over fragments — whatever was in the connected document or tool. The Spine's cognitive layer reasons over Entity 360 assembled through a normalized pipeline. It can only claim what the Spine can prove. Every output is source-attributed."
-"Isn't this just another integration platform?" "MuleSoft and Workato move data. IntegrateWise normalizes it into canonical truth, reasons over it, and proposes governed actions. Nobody else closes the loop: ingest → normalize → store → think → govern → act → re-ingest. That's not an integration platform. That's an intelligence layer."
+"Isn't this just another integration platform?" "MuleSoft and Workato move data. SpineWorkspace normalizes it into canonical truth, reasons over it, and proposes governed actions. Nobody else closes the loop: ingest → normalize → store → think → govern → act → re-ingest. That's not an integration platform. That's an intelligence layer."
 "We're worried about our data security" "The canonical pipeline is the security model. Every data input goes through controlled normalization. Flow C — AI sessions — never writes directly to Spine truth. All writes are gated through the pipeline. You can audit every data path."
-"How is this different from Glean?" "Glean indexes documents and answers questions. IntegrateWise normalizes all data through a pipeline into canonical entity truth and reasons over that to propose governed actions. Glean is retrieval. IntegrateWise is a closed cognitive loop. Completely different architecture."
+"How is this different from Glean?" "Glean indexes documents and answers questions. SpineWorkspace normalizes all data through a pipeline into canonical entity truth and reasons over that to propose governed actions. Glean is retrieval. SpineWorkspace is a closed cognitive loop. Completely different architecture."
 "We want to wait until we're bigger" "The companies we work best with have 10–50 people. That's when the fragmentation becomes painful and the ROI is highest. One protected account pays for the platform for the year. The intelligence compounds from day one."

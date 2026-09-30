@@ -7,7 +7,7 @@ async function deepVerify() {
   console.log("1. Inspecting Home / Landing page HTML...");
   const homeRes = await fetch("http://localhost:3000/");
   const homeHtml = await homeRes.text();
-  assert(homeHtml.includes("IntegrateWise"), "Home must contain brand title");
+  assert(homeHtml.includes("SpineWorkspace"), "Home must contain brand title");
   assert(homeHtml.includes("What changed"), "Home must contain operational widget 'What changed'");
   assert(homeHtml.includes("Requires attention"), "Home must contain 'Requires attention' widget");
   assert(homeHtml.includes("Co-worker handling"), "Home must contain 'Co-worker handling' widget");
@@ -71,7 +71,7 @@ async function deepVerify() {
   const pluginRes = await fetch("http://localhost:3000/.well-known/ai-plugin.json");
   const plugin = await pluginRes.json();
   assert.strictEqual(plugin.schema_version, "v1", "Must be AI Plugin schema v1");
-  assert(plugin.name_for_human.includes("IntegrateWise"), "Must have correct human name");
+  assert(plugin.name_for_human.includes("SpineWorkspace"), "Must have correct human name");
   assert(plugin.api.url.includes("openapi.json"), "Must point to openapi.json");
   console.log("   ✓ AI Host Plugin: Valid v1 manifest pointing to openapi.json.\n");
 

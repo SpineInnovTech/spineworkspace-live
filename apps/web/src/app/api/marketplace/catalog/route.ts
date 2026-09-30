@@ -21,7 +21,7 @@ export async function GET() {
     {
       schemaVersion: "1.0",
       generatedAt: new Date().toISOString(),
-      source: "integratewise-live",
+      source: "spineworkspace-live",
       liveState,
       counts: {
         total: connectors.length,

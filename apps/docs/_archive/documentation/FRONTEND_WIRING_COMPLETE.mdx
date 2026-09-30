@@ -7,7 +7,7 @@
 
 ### 1. Frontend Copied (Pin-to-Pin)
 - ✅ Copied complete domain workspace structure from FRONTEND.zip
-- ✅ 5 domain workspaces: personal, account-success, revops, salesops, integratewise-apac
+- ✅ 5 domain workspaces: personal, account-success, revops, salesops, spineworkspace-apac
 - ✅ 25+ views in account-success alone (health, renewals, accounts, etc.)
 - ✅ Shared utilities: spine-projection.ts, command-palette.tsx, intelligence-overlay.tsx
 
@@ -77,8 +77,8 @@ User clicks "Schedule EBR" quick action
 | support_agent | account-success | my-queue | zendesk, slack |
 | marketing_manager | personal | campaigns | hubspot, linkedin, google-ads |
 | engineering_lead | personal | projects | github, jira, slack |
-| ops_manager | integratewise-apac | operations | slack, google-workspace, jira |
-| ceo | integratewise-apac | executive | salesforce, stripe, quickbooks |
+| ops_manager | spineworkspace-apac | operations | slack, google-workspace, jira |
+| ceo | spineworkspace-apac | executive | salesforce, stripe, quickbooks |
 
 ### Quick Action → Domain View Routes
 
@@ -226,7 +226,7 @@ console.log(mapping.connectors) // ["salesforce", "zendesk", "intercom"]
 
 - [ ] Load dashboard as sales_rep → redirects to salesops/pipeline
 - [ ] Load dashboard as cs_manager → redirects to account-success/health-dashboard
-- [ ] Load dashboard as ceo → redirects to integratewise-apac/executive
+- [ ] Load dashboard as ceo → redirects to spineworkspace-apac/executive
 - [ ] Click "Schedule EBR" action → navigates to account-success/meetings-view
 - [ ] Click "Create Deal" action → navigates to salesops/pipeline
 - [ ] Click health widget → navigates to account-success/health-dashboard
@@ -252,7 +252,7 @@ console.log(mapping.connectors) // ["salesforce", "zendesk", "intercom"]
 ## Summary
 
 The frontend now has:
-1. **5 domain workspaces** (personal, account-success, revops, salesops, integratewise-apac)
+1. **5 domain workspaces** (personal, account-success, revops, salesops, spineworkspace-apac)
 2. **Role-based routing** (16 roles → domain + default view)
 3. **Action wiring** (40+ quick actions → views)
 4. **Widget routing** (30+ data sources → views)

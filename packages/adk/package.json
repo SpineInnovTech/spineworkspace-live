@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/adk",
+  "name": "@spineworkspace/adk",
   "version": "1.0.0",
   "description": "Agentic Development Kit — Capability-first routing, agent registry, spine cache",
   "main": "src/index.ts",

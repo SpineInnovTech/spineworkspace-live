@@ -5,7 +5,7 @@
  * These facades handle the data transformations between canonical (storage) and projected (UI) layers.
  */
 
-import type { PlatformContext, Capability } from "@integratewise/sdk/contracts";
+import type { PlatformContext, Capability } from "@spineworkspace/sdk/contracts";
 
 /**
  * Projection types for the 12 facades mentioned in the diagram:

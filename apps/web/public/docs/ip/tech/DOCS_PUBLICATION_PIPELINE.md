@@ -1,8 +1,8 @@
-# IntegrateWise — Docs Publication Pipeline (internal + public)
+# SpineWorkspace — Docs Publication Pipeline (internal + public)
 
 > **Version:** 1.1 | **Date:** 2026-06-09 | **Status:** Canonical (design + doctrine)
 > **Authority:** Nirmal (Founder)
-> **Implements:** AGENTS.md "Connection 5 — Live → BrandDocumentations → integratewise-docs"
+> **Implements:** AGENTS.md "Connection 5 — Live → BrandDocumentations → spineworkspace-docs"
 > **Companions:** `ARCHITECTURE_INDEX.md`, `MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`
 
 ---
@@ -41,7 +41,7 @@ classification = internal                  classification = public
   Audience: team / operators / agents        Audience: anyone
   Surface:  internal docs portal             Surface: docs.spineworkspace.com
             (CF Access gated)                           (public, no auth)
-  Repo:     integratewise-docs/docs/internal integratewise-docs/docs/ (public)
+  Repo:     spineworkspace-docs/docs/internal spineworkspace-docs/docs/ (public)
   Sanitize: strip secrets + raw credentials  strip secrets + PII + internal IDs
             (internal IDs/arch allowed)                 + tenant data + internal-only arch
   Gate:     CF Access (team identity)         none (public)
@@ -83,11 +83,11 @@ TRANSFORM (docs-publish flow — projection stage)
   • map to Document Manifest entry (slug, section, nav order, classification)
         │
         ▼
-PUBLISH (GitHub API → integratewise-docs)
+PUBLISH (GitHub API → spineworkspace-docs)
   • docs-publish service commits rendered pages via GitHub API:
-      PUBLIC   → integratewise-docs/docs/        (public site root)
-      INTERNAL → integratewise-docs/docs/internal/ (CF Access gated)
-  • Updates IntegrateWise_Document_Manifest.md (the docs index)
+      PUBLIC   → spineworkspace-docs/docs/        (public site root)
+      INTERNAL → spineworkspace-docs/docs/internal/ (CF Access gated)
+  • Updates SpineWorkspace_Document_Manifest.md (the docs index)
   • Marks source org_memory entry governance_state = 'published'
         │
         ▼
@@ -117,7 +117,7 @@ INDEX (AI Search — derived retrieval, not a source)
 > existing corpus runs on a **separate bulk queue, not the live `pipeline-process`
 > queue** (backpressure isolation, like `BULK_MEMORY_QUEUE`). Steady-state
 > publication uses the normal governed flow. Either way, docs are a projection of
-> governed org_memory and `integratewise-docs` is an output repo, never hand-edited.
+> governed org_memory and `spineworkspace-docs` is an output repo, never hand-edited.
 
 ---
 
@@ -133,7 +133,7 @@ GOVERN     Triage Bot scores. Both tracks require:
                  public   → no secrets / PII / internal IDs / tenant data
            ≥ 0.85 auto-approve · 0.60–0.84 HITL (L2) · < 0.60 reject
 PROMOTE    approved → eligible for projection on its track
-PUBLISH    docs-publish service projects → integratewise-docs → internal or public surface
+PUBLISH    docs-publish service projects → spineworkspace-docs → internal or public surface
            → source entry flipped to governance_state = published
 ```
 
@@ -157,7 +157,7 @@ explicit governed takedown decision (logged with reason).
 ## 5. Update flow (how a doc changes — internal or public)
 
 ```
-1. Edit happens at the SOURCE (org_memory), never in integratewise-docs.
+1. Edit happens at the SOURCE (org_memory), never in spineworkspace-docs.
 2. Re-propose → Triage → approve.
 3. docs-publish service re-projects the page (new version; old version linked as lineage).
 4. Manifest updated. Site rebuilds. docs.spineworkspace.com reflects the change.
@@ -175,7 +175,7 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
   humans never hand-edit. INITIAL LOAD ONLY uses a separate bulk queue (not the
   live pipeline-process queue) for backpressure isolation; steady-state uses the
   normal governed flow.
-• integratewise-docs is an OUTPUT repo — never hand-edited (internal or public).
+• spineworkspace-docs is an OUTPUT repo — never hand-edited (internal or public).
 • Every page (internal or public) traces to an approved/published org_memory entry.
 • Sanitization is a hard gate before publish — depth set by classification.
 • Internal surface is CF Access gated; public surface is open.
@@ -195,7 +195,7 @@ PENDING (Phase 4 — Docs):
   □ docs-publish flow — org_memory → pages (steady-state)
   □ INITIAL LOAD: separate bulk-seed queue (NOT live pipeline-process; backpressure isolation)
   □ classification routing (internal → /docs/internal gated; public → /docs)
-  □ GitHub API publish step (commit to integratewise-docs + Manifest update)
+  □ GitHub API publish step (commit to spineworkspace-docs + Manifest update)
   □ sanitization gate (per-track scrub: internal vs public) in transform
   □ CF Access gate on the internal docs surface (docs.spineworkspace.com/internal)
   □ governance_state lifecycle: approved → published flip on publish

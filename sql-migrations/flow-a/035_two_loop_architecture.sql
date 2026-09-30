@@ -1,5 +1,5 @@
 -- =====================================================================================
--- TWO-LOOP ARCHITECTURE: IntegrateWise V11.11
+-- TWO-LOOP ARCHITECTURE: SpineWorkspace V11.11
 -- =====================================================================================
 -- This migration implements the core Two-Loop Architecture:
 --   LOOP A (Context-to-Truth): Human-governed context capture → actions → tools

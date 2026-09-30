@@ -3,7 +3,7 @@
 --   (spine-test, via 013) and the shared edge DB (spine-cache, where connector
 --   writes and loader reads bind EDGE_DB). Split-brain across the mesh.
 --
---   Canonical single home: integratewise-spine-cache (EDGE_DB) — the database
+--   Canonical single home: spineworkspace-spine-cache (EDGE_DB) — the database
 --   the WRITER (services/connector) and the other READER (services/loader)
 --   already bind. Govern now resolves connections from the same home via its
 --   CONNECTIONS_DB binding; governance authority records (execution_plans,

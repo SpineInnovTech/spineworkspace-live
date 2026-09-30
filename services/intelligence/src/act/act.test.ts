@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Act Service - Test Suite
+ * SpineWorkspace Act Service - Test Suite
  *
  * Tests for action execution, governance checks, audit logging,
  * and proposal retrieval.

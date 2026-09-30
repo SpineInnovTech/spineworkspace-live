@@ -6,7 +6,7 @@
  * OmniRoute for a direct runtime adapter is a change to this file alone —
  * no canonical contract moves.
  */
-import { omniRouter, createToolCall, createAgentIdentity } from "@integratewise/omni-router";
+import { omniRouter, createToolCall, createAgentIdentity } from "@spineworkspace/omni-router";
 import type {
   ToolInvocationRequest,
   ToolInvocationResult,

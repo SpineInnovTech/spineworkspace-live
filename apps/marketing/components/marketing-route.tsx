@@ -14,10 +14,10 @@ const routes: Record<
   }
 > = {
   platform: {
-    eyebrow: "IntegrateWise / Operational Continuity Platform",
+    eyebrow: "SpineWorkspace / Operational Continuity Platform",
     title: "The platform behind a workspace that knows what matters.",
     description:
-      "IntegrateWise is the governed continuity layer beneath SpineWorkspace: Context → Capability → Governance → Execution → Reconciliation → Continuity.",
+      "SpineWorkspace is the governed continuity layer beneath SpineWorkspace: Context → Capability → Governance → Execution → Reconciliation → Continuity.",
     points: [
       "Canonical operational context",
       "Governed capability fabric",
@@ -28,10 +28,10 @@ const routes: Record<
     cta: "Explore the platform",
   },
   security: {
-    eyebrow: "IntegrateWise trust center",
+    eyebrow: "SpineWorkspace trust center",
     title: "Trust is architectural.",
     description:
-      "Governance, audit, and reconciliation aren't features we added. They're the foundation IntegrateWise is built on.",
+      "Governance, audit, and reconciliation aren't features we added. They're the foundation SpineWorkspace is built on.",
     points: [
       "No governance bypass paths",
       "Zero credential exposure",
@@ -64,14 +64,14 @@ const routes: Record<
     description:
       "Bring your expertise, integrations, and customer relationships into a governed ecosystem.",
     points: [
-      "Co-market with IntegrateWise",
+      "Co-market with SpineWorkspace",
       "Build governed capabilities",
       "Expand your operational footprint",
     ],
     cta: "Become a partner",
   },
   about: {
-    eyebrow: "About IntegrateWise",
+    eyebrow: "About SpineWorkspace",
     title: "Make the invisible visible.",
     description:
       "We are building the continuity layer modern operations have been missing: a place where context, intent, and action stay connected.",
@@ -95,7 +95,7 @@ const routes: Record<
     cta: "Book a conversation",
   },
   careers: {
-    eyebrow: "Careers at IntegrateWise",
+    eyebrow: "Careers at SpineWorkspace",
     title: "Build the layer that helps work make sense.",
     description:
       "Join a team designing calmer, more capable operations for people who have too much context and not enough continuity.",
@@ -184,7 +184,7 @@ const routes: Record<
     eyebrow: "Platform architecture",
     title: "A spine, not another silo.",
     description:
-      "IntegrateWise connects the systems you already use through a governed architecture that keeps source authority, permissions, and evidence intact.",
+      "SpineWorkspace connects the systems you already use through a governed architecture that keeps source authority, permissions, and evidence intact.",
     points: [
       "Provider-authoritative state",
       "Scoped capabilities and permissions",
@@ -245,7 +245,7 @@ const routes: Record<
     cta: "Browse resources",
   },
   blog: {
-    eyebrow: "The IntegrateWise journal",
+    eyebrow: "The SpineWorkspace journal",
     title: "Notes on work, context, and continuity.",
     description:
       "Ideas for leaders building operations that are more accountable, more adaptive, and easier to resume.",
@@ -304,7 +304,7 @@ const routes: Record<
     eyebrow: "System status",
     title: "Operational clarity, maintained.",
     description:
-      "See the health of IntegrateWise services, connectors, and governed capabilities in one place.",
+      "See the health of SpineWorkspace services, connectors, and governed capabilities in one place.",
     points: ["Live service health", "Connector availability", "Incident history and updates"],
     cta: "View status",
   },
@@ -324,7 +324,7 @@ const routes: Record<
     eyebrow: "Legal / Privacy",
     title: "Privacy is part of the architecture.",
     description:
-      "Read how IntegrateWise handles information, access, retention, and responsible use across the platform.",
+      "Read how SpineWorkspace handles information, access, retention, and responsible use across the platform.",
     points: ["Clear data handling", "Scoped access controls", "Transparent retention practices"],
     cta: "Contact privacy",
   },
@@ -332,7 +332,7 @@ const routes: Record<
     eyebrow: "Legal / Terms",
     title: "A clear operating agreement.",
     description:
-      "Review the terms that govern use of IntegrateWise and the services provided through the platform.",
+      "Review the terms that govern use of SpineWorkspace and the services provided through the platform.",
     points: ["Defined responsibilities", "Security expectations", "Service boundaries"],
     cta: "Contact legal",
   },
@@ -531,11 +531,11 @@ function SuiteNav() {
   return (
     <nav className="suite-nav">
       <div className="suite-nav-inner">
-        <Link href="/" className="suite-logo" aria-label="IntegrateWise home">
+        <Link href="/" className="suite-logo" aria-label="SpineWorkspace home">
           <span className="suite-logo-mark">
             <span />
           </span>
-          <span>INTEGRATEWISE</span>
+          <span>SPINEWORKSPACE</span>
         </Link>
         <div className="suite-links">
           <Link href="/platform">Platform</Link>
@@ -591,14 +591,14 @@ function SuiteFooter() {
           <span className="suite-logo-mark">
             <span />
           </span>
-          <span>INTEGRATEWISE</span>
+          <span>SPINEWORKSPACE</span>
         </Link>
         <p>The Operational Continuity Platform.</p>
       </div>
       <div className="suite-footer-links">
         <div>
           <span className="mono">PLATFORM</span>
-          <Link href="/platform">IntegrateWise</Link>
+          <Link href="/platform">SpineWorkspace</Link>
           <Link href="/security">Trust center</Link>
           <Link href="/integrations">Integrations</Link>
           <Link href="/architecture">Architecture</Link>
@@ -627,7 +627,7 @@ function SuiteFooter() {
         </div>
       </div>
       <div className="suite-footer-bottom">
-        <span>© 2026 IntegrateWise</span>
+        <span>© 2026 SpineWorkspace</span>
         <span>Context. Capability. Continuity.</span>
       </div>
     </footer>
@@ -649,7 +649,7 @@ export function MarketingRoute({ slug }: { slug: string[] }) {
         cta: "Start free",
       }
     : (routes[key] ?? {
-        eyebrow: "IntegrateWise",
+        eyebrow: "SpineWorkspace",
         title: "One spine. Every operation. Governed.",
         description:
           "Turn fragmented tools into a living context layer for clearer decisions, governed execution, and continuous memory.",

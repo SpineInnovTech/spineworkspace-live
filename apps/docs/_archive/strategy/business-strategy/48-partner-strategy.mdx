@@ -27,7 +27,7 @@ Which partnerships matter, in what order, and the discipline that keeps partners
 ### P1 — MuleSoft / Salesforce Ecosystem (the unfair advantage)
 
 **Why:** founder's home turf — architect + CSM credibility, existing network, Dreamforce presence ([63](../11-marketing/63-events-strategy.md)). SIs and architects in this ecosystem _are_ our ICP's trusted advisors, and they live the integration-without-context pain professionally.
-**The play:** position IntegrateWise as what SIs recommend _after_ the integration project — "you connected the systems; now connect the context." ArchitectIQ angle (integration-landscape intelligence) gives them a diagnostic tool that opens their own client conversations.
+**The play:** position SpineWorkspace as what SIs recommend _after_ the integration project — "you connected the systems; now connect the context." ArchitectIQ angle (integration-landscape intelligence) gives them a diagnostic tool that opens their own client conversations.
 **Economics (Phase 2):** referral 15% year-1 ARR · resell later, only with proven co-delivery.
 **Now:** 5 architect/SI relationships warm; 1 co-authored piece ("integration health IS account health"); no formal program paper yet.
 

@@ -1,6 +1,6 @@
 # Account Success — Go-To-Market
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Universal product. Any industry where you manage accounts, clients, or relationships.
@@ -67,7 +67,7 @@ Account Success is not limited to SaaS CS teams. The ICP is anyone who manages r
 
 ## Positioning
 
-"IntegrateWise Account Success connects every tool you use to manage your accounts into one intelligent workspace — with evidence-backed insights you can actually trust."
+"SpineWorkspace Account Success connects every tool you use to manage your accounts into one intelligent workspace — with evidence-backed insights you can actually trust."
 
 This works whether "accounts" means SaaS customers, CA clients, hotel guests, or freelance projects.
 
@@ -93,7 +93,7 @@ This works whether "accounts" means SaaS customers, CA clients, hotel guests, or
 
 ## Competitive Differentiation
 
-| Feature                  | Gainsight / Totango | Zoho CRM      | Spreadsheets | IntegrateWise          |
+| Feature                  | Gainsight / Totango | Zoho CRM      | Spreadsheets | SpineWorkspace          |
 | ------------------------ | ------------------- | ------------- | ------------ | ---------------------- |
 | Universal (any industry) | CS-only             | CRM-only      | Manual       | Yes — any account type |
 | Unified data             | Partial             | Single source | Manual       | Full (70+ connectors)  |

@@ -2,7 +2,7 @@
  * Source scanning over THIS repository.
  *
  * `lib/sources.ts` locates sibling repositories (agent-platform, model-fabric) for the
- * INV-* routing checks. The GATE-01…12 canon checks scan integratewise-live itself, so
+ * INV-* routing checks. The GATE-01…12 canon checks scan spineworkspace-live itself, so
  * they need their own walker: repo-relative paths, deterministic ordering, and the
  * option to exempt the one file a rule authorizes.
  *

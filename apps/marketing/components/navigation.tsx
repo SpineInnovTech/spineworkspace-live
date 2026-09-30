@@ -25,7 +25,7 @@ export function Navigation() {
     <nav className="navbar border-b bg-black/80 backdrop-blur-sm">
       <div className="navbar-container max-w-7xl mx-auto px-6 py-4">
         <Link className="navbar-logo font-semibold tracking-wider text-white" href="/">
-          INTEGRATEWISE
+          SPINEWORKSPACE
         </Link>
 
         <button

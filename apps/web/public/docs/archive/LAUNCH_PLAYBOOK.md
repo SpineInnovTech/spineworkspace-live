@@ -12,17 +12,17 @@
 
 ## What You're Building
 
-### Layer 1: Identity (User ↔ IntegrateWise)
+### Layer 1: Identity (User ↔ SpineWorkspace)
 
 - User clicks marketplace app (Claude, ChatGPT, Perplexity, Replit, Lovable)
-- OAuth flow → IntegrateWise creates tenant + user
+- OAuth flow → SpineWorkspace creates tenant + user
 - JWT token issued (24-hour expiration)
 - MPC client now authenticated
 
-### Layer 2: Connectivity (IntegrateWise ↔ Business Systems)
+### Layer 2: Connectivity (SpineWorkspace ↔ Business Systems)
 
-- Admin connects HubSpot, Salesforce, Stripe, etc. to IntegrateWise
-- IntegrateWise stores OAuth tokens for each system
+- Admin connects HubSpot, Salesforce, Stripe, etc. to SpineWorkspace
+- SpineWorkspace stores OAuth tokens for each system
 - Spine now hydrated with data from all systems
 - All AI clients automatically access all systems
 
@@ -54,7 +54,7 @@
 
 ```bash
 # Test OAuth flow
-curl https://integratewise.com/auth/authorize \
+curl https://spineworkspace.com/auth/authorize \
   -G \
   --data-urlencode "app=claude" \
   --data-urlencode "redirect_uri=claude-extension://callback" \
@@ -88,11 +88,11 @@ curl https://integratewise.com/auth/authorize \
 
 ```bash
 # Test without token
-curl https://gateway.integratewise.com/api/v1/spine/accounts
+curl https://gateway.spineworkspace.com/api/v1/spine/accounts
 # Expected: 401 Unauthorized
 
 # Test with token
-curl https://gateway.integratewise.com/api/v1/spine/accounts \
+curl https://gateway.spineworkspace.com/api/v1/spine/accounts \
   -H "Authorization: Bearer eyJhbGc..."
 # Expected: 200 OK (with tenant filter applied)
 ```
@@ -119,7 +119,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 **Test**:
 
 1. Open Claude Desktop
-2. Click "Connect IntegrateWise"
+2. Click "Connect SpineWorkspace"
 3. Enter email + org
 4. Authorize
 5. Redirected back
@@ -132,7 +132,7 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 
 **What admin does**:
 
-- Goes to IntegrateWise dashboard
+- Goes to SpineWorkspace dashboard
 - Clicks "Connect HubSpot"
 - Authorizes with HubSpot OAuth
 - Backend stores HubSpot token in KV
@@ -154,13 +154,13 @@ curl https://gateway.integratewise.com/api/v1/spine/accounts \
 
 **Test scenarios**:
 
-1. Claude → IntegrateWise → Salesforce (full chain)
+1. Claude → SpineWorkspace → Salesforce (full chain)
    - Claude user queries opportunities
    - Gateway validates JWT
    - Spine fetches from Salesforce
    - Returns data to Claude
 
-2. ChatGPT → IntegrateWise → HubSpot (full chain)
+2. ChatGPT → SpineWorkspace → HubSpot (full chain)
    - ChatGPT user queries contacts
    - Gateway validates JWT
    - Spine fetches from HubSpot
@@ -392,7 +392,7 @@ If critical issues found:
 
 ### To Team
 
-- Daily standup (Slack #integratewise-launch)
+- Daily standup (Slack #spineworkspace-launch)
 - Weekly sync (Tuesday 9 AM)
 - Escalation: Slack @here if critical issue
 
@@ -445,10 +445,10 @@ If critical issues found:
 
 **Key URLs**:
 
-- OAuth endpoint: https://integratewise.com/auth/authorize
-- Gateway: https://gateway.integratewise.com
-- Dashboard: https://integratewise.com/dashboard
-- Claude app: Claude Marketplace (search "IntegrateWise")
+- OAuth endpoint: https://spineworkspace.com/auth/authorize
+- Gateway: https://gateway.spineworkspace.com
+- Dashboard: https://spineworkspace.com/dashboard
+- Claude app: Claude Marketplace (search "SpineWorkspace")
 
 **Key contacts**:
 

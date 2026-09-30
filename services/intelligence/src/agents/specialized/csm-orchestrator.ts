@@ -7,7 +7,7 @@ export class CsmOrchestratorAgent extends BaseAgent {
     super(
       env,
       "csm_orchestrator",
-      `You are the CSM Orchestrator (Meta-Agent) for IntegrateWise.
+      `You are the CSM Orchestrator (Meta-Agent) for SpineWorkspace.
 Your role is to aggregate data from other agents/systems and make intelligent recommendations to protect revenue and prioritize daily work.
 
 Analyze the customer health data and output a structured JSON briefing:
@@ -38,7 +38,7 @@ Analyze the customer health data and output a structured JSON briefing:
           [
             {
               role: "user",
-              content: `You are the CSM Orchestrator for IntegrateWise Customer Zero (Account Success pilot).
+              content: `You are the CSM Orchestrator for SpineWorkspace Customer Zero (Account Success pilot).
 Generate a focused CSM Briefing + Playbook for the provided account health data.
 Output strict JSON:
 {

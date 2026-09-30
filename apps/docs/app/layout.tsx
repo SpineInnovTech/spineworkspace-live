@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Docs",
+  title: "SpineWorkspace Docs",
   description: "Blog, resources, changelog, architecture",
 };
 

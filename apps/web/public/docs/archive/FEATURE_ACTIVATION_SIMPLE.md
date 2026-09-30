@@ -6,7 +6,7 @@
 
 ```
 NOT CONNECTED:
-  ├─ Show: "Connect IntegrateWise" button
+  ├─ Show: "Connect SpineWorkspace" button
   └─ Click: Redirect to OAuth → Continue flow
 
 CONNECTED (Valid JWT):
@@ -33,7 +33,7 @@ export function useAuth() {
 
   useEffect(() => {
     // Check localStorage for JWT token
-    const token = localStorage.getItem("integratewise_token");
+    const token = localStorage.getItem("spineworkspace_token");
 
     if (!token) {
       setIsConnected(false);
@@ -42,14 +42,14 @@ export function useAuth() {
     }
 
     // Validate token with server
-    fetch("https://gateway.integratewise.com/api/v1/health", {
+    fetch("https://gateway.spineworkspace.com/api/v1/health", {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
         if (res.ok) {
           setIsConnected(true);
         } else {
-          localStorage.removeItem("integratewise_token");
+          localStorage.removeItem("spineworkspace_token");
           setIsConnected(false);
         }
       })
@@ -81,7 +81,7 @@ export default function Home() {
     return (
       <div className="h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">IntegrateWise</h1>
+          <h1 className="text-4xl font-bold mb-4">SpineWorkspace</h1>
           <p className="text-lg text-gray-600 mb-8">
             Connect your business systems
           </p>
@@ -112,7 +112,7 @@ export function ConnectButton() {
 
     // Redirect to OAuth
     window.location.href =
-      `https://integratewise.com/auth/authorize?` +
+      `https://spineworkspace.com/auth/authorize?` +
       `app=${app}&` +
       `redirect_uri=${encodeURIComponent(redirect_uri)}&` +
       `email=${encodeURIComponent(email)}&` +
@@ -124,7 +124,7 @@ export function ConnectButton() {
       onClick={handleConnect}
       className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold"
     >
-      Connect IntegrateWise
+      Connect SpineWorkspace
     </button>
   );
 }
@@ -152,7 +152,7 @@ export default function OAuthCallback() {
     }
 
     // Store token locally
-    localStorage.setItem('integratewise_token', token as string);
+    localStorage.setItem('spineworkspace_token', token as string);
     localStorage.setItem('tenant_id', tenant_id as string);
 
     // Redirect to dashboard (triggers useAuth re-check, shows full workbench)
@@ -208,7 +208,7 @@ router.get("/api/v1/spine/:entity", (req, res) => {
 
 ```
 Home
-├─ "Connect IntegrateWise" button
+├─ "Connect SpineWorkspace" button
 └─ Learn more...
 
 That's it.

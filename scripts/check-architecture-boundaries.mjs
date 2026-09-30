@@ -26,7 +26,7 @@
  * 17. Hermes orchestration blocks spine.write and http.request nodes
  * 18. No hardcoded tenant identifiers in production source
  * 19. No retired canon terminology in user-facing surfaces
- *     (IntegrateWise-as-brand retired per ADR-2026-09-28-01 —
+ *     (SpineWorkspace-as-brand retired per ADR-2026-09-28-01 —
  *      canonical identity "SpineWorkspace"; "Spine Workspace" is informal
  *      prose only and remains a violation in scanned surfaces;
  *      Coworker absorbed into Twin)
@@ -82,7 +82,7 @@ check("R1", "Gateway cannot import connector internals", () => {
     const lines = content.split("\n");
     for (const line of lines) {
       if (
-        line.includes('from "@integratewise/connectors') &&
+        line.includes('from "@spineworkspace/connectors') &&
         !line.includes("/catalog") &&
         !line.includes("/registry") &&
         !line.includes("/catalog-types")
@@ -142,10 +142,10 @@ check("R4", "Projection Engine cannot import UI packages", () => {
   scan(engineDir, /\.ts$/, (file) => {
     const content = readFileSync(file, "utf-8");
     if (
-      content.includes('from "@integratewise/web"') ||
-      content.includes('from "@integratewise/ui"') ||
-      content.includes('from "@integratewise/design-system"') ||
-      content.includes('from "@integratewise/core"')
+      content.includes('from "@spineworkspace/web"') ||
+      content.includes('from "@spineworkspace/ui"') ||
+      content.includes('from "@spineworkspace/design-system"') ||
+      content.includes('from "@spineworkspace/core"')
     ) {
       violations.push(`${relative(ROOT, file)}: imports UI package`);
     }
@@ -699,21 +699,21 @@ check("R22", "Provider acknowledgement is not recorded as verified completion", 
 });
 
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
-// ADR-2026-09-28-01: "IntegrateWise" as a product/platform brand is retired —
-// the single canonical identity is "SpineWorkspace" (compact). "IntegrateWise"
+// ADR-2026-09-28-01: "SpineWorkspace" as a product/platform brand is retired —
+// the single canonical identity is "SpineWorkspace" (compact). "SpineWorkspace"
 // remains valid only in legal/entity contexts ("IntegrateWise LLP") and code
-// identifiers (@integratewise/*, tenant slugs, URLs). The spaced form
+// identifiers (@spineworkspace/*, tenant slugs, URLs). The spaced form
 // "Spine Workspace" is informal prose only — still a violation in scanned
 // surfaces. Archive/outbox/extracted content is historical evidence, exempt.
-const INTEGRATEWISE_BRAND_PATTERNS = [
-  /IntegrateWise (?:platform|product|AI|OS|workspace)/i,
-  /IntegrateWise (?:powers|enables|provides|delivers)/i,
-  /IntegrateWise is the (?:infrastructure |integration )?platform/i,
-  /the IntegrateWise platform/i,
+const SPINEWORKSPACE_BRAND_PATTERNS = [
+  /SpineWorkspace (?:platform|product|AI|OS|workspace)/i,
+  /SpineWorkspace (?:powers|enables|provides|delivers)/i,
+  /SpineWorkspace is the (?:infrastructure |integration )?platform/i,
+  /the SpineWorkspace platform/i,
 ];
 check("R18", "No retired canon terminology in user-facing surfaces", () => {
   const violations = [];
-  // Baseline: files with pre-existing IntegrateWise-as-brand debt are
+  // Baseline: files with pre-existing SpineWorkspace-as-brand debt are
   // recorded so the rule gates NEW prose without requiring a flag-day
   // rewrite. Removing a file from the baseline means it was remediated.
   let baseline = new Set();
@@ -741,12 +741,12 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
         return;
       const content = readFileSync(file, "utf-8");
       content.split("\n").forEach((line) => {
-        for (const pattern of INTEGRATEWISE_BRAND_PATTERNS) {
+        for (const pattern of SPINEWORKSPACE_BRAND_PATTERNS) {
           if (!pattern.test(line)) continue;
           // Legal/entity and meta-canon lines are legitimate.
           if (/LLP|legacy|legal|superseded|ADR-2026-09-28-01/i.test(line)) return;
           violations.push(
-            `${rel}: IntegrateWise-as-brand phrasing — canonical identity is SpineWorkspace (ADR-2026-09-28-01)`
+            `${rel}: SpineWorkspace-as-brand phrasing — canonical identity is SpineWorkspace (ADR-2026-09-28-01)`
           );
           return;
         }

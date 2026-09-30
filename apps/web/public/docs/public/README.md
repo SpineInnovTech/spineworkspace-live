@@ -1,4 +1,4 @@
-# IntegrateWise Documentation
+# SpineWorkspace Documentation
 
 > A Knowledge Workspace over the Spine, powered by AI.
 

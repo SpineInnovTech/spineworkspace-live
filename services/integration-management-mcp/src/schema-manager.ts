@@ -3,7 +3,7 @@
  *
  * Handles schema discovery, normalization, and mapping.
  * Transforms provider-specific schemas into canonical forms
- * that IntegrateWise can reason about uniformly.
+ * that SpineWorkspace can reason about uniformly.
  */
 
 import type { ConnectorSchema } from "./types";

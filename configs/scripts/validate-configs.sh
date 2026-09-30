@@ -2,7 +2,7 @@
 # Validate Configuration Files
 # Run this script to check configuration consistency across the monorepo
 
-echo "🔍 Validating IntegrateWise Configuration..."
+echo "🔍 Validating SpineWorkspace Configuration..."
 echo ""
 
 # Colors for output

@@ -14,7 +14,7 @@ POST gateway.test.spineworkspace.com/webhooks/salesforce?tenantId=iw-customer-ze
   → sectorize: D1 grow_data upsert (acct_demo_001)
               + Neon canonical entity write (canon_3y9j5a) + timeline row
   → emits kpi_evaluation_requested → signals-test queue
-  → integratewise-signals-test queue consumer
+  → spineworkspace-signals-test queue consumer
   → assembleEntityKpiContext (tenant-scoped entity reads via PIPELINE)
   → evaluateKPI × 5 account KPIs
   → persistEvaluationResult → spine.signal_records (dedupe-keyed upsert)

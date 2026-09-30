@@ -2,7 +2,7 @@
 
 The Configuration Manager compiles how the platform behaves for a specific deployment, tenant, workspace, role, and policy context.
 
-For canonical behavior, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/` configuration-related specs.
+For canonical behavior, see `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/` configuration-related specs.
 
 ## Purpose
 

@@ -81,7 +81,7 @@ Tool-level enforcement in `oauth-scopes.ts` — `tools/list` response is filtere
 
 ## Client Registry (D1)
 
-- Table: `oauth_clients` in `integratewise-spine-cache`
+- Table: `oauth_clients` in `spineworkspace-spine-cache`
 - Fields: `client_id`, `client_secret_hash` (SHA-256), `redirect_uris`, `allowed_scopes`, `grant_types`
 - Validation: redirect_uri allowlist, scope intersection, grant_type restriction
 - Registration: via `scripts/register-oauth-client.ts` or direct D1 SQL
@@ -90,7 +90,7 @@ Tool-level enforcement in `oauth-scopes.ts` — `tools/list` response is filtere
 
 ## Refresh Token Storage (D1)
 
-- Table: `oauth_refresh_tokens` in `integratewise-spine-cache`
+- Table: `oauth_refresh_tokens` in `spineworkspace-spine-cache`
 - Tokens stored as SHA-256 hashes (plaintext never persisted)
 - Rotation: old token revoked when new one is issued
 - Revocation audit: `oauth_revocations` table
@@ -112,7 +112,7 @@ Priority order:
 
 1. Service binding (`cf-worker` header) → Admin role
 2. Cloudflare Access JWT (`CF-Access-JWT-Assertion`) → Member role
-3. IntegrateWise OAuth JWT (`iss` contains "integratewise.") → role from token + scope
+3. SpineWorkspace OAuth JWT (`iss` contains "spineworkspace.") → role from token + scope
 4. Triage Bot API key → TriageBot + Admin roles
 5. MCP Connector API key → Admin role
 6. Supabase JWT → tenant from claims
@@ -124,7 +124,7 @@ Priority order:
 Deploy D1 schema:
 
 ```bash
-wrangler d1 execute integratewise-spine-cache --file services/mcp-connector/migrations/0001_oauth_tables.sql
+wrangler d1 execute spineworkspace-spine-cache --file services/mcp-connector/migrations/0001_oauth_tables.sql
 ```
 
 ---
@@ -134,7 +134,7 @@ wrangler d1 execute integratewise-spine-cache --file services/mcp-connector/migr
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "url": "https://mcp.spineworkspace.com",
       "auth": {
         "type": "oauth2",

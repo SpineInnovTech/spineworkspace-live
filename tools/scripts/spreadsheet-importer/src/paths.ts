@@ -22,13 +22,13 @@ export const ROLE_WORKBOOKS_DIR = path.join(
 /** Master index workbook that lists every role. */
 export const ROLE_MASTER_WORKBOOK = path.join(
   ROLE_WORKBOOKS_DIR,
-  "IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx"
+  "SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx"
 );
 
 /** Tenant-linked view registry workbook. */
 export const TENANT_LINKED_VIEWS_WORKBOOK = path.join(
   DATA_DIR,
-  "IntegrateWise_Tenant_Linked_Views_Schema_v2.0-36492b.xlsx"
+  "SpineWorkspace_Tenant_Linked_Views_Schema_v2.0-36492b.xlsx"
 );
 
 export const PACKAGES_ROOT = path.join(MONOREPO_ROOT, "packages");

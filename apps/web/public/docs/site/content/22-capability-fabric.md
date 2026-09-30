@@ -2,7 +2,7 @@
 
 The Capability Fabric translates available provider capabilities and platform features into actionable, governed, context-aware operations inside the Workbench.
 
-For the canonical contract, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/architecture/CAPABILITY_FABRIC.md`.
+For the canonical contract, see `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md` and `docs/architecture/CAPABILITY_FABRIC.md`.
 
 ## Purpose
 
@@ -45,7 +45,7 @@ When a user initiates a capability:
 
 ## Partner expectations
 
-Partners extending IntegrateWise capabilities should:
+Partners extending SpineWorkspace capabilities should:
 
 - expose capability metadata, not just endpoints.
 - declare supported inputs, outputs, authority requirements, and evidence requirements.

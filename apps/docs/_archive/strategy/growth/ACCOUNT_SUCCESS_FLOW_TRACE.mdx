@@ -1,6 +1,6 @@
 # Account Success Flow Trace
 
-> Step-by-step trace of a Salesforce account flowing through the entire IntegrateWise pipeline.
+> Step-by-step trace of a Salesforce account flowing through the entire SpineWorkspace pipeline.
 
 ---
 
@@ -64,7 +64,7 @@ Loader Worker triggered by connector activation event
 
 ```
 Normalizer Worker consumes message from normalizer-queue
-→ Reads field mapping config for Salesforce Account → IntegrateWise Account
+→ Reads field mapping config for Salesforce Account → SpineWorkspace Account
 → Maps: SF.Name → iw.name, SF.Industry → iw.industry, SF.AnnualRevenue → iw.arr
 → Applies transformations: currency normalization, date format standardization
 → Validates required fields present (name, external_id)

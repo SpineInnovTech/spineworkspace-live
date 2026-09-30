@@ -1,6 +1,6 @@
 # Hermes Parallel Continuity Orchestration Model
 
-## IntegrateWise Runtime Execution Pattern
+## SpineWorkspace Runtime Execution Pattern
 
 ### Grounded Edition — May 2026
 

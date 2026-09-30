@@ -21,7 +21,7 @@ import {
   IWNativeCapabilitySourceProvider,
   ManagedCapabilitySourceProvider,
   resolveCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import type {
   CapabilityMetadataLookup,
   CapabilityRouteDescriptor,
@@ -36,7 +36,7 @@ import type {
   ResolutionResult,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export interface GatewayD1 {
   prepare(query: string): {

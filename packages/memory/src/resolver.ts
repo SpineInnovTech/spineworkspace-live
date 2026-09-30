@@ -1,4 +1,4 @@
-import type { EvidenceItem, MemoryItem } from "@integratewise/context-contracts";
+import type { EvidenceItem, MemoryItem } from "@spineworkspace/context-contracts";
 import type { MemoryLevel, MemoryRecord } from "./types";
 
 /**

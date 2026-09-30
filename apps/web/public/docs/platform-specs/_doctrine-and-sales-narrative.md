@@ -1,5 +1,5 @@
 ⁠
-IntegrateWise
+SpineWorkspace
 The Operational Continuity Platform
 Canonical Doctrine, Architecture, and Sales Narrative — Final v2
 ⁠
@@ -15,7 +15,7 @@ The promise that was never kept
 Software was supposed to make work easier. Instead it made work fragmented.
 Every tool you connect to — your CRM, your chat, your project tracker, your AI assistant — starts from zero. None of them know what the others know. Your context dies the moment you switch tabs. Your memory resets every time you open a new AI conversation. Your data is locked inside someone else’s schema, someone else’s platform, someone else’s business model.
 So you do what every knowledge worker does today. You become the integration. You copy context from Salesforce into Slack. You re-brief your AI assistant from scratch every morning. You build the same understanding in three different tools because none of them share it. You spend your day not doing your job — you spend it being the human API between systems that should already know each other.
-This is not a tooling problem. It is an architecture problem. And IntegrateWise solves it.
+This is not a tooling problem. It is an architecture problem. And SpineWorkspace solves it.
 ⁠
 Three frustrations, one root cause
 “I say the same thing to every AI again.”
@@ -35,15 +35,15 @@ Workspace players (Notion, Coda, Linear) give you a surface to work on. But the 
 AI chat players (ChatGPT, Claude, Copilot) give you intelligence. But each conversation starts from zero. There is no persistent memory, no organizational context, no governance layer between the AI and your operations.
 Connector platforms (Replit, Vercel) give you infrastructure to build and deploy. But they connect tools to code, not context to decisions. The developer is still the integration layer.
 Every category solves a piece. None of them owns the layer between. The layer that carries context across tools, across time, across people, across AI providers. The layer that makes work continuous instead of fragmented.
-That layer is IntegrateWise.
+That layer is SpineWorkspace.
 ⁠
 Part II — The Shift
 ⁠
 The category that did not exist
 The category is not automation. It is not AI search. It is not workspace. It is not integration. It is not a platform you build on.
 The category is operational continuity — the infrastructure that preserves identity, context, memory, governance, and execution across every consumer in your organization.
-IntegrateWise does not replace your tools. It does not replace your AI. It sits beneath all of them and makes them share the same truth.
-They connect apps. IntegrateWise connects context.
+SpineWorkspace does not replace your tools. It does not replace your AI. It sits beneath all of them and makes them share the same truth.
+They connect apps. SpineWorkspace connects context.
 ⁠
 The human shift
 ⁠
@@ -64,7 +64,7 @@ Build capabilities once. Experience them anywhere. Deploy them anywhere.
 Capabilities are the reusable business contract. Experiences are the user-facing projections. Deployment Profiles are the runtime implementations. Everything else — models, clouds, databases, frameworks — is just an implementation choice behind those contracts.
 ⁠
 The product doctrine
-IntegrateWise has two user journeys — one to establish continuity, and one to operate with continuity. The first optimizes time-to-first-value. The second optimizes continuous operational value. They share one Continuity Platform that compounds every day.
+SpineWorkspace has two user journeys — one to establish continuity, and one to operate with continuity. The first optimizes time-to-first-value. The second optimizes continuous operational value. They share one Continuity Platform that compounds every day.
 ⁠
 The capability doctrine
 Capabilities are resolved inside the Orient phase of the OODA loop. Users never select capabilities manually. The Twin resolves the right Platform Capability based on context. The user sees proposals, not menus.
@@ -76,8 +76,8 @@ You own the truth (Spine) over which any AI you rent (Twin) reasons — and ever
 ⁠
 Part IV — The Product
 ⁠
-IntegrateWise
-IntegrateWise is the Operational Continuity Platform — the infrastructure layer that preserves context, memory, and governance across every tool, every person, and every AI in your organization.
+SpineWorkspace
+SpineWorkspace is the Operational Continuity Platform — the infrastructure layer that preserves context, memory, and governance across every tool, every person, and every AI in your organization.
 It is one platform. Not a connector marketplace. Not an automation engine. Not another AI chatbot with a plugin directory. It is the governed middle that sits beneath all your tools and all your AI providers, carrying context forward so nothing is forgotten and nothing executes without your approval.
 The product promise: nothing important is forgotten.
 You brief it once. It remembers everything. Every platform you use — every AI, every tool, every assistant — gets the same truth without you having to repeat yourself.
@@ -113,7 +113,7 @@ Operational Continuity
 │
 ▼
 PRODUCT
-IntegrateWise
+SpineWorkspace
 │
 ▼
 SOLUTIONS
@@ -194,7 +194,7 @@ AWS Native — Lambda · RDS · S3 · SQS · Bedrock · CloudWatch
 Azure Native — Functions · Cosmos DB · Blob · Service Bus · Azure AI
 On-Prem Native — Customer Infrastructure · PostgreSQL · Redis · MinIO · NATS
 Each is a first-class deployment profile, not a port or secondary target. They all implement the same platform contracts, so the customer chooses the deployment environment without changing the product.
-IntegrateWise is not built on Cloudflare, Vercel, or Replit. It runs natively on any of them.
+SpineWorkspace is not built on Cloudflare, Vercel, or Replit. It runs natively on any of them.
 Deployment Profile → Infrastructure Provider → Technology
 Deployment Profile Infrastructure Provider Technology
 ───────────────── ─────────────────────── ──────────
@@ -212,7 +212,7 @@ Neither plane talks to the other except through the Spine. That is the invariant
 Part VI — The Three Planes
 ⁠
 The principle
-IntegrateWise is not one experience. It is three planes that a user moves through at different speeds, with different levels of visibility into the platform’s internals.
+SpineWorkspace is not one experience. It is three planes that a user moves through at different speeds, with different levels of visibility into the platform’s internals.
 EXPERIENCE PLANE CONTINUITY PLANE EXECUTION PLANE
 (What users see) (What we build) (How work happens)
 
@@ -244,8 +244,8 @@ The success metric: Install and authenticate. That is the only conversion that m
 What the user sees: One listing. One promise. One click. The listing explains the value in outcomes, not architecture.
 What the user does NOT see: Connectors. Capabilities. MCP. Normalization. Spine. Any architectural concept.
 ⁠
-Continuity Plane — what IntegrateWise builds
-This is the moat. Nobody sees it. But this is what differentiates IntegrateWise from every other product in the market.
+Continuity Plane — what SpineWorkspace builds
+This is the moat. Nobody sees it. But this is what differentiates SpineWorkspace from every other product in the market.
 The journey — “Continuity Activation”:
 Connect Once
 ↓
@@ -358,12 +358,12 @@ Boyd’s core thesis: the side that cycles through OODA faster — and orients m
 Why Orientation is everything
 Boyd placed disproportionate weight on Orientation. Two pilots can observe the same radar blip. One sees a threat. The other sees a decoy. The difference is not in the observation. It is in the orientation — the accumulated context, pattern recognition, and prior experience that shapes interpretation.
 ⁠
-The Spine IS the Orientation engine. Without the Spine, every observation is raw data. With the Spine, every observation is understood in context. This is why IntegrateWise exists — the platform does not automate decisions; it makes orientation so fast and so rich that the decision becomes obvious.
+The Spine IS the Orientation engine. Without the Spine, every observation is raw data. With the Spine, every observation is understood in context. This is why SpineWorkspace exists — the platform does not automate decisions; it makes orientation so fast and so rich that the decision becomes obvious.
 ⁠
-IntegrateWise as the extended OODA loop
+SpineWorkspace as the extended OODA loop
 ┌─────────────────────────────────────────────────────────────────┐
 │ │
-│ INTEGRATEWISE │
+│ SPINEWORKSPACE │
 │ Extended OODA Loop │
 │ │
 │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ │
@@ -396,18 +396,18 @@ The Connectivity Platform receives data through the Integration Manager. Every s
 Orient — The Spine and Context Assembly
 ⁠
 The Normalizer transforms raw data into canonical entities. The Spine binds them to stable IDs. Context Assembly builds the full picture. Capabilities are resolved here — the Twin determines which Platform Capabilities are needed based on the oriented context. The user never sees this resolution.
-This is the step that matters most. Two platforms can observe the same Salesforce webhook. Only IntegrateWise can orient it against the full context of every prior interaction, every relationship, every learned pattern, every governance rule.
+This is the step that matters most. Two platforms can observe the same Salesforce webhook. Only SpineWorkspace can orient it against the full context of every prior interaction, every relationship, every learned pattern, every governance rule.
 Propose — The Twin
 The Twin reads the oriented context — Entity360, timeline, memory, signals — and proposes an action. Not a raw output. A structured proposal with evidence, confidence, and a recommended course.
 Govern — The Gate
 ≥ 0.85 confidence: Auto-approve. Execute. Audit.
 0.70–0.85: Surface on My Desk. Human reviews.
 < 0.70: Discard. Log for learning.
-This is IntegrateWise’s extension to OODA. Boyd assumed the decision-maker was also the actor. IntegrateWise assumes the AI proposes and the human governs. The gate is non-negotiable.
+This is SpineWorkspace’s extension to OODA. Boyd assumed the decision-maker was also the actor. SpineWorkspace assumes the AI proposes and the human governs. The gate is non-negotiable.
 Execute — The Integration Router
 An approved action routes through the South Plane to the target tool. Entity360 context is injected before the call. No action touches the outside world without an approval token.
 Writeback, Remember, Organize, Learn — The Extensions
-These steps do not exist in Boyd’s original OODA. They are IntegrateWise’s critical addition.
+These steps do not exist in Boyd’s original OODA. They are SpineWorkspace’s critical addition.
 Every outcome writes back to the Spine. The Continuity Engine extracts knowledge with confidence scores. Memory is classified into scopes (Personal, Work, Organization, AI). Relationships are updated. The next Orientation is richer. The loop tightens. The platform gets smarter the longer you use it — not because the model changes, but because the orientation improves.
 ⁠
 OODA depth over time
@@ -427,13 +427,13 @@ CONTEXT DEPTH:
 ⁠
 Competitive frame through OODA
 ⁠
-IntegrateWise is the only platform that runs the complete extended OODA loop across every tool, every AI, and every person in the organization.
+SpineWorkspace is the only platform that runs the complete extended OODA loop across every tool, every AI, and every person in the organization.
 ⁠
 Part IX — Go to Market
 ⁠
 Distribution — AI-assistant-first
-IntegrateWise ships as an MCP app listed in the marketplaces of the AI assistants people already use. ChatGPT’s app store. Claude’s connector directory. Perplexity. Users discover and add it from inside the assistant they already work with.
-The primary ingress channel is the primary distribution channel. List once as an MCP app. That listing is both how users find IntegrateWise and how their assistant reaches the Spine.
+SpineWorkspace ships as an MCP app listed in the marketplaces of the AI assistants people already use. ChatGPT’s app store. Claude’s connector directory. Perplexity. Users discover and add it from inside the assistant they already work with.
+The primary ingress channel is the primary distribution channel. List once as an MCP app. That listing is both how users find SpineWorkspace and how their assistant reaches the Spine.
 ⁠
 The user lifecycle
 DISCOVER → ACTIVATE → CONTINUE → GROW
@@ -443,9 +443,9 @@ Three sales motions
 Direct — Individuals and small teams
 Land on the native web experience. Establish your workspace. Connect your tools. Start working. The Twin begins reasoning from day one.
 Embedded — Enterprise with existing portals
-You already have an internal dashboard. IntegrateWise deploys into your environment. Your users authenticate through your existing identity provider. The Business Platforms run invisibly under your brand. Their surface, our brain.
+You already have an internal dashboard. SpineWorkspace deploys into your environment. Your users authenticate through your existing identity provider. The Business Platforms run invisibly under your brand. Their surface, our brain.
 Platform — Channel and white-label
-You are a dev platform, an IDE, or a low-code environment. IntegrateWise becomes the intelligence and memory layer inside your product. Your users get governed AI and persistent context without knowing IntegrateWise exists.
+You are a dev platform, an IDE, or a low-code environment. SpineWorkspace becomes the intelligence and memory layer inside your product. Your users get governed AI and persistent context without knowing SpineWorkspace exists.
 ⁠
 Customer Zero — the proof
 The first real deployment runs on two connectors: Salesforce + Slack. Read-only. Approval-required. 90-day retention.
@@ -463,7 +463,7 @@ Truth you own, that compounds in place, that makes every tool and every AI bette
 ⁠
 The seven agnostic dimensions
 ⁠
-Competitors lock you into their runtime, their model, their experience. IntegrateWise locks you into nothing — except the context you have built. And that context is yours.
+Competitors lock you into their runtime, their model, their experience. SpineWorkspace locks you into nothing — except the context you have built. And that context is yours.
 ⁠
 What is replaceable and what is not
 ⁠
@@ -476,10 +476,10 @@ Tagline hierarchy
 ⁠
 Competitive frame
 ⁠
-They connect apps. IntegrateWise connects context.
+They connect apps. SpineWorkspace connects context.
 ⁠
 Anti-positioning
-IntegrateWise is not:
+SpineWorkspace is not:
 “AI-powered platform” — AI is rented, not the product
 “No-code automation” — the platform is capability-driven, not workflow-driven
 “Replace your tools” — tools stay; the platform connects them
@@ -489,7 +489,7 @@ The correct frame: Human workbench. Assistive AI. Governed context.
 Part XII — How the Company Runs
 ⁠
 The principle
-IntegrateWise preaches no lock-in, swappable implementations, and context that stays with you. The company’s own operational stack follows the same philosophy.
+SpineWorkspace preaches no lock-in, swappable implementations, and context that stays with you. The company’s own operational stack follows the same philosophy.
 Every tool the company uses is a replaceable implementation behind a stable business function. The company runs on the same principle as the product.
 ⁠
 The company stack by function
@@ -532,7 +532,7 @@ AI difference: **Your AI starts in context.**
 Governance law: **Twin prepares. Human approves.**
 Ownership doctrine: **Truth you own. AI you rent. Approval in between.**
 Primary CTA: **Connect Your Ecosystem.**
-IntegrateWise is the continuity layer between your tools, your people, and the AI working with them.
+SpineWorkspace is the continuity layer between your tools, your people, and the AI working with them.
 Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONTINUE → ACT → REMEMBER ↺.
 ⁠
 What is coming
@@ -544,25 +544,25 @@ Platform partner SDK for white-label deployment
 Additional solution verticals beyond Customer Zero
 ⁠
 The one-sentence story
-IntegrateWise is the memory and context layer that sits beneath all your tools and all your AI providers — so you brief it once, it remembers everything, and every platform you use gets the same truth without you having to repeat yourself.
+SpineWorkspace is the memory and context layer that sits beneath all your tools and all your AI providers — so you brief it once, it remembers everything, and every platform you use gets the same truth without you having to repeat yourself.
 ⁠
 The thirty-second pitch
-Every knowledge worker spends their day copying context between tools, re-briefing AI assistants, and doing the work that software should be doing for them. IntegrateWise is the Operational Continuity Platform that sits beneath all your tools and all your AI providers, carrying context forward so nothing is forgotten. You own the data. You rent the AI. Every action passes through your approval. One workbench. Full continuity. Zero context loss.
+Every knowledge worker spends their day copying context between tools, re-briefing AI assistants, and doing the work that software should be doing for them. SpineWorkspace is the Operational Continuity Platform that sits beneath all your tools and all your AI providers, carrying context forward so nothing is forgotten. You own the data. You rent the AI. Every action passes through your approval. One workbench. Full continuity. Zero context loss.
 ⁠
 The founder’s conviction
 The battle is not Human vs. AI. It is not about which provider wins or which model is best. It is about building the right relationship between humans and AI — one where the human has a surface for their work, the AI has a home where it lives as a governed digital twin, and both share one memory layer controlled by the human.
 Everything must be grounded in human behaviour and goals, not pulled to AI’s ways. If there is a battle for Human over AI, that can never be Human alone or AI alone. It must be Human and AI over one shared memory and intelligence layer — where Humans have their own surface for their work and AI has its own home where it lives the life of a digital twin, governed by human.
 ⁠
 The ask
-IntegrateWise is building the missing layer between tools and AI. The category is operational continuity. The product is real. The architecture is proven. The doctrine is locked.
+SpineWorkspace is building the missing layer between tools and AI. The category is operational continuity. The product is real. The architecture is proven. The doctrine is locked.
 Everything outside the Business Platforms is replaceable. Everything inside the Business Platforms is versioned and contract-driven.
-OODA wins dogfights. IntegrateWise runs OODA for your entire business — with the Spine as orientation, the Twin as proposal, the Gate as governance, and memory that makes every cycle faster than the last.
+OODA wins dogfights. SpineWorkspace runs OODA for your entire business — with the Spine as orientation, the Twin as proposal, the Gate as governance, and memory that makes every cycle faster than the last.
 Truth you own. AI you rent. Approval in between.
 Build capabilities once. Experience them anywhere. Deploy them anywhere.
 One workbench. Full continuity. Zero context loss.
-That is IntegrateWise.
+That is SpineWorkspace.
 ⁠
-IntegrateWise — The Operational Continuity Platform
+SpineWorkspace — The Operational Continuity Platform
 Build capabilities once. Experience them anywhere. Deploy them anywhere.
 Nothing important is forgotten.
 
@@ -570,7 +570,7 @@ This fills a gap that has been implicit since the first version of the architect
 ⁠
 The Integration Hub
 What it is
-The Integration Hub is the Business Platform that owns all routing decisions, configuration state, and provider selection across IntegrateWise. It is the single place where the platform’s behaviour is defined — not through code, but through configuration.
+The Integration Hub is the Business Platform that owns all routing decisions, configuration state, and provider selection across SpineWorkspace. It is the single place where the platform’s behaviour is defined — not through code, but through configuration.
 Experiences
 │
 ▼
@@ -686,7 +686,7 @@ Operational Continuity
 │
 ▼
 PRODUCT
-IntegrateWise
+SpineWorkspace
 │
 ▼
 SOLUTIONS
@@ -1066,7 +1066,7 @@ ADAPTER TYPES:
 │ LLM Call Adapter │
 │ → For AI-to-AI communication │
 │ → One AI system calling another │
-│ → Example: IntegrateWise Twin calling │
+│ → Example: SpineWorkspace Twin calling │
 │ a specialized coding agent │
 │ → Structured prompt + response pipeline │
 └─────────────────────────────────────────────┘
@@ -1179,7 +1179,7 @@ HOW IT WORKS:
 
 STAGE 1: DISCOVERY
 │
-│ User finds IntegrateWise through:
+│ User finds SpineWorkspace through:
 │ → Connector Marketplace (searching for a Slack integration)
 │ → Google search ("unified workspace for sales teams")
 │ → AI Marketplace (browsing AI-powered tools)
@@ -1192,7 +1192,7 @@ STAGE 2: SIGNUP
 │ User signs up:
 │ → From Marketplace: "Install" → Redirected to signup
 │ → From website: "Start Free" → Email + password
-│ → From AI app: "Connect to IntegrateWise" → OAuth
+│ → From AI app: "Connect to SpineWorkspace" → OAuth
 │
 │ Identity created.
 │ Workspace provisioned.
@@ -2022,7 +2022,7 @@ THE ARCHITECTURE RULE:
 → The user always knows what the AI did
 ⁠
 The Complete System — Final Definition
-THE INTEGRATEWISE SYSTEM
+THE SPINEWORKSPACE SYSTEM
 
 PRODUCT (L1 — Pipeline)
 → One click to connect tools

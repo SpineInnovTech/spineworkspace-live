@@ -1,10 +1,10 @@
-# IntegrateWise Repository: Complete Excavation Report
+# SpineWorkspace Repository: Complete Excavation Report
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## 🔍 System Overview
 
-**Repository:** NirmalPrinceJ/integratewise-live  
+**Repository:** NirmalPrinceJ/spineworkspace-live  
 **Date:** December 2024  
 **Architecture:** Monorepo (turborepo) with 40+ services and 20+ packages  
 **Runtime:** 100% Cloudflare (Workers, Durable Objects, D1, KV, Queues)
@@ -14,7 +14,7 @@
 ## 📊 Repository Structure
 
 ```
-integratewise-live/
+spineworkspace-live/
 ├── apps/                          # User-facing applications
 │   ├── web/                       # Main web application (React/Next)
 │   ├── desktop/                   # Electron desktop app
@@ -42,7 +42,7 @@ integratewise-live/
 │   ├── lib/                       # Shared utilities
 │   ├── types/                     # Type definitions
 │   ├── hermes-spine-memory/       # Spine/Memory system
-│   ├── integratewise-mcp-tool-connector/ # MCP tools
+│   ├── spineworkspace-mcp-tool-connector/ # MCP tools
 │   ├── config/                    # Configuration
 │   ├── rbac/                      # Role-based access control
 │   ├── tenancy/                   # Multi-tenancy
@@ -76,7 +76,7 @@ integratewise-live/
 
 **What is Agent Lee?**
 
-Agent Lee is the **personal orchestrator and adaptive mind** for each IntegrateWise user. Not a replaceable chatbot—a persistent operational system that:
+Agent Lee is the **personal orchestrator and adaptive mind** for each SpineWorkspace user. Not a replaceable chatbot—a persistent operational system that:
 
 1. **Synthesizes** context from Spine, Memory, and sessions
 2. **Reasons** about decisions and operational patterns
@@ -88,7 +88,7 @@ Agent Lee is the **personal orchestrator and adaptive mind** for each IntegrateW
 
 ```typescript
 // From line 19-43
-You are the personal IntegrateWise Twin for the user — the adaptive personal mind,
+You are the personal SpineWorkspace Twin for the user — the adaptive personal mind,
 orchestrator, and operator for this user's operational continuity system.
 
 CORE IDENTITY & SELF-REALISATION LOOP (run before every response):
@@ -481,7 +481,7 @@ const CAPABILITY_CONTRACT = {
 
 Spine + Memory system
 
-### `packages/integratewise-mcp-tool-connector/`
+### `packages/spineworkspace-mcp-tool-connector/`
 
 MCP tool integration
 

@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Product SKUs and Payment System
+-- SpineWorkspace Product SKUs and Payment System
 -- ============================================================================
 -- Migration Date: 2026-03-01
 -- Purpose: Add product catalog, SKU management, and payment transaction tracking
@@ -89,42 +89,42 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_activated_at ON tenant_subscription
 -- Free tier
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_free_001', 'IW-FREE-001', 'IntegrateWise Free', 'Get started with basic integration intelligence', 'free', 'recurring', 'monthly', 0, 'usd',
+  ('sku_free_001', 'IW-FREE-001', 'SpineWorkspace Free', 'Get started with basic integration intelligence', 'free', 'recurring', 'monthly', 0, 'usd',
    '["3_connectors","personal_workspace","basic_spine","community_support"]',
    '{"connectors":3,"users":1,"storage_mb":100,"api_calls_month":1000}', 1);
 
 -- Starter tier (Monthly)
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_starter_m', 'IW-STARTER-M', 'IntegrateWise Starter (Monthly)', 'For individuals and small teams getting serious about integration', 'starter', 'recurring', 'monthly', 2900, 'usd',
+  ('sku_starter_m', 'IW-STARTER-M', 'SpineWorkspace Starter (Monthly)', 'For individuals and small teams getting serious about integration', 'starter', 'recurring', 'monthly', 2900, 'usd',
    '["10_connectors","personal_work_workspace","full_spine","email_support","basic_ai","5_accelerators"]',
    '{"connectors":10,"users":3,"storage_mb":1000,"api_calls_month":10000}', 2);
 
 -- Starter tier (Yearly)
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_starter_y', 'IW-STARTER-Y', 'IntegrateWise Starter (Yearly)', 'For individuals and small teams — save 20% annually', 'starter', 'recurring', 'yearly', 27900, 'usd',
+  ('sku_starter_y', 'IW-STARTER-Y', 'SpineWorkspace Starter (Yearly)', 'For individuals and small teams — save 20% annually', 'starter', 'recurring', 'yearly', 27900, 'usd',
    '["10_connectors","personal_work_workspace","full_spine","email_support","basic_ai","5_accelerators"]',
    '{"connectors":10,"users":3,"storage_mb":1000,"api_calls_month":10000}', 3);
 
 -- Professional tier (Monthly)
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_pro_m', 'IW-PRO-M', 'IntegrateWise Professional (Monthly)', 'For growing teams that need full intelligence capabilities', 'professional', 'recurring', 'monthly', 7900, 'usd',
+  ('sku_pro_m', 'IW-PRO-M', 'SpineWorkspace Professional (Monthly)', 'For growing teams that need full intelligence capabilities', 'professional', 'recurring', 'monthly', 7900, 'usd',
    '["25_connectors","all_workspaces","full_spine","full_ai","brainstorm","entity_360","progressive_hydration","priority_support","unlimited_accelerators","governance"]',
    '{"connectors":25,"users":10,"storage_mb":10000,"api_calls_month":100000}', 4);
 
 -- Professional tier (Yearly)
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_pro_y', 'IW-PRO-Y', 'IntegrateWise Professional (Yearly)', 'For growing teams — save 20% annually', 'professional', 'recurring', 'yearly', 76900, 'usd',
+  ('sku_pro_y', 'IW-PRO-Y', 'SpineWorkspace Professional (Yearly)', 'For growing teams — save 20% annually', 'professional', 'recurring', 'yearly', 76900, 'usd',
    '["25_connectors","all_workspaces","full_spine","full_ai","brainstorm","entity_360","progressive_hydration","priority_support","unlimited_accelerators","governance"]',
    '{"connectors":25,"users":10,"storage_mb":10000,"api_calls_month":100000}', 5);
 
 -- Enterprise tier
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_enterprise', 'IW-ENT-001', 'IntegrateWise Enterprise', 'Custom deployment for large organizations', 'enterprise', 'recurring', 'yearly', 0, 'usd',
+  ('sku_enterprise', 'IW-ENT-001', 'SpineWorkspace Enterprise', 'Custom deployment for large organizations', 'enterprise', 'recurring', 'yearly', 0, 'usd',
    '["unlimited_connectors","all_workspaces","full_spine","full_ai","brainstorm","entity_360","progressive_hydration","dedicated_support","sla","custom_integrations","sso","audit_logs","compliance"]',
    '{"connectors":-1,"users":-1,"storage_mb":-1,"api_calls_month":-1}', 6);
 
@@ -156,13 +156,13 @@ VALUES
 -- India pricing (Razorpay) — INR
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_starter_m_inr', 'IW-STARTER-M-INR', 'IntegrateWise Starter (Monthly INR)', 'For individuals and small teams in India', 'starter', 'recurring', 'monthly', 199900, 'inr',
+  ('sku_starter_m_inr', 'IW-STARTER-M-INR', 'SpineWorkspace Starter (Monthly INR)', 'For individuals and small teams in India', 'starter', 'recurring', 'monthly', 199900, 'inr',
    '["10_connectors","personal_work_workspace","full_spine","email_support","basic_ai","5_accelerators"]',
    '{"connectors":10,"users":3,"storage_mb":1000,"api_calls_month":10000}', 20);
 
 INSERT OR IGNORE INTO product_skus (id, product_code, name, description, tier, billing_type, billing_interval, price_cents, currency, features, limits, sort_order)
 VALUES
-  ('sku_pro_m_inr', 'IW-PRO-M-INR', 'IntegrateWise Professional (Monthly INR)', 'For growing teams in India', 'professional', 'recurring', 'monthly', 599900, 'inr',
+  ('sku_pro_m_inr', 'IW-PRO-M-INR', 'SpineWorkspace Professional (Monthly INR)', 'For growing teams in India', 'professional', 'recurring', 'monthly', 599900, 'inr',
    '["25_connectors","all_workspaces","full_spine","full_ai","brainstorm","entity_360","progressive_hydration","priority_support","unlimited_accelerators","governance"]',
    '{"connectors":25,"users":10,"storage_mb":10000,"api_calls_month":100000}', 21);
 

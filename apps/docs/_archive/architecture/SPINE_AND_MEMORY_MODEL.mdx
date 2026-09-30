@@ -56,7 +56,7 @@ Its binding, in `services/pipeline/wrangler.toml:118–120`:
 ```toml
 [[d1_databases]]
 binding = "CANONICAL_SPINE_DB"
-database_name = "integratewise-canonical-spine"
+database_name = "spineworkspace-canonical-spine"
 database_id = "YOUR_D1_DATABASE_ID_HERE"  # Create via: wrangler d1 create ...
 ```
 
@@ -69,7 +69,7 @@ The line immediately after is decisive:
 return json({ success: true, written: entities.length, via: "d1-primary" });
 ```
 
-The pipeline returns `success` for entities that were written **only to the D1 entity cache** (`writeToEntityCache(env.CACHE_DB, …)`, database `integratewise-spine-cache`). A cache write is being reported as canonical persistence.
+The pipeline returns `success` for entities that were written **only to the D1 entity cache** (`writeToEntityCache(env.CACHE_DB, …)`, database `spineworkspace-spine-cache`). A cache write is being reported as canonical persistence.
 
 **Conclusion: the Operational Spine is implemented and running. The Canonical Spine exists as an ontology, a dead 995-line store, and a writer bound to a non-existent database. Nothing durable is being written.**
 
@@ -81,7 +81,7 @@ This also inverts the framing from `CODEBASE_EXCAVATION.md` §S8. There are not 
 
 Concretely:
 
-1. Provision `integratewise-canonical-spine`, **or** — preferred — drop `CANONICAL_SPINE_DB` entirely and have the Pipeline write canonical entities **through the `SPINE` service binding** to Neon. A second D1 database is not needed; it recreates the split.
+1. Provision `spineworkspace-canonical-spine`, **or** — preferred — drop `CANONICAL_SPINE_DB` entirely and have the Pipeline write canonical entities **through the `SPINE` service binding** to Neon. A second D1 database is not needed; it recreates the split.
 2. Move `canonical-store.ts`'s ontology into `packages/spine-entities` (which already exists and is already consumed by `services/spine`), and delete the copy-paste in `pipeline/src/canonical/entity-type-map.ts`. One definition of the 16 root concepts.
 3. Change the `console.warn` swallow to a hard failure. A canonical write that fails must not return `success: true`.
 4. Retire `services/pipeline/src/spine/` once (1)–(3) land.

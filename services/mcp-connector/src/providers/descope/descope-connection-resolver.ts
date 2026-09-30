@@ -1,7 +1,7 @@
 /**
  * Descope MCP Adapter — connection resolution.
  *
- * Resolves an IntegrateWise authorizationRef to a Descope-managed outbound
+ * Resolves an SpineWorkspace authorizationRef to a Descope-managed outbound
  * connection. This is the single seam between the Capability Fabric's
  * connection identity and Descope's authorization state.
  *

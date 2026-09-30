@@ -1,8 +1,8 @@
 # Adaptive Spine
 
-The Adaptive Spine is the canonical operational continuity network of IntegrateWise. It is not a dashboard, not an ESB, and not a simple database table collection.
+The Adaptive Spine is the canonical operational continuity network of SpineWorkspace. It is not a dashboard, not an ESB, and not a simple database table collection.
 
-For the canonical data model, see `docs/architecture/SPINE_MODEL.md`, `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`, and `docs/architecture/PROJECTION_MODEL.md`.
+For the canonical data model, see `docs/architecture/SPINE_MODEL.md`, `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`, and `docs/architecture/PROJECTION_MODEL.md`.
 
 ## What the Spine is
 

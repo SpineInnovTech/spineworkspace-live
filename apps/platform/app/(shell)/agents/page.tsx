@@ -371,7 +371,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     routeProfile: "reasoning-deep",
     capabilities: ["brand_compliance_check", "asset_catalog_indexing"],
     samplePrompt:
-      "Verify that all partner landing pages use the official 2026 IntegrateWise logo vector",
+      "Verify that all partner landing pages use the official 2026 SpineWorkspace logo vector",
   },
   {
     id: "book-of-records-twin",

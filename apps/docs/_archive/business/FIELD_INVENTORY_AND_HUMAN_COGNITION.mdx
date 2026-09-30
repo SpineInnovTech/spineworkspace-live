@@ -1,4 +1,4 @@
-# IntegrateWise — Complete Field Inventory & Human Cognition Layer
+# SpineWorkspace — Complete Field Inventory & Human Cognition Layer
 
 > **Version:** 2.0 | **Date:** May 29, 2026 | **Classification:** Internal — Engineering + Product
 > **Source of truth:** `packages/types/src/schema.ts` (DOMAIN_SPINE_CONFIG + DEFAULT_FIELD_POLICIES), `packages/spineDb/migrations/001_core_schema.sql`, `032_governed_proposals.sql`
@@ -2392,7 +2392,7 @@ These entity types activate when a specific industry is selected at onboarding.
 
 ---
 
-_This document is the canonical field inventory for IntegrateWise L1 surfaces._
+_This document is the canonical field inventory for SpineWorkspace L1 surfaces._
 _Source of truth: `packages/types/src/schema.ts` (DOMAIN_SPINE_CONFIG + DEFAULT_FIELD_POLICIES)_
 _Missing entities in Part IV are the delta between "data retrieval system" and "operational intelligence."_
 _Last updated: 2026-05-29_

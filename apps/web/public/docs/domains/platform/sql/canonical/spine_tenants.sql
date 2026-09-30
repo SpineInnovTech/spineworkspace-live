@@ -4,7 +4,7 @@
 -- Table:         spine_tenants
 -- Description:   Platform-level root entity defining multi-tenant organizations.
 --                 Every tenant is a scoped organization that owns all other
---                 entities in the IntegrateWise platform. Tenant records support
+--                 entities in the SpineWorkspace platform. Tenant records support
 --                 hierarchical multi-tenancy via tenant_id self-reference.
 --                 Root tenants have tenant_id = NULL.
 -- Inherits:      Root Concept (one of 16 platform root concepts)

@@ -101,7 +101,7 @@ export interface AnalyticsConfig {
 }
 
 /**
- * Standard IntegrateWise events
+ * Standard SpineWorkspace events
  *
  * Organized by OS layer for consistency.
  */

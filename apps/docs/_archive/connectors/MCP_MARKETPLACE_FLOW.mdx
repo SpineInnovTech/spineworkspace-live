@@ -5,7 +5,7 @@
 
 ## Overview
 
-This document details how IntegrateWise integrates with MCP-aware AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) through the MCP protocol, OAuth authentication, and Spine data synchronization.
+This document details how SpineWorkspace integrates with MCP-aware AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) through the MCP protocol, OAuth authentication, and Spine data synchronization.
 
 ---
 
@@ -44,7 +44,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 const server = new Server({
-  name: "integratewise",
+  name: "spineworkspace",
   version: "1.0.0",
   description: "Wired business intelligence for AI agents"
 });
@@ -173,7 +173,7 @@ services/continuity-bridge/
 │    (Claude Desktop starts up)                              │
 │                                                             │
 │    Claude MCP Handler                                       │
-│      ├─ Connects to: https://api.integratewise.ai/mcp     │
+│      ├─ Connects to: https://api.spineworkspace.ai/mcp     │
 │      └─ Receives MCP tools list                            │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
@@ -190,7 +190,7 @@ services/continuity-bridge/
 │         ↓                                                   │
 │         Returns: {                                          │
 │           error: "unauthorized",                           │
-│           auth_url: "https://integratewise.ai/auth/init",  │
+│           auth_url: "https://spineworkspace.ai/auth/init",  │
 │           state: "xyz123"                                  │
 │         }                                                   │
 │                                                             │
@@ -200,13 +200,13 @@ services/continuity-bridge/
 ┌─────────────────────────────────────────────────────────────┐
 │                                                             │
 │ 3. User Opens Authorization URL                            │
-│    (Claude opens browser to IntegrateWise OAuth)          │
+│    (Claude opens browser to SpineWorkspace OAuth)          │
 │                                                             │
 │    GET /auth/init?state=xyz123                             │
 │      └─ Continuity Bridge returns OAuth authorization page │
 │                                                             │
 │    User sees:                                              │
-│      "Claude is requesting access to your IntegrateWise    │
+│      "Claude is requesting access to your SpineWorkspace    │
 │       business data (Salesforce, HubSpot, Stripe, etc.)"   │
 │                                                             │
 │      [AUTHORIZE]  [CANCEL]                                 │
@@ -257,7 +257,7 @@ services/continuity-bridge/
 │        "capabilities": ["read_spine", "write_spine"],      │
 │        "iat": 1702700000,                                  │
 │        "exp": 1702786400,                                  │
-│        "iss": "integratewise.continuity"                   │
+│        "iss": "spineworkspace.continuity"                   │
 │      }                                                     │
 │      ↓                                                      │
 │      Returns: { access_token, expires_in, token_type }   │
@@ -270,8 +270,8 @@ services/continuity-bridge/
 │ 6. MCP Client Stores Token                                 │
 │    (Claude saves token in local config)                    │
 │                                                             │
-│    ~/.config/Claude/integratewise.json                     │
-│      ├─ mcp_server_url: https://api.integratewise.ai/mcp  │
+│    ~/.config/Claude/spineworkspace.json                     │
+│      ├─ mcp_server_url: https://api.spineworkspace.ai/mcp  │
 │      ├─ access_token: JWT_TOKEN                            │
 │      ├─ tenant_id: tenant_abc                              │
 │      ├─ user_id: user_123                                  │
@@ -337,7 +337,7 @@ router.get("/auth/init", async (req: Request, env: Env) => {
   await env.KV.put(`oauth_state:${state}`, codeVerifier, { expirationTtl: 600 });
 
   return json({
-    oauth_url: `https://integratewise.ai/auth/authorize?state=${state}&code_challenge=${codeChallenge}`,
+    oauth_url: `https://spineworkspace.ai/auth/authorize?state=${state}&code_challenge=${codeChallenge}`,
     state
   });
 });
@@ -385,7 +385,7 @@ router.post("/auth/authorize", async (req: Request, env: Env) => {
   return json({
     code: authCode,
     state,
-    redirect_uri: `https://claude-desktop.integratewise.ai/callback?code=${authCode}&state=${state}`
+    redirect_uri: `https://claude-desktop.spineworkspace.ai/callback?code=${authCode}&state=${state}`
   });
 });
 
@@ -628,13 +628,13 @@ async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "command": "node",
       "args": ["./dist/mcp-server.js"],
       "env": {
-        "MCP_SERVER_URL": "https://api.integratewise.ai/mcp",
+        "MCP_SERVER_URL": "https://api.spineworkspace.ai/mcp",
         "CLIENT_ID": "claude_desktop",
-        "AUTH_CALLBACK": "https://claude-desktop.integratewise.ai/callback"
+        "AUTH_CALLBACK": "https://claude-desktop.spineworkspace.ai/callback"
       }
     }
   }
@@ -649,14 +649,14 @@ async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "IntegrateWise",
+    "title": "SpineWorkspace",
     "description": "Query live business data from Salesforce, HubSpot, Stripe, etc.",
     "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "https://api.integratewise.ai",
-      "description": "IntegrateWise API"
+      "url": "https://api.spineworkspace.ai",
+      "description": "SpineWorkspace API"
     }
   ],
   "paths": {
@@ -700,7 +700,7 @@ async function updateMemoryFromDecision(env: Env, tenant_id: string, decision_id
 
 **Integration Point:** Shared MCP endpoint
 
-All clients connect to: `https://api.integratewise.ai/mcp` with OAuth token
+All clients connect to: `https://api.spineworkspace.ai/mcp` with OAuth token
 
 ---
 

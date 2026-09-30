@@ -1,7 +1,7 @@
-# IntegrateWise Continuity Bridge — Product UI Specification
+# SpineWorkspace Continuity Bridge — Product UI Specification
 
 > **Version:** 1.0.0 | **Date:** 2026-07-03 | **Status:** Final Product Specification  
-> **For:** IntegrateWise Engineering & Product Design Teams  
+> **For:** SpineWorkspace Engineering & Product Design Teams  
 > **Scope:** Concrete UI specification for the 8 user-facing product components of the Continuity Bridge.
 
 ---
@@ -127,7 +127,7 @@
 
 ### 1.1 Overview
 
-The User Workbench is the primary working surface of IntegrateWise. It is not a data viewer — it is where users perform actual work on unified data without switching contexts. It reads from the Adaptive Spine, queries the Capability Fabric for available actions, and is enriched by the Twin's inline insights.
+The User Workbench is the primary working surface of SpineWorkspace. It is not a data viewer — it is where users perform actual work on unified data without switching contexts. It reads from the Adaptive Spine, queries the Capability Fabric for available actions, and is enriched by the Twin's inline insights.
 
 **User Journey Position:** Step 3 (WORK) of the 6-step flow: CONNECT → HYDRATE → **WORK** → AI → MEMORY → REPEAT.
 
@@ -212,7 +212,7 @@ interface TopBarProps {
 
 - Height: `64px` (`h-16`)
 - Background: `--iw-surface` with `border-b border-neutral-200`
-- Left: IntegrateWise logo (`32px` square) + tenant name (truncated to `max-w-[160px]`)
+- Left: SpineWorkspace logo (`32px` square) + tenant name (truncated to `max-w-[160px]`)
 - Center: Universal search bar — `max-w-2xl`, `rounded-full`, `bg-neutral-100`, placeholder: "Search anything..."
   - Right inner: `⌘K` badge (`text-xs`, `bg-neutral-200`, `rounded`, `px-1.5`)
   - Focus state: `ring-2 ring-primary-200`, background transitions to white
@@ -1689,7 +1689,7 @@ interface CapabilityDetailProps {
 
 ### 5.1 Overview
 
-Ingress is the **front door** of the platform. It covers every way a user or system enters IntegrateWise: sign-in, connector setup, MCP connections, API keys, webhooks, and team invites. Clean, minimal, and one-click where possible.
+Ingress is the **front door** of the platform. It covers every way a user or system enters SpineWorkspace: sign-in, connector setup, MCP connections, API keys, webhooks, and team invites. Clean, minimal, and one-click where possible.
 
 **User Journey Position:** Step 1 (CONNECT) — "One click and Salesforce is here."
 
@@ -1711,7 +1711,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │                                                                     │    │
-│  │                    [IntegrateWise Logo]                              │    │
+│  │                    [SpineWorkspace Logo]                              │    │
 │  │                                                                     │    │
 │  │              "One click to make tools and AI                       │    │
 │  │               work for humans."                                    │    │
@@ -1753,7 +1753,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  TOP BAR: IntegrateWise  |  [🔍 Search tools]  |  [👤 User]                │
+│  TOP BAR: SpineWorkspace  |  [🔍 Search tools]  |  [👤 User]                │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  "Connect Your Tools"                                                        │
@@ -1790,7 +1790,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │  "Connect Your AI Assistant"                                                 │
 │                                                                             │
-│  IntegrateWise acts as an MCP server. Your AI assistant (Claude, ChatGPT)   │
+│  SpineWorkspace acts as an MCP server. Your AI assistant (Claude, ChatGPT)   │
 │  can discover and invoke all your connected tools through the Bridge.       │
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
@@ -2090,7 +2090,7 @@ interface WebhookDeliveryRowProps {
 | Step | Action                                         | System Response                                            | UI Change                                            |
 | ---- | ---------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
 | 1    | User visits app, clicks "Continue with Google" | OAuth 2.0 flow initiated                                   | Redirect to Google auth                              |
-| 2    | User grants consent                            | Redirect to IntegrateWise with code                        | Gateway exchanges code, JWT minted, workbench loads  |
+| 2    | User grants consent                            | Redirect to SpineWorkspace with code                        | Gateway exchanges code, JWT minted, workbench loads  |
 | 3    | Onboarding: "Connect your first tool" CTA      | Discovery shows no connectors                              | Marketplace opens with popular tools                 |
 | 4    | User clicks "Connect" on Salesforce card       | OAuth flow to Salesforce                                   | Salesforce auth window opens                         |
 | 5    | User grants Salesforce scopes                  | Redirect back, credential wall stores token, sync enqueued | Card updates: "Connected ✓" + "Syncing..." badge     |
@@ -3440,7 +3440,7 @@ export interface WorkflowEdge {
 
 ```css
 /* ============================================
-   INTEGRATEWISE TAILWIND CONFIG EXTENSIONS
+   SPINEWORKSPACE TAILWIND CONFIG EXTENSIONS
    ============================================ */
 
 /* Add to tailwind.config.js:
@@ -3597,6 +3597,6 @@ module.exports = {
 
 > **End of Document**
 >
-> This specification is the definitive product UI reference for the IntegrateWise Continuity Bridge. All frontend implementations should conform to the layouts, components, data flows, states, accessibility requirements, and responsive behaviors described herein.
+> This specification is the definitive product UI reference for the SpineWorkspace Continuity Bridge. All frontend implementations should conform to the layouts, components, data flows, states, accessibility requirements, and responsive behaviors described herein.
 >
 > For questions or clarifications, contact the Product Design team.

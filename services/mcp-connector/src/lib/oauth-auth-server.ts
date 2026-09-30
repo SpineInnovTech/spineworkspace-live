@@ -150,7 +150,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
-    integratewise_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
+    spineworkspace_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
 }
 
@@ -161,7 +161,7 @@ export function protectedResourceMetadata(url: URL, env: OAuthAuthServerEnv) {
     resource,
     authorization_servers: [issuer],
     scopes_supported: [...MCP_OAUTH_SCOPES],
-    integratewise_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
+    spineworkspace_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
 }
 
@@ -188,7 +188,7 @@ export function renderAuthorizeConsentHtml(params: {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IntegrateWise — Authorize MCP</title>
+  <title>SpineWorkspace — Authorize MCP</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0d0f1a; color: #f3f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
     .card { background: #151929; border: 1px solid #2a3147; border-radius: 16px; padding: 32px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
@@ -207,7 +207,7 @@ export function renderAuthorizeConsentHtml(params: {
 <body>
   <div class="card">
     <h1>Authorize MCP Connection</h1>
-    <p>An AI client${client_id ? ` (${client_id})` : ""} is requesting access to your IntegrateWise workspace tools and memory.</p>
+    <p>An AI client${client_id ? ` (${client_id})` : ""} is requesting access to your SpineWorkspace workspace tools and memory.</p>
     <form method="POST" action="/oauth/authorize/confirm">
       <input type="hidden" name="txn" value="${txn_id || ""}">
       <input type="hidden" name="consent_nonce" value="${consent_nonce || ""}">

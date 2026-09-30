@@ -1,4 +1,4 @@
-# IntegrateWise Configuration Management
+# SpineWorkspace Configuration Management
 
 **Purpose**: Centralized configuration organization for the monorepo
 

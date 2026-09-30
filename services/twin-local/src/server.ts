@@ -45,35 +45,35 @@ async function loadLocalSkills(): Promise<void> {
 const TWIN_AGENTS = [
   {
     id: "twin/chat",
-    name: "IntegrateWise Interactive Pair Programmer",
+    name: "SpineWorkspace Interactive Pair Programmer",
     description: "Real-time interactive coding assistant with streaming",
     mode: "chat",
     channel: "human",
   },
   {
     id: "twin/triage",
-    name: "IntegrateWise Security & Risk Triage Agent",
+    name: "SpineWorkspace Security & Risk Triage Agent",
     description: "Rapid architecture security assessment",
     mode: "triage",
     channel: "agent",
   },
   {
     id: "twin/orchestrate",
-    name: "IntegrateWise Orchestrator Agent",
+    name: "SpineWorkspace Orchestrator Agent",
     description: "Task-first capability router across free model backends",
     mode: "orchestrate",
     channel: "agent",
   },
   {
     id: "twin/task_performance",
-    name: "IntegrateWise Task Execution Agent",
+    name: "SpineWorkspace Task Execution Agent",
     description: "Deep multi-file code implementation and tool execution",
     mode: "task_performance",
     channel: "agent",
   },
   {
     id: "twin/domain_skill",
-    name: "IntegrateWise Domain Skill Agent",
+    name: "SpineWorkspace Domain Skill Agent",
     description: "Domain skill specialist (legal, finance, etc.)",
     mode: "domain_skill",
     channel: "agent",
@@ -221,7 +221,7 @@ const server = createServer(async (req, res) => {
           name: a.name,
           description: a.description,
           object: "model",
-          owned_by: "integratewise",
+          owned_by: "spineworkspace",
         })),
       });
     }
@@ -259,7 +259,7 @@ const server = createServer(async (req, res) => {
 // Boot
 loadLocalSkills().then(() => {
   server.listen(PORT, "127.0.0.1", () => {
-    console.log(`\n  Twin Local — IntegrateWise Agent Platform`);
+    console.log(`\n  Twin Local — SpineWorkspace Agent Platform`);
     console.log(`  Listening on http://127.0.0.1:${PORT}`);
     console.log(`  OmniRoute: ${OMNIROUTE_BASE}`);
     console.log(`  Skills: ${skillRegistry.list().length} registered`);

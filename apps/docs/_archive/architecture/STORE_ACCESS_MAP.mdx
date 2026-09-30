@@ -1,4 +1,4 @@
-# Store Access Pattern Map — IntegrateWise Services
+# Store Access Pattern Map — SpineWorkspace Services
 
 > Generated 2026-07-31. Covers: spine, pipeline, knowledge, intelligence, mcp-connector, continuity, workflow.
 
@@ -6,11 +6,11 @@
 
 | Database Name                 | Binding Name       | DB ID       | Used By                                                                |
 | ----------------------------- | ------------------ | ----------- | ---------------------------------------------------------------------- |
-| integratewise-spine-staging   | DB                 | 6a8b5b3c... | spine (dev/test)                                                       |
-| integratewise-spine-prod      | DB                 | 08d9f306... | spine (prod)                                                           |
-| integratewise-spine-cache     | DB/CACHE_DB/D1     | ed1f534a... | pipeline, knowledge, intelligence, mcp-connector, continuity, workflow |
-| integratewise-canonical-spine | CANONICAL_SPINE_DB | PLACEHOLDER | pipeline (not yet created)                                             |
-| integratewise-analytics       | ANALYTICS_DB       | b829f7b0... | workflow                                                               |
+| spineworkspace-spine-staging   | DB                 | 6a8b5b3c... | spine (dev/test)                                                       |
+| spineworkspace-spine-prod      | DB                 | 08d9f306... | spine (prod)                                                           |
+| spineworkspace-spine-cache     | DB/CACHE_DB/D1     | ed1f534a... | pipeline, knowledge, intelligence, mcp-connector, continuity, workflow |
+| spineworkspace-canonical-spine | CANONICAL_SPINE_DB | PLACEHOLDER | pipeline (not yet created)                                             |
+| spineworkspace-analytics       | ANALYTICS_DB       | b829f7b0... | workflow                                                               |
 
 ---
 
@@ -20,7 +20,7 @@
 
 | Service | Store Type                                 | Table/Namespace               | R/W | Status                        |
 | ------- | ------------------------------------------ | ----------------------------- | --- | ----------------------------- |
-| spine   | D1 (DB → integratewise-spine-staging/prod) | connections                   | R/W | **wired**                     |
+| spine   | D1 (DB → spineworkspace-spine-staging/prod) | connections                   | R/W | **wired**                     |
 | spine   | D1 (DB)                                    | connectors                    | R/W | **wired**                     |
 | spine   | D1 (DB)                                    | sync-jobs                     | R/W | **wired**                     |
 | spine   | D1 (DB)                                    | webhooks                      | R/W | **wired**                     |
@@ -105,9 +105,9 @@
 | knowledge | D1 (DB)                                               | conversational_memory      | R               | **wired** |
 | knowledge | D1 (DB)                                               | triage_results             | W               | **wired** |
 | knowledge | D1 (DB)                                               | tenant_spine_config        | R               | **wired** |
-| knowledge | R2 (FILES → integratewise-files-prod)                 | file blobs                 | R/W             | **wired** |
+| knowledge | R2 (FILES → spineworkspace-files-prod)                 | file blobs                 | R/W             | **wired** |
 | knowledge | KV (STATE → d546c00b...)                              | consolidator state         | R/W             | **wired** |
-| knowledge | AI Search (VECTORIZE_INDEX → integratewise-knowledge) | vector index               | R/W             | **wired** |
+| knowledge | AI Search (VECTORIZE_INDEX → spineworkspace-knowledge) | vector index               | R/W             | **wired** |
 | knowledge | Workers AI (AI)                                       | embeddings                 | —               | **wired** |
 | knowledge | Queue                                                 | knowledge-ingest           | Consume         | **wired** |
 | knowledge | Queue                                                 | memory-consolidation-tasks | Consume+Produce | **wired** |
@@ -160,8 +160,8 @@
 | intelligence | Supabase REST                                      | decision_memory            | W               | **wired** |
 | intelligence | Supabase REST                                      | rule_effectiveness         | R/W             | **wired** |
 | intelligence | Supabase REST                                      | drift_events               | W               | **wired** |
-| intelligence | R2 (FILES → integratewise-files-prod)              | memory content             | R/W             | **wired** |
-| intelligence | AI Search (AI_SEARCH → integratewise-intelligence) | semantic index             | R/W             | **wired** |
+| intelligence | R2 (FILES → spineworkspace-files-prod)              | memory content             | R/W             | **wired** |
+| intelligence | AI Search (AI_SEARCH → spineworkspace-intelligence) | semantic index             | R/W             | **wired** |
 | intelligence | Workers AI (AI)                                    | inference                  | —               | **wired** |
 | intelligence | Queue                                              | pipeline-process           | Produce         | **wired** |
 | intelligence | Queue                                              | intelligence-act           | Produce+Consume | **wired** |
@@ -217,7 +217,7 @@
 | continuity | D1 (DB → spine-cache)                 | tenant_spine_config | R               | **wired**                                        |
 | continuity | D1 (DB)                               | org_memory          | R               | **wired**                                        |
 | continuity | D1 (DB)                               | personal_memory     | R               | **wired**                                        |
-| continuity | R2 (FILES → integratewise-files-prod) | backup blobs        | R/W             | **placeholder** (D1→R2 export pending migration) |
+| continuity | R2 (FILES → spineworkspace-files-prod) | backup blobs        | R/W             | **placeholder** (D1→R2 export pending migration) |
 | continuity | Queue (continuity-triage)             | TASKS_QUEUE         | Produce+Consume | **wired**                                        |
 
 **Service Bindings:** KNOWLEDGE, PIPELINE
@@ -243,7 +243,7 @@
 | workflow | D1 (DB)                                     | bi_founder_dashboard        | R       | **wired**                    |
 | workflow | D1 (DB)                                     | bi_cross_department_signals | R/W     | **wired**                    |
 | workflow | D1 (DB)                                     | bi_strategic_decisions      | R       | **wired**                    |
-| workflow | D1 (ANALYTICS_DB → integratewise-analytics) | conversion_events           | R/W     | **wired**                    |
+| workflow | D1 (ANALYTICS_DB → spineworkspace-analytics) | conversion_events           | R/W     | **wired**                    |
 | workflow | D1 (ANALYTICS_DB)                           | performance_metrics         | R/W     | **wired**                    |
 | workflow | D1 (ANALYTICS_DB)                           | daily_aggregates            | R/W     | **wired**                    |
 | workflow | D1 (ANALYTICS_DB)                           | funnel_sessions             | R       | **wired**                    |
@@ -367,4 +367,4 @@
 
 6. **CONTINUITY R2 — PLACEHOLDER**: The R2 backup export is commented as "pending AI Search migration" (line 735 of continuity/src/index.ts).
 
-7. **SHARED D1 DATABASE**: 6 of 7 services share the same `integratewise-spine-cache` D1 database, creating contention and making table ownership unclear.
+7. **SHARED D1 DATABASE**: 6 of 7 services share the same `spineworkspace-spine-cache` D1 database, creating contention and making table ownership unclear.

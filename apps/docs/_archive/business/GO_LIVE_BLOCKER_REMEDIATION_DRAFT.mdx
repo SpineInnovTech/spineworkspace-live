@@ -28,7 +28,7 @@ release validator that failed to catch any of them.
 
 ## Reconciliation note — two reversals in the v1.0 spec
 
-The v1.0 spec reverses two positions that `INTEGRATEWISE_ARCHITECTURE.md` v2.1 still states.
+The v1.0 spec reverses two positions that `SPINEWORKSPACE_ARCHITECTURE.md` v2.1 still states.
 Both change what "aligned" means:
 
 | Subject         | v2.1 (31 Jul)                                                                         | OneAuth spec v1.0 (6 Aug)                                                                                                                                                         | Effect here                                                                                                                 |
@@ -36,7 +36,7 @@ Both change what "aligned" means:
 | Canonical store | Canonical Spine is **Neon Postgres** (Fortress); D1 is operational + cache (§8.1–8.2) | **D1 is the V1 canonical product-plane database.** PostgreSQL excluded from the V1 product plane (§2.2, §11, §25.7); §15.1(5) requires quarantining Neon product-plane migrations | §4 below changes from stopgap to **permanent target**. The Neon migration is cancelled, not deferred.                       |
 | Identity        | **Clerk** is canonical primary (`ARCHITECTURE_LOCK` §VII)                             | **Descope** is the direct-host IdP; §15.1(7) requires retiring Clerk runtime paths                                                                                                | Out of scope here, but `services/spine/wrangler.toml:7` still references `FORTRESS_DATABASE_URL` as canonical — now legacy. |
 
-Neither reversal is reflected in `INTEGRATEWISE_ARCHITECTURE.md` yet. Under that document's own
+Neither reversal is reflected in `SPINEWORKSPACE_ARCHITECTURE.md` yet. Under that document's own
 rule — _"When this document is wrong, change it here"_ — v2.1 §8.1, §8.2 and the S0 resolution
 text need amending, or the next person to read it will re-plan the Neon migration.
 
@@ -64,7 +64,7 @@ fixed on ~2026-07-31 and reappeared six days later as a shared-database leak.
 
 ## 1. F1 — two Workers claim the public MCP domain
 
-**Evidence:** `services/mcp-connector/wrangler.toml` binds `mcp.integratewise.ai` at both the
+**Evidence:** `services/mcp-connector/wrangler.toml` binds `mcp.spineworkspace.ai` at both the
 top level (`:6`) and in `[env.prod]` (`:228`). Last deploy wins, so a routine default-env deploy
 silently repoints the public MCP endpoint.
 
@@ -75,10 +75,10 @@ silently repoints the public MCP endpoint.
  main = "src/index.ts"
  compatibility_date = "2024-12-01"
  compatibility_flags = ["nodejs_compat"]
--routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
+-routes = [{ pattern = "mcp.spineworkspace.ai", custom_domain = true }]
 +# The public custom domain is claimed by [env.prod] only. A top-level route here
 +# would let a default-env deploy silently repoint the published MCP endpoint.
-+# Test binds mcp.test.integratewise.ai in [env.test].
++# Test binds mcp.test.spineworkspace.ai in [env.test].
 ```
 
 **Risk:** low. The default-env Worker loses a domain it should never have claimed. `env.prod`
@@ -102,16 +102,16 @@ network"; the `tools` array (`:16–36`) correctly holds exactly 19, matching §
 @@ -4,7 +4,7 @@
    "kind": "plugin",
    "version": "1.0.0",
-   "publisher": "IntegrateWise",
--  "description": "The IntegrateWise activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory.",
-+  "description": "The IntegrateWise activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
+   "publisher": "SpineWorkspace",
+-  "description": "The SpineWorkspace activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory.",
++  "description": "The SpineWorkspace activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
    "icon": "spine",
 @@ -39,6 +39,6 @@
    "ownership": {
      "credentials": "provider",
--    "metadata": "integratewise",
+-    "metadata": "spineworkspace",
 -    "routing": "mcp-pool"
-+    "metadata": "integratewise"
++    "metadata": "spineworkspace"
    }
  }
 ```
@@ -123,7 +123,7 @@ internal topology or restates the public endpoint already carried by the MCP reg
 Removing it satisfies F3 without inventing a new public contract.
 
 **Your call:** if a marketplace reviewer expects the field, substitute
-`"routing": "mcp.integratewise.ai"` — the public endpoint, not the internal service name.
+`"routing": "mcp.spineworkspace.ai"` — the public endpoint, not the internal service name.
 
 The "20 operational connectors and 3 cognitive providers" figure is real and worth keeping —
 but as a connector count, not a tool count. It belongs in listing copy, not in the tool contract.
@@ -160,10 +160,10 @@ isolation to produce evidence of.
  # --- Canonical Spine D1 (test) ---
  [[env.test.d1_databases]]
  binding = "CANONICAL_SPINE_DB"
--database_name = "integratewise-canonical-spine"
+-database_name = "spineworkspace-canonical-spine"
 -database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
-+database_name = "integratewise-canonical-spine-test"
-+database_id = "<CREATE VIA: wrangler d1 create integratewise-canonical-spine-test>"
++database_name = "spineworkspace-canonical-spine-test"
++database_id = "<CREATE VIA: wrangler d1 create spineworkspace-canonical-spine-test>"
 ```
 
 ```diff
@@ -171,16 +171,16 @@ isolation to produce evidence of.
  # --- Canonical Spine D1 (prod) ---
  [[env.prod.d1_databases]]
  binding = "CANONICAL_SPINE_DB"
--database_name = "integratewise-canonical-spine"
+-database_name = "spineworkspace-canonical-spine"
 -database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
-+database_name = "integratewise-canonical-spine-prod"
-+database_id = "<CREATE VIA: wrangler d1 create integratewise-canonical-spine-prod>"
++database_name = "spineworkspace-canonical-spine-prod"
++database_id = "<CREATE VIA: wrangler d1 create spineworkspace-canonical-spine-prod>"
 ```
 
 **Required before this can be applied:**
 
-1. `wrangler d1 create integratewise-canonical-spine-test`
-2. `wrangler d1 create integratewise-canonical-spine-prod`
+1. `wrangler d1 create spineworkspace-canonical-spine-test`
+2. `wrangler d1 create spineworkspace-canonical-spine-prod`
 3. Apply the canonical-spine migrations to both
 4. Determine what `1dfe12bc` currently holds. If it carries real Customer Zero canonical state,
    it becomes the prod database and only test needs creating — but that must be established by
@@ -210,9 +210,9 @@ are identical across the top level (`:16–26`), `[env.dev]` (`:31–41`) and `[
 (`:46–56`) — not just `INTEGRATION_MANAGEMENT` as F4 records, but `TASK_MANAGEMENT` and `SPINE`
 too. The development control plane talks to production on every binding.
 
-**Additionally — `SPINE` is dangling.** It targets `integratewise-spine`. No Worker by that name
-exists: `services/spine/wrangler.toml:1` names the Worker `integratewise-live`, with
-`integratewise-live-test` and `integratewise-live-prod` per environment. This is drift register
+**Additionally — `SPINE` is dangling.** It targets `spineworkspace-spine`. No Worker by that name
+exists: `services/spine/wrangler.toml:1` names the Worker `spineworkspace-live`, with
+`spineworkspace-live-test` and `spineworkspace-live-prod` per environment. This is drift register
 S2 ("the core nine were renamed; consumers were never updated"). The file's own header comment
 warns that a binding to an undeployed Worker fails the deploy.
 
@@ -221,9 +221,9 @@ exist:
 
 | Binding                  | Needs                                           | Present?                                                    |
 | ------------------------ | ----------------------------------------------- | ----------------------------------------------------------- |
-| `INTEGRATION_MANAGEMENT` | `integratewise-integration-management-mcp-test` | No — that service defines only `[env.dev]` and `[env.prod]` |
-| `TASK_MANAGEMENT`        | `integratewise-task-management-test`            | No — same gap                                               |
-| `SPINE`                  | `integratewise-live-test`                       | Yes                                                         |
+| `INTEGRATION_MANAGEMENT` | `spineworkspace-integration-management-mcp-test` | No — that service defines only `[env.dev]` and `[env.prod]` |
+| `TASK_MANAGEMENT`        | `spineworkspace-task-management-test`            | No — same gap                                               |
+| `SPINE`                  | `spineworkspace-live-test`                       | Yes                                                         |
 
 **Required order:**
 
@@ -242,59 +242,59 @@ exist:
 
  [[env.dev.services]]
  binding = "TASK_MANAGEMENT"
- service = "integratewise-task-management"
+ service = "spineworkspace-task-management"
 
  [[env.dev.services]]
  binding = "INTEGRATION_MANAGEMENT"
--service = "integratewise-integration-management-mcp-prod"
-+service = "integratewise-integration-management-mcp"
+-service = "spineworkspace-integration-management-mcp-prod"
++service = "spineworkspace-integration-management-mcp"
 
  [[env.dev.services]]
  binding = "SPINE"
--service = "integratewise-spine"
-+service = "integratewise-live"
+-service = "spineworkspace-spine"
++service = "spineworkspace-live"
 +
 +[env.test]
-+name = "integratewise-mcp-pool-test"
++name = "spineworkspace-mcp-pool-test"
 +vars = { ENVIRONMENT = "test" }
 +
 +[[env.test.services]]
 +binding = "TASK_MANAGEMENT"
-+service = "integratewise-task-management-test"
++service = "spineworkspace-task-management-test"
 +
 +[[env.test.services]]
 +binding = "INTEGRATION_MANAGEMENT"
-+service = "integratewise-integration-management-mcp-test"
++service = "spineworkspace-integration-management-mcp-test"
 +
 +[[env.test.services]]
 +binding = "SPINE"
-+service = "integratewise-live-test"
++service = "spineworkspace-live-test"
 
  [env.prod]
-+name = "integratewise-mcp-pool-prod"
++name = "spineworkspace-mcp-pool-prod"
  vars = { ENVIRONMENT = "production" }
 @@ -46,11 +62,11 @@
  [[env.prod.services]]
  binding = "TASK_MANAGEMENT"
--service = "integratewise-task-management"
-+service = "integratewise-task-management-prod"
+-service = "spineworkspace-task-management"
++service = "spineworkspace-task-management-prod"
 
  [[env.prod.services]]
  binding = "INTEGRATION_MANAGEMENT"
- service = "integratewise-integration-management-mcp-prod"
+ service = "spineworkspace-integration-management-mcp-prod"
 
  [[env.prod.services]]
  binding = "SPINE"
--service = "integratewise-live"
-+service = "integratewise-live-prod"
+-service = "spineworkspace-live"
++service = "spineworkspace-live-prod"
 ```
 
 The top-level bindings (`:16–26`) should also be corrected for the dangling `SPINE` name, or the
 top-level section removed entirely if mcp-pool is never deployed without an environment flag.
 
-**Note:** `integratewise-task-management-prod` assumes `[env.prod]` in that service derives its
+**Note:** `spineworkspace-task-management-prod` assumes `[env.prod]` in that service derives its
 name from the base. Confirm the deployed name before applying — the same derivation question
-applies to `integratewise-integration-management-mcp-prod`, which does resolve today.
+applies to `spineworkspace-integration-management-mcp-prod`, which does resolve today.
 
 ---
 
@@ -332,7 +332,7 @@ Three documents disagreed:
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `CLAUDE.md`                         | _"Deployment surfaces are fixed: local `dev`, demo `test`, and live `prod`"_   |
 | Every `wrangler.toml` in the repo   | `[env.dev]`, `[env.test]`, `[env.prod]`                                        |
-| `INTEGRATEWISE_ARCHITECTURE.md` §17 | Development · Customer Zero · Customer Production                              |
+| `SPINEWORKSPACE_ARCHITECTURE.md` §17 | Development · Customer Zero · Customer Production                              |
 | OneAuth spec §11.2                  | _"Three physical profiles are mandatory"_ — `dev`, `customer-zero`, `external` |
 | OneAuth spec §1.1(1) and §23(1)     | _"test, Customer Zero, or external"_ — reads as **four**                       |
 
@@ -444,7 +444,7 @@ if [[ -f "$MANIFEST" ]]; then
     if (claimed && claimed[1] !== "19") {
       errors.push(`description advertises ${claimed[1]} tools; the contract is 19`);
     }
-    const internal = /mcp-pool|mcp_pool|integratewise-(spine|live|pipeline|gateway)\b/;
+    const internal = /mcp-pool|mcp_pool|spineworkspace-(spine|live|pipeline|gateway)\b/;
     if (internal.test(JSON.stringify(m.ownership || {}))) {
       errors.push("ownership names an internal service; public manifests must not leak topology");
     }

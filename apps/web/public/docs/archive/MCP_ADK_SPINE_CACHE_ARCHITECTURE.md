@@ -4,7 +4,7 @@
 
 ## Executive Summary
 
-IntegrateWise provides **three distinct connectivity paths** all converging on the **Spine** (Cloudflare D1 + KV + R2 + Vectorize), enabling universal agent-to-agent communication regardless of runtime location or protocol:
+SpineWorkspace provides **three distinct connectivity paths** all converging on the **Spine** (Cloudflare D1 + KV + R2 + Vectorize), enabling universal agent-to-agent communication regardless of runtime location or protocol:
 
 1. **Connector Path** — External tools (HubSpot, Jira, Slack, etc.) through standardized Loader/Normalizer/Spine ingestion
 2. **MCP-to-MCP Path** — Direct protocol communication between MCP-capable systems (AI clients, agents, tools)
@@ -143,7 +143,7 @@ Every entity preserves its origin:
 - Supported by: Claude, ChatGPT (native), Notion, custom integrations
 - Enables: structured tool discovery, typed schemas, async function calls
 
-### MCP Endpoint in IntegrateWise
+### MCP Endpoint in SpineWorkspace
 
 **Deployed endpoint:** `https://mcp.spineworkspace.com` (live June 9, 2026)
 
@@ -170,7 +170,7 @@ AI Client (Notion / Claude)
     └─ Call tool (e.g., kb.search)
          │
          ▼
-    IntegrateWise MCP-CONNECTOR Worker
+    SpineWorkspace MCP-CONNECTOR Worker
          │
          ├─ Verify scope (e.g., "kb:read")
          ├─ Authorize based on tenant + principal
@@ -577,7 +577,7 @@ Agent Proposal
               ├─ Package proposal in canonical contract
               ├─ Select target adapter (MCP, JSON, Zapier, etc.)
               └─ Dispatch to customer execution environment
-                   │ (customer infrastructure, not IntegrateWise)
+                   │ (customer infrastructure, not SpineWorkspace)
                    │
                    └─ Customer executes (they own execution)
 ```
@@ -755,7 +755,7 @@ Governance metrics:
    ├─ Receive handoff package
    ├─ Execute HubSpot API call (in their environment)
    ├─ Capture outcome
-   └─ Send outcome back to IntegrateWise
+   └─ Send outcome back to SpineWorkspace
 
 8. Outcome Ingestion (Return Loop)
    ├─ Receive: {status: "success", hubspot_id: "deal_456"}

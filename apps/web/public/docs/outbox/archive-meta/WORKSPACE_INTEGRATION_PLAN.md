@@ -1,4 +1,4 @@
-# IntegrateWise Workspace Integration Plan
+# SpineWorkspace Workspace Integration Plan
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -7,7 +7,7 @@
 ```
 /Users/nirmal/Github/
 │
-├── integratewise-brainstroming/          ← ORIGINAL REPOSITORY
+├── spineworkspace-brainstroming/          ← ORIGINAL REPOSITORY
 │   ├── README.md
 │   ├── agents.md                         ← Canonical architecture spec
 │   ├── NAVIGATION.md
@@ -26,20 +26,20 @@
 │   │   ├── DATABASE_SCHEMA.md
 │   │   └── ...
 │   │
-│   └── integratewise-complete/           ← CONSOLIDATED WORK
+│   └── spineworkspace-complete/           ← CONSOLIDATED WORK
 │       ├── apps/web/                     ← Unified Vite app (our work)
 │       ├── sql-migrations/               ← 49 migrations
 │       └── ...
 │
-└── integratewise-live/                   ← CURRENT WORKING DIRECTORY
-    └── (symlinked to integratewise-complete)
+└── spineworkspace-live/                   ← CURRENT WORKING DIRECTORY
+    └── (symlinked to spineworkspace-complete)
 ```
 
 ---
 
 ## Current State Analysis
 
-### Location 1: `integratewise-brainstroming/apps/frontend-figma/`
+### Location 1: `spineworkspace-brainstroming/apps/frontend-figma/`
 
 **Status:** Original Figma export, 185+ components
 
@@ -49,7 +49,7 @@
 - ⚠️ Old architecture (pre-L0-L3)
 - ❌ Not bound to backend
 
-### Location 2: `integratewise-brainstroming/integratewise-complete/apps/web/`
+### Location 2: `spineworkspace-brainstroming/spineworkspace-complete/apps/web/`
 
 **Status:** Our consolidated work
 
@@ -69,7 +69,7 @@
 ### Phase 1: Component Migration (From frontend-figma to web)
 
 **Source:** `apps/frontend-figma/src/components/`
-**Target:** `integratewise-complete/apps/web/src/components/`
+**Target:** `spineworkspace-complete/apps/web/src/components/`
 
 | Component Type                      | Count | Action                   |
 | ----------------------------------- | ----- | ------------------------ |
@@ -127,7 +127,7 @@
 ```
 frontend-figma components
     ↓ Extract domain layouts
-integratewise-complete/apps/web
+spineworkspace-complete/apps/web
     ↓ Wire to hooks
 Hooks (useDomainEntities, etc.)
     ↓ Call APIs
@@ -150,26 +150,26 @@ Supabase (spine_entities)
 | Domain shell components   | `apps/frontend-figma/`             | 🔄 Migrate to web app     |
 | UI components             | `apps/frontend-figma/`             | ⚠️ Review against shadcn  |
 | Marketing pages           | `apps/frontend-figma/`             | ✅ Already migrated       |
-| SQL migrations            | `integratewise-complete/`          | ✅ Current work           |
-| API modules               | `integratewise-complete/apps/web/` | ✅ Current work           |
+| SQL migrations            | `spineworkspace-complete/`          | ✅ Current work           |
+| API modules               | `spineworkspace-complete/apps/web/` | ✅ Current work           |
 
 ### One-Way Sync (Current Work → Main)
 
 ```bash
-# From: integratewise-live/integratewise-complete/apps/web
-# To:   integratewise-brainstroming/integratewise-complete/apps/web
+# From: spineworkspace-live/spineworkspace-complete/apps/web
+# To:   spineworkspace-brainstroming/spineworkspace-complete/apps/web
 
 rsync -av --progress \
   apps/web/src/lib/api/ \
-  ../integratewise-brainstroming/integratewise-complete/apps/web/src/lib/api/
+  ../spineworkspace-brainstroming/spineworkspace-complete/apps/web/src/lib/api/
 
 rsync -av --progress \
   apps/web/src/hooks/ \
-  ../integratewise-brainstroming/integratewise-complete/apps/web/src/hooks/
+  ../spineworkspace-brainstroming/spineworkspace-complete/apps/web/src/hooks/
 
 rsync -av --progress \
   sql-migrations/ \
-  ../integratewise-brainstroming/integratewise-complete/sql-migrations/
+  ../spineworkspace-brainstroming/spineworkspace-complete/sql-migrations/
 ```
 
 ### Two-Way Sync (Components)
@@ -185,10 +185,10 @@ rsync -av --progress \
 
 ### For Testing Tomorrow:
 
-**Option A: Use Current Location (integratewise-live)**
+**Option A: Use Current Location (spineworkspace-live)**
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live/integratewise-complete/apps/web
+cd /Users/nirmal/Github/spineworkspace-live/spineworkspace-complete/apps/web
 ./scripts/quick-start.sh
 ```
 
@@ -196,10 +196,10 @@ cd /Users/nirmal/Github/integratewise-live/integratewise-complete/apps/web
 - ✅ Latest bindings
 - ✅ Ready to test
 
-**Option B: Use Main Repository (integratewise-brainstroming)**
+**Option B: Use Main Repository (spineworkspace-brainstroming)**
 
 ```bash
-cd /Users/nirmal/Github/integratewise-brainstroming/integratewise-complete/apps/web
+cd /Users/nirmal/Github/spineworkspace-brainstroming/spineworkspace-complete/apps/web
 npm run dev
 ```
 
@@ -230,7 +230,7 @@ npm run dev
 ### Final State (Target)
 
 ```
-integratewise-brainstroming/
+spineworkspace-brainstroming/
 ├── apps/
 │   ├── web/                    ← Unified app (merged)
 │   │   ├── src/components/     ← shadcn + migrated shells
@@ -249,7 +249,7 @@ integratewise-brainstroming/
 ### Test Current Work
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/preflight-check.sh
 ./scripts/quick-start.sh
 ```
@@ -257,15 +257,15 @@ cd /Users/nirmal/Github/integratewise-live
 ### Sync to Main Repo
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
-rsync -av integratewise-complete/apps/web/src/lib/api/ \
-  ../integratewise-brainstroming/integratewise-complete/apps/web/src/lib/api/
+cd /Users/nirmal/Github/spineworkspace-live
+rsync -av spineworkspace-complete/apps/web/src/lib/api/ \
+  ../spineworkspace-brainstroming/spineworkspace-complete/apps/web/src/lib/api/
 ```
 
 ### Reference Original Components
 
 ```bash
-cd /Users/nirmal/Github/integratewise-brainstroming
+cd /Users/nirmal/Github/spineworkspace-brainstroming
 ls apps/frontend-figma/src/components/domains/
 ```
 
@@ -273,13 +273,13 @@ ls apps/frontend-figma/src/components/domains/
 
 ## Summary
 
-**Current Working Directory:** `integratewise-live` ← **TEST HERE**
-**Main Repository:** `integratewise-brainstroming` ← **SYNC HERE AFTER**
+**Current Working Directory:** `spineworkspace-live` ← **TEST HERE**
+**Main Repository:** `spineworkspace-brainstroming` ← **SYNC HERE AFTER**
 **Original Components:** `apps/frontend-figma/` ← **MIGRATE FROM**
 
 **Workflow:**
 
-1. Test in `integratewise-live` tomorrow
+1. Test in `spineworkspace-live` tomorrow
 2. Fix any issues found
 3. Sync working code to main repo
 4. Migrate domain shells from frontend-figma

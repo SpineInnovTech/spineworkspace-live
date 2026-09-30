@@ -1,4 +1,4 @@
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -14,13 +14,13 @@
 
 ---
 
-# IntegrateWise — Solutions & Product Overview
+# SpineWorkspace — Solutions & Product Overview
 
 > Three product families. One governed platform. Any industry. Any size.
 
-## What IntegrateWise Is
+## What SpineWorkspace Is
 
-IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed AI. It connects every tool a business uses into one intelligent system that thinks, acts, and learns — with full human oversight.
+SpineWorkspace is a Knowledge Workspace built on the Spine, powered by governed AI. It connects every tool a business uses into one intelligent system that thinks, acts, and learns — with full human oversight.
 
 ## Three Products (Marketed & Sold)
 

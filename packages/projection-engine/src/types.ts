@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 // Canonical business-context types live in ./types/index.ts (canonical module);
 // re-exported here because consumers resolve "../types" to THIS file.
 import type { BusinessObjective, BusinessGoal, BusinessKPI } from "./types/index";

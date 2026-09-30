@@ -1,4 +1,4 @@
-# IntegrateWise Naming Framework
+# SpineWorkspace Naming Framework
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -43,7 +43,7 @@ These are product names and can change independently of the platform. Update fre
 
 | Product          | Today           | v1.1            | v2                | Enterprise            | Notes                |
 | ---------------- | --------------- | --------------- | ----------------- | --------------------- | -------------------- |
-| **AI Workspace** | AI Workspace    | AI Workspace    | IntegrateWise AI  | IntegrateWise Copilot | Flagship application |
+| **AI Workspace** | AI Workspace    | AI Workspace    | SpineWorkspace AI  | SpineWorkspace Copilot | Flagship application |
 | **Twin**         | Twin            | Assistant       | Copilot           | Co-Pilot              | The AI entity        |
 | **Sales Tool**   | Sales Workbench | Sales Dashboard | Sales Copilot     | Sales CoPilot         | Role-based app       |
 | **CS Tool**      | CS Workbench    | CS Dashboard    | Success Assistant | Success Co-Pilot      | Role-based app       |
@@ -200,7 +200,7 @@ GET /api/platform/intelligence/signals
 For each major version, create a NAMING_FREEZE document:
 
 ```
-# IntegrateWise v2 Naming Freeze
+# SpineWorkspace v2 Naming Freeze
 
 Stable through v2.x:
 - Spine, Gateway, Memory, Loader, Normalizer

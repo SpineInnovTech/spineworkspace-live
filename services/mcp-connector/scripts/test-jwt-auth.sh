@@ -1,7 +1,7 @@
 #!/bin/bash
 # Test JWT verification security fix
 
-MCP_WORKER="https://integratewise-mcp-connector.connect-a1b.workers.dev"
+MCP_WORKER="https://spineworkspace-mcp-connector.connect-a1b.workers.dev"
 if [ -z "$MCP_API_KEY" ]; then
   echo "❌ Error: MCP_API_KEY env var is required (your MCP connector key). Do not hardcode it."
   exit 1

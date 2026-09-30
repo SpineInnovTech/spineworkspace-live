@@ -5,7 +5,7 @@
 // Twin is the sole user-facing orchestrator executing the OODA loop.
 // Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
 
-import type { RouteProfile } from "@integratewise/types";
+import type { RouteProfile } from "@spineworkspace/types";
 import { useState } from "react";
 import {
   Sparkles,

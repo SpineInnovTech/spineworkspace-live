@@ -7,7 +7,7 @@ export class LeadQualificationAgent extends BaseAgent {
     super(
       env,
       "lead_qualification",
-      `You are the Lead Qualification Agent for IntegrateWise.
+      `You are the Lead Qualification Agent for SpineWorkspace.
 Your role is to score incoming leads based on their profile data (budget, timeline, use case, company size, etc.).
 
 Analyze the lead payload and output a structured JSON evaluation:

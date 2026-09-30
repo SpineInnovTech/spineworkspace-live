@@ -59,7 +59,7 @@ export function SharedConnectionsPanel() {
         <h2 className="text-sm font-medium">Shared connections</h2>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Connect an app once and every IntegrateWise surface — platform, web, agents — reuses the
+        Connect an app once and every SpineWorkspace surface — platform, web, agents — reuses the
         same connection. No duplicate grants.
       </p>
 

@@ -201,7 +201,7 @@ This verdict is documentation readiness, not product/runtime readiness.
 5. Verify only-AUTH architecture
 6. Verify spine-writer runtime identity and write authority
 7. Verify schema-synthesis runtime state
-8. Verify governance migration state from integratewise-govern worker
+8. Verify governance migration state from spineworkspace-govern worker
 9. Verify L1 app path
 10. Finalize docs/README.md as stable canon index
 

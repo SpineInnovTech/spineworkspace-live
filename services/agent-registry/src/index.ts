@@ -1,7 +1,7 @@
 /**
  * Agent Registry Worker
  *
- * Manages all agents in the IntegrateWise ecosystem.
+ * Manages all agents in the SpineWorkspace ecosystem.
  * Provides API for agent registration, status, and operations.
  *
  * Zero-Trust Database Architecture:
@@ -131,7 +131,7 @@ const DEFAULT_AGENTS: Omit<Agent, "id" | "tenant_id" | "created_at" | "updated_a
     status: "active",
     capabilities: ["code_audit", "typescript_verification", "architecture_alignment"],
     config: {
-      target_workspace: "/Users/nirmal/Github/integratewise-live",
+      target_workspace: "/Users/nirmal/Github/spineworkspace-live",
     },
     last_heartbeat: new Date().toISOString(),
   },

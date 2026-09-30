@@ -1,4 +1,4 @@
-# IntegrateWise — Design Brief & Publishing Guide
+# SpineWorkspace — Design Brief & Publishing Guide
 
 ---
 
@@ -20,7 +20,7 @@
 
 - Dark background, white headline text
 - One pull quote (the hook)
-- IntegrateWise logo bottom-left, author name/title bottom-right
+- SpineWorkspace logo bottom-left, author name/title bottom-right
 - Dimensions: 1200×1200px (square)
 
 **Template B — Insight Card (for data-driven posts)**

@@ -36,7 +36,7 @@ This is a detailed summary of the session held on ${startDate.toLocaleDateString
     attachments = [
       {
         name: "architecture-diagram.png",
-        gcs_path: `gs://integratewise-kb/demo-tenant/sessions/${sessionId}/attachments/architecture-diagram.png`,
+        gcs_path: `gs://spineworkspace-kb/demo-tenant/sessions/${sessionId}/attachments/architecture-diagram.png`,
       },
     ];
   }
@@ -45,7 +45,7 @@ This is a detailed summary of the session held on ${startDate.toLocaleDateString
       ...(attachments || []),
       {
         name: "quarterly-results.xlsx",
-        gcs_path: `gs://integratewise-kb/demo-tenant/sessions/${sessionId}/attachments/quarterly-results.xlsx`,
+        gcs_path: `gs://spineworkspace-kb/demo-tenant/sessions/${sessionId}/attachments/quarterly-results.xlsx`,
       },
     ];
   }

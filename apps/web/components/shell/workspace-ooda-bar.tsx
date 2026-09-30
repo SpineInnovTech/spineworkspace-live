@@ -14,7 +14,7 @@
 // Execution → Reconciliation → Spine Update).
 
 import { Database, MessageCircle, UserPlus, CheckCircle } from "lucide-react";
-import type { InteractionControl } from "@integratewise/workbench-config";
+import type { InteractionControl } from "@spineworkspace/workbench-config";
 import { useTwin } from "@/lib/twin-context";
 import { Button } from "@/components/ui/button";
 

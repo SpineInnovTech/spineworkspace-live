@@ -1,5 +1,5 @@
 /**
- * IntegrateWise MCP Tool Server
+ * SpineWorkspace MCP Tool Server
  *
  * Standalone Cloudflare Worker for MCP-style tool discovery and invocation.
  * Provides Knowledge Bank operations via 7 tools.
@@ -49,9 +49,9 @@ type Bindings = OAuthAuthServerEnv & {
   DATABASE_URL?: string; // Legacy
   DB?: D1Database; // Day 2: D1 Database (required when run in connector; optional for standalone)
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
-  KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
-  CONTINUITY?: Fetcher; // Service binding to integratewise-continuity
-  PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
+  KNOWLEDGE: Fetcher; // Service binding to spineworkspace-knowledge
+  CONTINUITY?: Fetcher; // Service binding to spineworkspace-continuity
+  PIPELINE?: Fetcher; // Service binding to spineworkspace-pipeline
   PIPELINE_QUEUE?: Queue; // Queue producer binding
   ENVIRONMENT: string;
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key
@@ -61,7 +61,7 @@ type Bindings = OAuthAuthServerEnv & {
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
   // Cloudflare Access OAuth
-  CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com" (Cloudflare Zero Trust team domain)
+  CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "spineworkspace.cloudflareaccess.com" (Cloudflare Zero Trust team domain)
   CF_ACCESS_AUD?: string; // Application Audience (AUD) tag from Access
   MCP_OAUTH_REQUIRED?: string; // "true" | "false" — require Bearer on protected MCP paths
   /** Public OAuth/DCR remains disabled until authenticated membership consent exists. */
@@ -96,7 +96,7 @@ async function isTrustedGatewayRequest(c: any): Promise<boolean> {
         ? await (raw as { get(): Promise<string> }).get()
         : "";
   return (
-    c.req.header("cf-worker") === "integratewise-gateway" &&
+    c.req.header("cf-worker") === "spineworkspace-gateway" &&
     Boolean(secret) &&
     c.req.header("x-iw-gateway-auth") === secret
   );

@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge v2.0
+# SpineWorkspace Continuity Bridge v2.0
 
 # Domain Specification: Identity & Ingress Layers
 
@@ -20,7 +20,7 @@ This document defines the **Identity & Ingress Layers** (Layers 0–1 of the 6-l
 
 **The Invariant:**
 
-> No internal service accepts direct external traffic. The Gateway (`integratewise-gateway`) is the sole north-plane entry point. Every hop carries `tenant_id`. Cross-tenant access is a 403 (fail-loud, not 404).
+> No internal service accepts direct external traffic. The Gateway (`spineworkspace-gateway`) is the sole north-plane entry point. Every hop carries `tenant_id`. Cross-tenant access is a 403 (fail-loud, not 404).
 
 ---
 
@@ -41,7 +41,7 @@ This document defines the **Identity & Ingress Layers** (Layers 0–1 of the 6-l
 ├───────┴──────────────┴────────────────┴───────────────────┴─────────────────┤
 │                         IDENTITY & INGRESS LAYERS                           │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  GATEWAY (integratewise-gateway) — Single Cloudflare Worker         │    │
+│  │  GATEWAY (spineworkspace-gateway) — Single Cloudflare Worker         │    │
 │  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────────┐   │    │
 │  │  │  AuthN  │ │ Rate    │ │ Tenant  │ │ Request │ │   Router    │   │    │
 │  │  │  (JWT/  │ │ Limit   │ │ Resolver│ │ Validate│ │  (Binding   │   │    │
@@ -114,7 +114,7 @@ export interface GatewayJwtPayload {
   /** Subject — user UUID */
   sub: string;
 
-  /** Audience — tenant slug or "integratewise" for platform admin */
+  /** Audience — tenant slug or "spineworkspace" for platform admin */
   aud: string;
 
   /** Issued at (epoch seconds) */
@@ -287,7 +287,7 @@ export interface TenantContext {
 
 /**
  * SECURITY: After resolution, inject TenantContext into
- * request.cf.integratewise (Cloudflare request context).
+ * request.cf.spineworkspace (Cloudflare request context).
  * Every downstream service binding receives this via the binding's
  * `request` object. No header injection allowed.
  */
@@ -1540,7 +1540,7 @@ export const ERROR_CODES = {
 
 ```yaml
 # services/gateway/wrangler.toml
-name = "integratewise-gateway"
+name = "spineworkspace-gateway"
 main = "src/index.ts"
 compatibility_date = "2026-07-01"
 
@@ -1604,4 +1604,4 @@ cpu_ms = 50  # Gateway is lightweight — auth, route, bind
 
 **END OF SPECIFICATION**
 
-_This document is the definitive reference for the Identity & Ingress Layers of the IntegrateWise Continuity Bridge v2.0. All downstream implementations must conform to the interfaces, flows, and security boundaries defined herein._
+_This document is the definitive reference for the Identity & Ingress Layers of the SpineWorkspace Continuity Bridge v2.0. All downstream implementations must conform to the interfaces, flows, and security boundaries defined herein._

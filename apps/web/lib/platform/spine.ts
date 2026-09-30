@@ -4,7 +4,7 @@
  * All workbench data flows through this layer
  */
 
-import { IntegrateWiseClient } from "@/lib/integratewise/client";
+import { SpineWorkspaceClient } from "@/lib/spineworkspace/client";
 import {
   SpineEntity,
   SpineEntityType,
@@ -58,7 +58,7 @@ function invalidatePatternCache(pattern?: string): void {
 /**
  * Get all entity types from the Gateway API
  */
-export async function getEntityTypes(client: IntegrateWiseClient): Promise<SpineEntityType[]> {
+export async function getEntityTypes(client: SpineWorkspaceClient): Promise<SpineEntityType[]> {
   const cached = getCached<SpineEntityType[]>("entity-types");
   if (cached) return cached;
 
@@ -76,7 +76,7 @@ export async function getEntityTypes(client: IntegrateWiseClient): Promise<Spine
  * Get a specific entity type by name
  */
 export async function getEntityType(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   typeName: string
 ): Promise<SpineEntityType | null> {
   const entityTypes = await getEntityTypes(client);
@@ -87,7 +87,7 @@ export async function getEntityType(
  * Get paginated list of entities of a specific type
  */
 export async function getEntities(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   filter?: SpineEntityFilter
 ): Promise<SpineEntityListResponse> {
@@ -123,7 +123,7 @@ export async function getEntities(
  * Get a single entity by type and ID
  */
 export async function getEntity<T = Record<string, unknown>>(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   id: string
 ): Promise<SpineEntity<T> | null> {
@@ -148,7 +148,7 @@ export async function getEntity<T = Record<string, unknown>>(
  * Create a new entity in the Spine
  */
 export async function createEntity<T = Record<string, unknown>>(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   data: T,
   metadata?: Record<string, unknown>
@@ -176,7 +176,7 @@ export async function createEntity<T = Record<string, unknown>>(
  * Update an existing entity in the Spine
  */
 export async function updateEntity<T = Record<string, unknown>>(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   id: string,
   data: Partial<T>,
@@ -205,7 +205,7 @@ export async function updateEntity<T = Record<string, unknown>>(
  * Delete entity (soft delete)
  */
 export async function deleteEntity(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   id: string,
   userId?: string
@@ -225,7 +225,7 @@ export async function deleteEntity(
  * Get related entities
  */
 export async function getRelated(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   entityId: string,
   query?: SpineRelationshipQuery
 ): Promise<SpineRelationship[]> {
@@ -255,7 +255,7 @@ export async function getRelated(
  * Get entity timeline/audit trail
  */
 export async function getTimeline(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   entityId: string,
   limit: number = 50
 ): Promise<SpineTimelineEvent[]> {
@@ -282,7 +282,7 @@ export async function getTimeline(
  * Validate entity data against schema
  */
 export async function validateEntityData(
-  client: IntegrateWiseClient,
+  client: SpineWorkspaceClient,
   type: string,
   data: unknown
 ): Promise<boolean> {

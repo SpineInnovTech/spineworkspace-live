@@ -1,5 +1,5 @@
 /**
- * @integratewise/sdk/proposals — Proposal & Approval Management
+ * @spineworkspace/sdk/proposals — Proposal & Approval Management
  *
  * Create, approve, and execute proposals for AI-driven actions.
  */
@@ -61,7 +61,7 @@ export interface ProposalsClient {
   watch(id: string): AsyncIterable<Proposal>;
 }
 
-export class IntegrateWiseProposals implements ProposalsClient {
+export class SpineWorkspaceProposals implements ProposalsClient {
   private baseUrl: string;
   private token: string;
   private tenantId: string;

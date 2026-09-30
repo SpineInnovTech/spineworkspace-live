@@ -46,7 +46,7 @@ interface VerifiedPrincipal {
   roles: readonly string[];
   tenantId: string;
   organizationId?: string;
-  surface: "integratewise-web" | "integratewise-api" | "iw-mcp";
+  surface: "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
   isAgent?: boolean;
   agentId?: string;
   delegationRef?: string;
@@ -59,8 +59,8 @@ interface VerifiedPrincipal {
 
 | Surface             | Trigger                            | Used by                 |
 | ------------------- | ---------------------------------- | ----------------------- |
-| `integratewise-web` | Frontend browser session           | Gateway → all services  |
-| `integratewise-api` | External API client                | Gateway → MCP Connector |
+| `spineworkspace-web` | Frontend browser session           | Gateway → all services  |
+| `spineworkspace-api` | External API client                | Gateway → MCP Connector |
 | `iw-mcp`            | MCP client (Cursor, ChatGPT, etc.) | Gateway → MCP Connector |
 
 ---
@@ -105,12 +105,12 @@ The single shared auth node must handle:
 2. Configure social connections (Google, GitHub, email)
 3. Create organizations feature
 4. Create `iw-customer-zero` organization
-5. Add `@integratewise.ai` domain to organization
+5. Add `@spineworkspace.ai` domain to organization
 6. Generate production API keys:
    - Secret key → `CLERK_SECRET_KEY` (Cloudflare Workers secret)
    - Publishable key → `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Pages env)
 7. Configure JWT templates if needed (org_id, org_role, tenant_id)
-8. Verify JWKS endpoint: `https://integratewise.ai/clerk/.well-known/jwks.json`
+8. Verify JWKS endpoint: `https://spineworkspace.ai/clerk/.well-known/jwks.json`
 
 ---
 
@@ -121,7 +121,7 @@ After production Clerk is configured:
 ```bash
 # Test Clerk JWT verification
 curl -H "Authorization: Bearer <valid-clerk-jwt>" \
-  https://gateway.integratewise.ai/api/v1/workspace/discovery
+  https://gateway.spineworkspace.ai/api/v1/workspace/discovery
 
 # Expected: 200 with WorkspaceDiscoveryResponse
 # If 401: Clerk keys not configured or JWT invalid

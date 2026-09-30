@@ -2,7 +2,7 @@
  * Host Capability Contract
  *
  * Defines what every host must exhibit to participate in the
- * IntegrateWise connected runtime. Every host independently usable,
+ * SpineWorkspace connected runtime. Every host independently usable,
  * but all participate in the same governed environment.
  *
  * Shared services (Loader, Normalizer, Pipeline, Spine, Governance,
@@ -245,7 +245,7 @@ export interface ConformanceCheck {
 /**
  * Expected conformance for each supported host.
  * A host does NOT have to expose the same provider capabilities.
- * It DOES need to implement the same IntegrateWise participation contract.
+ * It DOES need to implement the same SpineWorkspace participation contract.
  */
 export const HOST_CONFORMANCE_MATRIX: Record<string, Partial<HostCapabilityProfile>> = {
   "claude-code": {

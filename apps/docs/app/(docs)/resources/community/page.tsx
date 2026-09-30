@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Users, Calendar, Award } from "lucide-react";
-import { Button } from "@integratewise/ui";
-import { Card, CardContent } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
+import { Card, CardContent } from "@spineworkspace/ui";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
@@ -15,7 +15,7 @@ export default function CommunityPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
-              Join the IntegrateWise Community
+              Join the SpineWorkspace Community
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
               Connect with other users, share workflows, get help, and shape the future of
@@ -121,7 +121,7 @@ export default function CommunityPage() {
               Start contributing today
             </h2>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground">
-              Your experience and insights can help others succeed with IntegrateWise.
+              Your experience and insights can help others succeed with SpineWorkspace.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <Button size="lg" asChild>

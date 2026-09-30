@@ -1,13 +1,13 @@
-# IntegrateWise — Technical Glossary
+# SpineWorkspace — Technical Glossary
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage. The OODA "control grammar" framing is retired — context actions are ambient per the canon.
 
 > **Version:** 1.0 | **Date:** 2026-08-23 | **Status:** ACTIVE
 > **Authority:** Nirmal (Founder)
 
-Every technical term, product concept, and domain vocabulary used in the IntegrateWise / SpineWorkspace codebase.
+Every technical term, product concept, and domain vocabulary used in the SpineWorkspace / SpineWorkspace codebase.
 
 ---
 
@@ -15,7 +15,7 @@ Every technical term, product concept, and domain vocabulary used in the Integra
 
 | Term | Association |
 |---|---|
-| **IntegrateWise** | The company/brand. Maker of SpineWorkspace. |
+| **SpineWorkspace** | The company/brand. Maker of SpineWorkspace. |
 | **SpineWorkspace** | The product. Domain `spineworkspace.com`. Self-organizing workspace where people and AI continue and complete work. |
 | **Workbench** | The user's single operational surface inside SpineWorkspace. Role-specific projection of work and context. |
 | **Customer Zero** | IW's own production tenant used to prove the package before external publication. |
@@ -245,7 +245,7 @@ Business need first, One View, One Twin, Agents are workers, Spine is contextual
 | **Cloudflare Access** | MCP Auth provider. |
 | **RLS** | Row-Level Security. PostgreSQL RLS enforcing `tenant_id` isolation. |
 | **WorkspaceRole** | `owner`, `admin`, `member`, `analyst`, `guest`. |
-| **DomainId** | `integratewise-apac`, `personal`, `account-success`, `revops`, `salesops`. |
+| **DomainId** | `spineworkspace-apac`, `personal`, `account-success`, `revops`, `salesops`. |
 
 ---
 
@@ -340,29 +340,29 @@ Business need first, One View, One Twin, Agents are workers, Spine is contextual
 
 | Term | Association |
 |---|---|
-| `@integratewise/kernel` | Unified Kernel Connector connecting MCP with Spine, ADK, Orchestrator, Discovery. |
-| `@integratewise/orchestrator` | Execution engine managing capability execution across agents, connectors, MCP tools. |
-| `@integratewise/capability` | Canonical Capability Fabric runtime contracts. |
-| `@integratewise/projection-contracts` | Canonical types for Projection Engine and Workbench command bus. |
-| `@integratewise/normalizer` | 6-stage data normalization kernel. |
-| `@integratewise/spine-entities` | 7 canonical entity types for the Adaptive Spine. |
-| `@integratewise/spine-network` | IW Spine MCP Server connecting AI tools to IW ecosystem through the Spine. |
-| `@integratewise/context-contracts` | Active Context Bundle and Entity Context contracts. |
-| `@integratewise/gateway-sdk` | Gateway client SDK with spine-tools. |
-| `@integratewise/model-gateway` | Model registry and provider management. |
-| `@integratewise/analytics` | Analytics hooks and providers. |
-| `@integratewise/webhooks` | Webhook worker for incoming events. |
-| `@integratewise/accelerators` | Accelerator packs for different business domains. |
-| `@integratewise/bootstrap` | Bootstrap and initialization package. |
-| `@integratewise/contracts` | Shared contracts including authority doctrine, surfaces, wiring constants. |
-| `@integratewise/handoff-adapters` | Handoff adapters with idempotency and JSON adapters. |
-| `@integratewise/workbench-config` | Role configs, sidebar navigation, projection profiles. |
-| `@integratewise/design-system` | Design system components and utilities. |
-| `@integratewise/skills` | Skills definitions. |
-| `@integratewise/types` | Shared TypeScript types. |
-| `@integratewise/config` | Configuration including env bindings. |
-| `@integratewise/core/governance-engine` | Core governance engine with approval queue. |
-| `@integratewise/coda-pack` | Coda integration pack with sync tables and actions. |
+| `@spineworkspace/kernel` | Unified Kernel Connector connecting MCP with Spine, ADK, Orchestrator, Discovery. |
+| `@spineworkspace/orchestrator` | Execution engine managing capability execution across agents, connectors, MCP tools. |
+| `@spineworkspace/capability` | Canonical Capability Fabric runtime contracts. |
+| `@spineworkspace/projection-contracts` | Canonical types for Projection Engine and Workbench command bus. |
+| `@spineworkspace/normalizer` | 6-stage data normalization kernel. |
+| `@spineworkspace/spine-entities` | 7 canonical entity types for the Adaptive Spine. |
+| `@spineworkspace/spine-network` | IW Spine MCP Server connecting AI tools to IW ecosystem through the Spine. |
+| `@spineworkspace/context-contracts` | Active Context Bundle and Entity Context contracts. |
+| `@spineworkspace/gateway-sdk` | Gateway client SDK with spine-tools. |
+| `@spineworkspace/model-gateway` | Model registry and provider management. |
+| `@spineworkspace/analytics` | Analytics hooks and providers. |
+| `@spineworkspace/webhooks` | Webhook worker for incoming events. |
+| `@spineworkspace/accelerators` | Accelerator packs for different business domains. |
+| `@spineworkspace/bootstrap` | Bootstrap and initialization package. |
+| `@spineworkspace/contracts` | Shared contracts including authority doctrine, surfaces, wiring constants. |
+| `@spineworkspace/handoff-adapters` | Handoff adapters with idempotency and JSON adapters. |
+| `@spineworkspace/workbench-config` | Role configs, sidebar navigation, projection profiles. |
+| `@spineworkspace/design-system` | Design system components and utilities. |
+| `@spineworkspace/skills` | Skills definitions. |
+| `@spineworkspace/types` | Shared TypeScript types. |
+| `@spineworkspace/config` | Configuration including env bindings. |
+| `@spineworkspace/core/governance-engine` | Core governance engine with approval queue. |
+| `@spineworkspace/coda-pack` | Coda integration pack with sync tables and actions. |
 
 ---
 

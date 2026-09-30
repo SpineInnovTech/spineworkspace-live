@@ -219,7 +219,7 @@ export async function verifySupabaseJWT(
       return null;
     }
 
-    // Extract IntegrateWise tenant from JWT
+    // Extract SpineWorkspace tenant from JWT
     const tenant_id = result.payload.tenant_id || result.payload.app_metadata?.tenant_id;
     const user_id = result.payload.sub || result.payload.user_id;
     const role = result.payload.role || result.payload.app_metadata?.role || "Member";

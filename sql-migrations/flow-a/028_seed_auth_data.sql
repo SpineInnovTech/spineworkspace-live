@@ -7,8 +7,8 @@
 INSERT INTO organizations (id, name, slug, is_active)
 VALUES (
   '00000000-0000-0000-0000-000000000001',
-  'IntegrateWise',
-  'integratewise',
+  'SpineWorkspace',
+  'spineworkspace',
   true
 ) ON CONFLICT (id) DO NOTHING;
 
@@ -55,7 +55,7 @@ INSERT INTO users (id, org_id, email, password_hash, full_name, is_active, email
 VALUES (
   '20000000-0000-0000-0000-000000000001',
   '00000000-0000-0000-0000-000000000001',
-  'demo@integratewise.ai',
+  'demo@spineworkspace.ai',
   '$2a$10$rN7YKvVXJ3xJ3xJ3xJ3xJOZKvVXJ3xJ3xJ3xJ3xJ3xJ3xJ3xJ3xJ3x', -- Demo@123456
   'Demo User',
   true,

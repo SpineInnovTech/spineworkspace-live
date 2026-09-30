@@ -1,4 +1,4 @@
-// @integratewise/design-system — SpineWorkspace Design Language v1
+// @spineworkspace/design-system — SpineWorkspace Design Language v1
 // One visual system. Multiple product surfaces. One interaction grammar.
 // Layers: Foundation / Core / Spine / Twin / Platform
 // Contract: apps/web/public/docs/designs/SPINE_DESIGN_LANGUAGE_V1.md
@@ -55,7 +55,7 @@ export type { ReceiptState } from "./twin/verification";
 // ===== Platform (integration & governance surfaces) =====
 // Tone-based Badge is the canonical badge for product surfaces (semantic
 // states: success / warning / danger / info / neutral / primary). The shadcn
-// badge remains importable via "@integratewise/design-system/components/ui/badge".
+// badge remains importable via "@spineworkspace/design-system/components/ui/badge".
 export {
   PlatformBadge,
   PlatformBadge as Badge,
@@ -90,7 +90,7 @@ export { UserMenu } from "./components/user-menu";
 export { CommandSearch } from "./components/command-search";
 export { ThemeProvider } from "./components/theme-provider";
 export { DemoBanner } from "./components/demo-banner";
-export { IntegrateWiseLogo } from "./components/integratewise-logo";
+export { SpineWorkspaceLogo } from "./components/spineworkspace-logo";
 
 // ===== Hooks =====
 export { useToast, toast } from "./hooks/use-toast";
