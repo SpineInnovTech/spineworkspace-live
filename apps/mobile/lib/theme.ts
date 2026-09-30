@@ -1,5 +1,5 @@
 /**
- * IntegrateWise mobile theme — corporate blue/white (mirrors apps/web tokens).
+ * SpineWorkspace mobile theme — corporate blue/white (mirrors apps/web tokens).
  * Semantic status colors (amber/red) are kept for meaning, not brand.
  */
 export const COLORS = {

@@ -4,7 +4,7 @@
 
 **Runtime Layer:** Loader Runtime (External Connectivity)
 **Position:** External Systems → **Connectors** → Loader Runtime → Adaptive Spine
-**npm Package:** `@integratewise/connectors`
+**npm Package:** `@spineworkspace/connectors`
 
 ---
 
@@ -40,9 +40,9 @@
 ## Dependencies (Permitted)
 
 ```
-@integratewise/connectors
-  ├── @integratewise/connector-contracts  (BaseConnector, types)
-  ├── @integratewise/connector-utils      (normalizers, crypto)
+@spineworkspace/connectors
+  ├── @spineworkspace/connector-contracts  (BaseConnector, types)
+  ├── @spineworkspace/connector-utils      (normalizers, crypto)
   └── @neondatabase/serverless            (Postgres connector only)
 ```
 
@@ -84,8 +84,8 @@ They export plain objects with no class references, no Node builtins, no crypto.
 Use the scoped exports:
 
 ```ts
-import { getSerializableCatalog } from "@integratewise/connectors/catalog";
-import { ACCELERATOR_CATALOG } from "@integratewise/connectors/registry";
+import { getSerializableCatalog } from "@spineworkspace/connectors/catalog";
+import { ACCELERATOR_CATALOG } from "@spineworkspace/connectors/registry";
 ```
 
 Never import from the package root in browser code.

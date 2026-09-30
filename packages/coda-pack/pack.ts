@@ -612,7 +612,7 @@ pack.addFormula({
 pack.addFormula({
   name: "GetSystemStatus",
   description:
-    "Retrieve IntegrateWise system status — connector health, pipeline status, agent status.",
+    "Retrieve SpineWorkspace system status — connector health, pipeline status, agent status.",
   parameters: [],
   resultType: sdk.ValueType.String,
   execute: async function ([], context) {

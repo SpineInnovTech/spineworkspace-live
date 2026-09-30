@@ -114,7 +114,7 @@ export default function SettingsScreen() {
       ))}
 
       {/* Version */}
-      <Text style={styles.version}>IntegrateWise v1.0.0</Text>
+      <Text style={styles.version}>SpineWorkspace v1.0.0</Text>
 
       {/* Logout */}
       <Pressable style={styles.logoutButton} onPress={handleLogout}>

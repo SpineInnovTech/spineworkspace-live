@@ -1,4 +1,4 @@
-# IntegrateWise Repo Cleanup Audit
+# SpineWorkspace Repo Cleanup Audit
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -53,7 +53,7 @@ DEPLOYMENT_ANALYSIS_FULL.md  DEPLOYMENT_FIX.md  DEPLOYMENT_READY.md
 DEPLOYMENT_SUMMARY.md  DIAGRAM_VERIFICATION.md  ECOSYSTEM.md
 ENDPOINTS_SUMMARY.md  FEATURE_BUCKET_LIST.md  FINAL_DELIVERY_SUMMARY.md
 GO_LIVE_DEPLOYMENT_GUIDE.md  HANDOFF_ACCEPTANCE.md  IMPLEMENTATION_COMPLETE.md
-INTEGRATED_VISION.md  INTEGRATEWISE_RECOVERY_PLAN.md  INTEGRATION_REMOVAL_PLAN.md
+INTEGRATED_VISION.md  SPINEWORKSPACE_RECOVERY_PLAN.md  INTEGRATION_REMOVAL_PLAN.md
 L1_CHAT_SHELL_IMPLEMENTATION.md  MCP_ADK_SPINE_CACHE_ARCHITECTURE.md
 MERGE_SUMMARY_FROM_MAIN.md  ONE_CONNECTOR_ARCHITECTURE.md
 PHASE_1_COMPLETE.md  PHASE_1_EXECUTION.md  PHASE_2A_COMPLETE.md
@@ -66,7 +66,7 @@ SPINE_SCHEMA_SYNTHESIS.md  SYSTEM_ARCHITECTURE.md  THREE_PILLARS_ARCHITECTURE.md
 UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md  VERCEL_DEPLOYMENT_STATUS.md
 ```
 
-**Also delete:** `REPOSITORY_TREE.txt` (generated artifact), `integratewise-docs.patch`, `spine-pipeline-backend.patch`
+**Also delete:** `REPOSITORY_TREE.txt` (generated artifact), `spineworkspace-docs.patch`, `spine-pipeline-backend.patch`
 
 ---
 
@@ -159,7 +159,7 @@ Per DECISION 16, these are "reference only" but are still active Workers with `w
 | `packages/hermes-spine-memory` | Purpose unclear; not in CLAUDE.md; may be legacy                               |
 | `packages/coda-pack`           | Coda integration — not in architecture; likely prototype                       |
 | `packages/knowledge-bank-ui`   | Standalone UI component for KB — unclear if active or if it belongs in `apps/` |
-| `packages/website`             | Empty (12K); marketing site is in separate `integratewise-marketing` repo      |
+| `packages/website`             | Empty (12K); marketing site is in separate `spineworkspace-marketing` repo      |
 | `packages/lib/src/neon.ts`     | Neon (legacy Postgres) client — delete when D1 migration is complete           |
 
 ---
@@ -190,7 +190,7 @@ Run: `rm -rf .opencode .aider.tags.cache.v4 .v0-ref .playwright-mcp .kimi`
 ```
 packages/connectors/dist        packages/rbac/dist
 packages/types/dist             packages/accelerators/dist
-packages/config/dist            packages/integratewise-mcp-tool-connector/dist
+packages/config/dist            packages/spineworkspace-mcp-tool-connector/dist
 packages/contracts/dist         packages/supabase/dist
 packages/connector-contracts/dist  packages/hermes-spine-memory/dist
 packages/lib/dist               packages/analytics/dist
@@ -226,7 +226,7 @@ CLAUDE.md is the agent guide, so it must reflect reality. Current gaps:
 | `src/AppShell.tsx` key file                        | Does not exist                                                    |
 | `src/lib/auth-manager.ts` key file                 | Does not exist                                                    |
 | Auth is "CF Gateway credential auth, not Supabase" | `apps/web` still has `@supabase/ssr` and `@clerk/nextjs`          |
-| "no bff" in active services                        | `services/l2` has a wrangler.toml and is named `integratewise-l2` |
+| "no bff" in active services                        | `services/l2` has a wrangler.toml and is named `spineworkspace-l2` |
 
 ---
 

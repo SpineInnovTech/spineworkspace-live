@@ -31,7 +31,7 @@ import {
   type ProjectionManifestSource,
   type ProjectionProfileAuthority,
   type ResolvedProjectionProfile,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import { EntityAssembler } from "./assemblers/entity-assembler";
 import type { BusinessContext } from "./enrichers/business-context-enricher";

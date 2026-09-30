@@ -7,7 +7,7 @@ For canonical state, see:
 - `docs/CANONICAL_STATE.md`
 - `docs/README.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 
 ## Platform maturity themes
 

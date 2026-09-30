@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Tenant Account, Spine Network and Promotion Flow Model
+-- SpineWorkspace Tenant Account, Spine Network and Promotion Flow Model
 -- ============================================================================
 -- Date: 2026-07-28
 -- Depends on: 035_canonical_spine_schema_fortress.sql, 037, 038
@@ -220,7 +220,7 @@ CREATE INDEX IF NOT EXISTS idx_spine_flow_events_subject
 COMMENT ON TABLE spine_tenant_accounts IS
   'Tenant root operating account. Distinct from a business/customer account stored in spine_accounts.';
 COMMENT ON TABLE spine_networks IS
-  'The tenant-specific IntegrateWise Spine Network. A connector connection is a member/lineage of this network, not the network itself.';
+  'The tenant-specific SpineWorkspace Spine Network. A connector connection is a member/lineage of this network, not the network itself.';
 COMMENT ON TABLE spine_entity_scope_bindings IS
   'Universal tenant/account/network scope map for canonical entity families. It enables cross-projection without departmental copies.';
 COMMENT ON TABLE spine_promotion_queue IS

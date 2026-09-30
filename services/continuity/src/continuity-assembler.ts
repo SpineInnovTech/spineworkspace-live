@@ -37,7 +37,7 @@ export interface ContinuityMemory {
  *
  * F-007 repair (RCC-CTX-01 AC3): this is NOT the canonical ContinuityBundle —
  * that name is owned by `ActiveContextBundle` (`active-context.v1`,
- * @integratewise/context-contracts). This type feeds context assembly; it must
+ * @spineworkspace/context-contracts). This type feeds context assembly; it must
  * never be presented to cognition as the assembled bundle.
  */
 export interface ContinuityMemoryScopes {

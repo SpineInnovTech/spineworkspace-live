@@ -318,6 +318,144 @@ describe("Workbench Capability Fabric", () => {
     });
   });
 
+  it("records the execution outcome on the shared substrate without marking it verified", async () => {
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "slack.message.send",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "slack",
+      providerConfigKey: "slack",
+      connectionId: "tenant-a:slack",
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/app/work/sales/accounts/spine-acme",
+        viewId: "sales-accounts",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "POST" as const,
+        endpoint: "/api/chat.postMessage",
+        data: { channel: "C123", text: "Renewal approved" },
+      },
+      review: { channel: "C123", text: "Renewal approved" },
+      preparedBy: "user-a",
+      preparedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-outcome",
+      action_type: "workbench.capability.slack.message.send",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
+    };
+    const { db, calls } = createDb({ proposal, integrations: integrations() });
+    proxy.mockResolvedValue({ channel: "C123", ts: "1710000000.0001" });
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-outcome/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation: "approve" }),
+      }),
+      { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
+      actor
+    );
+
+    expect(response?.status).toBe(200);
+    const outcomeInsert = calls.find((call) => call.sql.includes("INSERT INTO outcome_events"));
+    expect(outcomeInsert).toBeDefined();
+    const binds = outcomeInsert!.binds;
+    expect(binds[1]).toBe("wcp-outcome"); // package_id = the approved plan
+    expect(binds[2]).toBe("success"); // provider acknowledgement only
+    const evidence = JSON.parse(binds[3] as string) as Record<string, any>;
+    expect(evidence.expected_effect).toMatchObject({
+      capability_id: "slack.message.send",
+      provider: "slack",
+      provider_config_key: "slack",
+      endpoint: "/api/chat.postMessage",
+      entity_id: "spine-acme",
+    });
+    expect(evidence.expected_effect).not.toHaveProperty("data");
+    expect(evidence.result_reference).toEqual({
+      channel: "C123",
+      timestamp: "1710000000.0001",
+    });
+    expect(binds[4]).toBe("workbench_capability");
+    expect(String(binds[5])).toMatch(/^capability-execution:war_/);
+    // verified_at is bound as SQL-literal NULL — ack is not verification.
+    expect(binds).toHaveLength(8);
+    expect(outcomeInsert!.sql).toContain(", NULL)");
+  });
+
+  it("records a failure outcome when provider execution fails", async () => {
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "slack.message.send",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "slack",
+      providerConfigKey: "slack",
+      connectionId: "tenant-a:slack",
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/app/work",
+        viewId: "work",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "POST" as const,
+        endpoint: "/api/chat.postMessage",
+        data: { channel: "C123", text: "Will fail" },
+      },
+      review: { channel: "C123", text: "Will fail" },
+      preparedBy: "user-a",
+      preparedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-fail",
+      action_type: "workbench.capability.slack.message.send",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
+    };
+    const { db, calls } = createDb({ proposal, integrations: integrations() });
+    proxy.mockRejectedValue(new Error("upstream 500"));
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-fail/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation: "approve" }),
+      }),
+      { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
+      actor
+    );
+
+    expect(response?.status).toBe(502);
+    const outcomeInsert = calls.find((call) => call.sql.includes("INSERT INTO outcome_events"));
+    expect(outcomeInsert).toBeDefined();
+    const binds = outcomeInsert!.binds;
+    expect(binds[1]).toBe("wcp-fail");
+    expect(binds[2]).toBe("failure");
+    const evidence = JSON.parse(binds[3] as string) as Record<string, any>;
+    expect(evidence.error_class).toBe("provider_execution_failed");
+    expect(evidence.result_reference).toBeNull();
+    // The provider response body is never persisted into evidence.
+    expect(binds[3] as string).not.toContain("upstream 500");
+    expect(binds).toHaveLength(8);
+  });
+
   it("does not execute a signed plan when its configured connection is no longer active", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,

@@ -155,7 +155,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",
@@ -197,7 +197,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-tenant-id": "tenant-attacker",
           "x-user-id": "user-attacker",
         },
@@ -228,7 +228,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",
@@ -257,7 +257,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",
@@ -290,7 +290,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",
@@ -322,7 +322,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",
@@ -345,7 +345,7 @@ describe("MCP Connector - Session Memory Capture", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "cf-worker": "integratewise-gateway",
+          "cf-worker": "spineworkspace-gateway",
           "x-iw-gateway-auth": "test-gateway-secret",
           "x-tenant-id": "tenant-server",
           "x-user-id": "user-server",

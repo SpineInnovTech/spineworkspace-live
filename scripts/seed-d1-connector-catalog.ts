@@ -40,7 +40,7 @@ function toSql(connectors: Connector[]): string {
   const lines: string[] = [];
   lines.push("-- Generated from infrastructure/config/connectors/catalog.yaml");
   lines.push(
-    "-- Run against D1: npx wrangler d1 execute integratewise-spine-staging --remote --file=seed-d1.sql"
+    "-- Run against D1: npx wrangler d1 execute spineworkspace-spine-staging --remote --file=seed-d1.sql"
   );
   lines.push("");
 

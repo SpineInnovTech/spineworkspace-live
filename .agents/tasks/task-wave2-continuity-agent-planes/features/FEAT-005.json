@@ -25,7 +25,7 @@
   ],
   "verification": [
     "Run the vitest suite for the package(s)/service holding the SpineAgent tests and confirm all pass",
-    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @spineworkspace/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
     "Run `npx vitest run --root packages/hermes-spine-memory` and confirm namespace behavior still green (27+)"
   ],
   "blocked_reason": null,

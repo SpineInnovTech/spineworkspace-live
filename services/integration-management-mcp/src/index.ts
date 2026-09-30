@@ -10,7 +10,7 @@ import type {
   CapabilityRouteDescriptor,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import { Hono } from "hono";
 import { ConnectorManager } from "./connector-manager";
 import { SyncJobManager } from "./sync-manager";
@@ -19,13 +19,16 @@ import { SchemaManager } from "./schema-manager";
 import {
   NeonCapabilityRegistryStore,
   type CapabilityToolRegistration,
+  type HostEnvironmentAsset,
 } from "./capability-registry-store";
 
 // ── Bindings ──
 export interface Bindings {
   ENVIRONMENT?: string;
-  /** Neon canonical control-plane metadata store. Infrastructure secret only. */
-  DATABASE_URL?: string;
+  /** Neon canonical control-plane metadata store. Infrastructure secret only.
+   *  Secrets Store bindings resolve asynchronously — accept either the raw
+   *  string (tests/plain secrets) or the SecretsStoreSecret handle. */
+  DATABASE_URL?: string | { get(): Promise<string> };
 }
 
 // ── Managers ──
@@ -34,9 +37,14 @@ const syncManager = new SyncJobManager(connectorManager);
 const webhookManager = new WebhookManager();
 const schemaManager = new SchemaManager();
 
-function capabilityRegistry(env?: Bindings): NeonCapabilityRegistryStore | null {
+async function capabilityRegistry(
+  env?: Bindings
+): Promise<NeonCapabilityRegistryStore | null> {
   if (!env?.DATABASE_URL) return null;
-  return new NeonCapabilityRegistryStore(neon(env.DATABASE_URL));
+  const url =
+    typeof env.DATABASE_URL === "string" ? env.DATABASE_URL : await env.DATABASE_URL.get();
+  if (!url) return null;
+  return new NeonCapabilityRegistryStore(neon(url));
 }
 
 // ── Tool dispatch ──
@@ -176,10 +184,11 @@ const toolMap: Record<string, ToolHandler> = {
   "discovery.register": (args) => {
     const a = args as any;
     const tenantId = a.tenantId || "default";
-    return connectorManager.registerDiscoveredTool(tenantId, {
+    return connectorManager.registerDiscoveredTool({
+      tenantId,
       toolId: a.toolId,
       platform: a.platform,
-      config: a.config,
+      config: a.config ?? {},
     });
   },
   "discovery.list": (args) => {
@@ -212,7 +221,7 @@ function buildApp(_env: Bindings) {
   // Durable Capability Fabric metadata authority ──────────────────────────
 
   app.get("/api/v1/capability-registry/semantic/:id", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const capability = await registry.getSemantic(c.req.param("id"));
     if (!capability) return c.json({ found: false, capability: null }, 404);
@@ -220,28 +229,35 @@ function buildApp(_env: Bindings) {
   });
 
   app.get("/api/v1/capability-registry/tools", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const capabilityId = c.req.query("capabilityId") || undefined;
     const tools = await registry.listTools(capabilityId);
     return c.json({ tools, total: tools.length });
   });
 
+  app.get("/api/v1/capability-registry/semantics", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const semantics = await registry.listSemantics();
+    return c.json({ semantics, total: semantics.length });
+  });
+
   app.get("/api/v1/capability-registry/routes", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const capabilityId = c.req.query("capabilityId");
-    if (!tenantId || !workspaceId || !capabilityId) {
-      return c.json({ error: "missing x-tenant-id, x-workspace-id, or capabilityId" }, 400);
+    const capabilityId = c.req.query("capabilityId") || undefined;
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
     }
     const routes = await registry.listRoutes({ tenantId, workspaceId, capabilityId });
     return c.json({ routes, total: routes.length });
   });
 
   app.post("/api/v1/capability-registry/semantic", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const body = (await c.req.json().catch(() => null)) as {
       capability?: SemanticCapability;
@@ -255,7 +271,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.post("/api/v1/capability-registry/tool", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const body = (await c.req.json().catch(() => null)) as {
       tool?: ToolCapability;
@@ -269,7 +285,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.post("/api/v1/capability-registry/route", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
@@ -284,7 +300,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.get("/api/v1/capability-registry/bindings", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
@@ -294,6 +310,52 @@ function buildApp(_env: Bindings) {
     }
     const bindings = await registry.listBindings({ tenantId, workspaceId, capabilityId });
     return c.json({ bindings, total: bindings.length });
+  });
+
+  // Host Connected Environment inventory — the versioned discovery record of
+  // every asset a host exposes (MCP servers, agents, models, skills,
+  // workflows, automations, schedules, tasks, plugins, native tools, connected
+  // apps, runtimes, memory, resources). Capability-class granularity only —
+  // tool schemas and credentials never land here. Route eligibility is a
+  // separate binding; presence in inventory grants nothing.
+
+  app.post("/api/v1/capability-registry/host-inventory", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const tenantId = c.req.header("x-tenant-id");
+    const workspaceId = c.req.header("x-workspace-id");
+    const body = (await c.req.json().catch(() => null)) as {
+      asset?: HostEnvironmentAsset;
+      assets?: HostEnvironmentAsset[];
+    } | null;
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
+    }
+    const assets = body?.assets ?? (body?.asset ? [body.asset] : []);
+    if (assets.length === 0 || !assets.every(isHostEnvironmentAsset)) {
+      return c.json({ error: "invalid_host_environment_asset" }, 400);
+    }
+    for (const asset of assets) {
+      await registry.upsertHostAsset(asset, tenantId, workspaceId);
+    }
+    return c.json({ persisted: true, count: assets.length }, 201);
+  });
+
+  app.get("/api/v1/capability-registry/host-inventory", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const tenantId = c.req.header("x-tenant-id");
+    const workspaceId = c.req.header("x-workspace-id");
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
+    }
+    const assets = await registry.listHostAssets({
+      tenantId,
+      workspaceId,
+      host: c.req.query("host") || undefined,
+      assetKind: c.req.query("assetKind") || undefined,
+    });
+    return c.json({ assets, total: assets.length });
   });
 
   // Legacy Cascade Discovery compatibility ────────────────────────────────
@@ -312,10 +374,11 @@ function buildApp(_env: Bindings) {
       return c.json({ success: false, error: "Missing tenantId" }, 400);
     }
 
-    const entry = connectorManager.registerDiscoveredTool(tenantId, {
+    const entry = connectorManager.registerDiscoveredTool({
+      tenantId,
       toolId: body.toolId,
       platform: body.platform as any,
-      config: body.config,
+      config: body.config ?? {},
     });
 
     return c.json({
@@ -403,6 +466,30 @@ function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   return typeof v.routeId === "string" && typeof v.capabilityId === "string";
+}
+
+const HOST_ASSET_KINDS = new Set([
+  "agent", "model", "skill", "workflow", "automation", "schedule", "task",
+  "mcp_server", "plugin", "native_tool", "connected_app", "runtime",
+  "sandbox", "browser", "memory", "resource",
+]);
+const HOST_LIFECYCLE = new Set(["discovered", "attached", "retired"]);
+const HOST_AUTH = new Set(["unknown", "authenticated", "unauthorized", "expired", "revoked"]);
+const HOST_HEALTH = new Set(["unknown", "healthy", "degraded", "unavailable"]);
+
+function isHostEnvironmentAsset(value: unknown): value is HostEnvironmentAsset {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === "string" &&
+    typeof v.host === "string" &&
+    typeof v.assetId === "string" &&
+    HOST_ASSET_KINDS.has(v.assetKind as string) &&
+    HOST_LIFECYCLE.has(v.lifecycleState as string) &&
+    HOST_AUTH.has(v.authorizationState as string) &&
+    HOST_HEALTH.has(v.healthState as string) &&
+    Array.isArray(v.capabilityClasses)
+  );
 }
 
 export default {

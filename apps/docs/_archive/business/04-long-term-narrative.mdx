@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-The ten-year story told as inevitability: why the world moves our way, in what acts, and why IntegrateWise is positioned to be the company the shift produces. This is the narrative spine for keynotes, the manifesto ([56 Content Strategy](../11-marketing/56-content-strategy.md)), fundraising ([68](../12-corporate/68-fundraising-story.md)), and analyst framing ([66](../12-corporate/66-analyst-relations.md)).
+The ten-year story told as inevitability: why the world moves our way, in what acts, and why SpineWorkspace is positioned to be the company the shift produces. This is the narrative spine for keynotes, the manifesto ([56 Content Strategy](../11-marketing/56-content-strategy.md)), fundraising ([68](../12-corporate/68-fundraising-story.md)), and analyst framing ([66](../12-corporate/66-analyst-relations.md)).
 
 **Target audience:** Investors, analysts, press, senior hires, and the market via founder-led content.
 
@@ -16,7 +16,7 @@ The ten-year story told as inevitability: why the world moves our way, in what a
 
 ## The Narrative in One Paragraph
 
-Software unbundled work into a hundred silos, and people became the glue — the Human API, spending hours a day shuttling context between tools that refuse to talk. Then AI arrived and was bolted onto the silos: a copilot per app, a chat tab per task, memory that guesses. Fragmentation multiplied; trust collapsed; the majority quietly demoted AI to writing emails. The next era doesn't add another tool — it recenters work itself. Work moves into one workspace where every person collaborates with a governed Twin over truth the organization owns. The companies that make this shift will run on continuity: context that persists, actions that are governed, memory that compounds. IntegrateWise exists to be that workspace — and the Adaptive Spine beneath it is the one layer no app vendor and no model vendor can credibly own.
+Software unbundled work into a hundred silos, and people became the glue — the Human API, spending hours a day shuttling context between tools that refuse to talk. Then AI arrived and was bolted onto the silos: a copilot per app, a chat tab per task, memory that guesses. Fragmentation multiplied; trust collapsed; the majority quietly demoted AI to writing emails. The next era doesn't add another tool — it recenters work itself. Work moves into one workspace where every person collaborates with a governed Twin over truth the organization owns. The companies that make this shift will run on continuity: context that persists, actions that are governed, memory that compounds. SpineWorkspace exists to be that workspace — and the Adaptive Spine beneath it is the one layer no app vendor and no model vendor can credibly own.
 
 ---
 

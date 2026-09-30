@@ -1,7 +1,7 @@
 name: Sync Internal Docs to VitePress Site
 
 # Manual until the docs repository has an explicitly confirmed ownership and
-# credential model under the IntegrateWise organization.
+# credential model under the SpineWorkspace organization.
 
 on:
   workflow_dispatch:
@@ -33,18 +33,18 @@ jobs:
       - name: Checkout docs repo
         uses: actions/checkout@v4
         with:
-          repository: NirmalPrinceJ/integratewise-docs
+          repository: NirmalPrinceJ/spineworkspace-docs
           token: ${{ secrets.DOCS_REPO_TOKEN }}
-          path: integratewise-docs
+          path: spineworkspace-docs
 
       - name: Run sync script
         run: |
           chmod +x ./scripts/sync-docs.sh
-          ./scripts/sync-docs.sh integratewise-docs
+          ./scripts/sync-docs.sh spineworkspace-docs
 
       - name: Check for changes
         id: changes
-        working-directory: integratewise-docs
+        working-directory: spineworkspace-docs
         run: |
           git add docs/internal/
           if git diff --staged --quiet; then
@@ -58,11 +58,11 @@ jobs:
 
       - name: Push to docs repo
         if: steps.changes.outputs.changed == 'true'
-        working-directory: integratewise-docs
+        working-directory: spineworkspace-docs
         run: |
-          git config user.name "IntegrateWise Bot"
+          git config user.name "SpineWorkspace Bot"
           git config user.email "bot@spineworkspace.com"
-          git commit -m "sync: internal docs from integratewise-live (auto)
+          git commit -m "sync: internal docs from spineworkspace-live (auto)
 
           Triggered by: ${{ github.event.head_commit.message || 'manual dispatch' }}
           Source commit: ${{ github.sha }}"

@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { scoreProposal, executeAction, createProposal } from "./proposal";
-import type { Proposal, ProposalStatus } from "@integratewise/types";
+import type { Proposal, ProposalStatus } from "@spineworkspace/types";
 
 // =============================================================================
 // MOCK D1 DATABASE

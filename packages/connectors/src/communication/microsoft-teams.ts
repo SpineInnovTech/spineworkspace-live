@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Microsoft Teams Connector — Microsoft Graph API v1.0

@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Calendly Connector — Calendly API v2
@@ -302,7 +302,7 @@ export class CalendlyConnector extends BaseConnector {
   async cancelEvent(eventUri: string, reason?: string): Promise<void> {
     try {
       await this.client.post(`${eventUri}/cancellation`, {
-        reason: reason || "Canceled via IntegrateWise",
+        reason: reason || "Canceled via SpineWorkspace",
       });
     } catch (error) {
       throw new ConnectorError("Failed to cancel Calendly event", error);

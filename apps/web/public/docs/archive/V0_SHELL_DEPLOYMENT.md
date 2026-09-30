@@ -86,7 +86,7 @@ Shell Component
 ### Basic Usage
 
 ```typescript
-import { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+import { AccountSuccessShellV0 } from '@spineworkspace/domain-shells';
 
 export default function AccountSuccessPage() {
   return <AccountSuccessShellV0 />;
@@ -97,7 +97,7 @@ export default function AccountSuccessPage() {
 
 ```typescript
 // app/workspace/layout.tsx
-import { AccountSuccessShellV0 } from '@integratewise/domain-shells';
+import { AccountSuccessShellV0 } from '@spineworkspace/domain-shells';
 
 export default function Layout({ children }) {
   return <AccountSuccessShellV0 />;
@@ -108,7 +108,7 @@ export default function Layout({ children }) {
 
 ```typescript
 // app/layout.tsx
-import { PlatformProvider } from '@integratewise/bootstrap';
+import { PlatformProvider } from '@spineworkspace/bootstrap';
 
 export default function RootLayout({ children }) {
   return (
@@ -409,7 +409,7 @@ packages/domain-shells/account-success-shell-v0.tsx
 **Exports:**
 
 ```typescript
-export { AccountSuccessShellV0 } from "@integratewise/domain-shells";
+export { AccountSuccessShellV0 } from "@spineworkspace/domain-shells";
 ```
 
 **Dependencies:**
@@ -417,7 +417,7 @@ export { AccountSuccessShellV0 } from "@integratewise/domain-shells";
 - `packages/domain-shells/hooks/use-workbench-integration.ts`
 - `packages/domain-shells/utils/branding.ts`
 - `packages/domain-shells/components/theme-switcher.tsx`
-- `@integratewise/bootstrap` (PlatformProvider)
+- `@spineworkspace/bootstrap` (PlatformProvider)
 
 ---
 

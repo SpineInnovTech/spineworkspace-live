@@ -18,13 +18,13 @@
 import type { Env } from "./index";
 import { resolveSpineSchema, type Identity } from "./spine-schema";
 // Import real connector catalog from workspace package (browser-safe scoped exports already defined)
-import { CONNECTOR_CATALOG, getSerializableCatalog } from "@integratewise/connectors/catalog";
-import { ACCELERATOR_CATALOG, MCP_SERVERS, MCP_TOOLS } from "@integratewise/connectors/registry";
+import { CONNECTOR_CATALOG, getSerializableCatalog } from "@spineworkspace/connectors/catalog";
+import { ACCELERATOR_CATALOG, MCP_SERVERS, MCP_TOOLS } from "@spineworkspace/connectors/registry";
 import type {
   ConnectorCatalogEntry,
   Department,
   Industry,
-} from "@integratewise/connectors/catalog-types";
+} from "@spineworkspace/connectors/catalog-types";
 
 interface WorkspaceEnv extends Env {
   DB: D1Database;
@@ -1316,7 +1316,7 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
 }
 
 /**
- * Serve the connector catalog from the real @integratewise/connectors catalog.
+ * Serve the connector catalog from the real @spineworkspace/connectors catalog.
  * This replaces the Nango-API-based catalog with the canonical 65+ connector list,
  * accelerators, and MCP servers already implemented in the repo.
  */
@@ -1396,7 +1396,7 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
     domain: activeDomain || null,
     total: connectors.length,
     catalogSize: entries.length,
-    source: "integratewise-connectors", // Real catalog, not Nango
+    source: "spineworkspace-connectors", // Real catalog, not Nango
     // Include accelerators and MCP servers for Operational Fabric
     accelerators: ACCELERATOR_CATALOG.map((a) => ({
       id: a.id,

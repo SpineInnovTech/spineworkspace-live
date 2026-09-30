@@ -13,7 +13,7 @@ import type {
   ContextExchangeMode,
   ContextProjection,
   ContextRef,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 import type { StoredActiveContext } from "./active-context";
 
 const ActorTypeSchema = z.enum(["human", "tool", "agent", "application"]);

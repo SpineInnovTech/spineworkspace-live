@@ -4,7 +4,7 @@
 **Authority:** Founder Canon and canonical contracts in `docs/canonical/`  
 **Date:** 2026-09-19
 
-This contract defines how IntegrateWise treats every MCP server, connector,
+This contract defines how SpineWorkspace treats every MCP server, connector,
 plugin, skill, agent, workflow, automation, tool, and host-provided capability
 source: **one logical Connected Ecosystem over many authoritative registries —
 not one giant always-connected runtime.**
@@ -114,7 +114,7 @@ scope changed?          → request incremental authorization
 revoked?                → mark revoked; never silently reconnect
 ```
 
-One Auth governs the IntegrateWise principal; external provider authorization
+One Auth governs the SpineWorkspace principal; external provider authorization
 remains a separate governed connection binding:
 
 ```text

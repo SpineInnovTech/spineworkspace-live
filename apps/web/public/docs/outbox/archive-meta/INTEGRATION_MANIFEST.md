@@ -1,4 +1,4 @@
-# IntegrateWise - Complete Integration Manifest
+# SpineWorkspace - Complete Integration Manifest
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -316,7 +316,7 @@ import { getEntities } from "../lib/api/entities";
 ## Build Verification
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run build
 
 ✓ Build succeeds

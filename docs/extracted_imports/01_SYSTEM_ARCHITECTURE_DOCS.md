@@ -1,4 +1,4 @@
-# IntegrateWise System & Architecture Documentation
+# SpineWorkspace System & Architecture Documentation
 
 ## Engineering & IT Reference Guide
 
@@ -26,9 +26,9 @@
 
 # 1. Executive Summary
 
-## 1.1 What IntegrateWise Is
+## 1.1 What SpineWorkspace Is
 
-IntegrateWise is a **cloud-native unified workspace platform** that:
+SpineWorkspace is a **cloud-native unified workspace platform** that:
 
 - Connects to your existing business tools via secure OAuth 2.0
 - Normalizes data into a consistent schema (one source of truth)
@@ -486,8 +486,8 @@ SELECT * FROM accounts;  -- Only returns org_abc123's accounts
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE CLOUD                                       │
-│                    (Managed by IntegrateWise)                                │
+│                    SPINEWORKSPACE CLOUD                                       │
+│                    (Managed by SpineWorkspace)                                │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
 │  ✓ Web Application (React frontend)                                         │
@@ -538,15 +538,15 @@ SELECT * FROM accounts;  -- Only returns org_abc123's accounts
 
 | Data Type         | Where Processed       | Where Stored | Customer Access  |
 | ----------------- | --------------------- | ------------ | ---------------- |
-| Business data     | IntegrateWise API     | Supabase DB  | Via app/API      |
-| Generated docs    | IntegrateWise Workers | R2 (temp)    | Download link    |
+| Business data     | SpineWorkspace API     | Supabase DB  | Via app/API      |
+| Generated docs    | SpineWorkspace Workers | R2 (temp)    | Download link    |
 | AI conversations  | OpenAI/Anthropic      | Supabase DB  | Via Brain search |
-| Audit logs        | IntegrateWise API     | Supabase DB  | Via app/API      |
-| Files/attachments | IntegrateWise API     | R2           | Download link    |
+| Audit logs        | SpineWorkspace API     | Supabase DB  | Via app/API      |
+| Files/attachments | SpineWorkspace API     | R2           | Download link    |
 
 ## 5.3 No On-Premise Deployment (Currently)
 
-IntegrateWise is **cloud-only**. We do not currently offer:
+SpineWorkspace is **cloud-only**. We do not currently offer:
 
 - On-premise installation
 - Private cloud deployment
@@ -567,7 +567,7 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 └─────────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────┐                    ┌─────────────┐                    ┌─────────┐
-│  User   │                    │IntegrateWise│                    │ HubSpot │
+│  User   │                    │SpineWorkspace│                    │ HubSpot │
 │         │                    │             │                    │  (etc)  │
 └────┬────┘                    └──────┬──────┘                    └────┬────┘
      │                                │                                │
@@ -909,15 +909,15 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 | Direction | Source | Destination          | Port | Protocol | Purpose       |
 | --------- | ------ | -------------------- | ---- | -------- | ------------- |
-| Outbound  | User   | \*.integratewise.com | 443  | HTTPS    | Application   |
+| Outbound  | User   | \*.spineworkspace.com | 443  | HTTPS    | Application   |
 | Outbound  | User   | \*.cloudflare.com    | 443  | HTTPS    | CDN           |
 | Outbound  | User   | \*.supabase.co       | 443  | HTTPS    | Auth/Realtime |
 
-**No inbound rules required** - IntegrateWise does not need to connect to customer networks.
+**No inbound rules required** - SpineWorkspace does not need to connect to customer networks.
 
 ## 10.3 IP Addresses
 
-IntegrateWise uses Cloudflare's IP ranges. For allowlisting:
+SpineWorkspace uses Cloudflare's IP ranges. For allowlisting:
 
 ```
 # Cloudflare IPv4 ranges
@@ -927,7 +927,7 @@ https://www.cloudflare.com/ips-v4
 https://www.cloudflare.com/ips-v6
 ```
 
-**Note:** We recommend allowlisting by domain (`*.integratewise.com`) rather than IP, as Cloudflare IPs may change.
+**Note:** We recommend allowlisting by domain (`*.spineworkspace.com`) rather than IP, as Cloudflare IPs may change.
 
 ---
 
@@ -955,7 +955,7 @@ https://www.cloudflare.com/ips-v6
 | **pgvector** | PostgreSQL extension for vector similarity search         |
 | **KV**       | Key-Value store for edge caching                          |
 | **R2**       | S3-compatible object storage by Cloudflare                |
-| **Spine**    | IntegrateWise's core data layer                           |
+| **Spine**    | SpineWorkspace's core data layer                           |
 | **Hub**      | Team/function-based routing layer                         |
 | **Brain**    | AI memory and vector search system                        |
 
@@ -966,4 +966,4 @@ https://www.cloudflare.com/ips-v6
 **Owner:** Engineering Team  
 **Review Cycle:** Quarterly
 
-For questions: architecture@integratewise.com
+For questions: architecture@spineworkspace.com

@@ -37,7 +37,7 @@ const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const EFFECT = new Set(["read", "write"]);
 const RISK = new Set(["read", "low", "medium", "high", "critical"]);
 const REV = new Set(["reversible", "compensatable", "irreversible"]);
-const KINDS = new Set(["mcp_pool", "connector", "host", "iw_native"]);
+const KINDS = new Set(["mcp_pool", "connector", "host", "iw_native", "spine_canonical", "spine_cache"]);
 const HIGH = new Set(["high", "critical"]);
 const PROVIDER_KEY = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
@@ -115,6 +115,27 @@ for (const c of caps) {
         fail(
           `${where}: connector route ${cand.provider}/${cand.connection_type}/${cand.operation} ` +
             `has no registered ToolCapability in catalog.ts — defined ≠ bindable`
+        );
+      }
+    }
+    // Spine-plane routes: provider is always "spine"; an enabled candidate
+    // must resolve to a registered spine_native ToolCapability — declared ≠
+    // bindable. Custody differs per plane: canonical reads
+    // (spine.read.<capability>) need a spine-canonical source tool; cached
+    // reads (spine.cache.<capability>) need a spine-cache source tool and are
+    // additionally gated at runtime by the d1/021 freshness anchor.
+    if (cand.route_kind === "spine_canonical" || cand.route_kind === "spine_cache") {
+      if (cand.provider !== "spine")
+        fail(`${where}: ${cand.route_kind} route provider must be "spine"`);
+      if (!cand.operation) {
+        fail(`${where}: ${cand.route_kind} candidate missing operation`);
+      } else if (
+        cand.enabled !== false &&
+        !TOOL_KEYS.has(`spine|spine_native|${cand.operation}`)
+      ) {
+        fail(
+          `${where}: ${cand.route_kind} route spine/${cand.operation} ` +
+            `has no registered ToolCapability in catalog.ts — declared ≠ bindable`
         );
       }
     }

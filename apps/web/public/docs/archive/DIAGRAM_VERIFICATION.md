@@ -71,7 +71,7 @@ The diagram shows the complete Continuity Bridge architecture across 10 major se
 
 ### 4. GATEWAY LAYER ✅
 
-**Diagram:** The Contract (One Worker: integratewise-gateway)  
+**Diagram:** The Contract (One Worker: spineworkspace-gateway)  
 Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 
 **Implementation:**
@@ -79,14 +79,14 @@ Routes: Entity 360, Memory Search, Twin Propose, Signals, Insights, Health/Info
 | Component       | wrangler.toml | Service Bindings                            | Status    |
 | --------------- | ------------- | ------------------------------------------- | --------- |
 | Gateway Worker  | Line 1-9      | `name = "gateway"`                          | ✅ Exists |
-| PIPELINE        | Line 218-219  | `service = "integratewise-pipeline"`        | ✅ Bound  |
+| PIPELINE        | Line 218-219  | `service = "spineworkspace-pipeline"`        | ✅ Bound  |
 | INTELLIGENCE    | Line 226-227  | `service = "intelligence"`                  | ✅ Bound  |
 | CONNECTOR       | Line 234-235  | `service = "connector"`                     | ✅ Bound  |
 | KNOWLEDGE       | Line 242-243  | `service = "knowledge"`                     | ✅ Bound  |
 | BFF/Workflow    | Line 248-249  | `service = "workflow"`                      | ✅ Bound  |
 | AGENT_RUNTIME   | Line 222-223  | `service = "iw-agent-runtime"`              | ✅ Bound  |
 | L2              | Line 252-253  | `service = "l2"`                            | ✅ Bound  |
-| WEBHOOK_INGRESS | Line 256-257  | `service = "integratewise-webhook-ingress"` | ✅ Bound  |
+| WEBHOOK_INGRESS | Line 256-257  | `service = "spineworkspace-webhook-ingress"` | ✅ Bound  |
 
 **Gateway Routes (from `services/gateway/src/index.ts:1669`):**
 

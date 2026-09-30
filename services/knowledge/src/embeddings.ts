@@ -4,7 +4,7 @@
  * Vector embeddings generation and hybrid search.
  * Combines semantic similarity with keyword matching.
  *
- * @integratewise/knowledge
+ * @spineworkspace/knowledge
  */
 
 export interface EmbeddingConfig {

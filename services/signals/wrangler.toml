@@ -1,4 +1,4 @@
-name = "integratewise-signals"
+name = "spineworkspace-signals"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
 
@@ -17,20 +17,40 @@ head_sampling_rate = 1
 # Cron is scoped to production only: the account's Workers Free plan allows
 # 5 cron triggers total, so test/dev deployments must not register one.
 [env.production]
-name = "integratewise-signals-prod"
+name = "spineworkspace-signals"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+
+[[env.production.d1_databases]]
+binding = "SIGNALS_DB"
+database_name = "integratewise-signals"
+database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
+
+[[env.production.queues.producers]]
+queue = "integratewise-signals"
+binding = "SIGNAL_QUEUE"
+
+# [[env.production.queues.consumers]] — dual-consumption avoided; consumer
+# restores at cutover. dead_letter_queue = "integratewise-signals-dlq"
+
+[[env.production.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
 routes = [
-  { pattern = "signals.integratewise.com/*", zone_name = "integratewise.com" }
+  { pattern = "signals.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]
 
-[env.production.triggers]
-crons = ["*/15 * * * *"]
+# [env.production.triggers] — legacy integratewise-signals owns the schedule
+# (account at 5-cron cap); restore at cutover.
+# crons = ["*/15 * * * *"]
 
 # ─── TEST — Customer Zero account-loop certification ───
 # Consumes pipeline-test's SIGNAL_QUEUE (queue "signals-test") for
 # kpi_evaluation_requested events; canonical writes route through
 # the PIPELINE service binding (pipeline-test).
 [env.test]
-name = "integratewise-signals-test"
+name = "spineworkspace-signals-test"
 compatibility_flags = ["nodejs_compat"]
 
 [env.test.vars]
@@ -38,7 +58,7 @@ ENVIRONMENT = "test"
 
 [[env.test.d1_databases]]
 binding = "SIGNALS_DB"
-database_name = "integratewise-signals-test"
+database_name = "spineworkspace-signals-test"
 database_id = "c5126c74-9318-405b-9dd7-bc75b039b137"
 
 [[env.test.queues.producers]]
@@ -50,7 +70,7 @@ queue = "signals-test"
 max_batch_size = 100
 max_batch_timeout = 30
 max_retries = 3
-dead_letter_queue = "integratewise-signals-dlq-test"
+dead_letter_queue = "spineworkspace-signals-dlq-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -61,20 +81,20 @@ service = "pipeline-test"
 
 [[d1_databases]]
 binding = "SIGNALS_DB"
-database_name = "integratewise-signals"
-database_id = "signal-db-prod"
+database_name = "spineworkspace-signals"
+database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
 
 [[queues.producers]]
-queue = "integratewise-signals"
+queue = "spineworkspace-signals"
 binding = "SIGNAL_QUEUE"
 
 [[queues.consumers]]
-queue = "integratewise-signals"
+queue = "spineworkspace-signals"
 max_batch_size = 100
 max_batch_timeout = 30
 max_retries = 3
-dead_letter_queue = "integratewise-signals-dlq"
+dead_letter_queue = "spineworkspace-signals-dlq"
 
-[[analytics_engine_datasets]]
-binding = "SIGNALS_ANALYTICS"
+# SIGNALS_ANALYTICS unbound — Analytics Engine not enabled on this account;
+# binding is optional in code (writeDataPoint?.).
 

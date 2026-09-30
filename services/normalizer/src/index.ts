@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Worker Service
+ * SpineWorkspace Normalizer Worker Service
  *
  * Exposes the 6-stage normalization engine (NA0 to NA5) as an HTTP microservice
  * for ingesting, transforming, and persisting raw connector events to the Spine.
@@ -12,7 +12,7 @@ import {
   createNormalizer,
   type NormalizerConfig,
   type NormalizerContext,
-} from "@integratewise/normalizer";
+} from "@spineworkspace/normalizer";
 
 export interface Env {
   DB?: D1Database;

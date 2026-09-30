@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "One Access — Central Auth Portal",
   description:
-    "Universal identity, consent, approved-client registry, sessions, and security for the IntegrateWise One Access Network.",
+    "Universal identity, consent, approved-client registry, sessions, and security for the SpineWorkspace One Access Network.",
 };
 
 export const viewport: Viewport = {

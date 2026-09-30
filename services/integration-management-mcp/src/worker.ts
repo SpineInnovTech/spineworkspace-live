@@ -1,26 +1,35 @@
 import app, { type Bindings as AppBindings } from "./index";
 
 export interface Bindings extends AppBindings {
-  /** Shared internal-service secret for direct internal HTTP calls. */
-  SERVICE_SECRET?: string;
+  /** Shared internal-service secret for direct internal HTTP calls.
+   *  Secrets Store bindings resolve asynchronously — accept either the raw
+   *  string (tests/plain secrets) or the SecretsStoreSecret handle. */
+  SERVICE_SECRET?: string | { get(): Promise<string> };
 }
 
 const CAPABILITY_REGISTRY_PREFIX = "/api/v1/capability-registry";
 
-function isTrustedInternalRequest(request: Request, env: Bindings): boolean {
+async function isTrustedInternalRequest(
+  request: Request,
+  env: Bindings
+): Promise<boolean> {
   // Cloudflare service bindings inject cf-worker. Direct internal callers may
   // instead use the shared service secret. Public callers satisfy neither.
   if (request.headers.get("cf-worker")) return true;
   const supplied = request.headers.get("x-service-secret");
-  return Boolean(env.SERVICE_SECRET && supplied === env.SERVICE_SECRET);
+  const expected =
+    typeof env.SERVICE_SECRET === "string"
+      ? env.SERVICE_SECRET
+      : await env.SERVICE_SECRET?.get();
+  return Boolean(expected && supplied === expected);
 }
 
 export default {
-  fetch(request: Request, env: Bindings): Promise<Response> | Response {
+  async fetch(request: Request, env: Bindings): Promise<Response> {
     const url = new URL(request.url);
     if (
       url.pathname.startsWith(CAPABILITY_REGISTRY_PREFIX) &&
-      !isTrustedInternalRequest(request, env)
+      !(await isTrustedInternalRequest(request, env))
     ) {
       return Response.json({ error: "forbidden" }, { status: 403 });
     }

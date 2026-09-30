@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ContextBoundary } from "@integratewise/types";
+import type { ContextBoundary } from "@spineworkspace/types";
 import type { StoredActiveContext } from "./active-context";
 import { hasProjectableContextScope, projectBoundaryContext } from "./context-boundary";
 

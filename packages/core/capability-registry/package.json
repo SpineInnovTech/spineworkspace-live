@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/capability-registry",
+  "name": "@spineworkspace/capability-registry",
   "version": "0.1.0",
   "description": "Central registry for all organizational capabilities",
   "main": "dist/index.js",

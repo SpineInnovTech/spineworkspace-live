@@ -54,8 +54,8 @@ export interface AccountMaster {
   solutions_architect: string;
   /** Customer-side executive sponsor (C-level or VP). */
   executive_sponsor_customer: string;
-  /** IntegrateWise-side executive sponsor. */
-  executive_sponsor_integratewise: string;
+  /** SpineWorkspace-side executive sponsor. */
+  executive_sponsor_spineworkspace: string;
   /** Composite health score (0–100) derived from usage, sentiment, and engagement. */
   health_score: number;
   /** Direction of health score movement over the trailing 30 days. */
@@ -179,7 +179,7 @@ export interface BusinessContext {
 
 /**
  * A strategic objective the customer is pursuing that is relevant to
- * IntegrateWise. Multiple objectives per account.
+ * SpineWorkspace. Multiple objectives per account.
  */
 export interface StrategicObjectives {
   /** Unique objective identifier. */
@@ -202,8 +202,8 @@ export interface StrategicObjectives {
   business_owner: string;
   /** Estimated business value in USD if the objective is achieved. */
   business_value_usd: number;
-  /** How relevant the IntegrateWise platform is to achieving this objective. */
-  integratewise_relevance: "high" | "medium" | "low";
+  /** How relevant the SpineWorkspace platform is to achieving this objective. */
+  spineworkspace_relevance: "high" | "medium" | "low";
   /** Current status of the objective. */
   status: "not_started" | "in_progress" | "achieved" | "at_risk" | "cancelled";
   /** Completion percentage (0–100). */
@@ -277,7 +277,7 @@ export interface CapabilityAssessment {
 
 /**
  * A business value stream at the customer that is enabled or improved by
- * IntegrateWise integrations. Multiple value streams per account.
+ * SpineWorkspace integrations. Multiple value streams per account.
  */
 export interface ValueStream {
   /** Unique value stream identifier. */
@@ -465,7 +465,7 @@ export interface Initiative {
   realized_annual_benefit_usd: number;
   /** Defined success criteria for the initiative. */
   success_criteria: string;
-  /** IntegrateWise / platform owner of this initiative. */
+  /** SpineWorkspace / platform owner of this initiative. */
   owner_partner: string;
   /** Customer-side owner of this initiative. */
   owner_customer: string;
@@ -596,7 +596,7 @@ export interface EngagementLog {
     | "escalation"
     | "workshop"
     | "demo";
-  /** Names of IntegrateWise attendees. */
+  /** Names of SpineWorkspace attendees. */
   attendees_partner: string[];
   /** Names of customer attendees. */
   attendees_customer: string[];
@@ -647,7 +647,7 @@ export interface SuccessPlan {
   top_3_risks: string[];
   /** Customer-side executive sponsor for this plan. */
   executive_sponsor_customer: string;
-  /** IntegrateWise-side executive sponsor for this plan. */
+  /** SpineWorkspace-side executive sponsor for this plan. */
   executive_sponsor_partner: string;
   /** ISO-8601 date of the next QBR where this plan will be reviewed. */
   next_qbr_date: string;

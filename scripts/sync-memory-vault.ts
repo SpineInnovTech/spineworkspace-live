@@ -7,7 +7,7 @@
  * - memory/org/ for promoted organizational knowledge
  *
  * For each, generates SQLite D1 insert/update statements and executes them
- * using `wrangler d1 execute` on the remote database `integratewise-spine-cache`.
+ * using `wrangler d1 execute` on the remote database `spineworkspace-spine-cache`.
  * It also regenerates /Users/nirmal/.iw-memory/memory/index.json to keep it in sync.
  *
  * Run with: npx tsx scripts/sync-memory-vault.ts
@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 
 const TENANT_ID = "iw-customer-zero";
 const FOUNDER_USER_ID = "nirmal";
-const D1_DB = "integratewise-spine-cache";
+const D1_DB = "spineworkspace-spine-cache";
 const MEMORY_ROOT = "/Users/nirmal/.iw-memory";
 const CONV_PATH = join(MEMORY_ROOT, "memory", "conversational");
 const DECISIONS_PATH = join(MEMORY_ROOT, "memory", "decisions");
@@ -103,7 +103,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/integratewise-live", stdio: "pipe", timeout: 60000 }
+      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}: ${statements.length} statements executed successfully`);
   } catch (err: any) {
@@ -150,7 +150,7 @@ async function ingestViaMcp(toolName: string, args: any, label: string) {
 
 async function main() {
   console.log("===================================================");
-  console.log(" IntegrateWise — Sync Memory Vault to D1 + MCP/Spine");
+  console.log(" SpineWorkspace — Sync Memory Vault to D1 + MCP/Spine");
   console.log(` Vault Path: ${MEMORY_ROOT}`);
   console.log(
     " (Local high-velocity substrate for founder personal OS → Spine → L1/L2/L3/L4 Coda)"

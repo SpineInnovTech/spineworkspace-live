@@ -1,4 +1,4 @@
-# IntegrateWise — Architecture
+# SpineWorkspace — Architecture
 
 **Status:** CANONICAL · Architecture source of truth
 **Authority hierarchy:** This doc > AGENTS.md > package-level docs > code + tests
@@ -10,7 +10,7 @@
 
 ## How to read this document
 
-This document is the canonical architecture source of truth for IntegrateWise
+This document is the canonical architecture source of truth for SpineWorkspace
 and SpineWorkspace.
 
 Other repository documents may describe implementation, operational procedures,
@@ -34,14 +34,14 @@ Seven parts, read in order or entered at any heading:
 
 **Recommended reading path:**
 
-1. **New to IntegrateWise?** Start with Part I (§1–§17) for design rationale,
+1. **New to SpineWorkspace?** Start with Part I (§1–§17) for design rationale,
    then Part VI (§44–§50) for the canonical architecture.
 2. **Implementing a feature?** Start with Part VII for implementation contracts,
    then Part II (§18–§22) for component specifications.
 3. **Understanding drift?** Check Part III for current reality vs. design.
 4. **Historical context?** Part IV preserves the earlier consolidation.
 
-**A note on what this document is for.** IntegrateWise accumulated 94 architecture
+**A note on what this document is for.** SpineWorkspace accumulated 94 architecture
 documents totalling 265,000 words. Sixteen were declared canonical. Six had "canonical" in
 the filename. That is not a documentation problem — it is an architectural risk, because a
 system whose architecture cannot be held in one head is a system whose invariants will be
@@ -154,7 +154,7 @@ Today, every host (ChatGPT, Claude, DIA, etc.) requires its own set of OAuth con
 If ChatGPT is connected to 50 apps and Claude is connected to 50 apps, the user must
 authenticate separately for each host × each app. This is N×M complexity.
 
-IntegrateWise solves this with OneAuth: a single identity entry point that hydrates the
+SpineWorkspace solves this with OneAuth: a single identity entry point that hydrates the
 Spine, discovers all connected apps from the host, and projects them as connectors. The
 user never re-authenticates. The host's existing OAuth grants are discovered, not duplicated.
 
@@ -166,11 +166,11 @@ Host C (DIA: 3 apps)       → Same OneAuth → Same Spine → 3 more connectors
 Total: 3 hosts, 103 apps, 3 connections (not 309)
 ```
 
-**Buys:** the user connects once per host; the entire IntegrateWise ecosystem (Spine, Twin,
+**Buys:** the user connects once per host; the entire SpineWorkspace ecosystem (Spine, Twin,
 agents, memory, workbench) immediately has access to all data from all connected apps.
 Agent-to-agent communication happens through the Spine — Claude's work is visible to
 ChatGPT, and vice versa, without separate integrations.
-**Costs:** IntegrateWise must trust the host's identity and connection grants, which means
+**Costs:** SpineWorkspace must trust the host's identity and connection grants, which means
 the security boundary is at the host level, not the individual connector level. A compromised
 host grants access to all its connections.
 
@@ -675,7 +675,7 @@ Conflating them is the most consequential modelling error at the host boundary.
 | **Model output** — reasoning, summary, conclusion   | Interpretation | **Flow C** — candidate only                                                 |
 | **Requested action** — "send this", "update that"   | Intent         | **Not a flow.** The governed execution path; its _outcome_ re-enters as A/B |
 
-The sharpest case: **when a host's model reasons over IntegrateWise data and reaches a
+The sharpest case: **when a host's model reasons over SpineWorkspace data and reaches a
 conclusion, that conclusion is Flow C.** It does not become organisational truth because a
 capable model asserted it, and it does not become truth because its confidence was high. The
 reasoning is rented; the truth is owned; the gate between them is ours.
@@ -750,11 +750,11 @@ runs, are answered independently:
   proposal → approval or confirmation → route resolution → execution → receipt capture →
   reconciliation into Spine. Every material write passes through all of it.
 - The **execution route** is resolved per operation. A write may execute through a
-  host-native tool _or_ through the IntegrateWise Capability Fabric. Both produce the same
+  host-native tool _or_ through the SpineWorkspace Capability Fabric. Both produce the same
   canonical receipt structure and both reconcile into the same Spine.
 
 Hermes **orchestrates** — it plans, sequences, tracks, retries and reconciles, and it
-coordinates host-native handoffs as readily as IntegrateWise connectors. It is not the sole
+coordinates host-native handoffs as readily as SpineWorkspace connectors. It is not the sole
 executor. What is invariant is the governance path and the receipt, not the transport.
 
 Three properties make this trustworthy rather than merely orderly:
@@ -763,7 +763,7 @@ Three properties make this trustworthy rather than merely orderly:
 exactly what executes — there is no window between approval and execution in which the
 action can change.
 
-**A host confirmation is not an IntegrateWise approval.** If the host prompts the user and
+**A host confirmation is not an SpineWorkspace approval.** If the host prompts the user and
 the user accepts, policy evaluation has still not happened. Both may be required; neither
 substitutes for the other.
 
@@ -1076,13 +1076,13 @@ receive — not a document someone remembered to write.
 
 **Across hosts.** When an agent in one host needs a system that host cannot reach, the gap
 is filled by **Spine completion** — canonical context the Spine already holds, or an
-IntegrateWise-managed connector to that system. It is _not_ filled by brokering to another
+SpineWorkspace-managed connector to that system. It is _not_ filled by brokering to another
 host's connection.
 
-This distinction matters and is easy to get wrong. IntegrateWise does not reach into
+This distinction matters and is easy to get wrong. SpineWorkspace does not reach into
 ChatGPT to borrow Claude's Salesforce token, and could not: connection tokens remain inside
-their owning trust boundary and no credential is copied between host and IntegrateWise
-merely to unify routing. What actually happens is that IntegrateWise holds its own canonical
+their owning trust boundary and no credential is copied between host and SpineWorkspace
+merely to unify routing. What actually happens is that SpineWorkspace holds its own canonical
 Salesforce state and, where needed, its own governed connector — so the ChatGPT-side request
 is answered completely without Salesforce ever being connected to ChatGPT.
 
@@ -1142,7 +1142,7 @@ profile excludes.
 Verified at HEAD: `services/mcp-pool/src` contains **zero** of the 19 semantic tools — it
 exposes five lifecycle verbs (`register`, `unregister`, `capabilities`, `health`, `invoke`)
 over nine platform-management namespaces. A profile running on Pool could not _use_
-IntegrateWise; it could only _administer_ it. The public MCP surface is therefore
+SpineWorkspace; it could only _administer_ it. The public MCP surface is therefore
 **byte-identical across all three profiles**. MCP Pool is an operator control plane — `register`, `unregister`, `capabilities`,
 `health`, `invoke` — whose _administration UI_ is exposed only in `development` and
 `customer_zero`. Pool is never a tool surface and never a per-profile alternative to MCP.
@@ -1153,15 +1153,15 @@ stop proving the external contract, which is its entire purpose.
 
 | Channel          | Identity source                              | UI surface                       | First connection                                        |
 | ---------------- | -------------------------------------------- | -------------------------------- | ------------------------------------------------------- |
-| `connected_tool` | OAuth with a provider the user already holds | IntegrateWise browser Workbench  | The authenticating provider                             |
-| `mcp_workbench`  | IW OAuth via MCP registry                    | IntegrateWise browser Workbench  | Chosen in the Workbench                                 |
+| `connected_tool` | OAuth with a provider the user already holds | SpineWorkspace browser Workbench  | The authenticating provider                             |
+| `mcp_workbench`  | IW OAuth via MCP registry                    | SpineWorkspace browser Workbench  | Chosen in the Workbench                                 |
 | `plugin_host`    | Host installation grant                      | Embedded surface inside the host | **Host-declared, runtime-confirmed capability context** |
 
 **On "inherited."** Earlier wording described the plugin's first connection as _inherited
 from the host's connections_. That phrasing is retired: it reads as credential inheritance,
 which is precisely what §15.4 forbids. Credentials remain inside their owning trust boundary.
 Where the host cannot supply a required capability, the user creates an explicit
-IntegrateWise connection. Nothing is inherited — capability is _declared and then confirmed_.
+SpineWorkspace connection. Nothing is inherited — capability is _declared and then confirmed_.
 
 One onboarding state machine serves all three:
 
@@ -1187,10 +1187,10 @@ catalogue data. Adding a new host is a catalogue entry, not a type change.
 
 ### 15.4 In a host deployment, the host supplies the agent
 
-IntegrateWise does not ship inference into a host. The host's model reasons. IntegrateWise
+SpineWorkspace does not ship inference into a host. The host's model reasons. SpineWorkspace
 supplies the tool surface, the truth, the memory, the governance gate and the embedded UI.
 
-**Host capability is never assumed.** The IntegrateWise runtime may not enumerate every app
+**Host capability is never assumed.** The SpineWorkspace runtime may not enumerate every app
 connected to a user's host account, may not access another app's OAuth token, may not invoke
 unrelated apps directly, and may not bypass the host's permission, confirmation or workspace
 controls. The host orchestrates its own apps.
@@ -1199,9 +1199,9 @@ Host capabilities therefore enter through explicit mechanisms only:
 
 1. **Host-declared capability context** supplied at app invocation
 2. **Tool-result handoff** — the host invokes its own app and passes the resulting evidence
-   to an IntegrateWise tool
-3. **Workflow orchestration** — the host selects both its apps and IntegrateWise tools
-4. **Explicit IntegrateWise connection** where the capability is not available through the host
+   to an SpineWorkspace tool
+3. **Workflow orchestration** — the host selects both its apps and SpineWorkspace tools
+4. **Explicit SpineWorkspace connection** where the capability is not available through the host
 5. **Installation manifest or policy declaration** of expected capabilities
 
 **Declared is not available.** Every one of those must be validated at runtime; expected
@@ -1224,7 +1224,7 @@ The governing principle of multi-host deployment:
 > reconciliation.**
 
 One canonical Workbench and continuity runtime is built once and deployed into many hosts —
-a host being any runtime the product renders in: ChatGPT, the IntegrateWise web app, Slack,
+a host being any runtime the product renders in: ChatGPT, the SpineWorkspace web app, Slack,
 Microsoft surfaces, embedded customer applications, desktop shells, customer-hosted
 environments, future agent marketplaces.
 
@@ -1282,7 +1282,7 @@ host-local answer. "What needs my attention?" is not — it claims cross-system 
 and therefore requires canonical aggregation.
 
 **Read precedence:** confirmed host-native live capability → Spine canonical context →
-IntegrateWise-managed live connector → Spine Cache or historical data → request connection →
+SpineWorkspace-managed live connector → Spine Cache or historical data → request connection →
 unavailable.
 
 This is not a sequential query plan. The resolver combines routes: mail may be host-native
@@ -1294,18 +1294,18 @@ Fabric → capture receipt → normalise and reconcile → rehydrate.
 
 ### 15.7 Connection binding — one route per operation
 
-The same provider must not be called through both the host and IntegrateWise merely because
+The same provider must not be called through both the host and SpineWorkspace merely because
 both are connected. One primary route is selected per operation; a secondary route may be
 used for fallback, verification or reconciliation when policy allows.
 
 Principal matching uses canonical identity, never display name. Connection tokens remain
-inside their owning trust boundary — no credential is copied between host and IntegrateWise
-to unify routing, and IntegrateWise stores no host credential unless the user separately
-creates an IntegrateWise connection.
+inside their owning trust boundary — no credential is copied between host and SpineWorkspace
+to unify routing, and SpineWorkspace stores no host credential unless the user separately
+creates an SpineWorkspace connection.
 
 A binding records the provider, the canonical principal, the optional host connection
-reference, the optional IntegrateWise integration, the routing preference
-(`host-first` · `integratewise-first` · `policy-decides`), whether duplicate calls are
+reference, the optional SpineWorkspace integration, the routing preference
+(`host-first` · `spineworkspace-first` · `policy-decides`), whether duplicate calls are
 permitted, and the reconciliation mode.
 
 ### 15.8 Agent contracts
@@ -1368,8 +1368,8 @@ surface is structurally incapable of autonomous mutation.
 ### 16.2 Distribution names
 
 ```
-IntegrateWise               = company and product brand
-IntegrateWise Workbench     = the user's single operational surface
+SpineWorkspace               = company and product brand
+SpineWorkspace Workbench     = the user's single operational surface
 Workspace                   = the tenant/user environment hosting a Workbench
 IW-Spine-Network            = the public distribution identity
 IW-Spine-Network Plugin     = plugin-directory package (MCP app UI + skills)
@@ -1378,7 +1378,7 @@ IW Spine Tools              = the public 19-tool MCP interface
 Adaptive Spine              = the canonical operating model and truth substrate
 ```
 
-> **IntegrateWise Workbench runs on IW-Spine-Network.**
+> **SpineWorkspace Workbench runs on IW-Spine-Network.**
 
 Publishing to a channel publishes a **channel-specific package bound to the same public
 contract** — never a different backend. Installing does not clone Customer Zero: activation
@@ -1392,10 +1392,10 @@ that boundary.
 | --------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
 | **IW-Spine-Network MCP**    | Bring continuity and governed action into your AI workspace | Tool-first, conversational invocation            | Remote MCP server exposing the 19 semantic tools         |
 | **IW-Spine-Network Plugin** | See and operate your connected workspace inside the AI host | Embedded Workbench, contextual Twin, approval UI | Host app with UI resources and skills, same MCP contract |
-| **IntegrateWise Workbench** | Operate the complete connected workspace directly           | Full browser Workbench                           | Browser application on the same Gateway                  |
+| **SpineWorkspace Workbench** | Operate the complete connected workspace directly           | Full browser Workbench                           | Browser application on the same Gateway                  |
 
 ```
-One product:      IntegrateWise Workbench on IW-Spine-Network
+One product:      SpineWorkspace Workbench on IW-Spine-Network
 Distributed via:  MCP Marketplace · Plugin Marketplace · Direct activation
 ```
 
@@ -1411,10 +1411,10 @@ The three marketplace surfaces have different commercial jobs:
 | ------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Plugin Marketplace**    | External acquisition and embedded activation   | `IW-Spine-Network Plugin`                                                                 | Focused UI, skills and approvals inside the AI host                                      |
 | **MCP Marketplace**       | External acquisition and tool-first activation | `IW-Spine-Network MCP`                                                                    | Exact 19-tool interface, fallback results, optional widgets and browser Workbench launch |
-| **Connector Marketplace** | In-product capability activation and expansion | Tenant-scoped provider connection, connector binding, schema mapping and capability grant | Hydrated Spine context and governed provider capabilities inside IntegrateWise           |
+| **Connector Marketplace** | In-product capability activation and expansion | Tenant-scoped provider connection, connector binding, schema mapping and capability grant | Hydrated Spine context and governed provider capabilities inside SpineWorkspace           |
 
-Plugin and MCP marketplaces distribute IntegrateWise. Connector Marketplace does not
-install IntegrateWise; it expands what an activated workspace can observe and govern.
+Plugin and MCP marketplaces distribute SpineWorkspace. Connector Marketplace does not
+install SpineWorkspace; it expands what an activated workspace can observe and govern.
 Direct Workbench activation remains a non-marketplace entry path. Provider or developer
 marketplaces may wrap the Plugin or MCP contract in channel-native installation, OAuth and
 webhook semantics, but they do not create another product or authority.
@@ -1466,7 +1466,7 @@ and labelling the whole exchange "AI data" is the error that lets model output b
 | 2   | User asks "What needs my attention?"                           | **C**                 |
 | 3   | Host retrieves mail messages                                   | **B**                 |
 | 4   | Host retrieves structured CRM objects                          | **A**                 |
-| 5   | IntegrateWise supplies canonical continuity                    | _Spine read_          |
+| 5   | SpineWorkspace supplies canonical continuity                    | _Spine read_          |
 | 6   | Model produces analysis and recommendations                    | **C**                 |
 | 7   | Model proposes an escalation email                             | **C** — proposal      |
 | 8   | User approves                                                  | _Governance_          |
@@ -1499,7 +1499,7 @@ The commercial funnel and the activation state machine are the same events. Inst
 | Activation started  | `initiated`                                                      |
 | Identity completed  | Canonical actor resolved                                         |
 | Workspace activated | Tenant · workspace · SpineNetwork resolved                       |
-| First connection    | Confirmed host or IntegrateWise binding                          |
+| First connection    | Confirmed host or SpineWorkspace binding                          |
 | Hydration started   | Initial sync job created                                         |
 | **First value**     | First `canonical` — or explicitly disclosed `partial` — response |
 | Engaged             | Repeated continuity and context use                              |
@@ -1542,7 +1542,7 @@ internal MCP Pool.
 | Environment             | Purpose                                                          | Isolation                                                                                                                          |
 | ----------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Development**         | Product engineering, local/preview apps, CI, disposable tests    | Synthetic data; development identity, Gateway, Neon, D1/KV/R2/queues and secrets only                                              |
-| **Customer Zero**       | IntegrateWise operating IntegrateWise as its first real customer | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and bindings. **Never a general test tenant** |
+| **Customer Zero**       | SpineWorkspace operating SpineWorkspace as its first real customer | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and bindings. **Never a general test tenant** |
 | **Customer Production** | External customers                                               | Tenant-scoped everything; no access to Development or Customer Zero                                                                |
 
 Promotion is one-way: `Development proof → Customer Zero validation → Customer Production
@@ -1652,7 +1652,7 @@ Browser (apps/web — Next App Router)
 `pipeline → connector → mcp-connector → connector-sync → knowledge → continuity →
 intelligence → workflow → gateway`, Gateway last.
 
-Shared code that genuinely carries weight: `@integratewise/types` (99 consumers),
+Shared code that genuinely carries weight: `@spineworkspace/types` (99 consumers),
 `connector-contracts` (90), `lib` (23), `connectors` (18).
 
 Everything else — 11 unbound Workers, ~14 zero-consumer packages, 2 unreachable Capability
@@ -1786,10 +1786,10 @@ Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md).
 
 | #      | Finding                                                                                                                                                                                                                                                                                                                                   | Evidence                                                       |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **F1** | **Two Workers claim `mcp.integratewise.ai`** — the top-level Worker and `env.prod` both bind the public custom domain. Last deploy wins; a routine default-env deploy silently repoints the public MCP endpoint. `validate-platform-deployment.sh` checks _existence_ of `mcp-connector-test`/`-prod`, not route uniqueness, so it passes | `services/mcp-connector/wrangler.toml:6, 226`                  |
+| **F1** | **Two Workers claim `mcp.spineworkspace.ai`** — the top-level Worker and `env.prod` both bind the public custom domain. Last deploy wins; a routine default-env deploy silently repoints the public MCP endpoint. `validate-platform-deployment.sh` checks _existence_ of `mcp-connector-test`/`-prod`, not route uniqueness, so it passes | `services/mcp-connector/wrangler.toml:6, 226`                  |
 | **F2** | **The published manifest advertises 23 tools.** The `tools` array holds 19; the description says 23 — the connector count (20 operational + 3 cognitive) written as a tool count. Violates stop-ship invariant #2                                                                                                                         | `marketplace/apps/iw-spine-network.json`                       |
 | **F3** | **The public manifest names `mcp-pool` as its routing target.** Either the public path runs through the internal control plane, or the manifest is wrong and leaks internal topology. Both block                                                                                                                                          | `marketplace/apps/iw-spine-network.json` → `ownership.routing` |
-| **F4** | **MCP Pool has no `env.test`, and `env.dev` binds `integratewise-integration-management-mcp-prod`.** The development control plane talks to production, on the component with the most privilege                                                                                                                                          | `services/mcp-pool/wrangler.toml`                              |
+| **F4** | **MCP Pool has no `env.test`, and `env.dev` binds `spineworkspace-integration-management-mcp-prod`.** The development control plane talks to production, on the component with the most privilege                                                                                                                                          | `services/mcp-pool/wrangler.toml`                              |
 | **F5** | `iw-continuity-bridge.json` — a retired public name (**D9**) — sits in the publishable directory                                                                                                                                                                                                                                          | `marketplace/apps/`                                            |
 | **F6** | Five release flavours against a two-package doctrine, with no stated mapping                                                                                                                                                                                                                                                              | `releases/`                                                    |
 
@@ -1804,7 +1804,7 @@ script references it, so its deployed code is unversioned relative to the releas
 _Violates Law 7 (one boundary), §14 (Gateway derives authority), §17 (test/prod isolation)._
 
 **S2 · Fifteen dangling service bindings.** The core nine were renamed from
-`integratewise-*` to bare names; consumers were never updated. These resolve to nothing at
+`spineworkspace-*` to bare names; consumers were never updated. These resolve to nothing at
 runtime.
 
 **S3 · Five test/prod binding leaks in the Gateway.** `HUB_CONTROLLER` and `MCP_POOL` point
@@ -1873,7 +1873,7 @@ not track lineage across promotions. That is a real capability gap, not dead wei
 **S5d · The canonical Authority Doctrine is in a package with zero consumers.**
 `packages/contracts/src/authority.ts` (228 LOC) declares itself _"supersedes all other
 architectural rules"_ and states the Triage Boundary that settles S5b exactly. Verified:
-`@integratewise/contracts` has **0 importers**. The doctrine is exported as a template
+`@spineworkspace/contracts` has **0 importers**. The doctrine is exported as a template
 literal — human-readable, machine-inert. Its neighbours share the fate, including
 `surfaces/chat.ts` (_"The Chat surface IS the Triage Hub"_) and `marketplace/installation.ts`
 (which `services/marketplace-installation` ignores in favour of its own types).
@@ -1933,7 +1933,7 @@ Eleven Workers have zero inbound bindings: `agent-registry`, `hermes`,
 `schema-ai`, `signals`, `telemetry`, `twin-orchestrator`, `vercel-mcp`.
 
 **`hermes` is stage 11 of the frozen runtime sequence and is unreachable.** It still points
-at `integratewise-bff`, a Worker that has never existed. This is the single most significant
+at `spineworkspace-bff`, a Worker that has never existed. This is the single most significant
 gap between Part II and reality: the architecture names Hermes as the only coordinator of
 approved external execution, and it is not wired.
 
@@ -1957,7 +1957,7 @@ Genuine forks, not deferred work. Each blocks something.
 | **M4**  | Does Personal Memory ever widen to Org, and by what act?                         | §8.2c                              | The hard boundary is currently absolute, and that is defensible                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **M5**  | Canonical Spine on Neon only, or Neon plus a D1 read projection?                 | S0 step 2                          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **M6**  | Is the Chat surface the Triage Hub, per `contracts/src/surfaces/chat.ts`?        | Sidebar structure, §11.2           | Better than a separate Triage nav entry; connects `Personal → Brainstorming Sessions` to the pipeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ~~D8~~  | ~~Repository structure~~                                                         | —                                  | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`integratewise-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@integratewise/auth-connectors-mfe`, `@integratewise/auth-onboarding-mfe`, `@integratewise/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md)                                                                                                                                   |
+| ~~D8~~  | ~~Repository structure~~                                                         | —                                  | **RESOLVED 2026-08-02.** Consolidated into **single monorepo** (`spineworkspace-live`). Platform kernel lives in `packages/` (contracts, connectors, spine-schema, adk, kernel). Product surfaces live in `apps/` (web, platform, one-access). Three invokable microfrontends: `@spineworkspace/auth-connectors-mfe`, `@spineworkspace/auth-onboarding-mfe`, `@spineworkspace/platform-mfe`. See [MICROFRONTENDS.md](MICROFRONTENDS.md)                                                                                                                                   |
 | **D9**  | Is `IW-Continuity-Bridge` a live product name?                                   | Naming                             | The spec's header carries it; `CONSOLIDATED v1.2 §2` retires it as _"historical/superseded wording only."_ Pick one                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ~~D6~~  | ~~MCP Pool: one control plane or three per-profile pools?~~                      | —                                  | **RESOLVED 2026-07-31.** One control plane. The public MCP surface is byte-identical across all three profiles; Pool is an operator control plane whose _administration UI_ is exposed only in `development` and `customer_zero`. Pool is never a tool surface, never a public route, and never named in a published artifact. `MCP_POOL_MULTI_ENVIRONMENT_STRATEGY.md` is superseded. See [MCP and Plugin Publishing Spec](../specifications/surfaces/MCP_AND_PLUGIN_PUBLISHING_SPEC.md)                                                                             |
 
@@ -2359,7 +2359,7 @@ Endpoint ownership by intent:
 
 | Category | Binding                                                                                                                                                                                                                   | Type                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Database | `DB`                                                                                                                                                                                                                      | D1Database (`integratewise-spine-cache`) |
+| Database | `DB`                                                                                                                                                                                                                      | D1Database (`spineworkspace-spine-cache`) |
 | KV       | `RATE_LIMITS`, `SESSIONS`, `CONNECTOR_STATUS`, `SIGNAL_CACHE`, `METRICS`, `OAUTH_STATE_KV`                                                                                                                                | KVNamespace                              |
 | R2       | `FILES`                                                                                                                                                                                                                   | R2Bucket                                 |
 | Services | `CONNECTOR`, `CONNECTOR_SYNC`, `PIPELINE`, `INTELLIGENCE`, `KNOWLEDGE`, `BFF`, `L2`, `AGENT_RUNTIME`, `ADMIN`, `BILLING`, `TENANTS`, `WEBHOOK_INGRESS`, `HUB_CONTROLLER`, `SPINE`, `MCP_POOL`, `MARKETPLACE_INSTALLATION` | Fetcher                                  |
@@ -2431,7 +2431,7 @@ A release is not aligned if any of the following is true:
 5. D1 is described or used as canonical business truth
 6. A failed live projection silently becomes demo data
 7. A material write executes without a proposal, a policy decision, a receipt and a
-   reconciliation — on **any** route, host-native or IntegrateWise-native
+   reconciliation — on **any** route, host-native or SpineWorkspace-native
 8. A provider connector is copied into a product repository
 9. The user must explain context already present in the Spine Network
 10. L1/L2/L4/L7 appear as user-facing product navigation
@@ -2439,7 +2439,7 @@ A release is not aligned if any of the following is true:
 12. An answer claims cross-system completeness without reporting `canonical` completeness or
     disclosing the systems it could not see
 13. Declared host capability is routed to without runtime confirmation
-14. The same provider is called through both host and IntegrateWise by default
+14. The same provider is called through both host and SpineWorkspace by default
 15. A write path returns `success` when the canonical write was skipped, failed, or landed
     only in a cache
 16. Any automated path can write `governance_state = 'approved'` without an approver identity
@@ -2455,14 +2455,14 @@ publication outside `Release Core Workers`.
 
 | Retired                                         | Current                                                          | Status                                                                                                            |
 | ----------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Cognitive OS · IntegrateWise OS · AI OS         | IntegrateWise Platform                                           | Superseded — category                                                                                             |
+| Cognitive OS · SpineWorkspace OS · AI OS         | SpineWorkspace Platform                                           | Superseded — category                                                                                             |
 | OS Shell · Views · Topic Boards                 | Workbench                                                        | Renamed — one surface                                                                                             |
 | Atlas Spine                                     | Adaptive Spine                                                   | Renamed                                                                                                           |
 | 16 AI Agents (named personas)                   | Capabilities in the Capability Fabric                            | Superseded — taxonomy retired                                                                                     |
 | Cognitive Twin · AI assistant · copilot         | Twin                                                             | Renamed — silent by default                                                                                       |
 | Co-worker (as separate runtime)                 | Twin                                                             | Superseded — one runtime                                                                                          |
 | Normalizer · Hermes (external use)              | _(internal only)_                                                | Never customer-facing                                                                                             |
-| IW Continuity Bridge                            | IntegrateWise / Continuity Bridge (internal)                     | Retired public name                                                                                               |
+| IW Continuity Bridge                            | SpineWorkspace / Continuity Bridge (internal)                     | Retired public name                                                                                               |
 | TenantClass                                     | Profile                                                          | Renamed — it was a runtime property, not a tenant property                                                        |
 | L1 / L2 / L4 / L7                               | Workbench / Twin / Continuity / Governance                       | Engineering-internal only; never user-facing                                                                      |
 | `/api/v1/cognitive/*`                           | _(unresolved)_                                                   | "Cognitive" is not a kernel term — rename or sanction as an alias                                                 |
@@ -2566,7 +2566,7 @@ distributed across §2–§16.
 The v2 deep-dive family and the locked-v1 lineage. Valuable as evolution record; not
 authority.
 
-`integratewise-architecture-v2.0.md` · `v2-ai-capability-fabric.md` · `v2-capability-layer.md` ·
+`spineworkspace-architecture-v2.0.md` · `v2-ai-capability-fabric.md` · `v2-capability-layer.md` ·
 `v2-continuity-governance.md` · `v2-data-model.md` · `v2-deployment.md` · `v2-ecosystem.md` ·
 `v2-identity-ingress.md` · `v2-provider-fabric.md` · `v2-security.md` · `locked-v1.md` ·
 `locked-v1.0.1.md` · `final-e2e-system.md` · `l1-reality-check.md` · `reality-audit.md` ·
@@ -2605,7 +2605,7 @@ messaging. Earlier parts remain as design history and detailed specification.
 
 ## 23. Product definition
 
-**IntegrateWise is an Adaptive Operational Workspace built on an Adaptive Spine
+**SpineWorkspace is an Adaptive Operational Workspace built on an Adaptive Spine
 that provides Organizational Continuity through a Shared Workbench, a contextual
 Twin, and governed capability execution.**
 
@@ -2901,12 +2901,12 @@ Next Lifecycle
 # Part V — Master Reference
 
 This part consolidates the Master Index into the canonical architecture. The
-full Master Index (`IntegrateWise_Master_Index.md`) remains as a detailed
+full Master Index (`SpineWorkspace_Master_Index.md`) remains as a detailed
 supporting document; this section captures the essential structure.
 
 ## 36. Product definition (Master Index)
 
-**IntegrateWise is a self-organizing operational Workbench.**
+**SpineWorkspace is a self-organizing operational Workbench.**
 
 It gives every user one place to understand, decide, communicate, approve,
 and complete their work while the connected ecosystem coordinates continuously
@@ -2935,11 +2935,11 @@ stays in control.
 | HITL               | Human-in-the-loop. AI proposes, humans decide. Architectural invariant, not a setting. |
 | Capability Network | The Spine as shared connectivity — connect once, accessible everywhere.                |
 | MCP Pool           | Capability registry split by operational plane vs cognitive plane.                     |
-| Customer Zero      | IntegrateWise running IntegrateWise on itself. The founder's own workbench.            |
+| Customer Zero      | SpineWorkspace running SpineWorkspace on itself. The founder's own workbench.            |
 
 ## 38. Workbench Doctrine
 
-The IntegrateWise UI is not a dashboard. It is an operational workbench — a
+The SpineWorkspace UI is not a dashboard. It is an operational workbench — a
 single, interactive surface where the user does real work without juggling
 tabs, tools, or context switches.
 
@@ -3122,7 +3122,7 @@ the unified architecture as of this document.
 ## 44. Canonical hierarchy
 
 ```
-INTEGRATEWISE
+SPINEWORKSPACE
 │
 ├── ONE AUTH / IDENTITY
 │
@@ -3281,7 +3281,7 @@ Spine structure, permissions, policy or consequential execution rules**.
 The stable shell:
 
 ```
-INTEGRATEWISE
+SPINEWORKSPACE
 │
 ├── Home
 ├── My Work
@@ -3357,7 +3357,7 @@ Runtime     = execution
 ## 49. Capability Fabric + MCP Marketplace
 
 MCP is not another product layer. The marketplace exposes the
-IntegrateWise/Spine Network into external ecosystems:
+SpineWorkspace/Spine Network into external ecosystems:
 
 ```
 Claude / ChatGPT / Gemini / Cursor / VS Code / Enterprise Agent / Other MCP Host
@@ -3391,7 +3391,7 @@ governance determines whether it may run.
 ## 50. Final product model — one platform
 
 ```
-                    INTEGRATEWISE
+                    SPINEWORKSPACE
          Governed AI Operating System for Work
                           │
                   ┌───────┴───────┐
@@ -3442,7 +3442,7 @@ Part VII §7.2.
 ### The architectural statement
 
 > Other work platforms give the user tools for constructing a workspace.
-> IntegrateWise discovers the work, establishes the operating model in the
+> SpineWorkspace discovers the work, establishes the operating model in the
 > Spine, compiles the Workbench, gives the Twin the resulting context,
 > resolves available capabilities, governs execution, learns from the
 > outcome, and continuously recompiles the environment around the work.
@@ -3456,7 +3456,7 @@ database. The Spine is the contract and the Workbench is the rendering.**
 
 ## Part VII — Book-of-Record Baseline (v1.1, 2026-08-06)
 
-This section governs the implementation baseline for IntegrateWise. It unifies product
+This section governs the implementation baseline for SpineWorkspace. It unifies product
 doctrine, runtime boundaries, storage authority, service ownership, execution contracts,
 reconciliation, security, deployment, go-live sequencing, stop-ship rules, and acceptance
 criteria.
@@ -3472,9 +3472,9 @@ criteria.
 7. Preserve all v1.0 invariants (storage, isolation, command/event, outbox,
    reconciliation, evidence, security, stop-ship)
 
-### 7.1 What IntegrateWise Is
+### 7.1 What SpineWorkspace Is
 
-IntegrateWise is a self-organizing operational Workbench. It gives every user one place
+SpineWorkspace is a self-organizing operational Workbench. It gives every user one place
 to understand, decide, communicate, approve, and complete their work while the connected
 ecosystem coordinates continuously underneath.
 
@@ -3488,7 +3488,7 @@ before completion.
 
 ### 7.2 Product Boundary Model
 
-IntegrateWise has four explicit architectural boundaries:
+SpineWorkspace has four explicit architectural boundaries:
 
 - **Entry** — One Auth, MCP Auth, Marketplace discovery, Installation/launch handoffs,
   Consent/permission requests, Host bridges, Workspace activation. Entry does not own

@@ -102,10 +102,13 @@ export interface SemanticCapability {
  * Governing execution route for a tool capability. `connector` dispatches
  * through the Connector service (provider credentials live there);
  * `mcp_pool` dispatches through the MCP Pool governed invocation surface.
- * Default is `connector`. The resolved route is stamped into the immutable
- * execution plan, so the approved planHash binds the route choice.
+ * `spine_plane` marks a read served by the tenant's own Spine planes
+ * (canonical or cache) — it is never dispatched through Hermes; the canonical
+ * read surface serves it directly. Default is `connector`. The resolved route
+ * is stamped into the immutable execution plan, so the approved planHash
+ * binds the route choice.
  */
-export type CapabilityRoute = "connector" | "mcp_pool";
+export type CapabilityRoute = "connector" | "mcp_pool" | "spine_plane";
 
 /**
  * Federation transport: HOW a host exposes a capability at discovery/binding
@@ -120,8 +123,22 @@ export type CapabilityRoute = "connector" | "mcp_pool";
  */
 export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
 
-/** Resolver custody for a concrete tool capability. */
-export type CapabilitySourceKind = "host" | "managed" | "iw-native";
+/**
+ * Resolver custody for a concrete tool capability.
+ *
+ * Execution lanes: `host`, `managed`, `iw-native` — a provider-side action
+ * runs through one of these after Governance approves it.
+ * Read planes: `spine-canonical`, `spine-cache` — Spine-native reads resolve
+ * against tenant-scoped truth, never a provider credential. A tool carrying a
+ * read-plane kind MUST be `riskClass: "read"`; mutating tools cannot resolve
+ * through a Spine data plane.
+ */
+export type CapabilitySourceKind =
+  | "host"
+  | "spine-canonical"
+  | "managed"
+  | "iw-native"
+  | "spine-cache";
 
 /**
  * Federated (write-blast-radius) risk taxonomy from 09 §4:

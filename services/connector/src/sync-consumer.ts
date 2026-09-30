@@ -11,8 +11,8 @@ import type {
   DLQMessage,
   PipelineMessage,
   FieldScope,
-} from "@integratewise/types";
-import { logWithContext } from "@integratewise/lib";
+} from "@spineworkspace/types";
+import { logWithContext } from "@spineworkspace/lib";
 
 // Custom error types for retry classification
 export class ValidationError extends Error {}

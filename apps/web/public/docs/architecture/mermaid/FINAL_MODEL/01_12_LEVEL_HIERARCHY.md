@@ -1,6 +1,6 @@
 # 🏗️ THE 12-LEVEL HIERARCHY (Strict & Non-Overlapping)
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** FROZEN - Final Framework
@@ -51,7 +51,7 @@ flowchart TB
         State Synchronization + Verification]
 
         L12[LEVEL 12: PLATFORM
-        IntegrateWise Substrate - Enabling Infrastructure]
+        SpineWorkspace Substrate - Enabling Infrastructure]
     end
 
     L1 --> L2
@@ -618,13 +618,13 @@ flowchart TB
 
 ---
 
-### LEVEL 12: PLATFORM (IntegrateWise Substrate)
+### LEVEL 12: PLATFORM (SpineWorkspace Substrate)
 
 ```mermaid
 flowchart TB
     subgraph L12["LEVEL 12: PLATFORM"]
         L12_TITLE[PLATFORM
-        IntegrateWise Substrate - The Enabling Infrastructure]
+        SpineWorkspace Substrate - The Enabling Infrastructure]
 
         subgraph COMPONENTS["Components:"]
             subgraph IDENTITY[Identity & Auth]
@@ -711,7 +711,7 @@ flowchart TB
 
 **Definition:**
 
-> The Platform (IntegrateWise Substrate) provides the **enabling infrastructure** - identity, connectivity, AI, execution, communication, governance, and infrastructure - that makes SpineWorkspace possible.
+> The Platform (SpineWorkspace Substrate) provides the **enabling infrastructure** - identity, connectivity, AI, execution, communication, governance, and infrastructure - that makes SpineWorkspace possible.
 
 **Key Insight:** The platform is **underneath all levels**, enabling them but not part of the work hierarchy itself.
 
@@ -756,7 +756,7 @@ flowchart TB
         L11 --> L3
 
         L12[LEVEL 12: PLATFORM
-        IntegrateWise Substrate] -.-> L1
+        SpineWorkspace Substrate] -.-> L1
         L12 -.-> L2
         L12 -.-> L3
         L12 -.-> L4
@@ -809,7 +809,7 @@ flowchart TB
 
 **The entire architecture can be stated in one sentence:**
 
-> **IntegrateWise builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
+> **SpineWorkspace builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
 
 ---
 

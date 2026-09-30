@@ -29,7 +29,7 @@ Tracked configuration may contain `${env:...}`, `${input:...}`,
 These concepts must never collapse:
 
 ```text
-DESCOPE_HOST_KEY_CODEX   → identifies Codex TO IntegrateWise
+DESCOPE_HOST_KEY_CODEX   → identifies Codex TO SpineWorkspace
 ZAI_API_KEY              → authenticates against ZAI
 VERCEL_TOKEN             → authenticates against Vercel
 ```

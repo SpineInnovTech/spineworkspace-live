@@ -1,5 +1,5 @@
 #!/bin/bash
-# IntegrateWise Quick Start Script
+# SpineWorkspace Quick Start Script
 # Gets you running in seconds
 
 set -e
@@ -8,11 +8,11 @@ GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-echo -e "${BLUE}🚀 IntegrateWise Quick Start${NC}"
+echo -e "${BLUE}🚀 SpineWorkspace Quick Start${NC}"
 echo "============================"
 echo ""
 
-cd /Users/nirmal/Github/integratewise-live/integratewise-complete/apps/web
+cd /Users/nirmal/Github/spineworkspace-live/spineworkspace-complete/apps/web
 
 # Check node modules
 if [ ! -d "node_modules" ]; then

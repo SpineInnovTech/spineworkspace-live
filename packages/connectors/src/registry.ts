@@ -73,7 +73,7 @@ export const MCP_SERVERS: McpServerEntry[] = [
   {
     id: "iw-spine-network",
     name: "IW-Spine-Network MCP",
-    description: "IntegrateWise entry with 19 governed semantic tools.",
+    description: "SpineWorkspace entry with 19 governed semantic tools.",
   },
 ];
 

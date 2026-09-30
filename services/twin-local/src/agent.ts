@@ -124,7 +124,7 @@ export class TwinAgent {
     const modeDef = AGENT_MODES[this.config.mode];
     if (modeDef) {
       parts.push(
-        `You are the IntegrateWise ${modeDef.description}.`,
+        `You are the SpineWorkspace ${modeDef.description}.`,
         `Mode: ${this.config.mode} | Channel: ${modeDef.channel} | Risk: ${modeDef.risk}`,
         ""
       );

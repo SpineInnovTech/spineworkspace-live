@@ -1,7 +1,7 @@
 /**
  * iw-spine-network
  *
- * IntegrateWise Spine MCP Server — connects any AI tool (Cursor, Windsurf,
+ * SpineWorkspace Spine MCP Server — connects any AI tool (Cursor, Windsurf,
  * Claude, ChatGPT, MCP Directory) to the full IW ecosystem through the Spine.
  *
  * This package routes ALL requests through the Gateway — never direct DB.

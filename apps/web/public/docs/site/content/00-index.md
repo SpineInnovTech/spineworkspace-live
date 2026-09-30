@@ -1,6 +1,6 @@
-# IntegrateWise Developer & Partner Docs
+# SpineWorkspace Developer & Partner Docs
 
-Welcome to the IntegrateWise developer and partner documentation.
+Welcome to the SpineWorkspace developer and partner documentation.
 
 This site is for engineers, integration partners, and technical stakeholders who need to understand the platform well enough to build on it, integrate with it, and operate it reliably.
 
@@ -18,8 +18,8 @@ Not for end-user marketing.
 
 The source of truth for SpineWorkspace product and platform behavior is:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
-- `IntegrateWise_Canonical_Product_and_Platform_Spec_v1.0_CLEAN.md`
+- `SpineWorkspace_Canonical_Product_and_Platform_Spec_v1.0_CLEAN.md`
 
 When this documentation contradicts those canonical sources, the canonical sources win.

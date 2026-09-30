@@ -1,4 +1,4 @@
-# IntegrateWise Architecture 2.0 — Documentation Guide
+# SpineWorkspace Architecture 2.0 — Documentation Guide
 
 **Version:** 2.0  
 **Date:** 2026-06-09  
@@ -27,7 +27,7 @@ Infinite Capabilities       = Business outcomes
 
 ### 2. **Master Architecture** (15 minutes)
 
-📄 `docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+📄 `docs/tech/SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 
 This is THE definitive architecture document. Read this first.
 
@@ -45,9 +45,9 @@ What changed today, why it matters, what's next.
 
 | Document                                  | Purpose             | When to Read           |
 | ----------------------------------------- | ------------------- | ---------------------- |
-| `INTEGRATEWISE_CANONICAL_ARCHITECTURE.md` | Master architecture | Always start here      |
+| `SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md` | Master architecture | Always start here      |
 | `ARCHITECTURE_UPDATE_2026-06-09.md`       | What changed today  | After master doc       |
-| `INTEGRATEWISE_PRODUCT_ARCHITECTURE.md`   | Legacy product doc  | For historical context |
+| `SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md`   | Legacy product doc  | For historical context |
 
 ### **Twin Layer**
 
@@ -210,8 +210,8 @@ Triage Bot → Record outcome
 **ADK (Application Development Kit):**
 
 - REST APIs (gateway.spineworkspace.com)
-- TypeScript SDK (@integratewise/sdk)
-- React hooks (@integratewise/react)
+- TypeScript SDK (@spineworkspace/sdk)
+- React hooks (@spineworkspace/react)
 - Webhooks (webhook-ingress)
 
 ---
@@ -277,7 +277,7 @@ Twin proposes, Governance approves, Act dispatches:
 
 ### **For Developers Building Custom Surfaces**
 
-1. Read: `INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+1. Read: `SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 2. Read: `MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`
 3. Use: ADK REST APIs or TypeScript SDK
 4. Query: Spine entities, Memory, Signals
@@ -313,7 +313,7 @@ Twin proposes, Governance approves, Act dispatches:
 
 ### **Week 1: Understand the System**
 
-- Day 1: Read `INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+- Day 1: Read `SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 - Day 2: Read `ARCHITECTURE_UPDATE_2026-06-09.md`
 - Day 3: Read `TWIN_AS_COGNITIVE_ORCHESTRATOR.md`
 - Day 4: Read `MEMORY_GOVERNANCE_DOCTRINE.md`
@@ -369,7 +369,7 @@ Twin proposes, Governance approves, Act dispatches:
 
 ### **For Architecture Questions**
 
-Read: `INTEGRATEWISE_CANONICAL_ARCHITECTURE.md` first
+Read: `SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md` first
 
 ### **For Memory Questions**
 
@@ -389,7 +389,7 @@ Read: `ARCHITECTURE_UPDATE_2026-06-09.md` (what's ready, what's planned)
 
 **Checklist:**
 
-- [ ] Read `INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+- [ ] Read `SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 - [ ] Understand: One Twin, One Spine, One Memory, One Governance, One Bridge
 - [ ] Know: Many Interfaces, Many Execution Providers, Infinite Capabilities
 - [ ] Understand: Twin ≠ OWUI ≠ Voice ≠ Browser Agent
@@ -404,7 +404,7 @@ Read: `ARCHITECTURE_UPDATE_2026-06-09.md` (what's ready, what's planned)
 **Version:** 2.0  
 **Status:** Canonical
 
-**This is IntegrateWise 2.0.**
+**This is SpineWorkspace 2.0.**
 
 One Twin. One Spine. One Memory. One Governance. One Bridge.
 Many Interfaces. Many Execution Providers. Infinite Capabilities.

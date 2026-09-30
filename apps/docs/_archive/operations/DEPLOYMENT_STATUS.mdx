@@ -1,6 +1,6 @@
-# IntegrateWise Deployment Status
+# SpineWorkspace Deployment Status
 
-## Project: integratewise-live
+## Project: spineworkspace-live
 
 **Branch**: v0/integratewi-a2d6d137
 **Vercel Project ID**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4
@@ -53,7 +53,7 @@ vercel deploy --prod
 
 Or use the Vercel UI:
 
-- Connect GitHub repo: NirmalPrinceJ/integratewise-live
+- Connect GitHub repo: NirmalPrinceJ/spineworkspace-live
 - Select branch: v0/integratewi-a2d6d137
 - Install Clerk integration from marketplace
 - Deploy

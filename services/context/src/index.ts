@@ -1,9 +1,9 @@
 /**
- * @integratewise/service-context
+ * @spineworkspace/service-context
  * Runtime context frame fetching & resolution service.
  */
 
-import type { ContextFrame } from "@integratewise/context";
+import type { ContextFrame } from "@spineworkspace/context";
 
 export async function resolveContextFrame(
   tenantId: string,

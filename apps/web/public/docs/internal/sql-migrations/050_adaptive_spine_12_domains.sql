@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════════
--- INTEGRATEWISE OS: ADAPTIVE SPINE v3.6
+-- SPINEWORKSPACE OS: ADAPTIVE SPINE v3.6
 -- 12 Domain-Specific Schemas + Universal Core + Context Integration
 -- ═══════════════════════════════════════════════════════════════════════════════
 

@@ -1,6 +1,6 @@
 -- 0006_connectors.sql — D1 connectors table (OAuth token store)
 -- Cloudflare-only (DECISION 22): the connectors token store now lives in D1
--- (integratewise-spine-cache) instead of the legacy PostgREST plane. Tokens are
+-- (spineworkspace-spine-cache) instead of the legacy PostgREST plane. Tokens are
 -- stored encrypted (tokens_encrypted=1) exactly as before; only the plane changes.
 --
 -- tenant_id / provider_workspace_id are normalized to '' / 'default' (never NULL)

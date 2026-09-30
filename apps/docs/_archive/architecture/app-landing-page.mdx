@@ -8,7 +8,7 @@ Below is full, ready-to-use content for the **app landing page**, written for a 
 The Spine-powered workspace your RevOps and CS teams actually work in every day. [upfrontoperations](https://www.upfrontoperations.com/blog/revops-tech-stack)
 
 **Subheading**  
-IntegrateWise is a governed knowledge workspace built on the Spine — a unified intelligence layer that connects your CRM, CS tools, billing, support, and product analytics into one continuously updated view of every customer. Instead of pushing reports from a BI tool, it becomes the place where RevOps and CS ops define the truth, codify playbooks, and ship actions back into the stack. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)
+SpineWorkspace is a governed knowledge workspace built on the Spine — a unified intelligence layer that connects your CRM, CS tools, billing, support, and product analytics into one continuously updated view of every customer. Instead of pushing reports from a BI tool, it becomes the place where RevOps and CS ops define the truth, codify playbooks, and ship actions back into the stack. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)
 
 **Key points (bullets)**
 
@@ -26,7 +26,7 @@ Secondary CTA: “View architecture” (jumps to architecture section).
 This section describes **what the workspace feels like** for RevOps/CS ops and CSMs.
 
 **Workspace overview**  
-Inside IntegrateWise, your team works in a Spine-backed workspace, not a static dashboard. At the top level you see an entity-centric view: Accounts, Contacts, Opportunities, Subscriptions, Tickets, and custom entities pulled live from your stack. [everafter](https://www.everafter.ai/blog/best-customer-facing-workspace-tools-b2b-saas-2026)
+Inside SpineWorkspace, your team works in a Spine-backed workspace, not a static dashboard. At the top level you see an entity-centric view: Accounts, Contacts, Opportunities, Subscriptions, Tickets, and custom entities pulled live from your stack. [everafter](https://www.everafter.ai/blog/best-customer-facing-workspace-tools-b2b-saas-2026)
 
 Core modules:
 
@@ -44,7 +44,7 @@ Example: a CSM opens an Account in Entity 360, sees a Spine-generated “Renewal
 Now we step down from the workspace into how it is actually wired. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 
 **High-level architecture**  
-IntegrateWise is built as four layers:
+SpineWorkspace is built as four layers:
 
 1. **Connectors layer**
    - Bi-directional connectors into CRM (Salesforce, HubSpot), CS platforms, support tools, billing, product analytics, and data warehouse. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)
@@ -61,7 +61,7 @@ IntegrateWise is built as four layers:
    - Manages read/write routing: which actions are safe to auto-execute, which require approval, and which are advisory-only. [itbrief.com](https://itbrief.com.au/story/stack-overflow-launches-stack-internal-to-unify-workplace-knowledge)
 
 4. **Workspace (app) layer**
-   - The app served at integratewise.ai/app, where users actually see Entity 360, Signals, Playbooks, and Approvals. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+   - The app served at spineworkspace.ai/app, where users actually see Entity 360, Signals, Playbooks, and Approvals. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
    - Uses the Spine API as its only data source, so every view is consistent with the governed truth. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 
 You can think of the Spine as your **AI-ready RevOps data plane**, and the Workspace as your **operator console** built on top of it. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
@@ -156,8 +156,8 @@ This is the “can we actually run this in our environment?” section. [upfront
 
 **Runtime and routing**
 
-- Public marketing routes (integratewise.ai, /product, /contact) are separate from the authenticated Workspace at integratewise.ai/app/\*, routed through Cloudflare and a gateway/worker layer. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
-- OAuth callbacks terminate at integratewise.ai/oauth/callback/:provider, so SSO and tool auth are centralized and governed. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+- Public marketing routes (spineworkspace.ai, /product, /contact) are separate from the authenticated Workspace at spineworkspace.ai/app/\*, routed through Cloudflare and a gateway/worker layer. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+- OAuth callbacks terminate at spineworkspace.ai/oauth/callback/:provider, so SSO and tool auth are centralized and governed. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
 
 **Stack philosophy**
 
@@ -166,7 +166,7 @@ This is the “can we actually run this in our environment?” section. [upfront
 
 **Customer onboarding**
 
-1. **Access:** Your team signs in via SSO or email-based auth and lands in the app at integratewise.ai/app. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+1. **Access:** Your team signs in via SSO or email-based auth and lands in the app at spineworkspace.ai/app. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
 2. **L0 onboarding:** A guided setup collects your GTM model, key entities, and which systems you use (Salesforce vs HubSpot, which CS tool, which billing system, etc.). [perplexity](https://www.perplexity.ai/search/7af1135a-92e7-4a40-9e5e-26b73f6eab24)
 3. **First connectors:** You connect CRM, support, and billing. The Spine builds the initial graph and populates default health baselines and a starter set of signals. [linkedin](https://www.linkedin.com/pulse/ai-knowledgebase-architecture-design-center-assem-hijazi-naxaf)
 4. **Workspace go-live:** CSMs and RevOps get a populated Workspace with Entity 360, Signals, and Playbooks configured for your schema. [growfusely](https://growfusely.com/blog/b2b-saas-landing-page-guide/)

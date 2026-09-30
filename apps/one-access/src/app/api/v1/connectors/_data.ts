@@ -8,11 +8,11 @@
 export const MOCK_CONNECTIONS = [
   {
     id: "conn_hubspot_001",
-    tenant_id: "integratewise-dev",
+    tenant_id: "spineworkspace-dev",
     provider_id: "hubspot",
     name: "HubSpot Production",
     status: "connected",
     granted_scopes: ["crm.objects.contacts.read"],
-    authorized_hosts: ["integratewise-web"],
+    authorized_hosts: ["spineworkspace-web"],
   },
 ];

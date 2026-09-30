@@ -1,4 +1,4 @@
-# IntegrateWise Deployment Status - Cloudflare Native Edition
+# SpineWorkspace Deployment Status - Cloudflare Native Edition
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 

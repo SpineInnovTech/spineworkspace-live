@@ -3,7 +3,7 @@
 # Setup Script for macOS Folder Monitor Bridge
 # 
 # This script installs dependencies and configures the folder monitor
-# to watch IntegrateWise - Memory/Conversation memory/ directory.
+# to watch SpineWorkspace - Memory/Conversation memory/ directory.
 #
 
 set -e
@@ -13,22 +13,22 @@ echo ""
 
 # Check if we're in the right directory
 if [ ! -f "package.json" ]; then
-  echo "❌ Error: Must run from integratewise-live root directory"
+  echo "❌ Error: Must run from spineworkspace-live root directory"
   exit 1
 fi
 
-# Check if IntegrateWise - Memory exists
-MEMORY_DIR="../IntegrateWise - Memory/Conversation memory"
+# Check if SpineWorkspace - Memory exists
+MEMORY_DIR="../SpineWorkspace - Memory/Conversation memory"
 if [ ! -d "$MEMORY_DIR" ]; then
-  echo "❌ Error: IntegrateWise - Memory repository not found at expected location"
+  echo "❌ Error: SpineWorkspace - Memory repository not found at expected location"
   echo "Expected: $MEMORY_DIR"
   echo ""
-  echo "Please clone or ensure IntegrateWise - Memory is at:"
-  echo "  /Users/\$USER/Github/IntegrateWise - Memory/"
+  echo "Please clone or ensure SpineWorkspace - Memory is at:"
+  echo "  /Users/\$USER/Github/SpineWorkspace - Memory/"
   exit 1
 fi
 
-echo "✅ Found IntegrateWise - Memory at: $MEMORY_DIR"
+echo "✅ Found SpineWorkspace - Memory at: $MEMORY_DIR"
 echo ""
 
 # Install dependencies

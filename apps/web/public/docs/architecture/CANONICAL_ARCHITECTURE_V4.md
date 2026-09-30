@@ -1,7 +1,7 @@
 # Canonical Architecture v4.1.0
 
 Status: CURRENT
-Scope: IntegrateWise runtime boundaries, communication hierarchy, capability/execution/sync separation
+Scope: SpineWorkspace runtime boundaries, communication hierarchy, capability/execution/sync separation
 Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 Evidence Basis: Product doctrine v4.1.0, existing Gateway/Spine code, Cloudflare runtime substrate

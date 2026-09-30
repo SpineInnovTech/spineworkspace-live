@@ -1,4 +1,4 @@
-# Capability Layer and OODA Runtime — IntegrateWise Continuity Bridge v2.0
+# Capability Layer and OODA Runtime — SpineWorkspace Continuity Bridge v2.0
 
 > **Status: SUPERSEDED DEEP-DIVE.** Retained for implementation genealogy only.
 > The frozen OODA grammar, Capability boundary and execution path are defined by
@@ -224,7 +224,7 @@ interface ResolvedCapability {
 
 ### 3.1 Platform SDK — Consumer Contract
 
-The Platform SDK (`packages/sdk/`) is the **only** consumer-facing code artifact. It provides typed wrappers around every capability. Consumers import `@integratewise/sdk` — they never import internal service topology.
+The Platform SDK (`packages/sdk/`) is the **only** consumer-facing code artifact. It provides typed wrappers around every capability. Consumers import `@spineworkspace/sdk` — they never import internal service topology.
 
 ```typescript
 // packages/sdk/src/capabilities.ts
@@ -1359,7 +1359,7 @@ MCP is **first-class** in the Capability Layer. There are two distinct MCP runti
 │  │     INBOUND MCP POOL            │    │     OUTBOUND MCP POOL           │ │
 │  │     (North Plane — Layer 2)     │    │     (South Plane — Layer 6)     │ │
 │  │                                 │    │                                 │ │
-│  │  Claude ──▶ mcp.integratewise   │    │   act service                   │ │
+│  │  Claude ──▶ mcp.spineworkspace   │    │   act service                   │ │
 │  │  ChatGPT    .ai/v1/mcp          │    │   ├── MCPOutboundAdapter        │ │
 │  │  Cursor     │                   │    │   │   ├── Salesforce MCP        │ │
 │  │  Perplexity │  ┌───────────┐    │    │   │   ├── Slack MCP             │ │
@@ -2187,4 +2187,4 @@ services/
 
 **END OF SPECIFICATION**
 
-_IntegrateWise Continuity Bridge v2.0 — Capability Layer and OODA Runtime. This document is Stage 1/2 of the canonical architecture deep-dive. It feeds into the final v2.0 canonical architecture document._
+_SpineWorkspace Continuity Bridge v2.0 — Capability Layer and OODA Runtime. This document is Stage 1/2 of the canonical architecture deep-dive. It feeds into the final v2.0 canonical architecture document._

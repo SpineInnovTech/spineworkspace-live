@@ -16,17 +16,17 @@ Everything a journalist, podcaster, or partner needs to cover us accurately with
 
 ## 1. Boilerplate (three lengths, verbatim use)
 
-**One line:** IntegrateWise is the workspace for human and AI collaborative work.
+**One line:** SpineWorkspace is the workspace for human and AI collaborative work.
 
-**Short (60 words):** IntegrateWise is the workspace for human and AI collaborative work. Every person works alongside a governed AI Twin on shared workbenches, projected from the Adaptive Spine — the canonical operational truth the organization owns. The Twin prepares; the human approves; everything is auditable. Founded by a former MuleSoft architect and CSM, IntegrateWise connects 70+ tools across the modern stack.
+**Short (60 words):** SpineWorkspace is the workspace for human and AI collaborative work. Every person works alongside a governed AI Twin on shared workbenches, projected from the Adaptive Spine — the canonical operational truth the organization owns. The Twin prepares; the human approves; everything is auditable. Founded by a former MuleSoft architect and CSM, SpineWorkspace connects 70+ tools across the modern stack.
 
-**Long (120 words):** adds: the problem paragraph (fragmentation, the Human API, the Quiet Demotion of AI — 2–4 hours/day lost to context reconstruction), the category definition sentence ([05 §1](../02-category-market/05-category-definition.md)), and the doctrine close: _"IntegrateWise's founding principle: truth you own, AI you rent, approval in between."_
+**Long (120 words):** adds: the problem paragraph (fragmentation, the Human API, the Quiet Demotion of AI — 2–4 hours/day lost to context reconstruction), the category definition sentence ([05 §1](../02-category-market/05-category-definition.md)), and the doctrine close: _"SpineWorkspace's founding principle: truth you own, AI you rent, approval in between."_
 
 ## 2. Fact Sheet (journalists check; keep verified — claims register [79](../14-appendix/79-appendix.md))
 
 | Fact          | Value                                                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Founded       | 2024 (as Mule Nexus) → IntegrateWise                                                                                            |
+| Founded       | 2024 (as Mule Nexus) → SpineWorkspace                                                                                            |
 | Founder       | Nirmal — former MuleSoft architect and customer success manager                                                                 |
 | Category      | Workspace for Human and AI Collaborative Work                                                                                   |
 | Product facts | 70+ connectors · Entity360 assembly < 200ms · approval-gated AI memory (TruthLayer) · governed action lifecycle with full audit |
@@ -41,7 +41,7 @@ Everything a journalist, podcaster, or partner needs to cover us accurately with
 
 ## 4. Story Angles (pitch-ready, each with its evidence)
 
-1. **"The 80% who demoted AI"** — the trust-collapse story with the survey numbers; IntegrateWise as the governed second chance. (Evidence: demotion data [06 §1](../02-category-market/06-market-analysis.md); the refusal demo.)
+1. **"The 80% who demoted AI"** — the trust-collapse story with the survey numbers; SpineWorkspace as the governed second chance. (Evidence: demotion data [06 §1](../02-category-market/06-market-analysis.md); the refusal demo.)
 2. **"AI you have to approve"** — counter-narrative to autonomy hype; approval as the feature. (Evidence: live memory-gate + audit demo.)
 3. **"The $8M morning"** — the founder wound-story as the origin of a category. (Evidence: [14](../01-foundation/14-founder-story.md); the architecture it produced.)
 4. **"Who owns organizational truth?"** — the ownership question nobody's asking about workplace AI. (Evidence: Spine export live; the doctrine.)

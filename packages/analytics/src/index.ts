@@ -1,12 +1,12 @@
 /**
- * @integratewise/analytics
+ * @spineworkspace/analytics
  *
- * Cross-platform analytics for IntegrateWise.
+ * Cross-platform analytics for SpineWorkspace.
  * Supports multiple providers with a unified API.
  *
  * @example Basic usage
  * ```ts
- * import { analytics, PostHogProvider, StandardEvents } from '@integratewise/analytics'
+ * import { analytics, PostHogProvider, StandardEvents } from '@spineworkspace/analytics'
  *
  * // Register providers
  * analytics.register(PostHogProvider)
@@ -23,7 +23,7 @@
  *
  * @example React usage
  * ```tsx
- * import { useAnalytics, usePageTracking } from '@integratewise/analytics'
+ * import { useAnalytics, usePageTracking } from '@spineworkspace/analytics'
  *
  * function MyPage() {
  *   usePageTracking({ surface: 'dashboard' })

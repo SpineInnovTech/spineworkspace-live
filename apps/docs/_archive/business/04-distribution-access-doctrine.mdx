@@ -1,6 +1,6 @@
 # Distribution and access doctrine: IW-Continuity-Bridge
 
-IW-Continuity-Bridge is the access and distribution layer for continuity capabilities. It is **not** the IntegrateWise product and it is not a second generic assistant. It gives approved entry points a semantic, policy-bound way to use the platform.
+IW-Continuity-Bridge is the access and distribution layer for continuity capabilities. It is **not** the SpineWorkspace product and it is not a second generic assistant. It gives approved entry points a semantic, policy-bound way to use the platform.
 
 ## What the Bridge exposes
 
@@ -16,7 +16,7 @@ The Bridge is a facade over platform contracts. It must not expose internal data
 
 ## Approved access shapes
 
-Distribution may package the Bridge for an IntegrateWise application, an authenticated MCP client, a supported skill, or a starter integration. Each package must carry the same semantics, boundary checks, and auditability. Packaging is not authority: installation does not grant tenant access.
+Distribution may package the Bridge for an SpineWorkspace application, an authenticated MCP client, a supported skill, or a starter integration. Each package must carry the same semantics, boundary checks, and auditability. Packaging is not authority: installation does not grant tenant access.
 
 An access request must resolve the caller’s tenant membership and role server-side, establish a `ContextBoundary`, and return only the permitted projection. High-impact operations retain their existing approval and execution controls.
 

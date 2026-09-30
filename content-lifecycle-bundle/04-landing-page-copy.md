@@ -1,4 +1,4 @@
-# IntegrateWise — Platform Overview Landing Page Copy
+# SpineWorkspace — Platform Overview Landing Page Copy
 
 _This is the copy framework for the primary platform landing page. It follows the GTM Canon's approved navigation: Platform > Workbenches > Capabilities > Ecosystem > Developers > Resources > Pricing._
 

@@ -1,4 +1,4 @@
-## IntegrateWise Repository State Audit
+## SpineWorkspace Repository State Audit
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-The IntegrateWise platform is **99% complete as a feature-rich product**. All major services, SDKs, and components are implemented. **Only wiring/integration between services remains** to be completed to move from "individual components" to "unified platform."
+The SpineWorkspace platform is **99% complete as a feature-rich product**. All major services, SDKs, and components are implemented. **Only wiring/integration between services remains** to be completed to move from "individual components" to "unified platform."
 
 ### Quick Facts
 
@@ -93,32 +93,32 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 
 #### 2. **SDK & Packages Layer (22+ Packages - All Implemented)**
 
-- ✓ **@integratewise/sdk** (6 files, 37KB) NEW (restored)
+- ✓ **@spineworkspace/sdk** (6 files, 37KB) NEW (restored)
   - Unified platform client
   - AccountsClient, CapabilityClient, MemoryClient, ProposalsClient
   - Type contracts for all platform APIs
-- ✓ **@integratewise/adk** - Adaptive Data Kit
+- ✓ **@spineworkspace/adk** - Adaptive Data Kit
   - Capability discovery and resolution
   - Adaptive execution patterns
-- ✓ **@integratewise/types** - Shared type definitions
-- ✓ **@integratewise/rbac** - Role-based access control
-- ✓ **@integratewise/tenancy** - Multi-tenant utilities
-- ✓ **@integratewise/api** - API clients and contracts
-- ✓ **@integratewise/config** - Configuration management
-- ✓ **@integratewise/lib** - Utility functions
-- ✓ **@integratewise/analytics** - Usage tracking
-- ✓ **@integratewise/webhooks** - Webhook utilities
-- ✓ **@integratewise/integration-tests** - Test utilities
-- ✓ **@integratewise/knowledge-bank-ui** - UI components
-- ✓ **@integratewise/connector-contracts** - Provider contracts
-- ✓ **@integratewise/connector-utils** - Provider utilities
-- ✓ **@integratewise/connectors** - 80+ connector implementations
-- ✓ **@integratewise/coda-pack** - Coda integration
-- ✓ **@integratewise/hermes-spine-memory** - Memory system
-- ✓ **@integratewise/accelerators** - Prebuilt workflows
-- ✓ **@integratewise/db** - Database layer
-- ✓ **@integratewise/handoff-adapters** - Handoff patterns
-- ✓ **@integratewise/integratewise-mcp-tool-connector** - MCP tools
+- ✓ **@spineworkspace/types** - Shared type definitions
+- ✓ **@spineworkspace/rbac** - Role-based access control
+- ✓ **@spineworkspace/tenancy** - Multi-tenant utilities
+- ✓ **@spineworkspace/api** - API clients and contracts
+- ✓ **@spineworkspace/config** - Configuration management
+- ✓ **@spineworkspace/lib** - Utility functions
+- ✓ **@spineworkspace/analytics** - Usage tracking
+- ✓ **@spineworkspace/webhooks** - Webhook utilities
+- ✓ **@spineworkspace/integration-tests** - Test utilities
+- ✓ **@spineworkspace/knowledge-bank-ui** - UI components
+- ✓ **@spineworkspace/connector-contracts** - Provider contracts
+- ✓ **@spineworkspace/connector-utils** - Provider utilities
+- ✓ **@spineworkspace/connectors** - 80+ connector implementations
+- ✓ **@spineworkspace/coda-pack** - Coda integration
+- ✓ **@spineworkspace/hermes-spine-memory** - Memory system
+- ✓ **@spineworkspace/accelerators** - Prebuilt workflows
+- ✓ **@spineworkspace/db** - Database layer
+- ✓ **@spineworkspace/handoff-adapters** - Handoff patterns
+- ✓ **@spineworkspace/spineworkspace-mcp-tool-connector** - MCP tools
 
 #### 3. **Applications Layer (11 Apps - All Scaffolded)**
 
@@ -258,7 +258,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 7. **Projection engine** with 12 domain facades wired
 8. **Security hardening** - P0 issues fixed (JWT, tenant, credentials)
 9. **Mobile integration** - Real gateway calls (not mocks)
-10. **SDK layer** - Unified @integratewise/sdk with contracts
+10. **SDK layer** - Unified @spineworkspace/sdk with contracts
 11. **Signals service** - Event sourcing + audit trail
 12. **Git history** - 100+ commits showing continuous development
 
@@ -358,7 +358,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 
 ## Summary
 
-**The IntegrateWise platform is fully built. It's like a car with all parts manufactured and assembled, but the engine isn't wired to the transmission yet.**
+**The SpineWorkspace platform is fully built. It's like a car with all parts manufactured and assembled, but the engine isn't wired to the transmission yet.**
 
 - **Product features**: 100% complete (all services, SDKs, apps)
 - **Code coverage**: 99% (only inter-service wiring missing)

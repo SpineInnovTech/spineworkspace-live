@@ -15,9 +15,9 @@ import type {
   ActionItem,
   Alert,
   TodayStats,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
-import type { SpineEntity, Signal, Task } from "@integratewise/types";
+import type { SpineEntity, Signal, Task } from "@spineworkspace/types";
 
 export interface TransformContext {
   tenantId: string;

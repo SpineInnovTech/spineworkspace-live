@@ -1,5 +1,5 @@
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

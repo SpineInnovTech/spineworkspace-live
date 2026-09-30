@@ -696,7 +696,7 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 
 ### Documentation & Specifications
 
-✓ **Comprehensive Specs** (from integratewise-architecture, kiro/continuity-bridge-v3.7)
+✓ **Comprehensive Specs** (from spineworkspace-architecture, kiro/continuity-bridge-v3.7)
 
 - .kiro/specs/continuity-bridge-foundation/
 - .kiro/specs/external-customer-surface-completion/
@@ -727,7 +727,7 @@ Consumers ↔ Continuity Bridge ↔ Continuity Kernel ↔ Provider Fabric
 **Monorepo Organization:**
 
 ```
-integratewise/
+spineworkspace/
   apps/              (6 consumer surfaces)
   packages/          (14 shared SDK & types)
   services/          (6 backend services)

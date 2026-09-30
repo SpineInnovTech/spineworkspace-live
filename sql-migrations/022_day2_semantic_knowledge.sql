@@ -2,7 +2,7 @@
 -- Day 2: Semantic + Knowledge Layer
 -- ============================================================================
 -- This migration adds comprehensive chunking, embedding, and semantic search
--- infrastructure for the IntegrateWise Knowledge Pipeline.
+-- infrastructure for the SpineWorkspace Knowledge Pipeline.
 
 -- ============================================================================
 -- 1. DOCUMENT CHUNKS TABLE

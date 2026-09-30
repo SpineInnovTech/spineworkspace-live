@@ -5,8 +5,8 @@
     "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
-      "@integratewise/context-contracts": ["../context-contracts/index.ts"],
-      "@integratewise/types": ["../types/src/index.ts"]
+      "@spineworkspace/context-contracts": ["../context-contracts/index.ts"],
+      "@spineworkspace/types": ["../types/src/index.ts"]
     },
     "lib": ["ES2022"],
     "declaration": true,

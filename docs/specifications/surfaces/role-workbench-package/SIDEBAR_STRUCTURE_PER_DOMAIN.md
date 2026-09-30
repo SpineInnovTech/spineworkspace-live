@@ -1,4 +1,4 @@
-# IntegrateWise Canonical Sidebar Structure Per Domain
+# SpineWorkspace Canonical Sidebar Structure Per Domain
 
 **Date**: 2026-08-23
 **Status**: Canonical Definition
@@ -420,6 +420,6 @@ Every role/department gets the same **16 canonical sections** in their sidebar, 
 
 ## References
 
-- **Master xlsx**: `IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx`
-- **v2.0 Schema**: `IntegrateWise_Tenant_Linked_Views_v2.0/IntegrateWise_Tenant_Linked_Views_Schema_v2.0.xlsx`
-- **apps/web**: `/Users/nirmal/Github/integratewise-live/apps/web/`
+- **Master xlsx**: `SpineWorkspace_Definitive_Role_Workbench_Mapping_Master.xlsx`
+- **v2.0 Schema**: `SpineWorkspace_Tenant_Linked_Views_v2.0/SpineWorkspace_Tenant_Linked_Views_Schema_v2.0.xlsx`
+- **apps/web**: `/Users/nirmal/Github/spineworkspace-live/apps/web/`

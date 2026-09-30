@@ -16,7 +16,7 @@ and `tenant_id='iw-customer-zero'` resolve against `platform.tenants`.
 ## Runtime seed (D1 — required at cert time, NOT yet applied)
 
 The live KPI-evaluation path reads account context via
-`GET /api/v1/pipeline/entities` → `CACHE_DB` (`integratewise-spine-test` on
+`GET /api/v1/pipeline/entities` → `CACHE_DB` (`spineworkspace-spine-test` on
 test env) — domain-partitioned `{domain}_data` tables. The scenario below
 seeds there through service endpoints at cert time (requires operator
 session); it is intentionally NOT pre-baked into Neon.

@@ -1,14 +1,14 @@
-# v0 Prompt: IntegrateWise Platform App Shell — Universal Workbench for 12 Departments
+# v0 Prompt: SpineWorkspace Platform App Shell — Universal Workbench for 12 Departments
 
 ## Context Summary
 
-This prompt builds the **Platform App Shell** (`apps/platform`) — the privileged control plane that manages the entire IntegrateWise platform. It inherits from the universal layer (`apps/one-access`) and provides department-specific workbenches for 12 departments.
+This prompt builds the **Platform App Shell** (`apps/platform`) — the privileged control plane that manages the entire SpineWorkspace platform. It inherits from the universal layer (`apps/one-access`) and provides department-specific workbenches for 12 departments.
 
 ### What Already Exists (Don't Rebuild)
 
 - **Universal Layer** (`apps/one-access`): One Auth + Connectors, Marketplace, Discovery, Capabilities, Spine APIs
-- **Kernel** (`@integratewise/kernel`): 49 tests passing — MCP, Spine, Loader, Normalizer, ADK, Orchestrator, Discovery, Agent-to-Agent, Tool Memory
-- **Tenant Spine Schema** (`@integratewise/spine-schema`): Business context, KPIs, entities, connectors, agents, mappings
+- **Kernel** (`@spineworkspace/kernel`): 49 tests passing — MCP, Spine, Loader, Normalizer, ADK, Orchestrator, Discovery, Agent-to-Agent, Tool Memory
+- **Tenant Spine Schema** (`@spineworkspace/spine-schema`): Business context, KPIs, entities, connectors, agents, mappings
 - **Web App** (`apps/web`): Customer-facing business app with AppShell, WorkspaceShellNew, 12 domain configs, content router
 - **5 Platform Agents**: Twin Orchestrator, Schema Generator, Schema Orchestrator, Adaptive Auto-Tuner, Coworker, Triage
 
@@ -26,7 +26,7 @@ The **Platform App Shell** — a single unified shell that serves as:
 
 ## Design Direction
 
-Use the existing IntegrateWise design identity:
+Use the existing SpineWorkspace design identity:
 
 **Quiet enterprise** — Paper and forest — Neutral light and dark surfaces — Forest green accent (#1a3a2a) — Dense but highly readable operational layouts — Strong information hierarchy — Minimal decorative gradients — Subtle borders and restrained shadows — Desktop-first, responsive down to tablet and mobile — Accessible keyboard navigation
 
@@ -90,10 +90,10 @@ Create a universal application shell with these top-level routes:
 
 Create a complete shell with:
 
-- Product logo and product name ("IntegrateWise Platform")
+- Product logo and product name ("SpineWorkspace Platform")
 - **Tenant selector** (multi-tenant support)
 - **Workspace selector** (workbench context)
-- **Host selector** (IntegrateWise Web, IntegrateWise Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External Application)
+- **Host selector** (SpineWorkspace Web, SpineWorkspace Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External Application)
 - **Environment selector** (development, staging, production)
 - Global search (Cmd+K)
 - Command palette button
@@ -134,7 +134,7 @@ Three-pane layout:
 │  ─────────────────────────────────────────────────────────  │
 │  Current Session: twin_sess_abc123                          │
 │  Tenant: Acme Corp (tenant_001) | Workspace: CS-Prod        │
-│  Host: IntegrateWise Platform | Env: production             │
+│  Host: SpineWorkspace Platform | Env: production             │
 │  ─────────────────────────────────────────────────────────  │
 │  Intent: "Review at-risk accounts and prepare QBR"          │
 │  Resolved Context: 12 accounts, 3 processes, 5 KPIs         │
@@ -325,7 +325,7 @@ Each department inherits the **Platform Shell** but customizes:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ IntegrateWise Platform  [Tenant ▼] [Workspace ▼] [Host ▼] [Env ▼] [Search]  │
+│ SpineWorkspace Platform  [Tenant ▼] [Workspace ▼] [Host ▼] [Env ▼] [Search]  │
 │ ──────────────────────────────────────────────────────────────────────────  │
 │ [Platform] [Departments ▼] [Spine] [Config] [Agents] [Gov] [Obs] [Settings] │
 ├──────────────┬──────────────────────────────────────────────────┬───────────┤
@@ -612,7 +612,7 @@ Each section: Key-value editor with validation, schema-driven forms, environment
 
 ### 11.1 Hosts (`/hosts`)
 
-**List:** IntegrateWise Web, IntegrateWise Platform, ChatGPT, Claude, MCP Clients, Agent Runtimes, Plugins, External Applications
+**List:** SpineWorkspace Web, SpineWorkspace Platform, ChatGPT, Claude, MCP Clients, Agent Runtimes, Plugins, External Applications
 
 **Host Detail:** Host type, Client ID, Status, Allowed scopes, Granted connections, Available capabilities, Unsupported capabilities, Active sessions, Grants, Last activity, Environment, Policies, Audit
 

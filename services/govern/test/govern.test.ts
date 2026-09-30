@@ -74,12 +74,27 @@ async function prepare(headers = memberHeaders) {
 
 beforeEach(() => {
   db = new FakeD1();
-  env = { DB: db, ENVIRONMENT: "test", SERVICE_SECRET, APPROVAL_SIGNING_SECRET };
+  env = {
+    DB: db,
+    CONNECTIONS_DB: db,
+    ENVIRONMENT: "test",
+    SERVICE_SECRET,
+    APPROVAL_SIGNING_SECRET,
+  };
 });
 
 describe("govern service", () => {
   it("reports degraded, not healthy, when governance storage is unavailable", async () => {
-    const res = await app.request("/health", {}, { ENVIRONMENT: "test" } satisfies Env);
+    const res = await app.request(
+      "/health",
+      {},
+      {
+        ENVIRONMENT: "test",
+        CONNECTIONS_DB: new FakeD1(),
+        SERVICE_SECRET,
+        APPROVAL_SIGNING_SECRET,
+      } satisfies Env
+    );
     const body = (await res.json()) as Record<string, unknown>;
 
     expect(res.status).toBe(200);
@@ -201,7 +216,7 @@ describe("govern service", () => {
           execution_plan_id: prepared.body.execution_plan.id,
         }),
       },
-      { DB: db, SERVICE_SECRET } satisfies Env
+      { DB: db, CONNECTIONS_DB: db, SERVICE_SECRET, APPROVAL_SIGNING_SECRET: "" } satisfies Env
     );
     expect(res.status).toBe(503);
   });

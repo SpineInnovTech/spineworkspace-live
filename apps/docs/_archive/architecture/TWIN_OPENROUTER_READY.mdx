@@ -27,8 +27,8 @@ if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://integratewise.ai",
-      "X-Title": "IntegrateWise Twin Orchestrator",
+      "HTTP-Referer": "https://spineworkspace.ai",
+      "X-Title": "SpineWorkspace Twin Orchestrator",
     },
     body: JSON.stringify({
       model: body.model || "openrouter/auto",
@@ -74,7 +74,7 @@ async function reasonAboutContext(
   context: TwinContext,
   tenantId: string
 ): Promise<Reasoning> {
-  const systemPrompt = `You are the Twin cognitive orchestrator for IntegrateWise.
+  const systemPrompt = `You are the Twin cognitive orchestrator for SpineWorkspace.
 
 Your role is to:
 1. Observe system state (memory, signals, proposals, operations, time)
@@ -294,7 +294,7 @@ The Twin uses OpenRouter Agents for reasoning but is not itself an AI service.
 Test the observe loop without waiting for cron:
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero" \
   -H "Content-Type: application/json"
 ```
@@ -350,7 +350,7 @@ curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
 **Intelligence Worker:**
 
 ```bash
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.ai/health
 ```
 
 Expected: `"openrouter": "configured"`
@@ -358,7 +358,7 @@ Expected: `"openrouter": "configured"`
 **Twin Orchestrator:**
 
 ```bash
-curl https://twin.dev.integratewise.ai/health
+curl https://twin.dev.spineworkspace.ai/health
 ```
 
 Expected: `"intelligence": "bound"`

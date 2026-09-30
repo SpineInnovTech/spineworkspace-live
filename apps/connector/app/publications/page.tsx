@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, LifecycleBadge, Panel } from "@integratewise/design-system";
+import { Badge, Button, LifecycleBadge, Panel } from "@spineworkspace/design-system";
 import { ConnectorSubpage } from "../../components/subpage";
 import { PUBLICATIONS, type Publication } from "../../lib/fixtures";
 

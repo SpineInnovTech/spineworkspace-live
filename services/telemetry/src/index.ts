@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Telemetry Service
+ * SpineWorkspace Telemetry Service
  * Receives Cloudflare Worker tail logs and exposes a viewer endpoint.
  */
 
@@ -74,6 +74,6 @@ export default {
       });
     }
 
-    return new Response("IntegrateWise Telemetry API", { status: 200 });
+    return new Response("SpineWorkspace Telemetry API", { status: 200 });
   },
 };

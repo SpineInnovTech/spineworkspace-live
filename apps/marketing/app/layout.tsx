@@ -6,8 +6,8 @@ import "./spine-theme.css";
 export const metadata: Metadata = {
   title: "SpineWorkspace — The self-organizing workspace",
   description:
-    "SpineWorkspace is the center product of IntegrateWise: a self-organizing workspace where every role finds context, capability, and its next action.",
-  generator: "IntegrateWise",
+    "SpineWorkspace is the center product of SpineWorkspace: a self-organizing workspace where every role finds context, capability, and its next action.",
+  generator: "SpineWorkspace",
   icons: {
     icon: [
       {

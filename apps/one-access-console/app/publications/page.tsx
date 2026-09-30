@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, LifecycleBadge, Panel } from "@integratewise/one-access-ui";
+import { Badge, Button, LifecycleBadge, Panel } from "@spineworkspace/one-access-ui";
 import { ConnectorSubpage } from "../../components/subpage";
 import { PUBLICATIONS, type Publication } from "../../lib/fixtures";
 

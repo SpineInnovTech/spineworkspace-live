@@ -1,6 +1,6 @@
 /** Canonical public language for the marketing application. */
 export const MARKETING_POSITIONING = {
-  companyName: "IntegrateWise",
+  companyName: "SpineWorkspace",
   productName: "SpineWorkspace",
   category: "The Self-Organizing Workspace",
   platformCategory: "Operational Continuity Platform",

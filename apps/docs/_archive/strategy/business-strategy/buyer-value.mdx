@@ -9,13 +9,13 @@
 Your people already know how to do the job.
 The cost of the job is everything around it.
 
-Buyers usually buy workflow tools, AI tools, or integration tools. They rarely buy the _removal of the daily coordination work_ that happens before, between, and around all of the above. IntegrateWise is the difference between helping with the task and helping with the entire working day.
+Buyers usually buy workflow tools, AI tools, or integration tools. They rarely buy the _removal of the daily coordination work_ that happens before, between, and around all of the above. SpineWorkspace is the difference between helping with the task and helping with the entire working day.
 
 ---
 
 ## The Pain
 
-### Before IntegrateWise
+### Before SpineWorkspace
 
 On a typical Tuesday morning, a strong operator may spend an hour or more:
 
@@ -44,7 +44,7 @@ That cost multiplies across every role, every customer, every sale, every projec
 
 ---
 
-## The IntegrateWise Value
+## The SpineWorkspace Value
 
 ### 1. Your work is already together.
 
@@ -64,7 +64,7 @@ Consequential changes still go through approval. The Twin prepares. The user rev
 
 ### 5. Continuity compounds.
 
-Every decision, commitment, outcome, and approved action becomes part of tomorrow's context. IntegrateWise improves the longer the team lives inside it.
+Every decision, commitment, outcome, and approved action becomes part of tomorrow's context. SpineWorkspace improves the longer the team lives inside it.
 
 ---
 
@@ -115,7 +115,7 @@ These are the promises the mark, product, and deployment teams validate against:
 ## Objection Handling
 
 **"We already have integrations."**
-Most integrations connect data. IntegrateWise connects _work_. It is the difference between synchronized records and a synchronized way of working.
+Most integrations connect data. SpineWorkspace connects _work_. It is the difference between synchronized records and a synchronized way of working.
 
 **"What if the AI does something wrong?"**
 Nothing is sent or updated without approval. The Twin prepares. You approve. Execution is governed. Confidence never grants authority.

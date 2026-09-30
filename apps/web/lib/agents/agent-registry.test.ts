@@ -3,14 +3,14 @@ import {
   CORE_SYSTEM_AGENTS,
   DOMAIN_SPECIALIZED_AGENTS,
   SPECIALIZED_SUBAGENTS,
-  ALL_INTEGRATEWISE_AGENTS,
+  ALL_SPINEWORKSPACE_AGENTS,
   getAgentById,
   getAgentsForDomain,
   evaluateAgentActivationState,
   executeAgentTaskMock,
 } from "./agent-registry";
 
-describe("IntegrateWise Agent Registry & Activation", () => {
+describe("SpineWorkspace Agent Registry & Activation", () => {
   it("registers all canonical core system agents", () => {
     expect(CORE_SYSTEM_AGENTS.length).toBe(7);
     const agentIds = CORE_SYSTEM_AGENTS.map((a) => a.id);

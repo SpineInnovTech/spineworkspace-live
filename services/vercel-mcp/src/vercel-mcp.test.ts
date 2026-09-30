@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-describe("@integratewise/vercel-mcp", () => {
+describe("@spineworkspace/vercel-mcp", () => {
   it("has vercel client module", async () => {
     const mod = await import("./vercel-client");
     expect(mod).toBeDefined();

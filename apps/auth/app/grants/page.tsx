@@ -1,4 +1,4 @@
-import { GrantBadge } from "@integratewise/one-access-ui";
+import { GrantBadge } from "@spineworkspace/one-access-ui";
 import { SubPage, DataTable } from "../../components/subpage";
 import { AUTH_GRANTS } from "../../lib/fixtures";
 

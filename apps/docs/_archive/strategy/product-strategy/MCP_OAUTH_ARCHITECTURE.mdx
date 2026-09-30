@@ -8,9 +8,9 @@
 
 ## Overview
 
-- MCP connector (`mcp.integratewise.ai`) owns the OAuth 2.0 authorization server
-- MCP protocol endpoint is the root: `POST https://mcp.integratewise.ai/` — `/mcp` is kept for backward compatibility only
-- Gateway (`auth.integratewise.ai`) proxies OAuth traffic to MCP connector via service binding
+- MCP connector (`mcp.spineworkspace.ai`) owns the OAuth 2.0 authorization server
+- MCP protocol endpoint is the root: `POST https://mcp.spineworkspace.ai/` — `/mcp` is kept for backward compatibility only
+- Gateway (`auth.spineworkspace.ai`) proxies OAuth traffic to MCP connector via service binding
 - Both subdomains serve the same OAuth flow — MCP holds the crypto keys
 - RS256 JWT tokens signed with shared key pair (`gateway/src/lib/jwt.ts`)
 
@@ -30,8 +30,8 @@
 
 | Subdomain               | Auth Type                    | Audience                                         |
 | ----------------------- | ---------------------------- | ------------------------------------------------ |
-| `auth.integratewise.ai` | Gateway proxies to MCP OAuth | AI agents via browser consent                    |
-| `mcp.integratewise.ai`  | Native OAuth 2.0 endpoints   | AI agents direct (Claude, ChatGPT, Cursor, Kiro) |
+| `auth.spineworkspace.ai` | Gateway proxies to MCP OAuth | AI agents via browser consent                    |
+| `mcp.spineworkspace.ai`  | Native OAuth 2.0 endpoints   | AI agents direct (Claude, ChatGPT, Cursor, Kiro) |
 
 ---
 
@@ -81,7 +81,7 @@ Tool-level enforcement in `oauth-scopes.ts` — `tools/list` response is filtere
 
 ## Client Registry (D1)
 
-- Table: `oauth_clients` in `integratewise-spine-cache`
+- Table: `oauth_clients` in `spineworkspace-spine-cache`
 - Fields: `client_id`, `client_secret_hash` (SHA-256), `redirect_uris`, `allowed_scopes`, `grant_types`
 - Validation: redirect_uri allowlist, scope intersection, grant_type restriction
 - Registration: via `scripts/register-oauth-client.ts` or direct D1 SQL
@@ -90,7 +90,7 @@ Tool-level enforcement in `oauth-scopes.ts` — `tools/list` response is filtere
 
 ## Refresh Token Storage (D1)
 
-- Table: `oauth_refresh_tokens` in `integratewise-spine-cache`
+- Table: `oauth_refresh_tokens` in `spineworkspace-spine-cache`
 - Tokens stored as SHA-256 hashes (plaintext never persisted)
 - Rotation: old token revoked when new one is issued
 - Revocation audit: `oauth_revocations` table
@@ -102,7 +102,7 @@ Tool-level enforcement in `oauth-scopes.ts` — `tools/list` response is filtere
 - Gateway validates MCP tokens at the edge (signature + expiry check via `verifyJWT`)
 - Enriches requests with `x-tenant-id`, `x-user-id`, `x-user-role`, `x-oauth-scope` headers
 - Forwards to MCP connector via `CONNECTOR` service binding
-- If Gateway is down, MCP connector still serves OAuth directly on `mcp.integratewise.ai`
+- If Gateway is down, MCP connector still serves OAuth directly on `mcp.spineworkspace.ai`
 
 ---
 
@@ -112,7 +112,7 @@ Priority order:
 
 1. Service binding (`cf-worker` header) → Admin role
 2. Cloudflare Access JWT (`CF-Access-JWT-Assertion`) → Member role
-3. IntegrateWise OAuth JWT (`iss` contains "integratewise.") → role from token + scope
+3. SpineWorkspace OAuth JWT (`iss` contains "spineworkspace.") → role from token + scope
 4. Triage Bot API key → TriageBot + Admin roles
 5. MCP Connector API key → Admin role
 6. Supabase JWT → tenant from claims
@@ -124,7 +124,7 @@ Priority order:
 Deploy D1 schema:
 
 ```bash
-wrangler d1 execute integratewise-spine-cache --file services/mcp-connector/migrations/0001_oauth_tables.sql
+wrangler d1 execute spineworkspace-spine-cache --file services/mcp-connector/migrations/0001_oauth_tables.sql
 ```
 
 ---
@@ -134,14 +134,14 @@ wrangler d1 execute integratewise-spine-cache --file services/mcp-connector/migr
 ```json
 {
   "mcpServers": {
-    "integratewise": {
-      "url": "https://mcp.integratewise.ai",
+    "spineworkspace": {
+      "url": "https://mcp.spineworkspace.ai",
       "auth": {
         "type": "oauth2",
         "client_id": "claude-desktop-iw",
         "client_secret": "your-secret",
-        "authorize_url": "https://mcp.integratewise.ai/oauth/authorize",
-        "token_url": "https://mcp.integratewise.ai/oauth/token",
+        "authorize_url": "https://mcp.spineworkspace.ai/oauth/authorize",
+        "token_url": "https://mcp.spineworkspace.ai/oauth/token",
         "scope": "mcp:tools mcp:resources memory:read"
       }
     }
@@ -161,4 +161,4 @@ wrangler d1 execute integratewise-spine-cache --file services/mcp-connector/migr
 - `services/mcp-connector/src/lib/oauth-constants.ts` — scopes, path detection, WWW-Authenticate
 - `services/mcp-connector/migrations/0001_oauth_tables.sql` — D1 schema
 - `services/gateway/src/lib/jwt.ts` — RS256 sign/verify (shared key pair)
-- `services/gateway/src/index.ts` — OAuth proxy for auth.integratewise.ai
+- `services/gateway/src/index.ts` — OAuth proxy for auth.spineworkspace.ai

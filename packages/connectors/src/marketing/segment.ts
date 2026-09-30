@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Segment Connector — Segment HTTP Tracking API v2 + Config API

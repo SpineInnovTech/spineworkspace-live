@@ -5,8 +5,8 @@
  */
 
 export type HostClientId =
-  | "integratewise-web"
-  | "integratewise-platform"
+  | "spineworkspace-web"
+  | "spineworkspace-platform"
   | "chatgpt"
   | "claude"
   | "mcp-client"

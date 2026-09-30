@@ -25,11 +25,11 @@ Clear separation of concerns:
 | Refresh tokens           | Descope           | Token refresh, rotation, expiry       |
 | Credential refresh       | Descope           | Auto-refresh expired credentials      |
 | Authorization references | Descope           | `descope:github:auth_123` generation  |
-| **Connection metadata**  | **IntegrateWise** | Status, labels, policies, last used   |
-| **Continuity**           | **IntegrateWise** | Memory, audit trail, context          |
+| **Connection metadata**  | **SpineWorkspace** | Status, labels, policies, last used   |
+| **Continuity**           | **SpineWorkspace** | Memory, audit trail, context          |
 | **Capability routing**   | **MCP Pool**      | Route selection, provider dispatch    |
-| **Governance**           | **IntegrateWise** | Authority checks, approval workflows  |
-| **Memory / Spine**       | **IntegrateWise** | Persistent state, knowledge base      |
+| **Governance**           | **SpineWorkspace** | Authority checks, approval workflows  |
+| **Memory / Spine**       | **SpineWorkspace** | Persistent state, knowledge base      |
 
 ---
 
@@ -345,7 +345,7 @@ export interface Connection {
 
 ✅ **Zero vendor lock-in**: Descope is an implementation detail, not architecture  
 ✅ **Provider-neutral**: Replace Descope without changing business logic  
-✅ **Clear ownership**: Identity = Descope, Operations = IntegrateWise  
+✅ **Clear ownership**: Identity = Descope, Operations = SpineWorkspace  
 ✅ **Secure**: No credentials in IW state, temporary in-memory credentials only  
 ✅ **Auditable**: All operations recorded in Spine + Descope audit trail  
 ✅ **Scalable**: Add providers by implementing ProviderAdapter interface  
@@ -359,7 +359,7 @@ export interface Connection {
 | Aspect               | V1.0                    | V1.1                                 |
 | -------------------- | ----------------------- | ------------------------------------ |
 | Descope role         | Single source of truth  | Identity + credential provider       |
-| IntegrateWise role   | State storage only      | Operations + governance + continuity |
+| SpineWorkspace role   | State storage only      | Operations + governance + continuity |
 | Provider abstraction | None (Descope-specific) | Provider Management MCP              |
 | Extensibility        | Add more Descope apps   | Add ProviderAdapter implementations  |
 | Vendor lock-in       | High (tightly coupled)  | Low (pluggable adapters)             |

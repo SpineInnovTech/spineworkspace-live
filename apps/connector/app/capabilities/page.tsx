@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Badge, Button, Panel } from "@integratewise/design-system";
+import { Badge, Button, Panel } from "@spineworkspace/design-system";
 import { ConnectorSubpage } from "../../components/subpage";
 import { CAPABILITIES } from "../../lib/fixtures";
 import { Search } from "lucide-react";

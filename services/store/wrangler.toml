@@ -1,4 +1,9 @@
-name = "integratewise-store"
+name = "spineworkspace-store"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
@@ -8,10 +13,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-main = "src/index.ts"
-compatibility_date = "2024-12-01"
-compatibility_flags = ["nodejs_compat"]
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 [[secrets_store_secrets]]
@@ -24,17 +25,18 @@ binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# R2 for file operations
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# R2 for file operations — DISABLED: R2 not enabled on this account
+# (dashboard toggle required; dashboard-owned feature gate)
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-prod"
 
 [env.staging]
-name = "integratewise-store-staging"
+name = "spineworkspace-store-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
-name = "integratewise-store"
+name = "spineworkspace-store"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

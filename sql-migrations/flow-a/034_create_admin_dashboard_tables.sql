@@ -1,4 +1,4 @@
--- IntegrateWise OS: Admin Dashboard Tables
+-- SpineWorkspace OS: Admin Dashboard Tables
 -- Creates tables for platform administration, tenant management, and release control
 
 -- ============================================================================

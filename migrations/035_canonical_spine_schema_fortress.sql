@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Canonical Spine Schema — Neon Fortress
+-- SpineWorkspace Canonical Spine Schema — Neon Fortress
 -- ============================================================================
 -- Generated: 2026-07-27
 -- Source: 04_FRONTEND_BACKEND_MEMORY_SCHEMA_MAP-2.md
@@ -1550,18 +1550,18 @@ CREATE INDEX IF NOT EXISTS idx_continuity_schedules_next ON continuity_schedules
 -- ============================================================================
 
 INSERT INTO spine_schema_modules (schema_module_id, key, category, base_required, expansion_mode, owner_package, status) VALUES
-  ('sm-identity', 'identity', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-entities', 'entities', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-relationships', 'relationships', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-work', 'work', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-governance', 'governance', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-memory', 'memory', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-events', 'events', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-integration', 'integration', 'base', true, 'closed', '@integratewise/spine-schema', 'active'),
-  ('sm-projection', 'projection', 'base', true, 'additive', '@integratewise/spine-schema', 'active'),
-  ('sm-marketplace', 'marketplace', 'base', true, 'additive', '@integratewise/spine-schema', 'active'),
-  ('sm-continuity', 'continuity', 'base', true, 'additive', '@integratewise/spine-schema', 'active'),
-  ('sm-knowledge', 'knowledge', 'base', true, 'additive', '@integratewise/spine-schema', 'active')
+  ('sm-identity', 'identity', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-entities', 'entities', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-relationships', 'relationships', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-work', 'work', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-governance', 'governance', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-memory', 'memory', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-events', 'events', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-integration', 'integration', 'base', true, 'closed', '@spineworkspace/spine-schema', 'active'),
+  ('sm-projection', 'projection', 'base', true, 'additive', '@spineworkspace/spine-schema', 'active'),
+  ('sm-marketplace', 'marketplace', 'base', true, 'additive', '@spineworkspace/spine-schema', 'active'),
+  ('sm-continuity', 'continuity', 'base', true, 'additive', '@spineworkspace/spine-schema', 'active'),
+  ('sm-knowledge', 'knowledge', 'base', true, 'additive', '@spineworkspace/spine-schema', 'active')
 ON CONFLICT (key) DO NOTHING;
 
 -- Seed base lifecycle definitions

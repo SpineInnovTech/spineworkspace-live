@@ -1,4 +1,4 @@
-@import "@integratewise/design-system/styles.css";
+@import "@spineworkspace/design-system/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 

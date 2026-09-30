@@ -60,4 +60,4 @@ export default function AgentControlPage() {
   );
 }
 
-export const metadata = { title: "Agent Control | IntegrateWise Admin" };
+export const metadata = { title: "Agent Control | SpineWorkspace Admin" };

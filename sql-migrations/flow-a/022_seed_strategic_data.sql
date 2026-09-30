@@ -31,7 +31,7 @@ INSERT INTO tools_registry (name, description, category, tool_type, vendor, url,
 ('Mailchimp', 'Email marketing campaigns', 'marketing', 'saas', 'Mailchimp', 'https://mailchimp.com', 'mail', 'active', 'not_connected', false, 20, 'USD', ARRAY['Marketing'], ARRAY['Email campaigns', 'Automation', 'Analytics']),
 ('Notion', 'Knowledge base and documentation', 'productivity', 'saas', 'Notion', 'https://notion.so', 'file-text', 'active', 'connected', true, 10, 'USD', ARRAY['All'], ARRAY['Documentation', 'Wikis', 'Databases']),
 ('Vercel', 'Hosting and deployment', 'development', 'saas', 'Vercel', 'https://vercel.com', 'triangle', 'active', 'connected', true, 20, 'USD', ARRAY['Development'], ARRAY['Hosting', 'CI/CD', 'Analytics']),
-('IntegrateWise OS', 'Internal operating system', 'productivity', 'internal', 'IntegrateWise', 'https://os.integratewise.co', 'layout', 'active', 'connected', true, 0, 'INR', ARRAY['All'], ARRAY['Dashboard', 'CRM', 'Analytics', 'AI Assistant']);
+('SpineWorkspace OS', 'Internal operating system', 'productivity', 'internal', 'SpineWorkspace', 'https://os.spineworkspace.co', 'layout', 'active', 'connected', true, 0, 'INR', ARRAY['All'], ARRAY['Dashboard', 'CRM', 'Analytics', 'AI Assistant']);
 
 -- Seed Business Goals for Q1 2025
 INSERT INTO business_goals (title, description, goal_type, period_type, period_start, period_end, target_value, current_value, target_unit, currency, status, progress, owner, priority) VALUES

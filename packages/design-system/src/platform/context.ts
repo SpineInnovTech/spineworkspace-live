@@ -2,14 +2,14 @@
  * One Access Network — typed access-context models.
  * Frontend-only view models shared by auth, activation, and connector surfaces.
  * No secrets, tokens, or server concerns.
- * Moved from @integratewise/one-access-ui (deprecated) into the design system's
+ * Moved from @spineworkspace/one-access-ui (deprecated) into the design system's
  * platform layer. If these grow into domain contracts, they should move to a
  * dedicated one-access domain package.
  */
 
 export type HostClientId =
-  | "integratewise-web"
-  | "integratewise-platform"
+  | "spineworkspace-web"
+  | "spineworkspace-platform"
   | "chatgpt"
   | "claude"
   | "mcp-client"

@@ -80,7 +80,7 @@ You can connect tools later from the workspace settings
 
 ```bash
 # Temporarily disable BFF Worker
-wrangler deployments delete integratewise-bff --env production
+wrangler deployments delete spineworkspace-bff --env production
 
 # Start onboarding flow
 # Navigate to Connectors step
@@ -107,7 +107,7 @@ cd services/workflow && wrangler deploy --env production
 ### Run Diagnostic Script
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live/scripts
+cd /Users/nirmal/Github/spineworkspace-live/scripts
 chmod +x diagnose-onboarding-connectors.sh
 ./diagnose-onboarding-connectors.sh
 ```
@@ -129,7 +129,7 @@ chmod +x diagnose-onboarding-connectors.sh
 The error occurs when `/api/v1/workspace/connectors` fails. Possible causes:
 
 1. **BFF Worker Not Deployed**
-   - Worker `integratewise-bff` not running
+   - Worker `spineworkspace-bff` not running
    - Fix: `cd services/workflow && wrangler deploy --env production`
 
 2. **Service Binding Missing**

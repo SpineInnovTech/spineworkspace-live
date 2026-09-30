@@ -18,7 +18,7 @@ How to tell governance — not as a compliance checkbox but as the reason the wh
 
 Every AI vendor says "trust us." The market answered: 82% see AI data collection as a threat; 76% of enterprises require human oversight; ~80% of adopters quietly demoted their AI. Trust-by-assertion failed.
 
-IntegrateWise doesn't ask for trust. It removes the need for it. Governance here is not a settings page — it is the physics of the system:
+SpineWorkspace doesn't ask for trust. It removes the need for it. Governance here is not a settings page — it is the physics of the system:
 
 - **Memory is gated.** AI proposes knowledge; a human approves; only then does it enter the Spine (TruthLayer). Your organization's memory contains nothing a person didn't verify.
 - **Action is gated.** The proposal lifecycle — draft → review → approved → executing → completed — is the only path to execution. A proposal is not an approval; an AI message is never an approval.

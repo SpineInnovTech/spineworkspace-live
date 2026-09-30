@@ -1,6 +1,6 @@
 # Connectors
 
-Connectors are the transport surface between IntegrateWise and external systems. This page covers the models, boundaries, and operational expectations that matter for integration work.
+Connectors are the transport surface between SpineWorkspace and external systems. This page covers the models, boundaries, and operational expectations that matter for integration work.
 
 For canonical detail, see `docs/platform-specs/08-connector-framework.md` and `docs/platform-specs/24-integration-manager.md`.
 

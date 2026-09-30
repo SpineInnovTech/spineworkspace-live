@@ -53,7 +53,7 @@ Push → PR → OpenClaw Triage (multi-model review) → Tests → Build → Mer
 
 ```bash
 # Deploy single service
-pnpm --filter @integratewise/gateway exec wrangler deploy
+pnpm --filter @spineworkspace/gateway exec wrangler deploy
 
 # Deploy all
 pnpm deploy
@@ -81,8 +81,8 @@ wrangler secret put OPENROUTER_API_KEY
 
 ```bash
 # List deployments
-wrangler deployments list --name integratewise-gateway
+wrangler deployments list --name spineworkspace-gateway
 
 # Rollback to previous
-wrangler rollback --name integratewise-gateway
+wrangler rollback --name spineworkspace-gateway
 ```

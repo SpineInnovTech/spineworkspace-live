@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Platform — Dynamic Memory Layer
+-- SpineWorkspace Platform — Dynamic Memory Layer
 -- Table: memory_intake
 -- Layer: L2 (Intake)
 -- Target: Cloudflare D1 (SQLite-compatible)

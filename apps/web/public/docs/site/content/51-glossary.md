@@ -1,6 +1,6 @@
 # Glossary
 
-Use these definitions when writing integrations, reviewing proposals, or debugging IntegrateWise behavior.
+Use these definitions when writing integrations, reviewing proposals, or debugging SpineWorkspace behavior.
 
 - Adaptive Spine: The canonical context and continuity network that owns operational truth.
 - Active Context Bundle: The product-language name for the ContinuityBundle delivered to runtime.
@@ -16,7 +16,7 @@ Use these definitions when writing integrations, reviewing proposals, or debuggi
 - Continuity Bridge: The separate contract that delivers the Active Context Bundle to runtime.
 - Contract: A strict typed interface declaring required capability, inputs, and expected output format.
 - Creamy Load: Deep initial hydration for historical continuity formation.
-- Customer Zero: IntegrateWise internal operations using the full stack.
+- Customer Zero: SpineWorkspace internal operations using the full stack.
 - Delta Load: Time-window polling ingestion that absorbs ongoing changes.
 - ExecutionPlan: The immutable, approved, versioned plan describing exact steps, authority, evidence, impact, and rollback for a consequential action.
 - Hermes: Execution coordinator only; receives authorized ExecutionPlans and dispatches runtime adapters.

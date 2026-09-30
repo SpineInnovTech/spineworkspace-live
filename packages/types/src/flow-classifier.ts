@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Flow Classifier
+ * SpineWorkspace - Flow Classifier
  *
  * Determines WHICH flow (A, B, or C) a connector should follow
  * based on connector type, data characteristics, and tenant schema.

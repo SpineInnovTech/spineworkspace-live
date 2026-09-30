@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { handleHostReport, routeIntegrationRequest } from "./integrations";
-import { validateHostEstateReport } from "@integratewise/types";
+import { validateHostEstateReport } from "@spineworkspace/types";
 
 // ── In-memory D1 stub ────────────────────────────────────────────────────────
 // Tracks host_estate_reports rows with real ON CONFLICT DO NOTHING semantics

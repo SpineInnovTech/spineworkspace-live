@@ -15,7 +15,7 @@
  */
 
 import { neon } from "@neondatabase/serverless";
-import { AIProvider } from "@integratewise/lib";
+import { AIProvider } from "@spineworkspace/lib";
 
 interface TriageBotEnv {
   DB: D1Database;

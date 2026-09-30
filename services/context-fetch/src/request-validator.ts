@@ -3,7 +3,7 @@ import type {
   ProjectionContext,
   ReturnState,
   SelectionContext,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 
 export interface TrustedContextIdentity {
   tenantId: string;

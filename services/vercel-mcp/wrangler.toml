@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-vercel-mcp"
+name = "spineworkspace-vercel-mcp"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 

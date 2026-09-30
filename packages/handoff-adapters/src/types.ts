@@ -5,7 +5,7 @@
  * implement this interface.
  */
 
-import type { HandoffPackage } from "@integratewise/types/handoff";
+import type { HandoffPackage } from "@spineworkspace/types/handoff";
 
 export interface DispatchTarget {
   mode: "download" | "endpoint";

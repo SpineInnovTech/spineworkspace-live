@@ -2,8 +2,8 @@
  * Utility functions for tenant resolution
  */
 
-import type { TenantId } from "@integratewise/types";
-import { TenantIdUtils } from "@integratewise/types";
+import type { TenantId } from "@spineworkspace/types";
+import { TenantIdUtils } from "@spineworkspace/types";
 
 /**
  * Sanitize error message to prevent information leakage

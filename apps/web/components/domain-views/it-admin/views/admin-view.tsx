@@ -35,7 +35,7 @@ const mockUsers = [
   {
     id: "1",
     name: "Nirmal",
-    email: "nirmal@integratewise.com",
+    email: "nirmal@spineworkspace.com",
     role: "Owner",
     status: "active",
     lastActive: "2 min ago",
@@ -44,7 +44,7 @@ const mockUsers = [
   {
     id: "2",
     name: "Sarah Kim",
-    email: "sarah@integratewise.com",
+    email: "sarah@spineworkspace.com",
     role: "Admin",
     status: "active",
     lastActive: "1 hour ago",
@@ -53,7 +53,7 @@ const mockUsers = [
   {
     id: "3",
     name: "Mike Lee",
-    email: "mike@integratewise.com",
+    email: "mike@spineworkspace.com",
     role: "Manager",
     status: "active",
     lastActive: "3 hours ago",
@@ -62,7 +62,7 @@ const mockUsers = [
   {
     id: "4",
     name: "Tom Chen",
-    email: "tom@integratewise.com",
+    email: "tom@spineworkspace.com",
     role: "Member",
     status: "active",
     lastActive: "5 hours ago",
@@ -71,7 +71,7 @@ const mockUsers = [
   {
     id: "5",
     name: "Ana Ruiz",
-    email: "ana@integratewise.com",
+    email: "ana@spineworkspace.com",
     role: "Viewer",
     status: "inactive",
     lastActive: "2 days ago",

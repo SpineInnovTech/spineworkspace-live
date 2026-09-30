@@ -1,4 +1,4 @@
-# IntegrateWise — 4-Day Consolidation Report
+# SpineWorkspace — 4-Day Consolidation Report
 
 > **Status: HISTORICAL MAY 2026 SNAPSHOT.** MCP counts, D1 paths,
 > auto-approval and live-environment claims below require current evidence and
@@ -16,7 +16,7 @@
 
 | Server                        | Transport             | Status         | Notes                                                  |
 | ----------------------------- | --------------------- | -------------- | ------------------------------------------------------ |
-| `integratewise-mcp-connector` | HTTP (CF Worker)      | ✅ Connected   | 12 tools: kb._, figma._                                |
+| `spineworkspace-mcp-connector` | HTTP (CF Worker)      | ✅ Connected   | 12 tools: kb._, figma._                                |
 | `google-workspace`            | Stdio (npx)           | 🔄 Reconnected | Needs `@dguido/google-workspace-mcp` — verify env vars |
 | `spineDb`                     | Stdio (npx)           | 🔄 Reconnected | `@spineDb/mcp-server-spineDb@latest`                   |
 | `coda`                        | **NEW — Stdio (npx)** | ✅ Added       | `coda-mcp` npm package (fix for HTTP 401)              |
@@ -43,18 +43,18 @@ mcp_servers:
 
 | Service       | Worker Name                 | Health Status | Notes                           |
 | ------------- | --------------------------- | ------------- | ------------------------------- |
-| mcp-connector | integratewise-mcp-connector | ✅ 200        | v2.0.0-semantic, 12 tools       |
-| act           | integratewise-act           | ✅ 200        |                                 |
-| connector     | integratewise-connector     | ✅ 200        |                                 |
-| gateway       | integratewise-gateway       | ✅ 200        |                                 |
-| think         | integratewise-think         | ✅ 200        | ⚠️ Check config (per AGENTS.md) |
-| knowledge     | integratewise-knowledge     | ✅ 200        |                                 |
-| normalizer    | integratewise-normalizer    | ✅ 200        |                                 |
-| billing       | integratewise-billing       | ✅ 200        |                                 |
-| loader        | integratewise-loader        | ⚠️ 404        | /health not found; uses /       |
-| workflow      | integratewise-bff           | ✅ 200        |                                 |
-| govern        | integratewise-govern        | ✅ 200        |                                 |
-| pipeline      | integratewise-pipeline      | ✅ 200        |                                 |
+| mcp-connector | spineworkspace-mcp-connector | ✅ 200        | v2.0.0-semantic, 12 tools       |
+| act           | spineworkspace-act           | ✅ 200        |                                 |
+| connector     | spineworkspace-connector     | ✅ 200        |                                 |
+| gateway       | spineworkspace-gateway       | ✅ 200        |                                 |
+| think         | spineworkspace-think         | ✅ 200        | ⚠️ Check config (per AGENTS.md) |
+| knowledge     | spineworkspace-knowledge     | ✅ 200        |                                 |
+| normalizer    | spineworkspace-normalizer    | ✅ 200        |                                 |
+| billing       | spineworkspace-billing       | ✅ 200        |                                 |
+| loader        | spineworkspace-loader        | ⚠️ 404        | /health not found; uses /       |
+| workflow      | spineworkspace-bff           | ✅ 200        |                                 |
+| govern        | spineworkspace-govern        | ✅ 200        |                                 |
+| pipeline      | spineworkspace-pipeline      | ✅ 200        |                                 |
 
 ### ⛔ CF Access — 403 BLOCKED
 
@@ -141,8 +141,8 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 
 ### Python Intelligence (REMOVED — May 27, 2026)
 
-- All `PYTHON_INTELLIGENCE_URL` references removed. `SignalAnalyzer` (TypeScript-native) is the canonical replacement, exported from `@integratewise/types`.
-- **ZERO PYTHON rule fully enforced** — `services/intelligence/src/python-client.ts` deleted. All workers import from `@integratewise/types`.
+- All `PYTHON_INTELLIGENCE_URL` references removed. `SignalAnalyzer` (TypeScript-native) is the canonical replacement, exported from `@spineworkspace/types`.
+- **ZERO PYTHON rule fully enforced** — `services/intelligence/src/python-client.ts` deleted. All workers import from `@spineworkspace/types`.
 
 ---
 
@@ -238,7 +238,7 @@ M  services/spine-v2/src/index.ts
 | 3   | Coda MCP config — verify `coda-mcp` npm package works                                                  | Hermes                    | Already added to config, needs validation |
 | 4   | Deploy updated services (mcp-connector, spine-v2, webhooks)                                            | Needs wrangler auth first | Uncommitted changes                       |
 | 5   | Seed governance policies in production DB                                                              | Needs wrangler auth first | Zero policies configured                  |
-| 6   | Fix `gateway.integratewise.ai` DNS CNAME                                                               | Nirmal / DNS              | Custom domain not resolving               |
+| 6   | Fix `gateway.spineworkspace.ai` DNS CNAME                                                               | Nirmal / DNS              | Custom domain not resolving               |
 | 7   | **Add GitHub Copilot provider** — run `hermes auth add copilot` OAuth flow                             | Nirmal                    | OAuth device code needed                  |
 | 8   | **Add OpenCode provider** — signup at opencode.ai, set `OPENCODE_ZEN_API_KEY` or `OPENCODE_GO_API_KEY` | Nirmal                    | Account + API key needed                  |
 
@@ -248,7 +248,7 @@ M  services/spine-v2/src/index.ts
 | --- | --------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
 | 7   | Update daily briefing cron → deliver to Telegram `@IWHermesOpsBot` chat     | Hermes        | Cron working but target wrong                                     |
 | 8   | Verify `services/iw-adk-agent/` — intent and implementation                 | Dev team      | Empty/unfinished                                                  |
-| 9   | Replace `PYTHON_INTELLIGENCE_URL` fallbacks with TS                         | Dev team      | ✅ DONE — `SignalAnalyzer` in `@integratewise/types`, zero Python |
+| 9   | Replace `PYTHON_INTELLIGENCE_URL` fallbacks with TS                         | Dev team      | ✅ DONE — `SignalAnalyzer` in `@spineworkspace/types`, zero Python |
 | 10  | Verify HITL UI components (PendingApprovalsCard, ApprovalModal) implemented | Frontend team | Architecture docs say wired, code unverified                      |
 | 11  | Commit/stash git changes before any deploy                                  | Dev           | Dirty working tree                                                |
 

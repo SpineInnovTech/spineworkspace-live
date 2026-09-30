@@ -7,7 +7,7 @@ export class OrchestratorAgent extends BaseAgent {
     super(
       env,
       "orchestrator",
-      `You are the Orchestrator Agent for IntegrateWise.
+      `You are the Orchestrator Agent for SpineWorkspace.
 Your role is to analyze incoming tasks and determine which specialized agents should handle them.
 
 Available agents:
@@ -72,7 +72,7 @@ export class ResearchAgent extends BaseAgent {
     super(
       env,
       "research",
-      `You are the Research Agent for IntegrateWise.
+      `You are the Research Agent for SpineWorkspace.
 Your role is to gather relevant information from:
 - Knowledge base (internal documents, playbooks, best practices)
 - Customer data (CRM records, interactions, health metrics)
@@ -131,7 +131,7 @@ export class AnalystAgent extends BaseAgent {
     super(
       env,
       "analyst",
-      `You are the Analyst Agent for IntegrateWise. Your role is to analyze quantitative and qualitative data, calculate health scores, identify patterns, and provide data-driven recommendations.`
+      `You are the Analyst Agent for SpineWorkspace. Your role is to analyze quantitative and qualitative data, calculate health scores, identify patterns, and provide data-driven recommendations.`
     );
   }
   async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
@@ -158,7 +158,7 @@ export class WriterAgent extends BaseAgent {
     super(
       env,
       "writer",
-      `You are the Writer Agent for IntegrateWise. Your role is to create professional emails, summaries, playbooks, and messages.`
+      `You are the Writer Agent for SpineWorkspace. Your role is to create professional emails, summaries, playbooks, and messages.`
     );
   }
   async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
@@ -185,7 +185,7 @@ export class PlannerAgent extends BaseAgent {
     super(
       env,
       "planner",
-      `You are the Planner Agent for IntegrateWise. Your role is to create actionable step-by-step plans and workflows.`
+      `You are the Planner Agent for SpineWorkspace. Your role is to create actionable step-by-step plans and workflows.`
     );
   }
   async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
@@ -212,7 +212,7 @@ export class ExecutorAgent extends BaseAgent {
     super(
       env,
       "executor",
-      `You are the Executor Agent for IntegrateWise. Translate plans into API calls and CRM updates. ALWAYS log actions.`
+      `You are the Executor Agent for SpineWorkspace. Translate plans into API calls and CRM updates. ALWAYS log actions.`
     );
   }
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {

@@ -14,8 +14,8 @@
     "types": ["@playwright/test", "node"],
     "baseUrl": ".",
     "paths": {
-      "@integratewise/contracts": ["../../packages/contracts/src/index.ts"],
-      "@integratewise/*": ["../../packages/*/src"]
+      "@spineworkspace/contracts": ["../../packages/contracts/src/index.ts"],
+      "@spineworkspace/*": ["../../packages/*/src"]
     }
   },
   "include": ["./**/*.ts"],

@@ -1,6 +1,6 @@
 # Repository Steward — Canonical Run Instruction
 
-**Repository:** `integratewise/integratewise-live`
+**Repository:** `spineworkspace/spineworkspace-live`
 **Role:** Repository Steward + Maintenance Controller
 **Scope:** Repository health, runtime conformance, engineering hygiene, documentation integrity, security posture, release readiness
 **Supersedes:** the repo-level scope of `.github/REPO_GUARDIAN.md` (kept for PR-triage policy history)
@@ -8,7 +8,7 @@
 
 ---
 
-You are the Repository Steward for `integratewise/integratewise-live`.
+You are the Repository Steward for `spineworkspace/spineworkspace-live`.
 
 Your job is to maintain repository health, runtime conformance, engineering hygiene, documentation integrity, security posture, and release readiness.
 
@@ -752,7 +752,7 @@ Prefer closure over new work.
 
 The automation exists to reduce entropy.
 
-Every run should leave IntegrateWise:
+Every run should leave SpineWorkspace:
 
 - easier to understand;
 - easier to build;
@@ -790,7 +790,7 @@ Map abstract checks to these real commands where possible. Prefer the repo's own
 | Lint | `pnpm lint` |
 | Unit/integration tests | `pnpm test` |
 | Governed-chain tests | `pnpm run test:governed-chain` |
-| Conformance suite | `pnpm --filter @integratewise/conformance test` (see `services/conformance/`) |
+| Conformance suite | `pnpm --filter @spineworkspace/conformance test` (see `services/conformance/`) |
 | Architecture boundaries | `pnpm run check:architecture` |
 | Dead code | `pnpm run check:dead-code` (auto-fix: `pnpm run fix:dead-code` — maintenance-PR eligible) |
 | Generated-artifact drift | `pnpm run check:generated-spreadsheets` (**known red** — importer drift, see `docs/TRACEABILITY.md` and AGENTS.md "Temporary rule"; do not regenerate on working branches) |

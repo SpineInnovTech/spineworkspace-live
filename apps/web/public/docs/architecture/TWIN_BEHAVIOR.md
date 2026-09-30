@@ -1,4 +1,4 @@
-# IntegrateWise — Twin Behavior Model
+# SpineWorkspace — Twin Behavior Model
 
 **Status**: FROZEN
 **Date**: July 17, 2026

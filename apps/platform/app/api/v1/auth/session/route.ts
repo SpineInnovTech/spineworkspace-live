@@ -15,7 +15,7 @@ const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as con
 /**
  * GET — who am I?
  *
- * The shared session read used by every IntegrateWise surface (platform,
+ * The shared session read used by every SpineWorkspace surface (platform,
  * network zone, auth zone, marketing). Reads the iw_session cookie that is
  * scoped to AUTH_COOKIE_DOMAIN — sign in once, authenticated everywhere.
  */

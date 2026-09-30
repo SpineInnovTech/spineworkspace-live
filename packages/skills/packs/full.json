@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/skill-pack-full",
+  "name": "@spineworkspace/skill-pack-full",
   "version": "1.0.0",
-  "description": "Complete IntegrateWise skill pack — all skills for all agent types",
+  "description": "Complete SpineWorkspace skill pack — all skills for all agent types",
   "skills": [
     "spine-schema",
     "ooda",

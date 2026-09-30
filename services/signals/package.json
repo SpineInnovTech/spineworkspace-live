@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/signals",
+  "name": "@spineworkspace/signals",
   "version": "1.0.0",
   "description": "Signal event bus with observe() + replay() pattern — standalone replayable service",
   "main": "src/index.ts",
@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/spine-schema": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/spine-schema": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "itty-router": "5.0.23"
   },
   "devDependencies": {

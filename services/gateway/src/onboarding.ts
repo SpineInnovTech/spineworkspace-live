@@ -213,7 +213,7 @@ export async function getRoleOptions(): Promise<RoleOption[]> {
       description: "System health and process monitoring",
       suggestedCategories: ["project", "communication", "productivity"],
       suggestedConnectors: ["slack", "jira", "google-workspace"],
-      defaultDomain: "integratewise-apac",
+      defaultDomain: "spineworkspace-apac",
       defaultView: "operations",
     },
     {
@@ -222,7 +222,7 @@ export async function getRoleOptions(): Promise<RoleOption[]> {
       description: "Complete visibility across organization",
       suggestedCategories: ["crm", "billing", "finance", "communication"],
       suggestedConnectors: ["salesforce", "stripe", "quickbooks", "slack"],
-      defaultDomain: "integratewise-apac",
+      defaultDomain: "spineworkspace-apac",
       defaultView: "executive",
     },
   ];

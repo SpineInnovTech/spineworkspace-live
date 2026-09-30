@@ -9,7 +9,7 @@
     "rootDir": "../..",
     "baseUrl": "../..",
     "paths": {
-      "@integratewise/*": ["packages/*/dist"]
+      "@spineworkspace/*": ["packages/*/dist"]
     },
     "types": ["@cloudflare/workers-types"]
   },

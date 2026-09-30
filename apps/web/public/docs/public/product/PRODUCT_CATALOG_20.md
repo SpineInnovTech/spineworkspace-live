@@ -1,6 +1,6 @@
-# IntegrateWise — Complete Product Catalog
+# SpineWorkspace — Complete Product Catalog
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > 3 product families. 20 products. 1 TruthLayer.
@@ -69,7 +69,7 @@ TruthLayer is not a product. It is the named capability that appears in every Fu
 
 **The positioning:**
 
-> "Every AI remembers. Only IntegrateWise remembers the truth."
+> "Every AI remembers. Only SpineWorkspace remembers the truth."
 
 **Competitive gap:** ChatGPT, Gemini, Copilot, Mem0 — all let AI write to memory automatically. None have triage scoring, approval gates, or open-read architecture. Guru has approval workflows but only for enterprise knowledge articles. Nobody has what TruthLayer does across personal + business + account contexts.
 
@@ -306,7 +306,7 @@ That trust delta is the entire pricing gap between Basic Twin and Full Twin.
 
 > "Gainsight gives you health scores. We give you verified truth."
 
-> "ChatGPT remembers what it guesses about you. IntegrateWise remembers only what you've confirmed."
+> "ChatGPT remembers what it guesses about you. SpineWorkspace remembers only what you've confirmed."
 
 > "Every AI on the market writes to memory automatically. We're the only platform where nothing becomes truth without your approval."
 

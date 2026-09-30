@@ -113,11 +113,11 @@ const SURFACES = [
 function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-border/50 bg-background/80 px-6 backdrop-blur-md md:px-10">
-      <Link href="/" className="flex items-center gap-2" aria-label="IntegrateWise">
+      <Link href="/" className="flex items-center gap-2" aria-label="SpineWorkspace">
         <div className="flex size-8 items-center justify-center rounded-lg bg-primary font-mono text-xs font-bold text-primary-foreground">
           IW
         </div>
-        <span className="text-base font-semibold tracking-tight">IntegrateWise</span>
+        <span className="text-base font-semibold tracking-tight">SpineWorkspace</span>
       </Link>
 
       <div className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
@@ -161,7 +161,7 @@ function HeroSection() {
       </h1>
 
       <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty md:text-lg">
-        IntegrateWise gives every person on your team a personal AI Twin, role-projected domain
+        SpineWorkspace gives every person on your team a personal AI Twin, role-projected domain
         views, and a unified workspace connected to every tool they use — so they can do real work,
         not just read dashboards.
       </p>
@@ -424,7 +424,7 @@ function Footer() {
           <div className="flex size-7 items-center justify-center rounded-lg bg-primary/15 font-mono text-xs font-bold text-primary">
             IW
           </div>
-          <span className="font-medium text-foreground">IntegrateWise</span>
+          <span className="font-medium text-foreground">SpineWorkspace</span>
           <span>— AI-native workspace platform</span>
         </div>
         <div className="flex items-center gap-6">

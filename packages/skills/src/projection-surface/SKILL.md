@@ -6,7 +6,7 @@ description: >
   a projection over the Spine.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: core
 ---

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * IW Seed Pack loader — hydrates the IntegrateWise KB with the commercial canon.
+ * IW Seed Pack loader — hydrates the SpineWorkspace KB with the commercial canon.
  * Usage:  IW_GATEWAY_URL=https://gateway.example IW_TOKEN=xxx node seed.mjs
  * Flags:  DRY_RUN=1 (preview payloads) · ENDPOINT override via IW_KB_ENDPOINT
  * No dependencies. Node 18+.

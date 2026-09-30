@@ -1,4 +1,4 @@
-# IntegrateWise Release 1.0 Specification
+# SpineWorkspace Release 1.0 Specification
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -6,7 +6,7 @@
 
 **One Platform. Many Applications.**
 
-The IntegrateWise Platform is a shared infrastructure that powers multiple user-facing applications. Each application is a projection over the same canonical Spine, Memory, and Governance layers. This document locks the Release 1.0 scope and defines what is complete, MVP, shell-only, or future.
+The SpineWorkspace Platform is a shared infrastructure that powers multiple user-facing applications. Each application is a projection over the same canonical Spine, Memory, and Governance layers. This document locks the Release 1.0 scope and defines what is complete, MVP, shell-only, or future.
 
 ---
 

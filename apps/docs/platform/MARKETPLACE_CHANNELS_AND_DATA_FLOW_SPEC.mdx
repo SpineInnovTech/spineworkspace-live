@@ -2,7 +2,7 @@
 
 **Status:** Proposed
 **Document type:** Specification
-**Authority:** Subordinate to [`INTEGRATEWISE_ARCHITECTURE.md`](../../architecture/INTEGRATEWISE_ARCHITECTURE.md)
+**Authority:** Subordinate to [`SPINEWORKSPACE_ARCHITECTURE.md`](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md)
 **Canonical sections implemented:** §9 (Four flows) · §10 (Capability, Governance, Hermes) · §15 (Profiles, channels, host-aware runtime) · §16 (Public boundary)
 **Owner:** Product + Platform
 **Version:** 1.0
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Two marketplaces distribute IntegrateWise. This document specifies what is published to each,
+Two marketplaces distribute SpineWorkspace. This document specifies what is published to each,
 how a user onboards through each, what they can do once inside, and — the part that is most
 often got wrong — **exactly how data entering through each channel is classified into Flow A,
 B, C or D.**
@@ -37,22 +37,22 @@ The governing claim it exists to protect:
 | Published artifact     | **IW-Spine-Network MCP** — remote server, exact 19-tool manifest, optional UI resources | **IW-Spine-Network Plugin** — MCP-backed app, focused UI resources, workflow skills                                                                                                                    |
 | Listed in              | MCP registries and directories                                                          | Plugin directories and AI app stores                                                                                                                                                                   |
 | Entry channel          | `mcp_workbench`                                                                         | `plugin_host`                                                                                                                                                                                          |
-| Identity source        | IntegrateWise OAuth, initiated from the registry                                        | Host installation grant                                                                                                                                                                                |
-| Where UI renders       | IntegrateWise browser Workbench                                                         | Embedded surface **inside the host**                                                                                                                                                                   |
-| Who supplies inference | IntegrateWise Twin runtime                                                              | **The host's model**                                                                                                                                                                                   |
-| First connection       | Chosen in the Workbench after landing                                                   | **Host-declared, runtime-confirmed capability context.** Credentials stay in the host trust boundary; where the host cannot supply a capability, the user creates an explicit IntegrateWise connection |
+| Identity source        | SpineWorkspace OAuth, initiated from the registry                                        | Host installation grant                                                                                                                                                                                |
+| Where UI renders       | SpineWorkspace browser Workbench                                                         | Embedded surface **inside the host**                                                                                                                                                                   |
+| Who supplies inference | SpineWorkspace Twin runtime                                                              | **The host's model**                                                                                                                                                                                   |
+| First connection       | Chosen in the Workbench after landing                                                   | **Host-declared, runtime-confirmed capability context.** Credentials stay in the host trust boundary; where the host cannot supply a capability, the user creates an explicit SpineWorkspace connection |
 | Navigation             | Full sidebar                                                                            | Constrained — the host owns the frame                                                                                                                                                                  |
 
 There is a third distribution — **direct activation into the browser Workbench** — which
 uses the same Gateway, the same contract and the same state machine, differing only in that
-identity and workspace come from IntegrateWise directly. It is listed here so that
+identity and workspace come from SpineWorkspace directly. It is listed here so that
 "marketplace" is never mistaken for "the only way in."
 
 Everything beneath those eight rows is identical: the same Gateway, the same Spine, the same
 Projection Engine, the same governance path, the same 19 tools. Both artifacts are **channel
 packages bound to one public contract** — never a different backend.
 
-> **IntegrateWise Workbench runs on IW-Spine-Network.**
+> **SpineWorkspace Workbench runs on IW-Spine-Network.**
 
 **Installing does not clone Customer Zero.** Activation resolves or creates an isolated
 customer tenant and applies the Customer Zero-proven reference configuration. Customer Zero
@@ -101,8 +101,8 @@ Only the first two states differ by channel:
 | State                | `mcp_workbench`                                                    | `plugin_host`                         |
 | -------------------- | ------------------------------------------------------------------ | ------------------------------------- |
 | `initiated`          | User adds the MCP server from a registry                           | User installs the app in the host     |
-| `identity_required`  | IntegrateWise OAuth                                                | Host installation grant               |
-| `workspace_required` | Tenant from IntegrateWise identity                                 | Host account or team → tenant binding |
+| `identity_required`  | SpineWorkspace OAuth                                                | Host installation grant               |
+| `workspace_required` | Tenant from SpineWorkspace identity                                 | Host account or team → tenant binding |
 | `consent_required`   | **Identical** — scope disclosed, reviewed, accepted                | **Identical**                         |
 | `binding`            | **Identical** — connection binding created, credentials referenced | **Identical**                         |
 | `hydrating`          | **Identical** — Loader → Normalizer → Spine                        | **Identical**                         |
@@ -115,7 +115,7 @@ reason — never degrade to a direct write.
 
 ### 4.1 What the user sees, per channel
 
-**MCP Marketplace.** Add the server → authorise IntegrateWise → land in the browser
+**MCP Marketplace.** Add the server → authorise SpineWorkspace → land in the browser
 Workbench → pick a first system to connect → watch it hydrate → open the Workbench composed
 for the role → approve one action.
 
@@ -130,7 +130,7 @@ call the 19 tools → the first approval happens **in the embedded surface, serv
 |            | MCP Marketplace                                              | Plugin Marketplace                                               |
 | ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
 | Best for   | Deep work in one surface; full Workbench fidelity            | Answering in the flow of an existing conversation                |
-| Twin       | IntegrateWise's own runtime; Silence Law enforced in-product | Host model reasons; Silence Law enforced **server-side**         |
+| Twin       | SpineWorkspace's own runtime; Silence Law enforced in-product | Host model reasons; Silence Law enforced **server-side**         |
 | Strength   | Complete role composition, canvases, full navigation         | Zero context-switch; the user is already there                   |
 | Constraint | User must leave their AI to work                             | Reduced surface; host owns the frame                             |
 | Deep link  | —                                                            | Escapes to the full Workbench for anything the panel cannot hold |
@@ -146,9 +146,9 @@ why the rule must hold everywhere.
 ## 6. Data flow — MCP Marketplace channel
 
 ```
-IntegrateWise-managed connector (Integration Manager / credential wall)
+SpineWorkspace-managed connector (Integration Manager / credential wall)
         ↓  provider objects, documents, events
-      Loader              RawObservation { sourcePlane: "integratewise" }
+      Loader              RawObservation { sourcePlane: "spineworkspace" }
         ↓
    Normalizer Path        validate · map · resolve identity · dedupe · provenance
         ↓
@@ -161,7 +161,7 @@ IntegrateWise-managed connector (Integration Manager / credential wall)
    Projection Engine  →  Spine Cache  →  Workbench + Twin
 ```
 
-Straightforward: IntegrateWise owns the connection, so it owns the ingestion. Credentials sit
+Straightforward: SpineWorkspace owns the connection, so it owns the ingestion. Credentials sit
 in the credential wall; the Spine stores opaque references only.
 
 ---
@@ -170,7 +170,7 @@ in the credential wall; the Spine stores opaque references only.
 
 This is the path with the constraint that must not be forgotten.
 
-**IntegrateWise may not enumerate the host's connected apps, may not read another app's OAuth
+**SpineWorkspace may not enumerate the host's connected apps, may not read another app's OAuth
 token, may not invoke unrelated host apps, and may not bypass the host's permission or
 confirmation model.** The host orchestrates its own apps.
 
@@ -182,7 +182,7 @@ to.
  ①  host-declared capability context at invocation
  ②  tool-result handoff — host invokes its app, passes evidence to an IW tool
  ③  workflow orchestration — host selects both its apps and IW tools
- ④  explicit IntegrateWise connection where the host lacks the capability
+ ④  explicit SpineWorkspace connection where the host lacks the capability
  ⑤  installation manifest / policy declaration  → still validated at runtime
         ↓
       Loader              RawObservation { sourcePlane: "host", host: "chatgpt", … }
@@ -202,7 +202,7 @@ write. The Workbench does not treat a provider payload as fact because the host 
 hold a token.
 
 **Spine completes what the host cannot reach.** If the host has mail but not CRM, the CRM
-context comes from IntegrateWise's canonical state or its own governed connector — not by
+context comes from SpineWorkspace's canonical state or its own governed connector — not by
 brokering to another host. There is no agent-to-agent credential exchange, and none is needed.
 
 ---
@@ -264,7 +264,7 @@ governed writer commits it.
 
 ### 8.1 The host's model output is Flow C
 
-When ChatGPT or Claude reasons over IntegrateWise data and reaches a conclusion, that
+When ChatGPT or Claude reasons over SpineWorkspace data and reaches a conclusion, that
 conclusion is **Flow C — a candidate**. It does not become organisational truth because a
 capable model asserted it, and it does not become truth because its confidence was high.
 
@@ -279,7 +279,7 @@ An action request enters the execution path, not the ingestion partitions:
 ```
 intent → capability resolution → immutable plan → policy + evidence
       → approval token → route resolution
-      → execute  (host-native tool  OR  IntegrateWise Capability Fabric)
+      → execute  (host-native tool  OR  SpineWorkspace Capability Fabric)
       → receipt → Loader → Normalizer → reconciliation → promotion
 ```
 
@@ -292,10 +292,10 @@ reconciliation rather than being retried.
 ## 8.3 Read and write routing
 
 **Read precedence.** Confirmed host-native live capability → Spine canonical context →
-IntegrateWise-managed live connector → Spine Cache or historical evidence → request a new
+SpineWorkspace-managed live connector → Spine Cache or historical evidence → request a new
 connection → unavailable.
 
-Routes combine in one answer. Mail may be host-native while CRM comes from an IntegrateWise
+Routes combine in one answer. Mail may be host-native while CRM comes from an SpineWorkspace
 connector and continuity comes from Spine history — each retaining its own provenance and
 freshness. **A host-local answer must never claim cross-system completeness.**
 
@@ -303,7 +303,7 @@ freshness. **A host-local answer must never claim cross-system completeness.**
 → determine allowed routes → human approval → prefer confirmed host-native route where
 permitted → otherwise Capability Fabric → capture receipt → normalise → reconcile → rehydrate.
 
-The host may execute the provider call. IntegrateWise still owns target resolution, policy
+The host may execute the provider call. SpineWorkspace still owns target resolution, policy
 evaluation, the proposal, the approval requirement, the receipt contract, reconciliation and
 canonical promotion. **The execution route varies; the governance route never does.**
 
@@ -323,7 +323,7 @@ interface MarketplaceActivation {
   };
   capabilities: Array<{
     capabilityId: string;
-    source: "host" | "integratewise";
+    source: "host" | "spineworkspace";
     availability: "confirmed" | "declared" | "unknown";
     effect: "read" | "derive" | "mutate";
     scopes: string[];
@@ -331,8 +331,8 @@ interface MarketplaceActivation {
   connections: Array<{
     providerKey: string;
     hostConnectionRef?: string;
-    integratewiseConnectionId?: string;
-    routingPreference: "host-first" | "integratewise-first" | "policy-decides";
+    spineworkspaceConnectionId?: string;
+    routingPreference: "host-first" | "spineworkspace-first" | "policy-decides";
   }>;
   activationState:
     | "initiated"
@@ -420,9 +420,9 @@ A channel implementation is non-conformant if any of these is true:
 1. The public MCP lists anything other than the exact 19 tools
 2. Onboarding skips `consent_required`, or a missing state-machine binding degrades to a direct write
 3. Host capability is routed to on `declared` availability without runtime confirmation
-4. IntegrateWise enumerates, or attempts to invoke, host apps it was not explicitly given
-5. A host credential is stored by IntegrateWise absent a separate IntegrateWise connection
-6. The same provider is called through both host and IntegrateWise by default
+4. SpineWorkspace enumerates, or attempts to invoke, host apps it was not explicitly given
+5. A host credential is stored by SpineWorkspace absent a separate SpineWorkspace connection
+6. The same provider is called through both host and SpineWorkspace by default
 7. Host model output is written as canonical truth
 8. A material write executes without proposal, policy decision, receipt and reconciliation — **on any route**
 9. The approval gate is enforced client-side in a host surface
@@ -442,7 +442,7 @@ never a silent fallback · tenant isolation holds across two installs from the s
 packages serve both channels · a host adapter contains no policy and no canonical schema.
 
 **Host constraint.** A host-declared-but-unavailable capability falls back deterministically ·
-a confirmed host capability is used in preference to a duplicate IntegrateWise connector ·
+a confirmed host capability is used in preference to a duplicate SpineWorkspace connector ·
 context for a system the host cannot reach is supplied by Spine completion without that system
 being connected to the host.
 
@@ -466,7 +466,7 @@ report twice.
 | Activation started  | `initiated`                                                    |
 | Identity completed  | Canonical actor resolved                                       |
 | Workspace activated | Tenant · workspace · SpineNetwork resolved                     |
-| First connection    | Confirmed host or IntegrateWise binding                        |
+| First connection    | Confirmed host or SpineWorkspace binding                        |
 | Hydration started   | Initial sync job created                                       |
 | **First value**     | First `canonical`, or explicitly disclosed `partial`, response |
 | Engaged             | Repeated continuity and context use                            |
@@ -502,7 +502,7 @@ ordered closure sequence is architecture Appendix K, steps 0–15.
 
 ---
 
-**Related:** [Architecture §9, §10, §15, §16](../../architecture/INTEGRATEWISE_ARCHITECTURE.md) ·
+**Related:** [Architecture §9, §10, §15, §16](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md) ·
 [Host-Aware Continuity Runtime Spec](../../architecture/HOST_AWARE_CONTINUITY_RUNTIME_SPEC.md) ·
 [IW-Spine-Network Plugin and MCP Marketplace Contract](../../architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md) ·
 [GTM Canon](../../commercial/09-gtm/00-current-gtm-canon.md)

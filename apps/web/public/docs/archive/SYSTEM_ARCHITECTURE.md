@@ -1,4 +1,4 @@
-# IntegrateWise System Architecture
+# SpineWorkspace System Architecture
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -24,7 +24,7 @@
 
 ## I. EXECUTIVE OVERVIEW
 
-IntegrateWise is a **unified intelligence operating system** that connects fragmented enterprise tools into one coherent, governed, reasoning workspace. The system has three core layers:
+SpineWorkspace is a **unified intelligence operating system** that connects fragmented enterprise tools into one coherent, governed, reasoning workspace. The system has three core layers:
 
 1. **User Facing (L1-L4):** Domain workbenches, cognitive overlays, twin reasoning, and memory management
 2. **Intelligence Engine (Backend):** 28 Cloudflare Workers orchestrating data ingestion, normalization, analysis, governance, and execution
@@ -37,7 +37,7 @@ IntegrateWise is a **unified intelligence operating system** that connects fragm
 ## II. MONOREPO STRUCTURE
 
 ```
-integratewise/
+spineworkspace/
 ├── apps/                          # User-facing applications
 │   ├── web/                       # Next.js 16 SPA (auth, workbenches, onboarding)
 │   ├── desktop/                   # Electron desktop app
@@ -95,7 +95,7 @@ integratewise/
 
 ## III. THE THREE-SPINE ARCHITECTURE
 
-IntegrateWise implements a unique **three-spine lifecycle** where all signals (human decisions, AI reasoning, and joint approvals) flow through a unified state machine:
+SpineWorkspace implements a unique **three-spine lifecycle** where all signals (human decisions, AI reasoning, and joint approvals) flow through a unified state machine:
 
 ### A. Human Spine (L1 - Ground Truth)
 
@@ -348,7 +348,7 @@ CONTINUITY
 - **Responsibility:**
   - SSL/TLS termination
   - Request authentication (Supabase auth)
-  - Route authorization (RBAC from `@integratewise/rbac`)
+  - Route authorization (RBAC from `@spineworkspace/rbac`)
   - Request routing to downstream workers
   - Rate limiting + DDoS protection
   - Logging + telemetry

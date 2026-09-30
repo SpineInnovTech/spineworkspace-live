@@ -2,7 +2,7 @@
  * Static canon conformance — the twelve source scans behind GATE-01…GATE-12.
  *
  * Additive to `static.test.ts`, which scans the sibling routing repositories. These
- * scan integratewise-live itself, using the same `describeFailure` discipline: a
+ * scan spineworkspace-live itself, using the same `describeFailure` discipline: a
  * failure quotes the canon it breaks, names the controlling document, and lists the
  * exact `path:line` that broke it.
  *
@@ -74,7 +74,7 @@ describe("GATE-09 · the UI does not execute against providers", () => {
   it("no Workbench/UI package calls a provider API directly", () => {
     // A consequential provider call from the UI bypasses Twin → Fabric → Governance → Hermes
     // entirely. Matching on provider hostnames keeps this about external execution rather
-    // than any fetch (the UI legitimately calls IntegrateWise's own gateway).
+    // than any fetch (the UI legitimately calls SpineWorkspace's own gateway).
     //
     // `apps/*/app/api/**` is excluded: those are server route handlers, not the Workbench.
     // The OAuth callback there fetches provider userinfo during CONSENT → BIND, which the
@@ -487,7 +487,7 @@ describe("the canon scans are actually scanning something", () => {
 
 describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical dependency", () => {
   it("no canonical contract imports OmniRoute types outside the adapter boundary", () => {
-    // Canon v2 § 22/§ 31: no canonical IntegrateWise contract may require
+    // Canon v2 § 22/§ 31: no canonical SpineWorkspace contract may require
     // OmniRoute-specific semantics. OmniRoute types may be imported only by
     // the adapter boundary itself (packages/omni-router, packages/model-gateway,
     // services/conformance's read-only live client) — never by governance,

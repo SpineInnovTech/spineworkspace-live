@@ -156,7 +156,7 @@ Dark Mode:
 ### 1. Apply Theme on App Load
 
 ```typescript
-import { applyTheme, getStoredTheme } from '@integratewise/domain-shells';
+import { applyTheme, getStoredTheme } from '@spineworkspace/domain-shells';
 
 export function App() {
   useEffect(() => {
@@ -171,7 +171,7 @@ export function App() {
 ### 2. Use Brand Logo
 
 ```typescript
-import { getBrandConfig } from '@integratewise/domain-shells';
+import { getBrandConfig } from '@spineworkspace/domain-shells';
 import Image from 'next/image';
 
 export function Header() {
@@ -193,7 +193,7 @@ export function Header() {
 ### 3. Add Theme Switcher
 
 ```typescript
-import { ThemeSwitcher } from '@integratewise/domain-shells';
+import { ThemeSwitcher } from '@spineworkspace/domain-shells';
 
 export function Settings() {
   return (
@@ -208,7 +208,7 @@ export function Settings() {
 ### 4. Use Theme Colors in Components
 
 ```typescript
-import { getThemeColors } from '@integratewise/domain-shells';
+import { getThemeColors } from '@spineworkspace/domain-shells';
 
 export function Dashboard() {
   const colors = getThemeColors('brand-blue', 'light');

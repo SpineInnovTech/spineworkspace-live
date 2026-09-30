@@ -4,7 +4,7 @@
  * Manages Descope outbound apps, connections, and OAuth flows through the
  * Descope management REST API. First provider in the plug-in model.
  *
- * Canonical: IntegrateWise never exposes Descope SDK types or raw API
+ * Canonical: SpineWorkspace never exposes Descope SDK types or raw API
  * responses to Hermes. Domain objects (ProviderApp, ProviderConnection)
  * are the boundary.
  */

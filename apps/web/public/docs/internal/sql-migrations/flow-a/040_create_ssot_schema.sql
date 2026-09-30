@@ -1,4 +1,4 @@
--- IntegrateWise SSOT Schema (Atlas Spine)
+-- SpineWorkspace SSOT Schema (Atlas Spine)
 -- Multi-tenant foundation with organizations, workspaces, and RBAC
 
 -- =====================================================

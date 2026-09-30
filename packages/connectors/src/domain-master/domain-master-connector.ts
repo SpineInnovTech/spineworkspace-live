@@ -1,4 +1,4 @@
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 import {
   ProviderDefinition,
   ProviderState,

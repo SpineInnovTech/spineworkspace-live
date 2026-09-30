@@ -4,7 +4,7 @@
 
 **Runtime Layer:** Projection Engine (composition layer)
 **Position:** Adaptive Spine → **Projection Engine** → Shared Workbench → Human + Twin
-**npm Package:** `@integratewise/projection-engine`
+**npm Package:** `@spineworkspace/projection-engine`
 
 ---
 
@@ -48,7 +48,7 @@
 ## Dependencies (Permitted)
 
 ```
-@integratewise/projection-engine
+@spineworkspace/projection-engine
   ├── ./types                    (canonical type contracts)
   ├── ./assemblers/              (entity assembly from Spine)
   ├── ./resolvers/               (relationship, capability, readiness)

@@ -5,7 +5,7 @@
 > This document describes a **two-scope** model (`personal` / `org`). The canonical model is
 > **three continuity scopes** (`org` / `personal` / `ai`) per
 > `docs/canonical/adr/ADR-2026-08-31-02-three-continuity-scopes.md` and
-> `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` §3. The `routeTwinMemory` runtime
+> `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` §3. The `routeTwinMemory` runtime
 > has been widened to three scopes accordingly; the `ai` scope (AI Continuity Memory) was
 > missing here. Terminology: "Twin Memory" is superseded by **Personal Contextual Memory** +
 > **AI Continuity Memory**; organizational truth lives in the Business Context Spine, never in
@@ -24,7 +24,7 @@ The Digital Twin reads from **two memory substrates** depending on context:
 ## Routing Logic
 
 ```typescript
-import { routeTwinMemory } from "@integratewise/hermes-spine-memory";
+import { routeTwinMemory } from "@spineworkspace/hermes-spine-memory";
 
 const result = routeTwinMemory({
   requestedScope: "personal", // from UI toggle or intent classifier

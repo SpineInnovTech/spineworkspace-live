@@ -1,6 +1,6 @@
 /**
  * Kanban Board — Drag-and-drop task board for CSM tasks
- * Cherry-picked from Project Task Organizer, adapted for IntegrateWise
+ * Cherry-picked from Project Task Organizer, adapted for SpineWorkspace
  */
 import { useState } from "react";
 import { useDrag, useDrop } from "react-dnd";

@@ -18,7 +18,7 @@ import governApp from "./govern/index";
 import agentsApp from "./agents/index";
 import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
 import { TriageWorkflow } from "./workflows/triage-workflow";
-import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
+import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/types";
 import { routeActionLoop } from "./action-loop";
 
 // Export Durable Object for Cloudflare registration
@@ -185,7 +185,7 @@ export default {
           {
             prompt: body.question,
             systemPrompt:
-              "You are an expert on IntegrateWise. Answer using the provided context from the knowledge base.",
+              "You are an expert on SpineWorkspace. Answer using the provided context from the knowledge base.",
             useRAG: true,
             tier: (body.tier as any) || "fast",
             maxTokens: 500,
@@ -227,7 +227,7 @@ export default {
             Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
             "Content-Type": "application/json",
             "HTTP-Referer": "https://spineworkspace.com",
-            "X-Title": "IntegrateWise Twin Orchestrator",
+            "X-Title": "SpineWorkspace Twin Orchestrator",
           },
           body: JSON.stringify({
             model: body.model || "openai/gpt-oss-120b:free",

@@ -6,8 +6,8 @@
   "steps": [
     "Confirm on branch gaps/wave2-continuity-agent-planes (already created off main). Do NOT create/switch branches, do NOT push.",
     "Run `pnpm install` if node_modules is missing (already installed in sandbox — skip if present).",
-    "Measure and record baseline TEST counts for the packages this wave touches, using the right runner per package: `npx vitest run --root packages/hermes-spine-memory` (expect 27 pass), `pnpm --filter @integratewise/capability run test` (expect 68 pass / 10 files), and attempt `pnpm --filter @integratewise/context-contracts run test` and `pnpm --filter @integratewise/spine-schema run test` (record whatever the baseline is, including failures).",
-    "Measure and record baseline TYPECHECK for touched packages: `pnpm --filter @integratewise/spine-schema run typecheck` (expect 12 pre-existing errors, all in test files operational-business-schema.test.ts / sql-migrations-convergence.test.ts), `pnpm --filter @integratewise/capability run typecheck`, `pnpm --filter @integratewise/context-contracts run typecheck`, `pnpm --filter @integratewise/hermes-spine-memory run typecheck`.",
+    "Measure and record baseline TEST counts for the packages this wave touches, using the right runner per package: `npx vitest run --root packages/hermes-spine-memory` (expect 27 pass), `pnpm --filter @spineworkspace/capability run test` (expect 68 pass / 10 files), and attempt `pnpm --filter @spineworkspace/context-contracts run test` and `pnpm --filter @spineworkspace/spine-schema run test` (record whatever the baseline is, including failures).",
+    "Measure and record baseline TYPECHECK for touched packages: `pnpm --filter @spineworkspace/spine-schema run typecheck` (expect 12 pre-existing errors, all in test files operational-business-schema.test.ts / sql-migrations-convergence.test.ts), `pnpm --filter @spineworkspace/capability run typecheck`, `pnpm --filter @spineworkspace/context-contracts run typecheck`, `pnpm --filter @spineworkspace/hermes-spine-memory run typecheck`.",
     "For the Cloudflare Worker services in scope (services/continuity, services/agent-registry, services/iw-agent-runtime, services/intelligence): record whether each has a `test`/`typecheck` script and its baseline result (`grep scripts` in each package.json; run what exists).",
     "Write all measured baseline numbers into the feature `findings` field so subsequent features can diff against them."
   ],
@@ -23,46 +23,46 @@
   ],
   "blocked_reason": null,
   "findings": {
-    "measured_on": "branch gaps/wave2-continuity-agent-planes, HEAD 678767bc (Merge PR #166 wave1-business-context-spine). Node v22.23.2, pnpm 10.4.1, vitest 4.1.9/2.1.9/1.6.1 depending on package. node_modules present (pnpm install skipped). Full `turbo build` NOT run: confirmed pre-existingly RED per context.json (unresolved workspace imports + @integratewise/spine-schema#build DTS duplicate-export failure).",
+    "measured_on": "branch gaps/wave2-continuity-agent-planes, HEAD 678767bc (Merge PR #166 wave1-business-context-spine). Node v22.23.2, pnpm 10.4.1, vitest 4.1.9/2.1.9/1.6.1 depending on package. node_modules present (pnpm install skipped). Full `turbo build` NOT run: confirmed pre-existingly RED per context.json (unresolved workspace imports + @spineworkspace/spine-schema#build DTS duplicate-export failure).",
     "package_tests": {
-      "@integratewise/hermes-spine-memory": {
+      "@spineworkspace/hermes-spine-memory": {
         "command": "npx vitest run --root packages/hermes-spine-memory",
         "result": "PASS — 27 tests passed, 1 file (src/namespaces.test.ts). Matches expected baseline. NOTE: package has a `test`-less layout for vitest but DOES have build/typecheck/dev/clean scripts; run tests via --root."
       },
-      "@integratewise/capability": {
-        "command": "pnpm --filter @integratewise/capability run test",
+      "@spineworkspace/capability": {
+        "command": "pnpm --filter @spineworkspace/capability run test",
         "result": "PASS — 68 tests passed across 10 files (discovery 6, federation-contracts 5, resolution 8, governance 11, reconciliation 8, authority 15, customer-zero 6, route 3, risk-taxonomy 4, semantic-capability 2). Matches expected baseline."
       },
-      "@integratewise/context-contracts": {
-        "command": "pnpm --filter @integratewise/context-contracts run test",
+      "@spineworkspace/context-contracts": {
+        "command": "pnpm --filter @spineworkspace/context-contracts run test",
         "result": "PASS — 17 tests passed across 3 files (active-context 1, gateway-assertion 5, entity360-formation 11)."
       },
-      "@integratewise/spine-schema": {
-        "command": "pnpm --filter @integratewise/spine-schema run test",
+      "@spineworkspace/spine-schema": {
+        "command": "pnpm --filter @spineworkspace/spine-schema run test",
         "result": "PASS — 105 tests passed across 11 files (operational-business-schema 5, sql-migrations-convergence 7, kpi 7, mapping-activation-lifecycle 4, account-base-schema 7, mapping-plane 36, business-context 6, domain-satellite-schemas 4, signal 2, universal-envelope 2, object-kind 25). NOTE: the vitest RUN is green; spine-schema's RED item is the TYPECHECK, not the tests."
       }
     },
     "package_typechecks": {
-      "@integratewise/capability": {
-        "command": "pnpm --filter @integratewise/capability run typecheck",
+      "@spineworkspace/capability": {
+        "command": "pnpm --filter @spineworkspace/capability run typecheck",
         "result": "PASS — 0 errors."
       },
-      "@integratewise/context-contracts": {
-        "command": "pnpm --filter @integratewise/context-contracts run typecheck",
+      "@spineworkspace/context-contracts": {
+        "command": "pnpm --filter @spineworkspace/context-contracts run typecheck",
         "result": "PASS — 0 errors."
       },
-      "@integratewise/hermes-spine-memory": {
-        "command": "pnpm --filter @integratewise/hermes-spine-memory run typecheck",
+      "@spineworkspace/hermes-spine-memory": {
+        "command": "pnpm --filter @spineworkspace/hermes-spine-memory run typecheck",
         "result": "PASS — 0 errors. (package.json HAS a `typecheck` script: `tsc --noEmit`.)"
       },
-      "@integratewise/spine-schema": {
-        "command": "pnpm --filter @integratewise/spine-schema run typecheck",
+      "@spineworkspace/spine-schema": {
+        "command": "pnpm --filter @spineworkspace/spine-schema run typecheck",
         "result": "BASELINE-RED (pre-existing, NOT a regression). MEASURED 33 `error TS` lines, distributed as: src/index.ts = 10 (TS2308 duplicate re-export ambiguity: ContinuityRunStatus from work.js; AccountMaster/AccountTask/PlatformHealthMetric/StakeholderOutcome/ValueStream from accounts-intelligence-os.js; BusinessContext from tenant-schema.js; SpineMetric from operational-business-schema.js; SupportTicket from spine-database-schema.js; ComplianceTracker from domain-schemas/internal-domain.js); src/operational-business-schema.test.ts = 11 (all TS6133 unused-import); src/sql-migrations-convergence.test.ts = 11 (TS2724/TS2305/TS2353/TS2322/TS2339 mixed); src/account-base-schema.test.ts = 1 (TS6133 unused INVARIANT_BASE_FIELDS).",
         "discrepancy_note": "context.json/FEAT-001 expected '12 errors, all in test files'. ACTUAL measured baseline is 33 error lines, and 10 of them are in the NON-test file src/index.ts (the DTS duplicate-export ambiguity that also aborts the turbo build). This measured number (33; 10 in src/index.ts, 23 in test files) is the authoritative baseline for this wave. Subsequent features MUST NOT ADD to this count in files they touch."
       }
     },
     "services": {
-      "services/continuity (@integratewise/continuity)": {
+      "services/continuity (@spineworkspace/continuity)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
         "typecheck": {
           "command": "pnpm --filter ./services/continuity run typecheck",
@@ -70,7 +70,7 @@
         },
         "test": "N/A — no test script."
       },
-      "services/agent-registry (@integratewise/agent-registry)": {
+      "services/agent-registry (@spineworkspace/agent-registry)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
         "typecheck": {
           "command": "pnpm --filter ./services/agent-registry run typecheck",
@@ -78,7 +78,7 @@
         },
         "test": "N/A — no test script."
       },
-      "services/iw-agent-runtime (@integratewise/agent-runtime)": {
+      "services/iw-agent-runtime (@spineworkspace/agent-runtime)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
         "typecheck": {
           "command": "pnpm --filter ./services/iw-agent-runtime run typecheck",
@@ -86,21 +86,21 @@
         },
         "test": "N/A — no test script."
       },
-      "services/intelligence (@integratewise/intelligence)": {
+      "services/intelligence (@spineworkspace/intelligence)": {
         "scripts": "typecheck (tsc --noEmit); test (vitest run); test:watch.",
         "typecheck": {
-          "command": "pnpm --filter @integratewise/intelligence run typecheck",
+          "command": "pnpm --filter @spineworkspace/intelligence run typecheck",
           "result": "PASS — 0 errors."
         },
         "test": {
-          "command": "pnpm --filter @integratewise/intelligence run test",
+          "command": "pnpm --filter @spineworkspace/intelligence run test",
           "result": "BASELINE — 100 passed, 1 FAILED across 15 files. The single failing test is src/chatgpt-brainstorm.vertical.integration.test.ts:419 ('proves the closed-loop governed canonical promotion ... Hermes -> Canonical Spine persistence') expecting writeResult.success === true; fails with `fetch failed` because there is NO live CouchDB/Neon/D1/pipeline in-sandbox (env constraint). Pre-existing infra-dependent failure, NOT a regression. Subsequent features MUST keep this at exactly 100 pass / 1 fail (or fewer failures)."
         }
       }
     },
     "pre_existing_red_summary": [
       "Full `turbo build` is RED (not run; documented baseline): unresolved workspace imports + spine-schema DTS duplicate-export failure. Validate PER-PACKAGE only.",
-      "@integratewise/spine-schema typecheck: 33 error lines (10 in src/index.ts duplicate re-exports, 23 in test files). Authoritative baseline — do not increase.",
+      "@spineworkspace/spine-schema typecheck: 33 error lines (10 in src/index.ts duplicate re-exports, 23 in test files). Authoritative baseline — do not increase.",
       "services/iw-agent-runtime typecheck: 10 error lines (ai-sdk-adapter.ts + runtime.ts, ai-sdk type mismatch). Baseline — do not increase.",
       "services/intelligence test: 1 failing integration test (chatgpt-brainstorm.vertical) due to absent live infra. Baseline — do not increase."
     ],

@@ -4,7 +4,7 @@
  * Types for tenant resolution and context propagation
  */
 
-import type { TenantId } from "@integratewise/types";
+import type { TenantId } from "@spineworkspace/types";
 
 /**
  * Tenant context resolved from request

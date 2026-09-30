@@ -1,4 +1,4 @@
-# IntegrateWise Documentation
+# SpineWorkspace Documentation
 
 **Baseline:** 2026-08-11  
 **Authority routing:** [`CANON.md`](CANON.md)
@@ -8,7 +8,7 @@ The documentation tree contains current specifications, implementation reference
 ## Start here
 
 1. [`CANON.md`](CANON.md) — authority order and disposition rules.
-2. [`architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md`](architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md) — single canonical architecture.
+2. [`architecture/SPINEWORKSPACE_ARCHITECTURE_v2.2.md`](architecture/SPINEWORKSPACE_ARCHITECTURE_v2.2.md) — single canonical architecture.
 3. [`architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md`](architecture/ONE_AUTH_HOST_CONTROLLED_PROJECTIONS.md) — host identity/connector authority.
 4. [`architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md`](architecture/SHARED_FRONTEND_SHELL_AND_DOMAIN_OWNERSHIP.md) — common Auth + Connectors + MCP + Platform across every frontend.
 5. [`architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md`](architecture/LIFECYCLE_CONTINUITY_AND_PROJECTION_MAP.md) — phase/lifecycle/continuity-driven user flow and backend table → frontend projection map.
@@ -73,7 +73,7 @@ Execution is lifecycle/phase-aware. A connector capability is exposed only when 
 
 ### Canonical
 
-Only `architecture/INTEGRATEWISE_ARCHITECTURE_v2.2.md` defines the complete architecture.
+Only `architecture/SPINEWORKSPACE_ARCHITECTURE_v2.2.md` defines the complete architecture.
 
 ### Normative focused contracts
 
@@ -94,7 +94,7 @@ Files under `architecture/`, `specifications/`, `platform/`, `api/`, `operations
 ## Core invariants for documentation
 
 - One Auth is the ecosystem entry.
-- Host connectors remain host-owned; IntegrateWise stores governed projections, not copied provider credentials.
+- Host connectors remain host-owned; SpineWorkspace stores governed projections, not copied provider credentials.
 - Every frontend shares Auth + Connectors + MCP + Platform runtime capabilities.
 - Remaining domain/product frontend UX may be independently owned.
 - Frontend surfaces project backend canonical tables; they do not create page-shaped truth stores.

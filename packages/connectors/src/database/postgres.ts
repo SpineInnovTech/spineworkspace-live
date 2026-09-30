@@ -12,7 +12,7 @@
  */
 
 import type { ConnectorCatalogEntry } from "../catalog-types";
-import { BaseConnector, ConnectorMetadata } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorMetadata } from "@spineworkspace/connector-contracts";
 
 export class PostgresConnector extends BaseConnector {
   config: PostgresConfig;

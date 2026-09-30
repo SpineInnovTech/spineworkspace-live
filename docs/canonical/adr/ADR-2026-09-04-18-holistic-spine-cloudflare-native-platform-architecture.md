@@ -3,7 +3,7 @@ title: "ADR-2026-09-04-18: Holistic Spine Architecture Across Cloudflare Native 
 description: "Authoritative decision mapping the multi-tier Business Context Spine across Cloudflare Compute, Storage, and AI primitives, establishing that Spine is not merely D1 or Postgres, but a governed substrate across the full platform."
 status: approved-canonical
 date: 2026-09-04
-author: IntegrateWise Founder Architecture
+author: SpineWorkspace Founder Architecture
 supersedes: []
 ---
 
@@ -35,7 +35,7 @@ The complete production platform leverages the full **Cloudflare Native Platform
 
 ## 2. Canonical Platform Stack Mapping
 
-The architecture officially establishes the following mapping between IntegrateWise Spine subsystems and the platform stack:
+The architecture officially establishes the following mapping between SpineWorkspace Spine subsystems and the platform stack:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐

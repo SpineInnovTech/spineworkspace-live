@@ -1,4 +1,4 @@
-# IntegrateWise: Host-Controlled vs Host-Connected Deployment + GTM Architecture
+# SpineWorkspace: Host-Controlled vs Host-Connected Deployment + GTM Architecture
 
 > Canonical architecture for connector deployment models and go-to-market through plugin/MCP marketplaces.
 > Generated: 2026-09-14 | Canon v2
@@ -7,18 +7,18 @@
 
 ## 1. Deployment Models
 
-IntegrateWise supports two connector deployment models. Both share the same Spine contracts,
+SpineWorkspace supports two connector deployment models. Both share the same Spine contracts,
 governance fabric, and reconciliation pipeline. They differ in **who owns the connector runtime
 and credentials**.
 
 ### 1.1 Host-Controlled (Platform-Owned)
 
-**The platform owns everything.** IntegrateWise operates the connector runtime, manages OAuth
+**The platform owns everything.** SpineWorkspace operates the connector runtime, manages OAuth
 apps, stores credentials, and dispatches actions on behalf of tenants.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    IntegrateWise Platform                     │
+│                    SpineWorkspace Platform                     │
 │                                                              │
 │  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐ │
 │  │ Gateway   │──▶│ Govern   │──▶│ Hermes   │──▶│Connector │ │
@@ -46,9 +46,9 @@ apps, stores credentials, and dispatches actions on behalf of tenants.
 
 **Characteristics:**
 
-- IntegrateWise registers OAuth apps in each provider (Salesforce Connected App, HubSpot App, etc.)
+- SpineWorkspace registers OAuth apps in each provider (Salesforce Connected App, HubSpot App, etc.)
 - Pipedream Connect handles OAuth flow, token storage, token refresh
-- Tenant connects via Pipedream Connect UI (hosted by IntegrateWise)
+- Tenant connects via Pipedream Connect UI (hosted by SpineWorkspace)
 - Platform dispatches actions via `POST /v1/connect/{project_id}/actions/run`
 - Platform receives events via Pipedream webhooks
 - Tenant never sees credentials
@@ -57,11 +57,11 @@ apps, stores credentials, and dispatches actions on behalf of tenants.
 
 ```
 Tenant clicks "Connect Salesforce"
-  → IntegrateWise creates Pipedream Connect token (POST /tokens)
+  → SpineWorkspace creates Pipedream Connect token (POST /tokens)
   → Pipedream shows OAuth consent screen
   → Tenant authorizes
   → Pipedream stores tokens, fires webhook
-  → IntegrateWise registers connection in tenant_connections (status: healthy)
+  → SpineWorkspace registers connection in tenant_connections (status: healthy)
 ```
 
 **Dispatch flow:**
@@ -78,7 +78,7 @@ Hermes plans execution
 
 **When to use:**
 
-- SaaS deployment (IntegrateWise Cloud)
+- SaaS deployment (SpineWorkspace Cloud)
 - Multi-tenant with shared infrastructure
 - Tenant doesn't want to manage credentials
 - Fastest time-to-value
@@ -87,12 +87,12 @@ Hermes plans execution
 
 ### 1.2 Host-Connected (Tenant-Owned)
 
-**The tenant owns the connector.** IntegrateWise provides the governance fabric, but the tenant
+**The tenant owns the connector.** SpineWorkspace provides the governance fabric, but the tenant
 brings their own connector runtime (Pipedream project, Composio account, or custom adapter).
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    IntegrateWise Platform                     │
+│                    SpineWorkspace Platform                     │
 │                                                              │
 │  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐ │
 │  │ Gateway   │──▶│ Govern   │──▶│ Hermes   │──▶│Connector │ │
@@ -129,7 +129,7 @@ brings their own connector runtime (Pipedream project, Composio account, or cust
 
 - Tenant creates their own Pipedream project (or uses Composio, Paragon, etc.)
 - Tenant registers their own OAuth apps in each provider
-- IntegrateWise connects to tenant's connector via API key or webhook
+- SpineWorkspace connects to tenant's connector via API key or webhook
 - Platform dispatches actions through tenant's connector
 - Tenant controls which actions are available
 - Platform enforces governance regardless of connector
@@ -140,8 +140,8 @@ brings their own connector runtime (Pipedream project, Composio account, or cust
 Tenant creates Pipedream project
   → Tenant registers OAuth app in Salesforce
   → Tenant connects Salesforce in their Pipedream project
-  → Tenant provides Pipedream API key to IntegrateWise
-  → IntegrateWise registers connection in tenant_connections (status: healthy)
+  → Tenant provides Pipedream API key to SpineWorkspace
+  → SpineWorkspace registers connection in tenant_connections (status: healthy)
   → Platform can now dispatch actions through tenant's connector
 ```
 
@@ -183,7 +183,7 @@ export interface ToolRuntimePort {
 
 | Adapter                  | Model           | Credential Owner         | Dispatch Target              |
 | ------------------------ | --------------- | ------------------------ | ---------------------------- |
-| `PipedreamHostAdapter`   | Host-Controlled | Platform (IntegrateWise) | Platform's Pipedream project |
+| `PipedreamHostAdapter`   | Host-Controlled | Platform (SpineWorkspace) | Platform's Pipedream project |
 | `PipedreamTenantAdapter` | Host-Connected  | Tenant                   | Tenant's Pipedream project   |
 | `ComposioAdapter`        | Host-Connected  | Tenant                   | Tenant's Composio account    |
 | `CustomAdapter`          | Host-Connected  | Tenant                   | Tenant's custom endpoint     |
@@ -204,7 +204,7 @@ const adapter = createAdapter(connection.connection_type, {
 ## 3. GTM: Plugin Marketplace
 
 The Plugin Marketplace is the **developer-facing** distribution channel. Plugins are
-self-contained capability packages that extend IntegrateWise with new connectors, actions,
+self-contained capability packages that extend SpineWorkspace with new connectors, actions,
 and transformations.
 
 ### 3.1 Plugin Architecture
@@ -234,7 +234,7 @@ and transformations.
 │  └──────────────────────────────────────────────────────┘   │
 │                                                              │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │  Plugin SDK (@integratewise/plugin-sdk)               │   │
+│  │  Plugin SDK (@spineworkspace/plugin-sdk)               │   │
 │  │                                                      │   │
 │  │  - defineCapability() — declare semantic capability   │   │
 │  │  - defineTool() — declare tool capability             │   │
@@ -252,7 +252,7 @@ and transformations.
   "name": "@iw-plugin/salesforce-followup",
   "version": "1.0.0",
   "description": "Automated follow-up sequences in Salesforce",
-  "author": "integratewise",
+  "author": "spineworkspace",
   "trust_tier": "verified",
   "capabilities": [
     {
@@ -318,7 +318,7 @@ Developer publishes plugin
 ## 4. GTM: MCP Marketplace
 
 The MCP Marketplace is the **AI agent-facing** distribution channel. MCP servers expose
-IntegrateWise capabilities as tools that any AI agent (Claude, GPT, Gemini, custom) can
+SpineWorkspace capabilities as tools that any AI agent (Claude, GPT, Gemini, custom) can
 discover and invoke.
 
 ### 4.1 MCP Architecture
@@ -364,7 +364,7 @@ discover and invoke.
 {
   "name": "@iw-mcp/salesforce",
   "version": "1.0.0",
-  "description": "Salesforce CRM tools for IntegrateWise",
+  "description": "Salesforce CRM tools for SpineWorkspace",
   "capabilities": {
     "tools": [
       {
@@ -481,9 +481,9 @@ Both deployment models and both GTM channels share the same Spine contracts:
 
 ```
 1. Tenant clicks "Connect Salesforce" in Workbench
-2. IntegrateWise creates Pipedream Connect token
+2. SpineWorkspace creates Pipedream Connect token
 3. Pipedream shows OAuth consent → tenant authorizes
-4. Pipedream fires webhook → IntegrateWise registers connection
+4. Pipedream fires webhook → SpineWorkspace registers connection
 5. Tenant creates execution plan (e.g., "Create follow-up task for Acme Corp")
 6. Governance reviews plan → approves
 7. Hermes dispatches via Connector → Pipedream (POST /actions/run)
@@ -498,8 +498,8 @@ Both deployment models and both GTM channels share the same Spine contracts:
 
 ```
 1. Tenant creates Pipedream project + connects Salesforce
-2. Tenant provides Pipedream API key to IntegrateWise
-3. IntegrateWise registers connection in tenant_connections
+2. Tenant provides Pipedream API key to SpineWorkspace
+3. SpineWorkspace registers connection in tenant_connections
 4. Tenant creates execution plan
 5. Governance reviews plan → approves
 6. Hermes dispatches via Connector → tenant's Pipedream
@@ -552,5 +552,5 @@ Each execution must produce:
 | Pipedream adapter            | 🔲 Pending | Needs: clientId, clientSecret, projectId          |
 | Pipedream webhook receiver   | 🔲 Pending | Needs: webhook secret (have it)                   |
 | Phase N test harness         | 🔲 Pending | End-to-end: dispatch → observe → promote          |
-| Plugin SDK                   | 🔲 Pending | `@integratewise/plugin-sdk`                       |
+| Plugin SDK                   | 🔲 Pending | `@spineworkspace/plugin-sdk`                       |
 | MCP Gateway                  | 🔲 Pending | `@iw-mcp/gateway`                                 |

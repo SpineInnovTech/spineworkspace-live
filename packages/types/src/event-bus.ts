@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Enterprise Event Bus
+ * SpineWorkspace - Enterprise Event Bus
  *
  * Best Practices Implemented:
  * - UUID-based correlation tracking (x-request-id, x-correlation-id)
@@ -124,7 +124,7 @@ export const EventMetadataSchema = z.object({
 
 export type EventMetadata = z.infer<typeof EventMetadataSchema>;
 
-export interface IntegrateWiseEvent<T = unknown> {
+export interface SpineWorkspaceEvent<T = unknown> {
   metadata: EventMetadata;
   payload: T;
   // Encrypted at rest
@@ -429,13 +429,13 @@ export interface EncryptedPayload {
 export interface EventBus {
   // Publishing
   publish<T>(
-    event: Omit<IntegrateWiseEvent<T>, "metadata"> & { metadata: Partial<EventMetadata> }
+    event: Omit<SpineWorkspaceEvent<T>, "metadata"> & { metadata: Partial<EventMetadata> }
   ): Promise<void>;
 
   // Subscribing with auto-retry and DLQ
   subscribe<T>(
     eventType: string,
-    handler: (event: IntegrateWiseEvent<T>, context: CorrelationContext) => Promise<void>,
+    handler: (event: SpineWorkspaceEvent<T>, context: CorrelationContext) => Promise<void>,
     options: {
       consumerGroup: string;
       maxRetries: number;

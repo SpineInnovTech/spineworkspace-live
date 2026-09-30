@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/context-contracts",
+  "name": "@spineworkspace/context-contracts",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

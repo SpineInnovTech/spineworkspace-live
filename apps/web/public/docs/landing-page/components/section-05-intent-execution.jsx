@@ -81,7 +81,7 @@ const IntentExecution = () => {
             lineHeight: 1.5,
           }}
         >
-          IntegrateWise securely resolves the intent, selects the right provider, executes the
+          SpineWorkspace securely resolves the intent, selects the right provider, executes the
           action, and maintains operational continuity.
         </div>
       </div>

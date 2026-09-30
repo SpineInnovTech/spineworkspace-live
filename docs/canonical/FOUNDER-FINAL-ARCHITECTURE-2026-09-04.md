@@ -6,11 +6,11 @@ description: "Definitive architectural lock, plane layer hierarchy, and componen
 # SpineWorkspace — Final End-to-End Goal & Architecture Writeup
 
 **Canonical product:** SpineWorkspace
-**Platform:** IntegrateWise
+**Platform:** SpineWorkspace
 **Core substrate:** Spine Fabric
 **Operating doctrine:** **Humans govern. AI helps. Spine preserves continuity.**
 
-This is the consolidated end state supported by the Founder Canon and the current Spine architecture records. The Founder Canon establishes SpineWorkspace as the product, IntegrateWise as the infrastructure platform, and the shared Business Context Spine as the organizational context over which the Human and AI Workbenches operate.
+This is the consolidated end state supported by the Founder Canon and the current Spine architecture records. The Founder Canon establishes SpineWorkspace as the product, SpineWorkspace as the infrastructure platform, and the shared Business Context Spine as the organizational context over which the Human and AI Workbenches operate.
 
 ---
 
@@ -19,7 +19,7 @@ This is the consolidated end state supported by the Founder Canon and the curren
 > **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine while maintaining separate human and AI continuity.**
 
 ```text
-                         INTEGRATEWISE
+                         SPINEWORKSPACE
                        Infrastructure Platform
                                 │
                                 ▼
@@ -786,7 +786,7 @@ These are communication mechanisms, not competing sources of truth.
 | **MCP**       | AI ↔ tools/resources                  |
 | **REST**      | System/service ↔ system/service       |
 | **A2A**       | Agent ↔ agent/Twin contextual handoff |
-| **Connector** | External application ↔ IntegrateWise  |
+| **Connector** | External application ↔ SpineWorkspace  |
 | **Spine**     | Shared governed business context      |
 
 The architecture explicitly positions MCP Pool as capability resolution rather than context ownership.
@@ -1041,7 +1041,7 @@ That is the missing logical chain between **connector → schema → Spine → p
 
 ## Final system statement
 
-> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine. IntegrateWise connects the organization's software ecosystem, translates external system data into a canonical business context, governs schema evolution, projects the appropriate context to each participant, enables humans and AI to coordinate through durable Work and approved capabilities, and continuously verifies and reconciles execution back into the Spine.**
+> **SpineWorkspace is the shared operating environment where humans and AI work toward the same business goals through different workbenches, using the same governed Business Context Spine. SpineWorkspace connects the organization's software ecosystem, translates external system data into a canonical business context, governs schema evolution, projects the appropriate context to each participant, enables humans and AI to coordinate through durable Work and approved capabilities, and continuously verifies and reconciles execution back into the Spine.**
 
 And the final architectural doctrine remains:
 

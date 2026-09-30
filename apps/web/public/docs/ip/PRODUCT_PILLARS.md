@@ -1,6 +1,6 @@
-# IntegrateWise — 7 Pillars of Governed Continuity
+# SpineWorkspace — 7 Pillars of Governed Continuity
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **v3.0 · May 28, 2026**
@@ -10,18 +10,18 @@
 
 ---
 
-> These are not features. They are the reasons someone buys IntegrateWise.
+> These are not features. They are the reasons someone buys SpineWorkspace.
 > Every surface, every component, every API exists to deliver one of these.
 >
-> **IntegrateWise is the Mind. The user's stack provides the Hands.**
+> **SpineWorkspace is the Mind. The user's stack provides the Hands.**
 
 ---
 
 ## The Architectural Correction That Locks Everything
 
-By defining MCP as the universal connector and explicitly moving execution outside the product boundary, IntegrateWise avoids the trap of becoming an expensive, redundant workflow runner.
+By defining MCP as the universal connector and explicitly moving execution outside the product boundary, SpineWorkspace avoids the trap of becoming an expensive, redundant workflow runner.
 
-Hosting execution infrastructure — agents, workflow runners, automation engines — creates a cost structure customers won't pay for because they already own their automation stacks (n8n, Zapier, Agent Zero, their own AI). IntegrateWise does not compete with those. It feeds them.
+Hosting execution infrastructure — agents, workflow runners, automation engines — creates a cost structure customers won't pay for because they already own their automation stacks (n8n, Zapier, Agent Zero, their own AI). SpineWorkspace does not compete with those. It feeds them.
 
 ---
 
@@ -45,7 +45,7 @@ This is the complete loop. Every pillar maps to one segment of it.
 
 **The Blueprint:** Modern work is fragmented across CRMs, support desks, communication tools, and documentation systems, forcing the human to become the integration layer.
 
-**The Reality:** IntegrateWise projects all connected tools into a single Operational Workbench. Instead of switching tabs to piece together a narrative, normalized data from every system is surfaced in one unified operating environment where users can read, edit, restructure, and approve.
+**The Reality:** SpineWorkspace projects all connected tools into a single Operational Workbench. Instead of switching tabs to piece together a narrative, normalized data from every system is surfaced in one unified operating environment where users can read, edit, restructure, and approve.
 
 **How it works:**
 
@@ -55,7 +55,7 @@ This is the complete loop. Every pillar maps to one segment of it.
 - Every domain workbench (BizOps, Account Success, Sales, Finance, etc.) reads from the same Spine
 - Business Operations is the cross-cutting department view — 14 modules, all departments, founder/CEO/COO/CTO lenses
 
-**The proof:** Open IntegrateWise. Ask about an account. It knows the CRM data, the support tickets, the last meeting, the open tasks — from every tool — without you assembling it.
+**The proof:** Open SpineWorkspace. Ask about an account. It knows the CRM data, the support tickets, the last meeting, the open tasks — from every tool — without you assembling it.
 
 ---
 
@@ -86,7 +86,7 @@ This is the complete loop. Every pillar maps to one segment of it.
 
 ### Pillar 3 — Operating Environment: AI Thinks in Context, Waits for Human Approval
 
-**The Blueprint:** IntegrateWise is not a chat interface or a passive dashboard. It is an active environment where context is unified.
+**The Blueprint:** SpineWorkspace is not a chat interface or a passive dashboard. It is an active environment where context is unified.
 
 **The Reality:** The AI Twin sits inside your workflows, reasoning over the Spine-backed memory. It operates proactively — detecting signals, assembling context, and preparing operational details — but always waits in the Operational Workbench for human approval before anything runs.
 
@@ -173,7 +173,7 @@ WORK CONTINUITY:
 
 **How it works:** The MCP connector reads from every connected tool on every sync cycle. The Normalizer detects what changed. The Spine updates. The Twin's next response reflects the new state. Memory compounds with every cycle. The longer the system runs, the more valuable it becomes.
 
-**The proof:** A team member leaves. Their replacement opens IntegrateWise. They ask the Twin about the accounts they inherited. The Twin knows every decision, every commitment, every risk — because it was all captured in org_memory. The knowledge didn't leave with the person.
+**The proof:** A team member leaves. Their replacement opens SpineWorkspace. They ask the Twin about the accounts they inherited. The Twin knows every decision, every commitment, every risk — because it was all captured in org_memory. The knowledge didn't leave with the person.
 
 ---
 
@@ -181,7 +181,7 @@ WORK CONTINUITY:
 
 **The Blueprint:** Relying on fragmented, point-to-point API integrations creates unscalable technical debt. MCP is one lane in a multi-lane system. The LLM gets fragments, not full context. It hallucinates. It fills in what it cannot see.
 
-**The Reality:** Model Context Protocol (MCP) is the primary protocol boundary for software-to-software communication into IntegrateWise. It acts as the universal bridge in both directions:
+**The Reality:** Model Context Protocol (MCP) is the primary protocol boundary for software-to-software communication into SpineWorkspace. It acts as the universal bridge in both directions:
 
 - **Inbound:** Connected tools and software send data through the MCP pipeline, where a Loader fetches it and a Normalizer transforms it into canonical shape for the Spine.
 - **Outbound:** It serves as the pathway for governed writebacks to external systems once an action is approved.
@@ -212,7 +212,7 @@ OUTBOUND:
 
 **How it works:** The Normalizer's job is to understand what a piece of data _is_ and what should happen to it — that is an LLM reasoning task. The output of that reasoning is in the language the LLM already speaks: MCP tool calls. No adapter. No mapper. No translation layer. Source identity dies at the Normalizer. The Spine never knows which tool produced the data.
 
-**The proof:** Other platforms: MCP for some tools, REST for others, webhooks for others. Translation happens 3–4 times across the pipeline. IntegrateWise: one lane. All tools. All directions. Normalize Once, Render Anywhere.
+**The proof:** Other platforms: MCP for some tools, REST for others, webhooks for others. Translation happens 3–4 times across the pipeline. SpineWorkspace: one lane. All tools. All directions. Normalize Once, Render Anywhere.
 
 **The tagline:** _Normalize Once, Render Anywhere._
 
@@ -222,10 +222,10 @@ OUTBOUND:
 
 **The Blueprint:** Hosting execution infrastructure (agents, workflow runners) creates a cost structure customers won't pay for because they already own their automation stacks (n8n, Zapier, Agent Zero).
 
-**The Reality:** IntegrateWise owns the memory; the user owns the execution. IntegrateWise reasons, plans, and prepares actions, but execution remains outside the product boundary. The Twin compiles the intelligent "playbook" and hands it off to the user's own agentic claw and stack to execute in their native tools.
+**The Reality:** SpineWorkspace owns the memory; the user owns the execution. SpineWorkspace reasons, plans, and prepares actions, but execution remains outside the product boundary. The Twin compiles the intelligent "playbook" and hands it off to the user's own agentic claw and stack to execute in their native tools.
 
 ```
-IntegrateWise:
+SpineWorkspace:
   Connects → Normalizes → Stores → Projects → Reasons → Proposes
 
 User's Agentic Claw:
@@ -237,10 +237,10 @@ User's Agentic Claw:
 - The Governed Proposal lifecycle produces a complete action package: what to do, why, with what evidence, at what confidence level, with what expected impact
 - This package is handed to the user's AI (Hermes, Claw, or external) which executes in the user's own environment
 - Hermes and Claw are the runtime agents — their features (skill execution, proposal routing, execution logs, agent colony) are surfaced inside the product
-- IntegrateWise records the outcome when it returns through the MCP pipeline
+- SpineWorkspace records the outcome when it returns through the MCP pipeline
 - The loop closes
 
-**The proof:** The Twin says "Update Acme's health score in HubSpot from 78 to 65, flag for renewal risk, and schedule a CSM call." It shows the full reasoning chain. The user's agentic claw executes in HubSpot. IntegrateWise records the outcome. The loop closes.
+**The proof:** The Twin says "Update Acme's health score in HubSpot from 78 to 65, flag for renewal risk, and schedule a CSM call." It shows the full reasoning chain. The user's agentic claw executes in HubSpot. SpineWorkspace records the outcome. The loop closes.
 
 ---
 
@@ -254,7 +254,7 @@ User's Agentic Claw:
 | 4   | Governance & Control   | Nothing happens without your say-so. Full audit trail. Immutable lineage.          |
 | 5   | Continuity             | Between systems, work, and memory. The loop closes automatically.                  |
 | 6   | MCP                    | The Universal Connector. One protocol. All tools. Normalize Once, Render Anywhere. |
-| 7   | Handoff, Not Execution | IntegrateWise is the Mind. The user's stack provides the Hands.                    |
+| 7   | Handoff, Not Execution | SpineWorkspace is the Mind. The user's stack provides the Hands.                    |
 
 ---
 
@@ -308,7 +308,7 @@ User's Agentic Claw:
 
 ---
 
-_Document: IntegrateWise — 7 Pillars of Governed Continuity v3.0_
+_Document: SpineWorkspace — 7 Pillars of Governed Continuity v3.0_
 _Author: Nirmal, Founder_
 _Status: CANONICAL — Supersedes all prior pillar descriptions._
 _Date: May 28, 2026_

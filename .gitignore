@@ -151,3 +151,4 @@ releases/
 
 # AI Runtime State — NEVER commit
 .iw/secrets.json
+.worktrees/

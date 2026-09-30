@@ -17,7 +17,7 @@ export function EvidenceView() {
       <WorkspaceHeader
         eyebrow="Customer Zero · Evidence"
         title="Customer Zero Evidence"
-        description="Measurable proof that IntegrateWise runs its own business on the platform. Every number below is produced by the same surfaces customers consume."
+        description="Measurable proof that SpineWorkspace runs its own business on the platform. Every number below is produced by the same surfaces customers consume."
         surfaces={["analytics", "agent-runtime", "capabilities"]}
       />
 

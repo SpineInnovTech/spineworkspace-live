@@ -24,7 +24,7 @@ The user is asking about "total loc" which likely means they want to know the to
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" -o -name \"*.json\" -o -name \"*.md\" -o -name \"*.yaml\" -o -name \"*.yml\" -o -name \"*.toml\" -o -name \"*.html\" -o -name \"*.css\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
+  "command": "find /Users/nirmal/Github/spineworkspace-live -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" -o -name \"*.json\" -o -name \"*.md\" -o -name \"*.yaml\" -o -name \"*.yml\" -o -name \"*.toml\" -o -name \"*.html\" -o -name \"*.css\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
   "description": "Count total lines of code in repository"
 }
 ```
@@ -46,7 +46,7 @@ The user wants to know the total lines of code in the repository. I just ran a c
 
 I should present this information clearly and concisely to the user.
 
-The repository contains **133,217 lines of code** across all source files (TypeScript, JavaScript, JSON, Markdown, YAML, HTML, CSS) in the integratewise-live project.
+The repository contains **133,217 lines of code** across all source files (TypeScript, JavaScript, JSON, Markdown, YAML, HTML, CSS) in the spineworkspace-live project.
 
 ---
 
@@ -68,7 +68,7 @@ I need to explore the actual codebase structure to understand what files exist a
 
 ```json
 {
-  "command": "ls -la /Users/nirmal/Github/integratewise-live",
+  "command": "ls -la /Users/nirmal/Github/spineworkspace-live",
   "description": "List root directory contents"
 }
 ```
@@ -131,8 +131,8 @@ drwxr-xr-x@  7 nirmal  staff     224 Jun  3 14:26 configs
 -rw-r--r--@  1 nirmal  staff     818 Apr 17 20:07 debug-storybook.log
 drwxr-xr-x@ 33 nirmal  staff    1056 Jun  3 15:44 docs
 -rw-r--r--@  1 nirmal  staff    2064 Jun  3 14:26 doppler.yaml
--rw-r--r--@  1 nirmal  staff   77346 Jun  3 14:26 integratewise-complete-mock.html
--rw-r--r--@  1 nirmal  staff   12412 Jun  3 14:26 integratewise-shell-mockup-final.html
+-rw-r--r--@  1 nirmal  staff   77346 Jun  3 14:26 spineworkspace-complete-mock.html
+-rw-r--r--@  1 nirmal  staff   12412 Jun  3 14:26 spineworkspace-shell-mockup-final.html
 -rw-r--r--@  1 nirmal  staff  182134 Jun  3 15:44 knowledgework_28d1.md
 -rw-r--r--@  1 nirmal  staff     379 Jun  3 14:26 lefthook.yml
 drwxr-xr-x@  4 nirmal  staff     128 Apr 10 14:33 mcp
@@ -186,7 +186,7 @@ Let me start by exploring these directories.
 
 ```json
 {
-  "command": "ls -la /Users/nirmal/Github/integratewise-live/services",
+  "command": "ls -la /Users/nirmal/Github/spineworkspace-live/services",
   "description": "List services directory"
 }
 ```
@@ -240,7 +240,7 @@ The user wants to see the actual code structure. Let me check the services direc
 
 ```json
 {
-  "command": "ls -la /Users/nirmal/Github/integratewise-live/packages",
+  "command": "ls -la /Users/nirmal/Github/spineworkspace-live/packages",
   "description": "List packages directory"
 }
 ```
@@ -262,7 +262,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Jun  3 14:26 connector-utils
 drwxr-xr-x@ 14 nirmal  staff    448 Jun  3 14:26 connectors
 drwxr-xr-x@  9 nirmal  staff    288 Jun  3 14:26 db
 drwxr-xr-x@ 11 nirmal  staff    352 Jun  3 15:44 hermes-spine-memory
-drwxr-xr-x@ 10 nirmal  staff    320 Jun  3 14:26 integratewise-mcp-tool-connector
+drwxr-xr-x@ 10 nirmal  staff    320 Jun  3 14:26 spineworkspace-mcp-tool-connector
 drwxr-xr-x@  8 nirmal  staff    256 Jun  3 15:44 integration-tests
 drwxr-xr-x@ 15 nirmal  staff    480 Jun  3 14:26 knowledge-bank-ui
 drwxr-xr-x@ 10 nirmal  staff    320 Jun  3 14:26 lib
@@ -289,7 +289,7 @@ The user wants me to count the actual lines of code in the repository, not just 
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live/services -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" | head -20",
+  "command": "find /Users/nirmal/Github/spineworkspace-live/services -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" | head -20",
   "description": "Find TypeScript/JavaScript files in services"
 }
 ```
@@ -297,26 +297,26 @@ The user wants me to count the actual lines of code in the repository, not just 
 **Output:**
 
 ```
-/Users/nirmal/Github/integratewise-live/services/continuity/src/types.ts
-/Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts
-/Users/nirmal/Github/integratewise-live/services/continuity/src/supabase.ts
-/Users/nirmal/Github/integratewise-live/services/pipeline/src/pipeline.test.ts
-/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts
-/Users/nirmal/Github/integratewise-live/services/think/vitest.config.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/fusion.test.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/context-to-truth.test.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/continuity.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/tenant-config.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/index.test.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/fusion.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/cognitive-brain.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/context.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/engine.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/narrative.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/use-cases/billing.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/actions.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/twin-triggers.ts
-/Users/nirmal/Github/integratewise-live/services/think/src/semantic-lookup.ts
+/Users/nirmal/Github/spineworkspace-live/services/continuity/src/types.ts
+/Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts
+/Users/nirmal/Github/spineworkspace-live/services/continuity/src/supabase.ts
+/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/pipeline.test.ts
+/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/vitest.config.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/fusion.test.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/context-to-truth.test.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/continuity.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/tenant-config.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/index.test.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/fusion.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/cognitive-brain.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/context.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/engine.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/narrative.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/use-cases/billing.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/actions.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/twin-triggers.ts
+/Users/nirmal/Github/spineworkspace-live/services/think/src/semantic-lookup.ts
 
 ```
 
@@ -334,7 +334,7 @@ The user is right - I need to actually count the lines of code in the repository
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" | xargs wc -l 2>/dev/null | tail -1",
+  "command": "find /Users/nirmal/Github/spineworkspace-live/services /Users/nirmal/Github/spineworkspace-live/packages /Users/nirmal/Github/spineworkspace-live/apps -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" | xargs wc -l 2>/dev/null | tail -1",
   "description": "Count lines of code in services, packages, and apps"
 }
 ```
@@ -360,7 +360,7 @@ The user is saying that the code is different from the documentation. Let me loo
 
 ```json
 {
-  "command": "ls -la /Users/nirmal/Github/integratewise-live/services/think",
+  "command": "ls -la /Users/nirmal/Github/spineworkspace-live/services/think",
   "description": "Check think service structure"
 }
 ```
@@ -400,7 +400,7 @@ I need to count the lines of code more accurately. Let me check the services and
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
+  "command": "find /Users/nirmal/Github/spineworkspace-live/services /Users/nirmal/Github/spineworkspace-live/packages /Users/nirmal/Github/spineworkspace-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
   "description": "Count lines of code excluding node_modules, .git, dist, build"
 }
 ```
@@ -426,7 +426,7 @@ The user is right - I need to actually count the lines of code in the repository
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" -not -name \"*.test.*\" -not -name \"*.spec.*\" | xargs wc -l 2>/dev/null | tail -1",
+  "command": "find /Users/nirmal/Github/spineworkspace-live/services /Users/nirmal/Github/spineworkspace-live/packages /Users/nirmal/Github/spineworkspace-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" -not -name \"*.test.*\" -not -name \"*.spec.*\" | xargs wc -l 2>/dev/null | tail -1",
   "description": "Count production code lines only"
 }
 ```
@@ -452,7 +452,7 @@ The user is right - I need to actually count the lines of code in the repository
 
 ```json
 {
-  "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | wc -l",
+  "command": "find /Users/nirmal/Github/spineworkspace-live/services /Users/nirmal/Github/spineworkspace-live/packages /Users/nirmal/Github/spineworkspace-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | wc -l",
   "description": "Count number of source files"
 }
 ```
@@ -478,7 +478,7 @@ Let me break this down by service and package to give a more useful summary.
 
 ```json
 {
-  "command": "echo \"=== SERVICES ===\" && for d in /Users/nirmal/Github/integratewise-live/services/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
+  "command": "echo \"=== SERVICES ===\" && for d in /Users/nirmal/Github/spineworkspace-live/services/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
   "description": "Lines of code per service"
 }
 ```
@@ -521,7 +521,7 @@ telemetry                 79
 
 ```json
 {
-  "command": "echo \"=== PACKAGES ===\" && for d in /Users/nirmal/Github/integratewise-live/packages/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-35s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
+  "command": "echo \"=== PACKAGES ===\" && for d in /Users/nirmal/Github/spineworkspace-live/packages/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-35s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
   "description": "Lines of code per package"
 }
 ```
@@ -544,7 +544,7 @@ rbac                                1110
 analytics                           985
 hermes-spine-memory                 959
 webhooks                            921
-integratewise-mcp-tool-connector    519
+spineworkspace-mcp-tool-connector    519
 connector-utils                     347
 db                                  178
 connector-contracts                 148
@@ -558,7 +558,7 @@ config                              45
 
 ```json
 {
-  "command": "echo \"=== APPS ===\" && for d in /Users/nirmal/Github/integratewise-live/apps/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
+  "command": "echo \"=== APPS ===\" && for d in /Users/nirmal/Github/spineworkspace-live/apps/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
   "description": "Lines of code per app"
 }
 ```
@@ -589,7 +589,7 @@ The user is asking about total lines of code, but they mentioned that the code i
 
 ```json
 {
-  "command": "echo \"=== TOTAL LINES OF CODE ===\" && echo \"Services:  $(find /Users/nirmal/Github/integratewise-live/services -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Packages:  $(find /Users/nirmal/Github/integratewise-live/packages -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Apps:      $(find /Users/nirmal/Github/integratewise-live/apps -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\"",
+  "command": "echo \"=== TOTAL LINES OF CODE ===\" && echo \"Services:  $(find /Users/nirmal/Github/spineworkspace-live/services -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Packages:  $(find /Users/nirmal/Github/spineworkspace-live/packages -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Apps:      $(find /Users/nirmal/Github/spineworkspace-live/apps -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\"",
   "description": "Summarize total LOC by area"
 }
 ```
@@ -678,7 +678,7 @@ I'll analyze the actual codebase to derive the real system connectivity. Let me 
 ```json
 {
   "description": "Analyze service entry points",
-  "prompt": "Analyze the integratewise-live codebase to understand the real system connectivity. \n\n1. First, read the wrangler.toml files for each service to understand bindings (KV, D1, Queues, Durable Objects, etc.)\n2. Read the main index.ts entry points for each service to understand route handlers and exports\n3. Trace how services communicate - look for fetch calls, queue producers/consumers, shared imports\n\nFocus on these key services first:\n- services/pipeline/wrangler.toml and src/index.ts\n- services/connector/wrangler.toml and src/index.ts  \n- services/intelligence/wrangler.toml and src/index.ts\n- services/gateway/wrangler.toml and src/index.ts\n- services/think/wrangler.toml and src/index.ts\n- services/mcp-connector/wrangler.toml and src/index.ts\n\nFor each service, report:\n- What bindings it has (KV, D1, Queues, AI, Durable Objects)\n- What routes/handlers it exposes\n- What other services it calls or is called by\n- What queues it produces to or consumes from\n- What databases it reads/writes\n\nReturn a structured summary of findings.",
+  "prompt": "Analyze the spineworkspace-live codebase to understand the real system connectivity. \n\n1. First, read the wrangler.toml files for each service to understand bindings (KV, D1, Queues, Durable Objects, etc.)\n2. Read the main index.ts entry points for each service to understand route handlers and exports\n3. Trace how services communicate - look for fetch calls, queue producers/consumers, shared imports\n\nFocus on these key services first:\n- services/pipeline/wrangler.toml and src/index.ts\n- services/connector/wrangler.toml and src/index.ts  \n- services/intelligence/wrangler.toml and src/index.ts\n- services/gateway/wrangler.toml and src/index.ts\n- services/think/wrangler.toml and src/index.ts\n- services/mcp-connector/wrangler.toml and src/index.ts\n\nFor each service, report:\n- What bindings it has (KV, D1, Queues, AI, Durable Objects)\n- What routes/handlers it exposes\n- What other services it calls or is called by\n- What queues it produces to or consumes from\n- What databases it reads/writes\n\nReturn a structured summary of findings.",
   "subagent_type": "explore"
 }
 ```
@@ -693,20 +693,20 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 
 ---
 
-## IntegrateWise Live -- System Connectivity Analysis
+## SpineWorkspace Live -- System Connectivity Analysis
 
 ### 1. SERVICE: `pipeline` (services/pipeline)
 
 **Worker name:** `pipeline` (dev) / `pipeline-prod` (prod)
-**File:** `/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml`
-**Entry:** `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml`
+**Entry:** `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts`
 
 **Consolidation:** Merges `normalizer` + `spine-v2` into one worker. This is the ONLY service with Supabase write credentials for the Spine.
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
-| D1 | `CACHE_DB` | `integratewise-spine-cache` (ed1f534a...) -- Edge Spine SSOT cache |
+| D1 | `CACHE_DB` | `spineworkspace-spine-cache` (ed1f534a...) -- Edge Spine SSOT cache |
 | KV | `CACHE` | Hot entity cache (18aa20df...), TTL 300s |
 | KV | `SIGNAL_CACHE` | Signal cache (747166a3...) |
 | KV | `METRICS` | Metrics (e80ee409...) |
@@ -721,10 +721,10 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | Queue Producer | `DLQ_QUEUE` -> `ops-dlq` | |
 | Queue Producer | `SIGNAL_QUEUE` -> `signals` | |
 | Service | `SPINE` -> `pipeline` | Self-reference |
-| Service | `BFF` -> `integratewise-bff` | |
-| Service | `KNOWLEDGE` -> `integratewise-knowledge` | |
-| Service | `MCP` -> `integratewise-mcp-connector` | |
-| Service | `INTELLIGENCE` -> `integratewise-intelligence` | |
+| Service | `BFF` -> `spineworkspace-bff` | |
+| Service | `KNOWLEDGE` -> `spineworkspace-knowledge` | |
+| Service | `MCP` -> `spineworkspace-mcp-connector` | |
+| Service | `INTELLIGENCE` -> `spineworkspace-intelligence` | |
 
 **Routes exposed:**
 - `/health`
@@ -748,24 +748,24 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 
 ### 2. SERVICE: `connector` (services/connector)
 
-**Worker name:** `integratewise-connector` (dev) / `integratewise-connector-prod` (prod)
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector/wrangler.toml`
-**Entry:** `/Users/nirmal/Github/integratewise-live/services/connector/src/index.ts`
+**Worker name:** `spineworkspace-connector` (dev) / `spineworkspace-connector-prod` (prod)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector/wrangler.toml`
+**Entry:** `/Users/nirmal/Github/spineworkspace-live/services/connector/src/index.ts`
 
 **Consolidation:** Merges `loader` + `mcp-connector` + `store` into one worker.
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
-| D1 | `EDGE_DB` | `integratewise-spine-cache` (ed1f534a...) -- shared DB |
+| D1 | `EDGE_DB` | `spineworkspace-spine-cache` (ed1f534a...) -- shared DB |
 | KV | `MCP_IDEMPOTENCY` | MCP idempotency (16510bf2...) |
 | KV | `CONNECTOR_STATUS` | Shared connector status (f7a3d773...) |
-| R2 | `FILES` | `integratewise-files-prod` |
+| R2 | `FILES` | `spineworkspace-files-prod` |
 | Queue Producer | `PIPELINE_QUEUE` -> `pipeline-process` | |
 | Queue Producer | `KNOWLEDGE_QUEUE` -> `knowledge-ingest` | |
-| Service | `MCP` -> `integratewise-mcp-connector` | |
-| Service | `KNOWLEDGE` -> `integratewise-knowledge` | |
-| Service | `CONNECTOR_SYNC` -> `integratewise-connector-sync` | |
+| Service | `MCP` -> `spineworkspace-mcp-connector` | |
+| Service | `KNOWLEDGE` -> `spineworkspace-knowledge` | |
+| Service | `CONNECTOR_SYNC` -> `spineworkspace-connector-sync` | |
 | Secrets | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, `GITHUB_TOKEN`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `VERCEL_TOKEN`, `XAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY` | Via Cloudflare Secrets Store |
 
 **Routes exposed:**
@@ -794,15 +794,15 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 ### 3. SERVICE: `intelligence` (services/intelligence)
 
 **Worker name:** `intelligence` (dev) / `intelligence-prod` (prod)
-**File:** `/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml`
-**Entry:** `/Users/nirmal/Github/integratewise-live/services/intelligence/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml`
+**Entry:** `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/index.ts`
 
 **Consolidation:** Merges `think` + `act` + `govern` + `agents` + `cognitive-brain` into one worker.
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
-| D1 | `D1` | `integratewise-spine-cache` (ed1f534a...) |
+| D1 | `D1` | `spineworkspace-spine-cache` (ed1f534a...) |
 | Vectorize | `VECTOR_INDEX` | `intelligence-embeddings` |
 | AI | `AI` | Workers AI binding |
 | AI Search | `AI_SEARCH` | Namespace: `78ab8312-64c9-4a95-a556-3e69e8e64008` |
@@ -813,10 +813,10 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | Queue Producer | `PIPELINE_QUEUE` -> `pipeline-process` | |
 | Queue Producer | `OPS_DLQ_QUEUE` -> `ops-dlq` | |
 | Workflow | `TRIAGE_WORKFLOW` -> `TriageWorkflow` | Cloudflare Durable Workflow |
-| Service | `CONNECTOR` -> `integratewise-connector` | |
-| Service | `WORKFLOW` -> `integratewise-bff` | |
-| Service | `KNOWLEDGE` -> `integratewise-knowledge` | |
-| Service | `PIPELINE` -> `integratewise-pipeline` | |
+| Service | `CONNECTOR` -> `spineworkspace-connector` | |
+| Service | `WORKFLOW` -> `spineworkspace-bff` | |
+| Service | `KNOWLEDGE` -> `spineworkspace-knowledge` | |
+| Service | `PIPELINE` -> `spineworkspace-pipeline` | |
 | Service | `GOVERN` -> `intelligence` (self) | |
 | Secrets | `GITHUB_TOKEN`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY` | |
 
@@ -857,8 +857,8 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 ### 4. SERVICE: `gateway` (services/gateway)
 
 **Worker name:** `gateway` (dev) / `gateway-prod` (prod)
-**File:** `/Users/nirmal/Github/integratewise-live/services/gateway/wrangler.toml`
-**Entry:** `/Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/gateway/wrangler.toml`
+**Entry:** `/Users/nirmal/Github/spineworkspace-live/services/gateway/src/index.ts`
 
 **Role:** SINGLE ENTRY POINT for ALL external requests. JWT validation, tenant isolation, rate limiting, CORS, webhook signature verification.
 
@@ -874,21 +874,21 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | KV | `OAUTH_STATE_KV` | OAuth state (d610b2da...) |
 | Service | `PIPELINE` -> `pipeline-dev` | |
 | Service | `INTELLIGENCE` -> `intelligence-dev` | |
-| Service | `CONNECTOR` -> `integratewise-connector` | |
-| Service | `CONNECTOR_SYNC` -> `integratewise-connector-sync` | |
-| Service | `KNOWLEDGE` -> `integratewise-knowledge` | |
-| Service | `BFF` -> `integratewise-bff` | |
-| Service | `L2` -> `integratewise-l2` | |
-| Service | `WEBHOOK_INGRESS` -> `integratewise-webhook-ingress` | |
-| Service | `FOLDER_WATCHER` -> `integratewise-folder-watcher` | |
+| Service | `CONNECTOR` -> `spineworkspace-connector` | |
+| Service | `CONNECTOR_SYNC` -> `spineworkspace-connector-sync` | |
+| Service | `KNOWLEDGE` -> `spineworkspace-knowledge` | |
+| Service | `BFF` -> `spineworkspace-bff` | |
+| Service | `L2` -> `spineworkspace-l2` | |
+| Service | `WEBHOOK_INGRESS` -> `spineworkspace-webhook-ingress` | |
+| Service | `FOLDER_WATCHER` -> `spineworkspace-folder-watcher` | |
 | Secrets | 30+ OAuth client secrets, webhook secrets | HubSpot, Salesforce, GitHub, Stripe, Razorpay, Slack, Notion, Asana, Linear, Jira, Zendesk, Intercom, Zoho |
 
 **Routes exposed:**
 - `/health` -- Health check
 - `/health/ready` -- Probes all downstream services
 - `/metrics/signals` -- Signal metrics dashboard
-- `auth.integratewise.*` -- OAuth Authorization Server (well-known, JWKS, authorize, token)
-- `mcp.integratewise.*` -- Protected Resource Server (MCP with JWT verification)
+- `auth.spineworkspace.*` -- OAuth Authorization Server (well-known, JWKS, authorize, token)
+- `mcp.spineworkspace.*` -- Protected Resource Server (MCP with JWT verification)
 
 **Route table (Gateway -> downstream):**
 | Path Prefix | Target |
@@ -941,14 +941,14 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 
 ### 5. SERVICE: `knowledge` (services/knowledge)
 
-**Worker name:** `integratewise-knowledge` (dev) / `integratewise-knowledge-prod` (prod)
-**File:** `/Users/nirmal/Github/integratewise-live/services/knowledge/wrangler.toml`
+**Worker name:** `spineworkspace-knowledge` (dev) / `spineworkspace-knowledge-prod` (prod)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/knowledge/wrangler.toml`
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
-| D1 | `DB` | `integratewise-spine-cache` (ed1f534a...) |
-| R2 | `FILES` | `integratewise-files-prod` |
+| D1 | `DB` | `spineworkspace-spine-cache` (ed1f534a...) |
+| R2 | `FILES` | `spineworkspace-files-prod` |
 | KV | `STATE` | Consolidator state (d546c00b...) |
 | AI | `AI` | Workers AI |
 | Vectorize | `VECTORIZE_INDEX` | `intelligence-embeddings` |
@@ -956,17 +956,17 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | Queue Consumer | `knowledge-ingest` | Batch size 10 |
 | Queue Consumer | `memory-consolidation-tasks` | Batch size 5 |
 | Queue Producer | `TASKS_QUEUE` -> `memory-consolidation-tasks` | |
-| Service | `MCP` -> `integratewise-mcp-connector` | |
-| Service | `PIPELINE` -> `integratewise-pipeline` | |
-| Service | `THINK` -> `integratewise-intelligence` | |
-| Service | `IQ_HUB` -> `integratewise-knowledge` (self) | |
+| Service | `MCP` -> `spineworkspace-mcp-connector` | |
+| Service | `PIPELINE` -> `spineworkspace-pipeline` | |
+| Service | `THINK` -> `spineworkspace-intelligence` | |
+| Service | `IQ_HUB` -> `spineworkspace-knowledge` (self) | |
 
 ---
 
 ### 6. SERVICE: `connector-sync` (services/connector-sync)
 
-**Worker name:** `integratewise-connector-sync`
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector-sync/wrangler.toml`
+**Worker name:** `spineworkspace-connector-sync`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector-sync/wrangler.toml`
 
 **Bindings:**
 | Type | Binding Name | Details |
@@ -974,42 +974,42 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | KV | `CONNECTOR_STATUS` | Shared (f7a3d773...) |
 | Queue Consumer | `connector-sync` | Batch size 10 |
 | Queue Producer | `SYNC_QUEUE` -> `connector-sync` | Self-loop |
-| Service | `CONNECTOR` -> `integratewise-connector` | |
+| Service | `CONNECTOR` -> `spineworkspace-connector` | |
 
 ---
 
 ### 7. SERVICE: `webhook-ingress` (services/webhook-ingress)
 
-**Worker name:** `integratewise-webhook-ingress`
-**File:** `/Users/nirmal/Github/integratewise-live/services/webhook-ingress/wrangler.toml`
+**Worker name:** `spineworkspace-webhook-ingress`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/webhook-ingress/wrangler.toml`
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
 | KV | `CONNECTOR_STATUS` | Shared (f7a3d773...) |
 | Queue Producer | `PIPELINE_QUEUE` -> `pipeline-process` | |
-| Service | `MCP` -> `integratewise-mcp-connector` | |
-| Service | `BFF` -> `integratewise-bff` | |
-| Service | `CONNECTOR` -> `integratewise-connector` | |
-| Service | `FOLDER_WATCHER` -> `integratewise-folder-watcher` | |
-| Custom Domain | `ingress.integratewise.ai` | |
+| Service | `MCP` -> `spineworkspace-mcp-connector` | |
+| Service | `BFF` -> `spineworkspace-bff` | |
+| Service | `CONNECTOR` -> `spineworkspace-connector` | |
+| Service | `FOLDER_WATCHER` -> `spineworkspace-folder-watcher` | |
+| Custom Domain | `ingress.spineworkspace.ai` | |
 
 ---
 
 ### 8. SERVICE: `continuity` (services/continuity)
 
-**Worker name:** `integratewise-continuity`
-**File:** `/Users/nirmal/Github/integratewise-live/services/continuity/wrangler.toml`
+**Worker name:** `spineworkspace-continuity`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/continuity/wrangler.toml`
 
 **Bindings:**
 | Type | Binding Name | Details |
 |------|-------------|---------|
-| D1 | `DB` | `integratewise-spine-cache` (ed1f534a...) |
+| D1 | `DB` | `spineworkspace-spine-cache` (ed1f534a...) |
 | Queue Producer | `TASKS_QUEUE` -> `continuity-triage` | |
 | Cron | `0 */6 * * *` | TTL cleanup every 6 hours |
-| Service | `KNOWLEDGE` -> `integratewise-knowledge` | |
-| Service | `MCP_CONNECTOR` -> `integratewise-mcp-connector` | |
-| Service | `PIPELINE` -> `integratewise-pipeline` | |
+| Service | `KNOWLEDGE` -> `spineworkspace-knowledge` | |
+| Service | `MCP_CONNECTOR` -> `spineworkspace-mcp-connector` | |
+| Service | `PIPELINE` -> `spineworkspace-pipeline` | |
 
 ---
 
@@ -1019,7 +1019,7 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 
 | Resource | Binding Name | ID | Used By |
 |----------|-------------|-----|---------|
-| **D1 Database** | `integratewise-spine-cache` | `ed1f534a-df1e-4783-8a74-8d6d70d067ff` | pipeline, connector, intelligence, knowledge, continuity, webhook-ingress, mcp-connector, govern |
+| **D1 Database** | `spineworkspace-spine-cache` | `ed1f534a-df1e-4783-8a74-8d6d70d067ff` | pipeline, connector, intelligence, knowledge, continuity, webhook-ingress, mcp-connector, govern |
 | **KV: CACHE** | Hot entity cache | `18aa20dfeb304f0ba592d9070964dd31` | pipeline |
 | **KV: SIGNAL_CACHE** | Signal cache | `747166a3165444d1a9c9c8c54abbd93a` | pipeline, gateway, normalizer |
 | **KV: METRICS** | Metrics | `e80ee409f5be4bf8a9556c0917c113e2` | pipeline, gateway, normalizer |
@@ -1029,7 +1029,7 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | **KV: SESSIONS** | Session cache | `508ba759f7a44ca8aaaf8502d603077b` | gateway |
 | **KV: OAUTH_STATE_KV** | OAuth state | `d610b2da55bf437ba90444f93077e1c6` | gateway |
 | **KV: STATE** | Consolidator state | `d546c00b8ee84d0497e4a4b3ac661db8` | knowledge |
-| **R2: FILES** | `integratewise-files-prod` | -- | connector, knowledge, store |
+| **R2: FILES** | `spineworkspace-files-prod` | -- | connector, knowledge, store |
 | **Vectorize** | `intelligence-embeddings` | -- | intelligence, knowledge |
 
 ### Queue Flow Diagram
@@ -1065,7 +1065,7 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 ```json
 {
   "description": "Analyze queue and data flow",
-  "prompt": "Analyze the integratewise-live codebase to trace queue-based communication and data flow patterns.\n\n1. Search for all queue producer and consumer patterns across the codebase:\n   - grep for `queue.send`, `queue.batchSend`, `env.*_QUEUE`, `messageQueue`, `createQueue`\n   - grep for `queue()`, `handleQueue`, `queueHandler` in service entry points\n\n2. Search for inter-service HTTP calls:\n   - grep for `fetch(` patterns that call other worker URLs\n   - grep for patterns like `integratewise-*.workers.dev`\n\n3. Search for shared state patterns:\n   - grep for KV get/put operations to understand caching\n   - grep for D1 batch/exec operations\n   - grep for Supabase client usage\n\n4. Look at the packages that are shared between services:\n   - Read packages/types/src/ to understand shared contracts\n   - Read packages/lib/src/ to understand shared utilities\n   - Read packages/api/src/ to understand API patterns\n\nReturn a detailed map of:\n- Which services produce to which queues\n- Which services consume from which queues\n- What data flows through each queue\n- What shared state exists",
+  "prompt": "Analyze the spineworkspace-live codebase to trace queue-based communication and data flow patterns.\n\n1. Search for all queue producer and consumer patterns across the codebase:\n   - grep for `queue.send`, `queue.batchSend`, `env.*_QUEUE`, `messageQueue`, `createQueue`\n   - grep for `queue()`, `handleQueue`, `queueHandler` in service entry points\n\n2. Search for inter-service HTTP calls:\n   - grep for `fetch(` patterns that call other worker URLs\n   - grep for patterns like `spineworkspace-*.workers.dev`\n\n3. Search for shared state patterns:\n   - grep for KV get/put operations to understand caching\n   - grep for D1 batch/exec operations\n   - grep for Supabase client usage\n\n4. Look at the packages that are shared between services:\n   - Read packages/types/src/ to understand shared contracts\n   - Read packages/lib/src/ to understand shared utilities\n   - Read packages/api/src/ to understand API patterns\n\nReturn a detailed map of:\n- Which services produce to which queues\n- Which services consume from which queues\n- What data flows through each queue\n- What shared state exists",
   "subagent_type": "explore"
 }
 ````
@@ -1080,7 +1080,7 @@ Now I have enough data to compile the complete map. Here is the detailed analysi
 
 ---
 
-# IntegrateWise Queue-Based Communication & Data Flow Map
+# SpineWorkspace Queue-Based Communication & Data Flow Map
 
 ## 1. CLOUDFLARE QUEUES — DEFINITION MAP
 
@@ -1292,7 +1292,7 @@ webhook-ingress ──→ mcp-connector, bff, connector, folder-watcher, (PIPELI
 ```
 
 External HTTP calls (non-service-binding):
-- **mcp-connector** → `integratewise-intelligence.connect-a1b.workers.dev` (fallback URL)
+- **mcp-connector** → `spineworkspace-intelligence.connect-a1b.workers.dev` (fallback URL)
 - **hermes** → n8n VPS at `http://<N8N_VPS_HOST>:5678` (workflow execution)
 
 ---
@@ -1320,16 +1320,16 @@ External HTTP calls (non-service-binding):
 
 | D1 Binding | Database | Tables Used | Services |
 |---|---|---|---|
-| `CACHE_DB` / `EDGE_DB` / `DB` / `D1` | `integratewise-spine-cache` (ed1f534a) | entity360_cache, org_memory, personal_memory, conversational_memory, sync_checkpoints, pipeline_quarantine, agent_registry, session_containers, events, beliefs, observations | pipeline, intelligence, knowledge, connector, mcp-connector, think, continuity, normalizer, govern, agent-registry |
-| `ANALYTICS_DB` | `integratewise-analytics` (b829f7b0) | Analytics tables | workflow/bff |
+| `CACHE_DB` / `EDGE_DB` / `DB` / `D1` | `spineworkspace-spine-cache` (ed1f534a) | entity360_cache, org_memory, personal_memory, conversational_memory, sync_checkpoints, pipeline_quarantine, agent_registry, session_containers, events, beliefs, observations | pipeline, intelligence, knowledge, connector, mcp-connector, think, continuity, normalizer, govern, agent-registry |
+| `ANALYTICS_DB` | `spineworkspace-analytics` (b829f7b0) | Analytics tables | workflow/bff |
 
-All services share the **same D1 database** (`integratewise-spine-cache`) but use different table subsets.
+All services share the **same D1 database** (`spineworkspace-spine-cache`) but use different table subsets.
 
 ---
 
 ## 6. SHARED STATE — SUPABASE
 
-Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`):
+Supabase (spineworkspace-4a649) is accessed by many services via REST API (`SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`):
 
 | Service | Tables Accessed |
 |---|---|
@@ -1350,7 +1350,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 
 | R2 Bucket | Binding | Services |
 |---|---|---|
-| `integratewise-files-prod` | `FILES` | connector, knowledge, loader/normalizer |
+| `spineworkspace-files-prod` | `FILES` | connector, knowledge, loader/normalizer |
 
 ---
 
@@ -1472,7 +1472,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 
 6. **CONNECTOR_STATUS KV is the shared coordination point** — used by 6+ services for tenant-to-connector mappings, sync status tracking, and OAuth state.
 
-7. **Single D1 database, many表 subsets:** All services share `integratewise-spine-cache` D1 but each uses different table subsets, creating a logical partitioning within a single physical database.
+7. **Single D1 database, many表 subsets:** All services share `spineworkspace-spine-cache` D1 but each uses different table subsets, creating a logical partitioning within a single physical database.
 
 8. **Deprecated services still have bindings:** normalizer, think, loader, mcp-connector have standalone wrangler.toml files with consumer bindings removed (to prevent split-brain) but producer bindings retained.
 </task_result>
@@ -1485,7 +1485,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 ```json
 {
   "description": "Analyze webhook and gateway flow",
-  "prompt": "Analyze the integratewise-live codebase to understand the external-facing connectivity and authentication flow.\n\n1. Read services/gateway/src/index.ts thoroughly - this is the API gateway\n2. Read services/webhook-ingress/src/index.ts - this handles incoming webhooks\n3. Read services/connector/src/index.ts - this handles connector operations\n4. Read services/mcp-connector/src/index.ts - this is the MCP server\n\nFor each, report:\n- All route handlers and their paths\n- Authentication/authorization patterns (JWT, API keys, etc.)\n- How requests flow through the system\n- What external systems they connect to (HubSpot, Jira, Gmail, etc.)\n\n5. Also check packages/connectors/src/ to understand all available connectors and their patterns.\n\n6. Check services/loader/src/ for intake patterns.\n\nReturn a structured report of:\n- External entry points (gateway routes, webhook URLs, MCP endpoints)\n- Authentication flow\n- Connector registry (which external services are supported)\n- Request processing pipeline",
+  "prompt": "Analyze the spineworkspace-live codebase to understand the external-facing connectivity and authentication flow.\n\n1. Read services/gateway/src/index.ts thoroughly - this is the API gateway\n2. Read services/webhook-ingress/src/index.ts - this handles incoming webhooks\n3. Read services/connector/src/index.ts - this handles connector operations\n4. Read services/mcp-connector/src/index.ts - this is the MCP server\n\nFor each, report:\n- All route handlers and their paths\n- Authentication/authorization patterns (JWT, API keys, etc.)\n- How requests flow through the system\n- What external systems they connect to (HubSpot, Jira, Gmail, etc.)\n\n5. Also check packages/connectors/src/ to understand all available connectors and their patterns.\n\n6. Check services/loader/src/ for intake patterns.\n\nReturn a structured report of:\n- External entry points (gateway routes, webhook URLs, MCP endpoints)\n- Authentication flow\n- Connector registry (which external services are supported)\n- Request processing pipeline",
   "subagent_type": "explore"
 }
 ```
@@ -1500,16 +1500,16 @@ Now I have enough information to provide a comprehensive structured report. Here
 
 ---
 
-# IntegrateWise External Connectivity & Authentication Flow Report
+# SpineWorkspace External Connectivity & Authentication Flow Report
 
 ## 1. EXTERNAL ENTRY POINTS
 
 ### 1.1 Gateway (Primary Entry Point)
-**File:** `/Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/gateway/src/index.ts`
 
 The Gateway is the **sole entry point** for all external requests. It operates across three hostname patterns:
 
-#### Hostname: `auth.integratewise.ai` (Authorization Server)
+#### Hostname: `auth.spineworkspace.ai` (Authorization Server)
 | Path | Method | Purpose |
 |------|--------|---------|
 | `/.well-known/oauth-authorization-server` | GET | OAuth metadata discovery |
@@ -1519,7 +1519,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 | `/oauth/authorize/confirm` | POST | Handle consent form submission |
 | `/oauth/token` | POST | Token exchange (authorization_code or client_credentials) |
 
-#### Hostname: `mcp.integratewise.ai` (Protected Resource Server)
+#### Hostname: `mcp.spineworkspace.ai` (Protected Resource Server)
 | Path | Method | Purpose |
 |------|--------|---------|
 | `/.well-known/oauth-protected-resource` | GET | Resource metadata |
@@ -1558,7 +1558,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 ---
 
 ### 1.2 Webhook Ingress Service
-**File:** `/Users/nirmal/Github/integratewise-live/services/webhook-ingress/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/webhook-ingress/src/index.ts`
 
 | Route | Method | Provider | Signature Verification |
 |-------|--------|----------|------------------------|
@@ -1575,7 +1575,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 ---
 
 ### 1.3 Connector Service (Consolidated)
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector/src/index.ts`
 
 | Route | Method | Purpose |
 |-------|--------|---------|
@@ -1593,7 +1593,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 ---
 
 ### 1.4 MCP Connector (MCP Tool Server)
-**File:** `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/index.ts`
 
 | Route | Method | Purpose |
 |-------|--------|---------|
@@ -1609,7 +1609,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 ---
 
 ### 1.5 Loader Service (Data Intake)
-**File:** `/Users/nirmal/Github/integratewise-live/services/loader/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/loader/src/index.ts`
 
 | Route | Method | Purpose |
 |-------|--------|---------|
@@ -1635,7 +1635,7 @@ Extract email from JWT payload
 ↓
 Domain matching:
 
-- integratewise.ai domain → auto-assign tenant (tenant-iw-101)
+- spineworkspace.ai domain → auto-assign tenant (tenant-iw-101)
 - External domain → query Supabase profiles table
   ↓
   Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
@@ -1644,10 +1644,10 @@ Domain matching:
 
 ```
 
-### 2.2 IntegrateWise OAuth 2.0 (MCP Clients)
+### 2.2 SpineWorkspace OAuth 2.0 (MCP Clients)
 ```
 
-Client → auth.integratewise.ai/.well-known/oauth-authorization-server
+Client → auth.spineworkspace.ai/.well-known/oauth-authorization-server
 ↓
 Authorization Code Flow:
 
@@ -1662,7 +1662,7 @@ Client Credentials Flow:
    ↓
    JWT contains: iss, aud, sub, tenant_id, role, scope, exp
    ↓
-   Client uses JWT → mcp.integratewise.ai (Bearer token)
+   Client uses JWT → mcp.spineworkspace.ai (Bearer token)
    ↓
    Gateway validates JWT signature and audience
    ↓
@@ -1935,8 +1935,8 @@ Based on thorough analysis of the actual codebase, here is the **real system con
 ```
                         ┌─────────────────────────────────────┐
                         │         GATEWAY (auth+api+admin)      │
-                        │  • auth.integratewise.ai (OAuth2)     │
-                        │  • mcp.integratewise.ai (MCP+JWT)     │
+                        │  • auth.spineworkspace.ai (OAuth2)     │
+                        │  • mcp.spineworkspace.ai (MCP+JWT)     │
                         │  • Main domain (REST API)             │
                         │  • JWT validation, tenant isolation    │
                         │  • Rate limiting (KV-based)           │
@@ -2127,7 +2127,7 @@ Gateway verifies JWT against Cloudflare JWKS certs
 Extract email from JWT payload
     ↓
 Domain matching:
-    - integratewise.ai domain → auto-assign tenant (tenant-iw-101)
+    - spineworkspace.ai domain → auto-assign tenant (tenant-iw-101)
     - External domain → query Supabase profiles table
     ↓
 Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
@@ -2135,10 +2135,10 @@ Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user
 Route to downstream service
 ```
 
-### 2. IntegrateWise OAuth 2.0 (MCP Clients)
+### 2. SpineWorkspace OAuth 2.0 (MCP Clients)
 
 ```
-Client → auth.integratewise.ai/.well-known/oauth-authorization-server
+Client → auth.spineworkspace.ai/.well-known/oauth-authorization-server
     ↓
 Authorization Code Flow:
     1. Client → /oauth/authorize (consent form)
@@ -2151,7 +2151,7 @@ Client Credentials Flow:
     ↓
 JWT contains: iss, aud, sub, tenant_id, role, scope, exp
     ↓
-Client uses JWT → mcp.integratewise.ai (Bearer token)
+Client uses JWT → mcp.spineworkspace.ai (Bearer token)
     ↓
 Gateway validates JWT signature and audience
     ↓
@@ -2176,7 +2176,7 @@ MCP Connector trusts requests with cf-worker header
 
 | Resource                 | Binding                     | Purpose                            | Services                                                 |
 | ------------------------ | --------------------------- | ---------------------------------- | -------------------------------------------------------- |
-| **D1**                   | `integratewise-spine-cache` | Edge Spine SSOT                    | pipeline, connector, intelligence, knowledge, continuity |
+| **D1**                   | `spineworkspace-spine-cache` | Edge Spine SSOT                    | pipeline, connector, intelligence, knowledge, continuity |
 | **KV: CACHE**            | `18aa20df...`               | Hot entity cache (TTL 300s)        | pipeline                                                 |
 | **KV: SIGNAL_CACHE**     | `747166a3...`               | Signal cache (TTL 3600s)           | pipeline, gateway                                        |
 | **KV: METRICS**          | `e80ee409...`               | Pipeline metrics (TTL 86400s)      | pipeline, gateway                                        |
@@ -2184,10 +2184,10 @@ MCP Connector trusts requests with cf-worker header
 | **KV: MCP_IDEMPOTENCY**  | `16510bf2...`               | MCP idempotency checks             | mcp-connector, loader                                    |
 | **KV: RATE_LIMITS**      | `8f61d841...`               | Rate limiting                      | gateway                                                  |
 | **KV: SESSIONS**         | `508ba759...`               | OAuth session cache                | gateway                                                  |
-| **R2: FILES**            | `integratewise-files-prod`  | File storage                       | connector, knowledge                                     |
+| **R2: FILES**            | `spineworkspace-files-prod`  | File storage                       | connector, knowledge                                     |
 | **Vectorize**            | `intelligence-embeddings`   | Vector embeddings                  | intelligence, knowledge                                  |
 
-### Supabase (integratewise-4a649)
+### Supabase (spineworkspace-4a649)
 
 All services write to Supabase via REST API (not direct DB connection):
 
@@ -2214,7 +2214,7 @@ All services write to Supabase via REST API (not direct DB connection):
 
 6. **CONNECTOR_STATUS KV is the Shared Coordination Point**: Used by 6+ services for tenant-to-connector mappings, sync status tracking, and OAuth state.
 
-7. **Single D1 Database, Many Table Subsets**: All services share `integratewise-spine-cache` D1 but each uses different table subsets, creating logical partitioning within a single physical database.
+7. **Single D1 Database, Many Table Subsets**: All services share `spineworkspace-spine-cache` D1 but each uses different table subsets, creating logical partitioning within a single physical database.
 
 8. **Dual-Write**: Data written to both Supabase (SSOT) and D1/KV (edge cache).
 

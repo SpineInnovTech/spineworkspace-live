@@ -20,18 +20,18 @@ const AI_PLATFORMS = [
     status: "supported" as const,
     protocol: "MCP (native)",
     description:
-      "Claude supports MCP natively. Add IntegrateWise as an MCP server in Claude Desktop or Claude.ai.",
+      "Claude supports MCP natively. Add SpineWorkspace as an MCP server in Claude Desktop or Claude.ai.",
     steps: [
       "Open Claude Desktop → Settings → Developer → MCP Servers",
       'Click "Add server" and paste the server URL below',
       "Add your API key as the Bearer token",
-      "Reload Claude — you will see IntegrateWise tools in the tool selector",
+      "Reload Claude — you will see SpineWorkspace tools in the tool selector",
     ],
     configFn: (url: string, key: string) =>
       JSON.stringify(
         {
           mcpServers: {
-            integratewise: {
+            spineworkspace: {
               url: `${url}/api/mcp`,
               headers: { Authorization: `Bearer ${key}` },
             },
@@ -53,7 +53,7 @@ const AI_PLATFORMS = [
     logo: "https://www.cursor.com/favicon.ico",
     status: "supported" as const,
     protocol: "MCP (native)",
-    description: "Cursor supports MCP servers. Add IntegrateWise to your .cursor/mcp.json.",
+    description: "Cursor supports MCP servers. Add SpineWorkspace to your .cursor/mcp.json.",
     steps: [
       "Open your project's .cursor/ directory (or ~/.cursor/)",
       "Create or edit mcp.json with the config snippet below",
@@ -63,7 +63,7 @@ const AI_PLATFORMS = [
       JSON.stringify(
         {
           mcpServers: {
-            integratewise: {
+            spineworkspace: {
               url: `${url}/api/mcp`,
               headers: { Authorization: `Bearer ${key}` },
             },
@@ -91,7 +91,7 @@ const AI_PLATFORMS = [
       'Open ChatGPT → Plugins → Plugin store → "Develop your own plugin"',
       "Paste the Plugin manifest URL below into the domain field",
       "Follow the OAuth / API key flow to authenticate",
-      "The IntegrateWise plugin will appear in your plugin selector",
+      "The SpineWorkspace plugin will appear in your plugin selector",
     ],
     configFn: (url: string) => `${url}/.well-known/ai-plugin.json`,
     configLang: "text",
@@ -111,7 +111,7 @@ const AI_PLATFORMS = [
       "Perplexity MCP support is in development. The endpoint is ready — connection will work when Perplexity activates their MCP runtime.",
     steps: [
       "MCP runtime support pending from Perplexity",
-      "The IntegrateWise MCP endpoint is already live at /api/mcp",
+      "The SpineWorkspace MCP endpoint is already live at /api/mcp",
       "Check back or use the REST API directly in the meantime",
     ],
     configFn: (url: string) => `${url}/api/mcp`,
@@ -372,7 +372,7 @@ export function McpHub() {
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Your API key</h2>
         <p className="text-xs text-muted-foreground">
-          Paste your IntegrateWise API key — connection snippets below update automatically.
+          Paste your SpineWorkspace API key — connection snippets below update automatically.
         </p>
         <div className="flex items-center gap-2">
           <input
@@ -446,7 +446,7 @@ export function McpHub() {
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           The AI runtime never touches your source systems. When Claude calls{" "}
           <code className="font-mono text-primary">spine.query</code>, the MCP Pool routes through
-          the IntegrateWise Gateway → Integration Manager → Fortress Spine. The data returned is
+          the SpineWorkspace Gateway → Integration Manager → Fortress Spine. The data returned is
           canonical — de-duplicated, governed, and provenance-tracked regardless of whether it
           originated from HubSpot, Salesforce, a CSV, or any other connector. You own the truth. The
           AI is rented cognition calling your governed API.

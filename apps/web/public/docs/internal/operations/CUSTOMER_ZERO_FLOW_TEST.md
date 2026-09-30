@@ -200,7 +200,7 @@ The pipeline worker receives queue messages and processes through 8 stages:
 
 ### Normalizer → Spine
 
-**Database:** Cloudflare D1 (`integratewise-spine-cache`) — domain partitions  
+**Database:** Cloudflare D1 (`spineworkspace-spine-cache`) — domain partitions  
 **Cache:** Cloudflare KV (hot entity cache, TTL 60–300s)  
 **Writer:** Pipeline Worker (ONLY credential holder)
 
@@ -249,7 +249,7 @@ The pipeline worker receives queue messages and processes through 8 stages:
 
 ### Webhook Registration URLs
 
-To configure external systems to send webhooks to IntegrateWise:
+To configure external systems to send webhooks to SpineWorkspace:
 
 **HubSpot:**
 
@@ -309,9 +309,9 @@ https://ingress.dev.spineworkspace.com/webhooks/nango
 
 **Affected:**
 
-- `https://integratewise-webhook-ingress.connect-a1b.workers.dev/*`
-- `https://integratewise-gateway.connect-a1b.workers.dev/*`
-- `https://integratewise-pipeline.connect-a1b.workers.dev/*`
+- `https://spineworkspace-webhook-ingress.connect-a1b.workers.dev/*`
+- `https://spineworkspace-gateway.connect-a1b.workers.dev/*`
+- `https://spineworkspace-pipeline.connect-a1b.workers.dev/*`
 
 **Impact:** ❌ NONE - Custom domains are working correctly
 
@@ -323,7 +323,7 @@ https://ingress.dev.spineworkspace.com/webhooks/nango
 
 ### 2. FOLDER_WATCHER Service Binding
 
-**Issue:** `integratewise-folder-watcher` service binding returns error 1042
+**Issue:** `spineworkspace-folder-watcher` service binding returns error 1042
 
 **Impact:** ⚠️ MINOR - Folder monitor webhooks cannot be processed
 

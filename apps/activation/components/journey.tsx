@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Banner, Button, Panel } from "@integratewise/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/design-system";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { ACTIVATION_STEPS } from "../lib/fixtures";
 import {
@@ -124,7 +124,7 @@ function StepBody({
           <div className="flex flex-col gap-3 text-sm leading-6">
             <p>
               This journey activates your tenant and workspace on the One Access Network. It works
-              identically whether you arrived from IntegrateWise Web, ChatGPT, Claude, an MCP
+              identically whether you arrived from SpineWorkspace Web, ChatGPT, Claude, an MCP
               client, or any approved host.
             </p>
             <Banner variant="info" title="Host context preserved">

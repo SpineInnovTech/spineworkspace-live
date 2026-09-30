@@ -148,7 +148,7 @@ Added "Chat with Spine" link to Core navigation section:
 
 ## Integration with Core Engine
 
-The Chat Shell connects to the **integratewise-core-engine** via:
+The Chat Shell connects to the **spineworkspace-core-engine** via:
 
 ```typescript
 // 1. Event Ingestion
@@ -258,7 +258,7 @@ GET /api/chat/export?threadId=...
 // 2. Import from OpenWebUI
 POST /api/chat/import
   Input: OpenWebUI thread format
-  Action: Create thread in IntegrateWise
+  Action: Create thread in SpineWorkspace
 
 // 3. Real-time Sync
 // WebSocket connection (optional)
@@ -319,7 +319,7 @@ POST /api/chat/import
 
 ```env
 # Core Engine
-CORE_ENGINE_API_URL=https://core-engine.integratewise.com
+CORE_ENGINE_API_URL=https://core-engine.spineworkspace.com
 CORE_ENGINE_API_KEY=...
 
 # Spine Database (via gateway)
@@ -330,7 +330,7 @@ OPENAI_API_KEY=...
 ANTHROPIC_API_KEY=...
 
 # OpenWebUI Sync (optional)
-OPENWEBUI_API_URL=https://openwebui.integratewise.com
+OPENWEBUI_API_URL=https://openwebui.spineworkspace.com
 OPENWEBUI_API_KEY=...
 ```
 

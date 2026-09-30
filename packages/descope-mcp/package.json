@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/descope-mcp",
+  "name": "@spineworkspace/descope-mcp",
   "version": "1.0.0",
-  "description": "Descope MCP Server for IntegrateWise - Authentication and Authorization",
+  "description": "Descope MCP Server for SpineWorkspace - Authentication and Authorization",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
@@ -17,7 +17,7 @@
     "authorization",
     "model-context-protocol"
   ],
-  "author": "IntegrateWise",
+  "author": "SpineWorkspace",
   "license": "MIT",
   "dependencies": {
     "@descope/mcp-express": "^1.6.0",

@@ -1,17 +1,17 @@
 # Deployment
 
-This page summarizes deployment-relevant facts for operators and partners integrating with IntegrateWise.
+This page summarizes deployment-relevant facts for operators and partners integrating with SpineWorkspace.
 
 For canonical detail, see:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
 - `docs/ops/RUNTIME_TOPOLOGY.md`
 - `docs/internal/operations/DEPLOYMENT_RUNBOOK.md`
 
 ## Runtime boundaries
 
-- IntegrateWise Customer Zero and production SaaS run on Cloudflare infrastructure.
+- SpineWorkspace Customer Zero and production SaaS run on Cloudflare infrastructure.
 - Do not deploy production services without explicit founder instruction.
 - Use preview environments before production.
 - Always unset `CLOUDFLARE_API_TOKEN` before running `wrangler` commands intended for non-production verification.

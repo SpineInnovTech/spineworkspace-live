@@ -1,8 +1,8 @@
-# IntegrateWise Connector Marketplace Specification
+# SpineWorkspace Connector Marketplace Specification
 
 ## Purpose
 
-Publish the connectors already represented in the IntegrateWise codebase through one canonical, public marketplace surface without creating a second connector registry.
+Publish the connectors already represented in the SpineWorkspace codebase through one canonical, public marketplace surface without creating a second connector registry.
 
 ## Canonical surfaces
 
@@ -24,7 +24,7 @@ The UI must never label a code-only connector as production-ready.
 
 ## Marketplace behavior
 
-1. Load the serializable connector catalog from `@integratewise/connectors/catalog`.
+1. Load the serializable connector catalog from `@spineworkspace/connectors/catalog`.
 2. Merge it with the published Spine connector registry by normalized connector ID.
 3. Add Spine-only connectors so the public catalog is complete.
 4. Render search, kind, category, and availability filters.

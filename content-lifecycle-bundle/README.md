@@ -1,16 +1,16 @@
-# IntegrateWise Content Lifecycle Bundle
+# SpineWorkspace Content Lifecycle Bundle
 
 > ## ⚠️ SUPERSEDED — 2026-09-02
 >
 > **This July–August cycle predates the current canon**
-> ([`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md),
+> ([`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md),
 > effective 2026-08-31), and the GTM Canon it references (`docs/commercial/09-gtm/…`) no longer
 > exists in the tree.
 >
 > **Known drift — do not publish these files without correction:**
 >
-> - **IntegrateWise used as the product name** (Posts 7–9, Newsletter #4, landing copy headline) —
->   the product is **SpineWorkspace**; IntegrateWise is the company and the infrastructure beneath it.
+> - **SpineWorkspace used as the product name** (Posts 7–9, Newsletter #4, landing copy headline) —
+>   the product is **SpineWorkspace**; SpineWorkspace is the company and the infrastructure beneath it.
 > - **"Four buttons. That's the entire control surface."** (Post 8, Newsletter #4, landing copy) —
 >   canon §3A: the four context actions are **ambient**, "not top buttons… inbuilt in every action."
 > - **"Universal Capability Fabric" / "Adaptive Spine" / "Twelve role-specific operational Workbenches"** —
@@ -45,7 +45,7 @@ The content follows a deliberate 4-week progression that mirrors the GTM Canon's
 - **Week 1:** Name the pain — operational fragmentation and the Human API problem
 - **Week 2:** Deepen the problem — ungoverned AI makes fragmentation worse
 - **Week 3:** Name the solution — operational continuity as a platform capability
-- **Week 4:** Introduce the product — IntegrateWise as the Operational Capability Platform
+- **Week 4:** Introduce the product — SpineWorkspace as the Operational Capability Platform
 
 ## Key Compliance Notes
 

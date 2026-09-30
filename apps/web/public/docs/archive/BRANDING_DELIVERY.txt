@@ -83,7 +83,7 @@ Features:
   ✓ Persists preference
 
 Usage:
-  import { ThemeSwitcher } from '@integratewise/domain-shells';
+  import { ThemeSwitcher } from '@spineworkspace/domain-shells';
 
   <ThemeSwitcher />
 
@@ -135,7 +135,7 @@ Sections:
 
 📦 EXPORTED TYPES & FUNCTIONS
 
-From @integratewise/domain-shells:
+From @spineworkspace/domain-shells:
 
 Functions:
   export function getBrandConfig()
@@ -159,20 +159,20 @@ Types:
 
 1. Apply theme on app load:
 
-   import { applyTheme, getStoredTheme } from '@integratewise/domain-shells';
+   import { applyTheme, getStoredTheme } from '@spineworkspace/domain-shells';
 
    const { theme, mode } = getStoredTheme();
    applyTheme(theme, mode);
 
 2. Add theme switcher to settings:
 
-   import { ThemeSwitcher } from '@integratewise/domain-shells';
+   import { ThemeSwitcher } from '@spineworkspace/domain-shells';
 
    <ThemeSwitcher />
 
 3. Use theme colors in components:
 
-   import { getThemeColors } from '@integratewise/domain-shells';
+   import { getThemeColors } from '@spineworkspace/domain-shells';
 
    const colors = getThemeColors('forest', 'light');
    <div style={{ color: colors.primary }}>Text</div>

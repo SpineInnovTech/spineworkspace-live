@@ -20,7 +20,7 @@ const DEFAULT_INIT_REQUEST: JSONRPCMessage = {
   params: {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "integratewise-stateless-client", version: "1.0.0" },
+    clientInfo: { name: "spineworkspace-stateless-client", version: "1.0.0" },
   },
 } as JSONRPCMessage;
 

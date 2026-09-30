@@ -1,6 +1,6 @@
-# IntegrateWise Continuity Bridge — Final End-to-End System
+# SpineWorkspace Continuity Bridge — Final End-to-End System
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Version:** 1.0.0-FINAL
@@ -18,7 +18,7 @@
 
 > **One JWT. One SSE connection. One Bridge. The Bridge connects to everything else.**
 
-The IntegrateWise Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
+The SpineWorkspace Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
 
 **Doctrine:** _Truth you own. AI you rent. Approval in between._
 
@@ -117,13 +117,13 @@ Inbound MCP Pool
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
       "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
-        "Authorization": "Bearer ${input:integratewise_jwt}"
+        "Authorization": "Bearer ${input:spineworkspace_jwt}"
       },
-      "description": "IntegrateWise Continuity Bridge — Spine, Memory, Knowledge, Signals, Proposals, Governance"
+      "description": "SpineWorkspace Continuity Bridge — Spine, Memory, Knowledge, Signals, Proposals, Governance"
     }
   }
 }
@@ -205,7 +205,7 @@ _Topology breakdown:_ Tier 0 (2) + Tier 1 (3) + Tier 2 (8) + Tier 3 (4) + Tier 4
 
 | Service           | Worker                  | Purpose                                                             | Service Binding   |
 | ----------------- | ----------------------- | ------------------------------------------------------------------- | ----------------- |
-| `gateway`         | `integratewise-gateway` | Single entry point; JWT validation; tenant routing; rate-limit      | N/A (entry point) |
+| `gateway`         | `spineworkspace-gateway` | Single entry point; JWT validation; tenant routing; rate-limit      | N/A (entry point) |
 | `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub, …) | `WEBHOOK_INGRESS` |
 
 > **Ingress priority:** AI assistants (inbound MCP) are the **primary** ingress class. Traditional SaaS/webhook connectors are secondary/complementary. Both feed the same normalization pipeline.
@@ -557,7 +557,7 @@ The RAG layer feeding the Twin:
 | What                                                                   | Who Owns It                                  | Access                                           |
 | ---------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
 | **Context** — data/entities in the Spine                               | **Customer organization** (data sovereignty) | Admin views/manages org's Spine via capabilities |
-| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **IntegrateWise (proprietary IP)**           | Not shared, not exposed to tenant                |
+| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **SpineWorkspace (proprietary IP)**           | Not shared, not exposed to tenant                |
 
 This split is possible because consumers reach context **through capabilities**, never through the schema. One boundary delivers sovereignty, IP protection, and swappability simultaneously.
 
@@ -747,7 +747,7 @@ flowchart TB
 ## 26. Template Repo Structure (Publishable)
 
 ```
-integratewise-continuity-bridge/
+spineworkspace-continuity-bridge/
 ├── apps/
 │   ├── gateway/              # Hono + JWT + tenant routing + service bindings map
 │   │   ├── src/
@@ -806,7 +806,7 @@ integratewise-continuity-bridge/
 │   │   │   └── index.ts
 │   │   └── package.json
 │   │
-│   ├── sdk/                  # @integratewise/sdk — consumer facade
+│   ├── sdk/                  # @spineworkspace/sdk — consumer facade
 │   │   ├── src/
 │   │   │   ├── client.ts     # Gateway SDK
 │   │   │   ├── discovery.ts  # Discovery response types
@@ -843,7 +843,7 @@ integratewise-continuity-bridge/
 │
 ├── scripts/
 │   ├── mcpflare-aggregator.mjs   # Local MCP aggregator (dev only)
-│   └── integratewise-mcp-bridge.mjs # stdio bridge for local AI assistants
+│   └── spineworkspace-mcp-bridge.mjs # stdio bridge for local AI assistants
 │
 ├── docs/
 │   ├── FINAL_E2E_SYSTEM.md   # This document

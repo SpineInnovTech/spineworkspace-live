@@ -1,8 +1,8 @@
-# Phase 0: IntegrateWise Enterprise Integration Foundation
+# Phase 0: SpineWorkspace Enterprise Integration Foundation
 
 ## Context
 
-IntegrateWise is an **Enterprise Integration** platform. The architecture must reflect MuleSoft best practices even though we're building in Next.js/TypeScript. This foundation must be established BEFORE building features.
+SpineWorkspace is an **Enterprise Integration** platform. The architecture must reflect MuleSoft best practices even though we're building in Next.js/TypeScript. This foundation must be established BEFORE building features.
 
 **Founder**: Nirmal Prince J - 12+ years MuleSoft Integration Architect
 **Company**: IntegrateWise LLP, Bengaluru
@@ -27,11 +27,11 @@ IntegrateWise is an **Enterprise Integration** platform. The architecture must r
 ## Repository Structure
 
 ```
-integratewise-ai-workspace/
+spineworkspace-ai-workspace/
 └── apps/
     └── integrationwise-os/
         └── lib/
-            └── integratewise/
+            └── spineworkspace/
                 ├── core/                    # 🆕 FOUNDATION
                 │   ├── logging/
                 │   ├── errors/
@@ -55,11 +55,11 @@ integratewise-ai-workspace/
 
 # PART 1: LOGGING FRAMEWORK
 
-## File: `lib/integratewise/core/logging/log-levels.ts`
+## File: `lib/spineworkspace/core/logging/log-levels.ts`
 
 ```typescript
 /**
- * IntegrateWise Log Levels
+ * SpineWorkspace Log Levels
  * Following MuleSoft/Enterprise logging standards
  */
 
@@ -96,11 +96,11 @@ export function getDefaultLogLevel(): LogLevel {
 
 ---
 
-## File: `lib/integratewise/core/logging/log-types.ts`
+## File: `lib/spineworkspace/core/logging/log-types.ts`
 
 ```typescript
 /**
- * IntegrateWise Log Entry Types
+ * SpineWorkspace Log Entry Types
  */
 
 import { LogLevel } from "./log-levels";
@@ -182,7 +182,7 @@ export interface LoggerConfig {
 
 ---
 
-## File: `lib/integratewise/core/logging/sensitive-data-masker.ts`
+## File: `lib/spineworkspace/core/logging/sensitive-data-masker.ts`
 
 ```typescript
 /**
@@ -301,11 +301,11 @@ export const sensitiveDataMasker = new SensitiveDataMasker();
 
 ---
 
-## File: `lib/integratewise/core/logging/logger.ts`
+## File: `lib/spineworkspace/core/logging/logger.ts`
 
 ```typescript
 /**
- * IntegrateWise Logger
+ * SpineWorkspace Logger
  * Enterprise-grade structured logging
  */
 
@@ -323,7 +323,7 @@ export class Logger {
     this.context = context;
     this.config = {
       minLevel: config?.minLevel || getDefaultLogLevel(),
-      service: config?.service || "integratewise-os",
+      service: config?.service || "spineworkspace-os",
       enableConsole: config?.enableConsole ?? true,
       enableStructured: config?.enableStructured ?? true,
       maskSensitiveData: config?.maskSensitiveData ?? true,
@@ -590,7 +590,7 @@ export function createServiceLogger(component: string, correlationId?: string): 
 
 ---
 
-## File: `lib/integratewise/core/logging/index.ts`
+## File: `lib/spineworkspace/core/logging/index.ts`
 
 ```typescript
 export * from "./log-levels";
@@ -603,7 +603,7 @@ export * from "./sensitive-data-masker";
 
 # PART 2: CORRELATION ID & TRACING
 
-## File: `lib/integratewise/core/correlation/correlation-service.ts`
+## File: `lib/spineworkspace/core/correlation/correlation-service.ts`
 
 ```typescript
 /**
@@ -689,7 +689,7 @@ export function extractTraceContext(): TraceContext {
 
 ---
 
-## File: `lib/integratewise/core/correlation/index.ts`
+## File: `lib/spineworkspace/core/correlation/index.ts`
 
 ```typescript
 export * from "./correlation-service";
@@ -699,11 +699,11 @@ export * from "./correlation-service";
 
 # PART 3: ERROR HANDLING FRAMEWORK
 
-## File: `lib/integratewise/core/errors/error-codes.ts`
+## File: `lib/spineworkspace/core/errors/error-codes.ts`
 
 ```typescript
 /**
- * IntegrateWise Error Codes
+ * SpineWorkspace Error Codes
  * Standardized error classification
  */
 
@@ -932,11 +932,11 @@ export const ERROR_CODES: Record<string, ErrorDefinition> = {
 
 ---
 
-## File: `lib/integratewise/core/errors/integration-error.ts`
+## File: `lib/spineworkspace/core/errors/integration-error.ts`
 
 ```typescript
 /**
- * IntegrateWise Custom Error Classes
+ * SpineWorkspace Custom Error Classes
  */
 
 import { ERROR_CODES, ErrorDefinition } from "./error-codes";
@@ -1082,7 +1082,7 @@ export class ConnectorError extends IntegrationError {
 
 ---
 
-## File: `lib/integratewise/core/errors/error-handler.ts`
+## File: `lib/spineworkspace/core/errors/error-handler.ts`
 
 ```typescript
 /**
@@ -1157,7 +1157,7 @@ export function handleError(error: unknown, options: ErrorHandlerOptions): NextR
 
 ---
 
-## File: `lib/integratewise/core/errors/index.ts`
+## File: `lib/spineworkspace/core/errors/index.ts`
 
 ```typescript
 export * from "./error-codes";
@@ -1169,7 +1169,7 @@ export * from "./error-handler";
 
 # PART 4: RESILIENCE (CIRCUIT BREAKER + RETRY)
 
-## File: `lib/integratewise/core/resilience/circuit-breaker.ts`
+## File: `lib/spineworkspace/core/resilience/circuit-breaker.ts`
 
 ```typescript
 /**
@@ -1342,7 +1342,7 @@ export function getCircuitBreaker(config: CircuitBreakerConfig): CircuitBreaker 
 
 ---
 
-## File: `lib/integratewise/core/resilience/retry-policy.ts`
+## File: `lib/spineworkspace/core/resilience/retry-policy.ts`
 
 ```typescript
 /**
@@ -1500,7 +1500,7 @@ export function createConnectorRetryPolicy(
 
 ---
 
-## File: `lib/integratewise/core/resilience/index.ts`
+## File: `lib/spineworkspace/core/resilience/index.ts`
 
 ```typescript
 export * from "./circuit-breaker";
@@ -1511,7 +1511,7 @@ export * from "./retry-policy";
 
 # PART 5: API MIDDLEWARE
 
-## File: `lib/integratewise/core/middleware/api-middleware.ts`
+## File: `lib/spineworkspace/core/middleware/api-middleware.ts`
 
 ```typescript
 /**
@@ -1579,7 +1579,7 @@ export function createApiHandler(layer: ApiLayer, component: string, handler: Ap
 
 ---
 
-## File: `lib/integratewise/core/middleware/rate-limiter.ts`
+## File: `lib/spineworkspace/core/middleware/rate-limiter.ts`
 
 ```typescript
 /**
@@ -1691,7 +1691,7 @@ export const authRateLimiter = new RateLimiter({
 
 ---
 
-## File: `lib/integratewise/core/middleware/index.ts`
+## File: `lib/spineworkspace/core/middleware/index.ts`
 
 ```typescript
 export * from "./api-middleware";
@@ -1702,11 +1702,11 @@ export * from "./rate-limiter";
 
 # PART 6: MAIN EXPORTS
 
-## File: `lib/integratewise/core/index.ts`
+## File: `lib/spineworkspace/core/index.ts`
 
 ```typescript
 /**
- * IntegrateWise Core Foundation
+ * SpineWorkspace Core Foundation
  * Enterprise Integration Best Practices
  */
 
@@ -1735,7 +1735,7 @@ export * from "./middleware";
 ```typescript
 // app/api/v1/tasks/route.ts
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/integratewise/core";
+import { createApiHandler } from "@/lib/spineworkspace/core";
 import { z } from "zod";
 
 const CreateTaskSchema = z.object({
@@ -1771,7 +1771,7 @@ import {
   getCircuitBreaker,
   createConnectorRetryPolicy,
   createServiceLogger,
-} from "@/lib/integratewise/core";
+} from "@/lib/spineworkspace/core";
 
 const salesforceCircuit = getCircuitBreaker({
   name: "salesforce",
@@ -1852,7 +1852,7 @@ This establishes MuleSoft best practices in TypeScript/Next.js
 
 # SUCCESS CRITERIA
 
-- [ ] All files created in `lib/integratewise/core/`
+- [ ] All files created in `lib/spineworkspace/core/`
 - [ ] No TypeScript errors
 - [ ] Logger outputs structured JSON in production
 - [ ] Logger outputs human-readable in development

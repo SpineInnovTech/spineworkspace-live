@@ -1,4 +1,4 @@
-# IntegrateWise End-to-End Product and Platform Architecture
+# SpineWorkspace End-to-End Product and Platform Architecture
 
 **Product architecture, platform design specification, data flows, integrations, and user journeys**  
 **Status:** End-state design baseline  
@@ -10,11 +10,11 @@
 
 ## 1. Executive definition
 
-IntegrateWise is a host-delivered operational workspace that turns connected organizational data into entity-centered, lifecycle-aware work.
+SpineWorkspace is a host-delivered operational workspace that turns connected organizational data into entity-centered, lifecycle-aware work.
 
 The product may be discovered through a Plugin Marketplace, an MCP Marketplace, or a direct web entry. It runs as an interactive application inside a supported AI host such as ChatGPT, Claude, or Perplexity, and it can also load its web activation and Workbench experiences when the host or marketplace requires an external browser surface.
 
-Installing IntegrateWise does not deploy a new copy of the platform. The product and platform runtimes are already deployed. Installation enables the application for a user or host workspace; onboarding then authenticates the user, provisions an IntegrateWise tenant and workspace, establishes connection consent, activates capabilities, hydrates the canonical Spine, and projects relevant work into the User Workbench.
+Installing SpineWorkspace does not deploy a new copy of the platform. The product and platform runtimes are already deployed. Installation enables the application for a user or host workspace; onboarding then authenticates the user, provisions an SpineWorkspace tenant and workspace, establishes connection consent, activates capabilities, hydrates the canonical Spine, and projects relevant work into the User Workbench.
 
 The durable center of the system is not the host, sidebar, route, application, department, or agent. It is the governed entity graph and the lifecycle events that change it.
 
@@ -44,8 +44,8 @@ The architecture is governed by the following non-negotiable rules.
 1. **One platform, multiple host surfaces.** ChatGPT, Claude, Perplexity, and the web shell are host adapters over the same product and platform contracts.
 2. **Installation is not deployment.** Marketplace installation enables a pre-deployed application and starts provisioning.
 3. **One tenant trust boundary.** Identity, connections, permissions, memory, entity data, actions, and audit are always scoped to a resolved tenant and workspace.
-4. **One Integration Manager.** Every IntegrateWise-managed provider credential and connection lifecycle is registered, governed, and audited through the Integration Manager.
-5. **Host connections are not inherited credentials.** A host may orchestrate several connected apps, but IntegrateWise receives only context or tool results the host and user authorize. Continuous ingestion requires an explicit IntegrateWise connection unless a host contract expressly grants equivalent access.
+4. **One Integration Manager.** Every SpineWorkspace-managed provider credential and connection lifecycle is registered, governed, and audited through the Integration Manager.
+5. **Host connections are not inherited credentials.** A host may orchestrate several connected apps, but SpineWorkspace receives only context or tool results the host and user authorize. Continuous ingestion requires an explicit SpineWorkspace connection unless a host contract expressly grants equivalent access.
 6. **One canonical Spine owner.** The platform runtime owns canonical entities, relationships, lifecycle state, lifecycle events, lineage, and canonical write authority.
 7. **No database-to-database repository sync.** Product operational state is promoted to canonical state through versioned commands and events. Canonical changes return through projections and event subscriptions.
 8. **Everything addressable is tenant-scoped.** No operational cache, memory record, agent state, capability, connection, projection, or audit event may exist without tenant and workspace context.
@@ -67,14 +67,14 @@ flowchart TB
     FutureHost["Future MCP-capable host"]
   end
 
-  subgraph Product["IntegrateWise Product Runtime"]
+  subgraph Product["SpineWorkspace Product Runtime"]
     HostAdapter["Host adapter and plugin UI"]
     Workbench["User Workbench"]
     ProjectionRuntime["Projection runtime and operational cache"]
     AgentRuntime["Host orchestration and agent working memory"]
   end
 
-  subgraph Platform["IntegrateWise Platform Runtime"]
+  subgraph Platform["SpineWorkspace Platform Runtime"]
     Identity["Identity, tenant and access"]
     Activation["Activation Hub and Integration Manager"]
     Capability["Capability Manager"]
@@ -102,7 +102,7 @@ flowchart TB
   Governance --> Ecosystem
 ```
 
-The host provides conversation, model execution, host identity signals, app selection, and the container for interactive UI. IntegrateWise provides its own tenant resolution, workspace, entity context, operational memory, platform services, governed tools, and durable continuity.
+The host provides conversation, model execution, host identity signals, app selection, and the container for interactive UI. SpineWorkspace provides its own tenant resolution, workspace, entity context, operational memory, platform services, governed tools, and durable continuity.
 
 The browser remains a supported companion surface for authorization, connector selection, complex administration, or host clients that cannot render the complete interactive application.
 
@@ -110,25 +110,25 @@ The browser remains a supported companion surface for authorization, connector s
 
 ### 5.1 Plugin Marketplace
 
-A marketplace plugin packages the discoverable IntegrateWise experience: description, permissions, skills or instructions where supported, app metadata, interactive UI resources, and the remote MCP/tool endpoint.
+A marketplace plugin packages the discoverable SpineWorkspace experience: description, permissions, skills or instructions where supported, app metadata, interactive UI resources, and the remote MCP/tool endpoint.
 
 The plugin listing does not contain or deploy the platform runtime. On installation:
 
 1. the host enables the plugin or included application for the user or host workspace;
 2. the app establishes a signed host session;
-3. IntegrateWise authenticates or links the user;
-4. tenant and workspace resolution creates, joins, or selects an IntegrateWise workspace;
+3. SpineWorkspace authenticates or links the user;
+4. tenant and workspace resolution creates, joins, or selects an SpineWorkspace workspace;
 5. onboarding evaluates the profile and available host capabilities;
-6. required IntegrateWise connections are authorized;
+6. required SpineWorkspace connections are authorized;
 7. initial hydration begins;
 8. the embedded Workbench renders available projections;
 9. additional data and views appear progressively as synchronization completes.
 
-The installed application runs on top of the selected host. The default reasoning loop uses the host model; IntegrateWise does not require a separately deployed external agent for ordinary product operation.
+The installed application runs on top of the selected host. The default reasoning loop uses the host model; SpineWorkspace does not require a separately deployed external agent for ordinary product operation.
 
 ### 5.2 MCP Marketplace
 
-The MCP Marketplace lists the public IntegrateWise MCP application for external customers. Selecting it opens the IntegrateWise web activation experience when the marketplace cannot complete the required interactive onboarding itself.
+The MCP Marketplace lists the public SpineWorkspace MCP application for external customers. Selecting it opens the SpineWorkspace web activation experience when the marketplace cannot complete the required interactive onboarding itself.
 
 ```text
 MCP listing
@@ -159,7 +159,7 @@ Connection grant
 → authorizes specified provider data and actions
 ```
 
-The Integration Manager stores the resulting IntegrateWise-managed connection. The Pipeline then discovers, loads, normalizes, resolves, and writes permitted provider data into the canonical Spine.
+The Integration Manager stores the resulting SpineWorkspace-managed connection. The Pipeline then discovers, loads, normalizes, resolves, and writes permitted provider data into the canonical Spine.
 
 ## 6. Provisioning profiles and deployment environments
 
@@ -169,8 +169,8 @@ Profiles define capabilities and security posture. Environments define technical
 
 | Profile              | Intended users                                | Data posture                                             | MCP access                                      | Platform visibility                                                                        |
 | -------------------- | --------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Standard Development | IntegrateWise builders and authorized testers | Synthetic, test, or explicitly approved development data | Internal MCP Pool and development MCP endpoints | Full engineering and platform diagnostics, subject to role                                 |
-| Customer Zero        | IntegrateWise operating IntegrateWise         | Real production-grade Customer Zero tenant data          | Internal MCP Pool with production policies      | Role-filtered platform operations and full internal administration for authorized staff    |
+| Standard Development | SpineWorkspace builders and authorized testers | Synthetic, test, or explicitly approved development data | Internal MCP Pool and development MCP endpoints | Full engineering and platform diagnostics, subject to role                                 |
+| Customer Zero        | SpineWorkspace operating SpineWorkspace         | Real production-grade Customer Zero tenant data          | Internal MCP Pool with production policies      | Role-filtered platform operations and full internal administration for authorized staff    |
 | External User        | Customer organizations and individual users   | Tenant-isolated customer data                            | Public tenant-scoped MCP only                   | Product capabilities plus tenant administration permitted by role; never internal MCP Pool |
 
 ### 6.2 Environments
@@ -543,14 +543,14 @@ A capability declares its input/output schema, read/write classification, requir
 
 ```text
 Plugin listing selected
-→ host enables IntegrateWise app
+→ host enables SpineWorkspace app
 → app opens embedded onboarding
-→ host session exchanged for IntegrateWise session
+→ host session exchanged for SpineWorkspace session
 → existing user/tenant matched or new tenant created
 → External User profile assigned by default
 → terms, privacy, and requested app permissions accepted
 → host capabilities discovered
-→ IntegrateWise connection requirements calculated
+→ SpineWorkspace connection requirements calculated
 → user authorizes selected connections
 → Integration Manager registers connections
 → initial discovery and hydration jobs created
@@ -581,7 +581,7 @@ MCP listing selected
 ```text
 Sign in with provider
 → identity grant validated
-→ IntegrateWise identity linked
+→ SpineWorkspace identity linked
 → tenant candidates discovered from verified claims
 → user selects/creates workspace
 → onboarding requests separate data-access scopes
@@ -597,16 +597,16 @@ Sign in with provider
 
 ```text
 User asks within host
-→ host selects IntegrateWise and another connected app
+→ host selects SpineWorkspace and another connected app
 → host invokes the other app under its own grant
 → approved tool result enters conversation context
-→ IntegrateWise receives only the supplied context/result
+→ SpineWorkspace receives only the supplied context/result
 → product may use it ephemerally
 → if durable promotion is requested and permitted:
      classify → capture provenance → submit canonical command → Pipeline → Spine
 ```
 
-This path does not give IntegrateWise the other app's OAuth token and does not support background synchronization unless the host exposes a specific authorized contract for it.
+This path does not give SpineWorkspace the other app's OAuth token and does not support background synchronization unless the host exposes a specific authorized contract for it.
 
 ### 14.5 Continuous connector hydration
 
@@ -652,15 +652,15 @@ No UI, host model, agent, connector, or tool writes arbitrary canonical state di
 
 | Mode                           | Use                                                                | Credential owner                        | Data availability                                             | Write behavior                                                      |
 | ------------------------------ | ------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Host-mediated app              | Another app is already connected to ChatGPT, Claude, or Perplexity | Host/other app                          | Request-scoped results or host-authorized context             | Host governs invocation; IntegrateWise does not inherit credentials |
-| IntegrateWise native connector | Continuous sync, rich provider API, webhooks, or write-back        | Integration Manager                     | Initial and incremental ingestion                             | Governed platform capability                                        |
-| Public IntegrateWise MCP       | External host/customer access to IntegrateWise tools and context   | Tenant/user OAuth against IntegrateWise | Tenant-scoped resources and tools                             | Policy and approval controlled                                      |
-| Internal MCP Pool              | Development and Customer Zero capability routing                   | IntegrateWise internal trust boundary   | Internal providers, tools, diagnostics, and test capabilities | Internal policy; never exposed directly to external tenants         |
+| Host-mediated app              | Another app is already connected to ChatGPT, Claude, or Perplexity | Host/other app                          | Request-scoped results or host-authorized context             | Host governs invocation; SpineWorkspace does not inherit credentials |
+| SpineWorkspace native connector | Continuous sync, rich provider API, webhooks, or write-back        | Integration Manager                     | Initial and incremental ingestion                             | Governed platform capability                                        |
+| Public SpineWorkspace MCP       | External host/customer access to SpineWorkspace tools and context   | Tenant/user OAuth against SpineWorkspace | Tenant-scoped resources and tools                             | Policy and approval controlled                                      |
+| Internal MCP Pool              | Development and Customer Zero capability routing                   | SpineWorkspace internal trust boundary   | Internal providers, tools, diagnostics, and test capabilities | Internal policy; never exposed directly to external tenants         |
 | Direct API/webhook             | Provider or partner contract requires native transport             | Integration Manager/service identity    | Contract-specific                                             | Schema, policy, idempotency, and audit required                     |
 
 ### 15.2 Integration Manager
 
-The Integration Manager is the sole authority for IntegrateWise-managed connections. It owns:
+The Integration Manager is the sole authority for SpineWorkspace-managed connections. It owns:
 
 - provider and connection identifiers;
 - tenant/workspace ownership;
@@ -684,7 +684,7 @@ The Connector Marketplace is a governed catalogue, not an independent credential
 
 ```text
 External users and external hosts
-    → Public IntegrateWise MCP
+    → Public SpineWorkspace MCP
     → Gateway authentication and tenant resolution
     → Capability Manager
     → Policy / approval
@@ -702,7 +702,7 @@ The internal MCP Pool may include experimental, diagnostic, or privileged tools.
 
 ### 16.1 Host-first intelligence
 
-For normal operation, the selected host provides the model and conversation loop. IntegrateWise exposes context, UI, and tools through the host adapter. This avoids operating a duplicate external agent solely to reproduce the host's reasoning capability.
+For normal operation, the selected host provides the model and conversation loop. SpineWorkspace exposes context, UI, and tools through the host adapter. This avoids operating a duplicate external agent solely to reproduce the host's reasoning capability.
 
 Optional platform models are permitted when:
 
@@ -787,7 +787,7 @@ Every AI-generated or materially consequential action is represented as a propos
 
 ### 18.2 Approval
 
-Approval rules are determined by action risk, entity type, lifecycle state, data classification, amount/threshold, role, tenant policy, and reversibility. Host approval prompts may supplement but do not replace IntegrateWise governance where the action changes customer systems or canonical state.
+Approval rules are determined by action risk, entity type, lifecycle state, data classification, amount/threshold, role, tenant policy, and reversibility. Host approval prompts may supplement but do not replace SpineWorkspace governance where the action changes customer systems or canonical state.
 
 ### 18.3 Execution and reconciliation
 
@@ -800,15 +800,15 @@ The selected capability executes through an Integration Manager connection or pl
 ```text
 Host or web authentication
 → identity proof validation
-→ IntegrateWise user resolution/linking
+→ SpineWorkspace user resolution/linking
 → organization and tenant resolution
 → workspace selection
 → profile assignment
 → role and permission evaluation
-→ IntegrateWise session issuance
+→ SpineWorkspace session issuance
 ```
 
-The host identity is evidence for linking; it does not replace IntegrateWise tenant authorization.
+The host identity is evidence for linking; it does not replace SpineWorkspace tenant authorization.
 
 ### 19.2 Authorization layers
 
@@ -859,32 +859,32 @@ Continuity assembles the relevant entity history, decisions, commitments, open w
 ### 21.1 New Plugin Marketplace user
 
 1. User opens the plugin listing and reviews capabilities, connection requirements, terms, and privacy information.
-2. User installs or enables IntegrateWise.
+2. User installs or enables SpineWorkspace.
 3. The host opens the embedded onboarding experience.
-4. User signs in or links an existing IntegrateWise account.
+4. User signs in or links an existing SpineWorkspace account.
 5. The platform creates, discovers, or joins the appropriate tenant and workspace.
 6. External User profile is assigned unless an authorized invitation assigns another permitted role.
-7. IntegrateWise detects host-supported tools and explains which existing host apps may be used request-by-request.
-8. The Activation Hub requests IntegrateWise-managed connections needed for durable or continuous data.
+7. SpineWorkspace detects host-supported tools and explains which existing host apps may be used request-by-request.
+8. The Activation Hub requests SpineWorkspace-managed connections needed for durable or continuous data.
 9. User selects provider workspaces/resources and approves scopes.
 10. Hydration starts and first-value projections appear progressively.
 11. The user lands on Home, with onboarding status available until the workspace reaches the tenant's readiness threshold.
 
 ### 21.2 New MCP Marketplace user
 
-1. User selects IntegrateWise in the MCP marketplace.
+1. User selects SpineWorkspace in the MCP marketplace.
 2. The marketplace opens the web Activation Hub.
 3. User authenticates and provisions a tenant/workspace.
 4. User connects one or more applications from the projected Connector Marketplace.
 5. The public MCP authorization is completed.
 6. Initial data is normalized into Spine.
 7. A first entity table and contextual canvas are shown.
-8. The user returns to the AI host with IntegrateWise tools now available, or continues in the web Workbench.
+8. The user returns to the AI host with SpineWorkspace tools now available, or continues in the web Workbench.
 
 ### 21.3 Daily user
 
-1. User opens IntegrateWise inside the preferred host.
-2. Host session resolves to an IntegrateWise tenant, workspace, role, and profile.
+1. User opens SpineWorkspace inside the preferred host.
+2. Host session resolves to an SpineWorkspace tenant, workspace, role, and profile.
 3. Home loads from operational projections.
 4. Lifecycle changes since the previous session update My Queue, Approvals, Notifications, and relevant Work views.
 5. User opens a table, saved view, or canvas.
@@ -1073,7 +1073,7 @@ Current evidence identifies a web product, Gateway, Pipeline, connector routing,
 2. separate development, test, and production targets for every service and state binding;
 3. select and enforce one canonical Spine writer owned by the platform Pipeline;
 4. wire one marketplace installation and provisioning state machine;
-5. make Integration Manager the only IntegrateWise-managed connection authority;
+5. make Integration Manager the only SpineWorkspace-managed connection authority;
 6. consolidate Capability Manager and define public MCP versus internal MCP Pool;
 7. collapse Workbench to one projection contract and canonical navigation model;
 8. establish versioned product/platform command, event, projection, and capability contracts;
@@ -1086,7 +1086,7 @@ The end state is achieved only when all of the following are demonstrably true.
 
 ### Marketplace and provisioning
 
-- A published listing can enable IntegrateWise without deploying code per user.
+- A published listing can enable SpineWorkspace without deploying code per user.
 - Plugin, MCP marketplace, and direct web entry converge on one resumable provisioning state machine.
 - A user can authenticate, resolve a tenant/workspace, connect a provider, and see first canonical entities in Workbench.
 - Authentication and data-ingestion consent are independently recorded.
@@ -1127,7 +1127,7 @@ The end state is achieved only when all of the following are demonstrably true.
 
 ## 28. Final canonical statement
 
-> **IntegrateWise is a marketplace-distributed, host-delivered operational workspace. Installation enables an already deployed application inside ChatGPT, Claude, Perplexity, or another supported host; onboarding provisions one IntegrateWise tenant and workspace, activates governed connections, and hydrates a canonical entity-and-lifecycle Spine. The User Workbench renders each user's organizational reality as tables, saved views, and contextual canvases. The product runtime owns the host experience, operational projections, sessions, and agent working memory; the platform runtime owns identity, integrations, capabilities, canonical data, knowledge, continuity, governance, execution, and audit. Host AI is the default reasoning runtime, while optional models and agents remain governed capabilities. Public MCP serves external users; the internal MCP Pool serves Standard Development and Customer Zero. Every action closes through policy, approval, execution, verification, reconciliation, and projection.**
+> **SpineWorkspace is a marketplace-distributed, host-delivered operational workspace. Installation enables an already deployed application inside ChatGPT, Claude, Perplexity, or another supported host; onboarding provisions one SpineWorkspace tenant and workspace, activates governed connections, and hydrates a canonical entity-and-lifecycle Spine. The User Workbench renders each user's organizational reality as tables, saved views, and contextual canvases. The product runtime owns the host experience, operational projections, sessions, and agent working memory; the platform runtime owns identity, integrations, capabilities, canonical data, knowledge, continuity, governance, execution, and audit. Host AI is the default reasoning runtime, while optional models and agents remain governed capabilities. Public MCP serves external users; the internal MCP Pool serves Standard Development and Customer Zero. Every action closes through policy, approval, execution, verification, reconciliation, and projection.**
 
 ## Appendix A — Responsibility summary
 
@@ -1177,8 +1177,8 @@ Knowledge + Memory + Continuity → Next session / next host
 - **Continuity:** Governed assembly of durable context required to resume work across time and hosts.
 - **Entity:** A durable, tenant-scoped organizational object with canonical identity and lifecycle.
 - **Evidence artifact:** Immutable source content supporting an event, fact, proposal, or action.
-- **Host:** ChatGPT, Claude, Perplexity, web, or another client capable of rendering or invoking IntegrateWise.
-- **Integration Manager:** The sole authority for IntegrateWise-managed provider connections and credential lifecycle.
+- **Host:** ChatGPT, Claude, Perplexity, web, or another client capable of rendering or invoking SpineWorkspace.
+- **Integration Manager:** The sole authority for SpineWorkspace-managed provider connections and credential lifecycle.
 - **Lifecycle event:** An immutable occurrence that observes or changes entity state and may affect users or work.
 - **MCP Pool:** Internal capability routing infrastructure available only to Standard Development and Customer Zero profiles.
 - **Operational projection:** A reconstructable product-side read model optimized for interactive experience.

@@ -5,7 +5,7 @@
 export const canon = {
   category: "Workspace for Human and AI Collaborative Work",
   oneLiner:
-    "IntegrateWise is the workspace where humans and their Twins do the work together — one shared workbench, governed actions, and truth the organization owns.",
+    "SpineWorkspace is the workspace where humans and their Twins do the work together — one shared workbench, governed actions, and truth the organization owns.",
   plainForm:
     "AI that remembers what you told it, finishes what it started, and doesn't make things up.",
   stack: [
@@ -21,7 +21,7 @@ export const canon = {
       text: "My work already knows its context. AI prepared the hard parts. I decide.",
       use: "experience promise",
     },
-    { text: "Every AI remembers. Only IntegrateWise remembers the truth.", use: "trust line" },
+    { text: "Every AI remembers. Only SpineWorkspace remembers the truth.", use: "trust line" },
     { text: "The Twin prepares. The human approves.", use: "governance law" },
     {
       text: "AI never owns organizational truth. The Adaptive Spine owns truth.",
@@ -29,7 +29,7 @@ export const canon = {
     },
     { text: "The next piece of work starts where the last one ended.", use: "continuity promise" },
     { text: "Dashboards show work. Workbenches do work.", use: "vs. BI" },
-    { text: "Copilots visit your apps. IntegrateWise is where work lives.", use: "vs. copilots" },
+    { text: "Copilots visit your apps. SpineWorkspace is where work lives.", use: "vs. copilots" },
   ],
   pillars: [
     { name: "One Workspace", vs: "Fragmentation — “I'm the Human API”" },
@@ -47,7 +47,7 @@ export const canon = {
 };
 
 export const positioning =
-  "For teams whose work is scattered across dozens of disconnected tools — and whose AI experiments quietly failed — IntegrateWise is the workspace for human and AI collaborative work. Every person works alongside a governed Twin on a shared workbench, over operational truth the organization owns. Unlike copilots bolted onto single apps, automation tools that move data without understanding it, or assistants that forget everything, IntegrateWise gives humans and AI one place to do the work together — with memory that persists, actions that require approval, and truth that never belongs to the AI.";
+  "For teams whose work is scattered across dozens of disconnected tools — and whose AI experiments quietly failed — SpineWorkspace is the workspace for human and AI collaborative work. Every person works alongside a governed Twin on a shared workbench, over operational truth the organization owns. Unlike copilots bolted onto single apps, automation tools that move data without understanding it, or assistants that forget everything, SpineWorkspace gives humans and AI one place to do the work together — with memory that persists, actions that require approval, and truth that never belongs to the AI.";
 
 export const priceBook = [
   {
@@ -183,12 +183,12 @@ export const decisions = [
 export const surfaces = [
   {
     name: "Commercial OS (repo)",
-    href: "https://github.com/NirmalPrinceJ/v0-integratewise-core-engine",
+    href: "https://github.com/NirmalPrinceJ/v0-spineworkspace-core-engine",
     note: "canonical: docs/commercial/ — 79 sections",
   },
   {
     name: "Commercial Bible (Coda)",
-    href: "https://docs.superhuman.com/d/IntegrateWise-Commercial-Bible_dVzYuy1Bp00",
+    href: "https://docs.superhuman.com/d/SpineWorkspace-Commercial-Bible_dVzYuy1Bp00",
     note: "hub synced · 6 items queued",
   },
   {

@@ -1,9 +1,9 @@
 {
-  "name": "@integratewise/context-fetch",
+  "name": "@spineworkspace/context-fetch",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "IntegrateWise Tenant Linked Views v2.0 — active context bundle producer (view/link contracts, spine graph, memory, evidence)",
+  "description": "SpineWorkspace Tenant Linked Views v2.0 — active context bundle producer (view/link contracts, spine graph, memory, evidence)",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
@@ -13,9 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/context-contracts": "workspace:*",
-    "@integratewise/projection-engine": "workspace:*",
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/context-contracts": "workspace:*",
+    "@spineworkspace/projection-engine": "workspace:*",
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",

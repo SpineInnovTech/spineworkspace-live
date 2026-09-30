@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Billing Service
+ * SpineWorkspace Billing Service
  * Cloudflare Worker entry point
  *
  * Handles subscription management, usage tracking, and Stripe/RazorPay integration
@@ -308,7 +308,7 @@ app.use(
 // Health check
 app.get("/", (c) =>
   c.json({
-    service: "integratewise-billing",
+    service: "spineworkspace-billing",
     status: "healthy",
     version: "1.0.0",
     environment: c.env.ENVIRONMENT,

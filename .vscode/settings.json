@@ -11,8 +11,8 @@
     "**/node_modules": true,
     "**/bower_components": true,
     "**/*.code-search": true,
-    "**/integratewise/.kiro/profiles/user-profile.json": false,
-    "**/integratewise/.kiro/profiles/workspace-profile.json": false,
+    "**/spineworkspace/.kiro/profiles/user-profile.json": false,
+    "**/spineworkspace/.kiro/profiles/workspace-profile.json": false,
     ".mule": true,
     "**/.wrangler": true,
     "**/dist": true,
@@ -115,7 +115,7 @@
   "cloudfix-linter.terraformPath": "/opt/homebrew/bin/terraform",
   "cloudfix-linter.enableAutoLintOnSave": true,
   "chat.tools.terminal.autoApprove": {
-    "/^pnpm --filter @integratewise/conformance test -- src/static\\.test\\.ts && pnpm --filter @integratewise/twin-local typecheck$/": {
+    "/^pnpm --filter @spineworkspace/conformance test -- src/static\\.test\\.ts && pnpm --filter @spineworkspace/twin-local typecheck$/": {
       "approve": true,
       "matchCommandLine": true
     }

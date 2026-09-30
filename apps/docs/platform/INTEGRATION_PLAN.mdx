@@ -1,4 +1,4 @@
-# IntegrateWise Integration Plan
+# SpineWorkspace Integration Plan
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -91,7 +91,7 @@
 #### Day 1-2: Environment Setup
 
 - [ ] Copy Figma Make frontend to `apps/web/src/figma/`
-- [ ] Resolve package imports (@integratewise/\*)
+- [ ] Resolve package imports (@spineworkspace/\*)
 - [ ] Build packages in correct order
 
 #### Day 3-4: L3→L2 Wiring
@@ -216,8 +216,8 @@ apps/web/src/
 ### Priority 2: Fix Import Paths
 
 - `../../spine/spine-client` → `@/lib/spine/client`
-- `@integratewise/connectors` → Build first
-- `@integratewise/rbac` → Build first
+- `@spineworkspace/connectors` → Build first
+- `@spineworkspace/rbac` → Build first
 
 ### Priority 3: Event Bus
 

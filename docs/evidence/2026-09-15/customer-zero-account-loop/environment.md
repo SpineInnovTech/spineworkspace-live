@@ -20,7 +20,7 @@ certification set it to the real endpoint).
 | `pipeline.spineworkspace.com` (prod)   | Live — same as test                                              | curl probe    |
 | `pipeline.dev.spineworkspace.com`      | **Not deployed** (HTTP 000)                                      | curl probe    |
 | spine / govern / hermes / continuity | No public routes — service-bound behind gateway                  | wrangler.toml |
-| `signals.integratewise.com`          | Route defined in wrangler.toml                                   | config        |
+| `signals.spineworkspace.com`          | Route defined in wrangler.toml                                   | config        |
 | `twin.{dev,test}.spineworkspace.com`   | Routes defined in wrangler.toml                                  | config        |
 
 ## Binding graph (from `wrangler.toml`)
@@ -30,10 +30,10 @@ certification set it to the real endpoint).
 - **Neon `DATABASE_URL`: all three pipeline envs (dev/test/prod) bind the same
   secrets-store entry** (`store_id=1fd83fc5…`, `secret_name=DATABASE_URL`) —
   there is no dedicated test Neon; all envs share one canonical connection.
-- D1 is env-partitioned: test binds `integratewise-spine-test` (CACHE_DB) and
-  `integratewise-canonical-spine-test` (CANONICAL_SPINE_DB).
+- D1 is env-partitioned: test binds `spineworkspace-spine-test` (CACHE_DB) and
+  `spineworkspace-canonical-spine-test` (CANONICAL_SPINE_DB).
 
-## Neon estate (IntegrateWise org `org-fragrant-water-03734040`)
+## Neon estate (SpineWorkspace org `org-fragrant-water-03734040`)
 
 | Project                                    | DB          | Contents                                                                                                                                                                                                                     |
 | ------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

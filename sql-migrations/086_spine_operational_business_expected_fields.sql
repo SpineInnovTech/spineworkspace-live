@@ -4,7 +4,7 @@
 --              Communication, Messaging, Meetings, CRM, Finance, and Documents.
 -- Aligns with: 037_spine_seed_expected_fields.sql, 080_canonical_spine_entities.sql,
 --              081_neon_workbench_spine_v1.sql, 085_spine_mapping_plane.sql,
---              and @integratewise/spine-schema.
+--              and @spineworkspace/spine-schema.
 -- =============================================================================
 
 -- Ensure table exists if not created in 035

@@ -1,8 +1,8 @@
 -- Seed sample documents (Knowledge Base)
 INSERT INTO documents (title, content, category, description, icon) VALUES
 -- Strategy
-('Business Strategy Plan', 'Long-term goals & initiatives. Email reporting guidelines. Comprehensive business strategy for IntegrateWise covering market positioning, growth targets, and competitive advantages.', 'strategy', 'Long-term goals & initiatives for IntegrateWise', 'Target'),
-('Service Offerings', 'List of all services provided. Bundles and pricing. Integration consulting, implementation services, managed services, and custom development.', 'strategy', 'Complete catalog of IntegrateWise services', 'Briefcase'),
+('Business Strategy Plan', 'Long-term goals & initiatives. Email reporting guidelines. Comprehensive business strategy for SpineWorkspace covering market positioning, growth targets, and competitive advantages.', 'strategy', 'Long-term goals & initiatives for SpineWorkspace', 'Target'),
+('Service Offerings', 'List of all services provided. Bundles and pricing. Integration consulting, implementation services, managed services, and custom development.', 'strategy', 'Complete catalog of SpineWorkspace services', 'Briefcase'),
 ('Pricing Strategy', 'Pricing modes & discounts. Value proposition. Value-based pricing model with tiered packages for different business sizes.', 'strategy', 'Pricing models and value propositions', 'DollarSign'),
 
 -- Sales
@@ -59,8 +59,8 @@ INSERT INTO calendar_events (title, description, event_type, start_time, end_tim
 -- Seed sample emails
 INSERT INTO emails (subject, sender_name, sender_email, preview, body, folder, is_read, is_starred, received_at) VALUES
 ('Re: Project Proposal Review', 'John Smith', 'john@techcorp.com', 'Thanks for sending over the proposal. We reviewed it with our team and...', 'Thanks for sending over the proposal. We reviewed it with our team and have a few questions about the implementation timeline. Can we schedule a call this week to discuss?', 'inbox', false, true, NOW() - INTERVAL '2 hours'),
-('Monthly Newsletter - December', 'IntegrateWise', 'newsletter@integratewise.ai', 'Your monthly update on integrations, best practices, and upcoming features...', 'Welcome to the December edition of our newsletter. This month we cover new integration patterns, customer success stories, and our roadmap for 2024.', 'inbox', true, false, NOW() - INTERVAL '1 day'),
-('Meeting Confirmation: Q4 Review', 'Calendar', 'calendar@integratewise.ai', 'Your meeting has been confirmed for tomorrow at 2:00 PM...', 'Your Q4 Review meeting has been confirmed. All participants have been notified. Meeting link: https://meet.google.com/abc-defg-hij', 'inbox', true, false, NOW() - INTERVAL '3 hours'),
+('Monthly Newsletter - December', 'SpineWorkspace', 'newsletter@spineworkspace.ai', 'Your monthly update on integrations, best practices, and upcoming features...', 'Welcome to the December edition of our newsletter. This month we cover new integration patterns, customer success stories, and our roadmap for 2024.', 'inbox', true, false, NOW() - INTERVAL '1 day'),
+('Meeting Confirmation: Q4 Review', 'Calendar', 'calendar@spineworkspace.ai', 'Your meeting has been confirmed for tomorrow at 2:00 PM...', 'Your Q4 Review meeting has been confirmed. All participants have been notified. Meeting link: https://meet.google.com/abc-defg-hij', 'inbox', true, false, NOW() - INTERVAL '3 hours'),
 ('Invoice #INV-2024-156', 'Billing', 'billing@client.com', 'Please find attached the invoice for November services...', 'Invoice attached for November consulting services. Payment terms: Net 30. Please remit payment to the account specified in the invoice.', 'inbox', false, false, NOW() - INTERVAL '5 hours'),
 ('New Lead: Enterprise Inquiry', 'HubSpot', 'notifications@hubspot.com', 'A new enterprise lead has submitted an inquiry through your website...', 'New lead captured: Enterprise Corp has requested information about your integration services. Contact: CEO, Email: ceo@enterprise.com, Company Size: 500+', 'inbox', false, true, NOW() - INTERVAL '30 minutes');
 

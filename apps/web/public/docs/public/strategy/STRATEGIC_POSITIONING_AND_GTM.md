@@ -1,4 +1,4 @@
-# IntegrateWise Strategic Positioning — From Architecture to Market Category
+# SpineWorkspace Strategic Positioning — From Architecture to Market Category
 
 > **Date:** 2026-06-09
 > **Status:** Canonical
@@ -10,9 +10,9 @@
 
 ## Executive Summary: The Category Play
 
-IntegrateWise is not building "AI continuity" as a feature.
+SpineWorkspace is not building "AI continuity" as a feature.
 
-IntegrateWise is the **Enterprise AI Capability Fabric** — the infrastructure layer that decouples AI intelligence from enterprise integrations, exactly as APIs decoupled applications from systems 15 years ago.
+SpineWorkspace is the **Enterprise AI Capability Fabric** — the infrastructure layer that decouples AI intelligence from enterprise integrations, exactly as APIs decoupled applications from systems 15 years ago.
 
 ### The One-Sentence Position
 
@@ -89,7 +89,7 @@ AI in 2026:
 
 ---
 
-## 2. The IntegrateWise Solution — The Capability Fabric
+## 2. The SpineWorkspace Solution — The Capability Fabric
 
 ### 2.1 The Architecture (Executive View)
 
@@ -100,7 +100,7 @@ AI in 2026:
 └──────────────────┬──────────────────────┘
                    │
          ┌─────────▼─────────┐
-         │   IntegrateWise    │
+         │   SpineWorkspace    │
          │  Capability Fabric │
          │                   │
          │ ✓ Auth/Governance │
@@ -119,7 +119,7 @@ Perplexity   Local LLMs    Future AIs
 
 ### 2.2 What Changes
 
-| Before IntegrateWise                        | After IntegrateWise                       |
+| Before SpineWorkspace                        | After SpineWorkspace                       |
 | ------------------------------------------- | ----------------------------------------- |
 | 10 AIs × 100 systems = 1,000 integrations   | 100 systems × 1 fabric = 100 integrations |
 | AI vendor owns connections                  | Organization owns connections             |
@@ -154,7 +154,7 @@ NOT:
 
 ### 3.2 The Analogies (That Executives Understand)
 
-| IntegrateWise is to AI… | …as X was to Y                                    |
+| SpineWorkspace is to AI… | …as X was to Y                                    |
 | ----------------------- | ------------------------------------------------- |
 | MuleSoft                | SaaS integration (ESB for cloud apps)             |
 | Okta                    | SSO for applications (auth once, access many)     |
@@ -163,7 +163,7 @@ NOT:
 
 **The Elevator Pitch:**
 
-> "MuleSoft solved the SaaS integration mess. IntegrateWise solves the AI integration mess."
+> "MuleSoft solved the SaaS integration mess. SpineWorkspace solves the AI integration mess."
 
 ### 3.3 The Market Category Narrative
 
@@ -182,7 +182,7 @@ Why this is a new category:
 
 ---
 
-## 4. The Competitive Moat — Why IntegrateWise Wins
+## 4. The Competitive Moat — Why SpineWorkspace Wins
 
 ### 4.1 Why AI Vendors Can't Solve This
 
@@ -206,7 +206,7 @@ The historical pattern:
 | ----------------- | ------------------------------------ | -------------------- | ----------------- |
 | Pre-API (2000s)   | Every app built custom integrations  | API Gateway / ESB    | MuleSoft, Apigee  |
 | Pre-Cloud (2010s) | Locked into single cloud vendor      | Multi-cloud IaC      | Terraform, Pulumi |
-| AI Era (2020s)    | Locked into AI vendor's integrations | AI Capability Fabric | **IntegrateWise** |
+| AI Era (2020s)    | Locked into AI vendor's integrations | AI Capability Fabric | **SpineWorkspace** |
 
 **The moat:**
 
@@ -217,7 +217,7 @@ The historical pattern:
 
 ### 4.3 The Technical Moat (From Your Architecture)
 
-What IntegrateWise has that no AI vendor can replicate:
+What SpineWorkspace has that no AI vendor can replicate:
 
 1. **The Spine Abstraction** — tools connect once, normalize once, serve forever
    - Tools push to Spine → any authorized AI reads from Spine
@@ -263,7 +263,7 @@ What IntegrateWise has that no AI vendor can replicate:
 
 - "Own your capabilities. Rent the intelligence."
 
-| Metric                   | Without IntegrateWise             | With IntegrateWise        |
+| Metric                   | Without SpineWorkspace             | With SpineWorkspace        |
 | ------------------------ | --------------------------------- | ------------------------- |
 | Integrations to maintain | 150 (5 AIs × 30 systems)          | 30 (systems connect once) |
 | Time to add new AI       | 3–6 months (rebuild integrations) | 1 day (authorize access)  |
@@ -275,10 +275,10 @@ What IntegrateWise has that no AI vendor can replicate:
 
 | Objection                              | Response                                                                                                               |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| "We're happy with Claude / ChatGPT"    | "Great. IntegrateWise makes it better — and ensures you can switch if that changes."                                   |
+| "We're happy with Claude / ChatGPT"    | "Great. SpineWorkspace makes it better — and ensures you can switch if that changes."                                   |
 | "We already have an ESB / API Gateway" | "Exactly. You wouldn't rebuild integrations per app. Why do it per AI?"                                                |
 | "This sounds expensive"                | "It's 1/10th the cost of maintaining 150 point-to-point integrations. And you own the asset."                          |
-| "Can't we just use MCP directly?"      | "MCP is the protocol. IntegrateWise is the governance, memory, and capability layer. MCP without governance is chaos." |
+| "Can't we just use MCP directly?"      | "MCP is the protocol. SpineWorkspace is the governance, memory, and capability layer. MCP without governance is chaos." |
 | "We're building this internally"       | "Like you built your own ESB? Or SSO? Or cloud orchestration? Infrastructure layers are buy, not build."               |
 
 ---
@@ -336,9 +336,9 @@ What IntegrateWise has that no AI vendor can replicate:
 
 **Positioning Statement:**
 
-> "IntegrateWise is the Enterprise AI Capability Fabric for companies that refuse to be locked into a single AI vendor.
+> "SpineWorkspace is the Enterprise AI Capability Fabric for companies that refuse to be locked into a single AI vendor.
 >
-> Instead of rebuilding integrations for every AI platform — recreating the point-to-point chaos that APIs solved — IntegrateWise lets you connect enterprise systems once, expose stable capabilities, and authorize any AI model (Claude, ChatGPT, Gemini, local LLMs) through a single governance layer.
+> Instead of rebuilding integrations for every AI platform — recreating the point-to-point chaos that APIs solved — SpineWorkspace lets you connect enterprise systems once, expose stable capabilities, and authorize any AI model (Claude, ChatGPT, Gemini, local LLMs) through a single governance layer.
 >
 > Your organization owns the connections, memory, audit trail, and continuity. The AI vendors rent access to intelligence.
 >
@@ -362,9 +362,9 @@ Input:
 
 Output:
   Total integration burden:                     $XXX,XXX/year
-  IntegrateWise savings:                        $XXX,XXX/year (XX% reduction)
+  SpineWorkspace savings:                        $XXX,XXX/year (XX% reduction)
   Time to add new AI (current):                 X months
-  Time to add new AI (with IntegrateWise):      1 day
+  Time to add new AI (with SpineWorkspace):      1 day
 ```
 
 ### 7.2 Before/After Comparison Diagram
@@ -372,10 +372,10 @@ Output:
 Visual asset for decks:
 
 ```
-WITHOUT INTEGRATEWISE               WITH INTEGRATEWISE
+WITHOUT SPINEWORKSPACE               WITH SPINEWORKSPACE
       (N × M Chaos)                    (N + M Elegant)
 
-Claude → 100 integrations       100 systems → IntegrateWise
+Claude → 100 integrations       100 systems → SpineWorkspace
 ChatGPT → 100 integrations               ↓
 Gemini → 100 integrations         Claude, ChatGPT, Gemini
 Custom LLM → 100 integrations     (authorized in 1 day)
@@ -398,7 +398,7 @@ Custom LLM → 100 integrations     (authorized in 1 day)
 3. "If Claude went down tomorrow, could your team switch to ChatGPT without losing context?"
    → If "no," continuity is vendor-trapped.
 
-If all three answers reveal pain → IntegrateWise is the solution.
+If all three answers reveal pain → SpineWorkspace is the solution.
 
 ---
 
@@ -480,7 +480,7 @@ If all three answers reveal pain → IntegrateWise is the solution.
 
 **Month 5–6: Thought Leadership**
 
-- "The IntegrateWise architecture: How we solved AI continuity"
+- "The SpineWorkspace architecture: How we solved AI continuity"
 - "Case study: Switching from Claude to ChatGPT in 1 day"
 - "The future of enterprise AI: Owned capabilities, rented intelligence"
 
@@ -488,7 +488,7 @@ If all three answers reveal pain → IntegrateWise is the solution.
 
 **Owned:**
 
-- IntegrateWise blog (SEO-optimized)
+- SpineWorkspace blog (SEO-optimized)
 - Nirmal's LinkedIn (founder-led growth)
 - Company LinkedIn page
 - YouTube (architecture explainers, demo videos)
@@ -526,7 +526,7 @@ If all three answers reveal pain → IntegrateWise is the solution.
 
 Positioning for analysts:
 
-> "IntegrateWise is creating a new subcategory within Enterprise AI Infrastructure: the AI Capability Fabric.
+> "SpineWorkspace is creating a new subcategory within Enterprise AI Infrastructure: the AI Capability Fabric.
 >
 > This is the missing middleware layer between AI models and enterprise systems — solving the N×M integration explosion the same way ESB/API gateways solved the SaaS integration crisis.
 >
@@ -544,7 +544,7 @@ Positioning for analysts:
 Materials to prepare:
 
 - Architecture overview deck (the diagrams from this doc + technical architecture doc)
-- Competitive landscape analysis (IntegrateWise vs AI vendor lock-in vs DIY)
+- Competitive landscape analysis (SpineWorkspace vs AI vendor lock-in vs DIY)
 - Customer validation (case studies, testimonials, usage metrics once available)
 - Product roadmap (phases 1–4, timeline to category leadership)
 - Market sizing (TAM/SAM/SOM for enterprise AI infrastructure)
@@ -600,10 +600,10 @@ Materials to prepare:
 
 | "Why not just…"               | Response                                                                                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "…use OpenAI Assistants API?" | "Because you're locked into OpenAI. What happens when you want to switch to Claude, or run a local model? With IntegrateWise, the AI is replaceable. Your memory and integrations are not." |
-| "…use MuleSoft / Workato?"    | "Those are general-purpose integration platforms. IntegrateWise is AI-native — built for semantic memory, governed knowledge, and continuity across AI models."                             |
+| "…use OpenAI Assistants API?" | "Because you're locked into OpenAI. What happens when you want to switch to Claude, or run a local model? With SpineWorkspace, the AI is replaceable. Your memory and integrations are not." |
+| "…use MuleSoft / Workato?"    | "Those are general-purpose integration platforms. SpineWorkspace is AI-native — built for semantic memory, governed knowledge, and continuity across AI models."                             |
 | "…build this internally?"     | "For the same reason you didn't build your own ESB, SSO, or cloud orchestration layer. Infrastructure is buy, not build."                                                                   |
-| "…use MCP directly?"          | "MCP is the protocol. It's like saying 'why not just use HTTP?' You still need the web server, auth layer, database, caching, etc. IntegrateWise is the full stack."                        |
+| "…use MCP directly?"          | "MCP is the protocol. It's like saying 'why not just use HTTP?' You still need the web server, auth layer, database, caching, etc. SpineWorkspace is the full stack."                        |
 
 ---
 
@@ -611,7 +611,7 @@ Materials to prepare:
 
 ### 13.1 Product Metrics (The North Star)
 
-**North Star Metric:** "Number of AI-to-enterprise-system connections mediated by IntegrateWise"
+**North Star Metric:** "Number of AI-to-enterprise-system connections mediated by SpineWorkspace"
 (This captures: connectors × AIs × active usage)
 
 **Supporting Metrics:**
@@ -668,7 +668,7 @@ Materials to prepare:
 
 - [ ] Analyst briefing deck prepared
 - [ ] Outreach to Gartner, Forrester, IDC analysts (request briefings)
-- [ ] Press release: "IntegrateWise Launches Enterprise AI Capability Fabric"
+- [ ] Press release: "SpineWorkspace Launches Enterprise AI Capability Fabric"
 - [ ] Seed 10 beta customers (reference-able logos)
 - [ ] Case study #1 written (anonymized or with permission)
 - [ ] Conference talk submissions (AWS re:Invent, Google Cloud Next, AI Summit)
@@ -689,7 +689,7 @@ Materials to prepare:
 
 ### Version 1: The Technical (for CTOs/Architects)
 
-> "IntegrateWise is the API Gateway for AI.
+> "SpineWorkspace is the API Gateway for AI.
 >
 > Instead of every AI platform building direct integrations to your enterprise systems — recreating the N×M integration chaos — we provide a vendor-neutral Capability Fabric.
 >
@@ -701,7 +701,7 @@ Materials to prepare:
 
 > "You wouldn't rebuild your integrations for every SaaS app. Why do it for every AI?
 >
-> IntegrateWise lets you connect enterprise systems once and authorize any AI platform through a single governance layer.
+> SpineWorkspace lets you connect enterprise systems once and authorize any AI platform through a single governance layer.
 >
 > Cut integration costs by 90%. Switch AI vendors in 1 day instead of 6 months. Own your institutional memory and compliance audit trail — not the AI vendor.
 >
@@ -713,7 +713,7 @@ Materials to prepare:
 >
 > But today, enterprises are locked into AI vendors through integrations — the same point-to-point trap they escaped with APIs 20 years ago.
 >
-> IntegrateWise is building the infrastructure layer that decouples AI intelligence from enterprise systems.
+> SpineWorkspace is building the infrastructure layer that decouples AI intelligence from enterprise systems.
 >
 > We're the neutral fabric that makes AI models replaceable and enterprise capabilities persistent.
 >
@@ -725,7 +725,7 @@ Materials to prepare:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE BRAND ESSENCE                   │
+│                    SPINEWORKSPACE BRAND ESSENCE                   │
 └─────────────────────────────────────────────────────────────────┘
 
 CATEGORY:        Enterprise AI Infrastructure / AI Capability Fabric
@@ -760,7 +760,7 @@ GTM MOTION:      Thought leadership → analyst validation → enterprise sales
 MESSAGING:       4 Cs → Connect Once | Continuity Owned |
                        Capabilities (Not Integrations) | Compliance-First
 
-NORTH STAR:      # of AI-to-enterprise connections mediated by IntegrateWise
+NORTH STAR:      # of AI-to-enterprise connections mediated by SpineWorkspace
                  (connectors × AIs × active tenants)
 
 ONE SENTENCE:    "The ESB for AI — own your capabilities, rent the intelligence."
@@ -778,10 +778,10 @@ Now you need to **own the category** that makes it inevitable.
 
 1. **Positioning** — Define "Enterprise AI Capability Fabric" as the category (this document)
 2. **Thought leadership** — Publish the manifesto, speak at conferences, educate the market
-3. **Analyst validation** — Gartner/Forrester recognize the category, cite IntegrateWise as the leader
+3. **Analyst validation** — Gartner/Forrester recognize the category, cite SpineWorkspace as the leader
 4. **Customer proof** — 10 reference logos, case studies, measurable ROI
 5. **Product expansion** — Multi-AI (Q3), Enterprise governance (Q4), Capability marketplace (Q1 2027)
 
 **The vision:**
 
-> "In 5 years, no enterprise will connect AI directly to their systems. They'll connect through a Capability Fabric. And IntegrateWise will be the fabric."
+> "In 5 years, no enterprise will connect AI directly to their systems. They'll connect through a Capability Fabric. And SpineWorkspace will be the fabric."

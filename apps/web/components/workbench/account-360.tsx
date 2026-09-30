@@ -26,7 +26,7 @@ import type {
   ActionViewModel,
   ApprovalCard,
   ActionLifecycleState,
-} from "@integratewise/contracts";
+} from "@spineworkspace/contracts";
 import {
   AlertTriangle,
   CheckCircle2,

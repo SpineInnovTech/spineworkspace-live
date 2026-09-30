@@ -36,7 +36,7 @@ We are on the side of the person who got burned: who believed in AI, gave it rea
 
 ## 3. The Story We Tell (brand narrative, short form)
 
-> You were promised AI that would change your work. What you got was another tab that forgets. So you did what everyone did — you demoted it, quietly, to writing emails. We built IntegrateWise for the day after that disappointment. One workspace instead of thirty tabs. A Twin that shares your bench and your context, prepares the hard parts, and shows its evidence. Truth that belongs to your organization — not to your tools, not to your AI. Nothing acts without your approval. This is what you wanted. How you wanted it to work.
+> You were promised AI that would change your work. What you got was another tab that forgets. So you did what everyone did — you demoted it, quietly, to writing emails. We built SpineWorkspace for the day after that disappointment. One workspace instead of thirty tabs. A Twin that shares your bench and your context, prepares the hard parts, and shows its evidence. Truth that belongs to your organization — not to your tools, not to your AI. Nothing acts without your approval. This is what you wanted. How you wanted it to work.
 
 ## 4. Brand Language System
 
@@ -47,7 +47,7 @@ Canonical lines live in [18 Terminology §4](../03-positioning-messaging/18-term
 - **Enemy naming** (Amnesia, Babysitting, Hallucination, Human API) — brand villains. Illustrated consistently; never introduce new enemy names casually.
 - **The Twin** — always "your Twin," a colleague on the bench. Never "the AI," never cute mascot treatment, never anthropomorphized beyond colleague-hood.
 
-## 5. Visual Direction (brief for design; system in `docs/designs/integratewise_design_system.md`)
+## 5. Visual Direction (brief for design; system in `docs/designs/spineworkspace_design_system.md`)
 
 - **Feel:** a calm workbench, not a command center. Light, spacious, evidence visible. Linear's restraint + Stripe's precision; never sci-fi glow, never robot imagery.
 - **Motifs:** the bench (two chairs, one desk), the spine (a quiet vertical continuity element), provenance (visible source annotations as a design feature).

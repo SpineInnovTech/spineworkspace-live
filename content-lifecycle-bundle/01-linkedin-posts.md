@@ -1,4 +1,4 @@
-# IntegrateWise — LinkedIn Posts (Founder Profile)
+# SpineWorkspace — LinkedIn Posts (Founder Profile)
 
 All posts written for Nirmal's personal LinkedIn. Short-form (150–300 words), conversational, perspective-driven.
 
@@ -142,7 +142,7 @@ The layer that ensures AI actions are proposed — not executed autonomously.
 The layer where human approval is a hard gate, not an optional setting.
 The layer that maintains operational truth, not just data sync.
 
-IntegrateWise is the Operational Capability Platform for the AI Era.
+SpineWorkspace is the Operational Capability Platform for the AI Era.
 
 One governed fabric connects people, AI surfaces, and operational systems — so work can continue with context, control, and accountability.
 
@@ -150,7 +150,7 @@ The Twin prepares. You decide. The platform remembers.
 
 That's not integration. That's operational continuity.
 
-#IntegrateWise #OperationalCapabilityPlatform #GovernetIntelligence
+#SpineWorkspace #OperationalCapabilityPlatform #GovernetIntelligence
 
 ---
 
@@ -171,7 +171,7 @@ Silence is a feature. When nothing is grounded, the Twin says nothing.
 
 That's the anti-hallucination proof that no chatbot can claim. Because it's not about being smart. It's about being governed.
 
-#ProductDesign #AIGovernance #IntegrateWise
+#ProductDesign #AIGovernance #SpineWorkspace
 
 ---
 
@@ -189,8 +189,8 @@ When your AI surfaces, your people, and your systems share one governed fabric, 
 
 Operational Continuity. Governed Intelligence.
 
-That's IntegrateWise.
+That's SpineWorkspace.
 
 If your organization is wrestling with how to give AI real operational access without surrendering control — let's talk.
 
-#IntegrateWise #OperationalContinuity #GovernetIntelligence #AIEra
+#SpineWorkspace #OperationalContinuity #GovernetIntelligence #AIEra

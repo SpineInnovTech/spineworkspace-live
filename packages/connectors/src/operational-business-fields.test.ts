@@ -22,8 +22,8 @@ describe("Operational Business Field Extraction Across Connectors", () => {
       payload: {
         headers: [
           { name: "From", value: "Alice Smith <alice@acme.com>" },
-          { name: "To", value: "bob@integratewise.com, carol@integratewise.com" },
-          { name: "Cc", value: "dan@integratewise.com" },
+          { name: "To", value: "bob@spineworkspace.com, carol@spineworkspace.com" },
+          { name: "Cc", value: "dan@spineworkspace.com" },
           { name: "Subject", value: "Q3 Renewal Discussion" },
           { name: "Date", value: "2026-03-30T10:00:00Z" },
         ],
@@ -56,10 +56,10 @@ describe("Operational Business Field Extraction Across Connectors", () => {
     expect(email.data.sender_name).toBe("Alice Smith");
     expect(email.data.sender_email).toBe("alice@acme.com");
     expect(email.data.recipient_emails).toEqual([
-      "bob@integratewise.com",
-      "carol@integratewise.com",
+      "bob@spineworkspace.com",
+      "carol@spineworkspace.com",
     ]);
-    expect(email.data.cc_emails).toEqual(["dan@integratewise.com"]);
+    expect(email.data.cc_emails).toEqual(["dan@spineworkspace.com"]);
     expect(email.data.body).toBe("Full email body content regarding Q3 Renewal");
     expect(email.data.has_attachments).toBe(true);
     expect(email.data.attachments).toHaveLength(1);
@@ -78,7 +78,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
             from: {
               emailAddress: { name: "Sarah Connor", address: "sarah@cyberdyne.com" },
             },
-            toRecipients: [{ emailAddress: { address: "nirmal@integratewise.com" } }],
+            toRecipients: [{ emailAddress: { address: "nirmal@spineworkspace.com" } }],
             bodyPreview: "Let's review the customer journey map tomorrow.",
             body: {
               contentType: "text",
@@ -100,7 +100,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
     expect(email.data.subject).toBe("Product Feedback Call");
     expect(email.data.sender_name).toBe("Sarah Connor");
     expect(email.data.sender_email).toBe("sarah@cyberdyne.com");
-    expect(email.data.recipient_emails).toEqual(["nirmal@integratewise.com"]);
+    expect(email.data.recipient_emails).toEqual(["nirmal@spineworkspace.com"]);
     expect(email.data.body).toContain("Let's review the customer journey map");
     expect(email.data.is_read).toBe(true);
   });
@@ -126,7 +126,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
           {
             id: "U123",
             name: "alex_sales",
-            profile: { real_name: "Alex Mercer", email: "alex@integratewise.com" },
+            profile: { real_name: "Alex Mercer", email: "alex@spineworkspace.com" },
           },
         ],
       }),
@@ -148,7 +148,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
 
     expect(user).toBeDefined();
     expect(user?.data.display_name).toBe("Alex Mercer");
-    expect(user?.data.email).toBe("alex@integratewise.com");
+    expect(user?.data.email).toBe("alex@spineworkspace.com");
   });
 
   it("syncHubSpot populates canonical business fields on contacts, companies, and deals", async () => {
@@ -343,7 +343,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
               description: "Customer requires Okta and Entra ID SSO before enterprise rollout.",
               status: { name: "In Progress" },
               priority: { name: "High" },
-              assignee: { displayName: "Dev Lead", emailAddress: "dev@integratewise.com" },
+              assignee: { displayName: "Dev Lead", emailAddress: "dev@spineworkspace.com" },
               duedate: "2026-04-10",
               project: { name: "Core Platform" },
             },

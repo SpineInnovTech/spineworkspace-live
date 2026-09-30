@@ -1,4 +1,4 @@
-# IntegrateWise Multi-Agent Orchestration System
+# SpineWorkspace Multi-Agent Orchestration System
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -98,7 +98,7 @@ curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/chat \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "user_message": "Should we pursue lead test-123?",
-    "tenant_id": "integratewise"
+    "tenant_id": "spineworkspace"
   }'
 ```
 
@@ -203,7 +203,7 @@ curl -X POST https://api.spineworkspace.com/v1/agents/register \
 # (No code changes needed - Agent Lee queries registry)
 
 # 3. Any agent can invoke it
-curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.api/v1/agents/lee-twin-1/send \
   -d '{
     "receiver_agent_id": "analytics-2",
     "payload": { "tool_name": "forecast_revenue", "account_id": "123" }
@@ -247,11 +247,11 @@ curl -X GET "https://api.spineworkspace.com/v1/memory?scope=global&tags=lead_qua
 
 ```bash
 # Get all agents
-curl -X GET https://api.integratewise.api/v1/agents/registry \
+curl -X GET https://api.spineworkspace.api/v1/agents/registry \
   -H "Authorization: Bearer $TOKEN"
 
 # Check specific agent
-curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.api/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected fields: agent_id, status, last_heartbeat, updated_at
@@ -293,7 +293,7 @@ curl -X GET https://api.integratewise.api/v1/agents/lee-twin-1 \
 
 ```bash
 # Required
-TENANT_ID=integratewise
+TENANT_ID=spineworkspace
 API_TOKEN=<your_token>
 
 # Optional
@@ -338,7 +338,7 @@ queues = [
 
 ```bash
 # 1. Check registration
-curl https://api.integratewise.api/v1/agents/lee-twin-1
+curl https://api.spineworkspace.api/v1/agents/lee-twin-1
 
 # 2. Check last heartbeat
 # Should be < 5 minutes ago
@@ -371,7 +371,7 @@ SELECT id, access_count, relevance_score FROM memory ORDER BY updated_at DESC;
 SELECT * FROM pipeline_queue WHERE status='queued' LIMIT 10;
 
 # 2. Check agent inbox
-curl https://api.integratewise.api/v1/agents/csm-agent-1/inbox
+curl https://api.spineworkspace.api/v1/agents/csm-agent-1/inbox
 
 # 3. Check error logs
 SELECT * FROM pipeline_errors WHERE created_at > NOW - INTERVAL 1 HOUR;

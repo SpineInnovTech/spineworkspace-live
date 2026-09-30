@@ -2,7 +2,7 @@ import { FileText, Users, Clock } from "lucide-react";
 import { BlockEditor } from "@/components/workspace/block-editor";
 
 export const metadata = {
-  title: "Workspace — IntegrateWise Platform",
+  title: "Workspace — SpineWorkspace Platform",
 };
 
 export default function WorkspacePage() {

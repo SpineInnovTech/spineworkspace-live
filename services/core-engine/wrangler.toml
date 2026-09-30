@@ -7,7 +7,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-core-engine"
+name = "spineworkspace-core-engine"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
@@ -18,13 +18,13 @@ SERVICE_NAME = "core-engine"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.test]
 name = "core-engine-test"
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 

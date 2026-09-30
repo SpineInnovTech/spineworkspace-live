@@ -1,5 +1,5 @@
 /**
- * @integratewise/adk — Agentic Development Kit
+ * @spineworkspace/adk — Agentic Development Kit
  *
  * The MuleSoft of AI. Capability-first routing.
  * Separates stable AI-facing capabilities from unstable implementations.

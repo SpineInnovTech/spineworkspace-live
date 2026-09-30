@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-How anyone who joins IntegrateWise — employee, contractor, agency, advisor — learns to speak, sell, and operate the company correctly, fast. The Commercial OS is the curriculum; this document is the course plan and the certification bar.
+How anyone who joins SpineWorkspace — employee, contractor, agency, advisor — learns to speak, sell, and operate the company correctly, fast. The Commercial OS is the curriculum; this document is the course plan and the certification bar.
 
 **Target audience:** New hires (all roles), founder (as trainer), external partners who represent us.
 

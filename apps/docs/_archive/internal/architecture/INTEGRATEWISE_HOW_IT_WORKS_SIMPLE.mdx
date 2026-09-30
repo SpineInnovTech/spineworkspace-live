@@ -1,4 +1,4 @@
-# IntegrateWise - How It Works
+# SpineWorkspace - How It Works
 
 ## One Workspace. All Your Tools. AI-Powered.
 
@@ -8,11 +8,11 @@
 
 **You have too many tools. They don't talk to each other. You waste time copying and pasting.**
 
-IntegrateWise sits on top of all your tools and makes them work together — without replacing anything you already use.
+SpineWorkspace sits on top of all your tools and makes them work together — without replacing anything you already use.
 
 ---
 
-## How IntegrateWise Works (7 Simple Steps)
+## How SpineWorkspace Works (7 Simple Steps)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
@@ -207,7 +207,7 @@ IntegrateWise sits on top of all your tools and makes them work together — wit
 
 ---
 
-## Two Ways to Use IntegrateWise
+## Two Ways to Use SpineWorkspace
 
 ### Full Mode
 
@@ -272,7 +272,7 @@ _You get alerts only when something needs your attention._
 
 ## Your Second Brain
 
-Every AI conversation you have — with ChatGPT, Claude, Gemini, or any other tool — can flow into IntegrateWise.
+Every AI conversation you have — with ChatGPT, Claude, Gemini, or any other tool — can flow into SpineWorkspace.
 
 **Why this matters:**
 
@@ -296,10 +296,10 @@ Start with our built-in AI. When you're ready, connect your own — commercial o
 
 ---
 
-## How Data Flows Through IntegrateWise
+## How Data Flows Through SpineWorkspace
 
 ```
-YOUR TOOLS                    INTEGRATEWISE                      YOU
+YOUR TOOLS                    SPINEWORKSPACE                      YOU
 ──────────                    ────────────                       ───
 
   Slack    ─┐
@@ -327,7 +327,7 @@ YOUR TOOLS                    INTEGRATEWISE                      YOU
 
 ---
 
-**IntegrateWise**  
+**SpineWorkspace**  
 _Normalize Once. Render Anywhere._
 
 One workspace. All your tools. AI-powered.

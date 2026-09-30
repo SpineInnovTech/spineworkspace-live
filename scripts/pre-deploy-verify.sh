@@ -8,7 +8,7 @@
 set -e
 
 echo "═══════════════════════════════════════════════"
-echo "  IntegrateWise Pre-Deploy Verification"
+echo "  SpineWorkspace Pre-Deploy Verification"
 echo "  $(date)"
 echo "═══════════════════════════════════════════════"
 echo ""
@@ -93,7 +93,7 @@ else
 fi
 
 # V9: No hardcoded WebUI password
-if grep -r "IntegrateWise@980" scripts/ packages/ 2>/dev/null | grep -v "pre-deploy-verify.sh"; then
+if grep -r "SpineWorkspace@980" scripts/ packages/ 2>/dev/null | grep -v "pre-deploy-verify.sh"; then
   echo "  ❌ V9 FAIL: Hardcoded WebUI password found"
   exit 1
 else

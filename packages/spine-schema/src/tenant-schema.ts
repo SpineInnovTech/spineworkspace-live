@@ -1308,7 +1308,7 @@ export const CANONICAL_BUSINESS_FIELDS: TenantFieldDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DEVELOPMENT_SPINE_SCHEMA: TenantSpineSchema = {
-  tenant_id: "integratewise-dev",
+  tenant_id: "spineworkspace-dev",
   version: "6.1.0",
 
   business_context: {
@@ -1406,7 +1406,7 @@ export const DEVELOPMENT_SPINE_SCHEMA: TenantSpineSchema = {
 };
 
 export const TENANT_SPINE_SCHEMAS: Record<string, TenantSpineSchema> = {
-  "integratewise-dev": DEVELOPMENT_SPINE_SCHEMA,
+  "spineworkspace-dev": DEVELOPMENT_SPINE_SCHEMA,
 };
 
 export function getTenantSpineSchema(tenantId: string): TenantSpineSchema | undefined {

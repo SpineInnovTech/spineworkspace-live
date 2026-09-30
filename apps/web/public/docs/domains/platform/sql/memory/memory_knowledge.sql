@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Dynamic Memory Layer
+-- SpineWorkspace Dynamic Memory Layer
 -- Table: memory_knowledge
 -- Layer: L8 (Knowledge Layer)
 -- Target: Cloudflare D1 (SQLite-compatible)

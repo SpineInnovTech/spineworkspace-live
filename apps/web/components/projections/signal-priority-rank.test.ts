@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import { signalPriorityRank, type AuthorizedSignal } from "./domain-view-shell";
 import { orderByBusinessPriority } from "../context-actions/context-action-slot";
 

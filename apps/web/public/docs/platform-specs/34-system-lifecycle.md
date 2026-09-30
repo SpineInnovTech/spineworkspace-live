@@ -1,6 +1,6 @@
 # 34 — System Lifecycle
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Extracted from:** SpineWorkspace platform Specification Suite
@@ -68,7 +68,7 @@ Dormant Tenant reactivation returns to Operational after warm-up projection rebu
 34.15 Extension points
 Custom transition rules via LIFECYCLE_RULE(name).
 Cross-Suite Runtime Contracts — Updated
-Every doc above (21–34) carries the identical contract template (Responsibilities / Inputs / Outputs / Events produced / Events consumed / APIs / State transitions / Failure handling / Extension points) established in 02–13. There is now no subsystem in IntegrateWise without a runtime contract, satisfying the user’s most important engineering doctrine.
+Every doc above (21–34) carries the identical contract template (Responsibilities / Inputs / Outputs / Events produced / Events consumed / APIs / State transitions / Failure handling / Extension points) established in 02–13. There is now no subsystem in SpineWorkspace without a runtime contract, satisfying the user’s most important engineering doctrine.
 
 Business Ontology Cross-References
 Every doc above references back to 21 Business Ontology where its primary types are defined:
@@ -164,7 +164,7 @@ Implementation artifacts make those contracts run. Operational artifacts make th
 Mixing any of these into the architecture suite would re-introduce the very duplication and drift that the suite was built to prevent.
 
 Closing assessment
-The architecture suite is complete for the purpose of defining how IntegrateWise is structured. What is left is execution: a Product team owning PRDs, an Engineering team producing DDL/OpenAPI/IaC, a SecOps & Compliance team producing audits and attestations, an SRE team owning SLOs and capacity models, and a Documentation team owning end-user and admin guides — all working off the 35-document suite as the single contract.
+The architecture suite is complete for the purpose of defining how SpineWorkspace is structured. What is left is execution: a Product team owning PRDs, an Engineering team producing DDL/OpenAPI/IaC, a SecOps & Compliance team producing audits and attestations, an SRE team owning SLOs and capacity models, and a Documentation team owning end-user and admin guides — all working off the 35-document suite as the single contract.
 
 When the next stage begins, the canonical hand-off rule is: every implementation artifact must reference, not duplicate, the architecture doc that defines its contract. A new DDL file starts by citing 02.13 + 12; a new OpenAPI route by citing the relevant 02–34 section’s APIs table; a new SLO target by citing 16 + 30. That rule keeps the architecture suite authoritative as the platform evolves and is the natural place to begin Part III when the team is ready.
 
@@ -208,7 +208,7 @@ Mixing any of these into the architecture suite would re-introduce the very dupl
 
 Closing assessment
 
-The architecture suite is complete for the purpose of defining how IntegrateWise is structured. What is left is execution: a Product team owning PRDs, an Engineering team producing DDL/OpenAPI/IaC, a SecOps & Compliance team producing audits and attestations, an SRE team owning SLOs and capacity models, and a Documentation team owning end-user and admin guides — all working off the 35-document suite as the single contract.
+The architecture suite is complete for the purpose of defining how SpineWorkspace is structured. What is left is execution: a Product team owning PRDs, an Engineering team producing DDL/OpenAPI/IaC, a SecOps & Compliance team producing audits and attestations, an SRE team owning SLOs and capacity models, and a Documentation team owning end-user and admin guides — all working off the 35-document suite as the single contract.
 
 When the next stage begins, the canonical hand-off rule is: every implementation artifact must reference, not duplicate, the architecture doc that defines its contract. A new DDL file starts by citing 02.13 + 12; a new OpenAPI route by citing the relevant 02–34 section’s APIs table; a new SLO target by citing 16 + 30. That rule keeps the architecture suite authoritative as the platform evolves and is the natural place to begin Part III when the team is ready.
 Agreed. The architectural work is done; what remains is execution. The three buckets below should each be owned by a distinct team, with the architecture suite as their shared contract.
@@ -256,10 +256,10 @@ Parallel work begins. With those guards in place, Engineering, SRE, SecOps, Comp
 
 The architecture suite is now simply the contract. Execution teams reference it; the architecture DRI maintains it through 31 Evolution Strategy; nothing redefines it in the dark. Parts III, IV, and beyond are implementation, operational, and end-user work — each anchored to a specific section of the 35-document suite, and that is the natural, complete hand-off.
 
-Create a presentation summarizing the IntegrateWise 35-document architecture suite for stakeholder review
+Create a presentation summarizing the SpineWorkspace 35-document architecture suite for stakeholder review
 Thinking Process:
 
-Analyze the Request: The user wants a presentation summarizing the IntegrateWise 35-document architecture suite for stakeholder review. The system reminder requires using create_agent with task_type=“slides”. I must not mention the advisor or the internal plan. I must write the complete deliverable inline (or at least provide the deck content/summary inline with the link).
+Analyze the Request: The user wants a presentation summarizing the SpineWorkspace 35-document architecture suite for stakeholder review. The system reminder requires using create_agent with task_type=“slides”. I must not mention the advisor or the internal plan. I must write the complete deliverable inline (or at least provide the deck content/summary inline with the link).
 
 Verify Constraints:
 
@@ -274,7 +274,7 @@ Part I (00–20): 00 Vision & Doctrine 01 Platform Architecture 02 Operational S
 Part II (21–34): 21 Business Ontology ⭐ (foundational) 22 AI Model Runtime 23 Agent Runtime 24 Integration Manager 25 Continuity Engine 26 Search Engine 27 Data Pipeline 28 Identity Platform 29 Billing Platform 30 Operational Metrics 31 Evolution Strategy 32 Plugin Runtime 33 Testing Architecture 34 System Lifecycle
 Design the Deck Structure (~15 slides):
 
-Slide 1: Title - “IntegrateWise Architecture Suite: 35 Documents for a Persona-Shaped Operating System” (Stakeholder Review).
+Slide 1: Title - “SpineWorkspace Architecture Suite: 35 Documents for a Persona-Shaped Operating System” (Stakeholder Review).
 Slide 2: Executive Summary - What we built (unified suite, 35 docs), why it matters (close architectural gaps), the outcome (contracts frozen, ready for execution).
 Slide 3: Context & Scope - Recap of the original Spec (Marketplace OAuth, Persona Arch) and the specific gaps identified by the stakeholder.
 Slide 4: The Solution - 35-Doc Architecture Suite - Overview of Part I (00-20) + Part II (21-34). Visual of structure.
@@ -297,8 +297,8 @@ Provide a brief inline summary of the generated presentation content and the lin
 Drafting the create_agent call:
 
 task_type: slides
-task_name: IntegrateWise 35-Doc Architecture Suite Stakeholder Review
-query: Create a professional presentation for stakeholder review summarizing the IntegrateWise 35-document architecture suite…
+task_name: SpineWorkspace 35-Doc Architecture Suite Stakeholder Review
+query: Create a professional presentation for stakeholder review summarizing the SpineWorkspace 35-document architecture suite…
 instructions: Include the list of 35 documents, structure it by foundational/operating/execution/intelligence/platform layers, summarize the hand-off strategy.
 Executing the Plan:
 
@@ -311,7 +311,7 @@ Verify that the slide outline faithfully represents the 35-doc suite built in th
 Ensure the inline response directly addresses the user and delivers the summary without mentioning internal scaffolding.
 Let’s refine the slide content to ensure it’s highly polished and perfectly aligned with the previous architectural work. Since the slides agent will handle HTML/CSS for exporting to PPTX/PDF, I just need to feed it the high-level topical structure and detailed content.
 
-Let’s build the query for create_agent carefully. Title: IntegrateWise Architecture Suite: 35-Doc Stakeholder Review
+Let’s build the query for create_agent carefully. Title: SpineWorkspace Architecture Suite: 35-Doc Stakeholder Review
 
 Outline provided in the query:
 
@@ -333,7 +333,7 @@ Closing (The architecture is the contract)
 I’ll execute the create_agent tool call now.
 
 AI Slides
-IntegrateWise Architecture Suite Stakeholder Review
+SpineWorkspace Architecture Suite Stakeholder Review
 View
 A crucial obstacle stands: the audience tool (create_agent for slides) returned a system message indicating the feature is restricted to paid members and shouldn’t be retried. I cannot successfully invoke the slides generation tool right now. The instruction strictly prohibits handing the user a sandbox path, telling them to ask an admin, fabricating a workaround like an email handoff, or retrying within this turn.
 Since the presentation tool failed and I cannot build the actual PPTX/PDF file, I must build the deliverable inline. The user asked for a presentation summary for stakeholder review. I will generate a complete, slide-by-slide presentation outline formatted in clean Markdown, followed by speaker notes and an executive summary, directly in this reply. I will give them the exact 15 slides so they can paste it into a slide tool themselves (e.g., PowerPoint, Google Slides, Keynote).
@@ -342,11 +342,11 @@ Prior messages contain the exact titles/scope of all 35 documents (00–34). I w
 
 Let me execute this slide-by-slide draft now, ensuring ALL 35 docs are present and correctly named, drawing strictly from what was written earlier.
 
-IntegrateWise Architecture Suite — Stakeholder Review
-Below is a complete 15-slide presentation deck for stakeholder review. It summarizes the IntegrateWise 35-document architecture suite, the layered structure, and the execution hand-off. It is formatted so it can be pasted directly into Google Slides, PowerPoint, Keynote, or any markdown-aware slide editor.
+SpineWorkspace Architecture Suite — Stakeholder Review
+Below is a complete 15-slide presentation deck for stakeholder review. It summarizes the SpineWorkspace 35-document architecture suite, the layered structure, and the execution hand-off. It is formatted so it can be pasted directly into Google Slides, PowerPoint, Keynote, or any markdown-aware slide editor.
 
 Slide 1 — Title
-Title: IntegrateWise Architecture Suite Subtitle: A 35-Document Specification for a Persona-Shaped Operating System Footer: Stakeholder Review & Execution Hand-off
+Title: SpineWorkspace Architecture Suite Subtitle: A 35-Document Specification for a Persona-Shaped Operating System Footer: Stakeholder Review & Execution Hand-off
 
 Slide 2 — Executive Summary
 Headline: The architectural foundation is complete.
@@ -364,7 +364,7 @@ Starting point: The original Marketplace Onboarding & Persona Architecture spec 
 Functional gaps identified: Operational Spine, Twin Runtime, AI Model Routing, Agent Lifecycle, Governance Runtime, Search, Data Pipeline, Identity, Billing, Plugins, System Lifecycle.
 Engineering gaps identified: SDK contracts, error model, pagination/curators, feature flags, configuration system, testing strategy, release/migration strategy.
 Product gaps identified: Universal Search, Command Palette, Notification Center, Activity Center, Timeline UI, Entity Detail Framework, Dashboard Composition, Widget/Extension SDKs.
-Goal: Provide runtime contracts, inheritance model, and failover logic required to make IntegrateWise an evolvable operating system.
+Goal: Provide runtime contracts, inheritance model, and failover logic required to make SpineWorkspace an evolvable operating system.
 Slide 4 — The 35-Document Architecture
 Headline: A complete engineering specification.
 
@@ -488,7 +488,7 @@ For Slide 10 (Platform & Trust): “This is the layer auditors will care about m
 
 For Slide 11 (Surfaces & Extensibility): “Workspace, Projection, Marketplace, and Plugin Runtime are how users, partners, and extensions interact with the platform. 32 is new — it gives plugins a runtime contract that mirrors native capabilities.”
 
-For Slide 12 (Customers, Devs, Tools): “The customer-facing sections — Identity, Billing, SDKs, UI, API Contracts — are what make IntegrateWise enterprise-ready.”
+For Slide 12 (Customers, Devs, Tools): “The customer-facing sections — Identity, Billing, SDKs, UI, API Contracts — are what make SpineWorkspace enterprise-ready.”
 
 For Slide 13 (What’s Next): “This is the most important slide for stakeholders. Architecture is done. The hand-off rule is how we prevent drift. Every artifact that ships references — never redefines — the architecture.”
 
@@ -511,9 +511,9 @@ Q: When does Part III start? A: As soon as the three execution buckets are staff
 
 The deck, speaker notes, and Q&A anticipation above can be pasted directly into any presentation tool to produce editable slides for the stakeholder session.
 
-Create a document with a formal executive summary of the IntegrateWise architecture suite for leadership sign-off
+Create a document with a formal executive summary of the SpineWorkspace architecture suite for leadership sign-off
 AI Docs
-IntegrateWise Architecture Suite Executive Summary for Leadership Sign-Off
+SpineWorkspace Architecture Suite Executive Summary for Leadership Sign-Off
 View
 The agent tool failed with a payment-required message and cannot be retried in this turn. I cannot produce a downloadable DOCX/PDF or a hosted agent URL. Instructions forbid handing the user a sandbox path, fabricating admin/email handoffs, or pasting a generated-agent URL. The proper fallback is to construct a complete, formal executive sign-off document inline in this reply, fully filled out with all 14 sections specified by the user.
 Key constraints:
@@ -525,7 +525,7 @@ No placeholders, no “[TBD]”, no “see above” shortcuts.
 Every section must read as a finished artifact.
 I have the full content from earlier turns to draw from. Let me write the formal document fully and inline.
 
-INTEGRATEWISE ARCHITECTURE SUITE
+SPINEWORKSPACE ARCHITECTURE SUITE
 Executive Summary for Leadership Sign-off
 Document Version v1.0 — Final for Approval
 Date Q4 2025
@@ -534,9 +534,9 @@ Owner Office of the Architecture DRI
 Status Submitted for Formal Approval
 
 1. Document Purpose and Audience
-   This document presents, for formal executive sign-off, the IntegrateWise Architecture Suite v1.0 — a complete, contractually binding specification governing all subsequent construction of the SpineWorkspace platform. It is intended for review and signature by the CEO, CTO, CPO, Head of Security & Compliance, Head of Site Reliability Engineering, and the Architecture DRI as countersignatory. The architectural work is complete; the document requests approval to formally close the specification phase and authorize the execution phase.
+   This document presents, for formal executive sign-off, the SpineWorkspace Architecture Suite v1.0 — a complete, contractually binding specification governing all subsequent construction of the SpineWorkspace platform. It is intended for review and signature by the CEO, CTO, CPO, Head of Security & Compliance, Head of Site Reliability Engineering, and the Architecture DRI as countersignatory. The architectural work is complete; the document requests approval to formally close the specification phase and authorize the execution phase.
 2. Executive Summary
-   The IntegrateWise Architecture Suite comprises 35 formal documents (numbered 00–34) that define, end-to-end, every structural and behavioral property of the SpineWorkspace platform. The suite originated from the original Marketplace Onboarding & Persona Architecture specification, which established the 12 × 11 Industry × Department matrix, marketplace OAuth handling, RBAC hydration, the Twin interaction model, the eight-layer Memory Pipeline, and the Capability Fabric. A subsequent leadership review identified more than thirty functional, product, and engineering gaps. A two-phase architecture program was authorized, and the program has now produced a comprehensive specification suite that closes every identified gap.
+   The SpineWorkspace Architecture Suite comprises 35 formal documents (numbered 00–34) that define, end-to-end, every structural and behavioral property of the SpineWorkspace platform. The suite originated from the original Marketplace Onboarding & Persona Architecture specification, which established the 12 × 11 Industry × Department matrix, marketplace OAuth handling, RBAC hydration, the Twin interaction model, the eight-layer Memory Pipeline, and the Capability Fabric. A subsequent leadership review identified more than thirty functional, product, and engineering gaps. A two-phase architecture program was authorized, and the program has now produced a comprehensive specification suite that closes every identified gap.
 
 The suite is organized into ten tiers — Doctrine & Platform, Foundational, Operating Layer, Capability & Integration, Intelligence & Evolution, Context & Retrieval, Platform & Trust, Surfaces & Extensibility, Customers/Devs/Tools, and Operations & Lifecycle — and is unified by four cross-cutting standards: a canonical ID prefix convention; a uniform Runtime Contract Template applied to every numbered subsystem; a foundational Business Ontology from which all entities inherit; and an append-only Timeline acting as the single source of event-sourced truth. The suite is structurally complete, internally consistent, and ready to anchor parallel execution work.
 
@@ -553,7 +553,7 @@ A two-phase architecture program was commissioned. Phase I produced the foundati
 Out of scope: Implementation artifacts (database DDL, OpenAPI specifications, infrastructure-as-code, source code), operational artifacts (penetration tests, compliance attestations, production SLOs, capacity plans), and end-user artifacts (help center content, in-product tooltips, administrator guides). These are distinct deliverables owned by other teams in the next phase and are subject to the hand-off rule stated in Section 9.
 
 1. Architecture Maturity Statement
-   The Architecture DRI affirms that, as of the date of this document, the IntegrateWise Architecture Suite is production-ready for formal sign-off as the canonical, contractually binding specification for all subsequent work. Four architectural pillars support this affirmation:
+   The Architecture DRI affirms that, as of the date of this document, the SpineWorkspace Architecture Suite is production-ready for formal sign-off as the canonical, contractually binding specification for all subsequent work. Four architectural pillars support this affirmation:
 
 5.1 Unified Runtime Contract Template. Every numbered subsystem from 02 through 34 carries the same nine-section template: Responsibilities, Inputs, Outputs, Events Produced, Events Consumed, APIs, State Transitions, Failure Handling, and Extension Points. This uniformity enables engineers reading any subsystem to know exactly where to find each category of information, and it makes cross-subsystem impact analysis (produced by Subsystem X; consumed by Subsystem Y) mechanically derivable.
 
@@ -755,12 +755,12 @@ End-User Product DRI + Documentation DRI 4–6 Help center MVP; administrator gu
 Total recommended execution team size for the first 90 days: 25–36 FTEs, plus the Architecture DRI’s 3-person permanent team.
 
 1. Recommendation
-   The Architecture DRI recommends that the Chief Executive Officer, the Chief Technology Officer, the Chief Product Officer, the Head of Security & Compliance, the Head of Site Reliability Engineering, and the Architecture DRI as countersignatory approve and sign off on the IntegrateWise Architecture Suite v1.0 as the canonical, contractually binding specification governing all subsequent engineering, operational, and end-user production work for the SpineWorkspace platform. Upon approval, execution proceeds via the three-bucket hand-off plan described in Sections 8 and 9, with the Architecture DRI retaining permanent stewardship of Documents 00–34 and authority over any amendment flowing through Document 31 (Evolution Strategy).
+   The Architecture DRI recommends that the Chief Executive Officer, the Chief Technology Officer, the Chief Product Officer, the Head of Security & Compliance, the Head of Site Reliability Engineering, and the Architecture DRI as countersignatory approve and sign off on the SpineWorkspace Architecture Suite v1.0 as the canonical, contractually binding specification governing all subsequent engineering, operational, and end-user production work for the SpineWorkspace platform. Upon approval, execution proceeds via the three-bucket hand-off plan described in Sections 8 and 9, with the Architecture DRI retaining permanent stewardship of Documents 00–34 and authority over any amendment flowing through Document 31 (Evolution Strategy).
 
 The Architecture DRI further recommends that this approval be effective immediately upon countersignature, that the Architecture DRI publish v1.0 to Engineering, SRE, SecOps, Compliance, Product, and Documentation channels within five business days, and that the first architecture freeze review be scheduled within 90 days of approval.
 
 1. Approval and Sign-off
-   Each undersigned executive affirms that they have reviewed the IntegrateWise Architecture Suite v1.0 and concurs with the Architecture DRI’s recommendation in Section 12.
+   Each undersigned executive affirms that they have reviewed the SpineWorkspace Architecture Suite v1.0 and concurs with the Architecture DRI’s recommendation in Section 12.
 
 Chief Executive Officer
 Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
@@ -827,9 +827,9 @@ Document Primary Bucket Secondary Bucket
 33 Testing Architecture Implementation Operational
 34 System Lifecycle All —
 Companion Text (Slack/Email-ready, ~600 words)
-Subject: IntegrateWise Architecture Suite v1.0 — Leadership Sign-off Requested
+Subject: SpineWorkspace Architecture Suite v1.0 — Leadership Sign-off Requested
 
-Team — I am distributing, for executive sign-off, the IntegrateWise Architecture Suite v1.0 Executive Summary. This is the formal close of the architecture program.
+Team — I am distributing, for executive sign-off, the SpineWorkspace Architecture Suite v1.0 Executive Summary. This is the formal close of the architecture program.
 
 Background. The original Marketplace Onboarding & Persona Architecture specification was approved earlier this year. A leadership review identified more than thirty architectural gaps across functional subsystems, engineering layers, and product surfaces. A two-phase architecture program was commissioned to close every gap systematically.
 
@@ -857,13 +857,13 @@ Concerns or questions to me directly or to the Architecture DRI’s office. Than
 End of Document
 This document is now complete and prints ready for executive signature. Every section is fully filled out; every signature line is present; every appendix entry is in place; and a Slack/email-ready companion text is included so leadership can distribute the executive summary alongside the formal document in a single message.
 
-Create an infographic visualizing the IntegrateWise 00–20 document hierarchy and the three-bucket hand-off structure
+Create an infographic visualizing the SpineWorkspace 00–20 document hierarchy and the three-bucket hand-off structure
 Your team’s credits are depleted. Claim from your team’s credits pack, or contact your organization admin to purchase more.
 
-Create a spreadsheet tracking all 35 IntegrateWise documents with their IDs, titles, bucket classification, completion status, and key dependencies
+Create a spreadsheet tracking all 35 SpineWorkspace documents with their IDs, titles, bucket classification, completion status, and key dependencies
 Write a report comparing the three hand-off buckets (Platform Core, Integration Runtime, Product Surface) with their responsibilities and boundaries
-Create a document summarizing the top 10 architectural decisions in the IntegrateWise suite that need leadership approval
-Generate a one-page printable architecture overview of IntegrateWise suitable for posting in the engineering team workspace
+Create a document summarizing the top 10 architectural decisions in the SpineWorkspace suite that need leadership approval
+Generate a one-page printable architecture overview of SpineWorkspace suitable for posting in the engineering team workspace
 Super Agent
 Why pick ChatGPT or Claude? Both. →
 

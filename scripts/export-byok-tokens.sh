@@ -56,14 +56,14 @@ if [ -n "$GLM_KEY" ]; then
   export GLM_API_KEY="$GLM_KEY"
 fi
 
-# Extract from .integratewise-mcp.env
+# Extract from .spineworkspace-mcp.env
 echo ""
-echo "Extracting from .integratewise-mcp.env..."
-if [ -f ~/.integratewise-mcp.env ]; then
-  echo "  ✓ Found .integratewise-mcp.env"
-  source ~/.integratewise-mcp.env 2>/dev/null
-  if [ -n "$INTEGRATEWISE_MCP_URL" ]; then
-    echo "  ✓ INTEGRATEWISE_MCP_URL configured"
+echo "Extracting from .spineworkspace-mcp.env..."
+if [ -f ~/.spineworkspace-mcp.env ]; then
+  echo "  ✓ Found .spineworkspace-mcp.env"
+  source ~/.spineworkspace-mcp.env 2>/dev/null
+  if [ -n "$SPINEWORKSPACE_MCP_URL" ]; then
+    echo "  ✓ SPINEWORKSPACE_MCP_URL configured"
   fi
 fi
 
@@ -72,7 +72,7 @@ echo ""
 echo "=== Current Environment Exports ==="
 echo "OMNIROUTE_API_KEY: ${OMNIROUTE_API_KEY:0:20}..."
 echo "GLM_API_KEY: ${GLM_API_KEY:0:20}..."
-echo "INTEGRATEWISE_MCP_URL: ${INTEGRATEWISE_MCP_URL:-not set}"
+echo "SPINEWORKSPACE_MCP_URL: ${SPINEWORKSPACE_MCP_URL:-not set}"
 echo "CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-not set}"
 echo "OMNIROUTE_BASE_URL: ${OMNIROUTE_BASE_URL:-not set}"
 

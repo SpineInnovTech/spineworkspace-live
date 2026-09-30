@@ -1,11 +1,11 @@
 -- =============================================================================
--- IntegrateWise Platform: Canonical Spine
+-- SpineWorkspace Platform: Canonical Spine
 -- =============================================================================
 -- Table: spine_organizations
 --
 -- Entity Definition:
 -- spine_organizations represents the root organizational entity in the
--- IntegrateWise platform's Canonical Spine architecture. It is the foundational
+-- SpineWorkspace platform's Canonical Spine architecture. It is the foundational
 -- identity and multi-tenant scoping boundary for all platform resources.
 --
 -- In the platform model, organizations are the top-level containers that own

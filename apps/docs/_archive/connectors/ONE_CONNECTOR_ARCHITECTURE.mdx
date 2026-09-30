@@ -5,7 +5,7 @@
 
 ## Vision
 
-**One Single Connector** serving as the unified entry point and central nervous system for the entire IntegrateWise ecosystem. All services, providers, and MCP connections flow through this single connector, connected via the Spine architecture.
+**One Single Connector** serving as the unified entry point and central nervous system for the entire SpineWorkspace ecosystem. All services, providers, and MCP connections flow through this single connector, connected via the Spine architecture.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -105,11 +105,11 @@ import { getConnector } from '@/lib/connector'
 
 // Get connector instance (singleton)
 const connector = getConnector({
-  tenantId: 'integratewise',
+  tenantId: 'spineworkspace',
   clientId: 'app-frontend',
   environment: 'production',
-  spineUrl: 'https://spine.integratewise.ai',
-  mcpUrl: 'https://mcp.integratewise.ai',
+  spineUrl: 'https://spine.spineworkspace.ai',
+  mcpUrl: 'https://mcp.spineworkspace.ai',
 })
 
 // Connect to Spine and MCP ecosystem
@@ -195,7 +195,7 @@ useEffect(() => {
 ```typescript
 // List connected MCP bridges
 const bridges = connector.listMCPBridges()
-// Returns: ['integratewise', 'github', 'figma', 'notion', 'supabase', ...]
+// Returns: ['spineworkspace', 'github', 'figma', 'notion', 'supabase', ...]
 
 // Get specific MCP bridge
 const github = connector.getMCPBridge('github')
@@ -215,7 +215,7 @@ interface ConnectorStatus {
     agent: { healthy: boolean; provider: string }
   }
   mcpBridges: {
-    integratewise: {
+    spineworkspace: {
       knowledge: boolean
       memory: boolean
       spine: boolean
@@ -251,7 +251,7 @@ interface ConnectorStatus {
 ```
 POST /spine/api/connector
 {
-  tenantId: "integratewise",
+  tenantId: "spineworkspace",
   clientId: "app-frontend",
   environment: "production",
   timestamp: 1234567890
@@ -263,7 +263,7 @@ POST /spine/api/connector
 ```
 POST /spine/api/connector/heartbeat
 {
-  tenantId: "integratewise",
+  tenantId: "spineworkspace",
   clientId: "app-frontend",
   status: { /* full status object */ },
   timestamp: 1234567890
@@ -275,7 +275,7 @@ POST /spine/api/connector/heartbeat
 ```
 POST /spine/api/connector/disconnect
 {
-  tenantId: "integratewise",
+  tenantId: "spineworkspace",
   clientId: "app-frontend",
   timestamp: 1234567890
 }
@@ -285,7 +285,7 @@ POST /spine/api/connector/disconnect
 
 All MCP servers are configured in `mcp-pool.json`:
 
-- **IntegrateWise Platform** (SSE + Stdio)
+- **SpineWorkspace Platform** (SSE + Stdio)
   - Knowledge Base, Memory, Spine, Signals, Proposals, Books
 
 - **Development Tools**
@@ -311,10 +311,10 @@ All MCP servers are configured in `mcp-pool.json`:
 
 ```bash
 # Connector Configuration
-INTEGRATEWISE_TENANT_ID=integratewise
-INTEGRATEWISE_CLIENT_ID=app-frontend
-SPINE_URL=https://spine.integratewise.ai
-MCP_URL=https://mcp.integratewise.ai
+SPINEWORKSPACE_TENANT_ID=spineworkspace
+SPINEWORKSPACE_CLIENT_ID=app-frontend
+SPINE_URL=https://spine.spineworkspace.ai
+MCP_URL=https://mcp.spineworkspace.ai
 SPINE_API_KEY=...
 MCP_TOKEN=...
 

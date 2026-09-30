@@ -2,7 +2,7 @@
 
 **Status:** Proposed
 **Document type:** Specification
-**Authority:** Subordinate to [`INTEGRATEWISE_ARCHITECTURE.md`](../../architecture/INTEGRATEWISE_ARCHITECTURE.md)
+**Authority:** Subordinate to [`SPINEWORKSPACE_ARCHITECTURE.md`](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md)
 **Canonical sections implemented:** §15.1 (Profile-gated exposure) · §16.1 (Nineteen tools) · §16.2 (Distribution names) · §16.3 (Distribution) · §17 (Environments)
 **Owner:** Platform
 **Version:** 1.0
@@ -20,7 +20,7 @@ ever published.
 | ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | What it is | The **public boundary**. Hosts the exact 19 semantic tools plus the OAuth authorization server           | The **internal operator control plane**. `register` · `unregister` · `capabilities` · `health` · `invoke` over internal MCPs | A **distribution channel**                                   |
 | Service    | `services/mcp-connector`                                                                                 | `services/mcp-pool`                                                                                                          | —                                                            |
-| Endpoint   | `mcp.integratewise.ai` (prod) · `mcp.test.integratewise.ai` (test)                                       | Internal binding only                                                                                                        | —                                                            |
+| Endpoint   | `mcp.spineworkspace.ai` (prod) · `mcp.test.spineworkspace.ai` (test)                                       | Internal binding only                                                                                                        | —                                                            |
 | Audience   | Every external consumer                                                                                  | Operators, in `development` and `customer_zero` only                                                                         | Prospective customers                                        |
 | Published? | **The endpoint is referenced** by every published manifest. The service is _deployed_, never distributed | **Never.** Not a tool surface, not a public route, not a routing target in any manifest                                      | **Publishes a package** that binds to the Connector endpoint |
 
@@ -46,7 +46,7 @@ _It is not possible._ Verified at HEAD: `services/mcp-pool/src` contains **zero*
 semantic tools. It exposes five lifecycle verbs — `register` · `unregister` · `capabilities`
 · `health` · `invoke` — over nine platform-management namespaces: `provider.*` · `apps.*` ·
 `connections.*` · `oauth.*` · `connectors.*` · `sync.*` · `webhooks.*` · `schemas.*` ·
-`tasks.*`. A Customer Zero running on Pool could not use IntegrateWise. It could only
+`tasks.*`. A Customer Zero running on Pool could not use SpineWorkspace. It could only
 administer it.
 
 **They are two different jobs, not two sizes of one thing.**
@@ -61,7 +61,7 @@ operator plane**, because they do not operate the platform. Customer Zero receiv
 whole product _plus_ the operator plane, because it does.
 
 **The test, in one question:** does Customer Zero call `get_my_focus` through
-`mcp.integratewise.ai`, or through Pool? Only the first preserves parity — and per the code
+`mcp.spineworkspace.ai`, or through Pool? Only the first preserves parity — and per the code
 above, only the first is possible.
 
 ### 1.2 Why the Pool can never be published
@@ -89,9 +89,9 @@ The correct statement, which resolves **D6**:
 
 | Channel                                          | Published artifact                                                                                                          | Binds to                         |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| **MCP registries / directories**                 | **IW-Spine-Network MCP** — remote server reference, exact 19-tool manifest, optional UI resources, browser Workbench launch | `mcp.integratewise.ai`           |
-| **Plugin directories / AI app stores**           | **IW-Spine-Network Plugin** — MCP-backed app, focused UI resources, workflow skills                                         | `mcp.integratewise.ai`           |
-| **Vercel / developer marketplaces**              | Channel-native listing plus the inbound provider connector where required                                                   | Gateway + `mcp.integratewise.ai` |
+| **MCP registries / directories**                 | **IW-Spine-Network MCP** — remote server reference, exact 19-tool manifest, optional UI resources, browser Workbench launch | `mcp.spineworkspace.ai`           |
+| **Plugin directories / AI app stores**           | **IW-Spine-Network Plugin** — MCP-backed app, focused UI resources, workflow skills                                         | `mcp.spineworkspace.ai`           |
+| **Vercel / developer marketplaces**              | Channel-native listing plus the inbound provider connector where required                                                   | Gateway + `mcp.spineworkspace.ai` |
 | **Provider marketplaces** (GitHub, Notion, Coda) | Provider-native app **only** where provider OAuth, installation, webhook or sync semantics require it                       | Gateway as a tenant connection   |
 
 Both primary artifacts are **channel packages over one contract**. Neither is a different
@@ -101,7 +101,7 @@ backend, and neither exposes a different tool set.
 
 A provider connector (Notion, Slack, Salesforce) is a **catalogue entry**, not a published
 distribution artifact. It appears in the connector marketplace _inside_ the product. It is
-not listed in an external MCP registry as though it were an IntegrateWise product.
+not listed in an external MCP registry as though it were an SpineWorkspace product.
 
 This distinction is currently blurred in `releases/` — see F4.
 
@@ -116,12 +116,12 @@ Verified at HEAD `d941a422` on 2026-07-31. **Each of these blocks submission.**
 `services/mcp-connector/wrangler.toml`:
 
 ```toml
-name   = "integratewise-mcp-connector"                                    # line 1
-routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]     # line 6
+name   = "spineworkspace-mcp-connector"                                    # line 1
+routes = [{ pattern = "mcp.spineworkspace.ai", custom_domain = true }]     # line 6
 
 [env.prod]
 name   = "mcp-connector-prod"                                            # line 224
-routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]     # line 226
+routes = [{ pattern = "mcp.spineworkspace.ai", custom_domain = true }]     # line 226
 ```
 
 **The top-level Worker and `env.prod` claim the same custom domain.** Whichever deploys last
@@ -160,7 +160,7 @@ published string claims a different count.
 ### F3 · The public manifest names MCP Pool as its routing target
 
 ```json
-"ownership": { "credentials": "provider", "metadata": "integratewise", "routing": "mcp-pool" }
+"ownership": { "credentials": "provider", "metadata": "spineworkspace", "routing": "mcp-pool" }
 ```
 
 The public artifact declares the **internal operator control plane** as its route. Either it
@@ -178,7 +178,7 @@ under `marketplace/`.
 All environments, including `dev`, bind:
 
 ```toml
-service = "integratewise-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp-prod"
 ```
 
 The development control plane talks to a production service. This violates §17 environment
@@ -209,7 +209,7 @@ under one version string with no stated mapping to the two-package model is how 
 or a customer — concludes there are five products.
 
 _Fix:_ map every flavour to exactly one of `IW-Spine-Network Plugin`,
-`IW-Spine-Network MCP`, `@integratewise/sdk`, or _catalogue connector — not published
+`IW-Spine-Network MCP`, `@spineworkspace/sdk`, or _catalogue connector — not published
 externally_. Delete what does not map.
 
 ---
@@ -227,7 +227,7 @@ No submission to any marketplace until **all** of the following hold.
 
 **Routing and isolation**
 
-- [ ] Exactly one Worker claims `mcp.integratewise.ai` (F1)
+- [ ] Exactly one Worker claims `mcp.spineworkspace.ai` (F1)
 - [ ] `mcp-connector-test` and `mcp-connector-prod` exist, with distinct routes and distinct bindings
 - [ ] `mcp-pool` has `test` and `prod` surfaces, each bound to its own suffixed targets (F4)
 - [ ] No `env.test` target equals any `env.prod` target, for any binding class
@@ -270,7 +270,7 @@ No submission to any marketplace until **all** of the following hold.
 | Element                                   | State                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------- |
 | 19-tool contract in code                  | **Implemented** — 19 unique tools verified in `services/mcp-connector/src` |
-| Public endpoint routing                   | **Broken** — two claimants on `mcp.integratewise.ai` (F1)                  |
+| Public endpoint routing                   | **Broken** — two claimants on `mcp.spineworkspace.ai` (F1)                  |
 | Published manifest                        | **Broken** — claims 23 tools; names `mcp-pool` as routing (F2, F3)         |
 | MCP Pool isolation                        | **Broken** — no test surface; dev binds prod (F4)                          |
 | Retired names in `marketplace/`           | **Present** (F5)                                                           |
@@ -284,6 +284,6 @@ rejected submission costs a resubmission window, not just a patch.
 
 ---
 
-**Related:** [Architecture §15.1, §16](../../architecture/INTEGRATEWISE_ARCHITECTURE.md) ·
+**Related:** [Architecture §15.1, §16](../../architecture/SPINEWORKSPACE_ARCHITECTURE.md) ·
 [Marketplace Channels and Data Flow Spec](MARKETPLACE_CHANNELS_AND_DATA_FLOW_SPEC.md) ·
 [IW-Spine-Network Plugin and MCP Marketplace Contract](../../architecture/IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md)

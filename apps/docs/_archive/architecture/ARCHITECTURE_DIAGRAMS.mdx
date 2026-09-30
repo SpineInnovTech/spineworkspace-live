@@ -1,4 +1,4 @@
-# IntegrateWise System Architecture - Visual Diagrams
+# SpineWorkspace System Architecture - Visual Diagrams
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -73,7 +73,7 @@
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
-│                  INTEGRATEWISE MONOREPO                         │
+│                  SPINEWORKSPACE MONOREPO                         │
 └────────────────────────────────────────────────────────────────┘
 
 ┌─ APPS (User-Facing) ──────────────────────────────────────────┐
@@ -422,7 +422,7 @@ USER (L1)                  AI (L3)                  SYSTEM
 DEV (Localhost)                TEST (Staging)              PROD (Live)
 ──────────────               ──────────────                ──────────
 pnpm dev                     staging.                      app.
-localhost:3333               integratewise.ai              integratewise.ai
+localhost:3333               spineworkspace.ai              spineworkspace.ai
 │                            │                            │
 ├─ Local D1 mock             ├─ Cloudflare D1              ├─ Cloudflare D1
 ├─ Local Supabase            ├─ Supabase                   ├─ Supabase
@@ -464,7 +464,7 @@ localhost:3333               integratewise.ai              integratewise.ai
 │         MULTI-TENANCY: Per-Tenant Isolation                  │
 └──────────────────────────────────────────────────────────────┘
 
-INTEGRATEWISE SYSTEM
+SPINEWORKSPACE SYSTEM
     │
     ├─ Tenant A (Acme Corp)
     │  │
@@ -577,4 +577,4 @@ Every action logged to cloud (100% audit trail)
 
 ---
 
-This document provides visual representation of the complete IntegrateWise system architecture across all dimensions (data flow, services, frontend, multi-tenancy, monitoring).
+This document provides visual representation of the complete SpineWorkspace system architecture across all dimensions (data flow, services, frontend, multi-tenancy, monitoring).

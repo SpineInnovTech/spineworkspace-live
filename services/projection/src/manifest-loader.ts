@@ -8,7 +8,7 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import type { ProjectionManifest } from "@integratewise/workbench-config";
+import type { ProjectionManifest } from "@spineworkspace/workbench-config";
 
 export class ProjectionManifestLoader {
   private manifests = new Map<string, ProjectionManifest>();

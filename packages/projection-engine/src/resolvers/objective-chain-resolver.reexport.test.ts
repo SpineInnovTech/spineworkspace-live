@@ -2,7 +2,7 @@
  * Drift guard (G-12): barrel re-export ⇄ context-fetch tsc narrowing.
  *
  * services/context-fetch/tsconfig.json intentionally narrows the
- * @integratewise/projection-engine tsc path to this single self-contained
+ * @spineworkspace/projection-engine tsc path to this single self-contained
  * resolver module (the package barrel does not compile under the worker's
  * strict config). At RUNTIME the bundler resolves the same import against the
  * package barrel (src/index.ts). These two views must agree on the symbols

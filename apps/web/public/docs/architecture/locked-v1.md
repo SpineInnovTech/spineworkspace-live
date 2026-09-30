@@ -1,6 +1,6 @@
-# IntegrateWise Continuity Bridge
+# SpineWorkspace Continuity Bridge
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -17,7 +17,7 @@
 
 > **Context you own. AI you rent. Approval in between.**
 
-The IntegrateWise Continuity Bridge is an OODA Engine for Business Continuity. It preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents through one stable continuity contract.
+The SpineWorkspace Continuity Bridge is an OODA Engine for Business Continuity. It preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents through one stable continuity contract.
 
 **Product Name:** IW Continuity Bridge  
 **Category:** The Operational Continuity Platform  
@@ -158,10 +158,10 @@ MCP is a multiplexed, bidirectional, tenant-scoped pool. It is not a single conn
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
       "url": "https://mcp.spineworkspace.com/v1/mcp",
-      "headers": { "Authorization": "Bearer ${input:integratewise_jwt}" }
+      "headers": { "Authorization": "Bearer ${input:spineworkspace_jwt}" }
     }
   }
 }
@@ -183,7 +183,7 @@ All services run on every deployment and serve all tenants. Customer-Zero is a t
 
 | Service           | Worker Name             | Purpose                                                          | Binding           |
 | ----------------- | ----------------------- | ---------------------------------------------------------------- | ----------------- |
-| `gateway`         | `integratewise-gateway` | Single entry point; JWT validation; tenant routing; rate-limit   | N/A               |
+| `gateway`         | `spineworkspace-gateway` | Single entry point; JWT validation; tenant routing; rate-limit   | N/A               |
 | `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
 
 ### Tier 1 — Tenant & Sync
@@ -516,7 +516,7 @@ The RAG layer feeding the Twin:
 | What                                                                   | Who Owns It                                  | Access                                           |
 | ---------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
 | **Context** — data/entities in the Spine                               | **Customer organization** (data sovereignty) | Admin views/manages org's Spine via capabilities |
-| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **IntegrateWise (proprietary IP)**           | Not shared, not exposed to tenant                |
+| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **SpineWorkspace (proprietary IP)**           | Not shared, not exposed to tenant                |
 
 This split is possible because consumers reach context through capabilities, never through the schema. One boundary delivers sovereignty, IP protection, and swappability simultaneously.
 
@@ -612,4 +612,4 @@ What they do NOT need:
 
 **END OF DOCUMENT**
 
-_IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.0-FINAL. All prior documents, diagrams, and decisions are superseded by this version where they conflict._
+_SpineWorkspace Continuity Bridge — Canonical Architecture Specification v1.0.0-FINAL. All prior documents, diagrams, and decisions are superseded by this version where they conflict._

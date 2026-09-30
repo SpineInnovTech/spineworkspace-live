@@ -27,12 +27,12 @@ historical`; `authority: system-of-record/canonical/derived`).
   confirmed host-native when policy-approved → else Capability Fabric → receipt → normalize →
   reconcile → rehydrate.
 - A **ConnectionBinding** maps host connection ↔ canonical principal ↔ optional IW integration.
-  ChatGPT (or any host) orchestrates its own connected apps; the IntegrateWise MCP never assumes
+  ChatGPT (or any host) orchestrates its own connected apps; the SpineWorkspace MCP never assumes
   access to unrelated host-app connections.
 
 ## Alternatives considered
 
-- Spine-only routing (always go through IntegrateWise connectors) — rejected: duplicates host
+- Spine-only routing (always go through SpineWorkspace connectors) — rejected: duplicates host
   capabilities, slows first value, recreates the integration estate.
 - Host-only routing (no canonical layer) — rejected: no continuity, no cross-system context, no
   governance; the isolated-desert outcome.

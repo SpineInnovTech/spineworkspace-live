@@ -26,7 +26,7 @@ HF_BASE_URL=https://api-inference.huggingface.co/v1
 
 ### Using modelflare (AI Lab)
 
-modelflare is the **incubating** IntegrateWise AI Lab sandbox worker (CF Worker ID eb13ba6341974d17bb3c5f87b33970f7).
+modelflare is the **incubating** SpineWorkspace AI Lab sandbox worker (CF Worker ID eb13ba6341974d17bb3c5f87b33970f7).
 
 It hosts/aggregates HF inference providers (see AGENTS.md DECISION note):
 
@@ -102,11 +102,11 @@ node --env-file=.env.local index.mjs
 ## Running from this directory
 
 ```bash
-cd integratewise-live/scripts/ai-gateway-demo
+cd spineworkspace-live/scripts/ai-gateway-demo
 node --env-file=.env.local index.mjs
 ```
 
-## Relation to IntegrateWise
+## Relation to SpineWorkspace
 
 - **Production inference**: Cloudflare AI Gateway (`iw-cognition`) + `services/intelligence` + `iw-agent-runtime`
 - **Lab / experiments**: modelflare (HF providers) + local vLLM (see `scripts/local-inference/`)

@@ -115,7 +115,7 @@ export function PlatformExplorer() {
       <div className="space-y-2">
         <h1 className="text-4xl font-bold">Platform Architecture</h1>
         <p className="text-lg text-muted-foreground">
-          Complete documentation and API reference for IntegrateWise
+          Complete documentation and API reference for SpineWorkspace
         </p>
       </div>
 
@@ -308,7 +308,7 @@ export function PlatformExplorer() {
                   </a>
                 </Button>
                 <Button variant="outline" className="w-full justify-start" asChild>
-                  <a href="https://github.com/NirmalPrinceJ/integratewise-live" target="_blank">
+                  <a href="https://github.com/NirmalPrinceJ/spineworkspace-live" target="_blank">
                     <Code2 className="w-4 h-4 mr-2" />
                     GitHub Repository
                     <ExternalLink className="w-3 h-3 ml-auto" />
@@ -323,13 +323,13 @@ export function PlatformExplorer() {
                 <div>
                   <p className="font-medium mb-1">API Token</p>
                   <code className="text-xs bg-muted p-2 rounded block">
-                    INTEGRATEWISE_API_TOKEN
+                    SPINEWORKSPACE_API_TOKEN
                   </code>
                 </div>
                 <div>
                   <p className="font-medium mb-1">Tenant ID</p>
                   <code className="text-xs bg-muted p-2 rounded block">
-                    INTEGRATEWISE_TENANT_ID
+                    SPINEWORKSPACE_TENANT_ID
                   </code>
                 </div>
               </div>

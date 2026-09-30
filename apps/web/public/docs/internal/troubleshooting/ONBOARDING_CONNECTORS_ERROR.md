@@ -27,7 +27,7 @@ Frontend → Gateway → BFF (workflow service) → getWorkspaceConnectors()
 
 Possible failure points:
 
-1. **BFF service not deployed** — `integratewise-bff` Worker not running
+1. **BFF service not deployed** — `spineworkspace-bff` Worker not running
 2. **Service binding missing** — Gateway doesn't have BFF binding configured
 3. **Network timeout** — BFF service taking too long to respond
 4. **Spine DB connection failure** — BFF can't read tenant config
@@ -74,7 +74,7 @@ Enhanced error state with:
 
 ```bash
 # Check if BFF Worker is deployed
-wrangler deployments list --name integratewise-bff
+wrangler deployments list --name spineworkspace-bff
 
 # Test BFF endpoint directly
 curl https://gateway.spineworkspace.com/api/v1/workspace/connectors \
@@ -91,7 +91,7 @@ grep -A 2 "binding = \"BFF\"" services/gateway/wrangler.toml
 # Expected output:
 # [[services]]
 # binding = "BFF"
-# service = "integratewise-bff"
+# service = "spineworkspace-bff"
 ```
 
 ### 3. Check Connector Catalog Fallback

@@ -9,7 +9,7 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  transpilePackages: ["@integratewise/workbench-config", "@integratewise/workbenches"],
+  transpilePackages: ["@spineworkspace/workbench-config", "@spineworkspace/workbenches"],
   images: {
     unoptimized: true,
   },

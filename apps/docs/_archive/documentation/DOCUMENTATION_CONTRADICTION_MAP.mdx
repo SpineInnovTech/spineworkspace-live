@@ -3,7 +3,7 @@
 # DOCUMENTATION CONTRADICTION MAP
 
 Status: CURRENT
-Scope: Integratewise-live repository contradictions between documented claims, Tier A canon, repository manifests, and Option B evidence
+Scope: Spineworkspace-live repository contradictions between documented claims, Tier A canon, repository manifests, and Option B evidence
 Canonical Owner: Hermes / Documentation reconciliation
 Last Verified: 2026-07-11
 Evidence Basis: docs/ + root markdown inventory, wrangler manifests, Option B branch divergence audit, docs/CANON.md, docs/FINAL_E2E_SYSTEM.md
@@ -70,7 +70,7 @@ Each entry records a contradiction domain, the docs/claims involved, the reposit
   - Canon/Hermes doctrine states Hermes is the cognitive orchestration runtime.
   - Hermes is authoritative for context coordination, reasoning orchestration, tool and agent selection, and proposal generation.
   - Twin is a silent partner inside L1, not a separate cognitive runtime.
-- Wrangler evidence: both `twin-orchestrator` and `iw-agent-runtime` exist as deployed Worker names; `hermes` is also deployed as `integratewise-hermes`.
+- Wrangler evidence: both `twin-orchestrator` and `iw-agent-runtime` exist as deployed Worker names; `hermes` is also deployed as `spineworkspace-hermes`.
 - Classification: CONTRADICTORY / HISTORICAL vs CURRENT
 
 ---
@@ -81,7 +81,7 @@ Each entry records a contradiction domain, the docs/claims involved, the reposit
 
 - Document: `docs/platform-specs/02-operational-spine-canonical-highest-priority.md` declares governed Spine Writer as the sole path to canonical state.
 - Document: `docs/architecture/SPINE_MODEL.md` declares canonical Spine and Adaptive Spine tables.
-- Wrangler/manifest evidence: `services/pipeline` exists as a deployed Worker named `integratewise-pipeline` and AGENTS.md claims it is the Active Spine Writer.
+- Wrangler/manifest evidence: `services/pipeline` exists as a deployed Worker named `spineworkspace-pipeline` and AGENTS.md claims it is the Active Spine Writer.
 - Canon gap: Target service `spine-writer` is not present as a service identity in the repository.
 - Classification: CONTRADICTORY / UNKNOWN
 
@@ -102,8 +102,8 @@ Each entry records a contradiction domain, the docs/claims involved, the reposit
 ### 5.1 Semantic stage vs Worker identity
 
 - Document target: `docs/platform-specs/09-governance-engine.md` projects governance as a platform capability.
-- Runtime evidence: deployed Worker is named `integratewise-govern` with wrangler.toml still referencing Supabase URL secrets.
-- Target topology expects separate runtime identity `governance`. Historical docs discuss semantic stages think → act → govern, but the current Worker name is `integratewise-govern`.
+- Runtime evidence: deployed Worker is named `spineworkspace-govern` with wrangler.toml still referencing Supabase URL secrets.
+- Target topology expects separate runtime identity `governance`. Historical docs discuss semantic stages think → act → govern, but the current Worker name is `spineworkspace-govern`.
 - Classification: CONTRADICTORY / MIGRATING
 
 ---
@@ -153,7 +153,7 @@ Each entry records a contradiction domain, the docs/claims involved, the reposit
 
 ### 8.2 Tenant auth 403 recurrence
 
-- Reported in session memory/evidence as `tenant: integratewise`, `client: kiro-iw` returning 403 against MCP.
+- Reported in session memory/evidence as `tenant: spineworkspace`, `client: kiro-iw` returning 403 against MCP.
 - Classification: BLOCKED / UNVERIFIED unless reproduction is repeated with manifest-grounded evidence.
 
 ---
@@ -212,7 +212,7 @@ The repository contains many documents using operational-readiness language desp
 | C-04 | Cognitive runtime | Twin/official docs claim cognitive orchestration vs Hermes doctrine | CONTRADICTORY |
 | C-05 | Spine authority | Declared sole Spine writer vs pipeline vs no `spine-writer` service identity | UNKNOWN/CONTRADICTORY |
 | C-06 | Spine storage | D1 vs Postgres vs Supabase all claimed as canonical | CONTRADICTORY |
-| C-07 | Governance runtime | `integratewise-govern` Worker vs target `governance` identity | MIGRATING/CONTRADICTORY |
+| C-07 | Governance runtime | `spineworkspace-govern` Worker vs target `governance` identity | MIGRATING/CONTRADICTORY |
 | C-08 | Customer Zero | Frontend/test flow declared complete vs platform activation unresolved | CONTRADICTORY |
 | C-09 | Product navigation | Multi-Workbench/L2/L3 doctrine vs L1-only product target | CONTRADICTORY |
 | C-10 | Department surfaces | Separate department products/surfaces vs Context Lens doctrine | CONTRADICTORY |

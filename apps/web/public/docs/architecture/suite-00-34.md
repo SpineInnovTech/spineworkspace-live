@@ -1,10 +1,10 @@
-# IntegrateWise — Unified Platform Architecture Suite (00–34)
+# SpineWorkspace — Unified Platform Architecture Suite (00–34)
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Version:** 1.0 — Architecture Freeze  
-> **Companion to:** IntegrateWise — Marketplace Onboarding & Persona Architecture (m054+)  
+> **Companion to:** SpineWorkspace — Marketplace Onboarding & Persona Architecture (m054+)  
 > **Status:** Complete for architecture; ready for implementation hand-off
 
 ---
@@ -111,7 +111,7 @@
 
 ### 0.1 Mission
 
-IntegrateWise is the persona-shaped operating system that sits between third-party AI assistants (ChatGPT, Claude, Perplexity, future agents) and the human systems of record (CRM, ERP, ITSM, support, finance). It converts distribution traffic into tenant truth, then operates a Twin on that truth.
+SpineWorkspace is the persona-shaped operating system that sits between third-party AI assistants (ChatGPT, Claude, Perplexity, future agents) and the human systems of record (CRM, ERP, ITSM, support, finance). It converts distribution traffic into tenant truth, then operates a Twin on that truth.
 
 ### 0.2 Doctrines
 
@@ -1310,7 +1310,7 @@ External Connectors          ── via Nango + MCP
 
 ## 17 — SDKs
 
-### 17.1 Server SDK (`@integratewise/server`)
+### 17.1 Server SDK (`@spineworkspace/server`)
 
 - Capability registration, connector adapters, policy packs, projection transforms.
 
@@ -1319,20 +1319,20 @@ External Connectors          ── via Nango + MCP
 - Author `cap_*.yaml` per 05.
 - Validation rules + code-signing step.
 
-### 17.3 Connector SDK (`@integratewise/connector-sdk`)
+### 17.3 Connector SDK (`@spineworkspace/connector-sdk`)
 
 - Implements `ConnectorAdapter` (08.3).
 - Provides test harness: `connector test --mock-vendor=mux`.
 
-### 17.4 Worker SDK (`@integratewise/worker`)
+### 17.4 Worker SDK (`@spineworkspace/worker`)
 
 - Helpers for Spine, Twin, Workflows, Signals.
 
 ### 17.5 Client SDKs
 
-- `@integratewise/react`, `@integratewise/swift`, `@integratewise/kotlin`.
+- `@spineworkspace/react`, `@spineworkspace/swift`, `@spineworkspace/kotlin`.
 
-### 17.6 CLI (`@integratewise/cli`)
+### 17.6 CLI (`@spineworkspace/cli`)
 
 - `iw onboard`, `iw capability register`, `iw connector test`, `iw marketplace publish`.
 
@@ -1393,7 +1393,7 @@ External Connectors          ── via Nango + MCP
 
 ### 19.6 Testing strategy
 
-- Contract tests against openapi spec (`@integratewise/contract-tests`).
+- Contract tests against openapi spec (`@spineworkspace/contract-tests`).
 - Synthetic tenant population tests.
 
 ---
@@ -1647,7 +1647,7 @@ Safety filters: `bypass → warn → block → quarantine`.
 
 - Custom router strategies `AI_ROUTER(name)`.
 - Custom safety filters `SAFETY_FILTER(name)`.
-- New model provider adapters via `@integratewise/connector-sdk`.
+- New model provider adapters via `@spineworkspace/connector-sdk`.
 
 ---
 
@@ -2534,7 +2534,7 @@ Every doc (02–34) carries the identical contract template:
 8. Failure handling
 9. Extension points
 
-There is now no subsystem in IntegrateWise without a runtime contract.
+There is now no subsystem in SpineWorkspace without a runtime contract.
 
 ## B. Business Ontology Cross-References
 

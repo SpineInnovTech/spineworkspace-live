@@ -1,4 +1,4 @@
--- IntegrateWise Platform: Dynamic Memory Layer
+-- SpineWorkspace Platform: Dynamic Memory Layer
 -- Table: memory_twin_memory
 -- Layer: L1 (Twin) — Raw, ephemeral AI-generated observations
 -- Target: Cloudflare D1 (SQLite-compatible)

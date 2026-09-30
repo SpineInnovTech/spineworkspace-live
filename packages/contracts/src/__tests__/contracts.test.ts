@@ -9,7 +9,7 @@ import {
   memoryContinuitySurface,
 } from "../index";
 
-describe("@integratewise/contracts", () => {
+describe("@spineworkspace/contracts", () => {
   describe("surfaces", () => {
     it("should export all surfaces", () => {
       expect(allSurfaces.length).toBeGreaterThan(0);

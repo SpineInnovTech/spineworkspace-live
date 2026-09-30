@@ -3,7 +3,7 @@
 /**
  * What's New — Personal domain changelog view
  *
- * Shows the founder what changed recently in IntegrateWise.
+ * Shows the founder what changed recently in SpineWorkspace.
  * Fetches recent knowledge articles tagged as releases/changelog,
  * plus an embedded structured changelog for when the Knowledge service
  * is unavailable or has no results.

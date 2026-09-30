@@ -6,7 +6,7 @@
 
 ## Overview
 
-The IntegrateWise system includes comprehensive Governance and Continuity frameworks that are integrated into every layer of the architecture. These systems ensure compliance, audit trails, state recovery, and disaster readiness.
+The SpineWorkspace system includes comprehensive Governance and Continuity frameworks that are integrated into every layer of the architecture. These systems ensure compliance, audit trails, state recovery, and disaster readiness.
 
 ---
 
@@ -651,4 +651,4 @@ The Governance & Continuity framework ensures:
 - **Transparency** via dashboard and reports
 - **Continuity** with defined RTO/RPO and tested procedures
 
-All systems are production-ready and fully integrated into the IntegrateWise platform.
+All systems are production-ready and fully integrated into the SpineWorkspace platform.

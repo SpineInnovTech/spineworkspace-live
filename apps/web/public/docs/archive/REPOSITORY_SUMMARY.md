@@ -1,10 +1,10 @@
-# IntegrateWise Repository Summary
+# SpineWorkspace Repository Summary
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
 
-IntegrateWise v1.0 is a complete B2B SaaS platform designed for multi-product scaling with a unified backend architecture and selective frontend integration. The platform serves multiple customer success and business intelligence products through a single optimized frontend.
+SpineWorkspace v1.0 is a complete B2B SaaS platform designed for multi-product scaling with a unified backend architecture and selective frontend integration. The platform serves multiple customer success and business intelligence products through a single optimized frontend.
 
 **Repository Status:** Production-ready
 **Code Metrics:** 406,678 lines across 1,682 TypeScript/TSX files
@@ -200,7 +200,7 @@ Every frontend component follows a clean pattern:
 | connectors                       | 50+ data connectors       | ✓ Complete |
 | accelerators                     | RAG accelerators          | ✓ Complete |
 | hermes-spine-memory              | Adaptive memory system    | ✓ Complete |
-| integratewise-mcp-tool-connector | Model context protocol    | ✓ Complete |
+| spineworkspace-mcp-tool-connector | Model context protocol    | ✓ Complete |
 | knowledge-bank-ui                | Knowledge interface       | ✓ Complete |
 | coda-pack                        | Coda integration pack     | ✓ Complete |
 | webhooks                         | Event system              | ✓ Complete |
@@ -400,7 +400,7 @@ docker-compose up
 
 ## Team & Contribution
 
-**Repository:** https://github.com/NirmalPrinceJ/integratewise-live
+**Repository:** https://github.com/NirmalPrinceJ/spineworkspace-live
 **Team Scope:** consolidated
 **Branch Strategy:** main + feature branches (v0/integratewi-\*)
 **Commit Standards:** Conventional commits with scope
@@ -421,5 +421,5 @@ docker-compose up
 
 **Created:** June 28, 2026
 **Status:** Production Ready (v1.0)
-**Maintainer:** IntegrateWise Team
+**Maintainer:** SpineWorkspace Team
 **Last Updated:** June 28, 2026 14:30 UTC

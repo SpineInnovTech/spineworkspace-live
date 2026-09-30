@@ -1,6 +1,6 @@
-# IntegrateWise — Accurate Architecture, Boundary & Product Surfaces
+# SpineWorkspace — Accurate Architecture, Boundary & Product Surfaces
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** Live system audit — May 2026  
@@ -13,7 +13,7 @@
 
 ### 1.1 Core Thesis (Implemented)
 
-IntegrateWise is an operating environment, not a chatbot or dashboard. The implemented thesis:
+SpineWorkspace is an operating environment, not a chatbot or dashboard. The implemented thesis:
 
 - **One Spine** holds canonical context across all connected tools
 - **MCP is the protocol boundary** for all machine-to-machine communication
@@ -24,27 +24,27 @@ IntegrateWise is an operating environment, not a chatbot or dashboard. The imple
 
 | Worker                          | Role                                                               | Status          |
 | ------------------------------- | ------------------------------------------------------------------ | --------------- |
-| `integratewise-gateway`         | API gateway, auth, rate limiting, routing                          | ✅ Live         |
-| `integratewise-pipeline`        | 8-stage normalizer, Spine write, queue consumer                    | ✅ Live         |
-| `integratewise-mcp-connector`   | MCP protocol server (17 tools)                                     | ✅ Live         |
-| `integratewise-intelligence`    | Consolidated v3.6 worker (govern + proposals + signals)            | ✅ Live         |
-| `integratewise-loader`          | Universal intake membrane, 8-stage pipeline                        | ✅ Live         |
-| `integratewise-connector`       | 30+ tool connectors (bridge layer)                                 | ✅ Live         |
-| `integratewise-connector-sync`  | Sync orchestration                                                 | ✅ Live         |
-| `integratewise-knowledge`       | KB ingestion, semantic search, org memory                          | ✅ Live         |
-| `integratewise-think`           | Twin reasoning, session persistence                                | ✅ Live         |
-| `integratewise-webhook-ingress` | External events entry point                                        | ✅ Live         |
-| `integratewise-billing`         | Stripe + Razorpay                                                  | ✅ Live         |
-| `integratewise-tenants`         | Tenant management                                                  | ✅ Live         |
-| `integratewise-store`           | KV/D1 operations                                                   | ✅ Live         |
-| `integratewise-continuity`      | Session continuity (migrating to Spine DB)                         | ⚠️ In migration |
-| `integratewise-workflow`        | Cloudflare Workflows/Queues orchestration (NOT n8n)                | ✅ Live         |
-| `integratewise-l2`              | Entity 360, cognitive overlays                                     | ✅ Live         |
-| `integratewise-admin`           | Admin utilities                                                    | ✅ Live         |
-| `integratewise-hermes`          | Hermes agent service binding                                       | ✅ Live         |
-| `integratewise-govern`          | Standalone governance (deprecated, consolidated into intelligence) | ⚠️ Deprecated   |
-| `integratewise-spine-v2`        | Deprecated (consolidated into pipeline)                            | ❌ Retired      |
-| `integratewise-agents`          | Deprecated (consolidated into intelligence)                        | ❌ Retired      |
+| `spineworkspace-gateway`         | API gateway, auth, rate limiting, routing                          | ✅ Live         |
+| `spineworkspace-pipeline`        | 8-stage normalizer, Spine write, queue consumer                    | ✅ Live         |
+| `spineworkspace-mcp-connector`   | MCP protocol server (17 tools)                                     | ✅ Live         |
+| `spineworkspace-intelligence`    | Consolidated v3.6 worker (govern + proposals + signals)            | ✅ Live         |
+| `spineworkspace-loader`          | Universal intake membrane, 8-stage pipeline                        | ✅ Live         |
+| `spineworkspace-connector`       | 30+ tool connectors (bridge layer)                                 | ✅ Live         |
+| `spineworkspace-connector-sync`  | Sync orchestration                                                 | ✅ Live         |
+| `spineworkspace-knowledge`       | KB ingestion, semantic search, org memory                          | ✅ Live         |
+| `spineworkspace-think`           | Twin reasoning, session persistence                                | ✅ Live         |
+| `spineworkspace-webhook-ingress` | External events entry point                                        | ✅ Live         |
+| `spineworkspace-billing`         | Stripe + Razorpay                                                  | ✅ Live         |
+| `spineworkspace-tenants`         | Tenant management                                                  | ✅ Live         |
+| `spineworkspace-store`           | KV/D1 operations                                                   | ✅ Live         |
+| `spineworkspace-continuity`      | Session continuity (migrating to Spine DB)                         | ⚠️ In migration |
+| `spineworkspace-workflow`        | Cloudflare Workflows/Queues orchestration (NOT n8n)                | ✅ Live         |
+| `spineworkspace-l2`              | Entity 360, cognitive overlays                                     | ✅ Live         |
+| `spineworkspace-admin`           | Admin utilities                                                    | ✅ Live         |
+| `spineworkspace-hermes`          | Hermes agent service binding                                       | ✅ Live         |
+| `spineworkspace-govern`          | Standalone governance (deprecated, consolidated into intelligence) | ⚠️ Deprecated   |
+| `spineworkspace-spine-v2`        | Deprecated (consolidated into pipeline)                            | ❌ Retired      |
+| `spineworkspace-agents`          | Deprecated (consolidated into intelligence)                        | ❌ Retired      |
 
 **Total:** 20 live workers, 2 deprecated, 2 retired.
 
@@ -112,7 +112,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 - **Audit log**: HMAC SHA-256 signed entries
 - **API surface**: `POST /v1/proposals`, `POST /v1/proposals/:id/approve`, `POST /v1/proposals/:id/reject`, `GET /v1/audit`
 - **Continuity writeback**: Approval updates Spine DB `org_memory` via `writebackContinuity`
-- **Status**: Standalone govern worker is deprecated (v3.6 consolidated into `integratewise-intelligence`). Code is real but migrating.
+- **Status**: Standalone govern worker is deprecated (v3.6 consolidated into `spineworkspace-intelligence`). Code is real but migrating.
 
 ### 1.7 Auth (Real)
 
@@ -123,7 +123,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 
 ---
 
-## 2. Boundary — What IntegrateWise Is vs Is Not
+## 2. Boundary — What SpineWorkspace Is vs Is Not
 
 ### 2.1 Inside the Boundary (We Do)
 
@@ -156,7 +156,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                     INSIDE INTEGRATEWISE                        │
+│                     INSIDE SPINEWORKSPACE                        │
 │  ┌──────────┐    ┌──────────┐    ┌──────────┐                  │
 │  │  Twin    │───→│ Proposal │───→│  HITL    │                  │
 │  │ Reasons  │    │ Engine   │    │ Approval │                  │
@@ -170,7 +170,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
                               │
                               ▼ HANDOFF
 ┌─────────────────────────────────────────────────────────────────┐
-│                   OUTSIDE INTEGRATEWISE                         │
+│                   OUTSIDE SPINEWORKSPACE                         │
 │  ┌──────────────────────────────────────────────────────┐      │
 │  │  User's Agentic Claw (their tools, their creds)      │      │
 │  │  - Click deep link to HubSpot / Jira / Stripe        │      │
@@ -180,7 +180,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**The rule:** IntegrateWise reasons, plans, and prepares. The user executes. Execution never happens inside our workers against external APIs.
+**The rule:** SpineWorkspace reasons, plans, and prepares. The user executes. Execution never happens inside our workers against external APIs.
 
 ---
 
@@ -237,12 +237,12 @@ app.spineworkspace.com
 
 **Current state:**
 
-- `integratewise-ops/src/pages/cs.vue` — CS prototype with 4 tabs (Playbook, KPI, Actions, Log)
+- `spineworkspace-ops/src/pages/cs.vue` — CS prototype with 4 tabs (Playbook, KPI, Actions, Log)
 - Uses `useMcpTool` composables to call MCP (`proposal.list`, `signal.list`)
 - Hardcoded `demo-tenant`, no real auth yet
 - **Data layer migration needed**: `useCollection` still reads Firestore (wrong)
 
-**Architecture rule for Execution:** MCP-only. No direct Spine DB. No direct connectors. Every read goes through `integratewise-mcp-connector`.
+**Architecture rule for Execution:** MCP-only. No direct Spine DB. No direct connectors. Every read goes through `spineworkspace-mcp-connector`.
 
 ### 3.4 Knowledge Surface (Partial)
 
@@ -396,7 +396,7 @@ Proposal created → HITL approval → governance_state = 'approved'
 | `mcp-tools.json` stale (python reference)                         | Confuses new developers                       | Delete or sync with live `tools.ts`                                                 |
 | `spine_entities` → `public.entities` naming drift                 | Documentation mismatch                        | Update all docs to use `entities`                                                   |
 | Execution Layer reads Firestore                                   | Wrong data source for ops                     | Complete MCP migration (`useMcpTool` composables)                                   |
-| Govern worker deprecated but code duplicated                      | Maintenance burden                            | Finish consolidation into `integratewise-intelligence`                              |
+| Govern worker deprecated but code duplicated                      | Maintenance burden                            | Finish consolidation into `spineworkspace-intelligence`                              |
 | No standalone Memory View Layer route                             | Knowledge surface invisible to users          | Build `/knowledge` route with org_memory search UI                                  |
 
 ---

@@ -1,12 +1,12 @@
-# IntegrateWise Platform Architecture
+# SpineWorkspace Platform Architecture
 
 > **Status: SUPERSEDED PLATFORM SYNTHESIS.** Retained for provenance. Current authority is
-> [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md) v2.2; Platform is a
+> [`SPINEWORKSPACE_ARCHITECTURE.md`](SPINEWORKSPACE_ARCHITECTURE.md) v2.2; Platform is a
 > control/observation/configuration surface and never a second projection or execution authority.
 
 ## Executive Summary
 
-IntegrateWise is an **operational continuity workspace**. It brings context from the systems a company already uses into a governed, role-aware product experience. The platform does not replace every system of record; it creates a coherent operational layer across them.
+SpineWorkspace is an **operational continuity workspace**. It brings context from the systems a company already uses into a governed, role-aware product experience. The platform does not replace every system of record; it creates a coherent operational layer across them.
 
 The system is built around one non-negotiable separation:
 
@@ -19,7 +19,7 @@ This keeps user-facing workflows independent of infrastructure vendors, AI vendo
 ```mermaid
 flowchart TB
   Product["Product Plane\nLanding · Auth · Onboarding · Workbench · Governance · Twin"]
-  Platform["IntegrateWise Platform\n15 stable capability domains"]
+  Platform["SpineWorkspace Platform\n15 stable capability domains"]
   Providers["Provider Plane\nAuth · DB · Cache · Queue · Storage · Vector · AI · MCP · OAuth · Billing · Analytics"]
   Product -->|"Platform SDK / API"| Platform
   Platform -->|"Provider contracts"| Providers

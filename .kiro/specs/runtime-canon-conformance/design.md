@@ -1,12 +1,12 @@
 # Design Document: Runtime Canon Conformance
 
-> **Framing.** This is **not** a greenfield build. It is a runtime **conformance + verification** effort against a **locked canon**. Nearly every canonical component already exists in `integratewise-live`. This design maps the canon onto existing services and packages, specifies how to make the running runtime *conform*, and specifies how to *prove* conformance end to end. New code is introduced **only** where the canon assigns IntegrateWise an explicit responsibility (a differentiated component) or where a conformance gate / check is missing. Where code diverges from canon, the divergence is recorded as a **conformance finding** and repaired through the Repair Discipline — the canon is never edited to make code look compliant.
+> **Framing.** This is **not** a greenfield build. It is a runtime **conformance + verification** effort against a **locked canon**. Nearly every canonical component already exists in `spineworkspace-live`. This design maps the canon onto existing services and packages, specifies how to make the running runtime *conform*, and specifies how to *prove* conformance end to end. New code is introduced **only** where the canon assigns SpineWorkspace an explicit responsibility (a differentiated component) or where a conformance gate / check is missing. Where code diverges from canon, the divergence is recorded as a **conformance finding** and repaired through the Repair Discipline — the canon is never edited to make code look compliant.
 
 ## Overview
 
 ### Conformance objective
 
-Turn the frozen IntegrateWise architecture into a **continuously verified runtime**. The canon (`.kiro/steering/integratewise-locked-canon.md`) is the authoritative source of truth; the conformance program (`.kiro/steering/integratewise-runtime-conformance.md`) is the validation program that proves the implementation obeys it. This design serves **both**:
+Turn the frozen SpineWorkspace architecture into a **continuously verified runtime**. The canon (`.kiro/steering/spineworkspace-locked-canon.md`) is the authoritative source of truth; the conformance program (`.kiro/steering/spineworkspace-runtime-conformance.md`) is the validation program that proves the implementation obeys it. This design serves **both**:
 
 1. The full 53-concern conformance program (all 12 mandatory gates, every boundary, both runtime paths).
 2. Its **first proof slice** — the active milestone **"Account Follow-Up Loop — Controlled Beta Certification"** — which narrows the generic two-path acceptance test to one customer outcome without weakening either locked path.
@@ -15,14 +15,14 @@ Turn the frozen IntegrateWise architecture into a **continuously verified runtim
 
 ### Doctrine (verbatim)
 
-> **"IntegrateWise is a Spine-anchored Organizational Continuity Operating System that connects Humans, Organizations, and AI through one living business context."**
-> — `.kiro/steering/integratewise-locked-canon.md`, *Canonical product definition*
+> **"SpineWorkspace is a Spine-anchored Organizational Continuity Operating System that connects Humans, Organizations, and AI through one living business context."**
+> — `.kiro/steering/spineworkspace-locked-canon.md`, *Canonical product definition*
 
 > **"Architecture completeness is not production readiness. Documented boundaries are not enforced boundaries. Code presence is not runtime proof."**
-> — `.kiro/steering/integratewise-runtime-conformance.md`, *Purpose*
+> — `.kiro/steering/spineworkspace-runtime-conformance.md`, *Purpose*
 
-> **"IntegrateWise does not compete with the connected AI/tool ecosystem by rebuilding it. It provides the Spine, business context, continuity, governance, and federation layer that makes the existing ecosystem operate as one connected organizational environment."**
-> — `.kiro/steering/integratewise-locked-canon.md`, *Governing implementation principle*
+> **"SpineWorkspace does not compete with the connected AI/tool ecosystem by rebuilding it. It provides the Spine, business context, continuity, governance, and federation layer that makes the existing ecosystem operate as one connected organizational environment."**
+> — `.kiro/steering/spineworkspace-locked-canon.md`, *Governing implementation principle*
 
 ### What this design produces
 
@@ -36,7 +36,7 @@ Turn the frozen IntegrateWise architecture into a **continuously verified runtim
 
 ### Non-goals (explicitly forbidden duplication)
 
-Per `integratewise-locked-canon.md`, *Explicitly forbidden duplication*, this design **must not** propose, and any code that does is a conformance finding:
+Per `spineworkspace-locked-canon.md`, *Explicitly forbidden duplication*, this design **must not** propose, and any code that does is a conformance finding:
 
 - **No second model router** — model/provider selection stays in the vendored OmniRoute runtime (`packages/omni-router`, `packages/model-gateway`).
 - **No second generic MCP ecosystem** — MCP Pool federates metadata only.
@@ -70,7 +70,7 @@ graph TD
         ER["Entity Resolution"]
     end
 
-    subgraph RUNTIME["IntegrateWise Runtime (owned vendored OmniRoute fork)"]
+    subgraph RUNTIME["SpineWorkspace Runtime (owned vendored OmniRoute fork)"]
         OMNI["Model / Agent / MCP routing"]
         TOOLS["IW Business Context Spine Tools"]
         FABRIC["Capability Fabric"]
@@ -108,7 +108,7 @@ graph TD
 **Mandatory closed-loop invariants (verbatim):**
 
 > **"Models do not own truth. Agents do not own truth. MCPs do not own truth. OmniRoute does not own truth. Workbench does not own truth. SPINE OWNS TRUTH."**
-> — `integratewise-locked-canon.md`, *Mandatory closed-loop invariants*
+> — `spineworkspace-locked-canon.md`, *Mandatory closed-loop invariants*
 
 ### Component ownership matrix (canon → owns → repo path → evidence status)
 
@@ -121,7 +121,7 @@ The canon's *Locked ownership boundary* table is reproduced with two added colum
 | **Normalizer** | Provider-independent canonical meaning | Internal business model post-normalization by provider schema | `services/normalizer`; `packages/normalizer` | Code present |
 | **Entity Resolution / Mapping Plane** | Resolve source records to one canonical entity | Governed promotion, Spine write | `services/pipeline` (mapping + validation substage) | Code present: UNVERIFIED (exact ER module boundary to confirm) |
 | **Spine Tools** | Governed semantic interface Runtime↔Spine | Storage details, truth authority | `services/context`, `services/context-fetch` (semantic context boundary) | Code present: UNVERIFIED (tool surface names to confirm against canon list) |
-| **IntegrateWise Runtime / OmniRoute** | Model/agent/MCP/tool/capability routing substrate | Truth authority | `packages/omni-router`, `packages/model-gateway` | Code present |
+| **SpineWorkspace Runtime / OmniRoute** | Model/agent/MCP/tool/capability routing substrate | Truth authority | `packages/omni-router`, `packages/model-gateway` | Code present |
 | **Capability Fabric** | Resolve enterprise capability identity → executable source | Truth, execution, authority | `packages/capability/src/fabric.ts`, `resolution.test.ts`, `registry.ts` | Code present |
 | **Twin** | Reason over governed evidence; produce proposals | Truth, storage, authorization, execution | `services/twin-local`, `services/twin-orchestrator` | Code present |
 | **Governance** | Authority, policy, approval, promotion decisions | Reasoning, execution, capability resolution | `services/govern/src/index.ts` → `packages/capability/src/governance.ts` | Code present |
@@ -179,7 +179,7 @@ graph TD
 
 #### Account Follow-Up Loop — milestone slice
 
-The first proof narrows the loop to one CRM follow-up outcome (`integratewise-runtime-conformance.md`, *Active execution mandate*). Path A ingests one real Account; Path B proposes, approves, dispatches one non-destructive CRM follow-up task, then verifies and returns.
+The first proof narrows the loop to one CRM follow-up outcome (`spineworkspace-runtime-conformance.md`, *Active execution mandate*). Path A ingests one real Account; Path B proposes, approves, dispatches one non-destructive CRM follow-up task, then verifies and returns.
 
 ```mermaid
 sequenceDiagram
@@ -214,13 +214,13 @@ Pseudocode for the return path, wiring the **existing** `reconciliation.ts` + `p
 
 ```typescript
 // return-path.ts — closed-loop wiring (conformance target; extends existing contracts)
-import type { ExecutionPlan } from "@integratewise/capability"; // execution-plan.ts
+import type { ExecutionPlan } from "@spineworkspace/capability"; // execution-plan.ts
 import {
   reconcile,                 // reconciliation.ts (existing)
   isPresentableAsComplete,   // reconciliation.ts (existing)
   buildPromotionEnvelope,    // promotion.ts (existing)
   projectionInvalidationKeys // promotion.ts (existing)
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 // OutcomeEvent = provider ACK + independently observed effects. ACK alone is NOT completion.
 async function ingestOutcome(evt: OutcomeEvent, plan: ExecutionPlan, decision: GovernanceDecision) {
@@ -270,119 +270,119 @@ Each subsection follows the same shape: **Canonical law** (verbatim), **Existing
 
 ### 1. Auth — IW-One-Auth + Gateway
 
-- **Canonical law:** *"One IntegrateWise identity plus authorized provider bindings, capability grants, and policy creates one governed access experience while preserving every downstream provider's authorization boundary."* (`integratewise-locked-canon.md`, *IW-One-Auth and ConnectionBinding*). Entry gate: *"Inbound headers may not override JWT-derived scope."* (`integratewise-runtime-conformance.md`, *Security and binding entry gates*).
+- **Canonical law:** *"One SpineWorkspace identity plus authorized provider bindings, capability grants, and policy creates one governed access experience while preserving every downstream provider's authorization boundary."* (`spineworkspace-locked-canon.md`, *IW-One-Auth and ConnectionBinding*). Entry gate: *"Inbound headers may not override JWT-derived scope."* (`spineworkspace-runtime-conformance.md`, *Security and binding entry gates*).
 - **Existing code:** `services/gateway`; `packages/auth`, `packages/rbac`. Trusted-header forwarding confirmed in `services/govern/src/index.ts` (`resolveActor` reads `x-tenant-id` / `x-workspace-id` / `x-actor-id`; *"a browser can never assert its own tenant"*).
 - **Conformance risk:** a downstream service trusting `x-tenant-id` without proof the Gateway derived it from a validated session → tenant spoofing / cross-tenant read.
 - **Contract to enforce:** `{tenant, workspace, principal, roles, grants}` derive from validated identity only; inbound scope headers are ignored unless signed/forwarded by the Gateway trust boundary. (**GATE-01 tenant isolation, static + live.**)
 
 ### 2. ConnectionBinding — authorized connection
 
-- **Canonical law:** *"A `ConnectionBinding` represents the reusable authorization relationship…"* / *"This is capability federation, not credential copying."* (`integratewise-locked-canon.md`, *IW-One-Auth and ConnectionBinding*; *Host-connected MCP federation*).
+- **Canonical law:** *"A `ConnectionBinding` represents the reusable authorization relationship…"* / *"This is capability federation, not credential copying."* (`spineworkspace-locked-canon.md`, *IW-One-Auth and ConnectionBinding*; *Host-connected MCP federation*).
 - **Existing code:** `packages/connector-contracts`; `Connection` type in `packages/capability/src/contracts.ts`; `D1ConnectionLookup` used by `services/govern`.
 - **Conformance risk:** credential/session copying across consumers; expired/revoked binding still invocable.
 - **Contract to enforce:** binding is tenant/workspace-scoped and revocable; expired/revoked binding fails closed before execution. (**GATE-05 federated connectivity; GATE-07 bridge boundary.**)
 
 ### 3. Discovery
 
-- **Canonical law:** *"Discovery is never automatic ingestion."* Correct order `DISCOVER → CLASSIFY → NORMALIZE → SUGGEST → CONSENT/AUTHORIZATION → BIND → USE`. (`integratewise-locked-canon.md`, *Discovery doctrine*).
+- **Canonical law:** *"Discovery is never automatic ingestion."* Correct order `DISCOVER → CLASSIFY → NORMALIZE → SUGGEST → CONSENT/AUTHORIZATION → BIND → USE`. (`spineworkspace-locked-canon.md`, *Discovery doctrine*).
 - **Existing code:** `services/mcp-pool`, `services/connector` discovery paths; host discovery in `packages/host-platform-connector`.
-- **Conformance risk:** discovery that writes canonical Spine state or fakes a count/fixture (`integratewise-runtime-conformance.md`, Phase 2: *"Discovery is real, not a timer, animation, hard-coded count, fixture…"*).
+- **Conformance risk:** discovery that writes canonical Spine state or fakes a count/fixture (`spineworkspace-runtime-conformance.md`, Phase 2: *"Discovery is real, not a timer, animation, hard-coded count, fixture…"*).
 - **Contract to enforce:** discovery output is *availability metadata* only; persistence requires a governed writer with provenance; never a direct Spine write. (**GATE-05; static demo-entity check.**)
 
 ### 4. Loader
 
-- **Canonical law:** *"Loader handles acquisition, ingestion, batching, incremental loading, streaming, retry, idempotency, source metadata, and provenance. Loader is not the canonical store."* (`integratewise-locked-canon.md`, §2 *Loader Runtime*).
+- **Canonical law:** *"Loader handles acquisition, ingestion, batching, incremental loading, streaming, retry, idempotency, source metadata, and provenance. Loader is not the canonical store."* (`spineworkspace-locked-canon.md`, §2 *Loader Runtime*).
 - **Existing code:** `services/loader`, `packages/loader`.
 - **Conformance risk:** Loader writing canonical entities directly, bypassing Normalizer → ER → promotion.
 - **Contract to enforce:** Loader emits raw acquired records + provenance; it never establishes canonical operational state. (**GATE-02 canonical ingestion.**)
 
 ### 5. Normalizer
 
-- **Canonical law:** *"Provider schemas must not determine the internal business model after normalization."* (`integratewise-locked-canon.md`, §3 *Normalization Engine*).
+- **Canonical law:** *"Provider schemas must not determine the internal business model after normalization."* (`spineworkspace-locked-canon.md`, §3 *Normalization Engine*).
 - **Existing code:** `services/normalizer`, `packages/normalizer`.
 - **Conformance risk:** provider-specific fields leaking into canonical entities (e.g. `sfdc_*`, `hubspot_*`).
 - **Contract to enforce:** output is provider-independent; provider-specific canonical fields are a finding. (**GATE-02; static provider-specific-field check.**)
 
 ### 6. Pipeline (Entity Resolution + Mapping Plane + canonical validation)
 
-- **Canonical law:** *"`Mapping Plane + canonical validation` is an implementation substage between entity resolution and governed promotion; it never replaces the canonical Normalizer, Entity Resolution, Governance / Promotion Evaluation, or Spine writer boundaries."* (`integratewise-runtime-conformance.md`, Path A).
+- **Canonical law:** *"`Mapping Plane + canonical validation` is an implementation substage between entity resolution and governed promotion; it never replaces the canonical Normalizer, Entity Resolution, Governance / Promotion Evaluation, or Spine writer boundaries."* (`spineworkspace-runtime-conformance.md`, Path A).
 - **Existing code:** `services/pipeline`.
 - **Conformance risk:** pipeline promoting to Spine without a governed promotion evaluation; non-deterministic entity resolution with no recorded confidence.
 - **Contract to enforce:** ER is deterministic or records explainable confidence/ambiguity; promotion evaluation is mandatory before any Spine write. (**GATE-02, GATE-10.**)
 
 ### 7. Spine (+ Spine authoring rule)
 
-- **Canonical law:** *"No provider, AI model, agent, workflow, or Workbench owns canonical organizational truth. Adaptive Spine owns it."* (`integratewise-locked-canon.md`, §4). Authoring rule: only governed Spine writers, after promotion evaluation, establish canonical state.
+- **Canonical law:** *"No provider, AI model, agent, workflow, or Workbench owns canonical organizational truth. Adaptive Spine owns it."* (`spineworkspace-locked-canon.md`, §4). Authoring rule: only governed Spine writers, after promotion evaluation, establish canonical state.
 - **Existing code:** `services/spine/src/canonical-store.ts` (the single authorized writer), `entity-store.ts`, `neon-workbench.ts`.
 - **Conformance risk:** direct Spine writes from Hermes, Twin, UI, capability implementations, or raw SQL from the AI runtime.
 - **Contract to enforce:** canonical mutation is reachable **only** through the promotion path into `canonical-store.ts`; every other writer is a finding. (**GATE-01 Spine authority; static direct-write / Hermes→Spine / raw-SQL checks.**)
 
 ### 8. Business Context (Context Frame → Assembly → ContinuityBundle)
 
-- **Canonical law:** *"The AI receives the governed bundle and need not know how it was physically assembled."* (`integratewise-locked-canon.md`, *Continuity assembly*). Spine Tools *"must not expose storage-oriented contracts"* (`integratewise-runtime-conformance.md`, Phase 3).
+- **Canonical law:** *"The AI receives the governed bundle and need not know how it was physically assembled."* (`spineworkspace-locked-canon.md`, *Continuity assembly*). Spine Tools *"must not expose storage-oriented contracts"* (`spineworkspace-runtime-conformance.md`, Phase 3).
 - **Existing code:** `services/context`, `services/context-fetch`; `packages/context`, `packages/context-contracts` (`assembleEntity360`, `ActiveContextBundle`, `PrincipalContext`, `ContextScope`).
 - **Conformance risk:** a parallel context object; storage-shaped tools (`get_d1_row`, `read_kv`, `query_vector`); truth egress without policy.
 - **Contract to enforce:** the assembled bundle **is** `ActiveContextBundle`; egress applies tenant/identity/role/purpose/sensitivity/minimization (Membrane A) before external cognition. (**GATE-06 semantic interface; GATE-03 unified continuity.**)
 
 ### 9. Capability Registry + Fabric
 
-- **Canonical law:** *"The enterprise/Spine registry owns canonical capability identity. Providers are execution sources."* / *"Classify the capability, not the vendor."* (`integratewise-locked-canon.md`, §9; *Immutable architectural laws* 8–9).
+- **Canonical law:** *"The enterprise/Spine registry owns canonical capability identity. Providers are execution sources."* / *"Classify the capability, not the vendor."* (`spineworkspace-locked-canon.md`, §9; *Immutable architectural laws* 8–9).
 - **Existing code:** `packages/capability/src/registry.ts`, `fabric.ts`, `catalog.ts`, `semantic-capability.test.ts`; `CapabilityContract` in `packages/contracts/src/capabilities/index.ts`.
 - **Conformance risk:** provider identity leaking as capability identity; plane classification attached to a vendor rather than a capability; a process-local duplicate catalog becoming certification authority.
 - **Contract to enforce:** capability identity + plane (operational|cognitive) are provider-independent; Fabric resolves identity→source. (**GATE-08 provider-independent capabilities.**)
 
 ### 10. OmniRoute federation
 
-- **Canonical law:** *"Spine owns business reality. OmniRoute supplies the AI ecosystem that operates against it."* / *"Do not build a second generic router."* (`integratewise-locked-canon.md`, §11).
+- **Canonical law:** *"Spine owns business reality. OmniRoute supplies the AI ecosystem that operates against it."* / *"Do not build a second generic router."* (`spineworkspace-locked-canon.md`, §11).
 - **Existing code:** `packages/omni-router`, `packages/model-gateway`. Existing invariant `INV-08` (`SINGLE_ROUTER`) already guards this in `services/conformance/src/invariants.ts`.
 - **Conformance risk:** Capability Fabric selecting a concrete provider/model (stacking a second router) — the exact failure `INV-08` and `static.test.ts` "INV-08 · one router" test enforce.
 - **Contract to enforce:** Fabric emits a **route profile** + required capabilities (`ROUTE_PROFILES`); OmniRoute selects the concrete model. (**GATE-04 OmniRoute reuse — reuse existing INV-08.**)
 
 ### 11. Twin + TwinProposal
 
-- **Canonical law:** *"Twin proposes; it never directly changes reality."* (`integratewise-locked-canon.md`, §6; *Immutable law* 12).
+- **Canonical law:** *"Twin proposes; it never directly changes reality."* (`spineworkspace-locked-canon.md`, §6; *Immutable law* 12).
 - **Existing code:** `services/twin-local`, `services/twin-orchestrator`.
 - **Conformance risk:** Twin executing, writing Spine, or resolving/dispatching a capability directly.
 - **Contract to enforce:** Twin output is a proposal record bound to evidence; consequential intent must enter `TwinProposal → Capability Fabric → Plan Builder → Governance → …`. (**GATE-09 execution responsibility; static Twin→provider execution check.**)
 
 ### 12. Governance — two gates
 
-- **Canonical law:** Gate 1 (pre-proposal) `Authority + Scope + Policy → ALLOW_PROCEED | REQUIRE_PRE_APPROVAL | DENY`; Gate 2 (post-proposal) `Risk + Evidence + Confidence + Approval → AUTO_APPROVE | REQUIRE_HUMAN_APPROVAL | DENY`; *"Confidence never grants authority."* (`integratewise-locked-canon.md`, §7).
+- **Canonical law:** Gate 1 (pre-proposal) `Authority + Scope + Policy → ALLOW_PROCEED | REQUIRE_PRE_APPROVAL | DENY`; Gate 2 (post-proposal) `Risk + Evidence + Confidence + Approval → AUTO_APPROVE | REQUIRE_HUMAN_APPROVAL | DENY`; *"Confidence never grants authority."* (`spineworkspace-locked-canon.md`, §7).
 - **Existing code:** `services/govern/src/index.ts` → `packages/capability/src/governance.ts` (`GovernanceDecisionOutcome = allowed | denied | approval_required | bounded_delegation | blocked`; `PolicySnapshot.approvalRiskThreshold`). Existing invariant `INV-02` (`FAIL_CLOSED`) already enforces indeterminate → fail closed.
 - **Conformance risk:** confidence upgrading authority; indeterminate resolving open; approval bound to an AI response rather than a plan version/hash.
 - **Contract to enforce:** both gates present and un-collapsed; approval binds to exact `ExecutionPlan.planHash`; indeterminate/unknown fails closed. (**GATE-09; reuse INV-02, INV-03.**)
 
 ### 13. Plan Builder
 
-- **Canonical law:** *"Governance approves the exact draft plan version; only the approved, immutable/versioned `ExecutionPlan` may leave the boundary for Hermes."* / *"No shorthand may omit the draft-plan boundary."* (`integratewise-locked-canon.md`, §8).
+- **Canonical law:** *"Governance approves the exact draft plan version; only the approved, immutable/versioned `ExecutionPlan` may leave the boundary for Hermes."* / *"No shorthand may omit the draft-plan boundary."* (`spineworkspace-locked-canon.md`, §8).
 - **Existing code:** `packages/capability/src/execution-plan.ts` (deep-frozen object graph + `planHash` re-derived by Hermes).
 - **Conformance risk:** mutating a plan after approval; Hermes accepting a plan whose hash does not match the approved decision.
 - **Contract to enforce:** plan is immutable; `GovernanceDecision.planHash === ExecutionPlan.planHash`; material mutation invalidates approval. (**GATE-09; correctness property PBT-plan-immutability.**)
 
 ### 14. Hermes
 
-- **Canonical law:** *"Hermes does not resolve semantic capabilities, assemble continuity, make governance decisions, select AI models, mutate Spine directly, reconcile provider state, or own AI reasoning."* Scope frozen `RECEIVE → RESOLVE RUNTIME → VALIDATE → ROUTE → DISPATCH → TRACK → REPORT`. (`integratewise-locked-canon.md`, §14).
+- **Canonical law:** *"Hermes does not resolve semantic capabilities, assemble continuity, make governance decisions, select AI models, mutate Spine directly, reconcile provider state, or own AI reasoning."* Scope frozen `RECEIVE → RESOLVE RUNTIME → VALIDATE → ROUTE → DISPATCH → TRACK → REPORT`. (`spineworkspace-locked-canon.md`, §14).
 - **Existing code:** `services/hermes/src/orchestrator.ts`, `execution-engine.ts`, `authority.ts` (reads the authority record govern produced), `connector-adapter.ts`, `mcp-pool-adapter.ts`.
 - **Conformance risk:** Hermes writing Spine, choosing models, resolving capabilities, or dispatching an unapproved/stale plan.
 - **Contract to enforce:** Hermes receives only authorized plans, re-derives `planHash`, dispatches, tracks, reports; it emits a promotion **envelope**, never a canonical write. (**GATE-09; static Hermes→Spine mutation check.**)
 
 ### 15. Runtime Adapter / Tool
 
-- **Canonical law:** *"Runtime Adapters/tools perform actual authorized external operations."* / *"Provider ACK ≠ Verified outcome."* (`integratewise-locked-canon.md`, *Locked ownership boundary*; `integratewise-runtime-conformance.md`, mandatory trace).
+- **Canonical law:** *"Runtime Adapters/tools perform actual authorized external operations."* / *"Provider ACK ≠ Verified outcome."* (`spineworkspace-locked-canon.md`, *Locked ownership boundary*; `spineworkspace-runtime-conformance.md`, mandatory trace).
 - **Existing code:** `services/hermes/src/connector-adapter.ts`, `mcp-pool-adapter.ts`; `services/connector`, `packages/connectors`, `packages/adapters`.
 - **Conformance risk:** treating a 2xx / provider ACK as completion; mock adapter fallback on a critical path.
 - **Contract to enforce:** adapter reports dispatch evidence (provider object id, correlation id) only; completion requires reconciliation. (**GATE-11 closed loop; static mock-adapter-fallback check.**)
 
 ### 16. Outcome / Sync / Promotion
 
-- **Canonical law:** *"A successful API call is not automatically canonical truth. Promotion considers … producing exactly one of: PROMOTE / HOLD / REJECT / NO_OP."* (`integratewise-locked-canon.md`, *Execution and outcome reconciliation*).
+- **Canonical law:** *"A successful API call is not automatically canonical truth. Promotion considers … producing exactly one of: PROMOTE / HOLD / REJECT / NO_OP."* (`spineworkspace-locked-canon.md`, *Execution and outcome reconciliation*).
 - **Existing code:** `packages/capability/src/reconciliation.ts` (`ExecutionLifecycleState`, `isPresentableAsComplete`), `promotion.ts` (`buildPromotionEnvelope`, `promotable`, `projectionInvalidationKeys`); `services/connector-sync`, `services/webhook-ingress`, `services/pipeline`, `services/loader`.
 - **Conformance risk:** promoting a partially reconciled/failed execution; non-idempotent outcome ingestion producing duplicate canonical records.
 - **Contract to enforce:** `promotable = isPresentableAsComplete(state)`; outcome ingestion keyed by idempotency/correlation. (**GATE-10, GATE-11; PBT promotion policy + idempotent ingestion.**)
 
 ### 17. Workbench projection
 
-- **Canonical law:** *"Every Workbench uses the same Spine. Only the projection changes… A Workbench is never a source of truth or a separate domain database."* (`integratewise-locked-canon.md`, §15; *Immutable law* 16). Milestone rule: base Workbench must be useful from Spine state when model routing is unavailable.
+- **Canonical law:** *"Every Workbench uses the same Spine. Only the projection changes… A Workbench is never a source of truth or a separate domain database."* (`spineworkspace-locked-canon.md`, §15; *Immutable law* 16). Milestone rule: base Workbench must be useful from Spine state when model routing is unavailable.
 - **Existing code:** `services/projection`, `packages/projection-engine`, `packages/projection-contracts` (`SharedWorkbenchProjection`), `packages/workbenches`.
 - **Conformance risk:** Account 360 / My Queue becoming a parallel store; UI reading a provider or DB directly.
 - **Contract to enforce:** projection reads Spine-owned state only; refresh is driven by `projectionInvalidationKeys`. (**GATE-01, GATE-11; static UI→provider execution check.**)
@@ -403,7 +403,7 @@ The canonical contracts are **not** new types — each canon name maps onto an e
 | CanonicalEntity / CanonicalField | canonical entity model | `packages/spine-entities`, `packages/spine-schema`; `ProjectedEntity` (projection view) in `packages/contracts/src/projections/index.ts` |
 | SpineContext | `EntityContext`, `Entity360Projection` | `packages/context-contracts/src/entity-context.ts`, `entity360-formation.ts` |
 | WorkbenchComposition | `SharedWorkbenchProjection` | `packages/contracts/src/projections/index.ts` |
-| ContinuityBundle | `ActiveContextBundle` | `@integratewise/context-contracts` (`ACTIVE_CONTEXT_CONTRACT_VERSION = "active-context.v1"`), re-exported by `packages/contracts` |
+| ContinuityBundle | `ActiveContextBundle` | `@spineworkspace/context-contracts` (`ACTIVE_CONTEXT_CONTRACT_VERSION = "active-context.v1"`), re-exported by `packages/contracts` |
 | TwinProposal | Twin proposal record | `services/twin-orchestrator`, `services/twin-local` |
 | CapabilityInvocation | `ResolvedCapability` → resolved route | `packages/capability/src/fabric.ts`, `resolution.test.ts`; `ResolvedCapability` in `packages/contracts/src/projections/index.ts` and `packages/capability/src/contracts.ts` |
 | GovernanceDecision | `GovernanceDecision` | `packages/capability/src/governance.ts` |
@@ -413,7 +413,7 @@ The canonical contracts are **not** new types — each canon name maps onto an e
 | PromotionDecision | `PromotionEnvelope` (`promotable`), promotion outcome | `packages/capability/src/promotion.ts` |
 | Canonical Spine State | canonical store | `services/spine/src/canonical-store.ts` |
 
-> **Anti-proliferation rule.** `AssembledContext` / `ActiveContext` / `Entity360` / `ActiveContextBundle` are the *same* canonical `ContinuityBundle` concept realized as `ActiveContextBundle` (assembled from `Entity360Projection`). Any new "context" object introduced outside `@integratewise/context-contracts` is a conformance finding (**GATE-06 / GATE-03**).
+> **Anti-proliferation rule.** `AssembledContext` / `ActiveContext` / `Entity360` / `ActiveContextBundle` are the *same* canonical `ContinuityBundle` concept realized as `ActiveContextBundle` (assembled from `Entity360Projection`). Any new "context" object introduced outside `@spineworkspace/context-contracts` is a conformance finding (**GATE-06 / GATE-03**).
 
 ### Canonical contract type signatures
 
@@ -435,7 +435,7 @@ interface ConnectionBinding {
   status: "active" | "expired" | "revoked"; // non-active fails closed before execution
 }
 
-// ActiveContextBundle / ContinuityBundle → @integratewise/context-contracts (active-context.v1)
+// ActiveContextBundle / ContinuityBundle → @spineworkspace/context-contracts (active-context.v1)
 interface ActiveContextBundle {
   contractVersion: "active-context.v1";
   principal: PrincipalContext;
@@ -563,7 +563,7 @@ Every failure boundary in the canon is **fail-closed**: uncertainty, indetermina
 
 ## Conformance Gate Design
 
-The 12 mandatory gates (`integratewise-runtime-conformance.md`, *Mandatory conformance gates*) are designed as **additions** to `services/conformance/src/invariants.ts`, reusing its `Invariant` type, `Severity` (`stop-ship` | `material`), `AuthorityStatus` (`verified` | `unverified`), `describeFailure`, and precedence discipline. Existing `INV-01…08` are retained; the new gates get ids `GATE-01…12` and are appended to the `INVARIANTS` record. Several gates **reuse** an existing invariant (noted).
+The 12 mandatory gates (`spineworkspace-runtime-conformance.md`, *Mandatory conformance gates*) are designed as **additions** to `services/conformance/src/invariants.ts`, reusing its `Invariant` type, `Severity` (`stop-ship` | `material`), `AuthorityStatus` (`verified` | `unverified`), `describeFailure`, and precedence discipline. Existing `INV-01…08` are retained; the new gates get ids `GATE-01…12` and are appended to the `INVARIANTS` record. Several gates **reuse** an existing invariant (noted).
 
 > Authority discipline (from `invariants.ts`): a `stop-ship` gate whose canon citation is not yet confirmed against the controlling document must be `authority: "unverified"`, which is **blocking** — a provenance gap must not become an authorization bypass. New gates below cite the steering canon; their `authority` starts `verified` against the two steering documents and is re-confirmed against `docs/canonical/` during Phase 1 (per `authority.test.ts` "every concrete cited path exists").
 
@@ -616,7 +616,7 @@ it("GATE-01 · no canonical write outside the Spine writer", () => {
 
 ### Evidence vocabulary (verbatim ladder)
 
-Only these evidence-qualified states are used (`integratewise-runtime-conformance.md`, *Claim and maturity vocabulary*):
+Only these evidence-qualified states are used (`spineworkspace-runtime-conformance.md`, *Claim and maturity vocabulary*):
 
 1. **Documented** — architecture/contract exists in current documentation.
 2. **Code present** — implementation surface exists at the exact audited SHA.
@@ -650,7 +650,7 @@ Status values: `NOT_STARTED` / `IN_PROGRESS` / `PARTIAL` / `PASS` / `FAIL` / `BL
 
 ### Per-phase Kiro output template
 
-Every conformance phase emits this fixed structure (per `integratewise-runtime-conformance.md`, *Evidence package required for each gate* + *Stop/go criteria*). Kiro produces it for each boundary/gate it works:
+Every conformance phase emits this fixed structure (per `spineworkspace-runtime-conformance.md`, *Evidence package required for each gate* + *Stop/go criteria*). Kiro produces it for each boundary/gate it works:
 
 ```text
 GATE / BOUNDARY: <id + name>
@@ -669,12 +669,12 @@ OWNER / RISK:    <named owner> | <unresolved risk>
 
 ### Repair Discipline
 
-Where running code diverges from canon, the canon is **not** edited. Each divergence is a finding repaired as: **Finding → Confirm → Minimum Repair → Test → Runtime Verify → Update Evidence.** A canon violation is implementation debt or a release blocker, never an implicit architectural change (`integratewise-runtime-conformance.md`, *P2*).
+Where running code diverges from canon, the canon is **not** edited. Each divergence is a finding repaired as: **Finding → Confirm → Minimum Repair → Test → Runtime Verify → Update Evidence.** A canon violation is implementation debt or a release blocker, never an implicit architectural change (`spineworkspace-runtime-conformance.md`, *P2*).
 
 
 ## Testing Strategy
 
-Testing maps the conformance program's five categories (`integratewise-runtime-conformance.md`, mandatory authorization/isolation + phase evidence) onto the **existing vitest setup** and the `services/conformance` service. The conformance service is the home for canon-enforcement tests; boundary services keep their own unit/contract tests.
+Testing maps the conformance program's five categories (`spineworkspace-runtime-conformance.md`, mandatory authorization/isolation + phase evidence) onto the **existing vitest setup** and the `services/conformance` service. The conformance service is the home for canon-enforcement tests; boundary services keep their own unit/contract tests.
 
 **Property Test Library:** `fast-check` (TypeScript/vitest) for the correctness properties below.
 
@@ -691,7 +691,7 @@ Testing maps the conformance program's five categories (`integratewise-runtime-c
 - Path B slice: proposal → Fabric → plan → governance → Hermes dispatch → reconciliation → promotion → projection refresh, correlated by one `correlationId`.
 
 ### Security
-- Mandatory authorization/isolation cases (`integratewise-runtime-conformance.md`, *Mandatory authorization and isolation tests (P0)*): tenant A→B, user A→B private continuity, role A→B action, agent→restricted capability, AI→restricted field, AI→prohibited egress, unapproved proposal→execution, modified/stale plan→Hermes, expired binding, provider result→direct canonical write, cognitive record→type transform. Each must fail closed and emit a traceable audit event.
+- Mandatory authorization/isolation cases (`spineworkspace-runtime-conformance.md`, *Mandatory authorization and isolation tests (P0)*): tenant A→B, user A→B private continuity, role A→B action, agent→restricted capability, AI→restricted field, AI→prohibited egress, unapproved proposal→execution, modified/stale plan→Hermes, expired binding, provider result→direct canonical write, cognitive record→type transform. Each must fail closed and emit a traceable audit event.
 - `INV-07` credential-redaction (existing live check) extended to Bridge/adapter artifacts.
 
 ### Runtime
@@ -781,7 +781,7 @@ fc.assert(fc.property(arbPlan(), arbMutation(), (plan, mutate) => {
 
 ## Dependencies
 
-- **Steering canon (authoritative):** `.kiro/steering/integratewise-locked-canon.md`, `.kiro/steering/integratewise-runtime-conformance.md`.
+- **Steering canon (authoritative):** `.kiro/steering/spineworkspace-locked-canon.md`, `.kiro/steering/spineworkspace-runtime-conformance.md`.
 - **Conformance framework (extend, do not replace):** `services/conformance/src/invariants.ts`, `static.test.ts`, `live.test.ts`, `authority.test.ts`, `README.md`.
 - **Frozen contracts:** `packages/contracts`, `packages/context-contracts`, `packages/connector-contracts`, `packages/projection-contracts`, `packages/capability`.
 - **Runtime substrate (reuse):** `packages/omni-router`, `packages/model-gateway`.

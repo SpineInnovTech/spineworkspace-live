@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/workbenches",
+  "name": "@spineworkspace/workbenches",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/workbench-config": "workspace:*"
+    "@spineworkspace/workbench-config": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

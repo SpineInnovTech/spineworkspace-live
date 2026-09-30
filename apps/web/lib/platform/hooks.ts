@@ -6,13 +6,13 @@
  * SWR-backed React hooks for the SpineWorkspace platform API.
  * All mutations revalidate the connector list so UI stays in sync.
  *
- * Source repo: github.com/nirmalprice-netizen/integratewise-live
+ * Source repo: github.com/nirmalprice-netizen/spineworkspace-live
  */
 
 import { useCallback, useState } from "react";
 import useSWR, { mutate as globalMutate } from "swr";
 import {
-  IntegrateWisePlatformClient,
+  SpineWorkspacePlatformClient,
   type PlatformConnector,
   type ConnectInitResponse,
 } from "./client";
@@ -21,10 +21,10 @@ const CONNECTORS_KEY = "platform/connectors";
 
 // ── Client singleton (browser-safe) ──────────────────────────────────────────
 
-function useClient(): IntegrateWisePlatformClient {
+function useClient(): SpineWorkspacePlatformClient {
   const [client] = useState(
     () =>
-      new IntegrateWisePlatformClient(
+      new SpineWorkspacePlatformClient(
         process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero"
         // Token is injected by the proxy server-side; no need to pass here
       )

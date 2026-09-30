@@ -11,7 +11,7 @@
 Identity, Organizations, Invitations, Teams, SCIM, SAML, Enterprise SSO, MFA, Service Accounts, API Keys.
 28.2 Identity layers
 Person Identity: email/password, OAuth, SAML, magic-link.
-Descope is the canonical identity and connection authorization authority (inbound person/organization identity and outbound connection authorization where supported). IntegrateWise owns tenant/workspace ownership, connector semantics, connection bindings, capability definitions, governance, routing, and continuity; Descope owns external authorization state and credential/token lifecycle.
+Descope is the canonical identity and connection authorization authority (inbound person/organization identity and outbound connection authorization where supported). SpineWorkspace owns tenant/workspace ownership, connector semantics, connection bindings, capability definitions, governance, routing, and continuity; Descope owns external authorization state and credential/token lifecycle.
 Organization Identity: SCIM-issued users, federated mapping.
 Service Identity: Service Accounts (svc*), API Keys (key*), scoped to workspaces and capabilities.
 28.3 Inputs

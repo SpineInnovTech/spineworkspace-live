@@ -2,7 +2,7 @@
 
 Repository
 
-- `NirmalPrinceJ/integratewise-live`
+- `NirmalPrinceJ/spineworkspace-live`
 
 Production Branch
 
@@ -14,7 +14,7 @@ Root Directory
 
 Build Command
 
-- `pnpm install --frozen-lockfile && pnpm --filter @integratewise/web build`
+- `pnpm install --frozen-lockfile && pnpm --filter @spineworkspace/web build`
 
 Output Directory
 

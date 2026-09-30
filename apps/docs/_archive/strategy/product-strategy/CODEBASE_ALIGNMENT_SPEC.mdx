@@ -20,16 +20,16 @@ The codebase has **30 services** in `services/`. The canonical architecture defi
 
 | Current Service     | Canonical Plane                         | Wrangler Name               | Status                                   |
 | ------------------- | --------------------------------------- | --------------------------- | ---------------------------------------- |
-| `pipeline`          | **Pipeline**                            | integratewise-pipeline      | ✅ Maps                                  |
+| `pipeline`          | **Pipeline**                            | spineworkspace-pipeline      | ✅ Maps                                  |
 | `connector`         | **Integration Manager** (API Connector) | connector                   | ✅ Maps                                  |
-| `mcp-connector`     | **Integration Manager** (MCP)           | integratewise-mcp-connector | ✅ Maps                                  |
+| `mcp-connector`     | **Integration Manager** (MCP)           | spineworkspace-mcp-connector | ✅ Maps                                  |
 | `intelligence`      | **Integration Manager** (AI Connector)  | intelligence                | ✅ Maps                                  |
 | `knowledge`         | **Knowledge**                           | knowledge                   | ✅ Maps                                  |
 | `continuity`        | **Continuity Pipeline**                 | continuity                  | ✅ Maps                                  |
-| `hermes`            | **Hermes**                              | integratewise-hermes        | ✅ Maps                                  |
-| `govern`            | **Governance Engine**                   | integratewise-govern        | ✅ Maps                                  |
-| `store`             | **Adaptive Spine**                      | integratewise-store         | ⚠️ Partial (Spine only, not Cache/Blobs) |
-| `think`             | **Twin** (reasoning)                    | integratewise-think         | ⚠️ Partial                               |
+| `hermes`            | **Hermes**                              | spineworkspace-hermes        | ✅ Maps                                  |
+| `govern`            | **Governance Engine**                   | spineworkspace-govern        | ✅ Maps                                  |
+| `store`             | **Adaptive Spine**                      | spineworkspace-store         | ⚠️ Partial (Spine only, not Cache/Blobs) |
+| `think`             | **Twin** (reasoning)                    | spineworkspace-think         | ⚠️ Partial                               |
 | `iw-agent-runtime`  | **Twin** (runtime)                      | iw-agent-runtime            | ⚠️ Partial                               |
 | `twin-orchestrator` | **Twin** (orchestration)                | twin-orchestrator           | ⚠️ Partial                               |
 
@@ -90,36 +90,36 @@ After alignment, the services should map to:
 
 | Service               | Canonical Plane       | Wrangler Name                     |
 | --------------------- | --------------------- | --------------------------------- |
-| `config-manager`      | Configuration Manager | integratewise-config-manager      |
-| `integration-manager` | Integration Manager   | integratewise-integration-manager |
-| `activation-bridge`   | Activation Bridge     | integratewise-activation-bridge   |
-| `pipeline`            | Pipeline              | integratewise-pipeline            |
-| `spine`               | Adaptive Spine        | integratewise-spine               |
-| `spine-cache`         | Spine Cache           | integratewise-spine-cache         |
-| `knowledge`           | Knowledge             | integratewise-knowledge           |
-| `blobs`               | Blobs                 | integratewise-blobs               |
-| `twin`                | Twin                  | integratewise-twin                |
-| `twin-memory`         | Twin Memory           | integratewise-twin-memory         |
-| `session-logs`        | Session Logs          | integratewise-session-logs        |
-| `twin-audit-logs`     | Twin Audit Logs       | integratewise-twin-audit-logs     |
-| `capability-fabric`   | Capability Fabric     | integratewise-capability-fabric   |
-| `governance-engine`   | Governance Engine     | integratewise-governance-engine   |
-| `hermes`              | Hermes                | integratewise-hermes              |
-| `sync-engine`         | Sync Engine           | integratewise-sync-engine         |
-| `continuity-pipeline` | Continuity Pipeline   | integratewise-continuity-pipeline |
+| `config-manager`      | Configuration Manager | spineworkspace-config-manager      |
+| `integration-manager` | Integration Manager   | spineworkspace-integration-manager |
+| `activation-bridge`   | Activation Bridge     | spineworkspace-activation-bridge   |
+| `pipeline`            | Pipeline              | spineworkspace-pipeline            |
+| `spine`               | Adaptive Spine        | spineworkspace-spine               |
+| `spine-cache`         | Spine Cache           | spineworkspace-spine-cache         |
+| `knowledge`           | Knowledge             | spineworkspace-knowledge           |
+| `blobs`               | Blobs                 | spineworkspace-blobs               |
+| `twin`                | Twin                  | spineworkspace-twin                |
+| `twin-memory`         | Twin Memory           | spineworkspace-twin-memory         |
+| `session-logs`        | Session Logs          | spineworkspace-session-logs        |
+| `twin-audit-logs`     | Twin Audit Logs       | spineworkspace-twin-audit-logs     |
+| `capability-fabric`   | Capability Fabric     | spineworkspace-capability-fabric   |
+| `governance-engine`   | Governance Engine     | spineworkspace-governance-engine   |
+| `hermes`              | Hermes                | spineworkspace-hermes              |
+| `sync-engine`         | Sync Engine           | spineworkspace-sync-engine         |
+| `continuity-pipeline` | Continuity Pipeline   | spineworkspace-continuity-pipeline |
 
 ### Cross-Cutting Infrastructure Services (8)
 
 | Service      | Infrastructure Layer                | Wrangler Name            |
 | ------------ | ----------------------------------- | ------------------------ |
 | `gateway`    | Identity + Secrets, Queues + Events | gateway                  |
-| `admin`      | Admin + Operations                  | integratewise-admin      |
-| `billing`    | Billing + Entitlements              | integratewise-billing    |
-| `telemetry`  | Observability                       | integratewise-telemetry  |
-| `tenants`    | Config State                        | integratewise-tenants    |
-| `events`     | Queues + Events                     | integratewise-events     |
-| `secrets`    | Identity + Secrets                  | integratewise-secrets    |
-| `deployment` | Deployment + Runtime                | integratewise-deployment |
+| `admin`      | Admin + Operations                  | spineworkspace-admin      |
+| `billing`    | Billing + Entitlements              | spineworkspace-billing    |
+| `telemetry`  | Observability                       | spineworkspace-telemetry  |
+| `tenants`    | Config State                        | spineworkspace-tenants    |
+| `events`     | Queues + Events                     | spineworkspace-events     |
+| `secrets`    | Identity + Secrets                  | spineworkspace-secrets    |
+| `deployment` | Deployment + Runtime                | spineworkspace-deployment |
 
 ### Frontend Apps (unchanged)
 
@@ -192,7 +192,7 @@ After alignment, verify:
 
 1. Every canonical Plane has a corresponding service
 2. No service exists without a canonical Plane mapping
-3. All wrangler.toml names follow the pattern `integratewise-{plane-name}`
+3. All wrangler.toml names follow the pattern `spineworkspace-{plane-name}`
 4. All services have consistent TypeScript types matching the canonical data models
 5. All services have consistent API contracts matching the canonical execution sequences
 6. Frontend components reference the correct service names

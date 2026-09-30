@@ -1,4 +1,4 @@
-# IntegrateWise Deployment & Environment Guide
+# SpineWorkspace Deployment & Environment Guide
 
 ## CI/CD, Release Management, and Infrastructure
 
@@ -29,9 +29,9 @@
 | Environment     | Purpose                | URL                          | Branch      |
 | --------------- | ---------------------- | ---------------------------- | ----------- |
 | **Development** | Local development      | localhost:3000               | feature/\*  |
-| **Preview**     | PR previews            | \*.preview.integratewise.com | PR branches |
-| **Staging**     | Pre-production testing | staging.integratewise.com    | staging     |
-| **Production**  | Live customers         | app.integratewise.com        | main        |
+| **Preview**     | PR previews            | \*.preview.spineworkspace.com | PR branches |
+| **Staging**     | Pre-production testing | staging.spineworkspace.com    | staging     |
+| **Production**  | Live customers         | app.spineworkspace.com        | main        |
 
 ## 1.2 Environment Architecture
 
@@ -79,8 +79,8 @@
 ```bash
 # Base configuration
 NODE_ENV=production|staging|development
-APP_URL=https://app.integratewise.com
-API_URL=https://api.integratewise.com
+APP_URL=https://app.spineworkspace.com
+API_URL=https://api.spineworkspace.com
 
 # Database
 SUPABASE_URL=https://xxx.supabase.co
@@ -537,7 +537,7 @@ We follow SemVer (MAJOR.MINOR.PATCH):
 
 ```
 
-https://api.integratewise.com/v1/accounts
+https://api.spineworkspace.com/v1/accounts
 ^^
 Version prefix
 
@@ -703,8 +703,8 @@ done
 
 ---
 
-**IntegrateWise Deployment & Environment Guide**
+**SpineWorkspace Deployment & Environment Guide**
 *Version 1.0 — January 2026*
 
-For questions: engineering@integratewise.com
+For questions: engineering@spineworkspace.com
 ```

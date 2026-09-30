@@ -6,7 +6,7 @@
 
 **Architecture:** Upstream callers continue to express only `CapabilityIntent`. Source providers translate existing runtime connection/binding state into `SourceDiscovery` records; the canonical resolver applies `host > managed > iw-native` precedence and terminal host authorization. Governance remains the authority that prepares immutable plans and decisions, Hermes remains the execution authority, and provider-specific HTTP/OAuth code remains in connector/adapter layers.
 
-**Tech Stack:** TypeScript, Vitest, Cloudflare D1 structural interfaces, pnpm workspace, `@integratewise/capability`.
+**Tech Stack:** TypeScript, Vitest, Cloudflare D1 structural interfaces, pnpm workspace, `@spineworkspace/capability`.
 
 **Spec:** `docs/architecture/CAPABILITY_FIRST_CONFORMANCE.md`
 
@@ -50,7 +50,7 @@ expect(result.authority.actorId).toBe(INPUT.actor.actorId);
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- resolver.test.ts
+pnpm --filter @spineworkspace/capability test -- resolver.test.ts
 ```
 
 Expected: FAIL because `buildEnvelope()` currently writes empty identity strings.
@@ -78,8 +78,8 @@ Remove resolver imports that are unused under the repository's `noUnusedLocals` 
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- resolver.test.ts
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/capability test -- resolver.test.ts
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: both PASS.
@@ -128,7 +128,7 @@ The tests must assert that each `SourceDiscovery` contains the semantic capabili
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- source-providers.test.ts
+pnpm --filter @spineworkspace/capability test -- source-providers.test.ts
 ```
 
 Expected: FAIL because the provider classes do not exist.
@@ -186,8 +186,8 @@ Use the same `ConnectionLookup` and registry, accepting only connections classif
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- source-providers.test.ts
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/capability test -- source-providers.test.ts
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: PASS.
@@ -222,7 +222,7 @@ Use D1 fixture rows where `connector_id`/`connection_type` identify runtime adap
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- d1-stores.test.ts
+pnpm --filter @spineworkspace/capability test -- d1-stores.test.ts
 ```
 
 Expected: FAIL because no classification projection exists.
@@ -234,8 +234,8 @@ Keep `D1ConnectionLookup` unchanged as the canonical reader. Add only a helper/f
 - [ ] **Step 4: Verify tests/typecheck**
 
 ```bash
-pnpm --filter @integratewise/capability test -- d1-stores.test.ts
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/capability test -- d1-stores.test.ts
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: PASS.
@@ -274,7 +274,7 @@ Test the same semantic intent through host, managed, and IW-native provider sets
 - [ ] **Step 2: Verify RED**
 
 ```bash
-pnpm --filter @integratewise/capability test -- fabric.test.ts
+pnpm --filter @spineworkspace/capability test -- fabric.test.ts
 ```
 
 Expected: FAIL because `CapabilityFabric` still constructs `FabricCapabilityResolver` from `registry.ts`.
@@ -290,9 +290,9 @@ For managed/IW-native discoveries, retrieve the resolved `connectionId` from `Co
 - [ ] **Step 5: Verify tests/typecheck**
 
 ```bash
-pnpm --filter @integratewise/capability test -- fabric.test.ts
-pnpm --filter @integratewise/capability test
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/capability test -- fabric.test.ts
+pnpm --filter @spineworkspace/capability test
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: PASS.
@@ -316,7 +316,7 @@ git commit -m "refactor(capability): converge fabric on canonical resolver"
 
 **Interfaces:**
 
-- Consumes: canonical source-provider factories from `@integratewise/capability` and existing `CONNECTIONS_DB`.
+- Consumes: canonical source-provider factories from `@spineworkspace/capability` and existing `CONNECTIONS_DB`.
 - Produces: Governance `fabricFor(...)` using exactly one canonical resolver path.
 
 - [ ] **Step 1: Write route-level failing tests**
@@ -332,7 +332,7 @@ For `/v1/capability/prepare`, prove that:
 - [ ] **Step 2: Verify RED**
 
 ```bash
-pnpm --filter @integratewise/govern test -- index.test.ts
+pnpm --filter @spineworkspace/govern test -- index.test.ts
 ```
 
 Expected: FAIL because Governance still instantiates `CapabilityFabric(createCanonicalRegistry(), D1ConnectionLookup, D1PolicySource)` and therefore uses the registry resolver.
@@ -348,10 +348,10 @@ Use an existing trusted internal binding/service if present. If no production pe
 - [ ] **Step 5: Verify Governance + capability package**
 
 ```bash
-pnpm --filter @integratewise/govern test
-pnpm --filter @integratewise/govern typecheck
-pnpm --filter @integratewise/capability test
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/govern test
+pnpm --filter @spineworkspace/govern typecheck
+pnpm --filter @spineworkspace/capability test
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: PASS for implemented composition. Live host proof remains blocked only if no authoritative host-binding lookup exists.
@@ -394,10 +394,10 @@ Prove:
 - [ ] **Step 3: Run full scoped verification**
 
 ```bash
-pnpm --filter @integratewise/capability test
-pnpm --filter @integratewise/capability typecheck
-pnpm --filter @integratewise/govern test
-pnpm --filter @integratewise/govern typecheck
+pnpm --filter @spineworkspace/capability test
+pnpm --filter @spineworkspace/capability typecheck
+pnpm --filter @spineworkspace/govern test
+pnpm --filter @spineworkspace/govern typecheck
 ```
 
 Expected: 0 failures.

@@ -1,10 +1,10 @@
-# IntegrateWise Complete Pipeline: Auth → IW Bridge → Spine Hydration → Workbench → Memory
+# SpineWorkspace Complete Pipeline: Auth → IW Bridge → Spine Hydration → Workbench → Memory
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Executive Overview
 
-This document specifies the **complete end-to-end pipeline** for IntegrateWise, building on the existing infrastructure:
+This document specifies the **complete end-to-end pipeline** for SpineWorkspace, building on the existing infrastructure:
 
 - ✅ **OAuth + Clerk Auth** (already in gateway)
 - ✅ **MCP Server** (spine-mcp-server.ts production-ready)
@@ -345,7 +345,7 @@ Dashboard renders
 **Conversation Capture Flow:**
 
 ```
-User talks to ChatGPT (via integratewise-connector)
+User talks to ChatGPT (via spineworkspace-connector)
   ↓ (ChatGPT uses IW MCP tools: spine.query, spine.get, etc.)
 ChatGPT generates response + calls spine.propose() or external tool
   ↓
@@ -691,7 +691,7 @@ Track after launch:
 
 ## Summary
 
-This pipeline transforms IntegrateWise from a **projection engine** into a **living operational platform**:
+This pipeline transforms SpineWorkspace from a **projection engine** into a **living operational platform**:
 
 - Auth + Onboarding makes entry seamless
 - IW Bridge + MCP connects to ChatGPT and tools

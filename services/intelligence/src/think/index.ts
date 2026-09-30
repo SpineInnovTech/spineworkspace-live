@@ -11,7 +11,7 @@ import {
   type SuccessIntelligenceItem,
   type SuccessIntelligenceResponse,
   SignalAnalyzer,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 type Bindings = {
   // Primary data source (truth database)

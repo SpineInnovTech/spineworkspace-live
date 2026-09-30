@@ -18,7 +18,7 @@
  */
 import { execFileSync } from "node:child_process";
 
-const DB = "integratewise-spine-cache";
+const DB = "spineworkspace-spine-cache";
 const CONTINUITY_URL_DEFAULT = "https://continuity.connect-a1b.workers.dev";
 
 const args = process.argv.slice(2);

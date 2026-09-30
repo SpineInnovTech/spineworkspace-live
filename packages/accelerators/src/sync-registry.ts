@@ -13,7 +13,7 @@ import type {
   SyncBehavior,
   SyncPolicies,
   SkuTier,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 // ============================================================================
 // Accelerator Sync Manifest

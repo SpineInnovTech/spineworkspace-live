@@ -1,4 +1,4 @@
-import type { RoleConfig, RoleId } from "@integratewise/workbench-config";
+import type { RoleConfig, RoleId } from "@spineworkspace/workbench-config";
 import {
   founderConfig,
   customerSuccessConfig,
@@ -12,7 +12,7 @@ import {
   financeConfig,
   legalConfig,
   personalConfig,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 export { type RoleConfig, type RoleId };
 

@@ -9,8 +9,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePlatform } from "@integratewise/bootstrap";
-import { useGateway } from "@integratewise/gateway-sdk";
+import { usePlatform } from "@spineworkspace/bootstrap";
+import { useGateway } from "@spineworkspace/gateway-sdk";
 
 // ============================================================================
 // 1. useDomainNavigation - Cross-app navigation bridge

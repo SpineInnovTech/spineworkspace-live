@@ -20,7 +20,7 @@ program
 program
   .command("triage")
   .description("Triage documents from WIP repository")
-  .option("--source <path>", "Source path for documents", "integratewise-live/docs")
+  .option("--source <path>", "Source path for documents", "spineworkspace-live/docs")
   .option("--file <path>", "Single file to triage")
   .action(async (options) => {
     const spinner = ora("Initializing triage agent...").start();
@@ -30,8 +30,8 @@ program
         similarityThreshold: 0.95,
         enhancementThreshold: 0.85,
         sources: {
-          wip: "integratewise-live",
-          production: "integratewise-docs-wiki",
+          wip: "spineworkspace-live",
+          production: "spineworkspace-docs-wiki",
         },
       });
 
@@ -46,7 +46,7 @@ program
         const result = await triageAgent.triage({
           title: options.file.split("/").pop() || "Untitled",
           content,
-          sourceRepo: "integratewise-live",
+          sourceRepo: "spineworkspace-live",
           sourcePath: options.file,
         });
 
@@ -75,8 +75,8 @@ program
 program
   .command("sync")
   .description("Sync documents from WIP to production")
-  .option("--wip-repo <repo>", "WIP repository", "integratewise-live")
-  .option("--production-repo <repo>", "Production repository", "integratewise-docs-wiki")
+  .option("--wip-repo <repo>", "WIP repository", "spineworkspace-live")
+  .option("--production-repo <repo>", "Production repository", "spineworkspace-docs-wiki")
   .action(async (options) => {
     const spinner = ora("Initializing sync...").start();
 
@@ -170,10 +170,10 @@ program
     console.log(chalk.blue(`Sync interval: ${options.interval} minutes`));
 
     const githubSync = new GitHubSync({
-      wipRepo: "integratewise-live",
+      wipRepo: "spineworkspace-live",
       wipBranch: "main",
       wipPath: "docs",
-      productionRepo: "integratewise-docs",
+      productionRepo: "spineworkspace-docs",
       productionBranch: "main",
       productionPath: "pages",
     });

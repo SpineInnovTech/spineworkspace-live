@@ -4,7 +4,7 @@
 
 ## Overview
 
-This document details how IntegrateWise integrates with MCP-aware AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) through the MCP protocol, OAuth authentication, and Spine data synchronization.
+This document details how SpineWorkspace integrates with MCP-aware AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) through the MCP protocol, OAuth authentication, and Spine data synchronization.
 
 ---
 
@@ -44,7 +44,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 const server = new Server({
-  name: "integratewise",
+  name: "spineworkspace",
   version: "1.0.0",
   description: "Wired business intelligence for AI agents",
 });
@@ -204,13 +204,13 @@ services/continuity-bridge/
 ┌─────────────────────────────────────────────────────────────┐
 │                                                             │
 │ 3. User Opens Authorization URL                            │
-│    (Claude opens browser to IntegrateWise OAuth)          │
+│    (Claude opens browser to SpineWorkspace OAuth)          │
 │                                                             │
 │    GET /auth/init?state=xyz123                             │
 │      └─ Continuity Bridge returns OAuth authorization page │
 │                                                             │
 │    User sees:                                              │
-│      "Claude is requesting access to your IntegrateWise    │
+│      "Claude is requesting access to your SpineWorkspace    │
 │       business data (Salesforce, HubSpot, Stripe, etc.)"   │
 │                                                             │
 │      [AUTHORIZE]  [CANCEL]                                 │
@@ -261,7 +261,7 @@ services/continuity-bridge/
 │        "capabilities": ["read_spine", "write_spine"],      │
 │        "iat": 1702700000,                                  │
 │        "exp": 1702786400,                                  │
-│        "iss": "integratewise.continuity"                   │
+│        "iss": "spineworkspace.continuity"                   │
 │      }                                                     │
 │      ↓                                                      │
 │      Returns: { access_token, expires_in, token_type }   │
@@ -274,7 +274,7 @@ services/continuity-bridge/
 │ 6. MCP Client Stores Token                                 │
 │    (Claude saves token in local config)                    │
 │                                                             │
-│    ~/.config/Claude/integratewise.json                     │
+│    ~/.config/Claude/spineworkspace.json                     │
 │      ├─ mcp_server_url: https://api.spineworkspace.com/mcp  │
 │      ├─ access_token: JWT_TOKEN                            │
 │      ├─ tenant_id: tenant_abc                              │
@@ -647,7 +647,7 @@ async function updateMemoryFromDecision(
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "command": "node",
       "args": ["./dist/mcp-server.js"],
       "env": {
@@ -668,14 +668,14 @@ async function updateMemoryFromDecision(
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "IntegrateWise",
+    "title": "SpineWorkspace",
     "description": "Query live business data from Salesforce, HubSpot, Stripe, etc.",
     "version": "1.0.0"
   },
   "servers": [
     {
       "url": "https://api.spineworkspace.com",
-      "description": "IntegrateWise API"
+      "description": "SpineWorkspace API"
     }
   ],
   "paths": {

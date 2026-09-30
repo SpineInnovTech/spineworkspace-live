@@ -4,13 +4,13 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Razorpay Connector — Customer Data (Payments, Orders, Settlements, Disputes)
 //
 // This is a CUSTOMER-FACING connector that syncs a tenant's Razorpay data
-// into the IntegrateWise Spine. It is distinct from the IntegrateWise billing
+// into the SpineWorkspace Spine. It is distinct from the SpineWorkspace billing
 // service's internal Razorpay integration.
 // ============================================================================
 

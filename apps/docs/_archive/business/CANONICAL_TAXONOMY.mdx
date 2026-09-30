@@ -1,4 +1,4 @@
-# IntegrateWise — Canonical Taxonomy (FINAL)
+# SpineWorkspace — Canonical Taxonomy (FINAL)
 
 > **Version:** 1.0 | **Date:** 2026-06-09 | **Status:** Canonical — locked
 > **Authority:** Nirmal (Founder)
@@ -22,14 +22,14 @@ CZ-series Customer Zero Path      "how does IW run itself?"       (self-operatio
 
 ---
 
-## S-series — System Architecture (how IntegrateWise is built)
+## S-series — System Architecture (how SpineWorkspace is built)
 
 ```
 S0 Infrastructure   Nango · Connector-sync · Loader · Normalizer · Spine ·
                     Main Memory · Spine Cache · Continuity Bridge (Gateway · ADK · Auth)
                     — invisible to users.
 
-S1 Workspace        Owner: IntegrateWise
+S1 Workspace        Owner: SpineWorkspace
                     Purpose: DO WORK
                     /desk · /entity360 · /inbox · /build · /run · /grow · /tasks ·
                     /horizon · /decide · /react · 12 domain views
@@ -37,7 +37,7 @@ S1 Workspace        Owner: IntegrateWise
                     Reports · Approvals · Actions · Triage · Domain Views
                     This is where users spend their day. OWUI never owns this.
 
-S2 Awareness        Owner: IntegrateWise
+S2 Awareness        Owner: SpineWorkspace
                     Purpose: NOTICE
                     Drawer · Signals · Scoring · Predictions · Insights · Evidence ·
                     Lineage · Readiness · Triage · Governance Queue
@@ -45,7 +45,7 @@ S2 Awareness        Owner: IntegrateWise
                     signals, scoring, predictions, entity awareness, and governance
                     all disappear. The intelligence lives here, not in the chat.
 
-S3 Twin             Owner: Open WebUI (runtime) + IntegrateWise (intelligence via Bridge)
+S3 Twin             Owner: Open WebUI (runtime) + SpineWorkspace (intelligence via Bridge)
                     Purpose: THINK
                     Open WebUI · Agent Zero · Grok-4.3 · x.ai voice "eve" ·
                     MCP tools · Reasoning · Planning · Playbooks · Briefings
@@ -53,7 +53,7 @@ S3 Twin             Owner: Open WebUI (runtime) + IntegrateWise (intelligence vi
                     Not the source of truth. Not the governance system.
                     Not the memory system. Just the reasoning surface.
 
-S4 Library          Owner: IntegrateWise
+S4 Library          Owner: SpineWorkspace
                     Purpose: KNOW
                     Coda · Org Memory · Personal Memory · Book of Projects ·
                     Doctrine · Decisions · Research · Knowledge Assets
@@ -62,7 +62,7 @@ S4 Library          Owner: IntegrateWise
 ```
 
 > The product surface table (L1–L4) = S1–S4. All surfaces read from Spine Cache.
-> Open WebUI powers the Twin. IntegrateWise powers the intelligence.
+> Open WebUI powers the Twin. SpineWorkspace powers the intelligence.
 > See: `docs/tech/LAYER_OWNERSHIP_AND_TWIN_RUNTIME.md` for full ownership doctrine.
 
 ---
@@ -94,11 +94,11 @@ V7 Knowledge     library tree/graph/node, memory browser, lineage
 
 ---
 
-## CZ-series — Customer Zero Path (how IntegrateWise runs itself)
+## CZ-series — Customer Zero Path (how SpineWorkspace runs itself)
 
 ```
 CZ1 Build      build the product (this repo, the agents, the pipeline)
-CZ2 Operate    run ops on IW itself (integratewise-ops, the Twin, the vault)
+CZ2 Operate    run ops on IW itself (spineworkspace-ops, the Twin, the vault)
 CZ3 Sell       GTM, positioning, pipeline — IW selling IW
 CZ4 Deliver    onboarding, success, the Continuity Bridge in customers' hands
 CZ5 Learn      capture decisions/learnings into governed memory

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Governance Service — one decision engine.
+ * SpineWorkspace Governance Service — one decision engine.
  *
  * Governance Law: confidence never grants authority. Every proposed action
  * resolves deterministically to exactly one of allowed | approval_required |
@@ -24,9 +24,14 @@ import {
   D1ConnectionLookup,
   D1IdempotencyStore,
   D1PolicySource,
+  D1ResolutionBoundaryLookup,
+  D1SpineCacheLookup,
   HostCapabilitySourceProvider,
   IWNativeCapabilitySourceProvider,
   ManagedCapabilitySourceProvider,
+  RegistrySpineCanonicalLookup,
+  SpineCacheSourceProvider,
+  SpineCanonicalSourceProvider,
   createCanonicalRegistry,
   isHealthy,
   issueApprovalToken,
@@ -41,7 +46,7 @@ import {
   type ExecutionContext,
   type PolicySnapshot,
   type ReconciliationResult,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 import { IntegrationManagementRegistryClient } from "./integration-management-client";
 
 export interface Env {
@@ -55,8 +60,10 @@ export interface Env {
    */
   CONNECTIONS_DB: D1Like;
   ENVIRONMENT?: string;
-  SERVICE_SECRET: string;
-  APPROVAL_SIGNING_SECRET: string;
+  // Secrets Store bindings resolve asynchronously — accept either the raw
+  // string (tests/plain secrets) or the SecretsStoreSecret handle.
+  SERVICE_SECRET: string | { get(): Promise<string> };
+  APPROVAL_SIGNING_SECRET: string | { get(): Promise<string> };
   /** Internal service binding to the durable capability metadata authority. */
   INTEGRATION_MANAGEMENT?: Fetcher;
 }
@@ -100,10 +107,21 @@ function splitList(value: string | null): string[] {
     .filter(Boolean);
 }
 
+/** Unwrap a secret binding: plain string or Secrets Store handle. */
+async function secretString(
+  raw: string | { get(): Promise<string> } | undefined
+): Promise<string | null> {
+  if (!raw) return null;
+  if (typeof raw === "string") return raw;
+  if (typeof raw.get === "function") return raw.get();
+  return null;
+}
+
 /** Only a trusted service binding may read raw authority records. */
-function isTrustedService(headers: Headers, env: Env): boolean {
-  if (!env.SERVICE_SECRET) return false;
-  return headers.get("x-service-secret") === env.SERVICE_SECRET;
+async function isTrustedService(headers: Headers, env: Env): Promise<boolean> {
+  const secret = await secretString(env.SERVICE_SECRET);
+  if (!secret) return false;
+  return headers.get("x-service-secret") === secret;
 }
 
 function hasCapabilityRegistry(env: Env): boolean {
@@ -120,13 +138,18 @@ function hasCapabilityRegistry(env: Env): boolean {
  * The in-memory canonical registry is retained only as an explicit unit-test
  * fixture; production/staging fail closed when the service binding is absent.
  */
-function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFabric | null {
+function fabricFor(
+  db: D1Like,
+  connectionsDb?: D1Like,
+  env?: Env,
+  serviceSecret?: string | null
+): CapabilityFabric | null {
   const connections = new D1ConnectionLookup(connectionsDb ?? db);
 
   const durableRegistry = env?.INTEGRATION_MANAGEMENT
     ? new IntegrationManagementRegistryClient({
         fetcher: env.INTEGRATION_MANAGEMENT,
-        serviceSecret: env.SERVICE_SECRET,
+        serviceSecret: serviceSecret ?? undefined,
       })
     : null;
 
@@ -154,12 +177,33 @@ function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFab
   return new CapabilityFabric(registry, connections, new D1PolicySource(db), {
     providers: [
       new HostCapabilitySourceProvider(registry, hostBindings, hostRoutes),
+      // Canonical reads: the durable registry declares which semantic reads the
+      // tenant's Spine canonical plane serves — no external binding required.
+      new SpineCanonicalSourceProvider(registry, new RegistrySpineCanonicalLookup(registry)),
       new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
       new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
+      // Cache reads: CONNECTIONS_DB is bound to spineworkspace-spine-cache —
+      // the designated cache plane. The d1/021 anchor stamps freshness;
+      // absent/stale anchors never resolve.
+      new SpineCacheSourceProvider(
+        registry,
+        new D1SpineCacheLookup(connectionsDb ?? db),
+        SPINE_CACHE_POLICY
+      ),
     ],
     authorizationChecker: BINDING_AUTHORIZATION,
   });
 }
+
+/**
+ * Cache-plane freshness contract (d1/021 `spine_read_cache`). A materialized
+ * read may serve resolution only while stamped within this budget and marked
+ * complete; per-call `requirements.maxStalenessMs` can tighten it.
+ */
+const SPINE_CACHE_POLICY = {
+  maxStalenessMs: 15 * 60 * 1000,
+  allowPartial: false,
+} as const;
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -254,7 +298,7 @@ app.get("/health", (c) => {
 app.get("/v1/policies", async (c) => {
   // Tenant-scoped policy data: only trusted internal services may resolve a
   // tenant from a forwarded header on this public-reachable worker.
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const tenantId = c.req.header("x-tenant-id");
@@ -284,24 +328,32 @@ function publicPolicy(snapshot: PolicySnapshot) {
 app.get("/v1/capabilities", async (c) => {
   // Actor headers are asserted, not authenticated: only a trusted internal
   // service may resolve an actor from forwarded identity headers.
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const actor = resolveActor(c.req.raw.headers);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
-  const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
+  const fabric = fabricFor(
+    c.env.DB,
+    c.env.CONNECTIONS_DB,
+    c.env,
+    await secretString(c.env.SERVICE_SECRET)
+  );
   if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
 
-  const surface = await fabric.describeAvailableActions(actor);
+  const boundary = await new D1ResolutionBoundaryLookup(
+    c.env.CONNECTIONS_DB ?? c.env.DB
+  ).boundaryFor({ tenantId: actor.tenantId });
+  const surface = await fabric.describeAvailableActions(actor, { boundary });
   return c.json({ success: true, capabilities: surface });
 });
 
 // ── Prepare: intent → capability → connection → plan → decision ─────────────
 
 app.post("/v1/capability/prepare", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const actor = resolveActor(c.req.raw.headers);
@@ -322,9 +374,19 @@ app.post("/v1/capability/prepare", async (c) => {
     entityType: body.entity_type,
   };
 
-  const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
+  const fabric = fabricFor(
+    c.env.DB,
+    c.env.CONNECTIONS_DB,
+    c.env,
+    await secretString(c.env.SERVICE_SECRET)
+  );
   if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
 
+  // One Access boundary facet: connection/projection state bounds route
+  // eligibility before authority is even evaluated.
+  const boundary = await new D1ResolutionBoundaryLookup(
+    c.env.CONNECTIONS_DB ?? c.env.DB
+  ).boundaryFor({ tenantId: actor.tenantId });
   const prepared = await fabric.prepareAction({
     intent: {
       capabilityId: body.capability_id,
@@ -337,6 +399,7 @@ app.post("/v1/capability/prepare", async (c) => {
     expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
     evidenceContext: body.evidence as readonly EvidenceReference[],
     idempotencyKey: body.idempotency_key,
+    boundary,
   });
 
   if (!isHealthy(prepared)) {
@@ -366,7 +429,12 @@ app.post("/v1/capability/prepare", async (c) => {
         binding_kind: binding.kind,
         connection_id: binding.id,
         connection_health:
-          binding.kind === "operational_connection" ? binding.status : binding.health,
+          binding.kind === "spine_native"
+            ? binding.plane
+            : binding.kind === "operational_connection"
+              ? binding.status
+              : binding.health,
+        terminal_state: resolution.terminalState,
         risk_class: resolved.toolCapability.riskClass,
         reversibility: resolved.toolCapability.reversibility,
       },
@@ -379,14 +447,14 @@ app.post("/v1/capability/prepare", async (c) => {
 // ── Approve: issue a single-use approval token ──────────────────────────────
 
 app.post("/v1/approvals", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const approver = resolveActor(c.req.raw.headers);
   if (!approver) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
-  const secret = c.env.APPROVAL_SIGNING_SECRET;
+  const secret = await secretString(c.env.APPROVAL_SIGNING_SECRET);
   if (!secret) {
     return c.json({ error: "approval_signing_unavailable" }, 503);
   }
@@ -447,7 +515,7 @@ app.post("/v1/approvals", async (c) => {
 // A reviewer must be able to see exactly what they are approving.
 
 app.get("/v1/capability/plans/:planId", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const actor = resolveActor(c.req.raw.headers);
@@ -469,7 +537,7 @@ app.get("/v1/capability/plans/:planId", async (c) => {
 // Hermes reads the plan and decision from here. They are not public.
 
 app.get("/v1/authority/plans/:planId", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -483,7 +551,7 @@ app.get("/v1/authority/plans/:planId", async (c) => {
 });
 
 app.get("/v1/authority/decisions/:decisionId", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -498,7 +566,7 @@ app.get("/v1/authority/decisions/:decisionId", async (c) => {
 
 /** Replay guard, exposed so Hermes consumes tokens against one shared store. */
 app.post("/v1/authority/approvals/consume", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
   const body = (await c.req.json().catch(() => ({}))) as {
@@ -515,7 +583,7 @@ app.post("/v1/authority/approvals/consume", async (c) => {
 
 /** Execution idempotency, owned here so one dispatch means one dispatch. */
 app.post("/v1/authority/idempotency/claim", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
   const body = (await c.req.json().catch(() => ({}))) as {
@@ -536,7 +604,7 @@ app.post("/v1/authority/idempotency/claim", async (c) => {
 
 /** Reconciliation results, recorded as evidence before promotion. */
 app.post("/v1/authority/reconciliations", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) return c.json({ error: "forbidden" }, 403);
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
   const parsed = ReconciliationSchema.safeParse(await c.req.json().catch(() => ({})));
@@ -572,7 +640,7 @@ const ROOT_PROHIBITED_ACTIONS = new Set([
 ]);
 
 app.post("/v1/check", async (c) => {
-  if (!isTrustedService(c.req.raw.headers, c.env)) {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
     return c.json({ error: "forbidden" }, 403);
   }
   const body = await c.req.json().catch(() => ({}));

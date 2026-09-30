@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - View Projection API
+ * SpineWorkspace - View Projection API
  *
  * Unified read layer that composes hydrated snapshots from:
  * - Spine (Truth)
@@ -89,7 +89,7 @@ app.use("*", cors());
 app.get("/", (c) => {
   return c.json({
     status: "ok",
-    service: "integratewise-views",
+    service: "spineworkspace-views",
     description: "View Projection API - Unified read layer for L1 views",
   });
 });

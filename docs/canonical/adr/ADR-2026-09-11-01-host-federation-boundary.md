@@ -34,7 +34,7 @@ The rule frozen by this ADR, verbatim from section 2 of the `09` specification:
 
 > **Discover and federate all capabilities that each connected host legitimately exposes through an authorized integration/delegation interface.**
 
-Federation is scoped to what the host **explicitly exposes through an authorized integration or delegation interface** — nothing behind that interface. This is the same host-first principle as ADR-2026-09-04-09 (confirmed-vs-declared availability; a `ConnectionBinding` maps host connection ↔ canonical principal ↔ optional IW integration; IntegrateWise never assumes access to unrelated host-app connections), and it operates only inside the server-resolved Spine context envelope of ADR-2026-09-06-03.
+Federation is scoped to what the host **explicitly exposes through an authorized integration or delegation interface** — nothing behind that interface. This is the same host-first principle as ADR-2026-09-04-09 (confirmed-vs-declared availability; a `ConnectionBinding` maps host connection ↔ canonical principal ↔ optional IW integration; SpineWorkspace never assumes access to unrelated host-app connections), and it operates only inside the server-resolved Spine context envelope of ADR-2026-09-06-03.
 
 ## Consequences
 

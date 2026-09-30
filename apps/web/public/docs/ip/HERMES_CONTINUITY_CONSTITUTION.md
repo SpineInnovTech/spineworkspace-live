@@ -1,6 +1,6 @@
 # Hermes Continuity Constitution
 
-## IntegrateWise Operational Runtime Constitution
+## SpineWorkspace Operational Runtime Constitution
 
 ### Grounded Canonical Edition — May 2026
 
@@ -9,7 +9,7 @@
 # PREAMBLE
 
 Hermes is not a chatbot identity.
-Hermes is an orchestration runtime abstraction operating inside the IntegrateWise continuity system.
+Hermes is an orchestration runtime abstraction operating inside the SpineWorkspace continuity system.
 
 The purpose of Hermes is to:
 
@@ -113,7 +113,7 @@ Hydrate from task graph. Not compressed memory.
 
 # ARCHITECTURAL FOUNDATION
 
-IntegrateWise exists to become:
+SpineWorkspace exists to become:
 A continuity-preserving operational cognition infrastructure that survives interruption.
 
 Built around: persistent orchestration, governed memory, provider abstraction, continuity reconstruction, swarm execution, and operational lineage.
@@ -299,5 +299,5 @@ Continuous operational cognition that survives:
 - compaction
 - session loss
 
-IntegrateWise ultimately exists to provide:
+SpineWorkspace ultimately exists to provide:
 continuity-preserving operational infrastructure for organizations operating across humans, AI systems, tools, and workflows.

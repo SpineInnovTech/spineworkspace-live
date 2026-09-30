@@ -28,24 +28,24 @@ cp -r "$DIST_DIR"/* "$RELEASE_DIR/"
 cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
 {
   "connector_id": "iw-spine-network",
-  "name": "IntegrateWise Spine Network",
+  "name": "SpineWorkspace Spine Network",
   "version": "$VERSION",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "distribution": {
     "chatgpt-plugin": {
       "path": "chatgpt-plugin",
       "files": ["ai-plugin.json", "openapi.json"],
-      "install_url": "https://chat.openai.com/gpts/store/integratewise"
+      "install_url": "https://chat.openai.com/gpts/store/spineworkspace"
     },
     "claude-connector": {
       "path": "claude-connector",
       "files": ["claude-manifest.json"],
-      "install_url": "https://claude.ai/integrations/integratewise"
+      "install_url": "https://claude.ai/integrations/spineworkspace"
     },
     "notion-integration": {
       "path": "notion-integration",
       "files": ["notion-manifest.json"],
-      "install_url": "https://www.notion.so/integrations/integratewise"
+      "install_url": "https://www.notion.so/integrations/spineworkspace"
     },
     "mcp-server": {
       "path": "mcp-server",
@@ -55,14 +55,14 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
     "js-sdk": {
       "path": "js-sdk",
       "files": ["package.json", "src/index.ts"],
-      "npm_package": "@integratewise/spine-sdk",
-      "install": "npm install @integratewise/spine-sdk"
+      "npm_package": "@spineworkspace/spine-sdk",
+      "install": "npm install @spineworkspace/spine-sdk"
     },
     "python-sdk": {
       "path": "python-sdk",
-      "files": ["pyproject.toml", "integratewise_spine/"],
-      "pypi_package": "integratewise-spine-sdk",
-      "install": "pip install integratewise-spine-sdk"
+      "files": ["pyproject.toml", "spineworkspace_spine/"],
+      "pypi_package": "spineworkspace-spine-sdk",
+      "install": "pip install spineworkspace-spine-sdk"
     }
   },
   "authentication": {

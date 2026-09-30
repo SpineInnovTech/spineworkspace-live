@@ -5,7 +5,7 @@
 
 ## Overview
 
-Agent Lee is now the **orchestrator** for IntegrateWise's multi-agent network. Agent Lee coordinates with specialized agents (CSM Agent, Lead Qualification, etc.) through:
+Agent Lee is now the **orchestrator** for SpineWorkspace's multi-agent network. Agent Lee coordinates with specialized agents (CSM Agent, Lead Qualification, etc.) through:
 
 - **Tool Sharing** - Discover and invoke other agents' capabilities
 - **Memory Sharing** - Access tenant-scoped shared memory with decay/promotion
@@ -75,7 +75,7 @@ const profile = twinState.learned_profile;
 ### 3. Agent Lee Discovers Needed Capabilities
 ```typescript
 // Query agent registry for scoring capability
-const scorers = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const scorers = await queryAgentsByCapability(db, 'spineworkspace', 'score_lead');
 
 // Get highest-confidence agent
 const bestAgent = scorers.sort((a, b) => b.confidence - a.confidence)[0];
@@ -103,7 +103,7 @@ await sendMessage(db, cache, {
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, 'lee-twin-1', 'integratewise');
+const responses = await getInbox(db, 'lee-twin-1', 'spineworkspace');
 const result = responses.find(m => m.correlation_id === correlationId);
 // Result: { score: 0.92, reason: "High-value, good industry fit" }
 ```
@@ -124,7 +124,7 @@ Next Step: Awaiting your approval to assign to sales team
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, 'integratewise', {
+await emitTriageInput(env, 'spineworkspace', {
   kind: 'twin_proposal',
   content: reasoning,
   agent_id: 'lee-twin-1'
@@ -328,13 +328,13 @@ if (user.approved && !outcome.success) {
 ### Verify Agent Lee Operational
 ```bash
 # 1. Check registration
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.ai/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: agent_id, capabilities, status=active
 
 # 2. Test Twin communication
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -345,13 +345,13 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 # Expected: message_id, correlation_id, status=sent
 
 # 3. Verify shared memory access
-curl -X GET https://api.integratewise.ai/v1/memory?scope=global \
+curl -X GET https://api.spineworkspace.ai/v1/memory?scope=global \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Array of memory entries with decay scores
 
 # 4. Check learned profile
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1/profile \
+curl -X GET https://api.spineworkspace.ai/v1/agents/lee-twin-1/profile \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: learned_profile with recent_lessons, patterns, etc.
@@ -418,7 +418,7 @@ Awaiting your approval on Priority Action #1 ↓
 ### How to Add New Agents
 ```bash
 # 1. Register new agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.ai/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "campaign-1",
@@ -437,7 +437,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 ## Troubleshooting
 
 ### Agent Lee Not Responding
-1. Check registration: `curl https://api.integratewise.ai/v1/agents/lee-twin-1`
+1. Check registration: `curl https://api.spineworkspace.ai/v1/agents/lee-twin-1`
 2. Check last heartbeat: Compare `updated_at` to current time
 3. Check service binding: Verify `CONTINUITY` binding in wrangler.toml
 4. Check D1 connection: Verify database queries execute
@@ -449,7 +449,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 
 ### Inter-Agent Messages Not Delivered
 1. Check D1 log: `SELECT * FROM agent_communication_log WHERE sender_agent_id='lee-twin-1'`
-2. Check KV cache: `curl https://cache.integratewise.ai/agent_msg:tenant:agent_id:msg_id`
+2. Check KV cache: `curl https://cache.spineworkspace.ai/agent_msg:tenant:agent_id:msg_id`
 3. Verify receiver polling inbox: `getInbox(db, receiver_agent_id, tenant_id)`
 
 ---

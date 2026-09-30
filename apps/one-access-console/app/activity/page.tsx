@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Badge, Panel } from "@integratewise/one-access-ui";
+import { Badge, Panel } from "@spineworkspace/one-access-ui";
 import { ConnectorSubpage } from "../../components/subpage";
 import { ACTIVITY } from "../../lib/fixtures";
 import { Activity, Download, Filter } from "lucide-react";

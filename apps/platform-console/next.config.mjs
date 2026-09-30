@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@integratewise/design-system"],
+  transpilePackages: ["@spineworkspace/design-system"],
 };
 
 export default nextConfig;

@@ -1,6 +1,6 @@
 {
-  "name": "IntegrateWise",
-  "short_name": "IntegrateWise",
+  "name": "SpineWorkspace",
+  "short_name": "SpineWorkspace",
   "description": "AI-powered knowledge workspace for your business",
   "start_url": "/",
   "display": "standalone",

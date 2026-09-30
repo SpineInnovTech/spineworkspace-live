@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED — binding on every AI agent, coding assistant and tool host working in this
 repository (MiMo, Claude, GPT, local agents, CI agents).
-**Authority:** downstream of `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`,
+**Authority:** downstream of `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`,
 `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the ADRs under `docs/canonical/adr/`.
 
 ## 1. Why this exists
@@ -17,7 +17,7 @@ any change.
 Before proposing or implementing anything that touches product behavior, schemas, projections,
 connectors, memory, governance or execution:
 
-1. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — constitutional canon.
+1. `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` — constitutional canon.
 2. `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` — the integrated operating model.
 3. `docs/canonical/18-CANONICAL-GLOSSARY.md` — vocabulary. Use these terms with exactly these
    meanings; never reintroduce retired terms.

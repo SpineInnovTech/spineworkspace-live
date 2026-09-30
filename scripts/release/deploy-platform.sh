@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys the validated IntegrateWise core Worker profile to Cloudflare.
+# Deploys the validated SpineWorkspace core Worker profile to Cloudflare.
 
 set -euo pipefail
 
@@ -28,7 +28,7 @@ Options:
 
 The 3 Canonical Platform Profiles:
   1. dev           - Local sandbox / development (`pnpm dev` / `wrangler dev`)
-  2. customer-zero - IntegrateWise internal dogfooding (test environment)
+  2. customer-zero - SpineWorkspace internal dogfooding (test environment)
   3. external      - Production multi-tenant enterprise surface (prod environment)
 
 Local development is run with `pnpm dev` or `wrangler dev`; it is not a
@@ -135,7 +135,7 @@ else
   TARGET_SERVICES=("$SERVICE")
 fi
 
-WRANGLER_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/integratewise-wrangler.XXXXXX")"
+WRANGLER_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/spineworkspace-wrangler.XXXXXX")"
 trap 'rm -rf "$WRANGLER_LOG_DIR"' EXIT
 
 run_dry_run() {
@@ -155,7 +155,7 @@ run_dry_run() {
 }
 
 echo
-echo "Preflighting IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
+echo "Preflighting SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 warning_count=0
 for service in "${TARGET_SERVICES[@]}"; do
   echo "DRY   ${service}"
@@ -192,7 +192,7 @@ if [[ "$warning_count" -gt 0 ]]; then
   echo "Warning override accepted; publishing despite ${warning_count} Wrangler configuration warning set(s)." >&2
 fi
 
-echo "Deploying IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
+echo "Deploying SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   echo "DEPLOY ${service}"

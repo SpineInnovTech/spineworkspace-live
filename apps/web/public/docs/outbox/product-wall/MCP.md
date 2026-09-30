@@ -32,7 +32,7 @@ TOOLS / PLATFORM CAPABILITY
 
 MCP must not be documented as the normal L1 product data plane.
 
-MCP is an externally authenticated protocol surface connecting AI assistants and tools to governed IntegrateWise capability.
+MCP is an externally authenticated protocol surface connecting AI assistants and tools to governed SpineWorkspace capability.
 
 ---
 
@@ -50,7 +50,7 @@ Current repo must not assume other MCP pools or secondary MCP home names unless 
 
 Reported unresolved MCP client authorization issue:
 
-- tenant: integratewise
+- tenant: spineworkspace
 - client: kiro-iw
 - result: 403
 

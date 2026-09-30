@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/auth-connectors-mfe",
+  "name": "@spineworkspace/auth-connectors-mfe",
   "version": "1.0.0",
   "description": "Reusable microfrontend: Auth + Connectors — separate invokable surface",
   "type": "module",

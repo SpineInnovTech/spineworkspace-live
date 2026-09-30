@@ -7,8 +7,8 @@ import Store from "electron-store";
 
 // Initialize secure storage
 const store = new Store({
-  name: "integratewise-auth",
-  encryptionKey: "integratewise-desktop-v1", // In production, use a proper key
+  name: "spineworkspace-auth",
+  encryptionKey: "spineworkspace-desktop-v1", // In production, use a proper key
 });
 
 let mainWindow: BrowserWindow | null = null;

@@ -1,5 +1,5 @@
 /**
- * @integratewise/contracts — Frozen Integration Contracts
+ * @spineworkspace/contracts — Frozen Integration Contracts
  *
  * This package contains the canonical contracts that both frontend (Codex)
  * and backend (Hermes) build against. Version is frozen; changes require

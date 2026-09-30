@@ -32,7 +32,7 @@ Money lost: missed orders, forgotten credits, late deliveries
 ## THE SOLUTION
 
 ```
-IntegrateWise connects WhatsApp + Tally + Payments + Sheets into one screen.
+SpineWorkspace connects WhatsApp + Tally + Payments + Sheets into one screen.
 
 One view shows:
 - Today's orders (from WhatsApp + Amazon + website)
@@ -186,7 +186,7 @@ Priority fields:
 
 Annual: 20% off (2 months free)
 
-**Comparison:** Zoho One is ₹1,999/user/mo. Tally Prime is ₹18,000/year. IntegrateWise at ₹999/mo connects BOTH plus WhatsApp plus payments.
+**Comparison:** Zoho One is ₹1,999/user/mo. Tally Prime is ₹18,000/year. SpineWorkspace at ₹999/mo connects BOTH plus WhatsApp plus payments.
 
 ---
 

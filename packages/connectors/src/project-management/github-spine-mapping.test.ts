@@ -16,8 +16,8 @@ describe("GitHub → Spine canonical mapping", () => {
   it("maps a repository to canonical 'repository' with provenance, no raw blob", () => {
     const e = mapRepository({
       id: 123,
-      name: "integratewise-live",
-      full_name: "NirmalPrinceJ/integratewise-live",
+      name: "spineworkspace-live",
+      full_name: "NirmalPrinceJ/spineworkspace-live",
       language: "TypeScript",
       stargazers_count: 7,
       open_issues_count: 3,
@@ -28,7 +28,7 @@ describe("GitHub → Spine canonical mapping", () => {
     expect(e.entity_type).toBe("repository");
     expect(e.source).toBe("github");
     expect(e.source_id).toBe("123");
-    expect(e.name).toBe("integratewise-live");
+    expect(e.name).toBe("spineworkspace-live");
     expect(e.data.language).toBe("TypeScript");
     expect(e.data.status).toBe("active");
     // No raw GitHub fields leak through (provenance + canonical fields only).

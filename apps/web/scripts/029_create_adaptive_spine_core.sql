@@ -2,7 +2,7 @@
 -- Foundation for unified entity and relationship graph
 -- Enables all projections, Twin intelligence, and workbench operations
 
--- Entity Types (canonical core types for IntegrateWise)
+-- Entity Types (canonical core types for SpineWorkspace)
 CREATE TABLE IF NOT EXISTS entity_types (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE,

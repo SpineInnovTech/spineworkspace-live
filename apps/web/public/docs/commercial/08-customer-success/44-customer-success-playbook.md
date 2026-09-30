@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-How we run customer success: the operating model, health framework, cadences, and plays. CS at IntegrateWise has one unfair advantage — **we sell to CS teams and we run our own product** (Customer Zero). Our CS practice must be a demonstration of the product's philosophy: prepared, evidence-based, governed.
+How we run customer success: the operating model, health framework, cadences, and plays. CS at SpineWorkspace has one unfair advantage — **we sell to CS teams and we run our own product** (Customer Zero). Our CS practice must be a demonstration of the product's philosophy: prepared, evidence-based, governed.
 
 **Target audience:** Whoever runs CS (founder now, CS hire #1 later).
 
@@ -26,7 +26,7 @@ How we run customer success: the operating model, health framework, cadences, an
 | Core                            | $15K+ ACV                         | Standard cadence below                                          |
 | Self-serve (Starter/Growth PLG) | < $15K, unassisted                | Tech-touch: lifecycle emails, in-product guidance, office hours |
 
-**Customer Zero rule:** our own CS runs on IntegrateWise — account workbenches, Twin-prepared reviews, governed follow-ups. Every internal friction we hit is a product bug filed; every win is a proof point. We must live the 12-minute QBR prep we sell.
+**Customer Zero rule:** our own CS runs on SpineWorkspace — account workbenches, Twin-prepared reviews, governed follow-ups. Every internal friction we hit is a product bug filed; every win is a proof point. We must live the 12-minute QBR prep we sell.
 
 ## 2. The Health Framework
 

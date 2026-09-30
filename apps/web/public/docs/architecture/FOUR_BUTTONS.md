@@ -1,4 +1,4 @@
-# IntegrateWise — The Four Buttons (OODA Grammar)
+# SpineWorkspace — The Four Buttons (OODA Grammar)
 
 **Status**: FROZEN
 **Date**: July 17, 2026

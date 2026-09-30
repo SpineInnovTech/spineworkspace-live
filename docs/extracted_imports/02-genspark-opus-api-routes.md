@@ -1,8 +1,8 @@
-# GenSpark Opus Prompt: IntegrateWise API Routes + Spine Wiring
+# GenSpark Opus Prompt: SpineWorkspace API Routes + Spine Wiring
 
 ## Context
 
-IntegrateWise is an AI-powered workspace platform with a 5-step onboarding flow. Backend services exist but API routes need implementation.
+SpineWorkspace is an AI-powered workspace platform with a 5-step onboarding flow. Backend services exist but API routes need implementation.
 
 ## Brand Identity
 
@@ -39,7 +39,7 @@ IntegrateWise is an AI-powered workspace platform with a 5-step onboarding flow.
 ## Existing Services (Use These)
 
 ```
-apps/integrationwise-os/lib/integratewise/
+apps/integrationwise-os/lib/spineworkspace/
 ├── numerology/numerology-service.ts    # Use for ai-insights
 ├── agents/agents-service.ts            # 15 agents, 3 personas
 ├── health/health-scores-service.ts     # 9 hub health scores
@@ -71,7 +71,7 @@ Connection: `process.env.DATABASE_URL`
 
 ```typescript
 import { NextRequest, NextResponse } from "next/server";
-import { numerologyService } from "@/lib/integratewise/numerology";
+import { numerologyService } from "@/lib/spineworkspace/numerology";
 
 export async function POST(request: NextRequest) {
   try {
@@ -127,7 +127,7 @@ interface ParsedAction {
   confidence: number;
 }
 
-const SYSTEM_PROMPT = `You are an intent parser for IntegrateWise, an Enterprise Integration platform.
+const SYSTEM_PROMPT = `You are an intent parser for SpineWorkspace, an Enterprise Integration platform.
 Extract structured actions from natural language input.
 
 Available tools: calendar, notion, todoist, salesforce, slack
@@ -446,7 +446,7 @@ export async function GET(request: NextRequest) {
 
 ## API Route 4: Spine Writer Service
 
-**File**: `apps/integrationwise-os/lib/integratewise/spine/spine-writer.ts`
+**File**: `apps/integrationwise-os/lib/spineworkspace/spine/spine-writer.ts`
 
 **Purpose**: Log loader runs and persist data to Neon PostgreSQL
 
@@ -598,7 +598,7 @@ export class SpineWriter {
 export const spineWriter = new SpineWriter();
 ```
 
-**File**: `apps/integrationwise-os/lib/integratewise/spine/index.ts`
+**File**: `apps/integrationwise-os/lib/spineworkspace/spine/index.ts`
 
 ```typescript
 export * from "./spine-writer";
@@ -698,7 +698,7 @@ apps/integrationwise-os/
 │           └── route.ts          # GET - Mock dashboard data
 │
 └── lib/
-    └── integratewise/
+    └── spineworkspace/
         ├── spine/
         │   ├── spine-writer.ts   # Database write operations
         │   └── index.ts

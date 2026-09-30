@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/one-access-console",
+  "name": "@spineworkspace/one-access-console",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/one-access-ui": "workspace:*",
+    "@spineworkspace/one-access-ui": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.3.6",
     "react": "^18.3.1",

@@ -1,4 +1,4 @@
-import { CircuitStatus, ResilienceConfig } from "@integratewise/connector-contracts";
+import { CircuitStatus, ResilienceConfig } from "@spineworkspace/connector-contracts";
 
 export class CircuitBreaker {
   private status: CircuitStatus = CircuitStatus.CLOSED;

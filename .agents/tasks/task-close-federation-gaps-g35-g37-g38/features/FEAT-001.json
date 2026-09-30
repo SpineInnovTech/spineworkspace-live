@@ -11,13 +11,13 @@
   "acceptance_criteria": [
     "SemanticCapability has three new optional readonly fields: semanticIntent?, evidenceRequirements?: readonly string[], policyRefs?: readonly string[]. No existing field on SemanticCapability is renamed, removed, or made required.",
     "RiskClass union and RISK_CLASSES ordering are unchanged.",
-    "`pnpm --filter @integratewise/capability typecheck` is clean (0 errors, same as baseline).",
-    "`pnpm --filter @integratewise/capability test` passes; test count increases over the 65-test baseline by the new tests, all green."
+    "`pnpm --filter @spineworkspace/capability typecheck` is clean (0 errors, same as baseline).",
+    "`pnpm --filter @spineworkspace/capability test` passes; test count increases over the 65-test baseline by the new tests, all green."
   ],
   "verification": [
-    "Run `pnpm --filter @integratewise/capability typecheck` and confirm 0 errors.",
-    "Run `pnpm --filter @integratewise/capability test` and confirm all tests pass (>= 65 + new tests)."
+    "Run `pnpm --filter @spineworkspace/capability typecheck` and confirm 0 errors.",
+    "Run `pnpm --filter @spineworkspace/capability test` and confirm all tests pass (>= 65 + new tests)."
   ],
   "blocked_reason": null,
-  "findings": "Added three optional readonly fields to SemanticCapability in packages/capability/src/contracts.ts: semanticIntent?: string, evidenceRequirements?: readonly string[], policyRefs?: readonly string[]. Each carries a doc comment referencing 09 §4 and stating it is optional/additive/backward-compatible. No existing SemanticCapability field renamed/removed/made required; no change to RiskClass, RISK_CLASSES, RISK_ORDER, CapabilityRoute, or planHash. Existing literals (federation-contracts.test.ts, fixtures, catalog) compile unchanged. Added new test file packages/capability/src/semantic-capability.test.ts with 2 tests (round-trip WITHOUT the fields = backward compatible; round-trip WITH all three fields preserving values) following the federation-contracts.test.ts type-construction/round-trip pattern. Verification: `pnpm --filter @integratewise/capability typecheck` = clean (0 errors, same as baseline). `pnpm --filter @integratewise/capability test` = 67 pass across 10 files (baseline was 65 across 9 files; +2 new tests, all green). planHash regression test still green."
+  "findings": "Added three optional readonly fields to SemanticCapability in packages/capability/src/contracts.ts: semanticIntent?: string, evidenceRequirements?: readonly string[], policyRefs?: readonly string[]. Each carries a doc comment referencing 09 §4 and stating it is optional/additive/backward-compatible. No existing SemanticCapability field renamed/removed/made required; no change to RiskClass, RISK_CLASSES, RISK_ORDER, CapabilityRoute, or planHash. Existing literals (federation-contracts.test.ts, fixtures, catalog) compile unchanged. Added new test file packages/capability/src/semantic-capability.test.ts with 2 tests (round-trip WITHOUT the fields = backward compatible; round-trip WITH all three fields preserving values) following the federation-contracts.test.ts type-construction/round-trip pattern. Verification: `pnpm --filter @spineworkspace/capability typecheck` = clean (0 errors, same as baseline). `pnpm --filter @spineworkspace/capability test` = 67 pass across 10 files (baseline was 65 across 9 files; +2 new tests, all green). planHash regression test still green."
 }

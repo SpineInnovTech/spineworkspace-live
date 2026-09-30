@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document defines how IntegrateWise declares, resolves, and executes business-intent capabilities.
+This document defines how SpineWorkspace declares, resolves, and executes business-intent capabilities.
 
 The UI never binds to providers. The UI binds to capability contracts.
 

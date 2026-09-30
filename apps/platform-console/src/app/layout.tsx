@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise Platform Console",
-  description: "Internal control plane for operating IntegrateWise services and infrastructure.",
+  title: "SpineWorkspace Platform Console",
+  description: "Internal control plane for operating SpineWorkspace services and infrastructure.",
 };
 
 // Operator surface, compact density (SPINE_DESIGN_LANGUAGE_V1 §5).
-// Tokens are provided entirely by @integratewise/design-system/styles.css;
+// Tokens are provided entirely by @spineworkspace/design-system/styles.css;
 // this layout ships no token overrides of its own. `dark` selects the
 // foundation's dark mode for the console projection.
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

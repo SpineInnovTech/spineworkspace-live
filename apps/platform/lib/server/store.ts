@@ -9,7 +9,7 @@ import "server-only";
  *
  * Persistence strategy:
  * - When GATEWAY_ENDPOINT is configured, records are proxied to the
- *   IntegrateWise gateway (packages/api worker — `integrations` table).
+ *   SpineWorkspace gateway (packages/api worker — `integrations` table).
  * - Otherwise falls back to an in-memory store that survives HMR via
  *   globalThis, which is sufficient for preview environments.
  */

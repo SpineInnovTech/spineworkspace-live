@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Service - Test Suite
+ * SpineWorkspace Normalizer Service - Test Suite
  *
  * Comprehensive tests for validation, normalization, deduplication,
  * version management, and DLQ handling.

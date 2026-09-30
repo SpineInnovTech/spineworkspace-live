@@ -1,12 +1,12 @@
 # Shared Environment Variables
 
-All shared environment variables for the Integratewise platform are configured in Vercel and automatically deployed across Production, Preview, and Development environments.
+All shared environment variables for the Spineworkspace platform are configured in Vercel and automatically deployed across Production, Preview, and Development environments.
 
 ## Configuration Management
 
 Environment variables are managed through:
 
-- **Vercel Project**: `integratewise-live-desktop` (prj_9qtr2VovM5PieoUaSGJX2CwzQMal)
+- **Vercel Project**: `spineworkspace-live-desktop` (prj_9qtr2VovM5PieoUaSGJX2CwzQMal)
 - **Team**: `spine-workspace-2a626284`
 - **Scope**: `team_KvVZddhjBYdibkqW29AY1JGp`
 
@@ -19,8 +19,8 @@ These variables are visible to the client and configure platform behavior:
 | Variable                       | Value                                 | Purpose                              |
 | ------------------------------ | ------------------------------------- | ------------------------------------ |
 | `NEXT_PUBLIC_APP_VERSION`      | `1.0.0`                               | Application semantic version         |
-| `NEXT_PUBLIC_API_BASE_URL`     | `https://api.integratewise.ai`        | Base URL for API requests            |
-| `NEXT_PUBLIC_GATEWAY_ENDPOINT` | `https://api.integratewise.ai/api/v1` | Gateway service endpoint             |
+| `NEXT_PUBLIC_API_BASE_URL`     | `https://api.spineworkspace.ai`        | Base URL for API requests            |
+| `NEXT_PUBLIC_GATEWAY_ENDPOINT` | `https://api.spineworkspace.ai/api/v1` | Gateway service endpoint             |
 | `NEXT_PUBLIC_GATEWAY_TIMEOUT`  | `30000`                               | HTTP request timeout in milliseconds |
 | `NEXT_PUBLIC_GATEWAY_RETRIES`  | `3`                                   | Number of retry attempts on failure  |
 
@@ -28,7 +28,7 @@ These variables are visible to the client and configure platform behavior:
 
 | Variable                       | Value                                       | Purpose                                                     |
 | ------------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
-| `NEXT_PUBLIC_SPINE_ENDPOINT`   | `https://api.integratewise.ai/api/v1/spine` | Spine network service endpoint                              |
+| `NEXT_PUBLIC_SPINE_ENDPOINT`   | `https://api.spineworkspace.ai/api/v1/spine` | Spine network service endpoint                              |
 | `NEXT_PUBLIC_SPINE_PROVIDER`   | `gateway-proxy`                             | Spine provider implementation (gateway-proxy, direct, etc.) |
 | `NEXT_PUBLIC_SPINE_NETWORK_ID` | `spn_0xA1B`                                 | Unique identifier for the Spine network                     |
 
@@ -73,7 +73,7 @@ The application uses the centralized `lib/env.ts` module:
 import { getConfig } from "@/lib/env";
 
 const config = getConfig();
-console.log(config.api.baseUrl); // https://api.integratewise.ai
+console.log(config.api.baseUrl); // https://api.spineworkspace.ai
 console.log(config.features.workbench); // true
 ```
 

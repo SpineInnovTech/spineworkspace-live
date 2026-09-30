@@ -25,7 +25,7 @@ approval_id, capability_run_id, execution_id, idempotency_key, verification_id,
 reconciliation_id, continuity_run_id`.
 - Writes remain incomplete until the external outcome is observed, re-ingested, reconciled and
   reflected in a refreshed projection with evidence.
-- Host-native execution outcomes enter the same closure path as IntegrateWise-native outcomes —
+- Host-native execution outcomes enter the same closure path as SpineWorkspace-native outcomes —
   one reconciliation substrate across routes.
 
 ## Alternatives considered

@@ -146,8 +146,8 @@ jobs:
       - name: Verify Deployments
         run: |
           echo "Checking service health..."
-          curl -sf https://integratewise-mcp-connector.connect-a1b.workers.dev/health || exit 1
-          curl -sf https://integratewise-gateway.connect-a1b.workers.dev/health || exit 1
+          curl -sf https://spineworkspace-mcp-connector.connect-a1b.workers.dev/health || exit 1
+          curl -sf https://spineworkspace-gateway.connect-a1b.workers.dev/health || exit 1
           echo "✅ All services responding"
 
       - name: Create Deployment Record

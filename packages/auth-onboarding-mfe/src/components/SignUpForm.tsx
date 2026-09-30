@@ -55,7 +55,7 @@ export function SignUpForm({ onSuccess, onSwitchToLogin }: SignUpFormProps) {
           Create your account
         </h1>
         <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.base }}>
-          Join IntegrateWise to connect your tools and workflows
+          Join SpineWorkspace to connect your tools and workflows
         </p>
       </div>
 

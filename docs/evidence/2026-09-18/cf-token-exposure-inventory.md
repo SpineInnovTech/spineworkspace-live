@@ -34,7 +34,7 @@
 | `~/.agents`, `~/.claude`                                                  | 0 matches                                                                                                                  | Clean                                                                                                                     |
 | `~/.codeium/database/.../embedding_database.sqlite`                       | ≥1 `cf` token literal inside Windsurf IDE embedding index                                                                  | **Owner action** — purge/re-index IDE database                                                                            |
 | `~/.local/share/devin/cli/summaries/history_5981*.md`, `history_e7d3*.md` | `cf` token literals in CLI session summaries                                                                               | **Owner action** — delete or redact summary files                                                                         |
-| GitHub Actions secrets (`integratewise/integratewise-live`)               | `CLOUDFLARE_API_TOKEN` set 2026-07-14                                                                                      | **Update after rotation** — consumed by `ci-cd.yml`, `cleanup-workers.yml`, `deploy-cloudflare.yml`, `deploy-workers.yml` |
+| GitHub Actions secrets (`spineworkspace/spineworkspace-live`)               | `CLOUDFLARE_API_TOKEN` set 2026-07-14                                                                                      | **Update after rotation** — consumed by `ci-cd.yml`, `cleanup-workers.yml`, `deploy-cloudflare.yml`, `deploy-workers.yml` |
 | Cloudflare Worker secrets                                                 | **Unverified** — API check (`GET /accounts/{id}/workers/scripts/{name}/secrets`) interrupted; credential scope unconfirmed | Owner: `wrangler secret list` per Worker, or dashboard → Workers → Settings → Variables                                   |
 | AWS Secrets Manager / SSM                                                 | `aws` CLI not installed locally; target-state migration not yet landed                                                     | Owner action post-rotation                                                                                                |
 | MCP/agent runtime configs (`~/.config/devin`)                             | 0 matches                                                                                                                  | Clean                                                                                                                     |
@@ -104,7 +104,7 @@ Four fields per credential — no secret values, no distinguishing prefixes beyo
 
 ## Secrets-store topology (2026-09-18 addendum)
 
-Infisical (app.infisical.com, IntegrateWise org `8c667de9-…`) is now the
+Infisical (app.infisical.com, SpineWorkspace org `8c667de9-…`) is now the
 canonical store. Two projects, by design:
 
 | Project        | workspaceId                       | Purpose                                                                                                                                                                                    |

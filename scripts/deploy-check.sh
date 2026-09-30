@@ -1,5 +1,5 @@
 #!/bin/bash
-# IntegrateWise Deployment Readiness Check
+# SpineWorkspace Deployment Readiness Check
 # For Doppler-based infrastructure
 
 set -e
@@ -9,7 +9,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-echo "🔍 IntegrateWise Deployment Check (Doppler Infrastructure)"
+echo "🔍 SpineWorkspace Deployment Check (Doppler Infrastructure)"
 echo "=========================================================="
 echo ""
 
@@ -79,7 +79,7 @@ echo ""
 
 # Check 3: Build succeeds with Doppler
 echo "🔨 Checking Build..."
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 
 if command -v doppler &> /dev/null && doppler me &> /dev/null; then
   if doppler run -- npm run build > /tmp/build.log 2>&1; then
@@ -110,7 +110,7 @@ echo ""
 
 # Check 4: SQL migrations exist
 echo "📦 Checking Database Migrations..."
-MIGRATION_COUNT=$(ls -1 integratewise-complete/sql-migrations/*.sql 2>/dev/null | wc -l)
+MIGRATION_COUNT=$(ls -1 spineworkspace-complete/sql-migrations/*.sql 2>/dev/null | wc -l)
 if [ "$MIGRATION_COUNT" -gt 40 ]; then
   check_pass "Migrations found ($MIGRATION_COUNT files)"
 else
@@ -118,7 +118,7 @@ else
 fi
 
 # Check RLS migration exists
-if [ -f "integratewise-complete/sql-migrations/050_rls_policies.sql" ]; then
+if [ -f "spineworkspace-complete/sql-migrations/050_rls_policies.sql" ]; then
   check_pass "RLS policies migration exists"
 else
   check_fail "RLS policies migration missing"
@@ -128,13 +128,13 @@ echo ""
 
 # Check 5: Test files exist
 echo "🧪 Checking Tests..."
-if [ -f "integratewise-complete/apps/web/src/test/smoke.test.tsx" ]; then
+if [ -f "spineworkspace-complete/apps/web/src/test/smoke.test.tsx" ]; then
   check_pass "Smoke tests exist"
 else
   check_warn "No smoke tests found"
 fi
 
-if [ -f "integratewise-complete/apps/web/vitest.config.ts" ]; then
+if [ -f "spineworkspace-complete/apps/web/vitest.config.ts" ]; then
   check_pass "Vitest config exists"
 else
   check_warn "Vitest config missing"
@@ -144,13 +144,13 @@ echo ""
 
 # Check 6: Dependencies installed
 echo "📁 Checking Dependencies..."
-if [ -d "integratewise-complete/apps/web/node_modules" ]; then
+if [ -d "spineworkspace-complete/apps/web/node_modules" ]; then
   check_pass "Node modules installed"
 else
-  check_fail "Node modules missing (run: cd integratewise-complete/apps/web && npm install)"
+  check_fail "Node modules missing (run: cd spineworkspace-complete/apps/web && npm install)"
 fi
 
-if [ -d "integratewise-complete/apps/web/node_modules/@supabase" ]; then
+if [ -d "spineworkspace-complete/apps/web/node_modules/@supabase" ]; then
   check_pass "Supabase client installed"
 else
   check_fail "Supabase client missing"
@@ -161,11 +161,11 @@ echo ""
 # Check 7: Critical files exist
 echo "📄 Checking Critical Files..."
 CRITICAL_FILES=(
-  "integratewise-complete/apps/web/src/lib/api/supabase.ts"
-  "integratewise-complete/apps/web/src/lib/api/auth.ts"
-  "integratewise-complete/apps/web/src/hooks/useAuth.tsx"
-  "integratewise-complete/apps/web/src/components/ErrorBoundary.tsx"
-  "integratewise-complete/apps/web/src/components/app/ProtectedRoute.tsx"
+  "spineworkspace-complete/apps/web/src/lib/api/supabase.ts"
+  "spineworkspace-complete/apps/web/src/lib/api/auth.ts"
+  "spineworkspace-complete/apps/web/src/hooks/useAuth.tsx"
+  "spineworkspace-complete/apps/web/src/components/ErrorBoundary.tsx"
+  "spineworkspace-complete/apps/web/src/components/app/ProtectedRoute.tsx"
 )
 
 for file in "${CRITICAL_FILES[@]}"; do
@@ -180,21 +180,21 @@ echo ""
 
 # Check 8: No obvious security issues
 echo "🔒 Basic Security Check..."
-if grep -r "console.log" integratewise-complete/apps/web/src/lib/api/ --include="*.ts" 2>/dev/null | grep -v "console.warn\|console.error" | grep -qi "password\|token\|secret"; then
+if grep -r "console.log" spineworkspace-complete/apps/web/src/lib/api/ --include="*.ts" 2>/dev/null | grep -v "console.warn\|console.error" | grep -qi "password\|token\|secret"; then
   check_warn "Potential sensitive data in console.log"
 else
   check_pass "No obvious sensitive data logging"
 fi
 
 # Check for hardcoded keys (basic check)
-if grep -r "sk_live_\|pk_live_" integratewise-complete/apps/web/src/ --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "VITE_\|import\.meta\.env"; then
+if grep -r "sk_live_\|pk_live_" spineworkspace-complete/apps/web/src/ --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "VITE_\|import\.meta\.env"; then
   check_fail "Potential hardcoded keys found"
 else
   check_pass "No hardcoded API keys detected"
 fi
 
 # Check for .env files (should NOT exist - we use Doppler)
-if [ -f "integratewise-complete/apps/web/.env" ] || [ -f "integratewise-complete/apps/web/.env.local" ]; then
+if [ -f "spineworkspace-complete/apps/web/.env" ] || [ -f "spineworkspace-complete/apps/web/.env.local" ]; then
   check_warn ".env file exists (should use Doppler instead)"
 else
   check_pass "No local .env files (using Doppler)"
@@ -217,7 +217,7 @@ if [ $FAILED -eq 0 ]; then
   echo "  doppler run -- npm run build   # Build for production"
   echo ""
   echo "Deploy to Cloudflare Pages:"
-  echo "  cd integratewise-complete/apps/web"
+  echo "  cd spineworkspace-complete/apps/web"
   echo "  doppler run -- wrangler pages deploy dist"
   echo ""
   exit 0

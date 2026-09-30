@@ -8,7 +8,7 @@ name:
 description:
 ---
 
-# IntegrateWise - A Knowledge Workspace over the Spine, powered by AI
+# SpineWorkspace - A Knowledge Workspace over the Spine, powered by AI
 
 ## Agent Context Document
 
@@ -20,7 +20,7 @@ description:
 
 ## 1. Executive Summary
 
-IntegrateWise is a **Knowledge Workspace built on the Spine, powered by governed AI** — a workspace that fundamentally changes how organizations work with their tools, data, and AI.
+SpineWorkspace is a **Knowledge Workspace built on the Spine, powered by governed AI** — a workspace that fundamentally changes how organizations work with their tools, data, and AI.
 
 **Core Philosophy**: _"AI That Thinks in Context, Waits for Approvals"_
 
@@ -42,7 +42,7 @@ The **REVIEW & APPROVE** (Govern) stage is a **hard gate**. Nothing executes wit
 - Audit trail
 - Evidence backing
 
-This is what makes IntegrateWise fundamentally different from every AI-native product on the market.
+This is what makes SpineWorkspace fundamentally different from every AI-native product on the market.
 
 ---
 
@@ -188,7 +188,7 @@ The system operates with a single Cognitive Twin per tenant/workspace, not multi
 
 ## 9. Dual-Loop Architecture
 
-IntegrateWise operates two reinforcing feedback loops that converge to create a self-improving system.
+SpineWorkspace operates two reinforcing feedback loops that converge to create a self-improving system.
 
 ### 9.1 Loop A: Context-to-Truth (Human-Governed)
 
@@ -287,9 +287,9 @@ Security is enforced at every layer, from network edge to database row. Zero-tru
 
 ## 13. Growth-Aligned Data Model
 
-IntegrateWise does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals.
+SpineWorkspace does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals.
 
-| Dimension      | Traditional Systems                                   | IntegrateWise                                                                          |
+| Dimension      | Traditional Systems                                   | SpineWorkspace                                                                          |
 | -------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | **Data Model** | Static records: "We have 100 accounts with $850k ARR" | Active, goal-linked: "100 accounts at 85% of $1M goal, $150k gap, Acme at MEDIUM RISK" |
 | **View**       | Reactive — "What happened?"                           | Proactive, risk-aware — "What should I do to hit my goals?"                            |
@@ -301,9 +301,9 @@ IntegrateWise does not just track data — it tracks growth. Every record, metri
 
 ## 14. Unique Architectural Combination
 
-IntegrateWise combines eight architectural elements that no single competitor has brought together:
+SpineWorkspace combines eight architectural elements that no single competitor has brought together:
 
-| Element                         | Exists Elsewhere?     | IntegrateWise                               |
+| Element                         | Exists Elsewhere?     | SpineWorkspace                               |
 | ------------------------------- | --------------------- | ------------------------------------------- |
 | L0–L3 Cognitive Architecture    | No                    | ✓ Full 4-layer cognitive system             |
 | MCP-Native (AI Tool Discovery)  | Anthropic only        | ✓ Integrated for AI session capture         |
@@ -314,7 +314,7 @@ IntegrateWise combines eight architectural elements that no single competitor ha
 | Growth-Aligned Schema           | BI tools (static)     | ✓ Active, goal-linked at database level     |
 | Continuous Learning Loop        | No                    | ✓ Dual-loop with convergence at Spine       |
 
-**No competitor has more than 2–3 of these elements. IntegrateWise has all eight, working together.**
+**No competitor has more than 2–3 of these elements. SpineWorkspace has all eight, working together.**
 
 ---
 
@@ -386,4 +386,4 @@ services/
 
 ---
 
-_This document is the authoritative source of truth for the IntegrateWise system architecture. All implementation decisions should align with the principles and specifications outlined here._
+_This document is the authoritative source of truth for the SpineWorkspace system architecture. All implementation decisions should align with the principles and specifications outlined here._

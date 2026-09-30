@@ -1,6 +1,6 @@
-# IntegrateWise Consolidated Product–Platform Contract v1.2
+# SpineWorkspace Consolidated Product–Platform Contract v1.2
 
-**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
+**Status:** SUPERSEDED — absorbed into SPINEWORKSPACE_ARCHITECTURE.md v2.1. Historical reference only.
 
 **Date:** 2026-07-28
 
@@ -36,8 +36,8 @@ Code presence is not live proof. Documentation is not migration evidence.
 ## 2. Product and naming lock
 
 ```text
-IntegrateWise                       = company and product brand
-IntegrateWise Workbench             = the user’s single operational surface
+SpineWorkspace                       = company and product brand
+SpineWorkspace Workbench             = the user’s single operational surface
 Workspace                           = the tenant/user operating environment that hosts a Workbench
 IW-Spine-Network                    = the public distribution identity
 IW-Spine-Network Plugin             = plugin-directory package with MCP app UI and skills
@@ -50,13 +50,13 @@ IW Continuity Bridge                = retired public name; internal compatibilit
 
 Canonical Spine is the governed truth substrate. Ops Spine is the operational
 projection of that truth for day-to-day work, docs, canvases, queues, approvals
-and organizational memory. IntegrateWise Spine is the full contract that joins
+and organizational memory. SpineWorkspace Spine is the full contract that joins
 canonical truth, operational projections, projection engine, governance and
 continuity.
 
 The positioning sentence is:
 
-> **IntegrateWise Workbench runs on IW-Spine-Network.**
+> **SpineWorkspace Workbench runs on IW-Spine-Network.**
 
 The distribution name is **IW-Spine-Network** and its technical identifier is
 `iw-spine-network`. Plugin marketplaces publish the **IW-Spine-Network
@@ -73,7 +73,7 @@ grammar.
 | Environment             | Purpose                                                                       | Isolation                                                                                                                                        |
 | ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Development**         | Product engineering, local/preview apps, CI and disposable integration tests. | Synthetic data, development Clerk/OAuth apps, development Gateway, Neon, D1/KV/R2/queues and secrets only.                                       |
-| **Customer Zero**       | IntegrateWise operating IntegrateWise as its first real customer.             | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and database/runtime bindings. Never a general test tenant. |
+| **Customer Zero**       | SpineWorkspace operating SpineWorkspace as its first real customer.             | Production-grade but isolated tenant, credentials, MCP Pool, queues, evidence, audit and database/runtime bindings. Never a general test tenant. |
 | **Customer Production** | External customers operating their own Workbenches.                           | Tenant-scoped identity, connections, Spine entities, evidence, projections and actions; no access to Development or Customer Zero.               |
 
 Promotion is one-way:
@@ -132,7 +132,7 @@ The repository split is intentional and must stay clear:
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Platform repo**    | Gateway, Configuration Manager, Integration Manager, Activation Hub, Projection Engine, Capability Fabric, Governance, Hermes, Sync, discovery, runtime contracts, connector catalog, credential wall, marketplace publication server, canonical schema, migrations, audit, observability and internal MCP Pool. | Presentation-only UI state, arbitrary browser-side data authority, raw provider credentials in the frontend, or a competing canonical store. |
 | **Product repo**     | Workbench shell, navigation, entity-shaped table/page/canvas rendering from projection contracts, projection consumers, typed Gateway client, onboarding flows, local interaction state, draft operational-memory / agent-memory staging and the user-facing Twin experience.                                    | Canonical truth, secrets, provider transport, connector ownership, or authority to choose tenant/environment/model policy.                   |
-| **Customer Zero**    | A real operating tenant and production-shaped validation environment for IntegrateWise itself.                                                                                                                                                                                                                   | A separate product, a shared test tenant, or a place to hide platform responsibilities.                                                      |
+| **Customer Zero**    | A real operating tenant and production-shaped validation environment for SpineWorkspace itself.                                                                                                                                                                                                                   | A separate product, a shared test tenant, or a place to hide platform responsibilities.                                                      |
 
 The practical rule is simple: the Platform repo owns the contracts and the
 authority path; the Product repo renders and requests those contracts; Customer
@@ -283,7 +283,7 @@ never write Neon directly.
 ## 7. Connector-to-Spine Network contract
 
 The connector catalog is provider-neutral and globally discoverable. Customers
-choose tools from the connector tray; IntegrateWise does not force Neon,
+choose tools from the connector tray; SpineWorkspace does not force Neon,
 Supabase, a storage provider, model provider or mail agent.
 
 ```text
@@ -570,7 +570,7 @@ explicit host delegation or a direct IW connector binding.
 For Vercel, the package requires the listing, native MCP-enabled integration,
 Cloudflare-hosted integration server, sign-in/tenant selection and consent,
 installation/configuration routes, verified lifecycle webhooks, and the inbound
-Vercel connector. Other connectors remain in the IntegrateWise tray; they are
+Vercel connector. Other connectors remain in the SpineWorkspace tray; they are
 not individually republished inside Vercel.
 
 The exact public MCP transport URL must be verified from the deployed protected

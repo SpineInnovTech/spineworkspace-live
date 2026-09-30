@@ -14,7 +14,7 @@
 
 - **Batch 1**: Foundation & Docs
   - docs/continuity-bridge-standards
-  - integratewise-platform-overview
+  - spineworkspace-platform-overview
   - codex/clean-up-repository
 
 - **Batch 2**: Security & Quality

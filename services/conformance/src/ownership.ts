@@ -12,7 +12,7 @@
  * runtime behaviour. Runtime behaviour is classified per-requirement in the
  * Verification Matrix and never rises above UNVERIFIED from code presence alone.
  *
- * Canon: ".kiro/steering/integratewise-locked-canon.md", § Locked ownership boundary.
+ * Canon: ".kiro/steering/spineworkspace-locked-canon.md", § Locked ownership boundary.
  */
 
 /**
@@ -112,7 +112,7 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
       "must be located and bound before RCC-TOOLS-01 can rise above UNVERIFIED.",
   },
   {
-    component: "IntegrateWise Runtime / OmniRoute",
+    component: "SpineWorkspace Runtime / OmniRoute",
     owns: "Model/agent/MCP/tool/capability routing substrate",
     mustNotOwn: "Truth authority",
     paths: ["packages/omni-router", "packages/model-gateway"],
@@ -233,7 +233,7 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
       "and packages/hermes-spine-memory/src/client.ts is the durable writer (CouchDbClient). Two open " +
       "findings: the durable writer targets CouchDB, which must be shown to be a governed Spine region " +
       "and not an independent authority (GATE-03); and continuity-assembler.ts declares its own " +
-      "ContinuityBundle interface rather than the frozen @integratewise/context-contracts contract " +
+      "ContinuityBundle interface rather than the frozen @spineworkspace/context-contracts contract " +
       "(RCC-CTX-01 AC3, no context proliferation).",
   },
   {

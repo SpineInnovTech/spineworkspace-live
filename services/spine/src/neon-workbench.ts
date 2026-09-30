@@ -4,12 +4,14 @@
  */
 
 import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import type { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 
 export interface NeonWorkbenchBindings {
   DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString: string };
 }
 
 interface DiscoveryPrincipal {
@@ -155,9 +157,15 @@ function requireActor(request: Request): string {
   return actorId;
 }
 
-function database(env: NeonWorkbenchBindings) {
+function database(env: NeonWorkbenchBindings): postgres.Sql {
+  // Hyperdrive connectionString speaks postgres wire protocol — use the
+  // postgres.js driver (tagged-template compatible with the neon client).
+  // env.DATABASE_URL (direct Neon serverless transport) remains the fallback.
+  if (env.HYPERDRIVE?.connectionString) {
+    return postgres(env.HYPERDRIVE.connectionString, { prepare: false });
+  }
   if (!env.DATABASE_URL) throw new Error("spine_database_unavailable");
-  return neon(env.DATABASE_URL);
+  return neon(env.DATABASE_URL) as unknown as postgres.Sql;
 }
 
 type NeonSql = ReturnType<typeof database>;
@@ -536,7 +544,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const input = parsed.data;
       const sql = database(c.env as NeonWorkbenchBindings);
       const [activity] = await sql`
-        INSERT INTO spine.activities (\n          tenant_id, activity_type, title, description, priority, due_at,\n          assigned_to, related_canonical_id, source_provider, metadata\n        ) VALUES (\n          ${tenantId}, 'task', ${input.title}, ${input.description || null}, ${input.priority},\n          ${input.dueAt || null}::timestamptz, ${actorId}, ${input.relatedCanonicalId || null},\n          'integratewise', ${JSON.stringify(input.metadata || {})}::jsonb\n        )\n        RETURNING id, activity_type, title, description, status, priority, due_at, completed_at,\n                  assigned_to, related_canonical_id, source_provider, sync_state, metadata, created_at, updated_at\n      `;
+        INSERT INTO spine.activities (\n          tenant_id, activity_type, title, description, priority, due_at,\n          assigned_to, related_canonical_id, source_provider, metadata\n        ) VALUES (\n          ${tenantId}, 'task', ${input.title}, ${input.description || null}, ${input.priority},\n          ${input.dueAt || null}::timestamptz, ${actorId}, ${input.relatedCanonicalId || null},\n          'spineworkspace', ${JSON.stringify(input.metadata || {})}::jsonb\n        )\n        RETURNING id, activity_type, title, description, status, priority, due_at, completed_at,\n                  assigned_to, related_canonical_id, source_provider, sync_state, metadata, created_at, updated_at\n      `;
       await sql`SELECT spine.record_event(\n        ${tenantId}, 'activity', ${activity.id}::text, ${input.relatedCanonicalId || null}, 'created',\n        'user', ${actorId}, null, ${JSON.stringify({ title: input.title, priority: input.priority })}::jsonb\n      )`;
       return c.json({ data: activityResponse(activity) }, 201);
     } catch (error) {

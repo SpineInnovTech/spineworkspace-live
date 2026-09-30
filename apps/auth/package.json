@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/one-access-auth",
+  "name": "@spineworkspace/one-access-auth",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@descope/react-sdk": "^3.3.6",
-    "@integratewise/one-access-ui": "workspace:*",
+    "@spineworkspace/one-access-ui": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.3.6",
     "react": "^18.3.1",

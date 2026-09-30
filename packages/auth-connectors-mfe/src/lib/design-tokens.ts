@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Design Tokens — Single Source of Truth
+ * SpineWorkspace Design Tokens — Single Source of Truth
  * Used across all microfrontends for consistent styling
  */
 

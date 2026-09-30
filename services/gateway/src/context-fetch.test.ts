@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { verifyContextGatewayAssertion } from "@integratewise/context-contracts";
+import { verifyContextGatewayAssertion } from "@spineworkspace/context-contracts";
 
 import {
   deriveContextPermissions,

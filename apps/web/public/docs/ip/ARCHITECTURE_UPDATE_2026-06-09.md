@@ -29,7 +29,7 @@ Infinite Capabilities       = Business outcomes
 
 ### **1. Master Architecture**
 
-**File:** `docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`  
+**File:** `docs/tech/SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`  
 **Purpose:** THE definitive architecture document  
 **Status:** Approved, canonical
 
@@ -287,7 +287,7 @@ MEMORY
 
 ### **Phase 1: Twin Runtime on VPS (Customer Zero)**
 
-**Location:** integratewise-ops/vps-operations-stack/twin-runtime/  
+**Location:** spineworkspace-ops/vps-operations-stack/twin-runtime/  
 **URL:** https://twin-runtime.operations.spineworkspace.com  
 **Tenant:** iw-customer-zero
 
@@ -318,7 +318,7 @@ MEMORY
 
 ### **Phase 3: Browser Agent Deployment**
 
-**Location:** integratewise-ops/vps-operations-stack/browser-agent/  
+**Location:** spineworkspace-ops/vps-operations-stack/browser-agent/  
 **URL:** https://browser-agent.operations.spineworkspace.com
 
 **Steps:**
@@ -348,7 +348,7 @@ MEMORY
 ## Document Hierarchy (Updated)
 
 ```
-docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
+docs/tech/SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
     │
     ├─→ docs/tech/MEMORY_GOVERNANCE_DOCTRINE.md (memory rules)
     ├─→ docs/tech/TWIN_AS_COGNITIVE_ORCHESTRATOR.md (Twin details)
@@ -357,7 +357,7 @@ docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
     ├─→ docs/tech/ENTITY_BINDING_AND_RELATIONSHIPS.md (Spine)
     ├─→ docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md (MCP + ADK)
     ├─→ docs/tech/LAYER_OWNERSHIP_AND_TWIN_RUNTIME.md (S/U/V/CZ layers)
-    └─→ docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md (legacy, still valid)
+    └─→ docs/tech/SPINEWORKSPACE_PRODUCT_ARCHITECTURE.md (legacy, still valid)
 
 .iw-memory/specs/twin-owui/
     ├─→ memory-pipeline-episode.json (Book of Records episode)
@@ -369,7 +369,7 @@ docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
 
 ## For Next Session
 
-**Read this file first:** `docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+**Read this file first:** `docs/tech/SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 
 **Then proceed with implementation:**
 
@@ -378,7 +378,7 @@ docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
 3. Load Customer Zero
 4. Test end-to-end
 
-**Key constraint:** integratewise-live is restricted (no edits without explicit permission). Work in integratewise-ops for VPS deployment.
+**Key constraint:** spineworkspace-live is restricted (no edits without explicit permission). Work in spineworkspace-ops for VPS deployment.
 
 ---
 
@@ -397,7 +397,7 @@ docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md ← MASTER (start here)
 **Every write path is governed.**
 **Every interface reaches the same Twin.**
 
-**This is IntegrateWise 2.0.**
+**This is SpineWorkspace 2.0.**
 
 ---
 

@@ -17,7 +17,12 @@ import type { GovernanceDecision } from "./governance";
 import type { ReconciliationResult } from "./reconciliation";
 import type { Connection, ConnectionStatus } from "./contracts";
 import type { ConnectionLookup } from "./registry";
-import type { ConnectionSourceClassifier } from "./source-providers";
+import type { ResolutionBoundary, ResolutionBoundaryLookup } from "./resolver";
+import type {
+  ConnectionSourceClassifier,
+  SpineCacheLookup,
+  SpineCacheReadDescriptor,
+} from "./source-providers";
 import type { PolicySource } from "./fabric";
 import type { PolicySnapshot } from "./governance";
 import { policySnapshot } from "./governance";
@@ -222,6 +227,14 @@ interface ConnectionRow {
  * only the binding state, and the connector service keeps the secrets.
  */
 export class D1ConnectionLookup implements ConnectionLookup {
+  /**
+   * Per-instance prefetch cache keyed by tenant|workspace. Lookups are
+   * constructed per request (govern's fabricFor), so this collapses the
+   * per-capability connection queries into one D1 read per request —
+   * D1 queries count toward the Workers subrequest limit.
+   */
+  private readonly scopeCache = new Map<string, Promise<readonly Connection[]>>();
+
   constructor(private readonly db: D1Like) {}
 
   async listConnections(query: {
@@ -230,29 +243,188 @@ export class D1ConnectionLookup implements ConnectionLookup {
     connectionType?: string;
     provider?: string;
   }): Promise<readonly Connection[]> {
-    const filters = ["tenant_id = ?", "workspace_id = ?"];
-    const bindings: unknown[] = [query.tenantId, query.workspaceId];
-    if (query.connectionType) {
-      filters.push("connection_type = ?");
-      bindings.push(query.connectionType);
+    const all = await this.prefetchScope(query.tenantId, query.workspaceId);
+    return all.filter(
+      (connection) =>
+        (!query.connectionType || connection.connectionType === query.connectionType) &&
+        (!query.provider || connection.provider === query.provider)
+    );
+  }
+
+  private prefetchScope(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<readonly Connection[]> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.scopeCache.get(key);
+    if (!cached) {
+      cached = this.db
+        .prepare(
+          `SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider,
+                  granted_scopes, status, owner_actor_id, last_checked_at
+             FROM tenant_connections
+            WHERE tenant_id = ? AND workspace_id = ?
+            ORDER BY id`
+        )
+        .bind(tenantId, workspaceId)
+        .all<ConnectionRow>()
+        .then((rows) => (rows.results ?? []).map(toConnection));
+      this.scopeCache.set(key, cached);
     }
-    if (query.provider) {
-      filters.push("provider = ?");
-      bindings.push(query.provider);
+    return cached;
+  }
+}
+
+interface TenantIntegrationRow {
+  provider_config_key: string;
+  nango_connection_id: string | null;
+  status: string;
+  metadata: string | null;
+  updated_at: string | null;
+}
+
+/**
+ * One Access boundary facet backed by the shared connection-registry plane
+ * (`tenant_integrations` on the edge database). Produces the same projection
+ * semantics the one-access service emits: status is normalized evidence,
+ * capabilityIds are unresolved on this plane (the activated runtime manifest
+ * is resolved inside the Gateway, not here), and a failed read degrades to an
+ * honest empty boundary — vetoes are never fabricated.
+ */
+export class D1ResolutionBoundaryLookup implements ResolutionBoundaryLookup {
+  constructor(private readonly db: D1Like) {}
+
+  async boundaryFor(query: { tenantId: string }): Promise<ResolutionBoundary> {
+    let rows: TenantIntegrationRow[];
+    let plane: "connection_registry" | "unavailable" = "connection_registry";
+    try {
+      const result = await this.db
+        .prepare(
+          `SELECT provider_config_key, nango_connection_id, status, metadata, updated_at
+             FROM tenant_integrations
+            WHERE tenant_id = ?`
+        )
+        .bind(query.tenantId)
+        .all<TenantIntegrationRow>();
+      rows = result.results ?? [];
+    } catch {
+      rows = [];
+      plane = "unavailable";
     }
 
-    const rows = await this.db
-      .prepare(
-        `SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider,
-                granted_scopes, status, owner_actor_id, last_checked_at
-           FROM tenant_connections
-          WHERE ${filters.join(" AND ")}
-          ORDER BY id`
-      )
-      .bind(...bindings)
-      .all<ConnectionRow>();
+    const projections = rows.map((row) => {
+      let host: string | null = null;
+      let scopes: string[] = [];
+      let updatedAt: string | null = row.updated_at || null;
+      try {
+        const metadata: unknown = JSON.parse(row.metadata || "{}");
+        if (metadata && typeof metadata === "object") {
+          const m = metadata as Record<string, unknown>;
+          host = typeof m.host === "string" ? m.host : null;
+          scopes = Array.isArray(m.scopes)
+            ? m.scopes.filter((s): s is string => typeof s === "string")
+            : [];
+          updatedAt = typeof m.updated_at === "string" ? m.updated_at : updatedAt;
+        }
+      } catch {
+        // Malformed metadata narrows the row, never widens it.
+      }
+      return {
+        providerConfigKey: (row.provider_config_key || "").trim().toLowerCase(),
+        connectionReference: row.nango_connection_id || "",
+        status: (row.status || "").trim().toLowerCase(),
+        host,
+        scopes,
+        capabilityIds: [] as string[],
+        updatedAt,
+      };
+    });
 
-    return (rows.results ?? []).map(toConnection);
+    const confirmedConnections = projections.filter((projection) =>
+      ["active", "connected"].includes(projection.status)
+    );
+
+    return {
+      confirmedConnections,
+      connectorProjections: projections,
+      hostCapabilities: [],
+      managedCapabilities: [],
+      spineCapabilities: [],
+      activationState: { resolutionPlane: plane },
+    };
+  }
+}
+
+interface SpineReadCacheRow {
+  capability_id: string;
+  materialized_at: string;
+  complete: number;
+}
+
+/**
+ * Spine-cache read lookup backed by the `spine_read_cache` anchor on the
+ * shared edge database (migration d1/021). The anchor is stamped by whichever
+ * plane materializes the read; this lookup never fabricates freshness — an
+ * absent row (or an absent table, pre-migration) answers null so the resolver
+ * falls to the terminal rungs honestly.
+ */
+export class D1SpineCacheLookup implements SpineCacheLookup {
+  /**
+   * Per-instance prefetch cache keyed by tenant|workspace — one anchor scan
+   * per request instead of one D1 query per capability (D1 reads count toward
+   * the Workers subrequest limit).
+   */
+  private readonly scopeCache = new Map<
+    string,
+    Promise<ReadonlyMap<string, SpineReadCacheRow>>
+  >();
+
+  constructor(private readonly db: D1Like) {}
+
+  async resolveRead(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId: string;
+  }): Promise<SpineCacheReadDescriptor | null> {
+    try {
+      const anchors = await this.prefetchScope(query.tenantId, query.workspaceId);
+      const row = anchors.get(query.capabilityId);
+      if (!row?.materialized_at) return null;
+      return {
+        handlerRef: `spine:cache:${query.capabilityId}`,
+        grantedScopes: Object.freeze(["spine:read"]),
+        asOf: row.materialized_at,
+        complete: row.complete === 1,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private prefetchScope(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<ReadonlyMap<string, SpineReadCacheRow>> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.scopeCache.get(key);
+    if (!cached) {
+      cached = this.db
+        .prepare(
+          `SELECT capability_id, materialized_at, complete
+             FROM spine_read_cache
+            WHERE tenant_id = ? AND workspace_id = ?`
+        )
+        .bind(tenantId, workspaceId)
+        .all<SpineReadCacheRow>()
+        .then(
+          (rows) =>
+            new Map(
+              (rows.results ?? []).map((row) => [row.capability_id, row] as const)
+            )
+        );
+      this.scopeCache.set(key, cached);
+    }
+    return cached;
   }
 }
 

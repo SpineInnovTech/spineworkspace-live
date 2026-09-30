@@ -1,6 +1,6 @@
 # Ingestion, Pipeline, and Agent Processing Specification
 
-This document details the canonical architecture of the IntegrateWise data ingestion pipeline and AI agent processing core. It maps exactly how files are captured, when sync triggers fire, how data connects to the Spine database (Core Memory Substrate), and how specialized agents orchestrate reasoning.
+This document details the canonical architecture of the SpineWorkspace data ingestion pipeline and AI agent processing core. It maps exactly how files are captured, when sync triggers fire, how data connects to the Spine database (Core Memory Substrate), and how specialized agents orchestrate reasoning.
 
 ---
 

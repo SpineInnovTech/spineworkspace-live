@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Capability Fabric
+ * SpineWorkspace Capability Fabric
  * Central export point for all capability framework modules
  */
 

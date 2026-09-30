@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Governance Service - Policy Test Suite
+ * SpineWorkspace Governance Service - Policy Test Suite
  *
  * Comprehensive tests for policy execution, approval workflow,
  * and audit logging functionality.

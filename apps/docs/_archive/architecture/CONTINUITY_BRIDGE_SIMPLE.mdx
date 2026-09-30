@@ -14,9 +14,9 @@
 ```
 Marketplace App (Claude, ChatGPT, etc.)
         ↓
-User clicks "Connect IntegrateWise"
+User clicks "Connect SpineWorkspace"
         ↓
-Redirect to: https://integratewise.com/auth?app=claude&redirect_uri=...
+Redirect to: https://spineworkspace.com/auth?app=claude&redirect_uri=...
         ↓
 Continuity Bridge (OAuth Endpoint)
   • Validate app + redirect_uri
@@ -153,7 +153,7 @@ export function validateJWT(req: AuthenticatedRequest, res: Response, next: Next
   if (!token) {
     return res.status(401).json({ 
       error: 'Unauthorized',
-      connect_url: 'https://integratewise.com/auth?app=...'
+      connect_url: 'https://spineworkspace.com/auth?app=...'
     });
   }
 
@@ -205,15 +205,15 @@ export function featureGate(req: AuthenticatedRequest, res: Response, next: Next
 
 ```json
 {
-  "oauth_redirect": "https://integratewise.com/auth",
+  "oauth_redirect": "https://spineworkspace.com/auth",
   "app": "claude",
   "redirect_uri": "claude-extension://callback"
 }
 ```
 
-When user clicks "Connect IntegrateWise":
+When user clicks "Connect SpineWorkspace":
 ```
-→ https://integratewise.com/auth?app=claude&redirect_uri=claude-extension://callback&email=user@company.com&org_name=Company%20Name
+→ https://spineworkspace.com/auth?app=claude&redirect_uri=claude-extension://callback&email=user@company.com&org_name=Company%20Name
 → User sees OAuth form
 → Continues to authorize
 → Redirected back: claude-extension://callback?token=eyJhbGc...
@@ -225,12 +225,12 @@ When user clicks "Connect IntegrateWise":
 
 ```json
 {
-  "url": "https://integratewise.com/mcp",
+  "url": "https://spineworkspace.com/mcp",
   "auth": {
     "type": "oauth",
     "client_id": "chatgpt-client-id",
-    "authorization_url": "https://integratewise.com/auth?app=chatgpt",
-    "token_url": "https://integratewise.com/auth/token"
+    "authorization_url": "https://spineworkspace.com/auth?app=chatgpt",
+    "token_url": "https://spineworkspace.com/auth/token"
   }
 }
 ```

@@ -1,5 +1,5 @@
 /**
- * Canonical Authority Doctrine — IntegrateWise Platform
+ * Canonical Authority Doctrine — SpineWorkspace Platform
  *
  * This is the supreme architectural principle that governs all AI-human interaction,
  * all capability execution, all data promotion, and all system behavior.

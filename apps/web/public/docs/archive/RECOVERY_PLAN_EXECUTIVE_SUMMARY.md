@@ -1,4 +1,4 @@
-# IntegrateWise Recovery Plan — Executive Summary
+# SpineWorkspace Recovery Plan — Executive Summary
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -44,7 +44,7 @@ The product drifted from **human-centric** (January 2025) to **AI-centric** (cur
 
 **Why:** Twin isn't idle. It has daily responsibilities. But it doesn't interrupt human work.
 
-### Layer 3: Continuity Engine (ALWAYS INTEGRATEWISE)
+### Layer 3: Continuity Engine (ALWAYS SPINEWORKSPACE)
 
 - Identity (Auth, Org, Teams, Roles)
 - Spine Schema (Canonical truth)
@@ -256,7 +256,7 @@ Customers buying relief, not infrastructure.
 
 ## Documents Created
 
-1. **INTEGRATEWISE_RECOVERY_PLAN.md** (586 lines)
+1. **SPINEWORKSPACE_RECOVERY_PLAN.md** (586 lines)
    - Complete 4-phase recovery plan
    - Architecture diagrams
    - Configuration model

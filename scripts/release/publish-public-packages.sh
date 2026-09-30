@@ -21,7 +21,7 @@ Usage: pnpm release:packages:check
        pnpm release:packages:publish [-- --tag <npm-tag>]
 
 Checks the current public package set. Publication requires a clean checkout,
-an authenticated npm account with access to @integratewise, and a new version.
+an authenticated npm account with access to @spineworkspace, and a new version.
 USAGE
       exit 0
       ;;
@@ -80,4 +80,4 @@ for package_dir in "${packages[@]}"; do
   )
 done
 
-echo "Published public IntegrateWise packages."
+echo "Published public SpineWorkspace packages."

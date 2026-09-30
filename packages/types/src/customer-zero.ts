@@ -1,5 +1,5 @@
 /**
- * Customer Zero — IntegrateWise operating on IntegrateWise (founder dogfood tenant).
+ * Customer Zero — SpineWorkspace operating on SpineWorkspace (founder dogfood tenant).
  * Canonical tenant id used across Spine, Memory, MCP, and Twin runtime.
  */
 
@@ -19,7 +19,7 @@ export const CUSTOMER_ZERO_FOUNDER_EMAILS = [
 
 /**
  * Deployment-overridable Customer Zero boundary. The constants above are the
- * canonical IntegrateWise defaults; other deployments (and tests) supply their
+ * canonical SpineWorkspace defaults; other deployments (and tests) supply their
  * own domain/emails via env or options — the helpers below never bake the IW
  * values into a caller that passes its own.
  */

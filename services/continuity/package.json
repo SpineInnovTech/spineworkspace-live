@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/continuity",
+  "name": "@spineworkspace/continuity",
   "version": "2.0.0",
   "private": true,
-  "description": "Governed continuity and context service for IntegrateWise",
+  "description": "Governed continuity and context service for SpineWorkspace",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",

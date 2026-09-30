@@ -1,10 +1,10 @@
 /**
  * SpineWorkspace platform Client
  *
- * Typed client for the IntegrateWise Gateway at gateway.spineworkspace.com
+ * Typed client for the SpineWorkspace Gateway at gateway.spineworkspace.com
  * This routes through the local /api/platform proxy which injects auth headers.
  *
- * Source repo: github.com/nirmalprice-netizen/integratewise-live
+ * Source repo: github.com/nirmalprice-netizen/spineworkspace-live
  * Gateway:     https://gateway.spineworkspace.com
  * Proxy:       /api/platform/[...path]
  */
@@ -89,13 +89,13 @@ export interface PlatformApiResponse<T> {
 }
 
 /**
- * IntegrateWisePlatformClient
+ * SpineWorkspacePlatformClient
  *
  * All calls go through the local Next.js proxy (/api/platform/...) so auth
  * headers (JWT + tenant-id) are injected server-side without exposing tokens
  * to the browser.
  */
-export class IntegrateWisePlatformClient {
+export class SpineWorkspacePlatformClient {
   private readonly proxyBase = "/api/platform";
 
   constructor(
@@ -216,11 +216,11 @@ export class IntegrateWisePlatformClient {
 
 // ── Singleton factory ────────────────────────────────────────────────────────
 
-let _instance: IntegrateWisePlatformClient | null = null;
+let _instance: SpineWorkspacePlatformClient | null = null;
 
-export function getPlatformClient(tenantId?: string, token?: string): IntegrateWisePlatformClient {
+export function getPlatformClient(tenantId?: string, token?: string): SpineWorkspacePlatformClient {
   if (!_instance) {
-    _instance = new IntegrateWisePlatformClient(
+    _instance = new SpineWorkspacePlatformClient(
       tenantId || process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero",
       token
     );

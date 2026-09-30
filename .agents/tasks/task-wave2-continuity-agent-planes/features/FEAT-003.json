@@ -25,7 +25,7 @@
   "verification": [
     "Run `npx vitest run --root packages/hermes-spine-memory` and confirm all tests (existing 27 + new) pass",
     "Run the vitest suite for the package holding the grounding contract/tests and confirm all pass",
-    "Run `pnpm --filter @integratewise/hermes-spine-memory run typecheck` and `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @spineworkspace/hermes-spine-memory run typecheck` and `pnpm --filter @spineworkspace/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
     "grep services/continuity/README.md and confirm COUCHDB_* secret instructions are gone"
   ],
   "blocked_reason": null,
@@ -50,11 +50,11 @@
     ],
     "verification": {
       "hermes_tests": "npx vitest run --root packages/hermes-spine-memory => 32 passed / 2 files (27 baseline namespaces + 5 new continuity-objects). GREEN, no regression.",
-      "spine_schema_tests": "pnpm --filter @integratewise/spine-schema run test => 125 passed / 13 files (115 baseline + 10 new grounding). GREEN.",
-      "hermes_typecheck": "pnpm --filter @integratewise/hermes-spine-memory run typecheck => 0 errors (baseline 0, unchanged).",
-      "spine_schema_typecheck": "pnpm --filter @integratewise/spine-schema run typecheck => exactly 33 error TS lines (baseline maintained; zero grounding/continuity-grounding-fortress errors).",
-      "spine_schema_build": "pnpm --filter @integratewise/spine-schema run build => ESM + CJS build SUCCESS (new modules bundle cleanly). DTS build fails ONLY on the 10 pre-existing index.ts TS2308 duplicate-re-export ambiguities — the documented baseline-RED DTS failure, NOT introduced by this feature; no grounding/fortress symbol appears in the DTS errors.",
-      "hermes_build": "pnpm --filter @integratewise/hermes-spine-memory run build => success.",
+      "spine_schema_tests": "pnpm --filter @spineworkspace/spine-schema run test => 125 passed / 13 files (115 baseline + 10 new grounding). GREEN.",
+      "hermes_typecheck": "pnpm --filter @spineworkspace/hermes-spine-memory run typecheck => 0 errors (baseline 0, unchanged).",
+      "spine_schema_typecheck": "pnpm --filter @spineworkspace/spine-schema run typecheck => exactly 33 error TS lines (baseline maintained; zero grounding/continuity-grounding-fortress errors).",
+      "spine_schema_build": "pnpm --filter @spineworkspace/spine-schema run build => ESM + CJS build SUCCESS (new modules bundle cleanly). DTS build fails ONLY on the 10 pre-existing index.ts TS2308 duplicate-re-export ambiguities — the documented baseline-RED DTS failure, NOT introduced by this feature; no grounding/fortress symbol appears in the DTS errors.",
+      "hermes_build": "pnpm --filter @spineworkspace/hermes-spine-memory run build => success.",
       "doc_grep": "grep services/continuity/README.md => no `wrangler secret put COUCHDB_*` instructions remain (only a corrective 'No COUCHDB_* secrets' comment)."
     },
     "founder_decision_note": "Store choice (D1 vs CouchDB) for AI continuity is genuinely a founder-level call. Landed the REVERSIBLE contract + fake-backed store either way: adopted the existing hermes-spine-memory (CouchDB) substrate because it already models the three scopes + subject-addressing (ADR-2026-08-31-02), while grounding.ts and the Fortress bridge are store-agnostic (no CouchDB type dependency), so a later move to D1 needs no contract change. Recorded in ADR-2026-09-08-02.",

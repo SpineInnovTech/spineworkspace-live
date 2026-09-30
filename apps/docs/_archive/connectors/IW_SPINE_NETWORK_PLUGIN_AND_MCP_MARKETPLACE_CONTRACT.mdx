@@ -23,7 +23,7 @@ Current OpenAI terminology calls the discovery surface the **Plugin Directory**:
 
 ## 2. Shared Platform rule
 
-Both artifacts use the deployed IntegrateWise Platform:
+Both artifacts use the deployed SpineWorkspace Platform:
 
 ```text
 Host or browser
@@ -109,7 +109,7 @@ explicit paths:
 | -------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | **Host composition**             | The host exposes the other app in the same conversation and is allowed to orchestrate it with IW        | Host/session-scoped unless an outcome is explicitly stored                  |
 | **Delegated capability binding** | The host provides a supported discovery/delegation contract and the user/admin grants IW the capability | Recorded as a tenant-scoped Spine Network binding with source and authority |
-| **Direct IW connector**          | The user connects the provider through IntegrateWise Connector Marketplace / Integration Manager        | Persistent IW connection, synchronization, health and governed capabilities |
+| **Direct IW connector**          | The user connects the provider through SpineWorkspace Connector Marketplace / Integration Manager        | Persistent IW connection, synchronization, health and governed capabilities |
 
 Discovery is therefore **capability discovery**, not credential scraping.
 Duplicate connections to the same provider/account are grouped only after
@@ -150,7 +150,7 @@ User discovers IW-Spine-Network MCP in an MCP marketplace/registry
 → client receives the permitted 19-tool catalog
 → ordinary MCP clients receive text/JSON results
 → compatible hosts may render focused MCP App widgets
-→ Open Workbench launches the full IntegrateWise browser application
+→ Open Workbench launches the full SpineWorkspace browser application
 ```
 
 The browser Workbench communicates with Gateway through the typed frontend client and does not depend on ChatGPT to operate. Twin remains silent and contextual within that Workbench.
@@ -167,14 +167,14 @@ do not replace the Plugin or MCP artifacts.
 
 For the Vercel channel, publish a provider integration called
 **IW-Spine-Network** with a native product called **IW-Spine-Network MCP** when
-the intended user experience is to install IntegrateWise in Vercel and use its
+the intended user experience is to install SpineWorkspace in Vercel and use its
 governed Spine tools through Vercel Agent Tools.
 
 | Published component                        | Why it exists                                                                                            | Platform implementation                                                                                            |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **IW-Spine-Network** listing               | Marketplace discovery, legal/support metadata, install entry point                                       | Listing metadata, documentation, privacy policy, EULA, support contact, configuration and redirect URLs            |
 | **IW-Spine-Network MCP** native product    | Makes the approved IW MCP tool surface available to an installed Vercel team through Agent Tools         | Cloudflare-hosted native-integration server plus the OAuth-protected public IW Spine Tools MCP contract            |
-| **Vercel connector**                       | Brings authorized Vercel project/deployment/operational context into IntegrateWise                       | Integration Manager connector; it normalizes Vercel data through Pipeline and exposes governed Vercel capabilities |
+| **Vercel connector**                       | Brings authorized Vercel project/deployment/operational context into SpineWorkspace                       | Integration Manager connector; it normalizes Vercel data through Pipeline and exposes governed Vercel capabilities |
 | **Installation and configuration surface** | Lets a team choose the IW tenant/workspace, permitted Vercel projects, sync policy, and activation scope | Cloudflare-hosted configuration application; invokes Configuration, Integration, and Activation Managers           |
 | **Webhook endpoint**                       | Receives Vercel installation, lifecycle, and allowed resource events                                     | Verified ingress → Gateway → Integration Manager/Pipeline; no browser-mediated secrets                             |
 | **MCP tool manifest**                      | Declares the semantic tools exposed in Vercel Agent Tools                                                | Maps only to the frozen public IW Spine Tools; never exposes internal Pool/provider/credential tools               |
@@ -191,7 +191,7 @@ Vercel project events/data → Vercel connector → Pipeline → Spine → Workb
 ```text
 Vercel team installs IW-Spine-Network MCP
   → Vercel installation identity is verified server-to-server
-  → user signs in to IntegrateWise or creates an IW tenant
+  → user signs in to SpineWorkspace or creates an IW tenant
   → administrator selects target IW tenant/workspace and permitted Vercel projects
   → consent records scopes, source access, policy, and data-sharing purpose
   → Installation ↔ IW tenant/workspace ↔ Vercel connection is recorded
@@ -202,7 +202,7 @@ Required records are: Vercel installation/team reference, IW tenant/workspace re
 
 ## 6. Surface responsibility matrix
 
-| Responsibility                     | Host surface                                | Browser Workbench                           | IntegrateWise Platform                 |
+| Responsibility                     | Host surface                                | Browser Workbench                           | SpineWorkspace Platform                 |
 | ---------------------------------- | ------------------------------------------- | ------------------------------------------- | -------------------------------------- |
 | Conversation and model interaction | Host                                        | Optional frontend interaction only          | Model/provider routing policy          |
 | Render focused IW controls         | Host sandbox + IW UI resource               | Product frontend                            | Supplies typed data/resources          |
@@ -216,7 +216,7 @@ Required records are: Vercel installation/team reference, IW tenant/workspace re
 
 ## 7. Connector marketplace distinction
 
-The IntegrateWise **Connector Marketplace** is not either public distribution
+The SpineWorkspace **Connector Marketplace** is not either public distribution
 lane. It is the in-product tray used to choose and authorize provider
 connections.
 
@@ -224,7 +224,7 @@ connections.
 Plugin Marketplace     → install IW-Spine-Network Plugin + embedded host UI
 MCP Marketplace        → connect IW-Spine-Network MCP + optional widget /
                          standalone browser Workbench
-Connector Marketplace  → choose provider connectors inside IntegrateWise
+Connector Marketplace  → choose provider connectors inside SpineWorkspace
 Provider Marketplace   → install a provider-native IW package only when provider
                          OAuth/webhook/installation semantics require it
 ```
@@ -254,7 +254,7 @@ Package: IW-Spine-Network Plugin
 Type: Plugin with MCP-backed app, focused interactive UI, workflow skills and
       optional templates
 Action: Install and connect
-Promise: Run an IntegrateWise control surface inside the AI host while the host
+Promise: Run an SpineWorkspace control surface inside the AI host while the host
          remains the conversation and agent controller.
 ```
 

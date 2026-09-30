@@ -2,7 +2,7 @@
 
 > **Purpose:** Single-page executive summary of the entire system
 > **Audience:** CEO, Investors, Enterprise Architects
-> **Scope:** IntegrateWise Company → SpineWorkspace Product → Core Architecture
+> **Scope:** SpineWorkspace Company → SpineWorkspace Product → Core Architecture
 
 ---
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph INTEGRATEWISE["INTEGRATEWISE (The Company)"]
+    subgraph SPINEWORKSPACE["SPINEWORKSPACE (The Company)"]
         direction TB
         Strategy[Product Strategy]
         Engineering[Engineering]
@@ -29,15 +29,15 @@ flowchart TB
         Continuity[Operational Continuity]
     end
 
-    INTEGRATEWISE -->|builds| SPINEWORKSPACE
+    SPINEWORKSPACE -->|builds| SPINEWORKSPACE
 
-    style INTEGRATEWISE fill:#f9f,stroke:#333,stroke-width:4px
+    style SPINEWORKSPACE fill:#f9f,stroke:#333,stroke-width:4px
     style SPINEWORKSPACE fill:#bbf,stroke:#333,stroke-width:4px
 ```
 
 **Key Insight:**
 
-- **IntegrateWise** = The company that designs, builds, operates, and commercializes
+- **SpineWorkspace** = The company that designs, builds, operates, and commercializes
 - **SpineWorkspace** = The product customers deploy to coordinate work
 - **Never collapse these names** (per your requirement)
 
@@ -202,7 +202,7 @@ flowchart TB
 
 ## Summary: Level 0 Deliverables
 
-✅ **Company-Product Boundary** (IntegrateWise vs SpineWorkspace)  
+✅ **Company-Product Boundary** (SpineWorkspace vs SpineWorkspace)  
 ✅ **North Star** (Goals → Outcomes → Work)  
 ✅ **Problem-Solution Mapping** (4 Fragmentations → 4 Solutions)  
 ✅ **Ultimate Abstraction** (Your ontology as flowchart)  

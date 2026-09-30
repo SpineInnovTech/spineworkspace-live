@@ -1,4 +1,4 @@
-# IntegrateWise Build Summary — Auth + Onboarding + AI Connector + Spine Hydration
+# SpineWorkspace Build Summary — Auth + Onboarding + AI Connector + Spine Hydration
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -67,7 +67,7 @@ Currently disabled (not in render tree) until keys are available. Stack Auth mod
 1. **Identity** → Confirm who you are (auth already done)
 2. **Org** → Create organization, team name, assign role
 3. **Connect Apps** → Select external apps (ChatGPT, HubSpot, Slack) to sync data from
-4. **IW Bridge** → Establish trust between IntegrateWise and connected apps
+4. **IW Bridge** → Establish trust between SpineWorkspace and connected apps
 5. **Spine Loader** → "Creamy load" animation showing real-time data hydration:
    - **Loader Stage** — Fetch data from connected apps
    - **Normalizer Stage** — Transform into unified schema
@@ -146,7 +146,7 @@ Currently disabled (not in render tree) until keys are available. Stack Auth mod
 
 ### Changes to Chat Page (`app/(app)/chat/page.tsx`)
 - Removed hard redirect on missing session
-- Added fallback to demo user (`Nirmal / nirmal@integratewise.com`) for dev environments
+- Added fallback to demo user (`Nirmal / nirmal@spineworkspace.com`) for dev environments
 - Safe type casting for session shape
 
 ### Changes to Middleware (`middleware.ts`)

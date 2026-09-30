@@ -101,7 +101,7 @@ export interface DataFlowConfig {
 
 export const DEVELOPMENT_TENANT_CONFIG: TenantMCPoolConfig = {
   tenant_id: "dev-tenant-001",
-  tenant_name: "IntegrateWise Development",
+  tenant_name: "SpineWorkspace Development",
   profile: "development",
   mcp_pool: {
     enabled: true,

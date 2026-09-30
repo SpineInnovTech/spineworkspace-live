@@ -1,4 +1,4 @@
-# IntegrateWise — Overall Architecture & Data Flow
+# SpineWorkspace — Overall Architecture & Data Flow
 
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.2
 > **Status:** Canonical | LIVE — all services deployed and responding
@@ -26,7 +26,7 @@
 │         │                │                │                     │               │
 │         └────────────────┴────────────────┴─────────────────────┘               │
 │                                    │                                             │
-│                    VITE_API_BASE_URL = gateway.dev.integratewise.ai              │
+│                    VITE_API_BASE_URL = gateway.dev.spineworkspace.ai              │
 │                                                                                  │
 │  ┌──────────────────────────────────────────────────────────────────────────┐   │
 │  │            TWIN  —  the IW CONTINUITY BRIDGE (the product)                │   │
@@ -42,7 +42,7 @@
 │                                                                                  │
 │  ┌─────────────────────────────────────────────────────────────┐                │
 │  │                    GATEWAY                                   │                │
-│  │            gateway.dev.integratewise.ai                      │                │
+│  │            gateway.dev.spineworkspace.ai                      │                │
 │  │    Auth (D1 JWT) │ Routing │ Rate Limiting │ Zero Trust      │                │
 │  └────────┬──────────┬──────────┬──────────┬──────────┬────────┘                │
 │           │          │          │          │          │                          │
@@ -56,14 +56,14 @@
 │     └────┬─────┘└────────┘└────┬────┘└───────┘└────┬─────┘                    │
 │          │                     │                    │                           │
 │  ┌───────▼─────────────────────▼────────────────────▼──────────────────┐       │
-│  │                    MCP SERVER (mcp.integratewise.ai)                 │       │
+│  │                    MCP SERVER (mcp.spineworkspace.ai)                 │       │
 │  │              20 tools | Auth: Bearer + CF Access                     │       │
 │  │     memory.* │ spine.* │ book.* │ kb.* │ proposal.*                 │       │
 │  └─────────────────────────────────────────────────────────────────────┘       │
 │                                                                                  │
 │  ┌───────────────────────────────────────────────────────────────┐              │
 │  │                    ADK (Capability Resolver)                   │              │
-│  │    @integratewise/adk | Capability → Implementation routing   │              │
+│  │    @spineworkspace/adk | Capability → Implementation routing   │              │
 │  │    Agent Registry | Spine Cache | Tier Gating | Fallback      │              │
 │  └───────────────────────────────────────────────────────────────┘              │
 │                                                                                  │
@@ -138,10 +138,10 @@ WHAT A USER NEEDS TO ACCESS THE BRIDGE (the full access stack)
   2. SESSION JWT     Gateway issues/validates JWT → injects x-tenant-id.
                      (Updated: D1 edge JWT + CF Access. Zero Supabase auth.)
   3. TENANT          Active tenant with hydrated tenant_spine_config (from L0).
-  4. GATEWAY         gateway.dev.integratewise.ai — every call routes through it.
+  4. GATEWAY         gateway.dev.spineworkspace.ai — every call routes through it.
   5. CONTINUITY      continuity-tool-server bridges the Twin to pipeline/Spine.
                      (This is the runtime read path — not the public MCP server.)
-  6. MCP (optional)  mcp.integratewise.ai — for EXTERNAL agents (Claude, ChatGPT)
+  6. MCP (optional)  mcp.spineworkspace.ai — for EXTERNAL agents (Claude, ChatGPT)
                      reaching the same Spine. Auth: CF Access service token + HMAC.
   7. ENTITLEMENTS    Plan tier + awareness profile gate which layers/signals show.
 
@@ -248,7 +248,7 @@ CHANNEL 2A — VIA MCP (API wrapper, raw data needs normalization)
 
 CHANNEL 2B — VIA MCP (native speakers, already structured)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  EXTERNAL agents (Claude / ChatGPT / 3rd-party) → mcp.integratewise.ai
+  EXTERNAL agents (Claude / ChatGPT / 3rd-party) → mcp.spineworkspace.ai
     → Auth: CF Access service token + HMAC token
     → READERS + GOVERNED PROPOSERS:
         Read: D1 Spine (operational truth) + Vectorize/AI Search (memory)
@@ -449,14 +449,14 @@ STEP 7 — SURFACED TO USER (L2 overlay)                             t ≈ 650ms
   Awareness gate:  signal.type ∈ user.signal_entitlements? confidence > threshold?
                    (Sales user, threshold 0.75; 0.82 > 0.75 → YES)
   Frontend:   apps/web → cognitive-triggers.tsx → l2-drawer-animated.tsx
-  Path:       browser → gateway.dev.integratewise.ai/v1/signals → KV/D1
+  Path:       browser → gateway.dev.spineworkspace.ai/v1/signals → KV/D1
   User sees:  drawer slides up — "Deal with Acme has gone quiet. Suggest a
               re-engagement touch." [Open Twin ↗] [Dismiss]
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 STEP 8 — USER DECIDES (HITL governance)                            t = human
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  User clicks Open Twin → L3 (twin.integratewise.ai) → reviews full reasoning.
+  User clicks Open Twin → L3 (twin.spineworkspace.ai) → reviews full reasoning.
   Two paths:
     PATH A — auto (confidence ≥ 0.85, pre-approved class): executes immediately
     PATH B — human approves in Governance Workbench → approval recorded in D1
@@ -529,9 +529,9 @@ RESULT — NEXT TIME IS SMARTER
 
 ```
   PUBLIC (internet-accessible):
-    gateway.dev.integratewise.ai/health
-    gateway.dev.integratewise.ai/v1/* (JWT required)
-    mcp.integratewise.ai (CF Access + HMAC required)
+    gateway.dev.spineworkspace.ai/health
+    gateway.dev.spineworkspace.ai/v1/* (JWT required)
+    mcp.spineworkspace.ai (CF Access + HMAC required)
 
   INTERNAL ONLY (service bindings, not internet-routable):
     pipeline (SERVICE_SECRET gate)
@@ -557,12 +557,12 @@ RESULT — NEXT TIME IS SMARTER
 ## Live URLs
 
 ```
-  gateway.dev.integratewise.ai       ✅ ALIVE (all services healthy)
-  pipeline.dev.integratewise.ai      ✅ ALIVE (secured, SERVICE_SECRET)
-  mcp.integratewise.ai               ✅ ALIVE (20 tools, auth required)
-  integratewise-knowledge             ✅ ALIVE (Workers AI embeddings)
-  integratewise-intelligence          ✅ ALIVE
-  integratewise-mcp-connector         ✅ ALIVE
+  gateway.dev.spineworkspace.ai       ✅ ALIVE (all services healthy)
+  pipeline.dev.spineworkspace.ai      ✅ ALIVE (secured, SERVICE_SECRET)
+  mcp.spineworkspace.ai               ✅ ALIVE (20 tools, auth required)
+  spineworkspace-knowledge             ✅ ALIVE (Workers AI embeddings)
+  spineworkspace-intelligence          ✅ ALIVE
+  spineworkspace-mcp-connector         ✅ ALIVE
   bff/workflow                        ✅ ALIVE
   webhook-ingress                     ✅ ALIVE
   continuity                          ✅ ALIVE (new)
@@ -574,7 +574,7 @@ RESULT — NEXT TIME IS SMARTER
 ## Customer Zero vs External Users
 
 ```
-CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
+CUSTOMER ZERO (SpineWorkspace running on SpineWorkspace):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   Tenant:     iw-customer-zero
@@ -588,7 +588,7 @@ CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
   L4: Coda projection (12 org memory entries, growing)
 
   ADDITIONAL (Customer Zero only):
-    • integratewise-ops (Vue3 ops board) — internal control surface
+    • spineworkspace-ops (Vue3 ops board) — internal control surface
     • .iw-memory global vault — filesystem memory substrate
     • All AI agents (Kiro, Claude, Gemini, Kimi) contribute to ONE memory
     • Agent swarm for bulk operations (BulkCleanupSwarmWorkflow)
@@ -596,7 +596,7 @@ CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
     • Direct D1 access (wrangler CLI)
 
   PURPOSE:
-    Run IntegrateWise to operate IntegrateWise.
+    Run SpineWorkspace to operate SpineWorkspace.
     Every surface is a real operational node.
     The product dogfoods itself daily.
 
@@ -610,11 +610,11 @@ EXTERNAL USERS (customers):
   L0: Standard onboarding (Login → Profile → Goals → Connectors)
   L1: Personal + ONE department only (their role determines domain)
   L2: Awareness-profile-driven (threshold based on role)
-  L3: Twin (shared OWUI instance at twin.integratewise.ai)
+  L3: Twin (shared OWUI instance at twin.spineworkspace.ai)
   L4: Coda projection (their org memory, tenant-isolated)
 
   THEY DO NOT HAVE:
-    ✗ integratewise-ops access
+    ✗ spineworkspace-ops access
     ✗ .iw-memory vault access
     ✗ D1 CLI access
     ✗ Multi-agent contribution to memory
@@ -651,12 +651,12 @@ EXTERNAL USERS (customers):
 ## The Spine Abstraction Principle
 
 ```
-  BEFORE IntegrateWise:
+  BEFORE SpineWorkspace:
     Claude → HubSpot (direct, stateless, no memory)
     ChatGPT → HubSpot (direct, stateless, no memory)
     3 agents × 10 tools = 30 connections. No shared truth.
 
-  AFTER IntegrateWise:
+  AFTER SpineWorkspace:
     All tools → Spine (one normalized truth, once)
     Claude → Spine via MCP (never touches HubSpot)
     ChatGPT → Spine via MCP (never touches HubSpot)
@@ -681,7 +681,7 @@ EXTERNAL USERS (customers):
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│  L0 — ONBOARDING (integratewise-live/apps/web)                              │
+│  L0 — ONBOARDING (spineworkspace-live/apps/web)                              │
 │  Entry point. Setup. First value in <2 minutes.                              │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
@@ -691,7 +691,7 @@ EXTERNAL USERS (customers):
 │  │    No password. No email form. One-click SSO.                          │  │
 │  │                                                                        │  │
 │  │  SCREEN 2: WELCOME          (Stage 1)                                  │  │
-│  │    "Welcome to IntegrateWise" — sets expectation ~15s                  │  │
+│  │    "Welcome to SpineWorkspace" — sets expectation ~15s                  │  │
 │  │                                                                        │  │
 │  │  SCREEN 3: PROFILE          (Stage 2.1 → 2.3)                         │  │
 │  │    Use case: Personal / Work / Business                                │  │
@@ -725,7 +725,7 @@ EXTERNAL USERS (customers):
                               ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│  L1 — WORKSPACE (integratewise-live/apps/web)                               │
+│  L1 — WORKSPACE (spineworkspace-live/apps/web)                               │
 │  Where you WORK. Personal + Work toggle. Forest + Paper.                     │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
@@ -771,7 +771,7 @@ EXTERNAL USERS (customers):
 │  12 domains × 11 industry overlays = 131 total views built.                  │
 │  Each user sees: Personal (10 items) + ONE domain's work views.              │
 │  Resolved by: tenant_users.department → workspace-config.ts                  │
-│  Data: gateway.dev.integratewise.ai → D1 spine_vault (encrypted)            │
+│  Data: gateway.dev.spineworkspace.ai → D1 spine_vault (encrypted)            │
 │  Auth: CF Access (Google/GitHub) → Gateway JWT                               │
 │  Design: Forest + Paper (--iw-forest, --iw-paper, --iw-gold)                │
 │                                                                              │
@@ -823,7 +823,7 @@ EXTERNAL USERS (customers):
                               ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│  L3 — OPEN WEBUI + AGENT ZERO (twin.integratewise.ai / Hostinger)           │
+│  L3 — OPEN WEBUI + AGENT ZERO (twin.spineworkspace.ai / Hostinger)           │
 │  Where you THINK. The Twin's full surface. Voice-first.                      │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
@@ -903,10 +903,10 @@ EXTERNAL USERS (customers):
 
 ALL FIVE LAYERS:
   Read from the same Spine (D1 encrypted vault)
-  Use the same gateway (gateway.dev.integratewise.ai)
+  Use the same gateway (gateway.dev.spineworkspace.ai)
   Share one Memory (org_memory, conversational, personal)
   Authenticated by the same JWT (CF Access)
-  Connected via the IW Continuity Bridge (MCP underneath; mcp.integratewise.ai for external agents)
+  Connected via the IW Continuity Bridge (MCP underneath; mcp.spineworkspace.ai for external agents)
 
   L0 = how you ENTER (onboarding → first value)
   L1 = where you WORK (Personal + Work toggle)
@@ -1058,7 +1058,7 @@ SCENARIO: User opens their Work dashboard. Where does every pixel come from?
   1. BROWSER          User loads /work/dashboard (apps/web, Forest+Paper)
         │             React Query fires GET /v1/morning-context
         ▼
-  2. GATEWAY          gateway.dev.integratewise.ai            t ≈ 20ms
+  2. GATEWAY          gateway.dev.spineworkspace.ai            t ≈ 20ms
         │             • CF Access JWT verified (Google/GitHub SSO)
         │             • x-tenant-id resolved + injected
         │             • Rate limit checked

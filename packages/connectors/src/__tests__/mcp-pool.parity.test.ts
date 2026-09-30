@@ -97,7 +97,7 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
 
   it("MCP Pool manifests expose only the canonical IW bridge (no standalone server)", () => {
     for (const manifest of [buildDevManifest(), buildCustomerZeroManifest()]) {
-      const iwServers = manifest.servers.filter((s) => s.category === "integratewise");
+      const iwServers = manifest.servers.filter((s) => s.category === "spineworkspace");
       const bridgeServers = iwServers.filter((s) => s.id === "iw-mcp");
       // Exactly one canonical bridge per profile — no standalone pool server.
       expect(bridgeServers).toHaveLength(1);
@@ -112,7 +112,7 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
     const bridge = getEnabledServers(cz).find((s) => s.id === "iw-mcp");
     expect(bridge?.transport.type === "stdio").toBe(true);
     if (bridge?.transport.type === "stdio") {
-      expect(bridge.transport.env?.INTEGRATEWISE_TENANT_ID).toBe("iw-customer-zero");
+      expect(bridge.transport.env?.SPINEWORKSPACE_TENANT_ID).toBe("iw-customer-zero");
     }
   });
 

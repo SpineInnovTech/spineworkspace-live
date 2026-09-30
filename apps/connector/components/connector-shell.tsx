@@ -5,7 +5,7 @@ import {
   HOST_CLIENT_LIST,
   OneAccessHeader,
   type AccessContext,
-} from "@integratewise/design-system";
+} from "@spineworkspace/design-system";
 import {
   Boxes,
   Compass,

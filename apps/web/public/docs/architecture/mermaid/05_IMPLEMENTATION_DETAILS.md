@@ -12,7 +12,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph MONOREPO["integratewise-live/"]
+    subgraph MONOREPO["spineworkspace-live/"]
         subgraph APPS[apps/]
             WEB[web/
             Next.js SPA (Pages)

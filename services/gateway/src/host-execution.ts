@@ -25,10 +25,16 @@
 
 import {
   getActivatedWorkbenchRuntimeEvidence,
+  workbenchCapabilitySurface,
   type ActivatedWorkbenchRuntimeEvidence,
 } from "./workbench-capabilities";
-import { safeParseJson } from "@integratewise/types";
+import {
+  isReadCapabilityId,
+  resolveGatewayCapability,
+} from "./canonical-resolution";
+import { safeParseJson } from "@spineworkspace/types";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
+import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 
 export interface HostExecutionActor {
   tenantId: string;
@@ -74,7 +80,7 @@ function json(data: unknown, status = 200): Response {
 }
 
 function isReadClass(capabilityId: string): boolean {
-  return READ_CAPABILITY.test(capabilityId);
+  return READ_CAPABILITY.test(capabilityId) || isReadCapabilityId(capabilityId);
 }
 
 interface ResolvedHostRoute {
@@ -87,29 +93,66 @@ interface ResolvedHostRoute {
 }
 
 /**
- * Resolve each requested capability to an activated managed route and the
- * host executor recorded in the reporting row's metadata. Fails closed:
- * absent route, non-managed adapter, missing host identity, or disagreement
- * between routes about which host executes all reject the package.
+ * Resolve each requested capability through the ONE canonical capability
+ * fabric (packages/capability), then pin the host executor recorded in the
+ * reporting row's metadata. The activated manifest is evidence input to the
+ * boundary, not a resolver. Fails closed: unresolved capability, non-host
+ * resolution source, missing host identity, or disagreement between routes
+ * about which host executes all reject the package.
  */
 async function resolveHostExecutionRoutes(
   runtime: ActivatedWorkbenchRuntimeEvidence,
   db: D1Database,
-  tenantId: string,
+  actor: HostExecutionActor,
   capabilityIds: string[]
 ): Promise<{ routes: ResolvedHostRoute[]; host: string } | { error: string; detail: string }> {
   const routes: ResolvedHostRoute[] = [];
   const hosts = new Set<string>();
+  const surface = await workbenchCapabilitySurface(db, actor.tenantId);
 
   for (const capabilityId of capabilityIds) {
-    const route = runtime.manifest.bindings.find((b) => b.capabilityId === capabilityId);
-    if (!route) {
-      return { error: "capability_not_activated", detail: capabilityId };
+    const resolution = await resolveGatewayCapability({
+      db,
+      actor: {
+        actorId: actor.userId,
+        tenantId: actor.tenantId,
+        roles: [actor.role],
+      },
+      capabilityId,
+      surface,
+      manifestBindings: runtime.manifest.bindings.map((b) => ({
+        providerConfigKey: b.providerConfigKey,
+        capabilityId: b.capabilityId,
+        adapter: b.adapter,
+      })),
+    });
+    if (!resolution.resolved) {
+      return {
+        error:
+          resolution.terminalState === "activation_required"
+            ? "capability_not_activated"
+            : "capability_unavailable",
+        detail:
+          resolution.detail ||
+          `${capabilityId} does not resolve an executable route (${resolution.reason}).`,
+      };
     }
-    if (route.adapter !== "managed") {
+    if (resolution.terminalState !== "resolved_host") {
       return {
         error: "capability_not_host_executable",
-        detail: `${capabilityId} resolves to a ${route.adapter} route, not a host-managed connection.`,
+        detail: `${capabilityId} resolves via ${resolution.source} (${resolution.terminalState}), not a host-managed connection.`,
+      };
+    }
+    // The host binding's connection id is the managed: ref reported by the
+    // host plane — `managed:<provider_config_key>:<instance>`.
+    const connectionRef = resolution.resolved.connectionId;
+    const providerConfigKey = connectionRef.startsWith("managed:")
+      ? connectionRef.split(":")[1] || ""
+      : "";
+    if (!providerConfigKey) {
+      return {
+        error: "host_executor_unknown",
+        detail: `Host binding ${connectionRef} is not a managed connection reference.`,
       };
     }
     const row = await db
@@ -117,21 +160,21 @@ async function resolveHostExecutionRoutes(
         `SELECT metadata FROM tenant_integrations
           WHERE tenant_id = ? AND provider_config_key = ?`
       )
-      .bind(tenantId, route.providerConfigKey)
+      .bind(actor.tenantId, providerConfigKey)
       .first<{ metadata?: string | null }>();
     const host = String(safeParseJson(row?.metadata).host || "").trim() || null;
     if (!host) {
       return {
         error: "host_executor_unknown",
-        detail: `No host executor recorded for ${route.provider}.`,
+        detail: `No host executor recorded for ${resolution.provider || providerConfigKey}.`,
       };
     }
     hosts.add(host);
     routes.push({
       capabilityId,
-      provider: route.provider,
-      adapter: route.adapter,
-      providerConfigKey: route.providerConfigKey,
+      provider: resolution.provider || providerConfigKey,
+      adapter: "managed",
+      providerConfigKey,
       host,
     });
   }
@@ -225,7 +268,7 @@ async function handlePrepare(
   }
 
   const runtime = await getActivatedWorkbenchRuntimeEvidence(db, actor.tenantId);
-  const resolved = await resolveHostExecutionRoutes(runtime, db, actor.tenantId, capabilities);
+  const resolved = await resolveHostExecutionRoutes(runtime, db, actor, capabilities);
   if ("error" in resolved) {
     return json({ error: resolved.error, detail: resolved.detail }, 409);
   }
@@ -465,9 +508,9 @@ async function handleOutcome(
   }
 
   const pkg = await db
-    .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json FROM handoff_packages WHERE package_id = ?")
+    .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json, created_at FROM handoff_packages WHERE package_id = ?")
     .bind(handoffId)
-    .first<{ package_id: string; tenant_id: string; state: string; adapter_target?: string; payload_json?: string }>();
+    .first<{ package_id: string; tenant_id: string; state: string; adapter_target?: string; payload_json?: string; created_at?: string }>();
   if (!pkg || pkg.tenant_id !== actor.tenantId) {
     return json({ error: "handoff_not_found" }, 404);
   }
@@ -491,7 +534,7 @@ async function handleOutcome(
       "SELECT id, package_id, status, evidence_json, occurred_at FROM outcome_events WHERE idempotency_key = ?"
     )
     .bind(idempotencyKey)
-    .first<{ package_id?: string; status?: string; evidence_json?: string; occurred_at?: string }>();
+    .first<{ id?: string; package_id?: string; status?: string; evidence_json?: string; occurred_at?: string }>();
   if (existing && existing.package_id && existing.package_id !== handoffId) {
     // Same idempotency key replayed against a different package — a client
     // retry must never silently graft one request's key onto another job.
@@ -512,6 +555,27 @@ async function handleOutcome(
       reconciliation: Array.isArray(stored) ? undefined : (stored as any)?.reconciliation,
     };
     const now2 = new Date().toISOString();
+    // Re-verify on replay — the projection may have materialized since the
+    // first attempt, and a healed retry should upgrade evidence honestly.
+    const replayVerification = await verifyOutcome(
+      db,
+      actor.tenantId,
+      pkg,
+      {
+        status: existing.status,
+        evidence: replayBody.evidence,
+        reconciliation: replayBody.reconciliation,
+      },
+      pkg.created_at || now2,
+      now2
+    );
+    if (replayVerification.verifiedAt) {
+      await db
+        .prepare("UPDATE outcome_events SET verified_at = ? WHERE id = ?")
+        .bind(replayVerification.verifiedAt, existing.id)
+        .run()
+        .catch(() => undefined);
+    }
     const retryEvidenceId = await reconcileIntoSpine(
       env,
       db,
@@ -521,13 +585,15 @@ async function handleOutcome(
       existing.status || status,
       existing.occurred_at || now2,
       idempotencyKey,
-      now2
+      now2,
+      replayVerification
     );
     return json({
       package_state: pkg.state,
       duplicate: true,
       evidence_entity: retryEvidenceId,
       reconciled: Boolean(retryEvidenceId),
+      verification: { state: replayVerification.state },
     });
   }
 
@@ -536,6 +602,7 @@ async function handleOutcome(
   if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
 
   const now = new Date().toISOString();
+  const outcomeId = crypto.randomUUID();
   await db
     .prepare(
       `INSERT INTO outcome_events
@@ -543,7 +610,7 @@ async function handleOutcome(
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
-      crypto.randomUUID(),
+      outcomeId,
       handoffId,
       status,
       JSON.stringify({
@@ -554,9 +621,41 @@ async function handleOutcome(
       idempotencyKey,
       occurredAt || now,
       now,
-      null // F3: verified_at requires independent source read-back, not reported status
+      null // verified_at is stamped by the verifier below, never by the report
     )
     .run();
+
+  // Verify — outcome_event → observe actual state → compare expected vs
+  // actual. The verdict is persisted into the outcome envelope; only a
+  // reconciled verdict earns verified_at.
+  const verification = await verifyOutcome(
+    db,
+    actor.tenantId,
+    pkg,
+    { status, evidence: body?.evidence, reconciliation: body?.reconciliation },
+    pkg.created_at || now,
+    now
+  );
+  await db
+    .prepare("UPDATE outcome_events SET verified_at = ?, evidence_json = ? WHERE id = ?")
+    .bind(
+      verification.verifiedAt ?? null,
+      JSON.stringify({
+        evidence: Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : [],
+        reconciliation: body?.reconciliation || null,
+        verification: {
+          state: verification.state,
+          reconciliation_id: verification.reconciliationId,
+          expected: verification.expectedCount,
+          matched: verification.matchedCount,
+          observation_sources: verification.observationSources,
+          mismatches: verification.mismatchReasons.slice(0, 20),
+        },
+      }),
+      outcomeId
+    )
+    .run()
+    .catch(() => undefined);
 
   // Spine reconciliation — the return loop projects execution into the entity
   // store: an execution_evidence entity plus a reconciled update on the Work
@@ -571,7 +670,8 @@ async function handleOutcome(
     status,
     occurredAt || now,
     idempotencyKey,
-    now
+    now,
+    verification
   );
 
   // Org-memory staging proposal — the return loop writes a governed memory
@@ -602,6 +702,12 @@ async function handleOutcome(
     // means canonical Work state did not land; retry the same idempotency key
     // to heal it (the replay path re-runs reconciliation).
     reconciled: Boolean(evidenceEntityId),
+    verification: {
+      state: verification.state,
+      expected: verification.expectedCount,
+      matched: verification.matchedCount,
+      observation_sources: verification.observationSources,
+    },
   });
 }
 
@@ -632,7 +738,8 @@ async function reconcileIntoSpine(
   status: string,
   observedAt: string,
   outcomeRef: string,
-  now: string
+  now: string,
+  verification?: OutcomeVerification
 ): Promise<string | null> {
   try {
     const payload = safeParseJson(pkg.payload_json) as {
@@ -644,8 +751,26 @@ async function reconcileIntoSpine(
     const host = String(pkg.adapter_target || "").replace(/^host:/, "") || null;
     const evidenceId = `ent_ev_${pkg.package_id.replace(/-/g, "").slice(0, 16)}`;
     const recon = body.reconciliation || {};
+    // Verification-aware evidence status: "verified" only when actual state
+    // matched the declared expectation; "contradicted" when observation
+    // disproves the claim either direction; unverifiable keeps the report's
+    // own label — presented as claimed, never as proven.
+    const verified = verification?.state === "reconciled";
+    const contradicted =
+      Boolean(verification) &&
+      verification!.state !== "unverifiable" &&
+      ((status === "success" && verification!.state !== "reconciled") ||
+        (status === "failure" && verification!.state === "reconciled"));
     const evStatus =
-      status === "success" ? "host_reported_success" : status === "partial" ? "needs_review" : "failed";
+      verified && status !== "failure"
+        ? "verified"
+        : contradicted
+          ? "contradicted"
+          : status === "success"
+            ? "host_reported_success"
+            : status === "partial"
+              ? "needs_review"
+              : "failed";
     const evData = {
       action: payload?.action || null,
       work_id: workRef,
@@ -656,6 +781,15 @@ async function reconcileIntoSpine(
       status,
       finding: recon.finding || null,
       evidence: Array.isArray(body.evidence) ? body.evidence.slice(0, 50) : [],
+      verification: verification
+        ? {
+            state: verification.state,
+            reconciliation_id: verification.reconciliationId,
+            expected: verification.expectedCount,
+            matched: verification.matchedCount,
+            observation_sources: verification.observationSources,
+          }
+        : null,
       observed_at: observedAt,
       outcome_ref: outcomeRef,
     };
@@ -677,13 +811,19 @@ async function reconcileIntoSpine(
     const mergedRefs = workData
       ? [...new Set<string>([...((workData.evidence_refs as string[]) || []), evidenceId])]
       : [evidenceId];
+    // Verification modulates Work state, never upgrades it: a contradicted
+    // claim or partially-matched observation requires attention even when the
+    // reporter's finding says otherwise; a verified failure claim still means
+    // the work is not done.
     const nextStatus =
-      recon.work_status ||
-      (status === "success"
-        ? "in_progress"
-        : status === "partial"
-          ? "attention_required"
-          : "blocked");
+      contradicted || verification?.state === "partially_reconciled"
+        ? "attention_required"
+        : recon.work_status ||
+          (status === "success"
+            ? "in_progress"
+            : status === "partial"
+              ? "attention_required"
+              : "blocked");
     const nextData: Record<string, unknown> | null = workData
       ? {
           ...workData,
@@ -695,6 +835,15 @@ async function reconcileIntoSpine(
             host,
             observed_at: observedAt,
           },
+          last_verification: verification
+            ? {
+                state: verification.state,
+                reconciliation_id: verification.reconciliationId,
+                matched: verification.matchedCount,
+                expected: verification.expectedCount,
+                verified_at: verification.verifiedAt ?? null,
+              }
+            : null,
           last_reconciled_at: now,
         }
       : null;

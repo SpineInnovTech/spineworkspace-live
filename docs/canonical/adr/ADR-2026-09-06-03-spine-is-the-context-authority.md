@@ -1,7 +1,7 @@
 # ADR-2026-09-06-03 — Spine is the context authority (context envelope law)
 
 **Status:** ACCEPTED — 2026-09-06
-**Extends:** ADR-2026-09-06-02 (IntegrateWise Runtime: vendored OmniRoute fork). Additive — it
+**Extends:** ADR-2026-09-06-02 (SpineWorkspace Runtime: vendored OmniRoute fork). Additive — it
 constrains how that runtime may operate. Does not supersede it.
 
 ## Context
@@ -43,7 +43,7 @@ Not `Runtime memory → treated as organizational truth`.
    bounded actions            delegated work          plans + governs
         └─────────────────────────┼─────────────────────────┘
                                   ▼
-                    IntegrateWise Runtime (owned fork)
+                    SpineWorkspace Runtime (owned fork)
         model routing · providers · execution · compression
              ephemeral context · skills · workflows
                                   ▼
@@ -86,7 +86,7 @@ envelope — not loose prompt text.
   "business_scope": {
     "project_ids": ["project_spine_runtime"],
     "entity_refs": [
-      { "type": "repository", "id": "repo_integratewise" },
+      { "type": "repository", "id": "repo_spineworkspace" },
       { "type": "initiative", "id": "initiative_migration" }
     ]
   },

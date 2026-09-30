@@ -12,7 +12,7 @@ The MCP Pool must handle three distinct operational profiles while maintaining t
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                   IntegrateWise MCP Fabric                  │
+│                   SpineWorkspace MCP Fabric                  │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌─────────────┐│
@@ -59,19 +59,19 @@ The MCP Pool must handle three distinct operational profiles while maintaining t
 ```toml
 [[services]]
 binding = "PROVIDER_MANAGEMENT"
-service = "integratewise-provider-management-mcp-prod"
+service = "spineworkspace-provider-management-mcp-prod"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp-prod"
 
 [[services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management-prod"
+service = "spineworkspace-task-management-prod"
 
 [[services]]
 binding = "SPINE"
-service = "integratewise-spine-prod"
+service = "spineworkspace-spine-prod"
 ```
 
 **Allowed Tenants**: `["iw-customer-zero"]`  
@@ -101,19 +101,19 @@ service = "integratewise-spine-prod"
 ```toml
 [[services]]
 binding = "PROVIDER_MANAGEMENT"
-service = "integratewise-provider-management-mcp-dev"
+service = "spineworkspace-provider-management-mcp-dev"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-dev"
+service = "spineworkspace-integration-management-mcp-dev"
 
 [[services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management-dev"
+service = "spineworkspace-task-management-dev"
 
 [[services]]
 binding = "SPINE"
-service = "integratewise-spine-dev"
+service = "spineworkspace-spine-dev"
 ```
 
 **Allowed Tenants**: `["iw-dev"]`  
@@ -143,11 +143,11 @@ service = "integratewise-spine-dev"
 ```toml
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "integratewise-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp-prod"
 
 [[services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management-prod"
+service = "spineworkspace-task-management-prod"
 
 # NO PROVIDER_MANAGEMENT (external customers cannot manage providers)
 # NO SPINE (external customers access via gateway API only)
@@ -181,9 +181,9 @@ service = "integratewise-task-management-prod"
 **Three separate worker deployments**:
 
 ```
-integratewise-mcp-pool-customer-zero (prod)
-integratewise-mcp-pool-dev (dev)
-integratewise-mcp-pool-external (prod)
+spineworkspace-mcp-pool-customer-zero (prod)
+spineworkspace-mcp-pool-dev (dev)
+spineworkspace-mcp-pool-external (prod)
 ```
 
 ### Isolation Strategy
@@ -213,18 +213,18 @@ integratewise-mcp-pool-external (prod)
 ```toml
 # Customer Zero
 [mcp_servers.iw-mcp]
-url = "https://mcp.integratewise.ai"
+url = "https://mcp.spineworkspace.ai"
 enabled = true
 required = true
 
 # Development (optional override)
 [mcp_servers.iw-mcp-dev]
-url = "https://mcp-dev.integratewise.ai"
+url = "https://mcp-dev.spineworkspace.ai"
 enabled = false  # Disabled by default
 
 # External (marketplace connectors)
 [mcp_servers.iw-mcp-external]
-url = "https://mcp-external.integratewise.ai"
+url = "https://mcp-external.spineworkspace.ai"
 enabled = false  # Enabled via marketplace
 ```
 

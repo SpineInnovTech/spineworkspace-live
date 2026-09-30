@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/platform-mfe",
+  "name": "@spineworkspace/platform-mfe",
   "version": "1.0.0",
   "description": "Reusable microfrontend: Platform — All features surface",
   "type": "module",
@@ -20,13 +20,13 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@integratewise/auth": "workspace:*",
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/contracts": "workspace:*",
-    "@integratewise/types": "workspace:*",
-    "@integratewise/ui": "workspace:*",
-    "@integratewise/auth-connectors-mfe": "workspace:*",
-    "@integratewise/auth-onboarding-mfe": "workspace:*",
+    "@spineworkspace/auth": "workspace:*",
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
+    "@spineworkspace/ui": "workspace:*",
+    "@spineworkspace/auth-connectors-mfe": "workspace:*",
+    "@spineworkspace/auth-onboarding-mfe": "workspace:*",
     "hono": "^4.7.0",
     "lucide-react": "^0.400.0"
   },

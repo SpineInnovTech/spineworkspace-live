@@ -1,8 +1,8 @@
-# IntegrateWise Ops Platform
+# SpineWorkspace Ops Platform
 
-The IntegrateWise operations platform is maintained in a separate repository:
+The SpineWorkspace operations platform is maintained in a separate repository:
 
-**Repository**: `/Users/nirmal/Github/integratewise-ops-main`
+**Repository**: `/Users/nirmal/Github/spineworkspace-ops-main`
 
 ## Purpose
 
@@ -41,15 +41,15 @@ The ops platform integrates with the business-context-first memory architecture:
 ### Session Start
 
 ```bash
-cd /Users/nirmal/Github/integratewise-ops-main
+cd /Users/nirmal/Github/spineworkspace-ops-main
 pnpm session:prep
 ```
 
 ### Session End
 
 ```bash
-cd /Users/nirmal/Github/integratewise-ops-main
-pnpm session:end -- --handoff <path> --connector cursor --repo integratewise-ops
+cd /Users/nirmal/Github/spineworkspace-ops-main
+pnpm session:end -- --handoff <path> --connector cursor --repo spineworkspace-ops
 ```
 
 ## Architecture Alignment
@@ -64,9 +64,9 @@ The ops platform follows the same architectural principles:
 ## Ecosystem Position
 
 ```
-integratewise-live (Backend Engine)
+spineworkspace-live (Backend Engine)
     ↓
-integratewise-ops (Ops Platform)
+spineworkspace-ops (Ops Platform)
     ↓
 Business Intelligence (BI Hub)
     ↓

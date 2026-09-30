@@ -59,7 +59,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
     items: [
       {
         id: "org-1",
-        title: "IntegrateWise Primary Tenant (tenant_root)",
+        title: "SpineWorkspace Primary Tenant (tenant_root)",
         description:
           "Root organization holding customer zero operating truth and enterprise governance.",
         status: "active",
@@ -531,7 +531,7 @@ export default function AdminDynamicPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-              IntegrateWise Administration & Trust
+              SpineWorkspace Administration & Trust
             </span>
             <span className="text-[10px] text-muted-foreground">•</span>
             <span className="text-[10px] text-muted-foreground font-mono">{config.category}</span>

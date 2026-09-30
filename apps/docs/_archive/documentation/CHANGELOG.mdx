@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to IntegrateWise will be documented in this file.
+All notable changes to SpineWorkspace will be documented in this file.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -33,14 +33,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Monorepo Application Consolidation (`apps/`)
 
-- Removed `apps/one-access-console` — 100% duplicate clone of `apps/connector` (`@integratewise/one-access-connector`)
+- Removed `apps/one-access-console` — 100% duplicate clone of `apps/connector` (`@spineworkspace/one-access-connector`)
 - Consolidated `apps/platform-console` into `apps/platform` — operator surfaces unified under single canonical Platform Control Board
 - Removed stub `apps/workspace` — workspace runtime projections served directly by `apps/web`
 - `apps/` reduced from 15 to 12 canonical, distinct applications
 
 #### Platform API Clients & Types
 
-- Added `get()`, `post()`, `patch()`, `delete()` HTTP helpers to `IntegrateWiseClient`
+- Added `get()`, `post()`, `patch()`, `delete()` HTTP helpers to `SpineWorkspaceClient`
 - Added `user` optional field to `AuthSession` interface; `useAuthSession()` now returns `client` instance
 - Fixed `SpineRelationshipQuery.type` → `SpineRelationshipQuery.relationshipType` alignment
 - Introduced `SpineSummaryEntity` interface in `lib/platform/data.ts` for dashboard-level entity projections
@@ -48,7 +48,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Test Coverage
 
-- Added 3 new integration tests in `@integratewise/omni-router`:
+- Added 3 new integration tests in `@spineworkspace/omni-router`:
   - `refreshes invalid credentials before executing tool`
   - `enforces sliding window rate limits per user`
   - `isolates cache keys by tenant ID`
@@ -119,7 +119,7 @@ This release declares the **architecture freeze** for the composition layer. The
 #### Gateway BFF (`services/gateway/`)
 
 - `src/projections.ts` — Rewrote to delegate all composition to `ProjectionEngine`
-- Added `@integratewise/projection-engine` as workspace dependency
+- Added `@spineworkspace/projection-engine` as workspace dependency
 - Gateway now handles only: auth, routing, response formatting
 
 #### Web App (`apps/web/`)
@@ -184,7 +184,7 @@ External Systems → Workspace Activation → Connector Runtime → Loader Runti
 ### Changed
 
 - Environment config and dependency versions updated
-- CF deploy workflows pointed to root domain `integratewise.ai`
+- CF deploy workflows pointed to root domain `spineworkspace.ai`
 
 ---
 
@@ -196,6 +196,6 @@ External Systems → Workspace Activation → Connector Runtime → Loader Runti
 
 ## Links
 
-- [GitHub Repository](https://github.com/NirmalPrinceJ/integratewise-live)
+- [GitHub Repository](https://github.com/NirmalPrinceJ/spineworkspace-live)
 - [Architecture Decision Records](docs/adr/)
 - [SharedWorkbench Contract](contracts/shared-workbench/)

@@ -119,7 +119,7 @@ describe("Thesis 3: Execution Portability", () => {
       // - No SDK dependency
       // - Any system that reads JSON can process it
       //
-      // If IntegrateWise itself changes execution runtimes:
+      // If SpineWorkspace itself changes execution runtimes:
       // The packages already dispatched still work
       // They're self-contained documents of intent + governance
       const pkg = HandoffPackageSchema.safeParse({

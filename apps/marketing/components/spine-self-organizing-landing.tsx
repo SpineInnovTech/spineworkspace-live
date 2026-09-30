@@ -85,7 +85,7 @@ export function SpineSelfOrganizingLanding() {
                 SpineWorkspace
               </span>
               <span className="text-xs text-[var(--iw-text-secondary)] ml-2 hidden sm:inline">
-                by IntegrateWise
+                by SpineWorkspace
               </span>
             </div>
           </Link>
@@ -770,7 +770,7 @@ export function SpineSelfOrganizingLanding() {
         <div className="spine-container flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[var(--iw-text-primary)]">SpineWorkspace</span>
-            <span>by IntegrateWise</span>
+            <span>by SpineWorkspace</span>
           </div>
           <div className="flex items-center gap-6 text-[var(--iw-text-secondary)]">
             <Link

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Book, Search, ChevronRight, FileText, Code, Shield, Zap } from "lucide-react";
-import { Button } from "@integratewise/ui";
-import { Input } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
+import { Input } from "@spineworkspace/ui";
 import { Space_Grotesk } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { Card } from "@integratewise/ui";
+import { Card } from "@spineworkspace/ui";
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" });
 
@@ -28,7 +28,7 @@ export default function DocsPage() {
       links: [
         { label: "Overview", href: "/docs/architecture" },
         { label: "SpineWorkspace", href: "/docs/architecture/os" },
-        { label: "IntegrateWise Hub", href: "/docs/architecture/hub" },
+        { label: "SpineWorkspace Hub", href: "/docs/architecture/hub" },
         { label: "Data Flow", href: "/docs/architecture/data-flow" },
       ],
     },
@@ -75,7 +75,7 @@ export default function DocsPage() {
           <div className="text-center mb-12">
             <h1 className="font-heading text-5xl font-bold text-foreground mb-4">Documentation</h1>
             <p className="text-xl text-muted-foreground mb-8">
-              Everything you need to build with IntegrateWise
+              Everything you need to build with SpineWorkspace
             </p>
 
             {/* Search */}

@@ -1,7 +1,7 @@
 # Three Flows — Visual Section Spec
 
 > The most important section on the website. This is where the visitor understands
-> what makes IntegrateWise different from every other tool.
+> what makes SpineWorkspace different from every other tool.
 >
 > Three flows. Three visual journeys. Feature language only.
 > Should feel like you're watching your data come alive.
@@ -14,7 +14,7 @@
 
 **Headline:** "Three flows. One complete picture."
 
-**Subline:** "Other tools see fragments. IntegrateWise sees everything — because it connects three layers that no other product combines."
+**Subline:** "Other tools see fragments. SpineWorkspace sees everything — because it connects three layers that no other product combines."
 
 ---
 
@@ -25,7 +25,7 @@
 **Title:** "Every tool you use, cleaned and connected"
 
 **Body:**
-"You connect Salesforce, Stripe, Zendesk, Jira — whatever you use. IntegrateWise pulls in your accounts, contacts, deals, invoices, tasks, and tickets. It cleans the data automatically — normalizes field names, removes duplicates, resolves 'Acme Corp' in one tool with 'Acme Corporation' in another. You end up with one unified record per entity, updated every time your tools sync."
+"You connect Salesforce, Stripe, Zendesk, Jira — whatever you use. SpineWorkspace pulls in your accounts, contacts, deals, invoices, tasks, and tickets. It cleans the data automatically — normalizes field names, removes duplicates, resolves 'Acme Corp' in one tool with 'Acme Corporation' in another. You end up with one unified record per entity, updated every time your tools sync."
 
 **What they see in the workspace:**
 
@@ -80,7 +80,7 @@
 **Title:** "Your emails, messages, and documents — connected to every account"
 
 **Body:**
-"Your CRM says the renewal is in 45 days. But the email from last week says the champion mentioned a budget freeze. The Slack thread from yesterday says the team is evaluating a competitor. No single tool sees all of this. IntegrateWise reads your emails, Slack messages, meeting notes, and documents — and links them to the right accounts automatically. Now when you look at any account, you see the full story."
+"Your CRM says the renewal is in 45 days. But the email from last week says the champion mentioned a budget freeze. The Slack thread from yesterday says the team is evaluating a competitor. No single tool sees all of this. SpineWorkspace reads your emails, Slack messages, meeting notes, and documents — and links them to the right accounts automatically. Now when you look at any account, you see the full story."
 
 **What they see in the workspace:**
 
@@ -168,7 +168,7 @@
 - Two buttons floating at the gate: [Approve] in emerald, [Reject] in muted gray
 - When the animation plays, the [Approve] button pulses gently — inviting the click
 - Above the gate: "Nothing enters without your say"
-- This is the moment. This is what makes IntegrateWise different. The gate should feel important, deliberate, powerful.
+- This is the moment. This is what makes SpineWorkspace different. The gate should feel important, deliberate, powerful.
 
 **Right side — The Knowledge Memory:**
 
@@ -213,7 +213,7 @@ After the three individual flow sections, one final visual:
 
 ## Technical Notes for Implementation
 
-**Framework:** Next.js + Framer Motion (already in integratewise-lg)
+**Framework:** Next.js + Framer Motion (already in spineworkspace-lg)
 
 **Animation approach:**
 
@@ -281,4 +281,4 @@ After the three individual flow sections, one final visual:
 
 ---
 
-_This section is the heart of the website. If a visitor understands these three flows, they understand why IntegrateWise exists. Make it beautiful. Make it feel alive. Make them want to be inside it._
+_This section is the heart of the website. If a visitor understands these three flows, they understand why SpineWorkspace exists. Make it beautiful. Make it feel alive. Make them want to be inside it._

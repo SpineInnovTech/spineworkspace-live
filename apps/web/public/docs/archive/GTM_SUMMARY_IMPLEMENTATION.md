@@ -12,13 +12,13 @@
 
 ### The Product Motion
 
-A seamless integration between IntegrateWise and AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) via MCP protocol + OAuth.
+A seamless integration between SpineWorkspace and AI clients (Claude Desktop, ChatGPT, Perplexity, Replit, Lovable) via MCP protocol + OAuth.
 
 ### The User Experience
 
 ```
 1. User opens Claude Desktop
-2. Sees IntegrateWise in marketplace
+2. Sees SpineWorkspace in marketplace
 3. Clicks "Connect" → OAuth flow → JWT token
 4. Claude now has access to:
    • Live Salesforce, HubSpot, Stripe, NetSuite data
@@ -104,7 +104,7 @@ Every AI activity writes to the Spine:
 ```
 User opens Claude Desktop
 Browses marketplace
-Finds "IntegrateWise" with 4.9★ rating
+Finds "SpineWorkspace" with 4.9★ rating
 Description: "Wired business intelligence for AI"
 Status: "Connect"
 ```
@@ -138,7 +138,7 @@ Status: "Connected ✓"
 ### Step 3: Tools Activated (30 seconds)
 
 ```
-Claude loads IntegrateWise tools:
+Claude loads SpineWorkspace tools:
   ✓ read_spine - Query live business data
   ✓ query_memory - Search past decisions
   ✓ invoke_agent_lee - Get recommendations
@@ -239,7 +239,7 @@ Deliverables:
     - OAuth tested end-to-end
 
   ✓ Verification
-    - OAuth flow working (Claude → IntegrateWise → Claude)
+    - OAuth flow working (Claude → SpineWorkspace → Claude)
     - Spine writes tested (decisions logged, no data loss)
     - Metrics updated from MCP writes
     - Memory indexed
@@ -482,7 +482,7 @@ Weekend:
 
 ## Investor Narrative
 
-> "IntegrateWise is building the **Spine layer for AI operations**. Today, every AI tool (Claude, ChatGPT, Perplexity) has to integrate with 30+ business systems individually. We've created a managed MCP endpoint that every AI tool connects to instead.
+> "SpineWorkspace is building the **Spine layer for AI operations**. Today, every AI tool (Claude, ChatGPT, Perplexity) has to integrate with 30+ business systems individually. We've created a managed MCP endpoint that every AI tool connects to instead.
 >
 > The magic: Every AI decision gets logged to the Spine. Agent Lee learns. Next AI tool sees the same decision context. Metrics update automatically. Sales, finance, and operations teams all see the same intelligence.
 >

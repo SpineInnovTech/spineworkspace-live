@@ -159,7 +159,7 @@ COGNITIVE ORCHESTRATION (Twin)
 ### Step 1: Deploy
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 ```

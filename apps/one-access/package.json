@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/one-access",
+  "name": "@spineworkspace/one-access",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,9 +13,9 @@
     "next": "^15.5.26",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
-    "@integratewise/contracts": "workspace:*",
-    "@integratewise/spine-schema": "workspace:*",
-    "@integratewise/kernel": "workspace:*"
+    "@spineworkspace/contracts": "workspace:*",
+    "@spineworkspace/spine-schema": "workspace:*",
+    "@spineworkspace/kernel": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

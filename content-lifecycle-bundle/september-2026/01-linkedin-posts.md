@@ -1,6 +1,6 @@
 # SpineWorkspace — LinkedIn Posts (Founder Profile), September 2026
 
-All posts written for Nirmal's personal LinkedIn. Short-form (150–300 words), conversational, perspective-driven. Product hashtags use `#SpineWorkspace` (SpineWorkspace is the product; IntegrateWise is the company).
+All posts written for Nirmal's personal LinkedIn. Short-form (150–300 words), conversational, perspective-driven. Product hashtags use `#SpineWorkspace` (SpineWorkspace is the product; SpineWorkspace is the company).
 
 ---
 

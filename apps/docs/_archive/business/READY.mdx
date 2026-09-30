@@ -1,4 +1,4 @@
-# ✅ IntegrateWise - FULLY BOUND & INTEGRATED
+# ✅ SpineWorkspace - FULLY BOUND & INTEGRATED
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -52,14 +52,14 @@
 ## Quick Start Tomorrow
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/quick-start.sh
 ```
 
 Or manually:
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run dev
 # Open http://localhost:5173
 ```

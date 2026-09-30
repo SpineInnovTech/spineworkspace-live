@@ -1,5 +1,5 @@
 /**
- * OpenAPI 3.0 Spec for IntegrateWise MCP Pool
+ * OpenAPI 3.0 Spec for SpineWorkspace MCP Pool
  * GET /api/mcp/openapi.json
  *
  * Used by ChatGPT plugin, Cursor, and any OpenAPI-compatible client.
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const spec = {
     openapi: "3.0.0",
     info: {
-      title: "IntegrateWise MCP Pool",
+      title: "SpineWorkspace MCP Pool",
       version: "1.0.0",
       description:
         "One MCP connection to all your business data. Spine-native verbs over all connected systems.",
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
           type: "http",
           scheme: "bearer",
           description:
-            "IntegrateWise API key. Format: iw_<tenantId>_<secret>. Get yours at spineworkspace.com/settings/api-keys.",
+            "SpineWorkspace API key. Format: iw_<tenantId>_<secret>. Get yours at spineworkspace.com/settings/api-keys.",
         },
       },
       schemas: {

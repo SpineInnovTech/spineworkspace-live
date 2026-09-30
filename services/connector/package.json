@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/connector",
+  "name": "@spineworkspace/connector",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -8,19 +8,19 @@
     "deploy:test": "pnpm --dir ../.. run release:deploy -- --environment test --service connector",
     "deploy:prod": "pnpm --dir ../.. run release:deploy -- --environment prod --service connector --confirm-production",
     "deploy:production": "pnpm run deploy:prod",
-    "build": "echo 'integratewise-connector: bundled by wrangler at deploy'",
+    "build": "echo 'spineworkspace-connector: bundled by wrangler at deploy'",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@integratewise/accelerators": "workspace:*",
-    "@integratewise/lib": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/accelerators": "workspace:*",
+    "@spineworkspace/lib": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",
     "zod": "^3.24.0",
-    "@integratewise/capability": "workspace:*"
+    "@spineworkspace/capability": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

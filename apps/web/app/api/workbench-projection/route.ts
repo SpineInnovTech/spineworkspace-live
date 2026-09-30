@@ -16,8 +16,8 @@ import { NextResponse } from "next/server";
  */
 
 import { loadProjectionRoute } from "@/lib/projection-route-loader";
-import { mapToWorkbenchProjection } from "@integratewise/projection-engine";
-import type { SharedWorkbench } from "@integratewise/projection-engine";
+import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
+import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 
 const ACCOUNT_360_VIEW = "account-360";
 

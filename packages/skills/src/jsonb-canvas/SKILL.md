@@ -6,7 +6,7 @@ description: >
   CalloutBlock, KpiStrip, BarChartBlock, CardGrid, TwinPanelBlock, Table, LinkedSubpages.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: canvas
 ---

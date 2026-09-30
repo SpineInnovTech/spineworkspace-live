@@ -99,7 +99,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 
 ### Key proof points
 
-- Your tools stay. Your data stays. IntegrateWise connects the truth.
+- Your tools stay. Your data stays. SpineWorkspace connects the truth.
 - No model owns your operational truth.
 - Every field carries source attribution and confidence.
 
@@ -175,4 +175,4 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 
 Use this when the audience spans roles in one room.
 
-> “Every department loses time reconstructing context across tools. IntegrateWise removes that cycle. Your team starts the day with what changed, what needs attention, and where they left off—prepared by a Twin they trust, because nothing executes without their approval.”
+> “Every department loses time reconstructing context across tools. SpineWorkspace removes that cycle. Your team starts the day with what changed, what needs attention, and where they left off—prepared by a Twin they trust, because nothing executes without their approval.”

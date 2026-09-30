@@ -1,7 +1,7 @@
 {
-  "name": "integratewise-hubspot-sync",
+  "name": "spineworkspace-hubspot-sync",
   "version": "1.0.0",
-  "description": "HubSpot CRM data sync service for IntegrateWise",
+  "description": "HubSpot CRM data sync service for SpineWorkspace",
   "main": "src/index.ts",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
@@ -13,9 +13,9 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@integratewise/connector-contracts": "workspace:*",
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/connector-contracts": "workspace:*",
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "axios": "^1.6.0",
     "hono": "^4.12.4"
   },

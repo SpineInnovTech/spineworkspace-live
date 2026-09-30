@@ -27,11 +27,11 @@ secret_name = "OPENROUTER_API_KEY"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[queues.consumers]]
@@ -49,10 +49,8 @@ max_batch_timeout = 60
 queue = "memory-consolidation-tasks"
 binding = "TASKS_QUEUE"
 
-# R2 for file storage
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# R2 not enabled on this account (error 10136); FILES unbound — code never
+# references env.FILES. Restore when R2 is activated.
 
 # KV for consolidator state
 [[kv_namespaces]]
@@ -71,23 +69,23 @@ new_sqlite_classes = ["MemoryConsolidator"]
 
 [[services]]
 binding = "THINK"
-service = "integratewise-intelligence"
+service = "spineworkspace-intelligence"
 
 # IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions
 [[services]]
 binding = "IQ_HUB"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [ai]
 binding = "AI"
 
 [[vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Single hourly cron — handleScheduled() derives hourly/daily/weekly tier from UTC time
 # Disabled: Free plan caps cron triggers at 5/account and all are in use (deploy fails 10072).
@@ -101,7 +99,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.kv_namespaces]]
@@ -126,7 +124,7 @@ binding = "TASKS_QUEUE"
 # Restore when R2 is activated; FILES-dependent paths degrade gracefully until then.
 # [[env.test.r2_buckets]]
 # binding = "FILES"
-# bucket_name = "integratewise-files-staging"
+# bucket_name = "spineworkspace-files-staging"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -145,11 +143,11 @@ binding = "AI"
 
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.test.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [env.test.durable_objects]
 bindings = [
@@ -162,47 +160,45 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
 [env.prod]
-name = "knowledge-prod"
+name = "spineworkspace-knowledge"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-cache"
+database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.kv_namespaces]]
 binding = "STATE"
 id = "d546c00b8ee84d0497e4a4b3ac661db8"
 
-[[env.prod.queues.consumers]]
-queue = "knowledge-ingest"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — restore at cutover; legacy still consumes.
+# queue = "knowledge-ingest"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "memory-consolidation-tasks"
-max_batch_size = 5
-max_batch_timeout = 60
+# [[env.prod.queues.consumers]]
+# queue = "memory-consolidation-tasks"
+# max_batch_size = 5
+# max_batch_timeout = 60
 
 [[env.prod.queues.producers]]
 queue = "memory-consolidation-tasks"
 binding = "TASKS_QUEUE"
 
-[[env.prod.r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# env.prod FILES removed — R2 not enabled on this account (10136).
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "integratewise-pipeline"
 
 [[env.prod.services]]
 binding = "THINK"
-service = "intelligence-prod"
+service = "integratewise-intelligence"
 
 [[env.prod.services]]
 binding = "IQ_HUB"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [env.prod.ai]
 binding = "AI"
@@ -220,10 +216,10 @@ bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 [dev]
 inspector_port = 9249

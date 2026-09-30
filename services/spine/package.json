@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/spine",
+  "name": "@spineworkspace/spine",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,10 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
-    "@integratewise/spine-entities": "workspace:*",
+    "@spineworkspace/spine-entities": "workspace:*",
     "hono": "^4.12.4",
-    "zod": "^3.24.0"
+    "zod": "^3.24.0",
+    "postgres": "^3.4.5"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

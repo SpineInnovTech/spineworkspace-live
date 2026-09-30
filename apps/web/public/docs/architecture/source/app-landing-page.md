@@ -8,7 +8,7 @@ Below is full, ready-to-use content for the **app landing page**, written for a 
 The Spine-powered workspace your RevOps and CS teams actually work in every day. [upfrontoperations](https://www.upfrontoperations.com/blog/revops-tech-stack)
 
 **Subheading**  
-IntegrateWise is a governed knowledge workspace built on the Spine — a unified intelligence layer that connects your CRM, CS tools, billing, support, and product analytics into one continuously updated view of every customer. Instead of pushing reports from a BI tool, it becomes the place where RevOps and CS ops define the truth, codify playbooks, and ship actions back into the stack. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)
+SpineWorkspace is a governed knowledge workspace built on the Spine — a unified intelligence layer that connects your CRM, CS tools, billing, support, and product analytics into one continuously updated view of every customer. Instead of pushing reports from a BI tool, it becomes the place where RevOps and CS ops define the truth, codify playbooks, and ship actions back into the stack. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)
 
 **Key points (bullets)**
 
@@ -26,7 +26,7 @@ Secondary CTA: “View architecture” (jumps to architecture section).
 This section describes **what the workspace feels like** for RevOps/CS ops and CSMs.
 
 **Workspace overview**  
-Inside IntegrateWise, your team works in a Spine-backed workspace, not a static dashboard. At the top level you see an entity-centric view: Accounts, Contacts, Opportunities, Subscriptions, Tickets, and custom entities pulled live from your stack. [everafter](https://www.everafter.ai/blog/best-customer-facing-workspace-tools-b2b-saas-2026)
+Inside SpineWorkspace, your team works in a Spine-backed workspace, not a static dashboard. At the top level you see an entity-centric view: Accounts, Contacts, Opportunities, Subscriptions, Tickets, and custom entities pulled live from your stack. [everafter](https://www.everafter.ai/blog/best-customer-facing-workspace-tools-b2b-saas-2026)
 
 Core modules:
 
@@ -44,7 +44,7 @@ Example: a CSM opens an Account in Entity 360, sees a Spine-generated “Renewal
 Now we step down from the workspace into how it is actually wired. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 
 **High-level architecture**  
-IntegrateWise is built as four layers:
+SpineWorkspace is built as four layers:
 
 1. **Connectors layer**
    - Bi-directional connectors into CRM (Salesforce, HubSpot), CS platforms, support tools, billing, product analytics, and data warehouse. [upfrontoperations](https://www.upfrontoperations.com/blog/how-to-build-a-revops-tech-stack)

@@ -11,7 +11,7 @@
 MUST complete before proceeding:
 
 - [ ] Test deployment passed all validation checks (see P0_OAUTH_TEST_DEPLOYMENT_CHECKLIST.md)
-- [ ] Successful test workflow URL captured (e.g., integratewise/integratewise-live/actions/runs/12345)
+- [ ] Successful test workflow URL captured (e.g., spineworkspace/spineworkspace-live/actions/runs/12345)
 - [ ] No critical production incidents in last 24 hours
 - [ ] Release team member on-call for monitoring
 
@@ -101,7 +101,7 @@ pnpm release:core \
 ```
 
 **Replace `<URL>` with**:
-Example: `https://github.com/integratewise/integratewise-live/actions/runs/12345`
+Example: `https://github.com/spineworkspace/spineworkspace-live/actions/runs/12345`
 
 **The workflow will**:
 
@@ -121,7 +121,7 @@ Immediately after deployment, verify critical paths:
 ### Test 1: OAuth Metadata Available
 
 ```bash
-curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.integratewise_availability'
+curl https://mcp.spineworkspace.ai/.well-known/oauth-authorization-server | jq '.spineworkspace_availability'
 ```
 
 Expected: `"enabled"`
@@ -129,10 +129,10 @@ Expected: `"enabled"`
 ### Test 2: Connector Catalog Loads
 
 ```bash
-curl https://mcp.integratewise.ai/.well-known/oauth-protected-resource | jq '.resource'
+curl https://mcp.spineworkspace.ai/.well-known/oauth-protected-resource | jq '.resource'
 ```
 
-Expected: `"https://mcp.integratewise.ai"`
+Expected: `"https://mcp.spineworkspace.ai"`
 
 ### Test 3: Customer Zero Still Works
 
@@ -140,7 +140,7 @@ Verify existing internal clients are unaffected:
 
 ```bash
 # Using test OAuth token with Customer Zero tenant
-curl -H "Authorization: Bearer <test-jwt>" https://mcp.integratewise.ai/tools
+curl -H "Authorization: Bearer <test-jwt>" https://mcp.spineworkspace.ai/tools
 ```
 
 Expected: 200 with 19 Continuity Bridge tools
@@ -148,7 +148,7 @@ Expected: 200 with 19 Continuity Bridge tools
 ### Test 4: Authorization Flow Renders
 
 ```bash
-curl "https://mcp.integratewise.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://example.com/callback&scope=mcp:tools"
+curl "https://mcp.spineworkspace.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://example.com/callback&scope=mcp:tools"
 ```
 
 Expected: 200 HTML (consent form)
@@ -170,10 +170,10 @@ Watch these metrics in Cloudflare Workers dashboard:
 
 ```bash
 # MCP-Connector errors
-wrangler tail integratewise-mcp-connector --env prod
+wrangler tail spineworkspace-mcp-connector --env prod
 
 # Gateway auth errors (tenant binding)
-wrangler tail integratewise-gateway --env prod
+wrangler tail spineworkspace-gateway --env prod
 ```
 
 ---
@@ -183,10 +183,10 @@ wrangler tail integratewise-gateway --env prod
 Once production is stable, test with external client (Task 8):
 
 1. Create blank v0 application
-2. Add IntegrateWise OAuth connector → redirects to `https://mcp.integratewise.ai/oauth/authorize`
+2. Add SpineWorkspace OAuth connector → redirects to `https://mcp.spineworkspace.ai/oauth/authorize`
 3. User goes through Descope login + consent
 4. v0 app receives code + exchanges for token
-5. v0 app queries `https://mcp.integratewise.ai/tools` with token
+5. v0 app queries `https://mcp.spineworkspace.ai/tools` with token
 
 **Success**: External client reads workspace + connector catalog without any provider credentials.
 
@@ -220,7 +220,7 @@ pnpm release:core \
 **Verification**:
 
 ```bash
-curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.integratewise_availability'
+curl https://mcp.spineworkspace.ai/.well-known/oauth-authorization-server | jq '.spineworkspace_availability'
 # Should return: "private_alpha"
 ```
 
@@ -251,11 +251,11 @@ Deployment is successful when:
 
 After 24 hours of successful production operation:
 
-1. **Publish IntegrateWise MCP Connector Package** (P4)
+1. **Publish SpineWorkspace MCP Connector Package** (P4)
    - Make MCP connector discoverable in marketplace
 
 2. **Publish AI Surface Connector Package** (P4)
-   - Enable language models to use IntegrateWise tools
+   - Enable language models to use SpineWorkspace tools
 
 3. **Enable Marketplace Catalog** (P4)
    - 65+ connectors now visible with release states

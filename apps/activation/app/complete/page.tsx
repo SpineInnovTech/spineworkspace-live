@@ -1,4 +1,4 @@
-import { Button, PageHeader, Panel } from "@integratewise/design-system";
+import { Button, PageHeader, Panel } from "@spineworkspace/design-system";
 import { Check } from "lucide-react";
 import { ActivationShell } from "../../components/activation-shell";
 import { APP_URLS } from "../../lib/fixtures";

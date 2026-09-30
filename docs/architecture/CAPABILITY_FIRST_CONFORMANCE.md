@@ -26,7 +26,7 @@ Caller must not know whether it eventually becomes:
 
 | Proof                   | Transport               | What it proves                                                  |
 | ----------------------- | ----------------------- | --------------------------------------------------------------- |
-| **A — Host-controlled** | Host MCP/tool           | IntegrateWise can use a capability it does not own              |
+| **A — Host-controlled** | Host MCP/tool           | SpineWorkspace can use a capability it does not own              |
 | **B — Managed**         | Pipedream               | Resolver can fall back to managed execution                     |
 | **C — IW-native**       | Existing native adapter | Legacy/native execution still works behind the same abstraction |
 

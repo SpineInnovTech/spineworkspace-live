@@ -6,7 +6,7 @@
 
 **Marketplace App + One OAuth Redirect = Connected**
 
-User clicks IntegrateWise in marketplace → Redirects to IntegrateWise OAuth → Authorized → Features available.
+User clicks SpineWorkspace in marketplace → Redirects to SpineWorkspace OAuth → Authorized → Features available.
 
 That's it. No steps. No complexity.
 
@@ -15,11 +15,11 @@ That's it. No steps. No complexity.
 ```
 Marketplace App (Claude/ChatGPT/Perplexity)
     ↓
-User clicks "Connect IntegrateWise"
+User clicks "Connect SpineWorkspace"
     ↓
-Redirect to: https://integratewise.com/auth?app=claude&redirect_uri=...
+Redirect to: https://spineworkspace.com/auth?app=claude&redirect_uri=...
     ↓
-IntegrateWise OAuth (tenant creation + user auth)
+SpineWorkspace OAuth (tenant creation + user auth)
     ↓
 Redirect back to: https://claude.extension/connected?token=JWT
     ↓
@@ -77,10 +77,10 @@ export async function handleAuthorize(request: Request) {
 
 ### 2. Feature Gate
 
-**Location:** `services/frontend/src/hooks/useIntegrateWise.ts`
+**Location:** `services/frontend/src/hooks/useSpineWorkspace.ts`
 
 ```typescript
-export function useIntegrateWise() {
+export function useSpineWorkspace() {
   const token = getTokenFromURL();
 
   if (!token) {
@@ -100,17 +100,17 @@ export function useIntegrateWise() {
 
 ### 3. Feature Surface
 
-**Location:** `services/frontend/src/components/IntegrateWisePanel.tsx`
+**Location:** `services/frontend/src/components/SpineWorkspacePanel.tsx`
 
 ```typescript
-export function IntegrateWisePanel() {
-  const { connected, features } = useIntegrateWise();
+export function SpineWorkspacePanel() {
+  const { connected, features } = useSpineWorkspace();
 
   if (!connected) {
     return (
       <div>
         <button onClick={() => startOAuth()}>
-          Connect IntegrateWise
+          Connect SpineWorkspace
         </button>
       </div>
     );
@@ -135,19 +135,19 @@ export function IntegrateWisePanel() {
 
 ```
 Claude Desktop:
-  URL: https://integratewise.com/auth?app=claude&redirect_uri=claude-extension://callback
+  URL: https://spineworkspace.com/auth?app=claude&redirect_uri=claude-extension://callback
 
 ChatGPT Action:
-  URL: https://integratewise.com/auth?app=chatgpt&redirect_uri=https://chatgpt.com/integratewise/callback
+  URL: https://spineworkspace.com/auth?app=chatgpt&redirect_uri=https://chatgpt.com/spineworkspace/callback
 
 Perplexity:
-  URL: https://integratewise.com/auth?app=perplexity&redirect_uri=https://perplexity.com/integratewise/callback
+  URL: https://spineworkspace.com/auth?app=perplexity&redirect_uri=https://perplexity.com/spineworkspace/callback
 
 Replit:
-  URL: https://integratewise.com/auth?app=replit&redirect_uri=https://replit.com/integratewise/callback
+  URL: https://spineworkspace.com/auth?app=replit&redirect_uri=https://replit.com/spineworkspace/callback
 
 Lovable:
-  URL: https://integratewise.com/auth?app=lovable&redirect_uri=https://lovable.dev/integratewise/callback
+  URL: https://spineworkspace.com/auth?app=lovable&redirect_uri=https://lovable.dev/spineworkspace/callback
 ```
 
 All redirect back with JWT. All show full feature surface.

@@ -1,4 +1,4 @@
-# IntegrateWise: Quick Start - Preview & E2E Tests
+# SpineWorkspace: Quick Start - Preview & E2E Tests
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 

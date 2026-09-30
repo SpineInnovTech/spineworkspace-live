@@ -31,7 +31,7 @@ Grading everyone against the five category requirements ([05 §3](05-category-de
 
 | Competitor                | Surface                | Owned state                                              | Governed                            | Continuity                         | Execution                               | Verdict             |
 | ------------------------- | ---------------------- | -------------------------------------------------------- | ----------------------------------- | ---------------------------------- | --------------------------------------- | ------------------- |
-| **IntegrateWise**         | ✅ shared workbench    | ✅ Spine + provenance                                    | ✅ approval + audit by architecture | ✅ TruthLayer, survives model swap | ✅ governed actions via connected tools | Category-complete   |
+| **SpineWorkspace**         | ✅ shared workbench    | ✅ Spine + provenance                                    | ✅ approval + audit by architecture | ✅ TruthLayer, survives model swap | ✅ governed actions via connected tools | Category-complete   |
 | M365 Copilot              | ⚠️ sidecar in each app | ❌ truth = the suite                                     | ⚠️ admin policy, not action gates   | ⚠️ within-suite only               | ⚠️ suite actions only                   | Suite feature       |
 | Gemini for Workspace      | ⚠️ sidecar             | ❌ suite silo                                            | ⚠️ policy                           | ⚠️ suite                           | ⚠️ suite                                | Suite feature       |
 | ChatGPT/Claude Enterprise | ❌ chat destination    | ❌ vendor-held memory                                    | ❌ auto-memory, no action gates     | ⚠️ per-user memory                 | ⚠️ nascent tool-use                     | Assistant           |
@@ -48,7 +48,7 @@ Grading everyone against the five category requirements ([05 §3](05-category-de
 
 | Versus          | Posture                                                                  | One line                                                                     |
 | --------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Suites          | **Coexist** — we're the operational layer over the stack they're part of | "Keep Copilot for documents. IntegrateWise is where your _operations_ live." |
+| Suites          | **Coexist** — we're the operational layer over the stack they're part of | "Keep Copilot for documents. SpineWorkspace is where your _operations_ live." |
 | Record vendors  | **Complement now, category-compete later**                               | "Salesforce is one of the tools we connect."                                 |
 | Model vendors   | **Suppliers** — provider-agnostic by doctrine                            | "Truth you own. AI you rent."                                                |
 | CS platforms    | **Displace in wedge** (or feed, when entrenched)                         | "We catch what it can't see — signals across the whole stack."               |

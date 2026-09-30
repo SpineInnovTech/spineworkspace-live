@@ -73,7 +73,7 @@ function twinContext(e) {
 
 const line = (t) => console.log("\n" + "─".repeat(72) + "\n" + t);
 
-console.log(`\n🌱 IntegrateWise — Real-data engineering pipeline demo`);
+console.log(`\n🌱 SpineWorkspace — Real-data engineering pipeline demo`);
 console.log(`   Source: github.com/${REPO}  (live public data, real committed mapper)`);
 
 const [repoData, issues, pulls, commits, contributors] = await Promise.all([

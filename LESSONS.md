@@ -1,4 +1,4 @@
-# Lessons Learned — IntegrateWise Spine Schema Session
+# Lessons Learned — SpineWorkspace Spine Schema Session
 
 **Date:** 2026-09-05
 **Session:** Deep schema work, codebase excavation, architecture alignment

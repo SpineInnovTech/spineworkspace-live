@@ -1,4 +1,4 @@
-# @integratewise/web — Primary Workbench Product App
+# @spineworkspace/web — Primary Workbench Product App
 
 The primary Next.js 16 application for the SpineWorkspace platform. This is the role-specific Workbench that every user lands in after onboarding — a unified, governed surface composed dynamically from the Projection Engine based on the authenticated user's role and connected systems.
 
@@ -28,7 +28,7 @@ From the monorepo root:
 pnpm install
 
 # Start the Workbench in development mode (localhost:3000)
-pnpm --filter @integratewise/web dev
+pnpm --filter @spineworkspace/web dev
 ```
 
 Or navigate to the package directly:
@@ -46,22 +46,22 @@ The dev server starts on **port 3000** by default.
 
 ```bash
 # Development server (localhost:3000)
-pnpm --filter @integratewise/web dev
+pnpm --filter @spineworkspace/web dev
 
 # Production build
-pnpm --filter @integratewise/web build
+pnpm --filter @spineworkspace/web build
 
 # Start production server (after build)
-pnpm --filter @integratewise/web start
+pnpm --filter @spineworkspace/web start
 
 # Run test suite
-pnpm --filter @integratewise/web test
+pnpm --filter @spineworkspace/web test
 
 # Type-check
-pnpm --filter @integratewise/web typecheck
+pnpm --filter @spineworkspace/web typecheck
 
 # Lint
-pnpm --filter @integratewise/web lint
+pnpm --filter @spineworkspace/web lint
 ```
 
 ---
@@ -93,11 +93,11 @@ apps/web/
 │   └── ...
 │
 ├── lib/
-│   ├── platform/           # Platform API client (IntegrateWiseClient), types, data helpers
-│   │   ├── client.ts       # IntegrateWiseClient — get/post/patch/delete helpers
+│   ├── platform/           # Platform API client (SpineWorkspaceClient), types, data helpers
+│   │   ├── client.ts       # SpineWorkspaceClient — get/post/patch/delete helpers
 │   │   ├── data.ts         # SpineSummaryEntity, dashboard projections
 │   │   └── types.ts        # AuthSession, CapabilityId, platform types
-│   ├── integratewise/      # IntegrateWise SDK wrappers and hooks
+│   ├── spineworkspace/      # SpineWorkspace SDK wrappers and hooks
 │   │   ├── useAuthSession.ts   # Returns AuthSession + client instance
 │   │   ├── useSpineData.ts     # Projection contract-driven Spine data hook
 │   │   └── useWorkbench.ts     # Role projection composition hook
@@ -173,7 +173,7 @@ The Twin **never** acts without explicit user approval.
 
 ### OmniRouter
 
-`lib/omni-router/` wraps `@integratewise/omni-router` for:
+`lib/omni-router/` wraps `@spineworkspace/omni-router` for:
 
 - Per-user sliding-window rate limiting (returns `RATE_LIMIT_EXCEEDED` with retryable flag)
 - Automatic credential refresh before tool execution
@@ -187,7 +187,7 @@ The Twin **never** acts without explicit user approval.
 
 ```bash
 # Production build (validates correctness before deploy)
-pnpm --filter @integratewise/web build
+pnpm --filter @spineworkspace/web build
 ```
 
 Vercel preview deployments are created for every PR automatically.

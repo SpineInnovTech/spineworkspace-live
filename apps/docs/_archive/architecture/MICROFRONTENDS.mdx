@@ -1,17 +1,17 @@
-# IntegrateWise Microfrontends
+# SpineWorkspace Microfrontends
 
 **Status:** Implementation reference
 **Date:** 2026-08-02
-**Authority:** [INTEGRATEWISE_ARCHITECTURE.md](INTEGRATEWISE_ARCHITECTURE.md)
+**Authority:** [SPINEWORKSPACE_ARCHITECTURE.md](SPINEWORKSPACE_ARCHITECTURE.md)
 **Visual companion:** [final-architecture.html](../final-architecture.html)
 
 ---
 
 ## Canonical principle
 
-IntegrateWise owns the **Platform Kernel** (Spine, ADK, Discovery Engine, Capability Resolver, Loader, Normalizer, Projection Engine). Everything else — authentication, connectors, tools, models, agents, skills, workflow runtimes — is **inherited from the connected host**.
+SpineWorkspace owns the **Platform Kernel** (Spine, ADK, Discovery Engine, Capability Resolver, Loader, Normalizer, Projection Engine). Everything else — authentication, connectors, tools, models, agents, skills, workflow runtimes — is **inherited from the connected host**.
 
-Three host-neutral, composable microfrontends provide invokable surfaces. Any host (IntegrateWise Web, Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External App) can invoke them.
+Three host-neutral, composable microfrontends provide invokable surfaces. Any host (SpineWorkspace Web, Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External App) can invoke them.
 
 ---
 
@@ -46,7 +46,7 @@ Result: N hosts × M apps = N+M connections (not N×M)
 
 | Principle                          | Meaning                                                                                            |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Connectors are projections**     | IntegrateWise owns zero connectors. They are projections of the host environment                   |
+| **Connectors are projections**     | SpineWorkspace owns zero connectors. They are projections of the host environment                   |
 | **OneAuth = single entry**         | One identity → Spine hydrates → all host connections discovered                                    |
 | **Spine = communication layer**    | Claude's data accessible via Spine. ChatGPT's work visible via Spine. Agent-to-agent through Spine |
 | **User sees workbench only**       | Behind the scene: agents, Spine, discovery, memory, tool data — all invisible                      |
@@ -68,9 +68,9 @@ Result: N hosts × M apps = N+M connections (not N×M)
 10. User never sees the infrastructure — only the workbench
 ```
 
-### What IntegrateWise owns vs inherits
+### What SpineWorkspace owns vs inherits
 
-| IntegrateWise owns      | Inherited from host   |
+| SpineWorkspace owns      | Inherited from host   |
 | ----------------------- | --------------------- |
 | OneAuth (identity)      | OAuth connections     |
 | Spine (canonical truth) | Provider credentials  |
@@ -104,9 +104,9 @@ Total: 3 hosts, 103 apps, 3 connections (not 309)
 
 | #   | Package                        | npm name                             | Role                                                                       | Status        |
 | --- | ------------------------------ | ------------------------------------ | -------------------------------------------------------------------------- | ------------- |
-| 1   | `packages/auth-connectors-mfe` | `@integratewise/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
-| 2   | `packages/auth-onboarding-mfe` | `@integratewise/auth-onboarding-mfe` | Login / signup / onboarding flow                                           | ✅ Scaffolded |
-| 3   | `packages/platform-mfe`        | `@integratewise/platform-mfe`        | Platform Control Board — all kernel features                               | ✅ Scaffolded |
+| 1   | `packages/auth-connectors-mfe` | `@spineworkspace/auth-connectors-mfe` | Universal identity, grants, discovery, connector tray, capability matrices | ✅ Scaffolded |
+| 2   | `packages/auth-onboarding-mfe` | `@spineworkspace/auth-onboarding-mfe` | Login / signup / onboarding flow                                           | ✅ Scaffolded |
+| 3   | `packages/platform-mfe`        | `@spineworkspace/platform-mfe`        | Platform Control Board — all kernel features                               | ✅ Scaffolded |
 
 ---
 
@@ -191,7 +191,7 @@ Host connection context
 
 **Purpose:** Platform Control Board — the complete control plane surface.
 
-### Kernel views (IntegrateWise-owned)
+### Kernel views (SpineWorkspace-owned)
 
 | View                | Component                  | Description                                                                          |
 | ------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -204,10 +204,10 @@ Host connection context
 | **Configuration**   | `ConfigurationManagerView` | Tenant, schema, connector, projection configuration                                  |
 | **Activation**      | `ActivationManagerView`    | Activation status, blockers, go-live checklist                                       |
 
-### Platform kernel (what IntegrateWise owns)
+### Platform kernel (what SpineWorkspace owns)
 
 ```text
-IntegrateWise Platform Kernel
+SpineWorkspace Platform Kernel
 ├── Spine (canonical tenant truth)
 ├── Spine Schema
 ├── Business Context
@@ -270,7 +270,7 @@ Host Tools → Loader → Normalizer → Spine Cache → Canonical Spine → Pro
 
 ## Design tokens
 
-All three MFEs use `packages/*/src/lib/design-tokens.ts` as the single source of truth for colors, spacing, typography, and shadows. Derived from `apps/web/src/integratewise-figma-tokens.json`.
+All three MFEs use `packages/*/src/lib/design-tokens.ts` as the single source of truth for colors, spacing, typography, and shadows. Derived from `apps/web/src/spineworkspace-figma-tokens.json`.
 
 ### Color palette
 
@@ -320,4 +320,4 @@ Each is a microfrontend if not a separate deployment.
 2. **Phase 2** — Operational UI: Configuration Manager, Activation Manager, Discovery Engine, Capability Explorer
 3. **Phase 3** — Network visualization: Spine Network, Agent Communication, Tool Execution Graph
 4. **Phase 4** — Workbench integration: contextual capability dock, invocation, approval cards
-5. **Phase 5** — Cross-repo SDK: `@integratewise/*` packages so channel repos consume, never copy
+5. **Phase 5** — Cross-repo SDK: `@spineworkspace/*` packages so channel repos consume, never copy

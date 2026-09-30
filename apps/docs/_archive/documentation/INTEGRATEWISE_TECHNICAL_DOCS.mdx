@@ -1,4 +1,4 @@
-# IntegrateWise Technical Documentation
+# SpineWorkspace Technical Documentation
 
 ## Platform Architecture & Developer Reference
 
@@ -28,9 +28,9 @@
 
 # 1. System Overview
 
-## 1.1 What IntegrateWise Does
+## 1.1 What SpineWorkspace Does
 
-IntegrateWise is a unified workspace platform that:
+SpineWorkspace is a unified workspace platform that:
 
 - Connects to external business tools via APIs
 - Normalizes data into a consistent schema
@@ -439,7 +439,7 @@ Authorization: Bearer <api_key>
 ## 9.2 Base URL
 
 \`\`\`
-Production: https://api.integratewise.com/v1
+Production: https://api.spineworkspace.com/v1
 \`\`\`
 
 ## 9.3 Endpoints Summary
@@ -599,7 +599,7 @@ Production: https://api.integratewise.com/v1
 
 ---
 
-**IntegrateWise Technical Documentation**  
+**SpineWorkspace Technical Documentation**  
 _Version 1.0 — January 2026_
 
-For questions: engineering@integratewise.com
+For questions: engineering@spineworkspace.com

@@ -1,10 +1,10 @@
-# IntegrateWise Platform API — Full Reference
+# SpineWorkspace Platform API — Full Reference
 
 ## 🚀 Platform URLs
 
-**Production Gateway:** `https://gateway.integratewise.ai`
+**Production Gateway:** `https://gateway.spineworkspace.ai`
 
-**Test Gateway:** `https://gateway.test.integratewise.ai`
+**Test Gateway:** `https://gateway.test.spineworkspace.ai`
 
 Set the Gateway origin per environment. Clients must never call a worker or
 platform service directly; every request enters through the Gateway.
@@ -18,8 +18,8 @@ platform service directly; every request enters through the Gateway.
 All authenticated endpoints require:
 
 ```bash
-Authorization: Bearer YOUR_INTEGRATEWISE_API_TOKEN
-x-tenant-id: YOUR_INTEGRATEWISE_TENANT_ID
+Authorization: Bearer YOUR_SPINEWORKSPACE_API_TOKEN
+x-tenant-id: YOUR_SPINEWORKSPACE_TENANT_ID
 x-user-id: your-user-id           # optional
 x-user-role: owner|admin|manager|member|viewer  # optional
 ```
@@ -28,26 +28,26 @@ x-user-role: owner|admin|manager|member|viewer  # optional
 
 | Endpoint        | URL                                                               |
 | --------------- | ----------------------------------------------------------------- |
-| Sign In         | `https://accounts.integratewise.ai/sign-in`                       |
-| Sign Up         | `https://accounts.integratewise.ai/sign-up`                       |
-| OAuth Authorize | `https://integratewise.ai/clerk/oauth/authorize`                  |
-| OAuth Token     | `https://integratewise.ai/clerk/oauth/token`                      |
-| User Info       | `https://integratewise.ai/clerk/oauth/userinfo`                   |
-| Token Info      | `https://integratewise.ai/clerk/oauth/token_info`                 |
-| OpenID Config   | `https://integratewise.ai/clerk/.well-known/openid-configuration` |
-| Organization    | `https://accounts.integratewise.ai/organization`                  |
-| Create Org      | `https://accounts.integratewise.ai/create-organization`           |
-| OAuth Consent   | `https://accounts.integratewise.ai/oauth-consent`                 |
+| Sign In         | `https://accounts.spineworkspace.ai/sign-in`                       |
+| Sign Up         | `https://accounts.spineworkspace.ai/sign-up`                       |
+| OAuth Authorize | `https://spineworkspace.ai/clerk/oauth/authorize`                  |
+| OAuth Token     | `https://spineworkspace.ai/clerk/oauth/token`                      |
+| User Info       | `https://spineworkspace.ai/clerk/oauth/userinfo`                   |
+| Token Info      | `https://spineworkspace.ai/clerk/oauth/token_info`                 |
+| OpenID Config   | `https://spineworkspace.ai/clerk/.well-known/openid-configuration` |
+| Organization    | `https://accounts.spineworkspace.ai/organization`                  |
+| Create Org      | `https://accounts.spineworkspace.ai/create-organization`           |
+| OAuth Consent   | `https://accounts.spineworkspace.ai/oauth-consent`                 |
 
 ### Get Token
 
 ```bash
 # 1. Sign in via Clerk
-open "https://accounts.integratewise.ai/sign-in"
+open "https://accounts.spineworkspace.ai/sign-in"
 
 # 2. After login, get token from OAuth flow
-export INTEGRATEWISE_API_TOKEN="eyJhbGci..."
-export INTEGRATEWISE_TENANT_ID="tenant_abc123"
+export SPINEWORKSPACE_API_TOKEN="eyJhbGci..."
+export SPINEWORKSPACE_TENANT_ID="tenant_abc123"
 ```
 
 ---
@@ -79,9 +79,9 @@ direct service addresses, credentials, and tenant connection details.
 | `GET`  | `/api/v1/platform/openapi.json` | OpenAPI 3.1 description of the Gateway contract                        |
 
 ```bash
-curl https://gateway.integratewise.ai/api/v1/platform/packages
+curl https://gateway.spineworkspace.ai/api/v1/platform/packages
 
-# → {"version":"integratewise-platform-catalog.v1","packages":[...]}
+# → {"version":"spineworkspace-platform-catalog.v1","packages":[...]}
 ```
 
 The service catalogue describes how to consume a service, not how to bypass the
@@ -107,9 +107,9 @@ approval, and no catalogue response contains a direct execution route.
 **Example Request:**
 
 ```bash
-curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-     -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     "https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES"
+curl -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+     -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
+     "https://gateway.dev.spineworkspace.ai/api/v1/workspace/projection/SALES"
 ```
 
 **Example Response:**
@@ -242,11 +242,11 @@ Tenant
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"provider":"salesforce","flowType":"A"}' \
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/register-connector"
+  "https://gateway.dev.spineworkspace.ai/api/v1/workspace/register-connector"
 ```
 
 **Example Response — Catalog:**
@@ -290,7 +290,7 @@ curl -X POST \
   "domain": "SALES",
   "total": 45,
   "catalogSize": 100,
-  "source": "integratewise-connectors",
+  "source": "spineworkspace-connectors",
   "accelerators": [...]
 }
 ```
@@ -311,9 +311,9 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-  "https://gateway.dev.integratewise.ai/api/v1/integrations/salesforce/authorize"
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
+  "https://gateway.dev.spineworkspace.ai/api/v1/integrations/salesforce/authorize"
 ```
 
 **Example Response:**
@@ -367,10 +367,10 @@ instruction.
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"input":{"channel":"#revenue","text":"Renewal review is ready."}}' \
-  "https://gateway.test.integratewise.ai/api/v1/workbench/capabilities/slack.message.send/invoke"
+  "https://gateway.test.spineworkspace.ai/api/v1/workbench/capabilities/slack.message.send/invoke"
 ```
 
 **Example Response:**
@@ -652,17 +652,17 @@ X-RateLimit-Reset: 1721580060
 
 ```bash
 curl -X GET \
-  https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
+  https://gateway.dev.spineworkspace.ai/api/v1/workspace/projection/SALES \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID"
 ```
 
 ### With JSON Body
 
 ```bash
 curl -X POST \
-  https://gateway.test.integratewise.ai/api/v1/workbench/capabilities/resolve \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
+  https://gateway.test.spineworkspace.ai/api/v1/workbench/capabilities/resolve \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
   -H "Content-Type: application/json"
 ```
 
@@ -670,9 +670,9 @@ curl -X POST \
 
 ```bash
 curl -X GET \
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/entities?type=deal&limit=20" \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
+  "https://gateway.dev.spineworkspace.ai/api/v1/workspace/entities?type=deal&limit=20" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID"
 ```
 
 ---
@@ -754,14 +754,14 @@ curl -X GET \
 ## 📚 SDK
 
 ```bash
-npm install @integratewise/sdk
+npm install @spineworkspace/sdk
 ```
 
 ```typescript
-import { createPlatformClient } from "@integratewise/sdk";
+import { createPlatformClient } from "@spineworkspace/sdk";
 
 const platform = createPlatformClient({
-  baseUrl: "https://gateway.integratewise.ai",
+  baseUrl: "https://gateway.spineworkspace.ai",
   getAccessToken: () => getSessionToken(),
 });
 
@@ -786,8 +786,8 @@ await platform.capability.approve(prepared.plan.id);
 ## 🎯 Get Started
 
 1. **Discover the contract** — `GET /api/v1/platform` or use `platform.platform.catalogue()`.
-2. **Get credentials** — Sign in via Clerk at `https://accounts.integratewise.ai/sign-in`.
-3. **Set environment variables** — `INTEGRATEWISE_API_TOKEN` and `INTEGRATEWISE_TENANT_ID`.
+2. **Get credentials** — Sign in via Clerk at `https://accounts.spineworkspace.ai/sign-in`.
+3. **Set environment variables** — `SPINEWORKSPACE_API_TOKEN` and `SPINEWORKSPACE_TENANT_ID`.
 4. **Verify access** — `GET /health`.
 5. **Explore connectors** — `GET /api/v1/workspace/connectors/catalog`.
 6. **Connect a source** — `POST /api/v1/workspace/register-connector`.
@@ -797,5 +797,5 @@ await platform.capability.approve(prepared.plan.id);
 ---
 
 **Platform Status:** Release candidate — test deployment and npm publication are gated by environment validation and registry authentication.
-**Gateway (test):** `https://gateway.test.integratewise.ai`
+**Gateway (test):** `https://gateway.test.spineworkspace.ai`
 **Last Updated:** July 22, 2026

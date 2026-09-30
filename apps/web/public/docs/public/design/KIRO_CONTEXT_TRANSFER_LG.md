@@ -1,6 +1,6 @@
-# Context Transfer — integratewise-lg (Marketing Site)
+# Context Transfer — spineworkspace-lg (Marketing Site)
 
-> For Kiro or any AI agent working on the integratewise-lg repo.
+> For Kiro or any AI agent working on the spineworkspace-lg repo.
 > This document contains everything you need to understand the codebase,
 > the product, the design system, and what needs to be built.
 
@@ -8,16 +8,16 @@
 
 ## REPO OVERVIEW
 
-**Repo:** `/Users/nirmal/Github/integratewise-lg`
+**Repo:** `/Users/nirmal/Github/spineworkspace-lg`
 **Stack:** Next.js 16 + React 19 + Tailwind CSS 4 + Framer Motion 11 + Firebase Hosting
-**Purpose:** Public marketing website for IntegrateWise
-**Live URL:** https://integratewise-4a649.web.app (will be spineworkspace.com)
+**Purpose:** Public marketing website for SpineWorkspace
+**Live URL:** https://spineworkspace-4a649.web.app (will be spineworkspace.com)
 
 ---
 
-## WHAT INTEGRATEWISE IS
+## WHAT SPINEWORKSPACE IS
 
-IntegrateWise is a Knowledge Workspace. Not a platform, not an OS, not a tool.
+SpineWorkspace is a Knowledge Workspace. Not a platform, not an OS, not a tool.
 
 It connects every tool a business uses into one workspace. The Twin — the AI — reads three layers before it says or does anything:
 
@@ -58,7 +58,7 @@ Analytics:     Firebase Analytics
 ## FILE STRUCTURE
 
 ```
-integratewise-lg/
+spineworkspace-lg/
 ├── app/
 │   ├── page.tsx                    # Homepage — imports all sections
 │   ├── globals.css                 # Design tokens + Arvio utility classes
@@ -91,8 +91,8 @@ integratewise-lg/
 │   ├── pricing-section.tsx         # 3 tiers × 3 regions
 │   ├── final-cta.tsx               # Bottom CTA
 │   ├── lead-form.tsx               # Email capture form
-│   ├── spine-logo.tsx              # IntegrateWise spine logo SVG
-│   ├── integratewise-wordmark.tsx  # Wordmark SVG
+│   ├── spine-logo.tsx              # SpineWorkspace spine logo SVG
+│   ├── spineworkspace-wordmark.tsx  # Wordmark SVG
 │   └── ui/                         # Shared UI components
 │       ├── button.tsx              # shadcn/ui button (CVA variants)
 │       ├── marquee.tsx             # Infinite horizontal scroll
@@ -249,7 +249,7 @@ The current SolutionSection mentions the three layers (Truth, Context, AI Sessio
 - Visual: three flow paths converge into one entity card showing all layers assembled
 - The Twin insight appears as the culmination
 
-**Full visual spec:** See `docs/design/THREE_FLOWS_VISUAL_SPEC.md` in the integratewise-live repo.
+**Full visual spec:** See `docs/design/THREE_FLOWS_VISUAL_SPEC.md` in the spineworkspace-live repo.
 
 ### Priority 2: Fix Existing Issues
 
@@ -271,7 +271,7 @@ The current SolutionSection mentions the three layers (Truth, Context, AI Sessio
 | Testimonials      | Marquee of feedback cards (template has this pattern)                            |
 | FAQ Accordion     | Common questions with expand/collapse                                            |
 | Blog Grid         | Featured post + 3 card grid                                                      |
-| Comparison Table  | IntegrateWise vs Gainsight vs ChatGPT vs Spreadsheets                            |
+| Comparison Table  | SpineWorkspace vs Gainsight vs ChatGPT vs Spreadsheets                            |
 | Industry Examples | How the product applies to SaaS, CA, hospitality, retail, education, freelancers |
 
 ---
@@ -326,7 +326,7 @@ Use the existing animation patterns (Framer Motion springs, SVG animateMotion pa
 
 ---
 
-## RELATED DOCS (in integratewise-live repo)
+## RELATED DOCS (in spineworkspace-live repo)
 
 | Doc                                                | What It Contains                                                                          |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -358,4 +358,4 @@ Use the existing animation patterns (Framer Motion springs, SVG animateMotion pa
 
 ---
 
-_This is the complete context for the integratewise-lg repo. Read this before making any changes._
+_This is the complete context for the spineworkspace-lg repo. Read this before making any changes._

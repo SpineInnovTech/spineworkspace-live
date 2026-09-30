@@ -1,4 +1,4 @@
-import { createCanonicalRegistry, type ToolCapability } from "@integratewise/capability";
+import { createCanonicalRegistry, type ToolCapability } from "@spineworkspace/capability";
 
 export interface ToolRegistryEnv {
   INTEGRATION_MANAGEMENT?: Fetcher;

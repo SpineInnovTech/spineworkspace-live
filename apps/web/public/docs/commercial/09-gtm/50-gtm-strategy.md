@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-The one-page-deep answer to "how does IntegrateWise get to market?" — motion, phases, channel architecture, and the resource allocation that makes a solo-founder GTM survivable. The annual numbers live in [77 Annual GTM Plan](../13-operations/77-annual-gtm-plan.md); this is the strategy they implement.
+The one-page-deep answer to "how does SpineWorkspace get to market?" — motion, phases, channel architecture, and the resource allocation that makes a solo-founder GTM survivable. The annual numbers live in [77 Annual GTM Plan](../13-operations/77-annual-gtm-plan.md); this is the strategy they implement.
 
 **Target audience:** Founder (operating), investors (diligence), first GTM hires (context).
 

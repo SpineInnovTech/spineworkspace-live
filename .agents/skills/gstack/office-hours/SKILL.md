@@ -15,7 +15,7 @@ When `/office-hours` is triggered:
 2. **ICP & Scope Definition**:
    - Who uses this? (Founder, Sales Lead, CS, TAM, Ops)
    - What is the wedge? What can be cut to ship faster?
-3. **IntegrateWise Product Alignment**:
+3. **SpineWorkspace Product Alignment**:
    - Does this map to Tables, Views, or Docs?
    - How does the Silent Twin participate?
 4. **Deliverable**: Output a crisp, 1-page Product Brief before transitioning to Planning.

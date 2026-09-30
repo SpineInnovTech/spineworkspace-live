@@ -1,5 +1,5 @@
 # IW Spine Network - MCP Tools Registry
-# Tools exposed by IntegrateWise through the Model Context Protocol
+# Tools exposed by SpineWorkspace through the Model Context Protocol
 # Available to ChatGPT, Claude, Cursor, and other MCP-compatible clients
 
 version: "1.0.0"

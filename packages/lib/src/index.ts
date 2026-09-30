@@ -1,4 +1,4 @@
-// @integratewise/lib - Adapters and utilities
+// @spineworkspace/lib - Adapters and utilities
 export * from "./neon";
 export * from "./normalizers";
 export * from "./utils";

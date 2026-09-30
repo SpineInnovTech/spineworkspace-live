@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document transfers all architectural context needed to build the **IntegrateWise Platform UI** (`apps/platform`) as a privileged consumer of the **Universal One Access Network** (`apps/one-access`).
+This document transfers all architectural context needed to build the **SpineWorkspace Platform UI** (`apps/platform`) as a privileged consumer of the **Universal One Access Network** (`apps/one-access`).
 
 ---
 
@@ -64,13 +64,13 @@ GET  /api/v1/tool-capabilities               → Tool Capability Matrix
 
 ## 3. Kernel Packages (Available for Platform UI)
 
-### `@integratewise/kernel` — Unified Connector
+### `@spineworkspace/kernel` — Unified Connector
 
 ```typescript
-import { KernelConnector } from "@integratewise/kernel";
+import { KernelConnector } from "@spineworkspace/kernel";
 
 const kernel = new KernelConnector({
-  tenant_id: "integratewise-dev",
+  tenant_id: "spineworkspace-dev",
   project_id: "platform",
   profile: "development",
 });
@@ -87,29 +87,29 @@ kernel.sendAgentMessage(); // Agent-to-agent communication
 kernel.getToolMemory(); // Tool memory visibility
 ```
 
-### `@integratewise/loader` — Data Ingestion
+### `@spineworkspace/loader` — Data Ingestion
 
 - Flow A: API → Loader → Normalizer → Spine
 - Flow B: Webhook → Loader → Normalizer → Spine
 - Flow C: Batch → Loader → Normalizer → Spine
 
-### `@integratewise/normalizer` — 6-Stage Pipeline
+### `@spineworkspace/normalizer` — 6-Stage Pipeline
 
 NA0: Schema Detector → NA1: Canonical Transformer → NA2: SSOT Binder → NA3: Lineage Manager → NA4: Relation Binder → NA5: Spine Publisher
 
-### `@integratewise/orchestrator` — Execution Engine
+### `@spineworkspace/orchestrator` — Execution Engine
 
 - Tenant-scoped capability execution
 - Governance policies
 - Concurrent execution limits
 
-### `@integratewise/contracts` — Shared Types
+### `@spineworkspace/contracts` — Shared Types
 
 - `TenantMCPConfig` — Tenant-scoped MCP pool (dev vs CZ)
 - `PlatformCapability` — Capability with governance
 - `BusinessContext`, `BusinessKPIs` — Tenant-defined
 
-### `@integratewise/spine-schema` — Tenant Schema
+### `@spineworkspace/spine-schema` — Tenant Schema
 
 - `TenantSpineSchema` — Business context, MCP tools, connectors, agents
 - `DEVELOPMENT_SPINE_SCHEMA` — Generic dev schema
@@ -240,12 +240,12 @@ packages/
 
 ## 7. MCP Pool Configuration (Tenant-Scoped)
 
-From `@integratewise/contracts`:
+From `@spineworkspace/contracts`:
 
 ```typescript
 // Development tenant (us)
 {
-  tenant_id: "integratewise-dev",
+  tenant_id: "spineworkspace-dev",
   profile: "development",
   mcp_pool: {
     max_connections: 50,
@@ -319,8 +319,8 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ```typescript
 // Full control-plane projection
 {
-  hostId: "integratewise-platform",
-  tenantId: "integratewise-dev",
+  hostId: "spineworkspace-platform",
+  tenantId: "spineworkspace-dev",
   capabilities: [
     {
       capabilityId: "crm.deals.update",
@@ -341,7 +341,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 // Host-specific projection
 {
   hostId: "chatgpt",
-  tenantId: "integratewise-dev",
+  tenantId: "spineworkspace-dev",
   capabilities: [
     {
       capabilityId: "crm.contacts.read",
@@ -393,7 +393,7 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ### Phase 6: Shared Component Extraction
 
 - [ ] Extract reusable UI packages from platform components
-- [ ] Publish to `@integratewise/*-ui` packages
+- [ ] Publish to `@spineworkspace/*-ui` packages
 - [ ] Update both `apps/platform` and `apps/web` to consume shared packages
 
 ---
@@ -403,28 +403,28 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 ### Universal Layer (Source of Truth)
 
 ```
-/Users/nirmal/Github/integratewise-live/apps/one-access/src/lib/universal-types.ts
-/Users/nirmal/Github/integratewise-live/apps/one-access/src/app/api/v1/
-/Users/nirmal/Github/integratewise-live/packages/spine-schema/src/tenant-schema.ts
-/Users/nirmal/Github/integratewise-live/packages/kernel/src/index.ts
-/Users/nirmal/Github/integratewise-live/packages/contracts/src/
+/Users/nirmal/Github/spineworkspace-live/apps/one-access/src/lib/universal-types.ts
+/Users/nirmal/Github/spineworkspace-live/apps/one-access/src/app/api/v1/
+/Users/nirmal/Github/spineworkspace-live/packages/spine-schema/src/tenant-schema.ts
+/Users/nirmal/Github/spineworkspace-live/packages/kernel/src/index.ts
+/Users/nirmal/Github/spineworkspace-live/packages/contracts/src/
 ```
 
 ### Platform UI (Consumer)
 
 ```
-/Users/nirmal/Github/integratewise-live/apps/platform/app/(shell)/
-/Users/nirmal/Github/integratewise-live/apps/platform/components/
-/Users/nirmal/Github/integratewise-live/apps/platform/lib/
+/Users/nirmal/Github/spineworkspace-live/apps/platform/app/(shell)/
+/Users/nirmal/Github/spineworkspace-live/apps/platform/components/
+/Users/nirmal/Github/spineworkspace-live/apps/platform/lib/
 ```
 
 ### Kernel Packages (Logic)
 
 ```
-/Users/nirmal/Github/integratewise-live/packages/kernel/
-/Users/nirmal/Github/integratewise-live/packages/loader/
-/Users/nirmal/Github/integratewise-live/packages/normalizer/
-/Users/nirmal/Github/integratewise-live/packages/orchestrator/
+/Users/nirmal/Github/spineworkspace-live/packages/kernel/
+/Users/nirmal/Github/spineworkspace-live/packages/loader/
+/Users/nirmal/Github/spineworkspace-live/packages/normalizer/
+/Users/nirmal/Github/spineworkspace-live/packages/orchestrator/
 ```
 
 ---
@@ -433,16 +433,16 @@ Host (ChatGPT, Claude, Platform, Web, Agent)
 
 ```bash
 # Typecheck
-cd /Users/nirmal/Github/integratewise-live && npx tsc --noEmit
+cd /Users/nirmal/Github/spineworkspace-live && npx tsc --noEmit
 
 # Test kernel packages
-pnpm run test --filter=@integratewise/kernel --filter=@integratewise/loader --filter=@integratewise/normalizer --filter=@integratewise/orchestrator --filter=@integratewise/contracts
+pnpm run test --filter=@spineworkspace/kernel --filter=@spineworkspace/loader --filter=@spineworkspace/normalizer --filter=@spineworkspace/orchestrator --filter=@spineworkspace/contracts
 
 # Build spine-schema
-pnpm run build --filter=@integratewise/spine-schema
+pnpm run build --filter=@spineworkspace/spine-schema
 
 # Platform UI dev
-cd /Users/nirmal/Github/integratewise-live/apps/platform && pnpm dev
+cd /Users/nirmal/Github/spineworkspace-live/apps/platform && pnpm dev
 ```
 
 ---

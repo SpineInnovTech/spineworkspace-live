@@ -5,7 +5,7 @@
 
 ## Executive Summary
 
-IntegrateWise is now a **fully distributed multi-agent system** where:
+SpineWorkspace is now a **fully distributed multi-agent system** where:
 - **Agent Lee** (Twin Agent) orchestrates with specialized agents
 - **Tool Sharing** across agents enables capability discovery & reuse
 - **Memory Sharing** (Spine + KV Cache + Durable Objects) allows context continuity
@@ -76,14 +76,14 @@ Agents register with capabilities:
 await registerAgent(db, {
   agent_id: 'lee-twin-1',
   agent_name: 'Lee Twin Agent',
-  tenant_id: 'integratewise',
+  tenant_id: 'spineworkspace',
   capabilities: ['orchestrate', 'reason', 'propose', 'learn'],
   runtime: 'cloudflare',
   status: 'active'
 });
 
 // Query agents by capability
-const scorers = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const scorers = await queryAgentsByCapability(db, 'spineworkspace', 'score_lead');
 ```
 
 **DB Schema:**
@@ -116,7 +116,7 @@ const result = await sendMessage(db, cache, {
 });
 
 // CSM Agent receives message
-const inbox = await getInbox(db, 'csm-agent-1', 'integratewise');
+const inbox = await getInbox(db, 'csm-agent-1', 'spineworkspace');
 
 // Mark as processed
 await markProcessed(db, message_id);
@@ -154,7 +154,7 @@ User's personal orchestrator:
 // Twin receives query
 const response = await twinAgent.chat({
   user_message: 'Should we pursue lead #123?',
-  tenant_id: 'integratewise'
+  tenant_id: 'spineworkspace'
 });
 
 // Twin loop:
@@ -174,7 +174,7 @@ Task routing to agents:
 POST /api/v1/pipelines/execute {
   task_type: 'lead_score',
   params: { lead_id: '123' },
-  tenant_id: 'integratewise'
+  tenant_id: 'spineworkspace'
 }
 
 // Pipeline:
@@ -207,7 +207,7 @@ Exposed tools for external consumption:
 ### Step 1: Verify Agent Registration
 ```bash
 # Check Twin Agent is registered
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.ai/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected response:
@@ -220,14 +220,14 @@ curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
 }
 
 # Verify all agents active
-curl -X GET https://api.integratewise.ai/v1/agents/registry \
+curl -X GET https://api.spineworkspace.ai/v1/agents/registry \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Step 2: Test Inter-Agent Communication
 ```bash
 # Twin sends message to CSM Agent
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -241,7 +241,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 # Expected: message_id, correlation_id, status=sent
 
 # CSM Agent retrieves inbox
-curl -X GET https://api.integratewise.ai/v1/agents/csm-agent-1/inbox \
+curl -X GET https://api.spineworkspace.ai/v1/agents/csm-agent-1/inbox \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Pending message from Lee Twin
@@ -250,7 +250,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/csm-agent-1/inbox \
 ### Step 3: Verify Shared Memory
 ```bash
 # Save memory (global scope)
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.ai/v1/memory/save \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "content": "Test learning from Twin Agent",
@@ -260,7 +260,7 @@ curl -X POST https://api.integratewise.ai/v1/memory/save \
   }'
 
 # Query memory (any agent can access)
-curl -X GET https://api.integratewise.ai/v1/memory?scope=global&tags=verification \
+curl -X GET https://api.spineworkspace.ai/v1/memory?scope=global&tags=verification \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Memory entry with decay/promotion scores
@@ -269,18 +269,18 @@ curl -X GET https://api.integratewise.ai/v1/memory?scope=global&tags=verificatio
 ### Step 4: Test Pipeline End-to-End
 ```bash
 # Submit pipeline task
-curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
+curl -X POST https://api.spineworkspace.ai/v1/pipelines/execute \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "task_type": "lead_score",
     "params": { "lead_id": "test-123" },
-    "tenant_id": "integratewise"
+    "tenant_id": "spineworkspace"
   }'
 
 # Expected: { task_id, status: "queued", agent_id: "csm-agent-1" }
 
 # Poll for result
-curl -X GET https://api.integratewise.ai/v1/pipelines/test-task-id \
+curl -X GET https://api.spineworkspace.ai/v1/pipelines/test-task-id \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: { status: "complete", result: { score: 0.92, reason: "..." } }
@@ -289,7 +289,7 @@ curl -X GET https://api.integratewise.ai/v1/pipelines/test-task-id \
 ### Step 5: Verify MCP Server
 ```bash
 # List all MCP tools
-curl -X POST https://mcp.integratewise.ai/v1/messages \
+curl -X POST https://mcp.spineworkspace.ai/v1/messages \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
@@ -303,7 +303,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 ### Step 6: Check Spine Events
 ```bash
 # Query decision events
-curl -X GET https://api.integratewise.ai/v1/spine/events?type=decision \
+curl -X GET https://api.spineworkspace.ai/v1/spine/events?type=decision \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Events from Twin Agent proposals
@@ -333,7 +333,7 @@ const profile = twinState.learned_profile;
 ### Step 2: Twin Discovers & Coordinates Agents
 ```typescript
 // Find CSM Agent capable of scoring
-const csm = await queryAgentsByCapability(db, 'integratewise', 'score_lead');
+const csm = await queryAgentsByCapability(db, 'spineworkspace', 'score_lead');
 
 // Send scoring request
 await sendMessage(db, cache, {
@@ -352,7 +352,7 @@ await sendMessage(db, cache, {
 });
 
 // Wait for CSM response
-const responses = await getInbox(db, 'lee-twin-1', 'integratewise');
+const responses = await getInbox(db, 'lee-twin-1', 'spineworkspace');
 const result = responses.find(m => m.correlation_id === correlationId);
 ```
 
@@ -369,7 +369,7 @@ Recommendation: PURSUE (confidence: 0.88)
 `;
 
 // Emit as governance signal
-await emitTriageInput(env, 'integratewise', {
+await emitTriageInput(env, 'spineworkspace', {
   kind: 'twin_proposal',
   content: reasoning,
   agent_id: 'lee-twin-1'
@@ -507,7 +507,7 @@ if (undelivered.count > 10) {
 SELECT * FROM agent_registry WHERE agent_id = 'lea-twin-1';
 
 # If missing, re-register:
-curl -X POST https://api.integratewise.ai/v1/agents/register ...
+curl -X POST https://api.spineworkspace.ai/v1/agents/register ...
 ```
 
 ### Message Not Delivered
@@ -518,7 +518,7 @@ WHERE correlation_id = 'corr-123'
 ORDER BY created_at DESC;
 
 # Check KV cache
-curl -X GET https://cache.integratewise.ai/agent_msg:tenant:agent_id:msg_id
+curl -X GET https://cache.spineworkspace.ai/agent_msg:tenant:agent_id:msg_id
 
 # Check if receiver agent is polling
 SELECT last_inbox_check FROM agent_registry WHERE agent_id = 'csm-agent-1';
@@ -537,13 +537,13 @@ console.log(`Age: ${age_days} days, Decay factor: ${decay_factor}`);
 ### Pipeline Task Stuck
 ```bash
 # Check task status
-curl -X GET https://api.integratewise.ai/v1/pipelines/task-id
+curl -X GET https://api.spineworkspace.ai/v1/pipelines/task-id
 
 # Check queue
 SELECT COUNT(*) FROM pipeline_queue WHERE task_id = 'task-123';
 
 # Check assigned agent's inbox
-curl -X GET https://api.integratewise.ai/v1/agents/agent-id/inbox
+curl -X GET https://api.spineworkspace.ai/v1/agents/agent-id/inbox
 ```
 
 ---

@@ -39,7 +39,7 @@
 ## 5. Cloudflare deployed cross-ref (107 workers, read-only)
 
 - **test env (29 binding targets): 29/29 present** as workers (`-test` suffixed names verified). Config-to-deployment is coherent for test.
-- **prod env (30 binding targets): 16 targets have NO matching worker** — `connector-sync-prod`, `iw-agent-runtime-prod`, `hub-controller-api-prod`, `integratewise-hermes-prod`, `integratewise-agent-registry-prod`, `continuity-prod`, `integratewise-loader-prod`, `integratewise-store-prod`, `integratewise-signals-prod`, `integratewise-telemetry-prod`, `twin-orchestrator-prod`, `integratewise-provider-management-mcp-prod`, `integratewise-schema-ai-prod`, `integratewise-task-management-prod`, `integratewise-vercel-mcp-prod`, `folder-watcher-prod`. Close-name workers exist for several (hermes→`integratewise-hermes`, continuity→`integratewise-continuity`, …) — **naming drift or not-yet-deployed; UNKNOWN which** (needs deploy history/owner).
+- **prod env (30 binding targets): 16 targets have NO matching worker** — `connector-sync-prod`, `iw-agent-runtime-prod`, `hub-controller-api-prod`, `spineworkspace-hermes-prod`, `spineworkspace-agent-registry-prod`, `continuity-prod`, `spineworkspace-loader-prod`, `spineworkspace-store-prod`, `spineworkspace-signals-prod`, `spineworkspace-telemetry-prod`, `twin-orchestrator-prod`, `spineworkspace-provider-management-mcp-prod`, `spineworkspace-schema-ai-prod`, `spineworkspace-task-management-prod`, `spineworkspace-vercel-mcp-prod`, `folder-watcher-prod`. Close-name workers exist for several (hermes→`spineworkspace-hermes`, continuity→`spineworkspace-continuity`, …) — **naming drift or not-yet-deployed; UNKNOWN which** (needs deploy history/owner).
 
 ## 6. G3 ledger entry
 

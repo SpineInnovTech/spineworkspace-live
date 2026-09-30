@@ -1,4 +1,4 @@
--- IntegrateWise OS: pgvector HNSW Indexes for Semantic Search
+-- SpineWorkspace OS: pgvector HNSW Indexes for Semantic Search
 -- Run after enabling pgvector extension (001_enable_vector_extension.sql)
 
 -- Ensure vector extension is enabled

@@ -13,7 +13,7 @@ import type {
   GovernanceDecision,
   IdempotencyStore,
   ReconciliationResult,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export interface GovernBinding {
   fetch(input: Request): Promise<Response>;

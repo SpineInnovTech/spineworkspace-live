@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Capture Layer 2 (Twin Workspace / Cognitive Layer overlay) as standalone asset
 // + a side-by-side composite framing with Layer 1 (User Workspace).
-import { chromium } from "/Users/nirmal/Github/integratewise-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
 import { mkdirSync } from "fs";
 
 const OUT = "/tmp/iw-site/shots/layers";

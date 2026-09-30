@@ -1,7 +1,7 @@
 {
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "Public IW-Spine-Network entry package for the 19 governed IntegrateWise semantic tools",
+  "description": "Public IW-Spine-Network entry package for the 19 governed SpineWorkspace semantic tools",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -39,7 +39,7 @@
     "access": "public"
   },
   "keywords": [
-    "integratewise",
+    "spineworkspace",
     "spine-network",
     "mcp",
     "mcp-server",
@@ -50,6 +50,6 @@
     "chatgpt",
     "claude"
   ],
-  "author": "IntegrateWise",
+  "author": "SpineWorkspace",
   "license": "UNLICENSED"
 }

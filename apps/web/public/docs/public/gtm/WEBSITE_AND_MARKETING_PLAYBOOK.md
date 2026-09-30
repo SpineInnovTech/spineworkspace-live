@@ -1,6 +1,6 @@
 # Website & Marketing Playbook
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Website structure, SEO strategy, content calendar, social media, and launch plan.
@@ -121,7 +121,7 @@
 
 ### Press Release Structure
 
-**Headline:** IntegrateWise Launches Universal Knowledge Workspace for Account Success and Business Ops
+**Headline:** SpineWorkspace Launches Universal Knowledge Workspace for Account Success and Business Ops
 
 **Subhead:** New Knowledge Workspace connects 70+ tools, resolves entity identities, and surfaces evidence-backed insights — for any industry, any size, any domain.
 

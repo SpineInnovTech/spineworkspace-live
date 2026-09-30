@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bulk promote org_memory from IntegrateWise - Memory filesystem into D1 via MCP.
+ * Bulk promote org_memory from SpineWorkspace - Memory filesystem into D1 via MCP.
  *
  * Reads .md files from the Organisational memory directory, categorizes them
  * by folder structure, and writes to D1 org_memory table via the MCP
@@ -13,7 +13,7 @@ import { readdir, readFile, stat } from "fs/promises";
 import { join, relative, basename, dirname } from "path";
 import { randomUUID } from "crypto";
 
-const ORG_MEMORY_ROOT = "/Users/nirmal/Github/IntegrateWise - Memory/Organisational memory";
+const ORG_MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory/Organisational memory";
 const MCP_URL = "https://mcp.spineworkspace.com";
 const TENANT_ID = "iw-customer-zero";
 const CLIENT_ID = "kiro-iw";

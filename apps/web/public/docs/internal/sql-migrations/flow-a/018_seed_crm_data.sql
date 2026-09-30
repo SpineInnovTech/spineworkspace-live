@@ -1,4 +1,4 @@
--- Seed sample CRM data for IntegrateWise
+-- Seed sample CRM data for SpineWorkspace
 
 -- Fixed: first_name/last_name -> name, owner -> assigned_to
 -- Sample Leads
@@ -25,7 +25,7 @@ INSERT INTO lead_activities (lead_id, type, subject, description, performed_by, 
 SELECT 
   l.id,
   'email_sent',
-  'Introduction to IntegrateWise Services',
+  'Introduction to SpineWorkspace Services',
   'Sent introductory email about MuleSoft consulting services',
   'Nirmal Prince',
   '{"template": "intro_mulesoft", "campaign": "q4_outreach"}'::jsonb
@@ -70,7 +70,7 @@ INSERT INTO content_library (title, type, status, category, description, platfor
 ('Why Your MuleSoft Implementation Fails: 5 Critical Mistakes', 'article', 'published', 'thought_leadership', 'Deep dive into common MuleSoft implementation pitfalls', 'linkedin', '2024-12-15', 12500, 890, 156, ARRAY['mulesoft', 'best-practices']),
 ('Integration Architecture Patterns 2025', 'ebook', 'published', 'lead_magnet', 'Comprehensive guide to modern integration patterns', 'website', '2024-11-01', 3200, 0, 245, ARRAY['integration', 'architecture', 'ebook']),
 ('Customer Success Automation Playbook', 'guide', 'published', 'lead_magnet', 'Step-by-step guide to automating CS workflows', 'website', '2024-08-15', 1850, 0, 98, ARRAY['customer-success', 'automation']),
-('From Java Architect to Fractional CTO', 'video', 'published', 'case_study', 'My journey video - building IntegrateWise', 'youtube', '2024-10-20', 8500, 620, 180, ARRAY['personal-brand', 'story']),
+('From Java Architect to Fractional CTO', 'video', 'published', 'case_study', 'My journey video - building SpineWorkspace', 'youtube', '2024-10-20', 8500, 620, 180, ARRAY['personal-brand', 'story']),
 ('MuleSoft vs Dell Boomi: 2025 Comparison', 'article', 'published', 'seo', 'Detailed comparison for enterprise integration platforms', 'blog', '2024-12-01', 15800, 450, 320, ARRAY['mulesoft', 'comparison', 'seo']);
 
 -- Sample Deals

@@ -28,7 +28,7 @@ The MCP service is feature-gated behind `MCP_EXTERNAL_OAUTH_ENABLED = "false"` a
 MCP_EXTERNAL_OAUTH_ENABLED = "false"  # ← Blocks /oauth/authorize and /oauth/register
 
 # Metadata endpoint reports:
-integratewise_availability: "private_alpha"  # ← Indicates not ready for public use
+spineworkspace_availability: "private_alpha"  # ← Indicates not ready for public use
 ```
 
 ### Where Hard-Coding Exists
@@ -38,7 +38,7 @@ integratewise_availability: "private_alpha"  # ← Indicates not ready for publi
 ```typescript
 if (isCustomerZero) {
   tenantId = "iw-customer-zero"; // ← Hard-coded default
-  organizationId = "integratewise";
+  organizationId = "spineworkspace";
   if (!roles.length) roles = ["owner"];
 }
 ```
@@ -204,11 +204,11 @@ function isValidUrl(url: string): boolean {
 ```toml
 [env.test.vars]
 ENVIRONMENT = "test"
-CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 MCP_EXTERNAL_OAUTH_ENABLED = "true"  # ← Change from "false" to "true"
 DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
 TENANT_ID = "iw-customer-zero"
-ORG_ID = "integratewise"
+ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-test"
 ```
 
@@ -248,7 +248,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "false"  # ← Stays disabled until manual approval
 - [ ] Validate output: connector, mcp-connector, connector-sync, knowledge, continuity, intelligence, workflow, l2, gateway
 - [ ] Live deploy: `pnpm release:core --env test --dry-run=false`
 - [ ] Validate in test:
-  - [ ] Connector catalog loads at `https://test-mcp.integratewise.ai/.well-known/oauth-authorization-server`
+  - [ ] Connector catalog loads at `https://test-mcp.spineworkspace.ai/.well-known/oauth-authorization-server`
   - [ ] GET `/oauth/authorize?response_type=code&client_id=test&redirect_uri=...` returns 200 HTML
   - [ ] POST `/oauth/authorize/confirm` with valid form returns 302 redirect with code
   - [ ] POST `/oauth/token` with code returns access_token
@@ -288,17 +288,17 @@ pnpm release:core \
 
 ### Task 8: External v0 Proof-of-Concept
 
-**Test requirement**: Create blank v0 application and connect it to production IntegrateWise without provider-specific credentials.
+**Test requirement**: Create blank v0 application and connect it to production SpineWorkspace without provider-specific credentials.
 
 **Connection flow**:
 
 1. Blank v0 app
-2. Add IntegrateWise connector → redirects to `https://mcp.integratewise.ai/oauth/authorize`
+2. Add SpineWorkspace connector → redirects to `https://mcp.spineworkspace.ai/oauth/authorize`
 3. Sign in with Descope
 4. Consent screen displays workspace selection
 5. Authorize → redirected to v0 app with OAuth code
 6. v0 app exchanges code for access token
-7. v0 app fetches workspace from IntegrateWise MCP
+7. v0 app fetches workspace from SpineWorkspace MCP
 8. v0 displays: connected workspace, existing connections, Spine records
 
 **Validation**:

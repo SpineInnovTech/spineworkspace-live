@@ -7,7 +7,7 @@
 **✅ USE THIS LOCATION:**
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/quick-start.sh
 ```
 
@@ -22,10 +22,10 @@ cd /Users/nirmal/Github/integratewise-live
 
 ## What's Available
 
-### In Current Location (`integratewise-live`)
+### In Current Location (`spineworkspace-live`)
 
 ```
-integratewise-complete/apps/web/
+spineworkspace-complete/apps/web/
 ├── src/lib/api/          ✅ 8 API modules (L3 complete)
 ├── src/hooks/            ✅ 8 React hooks (L2 partial)
 ├── src/components/app/   ✅ 6 pages (L1 partial)
@@ -33,7 +33,7 @@ integratewise-complete/apps/web/
 └── dist/                 ✅ Production build ready
 ```
 
-### Reference Components (`integratewise-brainstroming`)
+### Reference Components (`spineworkspace-brainstroming`)
 
 ```
 apps/frontend-figma/src/components/
@@ -49,7 +49,7 @@ apps/frontend-figma/src/components/
 ### Phase 1: Quick Verification (5 min)
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/preflight-check.sh
 ```
 
@@ -95,7 +95,7 @@ Open: http://localhost:5173
 ### Phase 4: Build Test (2 min)
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run build
 ```
 
@@ -108,7 +108,7 @@ Expected: ✅ Build succeeds
 ### Check Build
 
 ```bash
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 rm -rf node_modules
 npm install
 npm run build
@@ -117,7 +117,7 @@ npm run build
 ### Reset to Clean State
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 git status  # See what's changed
 git diff    # Review changes
 ```
@@ -126,7 +126,7 @@ git diff    # Review changes
 
 ```bash
 # Look at original components for comparison
-cd /Users/nirmal/Github/integratewise-brainstroming
+cd /Users/nirmal/Github/spineworkspace-brainstroming
 ls apps/frontend-figma/src/components/
 ```
 
@@ -140,9 +140,9 @@ ls apps/frontend-figma/src/components/
 2. ✅ Sync to main repo:
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
-rsync -av integratewise-complete/apps/web/src/ \
-  ../integratewise-brainstroming/integratewise-complete/apps/web/src/
+cd /Users/nirmal/Github/spineworkspace-live
+rsync -av spineworkspace-complete/apps/web/src/ \
+  ../spineworkspace-brainstroming/spineworkspace-complete/apps/web/src/
 ```
 
 ### If Issues Found:
@@ -157,15 +157,15 @@ rsync -av integratewise-complete/apps/web/src/ \
 
 ```bash
 # Test in current location
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/quick-start.sh
 
 # Or manually
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run dev
 
 # Build
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 npm run build
 
 # Test
@@ -181,8 +181,8 @@ npm test
 
 | Location                                             | Purpose             | Status           |
 | ---------------------------------------------------- | ------------------- | ---------------- |
-| `integratewise-live`                                 | **TEST HERE**       | ✅ Ready         |
-| `integratewise-brainstroming/integratewise-complete` | Sync target         | ⏳ After test    |
-| `integratewise-brainstroming/apps/frontend-figma`    | Component reference | 📦 For migration |
+| `spineworkspace-live`                                 | **TEST HERE**       | ✅ Ready         |
+| `spineworkspace-brainstroming/spineworkspace-complete` | Sync target         | ⏳ After test    |
+| `spineworkspace-brainstroming/apps/frontend-figma`    | Component reference | 📦 For migration |
 
-**Bottom Line:** Test in `integratewise-live`, sync to main repo after verification.
+**Bottom Line:** Test in `spineworkspace-live`, sync to main repo after verification.

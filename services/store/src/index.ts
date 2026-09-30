@@ -2,7 +2,7 @@
  * Store Service (D1 + R2 Implementation)
  *
  * Handles file uploads, R2 storage, processing pipeline, and version management.
- * Part of the "Ingestion" Layer of IntegrateWise.
+ * Part of the "Ingestion" Layer of SpineWorkspace.
  *
  * v3.7 (DECISION 22): Cloudflare-only product plane. File metadata lives in D1
  * (`files` table); blobs live in R2. Legacy external REST store removed.
@@ -17,7 +17,7 @@ type Bindings = {
   DB: D1Database;
   // Cloudflare D1 is now the sole source of truth for file metadata.
   R2_BUCKET: R2Bucket;
-  KNOWLEDGE: Fetcher; // Service Binding → integratewise-knowledge
+  KNOWLEDGE: Fetcher; // Service Binding → spineworkspace-knowledge
   KNOWLEDGE_SERVICE_URL?: string; // Fallback (deprecated)
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;

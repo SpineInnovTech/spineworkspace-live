@@ -1,7 +1,7 @@
 /**
  * Platform API — shared types.
  *
- * Customer Zero consumes IntegrateWise through the same modular Platform API
+ * Customer Zero consumes SpineWorkspace through the same modular Platform API
  * surfaces exposed to customers. Every workspace in this application is a
  * projection over these surfaces — never over hardcoded business data.
  *

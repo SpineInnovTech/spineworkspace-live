@@ -6,7 +6,7 @@ This quickstart is a compressed integration orientation for developers and partn
 
 Start with the integration boundary docs:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/platform-specs/24-integration-manager.md`
 - `docs/internal/operations/API_REFERENCE.md`
 
@@ -23,15 +23,15 @@ Do not bypass these boundaries with ad hoc transport choices.
 
 ## 3. Understand the execution contract
 
-External integrations do not execute actions directly inside IntegrateWise. The canonical flow is:
+External integrations do not execute actions directly inside SpineWorkspace. The canonical flow is:
 
 1. Twin proposes work.
 2. Approval Center governs and issues an approval token.
 3. Handoff layer packages an approved ExecutionPlan.
 4. Customer environment executes.
-5. Customer environment posts outcomes back to IntegrateWise.
+5. Customer environment posts outcomes back to SpineWorkspace.
 
-If you need outbound execution from IntegrateWise infrastructure, confirm whether Customer Zero execution is active for the target tenant. For most external tenants, execution is handed off, not centralized.
+If you need outbound execution from SpineWorkspace infrastructure, confirm whether Customer Zero execution is active for the target tenant. For most external tenants, execution is handed off, not centralized.
 
 ## 4. Review the canonical acceptance criteria
 

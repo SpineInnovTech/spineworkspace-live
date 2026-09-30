@@ -86,7 +86,7 @@ PASS 4  human review for ambiguous identities     ← report feeds review
 PASS 3 is declared per provider in `identityProbe` (identity-only endpoints —
 e.g. `GET /user` + `GET /user/orgs`). Credentials resolve in memory from the
 owning host's store (oauth record or env ref) and are never persisted or
-printed. This proves IntegrateWise can identify the account behind an
+printed. This proves SpineWorkspace can identify the account behind an
 existing connection **without taking ownership of it**. When a host cannot
 expose a safe probe, `human_verified` seeds remain the fallback — recording
 who verified, when, and the evidence source.
@@ -140,7 +140,7 @@ GitHub
 
 The probe verified that **Devin's GitHub OAuth is the personal account
 (`NirmalPrinceJ`)** — distinct from the work account and from the
-`integratewise` org the naive assumption would have made. The two real
+`spineworkspace` org the naive assumption would have made. The two real
 accounts stay separate; unprobed routes keep candidates rather than guesses.
 
 ## Technical debt
@@ -150,7 +150,7 @@ technical_debt: LOCAL_UNVERSIONED_HOST_ORCHESTRATION
   ~/.local/share/devin/bin/mcp-connection-sync.py is machine-local and
   unversioned; it is now the canonical per-host projection writer for
   Customer Zero. Acceptable during discovery; must become an
-  IntegrateWise-managed HostBridge configuration or a versioned
+  SpineWorkspace-managed HostBridge configuration or a versioned
   host-bootstrap asset before the model ships beyond Customer Zero.
 ```
 

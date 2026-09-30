@@ -26,7 +26,7 @@ import {
   projectionInvalidationKeys,
   type AuthorizedExecutionCommand,
   type GovernedExecutionResult,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 import {
   GovernApprovalReplayStore,
@@ -231,6 +231,20 @@ app.post("/execute", async (c) => {
   let approvedRoute: "connector" | "mcp_pool" = "connector";
   try {
     const approvedPlan = await store.getExecutionPlan(command.tenantId, command.executionPlanId);
+    if (approvedPlan?.route === "spine_plane") {
+      // Spine-plane reads are served by the canonical read surface, never
+      // dispatched through Hermes — refuse explicitly rather than coercing
+      // into a provider adapter.
+      return c.json(
+        {
+          error: "spine_plane_route_not_executable",
+          detail:
+            "The approved plan routes through the Spine data plane, which is served by the canonical read surface — Hermes only executes connector and mcp_pool routes.",
+          retryable: false,
+        },
+        400
+      );
+    }
     if (approvedPlan) approvedRoute = approvedPlan.route ?? "connector";
   } catch {
     // Authority store unreachable — executeGoverned will fail closed on

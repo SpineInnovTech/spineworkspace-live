@@ -35,7 +35,7 @@
 
 ### Phase 4: Domain Workspaces
 
-- [x] 5 domain workspaces copied (personal, account-success, revops, salesops, integratewise-apac)
+- [x] 5 domain workspaces copied (personal, account-success, revops, salesops, spineworkspace-apac)
 - [x] 25+ views in account-success domain
 - [x] 3+ views in each other domain
 - [x] workspace-shell.tsx (main app container)
@@ -84,7 +84,7 @@
 - [x] `/FRONTEND_MAPPING_AND_WIRING.md` — pin-to-pin mapping
 - [x] `/L1_L2_IMPLEMENTATION_SUMMARY.md` — L1/L2 architecture
 - [x] `/ROLE_AWARE_FRONTEND_IMPLEMENTATION.md` — role-aware system
-- [x] `/v0_memories/user/integratewise-*.md` — memory files
+- [x] `/v0_memories/user/spineworkspace-*.md` — memory files
 
 ## ✅ Key Integrations
 
@@ -100,8 +100,8 @@
 - [x] support_agent → account-success/my-queue
 - [x] marketing_manager → personal/campaigns
 - [x] engineering_lead → personal/projects
-- [x] ops_manager → integratewise-apac/operations
-- [x] ceo → integratewise-apac/executive
+- [x] ops_manager → spineworkspace-apac/operations
+- [x] ceo → spineworkspace-apac/executive
 - [x] 4 additional analyst/manager roles
 
 ### Quick Action Routes (40+)
@@ -133,7 +133,7 @@
 
 - [x] sales_rep → load salesops domain by default
 - [x] cs_manager → load account-success domain by default
-- [x] ceo → load integratewise-apac domain by default
+- [x] ceo → load spineworkspace-apac domain by default
 - [x] Quick action "schedule_ebr" → navigates to account-success/meetings-view
 - [x] Quick action "create_deal" → navigates to salesops/pipeline
 - [x] Widget click → navigates to appropriate view
@@ -148,7 +148,7 @@
 
 ### Type Safety
 
-- [x] All types properly exported from @integratewise/types
+- [x] All types properly exported from @spineworkspace/types
 - [x] Zod schemas validate at runtime
 - [x] TypeScript strict mode compliant
 - [x] No any types in wiring layer
@@ -192,8 +192,8 @@
 - [x] support_agent → account-success ✓
 - [x] marketing_manager → personal ✓
 - [x] engineering_lead → personal ✓
-- [x] ops_manager → integratewise-apac ✓
-- [x] ceo → integratewise-apac ✓
+- [x] ops_manager → spineworkspace-apac ✓
+- [x] ceo → spineworkspace-apac ✓
 
 ### Actions × Views
 

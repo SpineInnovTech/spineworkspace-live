@@ -1,7 +1,7 @@
 # Customer Zero Daily Operating Manual
 
 Status: DRAFT
-Scope: Operational rhythm for IntegrateWise running IntegrateWise — not UI screens, but what happens, when, with which entities, Twin behavior, capabilities, governance, and memory promotion.
+Scope: Operational rhythm for SpineWorkspace running SpineWorkspace — not UI screens, but what happens, when, with which entities, Twin behavior, capabilities, governance, and memory promotion.
 Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
@@ -40,7 +40,7 @@ Memory promoted: ...
 
 Abbreviations:
 
-- **Twin**: IntegrateWise cognitive runtime
+- **Twin**: SpineWorkspace cognitive runtime
 - **Cap**: canonical capability contract
 - **Spine**: canonical runtime substrate
 - **OODA**: Observe → Orient → Decide → Act
@@ -384,7 +384,7 @@ Memory promotion is mandatory for:
 
 ## 9. Relationship to other constitutions
 
-- **Customer Zero Constitution**: what IntegrateWise is as an organization
+- **Customer Zero Constitution**: what SpineWorkspace is as an organization
 - **Adaptive Workbench Constitution**: what each screen shows
 - **Canonical Entity Constitution**: entity shapes and state machines
 - **Capability Constitution**: business-intent contracts

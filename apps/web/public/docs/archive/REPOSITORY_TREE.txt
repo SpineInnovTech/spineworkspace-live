@@ -1,4 +1,4 @@
-integratewise-live/
+spineworkspace-live/
 ├── .claude/
 │   └── settings.local.json
 ├── .cursor/
@@ -905,7 +905,7 @@ integratewise-live/
 │       │   │   │   ├── workspace-config.ts
 │       │   │   │   └── workspace-shell-new.tsx
 │       │   │   ├── ProtectedView.tsx
-│       │   │   ├── integratewise-logo.tsx
+│       │   │   ├── spineworkspace-logo.tsx
 │       │   │   └── integrations-hub.tsx
 │       │   ├── config/
 │       │   │   ├── os-shell-registry.ts
@@ -1091,7 +1091,7 @@ integratewise-live/
 │   │   ├── HARDENING_AND_WIRING.md
 │   │   ├── INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md
 │   │   ├── INPUT_SOURCE_TOUCH_MAP.md
-│   │   ├── INTEGRATEWISE_BIZOPS_DATA_FLOW.md
+│   │   ├── SPINEWORKSPACE_BIZOPS_DATA_FLOW.md
 │   │   ├── INTELLIGENCE_LAYER_SERVICES.md
 │   │   ├── MARKETING_PRODUCT_AGNOSTIC_SCHEMA_PLAN.md
 │   │   ├── MULESOFT_ACCOUNT_SUCCESS_SPINE.md
@@ -1213,11 +1213,11 @@ integratewise-live/
 │   ├── IMPLEMENTATION_SUMMARY.md
 │   ├── INFRASTRUCTURE_MAP.md
 │   ├── INSTRUCTION_MANUAL.md
-│   ├── INTEGRATEWISE_ONE_PAGER.md
-│   ├── INTEGRATEWISE_OS_IMPLEMENTATION.md
-│   ├── INTEGRATEWISE_PORTFOLIO.md
-│   ├── INTEGRATEWISE_RIGHT_STORY.md
-│   ├── INTEGRATEWISE_WEBHOOKS_EXPLORATION.md
+│   ├── SPINEWORKSPACE_ONE_PAGER.md
+│   ├── SPINEWORKSPACE_OS_IMPLEMENTATION.md
+│   ├── SPINEWORKSPACE_PORTFOLIO.md
+│   ├── SPINEWORKSPACE_RIGHT_STORY.md
+│   ├── SPINEWORKSPACE_WEBHOOKS_EXPLORATION.md
 │   ├── INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md
 │   ├── INTEGRATIONS_SUPPORT.md
 │   ├── INTEGRATION_OS_MASTER_STRATEGY.md
@@ -1478,7 +1478,7 @@ integratewise-live/
 │   │   ├── package.json
 │   │   └── tsconfig.json
 │   ├── hub/
-│   ├── integratewise-mcp-tool-connector/
+│   ├── spineworkspace-mcp-tool-connector/
 │   │   ├── src/
 │   │   │   ├── index.ts
 │   │   │   └── worker.ts
@@ -1631,9 +1631,9 @@ integratewise-live/
 │   ├── favicon-iw.svg
 │   ├── favicon.svg
 │   ├── icon.svg
-│   ├── integratewise-logo-official.png
-│   ├── integratewise-logo.png
-│   ├── integratewise-logomark-woven.svg
+│   ├── spineworkspace-logo-official.png
+│   ├── spineworkspace-logo.png
+│   ├── spineworkspace-logomark-woven.svg
 │   ├── llm.txt
 │   ├── logo-iw-navy.svg
 │   ├── logo-iw-white.svg
@@ -1648,7 +1648,7 @@ integratewise-live/
 │   ├── deploy-production.sh
 │   ├── ensure-pnpm.sh
 │   ├── export-neon-schema.sh
-│   ├── integratewise-mcp-bridge.mjs
+│   ├── spineworkspace-mcp-bridge.mjs
 │   ├── package-release.sh
 │   ├── rotate-secrets.sh
 │   ├── run-adaptive-spine-migration.sh
@@ -2047,7 +2047,7 @@ integratewise-live/
 │   │   ├── 011_seed_sample_data.sql
 │   │   ├── 012_create_webhooks_table.sql
 │   │   ├── 013_create_services_schema.sql
-│   │   ├── 014_seed_integratewise_services.sql
+│   │   ├── 014_seed_spineworkspace_services.sql
 │   │   ├── 015_create_products_table.sql
 │   │   ├── 016_seed_products.sql
 │   │   ├── 017_create_crm_schema.sql
@@ -2158,7 +2158,7 @@ integratewise-live/
 │   │   ├── 20260313100000_cs_mulesoft_account_success_spine.sql
 │   │   ├── 20260313150000_create_triage_bot_schema.sql
 │   │   ├── 20260313200000_spine_account_account_master_detail.sql
-│   │   ├── 20260313300000_seed_integratewise_workspaces.sql
+│   │   ├── 20260313300000_seed_spineworkspace_workspaces.sql
 │   │   ├── 20260314000000_triage_approval_status.sql
 │   │   ├── 20260316000000_spine_schema_registry_tenant_text.sql
 │   │   └── 20260316120000_connectors_multi_org_workspace_key.sql

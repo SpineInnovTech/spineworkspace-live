@@ -3,7 +3,7 @@
 import useSWR from "swr";
 
 /**
- * Data hooks for the IntegrateWise Workbench.
+ * Data hooks for the SpineWorkspace Workbench.
  *
  * ARCHITECTURAL CHANGE (wiring audit 2026-08-11):
  * These hooks previously called Supabase directly from the browser,

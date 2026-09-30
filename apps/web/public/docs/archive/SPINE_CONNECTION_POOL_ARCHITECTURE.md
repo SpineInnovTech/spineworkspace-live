@@ -297,7 +297,7 @@ const claudeConfig = {
   credentialId: "claude-key",
   spineUrl: "https://spine.api.com",
   spineApiKey: "spine-key",
-  systemId: "integratewise",
+  systemId: "spineworkspace",
 };
 
 const claudeConnector = createAIProviderConnector(claudeConfig);
@@ -327,7 +327,7 @@ const gptConfig = {
   credentialId: "gpt-key",
   spineUrl: "https://spine.api.com",
   spineApiKey: "spine-key",
-  systemId: "integratewise",
+  systemId: "spineworkspace",
 };
 
 const gptConnector = createAIProviderConnector(gptConfig);
@@ -347,7 +347,7 @@ const groqConfig = {
   credentialId: "groq-key",
   spineUrl: "https://spine.api.com",
   spineApiKey: "spine-key",
-  systemId: "integratewise",
+  systemId: "spineworkspace",
 };
 
 const groqConnector = createAIProviderConnector(groqConfig);
@@ -538,7 +538,7 @@ SecureDataAccessResponse {
 ```bash
 SPINE_URL=https://spine.api.com
 SPINE_API_KEY=...
-INTEGRATEWISE_SYSTEM_ID=integratewise
+SPINEWORKSPACE_SYSTEM_ID=spineworkspace
 ```
 
 ### Configuration
@@ -547,7 +547,7 @@ INTEGRATEWISE_SYSTEM_ID=integratewise
 const config = {
   spineUrl: process.env.SPINE_URL,
   spineApiKey: process.env.SPINE_API_KEY,
-  systemId: process.env.INTEGRATEWISE_SYSTEM_ID,
+  systemId: process.env.SPINEWORKSPACE_SYSTEM_ID,
 };
 ```
 

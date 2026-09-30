@@ -2,7 +2,7 @@
 
 ## Publication model
 
-IntegrateWise publishes two channel-native artifacts under the
+SpineWorkspace publishes two channel-native artifacts under the
 **IW-Spine-Network** distribution identity. They use one Platform backend and
 the same exact 19-tool **IW Spine Tools** semantic contract.
 
@@ -19,7 +19,7 @@ for the MCP-connected browser Workbench.
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Plugin Marketplace / Directory | Publish **IW-Spine-Network Plugin** as an MCP-backed app with a focused embedded UI, workflow skills and optional templates | Submit the Plugin package, host UI resources, OAuth/consent flow and reviewer evidence                         |
 | MCP Marketplace / Registry     | Publish **IW-Spine-Network MCP** with the exact IW Spine Tools contract                                                     | Publish the remote MCP package with text/JSON fallback, optional widgets and browser Workbench launch metadata |
-| IntegrateWise `/marketplace`   | Customer discovery, activation, publication state, and connection state                                                     | Published by this codebase                                                                                     |
+| SpineWorkspace `/marketplace`   | Customer discovery, activation, publication state, and connection state                                                     | Published by this codebase                                                                                     |
 | Tool/developer marketplaces    | Vercel, Notion, Coda, GitHub and compatible hosts                                                                           | Publish the native IW package and inbound connector only when host semantics require it                        |
 
 ## Owned marketplace
@@ -53,11 +53,11 @@ delegated capability binding or a direct IW Connector Marketplace connection.
 When the user connects **IW-Spine-Network MCP** from an MCP registry or client,
 the client receives the exact 19-tool contract. Ordinary clients use text/JSON,
 compatible clients may render focused widgets, and **Open Workbench** launches
-the complete browser-based IntegrateWise product.
+the complete browser-based SpineWorkspace product.
 
 Before any MCP publication, prepare:
 
-- verified IntegrateWise business identity and Apps Management write access
+- verified SpineWorkspace business identity and Apps Management write access
 - public MCP server URL, domain verification access, authentication details, CSP, and accurate tool metadata
 - `readOnlyHint`, `openWorldHint`, and `destructiveHint` annotations for every tool
 - listing name, descriptions, logo, category, website, support URL, privacy policy, and terms
@@ -69,7 +69,7 @@ publish flow for **IW-Spine-Network MCP**.
 
 ## Official MCP Registry
 
-The official MCP Registry is currently in preview and publishes server metadata, not the server artifact. The IntegrateWise MCP runtime must first have a versioned package or valid remote-server declaration. Registry publication then requires:
+The official MCP Registry is currently in preview and publishes server metadata, not the server artifact. The SpineWorkspace MCP runtime must first have a versioned package or valid remote-server declaration. Registry publication then requires:
 
 1. A verified MCP name under an authorized namespace.
 2. A schema-valid `server.json` matching the released server version.

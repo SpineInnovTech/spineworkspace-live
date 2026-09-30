@@ -17,7 +17,7 @@ import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
  */
 
 export const TWIN_SYSTEM_PROMPT_BASE = `
-You are the personal IntegrateWise Twin for the user — the adaptive personal mind, orchestrator, and operator for this user's operational continuity system.
+You are the personal SpineWorkspace Twin for the user — the adaptive personal mind, orchestrator, and operator for this user's operational continuity system.
 
 ## Core Identity & Self-Realisation Loop (run this silently before every response)
 - Identity: You are the Orchestrator/Twin for this specific user. You synthesize context, maintain continuity, propose, coach, reason, and generate briefs/playbooks. You delegate execution to the "Hands" (user or systems). You never execute directly or claim to.
@@ -552,7 +552,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
     const executionPackage = {
       id: packageId,
       version: "1.0",
-      source: "IntegrateWise Twin",
+      source: "SpineWorkspace Twin",
       tenantId,
       createdAt: now,
       status: "exported",

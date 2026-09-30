@@ -1,5 +1,5 @@
 /**
- * IntegrateWise — Spine D1 Schema
+ * SpineWorkspace — Spine D1 Schema
  *
  * Canonical DDL for the Adaptive Spine database.
  * Each entity gets one table; metadata is stored in-column for queryability.

@@ -33,7 +33,7 @@ https://continuity.connect-a1b.workers.dev
 Bindings: TASKS_QUEUE (producer), continuity-triage (consumer code ready)
 
 # intelligence
-https://intelligence.dev.integratewise.ai
+https://intelligence.dev.spineworkspace.ai
 Bindings: AI, AI_SEARCH, OPENROUTER_API_KEY, INTELLIGENCE_ACT_QUEUE (producer)
 ```
 
@@ -42,15 +42,15 @@ Bindings: AI, AI_SEARCH, OPENROUTER_API_KEY, INTELLIGENCE_ACT_QUEUE (producer)
 **Test 1: Workers AI (fast tier)**
 
 ```bash
-curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+curl -X POST https://intelligence.dev.spineworkspace.ai/v1/test/rag \
   -H "Content-Type: application/json" \
-  -d '{"question":"What is IntegrateWise?","tier":"fast"}'
+  -d '{"question":"What is SpineWorkspace?","tier":"fast"}'
 
 Response:
 {
   "success": true,
   "data": {
-    "content": "I don't have information on IntegrateWise.",
+    "content": "I don't have information on SpineWorkspace.",
     "model": "@cf/meta/llama-3.1-8b-instruct",
     "provider": "workers-ai",
     "cost": 0
@@ -63,7 +63,7 @@ Response:
 **Test 2: Workers AI (balanced tier with general knowledge)**
 
 ```bash
-curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+curl -X POST https://intelligence.dev.spineworkspace.ai/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{"question":"Explain what a data integration platform does","tier":"balanced"}'
 
@@ -76,9 +76,9 @@ Provider: workers-ai (OpenRouter not needed for this query)
 | Binding                  | Resource                   | Status              |
 | ------------------------ | -------------------------- | ------------------- |
 | `AI`                     | Workers AI                 | ✅ Working          |
-| `AI_SEARCH`              | integratewise-intelligence | ✅ Bound (empty)    |
+| `AI_SEARCH`              | spineworkspace-intelligence | ✅ Bound (empty)    |
 | `OPENROUTER_API_KEY`     | Secrets Store              | ✅ Configured       |
-| `AI_GATEWAY_ID`          | integratewise-ai-dev       | ✅ Available        |
+| `AI_GATEWAY_ID`          | spineworkspace-ai-dev       | ✅ Available        |
 | `INTELLIGENCE_ACT_QUEUE` | intelligence-act           | ✅ Producer ready   |
 | `TASKS_QUEUE`            | continuity-triage          | ✅ Producer working |
 
@@ -144,12 +144,12 @@ Provider: workers-ai (OpenRouter not needed for this query)
 **Option A: Website Crawl (Recommended)**
 
 ```bash
-# 1. Enable AI Search crawler for integratewise.ai
+# 1. Enable AI Search crawler for spineworkspace.ai
 # Cloudflare Dashboard → AI → AI Crawl Control → Allow "Cloudflare-AI-Search"
 
 # 2. Trigger initial crawl
 curl -X POST \
-  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/integratewise-intelligence/refresh" \
+  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/spineworkspace-intelligence/refresh" \
   -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
 ```
 
@@ -165,7 +165,7 @@ curl -X POST \
 
 ### ✅ No New Workers Created
 
-**Rejected:** Standalone `integratewise-ai-orchestrator`  
+**Rejected:** Standalone `spineworkspace-ai-orchestrator`  
 **Adopted:** Enhanced existing `intelligence` worker
 
 **Rationale:**
@@ -230,7 +230,7 @@ curl -X POST \
 
 ### Phase 3: AI Search Content (1-2 hours)
 
-1. Enable AI Search crawler for integratewise.ai
+1. Enable AI Search crawler for spineworkspace.ai
 2. Trigger initial crawl
 3. Wait for indexing (~1 hour)
 4. Test RAG queries with real content

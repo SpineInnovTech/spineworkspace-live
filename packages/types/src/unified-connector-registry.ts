@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Unified Connector Registry (ALL 50+ Connectors)
+ * SpineWorkspace - Unified Connector Registry (ALL 50+ Connectors)
  *
  * Generic, department-agnostic connector classification.
  * NO CS-specific assumptions. Works for Sales, Marketing, BizOps, Engineering, etc.

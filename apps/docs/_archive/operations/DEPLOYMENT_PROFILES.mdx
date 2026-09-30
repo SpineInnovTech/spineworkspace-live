@@ -1,8 +1,8 @@
-# IntegrateWise Deployment Profiles & Infrastructure
+# SpineWorkspace Deployment Profiles & Infrastructure
 
 ## Overview
 
-IntegrateWise runs 3 distinct deployment profiles, each with isolated resources and configurations.
+SpineWorkspace runs 3 distinct deployment profiles, each with isolated resources and configurations.
 
 ---
 
@@ -29,7 +29,7 @@ Rate Limits: Relaxed (1000 req/min per endpoint)
 
 **Components**:
 
-- `apps/platform` (deployed to `dev.integratewise.internal`)
+- `apps/platform` (deployed to `dev.spineworkspace.internal`)
 - All 31 backend services (Workers)
 - Local Neon dev instance
 - Debug logging enabled
@@ -39,7 +39,7 @@ Rate Limits: Relaxed (1000 req/min per endpoint)
 ```
 Developer Machine
     ↓
-Platform UI (dev.integratewise.internal)
+Platform UI (dev.spineworkspace.internal)
     ↓
 Gateway Worker (dev)
     ↓
@@ -76,7 +76,7 @@ Redundancy: 3-region deployment
 
 **Components**:
 
-- `apps/platform` (deployed to `app.customer-zero.integratewise.com`)
+- `apps/platform` (deployed to `app.customer-zero.spineworkspace.com`)
 - All 31 backend services (Workers)
 - Dedicated Neon customer-zero instance
 - Dedicated D1 database
@@ -88,7 +88,7 @@ Redundancy: 3-region deployment
 ```
 Customer Zero Users
     ↓
-Platform UI (app.customer-zero.integratewise.com)
+Platform UI (app.customer-zero.spineworkspace.com)
     ↓
 Gateway Worker (customer-zero)
     ↓
@@ -106,7 +106,7 @@ D1 (customer-zero dataset)
 ```yaml
 profile: customer-zero
 tunnel:
-  endpoint: neon.customer-zero.integratewise.internal
+  endpoint: neon.customer-zero.spineworkspace.internal
   auth: JWT (signed by Cloudflare service account)
   encryption: TLS 1.3
   pooling:
@@ -144,7 +144,7 @@ WAF Rules: Full ruleset
 
 **Components**:
 
-- `apps/platform` (deployed to `app.integratewise.com`)
+- `apps/platform` (deployed to `app.spineworkspace.com`)
 - All 31 backend services (Workers, load-balanced)
 - Shared Neon multi-tenant instance (RLS enforced)
 - Shared D1 database (tenant isolation via views)
@@ -158,7 +158,7 @@ External Users
     ↓
 CDN Cache (Cloudflare Edge)
     ↓
-Platform UI (app.integratewise.com)
+Platform UI (app.spineworkspace.com)
     ↓
 Gateway Worker (multi-tenant, rate-limited)
     ↓
@@ -177,9 +177,9 @@ D1 (multi-tenant, query-time filtering)
 profile: external-users
 tunnel:
   endpoints:
-    - us-east.neon.integratewise.io
-    - eu-west.neon.integratewise.io
-    - ap-south.neon.integratewise.io
+    - us-east.neon.spineworkspace.io
+    - eu-west.neon.spineworkspace.io
+    - ap-south.neon.spineworkspace.io
   auth: mTLS (certificate rotation every 90 days)
   encryption: TLS 1.3 + TLS 1.2 fallback
   pooling:
@@ -315,8 +315,8 @@ ENVIRONMENT=development
 LOG_LEVEL=debug
 
 # Neon
-NEON_DATABASE_URL=postgresql://user:pass@neon.dev.integratewise.internal/dev_db
-NEON_TUNNEL_ENDPOINT=neon.dev.integratewise.internal
+NEON_DATABASE_URL=postgresql://user:pass@neon.dev.spineworkspace.internal/dev_db
+NEON_TUNNEL_ENDPOINT=neon.dev.spineworkspace.internal
 NEON_TUNNEL_AUTH_TOKEN=jwt_dev_token
 
 # Cloudflare
@@ -332,7 +332,7 @@ D1_DATABASE_BINDING=dev_d1
 KV_NAMESPACE_ID=dev_kv_namespace_id
 
 # MCP Pool
-MCP_POOL_ENDPOINT=mcp-dev.integratewise.internal
+MCP_POOL_ENDPOINT=mcp-dev.spineworkspace.internal
 MCP_POOL_AUTH_TOKEN=jwt_dev_mcp_token
 
 # Feature Flags
@@ -349,8 +349,8 @@ ENVIRONMENT=production
 LOG_LEVEL=info
 
 # Neon
-NEON_DATABASE_URL=postgresql://user:pass@neon.customer-zero.integratewise.internal/customer_zero_db
-NEON_TUNNEL_ENDPOINT=neon.customer-zero.integratewise.internal
+NEON_DATABASE_URL=postgresql://user:pass@neon.customer-zero.spineworkspace.internal/customer_zero_db
+NEON_TUNNEL_ENDPOINT=neon.customer-zero.spineworkspace.internal
 NEON_TUNNEL_AUTH_TOKEN=jwt_customer_zero_token
 NEON_TUNNEL_CERT=/secure/customer-zero.crt
 NEON_TUNNEL_KEY=/secure/customer-zero.key
@@ -368,7 +368,7 @@ D1_DATABASE_BINDING=customer_zero_d1
 KV_NAMESPACE_ID=customer_zero_kv_namespace_id
 
 # MCP Pool
-MCP_POOL_ENDPOINT=mcp-customer-zero.integratewise.com
+MCP_POOL_ENDPOINT=mcp-customer-zero.spineworkspace.com
 MCP_POOL_AUTH_TOKEN=jwt_customer_zero_mcp_token
 MCP_POOL_REPLICAS=4
 
@@ -386,8 +386,8 @@ ENVIRONMENT=production
 LOG_LEVEL=warn
 
 # Neon
-NEON_DATABASE_URL=postgresql://user:pass@neon.integratewise.io/multi_tenant_db
-NEON_TUNNEL_ENDPOINT=neon.integratewise.io
+NEON_DATABASE_URL=postgresql://user:pass@neon.spineworkspace.io/multi_tenant_db
+NEON_TUNNEL_ENDPOINT=neon.spineworkspace.io
 NEON_TUNNEL_AUTH_TOKEN=jwt_external_users_token
 NEON_TUNNEL_CERT=/secure/external-users.crt
 NEON_TUNNEL_KEY=/secure/external-users.key
@@ -406,7 +406,7 @@ D1_DATABASE_BINDING=external_users_d1
 KV_NAMESPACE_ID=external_users_kv_namespace_id
 
 # MCP Pool
-MCP_POOL_ENDPOINT=mcp.integratewise.com
+MCP_POOL_ENDPOINT=mcp.spineworkspace.com
 MCP_POOL_AUTH_TOKEN=jwt_external_users_mcp_token
 MCP_POOL_REPLICAS=auto
 MCP_POOL_MAX_REPLICAS=50

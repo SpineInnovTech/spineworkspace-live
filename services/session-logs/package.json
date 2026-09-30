@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/session-logs",
+  "name": "@spineworkspace/session-logs",
   "version": "1.0.0",
   "description": "Spine Fabric Session Logs Service - Consolidated session log storage and querying",
   "main": "src/index.ts",

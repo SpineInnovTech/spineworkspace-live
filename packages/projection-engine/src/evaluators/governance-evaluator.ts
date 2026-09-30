@@ -1,4 +1,4 @@
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
 
 import type { LegacyProjectionRequest } from "../types";
 

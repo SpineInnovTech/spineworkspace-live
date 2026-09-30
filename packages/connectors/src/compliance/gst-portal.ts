@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 
 // GST Portal Configuration
 export interface GSTPortalConfig extends ConnectorConfig {
@@ -89,7 +89,7 @@ export class GSTPortalConnector extends BaseConnector {
       timeout: 60000, // GST portal can be slow
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "IntegrateWise-GST-Connector/1.0",
+        "User-Agent": "SpineWorkspace-GST-Connector/1.0",
       },
     });
 

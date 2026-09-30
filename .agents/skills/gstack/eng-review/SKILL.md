@@ -13,7 +13,7 @@ When `/plan-eng-review` is triggered:
    - Strict TypeScript interfaces in `packages/context-contracts` and `packages/workbench-config`.
    - Frozen Gateway → Projection Engine → Spine boundary preserved.
 2. **Deterministic Tool Routing**:
-   - Provider-agnostic execution through `@integratewise/omni-router`.
+   - Provider-agnostic execution through `@spineworkspace/omni-router`.
    - Zero direct vendor API calls from AI runtimes.
 3. **Test & Verification Matrix**:
    - Required unit tests, integration tests, and edge case coverage identified.

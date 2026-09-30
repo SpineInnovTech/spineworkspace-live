@@ -1,6 +1,6 @@
 # Canonical Documentation Root
 
-This directory is the single authoritative documentation tree for IntegrateWise and
+This directory is the single authoritative documentation tree for SpineWorkspace and
 SpineWorkspace. It exists to enforce one rule:
 
 > **CANON is where SpineWorkspace is going. ALIGNMENT is where the repository actually stands.
@@ -18,7 +18,7 @@ checked in and said "frozen source of truth" at the top. See
 
 | Class         | Purpose                                                   | May define architecture? | Documents                                         |
 | ------------- | --------------------------------------------------------- | ------------------------ | ------------------------------------------------- |
-| **Canon**     | States the decided target architecture.                   | **Yes** — `00` only.     | `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`        |
+| **Canon**     | States the decided target architecture.                   | **Yes** — `00` only.     | `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`        |
 | **Alignment** | Reports the observed state of the repository at a commit. | **Never.**               | `17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` |
 
 An alignment document is a measurement. When it disagrees with canon, that disagreement is a
@@ -30,7 +30,7 @@ the commit they describe, because they go stale the moment the tree moves.
 When two sources conflict, the higher entry wins:
 
 1. **Founder decisions** — the current Founder Canon, and any later founder decision.
-2. **`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`** and the ADRs under [`adr/`](adr/) — the recorded form of (1).
+2. **`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`** and the ADRs under [`adr/`](adr/) — the recorded form of (1).
 3. **The Aug 1 canonical freeze** — implementation baseline and architecture evidence, retained
    only where it does not conflict with (1) or (2).
 4. **Earlier architecture documents and code** — supporting evidence.
@@ -39,7 +39,7 @@ When two sources conflict, the higher entry wins:
 
 ## Rules
 
-- `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` is the **only** document permitted to redefine
+- `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` is the **only** document permitted to redefine
   architecture. Everything else explains, measures, or implements one part of it.
 - Every file must declare whether it is **canonical**, a **downstream implementation
   specification**, an **evidence/readiness report**, or **archived history**.
@@ -57,7 +57,7 @@ reads as decided.
 
 ```text
 docs/canonical/
-  00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md          ✅ written
+  00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md          ✅ written
   01-PRODUCT-AND-EXPERIENCE.md
   02-BUSINESS-CONTEXT-SPINE.md
   03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md

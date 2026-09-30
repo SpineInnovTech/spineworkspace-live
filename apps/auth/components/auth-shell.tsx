@@ -5,7 +5,7 @@ import {
   HOST_CLIENT_LIST,
   OneAccessHeader,
   type AccessContext,
-} from "@integratewise/one-access-ui";
+} from "@spineworkspace/one-access-ui";
 import { APP_URLS, DEFAULT_CONTEXT } from "../lib/fixtures";
 
 export function AuthShell({ children }: { children: ReactNode }) {

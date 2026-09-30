@@ -3,7 +3,7 @@
 **From:** Kiro session (Twin → Ops bridge work)  
 **To:** Next agent/session  
 **Branch:** `feat/continuity-convergence`  
-**Repo:** `integratewise-live`
+**Repo:** `spineworkspace-live`
 
 ---
 
@@ -24,7 +24,7 @@ Every Python reference removed from the live runtime.
 - `"python_intelligence"` removed from `notification-center.tsx` source check
 - Mock topic `"python"` in knowledge-bank-ui → `"cloudflare-workers"`
 
-**Canonical location:** `packages/types/src/signal-analyzer.ts` — single source of truth, exported from `@integratewise/types`
+**Canonical location:** `packages/types/src/signal-analyzer.ts` — single source of truth, exported from `@spineworkspace/types`
 
 **Services updated:** normalizer, pipeline, intelligence, think, workflow, apps/web
 
@@ -98,7 +98,7 @@ The `docs/tech/` folder still describes v1.0 architecture. Code is at v3.0+.
 Files that need updating:
 
 - `docs/tech/SYSTEM_FLOW_DEFINITIVE.md` — needs Architecture v3.0 MCP-as-nervous-system thesis
-- `docs/tech/INTEGRATEWISE_SYSTEM_OVERVIEW.md` — needs dual-product model
+- `docs/tech/SPINEWORKSPACE_SYSTEM_OVERVIEW.md` — needs dual-product model
 - `docs/tech/ARCHITECTURE_DECISIONS.md` — needs v3.0 decisions
 
 Files missing entirely:
@@ -111,7 +111,7 @@ Files missing entirely:
 
 ### C. Ops Surface Wiring — Proposal Queue Not Yet Projected
 
-The `proposals` table exists and the API is live, but the Ops surface (integratewise-ops Vue3 app) does not yet consume `GET /v1/proposals` to render the governed proposal queue.
+The `proposals` table exists and the API is live, but the Ops surface (spineworkspace-ops Vue3 app) does not yet consume `GET /v1/proposals` to render the governed proposal queue.
 
 **What needs to happen:**
 
@@ -131,8 +131,8 @@ The `proposals` table exists and the API is live, but the Ops surface (integrate
 Connection 1: Memory → Live (packages/connectors/memory-repo — does not exist yet)
 Connection 2: Folder Monitor → Live (services/folder-watcher — does not exist yet)
 Connection 3: CouchDB → Spine DB (services/continuity + services/think rewrite)
-Connection 4: Live → integratewise-ops (API wiring to ops controller board)
-Connection 5: Live → BrandDocumentations → integratewise-docs (publication pipeline)
+Connection 4: Live → spineworkspace-ops (API wiring to ops controller board)
+Connection 5: Live → BrandDocumentations → spineworkspace-docs (publication pipeline)
 ```
 
 ---
@@ -145,8 +145,8 @@ Connection 5: Live → BrandDocumentations → integratewise-docs (publication p
 
 **Key architectural facts:**
 
-- `integratewise-live` is the engine — 22+ CF Workers
-- CF MCP Worker (`integratewise-mcp-connector`) is the ONLY Spine DB credential holder
+- `spineworkspace-live` is the engine — 22+ CF Workers
+- CF MCP Worker (`spineworkspace-mcp-connector`) is the ONLY Spine DB credential holder
 - All writes: CF Worker → CF MCP Worker → Spine DB
 - Triage Bot is the SOLE writer to `org_memory`
 - ZERO Python — TypeScript/Node.js only, no exceptions
@@ -182,22 +182,22 @@ See `docs/operations/TASK_REGISTRY.md` for the full 58-task inventory with statu
 **Start with P1 tasks 1–5:**
 
 1. **Apply migration 032** — `proposals` table must exist before any proposal routes work
-2. **Wire Ops surface** — `GET /v1/proposals` → approval queue view in integratewise-ops
+2. **Wire Ops surface** — `GET /v1/proposals` → approval queue view in spineworkspace-ops
 3. **Complete continuity writeback** — govern → pipeline → org_memory write path
 4. **docs/ sync (Task A)** — update docs/tech/ to reflect v3.0+ architecture
-5. **Connection 4** — Live → integratewise-ops REST API wiring
+5. **Connection 4** — Live → spineworkspace-ops REST API wiring
 
 ---
 
 ## Files to Read at Session Start
 
 ```
-/Users/nirmal/Github/integratewise-live/AGENTS.md
-/Users/nirmal/Github/integratewise-live/.kiro/steering/project-context.md
-/Users/nirmal/Github/integratewise-live/packages/types/src/proposal.ts
-/Users/nirmal/Github/integratewise-live/services/govern/src/proposal.ts
-/Users/nirmal/Github/integratewise-live/packages/spineDb/migrations/032_governed_proposals.sql
-/Users/nirmal/Github/integratewise-live/docs/tech/GOVERNED_COGNITION_PROPOSAL_DOCTRINE.md
+/Users/nirmal/Github/spineworkspace-live/AGENTS.md
+/Users/nirmal/Github/spineworkspace-live/.kiro/steering/project-context.md
+/Users/nirmal/Github/spineworkspace-live/packages/types/src/proposal.ts
+/Users/nirmal/Github/spineworkspace-live/services/govern/src/proposal.ts
+/Users/nirmal/Github/spineworkspace-live/packages/spineDb/migrations/032_governed_proposals.sql
+/Users/nirmal/Github/spineworkspace-live/docs/tech/GOVERNED_COGNITION_PROPOSAL_DOCTRINE.md
 ```
 
 ---
@@ -212,13 +212,13 @@ _Handover written: May 28, 2026. Session closed. Doctrinal lock confirmed. Next 
 | --------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Architecture v2.0           | `docs/ARCHITECTURE_V2.md`             | The boundary, components, unit economics, MCP's three roles, the full loop diagram                           |
 | Operator Loop Doctrine      | `docs/OPERATOR_LOOP_DOCTRINE.md`      | Three agents, handoff boundary, 7-phase loop, how results return automatically, OpenClaw demo script         |
-| Self-Demonstration Doctrine | `docs/SELF_DEMONSTRATION_DOCTRINE.md` | IntegrateWise runs on IntegrateWise. Handover Agent → Ops Agent → Hermes/Claw → MCP return → loop            |
-| Ops Ecosystem Doctrine      | `docs/OPS_ECOSYSTEM_DOCTRINE.md`      | The mind/hands boundary. `integratewise-ops` → IW OS. Two execution modes. Three return paths. API contract. |
+| Self-Demonstration Doctrine | `docs/SELF_DEMONSTRATION_DOCTRINE.md` | SpineWorkspace runs on SpineWorkspace. Handover Agent → Ops Agent → Hermes/Claw → MCP return → loop            |
+| Ops Ecosystem Doctrine      | `docs/OPS_ECOSYSTEM_DOCTRINE.md`      | The mind/hands boundary. `spineworkspace-ops` → IW OS. Two execution modes. Three return paths. API contract. |
 
 ## The Boundary — Final State
 
 ```
-INTEGRATEWISE (the mind)          IW OS / integratewise-ops (the hands)
+SPINEWORKSPACE (the mind)          IW OS / spineworkspace-ops (the hands)
 ────────────────────────          ─────────────────────────────────────
 Single source of truth            Where execution lives
 Intelligence, reasoning           Receives playbook

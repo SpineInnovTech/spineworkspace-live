@@ -1,7 +1,7 @@
 {
   "name": "knowledge-bank-api",
   "version": "1.0.0",
-  "description": "IntegrateWise Knowledge Bank API Server",
+  "description": "SpineWorkspace Knowledge Bank API Server",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

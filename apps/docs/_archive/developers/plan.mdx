@@ -1,8 +1,8 @@
-# IntegrateWise Architecture Completion Plan
+# SpineWorkspace Architecture Completion Plan
 
 ## Objective
 
-Produce the canonical, complete architecture specification for IntegrateWise Continuity Bridge v2.0 that unifies all prior work into one document covering the 6-layer architecture, OODA runtime, HITL governance, Ecosystem Fabric, and Security Model.
+Produce the canonical, complete architecture specification for SpineWorkspace Continuity Bridge v2.0 that unifies all prior work into one document covering the 6-layer architecture, OODA runtime, HITL governance, Ecosystem Fabric, and Security Model.
 
 ## Background from Prior Work
 
@@ -39,7 +39,7 @@ Each subagent owns one architectural domain and produces a detailed specificatio
 
 ### Stage 3 — Integration (1 subagent)
 
-Merge all outputs into a single canonical document: `INTEGRATEWISE_ARCHITECTURE_v2.0.md`
+Merge all outputs into a single canonical document: `SPINEWORKSPACE_ARCHITECTURE_v2.0.md`
 
 ## Key Design Decisions
 
@@ -63,4 +63,4 @@ Each subagent produces Markdown with:
 
 ## Final Deliverable
 
-`INTEGRATEWISE_ARCHITECTURE_v2.0.md` — the single canonical architecture document that supersedes all prior documents.
+`SPINEWORKSPACE_ARCHITECTURE_v2.0.md` — the single canonical architecture document that supersedes all prior documents.

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Mobile API Client
+ * SpineWorkspace Mobile API Client
  *
  * Real gateway integration, replaces mock data
  * - Fetches stats from metrics service
@@ -39,9 +39,9 @@ export interface Connector {
 }
 
 /**
- * Mobile API Client — Interface to IntegrateWise platform
+ * Mobile API Client — Interface to SpineWorkspace platform
  */
-export class IntegrateWiseMobileClient {
+export class SpineWorkspaceMobileClient {
   private baseUrl: string;
   private token: string | null = null;
 
@@ -371,14 +371,14 @@ export class IntegrateWiseMobileClient {
 /**
  * Create global client instance
  */
-let client: IntegrateWiseMobileClient | null = null;
+let client: SpineWorkspaceMobileClient | null = null;
 
-export function initializeClient(config: ApiConfig): IntegrateWiseMobileClient {
-  client = new IntegrateWiseMobileClient(config);
+export function initializeClient(config: ApiConfig): SpineWorkspaceMobileClient {
+  client = new SpineWorkspaceMobileClient(config);
   return client;
 }
 
-export function getClient(): IntegrateWiseMobileClient {
+export function getClient(): SpineWorkspaceMobileClient {
   if (!client) {
     throw new Error("API client not initialized. Call initializeClient first.");
   }

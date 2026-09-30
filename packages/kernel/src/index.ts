@@ -20,13 +20,13 @@ import {
   type LoaderConfig,
   type LoaderContext,
   type RawSourceData,
-} from "@integratewise/loader";
+} from "@spineworkspace/loader";
 import {
   createNormalizer,
   type NormalizerConfig,
   type NormalizerContext,
   type NormalizedEntity,
-} from "@integratewise/normalizer";
+} from "@spineworkspace/normalizer";
 import {
   Orchestrator,
   createOrchestrator,
@@ -34,7 +34,7 @@ import {
   type CapabilityRequest,
   type ExecutionContext,
   type ExecutionPlan,
-} from "@integratewise/orchestrator";
+} from "@spineworkspace/orchestrator";
 import {
   getProjectConfig,
   getCloudflareBindings,
@@ -48,13 +48,13 @@ import {
   type AgentMemoryConfig,
   type GatewayConfig,
   type SpineConfig,
-} from "@integratewise/contracts";
+} from "@spineworkspace/contracts";
 import {
   getTenantSpineSchema,
   type TenantSpineSchema,
   type BusinessContext,
   type BusinessKPIs,
-} from "@integratewise/spine-schema";
+} from "@spineworkspace/spine-schema";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -401,21 +401,21 @@ export class KernelConnector {
           id: "get_my_continuity",
           name: "Get My Continuity",
           capability: "continuity.read",
-          mcp_server: "integratewise-spine-network",
+          mcp_server: "spineworkspace-spine-network",
           status: "available",
         },
         {
           id: "search_knowledge",
           name: "Search Knowledge",
           capability: "knowledge.search",
-          mcp_server: "integratewise-spine-network",
+          mcp_server: "spineworkspace-spine-network",
           status: "available",
         },
         {
           id: "propose_action",
           name: "Propose Action",
           capability: "action.propose",
-          mcp_server: "integratewise-spine-network",
+          mcp_server: "spineworkspace-spine-network",
           status: "available",
         },
       ],

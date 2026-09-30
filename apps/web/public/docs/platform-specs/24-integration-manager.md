@@ -23,7 +23,7 @@ Nango ── legacy/dormant compatibility adapter (OAuth-mature SaaS)
 Native ── first-party adapters (Salesforce, HubSpot)
 Custom API ── raw HTTP/GraphQL/protobuf
 24.2b Execution surface boundary
-IW-Continuity-Bridge is the **public semantic MCP surface** (fixed IntegrateWise semantic contract). External AI clients (ChatGPT, Claude, Perplexity, Hermes) connect through the Bridge.
+IW-Continuity-Bridge is the **public semantic MCP surface** (fixed SpineWorkspace semantic contract). External AI clients (ChatGPT, Claude, Perplexity, Hermes) connect through the Bridge.
 The **Descope MCP Adapter** (established at commit `5c15413e`, internal execution adapter) resolves Descope-managed outbound authorization and executes an already selected, governed, activated provider route. External AI clients must not connect directly to the Descope MCP execution surface.
 24.3 Responsibilities
 Resolve Capability transport*hints[] to one of {nango, mcp, native, custom}.

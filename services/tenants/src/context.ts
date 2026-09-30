@@ -2,7 +2,7 @@
  * Tenant Context Resolver
  *
  * Resolves tenant context from request headers, subdomain, or JWT claims.
- * Reads from D1 (integratewise-spine-cache) — no Neon, no Supabase auth.
+ * Reads from D1 (spineworkspace-spine-cache) — no Neon, no Supabase auth.
  */
 
 import type { TenantContext, PlanLimits, Plan } from "./types";
@@ -63,7 +63,7 @@ export function extractTenantId(request: Request): string | null {
   // 2. Check subdomain (tenant.spineworkspace.com)
   const url = new URL(request.url);
   const hostname = url.hostname;
-  const subdomainMatch = hostname.match(/^([^.]+)\.integratewise\.ai$/);
+  const subdomainMatch = hostname.match(/^([^.]+)\.spineworkspace\.ai$/);
   if (subdomainMatch) {
     return subdomainMatch[1]; // This would need to be resolved to tenant ID via lookup
   }

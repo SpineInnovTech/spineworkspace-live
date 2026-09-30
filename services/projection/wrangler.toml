@@ -1,4 +1,4 @@
-name = "integratewise-projection-worker"
+name = "spineworkspace-projection-worker"
 [observability]
 enabled = true
 [observability.logs]
@@ -18,13 +18,13 @@ SERVICE_NAME = "projection"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.test]
 name = "projection-test"
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 

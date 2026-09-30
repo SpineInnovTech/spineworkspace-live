@@ -6,7 +6,7 @@
 ## Status: ✅ COMPLETE - ALL INFRASTRUCTURE EXISTS
 
 **Date:** December 2024  
-**System:** IntegrateWise Multi-Agent Network  
+**System:** SpineWorkspace Multi-Agent Network  
 **Orchestrator:** Agent Lee (Twin Agent)  
 **Status:** Production Ready
 
@@ -158,10 +158,10 @@
 ### Service Registration ✅
 ```bash
 # Verify Twin Agent registered
-curl https://api.integratewise.ai/v1/agents/lee-twin-1
+curl https://api.spineworkspace.ai/v1/agents/lee-twin-1
 
 # List all agents
-curl https://api.integratewise.ai/v1/agents/registry
+curl https://api.spineworkspace.ai/v1/agents/registry
 
 # Expected: lee-twin-1, csm-agent-1, lead-qual-1, analytics-1, etc.
 ```
@@ -169,11 +169,11 @@ curl https://api.integratewise.ai/v1/agents/registry
 ### Communication ✅
 ```bash
 # Send test message Twin → CSM
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/send \
   -d '{"receiver_agent_id": "csm-agent-1", "message_type": "request"}'
 
 # Retrieve CSM inbox
-curl https://api.integratewise.ai/v1/agents/csm-agent-1/inbox
+curl https://api.spineworkspace.ai/v1/agents/csm-agent-1/inbox
 
 # Expected: Message delivered, marked for processing
 ```
@@ -181,11 +181,11 @@ curl https://api.integratewise.ai/v1/agents/csm-agent-1/inbox
 ### Memory Sharing ✅
 ```bash
 # Save memory
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.ai/v1/memory/save \
   -d '{"content": "...", "scope": "global", "tags": [...]}'
 
 # Query memory
-curl https://api.integratewise.ai/v1/memory?scope=global
+curl https://api.spineworkspace.ai/v1/memory?scope=global
 
 # Expected: Entries with decay scores, accessible by all agents
 ```
@@ -193,11 +193,11 @@ curl https://api.integratewise.ai/v1/memory?scope=global
 ### Pipeline ✅
 ```bash
 # Submit task
-curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
+curl -X POST https://api.spineworkspace.ai/v1/pipelines/execute \
   -d '{"task_type": "lead_score", "params": {...}}'
 
 # Get result
-curl https://api.integratewise.api/v1/pipelines/{task_id}
+curl https://api.spineworkspace.api/v1/pipelines/{task_id}
 
 # Expected: Task routed to agent, executed, result captured
 ```
@@ -205,7 +205,7 @@ curl https://api.integratewise.api/v1/pipelines/{task_id}
 ### MCP Server ✅
 ```bash
 # List tools
-curl -X POST https://mcp.integratewise.ai/v1/messages \
+curl -X POST https://mcp.spineworkspace.ai/v1/messages \
   -d '{"jsonrpc": "2.0", "method": "tools/list"}'
 
 # Expected: 18+ tools available
@@ -214,7 +214,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 ### Spine Events ✅
 ```bash
 # Query decision events
-curl https://api.integratewise.ai/v1/spine/events?type=decision
+curl https://api.spineworkspace.ai/v1/spine/events?type=decision
 
 # Expected: Events from Twin Agent proposals recorded
 ```
@@ -265,7 +265,7 @@ curl https://api.integratewise.ai/v1/spine/events?type=decision
 ### Step 2: Register Agents (if not already done)
 ```bash
 # Twin Agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.ai/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "lee-twin-1",
@@ -276,7 +276,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
   }'
 
 # CSM Agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.ai/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "csm-agent-1",
@@ -292,11 +292,11 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 ### Step 3: Run Full Test Suite
 ```bash
 # E2E test from Twin observing through proposal
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
+curl -X POST https://api.spineworkspace.ai/v1/agents/lee-twin-1/chat \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "user_message": "Should we pursue lead test-123?",
-    "tenant_id": "integratewise"
+    "tenant_id": "spineworkspace"
   }'
 
 # Expected: Complete response with:
@@ -311,13 +311,13 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
 ### Step 4: Monitor & Iterate
 ```bash
 # Watch agent health
-watch curl -s https://api.integratewise.ai/v1/agents/registry | jq '.[] | {id, status, updated_at}'
+watch curl -s https://api.spineworkspace.ai/v1/agents/registry | jq '.[] | {id, status, updated_at}'
 
 # Track latencies
 ./scripts/verify-multi-agent-deployment.sh --verbose | grep "latency"
 
 # Review events
-curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
+curl https://api.spineworkspace.ai/v1/spine/events | jq '.[-10:]'
 ```
 
 ---
@@ -368,8 +368,8 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 - `services/intelligence/src/agents/` - Specialized agents
 
 ### Endpoints
-- API: https://api.integratewise.ai
-- MCP: https://mcp.integratewise.ai
+- API: https://api.spineworkspace.ai
+- MCP: https://mcp.spineworkspace.ai
 - D1: Connected via service binding
 
 ---
@@ -403,7 +403,7 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 
 All infrastructure exists. Zero breaking changes. Fully additive system.
 
-Agent Lee is ready to orchestrate the IntegrateWise multi-agent network.
+Agent Lee is ready to orchestrate the SpineWorkspace multi-agent network.
 
 **Status:** ✅ READY FOR PRODUCTION
 

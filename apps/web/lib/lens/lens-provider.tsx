@@ -15,7 +15,7 @@ interface LensContextType {
 
 const LensContext = createContext<LensContextType | undefined>(undefined);
 
-const LENS_STORAGE_KEY = "integratewise-lens";
+const LENS_STORAGE_KEY = "spineworkspace-lens";
 
 interface LensProviderProps {
   children: ReactNode;

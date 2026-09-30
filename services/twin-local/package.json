@@ -1,9 +1,9 @@
 {
-  "name": "@integratewise/twin-local",
+  "name": "@spineworkspace/twin-local",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Local IntegrateWise Twin — AI SDK + OmniRoute + skills on Mac",
+  "description": "Local SpineWorkspace Twin — AI SDK + OmniRoute + skills on Mac",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node --import tsx src/server.ts",

@@ -207,7 +207,7 @@ For reference, here is how the previous CRM-centric schema (`033_spine_accounts_
 2. **Continuity Layer update** — `services/continuity` must manage the 15 Memory tables with their TTLs and lifecycle rules.
 3. **Projection Engine wiring** — `apps/web` and `services/gateway` must consume the 5 projection JSON configs at runtime.
 4. **Graph adoption** — The internal graph format (defined in `SPINE_INTELLIGENCE_AGENT.md` §11) should be stored in D1 so the agent can regenerate these artifacts deterministically.
-5. **TypeScript generation** — Emit `@integratewise/types` from the knowledge-schema.json so the frontend and backend share one typed source.
+5. **TypeScript generation** — Emit `@spineworkspace/types` from the knowledge-schema.json so the frontend and backend share one typed source.
 6. **Next domain** — Apply the same pipeline to Finance, HR, Procurement, Manufacturing, or Healthcare. The pipeline is reusable; only the inputs change.
 
 ---

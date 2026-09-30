@@ -2,7 +2,7 @@
 
 # Import ZCode sessions from dev-spine-vault to repository
 SOURCE_DIR="/Users/nirmal/dev-spine-vault/session-logs/zcode"
-TARGET_DIR="/Users/nirmal/Github/integratewise-live/docs/zcode-sessions"
+TARGET_DIR="/Users/nirmal/Github/spineworkspace-live/docs/zcode-sessions"
 
 # Create target directory if it doesn't exist
 mkdir -p "$TARGET_DIR"

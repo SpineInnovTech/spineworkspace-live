@@ -18,12 +18,12 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 const TENANT_ID = "iw-customer-zero";
-const D1_DB = "integratewise-spine-cache";
+const D1_DB = "spineworkspace-spine-cache";
 
 const MERGED_FILES = [
-  "/Users/nirmal/Github/IntegrateWise - Memory/Organisational memory/10 AI/merged-session-output.txt",
-  "/Users/nirmal/Github/IntegrateWise - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (3).txt",
-  "/Users/nirmal/Github/IntegrateWise - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (4).txt",
+  "/Users/nirmal/Github/SpineWorkspace - Memory/Organisational memory/10 AI/merged-session-output.txt",
+  "/Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (3).txt",
+  "/Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (4).txt",
 ];
 
 interface ExtractedSession {
@@ -235,7 +235,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/integratewise-live", stdio: "pipe", timeout: 60000 }
+      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}`);
   } catch (err: any) {
@@ -254,7 +254,7 @@ function executeBatch(statements: string[], label: string): void {
 
 async function main() {
   console.log("═══════════════════════════════════════════════════");
-  console.log(" IntegrateWise — Merged Corpus Extraction");
+  console.log(" SpineWorkspace — Merged Corpus Extraction");
   console.log(" Target: 571 sessions across 3 merged files");
   console.log("═══════════════════════════════════════════════════\n");
 

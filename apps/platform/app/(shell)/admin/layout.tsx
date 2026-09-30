@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           Super-admin control plane
         </h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
-          Govern the entire IntegrateWise fleet — every tenant, agent, worker, the Brain, and the
+          Govern the entire SpineWorkspace fleet — every tenant, agent, worker, the Brain, and the
           Capability Manager from one control plane.
         </p>
       </header>

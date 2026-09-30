@@ -1,10 +1,10 @@
 # §E — Ecosystem Architecture & SDK Specification
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
-## IntegrateWise Continuity Bridge v2.0 — Capability Fabric, Knowledge Protocol, A2A, SDK Variants, Composition Patterns
+## SpineWorkspace Continuity Bridge v2.0 — Capability Fabric, Knowledge Protocol, A2A, SDK Variants, Composition Patterns
 
 **Status:** DRAFT v2.0 — Stage 1/2 Deep-Dive  
 **Domain Owner:** Ecosystem Architecture & SDK  
@@ -1261,7 +1261,7 @@ app.post("/webhooks/iw", async (req, res) => {
 // No SDK needed — AI assistant connects via MCP directly
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
       "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
@@ -1699,4 +1699,4 @@ export interface EcosystemMetrics {
 
 **END OF DOCUMENT**
 
-_IntegrateWise Continuity Bridge v2.0 — Ecosystem Architecture & SDK Specification. This is the definitive reference for the Capability Fabric Model, Knowledge Sharing Protocol, Agent-to-Agent Communication, SDK Variants, Ecosystem App Composition Patterns, and Template Starter domains._
+_SpineWorkspace Continuity Bridge v2.0 — Ecosystem Architecture & SDK Specification. This is the definitive reference for the Capability Fabric Model, Knowledge Sharing Protocol, Agent-to-Agent Communication, SDK Variants, Ecosystem App Composition Patterns, and Template Starter domains._

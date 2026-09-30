@@ -10,7 +10,7 @@
 ### ✅ connector-sync Worker
 
 - **Status:** DEPLOYED
-- **URL:** https://integratewise-connector-sync.connect-a1b.workers.dev
+- **URL:** https://spineworkspace-connector-sync.connect-a1b.workers.dev
 - **Code:** ✅ Hourly cron added
 - **Bindings:** ✅ All verified
 - **Cron Schedule:** ❌ Failed to deploy (Cloudflare API error 400)
@@ -28,13 +28,13 @@
 ### ✅ intelligence Worker
 
 - **Status:** DEPLOYED
-- **URL:** https://intelligence.dev.integratewise.ai
+- **URL:** https://intelligence.dev.spineworkspace.ai
 - **Code:** ✅ Scheduled handler implemented (2 crons)
 - **Bindings:** ✅ All verified (OpenRouter API key added to Secrets Store)
 - **Cron Schedule:** ❌ Failed to deploy (Cloudflare API error 400)
 - **Queues:** ❌ 4 queue consumers failed to wire (API errors)
 - **Workflows:** ✅ triage-workflow, bulk-cleanup-swarm confirmed
-- **AI Search:** ✅ Created namespace `integratewise-intelligence`
+- **AI Search:** ✅ Created namespace `spineworkspace-intelligence`
 
 ---
 
@@ -43,7 +43,7 @@
 1. ✅ All worker code deployed successfully
 2. ✅ Service bindings verified
 3. ✅ OpenRouter API key added to Cloudflare Secrets Store
-4. ✅ AI Search namespace created (integratewise-intelligence)
+4. ✅ AI Search namespace created (spineworkspace-intelligence)
 5. ✅ Scheduled handlers implemented in TypeScript
 6. ✅ Connector-sync queue wired (producer + consumer)
 7. ✅ Continuity queue producer wired
@@ -100,8 +100,8 @@
 ### services/intelligence/wrangler.toml
 
 - Added crons: `0 7 * * *`, `0 */6 * * *`
-- Fixed service bindings: added `integratewise-` prefix
-- Fixed AI Search namespace: UUID → `integratewise-intelligence`
+- Fixed service bindings: added `spineworkspace-` prefix
+- Fixed AI Search namespace: UUID → `spineworkspace-intelligence`
 - Commented out Vectorize binding (moving to AI Search)
 - Added OPENROUTER_API_KEY binding (Secrets Store)
 - Removed non-existent API key bindings
@@ -122,7 +122,7 @@
    - Status: pending → active
 
 2. ✅ Created AI Search namespace:
-   - Name: `integratewise-intelligence`
+   - Name: `spineworkspace-intelligence`
    - Binding: `AI_SEARCH`
 
 ---
@@ -153,7 +153,7 @@
    ```bash
    wrangler tail intelligence
    wrangler tail continuity
-   wrangler tail integratewise-connector-sync
+   wrangler tail spineworkspace-connector-sync
    ```
 
 4. **Test Scheduled Handlers**:
@@ -184,19 +184,19 @@
 
 ```bash
 # Check deployed workers
-wrangler deployments list --name integratewise-connector-sync
+wrangler deployments list --name spineworkspace-connector-sync
 wrangler deployments list --name continuity
 wrangler deployments list --name intelligence
 
 # View logs
-wrangler tail integratewise-connector-sync
+wrangler tail spineworkspace-connector-sync
 wrangler tail continuity
 wrangler tail intelligence
 
 # Check service health
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.ai/health
 curl https://continuity.connect-a1b.workers.dev/health
-curl https://integratewise-connector-sync.connect-a1b.workers.dev/health
+curl https://spineworkspace-connector-sync.connect-a1b.workers.dev/health
 ```
 
 ---

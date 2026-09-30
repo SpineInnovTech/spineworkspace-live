@@ -32,15 +32,15 @@
 
 | App               | Surface                         | Responsibility                                                           | Vercel Project             | Custom Domain                 | Status                |
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------ | -------------------------- | ----------------------------- | --------------------- |
-| `apps/web`        | Main Workbench + Tenant Routing | Primary user workbench, subdomain-based tenant routing, role-aware views | `integratewise-web`        | `app.spineworkspace.com`      | deployed, verified    |
-| `apps/platform`   | Platform Console                | Platform Control Board, Integration Manager, Governance, Continuity      | `integratewise-platform`   | `platform.spineworkspace.com` | deployed, verified    |
-| `apps/one-access` | Auth Experience                 | Login, signup, onboarding, host detection                                | `integratewise-one-access` | `auth.spineworkspace.com`     | deployed, verified    |
-| `apps/marketing`  | Public Website                  | Public marketing site                                                    | `integratewise-marketing`  | `www.spineworkspace.com`      | deployed, DNS pending |
+| `apps/web`        | Main Workbench + Tenant Routing | Primary user workbench, subdomain-based tenant routing, role-aware views | `spineworkspace-web`        | `app.spineworkspace.com`      | deployed, verified    |
+| `apps/platform`   | Platform Console                | Platform Control Board, Integration Manager, Governance, Continuity      | `spineworkspace-platform`   | `platform.spineworkspace.com` | deployed, verified    |
+| `apps/one-access` | Auth Experience                 | Login, signup, onboarding, host detection                                | `spineworkspace-one-access` | `auth.spineworkspace.com`     | deployed, verified    |
+| `apps/marketing`  | Public Website                  | Public marketing site                                                    | `spineworkspace-marketing`  | `www.spineworkspace.com`      | deployed, DNS pending |
 
 Notes:
 
 - These are **independent Next.js apps**. Each is deployed as its own Vercel project.
-- Do **not** deploy the repository root as a single Vercel Services monolith for v0; that path has already failed (`integratewise-live` build UNKNOWN). Backend services stay on Cloudflare Workers.
+- Do **not** deploy the repository root as a single Vercel Services monolith for v0; that path has already failed (`spineworkspace-live` build UNKNOWN). Backend services stay on Cloudflare Workers.
 
 ---
 
@@ -53,34 +53,34 @@ v0 uses **subdomain-based routing** rather than path-based routing. Each fronten
 | Domain                                  | Purpose                                      | Services                              |
 | --------------------------------------- | -------------------------------------------- | ------------------------------------- |
 | `spineworkspace.com`                    | **Production** — all workers, MCP, frontends | Gateway, all services, all apps       |
-| `integratewise.online`                  | **Development** — workers, MCP, spine        | Gateway, services, dev apps           |
-| `integratewise.ai` / `integratewise.co` | **Customer Zero** — workers, MCP, spine      | Gateway, services, customer-zero apps |
+| `spineworkspace.online`                  | **Development** — workers, MCP, spine        | Gateway, services, dev apps           |
+| `spineworkspace.ai` / `spineworkspace.co` | **Customer Zero** — workers, MCP, spine      | Gateway, services, customer-zero apps |
 
 ### Production Subdomains (`spineworkspace.com`)
 
 | Subdomain                     | App / Surface     | Project                    | Backend origin                                  |
 | ----------------------------- | ----------------- | -------------------------- | ----------------------------------------------- |
-| `www.spineworkspace.com`      | Public website    | `integratewise-marketing`  | `NEXT_PUBLIC_API_BASE_URL` (Cloudflare Gateway) |
-| `app.spineworkspace.com`      | Main Workbench    | `integratewise-web`        | Cloudflare Gateway                              |
-| `platform.spineworkspace.com` | Platform Console  | `integratewise-platform`   | Cloudflare Gateway                              |
-| `auth.spineworkspace.com`     | Auth / onboarding | `integratewise-one-access` | Cloudflare Gateway                              |
-| `{tenant}.spineworkspace.com` | Tenant workspace  | `integratewise-web`        | Cloudflare Gateway                              |
+| `www.spineworkspace.com`      | Public website    | `spineworkspace-marketing`  | `NEXT_PUBLIC_API_BASE_URL` (Cloudflare Gateway) |
+| `app.spineworkspace.com`      | Main Workbench    | `spineworkspace-web`        | Cloudflare Gateway                              |
+| `platform.spineworkspace.com` | Platform Console  | `spineworkspace-platform`   | Cloudflare Gateway                              |
+| `auth.spineworkspace.com`     | Auth / onboarding | `spineworkspace-one-access` | Cloudflare Gateway                              |
+| `{tenant}.spineworkspace.com` | Tenant workspace  | `spineworkspace-web`        | Cloudflare Gateway                              |
 | `gateway.spineworkspace.com`  | API Gateway       | Cloudflare Worker          | Direct                                          |
 
-### Customer Zero Subdomains (`integratewise.ai`)
+### Customer Zero Subdomains (`spineworkspace.ai`)
 
 | Subdomain                  | App / Surface       |
 | -------------------------- | ------------------- |
-| `app.integratewise.ai`     | Main Workbench      |
-| `gateway.integratewise.ai` | API Gateway         |
-| `preview.integratewise.ai` | Preview deployments |
+| `app.spineworkspace.ai`     | Main Workbench      |
+| `gateway.spineworkspace.ai` | API Gateway         |
+| `preview.spineworkspace.ai` | Preview deployments |
 
-### Development Subdomains (`integratewise.online`)
+### Development Subdomains (`spineworkspace.online`)
 
 | Subdomain                       | App / Surface          |
 | ------------------------------- | ---------------------- |
-| `app.integratewise.online`      | Main Workbench (dev)   |
-| `platform.integratewise.online` | Platform Console (dev) |
+| `app.spineworkspace.online`      | Main Workbench (dev)   |
+| `platform.spineworkspace.online` | Platform Console (dev) |
 
 Path-based rewrites in the repository root `vercel.json` are **not** used for v0. The root `vercel.json` Services manifest is archived until backend services are moved onto Vercel (not planned for v0).
 

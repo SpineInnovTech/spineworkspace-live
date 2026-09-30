@@ -8,7 +8,7 @@
 > Do not implement the permanent Twin sidebar/panel or one-to-one UI/table
 > authority described below.
 
-# Original Snapshot: IntegrateWise v0 Frontend Spec
+# Original Snapshot: SpineWorkspace v0 Frontend Spec
 
 **Status:** Definitive alignment spec  
 **Date:** July 23, 2026  
@@ -31,7 +31,7 @@ The user must never be asked to explain context already held by the Spine Networ
 - Marketing, auth, onboarding, and authenticated workbench routes exist under `apps/web/src/app`.
 - `AppShell.tsx` manages stage flow: login → signup → provisioning → loading → workspace.
 - Route rendering is centralized in `apps/web/src/app/_components/route-views.tsx`.
-- Department/module routing is derived from `@integratewise/workbench-config` in `apps/web/src/app/_lib/workbench-routes.ts`.
+- Department/module routing is derived from `@spineworkspace/workbench-config` in `apps/web/src/app/_lib/workbench-routes.ts`.
 - Reusable workbench views exist under `packages/ui/src/views/*.tsx`.
 
 ### 2.2 Backend Services

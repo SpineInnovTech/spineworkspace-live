@@ -172,7 +172,7 @@ importers:
 
   apps/activation:
     dependencies:
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
       lucide-react:
@@ -212,7 +212,7 @@ importers:
       '@descope/react-sdk':
         specifier: ^3.3.6
         version: 3.3.6(@reduxjs/toolkit@2.12.0(react@18.3.1))(@types/react@18.3.28)(immer@10.2.0)(preact@10.28.4)(react@18.3.1)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@integratewise/one-access-ui':
+      '@spineworkspace/one-access-ui':
         specifier: workspace:*
         version: link:../../packages/one-access-ui
       lucide-react:
@@ -249,7 +249,7 @@ importers:
 
   apps/connector:
     dependencies:
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
       lucide-react:
@@ -314,16 +314,16 @@ importers:
 
   apps/docs:
     dependencies:
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@integratewise/sdk':
+      '@spineworkspace/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@integratewise/ui':
+      '@spineworkspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:
@@ -360,7 +360,7 @@ importers:
       '@base-ui/react':
         specifier: ^1.5.0
         version: 1.7.0(@date-fns/tz@1.2.0)(@types/react@18.3.28)(date-fns@4.1.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
       '@vercel/analytics':
@@ -478,13 +478,13 @@ importers:
 
   apps/one-access:
     dependencies:
-      '@integratewise/contracts':
+      '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@integratewise/kernel':
+      '@spineworkspace/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
-      '@integratewise/spine-schema':
+      '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../../packages/spine-schema
       next:
@@ -518,7 +518,7 @@ importers:
 
   apps/one-access-console:
     dependencies:
-      '@integratewise/one-access-ui':
+      '@spineworkspace/one-access-ui':
         specifier: workspace:*
         version: link:../../packages/one-access-ui
       lucide-react:
@@ -555,19 +555,19 @@ importers:
 
   apps/platform:
     dependencies:
-      '@integratewise/config':
+      '@spineworkspace/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
-      '@integratewise/omni-router':
+      '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../../packages/omni-router
-      '@integratewise/projection-contracts':
+      '@spineworkspace/projection-contracts':
         specifier: workspace:*
         version: link:../../packages/projection-contracts
       clsx:
@@ -616,7 +616,7 @@ importers:
 
   apps/platform-console:
     dependencies:
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
       '@tailwindcss/postcss':
@@ -873,42 +873,6 @@ importers:
       '@hookform/resolvers':
         specifier: ^3.10.0
         version: 3.10.0(react-hook-form@7.71.2(react@19.2.0))
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../../packages/capability
-      '@integratewise/context':
-        specifier: workspace:*
-        version: link:../../packages/context
-      '@integratewise/context-contracts':
-        specifier: workspace:*
-        version: link:../../packages/context-contracts
-      '@integratewise/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@integratewise/design-system':
-        specifier: workspace:*
-        version: link:../../packages/design-system
-      '@integratewise/intelligence-contracts':
-        specifier: workspace:*
-        version: link:../../packages/intelligence
-      '@integratewise/model-gateway':
-        specifier: workspace:*
-        version: link:../../packages/model-gateway
-      '@integratewise/omni-router':
-        specifier: workspace:*
-        version: link:../../packages/omni-router
-      '@integratewise/projection-engine':
-        specifier: workspace:*
-        version: link:../../packages/projection-engine
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@integratewise/workbench-config':
-        specifier: workspace:*
-        version: link:../../packages/workbench-config
-      '@integratewise/workbenches':
-        specifier: workspace:*
-        version: link:../../packages/workbenches
       '@radix-ui/react-accordion':
         specifier: 1.2.2
         version: 1.2.2(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -990,6 +954,42 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: 1.1.6
         version: 1.1.6(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/context':
+        specifier: workspace:*
+        version: link:../../packages/context
+      '@spineworkspace/context-contracts':
+        specifier: workspace:*
+        version: link:../../packages/context-contracts
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@spineworkspace/intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/intelligence
+      '@spineworkspace/model-gateway':
+        specifier: workspace:*
+        version: link:../../packages/model-gateway
+      '@spineworkspace/omni-router':
+        specifier: workspace:*
+        version: link:../../packages/omni-router
+      '@spineworkspace/projection-engine':
+        specifier: workspace:*
+        version: link:../../packages/projection-engine
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
+      '@spineworkspace/workbenches':
+        specifier: workspace:*
+        version: link:../../packages/workbenches
       '@supabase/ssr':
         specifier: 0.8.0
         version: 0.8.0(@supabase/supabase-js@2.117.2(@opentelemetry/api@1.9.0))
@@ -1135,10 +1135,10 @@ importers:
 
   packages/accelerators:
     dependencies:
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../connectors
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:^
         version: link:../types
     devDependencies:
@@ -1200,7 +1200,7 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^0.32.0
         version: 0.32.1
-      '@integratewise/tenancy':
+      '@spineworkspace/tenancy':
         specifier: workspace:*
         version: link:../tenancy
       hono:
@@ -1263,16 +1263,16 @@ importers:
 
   packages/auth-onboarding-mfe:
     dependencies:
-      '@integratewise/auth':
+      '@spineworkspace/auth':
         specifier: workspace:*
         version: link:../auth
-      '@integratewise/contracts':
+      '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
-      '@integratewise/ui':
+      '@spineworkspace/ui':
         specifier: workspace:*
         version: link:../ui
       framer-motion:
@@ -1325,7 +1325,7 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260702.1
-      '@integratewise/spine-schema':
+      '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../spine-schema
       fast-check:
@@ -1373,12 +1373,12 @@ importers:
 
   packages/connector-utils:
     dependencies:
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../types
       '@supabase/supabase-js':
         specifier: ^2.47.0
         version: 2.98.0
@@ -1389,18 +1389,18 @@ importers:
 
   packages/connectors:
     dependencies:
-      '@integratewise/connector-contracts':
-        specifier: workspace:*
-        version: link:../connector-contracts
-      '@integratewise/connector-utils':
-        specifier: workspace:*
-        version: link:../connector-utils
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../types
       '@neondatabase/serverless':
         specifier: ^1.1.0
         version: 1.1.0
+      '@spineworkspace/connector-contracts':
+        specifier: workspace:*
+        version: link:../connector-contracts
+      '@spineworkspace/connector-utils':
+        specifier: workspace:*
+        version: link:../connector-utils
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../types
       axios:
         specifier: ^1.16.0
         version: 1.20.0
@@ -1451,7 +1451,7 @@ importers:
 
   packages/context:
     dependencies:
-      '@integratewise/context-contracts':
+      '@spineworkspace/context-contracts':
         specifier: workspace:*
         version: link:../context-contracts
     devDependencies:
@@ -1461,7 +1461,7 @@ importers:
 
   packages/context-contracts:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1474,7 +1474,7 @@ importers:
 
   packages/contracts:
     dependencies:
-      '@integratewise/context-contracts':
+      '@spineworkspace/context-contracts':
         specifier: workspace:*
         version: link:../context-contracts
     devDependencies:
@@ -1630,7 +1630,7 @@ importers:
 
   packages/handoff-adapters:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
 
@@ -1660,34 +1660,12 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/debug@4.1.12)(@types/node@25.9.6)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.46.0)(tsx@4.23.1)(yaml@2.9.0)
 
-  packages/integratewise-mcp-tool-connector:
-    dependencies:
-      '@modelcontextprotocol/sdk':
-        specifier: ^1.4.1
-        version: 1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76)
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^4.20260317.1
-        version: 4.20260317.1
-      '@types/node':
-        specifier: ^22.10.10
-        version: 22.19.15
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
-      wrangler:
-        specifier: 4.76.0
-        version: 4.76.0(@cloudflare/workers-types@4.20260317.1)(@types/node@22.19.15)
-
   packages/integration-tests:
     devDependencies:
-      '@integratewise/connector-contracts':
+      '@spineworkspace/connector-contracts':
         specifier: workspace:*
         version: link:../connector-contracts
-      '@integratewise/connector-utils':
+      '@spineworkspace/connector-utils':
         specifier: workspace:*
         version: link:../connector-utils
       typescript:
@@ -1705,22 +1683,22 @@ importers:
 
   packages/kernel:
     dependencies:
-      '@integratewise/contracts':
+      '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@integratewise/loader':
+      '@spineworkspace/loader':
         specifier: workspace:*
         version: link:../loader
-      '@integratewise/normalizer':
+      '@spineworkspace/normalizer':
         specifier: workspace:*
         version: link:../normalizer
-      '@integratewise/orchestrator':
+      '@spineworkspace/orchestrator':
         specifier: workspace:*
         version: link:../orchestrator
-      '@integratewise/spine-schema':
+      '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../spine-schema
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1730,7 +1708,7 @@ importers:
 
   packages/knowledge-bank-ui:
     dependencies:
-      '@integratewise/design-system':
+      '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../design-system
       react:
@@ -1764,7 +1742,7 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1135.0
         version: 3.1135.0
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
       '@types/uuid':
@@ -1779,7 +1757,7 @@ importers:
 
   packages/loader:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1789,10 +1767,10 @@ importers:
 
   packages/memory:
     dependencies:
-      '@integratewise/context-contracts':
+      '@spineworkspace/context-contracts':
         specifier: workspace:*
         version: link:../context-contracts
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1805,13 +1783,13 @@ importers:
 
   packages/model-gateway:
     dependencies:
-      '@integratewise/omni-router':
+      '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../omni-router
-      '@integratewise/provider-base':
+      '@spineworkspace/provider-base':
         specifier: workspace:*
         version: link:../provider-base
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
       hono:
@@ -1839,13 +1817,13 @@ importers:
 
   packages/omni-router:
     dependencies:
-      '@integratewise/connector-contracts':
+      '@spineworkspace/connector-contracts':
         specifier: workspace:*
         version: link:../connector-contracts
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../connectors
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1883,10 +1861,10 @@ importers:
 
   packages/orchestrator:
     dependencies:
-      '@integratewise/adk':
+      '@spineworkspace/adk':
         specifier: workspace:*
         version: link:../adk
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -1896,25 +1874,25 @@ importers:
 
   packages/platform-mfe:
     dependencies:
-      '@integratewise/auth':
+      '@spineworkspace/auth':
         specifier: workspace:*
         version: link:../auth
-      '@integratewise/auth-connectors-mfe':
+      '@spineworkspace/auth-connectors-mfe':
         specifier: workspace:*
         version: link:../auth-connectors-mfe
-      '@integratewise/auth-onboarding-mfe':
+      '@spineworkspace/auth-onboarding-mfe':
         specifier: workspace:*
         version: link:../auth-onboarding-mfe
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../connectors
-      '@integratewise/contracts':
+      '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
-      '@integratewise/ui':
+      '@spineworkspace/ui':
         specifier: workspace:*
         version: link:../ui
       hono:
@@ -1947,21 +1925,21 @@ importers:
 
   packages/projection-engine:
     dependencies:
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../capability
-      '@integratewise/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../types
-      '@integratewise/workbench-config':
-        specifier: workspace:*
-        version: link:../workbench-config
       '@neondatabase/serverless':
         specifier: ^1.1.0
         version: 1.1.0
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../capability
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../types
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../workbench-config
     devDependencies:
       typescript:
         specifier: ^5.3.3
@@ -2060,16 +2038,38 @@ importers:
 
   packages/spine-schema-generator:
     dependencies:
-      '@integratewise/provider-base':
+      '@spineworkspace/provider-base':
         specifier: workspace:*
         version: link:../provider-base
-      '@integratewise/spine-entities':
+      '@spineworkspace/spine-entities':
         specifier: workspace:*
         version: link:../spine-entities
     devDependencies:
       typescript:
         specifier: ^5.5.0
         version: 5.9.3
+
+  packages/spineworkspace-mcp-tool-connector:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.4.1
+        version: 1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260317.1
+      '@types/node':
+        specifier: ^22.10.10
+        version: 22.19.15
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      wrangler:
+        specifier: 4.76.0
+        version: 4.76.0(@cloudflare/workers-types@4.20260317.1)(@types/node@22.19.15)
 
   packages/tenancy:
     dependencies:
@@ -2174,7 +2174,7 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260317.1
-      '@integratewise/tenancy':
+      '@spineworkspace/tenancy':
         specifier: workspace:*
         version: link:../tenancy
       '@supabase/supabase-js':
@@ -2199,7 +2199,7 @@ importers:
 
   packages/workbenches:
     dependencies:
-      '@integratewise/workbench-config':
+      '@spineworkspace/workbench-config':
         specifier: workspace:*
         version: link:../workbench-config
     devDependencies:
@@ -2290,7 +2290,7 @@ importers:
 
   services/capability:
     dependencies:
-      '@integratewise/capability':
+      '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
     devDependencies:
@@ -2300,10 +2300,10 @@ importers:
 
   services/conformance:
     dependencies:
-      '@integratewise/capability':
+      '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
     devDependencies:
@@ -2322,21 +2322,21 @@ importers:
 
   services/connector:
     dependencies:
-      '@integratewise/accelerators':
-        specifier: workspace:*
-        version: link:../../packages/accelerators
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../../packages/capability
-      '@integratewise/lib':
-        specifier: workspace:*
-        version: link:../../packages/lib
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/accelerators':
+        specifier: workspace:*
+        version: link:../../packages/accelerators
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2359,13 +2359,13 @@ importers:
 
   services/connector-sync:
     dependencies:
-      '@integratewise/connector-contracts':
+      '@spineworkspace/connector-contracts':
         specifier: workspace:*
         version: link:../../packages/connector-contracts
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       axios:
@@ -2390,7 +2390,7 @@ importers:
 
   services/context:
     dependencies:
-      '@integratewise/context':
+      '@spineworkspace/context':
         specifier: workspace:*
         version: link:../../packages/context
     devDependencies:
@@ -2400,13 +2400,13 @@ importers:
 
   services/context-fetch:
     dependencies:
-      '@integratewise/context-contracts':
+      '@spineworkspace/context-contracts':
         specifier: workspace:*
         version: link:../../packages/context-contracts
-      '@integratewise/projection-engine':
+      '@spineworkspace/projection-engine':
         specifier: workspace:*
         version: link:../../packages/projection-engine
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
     devDependencies:
@@ -2472,7 +2472,7 @@ importers:
 
   services/deployment-mcp:
     dependencies:
-      '@integratewise/capability':
+      '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
       hono:
@@ -2497,7 +2497,7 @@ importers:
 
   services/folder-watcher:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       hono:
@@ -2519,36 +2519,39 @@ importers:
       '@descope/node-sdk':
         specifier: ^2.12.1
         version: 2.12.1
-      '@integratewise/adk':
-        specifier: workspace:*
-        version: link:../../packages/adk
-      '@integratewise/connector-contracts':
-        specifier: workspace:*
-        version: link:../../packages/connector-contracts
-      '@integratewise/connector-utils':
-        specifier: workspace:*
-        version: link:../../packages/connector-utils
-      '@integratewise/connectors':
-        specifier: workspace:*
-        version: link:../../packages/connectors
-      '@integratewise/context-contracts':
-        specifier: workspace:*
-        version: link:../../packages/context-contracts
-      '@integratewise/projection-engine':
-        specifier: workspace:*
-        version: link:../../packages/projection-engine
-      '@integratewise/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@integratewise/workbench-config':
-        specifier: workspace:*
-        version: link:../../packages/workbench-config
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/adk':
+        specifier: workspace:*
+        version: link:../../packages/adk
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/connector-contracts':
+        specifier: workspace:*
+        version: link:../../packages/connector-contracts
+      '@spineworkspace/connector-utils':
+        specifier: workspace:*
+        version: link:../../packages/connector-utils
+      '@spineworkspace/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
+      '@spineworkspace/context-contracts':
+        specifier: workspace:*
+        version: link:../../packages/context-contracts
+      '@spineworkspace/projection-engine':
+        specifier: workspace:*
+        version: link:../../packages/projection-engine
+      '@spineworkspace/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2580,7 +2583,7 @@ importers:
 
   services/govern:
     dependencies:
-      '@integratewise/capability':
+      '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
       hono:
@@ -2605,10 +2608,10 @@ importers:
 
   services/hermes:
     dependencies:
-      '@integratewise/capability':
+      '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       hono:
@@ -2655,18 +2658,18 @@ importers:
 
   services/integration-management-mcp:
     dependencies:
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../../packages/capability
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2689,15 +2692,18 @@ importers:
 
   services/intelligence:
     dependencies:
-      '@integratewise/lib':
-        specifier: workspace:*
-        version: link:../../packages/lib
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2723,7 +2729,7 @@ importers:
       '@ai-sdk/openai':
         specifier: ^4.0.0
         version: 4.0.58(zod@3.25.76)
-      '@integratewise/spine-schema':
+      '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../../packages/spine-schema
       agents:
@@ -2751,18 +2757,18 @@ importers:
 
   services/knowledge:
     dependencies:
-      '@integratewise/connector-utils':
-        specifier: workspace:*
-        version: link:../../packages/connector-utils
-      '@integratewise/lib':
-        specifier: workspace:*
-        version: link:../../packages/lib
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/connector-utils':
+        specifier: workspace:*
+        version: link:../../packages/connector-utils
+      '@spineworkspace/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2785,18 +2791,6 @@ importers:
 
   services/loader:
     dependencies:
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../../packages/capability
-      '@integratewise/connectors':
-        specifier: workspace:*
-        version: link:../../packages/connectors
-      '@integratewise/lib':
-        specifier: workspace:*
-        version: link:../../packages/lib
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
@@ -2809,6 +2803,18 @@ importers:
       '@opentelemetry/sdk-metrics':
         specifier: ^2.5.0
         version: 2.6.0(@opentelemetry/api@1.9.0)
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
+      '@spineworkspace/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2850,15 +2856,15 @@ importers:
 
   services/mcp-connector:
     dependencies:
-      '@integratewise/connector-utils':
-        specifier: workspace:*
-        version: link:../../packages/connector-utils
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      '@spineworkspace/connector-utils':
+        specifier: workspace:*
+        version: link:../../packages/connector-utils
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2881,12 +2887,12 @@ importers:
 
   services/mcp-pool:
     dependencies:
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2909,7 +2915,7 @@ importers:
 
   services/normalizer:
     dependencies:
-      '@integratewise/normalizer':
+      '@spineworkspace/normalizer':
         specifier: workspace:*
         version: link:../../packages/normalizer
       hono:
@@ -2947,18 +2953,18 @@ importers:
 
   services/pipeline:
     dependencies:
-      '@integratewise/capability':
-        specifier: workspace:*
-        version: link:../../packages/capability
-      '@integratewise/spine-schema':
-        specifier: workspace:*
-        version: link:../../packages/spine-schema
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
+      '@spineworkspace/spine-schema':
+        specifier: workspace:*
+        version: link:../../packages/spine-schema
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -2981,10 +2987,10 @@ importers:
 
   services/projection:
     dependencies:
-      '@integratewise/context':
+      '@spineworkspace/context':
         specifier: workspace:*
         version: link:../../packages/context
-      '@integratewise/workbenches':
+      '@spineworkspace/workbenches':
         specifier: workspace:*
         version: link:../../packages/workbenches
     devDependencies:
@@ -2994,12 +3000,12 @@ importers:
 
   services/provider-management-mcp:
     dependencies:
-      '@integratewise/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -3022,7 +3028,7 @@ importers:
 
   services/schema-ai:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
     devDependencies:
@@ -3063,10 +3069,10 @@ importers:
 
   services/signals:
     dependencies:
-      '@integratewise/spine-schema':
+      '@spineworkspace/spine-schema':
         specifier: workspace:*
         version: link:../../packages/spine-schema
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       itty-router:
@@ -3085,15 +3091,18 @@ importers:
 
   services/spine:
     dependencies:
-      '@integratewise/spine-entities':
-        specifier: workspace:*
-        version: link:../../packages/spine-entities
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
+      '@spineworkspace/spine-entities':
+        specifier: workspace:*
+        version: link:../../packages/spine-entities
       hono:
         specifier: ^4.13.7
         version: 4.13.9
+      postgres:
+        specifier: ^3.4.5
+        version: 3.4.9
       zod:
         specifier: ^3.24.0
         version: 3.25.76
@@ -3138,7 +3147,7 @@ importers:
 
   services/task-management:
     dependencies:
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       hono:
@@ -3179,13 +3188,13 @@ importers:
 
   services/tenants:
     dependencies:
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
-      '@integratewise/lib':
+      '@spineworkspace/lib':
         specifier: workspace:*
         version: link:../../packages/lib
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       hono:
@@ -3251,12 +3260,12 @@ importers:
 
   services/vercel-mcp:
     dependencies:
-      '@integratewise/spine-entities':
-        specifier: workspace:*
-        version: link:../../packages/spine-entities
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      '@spineworkspace/spine-entities':
+        specifier: workspace:*
+        version: link:../../packages/spine-entities
       hono:
         specifier: ^4.13.7
         version: 4.13.9
@@ -3298,10 +3307,10 @@ importers:
 
   services/workflow:
     dependencies:
-      '@integratewise/connectors':
+      '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
-      '@integratewise/types':
+      '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types
       hono:
@@ -3326,7 +3335,7 @@ importers:
 
   tools/scripts/spreadsheet-importer:
     dependencies:
-      '@integratewise/workbench-config':
+      '@spineworkspace/workbench-config':
         specifier: workspace:*
         version: link:../../../packages/workbench-config
       xlsx:
@@ -14485,6 +14494,10 @@ packages:
 
   postgres-range@1.1.4:
     resolution: {integrity: sha512-i/hbxIE9803Alj/6ytL7UHQxRvZkI9O4Sy+J3HGc4F4oo/2eQAjTSNJ0bfxyse3bH0nuVesCk+3IRLaMtG3H6w==}
+
+  postgres@3.4.9:
+    resolution: {integrity: sha512-GD3qdB0x1z9xgFI6cdRD6xu2Sp2WCOEoe3mtnyB5Ee0XrrL5Pe+e4CCnJrRMnL1zYtRDZmQQVbvOttLnKDLnaw==}
+    engines: {node: '>=12'}
 
   posthog-js@1.359.1:
     resolution: {integrity: sha512-Gy/eX02im6ON0zMxfTR61GNk1sjgLT9rVGfBQ5C757/WS4mN3vTUJveQYoX9jr3y0pqPZ57DqCcf6zcw++bpzQ==}
@@ -26918,7 +26931,7 @@ snapshots:
       '@typescript-eslint/parser': 8.64.0(eslint@8.57.1)(typescript@5.9.3)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@8.57.1)
       eslint-plugin-react: 7.37.5(eslint@8.57.1)
@@ -26962,21 +26975,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1):
-    dependencies:
-      '@nolyfill/is-core-module': 1.0.39
-      debug: 4.4.3
-      eslint: 8.57.1
-      get-tsconfig: 4.13.7
-      is-bun-module: 2.0.0
-      stable-hash: 0.0.5
-      tinyglobby: 0.2.15
-      unrs-resolver: 1.12.2
-    optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
-    transitivePeerDependencies:
-      - supports-color
-
   eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@10.8.0(jiti@1.21.7)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
@@ -26992,6 +26990,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1):
+    dependencies:
+      '@nolyfill/is-core-module': 1.0.39
+      debug: 4.4.3
+      eslint: 8.57.1
+      get-tsconfig: 4.13.7
+      is-bun-module: 2.0.0
+      stable-hash: 0.0.5
+      tinyglobby: 0.2.15
+      unrs-resolver: 1.12.2
+    optionalDependencies:
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
+    transitivePeerDependencies:
+      - supports-color
+
   eslint-module-utils@2.14.0(@typescript-eslint/parser@8.61.0(eslint@10.8.0(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@10.8.0(jiti@1.21.7)):
     dependencies:
       debug: 3.2.7
@@ -27003,14 +27016,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.64.0(eslint@8.57.1)(typescript@5.9.3)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -27054,7 +27067,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1))(eslint@8.57.1))(eslint@8.57.1)
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.64.0(eslint@8.57.1)(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@8.57.1)
       hasown: 2.0.4
       is-core-module: 2.16.2
       is-glob: 4.0.3
@@ -31324,6 +31337,8 @@ snapshots:
   postgres-interval@3.0.0: {}
 
   postgres-range@1.1.4: {}
+
+  postgres@3.4.9: {}
 
   posthog-js@1.359.1:
     dependencies:

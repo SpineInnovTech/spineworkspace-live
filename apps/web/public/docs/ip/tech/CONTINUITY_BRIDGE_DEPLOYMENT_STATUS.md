@@ -1,4 +1,4 @@
-# IntegrateWise — Continuity Bridge & MCP Deployment Status
+# SpineWorkspace — Continuity Bridge & MCP Deployment Status
 
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.1
 > **Status:** Canonical — current operational reference
@@ -110,7 +110,7 @@ Cloudflare Workers (account connect-a1b):
   gateway, pipeline, intelligence, knowledge, connector, connector-sync,
   webhook-ingress, continuity, billing, tenants, workflow (BFF)
 Storage:
-  D1 integratewise-spine-cache (ed1f534a-df1e-4783-8a74-8d6d70d067ff)
+  D1 spineworkspace-spine-cache (ed1f534a-df1e-4783-8a74-8d6d70d067ff)
   KV CACHE / SIGNAL_CACHE / METRICS · R2 (raw + spine-backup) · Vectorize / AI Search
 Twin runtime:
   Open WebUI + Agent Zero + Grok-4.3 + x.ai voice — Hostinger (twin.spineworkspace.com)
@@ -131,7 +131,7 @@ Tokens:
   The ops Twin is the first-win surface for running general startup operations (CS portfolio, triage, desk signals, account health) on IW itself.
 • Gateway POST /v1/twin/handoff not yet implemented — L2→L3 uses interim client handoff (twin-owui-handoff.ts + IW_HANDOFF envelope).
   Canonical provisioning spec: docs/tech/CLOUDFLARE_ZERO_TRUST_TWIN_OPENWEBUI_PROVISIONING.md §26.
-  Docs mirror: integratewise-docs/internal/architecture/twin-provisioning-and-handoff.md.
+  Docs mirror: spineworkspace-docs/internal/architecture/twin-provisioning-and-handoff.md.
 • OpenWebUI trusted-header auth (WEBUI_AUTH_TRUSTED_*) not configured on VPS — OWUI still uses local auth.
 • Twin origin (Hostinger Traefik) not yet locked behind Cloudflare Access / Tunnel — required before trusted headers are safe.
 ```
@@ -187,7 +187,7 @@ For the founder specifically:
    - Syncs to Coda tables:
      - "Org Memory" (governed company knowledge, categories mapped to Think/Decide/Work/Learn)
      - "Personal Memory" (your founder OS: preferences, behaviors, decisions, context from all your tools)
-   - In Coda you get nice views, tables, and can even use the IntegrateWise Coda Pack formulas for live pulls.
+   - In Coda you get nice views, tables, and can even use the SpineWorkspace Coda Pack formulas for live pulls.
    - Coda is the **view / human editing surface**. Spine is the single source of truth. Writes in Coda that need to be canonical go back through governed paths (Triage / proposals) into the Spine.
    - This completes your loop: all tools → Spine (via MCP/Loader/Normalizer) → available in Workbench + L2 + L3 OWUI + Coda (L4).
 

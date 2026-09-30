@@ -260,7 +260,7 @@ import {
   useSignalDetection,
   useSpineData,
   useConnectedAppsSync,
-} from '@integratewise/domain-shells';
+} from '@spineworkspace/domain-shells';
 
 export function Workbench() {
   // Cross-app navigation
@@ -440,7 +440,7 @@ import {
   useMemoryIntegration,
   useGovernanceIntegration,
   useConnectedAppsSync,
-} from "@integratewise/domain-shells";
+} from "@spineworkspace/domain-shells";
 ```
 
 ---

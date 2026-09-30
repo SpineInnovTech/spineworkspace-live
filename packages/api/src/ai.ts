@@ -198,7 +198,7 @@ export async function processWithClaude(
   }
 
   try {
-    const systemPrompt = `You are an AI assistant for IntegrateWise Hub Controller. You help users manage their business operations through natural language commands.
+    const systemPrompt = `You are an AI assistant for SpineWorkspace Hub Controller. You help users manage their business operations through natural language commands.
 
 Available actions:
 - create: Create new entities (projects, tasks, customers, documents, notes)
@@ -226,7 +226,7 @@ Respond with a JSON object:
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
         "HTTP-Referer": "https://spineworkspace.com",
-        "X-Title": "IntegrateWise",
+        "X-Title": "SpineWorkspace",
       },
       body: JSON.stringify({
         model: "anthropic/claude-3.5-haiku",

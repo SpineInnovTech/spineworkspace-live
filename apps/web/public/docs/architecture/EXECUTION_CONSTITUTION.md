@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document defines how IntegrateWise executes governed capabilities.
+This document defines how SpineWorkspace executes governed capabilities.
 
 Execution commits canonical state first. Sync is independent.
 

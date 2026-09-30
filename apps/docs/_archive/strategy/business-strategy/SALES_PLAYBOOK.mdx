@@ -1,4 +1,4 @@
-# IntegrateWise — Sales Playbook
+# SpineWorkspace — Sales Playbook
 
 > Feature-first selling. No architecture jargon in the conversation.
 > Speak in what the buyer gets, not how it works.
@@ -46,7 +46,7 @@ Wait for the answer. It's always 5+. Then:
 
 **Qualifying question:** "How much time do you spend gathering data before a client meeting?"
 
-**ROI pitch:** "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 wastes $620K/year. IntegrateWise pays for itself in the first month."
+**ROI pitch:** "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 wastes $620K/year. SpineWorkspace pays for itself in the first month."
 
 ---
 
@@ -66,7 +66,7 @@ Wait for the answer. It's always 5+. Then:
 
 **Qualifying question:** "How do you currently know which accounts are at risk across your portfolio?"
 
-**ROI pitch:** "Most teams catch churn at renewal time — too late. IntegrateWise catches it 6 weeks earlier. A 2% improvement in retention on a $10M book is $200K saved."
+**ROI pitch:** "Most teams catch churn at renewal time — too late. SpineWorkspace catches it 6 weeks earlier. A 2% improvement in retention on a $10M book is $200K saved."
 
 ---
 
@@ -85,7 +85,7 @@ Wait for the answer. It's always 5+. Then:
 
 **Qualifying question:** "How confident are you in your retention forecast for next quarter?"
 
-**ROI pitch:** "A 3-point improvement in retention is worth $X on your book. IntegrateWise gives you the visibility to make that happen."
+**ROI pitch:** "A 3-point improvement in retention is worth $X on your book. SpineWorkspace gives you the visibility to make that happen."
 
 ---
 
@@ -110,12 +110,12 @@ Wait for the answer. It's always 5+. Then:
 
 | Objection                           | Response                                                                                                                                                                                                                                                               |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "We already use Gainsight/Totango." | "Those tools need you to configure rules manually. IntegrateWise watches patterns across all your tools automatically and tells you what matters — with evidence. We complement your CS tool by feeding it better data."                                               |
-| "We built internal dashboards."     | "Dashboards show data. IntegrateWise tells you _why_ a metric changed and _what to do about it_. The AI connects dots across tools that no single dashboard can see."                                                                                                  |
+| "We already use Gainsight/Totango." | "Those tools need you to configure rules manually. SpineWorkspace watches patterns across all your tools automatically and tells you what matters — with evidence. We complement your CS tool by feeding it better data."                                               |
+| "We built internal dashboards."     | "Dashboards show data. SpineWorkspace tells you _why_ a metric changed and _what to do about it_. The AI connects dots across tools that no single dashboard can see."                                                                                                  |
 | "Our data is too messy."            | "That's exactly why you need this. The system automatically cleans, deduplicates, and organizes your data across all sources. Messy data is our input — clean, unified profiles are our output."                                                                       |
-| "How is this different from a CDP?" | "CDPs focus on marketing audiences. IntegrateWise focuses on operational intelligence — account health, business workflows, AI-verified knowledge. Different user, different value."                                                                                   |
-| "We can't afford another tool."     | "Your team spends 3+ hours/day gathering data. That's $62K/year per person wasted. IntegrateWise pays for itself in the first month."                                                                                                                                  |
-| "Our team won't adopt it."          | "IntegrateWise replaces tab-switching, not adds to it. Morning briefings and one-click meeting prep mean people _want_ to open it."                                                                                                                                    |
+| "How is this different from a CDP?" | "CDPs focus on marketing audiences. SpineWorkspace focuses on operational intelligence — account health, business workflows, AI-verified knowledge. Different user, different value."                                                                                   |
+| "We can't afford another tool."     | "Your team spends 3+ hours/day gathering data. That's $62K/year per person wasted. SpineWorkspace pays for itself in the first month."                                                                                                                                  |
+| "Our team won't adopt it."          | "SpineWorkspace replaces tab-switching, not adds to it. Morning briefings and one-click meeting prep mean people _want_ to open it."                                                                                                                                    |
 | "What about data security?"         | "Your workspace is completely isolated from every other workspace. Database-level security. Encrypted credentials. Every action logged. Full audit trail."                                                                                                             |
 | "I don't trust AI."                 | "Neither do we — that's why we built TruthLayer. The AI reads your data, your conversations, and your accumulated knowledge — full context. But when it learns something new, it proposes it first. You approve what enters memory. Every insight shows its evidence." |
 | "What if a connector breaks?"       | "Each step in the data processing has automatic retry. If something fails, nothing is lost — it retries automatically. Connector health is monitored in real-time."                                                                                                    |
@@ -157,7 +157,7 @@ Hi [First Name],
 
 Quick question: how much time do your CSMs spend switching between tools just to understand one account?
 
-We built IntegrateWise to fix that. It connects to your existing stack, cleans and organizes the data, and shows you a complete view of any account in one click. The AI watches patterns across all your tools and tells you what needs attention — with evidence.
+We built SpineWorkspace to fix that. It connects to your existing stack, cleans and organizes the data, and shows you a complete view of any account in one click. The AI watches patterns across all your tools and tells you what needs attention — with evidence.
 
 Would a 15-minute demo be worth your time this week?
 
@@ -169,7 +169,7 @@ Hi [First Name],
 
 I used to check 12 tabs every morning just to understand my business. Stripe, HubSpot, Slack, Jira, Sheets — by the time I had context, an hour was gone.
 
-I built IntegrateWise to fix that. One screen. Everything connected. AI that tells you what needs attention — and only remembers what you've confirmed.
+I built SpineWorkspace to fix that. One screen. Everything connected. AI that tells you what needs attention — and only remembers what you've confirmed.
 
 15 minutes to show you? [Calendar link]
 

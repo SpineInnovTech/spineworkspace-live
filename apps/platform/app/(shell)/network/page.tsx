@@ -2,7 +2,7 @@ import { connectors, connectorTotal, originLabel } from "@/lib/data";
 import { NetworkCatalog } from "@/components/network/network-catalog";
 
 export const metadata = {
-  title: "Network — IntegrateWise Platform",
+  title: "Network — SpineWorkspace Platform",
 };
 
 export default function NetworkPage() {

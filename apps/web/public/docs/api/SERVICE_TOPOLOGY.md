@@ -56,19 +56,19 @@ These are separate Cloudflare Workers connected via service bindings:
 
 | Binding           | Service                         | Handles              | Endpoints                                                                |
 | ----------------- | ------------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| `CONNECTOR`       | `integratewise-connector`       | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
-| `CONNECTOR_SYNC`  | `integratewise-connector-sync`  | Sync operations      | `/api/v1/workspace/connectors/nango-session`                             |
-| `PIPELINE`        | `integratewise-pipeline`        | Data processing      | `/api/v1/pipeline/*`, `/api/v1/loader/*`                                 |
-| `INTELLIGENCE`    | `integratewise-intelligence`    | AI/ML operations     | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*`    |
-| `KNOWLEDGE`       | `integratewise-knowledge`       | Knowledge base       | `/api/v1/knowledge/*`                                                    |
-| `BFF`             | `integratewise-bff`             | Backend for Frontend | `/api/v1/workbench/*`                                                    |
+| `CONNECTOR`       | `spineworkspace-connector`       | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
+| `CONNECTOR_SYNC`  | `spineworkspace-connector-sync`  | Sync operations      | `/api/v1/workspace/connectors/nango-session`                             |
+| `PIPELINE`        | `spineworkspace-pipeline`        | Data processing      | `/api/v1/pipeline/*`, `/api/v1/loader/*`                                 |
+| `INTELLIGENCE`    | `spineworkspace-intelligence`    | AI/ML operations     | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*`    |
+| `KNOWLEDGE`       | `spineworkspace-knowledge`       | Knowledge base       | `/api/v1/knowledge/*`                                                    |
+| `BFF`             | `spineworkspace-bff`             | Backend for Frontend | `/api/v1/workbench/*`                                                    |
 | `AGENT_RUNTIME`   | `iw-agent-runtime`              | Agent operations     | `/api/v1/agent/*`, `/api/v1/twin/*`                                      |
-| `L2`              | `integratewise-l2`              | L2 API layer         | `/api/v1/l2/*`                                                           |
-| `WEBHOOK_INGRESS` | `integratewise-webhook-ingress` | Webhook ingestion    | `/webhooks/*`                                                            |
+| `L2`              | `spineworkspace-l2`              | L2 API layer         | `/api/v1/l2/*`                                                           |
+| `WEBHOOK_INGRESS` | `spineworkspace-webhook-ingress` | Webhook ingestion    | `/webhooks/*`                                                            |
 | `HUB_CONTROLLER`  | `hub-controller-api`            | Hub operations       | `/api/v1/hub/*`                                                          |
-| `ADMIN`           | `integratewise-admin`           | Admin operations     | `/admin/*`                                                               |
-| `BILLING`         | `integratewise-billing`         | Billing operations   | `/api/v1/billing/*`                                                      |
-| `TENANTS`         | `integratewise-tenants`         | Tenant management    | `/api/v1/tenants/*`                                                      |
+| `ADMIN`           | `spineworkspace-admin`           | Admin operations     | `/admin/*`                                                               |
+| `BILLING`         | `spineworkspace-billing`         | Billing operations   | `/api/v1/billing/*`                                                      |
+| `TENANTS`         | `spineworkspace-tenants`         | Tenant management    | `/api/v1/tenants/*`                                                      |
 
 ---
 
@@ -107,7 +107,7 @@ Gateway validates JWT, resolves tenant
   ↓
 routeConnectorRequest() forwards to CONNECTOR binding
   ↓
-integratewise-connector Worker handles request
+spineworkspace-connector Worker handles request
   ↓
 Returns connector catalog
 ```
@@ -127,7 +127,7 @@ Gateway validates JWT, resolves tenant
   ↓
 routeIntelligenceRequest() forwards to INTELLIGENCE binding
   ↓
-integratewise-intelligence Worker executes capability
+spineworkspace-intelligence Worker executes capability
   ↓
 Returns capability result
 ```
@@ -147,7 +147,7 @@ Gateway validates JWT, resolves tenant
   ↓
 routeConnectorRequest() forwards to CONNECTOR binding
   ↓
-integratewise-connector starts OAuth via Nango
+spineworkspace-connector starts OAuth via Nango
   ↓
 Returns auth_url for redirect
 ```
@@ -167,7 +167,7 @@ Gateway verifies webhook signature
   ↓
 routeWebhookIngressRequest() forwards to WEBHOOK_INGRESS binding
   ↓
-integratewise-webhook-ingress processes event
+spineworkspace-webhook-ingress processes event
   ↓
 Triggers pipeline for data sync
 ```

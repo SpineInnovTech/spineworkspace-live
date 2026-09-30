@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer - Idempotency Module (D1 Edition)
+ * SpineWorkspace Normalizer - Idempotency Module (D1 Edition)
  *
  * Best Practice Guardrail #2: Idempotency Keys
  *

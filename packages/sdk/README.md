@@ -1,11 +1,11 @@
-# @integratewise/sdk
+# @spineworkspace/sdk
 
-The supported client for an IntegrateWise Workbench, mobile app, or partner
+The supported client for an SpineWorkspace Workbench, mobile app, or partner
 frontend. It connects only to the Gateway. Internal services, provider URLs,
 credentials, and tenant identity are never exposed to the caller.
 
 ```ts
-import { createPlatformClient } from "@integratewise/sdk";
+import { createPlatformClient } from "@spineworkspace/sdk";
 
 const platform = createPlatformClient({
   baseUrl: "https://gateway.spineworkspace.com",

@@ -24,9 +24,9 @@ import type {
   Entity360Memory,
   Entity360Goals,
   Entity360Relationships,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 // Entity360Goal used inline in fetchGoals
-import type { Entity360Goal } from "@integratewise/types";
+import type { Entity360Goal } from "@spineworkspace/types";
 import { getSpineTarget, resolveEntityType } from "./index.js";
 
 // ═══════════════════════════════════════════════════════════════════════════════

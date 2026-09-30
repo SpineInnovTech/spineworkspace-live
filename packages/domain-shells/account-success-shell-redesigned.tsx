@@ -22,7 +22,7 @@ import {
   ChevronDown,
   Command,
 } from "lucide-react";
-import { usePlatform } from "@integratewise/bootstrap";
+import { usePlatform } from "@spineworkspace/bootstrap";
 import {
   useDomainNavigation,
   useSignalDetection,

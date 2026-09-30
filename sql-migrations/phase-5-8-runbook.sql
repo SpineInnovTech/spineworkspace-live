@@ -277,7 +277,7 @@ SELECT count(*), pg_typeof(embedding) FROM hub.file_embeddings LIMIT 1;
 
 export SSOT_WITH_SCHEMA="postgresql://<from-env>"
 
-SERVICES="integratewise-gateway integratewise-think integratewise-act integratewise-knowledge integratewise-loader integratewise-store integratewise-iq-hub integratewise-spine integratewise-govern integratewise-normalizer"
+SERVICES="spineworkspace-gateway spineworkspace-think spineworkspace-act spineworkspace-knowledge spineworkspace-loader spineworkspace-store spineworkspace-iq-hub spineworkspace-spine spineworkspace-govern spineworkspace-normalizer"
 
 for svc in $SERVICES; do
   echo "Updating $svc..."
@@ -294,17 +294,17 @@ done
 -- These verify the services can read/write through the new connection.
 
 -- Test 1: Tenant resolution
--- curl https://integratewise-spine-staging.workers.dev/v1/tenants \
+-- curl https://spineworkspace-spine-staging.workers.dev/v1/tenants \
 --   -H "x-tenant-id: <your-test-tenant-uuid>"
 
 -- Test 2: Create a task
--- curl -X POST https://integratewise-loader-staging.workers.dev/v1/tasks \
+-- curl -X POST https://spineworkspace-loader-staging.workers.dev/v1/tasks \
 --   -H "x-tenant-id: <your-test-tenant-uuid>" \
 --   -H "Content-Type: application/json" \
 --   -d '{"title":"Cutover smoke test","status":"pending"}'
 
 -- Test 3: Signal write
--- curl -X POST https://integratewise-think-staging.workers.dev/v1/signals \
+-- curl -X POST https://spineworkspace-think-staging.workers.dev/v1/signals \
 --   -H "x-tenant-id: <your-test-tenant-uuid>" \
 --   -H "Content-Type: application/json" \
 --   -d '{"signal_key":"cutover.test","entity_type":"system","entity_id":"test","band":"info","payload":{}}'
@@ -392,5 +392,5 @@ CASCADE;
 INSERT INTO hub.tenants (id, name) VALUES
   ('00000000-0000-0000-0000-000000000001', 'Test Tenant');
 INSERT INTO hub.users (id, tenant_id, email, name) VALUES
-  ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'dev@integratewise.io', 'Dev User');
+  ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'dev@spineworkspace.io', 'Dev User');
 */

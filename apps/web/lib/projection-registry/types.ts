@@ -37,7 +37,7 @@ export type DonorId =
   | "book-of-projects-app"
   | "branding-app"
   | "real-next-app"
-  | "integratewise-live";
+  | "spineworkspace-live";
 
 export interface DonorSource {
   donorId: DonorId;

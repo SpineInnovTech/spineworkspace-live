@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@integratewise/ui";
-import { Card, CardContent } from "@integratewise/ui";
+import { Button } from "@spineworkspace/ui";
+import { Card, CardContent } from "@spineworkspace/ui";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { cms } from "@/lib/cms";
@@ -22,7 +22,7 @@ export default async function CaseStudiesPage() {
               Customer Success Stories
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              See how teams across industries use IntegrateWise to achieve effortless work.
+              See how teams across industries use SpineWorkspace to achieve effortless work.
             </p>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default async function CaseStudiesPage() {
               Ready to write your own success story?
             </h2>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-muted-foreground">
-              Join hundreds of teams using IntegrateWise to transform how they work.
+              Join hundreds of teams using SpineWorkspace to transform how they work.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <Button size="lg" asChild>

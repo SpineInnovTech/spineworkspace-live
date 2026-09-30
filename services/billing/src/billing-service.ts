@@ -4,7 +4,7 @@
  * Subscription management, usage tracking, and Stripe integration.
  * Handles plans, invoices, and payment processing.
  *
- * @integratewise/billing
+ * @spineworkspace/billing
  */
 
 export interface Plan {
@@ -128,7 +128,7 @@ export const PLANS: Plan[] = [
     id: "free",
     name: "Free",
     slug: "free",
-    description: "Perfect for trying out IntegrateWise",
+    description: "Perfect for trying out SpineWorkspace",
     priceMonthly: 0,
     priceYearly: 0,
     stripePriceIdMonthly: "",

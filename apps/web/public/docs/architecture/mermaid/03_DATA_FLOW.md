@@ -229,7 +229,7 @@ graph TD
         D --> E[Tool E]
     end
 
-    subgraph SPINE_NETWORK["Spine Network (With IntegrateWise)"]
+    subgraph SPINE_NETWORK["Spine Network (With SpineWorkspace)"]
         A2[Tool A] --> IW[IW CONNECTED SURFACE / SPINE NETWORK]
         B2[Tool B] --> IW
         C2[Tool C] --> IW

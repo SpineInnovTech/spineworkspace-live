@@ -3,14 +3,22 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "../../",
-    "types": ["@cloudflare/workers-types"]
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [
+      "@cloudflare/workers-types"
+    ]
   },
   "include": [
     "src/**/*",
     "../../packages/types/src/adaptive-schema.ts",
     "../../packages/types/src/success-schema.ts",
     "../../packages/types/src/schema.ts",
-    "../../services/connector/src/token-refresh.ts"
+    "../../services/connector/src/token-refresh.ts",
+    "../../services/integration-management-mcp/src/capability-registry-store.ts"
   ],
-  "exclude": ["node_modules", "dist"]
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

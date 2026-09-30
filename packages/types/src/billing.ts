@@ -2,7 +2,7 @@
  * Billing and Payment Types
  * Shared types for SKU, pricing, and payment system
  *
- * @integratewise/types/billing
+ * @spineworkspace/types/billing
  */
 
 // ============================================================================

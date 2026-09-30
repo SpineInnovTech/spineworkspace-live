@@ -136,8 +136,8 @@ for (const c of snap.connections || []) {
 
   // (b) tenant-claim hints — internal providers resolve to the tenant account
   const hints = c.account_hints || {};
-  if (!accountFp && (hints.IW_TENANT_ID || hints.CUS0_TENANT_ID || hints.INTEGRATEWISE_TENANT_ID)) {
-    const t = hints.IW_TENANT_ID || hints.CUS0_TENANT_ID || hints.INTEGRATEWISE_TENANT_ID;
+  if (!accountFp && (hints.IW_TENANT_ID || hints.CUS0_TENANT_ID || hints.SPINEWORKSPACE_TENANT_ID)) {
+    const t = hints.IW_TENANT_ID || hints.CUS0_TENANT_ID || hints.SPINEWORKSPACE_TENANT_ID;
     const cand = [...(candidates.get(providerId)?.values() || [])].find((x) => x.fingerprint.endsWith(`:${t}`));
     if (cand) {
       accountFp = cand.fingerprint;
@@ -230,7 +230,7 @@ for (const a of snap.host_accounts || []) {
 // Non-destructive identity-only calls using the host's OWN existing credential
 // (oauth record or env ref). The credential is resolved in memory and never
 // persisted or printed — the graph stores identity metadata only. This is how
-// IntegrateWise identifies the account behind an existing connection without
+// SpineWorkspace identifies the account behind an existing connection without
 // taking ownership of it. Human-verified seeds remain the fallback for hosts
 // that cannot expose a safe probe.
 import { execFileSync } from "node:child_process";
@@ -408,7 +408,7 @@ for (const [pid, cands] of candidates) {
 }
 
 // ── Dedup classification ────────────────────────────────────────────────────
-const SUPERSEDED_HOSTS = new Set(["spine.spineworkspace.com", "mcp.integratewise.ai"]);
+const SUPERSEDED_HOSTS = new Set(["spine.spineworkspace.com", "mcp.spineworkspace.ai"]);
 for (const r of routes) {
   const ep = (() => { try { return new URL(r.endpoint).hostname; } catch { return ""; } })();
   if (!providers.has(r.provider_id)) { r.classification = "UNKNOWN_PROVIDER"; continue; }

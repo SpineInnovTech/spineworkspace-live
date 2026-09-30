@@ -1,7 +1,7 @@
 /**
  * Initial Memory Load Script
  *
- * Reads 1,017+ docs from the IntegrateWise Memory vault and:
+ * Reads 1,017+ docs from the SpineWorkspace Memory vault and:
  * 1. Writes each as conversational_memory to D1 (Stage 1: Capture)
  * 2. Proposes promotable ones to D1 proposals table (Stage 3: Propose)
  *
@@ -16,8 +16,8 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 const TENANT_ID = "iw-customer-zero";
-const D1_DB = "integratewise-spine-cache";
-const MEMORY_ROOT = "/Users/nirmal/Github/IntegrateWise - Memory";
+const D1_DB = "spineworkspace-spine-cache";
+const MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory";
 const ORG_MEMORY_PATH = join(MEMORY_ROOT, "Organisational memory");
 const CONV_MEMORY_PATH = join(MEMORY_ROOT, "Conversation memory");
 
@@ -190,7 +190,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/integratewise-live", stdio: "pipe", timeout: 60000 }
+      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}: ${statements.length} statements executed`);
   } catch (err: any) {
@@ -210,7 +210,7 @@ function executeBatch(statements: string[], label: string): void {
 
 async function main() {
   console.log("═══════════════════════════════════════════════════");
-  console.log(" IntegrateWise — Initial Memory Load");
+  console.log(" SpineWorkspace — Initial Memory Load");
   console.log(" Tenant: iw-customer-zero (Customer Zero)");
   console.log("═══════════════════════════════════════════════════\n");
 

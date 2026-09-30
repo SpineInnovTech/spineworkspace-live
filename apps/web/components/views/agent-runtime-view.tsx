@@ -29,7 +29,7 @@ export function AgentRuntimeView() {
       <WorkspaceHeader
         eyebrow="Platform · Agent Runtime"
         title="Agent Runtime"
-        description="Every agent is a production worker running IntegrateWise. This is the work they are performing right now — not a showcase."
+        description="Every agent is a production worker running SpineWorkspace. This is the work they are performing right now — not a showcase."
         surfaces={["agent-runtime", "capabilities"]}
       />
 

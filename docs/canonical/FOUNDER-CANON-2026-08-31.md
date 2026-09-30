@@ -2,7 +2,7 @@
 
 ## Canonical Product, Experience, Context, AI and Platform Architecture
 
-**IntegrateWise Infrastructure Platform**  
+**SpineWorkspace Infrastructure Platform**  
 **Version:** 6.0.0 - Founder Canon  
 **Date:** 31 August 2026  
 **Status:** Founder-authoritative canonical consolidation; supersedes the 1 August 2026 product framing where explicitly stated  
@@ -26,7 +26,7 @@ When sources disagree, use this order:
 2. **Late-August SpineWorkspace consolidation decisions and master-system visual** - authoritative design direction where they elaborate the founder decisions.
 3. **1 August 2026 GitHub canonical freeze** - implementation baseline and retained technical contracts where not superseded. The repository still shows `39d48073fcac6d805a28a5a854910513d22cf1fa` as the latest canonical architecture freeze.
 4. **Earlier canonical/downstream architecture documents and code** - evidence of implementation, migration state and historical design.
-5. **External 2026 market research** - validation of the category and design pressures only. It does not define IntegrateWise or SpineWorkspace.
+5. **External 2026 market research** - validation of the category and design pressures only. It does not define SpineWorkspace or SpineWorkspace.
 
 This precedence exists specifically to prevent a later founder decision from being overwritten by an older repository document simply because the repository has not yet been updated.
 
@@ -38,7 +38,7 @@ The 1 August architecture remains the technical baseline for contracts that the 
 
 This document supersedes the August 1 framing in the following product-level areas:
 
-1. **Primary product identity.** The product is **SpineWorkspace**. **IntegrateWise** is the infrastructure/platform powering it.
+1. **Primary product identity.** The product is **SpineWorkspace**. **SpineWorkspace** is the infrastructure/platform powering it.
 2. **Two first-class work environments.** The system contains a **Human Workbench** and an **AI Workbench** operating over the same organizational business context.
 3. **Human Workbench primacy.** Human Workbench is the primary daily product for users. Platform machinery stays largely invisible unless the user is an authorized operator.
 4. **AI Workbench.** AI has a first-class working environment over business context. It is not merely a chat panel, an API payload or the Twin itself.
@@ -115,11 +115,11 @@ Humans use the Human Workbench to understand, prioritize, collaborate, decide, a
 
 The user should experience a narrow, direct product even though the platform underneath is broad: the relevant information is already assembled; the current work already has history and evidence; the Twin can prepare difficult or repetitive work; approvals appear when authority requires them; and verified outcomes return to the same work surface. This carries forward the August product principle that “work already knows its context.” [I2]
 
-## 1.2 IntegrateWise
+## 1.2 SpineWorkspace
 
-**IntegrateWise is the infrastructure platform that connects the organization’s software ecosystem, preserves governed business context and continuity, composes SpineWorkspace for humans and AI, and coordinates authorized work across APIs, MCP, agents, workflows, models, local runtimes and human routes.**
+**SpineWorkspace is the infrastructure platform that connects the organization’s software ecosystem, preserves governed business context and continuity, composes SpineWorkspace for humans and AI, and coordinates authorized work across APIs, MCP, agents, workflows, models, local runtimes and human routes.**
 
-IntegrateWise is not the daily destination for most users. It is the infrastructure substrate that makes the SpineWorkspace experience possible.
+SpineWorkspace is not the daily destination for most users. It is the infrastructure substrate that makes the SpineWorkspace experience possible.
 
 ## 1.3 The Core Thesis
 
@@ -165,13 +165,13 @@ SpineWorkspace therefore does not position AI as an unrestricted autonomous repl
 
 # 3. The Final Product Hierarchy
 
-The complete system has three levels that must remain distinct. The product hierarchy below reflects the 31 August founder decision rather than the older 'IntegrateWise Workbench' naming freeze.
+The complete system has three levels that must remain distinct. The product hierarchy below reflects the 31 August founder decision rather than the older 'SpineWorkspace Workbench' naming freeze.
 
 | Level                                 | Canonical meaning                                                                                                      |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**                    | The product and daily working experience.                                                                              |
 | **Spine Context & Continuity System** | The shared Business Context Spine plus Personal Contextual Memory and AI Continuity Memory.                            |
-| **IntegrateWise Platform**            | The infrastructure, connectivity, activation, intelligence, governance, execution and continuity machinery underneath. |
+| **SpineWorkspace Platform**            | The infrastructure, connectivity, activation, intelligence, governance, execution and continuity machinery underneath. |
 
 Inside SpineWorkspace are two first-class operating environments:
 
@@ -749,9 +749,9 @@ Departments, roles, pages and Twin actions are projections over this operating r
 
 ---
 
-# 14. IntegrateWise Platform - Complete Runtime Architecture
+# 14. SpineWorkspace Platform - Complete Runtime Architecture
 
-The IntegrateWise Platform sits underneath both Workbenches.
+The SpineWorkspace Platform sits underneath both Workbenches.
 
 ```text
 External Ecosystem
@@ -1074,7 +1074,7 @@ These concepts must remain distinct. [I3][I4]
 
 ## 23.1 IW Spine Network MCP
 
-The hosted remote MCP boundary exposes provider-neutral IntegrateWise resources and tools to approved external AI surfaces. It can provide Spine queries, context projections, history/relationships, knowledge/memory retrieval, capability discovery, proposal submission, governed execution requests and execution/reconciliation status.
+The hosted remote MCP boundary exposes provider-neutral SpineWorkspace resources and tools to approved external AI surfaces. It can provide Spine queries, context projections, history/relationships, knowledge/memory retrieval, capability discovery, proposal submission, governed execution requests and execution/reconciliation status.
 
 MCP tools do not receive direct storage credentials. They call versioned platform APIs and governed capability paths. [I4]
 
@@ -1084,7 +1084,7 @@ MCP Pool is the inward-facing tenant registry of approved external MCP servers/t
 
 ## 23.3 Continuity Bridge
 
-**IntegrateWise - Continuity Bridge** is the distribution/access product for external AI hosts. It opens governed context and capability access without making MCP itself the product. [I4]
+**SpineWorkspace - Continuity Bridge** is the distribution/access product for external AI hosts. It opens governed context and capability access without making MCP itself the product. [I4]
 
 Distribution surfaces can include ChatGPT, Claude, Perplexity, direct MCP clients, embedded enterprise applications, SDK/ADK integrations, provider marketplaces and direct APIs. All must bind to the same identity, tenancy, Spine, projection, capability, governance and audit contracts. [I4]
 
@@ -1164,7 +1164,7 @@ The governance direction is consistent with the 2026 market, where ServiceNow AI
 
 # 27. Customer Zero and Go-Live Doctrine
 
-IntegrateWise must operate IntegrateWise itself. Customer Zero is the first real tenant, not a demo architecture. [I2][I3]
+SpineWorkspace must operate SpineWorkspace itself. Customer Zero is the first real tenant, not a demo architecture. [I2][I3]
 
 Customer Zero should preserve the operating history of the company: product, architecture, code, decisions, tasks, funding/GTM work, connectors, documents, incidents, releases, AI sessions, agent work, approvals and outcomes.
 
@@ -1275,7 +1275,7 @@ Continuous Rehydration
 The platform formula underneath is:
 
 ```text
-IntegrateWise Platform
+SpineWorkspace Platform
 =
 One Auth
 + Configuration
@@ -1359,7 +1359,7 @@ Under the entire experience sit One Auth, Configuration Manager, Integration Man
 
 | August 1 baseline                                             | August 31 Founder Canon                                                                                                                                              |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IntegrateWise Workbench as daily product name                 | **SpineWorkspace** is the product; **Human Workbench** is its primary user operating surface                                                                         |
+| SpineWorkspace Workbench as daily product name                 | **SpineWorkspace** is the product; **Human Workbench** is its primary user operating surface                                                                         |
 | Twin as the main AI-side product concept                      | **AI Workbench** is the AI operating environment; Twin is the human-facing cognitive coworker within it                                                              |
 | Twin Memory broadly described as durable user/Twin continuity | **Personal Contextual Memory** and **AI Continuity Memory** are explicitly separate first-class scopes                                                               |
 | Adaptive Spine includes memory/continuity generally           | **Business Context Spine / Organizational Memory** is the shared organizational continuity scope; personal and AI continuity stay separate                           |
@@ -1375,7 +1375,7 @@ This table is the migration guide for updating repository canon without accident
 
 | Term                                                | Final meaning                                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **IntegrateWise**                                   | Infrastructure platform for connected human-AI work and organizational continuity.               |
+| **SpineWorkspace**                                   | Infrastructure platform for connected human-AI work and organizational continuity.               |
 | **SpineWorkspace**                                  | Primary product and shared work environment.                                                     |
 | **Human Workbench**                                 | Primary user-facing operating surface inside SpineWorkspace.                                     |
 | **AI Workbench**                                    | AI-side operating environment for Twin and Spine Agents.                                         |
@@ -1392,7 +1392,7 @@ This table is the migration guide for updating repository canon without accident
 | **Activation Manager**                              | Administrative surface for activating tenant capabilities/context.                               |
 | **Activation Bridge**                               | Runtime compiler of configuration, connections, identity, context, policy and capabilities.      |
 | **Continuity Bridge**                               | Distribution/access boundary for external AI/application surfaces.                               |
-| **IW Spine Network MCP**                            | Hosted outward MCP boundary for IntegrateWise.                                                   |
+| **IW Spine Network MCP**                            | Hosted outward MCP boundary for SpineWorkspace.                                                   |
 | **MCP Pool**                                        | Inward tenant registry of approved MCP servers/tools.                                            |
 | **ADK**                                             | Agent Development Kit and governed agent runtime contract.                                       |
 | **Capability Fabric**                               | Provider-neutral registry/resolver for how authorized intent can be performed.                   |
@@ -1437,9 +1437,9 @@ If the product cannot close this loop, the platform is not yet embodied in the p
 
 > SpineWorkspace is a self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory, so humans can focus on judgment and responsibility while AI handles context assembly, preparation, coordination and permitted execution.
 
-**IntegrateWise:**
+**SpineWorkspace:**
 
-> IntegrateWise is the infrastructure platform underneath SpineWorkspace that connects the organization’s systems, preserves business context and continuity, projects the right context to humans and AI, and coordinates governed capability execution through verification and reconciliation.
+> SpineWorkspace is the infrastructure platform underneath SpineWorkspace that connects the organization’s systems, preserves business context and continuity, projects the right context to humans and AI, and coordinates governed capability execution through verification and reconciliation.
 
 **The doctrine:**
 
@@ -1452,11 +1452,11 @@ If the product cannot close this loop, the platform is not yet embodied in the p
 ## Founder-authority sources
 
 - **[F1]** Founder decisions and consolidation conversation, 31 August 2026: Human Workbench as primary product; first-class AI Workbench; separate Personal Contextual Memory and AI Continuity Memory; shared Business Context Spine/organizational memory; Spine Agents/shared Work; first-class user experience; internal UI/AI pipelines and OODA; full underlying platform/execution retained in-product.
-- **[F2]** Late-August SpineWorkspace master-system consolidation and visual direction, including the separation of SpineWorkspace (product) from IntegrateWise (infrastructure platform).
+- **[F2]** Late-August SpineWorkspace master-system consolidation and visual direction, including the separation of SpineWorkspace (product) from SpineWorkspace (infrastructure platform).
 
 ## Internal / project sources
 
-- **[I1]** `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md`, IntegrateWise live repository, v3.0.0, freeze 2026-08-01.
+- **[I1]** `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md`, SpineWorkspace live repository, v3.0.0, freeze 2026-08-01.
 - **[I2]** `docs/architecture/PRODUCT_ARCHITECTURE.md`, v4.0.0, freeze 2026-08-01.
 - **[I3]** `docs/architecture/CANONICAL_GLOSSARY.md`, freeze 2026-08-01.
 - **[I4]** `docs/architecture/DISTRIBUTION_AND_MARKETPLACE.md`, freeze 2026-08-01.
@@ -1465,7 +1465,7 @@ If the product cannot close this loop, the platform is not yet embodied in the p
 - **[I7]** `docs/architecture/CODEBASE_ALIGNMENT_SPEC.md`, active service-to-plane alignment plan.
 - **[I8]** `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`, historical/as-built journey evidence, downstream of current canon.
 - **[I9]** `Design Spine Fabric Architecture.txt`, project working paper: Spine Fabric, Work, Handover, MCP Pool and continuity.
-- **[I10]** `IntegrateWise Product Structure.txt`, project working paper: continuity ontology, namespace separation, resolver, projection.
+- **[I10]** `SpineWorkspace Product Structure.txt`, project working paper: continuity ontology, namespace separation, resolver, projection.
 - **[I11]** `MCP Routing Implementation Review.txt`, project working paper: Projection Engine, Workbench, OODA, Capability Fabric, Governance, Hermes.
 - **[I12]** `AI-Action-Buttons (2).md`, project working paper: OODA and four canonical interaction actions.
 - **[I13]** `One Model Versus Routing.txt`, project working paper: adaptive model routing and model-profile abstraction.
@@ -1474,7 +1474,7 @@ If the product cannot close this loop, the platform is not yet embodied in the p
 
 ## External research - category and market validation
 
-External research was re-checked on 31 August 2026. It is used to validate market direction - shared enterprise context, human-agent work, governance, execution and organizational learning - and is not used to invent missing IntegrateWise architecture.
+External research was re-checked on 31 August 2026. It is used to validate market direction - shared enterprise context, human-agent work, governance, execution and organizational learning - and is not used to invent missing SpineWorkspace architecture.
 
 - **[E1] OpenAI Frontier (current 2026 product framing).** Official OpenAI materials describe Business Context connecting enterprise systems so AI coworkers can use the same information people do and build durable institutional memory, with Agent Execution plus explicit permissions and auditing.
 - **[E2] Microsoft 2026 Work Trend Index, 5 May 2026.** Official Microsoft research frames the emerging model as agents taking on more execution while humans direct work, make calls and own outcomes; it also argues that organizations need repeatable human handoffs, evaluation infrastructure and learning systems that capture work signals.
@@ -1496,7 +1496,7 @@ The repository should converge from many overlapping architecture files into a c
 
 ```text
 docs/canonical/
-  00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md
+  00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md
   01-PRODUCT-AND-EXPERIENCE.md
   02-BUSINESS-CONTEXT-SPINE.md
   03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md
@@ -1520,7 +1520,7 @@ docs/canonical/
   archive/
 ```
 
-`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` should be the only document allowed to redefine the architecture. All other files must declare whether they are canonical, downstream implementation specifications, evidence/readiness reports or archived history.
+`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` should be the only document allowed to redefine the architecture. All other files must declare whether they are canonical, downstream implementation specifications, evidence/readiness reports or archived history.
 
 ---
 
@@ -1529,7 +1529,7 @@ docs/canonical/
 For the next canonical repository freeze, the following founder decisions are treated as resolved. They supersede older product framing where conflict exists:
 
 1. **Product brand:** SpineWorkspace.
-2. **Company/platform brand:** IntegrateWise.
+2. **Company/platform brand:** SpineWorkspace.
 3. **Primary human product:** Human Workbench inside SpineWorkspace.
 4. **AI-side operating environment:** AI Workbench.
 5. **Human AI interface:** Twin.
@@ -1547,7 +1547,7 @@ For the next canonical repository freeze, the following founder decisions are tr
 17. **Completion:** only after outcome re-ingestion, verification and reconciliation.
 18. **MCP outward:** IW Spine Network MCP.
 19. **MCP inward:** MCP Pool.
-20. **External AI distribution:** IntegrateWise - Continuity Bridge.
+20. **External AI distribution:** SpineWorkspace - Continuity Bridge.
 21. **Physical storage:** implementation detail beneath the logical Spine contract and deployment ADR.
 22. **Public user experience:** infrastructure complexity is hidden unless the user is an authorized platform operator.
 23. **Internal UI pipeline:** Projection Engine → Workbench Contract → UI Composition is part of the product but not a normal-user concept.

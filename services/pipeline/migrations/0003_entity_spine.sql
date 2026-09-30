@@ -1,5 +1,5 @@
 -- Migration 0003: Corrected Domain-Partitioned Edge Spine
--- Database: integratewise-spine-cache (ed1f534a)
+-- Database: spineworkspace-spine-cache (ed1f534a)
 --
 -- This schema partitions data structurally by functional domain to solve:
 -- 1. Scaling (no generic scans or heavy table bloating)

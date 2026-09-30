@@ -1,4 +1,4 @@
-# SpineWorkspace / IntegrateWise — Canon
+# SpineWorkspace / SpineWorkspace — Canon
 
 **Class:** CANON — this is the only document permitted to redefine architecture.
 **Status:** CURRENT
@@ -30,14 +30,14 @@ SPINEWORKSPACE
 > The workspace where humans and AI work on the same business context, with separate continuity,
 > governed execution, and one continuous work loop.
 
-**IntegrateWise**
+**SpineWorkspace**
 
 > The infrastructure platform that provides the identity, connectivity, discovery, activation,
 > Spine, capabilities, governance, execution and continuity required to make SpineWorkspace
 > possible.
 
-SpineWorkspace is the product. IntegrateWise is the infrastructure underneath. Never use
-IntegrateWise as the product name; never use SpineWorkspace as the company name.
+SpineWorkspace is the product. SpineWorkspace is the infrastructure underneath. Never use
+SpineWorkspace as the product name; never use SpineWorkspace as the company name.
 
 **Core principle**
 
@@ -86,7 +86,7 @@ recorded in [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATIO
 | Term                                         | Definition                                                                                                                         |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**                           | The product. The workspace where humans and AI work on shared business context.                                                    |
-| **IntegrateWise**                            | The company, and the infrastructure platform beneath SpineWorkspace.                                                               |
+| **SpineWorkspace**                            | The company, and the infrastructure platform beneath SpineWorkspace.                                                               |
 | **Human Workbench**                          | The primary human operating experience.                                                                                            |
 | **AI Workbench**                             | The AI operating environment over the same Business Context Spine.                                                                 |
 | **Twin**                                     | The human-facing contextual AI coworker, operating **inside** the AI Workbench. Twin _is not_ the AI Workbench.                    |
@@ -168,7 +168,7 @@ re-ingestion → verification → reconciliation → governed Spine update → r
 
 ## 5. Platform stack
 
-What IntegrateWise provides beneath the product:
+What SpineWorkspace provides beneath the product:
 
 ```text
 IW One Auth
@@ -250,7 +250,7 @@ What this document changes relative to earlier repository artifacts:
 | Personal context         | Not a plane; a memory namespace         | **Personal Contextual Spine** — a first-class plane                                                     |
 | Spine Agents             | Named; effectively domain agents        | First-class governed actors with identity, authority, memory namespace, capabilities, shared Work state |
 | Agent cooperation        | Unspecified                             | Through **shared Work / context / evidence state**                                                      |
-| Primary product identity | IntegrateWise Workbench                 | **SpineWorkspace**                                                                                      |
+| Primary product identity | SpineWorkspace Workbench                 | **SpineWorkspace**                                                                                      |
 | Coworker                 | Numbered architectural layer            | **Unresolved — pending founder decision** (§3)                                                          |
 
 Everything in the Aug 1 freeze not listed above is **retained** as the implementation baseline.

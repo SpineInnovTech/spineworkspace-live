@@ -1,6 +1,6 @@
 # SpineWorkspace — Sales & Marketing Messaging Kit
 
-**Source of truth:** `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (2026-08-31) and `apps/marketing/lib/marketing-positioning.ts`. Do not improvise terminology — the canon is the only document permitted to redefine the architecture, and marketing must match it.
+**Source of truth:** `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` (2026-08-31) and `apps/marketing/lib/marketing-positioning.ts`. Do not improvise terminology — the canon is the only document permitted to redefine the architecture, and marketing must match it.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Field             | Value                                                      |
 | ----------------- | ---------------------------------------------------------- |
-| Company           | **IntegrateWise**                                          |
+| Company           | **SpineWorkspace**                                          |
 | Product           | **SpineWorkspace** (one word, capital S, capital W)        |
 | Category          | The Self-Organizing Workspace                              |
 | Platform category | Operational Continuity Platform                            |
@@ -41,11 +41,11 @@
 
 **Medium (50 words):**
 
-> SpineWorkspace, by IntegrateWise, is the shared operational work environment where humans and AI work together toward business objectives. Every role gets a compiled projection of the exact context, data, and governed actions it needs — drawn from one Business Context Spine — so work stays connected, authorized, and continuous.
+> SpineWorkspace, by SpineWorkspace, is the shared operational work environment where humans and AI work together toward business objectives. Every role gets a compiled projection of the exact context, data, and governed actions it needs — drawn from one Business Context Spine — so work stays connected, authorized, and continuous.
 
 **Long (100 words):**
 
-> Business work is fragmented across people, systems, channels, and AI tools. SpineWorkspace ends that fragmentation. It connects your software, assembles business context into the Spine, and projects the right work to the right participant — human or AI — with the authority and evidence each action requires. Humans own intent, judgment, and accountability. AI assembles context, prepares work, and executes only what governance permits. Every outcome is verified and reconciled back into organizational memory, so the next decision starts further ahead. SpineWorkspace is a product of IntegrateWise, the operational continuity platform underneath it.
+> Business work is fragmented across people, systems, channels, and AI tools. SpineWorkspace ends that fragmentation. It connects your software, assembles business context into the Spine, and projects the right work to the right participant — human or AI — with the authority and evidence each action requires. Humans own intent, judgment, and accountability. AI assembles context, prepares work, and executes only what governance permits. Every outcome is verified and reconciled back into organizational memory, so the next decision starts further ahead. SpineWorkspace is a product of SpineWorkspace, the operational continuity platform underneath it.
 
 ---
 
@@ -68,7 +68,7 @@
 | **Twin** (the AI actor _inside_ the AI Workbench) | Coworker as a separate layer       | Coworker is retired, absorbed into Twin                              |
 | **AI Continuity Memory**                          | "Twin AI Memory"                   | Canon §32                                                            |
 | **Business Context Spine** / **the Spine**        | "Spine database"                   | The Spine is a continuity substrate, not a database product          |
-| **IntegrateWise = company/infrastructure**        | IntegrateWise as the product name  | Canon §1                                                             |
+| **SpineWorkspace = company/infrastructure**        | SpineWorkspace as the product name  | Canon §1                                                             |
 | **SpineWorkspace = product**                      | SpineWorkspace as the company name | Canon §1                                                             |
 | **Spine Agents**                                  | "AI employees" (unbounded)         | Agents are governed actors with identity, authority, and audit trail |
 
@@ -135,7 +135,7 @@
 >
 > Worth 20 minutes to see it on your own stack?
 >
-> {signature} — IntegrateWise
+> {signature} — SpineWorkspace
 
 **Cold email 2 — AI-forward exec:**
 
@@ -149,7 +149,7 @@
 >
 > Humans govern. AI helps. Spine preserves continuity.
 >
-> {signature} — IntegrateWise
+> {signature} — SpineWorkspace
 
 **Follow-up (send 4–5 days later):**
 

@@ -1,6 +1,6 @@
 # BizOps Go-to-Market Strategy
 
-> GTM plan for IntegrateWise Business Ops — universal operational visibility for anyone running a business.
+> GTM plan for SpineWorkspace Business Ops — universal operational visibility for anyone running a business.
 
 ---
 
@@ -36,15 +36,15 @@
 
 ### One-liner
 
-"IntegrateWise BizOps: Your entire business in one dashboard — connected, resolved, and reasoned."
+"SpineWorkspace BizOps: Your entire business in one dashboard — connected, resolved, and reasoned."
 
 ### Positioning Statement
 
-For founders and operators of 10–200 person companies who are drowning in SaaS tabs, IntegrateWise BizOps is a Knowledge Workspace that connects your tools, resolves your data into unified entities, and surfaces the insights that matter — so you can run your business from one screen instead of twelve.
+For founders and operators of 10–200 person companies who are drowning in SaaS tabs, SpineWorkspace BizOps is a Knowledge Workspace that connects your tools, resolves your data into unified entities, and surfaces the insights that matter — so you can run your business from one screen instead of twelve.
 
 ### Key Differentiators vs. Alternatives
 
-| Alternative           | Limitation                            | IntegrateWise Advantage                             |
+| Alternative           | Limitation                            | SpineWorkspace Advantage                             |
 | --------------------- | ------------------------------------- | --------------------------------------------------- |
 | Databox / Geckoboard  | Display-only dashboards, no reasoning | Twin triggers surface _why_ metrics changed         |
 | Notion / spreadsheets | Manual data entry, stale by noon      | Auto-sync from 70+ sources, always current          |
@@ -80,7 +80,7 @@ For founders and operators of 10–200 person companies who are drowning in SaaS
 ```
                     High Intelligence
                          │
-          IntegrateWise   │   Palantir Foundry
+          SpineWorkspace   │   Palantir Foundry
           BizOps          │   (Enterprise, $500K+)
                          │
    ─────────────────────┼─────────────────────
@@ -92,7 +92,7 @@ For founders and operators of 10–200 person companies who are drowning in SaaS
                     Low Intelligence
 ```
 
-IntegrateWise occupies the "High Intelligence + High Integration" quadrant at an SMB/mid-market price point — a space currently unserved.
+SpineWorkspace occupies the "High Intelligence + High Integration" quadrant at an SMB/mid-market price point — a space currently unserved.
 
 ---
 

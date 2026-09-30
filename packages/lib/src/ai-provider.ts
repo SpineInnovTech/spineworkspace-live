@@ -205,7 +205,7 @@ export class AIProvider {
 
     if (this.activeProvider === "openrouter") {
       headers["HTTP-Referer"] = "https://spineworkspace.com";
-      headers["X-Title"] = "IntegrateWise";
+      headers["X-Title"] = "SpineWorkspace";
     }
 
     const response = await fetch(url, {
@@ -248,7 +248,7 @@ export class AIProvider {
 
     if (this.activeProvider === "openrouter") {
       headers["HTTP-Referer"] = "https://spineworkspace.com";
-      headers["X-Title"] = "IntegrateWise";
+      headers["X-Title"] = "SpineWorkspace";
     }
 
     const response = await fetch(url, {

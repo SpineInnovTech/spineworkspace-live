@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Cloudflare-Native Deployment for IntegrateWise
+# Cloudflare-Native Deployment for SpineWorkspace
 # ============================================================================
 # Usage: ./scripts/cloudflare-deploy.sh [target] [environment]
 # 
@@ -62,7 +62,7 @@ else
 fi
 
 # Cloudflare Project Names
-CF_PAGES_PROJECT="integratewise"
+CF_PAGES_PROJECT="spineworkspace"
 
 # ============================================================================
 # Helper Functions
@@ -90,10 +90,10 @@ verify_secrets() {
     local config=$1
     echo -e "${BLUE}▶ Verifying Doppler secrets for $config...${NC}"
     
-    if ! doppler configs get "$config" --project integratewise > /dev/null 2>&1; then
+    if ! doppler configs get "$config" --project spineworkspace > /dev/null 2>&1; then
         echo -e "${RED}Error: Config '$config' not found in Doppler${NC}"
         echo "Available configs:"
-        doppler configs --project integratewise
+        doppler configs --project spineworkspace
         exit 1
     fi
     echo -e "${GREEN}✓ Doppler config exists${NC}"
@@ -118,7 +118,7 @@ deploy_frontend() {
     pnpm install --frozen-lockfile
     
     echo -e "${BLUE}▶ Building with Doppler secrets...${NC}"
-    doppler run --config "$DOPPLER_CONFIG" --project integratewise -- pnpm build
+    doppler run --config "$DOPPLER_CONFIG" --project spineworkspace -- pnpm build
     
     # Enforce Pages branch protection policy (never deploy main/production directly)
     if [ "$CF_BRANCH" == "main" ] || [ "$CF_BRANCH" == "production" ]; then
@@ -258,7 +258,7 @@ health_check() {
 
 echo ""
 echo -e "${CYAN}╔══════════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${CYAN}║     Cloudflare-Native Deployment for IntegrateWise                ║${NC}"
+echo -e "${CYAN}║     Cloudflare-Native Deployment for SpineWorkspace                ║${NC}"
 echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "Target:      ${YELLOW}$TARGET${NC}"

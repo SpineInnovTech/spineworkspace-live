@@ -95,7 +95,7 @@ export default [
       "**/dist/**",
       "**/build/**",
       "**/reference/**",
-      "**/integratewise-complete/**",
+      "**/spineworkspace-complete/**",
       "**/iw-continuity-bridge/**",
       "*.config.js",
       "*.config.ts",

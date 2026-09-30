@@ -9,7 +9,7 @@ export function structuredLog(requestId: string, environment: string) {
   const baseLog = {
     requestId,
     environment,
-    service: "integratewise-webhooks",
+    service: "spineworkspace-webhooks",
   };
 
   return {

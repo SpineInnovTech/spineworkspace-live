@@ -25,8 +25,8 @@
   ],
   "verification": [
     "Run the vitest suite for the package holding the personal-spine tests and confirm all pass",
-    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
-    "Run `pnpm --filter @integratewise/spine-schema run build` and confirm the new module compiles"
+    "Run `pnpm --filter @spineworkspace/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @spineworkspace/spine-schema run build` and confirm the new module compiles"
   ],
   "blocked_reason": null,
   "findings": ""

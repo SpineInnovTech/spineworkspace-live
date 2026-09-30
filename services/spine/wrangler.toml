@@ -1,4 +1,4 @@
-name = "integratewise-live"
+name = "spineworkspace-live"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
@@ -18,32 +18,32 @@ head_sampling_rate = 1
 # explicit because Wrangler no longer supports the former top-level `DB` key.
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-staging"
+database_name = "spineworkspace-spine-staging"
 database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.dev]
-name = "integratewise-live"
+name = "spineworkspace-live"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-staging"
+database_name = "spineworkspace-spine-staging"
 database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.test]
-name = "integratewise-spine-test"
+name = "spineworkspace-spine-test"
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
-# Gateway's prod SPINE service binding targets `integratewise-spine-prod`
+# Gateway's prod SPINE service binding targets `spineworkspace-spine-prod`
 # (services/gateway/wrangler.toml [[env.prod.services]]). The worker name
 # and the binding must stay identical or prod reads route nowhere.
-name = "integratewise-spine-prod"
+name = "spineworkspace-spine"
 # These routes authorize purely on gateway-injected trusted headers —
 # a public workers.dev endpoint would let any caller spoof
 # x-tenant-id/x-user-id/x-user-email directly. Production traffic must
@@ -53,5 +53,12 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-prod"
+database_name = "spineworkspace-spine"
 database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
+
+# Canonical Neon via Hyperdrive (origin ep-polished-meadow / neondb — the live
+# prod plane). Preferable to a per-worker DATABASE_URL secret: credentials stay
+# in the Hyperdrive config, workers bind by reference.
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "61b606441e3946b59c8861154a315573"

@@ -382,7 +382,7 @@ Integration deepening - Phase 3.
 Plumbing - low priority.
 
 15. **services/loader/src/handlers/ai-relay.ts:1**
-    - TODO: Move AIRelayWebhookSchema to @integratewise/types/webhooks
+    - TODO: Move AIRelayWebhookSchema to @spineworkspace/types/webhooks
     - Effort: 1 hour
 
 16. **services/normalizer/src/normalizer-accelerator.ts:88**

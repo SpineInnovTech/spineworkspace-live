@@ -25,7 +25,7 @@ The core close framework is:
 
 ### 2. Promise Made Personal
 
-“IntegrateWise removes that cycle. The workbench opens with what changed, what needs attention, and where the team left off. The Twin knows the context because the team already gave it permission to remember. Nothing executes without an approval.”
+“SpineWorkspace removes that cycle. The workbench opens with what changed, what needs attention, and where the team left off. The Twin knows the context because the team already gave it permission to remember. Nothing executes without an approval.”
 
 **Rule:** Every promise should trace to one of the four canonical product promises:
 
@@ -50,7 +50,7 @@ Time reclaimed per user per day
 **Example:**
 
 - 3 hours/day × 20 CSMs × $65/hr × 22 days = $85,800/month reclaimed.
-- IntegrateWise at $299–$999/seat pays for itself in the first week at that scale.
+- SpineWorkspace at $299–$999/seat pays for itself in the first week at that scale.
 
 **Vertical variants:**
 
@@ -90,7 +90,7 @@ The close ends with exactly one next step, not three.
 
 ### The Continuity Close
 
-> “You do not need another dashboard that shows yesterday. You need a surface that prepares tomorrow. [Company] has already done the heavy lifting of connecting the team’s tools. IntegrateWise is the connective tissue that makes that investment useful.”
+> “You do not need another dashboard that shows yesterday. You need a surface that prepares tomorrow. [Company] has already done the heavy lifting of connecting the team’s tools. SpineWorkspace is the connective tissue that makes that investment useful.”
 
 **Use when:** They have connectivity investments but no operational continuity.
 
@@ -98,7 +98,7 @@ The close ends with exactly one next step, not three.
 
 ### The Trust Close
 
-> “The team already uses AI for low-risk work. The hesitation is real, and it is reasonable. What changed your mind was probably one of three things: it forgot what you told it, it stopped halfway, or it gave you a confident answer that was wrong. IntegrateWise fixes all three: governed memory, follow-through, and evidence before execution.”
+> “The team already uses AI for low-risk work. The hesitation is real, and it is reasonable. What changed your mind was probably one of three things: it forgot what you told it, it stopped halfway, or it gave you a confident answer that was wrong. SpineWorkspace fixes all three: governed memory, follow-through, and evidence before execution.”
 
 **Use when:** They have tried and demoted AI.
 

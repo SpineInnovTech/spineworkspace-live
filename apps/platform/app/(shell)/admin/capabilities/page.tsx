@@ -141,4 +141,4 @@ export default function CapabilityManagerPage() {
   );
 }
 
-export const metadata = { title: "Capability Manager | IntegrateWise Admin" };
+export const metadata = { title: "Capability Manager | SpineWorkspace Admin" };

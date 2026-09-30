@@ -6,7 +6,7 @@
 > **Supersedes:** All prior Workbench product doctrine
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
 
-> The Workbench is the primary operating surface of IntegrateWise.
+> The Workbench is the primary operating surface of SpineWorkspace.
 
 People do not work inside applications.
 AI does not work inside applications.

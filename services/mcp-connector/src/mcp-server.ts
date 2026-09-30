@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Standard MCP Server
+ * SpineWorkspace Standard MCP Server
  *
  * Uses @modelcontextprotocol/sdk to expose tools via official MCP protocol.
  * Tool implementations are imported from the existing tool layer.
@@ -628,7 +628,7 @@ export interface McpActor {
 export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Server {
   const server = new Server(
     {
-      name: "integratewise-mcp",
+      name: "spineworkspace-mcp",
       version: "1.0.0",
     },
     {

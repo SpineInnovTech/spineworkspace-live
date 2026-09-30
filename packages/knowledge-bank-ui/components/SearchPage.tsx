@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Badge, Button, Input } from "@integratewise/design-system";
+import { Badge, Button, Input } from "@spineworkspace/design-system";
 import { searchSessions, getTopics } from "../services/api";
 import type { Session, Topic } from "../types";
 import { ProviderIcon } from "./icons/ProviderIcons";

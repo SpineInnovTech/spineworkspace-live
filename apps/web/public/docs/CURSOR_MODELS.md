@@ -75,7 +75,7 @@ In the chat input bar you can click the model name at any time to override for t
 
 1. New chat / Agent session
 2. Immediately verify the model sees the injected rules (ask "what is the mandatory declaration?").
-3. It should say something like: "I have read the IntegrateWise constitutional documents" when it acts.
+3. It should say something like: "I have read the SpineWorkspace constitutional documents" when it acts.
 
 ## Default Models + API Keys (Project Runtime)
 
@@ -102,9 +102,9 @@ These are **for the SpineWorkspace product** (Twin, intelligence, etc.). Separat
 **Per-environment var:**
 
 - `AI_GATEWAY_ID`
-  - dev: `integratewise-ai-dev`
-  - test: `integratewise-ai-test`
-  - prod: `integratewise-ai-prod`
+  - dev: `spineworkspace-ai-dev`
+  - test: `spineworkspace-ai-test`
+  - prod: `spineworkspace-ai-prod`
 
 **How to set (never commit the actual key):**
 
@@ -142,14 +142,14 @@ Codex.app is another AI coding/agent surface (Chromium-based, at /Applications/C
 
 **MCP / Agents update (same as Cursor/OpenCode):**
 
-Use the stdio bridge for "integratewise":
+Use the stdio bridge for "spineworkspace":
 
 - Command: `node`
-- Args: `/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs`
+- Args: `/Users/nirmal/Github/spineworkspace-live/scripts/spineworkspace-mcp-bridge.mjs`
 - Env:
-  - INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com
-  - INTEGRATEWISE_TENANT_ID=integratewise
-  - INTEGRATEWISE_CLIENT_ID=cursor-iw
+  - SPINEWORKSPACE_MCP_URL=https://mcp.spineworkspace.com
+  - SPINEWORKSPACE_TENANT_ID=spineworkspace
+  - SPINEWORKSPACE_CLIENT_ID=cursor-iw
 
 Add this in Codex's MCP/Tools settings UI (if it has a servers panel like Cursor) or its config if it exposes a JSON.
 
@@ -161,7 +161,7 @@ The setup script (`setup-ai-mcp-clients.sh`) now covers Codex.
 - Recommended default for agent work: Claude 4 Sonnet (best for following the long IW protocol docs, handoff requirements, and rules we have injected in other tools).
 - For hard tasks: switch to o-series or Opus if available in the app.
 
-Start sessions in Codex with the declaration: "I have read the IntegrateWise constitutional documents" and use the `integratewise` tool server for any Spine/memory/KB access.
+Start sessions in Codex with the declaration: "I have read the SpineWorkspace constitutional documents" and use the `spineworkspace` tool server for any Spine/memory/KB access.
 
 Restart Codex after adding the MCP server.
 
@@ -173,7 +173,7 @@ This separation is intentional (and required by the architecture).
 
 Start a fresh chat and say:
 
-"Confirm you have read the IntegrateWise constitutional documents and list the first three things you must do before editing code."
+"Confirm you have read the SpineWorkspace constitutional documents and list the first three things you must do before editing code."
 
 A correctly configured strong model + our rules should respond with the proper protocol.
 

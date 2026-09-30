@@ -147,7 +147,7 @@ export function CustomerZeroWorkbench({
               ChatGPT surface · seeded workspace
             </div>
             <h1>Customer Zero Workbench</h1>
-            <p>How IntegrateWise is operating today</p>
+            <p>How SpineWorkspace is operating today</p>
           </div>
 
           <div className={styles.headerActions}>

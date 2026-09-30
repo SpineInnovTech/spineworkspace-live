@@ -1,4 +1,4 @@
-# Conformance Matrix — IntegrateWise Runtime Verification & Certification
+# Conformance Matrix — SpineWorkspace Runtime Verification & Certification
 
 **Generated:** 2026-09-14 | **Branch:** `spec/runtime-canon-conformance` (14 commits)
 **Conformance suite:** 85 passed / 0 failed / 6 live-skips

@@ -2,7 +2,7 @@
  * Admin Service
  *
  * Full CRUD API for tenant management, user management, system health,
- * and administrative operations for IntegrateWise.
+ * and administrative operations for SpineWorkspace.
  */
 
 import { Hono } from "hono";
@@ -160,7 +160,7 @@ async function createZendeskTicketIfConfigured(
         ticket: {
           subject: input.subject,
           priority: mapZendeskPriority(input.priority),
-          tags: input.tags || ["integratewise"],
+          tags: input.tags || ["spineworkspace"],
           requester: input.email
             ? {
                 name: input.name || input.email,
@@ -980,7 +980,7 @@ app.get("/v1/workers/:workerName", async (c) => {
     // Bindings
     bindings: {
       kv: ["CACHE", "SIGNAL_CACHE"],
-      d1: ["integratewise-spine-cache"],
+      d1: ["spineworkspace-spine-cache"],
       r2: [],
       queues: ["pipeline-process", "intelligence-events"],
       durable_objects: workerName === "folder-watcher" ? ["FolderWatcherState"] : [],
@@ -1246,7 +1246,7 @@ const contactSubmissionHandler = async (c: any) => {
         .filter(Boolean)
         .join("\n"),
       priority,
-      tags: ["integratewise", "contact", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
+      tags: ["spineworkspace", "contact", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
     });
 
     await sql(
@@ -1421,7 +1421,7 @@ const supportTicketCreateHandler = async (c: any) => {
         description,
       ].join("\n"),
       priority,
-      tags: ["integratewise", "support", toZendeskTag(category), toZendeskTag(sourceSurface)],
+      tags: ["spineworkspace", "support", toZendeskTag(category), toZendeskTag(sourceSurface)],
     });
 
     await sql(
@@ -1738,7 +1738,7 @@ async function createFeedbackSubmission(c: any, requestKindOverride?: string) {
           .filter(Boolean)
           .join("\n"),
         priority,
-        tags: ["integratewise", "feedback", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
+        tags: ["spineworkspace", "feedback", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
       })
     : {
         externalSystem: "zendesk" as const,

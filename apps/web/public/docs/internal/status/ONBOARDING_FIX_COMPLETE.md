@@ -81,7 +81,7 @@ All systems operational:
 
 ```bash
 # Temporarily disable BFF Worker
-wrangler deployments delete integratewise-bff --env production
+wrangler deployments delete spineworkspace-bff --env production
 
 # Navigate to onboarding Step 4
 # Verify:
@@ -179,13 +179,13 @@ curl https://gateway.spineworkspace.com/api/v1/workspace/connectors \
 2. **Check BFF Worker logs**:
 
    ```bash
-   wrangler tail integratewise-bff --env production
+   wrangler tail spineworkspace-bff --env production
    ```
 
 3. **Check Gateway logs**:
 
    ```bash
-   wrangler tail integratewise-gateway --env production
+   wrangler tail spineworkspace-gateway --env production
    ```
 
 4. **Test endpoints manually**:

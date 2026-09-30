@@ -9,7 +9,7 @@ visibility: org
 
 **Category:** Workspace for Human and AI Collaborative Work. Never position as: AI chatbot, assistant, copilot, integration platform, iPaaS, dashboard, knowledge base, or "operating system/platform" as a category label (DECISION 23).
 
-**One-liner:** IntegrateWise is the workspace where humans and their Twins do the work together — one shared workbench, governed actions, and truth the organization owns.
+**One-liner:** SpineWorkspace is the workspace where humans and their Twins do the work together — one shared workbench, governed actions, and truth the organization owns.
 
 **Plain form:** AI that remembers what you told it, finishes what it started, and doesn't make things up.
 
@@ -19,12 +19,12 @@ visibility: org
 
 - "Truth you own. AI you rent. Approval in between." — brand doctrine
 - "My work already knows its context. AI prepared the hard parts. I decide." — experience promise
-- "Every AI remembers. Only IntegrateWise remembers the truth." — trust line
+- "Every AI remembers. Only SpineWorkspace remembers the truth." — trust line
 - "The Twin prepares. The human approves." — governance law
 - "AI never owns organizational truth. The Adaptive Spine owns truth." — architecture doctrine
 - "The next piece of work starts where the last one ended." — continuity promise
 - "Dashboards show work. Workbenches do work." — vs. BI
-- "Copilots visit your apps. IntegrateWise is where work lives." — vs. copilots
+- "Copilots visit your apps. SpineWorkspace is where work lives." — vs. copilots
 
 ## The narrative frame
 

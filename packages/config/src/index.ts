@@ -1,4 +1,4 @@
-// @integratewise/config - Runtime config helpers, feature flags, env validation
+// @spineworkspace/config - Runtime config helpers, feature flags, env validation
 
 export {
   REQUIRED_SECRETS,

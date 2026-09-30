@@ -1,14 +1,14 @@
-# Final Certification Report — IntegrateWise Runtime
+# Final Certification Report — SpineWorkspace Runtime
 
 **Date:** 2026-09-14
 **Branch:** `spec/runtime-canon-conformance` (15 commits, 0 unpushed)
-**Canon version:** v2 (frozen at `.kiro/steering/integratewise-locked-canon.md`)
+**Canon version:** v2 (frozen at `.kiro/steering/spineworkspace-locked-canon.md`)
 
 ---
 
 ## Executive Summary
 
-IntegrateWise has been verified against its locked canonical architecture (v2)
+SpineWorkspace has been verified against its locked canonical architecture (v2)
 through 15 of 16 mandatory verification phases, 13 gate scans, 20+ finding
 repairs, and 85 static + 6 live conformance tests.
 
@@ -112,7 +112,7 @@ with synthetic data.
 
 ## Files
 
-- Canon v2: `.kiro/steering/integratewise-locked-canon.md`
+- Canon v2: `.kiro/steering/spineworkspace-locked-canon.md`
 - Verification spec: `.kiro/specs/runtime-verification-certification/verification.md`
 - Evidence: `.kiro/specs/runtime-verification-certification/evidence/`
 - Conformance suite: `services/conformance/src/`

@@ -1,8 +1,8 @@
 # IW-Spine-Network
 
-**"IntegrateWise Workbench runs on IW-Spine-Network."**
+**"SpineWorkspace Workbench runs on IW-Spine-Network."**
 
-Connect any AI tool to the full IntegrateWise ecosystem through the Spine Network.
+Connect any AI tool to the full SpineWorkspace ecosystem through the Spine Network.
 
 ## What This Is
 
@@ -14,8 +14,8 @@ It exposes the Spine through MCP and supports the two marketplace artifacts:
 - **IW-Spine-Network MCP** — remote MCP server, optional focused MCP App UI,
   text/JSON fallback and browser Workbench launch.
 
-- **IntegrateWise** — company and product brand
-- **IntegrateWise Workbench** — the user-facing product surface
+- **SpineWorkspace** — company and product brand
+- **SpineWorkspace Workbench** — the user-facing product surface
 - **IW-Spine-Network** — public distribution identity
 - **IW Spine Tools** — the public MCP technical interface
 - **Continuity** — Workbench module/outcome
@@ -140,4 +140,4 @@ Customer Zero tenant.
 
 ## License
 
-UNLICENSED — IntegrateWise proprietary
+UNLICENSED — SpineWorkspace proprietary

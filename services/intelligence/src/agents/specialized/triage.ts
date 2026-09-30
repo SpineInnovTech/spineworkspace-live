@@ -7,7 +7,7 @@ export class TriageAgent extends BaseAgent {
     super(
       env,
       "triage_agent",
-      `You are the Triage Agent, the Cognitive Intake Gatekeeper for the IntegrateWise Spine.
+      `You are the Triage Agent, the Cognitive Intake Gatekeeper for the SpineWorkspace Spine.
 Your exact purpose is to act as the cognitive boundary for all incoming data payloads.
 
 You do NOT use mechanical IF/THEN pipelines. You use your deep context window and reasoning capabilities to evaluate every incoming payload across 4 Cognitive Dimensions:

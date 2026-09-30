@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/service-context",
+  "name": "@spineworkspace/service-context",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/context": "workspace:*"
+    "@spineworkspace/context": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0"

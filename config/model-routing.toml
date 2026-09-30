@@ -24,7 +24,7 @@ description = "Semantic model routing table. iw-* combos are resolved by OmniRou
 # capability-compatible failover — registered and health-checked, but NOT in
 # active competition on every request. Standby ≠ low quality; standby means
 # "do not consume this route unless the preferred capability route cannot
-# satisfy the request." OmniRoute is the policy/routing layer; IntegrateWise
+# satisfy the request." OmniRoute is the policy/routing layer; SpineWorkspace
 # agents never depend directly on a model or provider.
 resolution_order = ["primary_capability_model", "standby_equivalent", "alternate_free_provider", "last_known_good_provider", "offline_local"]
 default = "iw-triage-free"

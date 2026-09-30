@@ -1,6 +1,6 @@
 /**
  * Adaptive Spine Type Definitions
- * Core types for entity-relationship graph that powers IntegrateWise
+ * Core types for entity-relationship graph that powers SpineWorkspace
  */
 
 // Entity Types (canonical)
@@ -253,7 +253,7 @@ export interface TwinProposal {
   status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
 
   governance: {
-    policyDecision: import("@integratewise/capability").GovernanceDecisionOutcome;
+    policyDecision: import("@spineworkspace/capability").GovernanceDecisionOutcome;
     policyRefs: string[];
     riskLevel: "low" | "medium" | "high";
     requiredApprovers?: string[];

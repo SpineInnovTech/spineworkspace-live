@@ -65,7 +65,7 @@ function OrganizationsView() {
         ]}
         rows={[
           {
-            name: 'IntegrateWise (Customer Zero)',
+            name: 'SpineWorkspace (Customer Zero)',
             id: 'iw-customer-zero',
             tenants: '3',
             users: '24',

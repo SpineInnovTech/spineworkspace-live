@@ -45,7 +45,7 @@ tests/visual/
 
 The **Workbench Visual Contract** type lives in
 `packages/contracts/src/projections/visual-contract.ts` alongside
-`SharedWorkbenchProjection` and is re-exported from `@integratewise/contracts`.
+`SharedWorkbenchProjection` and is re-exported from `@spineworkspace/contracts`.
 
 ## Running
 
@@ -158,7 +158,7 @@ deterministic.
 Account 360 renders from the browser-safe `WorkbenchProjection` contract
 (`packages/contracts/src/projections/workbench-projection.ts`). The single
 canonical derivation from the internal `SharedWorkbench` is
-`mapToWorkbenchProjection` in `@integratewise/projection-engine`. Both render
+`mapToWorkbenchProjection` in `@spineworkspace/projection-engine`. Both render
 paths use it:
 
 - **Work route (production)** — `/<domain>/account-360` resolves via

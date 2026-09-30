@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@integratewise/design-system";
+} from "@spineworkspace/design-system";
 import { getTopics, saveTopic, deleteTopic } from "../services/api";
 import type { Topic, Cadence } from "../types";
 

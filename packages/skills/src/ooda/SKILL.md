@@ -6,14 +6,14 @@ description: >
   Twin actions mapped via OODA + pipelines.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: core
 ---
 
 # OODA Skill
 
-The Four-Button action grammar for IntegrateWise. OODA is NOT visible as
+The Four-Button action grammar for SpineWorkspace. OODA is NOT visible as
 prominent buttons on top of the UI. It is the internal action grammar for
 Twin within each sectional view.
 

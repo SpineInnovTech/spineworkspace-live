@@ -21,8 +21,8 @@ import {
   MoreHorizontal,
   Search,
 } from "lucide-react";
-import { usePlatform } from "@integratewise/bootstrap";
-import { useGateway } from "@integratewise/gateway-sdk";
+import { usePlatform } from "@spineworkspace/bootstrap";
+import { useGateway } from "@spineworkspace/gateway-sdk";
 
 interface AccountSuccessShellProps {
   onSwitchDomain?: () => void;

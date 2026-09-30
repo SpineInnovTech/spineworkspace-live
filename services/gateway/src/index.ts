@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Gateway - Single Entry Point (KT Note §5.2)
+ * SpineWorkspace Gateway - Single Entry Point (KT Note §5.2)
  *
  * The Gateway is the SOLE entry point for ALL requests into the workspace.
  *
@@ -58,10 +58,14 @@ import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./cust
 import { handleCapabilityStatusRequest } from "./capability-status";
 import { verifyDemoHarnessToken } from "./demo-harness-auth";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
-import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@integratewise/types";
+import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
-import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
+import {
+  getActivatedWorkbenchRuntimeEvidence,
+  routeWorkbenchCapabilityRequest,
+} from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
 import {
@@ -145,7 +149,7 @@ export interface Env {
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_WEBHOOK_SECRET?: string | { get(): Promise<string> };
   RAZORPAY_WEBHOOK_SECRET?: string;
   /** Slack app signing secret for webhook signature verification (Slack = connection layer for AIs, tools, connectors) */
   SLACK_SIGNING_SECRET?: string;
@@ -215,14 +219,14 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
   return allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {};
 }
 
-function isIntegrateWiseSurfaceHost(hostname: string, surface: "auth" | "mcp"): boolean {
+function isSpineWorkspaceSurfaceHost(hostname: string, surface: "auth" | "mcp"): boolean {
   return (
     hostname === `${surface}.spineworkspace.com` ||
     hostname.startsWith(`${surface}.spineworkspace.`) ||
     hostname.startsWith(`${surface}.test.spineworkspace.`) ||
     // Legacy hosts retained until DNS cut-over completes.
-    hostname.startsWith(`${surface}.integratewise.`) ||
-    hostname.startsWith(`${surface}.test.integratewise.`)
+    hostname.startsWith(`${surface}.spineworkspace.`) ||
+    hostname.startsWith(`${surface}.test.spineworkspace.`)
   );
 }
 
@@ -458,34 +462,34 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
  * Map route targets to service names for circuit breaker tracking.
  */
 const TARGET_TO_SERVICE: Record<string, string> = {
-  CONNECTOR: "integratewise-connector",
-  MCP_CONNECTOR: "integratewise-mcp-connector",
-  CONNECTOR_SYNC: "integratewise-connector-sync",
-  PIPELINE: "integratewise-pipeline",
-  INTELLIGENCE: "integratewise-intelligence",
-  KNOWLEDGE: "integratewise-knowledge",
-  SPINE: "integratewise-spine",
+  CONNECTOR: "spineworkspace-connector",
+  MCP_CONNECTOR: "spineworkspace-mcp-connector",
+  CONNECTOR_SYNC: "spineworkspace-connector-sync",
+  PIPELINE: "spineworkspace-pipeline",
+  INTELLIGENCE: "spineworkspace-intelligence",
+  KNOWLEDGE: "spineworkspace-knowledge",
+  SPINE: "spineworkspace-spine",
   BFF: "workflow",
   AGENT_RUNTIME: "iw-agent-runtime",
-  WEBHOOK_INGRESS: "integratewise-webhook-ingress",
-  MARKETPLACE_INSTALLATION: "integratewise-marketplace-installation",
-  MCP_POOL: "integratewise-mcp-pool",
+  WEBHOOK_INGRESS: "spineworkspace-webhook-ingress",
+  MARKETPLACE_INSTALLATION: "spineworkspace-marketplace-installation",
+  MCP_POOL: "spineworkspace-mcp-pool",
   HUB_CONTROLLER: "hub-controller-api",
-  ADMIN: "integratewise-admin",
-  BILLING: "integratewise-billing",
-  TENANTS: "integratewise-tenants",
-  HERMES: "integratewise-hermes",
+  ADMIN: "spineworkspace-admin",
+  BILLING: "spineworkspace-billing",
+  TENANTS: "spineworkspace-tenants",
+  HERMES: "spineworkspace-hermes",
   CONTINUITY: "continuity",
-  LOADER: "integratewise-loader",
-  STORE: "integratewise-store",
-  SIGNALS: "integratewise-signals",
-  TELEMETRY: "integratewise-telemetry",
+  LOADER: "spineworkspace-loader",
+  STORE: "spineworkspace-store",
+  SIGNALS: "spineworkspace-signals",
+  TELEMETRY: "spineworkspace-telemetry",
   TWIN_ORCHESTRATOR: "twin-orchestrator",
-  INTEGRATION_MANAGEMENT_MCP: "integratewise-integration-management-mcp",
-  PROVIDER_MANAGEMENT_MCP: "integratewise-provider-management-mcp",
-  SCHEMA_AI: "integratewise-schema-ai",
-  TASK_MANAGEMENT: "integratewise-task-management",
-  VERCEL_MCP: "integratewise-vercel-mcp",
+  INTEGRATION_MANAGEMENT_MCP: "spineworkspace-integration-management-mcp",
+  PROVIDER_MANAGEMENT_MCP: "spineworkspace-provider-management-mcp",
+  SCHEMA_AI: "spineworkspace-schema-ai",
+  TASK_MANAGEMENT: "spineworkspace-task-management",
+  VERCEL_MCP: "spineworkspace-vercel-mcp",
 };
 
 function getTenantId(request: Request): string | undefined {
@@ -493,6 +497,18 @@ function getTenantId(request: Request): string | undefined {
 }
 
 function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
+  // Loopback bindings (env.PROJECTION_*) require a service-registry write the
+  // deploy token can't perform; fall back to in-process entrypoint invocation
+  // when they are unbound — identical env surface, same fetch contract.
+  const entrypointFallback = <T extends WorkerEntrypoint<Env>>(
+    cls: new (ctx: ExecutionContext, env: Env) => T
+  ): Fetcher =>
+    ({
+      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+        const ep = new cls({} as ExecutionContext, env);
+        return ep.fetch!(new Request(input, init));
+      },
+    }) as unknown as Fetcher;
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -509,13 +525,21 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
   return {
     authority: {
       resolve: async (identity) => {
-        const value = await resolve(env.PROJECTION_AUTHORITY, "/resolve", identity);
+        const value = await resolve(
+          env.PROJECTION_AUTHORITY ?? entrypointFallback(AuthorityResolver),
+          "/resolve",
+          identity
+        );
         return parseProjectionAuthorityGrant(value);
       },
     },
     audience: {
       resolve: async (identity) => {
-        const value = await resolve(env.PROJECTION_AUDIENCE, "/resolve", identity);
+        const value = await resolve(
+          env.PROJECTION_AUDIENCE ?? entrypointFallback(AudienceResolver),
+          "/resolve",
+          identity
+        );
         if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
         return { hostname: (value as { hostname: string }).hostname };
       },
@@ -637,7 +661,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   const path = url.pathname.toLowerCase();
 
   if (path.startsWith("/webhooks/slack/")) {
-    return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
+    return resilientFetch("spineworkspace-webhook-ingress", env.WEBHOOK_INGRESS, request);
   }
 
   // Route specific provider webhooks
@@ -646,7 +670,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
     const provider = providerMatch[1];
 
     if (WEBHOOK_INGRESS_PROVIDERS.has(provider)) {
-      return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
+      return resilientFetch("spineworkspace-webhook-ingress", env.WEBHOOK_INGRESS, request);
     }
 
     if (CONNECTOR_WEBHOOK_PROVIDERS.has(provider)) {
@@ -657,7 +681,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   }
 
   // Route to webhook-ingress service
-  return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
+  return resilientFetch("spineworkspace-webhook-ingress", env.WEBHOOK_INGRESS, request);
 }
 
 function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
@@ -754,7 +778,7 @@ async function routeContinuityRequest(request: Request, env: Env): Promise<Respo
   {
     const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
     if (gwAuth) {
-      internalHeaders.set("cf-worker", "integratewise-gateway");
+      internalHeaders.set("cf-worker", "spineworkspace-gateway");
       internalHeaders.set("x-iw-gateway-auth", gwAuth);
     }
   }
@@ -857,7 +881,7 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
       return modelSwitchFetch(env.INTELLIGENCE, rewrittenRequest);
     }
     return resilientFetch(
-      "integratewise-intelligence",
+      "spineworkspace-intelligence",
       env.INTELLIGENCE,
       rewrittenRequest,
       getTenantId(request)
@@ -874,7 +898,7 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     return modelSwitchFetch(env.INTELLIGENCE, request);
   }
   return resilientFetch(
-    "integratewise-intelligence",
+    "spineworkspace-intelligence",
     env.INTELLIGENCE,
     request,
     getTenantId(request)
@@ -1027,7 +1051,7 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
   {
     const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
     if (gwAuth) {
-      internalHeaders.set("cf-worker", "integratewise-gateway");
+      internalHeaders.set("cf-worker", "spineworkspace-gateway");
       internalHeaders.set("x-iw-gateway-auth", gwAuth);
     }
   }
@@ -1058,7 +1082,7 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
     return resilientFetch(
-      "integratewise-mcp-connector",
+      "spineworkspace-mcp-connector",
       env.MCP_CONNECTOR,
       rewrittenRequest,
       getTenantId(request)
@@ -1077,7 +1101,7 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
   const syncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/([^/]+)\/([^/]+)$/);
   if (syncMatch && request.method === "POST") {
     return resilientFetch(
-      "integratewise-connector",
+      "spineworkspace-connector",
       env.CONNECTOR,
       new Request(request.url, {
         method: "POST",
@@ -1217,14 +1241,14 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenUrl.search = url.search;
     const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
     return resilientFetch(
-      "integratewise-connector",
+      "spineworkspace-connector",
       env.CONNECTOR,
       rewrittenRequest,
       getTenantId(request)
     );
   }
 
-  return resilientFetch("integratewise-connector", env.CONNECTOR, request, getTenantId(request));
+  return resilientFetch("spineworkspace-connector", env.CONNECTOR, request, getTenantId(request));
 }
 
 function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
@@ -1288,14 +1312,14 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
     return resilientFetch(
-      "integratewise-knowledge",
+      "spineworkspace-knowledge",
       env.KNOWLEDGE,
       rewrittenRequest,
       getTenantId(request)
     );
   }
 
-  return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
+  return resilientFetch("spineworkspace-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
 
 const handler = {
@@ -1339,8 +1363,8 @@ const handler = {
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
     let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
-    // 1. Authorization Server (auth.spineworkspace.com / auth.integratewise.local)
-    if (isIntegrateWiseSurfaceHost(hostname, "auth")) {
+    // 1. Authorization Server (auth.spineworkspace.com / auth.spineworkspace.local)
+    if (isSpineWorkspaceSurfaceHost(hostname, "auth")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
         return corsPreflight(request, allowedOrigins, { credentials: true });
@@ -1402,7 +1426,7 @@ const handler = {
       if (path.startsWith("/oauth/")) {
         const proxyHeaders = new Headers(request.headers);
         proxyHeaders.set("x-forwarded-host", hostname);
-        proxyHeaders.set("x-forwarded-by", "integratewise-gateway");
+        proxyHeaders.set("x-forwarded-by", "spineworkspace-gateway");
 
         const proxyRequest = new Request(request.url, {
           method: request.method,
@@ -1420,8 +1444,8 @@ const handler = {
       return new Response("Not Found", { status: 404 });
     }
 
-    // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.integratewise.local)
-    if (isIntegrateWiseSurfaceHost(hostname, "mcp")) {
+    // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.spineworkspace.local)
+    if (isSpineWorkspaceSurfaceHost(hostname, "mcp")) {
       // Serve protected resource metadata
       if (path === "/.well-known/oauth-protected-resource") {
         const metadata = {
@@ -1510,7 +1534,7 @@ const handler = {
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
         enrichedHeaders.set("x-oauth-scope", payload.scope || "");
-        enrichedHeaders.set("cf-worker", "integratewise-gateway"); // internal trust assertion
+        enrichedHeaders.set("cf-worker", "spineworkspace-gateway"); // internal trust assertion
 
         const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
         const response = await routeConnectorRequest(enrichedRequest, env);
@@ -1546,7 +1570,7 @@ const handler = {
     if (!isApiRoute && path !== "/pricing" && path !== "/pricing/") {
       // Root path health check
       if (path === "/" || path === "") {
-        return new Response(JSON.stringify({ status: "ok", service: "integratewise-gateway" }), {
+        return new Response(JSON.stringify({ status: "ok", service: "spineworkspace-gateway" }), {
           headers: { "Content-Type": "application/json" },
         });
       }
@@ -1825,7 +1849,7 @@ const handler = {
 
       if (available.length === 0) {
         // Fallback to static ADK registry if Integration Management unreachable
-        const { CapabilityRegistry, BUILTIN_CAPABILITIES } = await import("@integratewise/adk");
+        const { CapabilityRegistry, BUILTIN_CAPABILITIES } = await import("@spineworkspace/adk");
         const registry = new CapabilityRegistry(BUILTIN_CAPABILITIES);
         available = registry.list(tier).map((c: any) => ({
           name: c.name,
@@ -1854,6 +1878,25 @@ const handler = {
       );
     }
 
+    // LEGACY INTROSPECTION — not a canonical capability path.
+    //
+    // This route calls the ADK tier/connector resolver (@spineworkspace/adk),
+    // which is a different vocabulary from the canonical Capability Fabric
+    // (packages/capability: semantic intent → authoritative binding →
+    // Governance). It returns a route *descriptor* only: it never executes,
+    // never issues a plan, and its output must never be consumed as
+    // authorization evidence. Governed resolution lives at
+    //   POST {govern}/v1/capability/prepare   (canonical, service-to-service)
+    //   POST /api/v1/workbench/capabilities/resolve + /execute (workbench)
+    //
+    // Live callers (introspection only):
+    //   apps/web/lib/spineworkspace/client.ts        — capability preview
+    //   apps/web/lib/platform/api/client.ts         — platform explorer
+    //   apps/web/lib/platform/gateway-client.ts     — platform explorer
+    //
+    // Retirement dependency: callers migrate to the canonical resolver surface
+    // (govern /v1/capabilities or a governed public resolve route) once the
+    // workbench manifest lanes fully subsume platform-explorer previews.
     if (url.pathname === "/api/v1/capabilities/resolve" && request.method === "POST") {
       const authHeader = request.headers.get("Authorization");
       const tenantId = getTenantId(request);
@@ -1878,7 +1921,7 @@ const handler = {
           },
         });
       }
-      const { createResolver } = await import("@integratewise/adk");
+      const { createResolver } = await import("@spineworkspace/adk");
       const resolver = createResolver(env.SESSIONS);
       const tenantCtx = await resolver.getTenantContext(tenantId, env.DB);
       if (!tenantCtx) {
@@ -1908,10 +1951,13 @@ const handler = {
             : result.error === "CONNECTOR_SYNCING"
               ? 202
               : 403;
-      return new Response(JSON.stringify(result), {
-        status,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      return new Response(
+        JSON.stringify({ ...result, resolution_class: "legacy_introspection" }),
+        {
+          status,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        }
+      );
     }
 
     if (
@@ -2462,7 +2508,7 @@ const handler = {
         {
           const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
           if (gwAuth) {
-            internalHeaders.set("cf-worker", "integratewise-gateway");
+            internalHeaders.set("cf-worker", "spineworkspace-gateway");
             internalHeaders.set("x-iw-gateway-auth", gwAuth);
           }
         }
@@ -2511,7 +2557,7 @@ const handler = {
         {
           const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
           if (gwAuth) {
-            internalHeaders.set("cf-worker", "integratewise-gateway");
+            internalHeaders.set("cf-worker", "spineworkspace-gateway");
             internalHeaders.set("x-iw-gateway-auth", gwAuth);
           }
         }
@@ -2620,7 +2666,7 @@ const handler = {
       {
         const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
         if (gwAuth) {
-          toolHeaders.set("cf-worker", "integratewise-gateway");
+          toolHeaders.set("cf-worker", "spineworkspace-gateway");
           toolHeaders.set("x-iw-gateway-auth", gwAuth);
         }
       }
@@ -2888,6 +2934,60 @@ const TRUSTED_AUDIENCES = new Set([
 /** Empty grant — no privileges until real membership is resolved. */
 const DENY_GRANT = null;
 
+interface TenantConnectionRow {
+  provider_config_key?: string | null;
+  nango_connection_id?: string | null;
+  status?: string | null;
+  metadata?: string | null;
+  updated_at?: string | null;
+}
+
+/**
+ * Load the tenant's connection registry rows. A missing/failed registry read
+ * degrades to an empty list — unconfirmed connections are simply absent from
+ * the boundary, never fabricated.
+ */
+async function loadTenantConnections(
+  db: D1Database,
+  tenantId: string
+): Promise<TenantConnectionRow[]> {
+  try {
+    const result = await db
+      .prepare(
+        `SELECT provider_config_key, nango_connection_id, status, metadata, updated_at
+           FROM tenant_integrations
+          WHERE tenant_id = ?`
+      )
+      .bind(tenantId)
+      .all<TenantConnectionRow>();
+    return (result.results || []).filter(
+      (row) => typeof row.provider_config_key === "string" && row.provider_config_key
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function loadActiveWorkContext(
+  db: D1Database,
+  tenantId: string,
+  principalId: string
+): Promise<{ entityId: string | null; workId: string | null }> {
+  try {
+    const row = await db
+      .prepare(
+        `SELECT entity_id, work_id
+           FROM active_work_context
+          WHERE tenant_id = ? AND user_id = ? AND expires_at > ? LIMIT 1`
+      )
+      .bind(tenantId, principalId, new Date().toISOString())
+      .first<{ entity_id?: string | null; work_id?: string | null }>();
+    return { entityId: row?.entity_id ?? null, workId: row?.work_id ?? null };
+  } catch {
+    return { entityId: null, workId: null };
+  }
+}
+
 /**
  * TODO-ONE-ACCESS: Replace with canonical package export once
  * ../../one-access/src/index is properly packaged.
@@ -2919,9 +3019,11 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       // 1. Check if tenant exists
       const existing = await db
-        .prepare("SELECT tenant_id, domains FROM tenant_spine_config WHERE tenant_id = ?")
+        .prepare(
+          "SELECT tenant_id, domains, industry FROM tenant_spine_config WHERE tenant_id = ?"
+        )
         .bind(tenantId)
-        .first<{ tenant_id: string; domains: string }>();
+        .first<{ tenant_id: string; domains: string; industry?: string | null }>();
 
       // 2. Bootstrap tenant metadata if missing (metadata only, NOT authority)
       if (!existing) {
@@ -2982,6 +3084,33 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       // 4. Resolve real grants from membership
       const resolvedRole = membership?.role ?? "member";
 
+      // 5. Resolve the connected/capability facet of the boundary from
+      // authoritative planes: the connection registry, the activated runtime
+      // manifest, and the principal's live Work context.
+      const [connections, activeContext, runtimeEvidence] = await Promise.all([
+        loadTenantConnections(db, tenantId),
+        loadActiveWorkContext(db, tenantId, principalId),
+        getActivatedWorkbenchRuntimeEvidence(db, tenantId).catch(() => null),
+      ]);
+
+      const manifest = runtimeEvidence?.manifest ?? null;
+      const activatedBindings = manifest?.bindings ?? [];
+      // Shared boundary projection — identical semantics to the canonical
+      // resolution boundary (canonical-resolution.ts). One math, two consumers:
+      // the One Access facet and the governed capability fabric.
+      const boundary = gatewayResolutionBoundary({
+        rows: connections,
+        manifestBindings: activatedBindings.map((binding) => ({
+          providerConfigKey: binding.providerConfigKey,
+          capabilityId: binding.capabilityId,
+          adapter: binding.adapter,
+        })),
+      });
+      const projections = boundary.connectorProjections;
+      const confirmedConnections = boundary.confirmedConnections;
+      const hostCapabilities = boundary.hostCapabilities;
+      const managedCapabilities = boundary.managedCapabilities;
+
       // Role-based department and permission resolution
       const ALL_DEPARTMENTS = [
         "account-success", "sales", "founder", "founderops", "operations",
@@ -2997,16 +3126,20 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       };
       const roleGrant = roleGrants[resolvedRole] ?? roleGrants.member;
 
+      const effectiveCapabilities = [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"];
+      const industryId =
+        existing?.industry && existing.industry !== "unknown" ? existing.industry : null;
+
       const grant = {
         roleIds: [resolvedRole],
         departmentIds: roleGrant.departments,
-        industryId: null as string | null,
+        industryId,
         policySnapshotId: "membership-v1",
-        activeEntityId: null,
-        activeWorkId: null,
+        activeEntityId: activeContext.entityId,
+        activeWorkId: activeContext.workId,
         permissions: roleGrant.permissions,
         entitlements: roleGrant.departments.flatMap((id) => [`${id}-workbench`, `${id}-governance`]),
-        effectiveCapabilities: [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"],
+        effectiveCapabilities,
         fieldPolicy: {
           allowedFieldIds: roleGrant.departments,
           deniedFieldIds: [],
@@ -3023,7 +3156,24 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
           pendingProposalId: null,
           canApprovePendingProposal: false,
         },
-        executableBindings: [] as string[],
+        // Only nango-adapter bindings are executable routes — managed-adapter
+        // bindings are connectivity evidence and fail closed at execution.
+        executableBindings: managedCapabilities,
+        oneAccess: {
+          confirmedConnections,
+          connectorProjections: projections,
+          hostCapabilities,
+          managedCapabilities,
+          spineCapabilities: effectiveCapabilities,
+          activationState: {
+            resolutionPlane: manifest ? "activated_manifest" : "unavailable",
+            manifestVersion: manifest?.manifestVersion ?? null,
+            source: manifest?.source ?? null,
+            activatedAt: manifest?.activatedAt ?? null,
+            activatedBindingCount: activatedBindings.length,
+            confirmedConnectionCount: confirmedConnections.length,
+          },
+        },
       };
 
       return new Response(JSON.stringify(grant), {
@@ -3174,7 +3324,7 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
 
   if (provider === "stripe") {
     const signatureHeader = request.headers.get("stripe-signature");
-    const secret = env.STRIPE_WEBHOOK_SECRET;
+    const secret = await resolveSecretString(env.STRIPE_WEBHOOK_SECRET);
     if (!signatureHeader || !secret) return false;
 
     const body = await request.text();
@@ -3326,7 +3476,7 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
     const teamDomain = env.CF_ACCESS_TEAM_DOMAIN
       ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0]
       : env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] ||
-        "integratewise";
+        "spineworkspace";
     const certsUrl = `https://${teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs`;
 
     const certsRes = await fetch(certsUrl);
@@ -3473,7 +3623,7 @@ async function resolveDescopePrincipal(
           roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
           tenants,
         };
-        return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
+        return mapDescopePrincipal(principal, { surface: "spineworkspace-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
       }
     } catch {
       // Not a user session — fall through to the host access-key path.
@@ -3497,7 +3647,7 @@ async function resolveDescopePrincipal(
           // identity the credential may act as. Absent claim = no adapter.
           hostAdapter: claims.host_adapter || undefined,
         };
-        return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
+        return mapDescopePrincipal(principal, { surface: "spineworkspace-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
       }
     }
     return null;

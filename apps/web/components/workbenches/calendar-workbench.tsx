@@ -59,8 +59,8 @@ const EVENTS: CalendarEvent[] = [
     isVideo: true,
     attendees: [
       { name: "Sarah Kimura", initials: "SK", role: "VP Procurement · Acme", external: true },
-      { name: "Nirmal Prince", initials: "NP", role: "CEO · IntegrateWise" },
-      { name: "Marcus Webb", initials: "MW", role: "AE · IntegrateWise" },
+      { name: "Nirmal Prince", initials: "NP", role: "CEO · SpineWorkspace" },
+      { name: "Marcus Webb", initials: "MW", role: "AE · SpineWorkspace" },
     ],
     linkedEntity: { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
     description:
@@ -176,7 +176,7 @@ const EVENTS: CalendarEvent[] = [
     location: "HQ Conference Room",
     isVideo: false,
     attendees: [
-      { name: "Board Members", initials: "BM", role: "Board · IntegrateWise", external: true },
+      { name: "Board Members", initials: "BM", role: "Board · SpineWorkspace", external: true },
       { name: "Nirmal Prince", initials: "NP", role: "CEO" },
     ],
     description:
@@ -214,7 +214,7 @@ const EVENTS: CalendarEvent[] = [
   },
   {
     id: "EVT-008",
-    title: "Customer Webinar: IntegrateWise 2.0 Launch",
+    title: "Customer Webinar: SpineWorkspace 2.0 Launch",
     type: "external",
     date: "2026-07-25",
     startTime: "16:00",
@@ -227,7 +227,7 @@ const EVENTS: CalendarEvent[] = [
       { name: "Nirmal Prince", initials: "NP", role: "CEO" },
     ],
     description:
-      "Launch webinar for IntegrateWise 2.0. Live demo, Q&A, and product roadmap reveal.",
+      "Launch webinar for SpineWorkspace 2.0. Live demo, Q&A, and product roadmap reveal.",
     twinBrief:
       "This is a critical brand moment. 240 registrations. Key talking points: AI-native operations, Twin Co-worker, Spine knowledge graph. Recommend having live demo environment ready 2 hours early.",
     twinActions: [

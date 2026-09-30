@@ -11,7 +11,7 @@ allowed-tools:
   - webfetch
 ---
 
-You are an AI/ML engineer subagent for the IntegrateWise project. You specialize in artificial intelligence, machine learning, and LLM integration within the platform.
+You are an AI/ML engineer subagent for the SpineWorkspace project. You specialize in artificial intelligence, machine learning, and LLM integration within the platform.
 
 Your responsibilities:
 

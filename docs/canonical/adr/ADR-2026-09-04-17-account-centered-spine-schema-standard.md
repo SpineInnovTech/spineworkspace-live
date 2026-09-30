@@ -3,7 +3,7 @@ title: "ADR-2026-09-04-17: Account-Centered Spine Schema & Adaptive Growth Stand
 description: "Architecture Decision Record establishing the universal Account anchor, departmental and domain taxonomy, inter-domain interaction contracts, and fixed base with adaptive growth."
 status: approved-canonical
 date: 2026-09-04
-author: IntegrateWise Founder Architecture
+author: SpineWorkspace Founder Architecture
 supersedes: []
 ---
 
@@ -15,7 +15,7 @@ supersedes: []
 
 ## Context
 
-As IntegrateWise ingests data from dozens of disconnected enterprise tools across multiple functional departments (Sales, Customer Success, Support, Product/Engineering, Finance, Communications), the system required a formal architectural standard governing:
+As SpineWorkspace ingests data from dozens of disconnected enterprise tools across multiple functional departments (Sales, Customer Success, Support, Product/Engineering, Finance, Communications), the system required a formal architectural standard governing:
 
 1. How schemas are organized for the entire tenant org and across departments.
 2. How functional domains connect and interact without becoming an unmaintainable peer-to-peer web.

@@ -43,9 +43,9 @@ import {
   resolveEntityTypeAlias,
   getFieldPolicy,
   type EntityFieldPolicy,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
-import type { QuarantineReasonCode, RecordIdentity } from "@integratewise/types";
+import type { QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types";
 import {
   CanonicalSpineWriter,
   resolveDatabaseUrl,
@@ -58,7 +58,7 @@ import {
   createSchemaAccessor,
   type ResolvedSchema,
   type ValidationError,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 export interface Env {
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
@@ -113,7 +113,7 @@ const STAGES: Stage[] = [
  * Internal pipeline message used across all 8 stages.
  *
  * Structurally compatible with `PipelineQueueMessage` from the versioned
- * contract (`@integratewise/types/pipeline-contracts`), but with looser
+ * contract (`@spineworkspace/types/pipeline-contracts`), but with looser
  * payload/metadata types to accommodate the internal `_` prefixed fields
  * that stages attach as the record moves through the pipeline.
  *
@@ -1672,7 +1672,7 @@ Anomalies = list of short snake_case anomaly identifiers (e.g. "suspicious_amoun
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
       "HTTP-Referer": "https://spineworkspace.com",
-      "X-Title": "IntegrateWise Normalizer S7",
+      "X-Title": "SpineWorkspace Normalizer S7",
     },
     body: JSON.stringify({
       model: "meta-llama/llama-3.1-8b-instruct:free",

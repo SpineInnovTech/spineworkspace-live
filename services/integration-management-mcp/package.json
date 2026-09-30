@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/integration-management-mcp",
+  "name": "@spineworkspace/integration-management-mcp",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@integratewise/capability": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",

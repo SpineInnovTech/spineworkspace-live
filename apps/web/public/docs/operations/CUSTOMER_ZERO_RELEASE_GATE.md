@@ -31,8 +31,8 @@ tenant isolation. Harness: `apps/web/lib/customer-zero/__tests__/proof-harness.t
 
 ```bash
 bash scripts/customer-zero-gate.sh   # 6 suites / 86 tests — must PASS
-pnpm --filter @integratewise/web typecheck   # 0 errors
-pnpm --filter @integratewise/web build        # compiles
+pnpm --filter @spineworkspace/web typecheck   # 0 errors
+pnpm --filter @spineworkspace/web build        # compiles
 ```
 
 A release is **blocked** if any of these fail, or if the failure-mode matrix

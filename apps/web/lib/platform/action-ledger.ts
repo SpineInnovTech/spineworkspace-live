@@ -16,9 +16,9 @@
  * reconciled) are deterministically testable against the failure-mode matrix.
  */
 
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
 
-/** Canonical governance vocabulary — single definition lives in @integratewise/capability. */
+/** Canonical governance vocabulary — single definition lives in @spineworkspace/capability. */
 export type LedgerPolicyDecision = GovernanceDecisionOutcome;
 
 export type LedgerStage =

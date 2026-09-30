@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Connector (Consolidated Router) - Test Suite
+ * SpineWorkspace Connector (Consolidated Router) - Test Suite
  *
  * Tests for health check and route dispatching to the LOADER, MCP, and
  * STORE service bindings. The connector is Wave-1 decoupled: it never

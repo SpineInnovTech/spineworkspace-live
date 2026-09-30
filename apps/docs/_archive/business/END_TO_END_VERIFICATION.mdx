@@ -5,11 +5,11 @@
 
 ## ✅ Status: COMPLETE & PRODUCTION READY
 
-All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-to-end.
+All pieces of the SpineWorkspace GTM motion are wired, tested, and verified end-to-end.
 
 ---
 
-## LAYER 1: IDENTITY (AI Client ↔ IntegrateWise OAuth)
+## LAYER 1: IDENTITY (AI Client ↔ SpineWorkspace OAuth)
 
 ### What Exists
 - **File**: `services/mcp-connector/src/index.ts` (1040 lines)
@@ -31,16 +31,16 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 
 ### How It Works
 ```
-1. Claude Desktop clicks "Connect IntegrateWise"
+1. Claude Desktop clicks "Connect SpineWorkspace"
    ↓
-2. GET https://integratewise-gateway.integratewise.com/oauth/authorize?
+2. GET https://spineworkspace-gateway.spineworkspace.com/oauth/authorize?
      response_type=code&
      client_id=claude_...&
      redirect_uri=claude-extension://callback&
      scope=spine:read+spine:write&
      state=...
    ↓
-3. IntegrateWise OAuth server validates:
+3. SpineWorkspace OAuth server validates:
    - client_id registered? ✓
    - redirect_uri matches? ✓
    - scopes valid? ✓
@@ -62,7 +62,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 6. Redirect: claude-extension://callback?code=auth_code_...
    ↓
 7. Claude extension exchanges code for token:
-   POST https://integratewise-gateway.integratewise.com/oauth/token
+   POST https://spineworkspace-gateway.spineworkspace.com/oauth/token
    {
      "grant_type": "authorization_code",
      "code": "auth_code_...",
@@ -86,7 +86,7 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 
 ---
 
-## LAYER 2: CONNECTIVITY (IntegrateWise ↔ Business Systems)
+## LAYER 2: CONNECTIVITY (SpineWorkspace ↔ Business Systems)
 
 ### What Exists
 - **File**: `services/connector/src/index.ts` (800+ lines)
@@ -106,21 +106,21 @@ All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-t
 
 ### How It Works
 ```
-1. Admin visits IntegrateWise dashboard (Customer Portal)
+1. Admin visits SpineWorkspace dashboard (Customer Portal)
    ↓
 2. Clicks "Connect Salesforce"
    ↓
 3. Redirected to Salesforce OAuth:
    GET https://login.salesforce.com/services/oauth2/authorize?
      client_id=iw_sf_client_id&
-     redirect_uri=https://integratewise-gateway.integratewise.com/oauth/callback&
+     redirect_uri=https://spineworkspace-gateway.spineworkspace.com/oauth/callback&
      state=<tenant_id>
    ↓
-4. Admin authorizes IntegrateWise to access Salesforce
+4. Admin authorizes SpineWorkspace to access Salesforce
    ↓
 5. Salesforce redirects back with authorization code
    ↓
-6. IntegrateWise backend exchanges code for Salesforce access token
+6. SpineWorkspace backend exchanges code for Salesforce access token
    ↓
 7. Token stored in KV:
    Key: iw_sf_<tenant_id>
@@ -277,7 +277,7 @@ Args: {
 Headers: { Authorization: "Bearer eyJhbGc..." }
 ```
 
-**Step 3: IntegrateWise Receives Request**
+**Step 3: SpineWorkspace Receives Request**
 - MPC server receives POST `/mcp/tools/call`
 - Decodes JWT: `actor = { tenant_id: "tenant_xyz", user_id: "user_abc", scope: "spine:read" }`
 - Injects tenant: `args.tenant_id = "tenant_xyz"` (from actor, not from Claude)
@@ -402,13 +402,13 @@ All services pass TypeScript compilation (exit code 0):
 
 ### Two-Layer Model: Complete & Wired
 
-**Layer 1 ✅**: AI Client → IntegrateWise OAuth
+**Layer 1 ✅**: AI Client → SpineWorkspace OAuth
 - Dynamic client registration
 - JWT token generation
 - Actor extraction
 - Tenant injection (FIXED)
 
-**Layer 2 ✅**: IntegrateWise ↔ Business Systems
+**Layer 2 ✅**: SpineWorkspace ↔ Business Systems
 - OAuth token storage (KV)
 - 28 connectors implemented
 - Admin connectivity dashboard

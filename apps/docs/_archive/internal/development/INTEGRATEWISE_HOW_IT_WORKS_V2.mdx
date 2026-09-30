@@ -1,4 +1,4 @@
-# IntegrateWise - How It Works
+# SpineWorkspace - How It Works
 
 ## One Workspace. All Your Tools. AI-Powered.
 
@@ -8,11 +8,11 @@
 
 **You have too many tools. They don't talk to each other. You waste time copying and pasting.**
 
-IntegrateWise sits on top of all your tools and makes them work together — without replacing anything you already use.
+SpineWorkspace sits on top of all your tools and makes them work together — without replacing anything you already use.
 
 ---
 
-## What IntegrateWise Is
+## What SpineWorkspace Is
 
 | ✅ What It Is                                       | ❌ What It's Not                      |
 | --------------------------------------------------- | ------------------------------------- |
@@ -37,7 +37,7 @@ IntegrateWise sits on top of all your tools and makes them work together — wit
 
 ---
 
-## Two Ways to Use IntegrateWise
+## Two Ways to Use SpineWorkspace
 
 ### Full Mode
 
@@ -91,7 +91,7 @@ _You approve before anything runs._
 
 ## Your Second Brain
 
-Every AI conversation you have — with ChatGPT, Claude, Gemini — can flow into IntegrateWise.
+Every AI conversation you have — with ChatGPT, Claude, Gemini — can flow into SpineWorkspace.
 
 - Never lose an idea — and finally reuse them
 - Search past conversations instantly
@@ -118,4 +118,4 @@ Every AI conversation you have — with ChatGPT, Claude, Gemini — can flow int
 
 ---
 
-**IntegrateWise** — _Normalize Once. Render Anywhere._
+**SpineWorkspace** — _Normalize Once. Render Anywhere._

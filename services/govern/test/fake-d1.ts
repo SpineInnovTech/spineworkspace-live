@@ -5,7 +5,7 @@
  * so a test can never silently pass against a query the worker does not run.
  */
 
-import type { D1Like, D1StatementLike } from "@integratewise/capability";
+import type { D1Like, D1StatementLike } from "@spineworkspace/capability";
 
 interface Tables {
   tenant_connections: Record<string, unknown>[];

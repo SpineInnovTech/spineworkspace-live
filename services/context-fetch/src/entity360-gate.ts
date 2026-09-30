@@ -1,5 +1,5 @@
-import type { Entity360FormationAssessment, Entity360Projection } from "@integratewise/types";
-import type { FreshnessSummary, PolicySnapshot } from "@integratewise/context-contracts";
+import type { Entity360FormationAssessment, Entity360Projection } from "@spineworkspace/types";
+import type { FreshnessSummary, PolicySnapshot } from "@spineworkspace/context-contracts";
 import type { LastFormedEntity360Snapshot } from "./context-plan.js";
 
 export interface Entity360GateResult {

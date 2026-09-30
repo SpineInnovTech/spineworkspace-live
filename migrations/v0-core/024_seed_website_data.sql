@@ -1,15 +1,15 @@
 -- Seed Website Pages
 INSERT INTO website_pages (title, slug, page_type, status, content, meta_description, views, unique_visitors, avg_time_on_page, bounce_rate, conversions, seo_score, tags, published_at) VALUES
-('Home', '/', 'landing', 'published', 'Welcome to IntegrateWise - Your Integration Partner', 'IntegrateWise helps businesses streamline operations with expert integration consulting', 12500, 8200, 45, 42.5, 320, 92, ARRAY['homepage', 'integration'], NOW() - INTERVAL '90 days'),
-('About Us', '/about', 'page', 'published', 'Learn about IntegrateWise and our mission', 'Meet the IntegrateWise team and learn about our integration expertise', 3200, 2800, 120, 35.2, 85, 88, ARRAY['about', 'company'], NOW() - INTERVAL '90 days'),
+('Home', '/', 'landing', 'published', 'Welcome to SpineWorkspace - Your Integration Partner', 'SpineWorkspace helps businesses streamline operations with expert integration consulting', 12500, 8200, 45, 42.5, 320, 92, ARRAY['homepage', 'integration'], NOW() - INTERVAL '90 days'),
+('About Us', '/about', 'page', 'published', 'Learn about SpineWorkspace and our mission', 'Meet the SpineWorkspace team and learn about our integration expertise', 3200, 2800, 120, 35.2, 85, 88, ARRAY['about', 'company'], NOW() - INTERVAL '90 days'),
 ('Services', '/services', 'page', 'published', 'Our comprehensive integration services', 'Explore our integration consulting, development, and advisory services', 5600, 4200, 90, 38.5, 180, 90, ARRAY['services', 'integration'], NOW() - INTERVAL '90 days'),
-('Contact', '/contact', 'page', 'published', 'Get in touch with IntegrateWise', 'Contact us for integration consulting and support', 2100, 1800, 60, 28.5, 420, 85, ARRAY['contact', 'support'], NOW() - INTERVAL '90 days'),
+('Contact', '/contact', 'page', 'published', 'Get in touch with SpineWorkspace', 'Contact us for integration consulting and support', 2100, 1800, 60, 28.5, 420, 85, ARRAY['contact', 'support'], NOW() - INTERVAL '90 days'),
 ('MuleSoft Consulting', '/services/mulesoft', 'service', 'published', 'Expert MuleSoft consulting and implementation', 'MuleSoft certified consultants for API-led connectivity', 2800, 2100, 180, 32.0, 95, 94, ARRAY['mulesoft', 'api', 'integration'], NOW() - INTERVAL '60 days'),
 ('Integration Patterns Blog', '/blog/integration-patterns', 'blog', 'published', 'Learn about modern integration patterns for enterprise systems', 'A comprehensive guide to enterprise integration patterns', 4500, 3800, 240, 25.5, 45, 96, ARRAY['blog', 'patterns', 'integration'], NOW() - INTERVAL '30 days'),
 ('API Design Best Practices', '/blog/api-design', 'blog', 'published', 'Best practices for designing robust APIs', 'Learn how to design APIs that scale and perform', 3200, 2700, 210, 28.0, 32, 93, ARRAY['blog', 'api', 'design'], NOW() - INTERVAL '15 days'),
 ('Free Consultation', '/free-consultation', 'landing', 'published', 'Book your free 30-minute consultation', 'Schedule a free consultation with our integration experts', 1800, 1500, 75, 22.0, 280, 89, ARRAY['consultation', 'landing', 'lead-gen'], NOW() - INTERVAL '45 days'),
 ('Case Studies', '/case-studies', 'page', 'published', 'See our successful integration projects', 'Real-world integration success stories', 1500, 1200, 150, 30.0, 25, 87, ARRAY['case-studies', 'success'], NOW() - INTERVAL '60 days'),
-('Pricing', '/pricing', 'page', 'draft', 'Our transparent pricing model', 'IntegrateWise pricing for all service tiers', 0, 0, 0, 0, 0, 75, ARRAY['pricing', 'services'], NULL);
+('Pricing', '/pricing', 'page', 'draft', 'Our transparent pricing model', 'SpineWorkspace pricing for all service tiers', 0, 0, 0, 0, 0, 75, ARRAY['pricing', 'services'], NULL);
 
 -- Seed Website Forms
 INSERT INTO website_forms (name, form_type, page_id, status, fields, submissions_count, conversion_rate, connected_to, thank_you_message) VALUES

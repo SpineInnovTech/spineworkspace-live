@@ -1,10 +1,10 @@
-# 🏗️ INTEGRATEWISE COMPLETE LAYERED ARCHITECTURE
+# 🏗️ SPINEWORKSPACE COMPLETE LAYERED ARCHITECTURE
 
 ## Technical Specification with Agent Integration Points
 
 **Version:** 2.0  
 **Date:** January 7, 2026  
-**Platform:** IntegrateWise - AI Agents Platform for Effortless Work
+**Platform:** SpineWorkspace - AI Agents Platform for Effortless Work
 
 ---
 
@@ -12,7 +12,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                         INTEGRATEWISE PLATFORM                                   │
+│                         SPINEWORKSPACE PLATFORM                                   │
 │                    "Normalize Once. Render Anywhere."                           │
 │                                                                                  │
 │   One Workspace. All Your Tools. AI-Powered.                                    │
@@ -256,7 +256,7 @@
 │                         COMPLETE DATA FLOW                                      │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
-   EXTERNAL TOOLS                    INTEGRATEWISE PLATFORM                 OUTPUT
+   EXTERNAL TOOLS                    SPINEWORKSPACE PLATFORM                 OUTPUT
    ══════════════                    ══════════════════════                 ══════
 
    ┌──────────┐
@@ -585,4 +585,4 @@ REAL-TIME ALERTS (Anytime):
 
 **Document Version:** 2.0  
 **Last Updated:** January 7, 2026  
-**Author:** IntegrateWise Architecture Team
+**Author:** SpineWorkspace Architecture Team

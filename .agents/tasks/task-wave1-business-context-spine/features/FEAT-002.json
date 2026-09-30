@@ -15,15 +15,15 @@
   "acceptance_criteria": [
     "CanonicalSpineWriter no longer hardcodes 'BUSINESS_ENTITY'; the provider_object_class is derived from a connector-registry-backed classifier keyed on (provider, object), with an explicit fallback for unknown providers.",
     "The 6 'Cannot find name fields' typecheck errors in canonical-writer.ts are eliminated (pipeline typecheck error count drops relative to the FEAT-001 baseline, and does not increase for any other reason).",
-    "New lifecycle tests in spine-schema cover register -> activate -> retire -> resolve-undefined and connectionRevoked -> undefined, and the one-active-version-per-key throw. `pnpm --filter @integratewise/spine-schema test` passes with MORE tests than the 101 baseline.",
-    "New pipeline integration test proves mapping-resolved path (mapping_resolved:true, canonical type from mapping, version id, record_state) AND legacy fallback. `pnpm --filter @integratewise/pipeline test` passes with MORE tests than the 122 baseline and no previously-passing test regresses.",
+    "New lifecycle tests in spine-schema cover register -> activate -> retire -> resolve-undefined and connectionRevoked -> undefined, and the one-active-version-per-key throw. `pnpm --filter @spineworkspace/spine-schema test` passes with MORE tests than the 101 baseline.",
+    "New pipeline integration test proves mapping-resolved path (mapping_resolved:true, canonical type from mapping, version id, record_state) AND legacy fallback. `pnpm --filter @spineworkspace/pipeline test` passes with MORE tests than the 122 baseline and no previously-passing test regresses.",
     "No FROZEN INVARIANT violated; all new fields/params optional and additive."
   ],
   "verification": [
-    "pnpm --filter @integratewise/spine-schema test",
-    "pnpm --filter @integratewise/pipeline test",
-    "pnpm --filter @integratewise/pipeline typecheck (compare error count to FEAT-001 baseline; must be lower due to the fields fix and never higher)",
-    "pnpm --filter @integratewise/connectors typecheck (confirm the new classifier does not add errors)"
+    "pnpm --filter @spineworkspace/spine-schema test",
+    "pnpm --filter @spineworkspace/pipeline test",
+    "pnpm --filter @spineworkspace/pipeline typecheck (compare error count to FEAT-001 baseline; must be lower due to the fields fix and never higher)",
+    "pnpm --filter @spineworkspace/connectors typecheck (confirm the new classifier does not add errors)"
   ],
   "blocked_reason": null,
   "status_note": "completed",

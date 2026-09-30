@@ -1,5 +1,5 @@
 /**
- * IntegrateWise — Canonical Projection Schema
+ * SpineWorkspace — Canonical Projection Schema
  *
  * The workbench uses the canonical user-facing projection matrix from the
  * Spine documentation pack. These are projection types over shared truth,

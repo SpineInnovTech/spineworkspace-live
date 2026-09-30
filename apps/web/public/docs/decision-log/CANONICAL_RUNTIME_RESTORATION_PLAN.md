@@ -45,26 +45,26 @@
 
 ### Already Deployed (Canonical)
 
-- continuity → `integratewise-continuity` ✓
-- hermes → `integratewise-hermes` ✓
-- knowledge → `integratewise-knowledge` ✓
-- store → `integratewise-store` ✓
-- workflow → `integratewise-workflow` ✓
-- webhook-ingress → `integratewise-webhook-ingress` ✓
-- mcp-connector → `integratewise-mcp-connector` ✓
-- admin → `integratewise-admin` ✓
-- tenants → `integratewise-tenants` ✓
-- billing → `integratewise-billing` ✓
-- normalizer → `integratewise-normalizer` ✓
-- loader → `integratewise-loader` ✓
+- continuity → `spineworkspace-continuity` ✓
+- hermes → `spineworkspace-hermes` ✓
+- knowledge → `spineworkspace-knowledge` ✓
+- store → `spineworkspace-store` ✓
+- workflow → `spineworkspace-workflow` ✓
+- webhook-ingress → `spineworkspace-webhook-ingress` ✓
+- mcp-connector → `spineworkspace-mcp-connector` ✓
+- admin → `spineworkspace-admin` ✓
+- tenants → `spineworkspace-tenants` ✓
+- billing → `spineworkspace-billing` ✓
+- normalizer → `spineworkspace-normalizer` ✓
+- loader → `spineworkspace-loader` ✓
 
 ### Missing or Incorrectly Named (Must Deploy)
 
-- gateway → Deploy `integratewise-gateway` (canonical naming)
+- gateway → Deploy `spineworkspace-gateway` (canonical naming)
 - telemetry → Deploy production telemetry service (currently only staging exists)
-- spine-writer → **CRITICAL** - Not deployed; `integratewise-pipeline` exists but is legacy
+- spine-writer → **CRITICAL** - Not deployed; `spineworkspace-pipeline` exists but is legacy
 - schema-synthesis → **CRITICAL** - Not deployed; unknown implementation
-- governance → **CRITICAL** - Not deployed; `integratewise-govern` exists (wrong name)
+- governance → **CRITICAL** - Not deployed; `spineworkspace-govern` exists (wrong name)
 - huggingface-inference → **CRITICAL** - Not deployed; inference endpoint missing
 
 ---
@@ -73,17 +73,17 @@
 
 ### Phase 1: Canonicalize Naming (No Traffic Change)
 
-Redirect legacy bare names to canonical `integratewise-*` variants using service bindings or routes:
+Redirect legacy bare names to canonical `spineworkspace-*` variants using service bindings or routes:
 
-- `gateway` → `integratewise-gateway`
-- `pipeline` → (route to `integratewise-pipeline` if needed, or mark for decommission)
-- `workflow` → `integratewise-workflow`
-- `knowledge` → `integratewise-knowledge`
-- `continuity` → `integratewise-continuity`
+- `gateway` → `spineworkspace-gateway`
+- `pipeline` → (route to `spineworkspace-pipeline` if needed, or mark for decommission)
+- `workflow` → `spineworkspace-workflow`
+- `knowledge` → `spineworkspace-knowledge`
+- `continuity` → `spineworkspace-continuity`
 
 ### Phase 2: Deploy Missing Canonical Services
 
-1. Deploy `integratewise-gateway` if not already active
+1. Deploy `spineworkspace-gateway` if not already active
 2. Deploy `schema-synthesis` (new service)
 3. Deploy `governance` (replacing misnamed `govern`)
 4. Deploy production `telemetry` service

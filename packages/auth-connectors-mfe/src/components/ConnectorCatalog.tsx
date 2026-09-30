@@ -73,7 +73,7 @@ export function ConnectorCatalog() {
             Available Tools
           </h1>
           <p style={{ color: cssVars.mutedForeground, fontSize: iwTokens.typography.fontSize.sm }}>
-            {hostEnvironment?.label || "IntegrateWise"} • {availableConnectors.length} available
+            {hostEnvironment?.label || "SpineWorkspace"} • {availableConnectors.length} available
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: iwTokens.spacing.md }}>

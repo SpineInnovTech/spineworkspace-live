@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/schema-ai",
+  "name": "@spineworkspace/schema-ai",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*"
+    "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

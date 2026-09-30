@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge v2.0 — Deployment Architecture and Service Topology
+# SpineWorkspace Continuity Bridge v2.0 — Deployment Architecture and Service Topology
 
 **Domain:** Deployment Architecture and Service Topology — Cloudflare Workers topology, D1 databases, KV namespaces, Durable Objects, Queues, R2, Vectorize, Service bindings map, CI/CD pipeline, Local dev stack, Per-app deployment subsets  
 **Stage:** 1/2 Deep-Dive → Canonical Architecture Document  
@@ -15,7 +15,7 @@
 
 ## 1. Domain Charter
 
-This document specifies the **physical deployment substrate** of the IntegrateWise Continuity Bridge v2.0. It is the definitive reference for how the 26-service mesh maps to Cloudflare primitives, how data flows across those primitives, and how the platform maintains tenant isolation, observability, and deployability at scale.
+This document specifies the **physical deployment substrate** of the SpineWorkspace Continuity Bridge v2.0. It is the definitive reference for how the 26-service mesh maps to Cloudflare primitives, how data flows across those primitives, and how the platform maintains tenant isolation, observability, and deployability at scale.
 
 **Scope In:** Cloudflare Workers (service mesh), D1 (relational), KV (cache/registry), Durable Objects (stateful compute), Queues (async messaging), R2 (object storage), Vectorize (vector search), Service Bindings (inter-service RPC), CI/CD (GitHub Actions → Wrangler), local development (Miniflare + Wrangler), per-app deployment subsets (selective deploys).
 
@@ -83,7 +83,7 @@ All 26 services deploy as Cloudflare Workers. All serve all tenants. Customer-Ze
 │                              TIER 0 — INGRESS                                 │
 │  ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────────────┐   │
 │  │   gateway       │    │ webhook-ingress │    │  (Pages) apps/web       │   │
-│  │   integratewise-│    │   iw-webhook-   │    │  (Pages) apps/mcp-server│   │
+│  │   spineworkspace-│    │   iw-webhook-   │    │  (Pages) apps/mcp-server│   │
 │  │   gateway       │    │   ingress       │    │                         │   │
 │  │   [Worker]      │    │   [Worker]      │    │  [Cloudflare Pages]     │   │
 │  └────────┬────────┘    └────────┬────────┘    └─────────────────────────┘   │
@@ -153,16 +153,16 @@ Each service declares its bindings in `wrangler.toml`. The root `infra/wrangler.
 
 ```toml
 # infra/wrangler.toml — Root configuration template
-name = "integratewise-gateway"
+name = "spineworkspace-gateway"
 main = "apps/gateway/src/index.ts"
 compatibility_date = "2026-06-01"
 compatibility_flags = ["nodejs_compat", "rpc"]
 
 # D1 Databases
 d1_databases = [
-  { binding = "DB", database_name = "integratewise-spine", database_id = "<UUID>" },
-  { binding = "DB_AUDIT", database_name = "integratewise-audit", database_id = "<UUID>" },
-  { binding = "DB_TENANTS", database_name = "integratewise-tenants", database_id = "<UUID>" }
+  { binding = "DB", database_name = "spineworkspace-spine", database_id = "<UUID>" },
+  { binding = "DB_AUDIT", database_name = "spineworkspace-audit", database_id = "<UUID>" },
+  { binding = "DB_TENANTS", database_name = "spineworkspace-tenants", database_id = "<UUID>" }
 ]
 
 # KV Namespaces
@@ -177,31 +177,31 @@ kv_namespaces = [
 
 # R2 Buckets
 r2_buckets = [
-  { binding = "R2_TELEMETRY", bucket_name = "integratewise-telemetry" },
-  { binding = "R2_ASSETS", bucket_name = "integratewise-assets" },
-  { binding = "R2_SYNC_BLOBS", bucket_name = "integratewise-sync-blobs" }
+  { binding = "R2_TELEMETRY", bucket_name = "spineworkspace-telemetry" },
+  { binding = "R2_ASSETS", bucket_name = "spineworkspace-assets" },
+  { binding = "R2_SYNC_BLOBS", bucket_name = "spineworkspace-sync-blobs" }
 ]
 
 # Vectorize Index
 vectorize = [
-  { binding = "VECTORIZE_KNOWLEDGE", index_name = "integratewise-knowledge" }
+  { binding = "VECTORIZE_KNOWLEDGE", index_name = "spineworkspace-knowledge" }
 ]
 
 # Queues
 queues.producers = [
-  { binding = "PIPELINE_QUEUE", queue = "integratewise-pipeline" },
-  { binding = "ACT_QUEUE", queue = "integratewise-act" },
-  { binding = "CONNECTOR_SYNC_QUEUE", queue = "integratewise-connector-sync" },
-  { binding = "NORMALIZER_QUEUE", queue = "integratewise-normalizer" },
-  { binding = "TELEMETRY_QUEUE", queue = "integratewise-telemetry" }
+  { binding = "PIPELINE_QUEUE", queue = "spineworkspace-pipeline" },
+  { binding = "ACT_QUEUE", queue = "spineworkspace-act" },
+  { binding = "CONNECTOR_SYNC_QUEUE", queue = "spineworkspace-connector-sync" },
+  { binding = "NORMALIZER_QUEUE", queue = "spineworkspace-normalizer" },
+  { binding = "TELEMETRY_QUEUE", queue = "spineworkspace-telemetry" }
 ]
 
 queues.consumers = [
-  { queue = "integratewise-pipeline", max_batch_size = 10, max_batch_timeout = 5 },
-  { queue = "integratewise-act", max_batch_size = 5, max_batch_timeout = 10 },
-  { queue = "integratewise-connector-sync", max_batch_size = 20, max_batch_timeout = 30 },
-  { queue = "integratewise-normalizer", max_batch_size = 50, max_batch_timeout = 10 },
-  { queue = "integratewise-telemetry", max_batch_size = 100, max_batch_timeout = 5 }
+  { queue = "spineworkspace-pipeline", max_batch_size = 10, max_batch_timeout = 5 },
+  { queue = "spineworkspace-act", max_batch_size = 5, max_batch_timeout = 10 },
+  { queue = "spineworkspace-connector-sync", max_batch_size = 20, max_batch_timeout = 30 },
+  { queue = "spineworkspace-normalizer", max_batch_size = 50, max_batch_timeout = 10 },
+  { queue = "spineworkspace-telemetry", max_batch_size = 100, max_batch_timeout = 5 }
 ]
 
 # Service Bindings (RPC to other Workers)
@@ -252,13 +252,13 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 
 # Environment-specific overrides
 [env.staging]
-name = "integratewise-gateway-staging"
+name = "spineworkspace-gateway-staging"
 d1_databases = [
-  { binding = "DB", database_name = "integratewise-spine-staging", database_id = "<STAGING-UUID>" }
+  { binding = "DB", database_name = "spineworkspace-spine-staging", database_id = "<STAGING-UUID>" }
 ]
 
 [env.development]
-name = "integratewise-gateway-dev"
+name = "spineworkspace-gateway-dev"
 ```
 
 ---
@@ -750,7 +750,7 @@ export interface DeadLetterMessage<T = unknown> extends QueueMessage<T> {
   maxRetries: number;
 }
 
-// DLQ destination: R2 bucket `integratewise-dlq` for manual review
+// DLQ destination: R2 bucket `spineworkspace-dlq` for manual review
 ```
 
 ### 7.3 Consumer Configuration
@@ -1076,7 +1076,7 @@ export async function callService<T>(
 
 ```yaml
 # .github/workflows/deploy.yml
-name: Deploy — IntegrateWise Continuity Bridge
+name: Deploy — SpineWorkspace Continuity Bridge
 
 on:
   push:
@@ -1175,8 +1175,8 @@ jobs:
 
       - name: Verify health
         run: |
-          curl -sf https://${{ matrix.service }}.integratewise.ai/health || \
-          curl -sf https://${{ matrix.service }}-staging.integratewise.ai/health || \
+          curl -sf https://${{ matrix.service }}.spineworkspace.ai/health || \
+          curl -sf https://${{ matrix.service }}-staging.spineworkspace.ai/health || \
           echo "Health check endpoint not yet exposed"
 
   # ── Stage 3: Post-Deploy E2E ──
@@ -1230,7 +1230,7 @@ jobs:
 │         ▼                                                                  │
 │  ┌────────────────────────────────────────────────────────────────────────┐│
 │  │  LOCAL MCP BRIDGE                                                      ││
-│  │  scripts/integratewise-mcp-bridge.mjs                                  ││
+│  │  scripts/spineworkspace-mcp-bridge.mjs                                  ││
 │  │  stdio → SSE bridge for local Cursor/Claude testing                    ││
 │  └────────────────────────────────────────────────────────────────────────┘│
 │         │                                                                  │
@@ -1263,8 +1263,8 @@ jobs:
     "dev:service:workflow": "wrangler dev services/workflow/src/index.ts --port 8794",
     "dev:service:twin": "wrangler dev services/twin-orchestrator/src/index.ts --port 8795",
 
-    "db:migrate": "wrangler d1 migrations apply integratewise-spine --local",
-    "db:migrate:prod": "wrangler d1 migrations apply integratewise-spine --remote",
+    "db:migrate": "wrangler d1 migrations apply spineworkspace-spine --local",
+    "db:migrate:prod": "wrangler d1 migrations apply spineworkspace-spine --remote",
     "db:seed": "tsx scripts/seed-local-db.ts",
 
     "test": "vitest",
@@ -1278,7 +1278,7 @@ jobs:
     "deploy:gateway": "wrangler deploy apps/gateway/wrangler.toml",
     "deploy:frontend": "wrangler pages deploy apps/web/dist",
 
-    "mcp:local": "node scripts/integratewise-mcp-bridge.mjs",
+    "mcp:local": "node scripts/spineworkspace-mcp-bridge.mjs",
     "mcp:test": "tsx scripts/test-mcp-connection.ts"
   }
 }
@@ -1289,13 +1289,13 @@ jobs:
 ```toml
 # wrangler.toml (local dev override)
 [env.development]
-name = "integratewise-gateway-dev"
+name = "spineworkspace-gateway-dev"
 compatibility_date = "2026-06-01"
 
 # Local D1 (sqlite file)
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-local"
+database_name = "spineworkspace-spine-local"
 database_id = "local"
 
 # Local KV (in-memory)
@@ -1594,4 +1594,4 @@ interface HealthResponse {
 
 **END OF DOCUMENT**
 
-_IntegrateWise Continuity Bridge v2.0 — Deployment Architecture and Service Topology. This document is the definitive reference for Cloudflare infrastructure primitives, service mesh topology, CI/CD, and local development. All 26 services, 5 queue types, 3 D1 databases, 6 KV namespaces, 3 R2 buckets, 1 Vectorize index, and 5 Durable Object classes are specified here._
+_SpineWorkspace Continuity Bridge v2.0 — Deployment Architecture and Service Topology. This document is the definitive reference for Cloudflare infrastructure primitives, service mesh topology, CI/CD, and local development. All 26 services, 5 queue types, 3 D1 databases, 6 KV namespaces, 3 R2 buckets, 1 Vectorize index, and 5 Durable Object classes are specified here._

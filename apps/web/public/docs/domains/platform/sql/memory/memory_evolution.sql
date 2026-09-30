@@ -1,5 +1,5 @@
 -- ============================================================================
--- IntegrateWise Platform: Dynamic Memory Layer
+-- SpineWorkspace Platform: Dynamic Memory Layer
 -- Domain: memory_evolution (L4 — Evolution Layer)
 -- Target: Cloudflare D1 (SQLite-compatible)
 -- ============================================================================

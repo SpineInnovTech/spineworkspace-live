@@ -1,5 +1,5 @@
 {
-  "$schema": "https://integratewise.ai/schemas/provider-registry.json",
+  "$schema": "https://spineworkspace.ai/schemas/provider-registry.json",
   "version": 1,
   "canon": "docs/canonical/26-HOST-IDENTITY-FEDERATION.md §3 + P1 provider/external-account resolution. Declared, not programmed: adding a provider or alias is data, never code.",
   "note": "id is the canonical provider key (aligned with mcp-global.json binding_key). aliases normalize any discovered spelling — mcp server ids, endpoint hostnames, config labels — to the canonical provider. accountResolvers name evidence extractors (implemented in scripts/resolve-external-accounts.mjs); fingerprintTemplates produce provider-owned stable account fingerprints. knownAccounts are human-verified seeds (PASS-4 reviewed evidence), never inferred.",
@@ -8,8 +8,8 @@
     "IW_TENANT_ID",
     "IW_ORGANIZATION_ID",
     "IW_PROFILE",
-    "INTEGRATEWISE_TENANT_ID",
-    "INTEGRATEWISE_ORGANIZATION_ID",
+    "SPINEWORKSPACE_TENANT_ID",
+    "SPINEWORKSPACE_ORGANIZATION_ID",
     "CUS0_TENANT_ID",
     "CUS0_ORGANIZATION_ID"
   ],
@@ -32,7 +32,7 @@
         "credentialSources": ["oauth-record", "env-ref"]
       },
       "knownAccounts": [
-        { "fingerprint": "github:org:integratewise", "account_type": "org", "display_name": "integratewise", "evidence": "human_verified" }
+        { "fingerprint": "github:org:spineworkspace", "account_type": "org", "display_name": "spineworkspace", "evidence": "human_verified" }
       ]
     },
     {
@@ -210,14 +210,14 @@
       "fingerprintTemplates": ["zai:account:{subject}"]
     },
     {
-      "id": "integratewise",
-      "name": "IntegrateWise (self)",
+      "id": "spineworkspace",
+      "name": "SpineWorkspace (self)",
       "category": "internal",
-      "aliases": ["integratewise", "iw-spine", "iw-mcp", "iw-mcppool", "iw-mcppool-http", "mcpflare", "hermes", "openapi-integratewise", "integratewise-docs", "spineworkspace", "omniroute"],
+      "aliases": ["spineworkspace", "iw-spine", "iw-mcp", "iw-mcppool", "iw-mcppool-http", "mcpflare", "hermes", "openapi-spineworkspace", "spineworkspace-docs", "spineworkspace", "omniroute"],
       "accountResolvers": ["env-hint", "tenant-claim"],
-      "fingerprintTemplates": ["integratewise:tenant:{tenant_id}"],
+      "fingerprintTemplates": ["spineworkspace:tenant:{tenant_id}"],
       "knownAccounts": [
-        { "fingerprint": "integratewise:tenant:iw-customer-zero", "account_type": "tenant", "display_name": "iw-customer-zero", "evidence": "human_verified" }
+        { "fingerprint": "spineworkspace:tenant:iw-customer-zero", "account_type": "tenant", "display_name": "iw-customer-zero", "evidence": "human_verified" }
       ]
     },
     {

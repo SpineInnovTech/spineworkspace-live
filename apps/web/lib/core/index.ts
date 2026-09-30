@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Core Platform
+ * SpineWorkspace Core Platform
  * Export all core systems for capability execution and governance
  */
 

@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/auth-onboarding-mfe",
+  "name": "@spineworkspace/auth-onboarding-mfe",
   "version": "1.0.0",
   "description": "Reusable microfrontend: Login / Signup / Onboarding — separate invokable surface",
   "type": "module",
@@ -20,10 +20,10 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@integratewise/auth": "workspace:*",
-    "@integratewise/contracts": "workspace:*",
-    "@integratewise/types": "workspace:*",
-    "@integratewise/ui": "workspace:*",
+    "@spineworkspace/auth": "workspace:*",
+    "@spineworkspace/contracts": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
+    "@spineworkspace/ui": "workspace:*",
     "framer-motion": "^11.0.0",
     "hono": "^4.7.0",
     "lucide-react": "^0.400.0"

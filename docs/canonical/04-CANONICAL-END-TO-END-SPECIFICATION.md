@@ -1,10 +1,10 @@
 ---
 title: "Canonical End-to-End Specification"
-description: "The complete single-continuous-system architecture of IntegrateWise: Discover → Hydrate → Normalize → Classify → Relate → Project → Work → Execute → Reconcile → Grow."
+description: "The complete single-continuous-system architecture of SpineWorkspace: Discover → Hydrate → Normalize → Classify → Relate → Project → Work → Execute → Reconcile → Grow."
 status: approved-canonical
 authority: founder-authoritative
-owner: IntegrateWise
-product: SpineWorkspace / IntegrateWise
+owner: SpineWorkspace
+product: SpineWorkspace / SpineWorkspace
 version: 1.0.0
 effective_date: 2026-09-04
 last_reviewed: 2026-09-04
@@ -12,7 +12,7 @@ supersedes: []
 source_of_truth: true
 ---
 
-# IntegrateWise — Canonical End-to-End Specification
+# SpineWorkspace — Canonical End-to-End Specification
 
 The architecture is expressed as one continuous system rather than as separate features.
 
@@ -28,13 +28,13 @@ This aligns with the current canonical architecture: the Spine is the protected 
 
 ---
 
-# 1. What IntegrateWise Actually Is
+# 1. What SpineWorkspace Actually Is
 
-IntegrateWise is **not another CRM, another ETL platform, another AI chatbot, or another collection of connectors**.
+SpineWorkspace is **not another CRM, another ETL platform, another AI chatbot, or another collection of connectors**.
 
 The existing systems remain the systems where operational work happens.
 
-IntegrateWise provides the layer that makes those systems **contextually continuous**.
+SpineWorkspace provides the layer that makes those systems **contextually continuous**.
 
 ```text
                      EXISTING ECOSYSTEM
@@ -128,9 +128,9 @@ The architecture defines host-environment discovery, connector/capability discov
 
 # 3. Important Boundary: Discovery Does Not Mean Credential Theft
 
-If ChatGPT has 50 tools, IntegrateWise does **not** receive ChatGPT's private OAuth credentials.
+If ChatGPT has 50 tools, SpineWorkspace does **not** receive ChatGPT's private OAuth credentials.
 
-Likewise, if Claude has 50 connected applications, IntegrateWise does not silently acquire Claude's credentials.
+Likewise, if Claude has 50 connected applications, SpineWorkspace does not silently acquire Claude's credentials.
 
 The architecture must distinguish:
 
@@ -145,7 +145,7 @@ The Spine Network discovers what the host exposes and what is authorized to be d
 The actual live capability can subsequently be reached through:
 
 1. The current host, if that host exposes it;
-2. An IntegrateWise-authorized connection;
+2. An SpineWorkspace-authorized connection;
 3. Another explicitly authorized capability route.
 
 Host authorization does not automatically transfer OAuth authority between hosts.
@@ -263,7 +263,7 @@ KPI
 
 But:
 
-> **IntegrateWise does not copy the entire connector.**
+> **SpineWorkspace does not copy the entire connector.**
 
 It extracts the **canonical entities and relationships required for business continuity**.
 
@@ -1198,7 +1198,7 @@ That is the core value.
 | Layer                 | Primary responsibility                                   |
 | --------------------- | -------------------------------------------------------- |
 | **Host**              | Where the user/AI is operating                           |
-| **IW Spine Network**  | External access/distribution boundary into IntegrateWise |
+| **IW Spine Network**  | External access/distribution boundary into SpineWorkspace |
 | **Discovery**         | Understand user ecosystem and available capabilities     |
 | **Connectors**        | Reach source systems                                     |
 | **Flow A**            | Structured SSOT                                          |

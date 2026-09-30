@@ -1,4 +1,4 @@
-# IntegrateWise — Layer Ownership & Twin Runtime Doctrine
+# SpineWorkspace — Layer Ownership & Twin Runtime Doctrine
 
 > **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.0
 > **Status:** LOCKED — canonical layer ownership definition
@@ -17,7 +17,7 @@ SpineWorkspace powers the intelligence.
 Open WebUI is not a feature source. It is a **runtime**.
 
 Most teams start with: Product → Chat → AI.
-IntegrateWise ends with:
+SpineWorkspace ends with:
 
 ```
 Product
@@ -38,7 +38,7 @@ awareness layer, the governed memory loop, and the Spine abstraction.
 
 ```
 Purpose:    DO WORK
-Owner:      IntegrateWise (apps/web)
+Owner:      SpineWorkspace (apps/web)
 Nav:        Sections in the left nav (Desk, Inbox, Entity360, domains, tasks, etc.)
 Status:     ALREADY BUILT — 12 domains × 20-47 views each, wired to Spine
 Contains:   Desk · Inbox · Entity360 · Tasks · Pipeline · Projects
@@ -57,7 +57,7 @@ Open WebUI does not own this. These are nav sections in apps/web.
 
 ```
 Purpose:    NOTICE
-Owner:      IntegrateWise (apps/web)
+Owner:      SpineWorkspace (apps/web)
 Nav:        Sections in the left nav (Signals, Insights, Scoring, Evidence, Triage)
 Status:     SPLIT OUT — now nav sections, not just a bottom drawer
 Contains:   Signals · Scoring · Predictions · Insights · Evidence
@@ -98,7 +98,7 @@ OWUI is a deployed instance we USE. Not code we maintain.
 
 ```
 Purpose:    KNOW
-Owner:      IntegrateWise (apps/web)
+Owner:      SpineWorkspace (apps/web)
 Nav:        Sections in the left nav (Org Memory, Personal, Decisions, Doctrine, Knowledge)
 Status:     BUILT — memory views wired to Spine
 Contains:   Org Memory · Personal Memory · Book of Projects · Doctrine
@@ -199,7 +199,7 @@ L3 is the only external link (OWUI deployed instance).
 
 ```
 Purpose:    KNOW
-Owner:      IntegrateWise
+Owner:      SpineWorkspace
 Contains:   Org Memory · Personal Memory · Book of Projects · Doctrine
             Decisions · Research · Playbooks · Knowledge Assets
 
@@ -283,16 +283,16 @@ OWUI ↔ Spine:  Open WebUI NEVER accesses Spine directly.
 
 | Layer             | Owner                                               | What Dies If Removed                                  |
 | ----------------- | --------------------------------------------------- | ----------------------------------------------------- |
-| L1 Workspace      | IntegrateWise                                       | All operational views, domain projections, daily work |
-| L2 Awareness      | IntegrateWise                                       | Signals, scoring, predictions, governance — THE MOAT  |
+| L1 Workspace      | SpineWorkspace                                       | All operational views, domain projections, daily work |
+| L2 Awareness      | SpineWorkspace                                       | Signals, scoring, predictions, governance — THE MOAT  |
 | L3 Twin Runtime   | Open WebUI (runtime) + IW (intelligence via Bridge) | Reasoning, conversation, voice, planning              |
-| L4 Library        | IntegrateWise                                       | Institutional memory, doctrine, decisions, knowledge  |
-| Spine             | IntegrateWise                                       | Operational truth (entities, relationships, signals)  |
-| Continuity Bridge | IntegrateWise                                       | Access layer (MCP + Gateway + ADK + Auth)             |
+| L4 Library        | SpineWorkspace                                       | Institutional memory, doctrine, decisions, knowledge  |
+| Spine             | SpineWorkspace                                       | Operational truth (entities, relationships, signals)  |
+| Continuity Bridge | SpineWorkspace                                       | Access layer (MCP + Gateway + ADK + Auth)             |
 
 **If Open WebUI is swapped for another chat runtime:** L1, L2, L4, Spine, and Bridge are unaffected. Only L3's UI changes. The Twin is model-agnostic AND runtime-agnostic.
 
-**If IntegrateWise is removed and only OWUI remains:** Everything that matters disappears. No awareness. No governance. No memory loop. No entity resolution. No Spine. Just a generic chat app.
+**If SpineWorkspace is removed and only OWUI remains:** Everything that matters disappears. No awareness. No governance. No memory loop. No entity resolution. No Spine. Just a generic chat app.
 
 That's where the moat lives.
 

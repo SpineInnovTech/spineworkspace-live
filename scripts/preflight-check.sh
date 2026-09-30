@@ -1,5 +1,5 @@
 #!/bin/bash
-# IntegrateWise Pre-Flight Check
+# SpineWorkspace Pre-Flight Check
 # Run this before testing to ensure everything is ready
 
 set -e
@@ -13,7 +13,7 @@ NC='\033[0m'
 SCORE=0
 MAX_SCORE=100
 
-echo "🚀 IntegrateWise Pre-Flight Check"
+echo "🚀 SpineWorkspace Pre-Flight Check"
 echo "=================================="
 echo ""
 
@@ -35,7 +35,7 @@ info() {
   echo -e "${BLUE}ℹ${NC} $1"
 }
 
-cd /Users/nirmal/Github/integratewise-live/integratewise-complete
+cd /Users/nirmal/Github/spineworkspace-live/spineworkspace-complete
 
 # 1. Node modules (10 points)
 echo "📦 Checking dependencies..."
@@ -181,7 +181,7 @@ if [ $PERCENTAGE -ge 95 ]; then
   echo -e "${GREEN}🎉 EXCELLENT! Ready for testing!${NC}"
   echo ""
   echo "Quick start:"
-  echo "  cd integratewise-complete/apps/web"
+  echo "  cd spineworkspace-complete/apps/web"
   echo "  npm run dev     # Start dev server"
   echo "  npm test        # Run tests"
   echo ""

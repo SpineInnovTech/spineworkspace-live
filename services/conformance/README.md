@@ -9,8 +9,8 @@ surviving until someone reads the logs.
 ## Running
 
 ```bash
-pnpm --filter @integratewise/conformance test        # static only, no network
-pnpm --filter @integratewise/conformance test:live   # + probes the running gateway
+pnpm --filter @spineworkspace/conformance test        # static only, no network
+pnpm --filter @spineworkspace/conformance test:live   # + probes the running gateway
 ```
 
 Live checks are skipped unless `CONFORMANCE_LIVE=1` and the gateway answers, so CI
@@ -23,8 +23,8 @@ stays green offline.
 | `CONFORMANCE_LIVE`   | unset                                        | `1` enables live gateway probes |
 | `OMNIROUTE_BASE_URL` | `http://127.0.0.1:20128`                     | gateway control surface         |
 | `IW_REPO_ROOT`       | `~/Github`                                   | parent of the sibling repos     |
-| `IW_AGENT_PLATFORM`  | `$IW_REPO_ROOT/integratewise-agent-platform` | Capability Fabric source        |
-| `IW_MODEL_FABRIC`    | `$IW_REPO_ROOT/integratewise-model-fabric`   | routing policy source           |
+| `IW_AGENT_PLATFORM`  | `$IW_REPO_ROOT/spineworkspace-agent-platform` | Capability Fabric source        |
+| `IW_MODEL_FABRIC`    | `$IW_REPO_ROOT/spineworkspace-model-fabric`   | routing policy source           |
 
 Static checks skip cleanly when a sibling repo is absent.
 

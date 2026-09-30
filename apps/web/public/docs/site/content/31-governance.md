@@ -1,8 +1,8 @@
 # Governance & Approval
 
-Governance is the hard boundary between proposal and execution. IntegrateWise does not allow consequential actions to bypass governance.
+Governance is the hard boundary between proposal and execution. SpineWorkspace does not allow consequential actions to bypass governance.
 
-For the canonical governance model, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`, `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md`, and `docs/platform-specs/09-governance-engine.md`.
+For the canonical governance model, see `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`, `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md`, and `docs/platform-specs/09-governance-engine.md`.
 
 ## Two gates
 

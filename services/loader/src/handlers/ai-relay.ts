@@ -1,9 +1,9 @@
 import type { Context } from "hono";
 import { z } from "zod";
 
-// TODO: Move AIRelayWebhookSchema to @integratewise/types/webhooks and normalizeAIRelayEvent
-// to @integratewise/lib/normalizers once those module exports are available.
-// Inline schema — not yet exported from @integratewise/types
+// TODO: Move AIRelayWebhookSchema to @spineworkspace/types/webhooks and normalizeAIRelayEvent
+// to @spineworkspace/lib/normalizers once those module exports are available.
+// Inline schema — not yet exported from @spineworkspace/types
 const AIRelayWebhookSchema = z.object({
   id: z.string(),
   type: z.string(),
@@ -13,7 +13,7 @@ const AIRelayWebhookSchema = z.object({
   created_at: z.string().optional(),
 });
 
-// Inline normalizer — not yet exported from @integratewise/lib
+// Inline normalizer — not yet exported from @spineworkspace/lib
 function normalizeAIRelayEvent(event: z.infer<typeof AIRelayWebhookSchema>) {
   return {
     source: "ai-relay",

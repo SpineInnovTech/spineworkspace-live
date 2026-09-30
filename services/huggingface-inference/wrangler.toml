@@ -1,4 +1,4 @@
-name = "integratewise-huggingface-inference"
+name = "spineworkspace-huggingface-inference"
 [observability]
 enabled = true
 [observability.logs]

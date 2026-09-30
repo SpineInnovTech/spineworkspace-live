@@ -5,10 +5,10 @@ CUS0_ORGANIZATION_ID
 CUS0_TENANT_ID
 GRAFANA_SERVICE_ACCOUNT_TOKEN
 GRAFANA_URL
-INTEGRATEWISE_CLIENT_ID
-INTEGRATEWISE_MCP_URL
-INTEGRATEWISE_ORGANIZATION_ID
-INTEGRATEWISE_TENANT_ID
+SPINEWORKSPACE_CLIENT_ID
+SPINEWORKSPACE_MCP_URL
+SPINEWORKSPACE_ORGANIZATION_ID
+SPINEWORKSPACE_TENANT_ID
 MEMORY_FILE_PATH
 OMNIROUTE_BASE_URL
 OPENAPI_SPEC_URL
@@ -43,7 +43,7 @@ customer-io
 enabled
 env
 figma
-filesystem-integratewise
+filesystem-spineworkspace
 filesystem-workspace
 firecrawl
 github
@@ -63,7 +63,7 @@ memory
 mintlify
 notion
 omniroute
-openapi-integratewise
+openapi-spineworkspace
 perplexity
 pipedrive-openapi
 playwright

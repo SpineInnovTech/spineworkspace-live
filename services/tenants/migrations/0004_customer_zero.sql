@@ -58,12 +58,12 @@ INSERT OR IGNORE INTO tenants (
   id, name, slug, plan, status, settings, metadata, created_at, updated_at
 ) VALUES (
   'iw-customer-zero',
-  'IntegrateWise (Customer Zero)',
+  'SpineWorkspace (Customer Zero)',
   'iw-customer-zero',
   'enterprise',
   'active',
   '{"customer_zero":true,"promoted":true,"twin_enabled":true,"all_layers":true,"mcp_external":true}',
-  '{"owner":"nirmal@integratewise.ai","description":"IW operating on IW — founder dogfood"}',
+  '{"owner":"nirmal@spineworkspace.ai","description":"IW operating on IW — founder dogfood"}',
   datetime('now'),
   datetime('now')
 );
@@ -102,7 +102,7 @@ INSERT OR IGNORE INTO tenant_users (
   (
     'user-nirmal-cz',
     'iw-customer-zero',
-    'nirmal@integratewise.ai',
+    'nirmal@spineworkspace.ai',
     'Nirmal Prince',
     'owner',
     'active',
@@ -116,8 +116,8 @@ INSERT OR IGNORE INTO tenant_users (
   (
     'user-connect-cz',
     'iw-customer-zero',
-    'connect@integratewise.ai',
-    'IntegrateWise Connect',
+    'connect@spineworkspace.ai',
+    'SpineWorkspace Connect',
     'owner',
     'active',
     'bizops',

@@ -6,7 +6,7 @@
  * Twin ONLY reads through this client — never from scattered sources.
  */
 
-import type { Entity360 } from "@integratewise/types";
+import type { Entity360 } from "@spineworkspace/types";
 
 interface Entity360ClientConfig {
   supabaseUrl?: string;

@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern
+# SpineWorkspace Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern
 
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
 > _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
@@ -35,7 +35,7 @@
 
 ## 1. Domain Charter
 
-The Provider Fabric is Layer 6 of the IntegrateWise Continuity Bridge — the **execution boundary** between the platform's continuity kernel and the external universe of SaaS providers, APIs, databases, queues, and agent runtimes. Every byte that crosses this boundary is mediated by an adapter, governed by a credential wall, enriched by Entity360 context, and monitored by health probes and circuit breakers.
+The Provider Fabric is Layer 6 of the SpineWorkspace Continuity Bridge — the **execution boundary** between the platform's continuity kernel and the external universe of SaaS providers, APIs, databases, queues, and agent runtimes. Every byte that crosses this boundary is mediated by an adapter, governed by a credential wall, enriched by Entity360 context, and monitored by health probes and circuit breakers.
 
 **Core responsibility:** The Provider Fabric makes the platform **provider-agnostic** at the Continuity Layer. Swapping Salesforce for HubSpot, or Nango for direct OAuth, or MCP for REST, is a configuration change — never a consumer-facing change.
 
@@ -1077,7 +1077,7 @@ The Credential Wall is the **single point of secret retrieval** for the entire P
 // services/connector-sync/src/adapters/credentials.ts
 // (shared via packages/connectors, but implemented per-service)
 
-import { Credentials } from "@integratewise/connectors";
+import { Credentials } from "@spineworkspace/connectors";
 
 const KV_CACHE_TTL = 300; // 5 minutes
 
@@ -1238,7 +1238,7 @@ Every outbound call carries **context** from the Continuity Layer. This is not j
 ```typescript
 // services/act/src/adapters/context-inject.ts
 
-import { Entity360Context, RelatedEntity, TimelineEvent } from "@integratewise/connectors";
+import { Entity360Context, RelatedEntity, TimelineEvent } from "@spineworkspace/connectors";
 
 const MAX_RELATED_ENTITIES = 5;
 const MAX_TIMELINE_EVENTS = 10;
@@ -1579,8 +1579,8 @@ export interface T2TChainRegistry {
 ```typescript
 // services/act/src/circuit-breaker/monitor.ts
 
-import { ProviderHealthStatus, Credentials } from "@integratewise/connectors";
-import { outboundAdapterRegistry } from "@integratewise/connectors/registry";
+import { ProviderHealthStatus, Credentials } from "@spineworkspace/connectors";
+import { outboundAdapterRegistry } from "@spineworkspace/connectors/registry";
 
 const HEALTH_CHECK_INTERVAL_MS = 60000;
 
@@ -1754,7 +1754,7 @@ export async function setBreakerState(
 // services/act/src/circuit-breaker/breaker.ts
 
 import { getBreakerState, setBreakerState } from "./store";
-import { outboundAdapterRegistry } from "@integratewise/connectors/registry";
+import { outboundAdapterRegistry } from "@spineworkspace/connectors/registry";
 
 export async function checkCircuitBreaker(
   provider: string,
@@ -2289,4 +2289,4 @@ interface NormalizerQueueMessage {
 
 **END OF SPECIFICATION**
 
-_IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern. This document is a Stage 1/2 deep-dive feeding into the canonical v2.0 architecture document. All interfaces, flows, and schemas are production-intended and must be validated against the live repo before implementation._
+_SpineWorkspace Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern. This document is a Stage 1/2 deep-dive feeding into the canonical v2.0 architecture document. All interfaces, flows, and schemas are production-intended and must be validated against the live repo before implementation._

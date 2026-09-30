@@ -1,4 +1,4 @@
-import { Banner, Panel } from "@integratewise/one-access-ui";
+import { Banner, Panel } from "@spineworkspace/one-access-ui";
 import { ShieldCheck, Lock, Eye, FileKey } from "lucide-react";
 import { SubPage } from "../../components/subpage";
 

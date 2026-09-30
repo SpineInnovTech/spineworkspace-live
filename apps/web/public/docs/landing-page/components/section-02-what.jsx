@@ -1,4 +1,4 @@
-// Section 02 — What IntegrateWise Does
+// Section 02 — What SpineWorkspace Does
 
 const INTENTS = [
   { text: '"Email Sarah."' },
@@ -20,7 +20,7 @@ const What = () => {
     >
       <div className="wrap">
         <div style={{ maxWidth: 760 }}>
-          <div className="section-index reveal">01 · What IntegrateWise Does</div>
+          <div className="section-index reveal">01 · What SpineWorkspace Does</div>
           <h2 className="h-1 reveal reveal-delay-1">
             Instead of moving between dozens of applications,
             <br />
@@ -111,7 +111,7 @@ const What = () => {
                   background: "var(--forest-3)",
                 }}
               />
-              IntegrateWise securely resolves the intent
+              SpineWorkspace securely resolves the intent
             </div>
           </div>
 

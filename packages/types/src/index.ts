@@ -5,8 +5,8 @@ export * from "./common.js";
 // `projection-layers.js` removed 2026-08-31 — a dead parallel projection/Twin
 // model with zero importers. It squatted on `WorkbenchType` with a departmental
 // meaning and defined `TwinWorkbench`, a term superseded by AI Workbench
-// (ADR-2026-08-31-01). The live equivalents are `@integratewise/workbench-config`
-// and `@integratewise/projection-engine`.
+// (ADR-2026-08-31-01). The live equivalents are `@spineworkspace/workbench-config`
+// and `@spineworkspace/projection-engine`.
 export * from "./customer-zero.js";
 export * from "./platform-owner.js";
 export * from "./pipeline-contracts.js";

@@ -9,7 +9,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 export interface HubSpotMarketingConfig extends ConnectorConfig {
   accessToken: string;

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 
 export interface FreshworksConfig extends ConnectorConfig {
   domain: string; // e.g., company.freshdesk.com

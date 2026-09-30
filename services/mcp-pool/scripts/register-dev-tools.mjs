@@ -3,7 +3,7 @@
  * Register Spine tools in the dev MCP pool.
  *
  * Usage:
- *   MCP_POOL_URL=https://mcp-dev.integratewise.internal \
+ *   MCP_POOL_URL=https://mcp-dev.spineworkspace.internal \
  *   MCP_POOL_TOKEN=<dev-token> \
  *   node services/mcp-pool/scripts/register-dev-tools.mjs
  *

@@ -1,5 +1,5 @@
 /**
- * @integratewise/tenancy
+ * @spineworkspace/tenancy
  *
  * Shared tenant resolution and context middleware for:
  * - Next.js middleware

@@ -1,11 +1,11 @@
 # L1 Reality Check — Current Codebase vs. Canonical Architecture
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Version:** 1.0.0-REALITY
 > **Date:** 2026-07-02
-> **Purpose:** Brutal audit of the actual `integratewiseosmain` codebase against the FINAL_E2E_SYSTEM.md canonical architecture. Flags every live conflict, maps audit findings to §14/§15 blockers, and defines the fork-vs-rewrite decision.
+> **Purpose:** Brutal audit of the actual `spineworkspaceosmain` codebase against the FINAL_E2E_SYSTEM.md canonical architecture. Flags every live conflict, maps audit findings to §14/§15 blockers, and defines the fork-vs-rewrite decision.
 
 ---
 
@@ -18,7 +18,7 @@
 | Duplicate layouts                      | 7           | 5 max                         | **Debt**        |
 | Tables with RLS enabled, ZERO policies | 30+         | D1 + `WHERE tenant_id = ?`    | **§14.1 Live**  |
 | Hardcoded hex colors                   | 40+ files   | CSS variables / design tokens | **Debt**        |
-| `@iw/*` namespace                      | 25+ files   | `@integratewise/*`            | **Drift**       |
+| `@iw/*` namespace                      | 25+ files   | `@spineworkspace/*`            | **Drift**       |
 | Missing SpeedInsights                  | 1           | Standard L1 feature           | **Incomplete**  |
 | Missing demo seeds                     | 0 scripts   | Required for onboarding       | **Incomplete**  |
 | Missing unified theme                  | 1           | 7× UI agnostic moat           | **Blocks moat** |
@@ -117,10 +117,10 @@
 
 Given the depth of entanglement, the only viable path is a **dual-repo strategy**:
 
-### Repo A: `integratewise-continuity-bridge` (NEW — Canonical Template)
+### Repo A: `spineworkspace-continuity-bridge` (NEW — Canonical Template)
 
 ```
-integratewise-continuity-bridge/
+spineworkspace-continuity-bridge/
 ├── apps/
 │   ├── gateway/              ← NEW — Hono + JWT + service bindings
 │   ├── workbench/            ← NEW — Vite + React + shadcn/ui + 8 projections
@@ -128,7 +128,7 @@ integratewise-continuity-bridge/
 ├── packages/
 │   ├── spine-schema/         ← NEW — Drizzle + D1 + withTenant()
 │   ├── normalizer/           ← NEW — NA0–NA5 skeleton
-│   ├── sdk/                  ← NEW — @integratewise/sdk
+│   ├── sdk/                  ← NEW — @spineworkspace/sdk
 │   └── ...
 ├── services/                 ← NEW — 26 Cloudflare Worker stubs
 └── infra/                    ← NEW — wrangler.toml, D1 migrations, KV, Queues
@@ -136,10 +136,10 @@ integratewise-continuity-bridge/
 
 **This is the publishable template.** It matches FINAL_E2E_SYSTEM.md exactly.
 
-### Repo B: `integratewiseosmain` (EXISTING — Legacy CZ Surface)
+### Repo B: `spineworkspaceosmain` (EXISTING — Legacy CZ Surface)
 
 ```
-integratewiseosmain/
+spineworkspaceosmain/
 ├── Next.js 16 + Vercel       ← KEEP (CZ runs here)
 ├── Supabase                  ← WRAP (don't rip out yet)
 ├── 83 pages                  ← DELETE 50+ marketing pages
@@ -148,7 +148,7 @@ integratewiseosmain/
 
 **This becomes a consumer of the Bridge.** Gradually migrate:
 
-1. **Week 1–2:** Wrap Supabase queries in `@integratewise/sdk` calls. The SDK talks to the Bridge; the Bridge talks to Supabase (temporary adapter).
+1. **Week 1–2:** Wrap Supabase queries in `@spineworkspace/sdk` calls. The SDK talks to the Bridge; the Bridge talks to Supabase (temporary adapter).
 2. **Week 3–4:** Move auth from Supabase Auth to Gateway JWT. Supabase becomes read-only data store.
 3. **Month 2:** Once D1 has all data, cut Supabase reads. Supabase is removed.
 
@@ -194,14 +194,14 @@ These belong on Webflow (§17 GTM). They're not part of the Continuity Bridge. T
 - Settings (connector management, tenant config)
 - Admin (tenant mgmt — if admin role)
 
-### 5.3 Namespace — Finish `@iw/` → `@integratewise/` Migration
+### 5.3 Namespace — Finish `@iw/` → `@spineworkspace/` Migration
 
 ```bash
 # Find all remaining @iw/ references
 grep -r "@iw/" --include="*.ts" --include="*.tsx" --include="*.json" .
 
 # Replace
-sed -i '' 's/@\b iw\b /@integratewise/g' $(grep -rl "@iw/" --include="*.ts" --include="*.tsx" --include="*.json" .)
+sed -i '' 's/@\b iw\b /@spineworkspace/g' $(grep -rl "@iw/" --include="*.ts" --include="*.tsx" --include="*.json" .)
 ```
 
 Update `tsconfig.json` paths:
@@ -210,9 +210,9 @@ Update `tsconfig.json` paths:
 {
   "compilerOptions": {
     "paths": {
-      "@integratewise/*": ["./src/*"],
-      "@integratewise/types": ["./types/*"],
-      "@integratewise/ui": ["./components/ui/*"]
+      "@spineworkspace/*": ["./src/*"],
+      "@spineworkspace/types": ["./types/*"],
+      "@spineworkspace/ui": ["./components/ui/*"]
     }
   }
 }
@@ -240,7 +240,7 @@ The Supabase session is **not** the source of truth. The Gateway JWT is.
 
 | Milestone                                          | Blocked By                               | ETA       |
 | -------------------------------------------------- | ---------------------------------------- | --------- |
-| Publish `integratewise-continuity-bridge` template | P0 #1–10 in NEW repo                     | Month 2–3 |
+| Publish `spineworkspace-continuity-bridge` template | P0 #1–10 in NEW repo                     | Month 2–3 |
 | Close P0 #1 in legacy repo                         | Add `tenant_id` to all 30+ tables        | This week |
 | Close P0 #9 (MCP-JWT)                              | Build `apps/mcp-server` in new repo      | Month 1   |
 | Close P0 #10 (Auth freeze)                         | Remove Supabase Auth, deploy Gateway JWT | Month 1   |
@@ -260,7 +260,7 @@ The Supabase session is **not** the source of truth. The Gateway JWT is.
 | "Gateway JWT"                        | Supabase Auth                   | **Large**   |
 | "Capability-first APIs"              | Conventional Next.js API routes | **Large**   |
 | "One full UI, 8 projections"         | 83 pages, 50+ marketing pages   | **Medium**  |
-| "@integratewise/sdk"                 | `@iw/*` in 25+ files            | **Small**   |
+| "@spineworkspace/sdk"                 | `@iw/*` in 25+ files            | **Small**   |
 | "Design tokens, no hardcoded colors" | 40+ hardcoded hex files         | **Medium**  |
 
 **The architecture is 6–12 months ahead of the codebase.** This is not a criticism — it's a common pattern for ambitious systems. The FINAL spec is the **target**; the L1 audit is the **baseline**. The gap is the work.
@@ -275,7 +275,7 @@ Given the 83-page bloat, the Supabase entanglement, and the Next.js/Vercel lock-
 
 1. **This week:** Close P0 #1 (cross-tenant leak) in legacy repo. Add `tenant_id` to all 30+ Supabase queries.
 2. **This week:** Delete 50+ marketing pages. Consolidate to 25 core pages.
-3. **Week 2:** Create `integratewise-continuity-bridge` repo. Scaffold `apps/gateway`, `apps/workbench`, `apps/mcp-server`.
+3. **Week 2:** Create `spineworkspace-continuity-bridge` repo. Scaffold `apps/gateway`, `apps/workbench`, `apps/mcp-server`.
 4. **Week 3:** Deploy Gateway JWT. Wrap Supabase Auth in legacy repo.
 5. **Month 1:** Build MCP server with JWT guard. Test inbound MCP with Cursor.
 6. **Month 2:** Build D1 schema, migrate one table (e.g., `accounts`), test `withTenant()`.

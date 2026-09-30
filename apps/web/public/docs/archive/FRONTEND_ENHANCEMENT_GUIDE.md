@@ -4,7 +4,7 @@
 
 ## Summary
 
-You've imported a production-quality Vite React frontend with multi-domain support. This document shows how to enhance it and integrate it with the IntegrateWise platform bootstrap.
+You've imported a production-quality Vite React frontend with multi-domain support. This document shows how to enhance it and integrate it with the SpineWorkspace platform bootstrap.
 
 ---
 
@@ -112,8 +112,8 @@ apps/
 // packages/domain-shells/domain-shell-template.tsx
 
 import React, { useState } from 'react';
-import { usePlatform } from '@integratewise/bootstrap';
-import { useGateway } from '@integratewise/gateway-sdk';
+import { usePlatform } from '@spineworkspace/bootstrap';
+import { useGateway } from '@spineworkspace/gateway-sdk';
 
 export interface DomainView {
   id: string;
@@ -178,11 +178,11 @@ export const EnhancedDomainShell: React.FC<{
 ```typescript
 // apps/workbench-cs/App.tsx
 
-import { EnhancedDomainShell } from '@integratewise/domain-shells';
+import { EnhancedDomainShell } from '@spineworkspace/domain-shells';
 import { AccountsView } from './components/accounts-view';
 import { ContactsView } from './components/contacts-view';
 import { HealthScoresView } from './components/health-scores-view';
-import { IntelligenceOverlay } from '@integratewise/domain-shells';
+import { IntelligenceOverlay } from '@spineworkspace/domain-shells';
 
 export function App() {
   return (
@@ -271,7 +271,7 @@ const signalsData = await getSignals(entityId);
 
 ### Step 2: Scaffold All 12 Apps
 
-- Each app: `import { EnhancedDomainShell } from '@integratewise/domain-shells'`
+- Each app: `import { EnhancedDomainShell } from '@spineworkspace/domain-shells'`
 - Each app: wrap with `<PlatformProvider>`
 - Each app: connect to Gateway SDK
 

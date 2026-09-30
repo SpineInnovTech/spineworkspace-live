@@ -1,6 +1,6 @@
 # Weekly Canonical Documentation Maintenance — 2026-09-14
 
-**Repository:** `integratewise/integratewise-live`  
+**Repository:** `spineworkspace/spineworkspace-live`  
 **Review basis:** current `main` at `afd76e63b2e1bd91316a890e3b7243fe184659c4`  
 **Coda:** Canonical workspace access required interactive user input in this automation run. No Coda register mutation or status promotion was performed.
 
@@ -16,7 +16,7 @@ Canonical lifecycle remains **Draft → Review → Approved → Superseded → A
 - **Account Follow-Up certification baseline landed** on `main` through PR #169; this is certification evidence, not automatic production approval.
 - **Runtime-canon-conformance program is defined but not merged.** PR #170 contains 41 RCC requirements, 12 gates and a 71-leaf-task conformance plan; it remains open.
 - **Duplicate/stale PR state exists.** PR #167 overlaps the already-merged Wave 1 scope and its body says it supersedes PR #166 even though #166 is now merged into `main`; this PR should be reconciled/closed rather than treated as independent current evidence.
-- **Canonical authority conflict introduced.** `docs/canonical/README.md` says only `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` may redefine architecture, while `.kiro/steering/integratewise-locked-canon.md` now declares itself the repository-wide architectural source of truth. This is the highest-priority documentation contradiction this week.
+- **Canonical authority conflict introduced.** `docs/canonical/README.md` says only `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` may redefine architecture, while `.kiro/steering/spineworkspace-locked-canon.md` now declares itself the repository-wide architectural source of truth. This is the highest-priority documentation contradiction this week.
 - **Canonical Glossary is no longer missing.** `18-CANONICAL-GLOSSARY.md` exists as a proposed downstream document; prior maintenance reports listing “Canonical Glossary” as missing are stale.
 - **Three documentation roots remain** (`docs/`, `apps/docs/`, `apps/web/public/docs/`), and the canonical root records this as migration debt.
 
@@ -28,7 +28,7 @@ Canonical lifecycle remains **Draft → Review → Approved → Superseded → A
 
 | Concern                                   | Recommended lifecycle | Register note                                                                                                                                      |
 | ----------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Founder Canon / Final Architecture        | **Review**            | Keep `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` as the governing architecture unless a founder-approved ADR explicitly transfers authority.        |
+| Founder Canon / Final Architecture        | **Review**            | Keep `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` as the governing architecture unless a founder-approved ADR explicitly transfers authority.        |
 | `.kiro` Locked Canon                      | **Review**            | Supporting implementation steering only until reconciled with canonical source precedence; it currently conflicts with `docs/canonical/README.md`. |
 | Business Context → Work Priority Contract | **Review**            | G-12 implementation wiring is now closed in code; live-data verification remains a residual.                                                       |
 | KPI → Signal → Work                       | **Review**            | G-19/G-20 wiring landed with tests; deployment/runtime evidence still required.                                                                    |
@@ -43,7 +43,7 @@ No item is promoted to **Approved**.
 
 ### P0 — Canonical source precedence
 
-`docs/canonical/README.md` gives architecture authority exclusively to `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`; the newly added `.kiro/steering/integratewise-locked-canon.md` independently claims repository-wide architectural authority.
+`docs/canonical/README.md` gives architecture authority exclusively to `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`; the newly added `.kiro/steering/spineworkspace-locked-canon.md` independently claims repository-wide architectural authority.
 
 **Owner:** Founder / Architecture  
 **Required action:** choose one governing authority and make the other explicitly downstream/supporting via ADR and headers.

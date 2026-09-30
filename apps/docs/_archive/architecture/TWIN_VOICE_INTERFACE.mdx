@@ -13,7 +13,7 @@
 ```
 User (speaking)
     ↓
-Open WebUI (twin.integratewise.ai)
+Open WebUI (twin.spineworkspace.ai)
     ├─ STT: x.ai Whisper (speech → text)
     ├─ Chat: Grok-4.3 (text → reasoning)
     └─ TTS: x.ai Kokoro "eve" (text → speech)
@@ -21,7 +21,7 @@ Open WebUI (twin.integratewise.ai)
 User (hearing)
 ```
 
-**Location:** `integratewise-ops/vps-operations-stack/openwebui/`
+**Location:** `spineworkspace-ops/vps-operations-stack/openwebui/`
 
 **Components:**
 
@@ -205,8 +205,8 @@ app.post("/v1/chat/completions", async (c) => {
 **OWUI Configuration:**
 
 ```env
-# In integratewise-ops/vps-operations-stack/openwebui/.env
-OPENAI_API_BASE_URL=https://twin.dev.integratewise.ai/v1
+# In spineworkspace-ops/vps-operations-stack/openwebui/.env
+OPENAI_API_BASE_URL=https://twin.dev.spineworkspace.ai/v1
 OPENAI_API_KEY=<twin-runtime-api-key>
 ```
 

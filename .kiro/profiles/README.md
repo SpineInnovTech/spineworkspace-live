@@ -27,9 +27,9 @@ Contains user-level configuration:
 
 ## workspace-profile.json
 
-Contains workspace-level configuration for IntegrateWise/SpineWorkspace:
+Contains workspace-level configuration for SpineWorkspace/SpineWorkspace:
 
-- **Architecture**: SpineWorkspace, IntegrateWise, Spine Fabric concepts
+- **Architecture**: SpineWorkspace, SpineWorkspace, Spine Fabric concepts
 - **Database**: Neon Postgres (canonical) + D1/SQLite (edge cache)
 - **Services**: 14 core services (spine, connector, pipeline, gateway, hermes, etc.)
 - **Packages**: 7 shared packages

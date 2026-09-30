@@ -61,7 +61,7 @@ fi
 COMMIT_SHA="$(git rev-parse "${SOURCE_REF}^{commit}")"
 SHORT_SHA="$(git rev-parse --short=12 "${SOURCE_REF}^{commit}")"
 VERSION="$(node -p "require('./package.json').version")"
-RELEASE_NAME="integratewise-platform-v${VERSION}-${SHORT_SHA}"
+RELEASE_NAME="spineworkspace-platform-v${VERSION}-${SHORT_SHA}"
 TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 mkdir -p "$OUTPUT_DIR"
@@ -73,7 +73,7 @@ if [[ -e "$ARCHIVE_PATH" || -e "$CHECKSUM_PATH" ]]; then
   exit 1
 fi
 
-STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/integratewise-package.XXXXXX")"
+STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/spineworkspace-package.XXXXXX")"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 PACKAGE_DIR="$STAGE_DIR/$RELEASE_NAME"
 mkdir -p "$PACKAGE_DIR"
@@ -92,7 +92,7 @@ fi
 
 cat > "$PACKAGE_DIR/RELEASE_MANIFEST.json" <<EOF
 {
-  "product": "IntegrateWise",
+  "product": "SpineWorkspace",
   "platformVersion": "${VERSION}",
   "sourceRef": "${SOURCE_REF}",
   "commit": "${COMMIT_SHA}",

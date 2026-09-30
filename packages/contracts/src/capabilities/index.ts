@@ -154,7 +154,7 @@ export interface CapabilityProvider {
 /**
  * ApplicationManifest — Each application registers with the ecosystem.
  */
-export interface IntegrateWiseApplicationManifest {
+export interface SpineWorkspaceApplicationManifest {
   appId: string;
   name: string;
   audience: string;

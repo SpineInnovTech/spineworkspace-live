@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
+import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
 import {
   projectionProfileClient,
   type ProjectionProfileClient,

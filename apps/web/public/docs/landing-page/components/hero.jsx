@@ -48,7 +48,7 @@ const Hero = () => {
             </p>
             <p className="body mt-12" style={{ maxWidth: 460, color: "var(--ink-3)" }}>
               Connect your AI, business applications, and teams into a single operational capability
-              fabric. Stay in ChatGPT, Claude, or your Workbench while IntegrateWise securely
+              fabric. Stay in ChatGPT, Claude, or your Workbench while SpineWorkspace securely
               executes across your entire ecosystem.
             </p>
 

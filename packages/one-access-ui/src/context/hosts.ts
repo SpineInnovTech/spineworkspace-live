@@ -2,16 +2,16 @@ import type { HostClient, HostClientId } from "./types";
 
 /** Canonical host/client registry shared across the One Access suite. */
 export const HOST_CLIENTS: Record<HostClientId, HostClient> = {
-  "integratewise-web": {
-    id: "integratewise-web",
-    name: "IntegrateWise Web",
+  "spineworkspace-web": {
+    id: "spineworkspace-web",
+    name: "SpineWorkspace Web",
     kind: "first-party-web",
-    description: "Primary IntegrateWise web application.",
+    description: "Primary SpineWorkspace web application.",
     trusted: true,
   },
-  "integratewise-platform": {
-    id: "integratewise-platform",
-    name: "IntegrateWise Platform",
+  "spineworkspace-platform": {
+    id: "spineworkspace-platform",
+    name: "SpineWorkspace Platform",
     kind: "first-party-platform",
     description: "Platform control plane consuming One Access.",
     trusted: true,

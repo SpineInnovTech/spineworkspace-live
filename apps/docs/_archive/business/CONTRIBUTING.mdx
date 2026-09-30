@@ -109,8 +109,8 @@ export function processEntity(entity: Entity): Result {
 ### 1. Set Up
 
 ```bash
-git clone https://github.com/NirmalPrinceJ/integratewise-live
-cd integratewise-live
+git clone https://github.com/NirmalPrinceJ/spineworkspace-live
+cd spineworkspace-live
 pnpm install
 ```
 
@@ -199,7 +199,7 @@ export async function executeAction(tenantId: string, proposalId: string, actorI
 
 ```typescript
 // Services should use spine client
-import { spine } from '@integratewise/spine-client';
+import { spine } from '@spineworkspace/spine-client';
 
 const entities = await spine.query(tenantId, {
   entity_type: 'lead',
@@ -267,7 +267,7 @@ if (plan === 'free') {
 
 ### Security Vulnerabilities
 
-**Do NOT file a public issue.** Email security@integratewise.ai with:
+**Do NOT file a public issue.** Email security@spineworkspace.ai with:
 - Description of the vulnerability
 - Steps to reproduce
 - Potential impact
@@ -286,7 +286,7 @@ Use GitHub issues with:
 
 - Be respectful and inclusive
 - No harassment, discrimination, or hostility
-- Report violations to founders@integratewise.ai
+- Report violations to founders@spineworkspace.ai
 
 ---
 

@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig, ConnectorError } from "@spineworkspace/connector-contracts";
 
 // Linear API Configuration
 export interface LinearConfig extends ConnectorConfig {

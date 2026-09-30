@@ -82,7 +82,7 @@ export function SettingsView() {
                   <Input
                     id="email"
                     type="email"
-                    defaultValue="demo@integratewise.online"
+                    defaultValue="demo@spineworkspace.online"
                     disabled
                   />
                 </div>

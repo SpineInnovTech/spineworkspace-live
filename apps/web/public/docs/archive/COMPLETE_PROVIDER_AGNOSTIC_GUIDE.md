@@ -4,7 +4,7 @@
 
 ## Executive Summary
 
-IntegrateWise is now **completely provider-agnostic** across all four critical layers:
+SpineWorkspace is now **completely provider-agnostic** across all four critical layers:
 
 1. **Authentication** (Supabase Auth or Clerk)
 2. **Database** (Supabase PostgreSQL or Cloudflare D1)
@@ -105,7 +105,7 @@ NEXT_PUBLIC_DB_PROVIDER=d1
 # Add to wrangler.toml:
 # [[d1_databases]]
 # binding = "DB"
-# database_name = "integratewise"
+# database_name = "spineworkspace"
 # database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 
 # AI
@@ -321,7 +321,7 @@ CLERK_SECRET_KEY=sk_...
 # 1. Set up D1 (add to wrangler.toml)
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise"
+database_name = "spineworkspace"
 database_id = "..."
 
 # 2. Migrate schema to D1 (see migration guide)

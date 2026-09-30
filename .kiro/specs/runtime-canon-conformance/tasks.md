@@ -2,11 +2,11 @@
 
 ## Overview
 
-This plan is a **runtime conformance + verification** program against a **locked canon**, not a greenfield build. Nearly every canonical component already exists in `integratewise-live`. Each boundary is worked through the **Repair Discipline**: **INSPECT** the owning service/package → **CLASSIFY** its conformance status (`CONFORMANT | PARTIAL | NON-CONFORMANT | MISSING | STALE | DUPLICATE | UNVERIFIED`) → **REPAIR ONLY THE GAPS** (minimum repair, conditional on the classification) → **TEST** → **RUNTIME VERIFY** → **UPDATE EVIDENCE** (fill the Verification Matrix row + emit the per-phase output template).
+This plan is a **runtime conformance + verification** program against a **locked canon**, not a greenfield build. Nearly every canonical component already exists in `spineworkspace-live`. Each boundary is worked through the **Repair Discipline**: **INSPECT** the owning service/package → **CLASSIFY** its conformance status (`CONFORMANT | PARTIAL | NON-CONFORMANT | MISSING | STALE | DUPLICATE | UNVERIFIED`) → **REPAIR ONLY THE GAPS** (minimum repair, conditional on the classification) → **TEST** → **RUNTIME VERIFY** → **UPDATE EVIDENCE** (fill the Verification Matrix row + emit the per-phase output template).
 
 The only substantial **net-new build** is the *missing half of the conformance framework* — the 12 gates (`GATE-01…GATE-12`) and the 12 static search checks added to `services/conformance` (Phase 0) — plus the evidence/manifest artifacts. Everything else inspects existing code and repairs findings without re-opening the design, introducing new architecture, or rebuilding conformant components.
 
-Implementation language is **TypeScript** with **vitest** (existing) and **fast-check** for property-based tests, matching the design. All conformance/gate code extends `services/conformance` (`@integratewise/conformance`); boundary services keep their own unit/contract tests. Test commands: `pnpm --filter @integratewise/conformance test` (static) and `pnpm --filter @integratewise/conformance test:live` (`CONFORMANCE_LIVE=1`).
+Implementation language is **TypeScript** with **vitest** (existing) and **fast-check** for property-based tests, matching the design. All conformance/gate code extends `services/conformance` (`@spineworkspace/conformance`); boundary services keep their own unit/contract tests. Test commands: `pnpm --filter @spineworkspace/conformance test` (static) and `pnpm --filter @spineworkspace/conformance test:live` (`CONFORMANCE_LIVE=1`).
 
 Every boundary phase (1–8) builds only on completed prior phases; the closed-loop and CS-001 certification (Phase 10) depends on all boundary phases.
 
@@ -41,7 +41,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - _Requirements: RCC-GATE-01, RCC-REPO-01_
 
   - [x] 1.6 Run the existing + extended conformance suite to capture the static baseline
-    - Run `pnpm --filter @integratewise/conformance test` and repo `typecheck`; capture static evidence (pass/fail per scan) as the Phase 0 baseline; classify any skipped checks.
+    - Run `pnpm --filter @spineworkspace/conformance test` and repo `typecheck`; capture static evidence (pass/fail per scan) as the Phase 0 baseline; classify any skipped checks.
     - _Requirements: RCC-BASE-01, RCC-GATE-01_
 
 - [x] 2. Checkpoint — framework ready
@@ -144,7 +144,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - IF a storage-shaped contract (`get_d1_row`, `read_kv`, `query_vector`, `get_embedding`, `read_internal_pipeline_table`) or raw D1/KV/vector/provider-schema tool is reachable from runtime/model/agent code, record a `stop-ship` finding and minimum-repair to expose business-semantic ops with evidence/provenance only.
     - _Requirements: RCC-TOOLS-01_
   - [x] 7.2 INSPECT + CLASSIFY context assembly and truth egress (Membrane A)
-    - Read `services/context*`, `packages/context`, `packages/context-contracts` (`assembleEntity360`, `ActiveContextBundle`, `PrincipalContext`, `ContextScope`); confirm a single `ActiveContextBundle` (the `ContinuityBundle` realization) assembled from `Entity360Projection`, with no parallel context object outside `@integratewise/context-contracts`.
+    - Read `services/context*`, `packages/context`, `packages/context-contracts` (`assembleEntity360`, `ActiveContextBundle`, `PrincipalContext`, `ContextScope`); confirm a single `ActiveContextBundle` (the `ContinuityBundle` realization) assembled from `Entity360Projection`, with no parallel context object outside `@spineworkspace/context-contracts`.
     - IF egress lacks Membrane A policy (tenant/identity/role/purpose/sensitivity/provider/scope/minimization), deny egress with an audit event and minimum-repair; ensure the Workbench stays useful from Spine state when routing is unavailable.
     - _Requirements: RCC-CTX-01_
   - [x] 7.3 INSPECT + CLASSIFY Continuity Bridge reachable from onboarding and marketplace
@@ -297,7 +297,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Populate every Verification Matrix row (Code Evidence, Static Search, Test, Runtime Proof, negative/failure evidence) with status ∈ `NOT_STARTED | IN_PROGRESS | PARTIAL | PASS | FAIL | BLOCKED`; emit the fixed per-phase output template per boundary; classify each claim on the evidence ladder and never promote from documentation/history/mock/deploy-script alone.
     - _Requirements: RCC-CERT-01_
   - [~] 14.5 Run the full conformance suite (static + live) and repo checks for aggregate evidence
-    - Run `pnpm --filter @integratewise/conformance test`, `pnpm --filter @integratewise/conformance test:live` (`CONFORMANCE_LIVE=1`), and repo `typecheck`/`build`/`test` where relevant; require both positive AND negative evidence per gate; hold posture at `Customer Zero / Controlled Beta` until every gate is complete and both required scenarios pass.
+    - Run `pnpm --filter @spineworkspace/conformance test`, `pnpm --filter @spineworkspace/conformance test:live` (`CONFORMANCE_LIVE=1`), and repo `typecheck`/`build`/`test` where relevant; require both positive AND negative evidence per gate; hold posture at `Customer Zero / Controlled Beta` until every gate is complete and both required scenarios pass.
     - _Requirements: RCC-CERT-01, RCC-GATE-01_
   - [~] 14.6 Record the Definition of Done / 53-section certification decision
     - Apply the Repair Discipline to any remaining findings (never edit canon); record the runtime-certification decision against the exact audited SHA, artifact, deployment, config versions, tenant/workspace, and trace; if any mandatory gate is unverified/failed, SHA cannot map to Git, critical behavior depends on mocks, or either path lacks a correlated trace, hold at Controlled Beta and do not declare GA.

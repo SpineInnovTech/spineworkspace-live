@@ -1,5 +1,5 @@
 /**
- * Descope MCP Server for IntegrateWise
+ * Descope MCP Server for SpineWorkspace
  *
  * Exposes Descope management/auth capabilities over MCP.
  *

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Memory Consolidator Workflow
+ * SpineWorkspace - Memory Consolidator Workflow
  *
  * Scheduled worker that aggregates session memories by:
  * - Topic/subtopic clustering
@@ -161,7 +161,7 @@ const app = new Hono<{ Bindings: Env }>();
 app.get("/", (c) => {
   return c.json({
     status: "ok",
-    service: "integratewise-memory-consolidator",
+    service: "spineworkspace-memory-consolidator",
     description: "Memory Consolidator Workflow - Scheduled aggregation of session memories",
   });
 });

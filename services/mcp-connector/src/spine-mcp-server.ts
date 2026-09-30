@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Spine MCP Server — Production
+ * SpineWorkspace Spine MCP Server — Production
  *
  * This is the MCP interface that Claude/ChatGPT/Perplexity connect to.
  * It reads from the encrypted Spine Vault — never raw D1 tables.
@@ -555,7 +555,7 @@ async function generateEmbedding(env: SpineMcpEnv, text: string): Promise<number
 
 export function createSpineMcpServer(actor: SpineMcpActor, env: SpineMcpEnv): Server {
   const server = new Server(
-    { name: "integratewise-spine", version: "1.0.0" },
+    { name: "spineworkspace-spine", version: "1.0.0" },
     { capabilities: { tools: {} } }
   );
 

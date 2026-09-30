@@ -1,6 +1,6 @@
 # Platform Service Client Library
 
-Complete typed client library for all IntegrateWise backend services.
+Complete typed client library for all SpineWorkspace backend services.
 
 ## Overview
 

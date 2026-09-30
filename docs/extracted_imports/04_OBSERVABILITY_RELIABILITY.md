@@ -1,4 +1,4 @@
-# IntegrateWise Observability & Reliability Documentation
+# SpineWorkspace Observability & Reliability Documentation
 
 ## Monitoring, SLAs, and Operational Excellence
 
@@ -350,7 +350,7 @@ class CircuitBreaker {
 
 ## 5.1 Status Page
 
-**URL:** https://status.integratewise.com
+**URL:** https://status.spineworkspace.com
 
 ### Components Monitored
 
@@ -561,7 +561,7 @@ SLA does not apply to:
 
 ---
 
-**IntegrateWise Observability & Reliability Documentation**  
+**SpineWorkspace Observability & Reliability Documentation**  
 _Version 1.0 — January 2026_
 
-For questions: engineering@integratewise.com
+For questions: engineering@spineworkspace.com

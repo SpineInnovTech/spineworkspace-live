@@ -1,6 +1,6 @@
 # Deep Code Analysis: Complete System Flow
 
-## IntegrateWise Live — From Frontend to Spine SSOT
+## SpineWorkspace Live — From Frontend to Spine SSOT
 
 > **Analysis Date**: 2026-05-29  
 > **Analysis Type**: Deep implementation code review (not documentation)  
@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-This document traces the **actual implementation** of the complete data flow in IntegrateWise, from user interaction in the React frontend through the Gateway Worker, service layer, 8-stage normalization pipeline, to the canonical Spine in Spine DB PostgreSQL.
+This document traces the **actual implementation** of the complete data flow in SpineWorkspace, from user interaction in the React frontend through the Gateway Worker, service layer, 8-stage normalization pipeline, to the canonical Spine in Spine DB PostgreSQL.
 
 **Key Finding**: The system implements a **schema-driven, HITL-gated, sanity-checked** architecture where:
 
@@ -26,7 +26,7 @@ This document traces the **actual implementation** of the complete data flow in 
 
 ### 1.1 Authentication Flow (AppShell.tsx)
 
-**File**: `/Users/nirmal/Github/integratewise-live/apps/web/src/AppShell.tsx`
+**File**: `/Users/nirmal/Github/spineworkspace-live/apps/web/src/AppShell.tsx`
 
 ```typescript
 // Provider Stack (outermost → innermost):
@@ -68,7 +68,7 @@ initApiClient({
 
 ### 1.2 Workspace Architecture (workspace-shell-new.tsx)
 
-**File**: `/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/workspace/workspace-shell-new.tsx`
+**File**: `/Users/nirmal/Github/spineworkspace-live/apps/web/src/components/l1/workspace/workspace-shell-new.tsx`
 
 **Layout Structure**:
 
@@ -118,7 +118,7 @@ const teamSlots = useScopedSlots("team");
 
 ### 1.3 Content Routing (content-router.tsx)
 
-**File**: `/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/workspace/content-router.tsx`
+**File**: `/Users/nirmal/Github/spineworkspace-live/apps/web/src/components/l1/workspace/content-router.tsx`
 
 **Module Registry Pattern**:
 
@@ -176,7 +176,7 @@ if (userRole && projectedModules && projectedModules.length > 0) {
 
 ## 2. API Client Layer: Unified Gateway Interface
 
-**File**: `/Users/nirmal/Github/integratewise-live/apps/web/src/lib/api-client.ts`
+**File**: `/Users/nirmal/Github/spineworkspace-live/apps/web/src/lib/api-client.ts`
 
 ### 2.1 Core Fetch Implementation
 
@@ -335,7 +335,7 @@ export const cognitive = {
 
 ## 3. Gateway Worker: Single Entry Point (Service ①)
 
-**File**: `/Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts`
+**File**: `/Users/nirmal/Github/spineworkspace-live/services/gateway/src/index.ts`
 
 ### 3.1 Architecture Principle
 
@@ -450,14 +450,14 @@ if (request.method === "OPTIONS") {
 
 ## 4. Loader Service: Schema-Driven Extraction
 
-**File**: `/Users/nirmal/Github/integratewise-live/services/loader/src/index.ts`
+**File**: `/Users/nirmal/Github/spineworkspace-live/services/loader/src/index.ts`
 
 ### 4.1 Architectural Principle
 
 ```
 "The SCHEMA drives everything. Only entity types defined in tenant_spine_config
 get extracted. No placeholders, no guessing. The schema is the SSOT for what
-the user needs — this is what makes IntegrateWise a Knowledge Workspace,
+the user needs — this is what makes SpineWorkspace a Knowledge Workspace,
 not an ETL tool."
 ```
 
@@ -663,7 +663,7 @@ async function processCreamyLayer(
 
 ## 5. Normalizer Service: 8-Stage Pipeline
 
-**File**: `/Users/nirmal/Github/integratewise-live/services/normalizer/src/index.ts`
+**File**: `/Users/nirmal/Github/spineworkspace-live/services/normalizer/src/index.ts`
 
 ### 5.1 The 8 Stages
 
@@ -1259,7 +1259,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
 
 ## 6. Pipeline Service: Consolidated Normalizer + Spine
 
-**File**: `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts`
+**File**: `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts`
 
 ### 6.1 Fortress Pattern
 
@@ -1465,7 +1465,7 @@ async function fetchTypedSpineRows(
 3. GATEWAY (gateway/src/index.ts)
    ↓
    Validates JWT, injects x-tenant-id, routes to CONNECTOR service
-   → resilientFetch("integratewise-connector", env.CONNECTOR, request)
+   → resilientFetch("spineworkspace-connector", env.CONNECTOR, request)
    ↓
 
 4. CONNECTOR SERVICE (connector/src/index.ts)
@@ -1623,7 +1623,7 @@ SCHEMA_CACHE            — Schema resolution cache
 **D1 Databases**:
 
 ```
-integratewise-spine-cache (ed1f534a-df1e-4783-8a74-8d6d70d067ff)
+spineworkspace-spine-cache (ed1f534a-df1e-4783-8a74-8d6d70d067ff)
   - entity_signatures   — Identity resolution signatures
   - Read-only Spine mirror
 ```
@@ -1654,15 +1654,15 @@ Schema generation jobs  — Schema AI generation
 **Production Workers**:
 
 ```
-https://integratewise-gateway.connect-a1b.workers.dev       (Gateway — ONLY entry point)
-https://integratewise-pipeline.connect-a1b.workers.dev      (Pipeline — ONLY Spine writer)
-https://integratewise-connector.connect-a1b.workers.dev     (Connector — OAuth + sync)
-https://integratewise-intelligence.connect-a1b.workers.dev  (Intelligence — Think/Act/Govern)
-https://integratewise-knowledge.connect-a1b.workers.dev     (Knowledge — KB + embeddings)
-https://integratewise-bff.connect-a1b.workers.dev           (BFF — Workspace aggregation)
-https://integratewise-l2.connect-a1b.workers.dev            (L2 — Cognitive layer API)
-https://integratewise-webhook-ingress.connect-a1b.workers.dev (Webhook ingress)
-https://integratewise-mcp-connector.connect-a1b.workers.dev (MCP protocol server)
+https://spineworkspace-gateway.connect-a1b.workers.dev       (Gateway — ONLY entry point)
+https://spineworkspace-pipeline.connect-a1b.workers.dev      (Pipeline — ONLY Spine writer)
+https://spineworkspace-connector.connect-a1b.workers.dev     (Connector — OAuth + sync)
+https://spineworkspace-intelligence.connect-a1b.workers.dev  (Intelligence — Think/Act/Govern)
+https://spineworkspace-knowledge.connect-a1b.workers.dev     (Knowledge — KB + embeddings)
+https://spineworkspace-bff.connect-a1b.workers.dev           (BFF — Workspace aggregation)
+https://spineworkspace-l2.connect-a1b.workers.dev            (L2 — Cognitive layer API)
+https://spineworkspace-webhook-ingress.connect-a1b.workers.dev (Webhook ingress)
+https://spineworkspace-mcp-connector.connect-a1b.workers.dev (MCP protocol server)
 ```
 
 **Public Domains** (Approved Production Set):
@@ -1908,7 +1908,7 @@ await env.RATE_LIMITS.put(aiRateKey, String(currentAiCount + 1), { expirationTtl
 ```yaml
 # .github/workflows/deploy-frontend.yml
 - All automated deployments go to preview URLs only
-- Preview URLs: https://<hash>.integratewise.pages.dev
+- Preview URLs: https://<hash>.spineworkspace.pages.dev
 - Production promotion: Manual by Nirmal via Cloudflare dashboard
 - Production URL: https://app.spineworkspace.com
 ```
@@ -1939,27 +1939,27 @@ VITE_SPINE_ANON_KEY=<anon_key>
 ```toml
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "spineworkspace-connector"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "spineworkspace-bff"
 
 [[services]]
 binding = "L2"
-service = "integratewise-l2"
+service = "spineworkspace-l2"
 ```
 
 ---
@@ -2033,17 +2033,17 @@ service = "integratewise-l2"
 
 ### Frontend
 
-- `/Users/nirmal/Github/integratewise-live/apps/web/src/AppShell.tsx` (725 lines)
-- `/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/workspace/workspace-shell-new.tsx` (truncated)
-- `/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/workspace/content-router.tsx` (946 lines)
-- `/Users/nirmal/Github/integratewise-live/apps/web/src/lib/api-client.ts` (789 lines)
+- `/Users/nirmal/Github/spineworkspace-live/apps/web/src/AppShell.tsx` (725 lines)
+- `/Users/nirmal/Github/spineworkspace-live/apps/web/src/components/l1/workspace/workspace-shell-new.tsx` (truncated)
+- `/Users/nirmal/Github/spineworkspace-live/apps/web/src/components/l1/workspace/content-router.tsx` (946 lines)
+- `/Users/nirmal/Github/spineworkspace-live/apps/web/src/lib/api-client.ts` (789 lines)
 
 ### Backend Services
 
-- `/Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts` (truncated)
-- `/Users/nirmal/Github/integratewise-live/services/loader/src/index.ts` (878 lines)
-- `/Users/nirmal/Github/integratewise-live/services/normalizer/src/index.ts` (truncated)
-- `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts` (1121 lines)
+- `/Users/nirmal/Github/spineworkspace-live/services/gateway/src/index.ts` (truncated)
+- `/Users/nirmal/Github/spineworkspace-live/services/loader/src/index.ts` (878 lines)
+- `/Users/nirmal/Github/spineworkspace-live/services/normalizer/src/index.ts` (truncated)
+- `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts` (1121 lines)
 
 **Total Lines Analyzed**: ~4,500+ lines of actual implementation code
 
@@ -2051,7 +2051,7 @@ service = "integratewise-l2"
 
 ## 15. Conclusion
 
-This deep code analysis confirms that IntegrateWise implements a **production-grade, schema-driven, HITL-gated, sanity-checked** data architecture. The system enforces strict quality controls at every layer:
+This deep code analysis confirms that SpineWorkspace implements a **production-grade, schema-driven, HITL-gated, sanity-checked** data architecture. The system enforces strict quality controls at every layer:
 
 - **Gateway** validates JWT and injects tenant context
 - **Loader** extracts only schema-defined entity types

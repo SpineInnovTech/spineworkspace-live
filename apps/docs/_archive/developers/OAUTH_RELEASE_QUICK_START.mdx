@@ -65,7 +65,7 @@ pnpm release:core --env test --service core --dry-run false
 
 ```bash
 # Prerequisites: Test deployment passed all checks
-# Have test workflow URL ready: https://github.com/integratewise/integratewise-live/actions/runs/XXXXX
+# Have test workflow URL ready: https://github.com/spineworkspace/spineworkspace-live/actions/runs/XXXXX
 
 # 1. Enable flag (wrangler.toml [env.prod])
 # MCP_EXTERNAL_OAUTH_ENABLED = "true"
@@ -76,7 +76,7 @@ pnpm release:core --env prod --service core --dry-run true
 # 3. Deploy to prod
 pnpm release:core --env prod --service core --dry-run false \
   --confirm_production true \
-  --test_release_evidence "https://github.com/integratewise/integratewise-live/actions/runs/XXXXX"
+  --test_release_evidence "https://github.com/spineworkspace/spineworkspace-live/actions/runs/XXXXX"
 
 # 4. Smoke tests pass → external clients can connect
 ```
@@ -87,19 +87,19 @@ pnpm release:core --env prod --service core --dry-run false \
 
 ```bash
 # 1. OAuth enabled?
-curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.integratewise_availability'
+curl https://mcp.spineworkspace.ai/.well-known/oauth-authorization-server | jq '.spineworkspace_availability'
 # Expected: "enabled"
 
 # 2. Catalog loads?
-curl https://mcp.integratewise.ai/.well-known/oauth-protected-resource | jq '.resource'
-# Expected: "https://mcp.integratewise.ai"
+curl https://mcp.spineworkspace.ai/.well-known/oauth-protected-resource | jq '.resource'
+# Expected: "https://mcp.spineworkspace.ai"
 
 # 3. Authorize page?
-curl "https://mcp.integratewise.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://example.com/callback"
+curl "https://mcp.spineworkspace.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://example.com/callback"
 # Expected: 200 (HTML)
 
 # 4. Token endpoint?
-curl -X POST https://mcp.integratewise.ai/oauth/token -d "grant_type=..."
+curl -X POST https://mcp.spineworkspace.ai/oauth/token -d "grant_type=..."
 # Expected: 200 or 400 (never 403 unless disabled)
 ```
 
@@ -117,7 +117,7 @@ curl -X POST https://mcp.integratewise.ai/oauth/token -d "grant_type=..."
 pnpm release:core --env prod --service core --dry-run false --confirm_production true --test_release_evidence "..."
 
 # 3. Verify
-curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.integratewise_availability'
+curl https://mcp.spineworkspace.ai/.well-known/oauth-authorization-server | jq '.spineworkspace_availability'
 # Expected: "private_alpha"
 ```
 
@@ -126,8 +126,8 @@ curl https://mcp.integratewise.ai/.well-known/oauth-authorization-server | jq '.
 Check logs:
 
 ```bash
-wrangler tail integratewise-mcp-connector --env prod
-wrangler tail integratewise-gateway --env prod
+wrangler tail spineworkspace-mcp-connector --env prod
+wrangler tail spineworkspace-gateway --env prod
 ```
 
 Common issues:
@@ -144,7 +144,7 @@ Common issues:
 Once production is stable for 24h:
 
 ```bash
-# 1. Publish IntegrateWise MCP connector package
+# 1. Publish SpineWorkspace MCP connector package
 # 2. Publish AI surface connector package
 # 3. Enable marketplace catalog
 # 4. Mark connectors as Available/Beta
@@ -152,7 +152,7 @@ Once production is stable for 24h:
 
 External users can then:
 
-1. Add IntegrateWise connector → OAuth flow
+1. Add SpineWorkspace connector → OAuth flow
 2. Sign in with Descope
 3. Authorize workspace access
 4. Read 65+ connectors without provider credentials

@@ -311,7 +311,7 @@ import {
   useDomainNavigation,
   useSignalDetection,
   useSpineData,
-} from '@integratewise/domain-shells';
+} from '@spineworkspace/domain-shells';
 
 export function Workbench() {
   // Cross-app navigation

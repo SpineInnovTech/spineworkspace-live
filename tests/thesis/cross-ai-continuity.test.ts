@@ -2,7 +2,7 @@
  * Thesis 1 — Cross-AI Continuity
  *
  * CORE QUESTION:
- * If Claude is connected to 10 business systems through IntegrateWise,
+ * If Claude is connected to 10 business systems through SpineWorkspace,
  * can ChatGPT access the same organizational context through the Spine,
  * Entity360, and Shared Governed Memory?
  *
@@ -66,7 +66,7 @@ describe("Thesis 1: Cross-AI Continuity", () => {
   describe("Model replacement does not cause memory loss", () => {
     it("switching from Claude to ChatGPT preserves all organizational memory", () => {
       // Structural proof:
-      // Memory lives in D1 (integratewise-spine-cache)
+      // Memory lives in D1 (spineworkspace-spine-cache)
       // D1 is Cloudflare infrastructure owned by the organization
       // Models connect via MCP (stateless protocol)
       // Replacing the model = changing the MCP client
@@ -94,9 +94,9 @@ describe("Thesis 1: Cross-AI Continuity", () => {
 
   describe("Doctrine: Truth you own. AI you rent.", () => {
     it("truth is stored in organization-owned infrastructure (D1/KV/R2)", () => {
-      // D1: integratewise-spine-cache (owned by Cloudflare account a1bbbb12...)
+      // D1: spineworkspace-spine-cache (owned by Cloudflare account a1bbbb12...)
       // KV: CACHE, SIGNAL_CACHE, METRICS (Cloudflare KV)
-      // R2: integratewise-files-prod (Cloudflare R2)
+      // R2: spineworkspace-files-prod (Cloudflare R2)
       // All under the organization's Cloudflare account
       // NOT in OpenAI's servers, NOT in Anthropic's servers
       expect(true).toBe(true);

@@ -3,7 +3,7 @@
 Generated: 2026-05-09
 
 Account: a1bbbb12a32cdbb68dd170b09fe8b5f3
-Email: connect@integratewise.ai
+Email: connect@spineworkspace.ai
 Wrangler: 4.90.0
 
 ---
@@ -29,31 +29,31 @@ All workers tested via HTTPS /health endpoint against connect-a1b.workers.dev su
 
 | Service       | Worker Name                 | Health URL                                                         | HTTP Status | Notes                            |
 | ------------- | --------------------------- | ------------------------------------------------------------------ | ----------- | -------------------------------- |
-| mcp-connector | integratewise-mcp-connector | https://integratewise-mcp-connector.connect-a1b.workers.dev/health | 200 HEALTHY | version 2.0.0-semantic, 12 tools |
-| act           | integratewise-act           | https://integratewise-act.connect-a1b.workers.dev/health           | 200 HEALTHY |                                  |
-| connector     | integratewise-connector     | https://integratewise-connector.connect-a1b.workers.dev/health     | 200 HEALTHY |                                  |
-| gateway       | integratewise-gateway       | https://integratewise-gateway.connect-a1b.workers.dev/health       | 200 HEALTHY |                                  |
-| think         | integratewise-think         | https://integratewise-think.connect-a1b.workers.dev/health         | 200 HEALTHY |                                  |
-| knowledge     | integratewise-knowledge     | https://integratewise-knowledge.connect-a1b.workers.dev/health     | 200 HEALTHY |                                  |
-| normalizer    | integratewise-normalizer    | https://integratewise-normalizer.connect-a1b.workers.dev/health    | 200 HEALTHY |                                  |
-| billing       | integratewise-billing       | https://integratewise-billing.connect-a1b.workers.dev/health       | 200 HEALTHY |                                  |
-| loader        | integratewise-loader        | https://integratewise-loader.connect-a1b.workers.dev/health        | 404 WARN    | /health not found; may use /     |
-| workflow      | integratewise-bff           | https://integratewise-bff.connect-a1b.workers.dev/health           | 200 HEALTHY |                                  |
-| govern        | integratewise-govern        | https://integratewise-govern.connect-a1b.workers.dev/health        | 200 HEALTHY |                                  |
-| pipeline      | integratewise-pipeline      | https://integratewise-pipeline.connect-a1b.workers.dev/health      | 200 HEALTHY |                                  |
+| mcp-connector | spineworkspace-mcp-connector | https://spineworkspace-mcp-connector.connect-a1b.workers.dev/health | 200 HEALTHY | version 2.0.0-semantic, 12 tools |
+| act           | spineworkspace-act           | https://spineworkspace-act.connect-a1b.workers.dev/health           | 200 HEALTHY |                                  |
+| connector     | spineworkspace-connector     | https://spineworkspace-connector.connect-a1b.workers.dev/health     | 200 HEALTHY |                                  |
+| gateway       | spineworkspace-gateway       | https://spineworkspace-gateway.connect-a1b.workers.dev/health       | 200 HEALTHY |                                  |
+| think         | spineworkspace-think         | https://spineworkspace-think.connect-a1b.workers.dev/health         | 200 HEALTHY |                                  |
+| knowledge     | spineworkspace-knowledge     | https://spineworkspace-knowledge.connect-a1b.workers.dev/health     | 200 HEALTHY |                                  |
+| normalizer    | spineworkspace-normalizer    | https://spineworkspace-normalizer.connect-a1b.workers.dev/health    | 200 HEALTHY |                                  |
+| billing       | spineworkspace-billing       | https://spineworkspace-billing.connect-a1b.workers.dev/health       | 200 HEALTHY |                                  |
+| loader        | spineworkspace-loader        | https://spineworkspace-loader.connect-a1b.workers.dev/health        | 404 WARN    | /health not found; may use /     |
+| workflow      | spineworkspace-bff           | https://spineworkspace-bff.connect-a1b.workers.dev/health           | 200 HEALTHY |                                  |
+| govern        | spineworkspace-govern        | https://spineworkspace-govern.connect-a1b.workers.dev/health        | 200 HEALTHY |                                  |
+| pipeline      | spineworkspace-pipeline      | https://spineworkspace-pipeline.connect-a1b.workers.dev/health      | 200 HEALTHY |                                  |
 
 ### Custom Domain
 
-- https://gateway.integratewise.ai/health — DNS RESOLUTION FAILED (exit_code 6: Could not resolve host)
-  ACTION: Verify DNS CNAME for gateway.integratewise.ai points to integratewise-gateway.connect-a1b.workers.dev
-  or check Cloudflare DNS dashboard for the zone integratewise.ai
+- https://gateway.spineworkspace.ai/health — DNS RESOLUTION FAILED (exit_code 6: Could not resolve host)
+  ACTION: Verify DNS CNAME for gateway.spineworkspace.ai points to spineworkspace-gateway.connect-a1b.workers.dev
+  or check Cloudflare DNS dashboard for the zone spineworkspace.ai
 
 ### MCP Connector Full Health Response
 
 ```json
 {
   "status": "ok",
-  "worker": "integratewise-mcp-tool-server",
+  "worker": "spineworkspace-mcp-tool-server",
   "version": "2.0.0-semantic",
   "timestamp": "2026-05-09T01:37:30.842Z",
   "features": ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
@@ -103,14 +103,14 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 
 ### Secrets per Service (declared in wrangler.toml)
 
-#### act (integratewise-act)
+#### act (spineworkspace-act)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
 | SPINE_URL      | LIVE           |
 | SPINE_ANON_KEY | LIVE           |
 
-#### connector (integratewise-connector)
+#### connector (spineworkspace-connector)
 
 | Secret               | In secrets.env |
 | -------------------- | -------------- |
@@ -119,7 +119,7 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | DATABASE_URL         | BLANK          |
 | TOKEN_ENCRYPTION_KEY | BLANK          |
 
-#### gateway (integratewise-gateway)
+#### gateway (spineworkspace-gateway)
 
 | Secret                    | In secrets.env |
 | ------------------------- | -------------- |
@@ -160,7 +160,7 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | ZOHO_CRM_CLIENT_ID        | BLANK          |
 | ZOHO_CRM_CLIENT_SECRET    | BLANK          |
 
-#### think (integratewise-think)
+#### think (spineworkspace-think)
 
 | Secret             | In secrets.env |
 | ------------------ | -------------- |
@@ -168,7 +168,7 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | SPINE_ANON_KEY     | LIVE           |
 | OPENROUTER_API_KEY | BLANK          |
 
-#### knowledge (integratewise-knowledge)
+#### knowledge (spineworkspace-knowledge)
 
 | Secret             | In secrets.env |
 | ------------------ | -------------- |
@@ -177,7 +177,7 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | DATABASE_URL       | BLANK          |
 | OPENROUTER_API_KEY | BLANK          |
 
-#### mcp-connector (integratewise-mcp-connector)
+#### mcp-connector (spineworkspace-mcp-connector)
 
 | Secret                | In secrets.env   |
 | --------------------- | ---------------- |
@@ -186,35 +186,35 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | GITHUB_WEBHOOK_SECRET | BLANK            |
 | FIGMA_ACCESS_TOKEN    | BLANK (optional) |
 
-#### normalizer (integratewise-normalizer)
+#### normalizer (spineworkspace-normalizer)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
 | SPINE_URL      | LIVE           |
 | SPINE_ANON_KEY | LIVE           |
 
-#### billing (integratewise-billing)
+#### billing (spineworkspace-billing)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
 | SPINE_URL      | LIVE           |
 | SPINE_ANON_KEY | LIVE           |
 
-#### loader (integratewise-loader)
+#### loader (spineworkspace-loader)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
 | SPINE_URL      | LIVE           |
 | SPINE_ANON_KEY | LIVE           |
 
-#### workflow / bff (integratewise-bff)
+#### workflow / bff (spineworkspace-bff)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
 | SPINE_URL      | LIVE           |
 | SPINE_ANON_KEY | LIVE           |
 
-#### govern (integratewise-govern)
+#### govern (spineworkspace-govern)
 
 | Secret         | In secrets.env |
 | -------------- | -------------- |
@@ -222,7 +222,7 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
 | SPINE_ANON_KEY | LIVE           |
 | DATABASE_URL   | BLANK          |
 
-#### pipeline (integratewise-pipeline)
+#### pipeline (spineworkspace-pipeline)
 
 | Secret             | In secrets.env |
 | ------------------ | -------------- |
@@ -241,14 +241,14 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
   Template: "Edit Cloudflare Workers" (includes Workers Scripts:Edit, Workers KV:Edit, Account Settings:Read)
   Then: echo 'CLOUDFLARE_API_TOKEN="cfat_YOURTOKEN"' >> ~/.iw/secrets.env
 
-### WARN: gateway.integratewise.ai DNS not resolving
+### WARN: gateway.spineworkspace.ai DNS not resolving
 
 - Custom domain returns DNS resolution failure
-- Check: Cloudflare DNS zone for integratewise.ai → should have CNAME or Workers Route pointing to integratewise-gateway
+- Check: Cloudflare DNS zone for spineworkspace.ai → should have CNAME or Workers Route pointing to spineworkspace-gateway
 
 ### WARN: loader /health returns 404
 
-- integratewise-loader worker is deployed but /health route not found
+- spineworkspace-loader worker is deployed but /health route not found
 - May serve on / instead — check loader source or wrangler.toml routes
 
 ### BLANK secrets that block live connector integrations (gateway)
@@ -287,4 +287,4 @@ wrangler secrets-store store list --account-id a1bbbb12a32cdbb68dd170b09fe8b5f3
 
 ---
 
-Report saved by Hermes Agent | /Users/nirmal/Github/integratewise-live/docs/operations/CF_WIRE_STATUS.md
+Report saved by Hermes Agent | /Users/nirmal/Github/spineworkspace-live/docs/operations/CF_WIRE_STATUS.md

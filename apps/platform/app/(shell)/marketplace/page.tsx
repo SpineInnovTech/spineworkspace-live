@@ -13,7 +13,7 @@ import Link from "next/link";
 import { marketplace, extendedCatalog, spineTools } from "@/lib/data";
 
 export const metadata = {
-  title: "Marketplace — IntegrateWise Platform",
+  title: "Marketplace — SpineWorkspace Platform",
 };
 
 const mcpTools = [

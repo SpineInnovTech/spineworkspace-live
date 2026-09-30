@@ -1,4 +1,4 @@
-# IntegrateWise — LinkedIn Long-Form Articles (Founder Profile)
+# SpineWorkspace — LinkedIn Long-Form Articles (Founder Profile)
 
 ---
 
@@ -45,13 +45,13 @@ What's missing isn't another connector or another dashboard. What's missing is a
 3. Presents the right view to the right role, so the executive sees strategy and the operator sees action
 4. Ensures AI surfaces work from grounded evidence, not generated plausibility
 
-That's the problem we're solving at IntegrateWise. Not more integration. Operational continuity.
+That's the problem we're solving at SpineWorkspace. Not more integration. Operational continuity.
 
 The Human API deserves better than being middleware. The work should start where it left off — without anyone having to rebuild the truth.
 
 ---
 
-_Nirmal is the founder of IntegrateWise, the Operational Capability Platform for the AI Era._
+_Nirmal is the founder of SpineWorkspace, the Operational Capability Platform for the AI Era._
 
 ---
 
@@ -111,11 +111,11 @@ The next wave of enterprise AI adoption won't be won by the companies with the m
 
 Operational Continuity. Governed Intelligence.
 
-That's the platform category the AI era demands. And it's what we're building at IntegrateWise.
+That's the platform category the AI era demands. And it's what we're building at SpineWorkspace.
 
 ---
 
-_Nirmal is the founder of IntegrateWise, the Operational Capability Platform for the AI Era._
+_Nirmal is the founder of SpineWorkspace, the Operational Capability Platform for the AI Era._
 
 ---
 
@@ -175,13 +175,13 @@ That's what makes this a platform category: the Operational Capability Platform 
 
 ---
 
-_Nirmal is the founder of IntegrateWise, the Operational Capability Platform for the AI Era._
+_Nirmal is the founder of SpineWorkspace, the Operational Capability Platform for the AI Era._
 
 ---
 
-## ARTICLE 4 — Aug 15 | Introducing IntegrateWise
+## ARTICLE 4 — Aug 15 | Introducing SpineWorkspace
 
-# Introducing IntegrateWise: The Operational Capability Platform for the AI Era
+# Introducing SpineWorkspace: The Operational Capability Platform for the AI Era
 
 For the past several years, I've been obsessed with one question: why does operational work keep resetting?
 
@@ -203,9 +203,9 @@ The result is three failures that compound:
 
 **Lost continuity.** Decisions, commitments, and outcomes don't travel with the work. Institutional knowledge evaporates with every transition.
 
-### What IntegrateWise Is
+### What SpineWorkspace Is
 
-IntegrateWise is the Operational Capability Platform for the AI Era.
+SpineWorkspace is the Operational Capability Platform for the AI Era.
 
 One governed fabric connects people, AI surfaces, and operational systems — so work can continue with context, control, and accountability.
 
@@ -238,7 +238,7 @@ The iPaaS market is approaching $20B. It solved data movement. AI agent platform
 
 What neither solved: the governed layer between AI, people, and operational systems that ensures actions are evidence-based, approved, auditable, and continuous.
 
-That's the gap IntegrateWise fills. Not another integration tool. Not another AI assistant. The operational capability platform that makes the connected ecosystem trustworthy.
+That's the gap SpineWorkspace fills. Not another integration tool. Not another AI assistant. The operational capability platform that makes the connected ecosystem trustworthy.
 
 **Operational Continuity. Governed Intelligence.**
 
@@ -246,4 +246,4 @@ We're in the early stages of making this available to organizations that are wre
 
 ---
 
-_Nirmal is the founder of IntegrateWise. Connect with me to discuss operational continuity and governed intelligence for your organization._
+_Nirmal is the founder of SpineWorkspace. Connect with me to discuss operational continuity and governed intelligence for your organization._

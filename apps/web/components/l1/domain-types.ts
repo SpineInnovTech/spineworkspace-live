@@ -6,7 +6,7 @@
  */
 
 export type DomainId =
-  | "integratewise-apac"
+  | "spineworkspace-apac"
   | "personal"
   | "account-success"
   | "revops"
@@ -34,9 +34,9 @@ export interface DomainConfig {
 }
 
 export const domainConfigs: Record<DomainId, DomainConfig> = {
-  "integratewise-apac": {
-    id: "integratewise-apac",
-    label: "IntegrateWise APAC",
+  "spineworkspace-apac": {
+    id: "spineworkspace-apac",
+    label: "SpineWorkspace APAC",
     shortLabel: "IW Console",
     description:
       "Full platform console — manage integrations, workflows, users, and all modules across your organization",
@@ -205,7 +205,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
 };
 
 export const domainOrder: DomainId[] = [
-  "integratewise-apac",
+  "spineworkspace-apac",
   "personal",
   "account-success",
   "revops",

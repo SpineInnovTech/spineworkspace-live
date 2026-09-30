@@ -149,7 +149,7 @@ export default function SignInPage() {
   return (
     <div style={s.container}>
       <div style={s.card}>
-        <div style={s.logo}>IntegrateWise</div>
+        <div style={s.logo}>SpineWorkspace</div>
         <p style={s.subtitle}>Sign in to your workspace</p>
 
         {error && <div style={s.error}>{error}</div>}

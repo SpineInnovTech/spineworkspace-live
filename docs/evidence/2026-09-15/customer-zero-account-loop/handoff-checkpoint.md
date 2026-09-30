@@ -46,7 +46,7 @@ inputs → `approved`; raw sessions → `staging`.
 
 ## Migrations applied
 
-- `integratewise-spine-test` (D1): `099` reconcile, `100`
+- `spineworkspace-spine-test` (D1): `099` reconcile, `100`
   (`pipeline_outbox_events` + `tenant_spine_config` policy columns), `101`
   (`org_memory` requester provenance).
 - **Other D1 environments need `100` + `101` before spine writes** — the
@@ -59,13 +59,13 @@ inputs → `approved`; raw sessions → `staging`.
 - Web: 241/241 unit (`canonical-operational-view.test.tsx` added, 8/8).
 - Knowledge: tsc clean, 8/8.
 - Pre-existing (not from this work): pipeline `index.ts` tsc errors
-  (~line 1833, 2855+); web `@integratewise/contracts` unbuilt-package
+  (~line 1833, 2855+); web `@spineworkspace/contracts` unbuilt-package
   resolution errors.
 
 ## Known blockers (infrastructure — not code)
 
 - **`knowledge-test` deploy** — R2 not enabled on the Cloudflare account;
-  `integratewise-files-staging` binding fails (code 10136). Enable R2 or
+  `spineworkspace-files-staging` binding fails (code 10136). Enable R2 or
   bind an approved existing bucket; do NOT remove the binding to force
   green.
 - **`VISION_API_KEY`** unset — real model-backed vision review blocked.
@@ -111,7 +111,7 @@ restoration; scoped remote D1 read token.
 
 ## Runtime state to know
 
-- `integratewise-spine-test` hosts spine + one-access named entrypoints
+- `spineworkspace-spine-test` hosts spine + one-access named entrypoints
   (worker-limit workaround); gateway-test binds to them.
 - `spine.continuity_runs` reconciled 084 → 091 shape via migration 098.
 - Local dev on port **3123** (not 3000) with cert JWT injected via

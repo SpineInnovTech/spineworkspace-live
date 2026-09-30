@@ -1,4 +1,4 @@
-import { MorningContext } from "@integratewise/types";
+import { MorningContext } from "@spineworkspace/types";
 import { IntelligenceEnv } from "../agents/types";
 
 export class MorningContextBuilder {

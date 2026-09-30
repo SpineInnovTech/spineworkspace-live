@@ -1,5 +1,5 @@
 /**
- * IntegrateWise bounded Active Context Worker.
+ * SpineWorkspace bounded Active Context Worker.
  *
  * This Worker is callable only through Gateway. Domain assembly runs through
  * typed ports; this file supplies the D1 adapter for the existing tenant-linked
@@ -20,12 +20,12 @@ import type {
   MemoryItem,
   MemoryScopes,
   PolicySnapshot,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 import {
   digestContextRequestBody,
   verifyContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationAssessment,
   Entity360FormationInput,
@@ -39,7 +39,7 @@ import type {
   LiveEntity,
   ResolvedRelatedEntity,
   UnresolvedEntityLink,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 import {
   ContextFetchError,
@@ -989,7 +989,7 @@ function isEntity360Projection(value: unknown): value is Entity360Projection {
 
 function validFreshnessSummary(
   value: unknown
-): Omit<import("@integratewise/context-contracts").FreshnessSummary, "degradedEntity360"> | null {
+): Omit<import("@spineworkspace/context-contracts").FreshnessSummary, "degradedEntity360"> | null {
   if (!isRecord(value) || !Array.isArray(value.sources)) return null;
   const validStatuses = new Set(["live", "recent", "stale", "historical", "mixed", "unknown"]);
   if (typeof value.status !== "string" || !validStatuses.has(value.status)) return null;
@@ -1007,7 +1007,7 @@ function validFreshnessSummary(
     return null;
   }
   return value as Omit<
-    import("@integratewise/context-contracts").FreshnessSummary,
+    import("@spineworkspace/context-contracts").FreshnessSummary,
     "degradedEntity360"
   >;
 }

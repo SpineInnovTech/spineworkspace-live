@@ -16,7 +16,7 @@ import {
   type ResolvedFieldVisibility,
   type ResolvedProjectionProfile,
   type ResolvedWorkView,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import type { ProjectionRequest } from "../types";
 

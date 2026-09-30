@@ -1,10 +1,10 @@
 /**
- * @integratewise/workbenches — Domain Workbench Definition Types
+ * @spineworkspace/workbenches — Domain Workbench Definition Types
  *
  * Declarative contracts that describe what each domain looks like.
  * These are data definitions, not React components.
  */
-import type { ProjectionId, ProjectionViewKind } from "@integratewise/workbench-config";
+import type { ProjectionId, ProjectionViewKind } from "@spineworkspace/workbench-config";
 
 export type { ProjectionId, ProjectionViewKind };
 

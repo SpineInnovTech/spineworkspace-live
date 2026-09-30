@@ -1,4 +1,4 @@
-name = "integratewise-customer-zero"
+name = "spineworkspace-customer-zero"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
@@ -8,11 +8,11 @@ workers_dev = false
 
 # Environments
 [env.customer-zero]
-name = "integratewise-customer-zero"
+name = "spineworkspace-customer-zero"
 routes = [
-  { pattern = "app.customer-zero.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" },
-  { pattern = "api.customer-zero.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" },
-  { pattern = "mcp.customer-zero.integratewise.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" }
+  { pattern = "app.customer-zero.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" },
+  { pattern = "api.customer-zero.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" },
+  { pattern = "mcp.customer-zero.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_CUSTOMER_ZERO}" }
 ]
 
 # KV Namespace (Customer Zero)
@@ -30,13 +30,13 @@ database_name = "customer_zero_db"
 [[durable_objects.bindings]]
 name = "MCP_POOL_CUSTOMER_ZERO"
 class_name = "MCPPoolCustomerZero"
-script_name = "integratewise-customer-zero"
+script_name = "spineworkspace-customer-zero"
 environment = "customer-zero"
 
 [[durable_objects.bindings]]
 name = "CONNECTOR_STATE_CUSTOMER_ZERO"
 class_name = "ConnectorStateCustomerZero"
-script_name = "integratewise-customer-zero"
+script_name = "spineworkspace-customer-zero"
 environment = "customer-zero"
 
 # Environment Variables (Customer Zero)
@@ -44,9 +44,9 @@ environment = "customer-zero"
 DEPLOYMENT_PROFILE = "customer-zero"
 ENVIRONMENT = "production"
 LOG_LEVEL = "info"
-NEON_TUNNEL_ENDPOINT = "neon.customer-zero.integratewise.internal"
+NEON_TUNNEL_ENDPOINT = "neon.customer-zero.spineworkspace.internal"
 NEON_TUNNEL_REGIONS = "us-east"
-MCP_POOL_ENDPOINT = "mcp-customer-zero.integratewise.com"
+MCP_POOL_ENDPOINT = "mcp-customer-zero.spineworkspace.com"
 MCP_POOL_REPLICAS = "4"
 MCP_POOL_MAX_REPLICAS = "10"
 RATE_LIMIT_REQUESTS_PER_SEC = "100"

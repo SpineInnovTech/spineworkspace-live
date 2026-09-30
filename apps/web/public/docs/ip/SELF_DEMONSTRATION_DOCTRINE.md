@@ -1,13 +1,13 @@
-# IntegrateWise — Self-Demonstration Doctrine
+# SpineWorkspace — Self-Demonstration Doctrine
 
 **v1.0 · May 28, 2026**  
 **Author:** Nirmal, Founder  
-**Scope:** Internal reference. How IntegrateWise demonstrates its own value by running on itself.  
+**Scope:** Internal reference. How SpineWorkspace demonstrates its own value by running on itself.  
 **Companion to:** `docs/ARCHITECTURE_V2.md`, `docs/OPERATOR_LOOP_DOCTRINE.md`
 
 ---
 
-> The strongest proof of the architecture is that IntegrateWise runs on IntegrateWise.
+> The strongest proof of the architecture is that SpineWorkspace runs on SpineWorkspace.
 
 ---
 
@@ -24,8 +24,8 @@ Our ops are the demo. Our loop is the proof.
 
 | Agent              | Role                                                                            | Tool                                                        |
 | ------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Handover Agent** | Produces the playbook — what needs to happen, in what order, with what priority | IntegrateWise engine (SignalAnalyzer → Intelligent Routing) |
-| **Ops Agent**      | Receives the playbook, routes to the right executor                             | IntegrateWise Ops surface                                   |
+| **Handover Agent** | Produces the playbook — what needs to happen, in what order, with what priority | SpineWorkspace engine (SignalAnalyzer → Intelligent Routing) |
+| **Ops Agent**      | Receives the playbook, routes to the right executor                             | SpineWorkspace Ops surface                                   |
 | **Hermes / Claw**  | Executes the actions in native tools                                            | Hermes (orchestrator), Claw (executor)                      |
 
 ---
@@ -33,7 +33,7 @@ Our ops are the demo. Our loop is the proof.
 ## The Flow
 
 ```
-IntegrateWise Engine
+SpineWorkspace Engine
         │
         ▼
 Handover Agent produces playbook:
@@ -71,7 +71,7 @@ Next playbook generated
 
 ### 1. It's the strongest possible demo
 
-A customer watching IntegrateWise run its own ops sees:
+A customer watching SpineWorkspace run its own ops sees:
 
 - The handover agent producing a real playbook from real data
 - The ops agent routing it correctly
@@ -190,14 +190,14 @@ This is the compounding moat. Every cycle makes the next playbook better. The lo
 [Show the next playbook]
 "The next Handover Agent output reflects what was done.
  The playbook for today is built on yesterday's outcomes.
- The loop closed. Memory compounded. This is IntegrateWise running on IntegrateWise."
+ The loop closed. Memory compounded. This is SpineWorkspace running on SpineWorkspace."
 ```
 
 ---
 
 ## The One-Line Statement
 
-> **IntegrateWise demonstrates its value by running its own ops through the same loop it sells to customers.**
+> **SpineWorkspace demonstrates its value by running its own ops through the same loop it sells to customers.**
 
 The handover agent produces the playbook. The ops agent routes it. Hermes/Claw executes. MCP closes the loop. Memory compounds. The next cycle is smarter than the last.
 
@@ -205,6 +205,6 @@ This is the proof. This is the demo. This is the architecture.
 
 ---
 
-_Document: IntegrateWise Self-Demonstration Doctrine v1.0_  
+_Document: SpineWorkspace Self-Demonstration Doctrine v1.0_  
 _Author: Nirmal, Founder_  
 _Companion to: `docs/ARCHITECTURE_V2.md`, `docs/OPERATOR_LOOP_DOCTRINE.md`_

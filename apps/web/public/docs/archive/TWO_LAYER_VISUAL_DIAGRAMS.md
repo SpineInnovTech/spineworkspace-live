@@ -170,31 +170,31 @@
 
 ```
 Day 0: Before Connection
-├─ Company: No IntegrateWise
+├─ Company: No SpineWorkspace
 ├─ AI Client: Claude exists but can't access company data
 └─ Systems: HubSpot, Salesforce, Stripe (standalone)
 
 Day 1: Marketplace Discovery
 ├─ User opens Claude Desktop
-├─ Searches for "IntegrateWise"
-├─ Clicks "Connect IntegrateWise"
+├─ Searches for "SpineWorkspace"
+├─ Clicks "Connect SpineWorkspace"
 └─ (5 minutes) Enters email + org name → OAuth complete
 
 Day 1: Identity Layer Active
-├─ IntegrateWise knows: alice@company.com + Acme Corp
+├─ SpineWorkspace knows: alice@company.com + Acme Corp
 ├─ Claude has JWT token
 ├─ Claude can make MPC calls
 └─ But... no systems connected yet
 
 Day 2: Admin Connects Systems
-├─ Admin goes to IntegrateWise dashboard
+├─ Admin goes to SpineWorkspace dashboard
 ├─ Clicks "Connect HubSpot" → OAuth complete (2 min)
 ├─ Clicks "Connect Salesforce" → OAuth complete (2 min)
 ├─ Clicks "Connect Stripe" → OAuth complete (2 min)
 └─ (50 minutes total) 10 systems connected
 
 Day 2: Connectivity Layer Active
-├─ IntegrateWise has credentials for 10 systems
+├─ SpineWorkspace has credentials for 10 systems
 ├─ Spine is now hydrated with data from all 10
 ├─ Claude can query merged data
 └─ ChatGPT (connected same day) also sees all 10
@@ -245,7 +245,7 @@ Claude: "Show me accounts at risk"
 User Journey:
 
 Before OAuth:
-├─ Marketplace app shows "Connect IntegrateWise" button
+├─ Marketplace app shows "Connect SpineWorkspace" button
 ├─ No MPC tools available
 └─ No features visible
 
@@ -279,7 +279,7 @@ After Systems Connected (Connectivity Layer):
 ## Diagram 7: Admin Connectivity Dashboard
 
 ```
-┌─ IntegrateWise Dashboard
+┌─ SpineWorkspace Dashboard
 ├─ Organization: Acme Corp (tenant_id=123)
 ├─ Users Connected:
 │  ├─ alice@company.com (Claude, ChatGPT, Perplexity)
@@ -318,8 +318,8 @@ After Systems Connected (Connectivity Layer):
 
 ## Summary of Visuals
 
-1. **Layer 1**: AI clients authenticate with IntegrateWise
-2. **Layer 2**: IntegrateWise authenticates with customer systems
+1. **Layer 1**: AI clients authenticate with SpineWorkspace
+2. **Layer 2**: SpineWorkspace authenticates with customer systems
 3. **Cascade**: Multiple AI clients, multiple systems, one Spine
 4. **Failure**: Partial data if one system is down (not error)
 5. **Features**: Binary (not connected / fully connected)

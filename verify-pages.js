@@ -24,7 +24,7 @@ const routes = [
 ];
 
 async function main() {
-  const rootUrl = "https://google-analytics.integratewise-marketing.pages.dev";
+  const rootUrl = "https://google-analytics.spineworkspace-marketing.pages.dev";
   const screenshotDir = path.join(process.cwd(), "scratch", "screenshots");
 
   if (!fs.existsSync(screenshotDir)) {

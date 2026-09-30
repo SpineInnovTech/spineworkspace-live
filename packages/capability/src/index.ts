@@ -1,5 +1,5 @@
 /**
- * @integratewise/capability
+ * @spineworkspace/capability
  *
  * Canonical Capability Fabric: the single runtime contract for
  *
@@ -30,6 +30,8 @@ export * from "./catalog";
 export * from "./fabric";
 export * from "./resolver";
 export * from "./source-providers";
+export * from "./spine-read-anchor";
+export * from "./outcome-verification";
 export * from "./host-capability-contract";
 
 /**

@@ -3,7 +3,7 @@ title: "ADR-2026-09-04-16: Canonical End-to-End Specification"
 description: "Architecture Decision Record formalizing the single continuous operating loop, discovery boundary, SSOT + deep retrieval pattern, 3-tier memory, and closed-loop reconciliation."
 status: approved-canonical
 date: 2026-09-04
-author: IntegrateWise Founder Architecture
+author: SpineWorkspace Founder Architecture
 supersedes: []
 ---
 
@@ -15,7 +15,7 @@ supersedes: []
 
 ## Context
 
-IntegrateWise previously documented capabilities across separate domain specifications (Spine schema, Projection Engine, Capability Fabric, Hermes execution, Reconciliation). While accurate, describing capabilities in isolation created the risk of fragmented understanding.
+SpineWorkspace previously documented capabilities across separate domain specifications (Spine schema, Projection Engine, Capability Fabric, Hermes execution, Reconciliation). While accurate, describing capabilities in isolation created the risk of fragmented understanding.
 
 The product needed a single continuous end-to-end architectural specification expressing the entire system as one unbroken continuum:
 
@@ -31,7 +31,7 @@ The product needed a single continuous end-to-end architectural specification ex
 2. **Ecosystem Discovery without Credential Theft**:
    Authorizing IW Spine Network MCP via an AI host (ChatGPT, Claude) discovers the user's existing tools, MCPs, skills, and context without transferring private OAuth credentials. Live capabilities route through:
    - The current host (if exposed);
-   - An IntegrateWise-authorized connection; or
+   - An SpineWorkspace-authorized connection; or
    - Another explicitly authorized capability route.
 
 3. **Prerequisite Flow D & Ingestion Separation (A, B, C)**:

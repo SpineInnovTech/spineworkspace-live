@@ -1,8 +1,8 @@
-# IntegrateWise Stakeholder Pitch
+# SpineWorkspace Stakeholder Pitch
 
 ## One-line positioning
 
-**IntegrateWise makes daily work lighter by connecting the tools a team already uses and having the hard lifting done before people start their day.**
+**SpineWorkspace makes daily work lighter by connecting the tools a team already uses and having the hard lifting done before people start their day.**
 
 ## The pain in a buyer’s words
 
@@ -12,7 +12,7 @@ This is not a lack-of-tools problem. It is the daily cost of being the bridge be
 
 ## The answer
 
-IntegrateWise gives people one place to begin. It shows what changed, what needs attention, and where they left off. It assembles the context behind the work, notices meaningful signals, and prepares grounded drafts.
+SpineWorkspace gives people one place to begin. It shows what changed, what needs attention, and where they left off. It assembles the context behind the work, notices meaningful signals, and prepares grounded drafts.
 
 The AI does the lifting around the decision. The person makes the decision. Nothing is sent, changed, or run without explicit approval.
 

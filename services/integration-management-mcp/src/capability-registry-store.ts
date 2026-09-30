@@ -8,7 +8,7 @@ import type {
   JSONSchema,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export type NeonSqlFunction = (
   strings: TemplateStringsArray,
@@ -19,6 +19,30 @@ export interface CapabilityToolRegistration {
   sourceKind: CapabilitySourceKind;
   registrationOrigin: "canonical_seed" | "discovered" | "manual";
   reviewStatus: "pending" | "approved" | "rejected";
+}
+
+/** Host Connected Environment inventory record — discovery plane.
+ *  Records that a host asset exists and the capability envelope it advertises
+ *  (capability classes, not tool schemas). Eligibility for governed routes is
+ *  established separately by spine.connection_binding. */
+export interface HostEnvironmentAsset {
+  readonly id: string;
+  readonly host: string;
+  readonly assetKind:
+    | "agent" | "model" | "skill" | "workflow" | "automation" | "schedule"
+    | "task" | "mcp_server" | "plugin" | "native_tool" | "connected_app"
+    | "runtime" | "sandbox" | "browser" | "memory" | "resource";
+  readonly assetId: string;
+  readonly provider?: string;
+  readonly transport?: "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
+  readonly capabilityClasses: readonly string[];
+  readonly lifecycleState: "discovered" | "attached" | "retired";
+  readonly authorizationState:
+    | "unknown" | "authenticated" | "unauthorized" | "expired" | "revoked";
+  readonly healthState: "unknown" | "healthy" | "degraded" | "unavailable";
+  readonly observedAt?: string;
+  readonly inventoryEpoch?: number;
+  readonly evidence?: Record<string, unknown>;
 }
 
 interface SemanticRow extends Record<string, unknown> {
@@ -82,6 +106,24 @@ interface BindingRow extends Record<string, unknown> {
   policy_refs: unknown;
 }
 
+interface HostAssetRow extends Record<string, unknown> {
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  host: string;
+  asset_kind: HostEnvironmentAsset["assetKind"];
+  asset_id: string;
+  provider: string | null;
+  transport: HostEnvironmentAsset["transport"] | null;
+  capability_classes: unknown;
+  lifecycle_state: HostEnvironmentAsset["lifecycleState"];
+  authorization_state: HostEnvironmentAsset["authorizationState"];
+  health_state: HostEnvironmentAsset["healthState"];
+  observed_at: string;
+  inventory_epoch: number;
+  evidence: unknown;
+}
+
 /**
  * Durable Neon-backed Capability Fabric registry owned by Integration Management.
  *
@@ -100,14 +142,17 @@ export class NeonCapabilityRegistryStore
   }): Promise<readonly ConnectionBinding[]> {
     const rows = query.capabilityId
       ? ((await this.sql`
-          SELECT id, tenant_id, workspace_id, host, provider, transport,
-            authorization_status, granted_scopes, discovered_at, expires_at,
-            capability_version, health, policy_refs
-          FROM spine.connection_binding
-          WHERE tenant_id = ${query.tenantId}
-            AND workspace_id = ${query.workspaceId}
-            AND capability_id = ${query.capabilityId}
-          ORDER BY id
+          SELECT DISTINCT b.id, b.tenant_id, b.workspace_id, b.host, b.provider,
+            b.transport, b.authorization_status, b.granted_scopes, b.discovered_at,
+            b.expires_at, b.capability_version, b.health, b.policy_refs
+          FROM spine.connection_binding b
+          JOIN platform.capability_routes r
+            ON r.connection_binding_id = b.id
+          WHERE b.tenant_id = ${query.tenantId}
+            AND b.workspace_id = ${query.workspaceId}
+            AND r.capability_id = ${query.capabilityId}
+            AND r.enabled = TRUE
+          ORDER BY b.id
         `) as BindingRow[])
       : ((await this.sql`
           SELECT id, tenant_id, workspace_id, host, provider, transport,
@@ -154,22 +199,45 @@ export class NeonCapabilityRegistryStore
     return rows.map(toTool);
   }
 
+  async listSemantics(): Promise<readonly SemanticCapability[]> {
+    const rows = (await this.sql`
+      SELECT id, domain, name, description,
+             input_schema, output_schema, semantic_intent,
+             evidence_requirements, policy_refs
+        FROM platform.semantic_capabilities
+       WHERE status = 'active'
+       ORDER BY id
+    `) as SemanticRow[];
+    return rows.map(toSemantic);
+  }
+
   async listRoutes(query: {
     tenantId: string;
     workspaceId: string;
-    capabilityId: string;
+    capabilityId?: string;
   }): Promise<readonly CapabilityRouteDescriptor[]> {
-    const rows = (await this.sql`
-      SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
-             transport, risk_class, requires_approval, allowed_roles,
-             allowed_task_types, estimated_cost, latency_class
-        FROM platform.capability_routes
-       WHERE tenant_id = ${query.tenantId}
-         AND workspace_id = ${query.workspaceId}
-         AND capability_id = ${query.capabilityId}
-         AND enabled = TRUE
-       ORDER BY route_id
-    `) as RouteRow[];
+    const rows = query.capabilityId
+      ? ((await this.sql`
+          SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
+                 transport, risk_class, requires_approval, allowed_roles,
+                 allowed_task_types, estimated_cost, latency_class
+            FROM platform.capability_routes
+           WHERE tenant_id = ${query.tenantId}
+             AND workspace_id = ${query.workspaceId}
+             AND capability_id = ${query.capabilityId}
+             AND enabled = TRUE
+           ORDER BY route_id
+        `) as RouteRow[])
+      : ((await this.sql`
+          SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
+                 transport, risk_class, requires_approval, allowed_roles,
+                 allowed_task_types, estimated_cost, latency_class
+            FROM platform.capability_routes
+           WHERE tenant_id = ${query.tenantId}
+             AND workspace_id = ${query.workspaceId}
+             AND enabled = TRUE
+           ORDER BY route_id
+        `) as RouteRow[]);
     return rows.map(toRoute);
   }
 
@@ -292,6 +360,65 @@ export class NeonCapabilityRegistryStore
         updated_at = now()
     `;
   }
+
+  // ── Host Connected Environment inventory (discovery plane) ──────────────
+
+  async upsertHostAsset(
+    asset: HostEnvironmentAsset,
+    tenantId: string,
+    workspaceId: string
+  ): Promise<void> {
+    await this.sql`
+      INSERT INTO platform.host_environment_inventory (
+        id, tenant_id, workspace_id, host, asset_kind, asset_id,
+        provider, transport, capability_classes,
+        lifecycle_state, authorization_state, health_state,
+        observed_at, inventory_epoch, evidence, created_at, updated_at
+      ) VALUES (
+        ${asset.id}, ${tenantId}, ${workspaceId}, ${asset.host},
+        ${asset.assetKind}, ${asset.assetId},
+        ${asset.provider ?? null}, ${asset.transport ?? null},
+        ${[...asset.capabilityClasses]},
+        ${asset.lifecycleState}, ${asset.authorizationState}, ${asset.healthState},
+        COALESCE(${asset.observedAt ?? null}::timestamptz, now()),
+        ${asset.inventoryEpoch ?? 1},
+        ${JSON.stringify(asset.evidence ?? {})}::jsonb, now(), now()
+      )
+      ON CONFLICT (tenant_id, workspace_id, host, asset_kind, asset_id)
+      DO UPDATE SET
+        provider = EXCLUDED.provider,
+        transport = EXCLUDED.transport,
+        capability_classes = EXCLUDED.capability_classes,
+        lifecycle_state = EXCLUDED.lifecycle_state,
+        authorization_state = EXCLUDED.authorization_state,
+        health_state = EXCLUDED.health_state,
+        observed_at = EXCLUDED.observed_at,
+        inventory_epoch = EXCLUDED.inventory_epoch,
+        evidence = EXCLUDED.evidence,
+        updated_at = now()
+    `;
+  }
+
+  async listHostAssets(query: {
+    tenantId: string;
+    workspaceId: string;
+    host?: string;
+    assetKind?: string;
+  }): Promise<readonly HostEnvironmentAsset[]> {
+    const rows = (await this.sql`
+      SELECT id, tenant_id, workspace_id, host, asset_kind, asset_id,
+             provider, transport, capability_classes,
+             lifecycle_state, authorization_state, health_state,
+             observed_at, inventory_epoch, evidence
+        FROM platform.host_environment_inventory
+       WHERE tenant_id = ${query.tenantId}
+         AND workspace_id = ${query.workspaceId}
+         AND (${query.host ?? null}::text IS NULL OR host = ${query.host ?? null})
+         AND (${query.assetKind ?? null}::text IS NULL OR asset_kind = ${query.assetKind ?? null})
+       ORDER BY asset_kind, asset_id
+    `) as HostAssetRow[];
+    return rows.map(toHostAsset);
+  }
 }
 
 function toSemantic(row: SemanticRow): SemanticCapability {
@@ -386,6 +513,24 @@ function asStringArray(value: unknown): string[] {
     }
   }
   return [];
+}
+
+function toHostAsset(row: HostAssetRow): HostEnvironmentAsset {
+  return Object.freeze({
+    id: row.id,
+    host: row.host,
+    assetKind: row.asset_kind,
+    assetId: row.asset_id,
+    provider: row.provider ?? undefined,
+    transport: row.transport ?? undefined,
+    capabilityClasses: Object.freeze(asStringArray(row.capability_classes)),
+    lifecycleState: row.lifecycle_state,
+    authorizationState: row.authorization_state,
+    healthState: row.health_state,
+    observedAt: row.observed_at,
+    inventoryEpoch: row.inventory_epoch,
+    evidence: asObject(row.evidence),
+  });
 }
 
 function toBinding(row: BindingRow): ConnectionBinding {

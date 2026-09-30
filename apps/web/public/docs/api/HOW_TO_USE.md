@@ -15,7 +15,7 @@ Guide for external frontend apps consuming the platform.
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              IntegrateWise Gateway                          │
+│              SpineWorkspace Gateway                          │
 │         https://gateway.dev.spineworkspace.com                │
 ├─────────────────────────────────────────────────────────────┤
 │  Auth (JWT) → Tenant Resolution → Rate Limiting → Routing  │
@@ -46,15 +46,15 @@ Guide for external frontend apps consuming the platform.
 open "https://gateway.dev.spineworkspace.com/api/v1/auth/descope?provider=google"
 
 # After login, you get:
-export INTEGRATEWISE_API_TOKEN="eyJhbGci..."
-export INTEGRATEWISE_TENANT_ID="tenant_abc123"
+export SPINEWORKSPACE_API_TOKEN="eyJhbGci..."
+export SPINEWORKSPACE_TENANT_ID="tenant_abc123"
 ```
 
 ### 2. Verify Access
 
 ```bash
-curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-     -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+curl -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+     -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
      https://gateway.dev.spineworkspace.com/health
 
 # → {"status":"ok","service":"gateway","ts":...}
@@ -64,8 +64,8 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 
 ```bash
 # Get your workspace data
-curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-     -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+curl -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+     -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
      https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES
 
 # → Full workbench with accounts, contacts, deals, tasks
@@ -233,10 +233,10 @@ for (const account of accounts.result.accounts) {
 React Native integration.
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
 // Initialize client
-const client = new IntegrateWise({
+const client = new SpineWorkspace({
   baseUrl: "https://gateway.dev.spineworkspace.com",
   token: await AsyncStorage.getItem("token"),
   context: {
@@ -401,7 +401,7 @@ import { useWorkbench } from "./hooks/useWorkbench";
 import { useConnectors } from "./hooks/useConnectors";
 import { useCapabilities } from "./hooks/useCapabilities";
 
-function IntegrateWiseApp({ token, tenantId }) {
+function SpineWorkspaceApp({ token, tenantId }) {
   const { workbench } = useWorkbench(token, tenantId, "SALES");
   const { connectors, connect } = useConnectors(token, tenantId);
   const { capabilities, execute } = useCapabilities(token, tenantId);
@@ -410,7 +410,7 @@ function IntegrateWiseApp({ token, tenantId }) {
     <div className="app">
       {/* Header */}
       <header>
-        <h1>IntegrateWise</h1>
+        <h1>SpineWorkspace</h1>
         <p>Tenant: {tenantId}</p>
       </header>
 
@@ -471,13 +471,13 @@ function IntegrateWiseApp({ token, tenantId }) {
 
 ```bash
 # Required
-INTEGRATEWISE_API_TOKEN=eyJhbG...      # JWT from OAuth
-INTEGRATEWISE_TENANT_ID=tenant_abc123   # Your workspace tenant ID
+SPINEWORKSPACE_API_TOKEN=eyJhbG...      # JWT from OAuth
+SPINEWORKSPACE_TENANT_ID=tenant_abc123   # Your workspace tenant ID
 
 # Optional
-INTEGRATEWISE_BASE_URL=https://gateway.dev.spineworkspace.com
-INTEGRATEWISE_USER_ID=user-123
-INTEGRATEWISE_ORG_ID=org-789
+SPINEWORKSPACE_BASE_URL=https://gateway.dev.spineworkspace.com
+SPINEWORKSPACE_USER_ID=user-123
+SPINEWORKSPACE_ORG_ID=org-789
 ```
 
 ---
@@ -485,7 +485,7 @@ INTEGRATEWISE_ORG_ID=org-789
 ## Error Handling
 
 ```typescript
-import { ApiError } from "@integratewise/sdk";
+import { ApiError } from "@spineworkspace/sdk";
 
 async function safeFetch<T>(fn: () => Promise<T>): Promise<T | null> {
   try {
@@ -520,6 +520,6 @@ async function safeFetch<T>(fn: () => Promise<T>): Promise<T | null> {
 ## Resources
 
 - **API Reference:** [docs/api/PLATFORM_API.md](./PLATFORM_API.md)
-- **SDK:** `npm install @integratewise/sdk`
-- **GitHub:** https://github.com/NirmalPrinceJ/integratewise-live
+- **SDK:** `npm install @spineworkspace/sdk`
+- **GitHub:** https://github.com/NirmalPrinceJ/spineworkspace-live
 - **Gateway:** `https://gateway.dev.spineworkspace.com`

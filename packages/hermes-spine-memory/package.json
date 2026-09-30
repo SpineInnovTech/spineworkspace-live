@@ -1,8 +1,8 @@
 {
-  "name": "@integratewise/hermes-spine-memory",
+  "name": "@spineworkspace/hermes-spine-memory",
   "version": "0.1.0",
   "private": true,
-  "description": "CouchDB memory substrate for IntegrateWise — namespaces, continuity objects, and Twin context switching",
+  "description": "CouchDB memory substrate for SpineWorkspace — namespaces, continuity objects, and Twin context switching",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

@@ -10,27 +10,27 @@
 ┌─────────────────────────────────────────────────────────────┐
 │ Claude Desktop                                              │
 │ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [Connect IntegrateWise Button]                          │ │
+│ │ [Connect SpineWorkspace Button]                          │ │
 │ │ ↓ Click                                                 │ │
-│ │ Opens: https://integratewise.com/auth?app=claude       │ │
+│ │ Opens: https://spineworkspace.com/auth?app=claude       │ │
 │ └─────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
 │ ChatGPT                                                     │
 │ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [Connect IntegrateWise Action]                          │ │
+│ │ [Connect SpineWorkspace Action]                          │ │
 │ │ ↓ Click                                                 │ │
-│ │ Opens: https://integratewise.com/auth?app=chatgpt      │ │
+│ │ Opens: https://spineworkspace.com/auth?app=chatgpt      │ │
 │ └─────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
 │ Perplexity                                                  │
 │ ┌─────────────────────────────────────────────────────────┐ │
-│ │ [Connect IntegrateWise Plugin]                          │ │
+│ │ [Connect SpineWorkspace Plugin]                          │ │
 │ │ ↓ Click                                                 │ │
-│ │ Opens: https://integratewise.com/auth?app=perplexity   │ │
+│ │ Opens: https://spineworkspace.com/auth?app=perplexity   │ │
 │ └─────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -39,7 +39,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                 IntegrateWise OAuth                          │
+│                 SpineWorkspace OAuth                          │
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │  GET /oauth?app=claude&redirect_uri=...                     │
@@ -82,7 +82,7 @@
 ┌─────────────────────────────────────────────────────────────┐
 │ Step 1: User opens Claude Desktop (15 seconds)              │
 ├─────────────────────────────────────────────────────────────┤
-│ • Sees "Connect IntegrateWise" button                        │
+│ • Sees "Connect SpineWorkspace" button                        │
 │ • Clicks button                                              │
 └─────────────────────────────────────────────────────────────┘
                             ↓
@@ -173,7 +173,7 @@ All clients (ChatGPT, Perplexity, etc.) see:
 └────────────────────────────────────────────────────────────────┘
                               ↓
 ┌────────────────────────────────────────────────────────────────┐
-│ LAYER 2: INTEGRATEWISE GATEWAY                                 │
+│ LAYER 2: SPINEWORKSPACE GATEWAY                                 │
 ├────────────────────────────────────────────────────────────────┤
 │                                                                │
 │  ┌─────────────────────────────────────────────────────────┐  │

@@ -1,4 +1,4 @@
-# Single End-to-End Map of the IntegrateWise System
+# Single End-to-End Map of the SpineWorkspace System
 
 > Synthesized from the canonical repo docs (`CANON`, `CANONICAL_STATE`, `SERVICE_INVENTORY`, `canonical-architecture`, `ecosystem-thesis`, `contract-discovery`, `TOOL_CONNECTION_FLOW`, `ARCHITECTURE_DIAGRAMS`, `GTM_MOTION`, `AI_INTEGRATION`, `DEPLOYMENT_SETUP`, `FOLDER_MONITOR_SETUP`, `PIPELINE_SERVICE_AUDIT`, `README`). Where sources disagree, the conflict is flagged rather than smoothed over — see **§14**.
 
@@ -60,7 +60,7 @@ All services run on every deployment and serve **all tenants**. Customer-Zero is
 | **gateway**         | Single entry point; JWT validation; tenant routing                  |
 | **webhook-ingress** | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub, …) |
 
-> **Ingress clarification (owner):** **AI connectors are the _primary_ ingress class — specifically the AI assistants themselves: Claude, ChatGPT, Perplexity, and similar.** They connect _to_ IntegrateWise over **MCP** (`mcp.spineworkspace.com`; the inbound direction in §19.4) and are the lead front-door clients — the primary way people and context reach the Spine. Traditional SaaS/webhook connectors (Salesforce, Slack, Stripe, GitHub, …) feed the _same_ normalization pipeline but are the **secondary/complementary** feed. The ingress layer is designed **AI-assistant-first**.
+> **Ingress clarification (owner):** **AI connectors are the _primary_ ingress class — specifically the AI assistants themselves: Claude, ChatGPT, Perplexity, and similar.** They connect _to_ SpineWorkspace over **MCP** (`mcp.spineworkspace.com`; the inbound direction in §19.4) and are the lead front-door clients — the primary way people and context reach the Spine. Traditional SaaS/webhook connectors (Salesforce, Slack, Stripe, GitHub, …) feed the _same_ normalization pipeline but are the **secondary/complementary** feed. The ingress layer is designed **AI-assistant-first**.
 
 > ⚠️ **Two different "AI" things — don't conflate:** the _ingress connectors_ are AI **assistant clients** (Claude, ChatGPT, Perplexity) talking _to_ us via MCP; the internal LLM **API providers** (OpenAI / Anthropic / Google / OpenRouter) that power the Twin's reasoning are _model providers_, not ingress connectors. Reflect the ordering in §20.1 (make AI assistants the lead ecosystem category, ahead of SaaS) and in the connector/registry taxonomy (§13). This also raises the stakes on the §15 **MCP-JWT P0**: if AI assistants are the primary front door, that door must be locked first.
 
@@ -235,7 +235,7 @@ These are places where the docs actively contradict each other. Freezing anythin
 ## 16. Where this stands vs. Platform Activation
 
 - **Exists & working:** one backend for all tenants, Twin, Govern, Continuity, Nango connector flow, Discovery contract, Gateway SDK.
-- **Greenfield:** capability-first endpoints, `@integratewise/sdk` facade, frozen public contracts, Signals as a standalone replayable service (signal _paths_ already exist via queues/accelerator).
+- **Greenfield:** capability-first endpoints, `@spineworkspace/sdk` facade, frozen public contracts, Signals as a standalone replayable service (signal _paths_ already exist via queues/accelerator).
 - **Gating conditions before the platform bet is safe:** close the P0 tenant-isolation set, finish DECISION 22 (de-Supabase), and pick one answer for each §14 conflict.
 
 ---
@@ -267,7 +267,7 @@ These are places where the docs actively contradict each other. Freezing anythin
 
 ### GTM channel — distribution _inside_ AI-assistant marketplaces
 
-- **GTM runs through the AI assistants' own app marketplaces — not a marketplace we build.** IntegrateWise ships as an **MCP app / connector listed in ChatGPT (GPT/app store), Claude (connector directory), Perplexity, and similar**; users discover and add it from _inside_ the assistant they already use.
+- **GTM runs through the AI assistants' own app marketplaces — not a marketplace we build.** SpineWorkspace ships as an **MCP app / connector listed in ChatGPT (GPT/app store), Claude (connector directory), Perplexity, and similar**; users discover and add it from _inside_ the assistant they already use.
 - This is the same MCP surface as the **AI-assistant-first ingress** (§3): the primary ingress channel _is_ the primary distribution channel — list once as an MCP app, and that listing is both how users find us and how their assistant reaches the Spine.
 - **Motion:** be present as an MCP app in Claude/ChatGPT/Perplexity marketplaces → user connects their workspace → land-and-expand into the workbench.
 
@@ -279,7 +279,7 @@ The session proposed a refined model that partly conflicts with the canonical re
 
 ### The proposed model
 
-- **One EcosystemConnection per workspace (L0):** the user connects their _workspace_ to IntegrateWise **once** (one trust boundary + policy), then _enables_ individual integrations from inside using that stored trust — rather than a separate OAuth per tool.
+- **One EcosystemConnection per workspace (L0):** the user connects their _workspace_ to SpineWorkspace **once** (one trust boundary + policy), then _enables_ individual integrations from inside using that stored trust — rather than a separate OAuth per tool.
 - **Integration Manager (L3):** a central hub = Integration Registry + Adapter Router (Nango / MCP / Native) + Health Monitor. It writes **to** Spine; everyone else reads **from** Spine.
 - **Spine (SSOT):** the only write target; does entity resolution → Entity360 + timeline.
 - **8 frontends (L1):** Personal, Business, CS, OS, Workspace, Ops, Docs, Chat — pure projections, zero connection logic (`spine.getEntity360(...)`, `spine.getTimeline(...)`).

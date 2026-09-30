@@ -36,7 +36,7 @@ import {
   type HostEstateReportEnvelope,
   type HostReportBody,
   type ValidatedHostEstateReport,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 
 function hasPermission(userPermissions: string[], required: string): boolean {
@@ -383,7 +383,7 @@ export async function handleHostReport(
   const results = [];
   for (const entry of connectors) {
     // One canonical projection path — shared with the MCP
-    // report_connected_connectors tool via @integratewise/types.
+    // report_connected_connectors tool via @spineworkspace/types.
     const result = await projectHostConnector(
       db,
       { tenantId: auth.tenantId, userId: auth.userId },
@@ -885,4 +885,4 @@ export async function handleNangoCallback(request: Request, env: Env): Promise<R
 
 // ── Helpers ──
 // safeParseJson, auditLog, and all host/managed projection helpers now live in
-// @integratewise/types — see ../types/src/host-connector-projection.ts
+// @spineworkspace/types — see ../types/src/host-connector-projection.ts

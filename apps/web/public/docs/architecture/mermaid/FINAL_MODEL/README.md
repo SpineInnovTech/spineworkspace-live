@@ -1,6 +1,6 @@
 # 🏆 FINAL SPINEWORKSPACE ARCHITECTURE MODEL (FROZEN)
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** FROZEN - Final Framework
@@ -12,7 +12,7 @@
 
 ## 🎯 THE CORE PROPOSITION (One Sentence)
 
-**IntegrateWise builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
+**SpineWorkspace builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
 
 ---
 
@@ -48,7 +48,7 @@ LEVEL 8:  SPECIALIZED INTELLIGENCE (Coworker + Agents)
 LEVEL 9:  EXECUTION (Capabilities + Workflows + Pipelines)
 LEVEL 10: SOURCE SYSTEMS
 LEVEL 11: RECONCILIATION
-LEVEL 12: PLATFORM (IntegrateWise Substrate)
+LEVEL 12: PLATFORM (SpineWorkspace Substrate)
 ```
 
 ### 📁 **File Structure**
@@ -146,7 +146,7 @@ SOURCE SYSTEMS (L10) → CRM, ERP, etc.
     ↓
 RECONCILIATION (L11) → Back to Spine
     ↓
-PLATFORM (L12) → IntegrateWise Substrate (underneath all)
+PLATFORM (L12) → SpineWorkspace Substrate (underneath all)
 ```
 
 ---
@@ -191,7 +191,7 @@ CONTINUITY / MEMORY
 
 ## 🏛️ THE PRODUCT-Platform DISTINCTION (NON-NEGOTIABLE)
 
-### IntegrateWise (The Company + Platform Provider)
+### SpineWorkspace (The Company + Platform Provider)
 
 **Provides:** The substrate required to operate SpineWorkspace
 
@@ -305,7 +305,7 @@ WORK
 
 ## 🎯 THE FINAL POSITIONING
 
-### For IntegrateWise (Company):
+### For SpineWorkspace (Company):
 
 > **SpineWorkspace provides the identity, connectivity, AI, execution, communication, governance and infrastructure substrate required to run operational work at the cost of each unit of work.**
 

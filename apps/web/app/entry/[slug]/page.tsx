@@ -18,7 +18,7 @@ import {
   getWorkDomains,
   type DomainLandingDefinition,
   type SurfaceDefinition,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import {
   HeartPulse, RefreshCw, TrendingUp, AlertTriangle, Users, Shield,
@@ -39,7 +39,7 @@ function EntryHeader({ title, slug }: { title: string; slug: string }) {
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <img src="/integratewise-logomark-woven.svg" alt="SpineWorkspace" className="w-6 h-6 rounded" />
+          <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-6 h-6 rounded" />
           <span className="font-semibold text-foreground text-sm tracking-tight">SpineWorkspace</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -180,7 +180,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
       <footer className="border-t border-border bg-muted/30">
         <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src="/integratewise-logomark-woven.svg" alt="SpineWorkspace" className="w-5 h-5 rounded" />
+            <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-5 h-5 rounded" />
             <span className="text-xs text-muted-foreground">© 2026 IntegrateWise Inc.</span>
           </div>
           <span className="text-xs text-muted-foreground">Context you own. AI you rent. Approval in between.</span>

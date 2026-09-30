@@ -1,4 +1,4 @@
--- Seed IntegrateWise Services (6 Tiers)
+-- Seed SpineWorkspace Services (6 Tiers)
 
 -- TIER 1: Professional Services
 INSERT INTO services (tier, tier_name, name, description, pricing_type, price_min, price_max, currency)
@@ -21,9 +21,9 @@ VALUES
 -- TIER 4: SaaS Platform
 INSERT INTO services (tier, tier_name, name, description, pricing_type, price_min, price_max, currency, modules)
 VALUES 
-  (4, 'SaaS Platform', 'IntegrateWise.co - Starter', 'Single module access: Template Forge AI, Normalize AI, or CS Automation Hub', 'yearly', 800000, 800000, 'INR', '["single_module"]'),
-  (4, 'SaaS Platform', 'IntegrateWise.co - Growth', 'Two modules of your choice', 'yearly', 1500000, 1500000, 'INR', '["template_forge_ai", "normalize_ai"]'),
-  (4, 'SaaS Platform', 'IntegrateWise.co - Enterprise', 'Full platform access: All 3 modules', 'yearly', 2500000, 2500000, 'INR', '["template_forge_ai", "normalize_ai", "cs_automation_hub"]');
+  (4, 'SaaS Platform', 'SpineWorkspace.co - Starter', 'Single module access: Template Forge AI, Normalize AI, or CS Automation Hub', 'yearly', 800000, 800000, 'INR', '["single_module"]'),
+  (4, 'SaaS Platform', 'SpineWorkspace.co - Growth', 'Two modules of your choice', 'yearly', 1500000, 1500000, 'INR', '["template_forge_ai", "normalize_ai"]'),
+  (4, 'SaaS Platform', 'SpineWorkspace.co - Enterprise', 'Full platform access: All 3 modules', 'yearly', 2500000, 2500000, 'INR', '["template_forge_ai", "normalize_ai", "cs_automation_hub"]');
 
 -- TIER 5: Digital Products
 INSERT INTO services (tier, tier_name, name, description, pricing_type, price_min, price_max, currency)
@@ -105,7 +105,7 @@ SELECT
   '2024-08-01',
   '2025-08-01'
 FROM clients c, services s
-WHERE c.company = 'TechCorp India' AND s.name = 'IntegrateWise.co - Enterprise';
+WHERE c.company = 'TechCorp India' AND s.name = 'SpineWorkspace.co - Enterprise';
 
 INSERT INTO subscriptions (client_id, service_id, plan_name, modules, mrr, arr, status, billing_cycle, start_date, renewal_date)
 SELECT 
@@ -120,7 +120,7 @@ SELECT
   '2024-10-01',
   '2025-10-01'
 FROM clients c, services s
-WHERE c.company = 'FinServ Solutions' AND s.name = 'IntegrateWise.co - Growth';
+WHERE c.company = 'FinServ Solutions' AND s.name = 'SpineWorkspace.co - Growth';
 
 -- Seed opportunities
 INSERT INTO opportunities (client_id, service_id, name, value, stage, probability, expected_close_date, owner, source)
@@ -149,7 +149,7 @@ SELECT
   'Nirmal Prince',
   'linkedin'
 FROM clients c, services s
-WHERE c.company = 'EduTech Ventures' AND s.name = 'IntegrateWise.co - Starter';
+WHERE c.company = 'EduTech Ventures' AND s.name = 'SpineWorkspace.co - Starter';
 
 -- Seed revenue records
 INSERT INTO revenue (client_id, project_id, service_id, tier, amount, type, invoice_number, invoice_date, payment_date, payment_status)

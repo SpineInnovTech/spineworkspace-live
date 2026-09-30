@@ -1,14 +1,14 @@
 /**
- * Shared environment configuration for IntegrateWise Platform.
+ * Shared environment configuration for SpineWorkspace Platform.
  * Supports profile-aware routing, connector configuration, and user preferences.
  *
  * Team-shared NEXT_PUBLIC_* values (workspace, tenant, gateway, spine) are
- * sourced from `@integratewise/config` — the single source of truth linked
+ * sourced from `@spineworkspace/config` — the single source of truth linked
  * across every repo/app that communicates with the platform. Platform-specific
  * concerns (profiles, routing, connectors, feature flags) are layered on top.
  */
 
-import { getClientEnv } from "@integratewise/config";
+import { getClientEnv } from "@spineworkspace/config";
 
 /* ============================================================================
  * Profile Types & Routing
@@ -329,7 +329,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
 
   const config: EnvironmentConfig = {
     app: {
-      name: "IntegrateWise Platform",
+      name: "SpineWorkspace Platform",
       version: shared.NEXT_PUBLIC_APP_VERSION,
       environment: deploymentEnv,
       debug: parseEnvBoolean(process.env.NEXT_PUBLIC_DEBUG, nodeEnv === "development"),

@@ -34,7 +34,7 @@ The two marketplace surfaces that matter — where we list to be _found_, and wh
 
 Every listing is a positioning artifact, not a form-fill:
 
-- **Title pattern:** "IntegrateWise — [their-noun] intelligence for your whole stack" (e.g., HubSpot: "account intelligence"), never "integration" (category discipline [18 §6](../03-positioning-messaging/18-terminology-guide.md)).
+- **Title pattern:** "SpineWorkspace — [their-noun] intelligence for your whole stack" (e.g., HubSpot: "account intelligence"), never "integration" (category discipline [18 §6](../03-positioning-messaging/18-terminology-guide.md)).
 - **First screenshot:** the workbench three-beats morning — never a settings page.
 - **Description:** the three failures → the workbench answer in ≤ 80 words; canonical lines only; "works with the tools you keep."
 - **Reviews flywheel:** every design partner + activated customer asked once for a marketplace review at day-90 review (their realized numbers make the review write itself).

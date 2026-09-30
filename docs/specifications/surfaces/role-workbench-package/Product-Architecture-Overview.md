@@ -17,11 +17,11 @@ Here is the clean architectural separation:
 
 **Document Title: **
 
-# IntegrateWise Product Architecture
+# SpineWorkspace Product Architecture
 
 ## 1. One Auth — Ecosystem Entry Layer
 
-**One Auth is the single entry point into the IntegrateWise ecosystem.**
+**One Auth is the single entry point into the SpineWorkspace ecosystem.**
 
 It provides:
 
@@ -36,7 +36,7 @@ It provides:
 
 Authentication remains controlled by the host platform.
 
-IntegrateWise does not independently recreate the host’s users, sessions, or connector ownership model. Instead, it accepts the authenticated host identity and projects it into the IntegrateWise ecosystem.
+SpineWorkspace does not independently recreate the host’s users, sessions, or connector ownership model. Instead, it accepts the authenticated host identity and projects it into the SpineWorkspace ecosystem.
 
 The host remains authoritative for:
 
@@ -47,13 +47,13 @@ The host remains authoritative for:
 - Credential ownership
 - Access revocation
 
-IntegrateWise receives the minimum authorized context required to operate.
+SpineWorkspace receives the minimum authorized context required to operate.
 
 ---
 
 ## 2. Connector Projection Model
 
-Connectors shown inside IntegrateWise are **projections of connectors already connected and authorized in the host environment**.
+Connectors shown inside SpineWorkspace are **projections of connectors already connected and authorized in the host environment**.
 
 A projected connector represents:
 
@@ -70,17 +70,17 @@ A projected connector represents:
 
 The projection does not expose or duplicate the host credential.
 
-The host owns the connection. IntegrateWise owns the operational projection, capability understanding, routing metadata, and governed execution context.
+The host owns the connection. SpineWorkspace owns the operational projection, capability understanding, routing metadata, and governed execution context.
 
 ### Connector Invariant
 
-> A connector may appear in IntegrateWise only when the host confirms that the connector exists, is authorized, and is visible to the current tenant or user.
+> A connector may appear in SpineWorkspace only when the host confirms that the connector exists, is authorized, and is visible to the current tenant or user.
 
 ---
 
 ## 3. Product Package
 
-The **Product Package** is the reusable operational runtime embedded into a host product or deployed as part of the IntegrateWise ecosystem.
+The **Product Package** is the reusable operational runtime embedded into a host product or deployed as part of the SpineWorkspace ecosystem.
 
 It contains the components required to understand, normalize, expose, and orchestrate host-connected capabilities.
 
@@ -168,7 +168,7 @@ Loads data and metadata from host-connected systems into the governed ingress pi
 
 #### Normalizer
 
-Transforms heterogeneous connector payloads into canonical IntegrateWise entities, schemas, events, and relationships.
+Transforms heterogeneous connector payloads into canonical SpineWorkspace entities, schemas, events, and relationships.
 
 #### MCP Connector
 
@@ -366,7 +366,7 @@ User Workbench
 
 1. **One Auth is the only ecosystem entry point.**
 2. **The host remains authoritative for identity, credentials, and connector authorization.**
-3. **Connectors inside IntegrateWise are governed projections, not duplicated connections.**
+3. **Connectors inside SpineWorkspace are governed projections, not duplicated connections.**
 4. **The Spine remains the source of truth; local caches are projections.**
 5. **Tool capabilities must be explicit, discoverable, permission-aware, and human-governable.**
 6. **The Workbench is an operational surface, not just a reporting dashboard.**

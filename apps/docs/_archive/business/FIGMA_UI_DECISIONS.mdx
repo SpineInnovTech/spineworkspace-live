@@ -12,7 +12,7 @@
 Layout: Centered card, full-bleed background gradient
 
 ┌────────────────────────────────────────────┐
-│  [Logo: IntegrateWise]                     │
+│  [Logo: SpineWorkspace]                     │
 │                                            │
 │  "Let's understand how you work"           │
 │                                            │
@@ -115,7 +115,7 @@ Layout: Stepper with progress
 │  [Back]                    Progress: 75%   │
 │                                            │
 │  "Connect your tools"                      │
-│  "IntegrateWise works with what you use"   │
+│  "SpineWorkspace works with what you use"   │
 │                                            │
 │  POPULAR TOOLS:                            │
 │  ┌────────────────────────────────────┐   │
@@ -159,7 +159,7 @@ Progress: Animated gradient bar
 Expanded State (240px width):
 
 ┌──────────────────────────────┐
-│ [Logo] IntegrateWise    [≡] │
+│ [Logo] SpineWorkspace    [≡] │
 ├──────────────────────────────┤
 │ HOME                         │
 │ ├─ 🏠 Dashboard              │

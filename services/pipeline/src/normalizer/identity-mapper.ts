@@ -4,7 +4,7 @@
  * Entity deduplication and cross-source identity resolution.
  * Uses fuzzy matching with signature generation for entity unification.
  *
- * @integratewise/normalizer
+ * @spineworkspace/normalizer
  */
 
 export interface Entity {

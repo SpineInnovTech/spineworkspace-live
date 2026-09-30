@@ -35,7 +35,7 @@ And what it never does (doctrine): own truth or memory · own identity, policy, 
 | They think                     | The correction                                                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "So it's a chatbot on my data" | A chatbot is a _destination_ — you go to it and narrate. The Twin is at the bench: its help lands inside the work, grounded, with evidence.                                                                       |
-| "Like a copilot?"              | Copilots are sidecars to one app and see that app. Your Twin works over your organization's assembled truth — every connected system, one context. "Copilots visit your apps. IntegrateWise is where work lives." |
+| "Like a copilot?"              | Copilots are sidecars to one app and see that app. Your Twin works over your organization's assembled truth — every connected system, one context. "Copilots visit your apps. SpineWorkspace is where work lives." |
 | "An autonomous agent then"     | The opposite bet. Agents seek autonomy; the Twin's contract is preparation + proposal, with your approval gating anything real. That contract is _why_ it gets real work.                                         |
 | "Will it replace my team?"     | It's one-per-person, not one-instead-of-person. The accountable human is the design center — the Twin amplifies them.                                                                                             |
 
@@ -43,7 +43,7 @@ And what it never does (doctrine): own truth or memory · own identity, policy, 
 
 Evidence chains on interventions · TruthLayer approval on memory · action approval + audit trail · confidence honesty (silence over speculation) · model-agnostic (swap the AI; the Twin's knowledge stays, because knowledge lives in _your_ Spine).
 
-**Trust line, verbatim:** "Every AI remembers. Only IntegrateWise remembers the truth."
+**Trust line, verbatim:** "Every AI remembers. Only SpineWorkspace remembers the truth."
 
 ## 5. Language Rules
 

@@ -10,8 +10,8 @@
 INSERT INTO tenants (id, name, slug, plan, settings, created_at, updated_at)
 VALUES (
   '8095631a-a17a-4994-accb-16462f912a94',
-  'IntegrateWise',
-  'integratewise',
+  'SpineWorkspace',
+  'spineworkspace',
   'org',
   '{}'::jsonb,
   '2025-12-06 16:17:03.194+00',

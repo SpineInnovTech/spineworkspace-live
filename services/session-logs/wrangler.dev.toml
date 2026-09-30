@@ -2,7 +2,7 @@
 # This configuration allows local testing without Cloudflare authentication
 # Uses in-memory D1, R2, and KV for development
 
-name = "integratewise-session-logs-dev"
+name = "spineworkspace-session-logs-dev"
 main = "src/index.ts"
 compatibility_date = "2024-01-01"
 compatibility_flags = []

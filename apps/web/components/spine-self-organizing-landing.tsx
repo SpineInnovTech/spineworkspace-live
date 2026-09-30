@@ -3,7 +3,7 @@
 /**
  * SpineWorkspace Landing Page — editorial layout, data-store framing.
  *
- * Design: @integratewise/design-system tokens (light, Salesforce blue primary).
+ * Design: @spineworkspace/design-system tokens (light, Salesforce blue primary).
  * Flow: Landing → /login (auth-first, Descope-only).
  * Canon: ADR-2026-09-24-01 — Business Context is the center.
  * Directive: Spine = data fabric / data store, never biological.
@@ -128,7 +128,7 @@ export function SpineSelfOrganizingLanding() {
         <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <img
-              src="/integratewise-logomark-woven.svg"
+              src="/spineworkspace-logomark-woven.svg"
               alt="SpineWorkspace"
               className="w-7 h-7 rounded"
             />
@@ -670,7 +670,7 @@ export function SpineSelfOrganizingLanding() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <img
-                src="/integratewise-logomark-woven.svg"
+                src="/spineworkspace-logomark-woven.svg"
                 alt="SpineWorkspace"
                 className="w-5 h-5 rounded"
               />

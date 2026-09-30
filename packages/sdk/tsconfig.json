@@ -10,7 +10,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@integratewise/types": ["../types/src/index.ts"]
+      "@spineworkspace/types": ["../types/src/index.ts"]
     }
   },
   "include": ["src/**/*"],

@@ -118,10 +118,10 @@
 
 | Binding          | Action                                                                                            | Priority |
 | ---------------- | ------------------------------------------------------------------------------------------------- | -------- |
-| D1 Database      | Create `integratewise-prod` D1 database                                                           | P0       |
+| D1 Database      | Create `spineworkspace-prod` D1 database                                                           | P0       |
 | KV Namespaces    | Create `RATE_LIMITS`, `SESSIONS`, `CONNECTOR_STATUS`, `SIGNAL_CACHE`, `METRICS`, `OAUTH_STATE_KV` | P0       |
 | Queues           | Create `pipeline-process`, `intelligence-events`, `connector-sync`, `knowledge-queue`             | P0       |
-| R2 Bucket        | Create `integratewise-files` bucket                                                               | P0       |
+| R2 Bucket        | Create `spineworkspace-files` bucket                                                               | P0       |
 | Service Bindings | Bind all downstream Workers to Gateway                                                            | P0       |
 | Durable Objects  | Enable `TENANT0_ENDPOINTS`, `SYNC_SCHEDULER`                                                      | P1       |
 
@@ -147,7 +147,7 @@
 
 ```bash
 # 1. Create D1 database
-wrangler d1 create integratewise-prod
+wrangler d1 create spineworkspace-prod
 
 # 2. Create KV namespaces
 wrangler kv namespace create RATE_LIMITS
@@ -164,11 +164,11 @@ wrangler queues create connector-sync
 wrangler queues create knowledge-queue
 
 # 4. Create R2 bucket
-wrangler r2 bucket create integratewise-files
+wrangler r2 bucket create spineworkspace-files
 
 # 5. Apply migrations to D1
-wrangler d1 execute integratewise-prod --file migrations/035_canonical_spine_schema_fortress.sql
-wrangler d1 execute integratewise-prod --file migrations/042_real_tenant_rls_and_runtime_scope.sql
+wrangler d1 execute spineworkspace-prod --file migrations/035_canonical_spine_schema_fortress.sql
+wrangler d1 execute spineworkspace-prod --file migrations/042_real_tenant_rls_and_runtime_scope.sql
 
 # 6. Bind services in wrangler.toml
 # (Add binding declarations to each service's wrangler.toml)
@@ -182,7 +182,7 @@ After provisioning:
 
 ```bash
 # Verify D1
-wrangler d1 execute integratewise-prod --command "SELECT count(*) FROM information_schema.tables;"
+wrangler d1 execute spineworkspace-prod --command "SELECT count(*) FROM information_schema.tables;"
 
 # Verify KV
 wrangler kv namespace list

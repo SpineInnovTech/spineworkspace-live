@@ -79,7 +79,7 @@ and verified Work outcomes — alongside installs.
   line, audience descriptions and prohibited formulations — is locked
   in [`../32-SPINEWORKSPACE-NARRATIVE.md`](../32-SPINEWORKSPACE-NARRATIVE.md),
   which is normative for all surfaces including this vertical.
-- Naming: technical identifiers use `SpineWorkspace`; "IntegrateWise"
+- Naming: technical identifiers use `SpineWorkspace`; "SpineWorkspace"
   appears only where its legal or legacy identity is required
   (ADR-2026-09-28-01).
 

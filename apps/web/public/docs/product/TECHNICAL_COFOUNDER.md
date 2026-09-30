@@ -1,4 +1,4 @@
-# IntegrateWise — Technical Co-Founder
+# SpineWorkspace — Technical Co-Founder
 
 Status: TIER_A
 Scope: Product/Business documentation
@@ -9,7 +9,7 @@ Last Verified: 2026-07-12
 
 ## 1. EXECUTIVE SUMMARY
 
-IntegrateWise is building the IW Continuity Bridge — the Operational Continuity Platform. We're looking for a technical co-founder to join as the engineering leader who will own the technical vision, architecture, and execution from seed through Series A.
+SpineWorkspace is building the IW Continuity Bridge — the Operational Continuity Platform. We're looking for a technical co-founder to join as the engineering leader who will own the technical vision, architecture, and execution from seed through Series A.
 
 **This is not a job. This is a partnership.**
 
@@ -45,11 +45,11 @@ The technical co-founder will be equal in equity, responsibility, and decision-m
 
 ---
 
-## 3. WHY INTEGRATEWISE NEEDS THIS
+## 3. WHY SPINEWORKSPACE NEEDS THIS
 
 ### 3.1 The Technical Challenge
 
-IntegrateWise is solving a hard problem: **operational continuity across disconnected tools**. This requires:
+SpineWorkspace is solving a hard problem: **operational continuity across disconnected tools**. This requires:
 
 1. **Spine Architecture:** A canonical truth store that normalizes data from 50+ tools (Salesforce, HubSpot, ServiceNow, Atlassian, etc.) into a single operational memory
 2. **Governed AI:** Twin as a silent partner that proposes actions, not executes them. Human approval gates every consequential execution
@@ -86,7 +86,7 @@ This is a rare opportunity to:
 | Requirement                                      | Why It Matters                                                          |
 | ------------------------------------------------ | ----------------------------------------------------------------------- |
 | **5+ years building production systems**         | We need someone who's shipped at scale, not just prototyped             |
-| **Full-stack proficiency (React + Node/Python)** | IntegrateWise is a full-stack platform; you'll touch everything         |
+| **Full-stack proficiency (React + Node/Python)** | SpineWorkspace is a full-stack platform; you'll touch everything         |
 | **Database design and optimization**             | Spine architecture requires sophisticated data modeling                 |
 | **API design and integration**                   | We're connecting 50+ tools; API expertise is critical                   |
 | **Cloud/infrastructure experience**              | Cloudflare-native architecture requires modern infra skills             |
@@ -484,7 +484,7 @@ This is a rare opportunity to:
 | Assessment                  | Method                                                      | Pass Criteria                                       |
 | --------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
 | **Code review**             | Review 2-3 open-source projects or work samples             | Clean code, good patterns, production quality       |
-| **Architecture discussion** | Discuss IntegrateWise architecture and propose improvements | Deep understanding, practical suggestions           |
+| **Architecture discussion** | Discuss SpineWorkspace architecture and propose improvements | Deep understanding, practical suggestions           |
 | **Problem-solving**         | Live coding session (2-3 hours)                             | Clean implementation, good tradeoffs, communication |
 
 **Step 2: Culture Fit (1 day)**

@@ -4,7 +4,7 @@
 
 ## Overview
 
-IntegrateWise supports **multiple AI and Agent providers** through abstraction layers. You can switch between providers via environment configuration without changing application code.
+SpineWorkspace supports **multiple AI and Agent providers** through abstraction layers. You can switch between providers via environment configuration without changing application code.
 
 ### Supported Combinations
 
@@ -106,7 +106,7 @@ import { getAIProvider } from "@/lib/ai/factory";
 const ai = getAIProvider();
 
 // Generate text
-const response = await ai.generate("What is IntegrateWise?", {
+const response = await ai.generate("What is SpineWorkspace?", {
   temperature: 0.7,
   maxTokens: 1024,
 });

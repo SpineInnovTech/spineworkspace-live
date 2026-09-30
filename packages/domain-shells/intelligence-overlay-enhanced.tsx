@@ -20,7 +20,7 @@ import {
   Search,
   RefreshCw,
 } from "lucide-react";
-import { useGateway } from "@integratewise/gateway-sdk";
+import { useGateway } from "@spineworkspace/gateway-sdk";
 
 type IntelTab = "signals" | "risks" | "opportunities" | "spine";
 

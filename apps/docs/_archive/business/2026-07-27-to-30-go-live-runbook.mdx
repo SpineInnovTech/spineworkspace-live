@@ -27,7 +27,7 @@ One person may hold multiple roles, but each role has one accountable owner.
 
 - Freeze Clerk as the only browser identity.
 - Activate the Clerk production instance.
-- Configure `app.integratewise.ai`, DNS, allowed origins, and redirects.
+- Configure `app.spineworkspace.ai`, DNS, allowed origins, and redirects.
 - Enable required Organizations and disable personal accounts.
 - Create the Customer Zero organization and verified memberships.
 - Configure only launch-ready sign-in providers.
@@ -46,8 +46,8 @@ One person may hold multiple roles, but each role has one accountable owner.
 
 ### Platform
 
-- Restore `gateway.integratewise.ai` DNS and Worker routing.
-- Restore `auth.integratewise.ai` and OAuth discovery.
+- Restore `gateway.spineworkspace.ai` DNS and Worker routing.
+- Restore `auth.spineworkspace.ai` and OAuth discovery.
 - Verify CORS, TLS, security headers, rate limits, health probes, and secrets.
 - Confirm Gateway validates Clerk and rejects invalid sessions.
 - Remove email-derived tenant authorization and first-membership selection.
@@ -147,10 +147,10 @@ high-severity launch blocker.
 
 ### Infrastructure
 
-- [ ] `app.integratewise.ai/sign-in` succeeds.
-- [ ] `app.integratewise.ai/marketplace` succeeds.
-- [ ] `gateway.integratewise.ai/health` succeeds.
-- [ ] OAuth discovery at `auth.integratewise.ai` succeeds.
+- [ ] `app.spineworkspace.ai/sign-in` succeeds.
+- [ ] `app.spineworkspace.ai/marketplace` succeeds.
+- [ ] `gateway.spineworkspace.ai/health` succeeds.
+- [ ] OAuth discovery at `auth.spineworkspace.ai` succeeds.
 - [ ] TLS, CORS, preview/production separation, monitoring, and rollback pass.
 
 ### Customer Zero

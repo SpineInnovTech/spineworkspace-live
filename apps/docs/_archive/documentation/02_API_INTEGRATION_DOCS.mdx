@@ -1,10 +1,10 @@
-# IntegrateWise API & Integration Developer Documentation
+# SpineWorkspace API & Integration Developer Documentation
 
-## Build Integrations with IntegrateWise
+## Build Integrations with SpineWorkspace
 
 **Version:** 1.0  
 **Last Updated:** January 2026  
-**Base URL:** `https://api.integratewise.com/v1`
+**Base URL:** `https://api.spineworkspace.com/v1`
 
 ---
 
@@ -31,7 +31,7 @@
 # 1. Get your API key from Settings → API Keys in the app
 
 # 2. Make your first API call
-curl -X GET "https://api.integratewise.com/v1/accounts" \
+curl -X GET "https://api.spineworkspace.com/v1/accounts" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json"
 
@@ -42,8 +42,8 @@ curl -X GET "https://api.integratewise.com/v1/accounts" \
 
 | Environment    | Base URL                                   | Purpose   |
 | -------------- | ------------------------------------------ | --------- |
-| **Production** | `https://api.integratewise.com/v1`         | Live data |
-| **Sandbox**    | `https://sandbox.api.integratewise.com/v1` | Testing   |
+| **Production** | `https://api.spineworkspace.com/v1`         | Live data |
+| **Sandbox**    | `https://sandbox.api.spineworkspace.com/v1` | Testing   |
 
 ## 1.3 API Conventions
 
@@ -71,7 +71,7 @@ Authorization: Bearer YOUR_API_KEY
 
 ### Getting Your API Key
 
-1. Log in to IntegrateWise
+1. Log in to SpineWorkspace
 2. Go to **Settings** → **API Keys**
 3. Click **Create API Key**
 4. Give it a descriptive name
@@ -100,8 +100,8 @@ Authorization: Bearer YOUR_API_KEY
 For applications acting on behalf of users:
 
 ```
-Authorization URL: https://auth.integratewise.com/oauth/authorize
-Token URL: https://auth.integratewise.com/oauth/token
+Authorization URL: https://auth.spineworkspace.com/oauth/authorize
+Token URL: https://auth.spineworkspace.com/oauth/token
 ```
 
 ## 2.3 SCIM Provisioning (Coming Q3 2026)
@@ -136,7 +136,7 @@ GET /v1/accounts
 **Example Request:**
 
 ```bash
-curl -X GET "https://api.integratewise.com/v1/accounts?status=active&health_max=40&limit=10" \
+curl -X GET "https://api.spineworkspace.com/v1/accounts?status=active&health_max=40&limit=10" \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -402,7 +402,7 @@ POST /v1/render
   "data": {
     "render_id": "rnd_abc123",
     "status": "completed",
-    "download_url": "https://files.integratewise.com/rnd_abc123/report.docx?token=xyz",
+    "download_url": "https://files.spineworkspace.com/rnd_abc123/report.docx?token=xyz",
     "expires_at": "2026-01-08T10:30:00Z"
   }
 }
@@ -424,7 +424,7 @@ POST /v1/webhooks
 
 ```json
 {
-  "url": "https://your-app.com/webhooks/integratewise",
+  "url": "https://your-app.com/webhooks/spineworkspace",
   "events": ["account.created", "account.updated", "deal.won", "health.changed", "alert.created"],
   "secret": "your-webhook-secret-min-32-chars",
   "active": true
@@ -476,8 +476,8 @@ POST /v1/webhooks
 **Headers:**
 
 ```
-X-IntegrateWise-Signature: sha256=abc123...
-X-IntegrateWise-Timestamp: 1704622200
+X-SpineWorkspace-Signature: sha256=abc123...
+X-SpineWorkspace-Timestamp: 1704622200
 ```
 
 **Node.js Verification:**
@@ -669,12 +669,12 @@ const { WebClient } = require("@slack/web-api");
 const app = express();
 app.use(express.json());
 
-const WEBHOOK_SECRET = process.env.INTEGRATEWISE_WEBHOOK_SECRET;
+const WEBHOOK_SECRET = process.env.SPINEWORKSPACE_WEBHOOK_SECRET;
 const slack = new WebClient(process.env.SLACK_TOKEN);
 
 function verifySignature(req) {
-  const signature = req.headers["x-integratewise-signature"];
-  const timestamp = req.headers["x-integratewise-timestamp"];
+  const signature = req.headers["x-spineworkspace-signature"];
+  const timestamp = req.headers["x-spineworkspace-timestamp"];
   const payload = JSON.stringify(req.body);
 
   const signedPayload = `${timestamp}.${payload}`;
@@ -684,7 +684,7 @@ function verifySignature(req) {
   return signature === expected;
 }
 
-app.post("/webhooks/integratewise", async (req, res) => {
+app.post("/webhooks/spineworkspace", async (req, res) => {
   if (!verifySignature(req)) {
     return res.status(401).send("Invalid signature");
   }
@@ -715,14 +715,14 @@ app.listen(3000);
 ## 9.1 JavaScript SDK (Coming Q1 2026)
 
 ```bash
-npm install @integratewise/sdk
+npm install @spineworkspace/sdk
 ```
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
-const client = new IntegrateWise({
-  apiKey: process.env.INTEGRATEWISE_API_KEY,
+const client = new SpineWorkspace({
+  apiKey: process.env.SPINEWORKSPACE_API_KEY,
 });
 
 // List accounts
@@ -743,13 +743,13 @@ client.webhooks.on("health.changed", async (event) => {
 ## 9.2 Python SDK (Coming Q2 2026)
 
 ```bash
-pip install integratewise
+pip install spineworkspace
 ```
 
 ```python
-from integratewise import IntegrateWise
+from spineworkspace import SpineWorkspace
 
-client = IntegrateWise(api_key=os.environ['INTEGRATEWISE_API_KEY'])
+client = SpineWorkspace(api_key=os.environ['SPINEWORKSPACE_API_KEY'])
 
 # List accounts
 accounts = client.accounts.list(status='active', health_max=50)
@@ -821,7 +821,7 @@ async function processWebhook(event) {
 
 ```javascript
 // ✅ Environment variables
-const apiKey = process.env.INTEGRATEWISE_API_KEY;
+const apiKey = process.env.SPINEWORKSPACE_API_KEY;
 
 // ❌ Hardcoded
 const apiKey = "iw_live_abc123...";
@@ -839,7 +839,7 @@ scopes: ["*"];
 
 ---
 
-**IntegrateWise API Documentation**  
+**SpineWorkspace API Documentation**  
 _Version 1.0 — January 2026_
 
-For questions: api-support@integratewise.com
+For questions: api-support@spineworkspace.com

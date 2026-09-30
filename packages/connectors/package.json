@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/connectors",
+  "name": "@spineworkspace/connectors",
   "version": "1.0.0",
-  "description": "IntegrateWise connectors for accounting, compliance, and business systems",
+  "description": "SpineWorkspace connectors for accounting, compliance, and business systems",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {
@@ -37,9 +37,9 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@integratewise/connector-contracts": "workspace:*",
-    "@integratewise/connector-utils": "workspace:*",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/connector-contracts": "workspace:*",
+    "@spineworkspace/connector-utils": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "@neondatabase/serverless": "^1.1.0",
     "axios": "^1.6.0",
     "zod": "^3.22.4"

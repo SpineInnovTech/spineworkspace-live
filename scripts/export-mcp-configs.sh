@@ -6,7 +6,7 @@ echo "=== MCP Configuration Export ==="
 echo ""
 
 # Create export directory
-EXPORT_DIR="/Users/nirmal/Github/integratewise-live/mcp-export"
+EXPORT_DIR="/Users/nirmal/Github/spineworkspace-live/mcp-export"
 mkdir -p "$EXPORT_DIR"
 
 # Function to extract server names from JSON using jq

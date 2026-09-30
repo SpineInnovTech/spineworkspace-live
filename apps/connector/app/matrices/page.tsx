@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { MatrixStateBadge, Panel } from "@integratewise/design-system";
+import { MatrixStateBadge, Panel } from "@spineworkspace/design-system";
 import { ConnectorSubpage } from "../../components/subpage";
 import { CAPABILITY_MATRIX, MATRIX_COLUMNS, type MatrixRow } from "../../lib/fixtures";
-import type { MatrixCellState } from "@integratewise/design-system";
+import type { MatrixCellState } from "@spineworkspace/design-system";
 
 const CELL_COLORS: Record<MatrixCellState, string> = {
   connected: "bg-[color:var(--oa-success)]/15",

@@ -2,7 +2,7 @@
 
 -- Create default org
 INSERT INTO orgs (id, name, slug) 
-VALUES ('00000000-0000-0000-0000-000000000001', 'IntegrateWise Demo', 'integratewise-demo')
+VALUES ('00000000-0000-0000-0000-000000000001', 'SpineWorkspace Demo', 'spineworkspace-demo')
 ON CONFLICT (id) DO NOTHING;
 
 -- Create roles

@@ -1,4 +1,4 @@
-# @integratewise/hermes-spine-memory
+# @spineworkspace/hermes-spine-memory
 
 > **Status: SUPERSEDED (2026-08-31) — reconciled against ADR-2026-08-31-02.**
 >
@@ -10,7 +10,7 @@
 > truth lives only in the Business Context Spine; governed promotion is the only path between
 > scopes. This package currently has zero production consumers.
 
-CouchDB memory substrate for IntegrateWise.
+CouchDB memory substrate for SpineWorkspace.
 
 ## Responsibilities
 
@@ -22,13 +22,13 @@ CouchDB memory substrate for IntegrateWise.
 ## Install
 
 ```bash
-pnpm add @integratewise/hermes-spine-memory
+pnpm add @spineworkspace/hermes-spine-memory
 ```
 
 ## Usage
 
 ```typescript
-import { CouchDbClient, ContinuityObjectStore, routeTwinMemory } from "@integratewise/hermes-spine-memory";
+import { CouchDbClient, ContinuityObjectStore, routeTwinMemory } from "@spineworkspace/hermes-spine-memory";
 
 const client = new CouchDbClient({
   url: process.env.COUCHDB_URL!,

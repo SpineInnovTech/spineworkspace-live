@@ -1,5 +1,5 @@
 /**
- * @integratewise/auth — canonical identity contracts
+ * @spineworkspace/auth — canonical identity contracts
  *
  * These types define the authoritative identity boundary between the browser,
  * the platform shell, and the Gateway. No surface may define these locally.
@@ -39,7 +39,7 @@ export interface GatewayJwtPayload {
   iss: "gateway";
   /** Subject — user UUID. */
   sub: string;
-  /** Audience — tenant slug or "integratewise" for platform admin. */
+  /** Audience — tenant slug or "spineworkspace" for platform admin. */
   aud: string;
   /** Issued at (epoch seconds). */
   iat: number;

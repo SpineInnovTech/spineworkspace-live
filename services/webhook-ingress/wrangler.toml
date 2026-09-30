@@ -1,4 +1,4 @@
-name = "integratewise-webhook-ingress"
+name = "spineworkspace-webhook-ingress"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -7,7 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 # Service bindings
 [[services]]
 binding = "MCP"
-service = "mcp-connector"
+service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "BFF"
@@ -21,7 +21,7 @@ service = "connector"
 # Re-add once folder-watcher is live:
 # [[services]]
 # binding = "FOLDER_WATCHER"
-# service = "integratewise-folder-watcher"
+# service = "spineworkspace-folder-watcher"
 
 # KV Namespaces
 [[kv_namespaces]]
@@ -56,7 +56,7 @@ queue = "pipeline-process-test"
 binding = "PIPELINE_QUEUE"
 
 [env.prod]
-name = "integratewise-webhook-ingress-prod"
+name = "spineworkspace-webhook-ingress"
 
 [env.prod.vars]
 ENVIRONMENT = "production"

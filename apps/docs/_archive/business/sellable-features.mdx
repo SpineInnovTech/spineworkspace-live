@@ -36,12 +36,12 @@ Business benefit: Full AI leverage with zero rogue execution — the architectur
 
 ROI/outcome: Governance compliance built in; audit log satisfies legal and security review; teams adopt AI faster because trust is structural, not assumed
 
-One-line pitch: "AI cannot execute anything in IntegrateWise without your approval. Not as a policy. As the architecture."
+One-line pitch: "AI cannot execute anything in SpineWorkspace without your approval. Not as a policy. As the architecture."
 
 Tier 2 — Value Features (Win the Contract)
 Feature 4: The 8-Stage Normalization Pipeline — Trust Infrastructure
 
-Feature statement: All data entering IntegrateWise — from connectors, uploads, webhooks, or AI sessions — passes through a mandatory 8-stage pipeline: Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write. Nothing reaches the Spine that hasn't been normalized.
+Feature statement: All data entering SpineWorkspace — from connectors, uploads, webhooks, or AI sessions — passes through a mandatory 8-stage pipeline: Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write. Nothing reaches the Spine that hasn't been normalized.
 
 Pain: "Our data is messy and inconsistent across tools — we don't trust any single view because every tool shows something different"
 
@@ -65,7 +65,7 @@ One-line pitch: "The Depth Matrix is your operational logic, wired into the Spin
 
 Feature 6: Three Data Flows — Completeness of Context
 
-Feature statement: IntegrateWise handles three distinct data flows through one governed architecture: Flow A (structured operational data — CRM, finance, support), Flow B (unstructured context — documents, emails, transcripts), and Flow C (AI/MCP sessions — governed memory). All three feed the same Spine.
+Feature statement: SpineWorkspace handles three distinct data flows through one governed architecture: Flow A (structured operational data — CRM, finance, support), Flow B (unstructured context — documents, emails, transcripts), and Flow C (AI/MCP sessions — governed memory). All three feed the same Spine.
 
 Pain: Most platforms handle structured data or documents or AI — not all three in one governed system
 

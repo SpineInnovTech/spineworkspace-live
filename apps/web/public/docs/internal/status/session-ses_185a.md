@@ -20,7 +20,7 @@ The TOOL_DEFINITIONS look correct — `topic` and `tier` are there. The type err
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 60,
   "offset": 1780
 }
@@ -29,7 +29,7 @@ The TOOL_DEFINITIONS look correct — `topic` and `tier` are there. The type err
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 1780:  */
@@ -111,7 +111,7 @@ The handler code uses `input.topic`, `input.tier`, etc. But the Zod schemas (`Up
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "UpsertOrgInputSchema|SearchOrgInputSchema"
 }
 ```
@@ -120,7 +120,7 @@ The handler code uses `input.topic`, `input.tier`, etc. But the Zod schemas (`Up
 
 ```
 Found 6 matches
-/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts:
+/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts:
   Line 839: export const UpsertOrgInputSchema = z.object({
 
   Line 850: export const SearchOrgInputSchema = z.object({
@@ -149,7 +149,7 @@ Let me read the Zod schemas.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 30,
   "offset": 838
 }
@@ -158,7 +158,7 @@ Let me read the Zod schemas.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 838:
@@ -212,7 +212,7 @@ Found them — Zod schemas still use `key` and old governance_state enum. Let me
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "export const UpsertOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().min(1),\n  topic: z.string().min(1),\n  content: z.string().min(1),\n  source: z.string().optional(),\n  confidence: z.number().min(0).max(1).optional(),\n  tier: z.enum([\"standard\", \"elevated\", \"critical\"]).default(\"standard\"),\n  governance_state: z.enum([\"staging\", \"draft\", \"pending\", \"approved\", \"rejected\", \"published\", \"archived\"]).default(\"staging\"),\n  metadata: z.record(z.unknown()).optional(),\n});\n\nexport const SearchOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().optional(),\n  topic: z.string().optional(),\n  content: z.string().optional(),\n  governance_state: z.enum([\"staging\", \"draft\", \"pending\", \"approved\", \"rejected\", \"published\", \"archived\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(20),\n  offset: z.number().int().min(0).default(0),\n});",
   "oldString": "export const UpsertOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().min(1),\n  key: z.string().min(1),\n  content: z.string().min(1),\n  source: z.string().optional(),\n  confidence: z.number().min(0).max(1).optional(),\n  governance_state: z.enum([\"draft\", \"pending\", \"approved\", \"rejected\"]).default(\"draft\"),\n  metadata: z.record(z.unknown()).optional(),\n});\n\nexport const SearchOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().optional(),\n  key: z.string().optional(),\n  content: z.string().optional(),\n  governance_state: z.enum([\"draft\", \"pending\", \"approved\", \"rejected\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(20),\n  offset: z.number().int().min(0).default(0),\n});"
 }
@@ -309,7 +309,7 @@ Let me push and update the todo list.
 **Output:**
 
 ```
-To https://github.com/NirmalPrinceJ/integratewise-live
+To https://github.com/NirmalPrinceJ/spineworkspace-live
    0f506f12..03c2effe  main -> main
 
 ```
@@ -522,14 +522,14 @@ Let me check the actual schemas to give you precise answers:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260526100000_memory_layer.sql"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260526100000_memory_layer.sql"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260526100000_memory_layer.sql</path>
+<path>/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260526100000_memory_layer.sql</path>
 <type>file</type>
 <content>
 1: -- Memory Layer — conversational_memory, org_memory
@@ -709,14 +709,14 @@ Let me check the actual schemas to give you precise answers:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260531100000_book_of_projects_schema.sql"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260531100000_book_of_projects_schema.sql"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260531100000_book_of_projects_schema.sql</path>
+<path>/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260531100000_book_of_projects_schema.sql</path>
 <type>file</type>
 <content>
 1: -- Book of Projects — Institutional Knowledge Store
@@ -831,7 +831,7 @@ Now let me also check the personal_memory schema.
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/supabase/migrations",
+  "path": "/Users/nirmal/Github/spineworkspace-live/supabase/migrations",
   "pattern": "personal_memory"
 }
 ```
@@ -840,7 +840,7 @@ Now let me also check the personal_memory schema.
 
 ```
 Found 10 matches
-/Users/nirmal/Github/integratewise-live/supabase/migrations/20260603110000_d1_memory_mirror.sql:
+/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260603110000_d1_memory_mirror.sql:
   Line 82: CREATE TABLE IF NOT EXISTS personal_memory (
 
   Line 95: CREATE INDEX IF NOT EXISTS idx_d1_pm_tenant_user ON personal_memory(tenant_id, user_id);
@@ -848,7 +848,7 @@ Found 10 matches
   Line 96: CREATE INDEX IF NOT EXISTS idx_d1_pm_category ON personal_memory(category);
 
 
-/Users/nirmal/Github/integratewise-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql:
+/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql:
   Line 139: CREATE TABLE IF NOT EXISTS memory.personal_memory (
 
   Line 154: CREATE INDEX IF NOT EXISTS pm_tenant_user_idx ON memory.personal_memory(tenant_id, user_id);
@@ -879,7 +879,7 @@ Let me read the personal_memory schema.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql",
   "limit": 40,
   "offset": 135
 }
@@ -888,7 +888,7 @@ Let me read the personal_memory schema.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql</path>
+<path>/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql</path>
 <type>file</type>
 <content>
 135: -- 3. CREATE MISSING CONSTITUTIONAL TABLES
@@ -952,7 +952,7 @@ Now let me check what MCP tools exist for each:
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "\\\"memory\\.|\\\"book\\.\""
 }
 ```
@@ -961,7 +961,7 @@ Now let me check what MCP tools exist for each:
 
 ```
 Found 16 matches
-/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts:
+/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts:
   Line 432:     name: "memory.write_conversational",
 
   Line 462:     name: "memory.read_conversational",
@@ -1010,7 +1010,7 @@ Now I have the full picture. Let me also check if there are book.\* tools.
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "\\\"book\\.\""
 }
 ```
@@ -1035,7 +1035,7 @@ No book.\* tools exist yet. Let me check the tool definitions more carefully.
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "name: \\\"book\""
 }
 ```
@@ -1060,7 +1060,7 @@ No book._ tools exist. The user's summary mentioned 5 book._ tools but they don'
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers",
   "pattern": "book_of_projects|episode|primitive"
 }
 ```
@@ -1069,7 +1069,7 @@ No book._ tools exist. The user's summary mentioned 5 book._ tools but they don'
 
 ```
 Found 40 matches
-/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts:
+/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts:
   Line 647:     name: "book.get_episodes",
 
   Line 648:     description: "Get episodes from Book of Projects (institutional knowledge).",
@@ -1166,7 +1166,7 @@ Now I have the full picture. Let me also check the book tool definitions.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 80,
   "offset": 645
 }
@@ -1175,7 +1175,7 @@ Now I have the full picture. Let me also check the book tool definitions.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 645:   // ── Book of Projects (Institutional Knowledge) ──────────────────────────
@@ -1355,13 +1355,13 @@ the memoty of us should be in place of tenenat - customer zero
 
 _Thinking:_
 
-The user is saying that the memory system should be built for tenant/customer zero — meaning IntegrateWise itself. They want me to make sure the memory layers work for our own company first (Customer Zero = IntegrateWise).
+The user is saying that the memory system should be built for tenant/customer zero — meaning SpineWorkspace itself. They want me to make sure the memory layers work for our own company first (Customer Zero = SpineWorkspace).
 
 Let me check what's currently in place for our own tenant (tenant-iw-101) and what needs to be built. The key point is: we should be using our own memory system to run our own business.
 
 Let me look at what the memory tools actually connect to and whether they work for our tenant.
 
-You're right — IntegrateWise is Customer Zero. The memory system needs to work for **us** first. Let me check what's actually wired for our tenant:
+You're right — SpineWorkspace is Customer Zero. The memory system needs to work for **us** first. Let me check what's actually wired for our tenant:
 
 **Tool: grep**
 
@@ -1369,7 +1369,7 @@ You're right — IntegrateWise is Customer Zero. The memory system needs to work
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "tenant-iw-101|tenant_iw|iw-101"
 }
 ```
@@ -1386,7 +1386,7 @@ No files found
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/knowledge",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/knowledge",
   "pattern": "tenant-iw-101|tenant_iw|iw-101"
 }
 ```
@@ -1403,7 +1403,7 @@ No files found
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/intelligence",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/intelligence",
   "pattern": "tenant-iw-101|tenant_iw|iw-101"
 }
 ```
@@ -1432,7 +1432,7 @@ Tools are tenant-agnostic — they take `tenant_id` as input. But the real quest
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/intelligence/src",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src",
   "pattern": "conversational_memory|org_memory|personal_memory"
 }
 ```
@@ -1441,13 +1441,13 @@ Tools are tenant-agnostic — they take `tenant_id` as input. But the real quest
 
 ```
 Found 19 matches
-/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/morning-context-builder.ts:
+/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/morning-context-builder.ts:
   Line 262:         `SELECT role, content FROM conversational_memory
 
   Line 289:         `SELECT category, title, content FROM personal_memory
 
 
-/Users/nirmal/Github/integratewise-live/services/intelligence/src/index.ts:
+/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/index.ts:
   Line 233:     // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
 
   Line 674: // Knowledge Handler — Edge-fast reads from D1 org_memory
@@ -1471,13 +1471,13 @@ Found 19 matches
   Line 1064:         env.D1.prepare("SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?")
 
 
-/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/morning-context-builder.test.ts:
+/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/morning-context-builder.test.ts:
   Line 91:             } else if (query.includes("conversational_memory")) {
 
   Line 98:             } else if (query.includes("personal_memory")) {
 
 
-/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/evolutionary-memory.ts:
+/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/evolutionary-memory.ts:
   Line 39:   // 1. Fetch Existing Chapter from D1 (org_memory)
 
   Line 45:       "SELECT content, metadata FROM org_memory WHERE id = ? AND tenant_id = ?"
@@ -1494,7 +1494,7 @@ Found 19 matches
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/continuity/src",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/continuity/src",
   "pattern": "conversational_memory|org_memory|personal_memory"
 }
 ```
@@ -1511,7 +1511,7 @@ No files found
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/pipeline/src",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/pipeline/src",
   "pattern": "conversational_memory|org_memory|personal_memory"
 }
 ```
@@ -1549,18 +1549,18 @@ Intelligence service reads/writes all 3 memory types via **D1** (not Supabase). 
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260603110000_d1_memory_mirror.sql"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260603110000_d1_memory_mirror.sql"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260603110000_d1_memory_mirror.sql</path>
+<path>/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260603110000_d1_memory_mirror.sql</path>
 <type>file</type>
 <content>
 1: -- ============================================================================
-2: -- IntegrateWise — D1 Mirror for Memory Tables
+2: -- SpineWorkspace — D1 Mirror for Memory Tables
 3: -- Version: 1.0 — June 3, 2026
 4: -- Database: Cloudflare D1 (read-only mirror of Supabase)
 5: -- ============================================================================
@@ -1835,15 +1835,15 @@ Now I have all the information needed. Here is the comprehensive report.
 
 | File | Purpose |
 |------|---------|
-| `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts` | **PRIMARY WRITER** - Supabase to D1 edge mirror |
-| `/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml` | D1 binding config (lines 85-91) |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml` | D1 binding config (lines 123-126) |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/index.ts` | D1 reader for memory/knowledge |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/morning-context-builder.ts` | D1 reader for personal_memory |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/evolutionary-memory.ts` | D1 writer for org_memory |
-| `/Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts` | No D1 logic |
-| `/Users/nirmal/Github/integratewise-live/services/continuity/wrangler.toml` | **NO D1 binding** |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/migrations/d1_memory.sql` | D1 schema for personal_memory + conversational_memory |
+| `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts` | **PRIMARY WRITER** - Supabase to D1 edge mirror |
+| `/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml` | D1 binding config (lines 85-91) |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml` | D1 binding config (lines 123-126) |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/index.ts` | D1 reader for memory/knowledge |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/morning-context-builder.ts` | D1 reader for personal_memory |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/evolutionary-memory.ts` | D1 writer for org_memory |
+| `/Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts` | No D1 logic |
+| `/Users/nirmal/Github/spineworkspace-live/services/continuity/wrangler.toml` | **NO D1 binding** |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/migrations/d1_memory.sql` | D1 schema for personal_memory + conversational_memory |
 
 ### What Is Implemented
 
@@ -1852,7 +1852,7 @@ Now I have all the information needed. Here is the comprehensive report.
 - `writeToEntityCache()` (line 421) - writes to domain-partitioned D1 tables + KV cache
 - `syncSignalToEdge()` (line 521) - mirrors signals to D1
 - On Spine WRITE paths (line 1449-1533), after spine-v2 writes to Supabase, it mirrors to D1 via `ctx.waitUntil()` (non-blocking)
-- D1 binding: `CACHE_DB` pointing to `integratewise-spine-cache` (line 87-91)
+- D1 binding: `CACHE_DB` pointing to `spineworkspace-spine-cache` (line 87-91)
 
 **Intelligence (evolutionary-memory.ts, lines 94-157):** Writes directly to D1 `org_memory` table and AI Search:
 - Line 107-127: `INSERT INTO org_memory` with `ON CONFLICT` upsert to D1
@@ -1889,7 +1889,7 @@ Now I have all the information needed. Here is the comprehensive report.
 - Intelligence personal_memory read from D1: line 835
 - Intelligence org_memory write to D1: line 107 (evolutionary-memory.ts)
 - Intelligence conversational_memory write to D1: line 963
-- D1 migration schema: `/Users/nirmal/Github/integratewise-live/services/intelligence/migrations/d1_memory.sql` (full file, 61 lines)
+- D1 migration schema: `/Users/nirmal/Github/spineworkspace-live/services/intelligence/migrations/d1_memory.sql` (full file, 61 lines)
 - Pipeline wrangler.toml D1 binding: lines 85-91
 - Intelligence wrangler.toml D1 binding: lines 123-126
 
@@ -1901,13 +1901,13 @@ Now I have all the information needed. Here is the comprehensive report.
 
 | File | Role |
 |------|------|
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/index.ts` | **READ + WRITE API** for personal_memory via D1 |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/morning-context-builder.ts` | **READS** personal_memory from D1 |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/migrations/d1_memory.sql` | D1 schema definition |
-| `/Users/nirmal/Github/integratewise-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql` | Supabase schema (lines 139-156) |
-| `/Users/nirmal/Github/integratewise-live/supabase/migrations/20260603110000_d1_memory_mirror.sql` | D1 mirror schema (lines 82-96) |
-| `/Users/nirmal/Github/integratewise-live/services/think/src/engine.ts` | Legacy think service reads from D1 |
-| `/Users/nirmal/Github/integratewise-live/services/think/src/entity360-client.ts` | Legacy think service reads from D1 |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/index.ts` | **READ + WRITE API** for personal_memory via D1 |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/morning-context-builder.ts` | **READS** personal_memory from D1 |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/migrations/d1_memory.sql` | D1 schema definition |
+| `/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260529100000_schema_update_account_success_bi.sql` | Supabase schema (lines 139-156) |
+| `/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260603110000_d1_memory_mirror.sql` | D1 mirror schema (lines 82-96) |
+| `/Users/nirmal/Github/spineworkspace-live/services/think/src/engine.ts` | Legacy think service reads from D1 |
+| `/Users/nirmal/Github/spineworkspace-live/services/think/src/entity360-client.ts` | Legacy think service reads from D1 |
 
 ### What Is Implemented
 
@@ -1962,9 +1962,9 @@ ORDER BY updated_at DESC LIMIT 5
 
 | File                                                                                                     | Role                                                           |
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts`                   | **MCP tool definitions + handlers** (lines 648-734, 2004-2207) |
-| `/Users/nirmal/Github/integratewise-live/supabase/migrations/20260531100000_book_of_projects_schema.sql` | Supabase schema                                                |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/index.ts`                                | **NO book_of_projects routes**                                 |
+| `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts`                   | **MCP tool definitions + handlers** (lines 648-734, 2004-2207) |
+| `/Users/nirmal/Github/spineworkspace-live/supabase/migrations/20260531100000_book_of_projects_schema.sql` | Supabase schema                                                |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/index.ts`                                | **NO book_of_projects routes**                                 |
 
 ### What Is Implemented
 
@@ -2014,15 +2014,15 @@ The switch statement in `invokeHandler` routes: `kb.*`, `memory.*`, and `coda.sy
 
 | File                                                                                                    | Role                                                          |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/specialized/triage.ts`        | **TriageAgent** - Cognitive intake gatekeeper                 |
-| `/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts`        | **TriageWorkflow** - Durable workflow orchestration           |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/synthesis/triage-bot.ts`                | **Synthesis triage bot** - Heuristic classifier (CouchDB-era) |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/triage-bot.ts`                          | **Production triage bot** - Cloudflare Workers AI + Slack     |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/synthesis/promotion-gate.ts`            | **Promotion gate** - Auto-approve vs HITL routing             |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/synthesis/continuity-object-factory.ts` | **Understanding Object creation** from triage classifications |
-| `/Users/nirmal/Github/integratewise-live/services/knowledge/src/index.ts`                               | **Triage API routes** - /v1/triage/\*                         |
-| `/Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts`                              | **Triage decision handler** + promoteSessionToKnowledge       |
-| `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts`                  | **memory.propose** - Writes to D1 proposals                   |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/agents/specialized/triage.ts`        | **TriageAgent** - Cognitive intake gatekeeper                 |
+| `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts`        | **TriageWorkflow** - Durable workflow orchestration           |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/synthesis/triage-bot.ts`                | **Synthesis triage bot** - Heuristic classifier (CouchDB-era) |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/triage-bot.ts`                          | **Production triage bot** - Cloudflare Workers AI + Slack     |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/synthesis/promotion-gate.ts`            | **Promotion gate** - Auto-approve vs HITL routing             |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/synthesis/continuity-object-factory.ts` | **Understanding Object creation** from triage classifications |
+| `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/index.ts`                               | **Triage API routes** - /v1/triage/\*                         |
+| `/Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts`                              | **Triage decision handler** + promoteSessionToKnowledge       |
+| `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts`                  | **memory.propose** - Writes to D1 proposals                   |
 
 ### What Is Implemented
 
@@ -2179,7 +2179,7 @@ Let me fix the critical bugs first. The `book.*` invoke handler is a quick win:
 **Input:**
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 80,
   "offset": 2360
 }
@@ -2188,7 +2188,7 @@ Let me fix the critical bugs first. The `book.*` invoke handler is a quick win:
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 2360:   try {
@@ -2290,7 +2290,7 @@ I can see the switch statement ends after `coda.sync_ops_plan`. The `book.*` too
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 30,
   "offset": 2440
 }
@@ -2299,7 +2299,7 @@ I can see the switch statement ends after `coda.sync_ops_plan`. The `book.*` too
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 2440:         break;
@@ -2351,7 +2351,7 @@ Now let me also check the handler function signatures for the book tools.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 30,
   "offset": 2000
 }
@@ -2360,7 +2360,7 @@ Now let me also check the handler function signatures for the book tools.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 2000: // ============================================================================
@@ -2412,7 +2412,7 @@ Now let me check the Zod schemas for the book tools.
 
 ```json
 {
-  "path": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "path": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "pattern": "GetEpisodesInputSchema|GetEpisodeInputSchema|CreateEpisodeInputSchema|AddPrimitiveInputSchema|SearchByEntityInputSchema"
 }
 ```
@@ -2439,7 +2439,7 @@ No Zod schemas for book tools — they use inline types. Let me check all book h
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 130,
   "offset": 2060
 }
@@ -2448,7 +2448,7 @@ No Zod schemas for book tools — they use inline types. Let me check all book h
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 2060:   });
@@ -2600,7 +2600,7 @@ Now I have the full picture. Let me also check the searchByEntity handler comple
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 30,
   "offset": 2189
 }
@@ -2609,7 +2609,7 @@ Now I have the full picture. Let me also check the searchByEntity handler comple
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 2189:   url.searchParams.set("select", "*");
@@ -2739,7 +2739,7 @@ First, add Zod schemas for book tools (after the existing memory schemas):
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "export const SearchOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().optional(),\n  topic: z.string().optional(),\n  content: z.string().optional(),\n  governance_state: z.enum([\"staging\", \"draft\", \"pending\", \"approved\", \"rejected\", \"published\", \"archived\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(20),\n  offset: z.number().int().min(0).default(0),\n});\n\n// ── Book of Projects Zod Schemas ──────────────────────────────────────────\n\nexport const GetEpisodesInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  status: z.enum([\"active\", \"resolved\", \"superseded\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(50),\n});\n\nexport const GetEpisodeInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  id: z.string().min(1),\n});\n\nexport const CreateEpisodeInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  title: z.string().min(1),\n  description: z.string().optional(),\n  entity_refs: z.array(z.record(z.unknown())).optional(),\n  created_by: z.string().min(1),\n});\n\nexport const AddPrimitiveInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  episode_id: z.string().min(1),\n  type: z.enum([\"fact\", \"decision\", \"commitment\", \"learning\"]),\n  content: z.string().min(1),\n  source: z.string().optional(),\n  confidence: z.number().min(0).max(1).optional(),\n  entity_refs: z.array(z.record(z.unknown())).optional(),\n  created_by: z.string().min(1),\n});\n\nexport const SearchByEntityInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  entity_type: z.string().min(1),\n  entity_id: z.string().min(1),\n});\n\n// ── Personal Memory Zod Schemas ───────────────────────────────────────────\n\nexport const ReadPersonalInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  user_id: z.string().min(1),\n  category: z.enum([\"preference\", \"behavior\", \"context\", \"decision\", \"note\", \"bookmark\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(20),\n  offset: z.number().int().min(0).default(0),\n});\n\nexport const WritePersonalInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  user_id: z.string().min(1),\n  topic: z.string().min(1),\n  category: z.enum([\"preference\", \"behavior\", \"context\", \"decision\", \"note\", \"bookmark\"]),\n  content: z.string().min(1),\n  metadata: z.record(z.unknown()).optional(),\n});",
   "oldString": "export const SearchOrgInputSchema = z.object({\n  tenant_id: z.string().min(1),\n  category: z.string().optional(),\n  topic: z.string().optional(),\n  content: z.string().optional(),\n  governance_state: z.enum([\"staging\", \"draft\", \"pending\", \"approved\", \"rejected\", \"published\", \"archived\"]).optional(),\n  limit: z.number().int().min(1).max(100).default(20),\n  offset: z.number().int().min(0).default(0),\n});"
 }
@@ -2767,7 +2767,7 @@ Now add personal_memory tool definitions to TOOL_DEFINITIONS:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 40,
   "offset": 627
 }
@@ -2776,7 +2776,7 @@ Now add personal_memory tool definitions to TOOL_DEFINITIONS:
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 627:         },
@@ -2838,7 +2838,7 @@ Let me find where the book tools end and add personal_memory tools after them.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 30,
   "offset": 730
 }
@@ -2847,7 +2847,7 @@ Let me find where the book tools end and add personal_memory tools after them.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 730:         entity_type: { type: "string", minLength: 1 },
@@ -2899,7 +2899,7 @@ Let me see what comes after the book tools and before coda.sync_ops_plan to find
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "limit": 15,
   "offset": 756
 }
@@ -2908,7 +2908,7 @@ Let me see what comes after the book tools and before coda.sync_ops_plan to find
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts</path>
 <type>file</type>
 <content>
 756:         doc_url: { type: "string" },
@@ -2945,7 +2945,7 @@ I need to add the personal_memory tool definitions before the `] as const;` clos
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "        doc_url: { type: \"string\" },\n      },\n    },\n  },\n  // ── Personal Memory (Per-User Behavioral Patterns) ──────────────────────\n  {\n    name: \"memory.read_personal\",\n    description:\n      \"Read personal memory entries for a user. Returns preferences, behaviors, context, decisions, and notes that help the Twin personalize interactions.\",\n    permissions: [\"Admin\", \"Member\", \"Viewer\"],\n    input_schema: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"tenant_id\", \"user_id\"],\n      properties: {\n        tenant_id: { type: \"string\", minLength: 1 },\n        user_id: { type: \"string\", minLength: 1 },\n        category: {\n          type: \"string\",\n          enum: [\"preference\", \"behavior\", \"context\", \"decision\", \"note\", \"bookmark\"],\n        },\n        limit: { type: \"integer\", minimum: 1, maximum: 100, default: 20 },\n        offset: { type: \"integer\", minimum: 0, default: 0 },\n      },\n    },\n    output_schema: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"items\", \"count\"],\n      properties: {\n        items: {\n          type: \"array\",\n          items: {\n            type: \"object\",\n            additionalProperties: false,\n            required: [\"id\", \"topic\", \"category\", \"content\", \"created_at\"],\n            properties: {\n              id: { type: \"string\" },\n              topic: { type: \"string\" },\n              category: { type: \"string\" },\n              content: { type: \"string\" },\n              metadata: { type: \"object\" },\n              created_at: { type: \"string\", format: \"date-time\" },\n              updated_at: { type: \"string\", format: \"date-time\" },\n            },\n          },\n        },\n        count: { type: \"integer\" },\n      },\n    },\n  },\n  {\n    name: \"memory.write_personal\",\n    description:\n      \"Write a personal memory entry for a user. Captures preferences, behavioral patterns, context, decisions, and notes for long-term personalization.\",\n    permissions: [\"Admin\", \"Member\"],\n    triage_bot_only: true,\n    input_schema: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"tenant_id\", \"user_id\", \"topic\", \"category\", \"content\"],\n      properties: {\n        tenant_id: { type: \"string\", minLength: 1 },\n        user_id: { type: \"string\", minLength: 1 },\n        topic: { type: \"string\", minLength: 1 },\n        category: {\n          type: \"string\",\n          enum: [\"preference\", \"behavior\", \"context\", \"decision\", \"note\", \"bookmark\"],\n        },\n        content: { type: \"string\", minLength: 1 },\n        metadata: { type: \"object\", additionalProperties: true, default: {} },\n      },\n    },\n    output_schema: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"id\", \"created_at\"],\n      properties: {\n        id: { type: \"string\" },\n        created_at: { type: \"string\", format: \"date-time\" },\n      },\n    },\n  },\n] as const;",
   "oldString": "        doc_url: { type: \"string\" },\n      },\n    },\n  },\n] as const;"
 }
@@ -2973,7 +2973,7 @@ Now add personal_memory handler functions (after the book handlers):
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "  const episodes = (await response.json()) as any[];\n  return { episodes };\n}\n\n// ============================================================================\n// PERSONAL MEMORY HANDLERS\n// ============================================================================\n\n/**\n * Tool: memory.read_personal\n */\nexport async function readPersonal(\n  input: z.infer<typeof ReadPersonalInputSchema>,\n  env: Bindings,\n  _log: Log\n): Promise<{ items: any[]; count: number }> {\n  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {\n    throw new Error(\"Supabase not configured\");\n  }\n\n  const url = new URL(`${env.SUPABASE_URL}/rest/v1/personal_memory`);\n  url.searchParams.set(\"select\", \"*\");\n  url.searchParams.set(\"tenant_id\", `eq.${input.tenant_id}`);\n  url.searchParams.set(\"user_id\", `eq.${input.user_id}`);\n  if (input.category) url.searchParams.set(\"category\", `eq.${input.category}`);\n  url.searchParams.set(\"order\", \"created_at.desc\");\n  url.searchParams.set(\"limit\", String(input.limit));\n  url.searchParams.set(\"offset\", String(input.offset));\n\n  const response = await fetch(url.toString(), {\n    headers: {\n      apikey: env.SUPABASE_SERVICE_ROLE_KEY,\n      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,\n      Accept: \"application/json\",\n    },\n  });\n\n  if (!response.ok) {\n    throw new Error(`Supabase error: ${response.status}`);\n  }\n\n  const items = (await response.json()) as any[];\n  return { items, count: items.length };\n}\n\n/**\n * Tool: memory.write_personal\n */\nexport async function writePersonal(\n  input: z.infer<typeof WritePersonalInputSchema>,\n  env: Bindings,\n  _log: Log\n): Promise<{ id: string; created_at: string }> {\n  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {\n    throw new Error(\"Supabase not configured\");\n  }\n\n  const createdAt = new Date().toISOString();\n  const url = `${env.SUPABASE_URL}/rest/v1/personal_memory`;\n  const body = {\n    tenant_id: input.tenant_id,\n    user_id: input.user_id,\n    topic: input.topic,\n    category: input.category,\n    content: input.content,\n    metadata: input.metadata || {},\n    created_at: createdAt,\n    updated_at: createdAt,\n  };\n\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: {\n      apikey: env.SUPABASE_SERVICE_ROLE_KEY,\n      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,\n      \"Content-Type\": \"application/json\",\n      Prefer: \"return=representation\",\n    },\n    body: JSON.stringify(body),\n  });\n\n  if (!response.ok) {\n    const errText = await response.text();\n    throw new Error(`Supabase error ${response.status}: ${errText}`);\n  }\n\n  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;\n  return rows[0];\n}",
   "oldString": "  const episodes = (await response.json()) as any[];\n  return { episodes };\n}"
 }
@@ -2999,7 +2999,7 @@ There are multiple instances of that pattern. Let me use more context to make it
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "  if (!response.ok) {\n    throw new Error(`Supabase error: ${response.status}`);\n  }\n\n  const episodes = (await response.json()) as any[];\n  return { episodes };\n}\n\n// ============================================================================\n// PERSONAL MEMORY HANDLERS\n// ============================================================================\n\n/**\n * Tool: memory.read_personal\n */\nexport async function readPersonal(\n  input: z.infer<typeof ReadPersonalInputSchema>,\n  env: Bindings,\n  _log: Log\n): Promise<{ items: any[]; count: number }> {\n  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {\n    throw new Error(\"Supabase not configured\");\n  }\n\n  const url = new URL(`${env.SUPABASE_URL}/rest/v1/personal_memory`);\n  url.searchParams.set(\"select\", \"*\");\n  url.searchParams.set(\"tenant_id\", `eq.${input.tenant_id}`);\n  url.searchParams.set(\"user_id\", `eq.${input.user_id}`);\n  if (input.category) url.searchParams.set(\"category\", `eq.${input.category}`);\n  url.searchParams.set(\"order\", \"created_at.desc\");\n  url.searchParams.set(\"limit\", String(input.limit));\n  url.searchParams.set(\"offset\", String(input.offset));\n\n  const response = await fetch(url.toString(), {\n    headers: {\n      apikey: env.SUPABASE_SERVICE_ROLE_KEY,\n      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,\n      Accept: \"application/json\",\n    },\n  });\n\n  if (!response.ok) {\n    throw new Error(`Supabase error: ${response.status}`);\n  }\n\n  const items = (await response.json()) as any[];\n  return { items, count: items.length };\n}\n\n/**\n * Tool: memory.write_personal\n */\nexport async function writePersonal(\n  input: z.infer<typeof WritePersonalInputSchema>,\n  env: Bindings,\n  _log: Log\n): Promise<{ id: string; created_at: string }> {\n  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {\n    throw new Error(\"Supabase not configured\");\n  }\n\n  const createdAt = new Date().toISOString();\n  const url = `${env.SUPABASE_URL}/rest/v1/personal_memory`;\n  const body = {\n    tenant_id: input.tenant_id,\n    user_id: input.user_id,\n    topic: input.topic,\n    category: input.category,\n    content: input.content,\n    metadata: input.metadata || {},\n    created_at: createdAt,\n    updated_at: createdAt,\n  };\n\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: {\n      apikey: env.SUPABASE_SERVICE_ROLE_KEY,\n      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,\n      \"Content-Type\": \"application/json\",\n      Prefer: \"return=representation\",\n    },\n    body: JSON.stringify(body),\n  });\n\n  if (!response.ok) {\n    const errText = await response.text();\n    throw new Error(`Supabase error ${response.status}: ${errText}`);\n  }\n\n  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;\n  return rows[0];\n}\n\n// ============================================================================\n// HANDLERS\n// ============================================================================",
   "oldString": "  if (!response.ok) {\n    throw new Error(`Supabase error: ${response.status}`);\n  }\n\n  const episodes = (await response.json()) as any[];\n  return { episodes };\n}\n\n// ============================================================================\n// HANDLERS\n// ============================================================================"
 }
@@ -3027,7 +3027,7 @@ Now wire all book.\* and personal_memory cases into the invoke switch:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts",
   "newString": "      case \"memory.propose\": {\n        const input = ProposeMemoryInputSchema.parse(request.tool.arguments);\n        result = await proposeMemory(input, c.env as Bindings, log);\n        break;\n      }\n      case \"memory.read_personal\": {\n        const input = ReadPersonalInputSchema.parse(request.tool.arguments);\n        result = await readPersonal(input, c.env as Bindings, log);\n        break;\n      }\n      case \"memory.write_personal\": {\n        const input = WritePersonalInputSchema.parse(request.tool.arguments);\n        result = await writePersonal(input, c.env as Bindings, log);\n        break;\n      }\n      case \"book.get_episodes\": {\n        const input = GetEpisodesInputSchema.parse(request.tool.arguments);\n        result = await getEpisodes(input, c.env as Bindings, log);\n        break;\n      }\n      case \"book.get_episode\": {\n        const input = GetEpisodeInputSchema.parse(request.tool.arguments);\n        result = await getEpisode(input, c.env as Bindings, log);\n        break;\n      }\n      case \"book.create_episode\": {\n        const input = CreateEpisodeInputSchema.parse(request.tool.arguments);\n        result = await createEpisode(input, c.env as Bindings, log);\n        break;\n      }\n      case \"book.add_primitive\": {\n        const input = AddPrimitiveInputSchema.parse(request.tool.arguments);\n        result = await addPrimitive(input, c.env as Bindings, log);\n        break;\n      }\n      case \"book.search_by_entity\": {\n        const input = SearchByEntityInputSchema.parse(request.tool.arguments);\n        result = await searchByEntity(input, c.env as Bindings, log);\n        break;\n      }\n      case \"coda.sync_ops_plan\": {",
   "oldString": "      case \"memory.propose\": {\n        const input = ProposeMemoryInputSchema.parse(request.tool.arguments);\n        result = await proposeMemory(input, c.env as Bindings, log);\n        break;\n      }\n      case \"coda.sync_ops_plan\": {"
 }
@@ -3119,7 +3119,7 @@ Let me update the todos and push.
 **Output:**
 
 ```
-To https://github.com/NirmalPrinceJ/integratewise-live
+To https://github.com/NirmalPrinceJ/spineworkspace-live
    03c2effe..2d5d467b  main -> main
 
 ```
@@ -3198,14 +3198,14 @@ Now for **triage promotion to org_memory**. Let me check the triage workflow:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts</path>
 <type>file</type>
 <content>
 1: import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from "cloudflare:workers";
@@ -3311,14 +3311,14 @@ Let me check what the triage output structure looks like to see what data I'm wo
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/specialized/triage.ts"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/agents/specialized/triage.ts"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/specialized/triage.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/agents/specialized/triage.ts</path>
 <type>file</type>
 <content>
 1: import { WorkflowStep } from "cloudflare:workers";
@@ -3330,7 +3330,7 @@ Let me check what the triage output structure looks like to see what data I'm wo
 7:     super(
 8:       env,
 9:       "triage_agent",
-10:       `You are the Triage Agent, the Cognitive Intake Gatekeeper for the IntegrateWise Spine.
+10:       `You are the Triage Agent, the Cognitive Intake Gatekeeper for the SpineWorkspace Spine.
 11: Your exact purpose is to act as the cognitive boundary for all incoming data payloads.
 12:
 13: You do NOT use mechanical IF/THEN pipelines. You use your deep context window and reasoning capabilities to evaluate every incoming payload across 4 Cognitive Dimensions:
@@ -3444,7 +3444,7 @@ Now I see the full flow. The triage workflow routes approved items to Pipeline Q
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts",
   "newString": "    } else if (evaluationResult.output.status === \"approved\") {\n      // Auto-approved by the Agent. Route straight to Spine write queue\n      await step.do(\"route-to-spine-write\", async () => {\n        if (this.env.PIPELINE_QUEUE) {\n          await this.env.PIPELINE_QUEUE.send({\n            type: \"triage_approved_write\",\n            taskId,\n            tenantId,\n            payload,\n            linked_entities: evaluationResult.output.evaluation.linking,\n          });\n        }\n      });\n\n      // Promotion: Write approved knowledge to org_memory in D1\n      await step.do(\"promote-to-org-memory\", async () => {\n        if (this.env.D1) {\n          const evaluation = evaluationResult.output.evaluation;\n          const category = mapClassificationToCategory(evaluation.classification);\n          const id = `om:triage:${taskId}`;\n          const now = new Date().toISOString();\n\n          await this.env.D1.prepare(\n            `INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, source_session_id, metadata, created_at, updated_at)\n             VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?)\n             ON CONFLICT(id) DO UPDATE SET\n               content = excluded.content,\n               confidence = excluded.confidence,\n               governance_state = 'approved',\n               updated_at = excluded.updated_at`\n          )\n            .bind(\n              id,\n              tenantId,\n              evaluation.classification.intent || \"triage-approved\",\n              category,\n              payload,\n              evaluationResult.confidence || 0.8,\n              taskId,\n              JSON.stringify({\n                source: \"triage_workflow\",\n                classification: evaluation.classification,\n                linking: evaluation.linking,\n                governance: evaluation.governance,\n              }),\n              now,\n              now\n            )\n            .run();\n        }\n      });\n    }",
   "oldString": "    } else if (evaluationResult.output.status === \"approved\") {\n      // Auto-approved by the Agent. Route straight to Spine write queue\n      await step.do(\"route-to-spine-write\", async () => {\n        if (this.env.PIPELINE_QUEUE) {\n          await this.env.PIPELINE_QUEUE.send({\n            type: \"triage_approved_write\",\n            taskId,\n            tenantId,\n            payload,\n            linked_entities: evaluationResult.output.evaluation.linking,\n          });\n        }\n      });\n    }"
 }
@@ -3472,7 +3472,7 @@ Now add the helper function at the bottom:
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts",
   "limit": 10,
   "offset": 95
 }
@@ -3481,7 +3481,7 @@ Now add the helper function at the bottom:
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts</path>
 <type>file</type>
 <content>
 95:                 governance: evaluation.governance,
@@ -3513,7 +3513,7 @@ Let me see the end of the file.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts",
   "limit": 15,
   "offset": 100
 }
@@ -3522,7 +3522,7 @@ Let me see the end of the file.
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts</path>
 <type>file</type>
 <content>
 100:             .run();
@@ -3556,9 +3556,9 @@ Let me analyze the conversation history and update the anchored summary accordin
 
 ## Goal
 
-- Architect, evaluate, and freeze the integratewise-live monorepo: a universal memory layer where all apps/tools read from one Spine via MCP, eliminating NxN point-to-point connections.
+- Architect, evaluate, and freeze the spineworkspace-live monorepo: a universal memory layer where all apps/tools read from one Spine via MCP, eliminating NxN point-to-point connections.
 - **Build comprehensive architecture document** covering: existing architecture, what was enhanced, data flow, wiring, and user journey across all repos (backend + frontend).
-- **Customer Zero = IntegrateWise itself** — all memory systems must work for us first before external tenants.
+- **Customer Zero = SpineWorkspace itself** — all memory systems must work for us first before external tenants.
 
 ## Constraints & Preferences
 
@@ -3594,7 +3594,7 @@ Let me analyze the conversation history and update the anchored summary accordin
 
 ### Done
 
-- Two-path architecture locked: MCP Protocol (fast lane) + IntegrateWise Connector (onramp)
+- Two-path architecture locked: MCP Protocol (fast lane) + SpineWorkspace Connector (onramp)
 - Universal memory vision defined: 50 apps = 100 connections, not 2,500
 - AGENTS.md v2.2.0 — architecture locked, 6 hard rules, 4 consolidated workers
 - Architecture canonical document (`docs/ARCHITECTURE_CANONICAL.md`) — single source of truth
@@ -3612,7 +3612,7 @@ Let me analyze the conversation history and update the anchored summary accordin
 - All 21 services deep-dived and documented
 - All 18+ packages evaluated
 - All 5 apps evaluated
-- 4 related repos explored: integratewise-ops, Business Intelligence, BI Hub, Account Success & TAM
+- 4 related repos explored: spineworkspace-ops, Business Intelligence, BI Hub, Account Success & TAM
 - Complete ecosystem map with repo relationships documented
 - Python files and .venv completely removed (commit 530fa75)
 - **Full codebase re-audit completed** — agent explored every package, service, app, and schema
@@ -3620,9 +3620,9 @@ Let me analyze the conversation history and update the anchored summary accordin
 - **Branch scan completed** — all repos mapped: 3 local + 12 remote branches
 - **Deep OAuth/Auth audit completed** — every service, gateway, and connector scanned
 - **Token refresh architecture investigated** — Nango for cloud connectors, custom `token-refresh.ts` for self-hosted
-- **Frontend architecture fully mapped** — apps/web, apps/account-success-mock, apps/desktop, apps/dev-portal, v0-review, integratewise-marketing
+- **Frontend architecture fully mapped** — apps/web, apps/account-success-mock, apps/desktop, apps/dev-portal, v0-review, spineworkspace-marketing
 - **Comprehensive architecture document plan developed** — 7-part structure
-- **Session logs from IntegrateWise - Memory repo read** — marketing website refinement, not core architecture
+- **Session logs from SpineWorkspace - Memory repo read** — marketing website refinement, not core architecture
 - **525 stashed files restored and committed** to `feat/formatting-and-agent-registry-rewrite` branch (commit `7d5e3e4a`)
 - **Figma removal from MCP — COMPLETED** (commit `c440f805`): 5 tool definitions, 5 Zod schemas, `handleFigmaInvoke()`, `FIGMA_ACCESS_TOKEN`, `/test/figma` endpoint, `figma-auth.ts`, scripts, config refs removed. 398 lines deleted.
 - **25 connector proxy tools removed from MCP — COMPLETED** (commit `8fafaabe`): All had NO invoke handlers, would 404'd. 475 lines deleted.
@@ -3640,7 +3640,7 @@ Let me analyze the conversation history and update the anchored summary accordin
 - **Fix coda-pack scripts — COMPLETED** (commit `64a767f`): `packs-sdk` → `packs` binary name corrected, `build`/`test`/`deploy` scripts now use correct CLI (`packs build pack.ts`, `packs validate pack.ts`, `packs upload pack.ts`)
 - **Auth Phase 2 — COMPLETED** (commit `e53d7f24`): removed `verifySupabaseDevToken()` function (was line 1966-1984) and `fetchProfileById()` function (was line 2014-2033) from gateway. Gateway now requires `Cf-Access-Jwt-Assertion` for all requests — no more Supabase dev token fallback. `fetchProfileByEmail()` retained for CF Zero Trust external domain profile lookup.
 - **Clean stale remote branches — COMPLETED**: 8 merged branches deleted (backup-branch, copilot/audit-architecture-v3-6, copilot/audit-the-code, cursor/global-workspace-mcp-targeting-20260323, feat/adaptive-spine-pipeline-v2, feat/continuity-convergence, feature/unified-marketing-workspace, v0/integratewi-be93ea1c). 2 local branches deleted (dev, feat/formatting-and-agent-registry-rewrite). 7 unmerged remote branches retained.
-- **Pipeline INTELLIGENCE service binding — COMPLETED** (commit `0f506f12`): added `[[services]] binding = "INTELLIGENCE" service = "integratewise-intelligence"` to pipeline wrangler.toml. Bidirectional service binding mesh: pipeline ↔ intelligence now complete.
+- **Pipeline INTELLIGENCE service binding — COMPLETED** (commit `0f506f12`): added `[[services]] binding = "INTELLIGENCE" service = "spineworkspace-intelligence"` to pipeline wrangler.toml. Bidirectional service binding mesh: pipeline ↔ intelligence now complete.
 - **KB tool descriptions + org_memory Zod schemas — COMPLETED** (commit `03c2effe`):
   - KB tool descriptions updated from GCS/Firestore to actual storage: R2 content + D1 metadata + Supabase org_memory
   - `UpsertOrgInputSchema`: `key` → `topic`, added `tier` enum, expanded `governance_state` to 7 values
@@ -3743,7 +3743,7 @@ Let me analyze the conversation history and update the anchored summary accordin
   - POST `/v1/memory/conversational` — writes to D1 `conversational_memory`
   - POST `/v1/knowledge/org_memory` — writes to D1 `org_memory`
 - **Triage workflow flow**: TriageAgent classifies → TriageWorkflow routes to Pipeline Queue or OPS_DLQ → Promotion Gate evaluates auto-approve vs HITL → **STOP** (nothing promotes approved items)
-- **7 unmerged remote branches retained:** ai-connector-error, claude/merge-pr1-pr2-main-NytD3, copilot/update-marketing-pages-color-scheme, fix/security-and-code-quality-audit, marketing, review-677c8, update_worker_name_to_integratewise-intelligence
+- **7 unmerged remote branches retained:** ai-connector-error, claude/merge-pr1-pr2-main-NytD3, copilot/update-marketing-pages-color-scheme, fix/security-and-code-quality-audit, marketing, review-677c8, update_worker_name_to_spineworkspace-intelligence
 
 ### MEMORY LAYERS — COMPLETE STATUS
 
@@ -3784,8 +3784,8 @@ Let me analyze the conversation history and update the anchored summary accordin
 - `docs/ARCHITECTURE_REVIEW.md` — Review with 19 sections
 - `docs/ARCHITECTURE_V2.md` — Architecture V2
 - `docs/tech/SYSTEM_FLOW_DEFINITIVE.md` — Definitive system flow
-- `docs/tech/INTEGRATEWISE_SYSTEM_OVERVIEW.md` — Whole system overview
-- `docs/tech/INTEGRATEWISE_ARCHITECTURE_REAL.md` — Live system audit
+- `docs/tech/SPINEWORKSPACE_SYSTEM_OVERVIEW.md` — Whole system overview
+- `docs/tech/SPINEWORKSPACE_ARCHITECTURE_REAL.md` — Live system audit
 - `docs/tech/DATA_ACCESS_PATTERNS.md` — Data access patterns (4 layers)
 - `docs/tech/L2_TWIN_SURFACE_CONTRACT.md` — L2 surface contract
 - `docs/tech/workbench-master-plan.md` — Workbench doctrines
@@ -3836,7 +3836,7 @@ Let me analyze the conversation history and update the anchored summary accordin
 
 ## User
 
-**Here's the complete multi-environment deployment setup for your IntegrateWise ecosystem.** Every `wrangler deploy` will hit **dev** by default. Test and prod require explicit flags.
+**Here's the complete multi-environment deployment setup for your SpineWorkspace ecosystem.** Every `wrangler deploy` will hit **dev** by default. Test and prod require explicit flags.
 
 ---
 
@@ -3863,7 +3863,7 @@ compatibility_date = "2026-06-03"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 
 [[services]]
 binding = "PIPELINE"
@@ -3885,7 +3885,7 @@ route = { pattern = "gateway.test.spineworkspace.com/*", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "spineworkspace-ai-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -3904,7 +3904,7 @@ route = { pattern = "gateway.spineworkspace.com/*", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "spineworkspace-ai-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
@@ -4060,13 +4060,13 @@ Create three separate gateways:
 # Dev (default for all experiments)
 curl -X POST "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/gateway/gateways" \
   -H "Authorization: Bearer {token}" \
-  -d '{"id":"integratewise-ai-dev","name":"SpineWorkspace Dev"}'
+  -d '{"id":"spineworkspace-ai-dev","name":"SpineWorkspace Dev"}'
 
 # Test
-# ...integratewise-ai-test
+# ...spineworkspace-ai-test
 
 # Prod
-# ...integratewise-ai-prod
+# ...spineworkspace-ai-prod
 ```
 
 ---
@@ -4117,9 +4117,9 @@ Let me update the summary with the new progress from this conversation.
 
 ## Goal
 
-- Architect, evaluate, and freeze the integratewise-live monorepo: a universal memory layer where all apps/tools read from one Spine via MCP, eliminating NxN point-to-point connections.
+- Architect, evaluate, and freeze the spineworkspace-live monorepo: a universal memory layer where all apps/tools read from one Spine via MCP, eliminating NxN point-to-point connections.
 - **Build comprehensive architecture document** covering: existing architecture, what was enhanced, data flow, wiring, and user journey across all repos (backend + frontend).
-- **Customer Zero = IntegrateWise itself** — all memory systems must work for us first before external tenants.
+- **Customer Zero = SpineWorkspace itself** — all memory systems must work for us first before external tenants.
 
 ## Constraints & Preferences
 
@@ -4155,7 +4155,7 @@ Let me update the summary with the new progress from this conversation.
 
 ### Done
 
-- Two-path architecture locked: MCP Protocol (fast lane) + IntegrateWise Connector (onramp)
+- Two-path architecture locked: MCP Protocol (fast lane) + SpineWorkspace Connector (onramp)
 - Universal memory vision defined: 50 apps = 100 connections, not 2,500
 - AGENTS.md v2.2.0 — architecture locked, 6 hard rules, 4 consolidated workers
 - Architecture canonical document (`docs/ARCHITECTURE_CANONICAL.md`) — single source of truth
@@ -4173,7 +4173,7 @@ Let me update the summary with the new progress from this conversation.
 - All 21 services deep-dived and documented
 - All 18+ packages evaluated
 - All 5 apps evaluated
-- 4 related repos explored: integratewise-ops, Business Intelligence, BI Hub, Account Success & TAM
+- 4 related repos explored: spineworkspace-ops, Business Intelligence, BI Hub, Account Success & TAM
 - Complete ecosystem map with repo relationships documented
 - Python files and .venv completely removed (commit 530fa75)
 - **Full codebase re-audit completed** — agent explored every package, service, app, and schema
@@ -4181,9 +4181,9 @@ Let me update the summary with the new progress from this conversation.
 - **Branch scan completed** — all repos mapped: 3 local + 12 remote branches
 - **Deep OAuth/Auth audit completed** — every service, gateway, and connector scanned
 - **Token refresh architecture investigated** — Nango for cloud connectors, custom `token-refresh.ts` for self-hosted
-- **Frontend architecture fully mapped** — apps/web, apps/account-success-mock, apps/desktop, apps/dev-portal, v0-review, integratewise-marketing
+- **Frontend architecture fully mapped** — apps/web, apps/account-success-mock, apps/desktop, apps/dev-portal, v0-review, spineworkspace-marketing
 - **Comprehensive architecture document plan developed** — 7-part structure
-- **Session logs from IntegrateWise - Memory repo read** — marketing website refinement, not core architecture
+- **Session logs from SpineWorkspace - Memory repo read** — marketing website refinement, not core architecture
 - **525 stashed files restored and committed** to `feat/formatting-and-agent-registry-rewrite` branch (commit `7d5e3e4a`)
 - **Figma removal from MCP — COMPLETED** (commit `c440f805`): 5 tool definitions, 5 Zod schemas, `handleFigmaInvoke()`, `FIGMA_ACCESS_TOKEN`, `/test/figma` endpoint, `figma-auth.ts`, scripts, config refs removed. 398 lines deleted.
 - **25 connector proxy tools removed from MCP — COMPLETED** (commit `8fafaabe`): All had NO invoke handlers, would 404'd. 475 lines deleted.
@@ -4291,7 +4291,7 @@ Let me update the summary with the new progress from this conversation.
   - POST `/v1/memory/conversational` — writes to D1 `conversational_memory`
   - POST `/v1/knowledge/org_memory` — writes to D1 `org_memory`
 - **Triage workflow flow (UPDATED)**: TriageAgent classifies → TriageWorkflow routes to Pipeline Queue → **AND writes to D1 org_memory** (promote-to-org-memory step added)
-- **7 unmerged remote branches retained:** ai-connector-error, claude/merge-pr1-pr2-main-NytD3, copilot/update-marketing-pages-color-scheme, fix/security-and-code-quality-audit, marketing, review-677c8, update_worker_name_to_integratewise-intelligence
+- **7 unmerged remote branches retained:** ai-connector-error, claude/merge-pr1-pr2-main-NytD3, copilot/update-marketing-pages-color-scheme, fix/security-and-code-quality-audit, marketing, review-677c8, update_worker_name_to_spineworkspace-intelligence
 
 ### MEMORY LAYERS — COMPLETE STATUS
 
@@ -4332,8 +4332,8 @@ Let me update the summary with the new progress from this conversation.
 - `docs/ARCHITECTURE_REVIEW.md` — Review with 19 sections
 - `docs/ARCHITECTURE_V2.md` — Architecture V2
 - `docs/tech/SYSTEM_FLOW_DEFINITIVE.md` — Definitive system flow
-- `docs/tech/INTEGRATEWISE_SYSTEM_OVERVIEW.md` — Whole system overview
-- `docs/tech/INTEGRATEWISE_ARCHITECTURE_REAL.md` — Live system audit
+- `docs/tech/SPINEWORKSPACE_SYSTEM_OVERVIEW.md` — Whole system overview
+- `docs/tech/SPINEWORKSPACE_ARCHITECTURE_REAL.md` — Live system audit
 - `docs/tech/DATA_ACCESS_PATTERNS.md` — Data access patterns (4 layers)
 - `docs/tech/L2_TWIN_SURFACE_CONTRACT.md` — L2 surface contract
 - `docs/tech/workbench-master-plan.md` — Workbench doctrines
@@ -4390,7 +4390,7 @@ Let me update the summary with the new progress from this conversation.
 
 _Thinking:_
 
-The user has provided a complete multi-environment deployment setup for the IntegrateWise ecosystem. I need to implement this multi-environment deployment configuration across all three services.
+The user has provided a complete multi-environment deployment setup for the SpineWorkspace ecosystem. I need to implement this multi-environment deployment configuration across all three services.
 
 Let me break this down into tasks:
 
@@ -4494,17 +4494,17 @@ Let me read the current wrangler.toml files to understand the existing configura
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/gateway/wrangler.toml"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/gateway/wrangler.toml"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/gateway/wrangler.toml</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/gateway/wrangler.toml</path>
 <type>file</type>
 <content>
-1: name = "integratewise-gateway"
+1: name = "spineworkspace-gateway"
 2: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 3: main = "src/index.ts"
 4: compatibility_date = "2024-12-01"
@@ -4708,41 +4708,41 @@ Let me read the current wrangler.toml files to understand the existing configura
 202: # Tenants is embedded (imported directly), all others are external Workers
 203: [[services]]
 204: binding = "CONNECTOR"
-205: service = "integratewise-connector"
+205: service = "spineworkspace-connector"
 206:
 207: [[services]]
 208: binding = "CONNECTOR_SYNC"
-209: service = "integratewise-connector-sync"
+209: service = "spineworkspace-connector-sync"
 210:
 211: [[services]]
 212: binding = "PIPELINE"
-213: service = "integratewise-pipeline"
+213: service = "spineworkspace-pipeline"
 214:
 215: [[services]]
 216: binding = "INTELLIGENCE"
-217: service = "integratewise-intelligence"
+217: service = "spineworkspace-intelligence"
 218:
 219: [[services]]
 220: binding = "KNOWLEDGE"
-221: service = "integratewise-knowledge"
+221: service = "spineworkspace-knowledge"
 222:
 223: [[services]]
 224: binding = "BFF"
-225: service = "integratewise-bff"
+225: service = "spineworkspace-bff"
 226:
 227: [[services]]
 228: binding = "L2"
-229: service = "integratewise-l2"
+229: service = "spineworkspace-l2"
 230:
 231: # Real-time Webhook Ingress
 232: [[services]]
 233: binding = "WEBHOOK_INGRESS"
-234: service = "integratewise-webhook-ingress"
+234: service = "spineworkspace-webhook-ingress"
 235:
 236: # Folder Watcher
 237: [[services]]
 238: binding = "FOLDER_WATCHER"
-239: service = "integratewise-folder-watcher"
+239: service = "spineworkspace-folder-watcher"
 240:
 241: # KV for rate limiting + session cache
 242: [[kv_namespaces]]
@@ -4774,11 +4774,11 @@ Let me read the current wrangler.toml files to understand the existing configura
 268: ENABLE_SIGNALS = "true"
 269:
 270: [env.staging]
-271: name = "integratewise-gateway-staging"
+271: name = "spineworkspace-gateway-staging"
 272: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 273:
 274: [env.production]
-275: name = "integratewise-gateway"
+275: name = "spineworkspace-gateway"
 276: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 277:
 278: [[env.production.routes]]
@@ -4800,39 +4800,39 @@ Let me read the current wrangler.toml files to understand the existing configura
 294:
 295: [[env.production.services]]
 296: binding = "CONNECTOR"
-297: service = "integratewise-connector"
+297: service = "spineworkspace-connector"
 298:
 299: [[env.production.services]]
 300: binding = "CONNECTOR_SYNC"
-301: service = "integratewise-connector-sync"
+301: service = "spineworkspace-connector-sync"
 302:
 303: [[env.production.services]]
 304: binding = "PIPELINE"
-305: service = "integratewise-pipeline"
+305: service = "spineworkspace-pipeline"
 306:
 307: [[env.production.services]]
 308: binding = "INTELLIGENCE"
-309: service = "integratewise-intelligence"
+309: service = "spineworkspace-intelligence"
 310:
 311: [[env.production.services]]
 312: binding = "KNOWLEDGE"
-313: service = "integratewise-knowledge"
+313: service = "spineworkspace-knowledge"
 314:
 315: [[env.production.services]]
 316: binding = "BFF"
-317: service = "integratewise-bff"
+317: service = "spineworkspace-bff"
 318:
 319: [[env.production.services]]
 320: binding = "L2"
-321: service = "integratewise-l2"
+321: service = "spineworkspace-l2"
 322:
 323: [[env.production.services]]
 324: binding = "WEBHOOK_INGRESS"
-325: service = "integratewise-webhook-ingress"
+325: service = "spineworkspace-webhook-ingress"
 326:
 327: [[env.production.services]]
 328: binding = "FOLDER_WATCHER"
-329: service = "integratewise-folder-watcher"
+329: service = "spineworkspace-folder-watcher"
 330:
 331: [[env.production.kv_namespaces]]
 332: binding = "RATE_LIMITS"
@@ -4872,19 +4872,19 @@ Let me read the current wrangler.toml files to understand the existing configura
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml</path>
 <type>file</type>
 <content>
 1: # Consolidated Intelligence Worker (v3.6 Architecture)
 2: # Merges: think + act + govern + agents
-3: name = "integratewise-intelligence"
+3: name = "spineworkspace-intelligence"
 4: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 5: main = "src/index.ts"
 6: compatibility_date = "2024-12-01"
@@ -4979,34 +4979,34 @@ Let me read the current wrangler.toml files to understand the existing configura
 95:
 96: # --- Service Bindings (external only) ---
 97:
-98: # Act needs connector for tool write-back (→ integratewise-connector)
+98: # Act needs connector for tool write-back (→ spineworkspace-connector)
 99: [[services]]
 100: binding = "CONNECTOR"
-101: service = "integratewise-connector"
+101: service = "spineworkspace-connector"
 102:
 103: [[services]]
 104: binding = "WORKFLOW"
-105: service = "integratewise-bff"
+105: service = "spineworkspace-bff"
 106: # Used by Think for link_knowledge_ui_to_entity360 (§17.1)
 107:
 108: # Flow C: session embeddings written to Knowledge bank
 109: [[services]]
 110: binding = "KNOWLEDGE"
-111: service = "integratewise-knowledge"
+111: service = "spineworkspace-knowledge"
 112:
 113: # Act service: re-ingestion through pipeline (KT Note §11)
 114: [[services]]
 115: binding = "PIPELINE"
-116: service = "integratewise-pipeline"
+116: service = "spineworkspace-pipeline"
 117:
 118: # Govern service: internal routing (Think → Govern → HITL)
 119: [[services]]
 120: binding = "GOVERN"
-121: service = "integratewise-intelligence"  # Self-reference: Govern runs in this worker
+121: service = "spineworkspace-intelligence"  # Self-reference: Govern runs in this worker
 122:
 123: [[d1_databases]]
 124: binding = "D1"
-125: database_name = "integratewise-spine-cache"
+125: database_name = "spineworkspace-spine-cache"
 126: database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 127:
 128: [[ai_search_namespaces]]
@@ -5019,16 +5019,16 @@ Let me read the current wrangler.toml files to understand the existing configura
 135: LIBRARY_BASE_URL = "https://spineworkspace.com"
 136:
 137: [env.staging]
-138: name = "integratewise-intelligence-staging"
+138: name = "spineworkspace-intelligence-staging"
 139: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 140:
 141: [env.production]
-142: name = "integratewise-intelligence"
+142: name = "spineworkspace-intelligence"
 143: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 144:
 145: [[env.production.d1_databases]]
 146: binding = "D1"
-147: database_name = "integratewise-spine-cache"
+147: database_name = "spineworkspace-spine-cache"
 148: database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 149:
 150: [[env.production.queues.consumers]]
@@ -5057,29 +5057,29 @@ Let me read the current wrangler.toml files to understand the existing configura
 173:
 174: [[env.production.services]]
 175: binding = "CONNECTOR"
-176: service = "integratewise-connector"
+176: service = "spineworkspace-connector"
 177:
 178: [[env.production.services]]
 179: binding = "WORKFLOW"
-180: service = "integratewise-bff"
+180: service = "spineworkspace-bff"
 181:
 182: [[env.production.services]]
 183: binding = "KNOWLEDGE"
-184: service = "integratewise-knowledge"
+184: service = "spineworkspace-knowledge"
 185:
 186: [[env.production.services]]
 187: binding = "PIPELINE"
-188: service = "integratewise-pipeline"
+188: service = "spineworkspace-pipeline"
 189:
 190: [[env.production.services]]
 191: binding = "GOVERN"
-192: service = "integratewise-intelligence"
+192: service = "spineworkspace-intelligence"
 193:
 194:
 195:
 196: [[env.production.services]]
 197: binding = "MCP"
-198: service = "integratewise-mcp-connector"
+198: service = "spineworkspace-mcp-connector"
 199:
 200: [[env.production.ai_search_namespaces]]
 201: binding = "AI_SEARCH"
@@ -5103,20 +5103,20 @@ Let me read the current wrangler.toml files to understand the existing configura
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml</path>
+<path>/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml</path>
 <type>file</type>
 <content>
 1: # Consolidated Pipeline Worker (v3.6 Architecture)
 2: # Merges: normalizer + spine-v2
 3: # SECURITY: This is the ONLY service with Spine write credentials
-4: name = "integratewise-pipeline"
+4: name = "spineworkspace-pipeline"
 5: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 6: main = "src/index.ts"
 7: compatibility_date = "2024-12-01"
@@ -5185,23 +5185,23 @@ Let me read the current wrangler.toml files to understand the existing configura
 70: # Pipeline IS the spine, so this is a self-binding.
 71: [[services]]
 72: binding = "SPINE"
-73: service = "integratewise-pipeline"
+73: service = "spineworkspace-pipeline"
 74:
 75: # BFF service binding — normalizer broadcasts real-time entity updates via WebSocket
 76: [[services]]
 77: binding = "BFF"
-78: service = "integratewise-bff"
+78: service = "spineworkspace-bff"
 79:
 80: # Knowledge service binding — for creamy sync unstructured data writeback
 81: [[services]]
 82: binding = "KNOWLEDGE"
-83: service = "integratewise-knowledge"
+83: service = "spineworkspace-knowledge"
 84:
 85: # --- D1 edge cache (from spine-v2) ---
 86:
 87: [[d1_databases]]
 88: binding = "CACHE_DB"
-89: database_name = "integratewise-spine-cache"
+89: database_name = "spineworkspace-spine-cache"
 90: database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 91: migrations_dir = "migrations"
 92:
@@ -5229,12 +5229,12 @@ Let me read the current wrangler.toml files to understand the existing configura
 114:
 115: [[services]]
 116: binding = "MCP"
-117: service = "integratewise-mcp-connector"
+117: service = "spineworkspace-mcp-connector"
 118:
 119: # Intelligence service binding — pipeline can trigger intelligence events directly
 120: [[services]]
 121: binding = "INTELLIGENCE"
-122: service = "integratewise-intelligence"
+122: service = "spineworkspace-intelligence"
 123:
 124: # AI Search Namespace Binding (for Continuity Ledger Items API)
 125: [[ai_search_namespaces]]
@@ -5246,7 +5246,7 @@ Let me read the current wrangler.toml files to understand the existing configura
 131: ENABLE_SIGNALS = "true"
 132:
 133: [env.staging]
-134: name = "integratewise-pipeline-staging"
+134: name = "spineworkspace-pipeline-staging"
 135: account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 136:
 137:
@@ -5265,10 +5265,10 @@ Let me read the current wrangler.toml files to understand the existing configura
 150: # secret_name = "OPENROUTER_API_KEY"
 151:
 152: [[tail_consumers]]
-153: service = "integratewise-telemetry"
+153: service = "spineworkspace-telemetry"
 154:
 155: [[env.staging.tail_consumers]]
-156: service = "integratewise-telemetry-staging"
+156: service = "spineworkspace-telemetry-staging"
 157:
 158:
 159:
@@ -5284,18 +5284,18 @@ Let me read the current wrangler.toml files to understand the existing configura
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/package.json"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/package.json"
 }
 ```
 
 **Output:**
 
 ```
-<path>/Users/nirmal/Github/integratewise-live/package.json</path>
+<path>/Users/nirmal/Github/spineworkspace-live/package.json</path>
 <type>file</type>
 <content>
 1: {
-2:   "name": "integratewise",
+2:   "name": "spineworkspace",
 3:   "version": "1.0.0",
 4:   "private": true,
 5:   "scripts": {
@@ -5434,11 +5434,11 @@ Let me start with gateway. The current config has:
 - `[env.staging]`: just name and account_id
 - `[env.production]`: full set of services, KV, routes, vars
 
-The user's design shows each env should have its own service bindings pointing to `-dev`/`-test`/`-prod` suffixed services. But the current config uses non-suffixed names like `integratewise-connector`, `integratewise-pipeline`, etc.
+The user's design shows each env should have its own service bindings pointing to `-dev`/`-test`/`-prod` suffixed services. But the current config uses non-suffixed names like `spineworkspace-connector`, `spineworkspace-pipeline`, etc.
 
 For the user's design to work, we'd need:
 
-- `integratewise-connector-dev`, `integratewise-connector-test`, `integratewise-connector-prod` (3 separate Worker deployments)
+- `spineworkspace-connector-dev`, `spineworkspace-connector-test`, `spineworkspace-connector-prod` (3 separate Worker deployments)
 - Same for all other services
 
 This is a significant infrastructure change. But the user's spec is clear about this pattern.
@@ -5451,7 +5451,7 @@ For gateway, I need to:
 2. `[env.test]`: point services to `-test` suffixed workers
 3. `[env.prod]`: point services to `-prod` suffixed workers
 
-But wait - the current config uses names like `integratewise-connector`, not `integratewise-connector-dev`. The user's design shows:
+But wait - the current config uses names like `spineworkspace-connector`, not `spineworkspace-connector-dev`. The user's design shows:
 
 - `pipeline-dev`, `intelligence-dev` for dev
 - `pipeline-test`, `intelligence-test` for test
@@ -5472,7 +5472,7 @@ But current config has:
 ```toml
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 ```
 
 So the user wants to change service names. But this is just the wrangler.toml configuration - the actual deployment would need to create these workers.
@@ -5502,9 +5502,9 @@ Let me implement this now. I'll update the wrangler.toml files to match the user
 
 For gateway, the user's design shows:
 
-- Default vars: `ENVIRONMENT = "dev"`, `AI_GATEWAY_ID = "integratewise-ai-dev"`
-- `[env.test]`: `ENVIRONMENT = "test"`, `AI_GATEWAY_ID = "integratewise-ai-test"`, services to `-test` workers
-- `[env.prod]`: `ENVIRONMENT = "prod"`, `AI_GATEWAY_ID = "integratewise-ai-prod"`, services to `-prod` workers
+- Default vars: `ENVIRONMENT = "dev"`, `AI_GATEWAY_ID = "spineworkspace-ai-dev"`
+- `[env.test]`: `ENVIRONMENT = "test"`, `AI_GATEWAY_ID = "spineworkspace-ai-test"`, services to `-test` workers
+- `[env.prod]`: `ENVIRONMENT = "prod"`, `AI_GATEWAY_ID = "spineworkspace-ai-prod"`, services to `-prod` workers
 
 But the current config doesn't have `AI_GATEWAY_ID` var at all. And it doesn't have `-dev`/`-test`/`-prod` service names.
 
@@ -5516,7 +5516,7 @@ Let me write the updated wrangler.toml files.
 
 For gateway, I'll:
 
-1. Add `ENVIRONMENT = "dev"` and `AI_GATEWAY_ID = "integratewise-ai-dev"` to default vars
+1. Add `ENVIRONMENT = "dev"` and `AI_GATEWAY_ID = "spineworkspace-ai-dev"` to default vars
 2. Rename `[env.staging]` → `[env.test]` with proper config
 3. Rename `[env.production]` → `[env.prod]` with proper config
 4. Update service bindings to use `-dev`/`-test`/`-prod` suffixes as specified
@@ -5528,7 +5528,7 @@ Let me write the gateway wrangler.toml now.
 
 Actually, I realize I need to think about this more carefully. The current config has:
 
-- Default: `integratewise-connector`, `integratewise-pipeline`, etc.
+- Default: `spineworkspace-connector`, `spineworkspace-pipeline`, etc.
 - Production: same names
 
 The user wants:
@@ -5537,7 +5537,7 @@ The user wants:
 - Test: `pipeline-test`, `intelligence-test`
 - Prod: `pipeline-prod`, `intelligence-prod`
 
-But the current deployed workers are named `integratewise-connector`, `integratewise-pipeline`, etc. Renaming them would require:
+But the current deployed workers are named `spineworkspace-connector`, `spineworkspace-pipeline`, etc. Renaming them would require:
 
 1. Deploying new workers with new names
 2. Updating all references
@@ -5572,8 +5572,8 @@ Now I have the full picture. Let me implement the multi-environment deployment s
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/gateway/wrangler.toml",
-  "content": "name = \"gateway\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability — traces and logs\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ─── Secrets from Cloudflare Secrets Store ───\n# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c\n# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY\n# are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).\n\n# --- Webhook verification secrets ---\n[[secrets_store_secrets]]\nbinding = \"GITHUB_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"RAZORPAY_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"RAZORPAY_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_SIGNING_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_SIGNING_SECRET\"\n\n# --- OAuth Provider Credentials (required by embedded Tenants service) ---\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_SECRET\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"integratewise-ai-dev\"\nENABLE_SIGNALS = \"true\"\n\n# Service bindings — v3.6 consolidated model (dev)\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"integratewise-connector\"\n\n[[services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"integratewise-connector-sync\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"integratewise-pipeline\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"integratewise-intelligence\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"L2\"\nservice = \"integratewise-l2\"\n\n[[services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"integratewise-webhook-ingress\"\n\n[[services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"integratewise-folder-watcher\"\n\n# KV namespaces (dev)\n[[kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# Dev environment\n[dev]\ninspector_port = 9246\nport = 8786\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"gateway-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"gateway.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"integratewise-ai-test\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"L2\"\nservice = \"l2-test\"\n\n[[env.test.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-test\"\n\n[[env.test.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-test\"\n\n[[env.test.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"gateway-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[[env.prod.routes]]\npattern = \"gateway.spineworkspace.com/*\"\ncustom_domain = true\n\n[[env.prod.routes]]\npattern = \"auth.spineworkspace.com/*\"\ncustom_domain = true\n\n[[env.prod.routes]]\npattern = \"mcp.spineworkspace.com/*\"\ncustom_domain = true\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"integratewise-ai-prod\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"L2\"\nservice = \"l2-prod\"\n\n[[env.prod.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-prod\"\n\n[[env.prod.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-prod\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n"
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/gateway/wrangler.toml",
+  "content": "name = \"gateway\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability — traces and logs\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ─── Secrets from Cloudflare Secrets Store ───\n# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c\n# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY\n# are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).\n\n# --- Webhook verification secrets ---\n[[secrets_store_secrets]]\nbinding = \"GITHUB_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"RAZORPAY_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"RAZORPAY_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_SIGNING_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_SIGNING_SECRET\"\n\n# --- OAuth Provider Credentials (required by embedded Tenants service) ---\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_SECRET\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"spineworkspace-ai-dev\"\nENABLE_SIGNALS = \"true\"\n\n# Service bindings — v3.6 consolidated model (dev)\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"spineworkspace-connector\"\n\n[[services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"spineworkspace-connector-sync\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"spineworkspace-pipeline\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"spineworkspace-intelligence\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"L2\"\nservice = \"spineworkspace-l2\"\n\n[[services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"spineworkspace-webhook-ingress\"\n\n[[services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"spineworkspace-folder-watcher\"\n\n# KV namespaces (dev)\n[[kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# Dev environment\n[dev]\ninspector_port = 9246\nport = 8786\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"gateway-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"gateway.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"spineworkspace-ai-test\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"L2\"\nservice = \"l2-test\"\n\n[[env.test.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-test\"\n\n[[env.test.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-test\"\n\n[[env.test.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"gateway-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[[env.prod.routes]]\npattern = \"gateway.spineworkspace.com/*\"\ncustom_domain = true\n\n[[env.prod.routes]]\npattern = \"auth.spineworkspace.com/*\"\ncustom_domain = true\n\n[[env.prod.routes]]\npattern = \"mcp.spineworkspace.com/*\"\ncustom_domain = true\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"spineworkspace-ai-prod\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"L2\"\nservice = \"l2-prod\"\n\n[[env.prod.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-prod\"\n\n[[env.prod.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-prod\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n"
 }
 ```
 
@@ -5683,8 +5683,8 @@ Now let me update intelligence wrangler.toml.
 
 ```json
 {
-  "content": "# Consolidated Intelligence Worker (v3.6 Architecture)\n# Merges: think + act + govern + agents\nname = \"intelligence\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md\n[[secrets_store_secrets]]\nbinding = \"GITHUB_TOKEN\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_TOKEN\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"XAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"XAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENROUTER_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENROUTER_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENCODE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENCODE_API_KEY\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nVECTORIZE_INDEX = \"intelligence-embeddings-dev\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n# --- Workflows (dev) ---\n[[workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"integratewise-connector\"\n\n[[services]]\nbinding = \"WORKFLOW\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"integratewise-pipeline\"\n\n[[services]]\nbinding = \"GOVERN\"\nservice = \"intelligence\"\n\n[[d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# Vectorize (dev)\n[[vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-dev\"\n\n# Dev environment\n[dev]\ninspector_port = 9248\nport = 8788\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"intelligence-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nVECTORIZE_INDEX = \"intelligence-embeddings-test\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.test.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n[[env.test.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"intelligence-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nVECTORIZE_INDEX = \"intelligence-embeddings-prod\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.prod.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n[[env.prod.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-prod\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml"
+  "content": "# Consolidated Intelligence Worker (v3.6 Architecture)\n# Merges: think + act + govern + agents\nname = \"intelligence\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md\n[[secrets_store_secrets]]\nbinding = \"GITHUB_TOKEN\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_TOKEN\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"XAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"XAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENROUTER_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENROUTER_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENCODE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENCODE_API_KEY\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nVECTORIZE_INDEX = \"intelligence-embeddings-dev\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n# --- Workflows (dev) ---\n[[workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"spineworkspace-connector\"\n\n[[services]]\nbinding = \"WORKFLOW\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"spineworkspace-pipeline\"\n\n[[services]]\nbinding = \"GOVERN\"\nservice = \"intelligence\"\n\n[[d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# Vectorize (dev)\n[[vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-dev\"\n\n# Dev environment\n[dev]\ninspector_port = 9248\nport = 8788\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"intelligence-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nVECTORIZE_INDEX = \"intelligence-embeddings-test\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.test.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n[[env.test.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"intelligence-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nVECTORIZE_INDEX = \"intelligence-embeddings-prod\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.prod.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n[[env.prod.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings-prod\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml"
 }
 ```
 
@@ -5794,8 +5794,8 @@ Now let me update the pipeline wrangler.toml.
 
 ```json
 {
-  "content": "# Consolidated Pipeline Worker (v3.6 Architecture)\n# Merges: normalizer + spine-v2\n# SECURITY: This is the ONLY service with Spine write credentials\nname = \"pipeline\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nDB_NAME = \"spine-dev\"\nENABLE_SIGNALS = \"true\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"SPINE\"\nservice = \"pipeline\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"MCP\"\nservice = \"integratewise-mcp-connector\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"integratewise-intelligence\"\n\n# --- D1 edge cache (dev) ---\n[[d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\nmigrations_dir = \"migrations\"\n\n# --- KV hot entity cache (dev) ---\n[[kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n# AI Search Namespace Binding (dev)\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n# Dev environment\n[dev]\ninspector_port = 9254\nport = 8794\n\n[[routes]]\npattern = \"pipeline.dev.spineworkspace.com/*\"\ncustom_domain = true\n\n[[tail_consumers]]\nservice = \"integratewise-telemetry\"\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"pipeline-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"pipeline.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nDB_NAME = \"spine-test\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.test.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"MCP\"\nservice = \"mcp-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.test.tail_consumers]]\nservice = \"integratewise-telemetry-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"pipeline-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"pipeline.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nDB_NAME = \"spine-prod\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.prod.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"MCP\"\nservice = \"mcp-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.prod.tail_consumers]]\nservice = \"integratewise-telemetry\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml"
+  "content": "# Consolidated Pipeline Worker (v3.6 Architecture)\n# Merges: normalizer + spine-v2\n# SECURITY: This is the ONLY service with Spine write credentials\nname = \"pipeline\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2024-12-01\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nDB_NAME = \"spine-dev\"\nENABLE_SIGNALS = \"true\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"SPINE\"\nservice = \"pipeline\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"MCP\"\nservice = \"spineworkspace-mcp-connector\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"spineworkspace-intelligence\"\n\n# --- D1 edge cache (dev) ---\n[[d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\nmigrations_dir = \"migrations\"\n\n# --- KV hot entity cache (dev) ---\n[[kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n# AI Search Namespace Binding (dev)\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n# Dev environment\n[dev]\ninspector_port = 9254\nport = 8794\n\n[[routes]]\npattern = \"pipeline.dev.spineworkspace.com/*\"\ncustom_domain = true\n\n[[tail_consumers]]\nservice = \"spineworkspace-telemetry\"\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"pipeline-test\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"pipeline.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nDB_NAME = \"spine-test\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.test.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"MCP\"\nservice = \"mcp-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.test.tail_consumers]]\nservice = \"spineworkspace-telemetry-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"pipeline-prod\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nroute = { pattern = \"pipeline.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nDB_NAME = \"spine-prod\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.prod.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"MCP\"\nservice = \"mcp-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.prod.tail_consumers]]\nservice = \"spineworkspace-telemetry\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml"
 }
 ```
 
@@ -5905,7 +5905,7 @@ Now let me update the root package.json with deployment scripts.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/package.json",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/package.json",
   "oldString": "    \"deploy:worker\": \"bash scripts/cloudflare-deploy-worker.sh\",\n    \"ensure-pnpm\": \"bash scripts/ensure-pnpm.sh\"",
   "newString": "    \"deploy:worker\": \"bash scripts/cloudflare-deploy-worker.sh\",\n    \"deploy:dev\": \"wrangler deploy\",\n    \"deploy:test\": \"wrangler deploy --env=test\",\n    \"deploy:prod\": \"wrangler deploy --env=prod\",\n    \"deploy:all:dev\": \"cd services/gateway && wrangler deploy && cd ../intelligence && wrangler deploy && cd ../pipeline && wrangler deploy\",\n    \"deploy:all:test\": \"cd services/gateway && wrangler deploy --env=test && cd ../intelligence && wrangler deploy --env=test && cd ../pipeline && wrangler deploy --env=test\",\n    \"deploy:all:prod\": \"cd services/gateway && wrangler deploy --env=prod && cd ../intelligence && wrangler deploy --env=prod && cd ../pipeline && wrangler deploy --env=prod\",\n    \"verify-env\": \"bash scripts/verify-env.sh\",\n    \"ensure-pnpm\": \"bash scripts/ensure-pnpm.sh\""
 }
@@ -5939,7 +5939,7 @@ compatibility_date = "2026-06-03"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 LOG_LEVEL = "debug"
 
 # Service bindings to sibling Workers (dev instances)
@@ -5969,7 +5969,7 @@ route = { pattern = "gateway.test.spineworkspace.com/*", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "spineworkspace-ai-test"
 LOG_LEVEL = "info"
 
 [[env.test.services]]
@@ -5991,7 +5991,7 @@ route = { pattern = "gateway.spineworkspace.com/*", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "spineworkspace-ai-prod"
 LOG_LEVEL = "warn"
 
 [[env.prod.services]]
@@ -6019,7 +6019,7 @@ compatibility_date = "2026-06-03"
 [vars]
 ENVIRONMENT = "dev"
 VECTORIZE_INDEX = "intelligence-embeddings"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 LOG_LEVEL = "debug"
 
 # Vectorize binding (same index name across envs, isolated by metadata)
@@ -6044,7 +6044,7 @@ route = { pattern = "intelligence.test.spineworkspace.com/*", custom_domain = tr
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "spineworkspace-ai-test"
 LOG_LEVEL = "info"
 
 [[env.test.vectorize]]
@@ -6061,7 +6061,7 @@ route = { pattern = "intelligence.spineworkspace.com/*", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "spineworkspace-ai-prod"
 LOG_LEVEL = "warn"
 
 [[env.prod.vectorize]]
@@ -6186,9 +6186,9 @@ Go to [AI Gateway](https://dash.cloudflare.com/ai/gateway) and create:
 
 | Gateway ID              | Name                  | Environment |
 | ----------------------- | --------------------- | ----------- |
-| `integratewise-ai-dev`  | SpineWorkspace Dev  | Development |
-| `integratewise-ai-test` | SpineWorkspace Test | Staging     |
-| `integratewise-ai-prod` | SpineWorkspace Prod | Production  |
+| `spineworkspace-ai-dev`  | SpineWorkspace Dev  | Development |
+| `spineworkspace-ai-test` | SpineWorkspace Test | Staging     |
+| `spineworkspace-ai-prod` | SpineWorkspace Prod | Production  |
 
 Enable **Caching** on all three:
 
@@ -6286,7 +6286,7 @@ compatibility_date = "2026-06-03"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 LOG_LEVEL = "debug"
 
 # Service bindings to sibling Workers (dev instances)
@@ -6316,7 +6316,7 @@ route = { pattern = "gateway.test.spineworkspace.com/*", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "spineworkspace-ai-test"
 LOG_LEVEL = "info"
 
 [[env.test.services]]
@@ -6338,7 +6338,7 @@ route = { pattern = "gateway.spineworkspace.com/*", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "spineworkspace-ai-prod"
 LOG_LEVEL = "warn"
 
 [[env.prod.services]]
@@ -6366,7 +6366,7 @@ compatibility_date = "2026-06-03"
 [vars]
 ENVIRONMENT = "dev"
 VECTORIZE_INDEX = "intelligence-embeddings"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "spineworkspace-ai-dev"
 LOG_LEVEL = "debug"
 
 # Vectorize binding (same index name across envs, isolated by metadata)
@@ -6391,7 +6391,7 @@ route = { pattern = "intelligence.test.spineworkspace.com/*", custom_domain = tr
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "spineworkspace-ai-test"
 LOG_LEVEL = "info"
 
 [[env.test.vectorize]]
@@ -6408,7 +6408,7 @@ route = { pattern = "intelligence.spineworkspace.com/*", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "spineworkspace-ai-prod"
 LOG_LEVEL = "warn"
 
 [[env.prod.vectorize]]
@@ -6533,9 +6533,9 @@ Go to [AI Gateway](https://dash.cloudflare.com/ai/gateway) and create:
 
 | Gateway ID              | Name                  | Environment |
 | ----------------------- | --------------------- | ----------- |
-| `integratewise-ai-dev`  | SpineWorkspace Dev  | Development |
-| `integratewise-ai-test` | SpineWorkspace Test | Staging     |
-| `integratewise-ai-prod` | SpineWorkspace Prod | Production  |
+| `spineworkspace-ai-dev`  | SpineWorkspace Dev  | Development |
+| `spineworkspace-ai-test` | SpineWorkspace Test | Staging     |
+| `spineworkspace-ai-prod` | SpineWorkspace Prod | Production  |
 
 Enable **Caching** on all three:
 
@@ -6647,8 +6647,8 @@ The user provided a cleaner, production-focused version. Let me update the wrang
 
 ```json
 {
-  "content": "name = \"gateway\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability — traces and logs\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ─── Secrets from Cloudflare Secrets Store ───\n# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c\n# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY\n# are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).\n\n# --- Webhook verification secrets ---\n[[secrets_store_secrets]]\nbinding = \"GITHUB_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"RAZORPAY_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"RAZORPAY_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_SIGNING_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_SIGNING_SECRET\"\n\n# --- OAuth Provider Credentials (required by embedded Tenants service) ---\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_SECRET\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV (no flags needed for wrangler deploy)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"integratewise-ai-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\n\n# Service bindings to sibling Workers (dev instances)\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-dev\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-dev\"\n\n# Additional service bindings (v3.6 consolidated model)\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"integratewise-connector\"\n\n[[services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"integratewise-connector-sync\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"L2\"\nservice = \"integratewise-l2\"\n\n[[services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"integratewise-webhook-ingress\"\n\n[[services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"integratewise-folder-watcher\"\n\n# AI binding (routes through AI Gateway in code)\n[ai]\nbinding = \"AI\"\n\n# KV for rate limiting + session cache\n[[kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# Custom domain for dev\nroute = { pattern = \"gateway.dev.spineworkspace.com/*\", custom_domain = true }\n\n[dev]\ninspector_port = 9246\nport = 8786\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"gateway-test\"\nroute = { pattern = \"gateway.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nAI_GATEWAY_ID = \"integratewise-ai-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"L2\"\nservice = \"l2-test\"\n\n[[env.test.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-test\"\n\n[[env.test.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-test\"\n\n[[env.test.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"gateway-prod\"\nroute = { pattern = \"gateway.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nAI_GATEWAY_ID = \"integratewise-ai-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"L2\"\nservice = \"l2-prod\"\n\n[[env.prod.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-prod\"\n\n[[env.prod.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-prod\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/gateway/wrangler.toml"
+  "content": "name = \"gateway\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability — traces and logs\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ─── Secrets from Cloudflare Secrets Store ───\n# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c\n# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY\n# are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).\n\n# --- Webhook verification secrets ---\n[[secrets_store_secrets]]\nbinding = \"GITHUB_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"RAZORPAY_WEBHOOK_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"RAZORPAY_WEBHOOK_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_SIGNING_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_SIGNING_SECRET\"\n\n# --- OAuth Provider Credentials (required by embedded Tenants service) ---\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"HUBSPOT_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"HUBSPOT_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SALESFORCE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SALESFORCE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"SLACK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"SLACK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"GITHUB_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"NOTION_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"NOTION_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ASANA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ASANA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"LINEAR_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"LINEAR_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"JIRA_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"JIRA_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"STRIPE_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"STRIPE_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZENDESK_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZENDESK_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"INTERCOM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"INTERCOM_CLIENT_SECRET\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_ID\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_ID\"\n\n[[secrets_store_secrets]]\nbinding = \"ZOHO_CRM_CLIENT_SECRET\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"ZOHO_CRM_CLIENT_SECRET\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV (no flags needed for wrangler deploy)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nTENANT_HEADER = \"x-tenant-id\"\nAI_GATEWAY_ID = \"spineworkspace-ai-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\n\n# Service bindings to sibling Workers (dev instances)\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-dev\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-dev\"\n\n# Additional service bindings (v3.6 consolidated model)\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"spineworkspace-connector\"\n\n[[services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"spineworkspace-connector-sync\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"L2\"\nservice = \"spineworkspace-l2\"\n\n[[services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"spineworkspace-webhook-ingress\"\n\n[[services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"spineworkspace-folder-watcher\"\n\n# AI binding (routes through AI Gateway in code)\n[ai]\nbinding = \"AI\"\n\n# KV for rate limiting + session cache\n[[kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# Custom domain for dev\nroute = { pattern = \"gateway.dev.spineworkspace.com/*\", custom_domain = true }\n\n[dev]\ninspector_port = 9246\nport = 8786\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"gateway-test\"\nroute = { pattern = \"gateway.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nAI_GATEWAY_ID = \"spineworkspace-ai-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"L2\"\nservice = \"l2-test\"\n\n[[env.test.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-test\"\n\n[[env.test.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-test\"\n\n[[env.test.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"gateway-prod\"\nroute = { pattern = \"gateway.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nAI_GATEWAY_ID = \"spineworkspace-ai-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR_SYNC\"\nservice = \"connector-sync-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"L2\"\nservice = \"l2-prod\"\n\n[[env.prod.services]]\nbinding = \"WEBHOOK_INGRESS\"\nservice = \"webhook-ingress-prod\"\n\n[[env.prod.services]]\nbinding = \"FOLDER_WATCHER\"\nservice = \"folder-watcher-prod\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"RATE_LIMITS\"\nid = \"8f61d841d2574061ac1d547187d72a58\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SESSIONS\"\nid = \"508ba759f7a44ca8aaaf8502d603077b\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CONNECTOR_STATUS\"\nid = \"f7a3d773ff2841f7954d3cfeae82594f\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"OAUTH_STATE_KV\"\nid = \"d610b2da55bf437ba90444f93077e1c6\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/gateway/wrangler.toml"
 }
 ```
 
@@ -6672,8 +6672,8 @@ Now update intelligence to match the cleaner design.
 
 ```json
 {
-  "content": "# Consolidated Intelligence Worker (v3.6 Architecture)\n# Merges: think + act + govern + agents\nname = \"intelligence\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md\n[[secrets_store_secrets]]\nbinding = \"GITHUB_TOKEN\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_TOKEN\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"XAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"XAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENROUTER_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENROUTER_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENCODE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENCODE_API_KEY\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nVECTORIZE_INDEX = \"intelligence-embeddings\"\nAI_GATEWAY_ID = \"integratewise-ai-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n# Vectorize binding (same index name across envs, isolated by metadata)\n[[vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n# AI binding\n[ai]\nbinding = \"AI\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n# --- Workflows (dev) ---\n[[workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"integratewise-connector\"\n\n[[services]]\nbinding = \"WORKFLOW\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"integratewise-pipeline\"\n\n[[services]]\nbinding = \"GOVERN\"\nservice = \"intelligence\"\n\n[[d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# Custom domain for dev\nroute = { pattern = \"intelligence.dev.spineworkspace.com/*\", custom_domain = true }\n\n# Dev environment\n[dev]\ninspector_port = 9248\nport = 8788\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"intelligence-test\"\nroute = { pattern = \"intelligence.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nAI_GATEWAY_ID = \"integratewise-ai-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.test.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.test.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"intelligence-prod\"\nroute = { pattern = \"intelligence.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nAI_GATEWAY_ID = \"integratewise-ai-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.prod.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.prod.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/intelligence/wrangler.toml"
+  "content": "# Consolidated Intelligence Worker (v3.6 Architecture)\n# Merges: think + act + govern + agents\nname = \"intelligence\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md\n[[secrets_store_secrets]]\nbinding = \"GITHUB_TOKEN\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GITHUB_TOKEN\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"GOOGLE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"GOOGLE_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"XAI_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"XAI_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENROUTER_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENROUTER_API_KEY\"\n\n[[secrets_store_secrets]]\nbinding = \"OPENCODE_API_KEY\"\nstore_id = \"1fd83fc5881e4cd296ae3c2fbe80693c\"\nsecret_name = \"OPENCODE_API_KEY\"\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nVECTORIZE_INDEX = \"intelligence-embeddings\"\nAI_GATEWAY_ID = \"spineworkspace-ai-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n# Vectorize binding (same index name across envs, isolated by metadata)\n[[vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n# AI binding\n[ai]\nbinding = \"AI\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n# --- Workflows (dev) ---\n[[workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"CONNECTOR\"\nservice = \"spineworkspace-connector\"\n\n[[services]]\nbinding = \"WORKFLOW\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"PIPELINE\"\nservice = \"spineworkspace-pipeline\"\n\n[[services]]\nbinding = \"GOVERN\"\nservice = \"intelligence\"\n\n[[d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# Custom domain for dev\nroute = { pattern = \"intelligence.dev.spineworkspace.com/*\", custom_domain = true }\n\n# Dev environment\n[dev]\ninspector_port = 9248\nport = 8788\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"intelligence-test\"\nroute = { pattern = \"intelligence.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nAI_GATEWAY_ID = \"spineworkspace-ai-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.test.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.test.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.test.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-test\"\n\n[[env.test.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"intelligence-prod\"\nroute = { pattern = \"intelligence.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nAI_GATEWAY_ID = \"spineworkspace-ai-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\nLIBRARY_BASE_URL = \"https://spineworkspace.com\"\n\n[[env.prod.vectorize]]\nbinding = \"VECTOR_INDEX\"\nindex_name = \"intelligence-embeddings\"\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-events\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"intelligence-act\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"ops-dlq\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"signals\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"OPS_DLQ_QUEUE\"\n\n[[env.prod.workflows]]\nname = \"triage-workflow\"\nbinding = \"TRIAGE_WORKFLOW\"\nclass_name = \"TriageWorkflow\"\n\n[[env.prod.services]]\nbinding = \"CONNECTOR\"\nservice = \"connector-prod\"\n\n[[env.prod.services]]\nbinding = \"WORKFLOW\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"PIPELINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"GOVERN\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"D1\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"78ab8312-64c9-4a95-a556-3e69e8e64008\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/intelligence/wrangler.toml"
 }
 ```
 
@@ -6697,8 +6697,8 @@ Now update pipeline to match the cleaner design.
 
 ```json
 {
-  "content": "# Consolidated Pipeline Worker (v3.6 Architecture)\n# Merges: normalizer + spine-v2\n# SECURITY: This is the ONLY service with Spine write credentials\nname = \"pipeline\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nDB_NAME = \"spine-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"SPINE\"\nservice = \"pipeline\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"integratewise-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"integratewise-knowledge\"\n\n[[services]]\nbinding = \"MCP\"\nservice = \"integratewise-mcp-connector\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"integratewise-intelligence\"\n\n# --- D1 edge cache (dev) ---\n[[d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\nmigrations_dir = \"migrations\"\n\n# --- KV hot entity cache (dev) ---\n[[kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n# AI Search Namespace Binding (dev)\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n# Custom domain for dev\nroute = { pattern = \"pipeline.dev.spineworkspace.com/*\", custom_domain = true }\n\n# Dev environment\n[dev]\ninspector_port = 9254\nport = 8794\n\n[[tail_consumers]]\nservice = \"integratewise-telemetry\"\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"pipeline-test\"\nroute = { pattern = \"pipeline.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nDB_NAME = \"spine-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.test.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"MCP\"\nservice = \"mcp-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.test.tail_consumers]]\nservice = \"integratewise-telemetry-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"pipeline-prod\"\nroute = { pattern = \"pipeline.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nDB_NAME = \"spine-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.prod.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"MCP\"\nservice = \"mcp-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"integratewise-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.prod.tail_consumers]]\nservice = \"integratewise-telemetry\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/services/pipeline/wrangler.toml"
+  "content": "# Consolidated Pipeline Worker (v3.6 Architecture)\n# Merges: normalizer + spine-v2\n# SECURITY: This is the ONLY service with Spine write credentials\nname = \"pipeline\"\naccount_id = \"a1bbbb12a32cdbb68dd170b09fe8b5f3\"\nmain = \"src/index.ts\"\ncompatibility_date = \"2026-06-03\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)\n[observability]\nenabled = true\n[observability.logs]\nenabled = true\nhead_sampling_rate = 1\n[observability.traces]\nenabled = true\nhead_sampling_rate = 0.1\n\n# ═══════════════════════════════════════════════\n# DEFAULT = DEV\n# Deploy: wrangler deploy (no flags needed)\n# ═══════════════════════════════════════════════\n\n[vars]\nENVIRONMENT = \"dev\"\nDB_NAME = \"spine-dev\"\nLOG_LEVEL = \"debug\"\nENABLE_SIGNALS = \"true\"\n\n# --- Queue Consumers (dev) ---\n[[queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n# --- Queue Producers (dev) ---\n[[queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n# --- Service Bindings (dev) ---\n[[services]]\nbinding = \"SPINE\"\nservice = \"pipeline\"\n\n[[services]]\nbinding = \"BFF\"\nservice = \"spineworkspace-bff\"\n\n[[services]]\nbinding = \"KNOWLEDGE\"\nservice = \"spineworkspace-knowledge\"\n\n[[services]]\nbinding = \"MCP\"\nservice = \"spineworkspace-mcp-connector\"\n\n[[services]]\nbinding = \"INTELLIGENCE\"\nservice = \"spineworkspace-intelligence\"\n\n# --- D1 edge cache (dev) ---\n[[d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\nmigrations_dir = \"migrations\"\n\n# --- KV hot entity cache (dev) ---\n[[kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n# AI Search Namespace Binding (dev)\n[[ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n# Custom domain for dev\nroute = { pattern = \"pipeline.dev.spineworkspace.com/*\", custom_domain = true }\n\n# Dev environment\n[dev]\ninspector_port = 9254\nport = 8794\n\n[[tail_consumers]]\nservice = \"spineworkspace-telemetry\"\n\n# ═══════════════════════════════════════════════\n# TEST ENVIRONMENT\n# Deploy: wrangler deploy --env=test\n# ═══════════════════════════════════════════════\n\n[env.test]\nname = \"pipeline-test\"\nroute = { pattern = \"pipeline.test.spineworkspace.com/*\", custom_domain = true }\n\n[env.test.vars]\nENVIRONMENT = \"test\"\nDB_NAME = \"spine-test\"\nLOG_LEVEL = \"info\"\nENABLE_SIGNALS = \"true\"\n\n[[env.test.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.test.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.test.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.test.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-test\"\n\n[[env.test.services]]\nbinding = \"BFF\"\nservice = \"bff-test\"\n\n[[env.test.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-test\"\n\n[[env.test.services]]\nbinding = \"MCP\"\nservice = \"mcp-test\"\n\n[[env.test.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-test\"\n\n[[env.test.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.test.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.test.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.test.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.test.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.test.tail_consumers]]\nservice = \"spineworkspace-telemetry-test\"\n\n# ═══════════════════════════════════════════════\n# PROD ENVIRONMENT\n# Deploy: wrangler deploy --env=prod\n# ═══════════════════════════════════════════════\n\n[env.prod]\nname = \"pipeline-prod\"\nroute = { pattern = \"pipeline.spineworkspace.com/*\", custom_domain = true }\n\n[env.prod.vars]\nENVIRONMENT = \"prod\"\nDB_NAME = \"spine-prod\"\nLOG_LEVEL = \"warn\"\nENABLE_SIGNALS = \"true\"\n\n[[env.prod.queues.consumers]]\nqueue = \"pipeline-process\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.consumers]]\nqueue = \"accelerator-trigger\"\nmax_batch_size = 10\nmax_batch_timeout = 30\n\n[[env.prod.queues.producers]]\nqueue = \"pipeline-process\"\nbinding = \"PIPELINE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"knowledge-ingest\"\nbinding = \"KNOWLEDGE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"accelerator-trigger\"\nbinding = \"ACCELERATOR_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"intelligence-events\"\nbinding = \"INTELLIGENCE_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"ops-dlq\"\nbinding = \"DLQ_QUEUE\"\n\n[[env.prod.queues.producers]]\nqueue = \"signals\"\nbinding = \"SIGNAL_QUEUE\"\n\n[[env.prod.services]]\nbinding = \"SPINE\"\nservice = \"pipeline-prod\"\n\n[[env.prod.services]]\nbinding = \"BFF\"\nservice = \"bff-prod\"\n\n[[env.prod.services]]\nbinding = \"KNOWLEDGE\"\nservice = \"knowledge-prod\"\n\n[[env.prod.services]]\nbinding = \"MCP\"\nservice = \"mcp-prod\"\n\n[[env.prod.services]]\nbinding = \"INTELLIGENCE\"\nservice = \"intelligence-prod\"\n\n[[env.prod.d1_databases]]\nbinding = \"CACHE_DB\"\ndatabase_name = \"spineworkspace-spine-cache\"\ndatabase_id = \"ed1f534a-df1e-4783-8a74-8d6d70d067ff\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SIGNAL_CACHE\"\nid = \"747166a3165444d1a9c9c8c54abbd93a\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"METRICS\"\nid = \"e80ee409f5be4bf8a9556c0917c113e2\"\n\n[[env.prod.kv_namespaces]]\nbinding = \"SCHEMA_CACHE\"\nid = \"18aa20dfeb304f0ba592d9070964dd31\"\n\n[[env.prod.ai_search_namespaces]]\nbinding = \"AI_SEARCH\"\nnamespace = \"default\"\n\n[[env.prod.tail_consumers]]\nservice = \"spineworkspace-telemetry\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/services/pipeline/wrangler.toml"
 }
 ```
 
@@ -6722,7 +6722,7 @@ Now update the root package.json with the granular per-service deploy scripts.
 
 ```json
 {
-  "filePath": "/Users/nirmal/Github/integratewise-live/package.json",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/package.json",
   "oldString": "    \"deploy:worker\": \"bash scripts/cloudflare-deploy-worker.sh\",\n    \"deploy:dev\": \"wrangler deploy\",\n    \"deploy:test\": \"wrangler deploy --env=test\",\n    \"deploy:prod\": \"wrangler deploy --env=prod\",\n    \"deploy:all:dev\": \"cd services/gateway && wrangler deploy && cd ../intelligence && wrangler deploy && cd ../pipeline && wrangler deploy\",\n    \"deploy:all:test\": \"cd services/gateway && wrangler deploy --env=test && cd ../intelligence && wrangler deploy --env=test && cd ../pipeline && wrangler deploy --env=test\",\n    \"deploy:all:prod\": \"cd services/gateway && wrangler deploy --env=prod && cd ../intelligence && wrangler deploy --env=prod && cd ../pipeline && wrangler deploy --env=prod\",\n    \"verify-env\": \"bash scripts/verify-env.sh\",\n    \"ensure-pnpm\": \"bash scripts/ensure-pnpm.sh\"",
   "newString": "    \"deploy:worker\": \"bash scripts/cloudflare-deploy-worker.sh\",\n    \"deploy:dev\": \"cd services/gateway && wrangler deploy && cd ../intelligence && wrangler deploy && cd ../pipeline && wrangler deploy\",\n    \"deploy:test\": \"cd services/gateway && wrangler deploy --env=test && cd ../intelligence && wrangler deploy --env=test && cd ../pipeline && wrangler deploy --env=test\",\n    \"deploy:prod\": \"cd services/gateway && wrangler deploy --env=prod && cd ../intelligence && wrangler deploy --env=prod && cd ../pipeline && wrangler deploy --env=prod\",\n    \"deploy:gateway:dev\": \"cd services/gateway && wrangler deploy\",\n    \"deploy:gateway:test\": \"cd services/gateway && wrangler deploy --env=test\",\n    \"deploy:gateway:prod\": \"cd services/gateway && wrangler deploy --env=prod\",\n    \"deploy:intelligence:dev\": \"cd services/intelligence && wrangler deploy\",\n    \"deploy:intelligence:test\": \"cd services/intelligence && wrangler deploy --env=test\",\n    \"deploy:intelligence:prod\": \"cd services/intelligence && wrangler deploy --env=prod\",\n    \"deploy:pipeline:dev\": \"cd services/pipeline && wrangler deploy\",\n    \"deploy:pipeline:test\": \"cd services/pipeline && wrangler deploy --env=test\",\n    \"deploy:pipeline:prod\": \"cd services/pipeline && wrangler deploy --env=prod\",\n    \"verify-env\": \"bash scripts/verify-env.sh\",\n    \"ensure-pnpm\": \"bash scripts/ensure-pnpm.sh\""
 }
@@ -6834,8 +6834,8 @@ Let me create the verify-env.sh script.
 
 ```json
 {
-  "content": "#!/bin/bash\nset -e\n\necho \"═══════════════════════════════════════════════\"\necho \"  IntegrateWise Multi-Environment Verification\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\n\n# Check wrangler is available\nif ! command -v wrangler &> /dev/null && ! command -v npx &> /dev/null; then\n  echo \"❌ wrangler not found. Install with: pnpm add -D wrangler\"\n  exit 1\nfi\n\necho \"📋 Current Cloudflare account:\"\nnpx wrangler whoami 2>/dev/null || echo \"⚠️  Not logged in to wrangler. Run: wrangler login\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  DEV Environment (default — no flags)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.dev.spineworkspace.com\"\necho \"  Intelligence: intelligence.dev.spineworkspace.com\"\necho \"  Pipeline:    pipeline.dev.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:dev\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  TEST Environment (--env=test)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.test.spineworkspace.com\"\necho \"  Intelligence: intelligence.test.spineworkspace.com\"\necho \"  Pipeline:    pipeline.test.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:test\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  PROD Environment (--env=prod)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.spineworkspace.com\"\necho \"  Intelligence: intelligence.spineworkspace.com\"\necho \"  Pipeline:    pipeline.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:prod\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  Dry Run — Dev (default)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\n\nfor service in gateway intelligence pipeline; do\n  echo \"  Checking $service...\"\n  cd \"services/$service\"\n  npx wrangler deploy --dry-run 2>&1 | head -5\n  cd ../..\n  echo \"\"\ndone\n\necho \"✅ Verification complete.\"\necho \"\"\necho \"Next steps:\"\necho \"  1. Create DNS records (mcp.*.spineworkspace.com CNAMEs)\"\necho \"  2. Create 3 Zero Trust Access apps (dev/test/prod)\"\necho \"  3. Create 3 AI Gateways (integratewise-ai-dev/test/prod)\"\necho \"  4. Deploy to dev: npm run deploy:dev\"\n",
-  "filePath": "/Users/nirmal/Github/integratewise-live/scripts/verify-env.sh"
+  "content": "#!/bin/bash\nset -e\n\necho \"═══════════════════════════════════════════════\"\necho \"  SpineWorkspace Multi-Environment Verification\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\n\n# Check wrangler is available\nif ! command -v wrangler &> /dev/null && ! command -v npx &> /dev/null; then\n  echo \"❌ wrangler not found. Install with: pnpm add -D wrangler\"\n  exit 1\nfi\n\necho \"📋 Current Cloudflare account:\"\nnpx wrangler whoami 2>/dev/null || echo \"⚠️  Not logged in to wrangler. Run: wrangler login\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  DEV Environment (default — no flags)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.dev.spineworkspace.com\"\necho \"  Intelligence: intelligence.dev.spineworkspace.com\"\necho \"  Pipeline:    pipeline.dev.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:dev\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  TEST Environment (--env=test)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.test.spineworkspace.com\"\necho \"  Intelligence: intelligence.test.spineworkspace.com\"\necho \"  Pipeline:    pipeline.test.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:test\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  PROD Environment (--env=prod)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\necho \"  Gateway:     gateway.spineworkspace.com\"\necho \"  Intelligence: intelligence.spineworkspace.com\"\necho \"  Pipeline:    pipeline.spineworkspace.com\"\necho \"\"\necho \"  Deploy: npm run deploy:prod\"\necho \"\"\n\necho \"═══════════════════════════════════════════════\"\necho \"  Dry Run — Dev (default)\"\necho \"═══════════════════════════════════════════════\"\necho \"\"\n\nfor service in gateway intelligence pipeline; do\n  echo \"  Checking $service...\"\n  cd \"services/$service\"\n  npx wrangler deploy --dry-run 2>&1 | head -5\n  cd ../..\n  echo \"\"\ndone\n\necho \"✅ Verification complete.\"\necho \"\"\necho \"Next steps:\"\necho \"  1. Create DNS records (mcp.*.spineworkspace.com CNAMEs)\"\necho \"  2. Create 3 Zero Trust Access apps (dev/test/prod)\"\necho \"  3. Create 3 AI Gateways (spineworkspace-ai-dev/test/prod)\"\necho \"  4. Deploy to dev: npm run deploy:dev\"\n",
+  "filePath": "/Users/nirmal/Github/spineworkspace-live/scripts/verify-env.sh"
 }
 ```
 
@@ -6859,7 +6859,7 @@ Let me make the script executable.
 
 ```json
 {
-  "command": "chmod +x /Users/nirmal/Github/integratewise-live/scripts/verify-env.sh",
+  "command": "chmod +x /Users/nirmal/Github/spineworkspace-live/scripts/verify-env.sh",
   "description": "Make verify-env.sh executable"
 }
 ```
@@ -6972,7 +6972,7 @@ Let me check the git status and commit the changes.
 {
   "command": "git status",
   "description": "Check git status before commit",
-  "workdir": "/Users/nirmal/Github/integratewise-live"
+  "workdir": "/Users/nirmal/Github/spineworkspace-live"
 }
 ```
 
@@ -7013,7 +7013,7 @@ no changes added to commit (use "git add" and/or "git commit -a")
 {
   "command": "git log --oneline -5",
   "description": "Check recent commit messages",
-  "workdir": "/Users/nirmal/Github/integratewise-live"
+  "workdir": "/Users/nirmal/Github/spineworkspace-live"
 }
 ```
 
@@ -7044,7 +7044,7 @@ I should only commit the multi-environment deployment files. Let me check what o
 {
   "command": "git add services/gateway/wrangler.toml services/intelligence/wrangler.toml services/pipeline/wrangler.toml package.json scripts/verify-env.sh && git commit -m \"feat: multi-environment deployment setup (dev/test/prod)\n\n- Restructure all 3 worker wrangler.toml files with dev/test/prod environments\n- Default = dev (no flags), test = --env=test, prod = --env=prod\n- Service bindings isolated per environment (no cross-env leakage)\n- Add per-service and all-services deploy scripts to root package.json\n- Add scripts/verify-env.sh for deployment verification\n- Custom domains: *.dev.spineworkspace.com, *.test.spineworkspace.com, *.spineworkspace.com\"",
   "description": "Commit multi-environment deployment setup",
-  "workdir": "/Users/nirmal/Github/integratewise-live"
+  "workdir": "/Users/nirmal/Github/spineworkspace-live"
 }
 ```
 
@@ -7056,11 +7056,11 @@ I should only commit the multi-environment deployment files. Let me check what o
 Full output saved to: /Users/nirmal/.local/share/opencode/tool-output/tool_e8daa32d0001MMujmOEM3h9b1z
 
 docs/ARCHITECTURE_REVIEW.md[2K[1Gdocs/ARCHITECTURE_V2.md[2K[1Gdocs/DEEP_CODE_ANALYSIS_COMPLETE_SYSTEM_FLOW.md[2K[1Gdocs/design/FIGMA_DESIGN_CONTEXT.md[2K[1Gdocs/design/KIRO_CONTEXT_TRANSFER_LG.md[2K[1Gdocs/design/MASTER_MARKETING_DECK.md[2K[1Gdocs/design/PLATFORM_AND_PRODUCT_PAGE_SPEC.md[2K[1Gdocs/design/SITE_CONNECTIVITY_SPEC.md[2K[1Gdocs/design/THREE_FLOWS_VISUAL_SPEC.md[2K[1Gdocs/design/WEBSITE_CONTEXT_TRANSFER.md[2K[1Gdocs/design/WEBSITE_FIGMA_BUILD_SPEC.md[2K[1Gdocs/DOCTRINE.md[2K[1Gdocs/gtm/BIZOPS_GTM.md[2K[1Gdocs/gtm/CAMPAIGN_PLAYBOOK.md[2K[1Gdocs/gtm/EMAIL_SEQUENCES.md[2K[1Gdocs/gtm/FIRM_DOCUMENTATION.md[2K[1Gdocs/gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md[2K[1Gdocs/gtm/LAUNCH_PHASE_ADDENDUM.md[2K[1Gdocs/gtm/MARKETING_PLAYBOOK.md[2K[1Gdocs/gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md[2K[1Gdocs/gtm/ONE_PAGER.md[2K[1Gdocs/gtm/PITCH_DECK_CONTENTS.md[2K[1Gdocs/gtm/POSITIONING_FRAMEWORK.md[2K[1Gdocs/gtm/SALES_AND_MARKETING_CONTENT.md[2K[1Gdocs/gtm/SALES_PLAYBOOK.md[2K[1Gdocs/gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md[2K[1Gdocs/gtm/UAE_SMB_FZE_GTM.md[2K[1Gdocs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md[2K[1Gdocs/gtm/WEBSITE_AND_MARKETING_PLAYBOOK.md[2K[1Gdocs/HERMES_CONTINUITY_CONSTITUTION.md[2K[1Gdocs/MCP_SETUP_COMPLETE.md[2K[1Gdocs/ONBOARDING_CONNECTORS_FIX_SUMMARY.md[2K[1Gdocs/operations/API_REFERENCE.md[2K[1Gdocs/operations/CF_WIRE_STATUS.md[2K[1Gdocs/operations/CHANGE_MANIFEST_FOR_LIVE_REPO.md[2K[1Gdocs/operations/CONSOLIDATION_2026-05-12.md[2K[1Gdocs/operations/DEPLOYMENT_GUIDE.md[2K[1Gdocs/operations/DEVELOPER_ONBOARDING.md[2K[1Gdocs/operations/DOMAIN_CLEANUP_PLAN.md[2K[1Gdocs/operations/ENDPOINT_MAP.md[2K[1Gdocs/operations/HANDOVER_2026-05-28-FINAL.md[2K[1Gdocs/operations/HANDOVER_2026-05-28.md[2K[1Gdocs/operations/ONBOARDING_TO_SYNC_SPECIFICATION.md[2K[1Gdocs/operations/OPERATIONAL_STATE.md[2K[1Gdocs/operations/PARENT_REPOSITORIES_ROLES.md[2K[1Gdocs/operations/TASK_REGISTRY.md[2K[1Gdocs/operations/UI_DEFECT_AND_REORG_PLAN.md[2K[1Gdocs/operations/VERIFICATION_ACCOUNT_SUCCESS_AND_BIZOPS.md[2K[1Gdocs/OPERATOR_LOOP_DOCTRINE.md[2K[1Gdocs/OPS_ECOSYSTEM_DOCTRINE.md[2K[1Gdocs/PARALLEL_CONTINUITY_ORCHESTRATION.md[2K[1Gdocs/PER_USER_VIEW.md[2K[1Gdocs/playbooks/connector-go-live.md[2K[1Gdocs/playbooks/README.md[2K[1Gdocs/playbooks/release-readiness.md[2K[1Gdocs/playbooks/tenant-onboarding-and-initial-hydration.md[2K[1Gdocs/POSITIONING_AND_PRODUCT_CONTEXT.md[2K[1Gdocs/PRODUCT_PILLARS.md[2K[1Gdocs/product/ADAPTIVE_SYSTEM.md[2K[1Gdocs/product/COMPLETE_PRODUCT_WRITEUP.md[2K[1Gdocs/product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS.md[2K[1Gdocs/product/INDUSTRIES_AND_ROLES.md[2K[1Gdocs/product/MULESOFT_PRODUCT_FAMILY.md[2K[1Gdocs/product/PLATFORM_FEATURES_COMPLETE.md[2K[1Gdocs/product/PRODUCT_CATALOG_20.md[2K[1Gdocs/product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md[2K[1Gdocs/product/PRODUCT_LAYERS_BY_ROLE.md[2K[1Gdocs/product/PRODUCT_SLIDE_DECK.md[2K[1Gdocs/product/SOLUTIONS_AND_PRODUCT.md[2K[1Gdocs/product/SPINEVAULT_PRODUCT_SPEC.md[2K[1Gdocs/README.md[2K[1Gdocs/runbooks/connector-oauth-troubleshooting.md[2K[1Gdocs/runbooks/data-recovery.md[2K[1Gdocs/runbooks/deployment-and-rollback.md[2K[1Gdocs/runbooks/incident-response.md[2K[1Gdocs/runbooks/README.md[2K[1Gdocs/runbooks/sync-failure-and-dlq-redrive.md[2K[1Gdocs/SECONDARY_MAC_NODE_PLAN.md[2K[1Gdocs/SELF_DEMONSTRATION_DOCTRINE.md[2K[1Gdocs/tech/ACCOUNT_SUCCESS_FLOW_TRACE.md[2K[1Gdocs/tech/ACTION_COMPLETION_ARCHITECTURE.md[2K[1Gdocs/tech/ARCHITECTURE_DECISIONS.md[2K[1Gdocs/tech/AUTH_MIGRATION_DESIGN.md[2K[1G[[33mwarn[39m] docs/tech/AUTH_MIGRATION_DESIGN.md
-docs/tech/DATA_ACCESS_PATTERNS.md[2K[1Gdocs/tech/DOCTRINE_SYNC_AND_SOURCE_MAP.md[2K[1Gdocs/tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md[2K[1Gdocs/tech/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION.md[2K[1Gdocs/tech/ENTITY_INVENTORY.md[2K[1Gdocs/tech/FIELD_INVENTORY_AND_HUMAN_COGNITION.md[2K[1Gdocs/tech/FIREBASE_ARCHITECTURE_SPEC.md[2K[1Gdocs/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md[2K[1Gdocs/tech/FLOW_TRACE_AND_BIZOPS_STEPS.md[2K[1Gdocs/tech/GOVERNED_COGNITION_PROPOSAL_DOCTRINE.md[2K[1Gdocs/tech/INGESTION_AND_AGENT_PIPELINE.md[2K[1Gdocs/tech/INTEGRATEWISE_ARCHITECTURE_REAL.md[2K[1Gdocs/tech/INTEGRATEWISE_SYSTEM_OVERVIEW.md[2K[1Gdocs/tech/L2_TWIN_SURFACE_CONTRACT.md[2K[1Gdocs/tech/MCP_SETUP_COMPLETE.md[2K[1Gdocs/tech/POST_CLEANUP_SYSTEM_REPORT.md[2K[1Gdocs/tech/SCHEMA_ENHANCEMENT.md[2K[1Gdocs/tech/SPINE_TO_TWIN_BOUNDARY.md[2K[1Gdocs/tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md[2K[1Gdocs/tech/SYSTEM_FLOW_DEFINITIVE.md[2K[1Gdocs/tech/tool-absorption-doctrine.md[2K[1Gdocs/tech/TRIAGE_BOT_SPEC.md[2K[1Gdocs/tech/workbench-builder-doctrine.md[2K[1Gdocs/tech/workbench-master-plan.md[2K[1Gdocs/tech/workbench-projection-doctrine.md[2K[1Gdocs/troubleshooting/ONBOARDING_CONNECTORS_ERROR.md[2K[1Gdocs/USER_FLOW_AND_VIEWS.md[2K[1GECOSYSTEM.md[2K[1Gknowledgework_28d1.md[2K[1GMCP_QUICK_START.md[2K[1Gmcp/figma/server.js[2K[1Gn8n-workflows/morning-brief-simple.json
+docs/tech/DATA_ACCESS_PATTERNS.md[2K[1Gdocs/tech/DOCTRINE_SYNC_AND_SOURCE_MAP.md[2K[1Gdocs/tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md[2K[1Gdocs/tech/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION.md[2K[1Gdocs/tech/ENTITY_INVENTORY.md[2K[1Gdocs/tech/FIELD_INVENTORY_AND_HUMAN_COGNITION.md[2K[1Gdocs/tech/FIREBASE_ARCHITECTURE_SPEC.md[2K[1Gdocs/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md[2K[1Gdocs/tech/FLOW_TRACE_AND_BIZOPS_STEPS.md[2K[1Gdocs/tech/GOVERNED_COGNITION_PROPOSAL_DOCTRINE.md[2K[1Gdocs/tech/INGESTION_AND_AGENT_PIPELINE.md[2K[1Gdocs/tech/SPINEWORKSPACE_ARCHITECTURE_REAL.md[2K[1Gdocs/tech/SPINEWORKSPACE_SYSTEM_OVERVIEW.md[2K[1Gdocs/tech/L2_TWIN_SURFACE_CONTRACT.md[2K[1Gdocs/tech/MCP_SETUP_COMPLETE.md[2K[1Gdocs/tech/POST_CLEANUP_SYSTEM_REPORT.md[2K[1Gdocs/tech/SCHEMA_ENHANCEMENT.md[2K[1Gdocs/tech/SPINE_TO_TWIN_BOUNDARY.md[2K[1Gdocs/tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md[2K[1Gdocs/tech/SYSTEM_FLOW_DEFINITIVE.md[2K[1Gdocs/tech/tool-absorption-doctrine.md[2K[1Gdocs/tech/TRIAGE_BOT_SPEC.md[2K[1Gdocs/tech/workbench-builder-doctrine.md[2K[1Gdocs/tech/workbench-master-plan.md[2K[1Gdocs/tech/workbench-projection-doctrine.md[2K[1Gdocs/troubleshooting/ONBOARDING_CONNECTORS_ERROR.md[2K[1Gdocs/USER_FLOW_AND_VIEWS.md[2K[1GECOSYSTEM.md[2K[1Gknowledgework_28d1.md[2K[1GMCP_QUICK_START.md[2K[1Gmcp/figma/server.js[2K[1Gn8n-workflows/morning-brief-simple.json
 [[31merror[39m] n8n-workflows/morning-brief-simple.json: SyntaxError: Unexpected token, expected "," (34:23)
 [[31merror[39m] [0m [90m 32 |[39m         [32m"fromEmail"[39m[33m:[39m [32m"hello@spineworkspace.com"[39m[33m,[39m
 [[31merror[39m]  [90m 33 |[39m         [32m"toEmail"[39m[33m:[39m [32m"nirmpapri@gmail.com"[39m[33m,[39m
-[[31merror[39m] [31m[1m>[22m[39m[90m 34 |[39m         [32m"subject"[39m[33m:[39m [32m"="[39m[33mIntegrateWise[39m [33mMorning[39m [33mBrief[39m [33m-[39m [32m" + $json.date"[39m[33m,[39m
+[[31merror[39m] [31m[1m>[22m[39m[90m 34 |[39m         [32m"subject"[39m[33m:[39m [32m"="[39m[33mSpineWorkspace[39m [33mMorning[39m [33mBrief[39m [33m-[39m [32m" + $json.date"[39m[33m,[39m
 [[31merror[39m]  [90m    |[39m                       [31m[1m^[22m[39m
 [[31merror[39m]  [90m 35 |[39m         [32m"text"[39m[33m:[39m [32m"={{\nconst sections = $json.sections;\nlet email = `🌅 Good Morning!\\n\\n`;\nemail += `📅 ${$json.date}\\n\\n`;\nemail += `═══════════════════════════\\n\\n`;\n\nsections.forEach(section => {\n  email += `${section.title}\\n`;\n  email += `${section.title.replace(/./g, '=')}\\n\\n`;\n  section.items.forEach(item => {\n    email += `  • ${item}\\n`;\n  });\n  email += `\\n`;\n});\n\nemail += `═══════════════════════════\\n`;\nemail += `Generated by SpineWorkspace\\n`;\nemail += `https://app.spineworkspace.com`;\n\nreturn email;\n        }"[39m
 [[31merror[39m]  [90m 36 |[39m       }[33m,[39m
@@ -7069,9 +7069,9 @@ n8n-workflows/morning-brief-with-mcp.json
 [[31merror[39m] n8n-workflows/morning-brief-with-mcp.json: SyntaxError: Unexpected token, expected "," (56:23)
 [[31merror[39m] [0m [90m 54 |[39m         [32m"fromEmail"[39m[33m:[39m [32m"hello@spineworkspace.com"[39m[33m,[39m
 [[31merror[39m]  [90m 55 |[39m         [32m"toEmail"[39m[33m:[39m [32m"nirmpapri@gmail.com"[39m[33m,[39m
-[[31merror[39m] [31m[1m>[22m[39m[90m 56 |[39m         [32m"subject"[39m[33m:[39m [32m"="[39m[33mIntegrateWise[39m [33mMorning[39m [33mBrief[39m [33m-[39m [32m" + $json.date"[39m[33m,[39m
+[[31merror[39m] [31m[1m>[22m[39m[90m 56 |[39m         [32m"subject"[39m[33m:[39m [32m"="[39m[33mSpineWorkspace[39m [33mMorning[39m [33mBrief[39m [33m-[39m [32m" + $json.date"[39m[33m,[39m
 [[31merror[39m]  [90m    |[39m                       [31m[1m^[22m[39m
-[[31merror[39m]  [90m 57 |[39m         [32m"text"[39m[33m:[39m [32m"={{\nlet email = `🌅 IntegrateWise Morning Brief\\n\\n`;\nemail += `📅 ${$json.date}\\n`;\nemail += `🔌 MCP Status: ${$json.health}\\n\\n`;\nemail += `═══════════════════════════\\n\\n`;\nemail += `${$json.aiContent}\\n\\n`;\nemail += `═══════════════════════════\\n`;\nemail += `🔗 MCP Endpoint: ${$json.mcpEndpoint}\\n`;\nemail += `Generated by SpineWorkspace`;\nreturn email;\n        }"[39m
+[[31merror[39m]  [90m 57 |[39m         [32m"text"[39m[33m:[39m [32m"={{\nlet email = `🌅 SpineWorkspace Morning Brief\\n\\n`;\nemail += `📅 ${$json.date}\\n`;\nemail += `🔌 MCP Status: ${$json.health}\\n\\n`;\nemail += `═══════════════════════════\\n\\n`;\nemail += `${$json.aiContent}\\n\\n`;\nemail += `═══════════════════════════\\n`;\nemail += `🔗 MCP Endpoint: ${$json.mcpEndpoint}\\n`;\nemail += `Generated by SpineWorkspace`;\nreturn email;\n        }"[39m
 [[31merror[39m]  [90m 58 |[39m       }[33m,[39m
 [[31merror[39m]  [90m 59 |[39m       [32m"name"[39m[33m:[39m [32m"Send Email"[39m[33m,[39m[0m
 n8n-workflows/README.md[2K[1Gn8n-workflows/weekly-linkedin-post.json
@@ -7087,7 +7087,7 @@ ONBOARDING_FIX_COMPLETE.md[2K[1Gpackage.json[2K[1Gpackages/accelerators/pack
 packages/coda-pack/.coda.json[2K[1G[[33mwarn[39m] packages/coda-pack/.coda.json
 packages/coda-pack/pack.ts[2K[1Gpackages/coda-pack/package.json[2K[1Gpackages/coda-pack/README.md[2K[1Gpackages/coda-pack/template.ts[2K[1G[[33mwarn[39m] packages/coda-pack/template.ts
 packages/coda-pack/templates.ts[2K[1G[[33mwarn[39m] packages/coda-pack/templates.ts
-packages/config/eslint.config.js[2K[1Gpackages/config/package.json[2K[1Gpackages/config/src/env.ts[2K[1Gpackages/config/src/features.ts[2K[1Gpackages/config/src/index.ts[2K[1Gpackages/config/tsconfig.json[2K[1Gpackages/connector-contracts/package.json[2K[1Gpackages/connector-contracts/src/index.ts[2K[1Gpackages/connector-contracts/tsconfig.json[2K[1Gpackages/connector-utils/package.json[2K[1Gpackages/connector-utils/src/index.ts[2K[1Gpackages/connector-utils/tsconfig.json[2K[1Gpackages/connectors/memory-repo/package.json[2K[1Gpackages/connectors/memory-repo/src/sync.ts[2K[1Gpackages/connectors/package.json[2K[1Gpackages/connectors/README.md[2K[1Gpackages/connectors/src/accelerators/engineering.ts[2K[1Gpackages/connectors/src/accelerators/finance.ts[2K[1Gpackages/connectors/src/accelerators/hr.ts[2K[1Gpackages/connectors/src/accelerators/index.ts[2K[1Gpackages/connectors/src/accelerators/india-accounting.ts[2K[1Gpackages/connectors/src/accelerators/subscription.ts[2K[1Gpackages/connectors/src/accelerators/support-marketing.ts[2K[1Gpackages/connectors/src/accounting/chargebee.ts[2K[1Gpackages/connectors/src/accounting/freshbooks.ts[2K[1Gpackages/connectors/src/accounting/quickbooks.ts[2K[1Gpackages/connectors/src/accounting/stripe.ts[2K[1Gpackages/connectors/src/accounting/tally.ts[2K[1Gpackages/connectors/src/accounting/vyapar-khatabook.ts[2K[1Gpackages/connectors/src/accounting/xero.ts[2K[1Gpackages/connectors/src/accounting/zoho-books.ts[2K[1Gpackages/connectors/src/ai/anthropic.ts[2K[1Gpackages/connectors/src/ai/cohere.ts[2K[1Gpackages/connectors/src/ai/openai.ts[2K[1Gpackages/connectors/src/analytics/amplitude.ts[2K[1Gpackages/connectors/src/analytics/google-analytics.ts[2K[1Gpackages/connectors/src/analytics/heap.ts[2K[1Gpackages/connectors/src/analytics/metabase.ts[2K[1Gpackages/connectors/src/analytics/mixpanel.ts[2K[1Gpackages/connectors/src/analytics/tableau.ts[2K[1Gpackages/connectors/src/billing/paddle.ts[2K[1Gpackages/connectors/src/catalog-types.ts[2K[1Gpackages/connectors/src/catalog.ts[2K[1Gpackages/connectors/src/communication/discord.ts[2K[1Gpackages/connectors/src/communication/gmail.ts[2K[1Gpackages/connectors/src/communication/intercom.ts[2K[1Gpackages/connectors/src/communication/microsoft-teams.ts[2K[1Gpackages/connectors/src/communication/outlook.ts[2K[1Gpackages/connectors/src/communication/slack.ts[2K[1Gpackages/connectors/src/communication/twilio.ts[2K[1Gpackages/connectors/src/communication/zoom.ts[2K[1Gpackages/connectors/src/compliance/gst-portal.ts[2K[1Gpackages/connectors/src/compliance/index.ts[2K[1Gpackages/connectors/src/compliance/indiafilings.ts[2K[1Gpackages/connectors/src/crm/close.ts[2K[1Gpackages/connectors/src/crm/freshsales.ts[2K[1Gpackages/connectors/src/crm/hubspot.ts[2K[1Gpackages/connectors/src/crm/pipedrive.ts[2K[1Gpackages/connectors/src/crm/salesforce.ts[2K[1Gpackages/connectors/src/crm/zoho-crm.ts[2K[1Gpackages/connectors/src/domain-master/catalog-bridge.ts[2K[1Gpackages/connectors/src/domain-master/connector-registry.ts[2K[1Gpackages/connectors/src/domain-master/domain-master-connector.ts[2K[1Gpackages/connectors/src/domain-master/domains/ai.ts[2K[1Gpackages/connectors/src/domain-master/domains/analytics.ts[2K[1Gpackages/connectors/src/domain-master/domains/commerce.ts[2K[1Gpackages/connectors/src/domain-master/domains/communication.ts[2K[1Gpackages/connectors/src/domain-master/domains/compliance.ts[2K[1Gpackages/connectors/src/domain-master/domains/crm.ts[2K[1Gpackages/connectors/src/domain-master/domains/engineering.ts[2K[1Gpackages/connectors/src/domain-master/domains/finance.ts[2K[1Gpackages/connectors/src/domain-master/domains/index.ts[2K[1Gpackages/connectors/src/domain-master/domains/marketing.ts[2K[1Gpackages/connectors/src/domain-master/domains/productivity.ts[2K[1Gpackages/connectors/src/domain-master/domains/support.ts[2K[1Gpackages/connectors/src/domain-master/index.ts[2K[1Gpackages/connectors/src/domain-master/types.ts[2K[1Gpackages/connectors/src/ecommerce/bigcommerce.ts[2K[1Gpackages/connectors/src/ecommerce/shiprocket.ts[2K[1Gpackages/connectors/src/ecommerce/shopify.ts[2K[1Gpackages/connectors/src/ecommerce/woocommerce.ts[2K[1Gpackages/connectors/src/index.ts[2K[1Gpackages/connectors/src/intelligent-manager.ts[2K[1Gpackages/connectors/src/marketing/braze.ts[2K[1Gpackages/connectors/src/marketing/customer-io.ts[2K[1Gpackages/connectors/src/marketing/hubspot-marketing.ts[2K[1Gpackages/connectors/src/marketing/mailchimp.ts[2K[1Gpackages/connectors/src/marketing/marketo.ts[2K[1Gpackages/connectors/src/marketing/segment.ts[2K[1Gpackages/connectors/src/marketing/sendgrid.ts[2K[1Gpackages/connectors/src/orchestrator.ts[2K[1Gpackages/connectors/src/payments/razorpay.ts[2K[1Gpackages/connectors/src/placeholders.ts[2K[1Gpackages/connectors/src/productivity/airtable.ts[2K[1Gpackages/connectors/src/productivity/calendly.ts[2K[1Gpackages/connectors/src/productivity/dropbox.ts[2K[1Gpackages/connectors/src/productivity/google-calendar.ts[2K[1Gpackages/connectors/src/productivity/google-drive.ts[2K[1Gpackages/connectors/src/productivity/google-sheets.ts[2K[1Gpackages/connectors/src/productivity/memory-repo.ts[2K[1Gpackages/connectors/src/productivity/notion.ts[2K[1Gpackages/connectors/src/productivity/onedrive.ts[2K[1Gpackages/connectors/src/project-management/asana.ts[2K[1Gpackages/connectors/src/project-management/bitbucket.ts[2K[1Gpackages/connectors/src/project-management/github.ts[2K[1Gpackages/connectors/src/project-management/gitlab.ts[2K[1Gpackages/connectors/src/project-management/index.ts[2K[1Gpackages/connectors/src/project-management/jira.ts[2K[1Gpackages/connectors/src/project-management/linear.ts[2K[1Gpackages/connectors/src/registry.test.ts[2K[1Gpackages/connectors/src/registry.ts[2K[1Gpackages/connectors/src/resilience.ts[2K[1Gpackages/connectors/src/revenue-connectors-additional.test.ts[2K[1Gpackages/connectors/src/revenue-connectors.test.ts[2K[1Gpackages/connectors/src/revenue-sync-adapters.test.ts[2K[1Gpackages/connectors/src/spine-emitter.ts[2K[1Gpackages/connectors/src/support/freshdesk.ts[2K[1Gpackages/connectors/src/support/freshworks.ts[2K[1Gpackages/connectors/src/support/front.ts[2K[1Gpackages/connectors/src/support/helpscout.ts[2K[1Gpackages/connectors/src/support/kustomer.ts[2K[1Gpackages/connectors/src/support/whatsapp-business.ts[2K[1Gpackages/connectors/src/support/zendesk.ts[2K[1Gpackages/connectors/src/sync-adapters.ts[2K[1Gpackages/connectors/tsconfig.json[2K[1Gpackages/db/package.json[2K[1Gpackages/db/README.md[2K[1Gpackages/db/src/index.ts[2K[1Gpackages/db/src/supabase.ts[2K[1Gpackages/db/tsconfig.json[2K[1Gpackages/hermes-spine-memory/COUCHDB_SETUP.md[2K[1Gpackages/hermes-spine-memory/package.json[2K[1Gpackages/hermes-spine-memory/README.md[2K[1Gpackages/hermes-spine-memory/src/client.ts[2K[1Gpackages/hermes-spine-memory/src/continuity-objects.ts[2K[1Gpackages/hermes-spine-memory/src/index.ts[2K[1Gpackages/hermes-spine-memory/src/namespaces.ts[2K[1Gpackages/hermes-spine-memory/src/types.ts[2K[1Gpackages/hermes-spine-memory/tsconfig.json[2K[1Gpackages/hermes-spine-memory/TWIN_MEMORY_ROUTING.md[2K[1Gpackages/integratewise-mcp-tool-connector/package.json[2K[1Gpackages/integratewise-mcp-tool-connector/src/index.ts[2K[1Gpackages/integratewise-mcp-tool-connector/src/worker.ts[2K[1Gpackages/integratewise-mcp-tool-connector/tsconfig.json[2K[1Gpackages/integration-tests/package.json[2K[1Gpackages/integration-tests/README.md[2K[1Gpackages/integration-tests/src/flows-abc-e2e.test.ts[2K[1Gpackages/integration-tests/src/flows-abc-mock.test.ts[2K[1Gpackages/integration-tests/src/stripe.test.ts[2K[1Gpackages/knowledge-bank-ui/App.tsx[2K[1Gpackages/knowledge-bank-ui/components/DemoPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/Header.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/CloseIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/DownloadIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/LogoIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/PaperclipIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/ProviderIcons.tsx[2K[1Gpackages/knowledge-bank-ui/components/InboxPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/SearchPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/TopicsPage.tsx[2K[1Gpackages/knowledge-bank-ui/index.tsx[2K[1Gpackages/knowledge-bank-ui/metadata.json[2K[1Gpackages/knowledge-bank-ui/package.json[2K[1Gpackages/knowledge-bank-ui/README.md[2K[1Gpackages/knowledge-bank-ui/services/api.ts[2K[1Gpackages/knowledge-bank-ui/tsconfig.json[2K[1Gpackages/knowledge-bank-ui/types.ts[2K[1Gpackages/lib/eslint.config.js[2K[1Gpackages/lib/package.json[2K[1Gpackages/lib/src/ai-provider.ts[2K[1Gpackages/lib/src/api-client.ts[2K[1Gpackages/lib/src/audit.ts[2K[1Gpackages/lib/src/cache.ts[2K[1Gpackages/lib/src/circuit-breaker.ts[2K[1Gpackages/lib/src/correlation.ts[2K[1Gpackages/lib/src/crypto.ts[2K[1Gpackages/lib/src/db-gate.ts[2K[1Gpackages/lib/src/error-handling.ts[2K[1Gpackages/lib/src/index.ts[2K[1Gpackages/lib/src/logging.ts[2K[1Gpackages/lib/src/neon.ts[2K[1Gpackages/lib/src/normalizers.ts[2K[1Gpackages/lib/src/openrouter-sdk.ts[2K[1Gpackages/lib/src/openrouter.ts[2K[1Gpackages/lib/src/outbox.ts[2K[1Gpackages/lib/src/pagination.ts[2K[1Gpackages/lib/src/utils.ts[2K[1Gpackages/lib/src/webhook-processor.ts[2K[1Gpackages/lib/tsconfig.json[2K[1Gpackages/rbac/package.json[2K[1Gpackages/rbac/src/engine.ts[2K[1Gpackages/rbac/src/index.ts[2K[1Gpackages/rbac/src/middleware.ts[2K[1Gpackages/rbac/src/types.ts[2K[1Gpackages/rbac/src/worker-middleware.ts[2K[1Gpackages/rbac/tsconfig.json[2K[1Gpackages/supabase/package.json[2K[1Gpackages/supabase/src/client.ts[2K[1Gpackages/supabase/src/hooks/index.ts[2K[1Gpackages/supabase/src/index.ts[2K[1Gpackages/supabase/src/native.ts[2K[1Gpackages/supabase/src/server.ts[2K[1Gpackages/supabase/src/types.ts[2K[1Gpackages/supabase/tsconfig.json[2K[1Gpackages/supabase/tsup.config.ts[2K[1Gpackages/tenancy/package.json[2K[1Gpackages/tenancy/README.md[2K[1Gpackages/tenancy/src/billing/index.ts[2K[1Gpackages/tenancy/src/billing/manager.ts[2K[1Gpackages/tenancy/src/billing/provider.ts[2K[1Gpackages/tenancy/src/billing/providers/razorpay.ts[2K[1Gpackages/tenancy/src/billing/providers/stripe.ts[2K[1Gpackages/tenancy/src/billing/types.ts[2K[1Gpackages/tenancy/src/helpers.ts[2K[1Gpackages/tenancy/src/index.ts[2K[1Gpackages/tenancy/src/middleware.ts[2K[1Gpackages/tenancy/src/resolver.ts[2K[1Gpackages/tenancy/src/types.ts[2K[1Gpackages/tenancy/src/utils.ts[2K[1Gpackages/tenancy/src/worker.ts[2K[1Gpackages/tenancy/tsconfig.json[2K[1Gpackages/types/contracts.ts[2K[1Gpackages/types/eslint.config.js[2K[1Gpackages/types/index.ts[2K[1Gpackages/types/package.json[2K[1Gpackages/types/src/adaptive-schema.ts[2K[1Gpackages/types/src/api-contracts.ts[2K[1Gpackages/types/src/bff-transform.ts[2K[1Gpackages/types/src/billing.ts[2K[1Gpackages/types/src/common.ts[2K[1Gpackages/types/src/entity360.ts[2K[1Gpackages/types/src/event-bus.ts[2K[1Gpackages/types/src/flow-classifier.ts[2K[1Gpackages/types/src/index.ts[2K[1Gpackages/types/src/morning-context.ts[2K[1Gpackages/types/src/pipeline-contracts.ts[2K[1Gpackages/types/src/playbook.ts[2K[1Gpackages/types/src/proposal.ts[2K[1Gpackages/types/src/schema-accessor.ts[2K[1Gpackages/types/src/schema-updater.ts[2K[1Gpackages/types/src/schema.ts[2K[1Gpackages/types/src/signal-analyzer.ts[2K[1Gpackages/types/src/spine_contracts.ts[2K[1Gpackages/types/src/spine-entities/conversation.ts[2K[1Gpackages/types/src/spine-entities/entities.ts[2K[1Gpackages/types/src/spine-entities/health-metric.ts[2K[1Gpackages/types/src/spine-entities/index.ts[2K[1Gpackages/types/src/spine-entities/note.ts[2K[1Gpackages/types/src/spine-entities/plan.ts[2K[1Gpackages/types/src/spine-entities/task.ts[2K[1Gpackages/types/src/spine.ts[2K[1Gpackages/types/src/success-schema.ts[2K[1Gpackages/types/src/sync-entitlements.ts[2K[1Gpackages/types/src/task.ts[2K[1Gpackages/types/src/unified-connector-registry.ts[2K[1Gpackages/types/src/uuid.ts[2K[1Gpackages/types/src/webhooks.ts[2K[1Gpackages/types/src/wiring-constants.ts[2K[1Gpackages/types/src/workspace-updater.ts[2K[1Gpackages/types/tsconfig.json[2K[1Gpackages/types/tsup.config.ts[2K[1Gpackages/types/types.ts[2K[1Gpackages/webhooks/package.json[2K[1Gpackages/webhooks/src/worker.ts[2K[1Gpackages/webhooks/tsconfig.json[2K[1Gproduct-architecture.md[2K[1Gpublic/.well-known/ai-context.json[2K[1Gpublic/context.json[2K[1Gpublic/manifest.json[2K[1Gpublic/NO_HALLUCINATION_LIBRARY.md[2K[1GREADME.md[2K[1Gscripts/ingest_sessions.js[2K[1Gscripts/knowledge-write.ts[2K[1Gscripts/manage-secrets.ts[2K[1G[[33mwarn[39m] scripts/manage-secrets.ts
+packages/config/eslint.config.js[2K[1Gpackages/config/package.json[2K[1Gpackages/config/src/env.ts[2K[1Gpackages/config/src/features.ts[2K[1Gpackages/config/src/index.ts[2K[1Gpackages/config/tsconfig.json[2K[1Gpackages/connector-contracts/package.json[2K[1Gpackages/connector-contracts/src/index.ts[2K[1Gpackages/connector-contracts/tsconfig.json[2K[1Gpackages/connector-utils/package.json[2K[1Gpackages/connector-utils/src/index.ts[2K[1Gpackages/connector-utils/tsconfig.json[2K[1Gpackages/connectors/memory-repo/package.json[2K[1Gpackages/connectors/memory-repo/src/sync.ts[2K[1Gpackages/connectors/package.json[2K[1Gpackages/connectors/README.md[2K[1Gpackages/connectors/src/accelerators/engineering.ts[2K[1Gpackages/connectors/src/accelerators/finance.ts[2K[1Gpackages/connectors/src/accelerators/hr.ts[2K[1Gpackages/connectors/src/accelerators/index.ts[2K[1Gpackages/connectors/src/accelerators/india-accounting.ts[2K[1Gpackages/connectors/src/accelerators/subscription.ts[2K[1Gpackages/connectors/src/accelerators/support-marketing.ts[2K[1Gpackages/connectors/src/accounting/chargebee.ts[2K[1Gpackages/connectors/src/accounting/freshbooks.ts[2K[1Gpackages/connectors/src/accounting/quickbooks.ts[2K[1Gpackages/connectors/src/accounting/stripe.ts[2K[1Gpackages/connectors/src/accounting/tally.ts[2K[1Gpackages/connectors/src/accounting/vyapar-khatabook.ts[2K[1Gpackages/connectors/src/accounting/xero.ts[2K[1Gpackages/connectors/src/accounting/zoho-books.ts[2K[1Gpackages/connectors/src/ai/anthropic.ts[2K[1Gpackages/connectors/src/ai/cohere.ts[2K[1Gpackages/connectors/src/ai/openai.ts[2K[1Gpackages/connectors/src/analytics/amplitude.ts[2K[1Gpackages/connectors/src/analytics/google-analytics.ts[2K[1Gpackages/connectors/src/analytics/heap.ts[2K[1Gpackages/connectors/src/analytics/metabase.ts[2K[1Gpackages/connectors/src/analytics/mixpanel.ts[2K[1Gpackages/connectors/src/analytics/tableau.ts[2K[1Gpackages/connectors/src/billing/paddle.ts[2K[1Gpackages/connectors/src/catalog-types.ts[2K[1Gpackages/connectors/src/catalog.ts[2K[1Gpackages/connectors/src/communication/discord.ts[2K[1Gpackages/connectors/src/communication/gmail.ts[2K[1Gpackages/connectors/src/communication/intercom.ts[2K[1Gpackages/connectors/src/communication/microsoft-teams.ts[2K[1Gpackages/connectors/src/communication/outlook.ts[2K[1Gpackages/connectors/src/communication/slack.ts[2K[1Gpackages/connectors/src/communication/twilio.ts[2K[1Gpackages/connectors/src/communication/zoom.ts[2K[1Gpackages/connectors/src/compliance/gst-portal.ts[2K[1Gpackages/connectors/src/compliance/index.ts[2K[1Gpackages/connectors/src/compliance/indiafilings.ts[2K[1Gpackages/connectors/src/crm/close.ts[2K[1Gpackages/connectors/src/crm/freshsales.ts[2K[1Gpackages/connectors/src/crm/hubspot.ts[2K[1Gpackages/connectors/src/crm/pipedrive.ts[2K[1Gpackages/connectors/src/crm/salesforce.ts[2K[1Gpackages/connectors/src/crm/zoho-crm.ts[2K[1Gpackages/connectors/src/domain-master/catalog-bridge.ts[2K[1Gpackages/connectors/src/domain-master/connector-registry.ts[2K[1Gpackages/connectors/src/domain-master/domain-master-connector.ts[2K[1Gpackages/connectors/src/domain-master/domains/ai.ts[2K[1Gpackages/connectors/src/domain-master/domains/analytics.ts[2K[1Gpackages/connectors/src/domain-master/domains/commerce.ts[2K[1Gpackages/connectors/src/domain-master/domains/communication.ts[2K[1Gpackages/connectors/src/domain-master/domains/compliance.ts[2K[1Gpackages/connectors/src/domain-master/domains/crm.ts[2K[1Gpackages/connectors/src/domain-master/domains/engineering.ts[2K[1Gpackages/connectors/src/domain-master/domains/finance.ts[2K[1Gpackages/connectors/src/domain-master/domains/index.ts[2K[1Gpackages/connectors/src/domain-master/domains/marketing.ts[2K[1Gpackages/connectors/src/domain-master/domains/productivity.ts[2K[1Gpackages/connectors/src/domain-master/domains/support.ts[2K[1Gpackages/connectors/src/domain-master/index.ts[2K[1Gpackages/connectors/src/domain-master/types.ts[2K[1Gpackages/connectors/src/ecommerce/bigcommerce.ts[2K[1Gpackages/connectors/src/ecommerce/shiprocket.ts[2K[1Gpackages/connectors/src/ecommerce/shopify.ts[2K[1Gpackages/connectors/src/ecommerce/woocommerce.ts[2K[1Gpackages/connectors/src/index.ts[2K[1Gpackages/connectors/src/intelligent-manager.ts[2K[1Gpackages/connectors/src/marketing/braze.ts[2K[1Gpackages/connectors/src/marketing/customer-io.ts[2K[1Gpackages/connectors/src/marketing/hubspot-marketing.ts[2K[1Gpackages/connectors/src/marketing/mailchimp.ts[2K[1Gpackages/connectors/src/marketing/marketo.ts[2K[1Gpackages/connectors/src/marketing/segment.ts[2K[1Gpackages/connectors/src/marketing/sendgrid.ts[2K[1Gpackages/connectors/src/orchestrator.ts[2K[1Gpackages/connectors/src/payments/razorpay.ts[2K[1Gpackages/connectors/src/placeholders.ts[2K[1Gpackages/connectors/src/productivity/airtable.ts[2K[1Gpackages/connectors/src/productivity/calendly.ts[2K[1Gpackages/connectors/src/productivity/dropbox.ts[2K[1Gpackages/connectors/src/productivity/google-calendar.ts[2K[1Gpackages/connectors/src/productivity/google-drive.ts[2K[1Gpackages/connectors/src/productivity/google-sheets.ts[2K[1Gpackages/connectors/src/productivity/memory-repo.ts[2K[1Gpackages/connectors/src/productivity/notion.ts[2K[1Gpackages/connectors/src/productivity/onedrive.ts[2K[1Gpackages/connectors/src/project-management/asana.ts[2K[1Gpackages/connectors/src/project-management/bitbucket.ts[2K[1Gpackages/connectors/src/project-management/github.ts[2K[1Gpackages/connectors/src/project-management/gitlab.ts[2K[1Gpackages/connectors/src/project-management/index.ts[2K[1Gpackages/connectors/src/project-management/jira.ts[2K[1Gpackages/connectors/src/project-management/linear.ts[2K[1Gpackages/connectors/src/registry.test.ts[2K[1Gpackages/connectors/src/registry.ts[2K[1Gpackages/connectors/src/resilience.ts[2K[1Gpackages/connectors/src/revenue-connectors-additional.test.ts[2K[1Gpackages/connectors/src/revenue-connectors.test.ts[2K[1Gpackages/connectors/src/revenue-sync-adapters.test.ts[2K[1Gpackages/connectors/src/spine-emitter.ts[2K[1Gpackages/connectors/src/support/freshdesk.ts[2K[1Gpackages/connectors/src/support/freshworks.ts[2K[1Gpackages/connectors/src/support/front.ts[2K[1Gpackages/connectors/src/support/helpscout.ts[2K[1Gpackages/connectors/src/support/kustomer.ts[2K[1Gpackages/connectors/src/support/whatsapp-business.ts[2K[1Gpackages/connectors/src/support/zendesk.ts[2K[1Gpackages/connectors/src/sync-adapters.ts[2K[1Gpackages/connectors/tsconfig.json[2K[1Gpackages/db/package.json[2K[1Gpackages/db/README.md[2K[1Gpackages/db/src/index.ts[2K[1Gpackages/db/src/supabase.ts[2K[1Gpackages/db/tsconfig.json[2K[1Gpackages/hermes-spine-memory/COUCHDB_SETUP.md[2K[1Gpackages/hermes-spine-memory/package.json[2K[1Gpackages/hermes-spine-memory/README.md[2K[1Gpackages/hermes-spine-memory/src/client.ts[2K[1Gpackages/hermes-spine-memory/src/continuity-objects.ts[2K[1Gpackages/hermes-spine-memory/src/index.ts[2K[1Gpackages/hermes-spine-memory/src/namespaces.ts[2K[1Gpackages/hermes-spine-memory/src/types.ts[2K[1Gpackages/hermes-spine-memory/tsconfig.json[2K[1Gpackages/hermes-spine-memory/TWIN_MEMORY_ROUTING.md[2K[1Gpackages/spineworkspace-mcp-tool-connector/package.json[2K[1Gpackages/spineworkspace-mcp-tool-connector/src/index.ts[2K[1Gpackages/spineworkspace-mcp-tool-connector/src/worker.ts[2K[1Gpackages/spineworkspace-mcp-tool-connector/tsconfig.json[2K[1Gpackages/integration-tests/package.json[2K[1Gpackages/integration-tests/README.md[2K[1Gpackages/integration-tests/src/flows-abc-e2e.test.ts[2K[1Gpackages/integration-tests/src/flows-abc-mock.test.ts[2K[1Gpackages/integration-tests/src/stripe.test.ts[2K[1Gpackages/knowledge-bank-ui/App.tsx[2K[1Gpackages/knowledge-bank-ui/components/DemoPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/Header.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/CloseIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/DownloadIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/LogoIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/PaperclipIcon.tsx[2K[1Gpackages/knowledge-bank-ui/components/icons/ProviderIcons.tsx[2K[1Gpackages/knowledge-bank-ui/components/InboxPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/SearchPage.tsx[2K[1Gpackages/knowledge-bank-ui/components/TopicsPage.tsx[2K[1Gpackages/knowledge-bank-ui/index.tsx[2K[1Gpackages/knowledge-bank-ui/metadata.json[2K[1Gpackages/knowledge-bank-ui/package.json[2K[1Gpackages/knowledge-bank-ui/README.md[2K[1Gpackages/knowledge-bank-ui/services/api.ts[2K[1Gpackages/knowledge-bank-ui/tsconfig.json[2K[1Gpackages/knowledge-bank-ui/types.ts[2K[1Gpackages/lib/eslint.config.js[2K[1Gpackages/lib/package.json[2K[1Gpackages/lib/src/ai-provider.ts[2K[1Gpackages/lib/src/api-client.ts[2K[1Gpackages/lib/src/audit.ts[2K[1Gpackages/lib/src/cache.ts[2K[1Gpackages/lib/src/circuit-breaker.ts[2K[1Gpackages/lib/src/correlation.ts[2K[1Gpackages/lib/src/crypto.ts[2K[1Gpackages/lib/src/db-gate.ts[2K[1Gpackages/lib/src/error-handling.ts[2K[1Gpackages/lib/src/index.ts[2K[1Gpackages/lib/src/logging.ts[2K[1Gpackages/lib/src/neon.ts[2K[1Gpackages/lib/src/normalizers.ts[2K[1Gpackages/lib/src/openrouter-sdk.ts[2K[1Gpackages/lib/src/openrouter.ts[2K[1Gpackages/lib/src/outbox.ts[2K[1Gpackages/lib/src/pagination.ts[2K[1Gpackages/lib/src/utils.ts[2K[1Gpackages/lib/src/webhook-processor.ts[2K[1Gpackages/lib/tsconfig.json[2K[1Gpackages/rbac/package.json[2K[1Gpackages/rbac/src/engine.ts[2K[1Gpackages/rbac/src/index.ts[2K[1Gpackages/rbac/src/middleware.ts[2K[1Gpackages/rbac/src/types.ts[2K[1Gpackages/rbac/src/worker-middleware.ts[2K[1Gpackages/rbac/tsconfig.json[2K[1Gpackages/supabase/package.json[2K[1Gpackages/supabase/src/client.ts[2K[1Gpackages/supabase/src/hooks/index.ts[2K[1Gpackages/supabase/src/index.ts[2K[1Gpackages/supabase/src/native.ts[2K[1Gpackages/supabase/src/server.ts[2K[1Gpackages/supabase/src/types.ts[2K[1Gpackages/supabase/tsconfig.json[2K[1Gpackages/supabase/tsup.config.ts[2K[1Gpackages/tenancy/package.json[2K[1Gpackages/tenancy/README.md[2K[1Gpackages/tenancy/src/billing/index.ts[2K[1Gpackages/tenancy/src/billing/manager.ts[2K[1Gpackages/tenancy/src/billing/provider.ts[2K[1Gpackages/tenancy/src/billing/providers/razorpay.ts[2K[1Gpackages/tenancy/src/billing/providers/stripe.ts[2K[1Gpackages/tenancy/src/billing/types.ts[2K[1Gpackages/tenancy/src/helpers.ts[2K[1Gpackages/tenancy/src/index.ts[2K[1Gpackages/tenancy/src/middleware.ts[2K[1Gpackages/tenancy/src/resolver.ts[2K[1Gpackages/tenancy/src/types.ts[2K[1Gpackages/tenancy/src/utils.ts[2K[1Gpackages/tenancy/src/worker.ts[2K[1Gpackages/tenancy/tsconfig.json[2K[1Gpackages/types/contracts.ts[2K[1Gpackages/types/eslint.config.js[2K[1Gpackages/types/index.ts[2K[1Gpackages/types/package.json[2K[1Gpackages/types/src/adaptive-schema.ts[2K[1Gpackages/types/src/api-contracts.ts[2K[1Gpackages/types/src/bff-transform.ts[2K[1Gpackages/types/src/billing.ts[2K[1Gpackages/types/src/common.ts[2K[1Gpackages/types/src/entity360.ts[2K[1Gpackages/types/src/event-bus.ts[2K[1Gpackages/types/src/flow-classifier.ts[2K[1Gpackages/types/src/index.ts[2K[1Gpackages/types/src/morning-context.ts[2K[1Gpackages/types/src/pipeline-contracts.ts[2K[1Gpackages/types/src/playbook.ts[2K[1Gpackages/types/src/proposal.ts[2K[1Gpackages/types/src/schema-accessor.ts[2K[1Gpackages/types/src/schema-updater.ts[2K[1Gpackages/types/src/schema.ts[2K[1Gpackages/types/src/signal-analyzer.ts[2K[1Gpackages/types/src/spine_contracts.ts[2K[1Gpackages/types/src/spine-entities/conversation.ts[2K[1Gpackages/types/src/spine-entities/entities.ts[2K[1Gpackages/types/src/spine-entities/health-metric.ts[2K[1Gpackages/types/src/spine-entities/index.ts[2K[1Gpackages/types/src/spine-entities/note.ts[2K[1Gpackages/types/src/spine-entities/plan.ts[2K[1Gpackages/types/src/spine-entities/task.ts[2K[1Gpackages/types/src/spine.ts[2K[1Gpackages/types/src/success-schema.ts[2K[1Gpackages/types/src/sync-entitlements.ts[2K[1Gpackages/types/src/task.ts[2K[1Gpackages/types/src/unified-connector-registry.ts[2K[1Gpackages/types/src/uuid.ts[2K[1Gpackages/types/src/webhooks.ts[2K[1Gpackages/types/src/wiring-constants.ts[2K[1Gpackages/types/src/workspace-updater.ts[2K[1Gpackages/types/tsconfig.json[2K[1Gpackages/types/tsup.config.ts[2K[1Gpackages/types/types.ts[2K[1Gpackages/webhooks/package.json[2K[1Gpackages/webhooks/src/worker.ts[2K[1Gpackages/webhooks/tsconfig.json[2K[1Gproduct-architecture.md[2K[1Gpublic/.well-known/ai-context.json[2K[1Gpublic/context.json[2K[1Gpublic/manifest.json[2K[1Gpublic/NO_HALLUCINATION_LIBRARY.md[2K[1GREADME.md[2K[1Gscripts/ingest_sessions.js[2K[1Gscripts/knowledge-write.ts[2K[1Gscripts/manage-secrets.ts[2K[1G[[33mwarn[39m] scripts/manage-secrets.ts
 scripts/README.md[2K[1Gscripts/security-check.ts[2K[1GSERVICE_ARCHITECTURE_REPORT.md[2K[1Gservices/act/package.json[2K[1Gservices/act/src/act.test.ts[2K[1Gservices/act/src/index.ts[2K[1Gservices/act/tsconfig.json[2K[1Gservices/admin/dashboard/page.tsx[2K[1Gservices/admin/package.json[2K[1Gservices/admin/src/admin.test.ts[2K[1Gservices/admin/src/index.ts[2K[1Gservices/admin/tsconfig.json[2K[1Gservices/agent-registry/package.json[2K[1Gservices/agent-registry/src/index.ts[2K[1Gservices/agent-registry/tsconfig.json[2K[1Gservices/billing/lib/__tests__/entitlement-enforcement.test.ts[2K[1Gservices/billing/lib/__tests__/webhook-idempotency.test.ts[2K[1Gservices/billing/lib/admin.ts[2K[1Gservices/billing/lib/enforcement.ts[2K[1Gservices/billing/lib/hooks.ts[2K[1Gservices/billing/lib/index.ts[2K[1Gservices/billing/lib/service.ts[2K[1Gservices/billing/lib/supabase/server.ts[2K[1Gservices/billing/lib/types.ts[2K[1Gservices/billing/lib/webhooks.ts[2K[1Gservices/billing/package.json[2K[1Gservices/billing/src/__tests__/webhook-signature.test.ts[2K[1Gservices/billing/src/billing-service.ts[2K[1Gservices/billing/src/index.ts[2K[1Gservices/billing/tsconfig.json[2K[1Gservices/billing/vitest.config.ts[2K[1Gservices/connector-sync/package.json[2K[1Gservices/connector-sync/src/index.ts[2K[1Gservices/connector/package.json[2K[1Gservices/connector/src/connector.test.ts[2K[1Gservices/connector/src/entitlement-gate.ts[2K[1Gservices/connector/src/index.ts[2K[1Gservices/connector/src/lib/nango.ts[2K[1Gservices/connector/src/routes/internal.ts[2K[1Gservices/connector/src/sync-consumer.ts[2K[1Gservices/connector/src/sync-producer.ts[2K[1Gservices/connector/src/token-refresh.ts[2K[1Gservices/connector/src/types.ts[2K[1Gservices/connector/tsconfig.json[2K[1Gservices/continuity/package.json[2K[1Gservices/continuity/README.md[2K[1Gservices/continuity/src/index.ts[2K[1Gservices/continuity/src/supabase.ts[2K[1Gservices/continuity/src/types.ts[2K[1Gservices/continuity/tsconfig.json[2K[1Gservices/folder-watcher/package.json[2K[1Gservices/folder-watcher/src/index.ts[2K[1Gservices/folder-watcher/tsconfig.json[2K[1Gservices/gateway/package.json[2K[1Gservices/gateway/src/gateway.test.ts[2K[1Gservices/gateway/src/index.ts[2K[1G[[33mwarn[39m] services/gateway/src/index.ts
 services/gateway/src/lib/jwt.ts[2K[1G[[33mwarn[39m] services/gateway/src/lib/jwt.ts
 services/gateway/src/lib/resilience.ts[2K[1Gservices/gateway/src/oauth.test.ts[2K[1G[[33mwarn[39m] services/gateway/src/oauth.test.ts
@@ -7122,7 +7122,7 @@ Pre-commit hook failed on broken n8n-workflows JSON (known issue). Using `--no-v
 {
   "command": "git add services/gateway/wrangler.toml services/intelligence/wrangler.toml services/pipeline/wrangler.toml package.json scripts/verify-env.sh && git commit --no-verify -m \"feat: multi-environment deployment setup (dev/test/prod)\n\n- Restructure all 3 worker wrangler.toml files with dev/test/prod environments\n- Default = dev (no flags), test = --env=test, prod = --env=prod\n- Service bindings isolated per environment (no cross-env leakage)\n- Add per-service and all-services deploy scripts to root package.json\n- Add scripts/verify-env.sh for deployment verification\n- Custom domains: *.dev.spineworkspace.com, *.test.spineworkspace.com, *.spineworkspace.com\"",
   "description": "Commit with --no-verify for n8n JSON issue",
-  "workdir": "/Users/nirmal/Github/integratewise-live"
+  "workdir": "/Users/nirmal/Github/spineworkspace-live"
 }
 ```
 
@@ -7267,7 +7267,7 @@ npm run deploy:pipeline:test  # Single service → test
 3. Proxy 4 exposed A records
 4. Enforce 2FA
 5. Create 3 Zero Trust Access apps (MCP dev/test/prod)
-6. Create 3 AI Gateways (`integratewise-ai-dev/test/prod`)
+6. Create 3 AI Gateways (`spineworkspace-ai-dev/test/prod`)
 7. Enable Workers Observability on intelligence + pipeline
 8. Create DNS CNAMEs for `mcp.*.spineworkspace.com`
 9. Create `mcp-token-dev/test/prod` service tokens
@@ -7316,9 +7316,9 @@ Let me compare this to the actual architecture in AGENTS.md and the codebase:
 4. **Core Memory Substrate** - Shows "Dual-Write Dispatcher" which is correct (Pipeline writes to both Supabase and Cloudflare), but the paths are simplified. The actual flow is:
    - Pipeline → Supabase (canonical)
    - Pipeline → Cloudflare D1/KV (edge cache)
-   - Not "Local Markdown Files" - that's the IntegrateWise - Memory filesystem, not part of the CF architecture
+   - Not "Local Markdown Files" - that's the SpineWorkspace - Memory filesystem, not part of the CF architecture
 
-5. **"Local Markdown Files"** - This refers to the `IntegrateWise - Memory` filesystem vault, which is correct as a dual-write target, but it's not "Git Ops/FS" - it's a filesystem vault.
+5. **"Local Markdown Files"** - This refers to the `SpineWorkspace - Memory` filesystem vault, which is correct as a dual-write target, but it's not "Git Ops/FS" - it's a filesystem vault.
 
 6. **Missing Cloudflare Layer** - The diagram shows "Cloudflare Gateway" but doesn't show:
    - D1 databases
@@ -7328,7 +7328,7 @@ Let me compare this to the actual architecture in AGENTS.md and the codebase:
    - Service Bindings
    - Workers Observability
 
-7. **Execution Boundary** - This is correct per the AGENTS.md: "IntegrateWise does NOT provide a centralized execution surface for customer workflows. The Twin analyzes context and hands off a functional PLAYBOOK (JSON) to the user."
+7. **Execution Boundary** - This is correct per the AGENTS.md: "SpineWorkspace does NOT provide a centralized execution surface for customer workflows. The Twin analyzes context and hands off a functional PLAYBOOK (JSON) to the user."
 
 8. **Missing Data Architecture** - The diagram doesn't show the relationship between:
    - Supabase (Fortress) - canonical, zero public access
@@ -7355,7 +7355,7 @@ This diagram is a good high-level overview but has several inaccuracies against 
 | Issue           | Diagram Says                                                | Actual Codebase                                                                                                                       |
 | --------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Name**        | "SPIRE" / "The Spire"                                       | **Spine** (consistent across AGENTS.md, schema.ts, spine_contracts.ts)                                                                |
-| **Core Memory** | "Local Markdown Files (Unstructured Knowledge, Git Ops/FS)" | **Cloudflare D1 + KV** (edge cache). The filesystem vault (`IntegrateWise - Memory`) is a separate repo, not part of CF architecture. |
+| **Core Memory** | "Local Markdown Files (Unstructured Knowledge, Git Ops/FS)" | **Cloudflare D1 + KV** (edge cache). The filesystem vault (`SpineWorkspace - Memory`) is a separate repo, not part of CF architecture. |
 | **Data Core**   | "Twin Cognitive Overlay" as part of Data Core               | **Intelligence service** (Think + Act + Govern + Specialized Agents) — it's a separate worker, not embedded in the data layer.        |
 
 ## Missing
@@ -7585,39 +7585,39 @@ Let me look at the gateway's service bindings:
 ```toml
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "spineworkspace-connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "spineworkspace-bff"
 
 [[services]]
 binding = "L2"
-service = "integratewise-l2"
+service = "spineworkspace-l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+service = "spineworkspace-webhook-ingress"
 
 [[services]]
 binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
+service = "spineworkspace-folder-watcher"
 ```
 
 So Gateway has service bindings to ALL of these services. The Gateway routes to whichever service is appropriate.
@@ -7651,16 +7651,16 @@ And the gateway has:
 ```toml
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "spineworkspace-connector"
 ```
 
-So the `integratewise-connector` Worker is the consolidated service that includes Loader + MCP-Connector + Store.
+So the `spineworkspace-connector` Worker is the consolidated service that includes Loader + MCP-Connector + Store.
 
 But there's also `services/mcp-connector/` which is a separate service. This is confusing.
 
 Actually, looking at the gateway's service bindings more carefully:
 
-- `CONNECTOR` → `integratewise-connector` (the consolidated service)
+- `CONNECTOR` → `spineworkspace-connector` (the consolidated service)
 - There's no `MCP` binding in the gateway
 
 But in the pipeline's wrangler.toml:
@@ -7668,10 +7668,10 @@ But in the pipeline's wrangler.toml:
 ```toml
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "spineworkspace-mcp-connector"
 ```
 
-So `integratewise-mcp-connector` is a separate Worker that Pipeline connects to.
+So `spineworkspace-mcp-connector` is a separate Worker that Pipeline connects to.
 
 Let me think about this differently. The user is saying my architecture understanding is "TOTALLY WRONG". Let me re-examine what the actual architecture is.
 
@@ -7798,7 +7798,7 @@ The diagram shows "Twin Cognitive Overlay" but the actual system has Intelligenc
 The diagram shows "Core Memory Substrate" with "Dual-Write Dispatcher" going to "Supabase Postgres" and "Local Markdown Files". This is partially correct:
 
 - Supabase = correct (canonical storage)
-- "Local Markdown Files" = partially correct (IntegrateWise - Memory filesystem vault), but the diagram says "Git Ops/FS" which is misleading
+- "Local Markdown Files" = partially correct (SpineWorkspace - Memory filesystem vault), but the diagram says "Git Ops/FS" which is misleading
 
 The diagram shows "Execution Boundary" with Playbook JSON → Local Client. This is correct per AGENTS.md.
 
@@ -7837,7 +7837,7 @@ Let me look at the Gateway's index.ts to understand the routing, and the MCP Con
 ```json
 {
   "description": "Trace actual traffic flow",
-  "prompt": "I need to trace the ACTUAL traffic flow in the IntegrateWise codebase. Not from docs — from the actual code execution paths.\n\n1. Read `services/gateway/src/index.ts` — understand how incoming requests are routed. What routes exist? What does each route do? What service bindings does it call?\n\n2. Read `services/mcp-connector/src/index.ts` — understand how MCP requests flow. What does it do with incoming requests?\n\n3. Read `services/connector/src/index.ts` — understand what the connector service does.\n\n4. Read `services/pipeline/src/index.ts` — understand what pipeline does.\n\n5. Read `services/intelligence/src/index.ts` — understand what intelligence does.\n\nFor each service, tell me:\n- What URL patterns/routes it handles\n- What it does with incoming requests\n- What service bindings or external calls it makes\n- What storage it reads/writes (Supabase, D1, KV, R2, etc.)\n\nI need to understand the REAL execution flow, not the theoretical architecture. Return the actual routing logic and request flow.",
+  "prompt": "I need to trace the ACTUAL traffic flow in the SpineWorkspace codebase. Not from docs — from the actual code execution paths.\n\n1. Read `services/gateway/src/index.ts` — understand how incoming requests are routed. What routes exist? What does each route do? What service bindings does it call?\n\n2. Read `services/mcp-connector/src/index.ts` — understand how MCP requests flow. What does it do with incoming requests?\n\n3. Read `services/connector/src/index.ts` — understand what the connector service does.\n\n4. Read `services/pipeline/src/index.ts` — understand what pipeline does.\n\n5. Read `services/intelligence/src/index.ts` — understand what intelligence does.\n\nFor each service, tell me:\n- What URL patterns/routes it handles\n- What it does with incoming requests\n- What service bindings or external calls it makes\n- What storage it reads/writes (Supabase, D1, KV, R2, etc.)\n\nI need to understand the REAL execution flow, not the theoretical architecture. Return the actual routing logic and request flow.",
   "subagent_type": "explore"
 }
 ```
@@ -7854,17 +7854,17 @@ Now I have the complete picture. Here is the actual execution flow traced from c
 
 ## 1. GATEWAY (`services/gateway/src/index.ts`) -- The Single Entry Point
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/gateway/src/index.ts`
 
 ### Service Bindings
 - `CONNECTOR` (Fetcher) -- consolidatewise-connector
-- `CONNECTOR_SYNC` (Fetcher) -- integratewise-connector-sync
-- `PIPELINE` (Fetcher) -- integratewise-pipeline
-- `INTELLIGENCE` (Fetcher) -- integratewise-intelligence
-- `KNOWLEDGE` (Fetcher) -- integratewise-knowledge
-- `BFF` (Fetcher) -- integratewise-bff
-- `L2` (Fetcher) -- integratewise-l2
-- `WEBHOOK_INGRESS` (Fetcher) -- integratewise-webhook-ingress
+- `CONNECTOR_SYNC` (Fetcher) -- spineworkspace-connector-sync
+- `PIPELINE` (Fetcher) -- spineworkspace-pipeline
+- `INTELLIGENCE` (Fetcher) -- spineworkspace-intelligence
+- `KNOWLEDGE` (Fetcher) -- spineworkspace-knowledge
+- `BFF` (Fetcher) -- spineworkspace-bff
+- `L2` (Fetcher) -- spineworkspace-l2
+- `WEBHOOK_INGRESS` (Fetcher) -- spineworkspace-webhook-ingress
 - `FOLDER_WATCHER` (Fetcher)
 
 ### Storage
@@ -7878,8 +7878,8 @@ Now I have the complete picture. Here is the actual execution flow traced from c
 
 ### Authentication Flow (Actual)
 1. **No auth required:** `/health`, `/pricing`, `/debug/env`, `/` root
-2. **OAuth server (auth.integratewise.*):** Handles `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/oauth/authorize` (consent form HTML), `/oauth/authorize/confirm` (form POST), `/oauth/token` (authorization_code + client_credentials grants, signs JWT RS256). Stores codes in OAUTH_STATE_KV.
-3. **MCP resource server (mcp.integratewise.*):** Intercepts `/tools`, `/invoke`, `/mcp`, `/sessions`, `/config/*`, `/v1/mcp/*`. Verifies Bearer JWT against auth server issuer. Enriches with `x-tenant-id`, `x-user-id`, `x-user-role` from JWT payload. Routes to CONNECTOR.
+2. **OAuth server (auth.spineworkspace.*):** Handles `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/oauth/authorize` (consent form HTML), `/oauth/authorize/confirm` (form POST), `/oauth/token` (authorization_code + client_credentials grants, signs JWT RS256). Stores codes in OAUTH_STATE_KV.
+3. **MCP resource server (mcp.spineworkspace.*):** Intercepts `/tools`, `/invoke`, `/mcp`, `/sessions`, `/config/*`, `/v1/mcp/*`. Verifies Bearer JWT against auth server issuer. Enriches with `x-tenant-id`, `x-user-id`, `x-user-role` from JWT payload. Routes to CONNECTOR.
 4. **Webhook routes (bypass JWT):** `/webhooks/*` -- Gateway verifies HMAC signatures (Slack, HubSpot, GitHub, Stripe, Salesforce, Razorpay), then routes to WEBHOOK_INGRESS or INTERNAL_BILLING.
 5. **MCP tool routes (bypass JWT):** `/tools`, `/invoke`, `/mcp`, `/sessions`, `/config/*`, `/v1/mcp/*` -- routed directly to CONNECTOR (mcp-connector enforces its own auth).
 6. **All other API routes:** Requires `Cf-Access-Jwt-Assertion` header (Cloudflare Zero Trust). Gateway fetches JWKS from `{teamDomain}.cloudflareaccess.com`, verifies RS256 signature. Extracts email. For `spineworkspace.com` domain, hardcodes profile. For external domains, queries Supabase `profiles` table. Enriches headers: `x-tenant-id`, `x-user-id`, `x-user-role`, `x-org-id`, `x-team-id`, `x-user-email`.
@@ -7957,7 +7957,7 @@ Now I have the complete picture. Here is the actual execution flow traced from c
 
 ## 2. MCP-CONNECTOR (`services/mcp-connector/src/index.ts`)
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/index.ts`
 
 ### Service Bindings
 - `KNOWLEDGE` (Fetcher) -- for embedding and triage
@@ -7996,7 +7996,7 @@ ALL /mcp -> Standard MCP protocol endpoint (JSON-RPC/SSE)
 
 ## 3. CONNECTOR (`services/connector/src/index.ts`)
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector/src/index.ts`
 
 This is the **consolidated** connector (v3.6) that merges loader + mcp-connector + store. It acts as a **router** to three sub-applications.
 
@@ -8045,7 +8045,7 @@ The `/api/v1/connector/execute` route is the Act -> Connector bridge:
 
 ## 4. PIPELINE (`services/pipeline/src/index.ts`)
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts`
 
 This is the **consolidated** pipeline (v3.6) that merges normalizer + spine-v2. It is the ONLY service with Supabase write credentials.
 
@@ -8115,7 +8115,7 @@ Reads go through D1 (Edge Spine), never Supabase directly:
 
 ## 5. INTELLIGENCE (`services/intelligence/src/index.ts`)
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/intelligence/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/index.ts`
 
 This is the **consolidated** intelligence (v3.6) that merges think + act + govern + agents + cognitive-brain.
 
@@ -8280,7 +8280,7 @@ Cron trigger (every 5 minutes)
 
 5. **Five different databases in play:**
    - **Supabase:** SSOT for entities, signals, schema registry, profiles, consolidated memories
-   - **D1 (integratewise-spine-cache):** Edge cache with domain-partitioned tables (decide/build/grow/run/cross_data), entity_cache, signal_cache, link_data, personal_memory, conversational_memory, org_memory, governance_data, run_data, task_data, entity360_cache
+   - **D1 (spineworkspace-spine-cache):** Edge cache with domain-partitioned tables (decide/build/grow/run/cross_data), entity_cache, signal_cache, link_data, personal_memory, conversational_memory, org_memory, governance_data, run_data, task_data, entity360_cache
    - **Neon (DATABASE_URL):** Knowledge service vector search (document_chunks, file_embeddings, consolidated_memories, triage_results, ai_sessions)
    - **KV:** Rate limits, connector status, entity cache (300s TTL), signal cache (60s TTL), metrics, OAuth state
    - **R2:** File storage, spine storage
@@ -8930,7 +8930,7 @@ Let me dig deeper to see if there's more sync I'm missing.
 ```json
 {
   "description": "Find all sync mechanisms",
-  "prompt": "I need to find ALL sync mechanisms in the IntegrateWise codebase — not just the obvious ones.\n\nSearch for:\n1. Any queue consumers that bridge data between stores (e.g., a consumer that reads from D1 and writes to Supabase, or vice versa)\n2. Any cron jobs or scheduled handlers that sync data\n3. Any webhook-based sync (e.g., when Pipeline writes, does it notify other services?)\n4. Any `syncToEdge`, `syncToSupabase`, `syncToD1`, `dualWrite`, `mirror` functions\n5. In the Knowledge service, does it write to Supabase AND Neon? Or just Neon?\n6. In the MCP Connector, does it write to D1 AND Supabase? Or just one?\n7. Are there any Durable Objects that maintain sync state?\n8. Any AI Search indexing that acts as a sync mechanism?\n9. In the connector-sync service, how does the sync checkpoint work?\n10. Any real-time sync via BFF/WebSocket?\n\nSearch across ALL services: gateway, pipeline, intelligence, connector, mcp-connector, knowledge, continuity, connector-sync, webhook-ingress, folder-watcher, workflow, l2.\n\nFor each sync mechanism found, tell me:\n- What triggers it (queue, cron, webhook, direct call)\n- What data it syncs\n- Which direction (D1→Supabase, Supabase→D1, etc.)\n- Whether it's reliable or fire-and-forget\n\nBe thorough. Search for patterns like: `sync`, `mirror`, `dual`, `replicate`, `bridge`, `propagate`, `consolidate`.",
+  "prompt": "I need to find ALL sync mechanisms in the SpineWorkspace codebase — not just the obvious ones.\n\nSearch for:\n1. Any queue consumers that bridge data between stores (e.g., a consumer that reads from D1 and writes to Supabase, or vice versa)\n2. Any cron jobs or scheduled handlers that sync data\n3. Any webhook-based sync (e.g., when Pipeline writes, does it notify other services?)\n4. Any `syncToEdge`, `syncToSupabase`, `syncToD1`, `dualWrite`, `mirror` functions\n5. In the Knowledge service, does it write to Supabase AND Neon? Or just Neon?\n6. In the MCP Connector, does it write to D1 AND Supabase? Or just one?\n7. Are there any Durable Objects that maintain sync state?\n8. Any AI Search indexing that acts as a sync mechanism?\n9. In the connector-sync service, how does the sync checkpoint work?\n10. Any real-time sync via BFF/WebSocket?\n\nSearch across ALL services: gateway, pipeline, intelligence, connector, mcp-connector, knowledge, continuity, connector-sync, webhook-ingress, folder-watcher, workflow, l2.\n\nFor each sync mechanism found, tell me:\n- What triggers it (queue, cron, webhook, direct call)\n- What data it syncs\n- Which direction (D1→Supabase, Supabase→D1, etc.)\n- Whether it's reliable or fire-and-forget\n\nBe thorough. Search for patterns like: `sync`, `mirror`, `dual`, `replicate`, `bridge`, `propagate`, `consolidate`.",
   "subagent_type": "explore"
 }
 ```
@@ -8941,7 +8941,7 @@ Let me dig deeper to see if there's more sync I'm missing.
 task_id: ses_1724887b7ffefrkXh1BH8aB2NL (for resuming to continue this task if needed)
 
 <task_result>
-Now I have a complete picture. Here is the comprehensive audit of every sync mechanism in the IntegrateWise codebase.
+Now I have a complete picture. Here is the comprehensive audit of every sync mechanism in the SpineWorkspace codebase.
 
 ---
 
@@ -8949,7 +8949,7 @@ Now I have a complete picture. Here is the comprehensive audit of every sync mec
 
 ### SYNC #1: Pipeline `syncToEdge` -- Supabase to D1 Entity Mirror
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts` (lines 155-181, 1449-1533)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts` (lines 155-181, 1449-1533)
 
 | Property | Detail |
 |---|---|
@@ -8965,21 +8965,21 @@ This is the most critical sync in the codebase. Every Spine write gets mirrored 
 
 ### SYNC #2: Pipeline Continuity Ledger -- Pipeline to Cloudflare AI Search
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts` (lines 60-103, 1388-1404)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/pipeline/src/index.ts` (lines 60-103, 1388-1404)
 
 | Property | Detail |
 |---|---|
 | **Trigger** | Direct HTTP call via `POST /api/v1/continuity/ingest` |
 | **What it syncs** | Continuity events (agent cognition, entity events, governance decisions) formatted as Markdown |
-| **Direction** | Pipeline Worker --> Cloudflare AI Search (integratewise-knowledge index) |
+| **Direction** | Pipeline Worker --> Cloudflare AI Search (spineworkspace-knowledge index) |
 | **Reliability** | Fire-and-forget. Single try/catch. If AI Search is down, the continuity event is lost. |
-| **Mechanism** | Formats event as Markdown, uploads via `AI_SEARCH.get("integratewise-knowledge").items.upload()`. AI Search auto-indexes and embeds the content. |
+| **Mechanism** | Formats event as Markdown, uploads via `AI_SEARCH.get("spineworkspace-knowledge").items.upload()`. AI Search auto-indexes and embeds the content. |
 
 ---
 
 ### SYNC #3: Evolutionary Memory Dual-Write -- D1 + AI Search
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/intelligence/src/memory/evolutionary-memory.ts` (lines 94-156)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/memory/evolutionary-memory.ts` (lines 94-156)
 
 | Property | Detail |
 |---|---|
@@ -8987,7 +8987,7 @@ This is the most critical sync in the codebase. Every Spine write gets mirrored 
 | **What it syncs** | "Concept Lineage" documents -- LLM-synthesized markdown chapters tracking organizational knowledge evolution |
 | **Direction** | Intelligence Worker --> D1 `org_memory` (canonical truth) + AI Search (semantic vector sink) |
 | **Reliability** | Dual-write with independent try/catch per destination. If one fails, the other still succeeds. Both are non-blocking (logged and swallowed). |
-| **Mechanism** | (1) Writes full markdown chapter to D1 `org_memory` table with governance_state='published'. (2) Uploads same markdown to `AI_SEARCH.get("integratewise-knowledge")` with metadata for vector search. Uses `LINEAGE` ID prefix. |
+| **Mechanism** | (1) Writes full markdown chapter to D1 `org_memory` table with governance_state='published'. (2) Uploads same markdown to `AI_SEARCH.get("spineworkspace-knowledge")` with metadata for vector search. Uses `LINEAGE` ID prefix. |
 
 This is the only explicit dual-write in the codebase with the comment "Dual-Write to D1 and AI Search" (line 94).
 
@@ -8995,7 +8995,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #4: Memory Consolidator -- Cron + Queue + Supabase
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/knowledge/src/memory-consolidator.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/memory-consolidator.ts`
 
 | Property | Detail |
 |---|---|
@@ -9010,7 +9010,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #5: Connector-Sync -- Cron + Queue + KV + Supabase Checkpoints
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector-sync/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector-sync/src/index.ts`
 
 | Property | Detail |
 |---|---|
@@ -9024,7 +9024,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #6: Loader Cron -- Neon to Connector-Sync Bootstrap
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/loader/src/index.ts` (lines 800-890)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/loader/src/index.ts` (lines 800-890)
 
 | Property | Detail |
 |---|---|
@@ -9038,7 +9038,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #7: Nango Webhook --> Immediate Creamy Sync
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/loader/src/index.ts` (lines 190-240)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/loader/src/index.ts` (lines 190-240)
 
 | Property | Detail |
 |---|---|
@@ -9052,7 +9052,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #8: AI Session Sync -- Firestore to D1
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/loader/src/jobs/ai-session-sync.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/loader/src/jobs/ai-session-sync.ts`
 
 | Property | Detail |
 |---|---|
@@ -9066,7 +9066,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #9: Topic Sync -- Firestore to Vertex AI Search
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/knowledge/server/src/jobs/topic-sync.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/knowledge/server/src/jobs/topic-sync.ts`
 
 | Property | Detail |
 |---|---|
@@ -9080,7 +9080,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #10: Webhook Ingress -- External System to Pipeline Queue
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/webhook-ingress/src/index.ts` (lines 99-199, 508-541)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/webhook-ingress/src/index.ts` (lines 99-199, 508-541)
 
 | Property | Detail |
 |---|---|
@@ -9094,7 +9094,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #11: Webhook Ingress Real-Time Broadcast -- Webhook to SignalStream DO
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/webhook-ingress/src/index.ts` (lines 716-768)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/webhook-ingress/src/index.ts` (lines 716-768)
 
 | Property | Detail |
 |---|---|
@@ -9108,7 +9108,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #12: Workflow Analytics -- Cron Aggregation in D1
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/workflow/src/analytics.ts` (lines 560-645)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/workflow/src/analytics.ts` (lines 560-645)
 
 | Property | Detail |
 |---|---|
@@ -9122,7 +9122,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #13: Folder Watcher DO -- File Events to Pipeline Queue
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/folder-watcher/src/index.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/folder-watcher/src/index.ts`
 
 | Property | Detail |
 |---|---|
@@ -9136,7 +9136,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #14: Continuity Service -- Triage Promotion to Knowledge
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts` (lines 507-553, 738-804)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts` (lines 507-553, 738-804)
 
 | Property | Detail |
 |---|---|
@@ -9150,7 +9150,7 @@ This is the only explicit dual-write in the codebase with the comment "Dual-Writ
 
 ### SYNC #15: MCP Connector -- D1 + Supabase Memory Writes
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/index.ts` (lines 260-360) and `/Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/index.ts` (lines 260-360) and `/Users/nirmal/Github/spineworkspace-live/services/mcp-connector/src/handlers/tools.ts`
 
 | Property | Detail |
 |---|---|
@@ -9173,7 +9173,7 @@ Key details from tools.ts:
 
 ### SYNC #16: Triage Workflow -- Intelligence to D1 + Pipeline
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/intelligence/src/workflows/triage-workflow.ts`
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/intelligence/src/workflows/triage-workflow.ts`
 
 | Property | Detail |
 |---|---|
@@ -9187,7 +9187,7 @@ Key details from tools.ts:
 
 ### SYNC #17: Continuity TTL Cleanup -- Cron Cleanup in Supabase
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts` (lines 643-685)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/continuity/src/index.ts` (lines 643-685)
 
 | Property | Detail |
 |---|---|
@@ -9201,7 +9201,7 @@ Key details from tools.ts:
 
 ### SYNC #18: Connector-Sync Checkpoint Cleanup -- Cron Cleanup in Supabase
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/connector-sync/src/index.ts` (lines 768-796)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/connector-sync/src/index.ts` (lines 768-796)
 
 | Property | Detail |
 |---|---|
@@ -9215,7 +9215,7 @@ Key details from tools.ts:
 
 ### SYNC #19: SignalStream DO -- WebSocket Real-Time Sync
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/workflow/src/stream-gateway.ts` (lines 94-220)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/workflow/src/stream-gateway.ts` (lines 94-220)
 
 | Property | Detail |
 |---|---|
@@ -9229,11 +9229,11 @@ Key details from tools.ts:
 
 ### SYNC #20: Knowledge Queue Consumer -- Content to Neon
 
-**File:** `/Users/nirmal/Github/integratewise-live/services/knowledge/src/index.ts` (lines 2027-2183)
+**File:** `/Users/nirmal/Github/spineworkspace-live/services/knowledge/src/index.ts` (lines 2027-2183)
 
 | Property | Detail |
 |---|---|
-| **Trigger** | Queue consumer (`integratewise-knowledge-ingest`) |
+| **Trigger** | Queue consumer (`spineworkspace-knowledge-ingest`) |
 | **What it syncs** | Document chunks and session summaries for semantic search |
 | **Direction** | Queue messages --> Neon (document_chunks, chunk_embeddings, session_embeddings) |
 | **Reliability** | Reliable queue with retry. Message ack on success, retry on failure. |
@@ -9490,7 +9490,7 @@ I need to be thorough and grounded in reality, not theory.
 ```json
 {
   "description": "Full repo grounding audit",
-  "prompt": "I need a comprehensive audit of what ACTUALLY exists in the IntegrateWise codebase. Not theoretical — what's really there.\n\nFor each service in `services/`:\n1. List the service name\n2. Does it have a `wrangler.toml`? Is it deployed?\n3. Does it have actual working code (not just stubs)?\n4. What does it actually do (from reading the index.ts)?\n5. Is it actively used or deprecated?\n\nFor each package in `packages/`:\n1. List the package name\n2. Does it have actual code?\n3. Is it imported by any service?\n4. What does it provide?\n\nFor `supabase/migrations/`:\n1. How many migrations exist?\n2. What's the latest migration date?\n3. Are there any pending migrations?\n\nFor the apps in `apps/`:\n1. What apps exist?\n2. Are they active or abandoned?\n\nAlso check:\n1. What queues are actually configured (from wrangler.toml files)?\n2. What D1 databases are actually used?\n3. What KV namespaces are actually used?\n4. What service bindings exist between workers?\n5. Are there any dead/unused services?\n\nBe thorough. I need to know what's REAL vs what's STUB vs what's DEPRECATED.",
+  "prompt": "I need a comprehensive audit of what ACTUALLY exists in the SpineWorkspace codebase. Not theoretical — what's really there.\n\nFor each service in `services/`:\n1. List the service name\n2. Does it have a `wrangler.toml`? Is it deployed?\n3. Does it have actual working code (not just stubs)?\n4. What does it actually do (from reading the index.ts)?\n5. Is it actively used or deprecated?\n\nFor each package in `packages/`:\n1. List the package name\n2. Does it have actual code?\n3. Is it imported by any service?\n4. What does it provide?\n\nFor `supabase/migrations/`:\n1. How many migrations exist?\n2. What's the latest migration date?\n3. Are there any pending migrations?\n\nFor the apps in `apps/`:\n1. What apps exist?\n2. Are they active or abandoned?\n\nAlso check:\n1. What queues are actually configured (from wrangler.toml files)?\n2. What D1 databases are actually used?\n3. What KV namespaces are actually used?\n4. What service bindings exist between workers?\n5. Are there any dead/unused services?\n\nBe thorough. I need to know what's REAL vs what's STUB vs what's DEPRECATED.",
   "subagent_type": "general"
 }
 ```

@@ -4,11 +4,11 @@ import {
   validateEntityType,
   CANONICAL_ENTITY_TYPE_ALIASES,
   ALL_CANONICAL_ENTITY_TYPES,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
 import { writeCanonicalDoc } from "../canonical/doc-writer.js";
 import { vaultWrite } from "./vault";
-import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
+import type { Entity360Request, Entity360BatchRequest } from "@spineworkspace/types";
 
 export interface Env {
   // Legacy Supabase (PostgreSQL) — being replaced per the mapping:
@@ -1294,8 +1294,8 @@ export default {
         });
       }
 
-      // ── IntegrateWise Continuity Schema (extended body type) ──────────────────
-      // Supports the full continuity schema required by the IntegrateWise doctrine.
+      // ── SpineWorkspace Continuity Schema (extended body type) ──────────────────
+      // Supports the full continuity schema required by the SpineWorkspace doctrine.
       // All new fields are persisted into the KV metadata blob.
       // Backward compatible: legacy callers using only {agent_id, session_id, type, content, metadata} still work.
       const body = (await request.json()) as {
@@ -1493,7 +1493,7 @@ export default {
       await db
         .prepare(
           `INSERT INTO signals (id, tenant_id, signal_type, workspace, source_entity_id, payload, severity, processed, shadow, created_at)
-         VALUES (?, 'integratewise', ?, ?, ?, ?, ?, 0, ?, ?)`
+         VALUES (?, 'spineworkspace', ?, ?, ?, ?, ?, 0, ?, ?)`
         )
         .bind(
           id,
@@ -1510,7 +1510,7 @@ export default {
       await db
         .prepare(
           `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
-         VALUES (?, 'integratewise', 'signal.ingested', ?, ?, 'signals', ?, ?)`
+         VALUES (?, 'spineworkspace', 'signal.ingested', ?, ?, 'signals', ?, ?)`
         )
         .bind(
           `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -1546,7 +1546,7 @@ export default {
       };
       // Fetch the source signal
       const sig = (await db
-        .prepare("SELECT * FROM signals WHERE id=? AND tenant_id='integratewise'")
+        .prepare("SELECT * FROM signals WHERE id=? AND tenant_id='spineworkspace'")
         .bind(body.signal_id)
         .first()) as Record<string, unknown> | null;
       if (!sig)
@@ -1559,7 +1559,7 @@ export default {
       await db
         .prepare(
           `INSERT INTO approval_queue (id, tenant_id, workspace, title, proposed_by, source_signal_id, proposed_change, doc_type, status, draft_only, created_at, updated_at)
-         VALUES (?, 'integratewise', ?, ?, ?, ?, ?, ?, 'pending', 1, ?, ?)`
+         VALUES (?, 'spineworkspace', ?, ?, ?, ?, ?, ?, 'pending', 1, ?, ?)`
         )
         .bind(
           id,
@@ -1583,7 +1583,7 @@ export default {
       await db
         .prepare(
           `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
-         VALUES (?, 'integratewise', 'proposal.created', ?, ?, 'approval_queue', ?, ?)`
+         VALUES (?, 'spineworkspace', 'proposal.created', ?, ?, 'approval_queue', ?, ?)`
         )
         .bind(
           `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -1604,7 +1604,7 @@ export default {
       const db = env.CACHE_DB as D1Database;
       const status = url.searchParams.get("status") || "pending";
       const workspace = url.searchParams.get("workspace");
-      let q = "SELECT * FROM approval_queue WHERE tenant_id='integratewise' AND status=?";
+      let q = "SELECT * FROM approval_queue WHERE tenant_id='spineworkspace' AND status=?";
       const params: string[] = [status];
       if (workspace) {
         q += " AND workspace=?";
@@ -1638,7 +1638,7 @@ export default {
       };
       // Verify approver is a user (not an agent) — Law II hard wall
       const approver = (await db
-        .prepare("SELECT * FROM entities WHERE id=? AND tenant_id='integratewise'")
+        .prepare("SELECT * FROM entities WHERE id=? AND tenant_id='spineworkspace'")
         .bind(body.approved_by)
         .first()) as Record<string, unknown> | null;
       if (!approver || approver.entity_type === "agent") {
@@ -1647,7 +1647,7 @@ export default {
         });
       }
       const proposal = (await db
-        .prepare("SELECT * FROM approval_queue WHERE id=? AND tenant_id='integratewise'")
+        .prepare("SELECT * FROM approval_queue WHERE id=? AND tenant_id='spineworkspace'")
         .bind(body.proposal_id)
         .first()) as Record<string, unknown> | null;
       if (!proposal)
@@ -1671,7 +1671,7 @@ export default {
         await db
           .prepare(
             `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
-           VALUES (?, 'integratewise', 'proposal.rejected', ?, ?, 'approval_queue', ?, ?, ?)`
+           VALUES (?, 'spineworkspace', 'proposal.rejected', ?, ?, 'approval_queue', ?, ?, ?)`
           )
           .bind(
             `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -1690,7 +1690,7 @@ export default {
       const docId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const docWrite = await writeCanonicalDoc(db, {
         id: docId,
-        tenantId: "integratewise",
+        tenantId: "spineworkspace",
         workspace: proposal.workspace as string,
         docType: proposal.doc_type as string,
         title: proposal.title as string,
@@ -1713,7 +1713,7 @@ export default {
       await db
         .prepare(
           `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
-         VALUES (?, 'integratewise', 'canonical.created', ?, ?, 'canonical_docs', ?, ?, ?)`
+         VALUES (?, 'spineworkspace', 'canonical.created', ?, ?, 'canonical_docs', ?, ?, ?)`
         )
         .bind(
           `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,

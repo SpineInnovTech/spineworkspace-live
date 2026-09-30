@@ -1,4 +1,4 @@
-# IntegrateWise Continuity Bridge — One Full Prompt to Replit
+# SpineWorkspace Continuity Bridge — One Full Prompt to Replit
 
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
 > _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
@@ -28,7 +28,7 @@ A multi-tenant continuity bridge that preserves organizational context, memory, 
 
 ## 2. What Exists (The Live Repo)
 
-You are continuing from the `integratewise-live/` codebase. It contains:
+You are continuing from the `spineworkspace-live/` codebase. It contains:
 
 - **19 of 26 services** as Cloudflare Workers (with `wrangler.toml`)
 - **Vite + React frontend** (`apps/web`) with shadcn/ui
@@ -126,7 +126,7 @@ All 26 are Cloudflare Workers with `wrangler.toml`. All wired into `gateway` as 
 
 | Service           | Worker Name             | Purpose                                                          | Binding Name      |
 | ----------------- | ----------------------- | ---------------------------------------------------------------- | ----------------- |
-| `gateway`         | `integratewise-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A (entry)       |
+| `gateway`         | `spineworkspace-gateway` | Single entry; JWT validation; tenant routing; rate-limit         | N/A (entry)       |
 | `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
 
 #### Tier 1 — Tenant & Sync
@@ -308,20 +308,20 @@ app.post("/invoke", async (c) => {
 ```json
 {
   "mcpServers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "sse",
       "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
-        "Authorization": "Bearer ${input:integratewise_jwt}"
+        "Authorization": "Bearer ${input:spineworkspace_jwt}"
       },
-      "description": "IntegrateWise Continuity Bridge — OODA Engine for Business Continuity"
+      "description": "SpineWorkspace Continuity Bridge — OODA Engine for Business Continuity"
     }
   },
   "inputs": [
     {
-      "id": "integratewise_jwt",
+      "id": "spineworkspace_jwt",
       "type": "promptString",
-      "description": "IntegrateWise Gateway JWT — from Settings → API Keys",
+      "description": "SpineWorkspace Gateway JWT — from Settings → API Keys",
       "password": true
     }
   ]
@@ -345,7 +345,7 @@ Inside Integration Router. We connect **to provider MCP servers** (Salesforce MC
 - **shadcn/ui** (installed, used in `components/ui/`)
 - **Tailwind CSS**
 - **Deploy target:** Cloudflare Pages (`wrangler.toml` in `apps/web/`)
-- **API client:** `@integratewise/sdk` (packages/sdk/) — capability-first, NEVER direct Supabase calls
+- **API client:** `@spineworkspace/sdk` (packages/sdk/) — capability-first, NEVER direct Supabase calls
 
 ### 8.2 What to Build (8 Lenses, Not 12)
 
@@ -468,7 +468,7 @@ Every infrastructure layer is swappable. The Integration Manager owns the adapte
 
 ### 12.2 Signup Flow
 
-1. User clicks "Add IntegrateWise" in ChatGPT
+1. User clicks "Add SpineWorkspace" in ChatGPT
 2. MCP connects to `mcp.spineworkspace.com/v1/mcp`
 3. User authenticates (Google/GitHub/email) → Gateway issues JWT
 4. Schema AI (gpt-5-mini) hydrates tenant: entity types, relationships, RBAC

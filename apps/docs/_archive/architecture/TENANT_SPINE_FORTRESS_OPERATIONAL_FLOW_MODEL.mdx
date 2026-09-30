@@ -8,7 +8,7 @@
 
 ## 1. Resolved model
 
-IntegrateWise stores one tenant-level entity model. It does **not** create a
+SpineWorkspace stores one tenant-level entity model. It does **not** create a
 database schema, table family, or cache partition for a department.
 
 ```text
@@ -390,7 +390,7 @@ authority.
 | Environment             | Data and purpose                                                       | Canonical truth                                                                             | Operational state                                                                              | Release rule                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Development**         | Synthetic fixtures, approved redacted reproductions and test providers | Disposable Development Neon branch/database when persistence tests require it               | Dedicated Development D1/KV/R2/queues/search                                                   | Code/configuration may be promoted after tests. Development data rows never promote.                                                      |
-| **Customer Zero**       | IntegrateWise's real internal operations                               | Dedicated Customer Zero Neon database/branch and credential boundary                        | Dedicated Customer Zero D1/KV/R2/queues/search and audit                                       | Proves production behavior. Only reviewed code/configuration/policy may move toward Customer Production; internal memory/data never does. |
+| **Customer Zero**       | SpineWorkspace's real internal operations                               | Dedicated Customer Zero Neon database/branch and credential boundary                        | Dedicated Customer Zero D1/KV/R2/queues/search and audit                                       | Proves production behavior. Only reviewed code/configuration/policy may move toward Customer Production; internal memory/data never does. |
 | **Customer Production** | External tenant data and customer-authorized providers                 | Production Neon with enforced tenant scope/RLS, or a dedicated customer cell where required | Production tenant-scoped D1/KV/R2/queues/search; dedicated resources for contractual isolation | Receives versioned releases only. No customer data flows into Customer Zero or another tenant.                                            |
 
 There is no per-department D1, Neon schema, Worker or Spine. Department,
@@ -402,7 +402,7 @@ The default compute plane is the shared, stateless Cloudflare Platform services
 with trusted tenant resolution at Gateway and tenant-aware bindings underneath.
 Durable Objects may coordinate strongly consistent per-tenant or per-workspace
 runtime state. **Workers for Platforms is optional** and is used only when
-IntegrateWise must deploy and isolate customer-supplied or agent-generated code,
+SpineWorkspace must deploy and isolate customer-supplied or agent-generated code,
 such as a governed coding-agent or extension runtime. Ordinary multi-tenant
 Gateway, Pipeline, Projection, Governance and Hermes execution does not require
 one Worker script per tenant.

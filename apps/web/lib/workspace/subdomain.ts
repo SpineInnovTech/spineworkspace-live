@@ -7,7 +7,7 @@
  * authority. Those are resolved server-side by OneAuth (identity) and the
  * Gateway (tenant/workspace/grants).
  *
- * This module wraps `parseEntryHostname` from `@integratewise/workbench-config`
+ * This module wraps `parseEntryHostname` from `@spineworkspace/workbench-config`
  * so the middleware and any server-side consumer share a single resolver.
  */
 
@@ -15,7 +15,7 @@ import {
   parseEntryHostname,
   type EntryHost,
   type EntryHostKind,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 import { PROJECTION_HINT_HEADER, TENANT_SLUG_HINT_HEADER } from "@/lib/entry-context";
 import type { ProjectionId } from "@/lib/projection-registry/types";

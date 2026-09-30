@@ -318,7 +318,7 @@ function FavoritesView() {
     <>
       <PageHeader title="Favorites" description="Pinned workspaces, documents, and capabilities." />
       <CardGrid>
-        <EntityCard icon={Star} title="Customer Zero Workspace" description="Primary operating workspace for the IntegrateWise team." meta="Workspace" action="Open" />
+        <EntityCard icon={Star} title="Customer Zero Workspace" description="Primary operating workspace for the SpineWorkspace team." meta="Workspace" action="Open" />
         <EntityCard icon={Star} title="customer.health.calculate" description="Most-used capability across your workspaces this month." meta="Capability" action="Run" />
         <EntityCard icon={Star} title="Final Technical Architecture" description="16-slide canonical architecture deck, last presented in July." meta="Document" action="Open" />
         <EntityCard icon={Star} title="Weekly Docs Maintenance" description="Scheduled task running Monday mornings, Asia/Kolkata." meta="Automation" action="View" />

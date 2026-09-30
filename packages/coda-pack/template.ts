@@ -1,8 +1,8 @@
 /**
- * IntegrateWise Coda Control Surface — Template Builder
+ * SpineWorkspace Coda Control Surface — Template Builder
  *
  * Creates or updates a Coda document with pages, tables, and HTML templates
- * that mirror the IntegrateWise architecture layers.
+ * that mirror the SpineWorkspace architecture layers.
  *
  * Usage:
  *   CODA_API_TOKEN=xxx [CODA_DOC_ID=xxx] npx tsx template.ts
@@ -120,7 +120,7 @@ async function getExistingPages(docId: string): Promise<Record<string, string>> 
 // ─── TEMPLATE STRUCTURE ──────────────────────────────────────────────────────
 
 const TEMPLATE = {
-  title: "IntegrateWise — Operations Control Surface",
+  title: "SpineWorkspace — Operations Control Surface",
   sections: [
     {
       name: "Dashboard",
@@ -183,7 +183,7 @@ const SI_PLAN_ROWS_DATA = [
     component: "packages/connectors/memory-repo",
     status: "Staging",
     owner: "Hermes",
-    goal: "Flow B sync: IntegrateWise Memory filesystem vault → Neon knowledge_documents database",
+    goal: "Flow B sync: SpineWorkspace Memory filesystem vault → Neon knowledge_documents database",
   },
   {
     name: "Connection 2: Folder Monitor → Live",
@@ -200,15 +200,15 @@ const SI_PLAN_ROWS_DATA = [
     goal: "Rewrite continuity & intelligence caching and states from CouchDB to Supabase conversational, org, and personal memory tables",
   },
   {
-    name: "Connection 4: Live → integratewise-ops",
-    component: "integratewise-ops / gateway API",
+    name: "Connection 4: Live → spineworkspace-ops",
+    component: "spineworkspace-ops / gateway API",
     status: "In Progress",
     owner: "Nirmal",
     goal: "Wire the REST API gateway proposal queue and actions to the Vue3 ops dashboard panel",
   },
   {
     name: "Connection 5: Live → BrandDoc",
-    component: "integratewise-docs publication pipeline",
+    component: "spineworkspace-docs publication pipeline",
     status: "Pending",
     owner: "Hermes",
     goal: "Establish automatic documentation publication: org_memory (governance_state = approved) → BrandDoc transformer → docs site via GitHub API",
@@ -245,7 +245,7 @@ export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
     console.warn("⚠️ Failed to check Infisical secrets:", e);
   }
 
-  console.log("🏗️  Creating/Updating IntegrateWise Control Surface template...\n");
+  console.log("🏗️  Creating/Updating SpineWorkspace Control Surface template...\n");
 
   const CODA_DOC_ID = docIdOverride || process.env.CODA_DOC_ID;
   let docId = CODA_DOC_ID;
@@ -626,7 +626,7 @@ export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
 
   // Step 5: Summary
   console.log("═══════════════════════════════════════════════════════════════");
-  console.log("✅ IntegrateWise Control Surface template setup complete!");
+  console.log("✅ SpineWorkspace Control Surface template setup complete!");
   console.log("═══════════════════════════════════════════════════════════════\n");
   console.log(`📄 Document: https://coda.io/d/${docId}`);
   console.log(`📑 Pages:    ${TEMPLATE.sections.length} (beautified layers updated)`);

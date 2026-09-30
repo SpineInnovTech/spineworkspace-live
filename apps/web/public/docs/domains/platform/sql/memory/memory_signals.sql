@@ -1,5 +1,5 @@
 -- ============================================================
--- IntegrateWise Platform
+-- SpineWorkspace Platform
 -- Domain: Platform / Dynamic Memory Layer
 -- Table: memory_signals
 -- Target: Cloudflare D1 (SQLite-compatible)

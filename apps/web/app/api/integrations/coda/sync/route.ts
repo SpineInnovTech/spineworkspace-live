@@ -3,7 +3,7 @@ import { createCodaConnector, STRATEGIC_DOC_CATEGORIES } from "@/lib/connectors/
 
 /**
  * POST /api/integrations/coda/sync
- * Syncs IntegrateWise strategic documentation from Coda into Spine
+ * Syncs SpineWorkspace strategic documentation from Coda into Spine
  */
 export async function POST(request: NextRequest) {
   try {
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       const categoryMap = {
         "technical-architecture": "Technical Architecture",
         "spine-schema": "Spine Schema",
-        "commercial-bible": "IntegrateWise Commercial Bible",
+        "commercial-bible": "SpineWorkspace Commercial Bible",
         "launch-checklist": "Launch checklist",
         crm: "CRM",
         "product-roadmap": "Product roadmap",

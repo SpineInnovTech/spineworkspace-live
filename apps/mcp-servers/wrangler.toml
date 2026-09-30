@@ -20,11 +20,11 @@ binding = "AI"
 
 [[env.development.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.development.ai_search]]
 binding = "AI_SEARCH"
-instance_name = "integratewise-knowledge"
+instance_name = "spineworkspace-knowledge"
 
 [[env.development.kv_namespaces]]
 binding = "MCP_CACHE"
@@ -32,7 +32,7 @@ id = "c0c59551c40247b0a40b7084cc851c47"
 
 [[env.development.services]]
 binding = "SPINE"
-service = "integratewise-live"
+service = "spineworkspace-live"
 
 [[env.development.services]]
 binding = "CONNECTOR"
@@ -40,11 +40,11 @@ service = "connector"
 
 [[env.development.services]]
 binding = "HERMES"
-service = "integratewise-hermes"
+service = "spineworkspace-hermes"
 
 [[env.development.services]]
 binding = "GOVERN"
-service = "integratewise-govern-worker"
+service = "govern-test"
 
 [env.staging]
 name = "spine-mcp-gateway-staging"
@@ -57,7 +57,7 @@ id = "efcb226aadaa48a8a9a960a16ba9d834"
 
 [[env.staging.services]]
 binding = "SPINE"
-service = "integratewise-spine-test"
+service = "spineworkspace-spine-test"
 
 [[env.staging.services]]
 binding = "CONNECTOR"
@@ -65,7 +65,7 @@ service = "connector-test"
 
 [[env.staging.services]]
 binding = "HERMES"
-service = "integratewise-hermes-test"
+service = "spineworkspace-hermes-test"
 
 [[env.staging.services]]
 binding = "GOVERN"
@@ -75,7 +75,7 @@ service = "govern-test"
 binding = "INTELLIGENCE"
 service = "intelligence-test"
 
-# CONTEXT_FETCH → integratewise-context-fetch is not yet deployed to this
+# CONTEXT_FETCH → spineworkspace-context-fetch is not yet deployed to this
 # account (Workers Free 100-worker cap). spine_context degrades to the
 # workbench+continuity+signals fan-out until it exists.
 
@@ -93,7 +93,7 @@ service = "twin-orchestrator-test"
 
 [[env.staging.services]]
 binding = "SIGNALS"
-service = "integratewise-signals-test"
+service = "spineworkspace-signals-test"
 
 [[env.staging.services]]
 binding = "WORKFLOW"
@@ -101,34 +101,39 @@ service = "workflow-test"
 
 [[env.staging.services]]
 binding = "AGENT_REGISTRY"
-service = "integratewise-agent-registry-test"
+service = "spineworkspace-agent-registry-test"
 
 [env.staging.ai]
 binding = "AI"
 
 [[env.staging.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.staging.ai_search]]
 binding = "AI_SEARCH"
-instance_name = "integratewise-knowledge"
+instance_name = "spineworkspace-knowledge"
 
 [env.production]
-name = "spine-mcp-gateway-prod"
+name = "spineworkspace-mcp-gateway"
 workers_dev = true
-vars = { ENVIRONMENT = "production", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW", JWKS_URL = "https://api.descope.com/P3HJyxnAdfub8F7R5kDaaYWyJWTW/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json" }
+# The pool bridge is the public surface for this worker — hosts reach it
+# through gateway.spineworkspace.com or directly for machine principals.
+routes = [{ pattern = "mcp-gateway.spineworkspace.com", custom_domain = true }]
+# Machine principals (Descope inbound-app M2M) carry no tenant claim — map the
+# app's sub to the Customer Zero tenant so reads resolve to real data.
+vars = { ENVIRONMENT = "production", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW", JWKS_URL = "https://api.descope.com/P3HJyxnAdfub8F7R5kDaaYWyJWTW/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"TPA3JV609rRUhWYrJMEXxyWkWFPMm8\":\"iw-customer-zero\"}" }
 
 [env.production.ai]
 binding = "AI"
 
 [[env.production.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.production.ai_search]]
 binding = "AI_SEARCH"
-instance_name = "integratewise-knowledge"
+instance_name = "spineworkspace-knowledge"
 
 [[env.production.kv_namespaces]]
 binding = "MCP_CACHE"
@@ -136,22 +141,38 @@ id = "a225534d087f4ccba42590e270a1f936"
 
 [[env.production.services]]
 binding = "SPINE"
-# Spine prod worker renamed integratewise-live-prod → integratewise-spine-prod
+# Spine prod worker renamed spineworkspace-live-prod → spineworkspace-spine-prod
 # (matches services/spine [env.prod] and the Gateway SPINE binding).
-service = "integratewise-spine-prod"
+service = "spineworkspace-spine-prod"
 
 [[env.production.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.production.services]]
 binding = "HERMES"
-service = "integratewise-hermes-prod"
+service = "spineworkspace-hermes"
 
 [[env.production.services]]
 binding = "GOVERN"
-service = "govern-prod"
+service = "spineworkspace-govern"
 
 [[env.production.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
+
+[[env.production.services]]
+binding = "KNOWLEDGE"
+service = "spineworkspace-knowledge"
+
+[[env.production.services]]
+binding = "CONTINUITY"
+service = "spineworkspace-continuity"
+
+[[env.production.services]]
+binding = "SIGNALS"
+service = "spineworkspace-signals"
+
+[[env.production.services]]
+binding = "WORKFLOW"
+service = "spineworkspace-workflow"

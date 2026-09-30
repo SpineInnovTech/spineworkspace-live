@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/auth",
+  "name": "@spineworkspace/auth",
   "version": "1.0.0",
-  "description": "IntegrateWise authentication layer — JWT, session, password hashing, identity resolution",
+  "description": "SpineWorkspace authentication layer — JWT, session, password hashing, identity resolution",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

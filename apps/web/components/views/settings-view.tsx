@@ -99,9 +99,9 @@ export function SettingsView() {
     resolver: zodResolver(profileSchema as any),
     defaultValues: {
       name: "Admin User",
-      email: "admin@integratewise.com",
-      workspaceName: "IntegrateWise",
-      workspaceUrl: "integratewise.app",
+      email: "admin@spineworkspace.com",
+      workspaceName: "SpineWorkspace",
+      workspaceUrl: "spineworkspace.app",
       timezone: "America/New_York",
       language: "en",
     },
@@ -820,7 +820,7 @@ export function SettingsView() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Webhook URL</label>
                 <Input
-                  defaultValue="https://integratewise.app/api/webhooks"
+                  defaultValue="https://spineworkspace.app/api/webhooks"
                   readOnly
                   className="font-mono text-sm"
                 />

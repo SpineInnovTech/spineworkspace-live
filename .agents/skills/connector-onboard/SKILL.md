@@ -23,7 +23,7 @@ never deleted when broken — lifecycle state carries the truth.
 4. Regenerate projections: `node scripts/project-profiles.mjs`.
 5. Validate: `pnpm validate:mcp`.
 6. Host-connected connectors arrive via discovery/projection — the host
-   reports connection state; IntegrateWise never stores external credentials.
+   reports connection state; SpineWorkspace never stores external credentials.
    Nango-owned connections are never downgraded by host reports.
 
 Capabilities: `connector.discover`, `connector.report`, `capability.discover`.

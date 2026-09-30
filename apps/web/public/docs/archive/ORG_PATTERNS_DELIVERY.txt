@@ -347,7 +347,7 @@ import {
   SalesRevOpsWorkbench,
   OrganizationalContextEngine,
   METRICS_BY_DOMAIN,
-} from '@integratewise/domain-shells/workbenches';
+} from '@spineworkspace/domain-shells/workbenches';
 import { useRouter } from 'next/navigation';
 
 export default function SalesPage() {

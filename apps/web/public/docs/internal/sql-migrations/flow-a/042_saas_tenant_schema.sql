@@ -1,4 +1,4 @@
--- IntegrateWise OS - SaaS Tenant Schema (Phase 1)
+-- SpineWorkspace OS - SaaS Tenant Schema (Phase 1)
 -- Comprehensive multi-tenant foundation with billing, RBAC, and feature gating
 -- Extends existing tenants table with full SaaS capabilities
 

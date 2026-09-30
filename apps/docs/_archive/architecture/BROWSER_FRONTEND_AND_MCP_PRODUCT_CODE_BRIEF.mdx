@@ -10,7 +10,7 @@
 
 ## 1. Product to build
 
-The frontend repository owns the complete IntegrateWise browser Product:
+The frontend repository owns the complete SpineWorkspace browser Product:
 
 - onboarding;
 - full Workbench;
@@ -45,7 +45,7 @@ and governed capabilities. They are not separate products or sources of truth.
 | Concern             | Plugin/hosted application                                              | Browser frontend                                                                     |
 | ------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Primary location    | Inside ChatGPT, Claude or compatible host                              | Standalone browser                                                                   |
-| Controller          | AI host owns conversation/model                                        | IntegrateWise owns browser experience; Platform model policy owns IW reasoning       |
+| Controller          | AI host owns conversation/model                                        | SpineWorkspace owns browser experience; Platform model policy owns IW reasoning       |
 | Experience          | Focused current work, context, search, proposal, approval and progress | Complete Workbench, tables, pages, canvases, connectors, Platform and Administration |
 | Transport           | Host MCP App bridge                                                    | One typed Gateway client                                                             |
 | Full Workbench      | Launch target only                                                     | Primary surface                                                                      |
@@ -104,7 +104,7 @@ It does not deploy:
 - a new MCP server;
 - a copy of Customer Zero.
 
-All initial external users run inside the IntegrateWise-managed shared SaaS
+All initial external users run inside the SpineWorkspace-managed shared SaaS
 environment with separate logical tenant boundaries.
 
 ## 5. Customer Zero and external profiles
@@ -117,8 +117,8 @@ server-authoritative profiles:
 | Profile             | `cz-mcp-workbench`                            | `external-mcp-workbench`                                    |
 | Tenant              | `iw-customer-zero` after membership proof     | Dynamically resolved logical tenant                         |
 | Entry               | Direct browser, private MCP or Plugin handoff | Direct browser, public MCP or Plugin handoff                |
-| Data                | IntegrateWise operations                      | Tenant-isolated customer data                               |
-| Connections         | IntegrateWise-owned                           | Customer-consented                                          |
+| Data                | SpineWorkspace operations                      | Tenant-isolated customer data                               |
+| Connections         | SpineWorkspace-owned                           | Customer-consented                                          |
 | Internal operations | RBAC-gated                                    | Not exposed                                                 |
 | Public tools        | Exact 19                                      | Exact 19                                                    |
 | Navigation          | Customer Zero RBAC projections                | Customer RBAC × role × department × industry × availability |
@@ -283,7 +283,7 @@ The browser is also a normal daily-use Product and does not require MCP or
 Plugin entry.
 
 ```text
-user opens IntegrateWise
+user opens SpineWorkspace
 → Clerk sign-in
 → Gateway resolves tenant/workspace/membership
 → GET /api/v1/workspace/discovery
@@ -377,7 +377,7 @@ corresponding accepted/promoted outcome.
 
 ## 14. Twin, agents and models
 
-In the browser, IntegrateWise—not an external host—owns the Product interaction
+In the browser, SpineWorkspace—not an external host—owns the Product interaction
 loop.
 
 - Twin is a capability of the Workbench, silent by default.
@@ -432,7 +432,7 @@ The browser shows a unified connection/network projection with explicit origin:
 - `host_delegated`;
 - `host_composed`.
 
-`iw_direct` connections are persistent IntegrateWise connections.
+`iw_direct` connections are persistent SpineWorkspace connections.
 
 `host_delegated` connections are persistent only when the host, user/admin and
 IW all support and authorize the delegation contract.

@@ -163,7 +163,7 @@ import {
   SalesRevOpsWorkbench,
   MetricEngine,
   METRICS_BY_DOMAIN,
-} from "@integratewise/domain-shells/workbenches";
+} from "@spineworkspace/domain-shells/workbenches";
 
 export default function SalesPage() {
   // Fetch Spine data for domain

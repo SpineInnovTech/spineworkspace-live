@@ -1,5 +1,5 @@
 /**
- * @integratewise/intelligence
+ * @spineworkspace/intelligence
  * Canonical Silent Twin cognitive participant contracts & vendor-agnostic driver interfaces.
  */
 

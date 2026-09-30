@@ -274,7 +274,7 @@ Unified UI with Connected Applications
 
 ### Memory Responsibility Split
 
-**integratewise-live (Backend Engine):**
+**spineworkspace-live (Backend Engine):**
 
 - Operational memory (D1 spine_vault)
 - Hot cache (KV)
@@ -284,7 +284,7 @@ Unified UI with Connected Applications
 - Queues
 - **Canonical operational truth**
 
-**integratewise-ops (Ops Platform):**
+**spineworkspace-ops (Ops Platform):**
 
 - **Operational memory** (via ops-memory-pipeline)
 - **Triage writer** (sole path to conversational_memory)
@@ -294,11 +294,11 @@ Unified UI with Connected Applications
 ### Memory Synchronization
 
 ```
-Operational Memory (integratewise-ops)
+Operational Memory (spineworkspace-ops)
     ↓
 Triage Bot Governance
     ↓
-Canonical Memory (integratewise-live)
+Canonical Memory (spineworkspace-live)
     ↓
 Mirror to Supabase
 ```

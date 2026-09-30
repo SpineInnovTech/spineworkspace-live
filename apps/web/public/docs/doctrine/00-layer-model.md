@@ -1,11 +1,11 @@
 # Layer model
 
-IntegrateWise is not one undifferentiated “AI product.” It is a layered system with a deliberately narrow user-facing expression.
+SpineWorkspace is not one undifferentiated “AI product.” It is a layered system with a deliberately narrow user-facing expression.
 
 | Layer                 | What it is                                                | What the user experiences                                                       |
 | --------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Experience            | The interaction promise                                   | “My work already knows its context; AI prepared the hard parts; I decide.”      |
-| Product               | The role-composed IntegrateWise User Workbench            | A calm work surface for the person’s current role and work.                     |
+| Product               | The role-composed SpineWorkspace User Workbench            | A calm work surface for the person’s current role and work.                     |
 | Platform              | Continuity infrastructure for connected human and AI work | Mostly invisible: it preserves context, evidence, policy, and handoffs.         |
 | Access / distribution | IW-Continuity-Bridge and approved entry points            | The same bounded continuity where a user or approved external surface needs it. |
 

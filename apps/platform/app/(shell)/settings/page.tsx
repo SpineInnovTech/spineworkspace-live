@@ -2,7 +2,7 @@ import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 import { SharedConnectionsPanel } from "@/components/settings/shared-connections-panel";
 
 export const metadata = {
-  title: "Settings — IntegrateWise Platform",
+  title: "Settings — SpineWorkspace Platform",
 };
 
 const sections = [

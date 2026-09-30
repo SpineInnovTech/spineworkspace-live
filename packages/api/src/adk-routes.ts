@@ -1,5 +1,5 @@
 // Backend_adk_API
-// Standalone ADK route module for the IntegrateWise unified Hono API
+// Standalone ADK route module for the SpineWorkspace unified Hono API
 // Wires capability registry, agent registry, resolution engine, and spine cache
 // into the existing Hono+D1 stack without editing any existing files.
 //
@@ -205,7 +205,7 @@ const BUILTIN_CAPABILITIES: Omit<AdkCapability, "id" | "created_at" | "updated_a
     scopes: JSON.stringify(["read:memory"]),
     requires_connector: 0,
     routing_primary_type: "VECTOR_INDEX",
-    routing_primary_target: "integratewise-knowledge",
+    routing_primary_target: "spineworkspace-knowledge",
     routing_primary_strategy: "semantic_query",
   },
   {

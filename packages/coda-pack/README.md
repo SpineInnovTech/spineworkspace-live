@@ -1,4 +1,4 @@
-# IntegrateWise Coda Pack — Control Surface
+# SpineWorkspace Coda Pack — Control Surface
 
 > **Version:** 1.0.0  
 > **Authority:** Nirmal (Founder)  
@@ -6,12 +6,12 @@
 
 ## Overview
 
-The IntegrateWise Coda Pack is a complete control surface for managing IntegrateWise operations directly from Coda. It provides:
+The SpineWorkspace Coda Pack is a complete control surface for managing SpineWorkspace operations directly from Coda. It provides:
 
 - **4 Sync Tables** — Live data from the Spine
 - **5 Action Formulas** — Submit, approve, archive, and review records
 - **4 Read Formulas** — Query memory, triage queue, and system status
-- **10 Pages** — Mirroring the IntegrateWise architecture layers
+- **10 Pages** — Mirroring the SpineWorkspace architecture layers
 
 ## Architecture Mapping
 
@@ -130,7 +130,7 @@ Retrieve personal memory entries for the authenticated user.
 
 ### GetSystemStatus
 
-Retrieve IntegrateWise system status.
+Retrieve SpineWorkspace system status.
 
 ## Setup
 
@@ -169,7 +169,7 @@ npm run template
 
 ## Gateway API Endpoints
 
-The pack communicates with the IntegrateWise Gateway at `gateway.spineworkspace.com`:
+The pack communicates with the SpineWorkspace Gateway at `gateway.spineworkspace.com`:
 
 | Endpoint                                 | Method | Description           |
 | ---------------------------------------- | ------ | --------------------- |
@@ -208,5 +208,5 @@ All writes to the Spine go through the **Triage Bot** — the sole memory writer
 
 ## Support
 
-For issues or questions, contact the IntegrateWise team or refer to the canonical architecture at:
-`/Users/nirmal/Github/IntegrateWise - Memory/AGENTS.md`
+For issues or questions, contact the SpineWorkspace team or refer to the canonical architecture at:
+`/Users/nirmal/Github/SpineWorkspace - Memory/AGENTS.md`

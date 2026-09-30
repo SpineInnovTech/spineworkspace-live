@@ -6,7 +6,7 @@ import {
   CUSTOMER_ZERO_TENANT_ID,
   CUSTOMER_ZERO_FOUNDER_EMAILS,
   isCustomerZeroEmail,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 import type { Env } from "./index";
 
 export interface CustomerZeroProfile {
@@ -59,7 +59,7 @@ export async function ensureCustomerZeroMembership(
   try {
     await env.DB.prepare(
       `INSERT OR IGNORE INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
-       VALUES (?, 'IntegrateWise (Customer Zero)', 'iw-customer-zero', 'enterprise', 'active',
+       VALUES (?, 'SpineWorkspace (Customer Zero)', 'iw-customer-zero', 'enterprise', 'active',
          '{"customer_zero":true,"promoted":true,"twin_enabled":true}', '{}', ?, ?)`
     )
       .bind(CUSTOMER_ZERO_TENANT_ID, now, now)

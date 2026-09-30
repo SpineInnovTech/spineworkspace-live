@@ -23,7 +23,7 @@ import type {
   MemoryPromotionStatus,
   MemoryTier,
   MemoryVisibilityScope,
-} from "@integratewise/spine-schema";
+} from "@spineworkspace/spine-schema";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 

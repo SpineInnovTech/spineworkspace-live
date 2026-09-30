@@ -1,7 +1,7 @@
 "use client";
 
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
 import type { AuthorizedSignal, AuthorizedSpineEntity } from "./domain-view-shell";
 
 interface FounderContextBriefProps {

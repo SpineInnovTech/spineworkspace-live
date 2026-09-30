@@ -4,7 +4,7 @@
 
 ## Overview
 
-The `@integratewise/domain-shells` package now includes **7 comprehensive integration hooks** that connect:
+The `@spineworkspace/domain-shells` package now includes **7 comprehensive integration hooks** that connect:
 
 - **Multi-app Portfolio:** Cross-domain navigation between Revops, SalesOps, Admin, Personal, etc.
 - **Backend Services:** Spine (SSOT), Memory (conversations), Governance (approvals), Connected Apps
@@ -23,7 +23,7 @@ All hooks are fully typed with TypeScript and follow React best practices.
 Cross-app navigation bridge for 12-app portfolio.
 
 ```typescript
-import { useDomainNavigation } from '@integratewise/domain-shells';
+import { useDomainNavigation } from '@spineworkspace/domain-shells';
 
 function App() {
   const { allDomains, accessibleDomains, navigateToDomain } = useDomainNavigation();
@@ -65,7 +65,7 @@ function App() {
 Real-time backend data synchronization with retry logic.
 
 ```typescript
-import { useBackendSync } from '@integratewise/domain-shells';
+import { useBackendSync } from '@spineworkspace/domain-shells';
 
 function Dashboard() {
   const { syncing, lastSync, performSync } = useBackendSync({
@@ -109,7 +109,7 @@ function Dashboard() {
 Fetch and cache Spine SSOT entity data with TTL.
 
 ```typescript
-import { useSpineData } from '@integratewise/domain-shells';
+import { useSpineData } from '@spineworkspace/domain-shells';
 
 function AccountsList() {
   const { data: accounts, loading, error, refetch } = useSpineData('account');
@@ -148,7 +148,7 @@ function AccountsList() {
 Intelligence signal detection and classification.
 
 ```typescript
-import { useSignalDetection } from '@integratewise/domain-shells';
+import { useSignalDetection } from '@spineworkspace/domain-shells';
 
 function IntelligencePanel() {
   const {
@@ -213,7 +213,7 @@ function IntelligencePanel() {
 Conversational memory persistence and retrieval.
 
 ```typescript
-import { useMemoryIntegration } from '@integratewise/domain-shells';
+import { useMemoryIntegration } from '@spineworkspace/domain-shells';
 
 function ChatInterface() {
   const { messages, loading, addMessage, reload } = useMemoryIntegration();
@@ -260,7 +260,7 @@ function ChatInterface() {
 Governance approvals and workflows.
 
 ```typescript
-import { useGovernanceIntegration } from '@integratewise/domain-shells';
+import { useGovernanceIntegration } from '@spineworkspace/domain-shells';
 
 function ApprovalCenter() {
   const { workflows, loading, pendingApprovals, reload } = useGovernanceIntegration();
@@ -303,7 +303,7 @@ function ApprovalCenter() {
 External app data synchronization (ChatGPT, HubSpot, Slack, etc.).
 
 ```typescript
-import { useConnectedAppsSync } from '@integratewise/domain-shells';
+import { useConnectedAppsSync } from '@spineworkspace/domain-shells';
 
 function ConnectedAppsPanel() {
   const { apps, syncing, triggerSync } = useConnectedAppsSync();
@@ -526,7 +526,7 @@ interface ConnectedApp {
 
 All hooks use the `useGateway()` SDK to call your backend. Wire them by:
 
-1. **Ensure Gateway SDK is installed:** `npm install @integratewise/gateway-sdk`
+1. **Ensure Gateway SDK is installed:** `npm install @spineworkspace/gateway-sdk`
 2. **Configure backend endpoints** in `/api/gateway/*` routes
 3. **Test with real data** using the hooks in your workbench
 

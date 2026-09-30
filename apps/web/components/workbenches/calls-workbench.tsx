@@ -141,7 +141,7 @@ const CALLS: CallRecord[] = [
     contact: "Marcus Webb",
     contactInitials: "MW",
     contactRole: "AE",
-    company: "IntegrateWise",
+    company: "SpineWorkspace",
     direction: "outbound",
     duration: "28:00",
     date: "Jul 30 · 3:00 PM",

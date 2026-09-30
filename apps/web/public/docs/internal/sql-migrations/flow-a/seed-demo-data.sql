@@ -1,4 +1,4 @@
--- Seed Demo Data for IntegrateWise OS
+-- Seed Demo Data for SpineWorkspace OS
 -- This script creates demo data for testing and demonstration purposes
 -- Run this after setting up demo mode
 
@@ -13,7 +13,7 @@ INSERT INTO public.profiles (
   updated_at
 ) VALUES (
   'demo-user-001'::UUID,
-  'demo@integratewise.online',
+  'demo@spineworkspace.online',
   'Demo User',
   false, -- Not completed onboarding yet
   NOW(),
@@ -65,7 +65,7 @@ INSERT INTO public.spine_tasks (
     'in_progress',
     'high',
     NOW() + INTERVAL '3 days',
-    'demo@integratewise.online',
+    'demo@spineworkspace.online',
     ARRAY['customer-success', 'q4-review'],
     NOW(),
     NOW()
@@ -80,7 +80,7 @@ INSERT INTO public.spine_tasks (
     'todo',
     'medium',
     NOW() + INTERVAL '7 days',
-    'demo@integratewise.online',
+    'demo@spineworkspace.online',
     ARRAY['onboarding', 'presentation'],
     NOW(),
     NOW()
@@ -95,7 +95,7 @@ INSERT INTO public.spine_tasks (
     'todo',
     'low',
     NOW() + INTERVAL '14 days',
-    'demo@integratewise.online',
+    'demo@spineworkspace.online',
     ARRAY['documentation', 'api'],
     NOW(),
     NOW()

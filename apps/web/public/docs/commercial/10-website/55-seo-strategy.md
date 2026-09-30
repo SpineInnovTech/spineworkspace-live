@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-How IntegrateWise wins search — with a stage-honest strategy: we cannot outrank incumbents on head terms today, so we own the terms we're creating, dominate the long-tail pain queries our ICP actually types, and build authority through the founder's narrative engine.
+How SpineWorkspace wins search — with a stage-honest strategy: we cannot outrank incumbents on head terms today, so we own the terms we're creating, dominate the long-tail pain queries our ICP actually types, and build authority through the founder's narrative engine.
 
 **Target audience:** PMM, content writers, site builders.
 

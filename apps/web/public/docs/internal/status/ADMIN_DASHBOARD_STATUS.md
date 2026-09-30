@@ -117,10 +117,10 @@
 | Worker               | Display Name          | Status    | Critical | URL                                             |
 | -------------------- | --------------------- | --------- | -------- | ----------------------------------------------- |
 | ✅ gateway           | CF Gateway            | Monitored | YES      | gateway.dev.spineworkspace.com                    |
-| ✅ pipeline          | Pipeline (Normalizer) | Monitored | YES      | integratewise-pipeline.connect-a1b.workers.dev  |
-| ✅ connector         | Connector (Intake)    | Monitored | YES      | integratewise-connector.connect-a1b.workers.dev |
+| ✅ pipeline          | Pipeline (Normalizer) | Monitored | YES      | spineworkspace-pipeline.connect-a1b.workers.dev  |
+| ✅ connector         | Connector (Intake)    | Monitored | YES      | spineworkspace-connector.connect-a1b.workers.dev |
 | ✅ intelligence      | Intelligence (Mind)   | Monitored | YES      | intelligence.dev.spineworkspace.com               |
-| ✅ knowledge         | Knowledge             | Monitored | NO       | integratewise-knowledge.connect-a1b.workers.dev |
+| ✅ knowledge         | Knowledge             | Monitored | NO       | spineworkspace-knowledge.connect-a1b.workers.dev |
 | ✅ mcp-connector     | MCP Connector         | Monitored | YES      | mcp.spineworkspace.com                            |
 | ✅ continuity        | Continuity            | Monitored | NO       | continuity.dev.spineworkspace.com                 |
 | ✅ admin             | Admin                 | Monitored | NO       | admin.dev.spineworkspace.com                      |

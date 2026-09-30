@@ -144,7 +144,7 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
                 Connect every system to operational continuity.
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-                Discover connectors already implemented in the IntegrateWise codebase. Published
+                Discover connectors already implemented in the SpineWorkspace codebase. Published
                 connectors can be activated now; code-backed connectors still completing governance
                 and release checks are clearly marked as preview.
               </p>
@@ -174,7 +174,7 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
           <div className="mb-4 flex items-center justify-between gap-4">
             <div>
               <h2 id="iw-packages" className="text-lg font-semibold">
-                IntegrateWise packages
+                SpineWorkspace packages
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Start with the whole continuity layer, or connect individual systems below.

@@ -1,4 +1,4 @@
-# IntegrateWise — Language Consistency Status
+# SpineWorkspace — Language Consistency Status
 
 > **Date:** 2026-06-09  
 > **Version:** 1.0.0  
@@ -189,7 +189,7 @@ Twin Runtime = Cognitive orchestrator using Continuity Bridge tools
 **Canonical Audience Labels:**
 
 - `[AGENT]` = AI agents (Hermes, Kiro, Claude, Copilot)
-- `[DEV]` = Human developers (IntegrateWise team)
+- `[DEV]` = Human developers (SpineWorkspace team)
 - `[ARCH]` = Architects / decision-makers (Nirmal + senior eng)
 - `[PUBLIC]` = External users / customers
 
@@ -339,7 +339,7 @@ CF Gateway (auth + tenant + rate limit)
  ↓
 Service binding → downstream worker (pipeline, intelligence, knowledge)
  ↓
-D1 query (integratewise-spine-cache)
+D1 query (spineworkspace-spine-cache)
  ↓
 KV cache check (if hot)
  ↓
@@ -443,7 +443,7 @@ TanStack Query invalidates + refetches
    ```bash
    # .git/hooks/pre-commit
    if git diff --cached --name-only | grep -E '\.py$' | grep -v node_modules; then
-     echo "ERROR: Python files detected. IntegrateWise is TypeScript-only."
+     echo "ERROR: Python files detected. SpineWorkspace is TypeScript-only."
      exit 1
    fi
    ```

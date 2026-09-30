@@ -1,4 +1,4 @@
-name = "integratewise-task-management"
+name = "spineworkspace-task-management"
 [observability]
 enabled = true
 [observability.logs]
@@ -15,17 +15,17 @@ compatibility_flags = ["nodejs_compat"]
 # Task Registry — D1 persistence for scheduled tasks
 [[d1_databases]]
 binding = "TASK_DB"
-database_name = "integratewise-tasks"
+database_name = "spineworkspace-tasks"
 database_id = ""
 
 # Service bindings for capability invocation + MCP pool fallback
 [[services]]
 binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management"
+service = "spineworkspace-task-management"
 
 [[services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "spineworkspace-mcp-pool"
 
 # Queue bindings — ops-dlq is shared across the platform
 [[queues.producers]]
@@ -44,19 +44,19 @@ dead_letter_queue = "ops-dlq"
 [[durable_objects.bindings]]
 name = "SCHEDULER"
 class_name = "SchedulerDO"
-script_name = "integratewise-task-management"
+script_name = "spineworkspace-task-management"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.d1_databases]]
 binding = "TASK_DB"
-database_name = "integratewise-tasks-dev"
+database_name = "spineworkspace-tasks-dev"
 database_id = ""
 
 [[env.dev.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool"
+service = "spineworkspace-mcp-pool"
 
 [[env.dev.queues.producers]]
 binding = "DLQ"
@@ -73,21 +73,21 @@ dead_letter_queue = "ops-dlq-dev"
 [[env.dev.durable_objects.bindings]]
 name = "SCHEDULER"
 class_name = "SchedulerDO"
-script_name = "integratewise-task-management-dev"
+script_name = "spineworkspace-task-management-dev"
 
-# customer-zero profile. Deploys as integratewise-task-management-test and is the
-# TASK_MANAGEMENT target for integratewise-mcp-pool-test.
+# customer-zero profile. Deploys as spineworkspace-task-management-test and is the
+# TASK_MANAGEMENT target for spineworkspace-mcp-pool-test.
 [env.test]
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "TASK_DB"
-database_name = "integratewise-tasks-test"
+database_name = "spineworkspace-tasks-test"
 database_id = ""
 
 [[env.test.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-test"
+service = "spineworkspace-mcp-pool-test"
 
 [[env.test.queues.producers]]
 binding = "DLQ"
@@ -104,14 +104,14 @@ dead_letter_queue = "ops-dlq-test"
 [[env.test.durable_objects.bindings]]
 name = "SCHEDULER"
 class_name = "SchedulerDO"
-script_name = "integratewise-task-management-test"
+script_name = "spineworkspace-task-management-test"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]
 binding = "TASK_DB"
-database_name = "integratewise-tasks-prod"
+database_name = "spineworkspace-tasks-prod"
 database_id = ""
 
 [[env.prod.queues.producers]]
@@ -129,5 +129,5 @@ dead_letter_queue = "ops-dlq-prod"
 [[env.prod.durable_objects.bindings]]
 name = "SCHEDULER"
 class_name = "SchedulerDO"
-script_name = "integratewise-task-management-prod"
+script_name = "spineworkspace-task-management-prod"
 

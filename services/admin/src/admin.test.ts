@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Admin Service - Test Suite
+ * SpineWorkspace Admin Service - Test Suite
  *
  * Tests for auth middleware, tenant CRUD, user management,
  * workspace management, newsletter, and contact forms.

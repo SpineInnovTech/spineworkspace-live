@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Pipeline (Consolidated) - Test Suite
+ * SpineWorkspace Pipeline (Consolidated) - Test Suite
  *
  * Tests for health check and route dispatching to
  * normalizer and spine-v2 sub-services.

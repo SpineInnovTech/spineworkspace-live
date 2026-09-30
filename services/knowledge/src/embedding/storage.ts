@@ -252,7 +252,7 @@ export async function storeSessionEmbedding(
   // Write to CF AI Search if bound in the environment
   if (env?.AI_SEARCH) {
     try {
-      const instance = env.AI_SEARCH.get("integratewise-knowledge");
+      const instance = env.AI_SEARCH.get("spineworkspace-knowledge");
       const markdown = `
 # Session ${sessionId} (${embeddingType})
 - Session ID: ${sessionId}

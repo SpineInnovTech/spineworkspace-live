@@ -1,4 +1,4 @@
-# IntegrateWise Website — Context Transfer
+# SpineWorkspace Website — Context Transfer
 
 > For whoever is building or fixing the website.
 > This document contains everything you need: what the product actually is,
@@ -9,9 +9,9 @@
 
 ---
 
-## WHAT INTEGRATEWISE ACTUALLY IS
+## WHAT SPINEWORKSPACE ACTUALLY IS
 
-IntegrateWise is a Knowledge Workspace Over the Spine and Empowerd by AI.
+SpineWorkspace is a Knowledge Workspace Over the Spine and Empowerd by AI.
 
 It does three things:
 
@@ -148,7 +148,7 @@ Pricing section — change all CTAs:
 
 **Rebuild with this structure:**
 
-> ## How IntegrateWise Works
+> ## How SpineWorkspace Works
 >
 > ### 1. Connect — 70+ integrations across 13 categories
 >
@@ -223,7 +223,7 @@ Pricing section — change all CTAs:
 
 > ## The Twin — Your AI That Thinks in Full Context
 >
-> IntegrateWise has one AI: the Twin. It reads everything — your data, your conversations, and your accumulated knowledge — before it says anything. It doesn't guess. It doesn't hallucinate. It reasons across the full picture.
+> SpineWorkspace has one AI: the Twin. It reads everything — your data, your conversations, and your accumulated knowledge — before it says anything. It doesn't guess. It doesn't hallucinate. It reasons across the full picture.
 >
 > ### How the Twin Reasons
 >
@@ -343,7 +343,7 @@ Remove PostgreSQL and Zapier from the connector list (not in the unified registr
 
 **Current state:** Strong founder story. Well-written. The $8M account save narrative is compelling.
 
-**Verify:** Founding year. The page says 2025, the context transfer says "Mule Nexus (2024) → IntegrateWise." Confirm with founder.
+**Verify:** Founding year. The page says 2025, the context transfer says "Mule Nexus (2024) → SpineWorkspace." Confirm with founder.
 
 ### Footer
 
@@ -378,7 +378,7 @@ Remove PostgreSQL and Zapier from the connector list (not in the unified registr
 
 ### The Twin Rule
 
-There is ONE AI in IntegrateWise: the Twin. It does everything — watches, reasons, proposes, learns. Do NOT invent multiple AI assistants, agents, bots, or specialized roles on the website. The /ai page currently shows "7 specialized AI assistants" — this is wrong. Delete it. Replace with the Twin.
+There is ONE AI in SpineWorkspace: the Twin. It does everything — watches, reasons, proposes, learns. Do NOT invent multiple AI assistants, agents, bots, or specialized roles on the website. The /ai page currently shows "7 specialized AI assistants" — this is wrong. Delete it. Replace with the Twin.
 
 ### Translation Table (Architecture → Website Language)
 

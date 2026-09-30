@@ -11,7 +11,7 @@ import {
   ProjectionEngine,
   projectionMiddleware,
 } from "./projection-facade-wiring";
-import type { PlatformContext } from "@integratewise/sdk/contracts";
+import type { PlatformContext } from "@spineworkspace/sdk/contracts";
 
 describe("ProjectionFacadeResolver", () => {
   let resolver: ProjectionFacadeResolver;

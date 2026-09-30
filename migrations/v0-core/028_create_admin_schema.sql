@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS integration_health (
 
 -- Seed admin user (demo)
 INSERT INTO admin_users (email, full_name, role, permissions, is_active)
-VALUES ('admin@integratewise.online', 'Admin User', 'super_admin', '["all"]'::jsonb, true)
+VALUES ('admin@spineworkspace.online', 'Admin User', 'super_admin', '["all"]'::jsonb, true)
 ON CONFLICT (email) DO NOTHING;
 
 -- Create indexes

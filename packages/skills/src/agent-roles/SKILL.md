@@ -1,19 +1,19 @@
 ---
 name: agent-roles
 description: >
-  Well-defined roles and responsibilities for all IntegrateWise agents.
+  Well-defined roles and responsibilities for all SpineWorkspace agents.
   Triage Agent, Schema Agent, Twin, Coworker, Adaptive Auto Tuner, Discovery Agent.
   All agents are silent by default. Role-based agents add skills and MCP dependencies as needed.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: core
 ---
 
 # Agent Roles and Responsibilities
 
-All IntegrateWise agents follow the silence model: they observe silently,
+All SpineWorkspace agents follow the silence model: they observe silently,
 surface only on material value, and never act without governed approval.
 
 ## Agent Hierarchy
@@ -252,7 +252,7 @@ host-connected discovery and compiles desired Twin runtime configuration.
 ### Responsibilities
 
 - Learn non-secret Hermes capability, skill, and toolset metadata
-- Normalize it to IntegrateWise semantic runtime capabilities
+- Normalize it to SpineWorkspace semantic runtime capabilities
 - Preserve one Twin identity while runtime metadata is refreshed
 - Compare learned state with the required Hermes Twin baseline
 - Return READY / PARTIAL / BLOCKED readiness

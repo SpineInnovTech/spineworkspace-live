@@ -1,6 +1,6 @@
-# IntegrateWise — Product Architecture & Requirements
+# SpineWorkspace — Product Architecture & Requirements
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Date:** June 4, 2026 | **Authority:** Nirmal (Founder) | **Version:** FINAL
@@ -14,14 +14,14 @@
 
 ---
 
-## A1. What IntegrateWise Is
+## A1. What SpineWorkspace Is
 
 A governed operational continuity and intelligence layer for organizations.
 It solves tool fragmentation (M×N integration) and vanishing reasoning (AI sessions that evaporate).
 
 **Architectural thesis:** Normalize everything. Hold one truth. Let the LLM reason over that truth.
 
-IntegrateWise owns memory. The user owns execution. MCP connects the two.
+SpineWorkspace owns memory. The user owns execution. MCP connects the two.
 
 ---
 
@@ -725,7 +725,7 @@ WORKBENCH 2: Business Ops
   Connectors: Nango + MCP connected
   Auth: CF edge (D1 tenant/user, no Supabase)
 
-WORKBENCH 3: Customer Zero (IntegrateWise internal)
+WORKBENCH 3: Customer Zero (SpineWorkspace internal)
   For: Nirmal
   Views: ALL (AS + BizOps + Ops + full system)
   Intelligence: Full (Twin, memory, governance)
@@ -845,23 +845,23 @@ ops-dlq, knowledge-dlq
 ```
 REPO                            ROLE                    STACK           DEPLOY
 ────────────────────────────────────────────────────────────────────────────────
-integratewise-live              Engine. All backend.    TS/CF Workers   Workers
+spineworkspace-live              Engine. All backend.    TS/CF Workers   Workers
                                 packages/ + services/
 
 Business Intelligence           BI Hub frontend.        TanStack/React  app.spineworkspace.com
 Account Success & TAM           CS Hub frontend.        TanStack/React  accounts.spineworkspace.com
-integratewise-ops               Ops surface.            Vue3/Nuxt       ops.spineworkspace.com (internal)
-integratewise-docs              Public docs.            Static          docs.spineworkspace.com
+spineworkspace-ops               Ops surface.            Vue3/Nuxt       ops.spineworkspace.com (internal)
+spineworkspace-docs              Public docs.            Static          docs.spineworkspace.com
 ```
 
-### Shared Packages (from integratewise-live/packages/)
+### Shared Packages (from spineworkspace-live/packages/)
 
 ```
-@integratewise/types        TypeScript types, schemas (EXISTS)
-@integratewise/api-client   Gateway fetch wrapper, framework-agnostic (NEW)
-@integratewise/hooks        React Query wrappers for BI + AS (NEW)
-@integratewise/ui           Shared React components (NEW)
-@integratewise/adk          Registry + cache. Routing. (NEW)
+@spineworkspace/types        TypeScript types, schemas (EXISTS)
+@spineworkspace/api-client   Gateway fetch wrapper, framework-agnostic (NEW)
+@spineworkspace/hooks        React Query wrappers for BI + AS (NEW)
+@spineworkspace/ui           Shared React components (NEW)
+@spineworkspace/adk          Registry + cache. Routing. (NEW)
 ```
 
 ### Independence
@@ -1033,9 +1033,9 @@ from conversational memory. It is never written directly.
 
 ```
 SOURCE:
-  /Users/nirmal/Github/IntegrateWise - Memory/ (1,017+ docs)
+  /Users/nirmal/Github/SpineWorkspace - Memory/ (1,017+ docs)
   /Users/nirmal/.gemini/antigravity/brain/ (18 sessions, architecture, wireframes)
-  /Users/nirmal/Github/integratewise-live/.kimi/ (3 transcripts)
+  /Users/nirmal/Github/spineworkspace-live/.kimi/ (3 transcripts)
   All prior AI conversations that produced decisions
 
 TOOL:
@@ -1408,7 +1408,7 @@ The bridge is permanent. The normalization is permanent.
 Entity Resolution is permanent. Trait Detection is permanent.
 
 Workato, Zapier, Composio — they route data.
-IntegrateWise normalizes, resolves, governs, remembers.
+SpineWorkspace normalizes, resolves, governs, remembers.
 
 The continuity is the moat.
 The normalization is the moat.
@@ -1602,7 +1602,7 @@ THIS IS THE WEDGE:
 ```
 THE SPINE ABSTRACTION PRINCIPLE
 
-Once a tool is connected to IntegrateWise:
+Once a tool is connected to SpineWorkspace:
   - No AI agent ever reads from that tool directly again.
   - The tool exists as a write-only data source to the Spine.
   - Spine Cache is the query target. Always. For every agent.

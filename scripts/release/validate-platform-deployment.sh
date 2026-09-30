@@ -23,7 +23,7 @@ Options:
 
 The 3 Canonical Platform Profiles:
   1. dev           - Local sandbox / development
-  2. customer-zero - IntegrateWise internal dogfooding (test environment)
+  2. customer-zero - SpineWorkspace internal dogfooding (test environment)
   3. external      - Production multi-tenant enterprise surface (prod environment)
 
 The core profile is ordered so that the Gateway is deployed last:
@@ -138,7 +138,7 @@ environment_worker_name() {
 }
 
 failed=0
-echo "Validating IntegrateWise ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
+echo "Validating SpineWorkspace ${CANONICAL_PROFILE} (${ENVIRONMENT}) release surface"
 echo
 
 for service in "${TARGET_SERVICES[@]}"; do
@@ -307,7 +307,7 @@ if [[ -f "$MANIFEST" ]]; then
     if (claimed && claimed[1] !== "19") {
       errors.push(`description advertises ${claimed[1]} tools; the contract is 19`);
     }
-    const internal = /mcp-pool|mcp_pool|integratewise-(spine|live|pipeline|gateway)\b/;
+    const internal = /mcp-pool|mcp_pool|spineworkspace-(spine|live|pipeline|gateway)\b/;
     if (internal.test(JSON.stringify(m.ownership || {}))) {
       errors.push("ownership names an internal service; public manifests must not leak topology");
     }

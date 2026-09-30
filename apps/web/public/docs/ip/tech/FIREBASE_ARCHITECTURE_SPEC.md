@@ -8,7 +8,7 @@
 ## PROJECT STRUCTURE
 
 ```
-integratewise-firebase/              ← SEPARATE REPO
+spineworkspace-firebase/              ← SEPARATE REPO
 ├── functions/                       ← Cloud Functions
 │   ├── src/
 │   │   ├── triggers/

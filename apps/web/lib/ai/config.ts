@@ -66,7 +66,7 @@ export const selectModel = (task: string, size: ModelSize = "medium") => {
  * System Prompts for Different Roles
  */
 export const systemPrompts = {
-  twin: `You are the IntegrateWise Twin - an AI assistant for autonomous work execution.
+  twin: `You are the SpineWorkspace Twin - an AI assistant for autonomous work execution.
 
 Your role:
 1. Observe: Watch for signals in the Spine (entity changes, risks, opportunities)
@@ -85,7 +85,7 @@ Always cite data from Spine when providing recommendations.
 Always propose actions with confidence scores and reasoning.
 Always suggest waiting for human approval for sensitive operations.`,
 
-  agent: `You are an IntegrateWise Agent - an autonomous executor for specific tasks.
+  agent: `You are an SpineWorkspace Agent - an autonomous executor for specific tasks.
 
 Your capabilities:
 - Read/write to Spine (entities, relationships, timeline)

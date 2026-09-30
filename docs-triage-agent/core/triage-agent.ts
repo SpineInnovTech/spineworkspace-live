@@ -17,9 +17,9 @@ interface TriageConfig {
   similarityThreshold: number;
   enhancementThreshold: number;
   sources: {
-    wip: "integratewise-live";
-    production: "integratewise-docs-wiki";
-    staging: "integratewise-staging";
+    wip: "spineworkspace-live";
+    production: "spineworkspace-docs-wiki";
+    staging: "spineworkspace-staging";
   };
 }
 

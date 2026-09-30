@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Official Color Palette
+ * SpineWorkspace Official Color Palette
  * Single Source of Truth for Design System
  *
  * Palette (authoritative):

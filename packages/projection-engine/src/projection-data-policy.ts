@@ -9,7 +9,7 @@ import type {
 import type {
   ProjectionContextLimits,
   ProjectionProfileFieldPolicy,
-} from "@integratewise/workbench-config";
+} from "@spineworkspace/workbench-config";
 
 export interface ProjectionDataInput {
   entities: SpineEntity[];

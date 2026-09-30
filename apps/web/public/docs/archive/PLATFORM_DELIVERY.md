@@ -13,9 +13,9 @@ Platform hardening + founder observability surface.
 **What changed:**
 
 - Added `/metrics` founder dashboard (`apps/web/src/pages/Metrics.tsx`) — reads real admin endpoints (`/admin/v1/workers/health`, `/admin/v1/system/stats`) + gateway `/health`. Polls every 15s, degrades gracefully on failures. Shows 9 CF services, D1/KV/R2/Vectorize/Queue/DO topology, Spine partition stats, memory lifecycle, rate limits.
-- Fixed dev service binding name mismatches across gateway, knowledge, iw-agent-runtime (integratewise-\* → short worker names)
+- Fixed dev service binding name mismatches across gateway, knowledge, iw-agent-runtime (spineworkspace-\* → short worker names)
 - Quarantined email/password auth behind `ALLOW_PASSWORD_AUTH` env (default OFF) — only Google/GitHub OAuth + CF Access are live entries
-- Fixed web app root `dev` script to scope turbo to `@integratewise/web` (was running desktop app by default)
+- Fixed web app root `dev` script to scope turbo to `@spineworkspace/web` (was running desktop app by default)
 
 **Why it matters:**
 The gateway bindings were wrong (`wrangler deploy` would fail). Auth was exposing a weak credential path. The dev script was serving the wrong app. These are the operational faults that prevent deployment.

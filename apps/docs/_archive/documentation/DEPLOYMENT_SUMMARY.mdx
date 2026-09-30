@@ -1,4 +1,4 @@
-# IntegrateWise - Production Deployment Summary
+# SpineWorkspace - Production Deployment Summary
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -6,7 +6,7 @@
 ## Status: ✅ Live on Vercel
 
 **Production URLs:**
-- Main: https://web-ng9lpex48-integratewises-projects.vercel.app
+- Main: https://web-ng9lpex48-spineworkspaces-projects.vercel.app
 - Alias: https://web-two-chi-13.vercel.app
 - Demo (Public): `/demo` route (no auth required for layer switcher demo)
 
@@ -44,14 +44,14 @@ Configured in Vercel project:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-NEXT_PUBLIC_APP_URL=https://web-ng9lpex48-integratewises-projects.vercel.app
+NEXT_PUBLIC_APP_URL=https://web-ng9lpex48-spineworkspaces-projects.vercel.app
 ```
 
 Backend services on Cloudflare Workers:
-- Gateway: `https://integratewise-gateway.*.workers.dev`
-- Spine: `https://integratewise-spine.*.workers.dev`
-- Twin (AI): `https://integratewise-twin.*.workers.dev`
-- Governance: `https://integratewise-governance.*.workers.dev`
+- Gateway: `https://spineworkspace-gateway.*.workers.dev`
+- Spine: `https://spineworkspace-spine.*.workers.dev`
+- Twin (AI): `https://spineworkspace-twin.*.workers.dev`
+- Governance: `https://spineworkspace-governance.*.workers.dev`
 
 ---
 
@@ -96,7 +96,7 @@ CONTINUITY (Outcomes compounded)
 ## Demo Access
 
 **Public Demo Route:**
-https://web-ng9lpex48-integratewises-projects.vercel.app/demo
+https://web-ng9lpex48-spineworkspaces-projects.vercel.app/demo
 
 Shows:
 - Sidebar with embedded layer switcher

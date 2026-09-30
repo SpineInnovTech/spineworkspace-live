@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://integratewise.io/schemas/ticket.json",
+  "$id": "https://spineworkspace.io/schemas/ticket.json",
   "title": "Support Ticket Schema",
   "description": "Canonical schema for support ticket entities",
   "type": "object",

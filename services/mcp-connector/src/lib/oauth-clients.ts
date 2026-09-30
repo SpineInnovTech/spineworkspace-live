@@ -2,7 +2,7 @@
  * OAuth 2.0 Client Registry backed by D1.
  *
  * Validates client_id, client_secret, redirect_uri, and allowed scopes
- * against registered OAuth clients in the integratewise-spine-cache D1 database.
+ * against registered OAuth clients in the spineworkspace-spine-cache D1 database.
  */
 
 export interface OAuthClient {

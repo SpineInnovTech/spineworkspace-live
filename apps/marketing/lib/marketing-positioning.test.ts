@@ -3,7 +3,7 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 describe("Marketing Positioning", () => {
   it("has correct company name", () => {
-    expect(MARKETING_POSITIONING.companyName).toBe("IntegrateWise");
+    expect(MARKETING_POSITIONING.companyName).toBe("SpineWorkspace");
   });
 
   it("has correct product name", () => {

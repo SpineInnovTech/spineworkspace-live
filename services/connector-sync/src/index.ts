@@ -18,7 +18,7 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import type { SyncQueueMessage } from "@integratewise/types";
+import type { SyncQueueMessage } from "@spineworkspace/types";
 
 // ───────────────────────────────────────────────────────────────────────
 // Sync Checkpoints — Durable cursor tracking in Cloudflare D1

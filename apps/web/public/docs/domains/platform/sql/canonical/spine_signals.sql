@@ -4,7 +4,7 @@
 -- Table:         spine_signals
 -- Description:   Platform-level operational primitive representing events,
 --                 notifications, alerts, and commands flowing through the
---                 IntegrateWise platform. Signals enable event-driven
+--                 SpineWorkspace platform. Signals enable event-driven
 --                 communication between entities and subsystems, acting as
 --                 the primary mechanism for decoupled, asynchronous
 --                 cross-domain communication.

@@ -1,5 +1,5 @@
 -- ========================================================================
--- IntegrateWise Platform — Dynamic Memory Layer
+-- SpineWorkspace Platform — Dynamic Memory Layer
 -- Table: memory_architecture
 -- ========================================================================
 -- Domain:        Platform / Dynamic Memory
@@ -165,7 +165,7 @@ CREATE INDEX IF NOT EXISTS idx_memory_architecture_tenant_expires_at
 -- otherwise preserved as DDL header above)
 -- ------------------------------------------------------------------------
 -- COMMENT ON TABLE memory_architecture IS
---   'Ephemeral, AI-generated memory layer (L1-L8 pipeline) for the IntegrateWise platform. Not the source of truth. Anchored to Spine entities via (canonical_id, entity_type). Event-sourced via episode_id. Confidence-weighted, TTL-managed, and graph-native.';
+--   'Ephemeral, AI-generated memory layer (L1-L8 pipeline) for the SpineWorkspace platform. Not the source of truth. Anchored to Spine entities via (canonical_id, entity_type). Event-sourced via episode_id. Confidence-weighted, TTL-managed, and graph-native.';
 -- ------------------------------------------------------------------------
 -- End of DDL
 -- ========================================================================

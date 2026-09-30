@@ -1,7 +1,7 @@
 {
-  "name": "@integratewise/coda-pack",
+  "name": "@spineworkspace/coda-pack",
   "version": "1.0.0",
-  "description": "IntegrateWise Coda Pack — Control Surface for managing IW operations",
+  "description": "SpineWorkspace Coda Pack — Control Surface for managing IW operations",
   "main": "pack.ts",
   "scripts": {
     "build": "echo 'Coda Pack build skipped — requires packs CLI'",
@@ -19,7 +19,7 @@
   "keywords": [
     "coda",
     "pack",
-    "integratewise",
+    "spineworkspace",
     "memory",
     "governance"
   ],

@@ -6,13 +6,13 @@ import type {
   EvidenceBoundOutput,
   EvidenceItem,
   FreshnessSource,
-} from "@integratewise/context-contracts";
+} from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationInput,
   EntityContext,
   LiveEntity,
   ResolvedRelatedEntity,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 import {
   ContextFetchError,

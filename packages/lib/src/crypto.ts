@@ -8,7 +8,7 @@
  * Key derivation: raw import of first 32 bytes of the secret (padded with "0").
  *
  * IMPORTANT: This is the SINGLE source of truth for token encryption.
- * Do NOT duplicate this code — import from @integratewise/lib/crypto.
+ * Do NOT duplicate this code — import from @spineworkspace/lib/crypto.
  */
 
 // ---------------------------------------------------------------------------

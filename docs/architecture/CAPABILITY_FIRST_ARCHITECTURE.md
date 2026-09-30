@@ -199,8 +199,8 @@ Individual Workers remain physically separate for deployment reasons.
 | App                         | Position                               |
 | --------------------------- | -------------------------------------- |
 | **apps/web**                | SpineWorkspace — primary human surface |
-| **apps/platform**           | IntegrateWise operator surface         |
-| **apps/platform-console**   | IntegrateWise administration surface   |
+| **apps/platform**           | SpineWorkspace operator surface         |
+| **apps/platform-console**   | SpineWorkspace administration surface   |
 | **apps/auth**               | Identity subsystem surface             |
 | **apps/one-access**         | Identity subsystem surface             |
 | **apps/one-access-console** | Identity subsystem surface             |

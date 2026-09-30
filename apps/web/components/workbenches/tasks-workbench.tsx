@@ -83,7 +83,7 @@ const TASKS: TaskItem[] = [
       proposedAction: "Draft legal escalation email with SLA clause redline and deal urgency",
       confidence: 96,
       nextStep:
-        "Forward SLA clause to legal@integratewise.com with deal context and request same-day turnaround.",
+        "Forward SLA clause to legal@spineworkspace.com with deal context and request same-day turnaround.",
     },
   },
   {

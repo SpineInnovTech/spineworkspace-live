@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "One Access — Activation",
   description:
-    "Universal tenant and workspace activation journey for the IntegrateWise One Access Network.",
+    "Universal tenant and workspace activation journey for the SpineWorkspace One Access Network.",
 };
 
 export const viewport: Viewport = {

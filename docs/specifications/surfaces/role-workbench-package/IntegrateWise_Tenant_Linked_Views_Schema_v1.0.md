@@ -1,4 +1,4 @@
-# IntegrateWise Tenant Linked Views Schema
+# SpineWorkspace Tenant Linked Views Schema
 
 ## Rule
 

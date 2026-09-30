@@ -456,7 +456,7 @@ export async function routeActionLoop(
     }
     const action = resolveExecutableAction(proposal, decision as ProposalDecision);
     // Execution Boundary (R16.4): hand off a playbook to the customer's local
-    // agent — IntegrateWise does not run customer workflows on its servers.
+    // agent — SpineWorkspace does not run customer workflows on its servers.
     const executionId = crypto.randomUUID();
     return json({
       status: "handed_off",

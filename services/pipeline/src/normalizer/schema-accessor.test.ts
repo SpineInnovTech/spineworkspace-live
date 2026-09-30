@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { SchemaAccessor, ResolvedSchema } from "@integratewise/types";
+import type { SchemaAccessor, ResolvedSchema } from "@spineworkspace/types";
 
 function createTestAccessor() {
   return {

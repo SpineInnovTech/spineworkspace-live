@@ -104,7 +104,7 @@ function base64UrlDecode(str: string): string {
  * Verify a Cloudflare Access JWT token
  *
  * @param token - The CF-Access-JWT-Assertion token
- * @param teamDomain - Your Cloudflare Access team domain (e.g., "integratewise.cloudflareaccess.com" — this is the CF team domain, product uses *.spineworkspace.com)
+ * @param teamDomain - Your Cloudflare Access team domain (e.g., "spineworkspace.cloudflareaccess.com" — this is the CF team domain, product uses *.spineworkspace.com)
  * @param aud - Optional: expected audience (application ID) to validate
  * @returns Decoded payload if valid, null otherwise
  */

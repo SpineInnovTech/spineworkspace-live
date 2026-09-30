@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPlatformClient } from "./index";
 
-describe("@integratewise/sdk public capability client", () => {
+describe("@spineworkspace/sdk public capability client", () => {
   it("uses only the governed Gateway plan-and-approve routes", async () => {
     const fetch = vi
       .fn<typeof globalThis.fetch>()
@@ -79,8 +79,8 @@ describe("@integratewise/sdk public capability client", () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
       new Response(
         JSON.stringify({
-          version: "integratewise-platform-catalog.v1",
-          packages: [{ name: "@integratewise/sdk", version: "1.0.0", access: "public" }],
+          version: "spineworkspace-platform-catalog.v1",
+          packages: [{ name: "@spineworkspace/sdk", version: "1.0.0", access: "public" }],
         }),
         { headers: { "Content-Type": "application/json" } }
       )
@@ -92,7 +92,7 @@ describe("@integratewise/sdk public capability client", () => {
 
     const catalogue = await client.platform.packages();
 
-    expect(catalogue.packages[0]?.name).toBe("@integratewise/sdk");
+    expect(catalogue.packages[0]?.name).toBe("@spineworkspace/sdk");
     expect(fetch).toHaveBeenCalledWith(
       "https://gateway.spineworkspace.com/api/v1/platform/packages",
       {

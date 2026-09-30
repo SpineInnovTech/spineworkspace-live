@@ -1,5 +1,5 @@
 /**
- * IntegrateWise - Workspace Updater
+ * SpineWorkspace - Workspace Updater
  *
  * PRIMARY PRINCIPLE: Workspace updates happen DURING and BETWEEN data flow stages.
  *

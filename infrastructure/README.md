@@ -1,6 +1,6 @@
-# IntegrateWise Infrastructure Registry
+# SpineWorkspace Infrastructure Registry
 
-Centralized configuration and secrets management for the IntegrateWise platform.
+Centralized configuration and secrets management for the SpineWorkspace platform.
 
 ## Structure
 

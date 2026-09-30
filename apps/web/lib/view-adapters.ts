@@ -20,7 +20,7 @@ import type {
   AvailableAction,
   Relationship,
   TimelineEvent,
-} from "@integratewise/projection-engine";
+} from "@spineworkspace/projection-engine";
 
 // ─── Table Adapter ──────────────────────────────────────────────────────────
 

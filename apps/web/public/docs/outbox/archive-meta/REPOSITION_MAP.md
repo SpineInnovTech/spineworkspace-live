@@ -1,8 +1,8 @@
-# IntegrateWise Repository Layer Mapping (REPOSITION_MAP)
+# SpineWorkspace Repository Layer Mapping (REPOSITION_MAP)
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-This file maps the active codebase directories to the 9 logical architecture layers. To maintain codebase integrity and comply with the [AGENTS.md](file:///Users/nirmal/integratewise-live/AGENTS.md) safety protocol, physical directories are kept in their canonical locations, and this schema serves as the authoritative map.
+This file maps the active codebase directories to the 9 logical architecture layers. To maintain codebase integrity and comply with the [AGENTS.md](file:///Users/nirmal/spineworkspace-live/AGENTS.md) safety protocol, physical directories are kept in their canonical locations, and this schema serves as the authoritative map.
 
 ---
 
@@ -10,7 +10,7 @@ This file maps the active codebase directories to the 9 logical architecture lay
 
 ```json
 {
-  "project": "integratewise-live",
+  "project": "spineworkspace-live",
   "version": "3.8.0",
   "layers": {
     "auth": {
@@ -58,7 +58,7 @@ This file maps the active codebase directories to the 9 logical architecture lay
 ## 📂 Physical Directory Structure
 
 ```
-integratewise-live/
+spineworkspace-live/
 ├── apps/
 │   ├── web/                        <-- [userworkbench] React/Next.js Workbench UI
 │   └── web-frontend-reference/     <-- Reference Layout Components

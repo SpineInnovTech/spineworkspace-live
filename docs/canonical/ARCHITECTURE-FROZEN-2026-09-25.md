@@ -37,7 +37,7 @@ Spine does NOT copy every source document, email, GitHub object, database row, i
 
 ## Host Authentication Architecture
 
-> **Every host entering IntegrateWise must resolve to a trusted Descope-governed principal before it can access Spine. Hosts may retain their native authentication mechanisms for their own connections.**
+> **Every host entering SpineWorkspace must resolve to a trusted Descope-governed principal before it can access Spine. Hosts may retain their native authentication mechanisms for their own connections.**
 
 ```
 ONE TRUST AUTHORITY        MANY CONNECTION AUTH METHODS
@@ -51,7 +51,7 @@ Descope + Gateway           host-owned OAuth
 
 ### Two separate identities (must not collapse)
 
-**IntegrateWise identity:**
+**SpineWorkspace identity:**
 ```
 Host instance → host credential/delegated identity → Gateway validation
 → canonical host principal → tenant → workspace → allowed scopes

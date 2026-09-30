@@ -11,7 +11,7 @@
 
 | Suite | Before | After |
 |---|---|---|
-| `pnpm --filter @integratewise/conformance test` | 40 passed / **14 failed** / 6 skipped | **64 passed / 0 failed** / 6 skipped |
+| `pnpm --filter @spineworkspace/conformance test` | 40 passed / **14 failed** / 6 skipped | **64 passed / 0 failed** / 6 skipped |
 | `services/hermes` vitest | — | 17 passed |
 | `services/pipeline` vitest | — | 149 passed / 136 skipped |
 | `packages/spine-schema` vitest | 125 passed | 125 passed |
@@ -28,10 +28,10 @@ Each stop-ship invariant's believed-correct quote was re-anchored to a clause ac
 | Invariant | New source | Clause |
 |---|---|---|
 | INV-01 | `docs/canonical/adr/ADR-2026-09-06-01-omniroute-runtime-containment.md` | *OmniRoute may own (behind an adapter)* — provider/model selection, fallback, cost/latency routing |
-| INV-02 | `.kiro/steering/integratewise-locked-canon.md` | § 7 Governance — authorize ("Confidence never grants authority") |
-| INV-03 | `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | § 18.2 ("confidence must never grant authority. Authority comes from Governance.") |
-| INV-06 | `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | § 57 Conflict States ("The system must not silently choose a value where tenant policy requires resolution.") |
-| INV-07 | `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | § 8 One Auth ("Provider credentials remain managed connection artifacts.") |
+| INV-02 | `.kiro/steering/spineworkspace-locked-canon.md` | § 7 Governance — authorize ("Confidence never grants authority") |
+| INV-03 | `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` | § 18.2 ("confidence must never grant authority. Authority comes from Governance.") |
+| INV-06 | `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` | § 57 Conflict States ("The system must not silently choose a value where tenant policy requires resolution.") |
+| INV-07 | `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` | § 8 One Auth ("Provider credentials remain managed connection artifacts.") |
 
 INV-05 remains `unverified` (material severity — not blocking).
 
@@ -67,7 +67,7 @@ INV-05 remains `unverified` (material severity — not blocking).
 - `services/hermes/src/orchestrator.ts` — run-level and node-level results report `submitted` (dispatch evidence).
 - `services/hermes/src/index.ts` — `/orchestrate` maps `success` to dispatch acceptance, not outcome completion.
 
-### Sibling-repo repairs (INV-02/03/06/08 — `integratewise-agent-platform` twin-local)
+### Sibling-repo repairs (INV-02/03/06/08 — `spineworkspace-agent-platform` twin-local)
 
 The Phase 0 baseline classified these as "out of repair scope at this SHA" because the source lives in a sibling repo; the repos are present locally, so the repairs were made in place:
 
@@ -79,11 +79,11 @@ The Phase 0 baseline classified these as "out of repair scope at this SHA" becau
 ## 3. Commands run
 
 ```bash
-pnpm --filter @integratewise/conformance test        # 64 passed / 0 failed / 6 skipped
-pnpm --filter @integratewise/hermes test             # 17 passed (typecheck clean)
-pnpm --filter @integratewise/pipeline test           # 149 passed (typecheck: 18 pre-existing)
-pnpm --filter @integratewise/spine-schema test       # 125 passed (typecheck: 33 pre-existing)
-pnpm --filter @integratewise/model-gateway test      # 11 passed (typecheck clean)
+pnpm --filter @spineworkspace/conformance test        # 64 passed / 0 failed / 6 skipped
+pnpm --filter @spineworkspace/hermes test             # 17 passed (typecheck clean)
+pnpm --filter @spineworkspace/pipeline test           # 149 passed (typecheck: 18 pre-existing)
+pnpm --filter @spineworkspace/spine-schema test       # 125 passed (typecheck: 33 pre-existing)
+pnpm --filter @spineworkspace/model-gateway test      # 11 passed (typecheck clean)
 cd apps/web && npx tsc --noEmit                      # 11 pre-existing errors, none new
 cd apps/platform && npx tsc --noEmit                 # 0 errors
 cd services/task-management && npx tsc --noEmit      # 5 pre-existing errors, none new
@@ -107,7 +107,7 @@ CODE EVIDENCE:   services/conformance/src/{invariants.ts,static-canon.test.ts};
                  packages/types/src/route-profile.ts; packages/model-gateway/src/omni-route-adapter.ts;
                  apps/web/lib/agents/agent-registry.ts, apps/web/lib/projection-registry/**,
                  apps/web/lib/ai-webhook-service.ts, apps/platform/app/(shell)/agents/page.tsx;
-                 ../integratewise-agent-platform/monorepo-patches/services/twin-local/src/{router,catalog,agent,server}.ts
+                 ../spineworkspace-agent-platform/monorepo-patches/services/twin-local/src/{router,catalog,agent,server}.ts
 STATIC:          12/12 canon scans PASS; authority discipline PASS; INV-01…08 PASS
 TEST:            conformance 64/0/6 · hermes 17 · pipeline 149 · spine-schema 125 · model-gateway 11
 RUNTIME:         NOT RUN (live probes skipped; no runtime evidence claimed)

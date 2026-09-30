@@ -1,7 +1,7 @@
 /**
  * Dashboard — Mobile workspace overview
  * Shows: stats, active signals, connected tools
- * Real gateway integration via IntegrateWiseMobileClient
+ * Real gateway integration via SpineWorkspaceMobileClient
  */
 import {
   View,

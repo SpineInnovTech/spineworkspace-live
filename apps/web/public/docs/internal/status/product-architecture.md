@@ -1,4 +1,4 @@
-# IntegrateWise: Full Product Delivery Architecture
+# SpineWorkspace: Full Product Delivery Architecture
 
 ## The Core Insight
 

@@ -1,5 +1,5 @@
 /**
- * @integratewise/projection-contracts
+ * @spineworkspace/projection-contracts
  *
  * Canonical types for the Projection Engine and Workbench command bus.
  *

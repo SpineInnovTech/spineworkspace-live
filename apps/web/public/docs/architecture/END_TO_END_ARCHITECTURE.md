@@ -1,6 +1,6 @@
-# IntegrateWise — End-to-End Architecture v3.7
+# SpineWorkspace — End-to-End Architecture v3.7
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 
@@ -143,7 +143,7 @@
 ## 2. Monorepo Package Structure
 
 ```
-integratewise-live/
+spineworkspace-live/
 ├── apps/
 │   ├── web/                    # Next.js SPA (Pages deployment)
 │   ├── gateway/                # Cloudflare Worker (API router)
@@ -752,7 +752,7 @@ The Workbench layer does not own data. It renders governed context assembled fro
 ### Step 1: Welcome (30 seconds)
 
 ```
-Screen: "IntegrateWise — Your AI knows your business"
+Screen: "SpineWorkspace — Your AI knows your business"
 Action: User clicks "Get Started"
 System: Creates tenant, generates session
 ```
@@ -1041,7 +1041,7 @@ USER                        SYSTEM
 
 ---
 
-_This document is the canonical end-to-end architecture of IntegrateWise v3.7. It specifies both the engine (Systems View) and the experience (Workbench View), with the bridge between them. Implementation details, current build status, and remaining work are tracked in the engineering backlog and CI pipeline._
+_This document is the canonical end-to-end architecture of SpineWorkspace v3.7. It specifies both the engine (Systems View) and the experience (Workbench View), with the bridge between them. Implementation details, current build status, and remaining work are tracked in the engineering backlog and CI pipeline._
 
 ---
 

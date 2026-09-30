@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
         source: "capability",
         sourceId: "cap-github-deploy",
         metadata: {
-          repo: "integratewise-core",
+          repo: "spineworkspace-core",
           branch: "main",
           commit: "abc123def",
         },

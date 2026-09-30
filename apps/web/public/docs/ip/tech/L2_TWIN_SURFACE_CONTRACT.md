@@ -1,6 +1,6 @@
 # L2 Twin Surface Contract
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** Draft v1 — foundational ontology
@@ -15,7 +15,7 @@
 
 This document is the canonical ontology for everything the L2 Cognitive Layer exposes — to humans, to the Twin runtime, to automations, and to integrating systems. It replaces ad‑hoc lists ("the 14 components", "the drawer panels", "the cognitive surfaces") with a single hierarchical contract.
 
-The L2 Cognitive Layer is the **Cognitive Runtime Environment** of IntegrateWise: a substrate that unifies organisational truth (Spine), conversational memory, human interaction surfaces, the Twin's execution primitives, and the automation fabric that fires it all. It is not a frontend feature set.
+The L2 Cognitive Layer is the **Cognitive Runtime Environment** of SpineWorkspace: a substrate that unifies organisational truth (Spine), conversational memory, human interaction surfaces, the Twin's execution primitives, and the automation fabric that fires it all. It is not a frontend feature set.
 
 ---
 
@@ -64,7 +64,7 @@ This contract governs the **Twin Workbench** only. It must not be read as the co
 
 | Workbench      | Canonical Runtime                                                                        | Open WebUI Status   | Boundary Rule                                                                                                                      |
 | -------------- | ---------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| User Workbench | Projection-native customer/product shell in the IntegrateWise app                        | Not Open WebUI      | The customer-facing workbench lives in the product shell. Open WebUI may receive context handoff from it, but does not replace it. |
+| User Workbench | Projection-native customer/product shell in the SpineWorkspace app                        | Not Open WebUI      | The customer-facing workbench lives in the product shell. Open WebUI may receive context handoff from it, but does not replace it. |
 | Twin Workbench | Open WebUI primary Twin surface                                                          | Direct mapping      | Chat, folders, custom models, prompts, knowledge, tools/functions/MCP, automations, and memories map here.                         |
 | Governance     | Embedded at every layer — approval queue and HITL review inline in Operational Workbench | Governance-adjacent | Approval panels appear inline, not in a separate shell.                                                                            |
 
@@ -211,7 +211,7 @@ This contract governs the Twin surface only. It does not define the Operational 
 
 ## 11. Architectural Convergence Note
 
-This contract is the place where IntegrateWise stops being describable as "an AI assistant" or "an agent system" or "a knowledge management tool", and becomes accurately describable as:
+This contract is the place where SpineWorkspace stops being describable as "an AI assistant" or "an agent system" or "a knowledge management tool", and becomes accurately describable as:
 
 ```
 Persistent Cognitive Runtime

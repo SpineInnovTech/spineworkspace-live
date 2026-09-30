@@ -115,7 +115,7 @@ continuity assertion gate).
 
 ## Canonical decision
 
-`tenant_connections` has **one home: `integratewise-spine-cache` (EDGE_DB)** —
+`tenant_connections` has **one home: `spineworkspace-spine-cache` (EDGE_DB)** —
 the database the writer (`services/connector`) and the other reader
 (`services/loader`) already bind. Governance authority records
 (`execution_plans`, decisions, policy snapshots) remain in govern's own DB per

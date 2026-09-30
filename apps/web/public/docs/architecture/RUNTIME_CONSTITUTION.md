@@ -9,7 +9,7 @@ Last Verified: 2026-07-20
 
 ## 1. Purpose
 
-This document defines the runtime layer for IntegrateWise.
+This document defines the runtime layer for SpineWorkspace.
 
 All Workers, storage, queues, and inter-service routing must follow this contract.
 

@@ -3,7 +3,7 @@
  *
  * Active-context compatibility: `ActiveContextBundle` (`active-context.v1`) is
  * the single ContinuityBundle realization — its shape is stable and no parallel
- * context object exists outside `@integratewise/context-contracts`. Truth egress:
+ * context object exists outside `@spineworkspace/context-contracts`. Truth egress:
  * a context assertion without the gateway claim fields (tenant, principal,
  * purpose/scope carriers) fails verification — egress is never policy-free.
  * Bridge boundary: the continuity assembler must not carry a parallel bundle

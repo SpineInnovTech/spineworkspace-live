@@ -13,7 +13,7 @@ type Log = {
 };
 
 // Initialize metrics
-const meter = metrics.getMeter("integratewise-loader", "1.0.0");
+const meter = metrics.getMeter("spineworkspace-loader", "1.0.0");
 
 // Define metrics
 const requestCounter = meter.createCounter("http_requests_total", {
@@ -42,7 +42,7 @@ export async function telemetryMetricsHandler(c: Context) {
     // In a real implementation, you'd collect metrics from the OpenTelemetry SDK
     // For now, return basic service metrics
     const metrics = {
-      service: "integratewise-loader",
+      service: "spineworkspace-loader",
       version: "1.0.0",
       uptime:
         typeof globalThis !== "undefined" && (globalThis as any).process?.uptime
@@ -78,7 +78,7 @@ export async function telemetryHealthHandler(c: Context) {
 
   try {
     const health = {
-      service: "integratewise-loader",
+      service: "spineworkspace-loader",
       status: "healthy",
       timestamp: new Date().toISOString(),
       version: "1.0.0",
@@ -117,7 +117,7 @@ export function telemetryMiddleware() {
     const requestId = c.get("requestId") || crypto.randomUUID();
 
     // Start span for tracing
-    const tracer = trace.getTracer("integratewise-loader");
+    const tracer = trace.getTracer("spineworkspace-loader");
     const span = tracer.startSpan(`${method} ${path}`, {
       attributes: {
         "http.method": method,

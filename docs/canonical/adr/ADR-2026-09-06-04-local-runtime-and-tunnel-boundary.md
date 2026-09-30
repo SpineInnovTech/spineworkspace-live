@@ -25,7 +25,7 @@ A tunnel changes **network reachability**. It does not change **context authorit
 
 ```
                   ┌────────────────────────────┐
-                  │   IntegrateWise Spine       │
+                  │   SpineWorkspace Spine       │
                   │ canonical business context  │
                   │ memory · governance · audit │
                   └──────────────┬─────────────┘
@@ -45,7 +45,7 @@ local MCP clients · dev agents                        cloud workflows · CI
 
 Local provider configuration and development credentials; model testing, comparison and routing
 experiments; local MCP client integration (Cursor, Claude Code, Codex, Kiro); local A2A and agent
-workflow testing; IntegrateWise bundle/plugin development; calls to **development or staging** Spine
+workflow testing; SpineWorkspace bundle/plugin development; calls to **development or staging** Spine
 APIs; debugging tool schemas, context construction, task traces and evaluation results; short-lived
 development tunnels only when an OAuth provider or cloud agent requires a reachable callback.
 
@@ -73,7 +73,7 @@ Cloud agent / client
 mcp.spineworkspace.com        ← Cloudflare Access / WAF / rate limits
    │ named Cloudflare Tunnel or private network
    ▼
-IntegrateWise-owned runtime service
+SpineWorkspace-owned runtime service
    ├── iw_spine_tools_mcp        ├── model/runtime adapter
    ├── A2A task gateway          └── policy-aware tool middleware
    ▼

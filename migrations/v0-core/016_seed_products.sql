@@ -1,4 +1,4 @@
--- Seed IntegrateWise Products across all 5 tiers
+-- Seed SpineWorkspace Products across all 5 tiers
 
 INSERT INTO products (name, description, tier, tier_name, category, pricing_model, price_min, price_max, currency, is_featured, icon, color, features, deliverables, ideal_for, external_url, sort_order) VALUES
 
@@ -39,7 +39,7 @@ INSERT INTO products (name, description, tier, tier_name, category, pricing_mode
 ('Premium CSM Templates', 'Battle-tested templates for Customer Success Management including playbooks, scorecards, and automation workflows.', 4, 'Digital Products + SaaS', 'Templates', 'fixed', 24900, 83000, 'USD', false, 'FileText', 'pink',
 '["20+ ready-to-use templates", "Notion & Sheets formats", "Video walkthroughs", "Quarterly updates", "Community access"]'::jsonb,
 '["Template library", "Setup guides", "Video tutorials"]'::jsonb,
-'CSM teams and Customer Success leaders', 'https://templates.integratewise.co', 7),
+'CSM teams and Customer Success leaders', 'https://templates.spineworkspace.co', 7),
 
 ('AI Agent Suite', 'Enterprise AI agents for customer support, data analysis, and workflow automation powered by latest LLMs.', 4, 'Digital Products + SaaS', 'SaaS', 'monthly', 1000000, 1000000, 'INR', true, 'Bot', 'violet',
 '["Custom AI agents", "Multi-LLM support", "Enterprise security", "API access", "Dedicated support", "Custom training"]'::jsonb,
@@ -56,15 +56,15 @@ INSERT INTO products (name, description, tier, tier_name, category, pricing_mode
 '["Platform access", "Connector setup", "Data migration support", "Training"]'::jsonb,
 'Data teams dealing with messy integrations', 'https://normalize.ai', 10),
 
-('IntegrateWise.co', 'Referral and partnership program for integration consultants and agencies.', 4, 'Digital Products + SaaS', 'Referral', 'custom', 0, 0, 'INR', false, 'Share2', 'slate',
+('SpineWorkspace.co', 'Referral and partnership program for integration consultants and agencies.', 4, 'Digital Products + SaaS', 'Referral', 'custom', 0, 0, 'INR', false, 'Share2', 'slate',
 '["Partner portal access", "Lead sharing", "Co-marketing", "Revenue share", "Training resources"]'::jsonb,
 '["Partner agreement", "Marketing kit", "Lead tracking"]'::jsonb,
-'Integration consultants and agencies', 'https://integratewise.co', 11),
+'Integration consultants and agencies', 'https://spineworkspace.co', 11),
 
 -- TIER 5: COMMUNITY
 ('Integration Architects Community', 'Exclusive community for integration professionals with resources, networking, and learning opportunities.', 5, 'Community', 'Community', 'monthly', 0, 2000, 'INR', false, 'Users2', 'rose',
 '["Free tier available", "Premium Discord access", "Monthly AMAs", "Job board", "Resource library", "Annual summit invite"]'::jsonb,
 '["Community access", "Resource library", "Event invites", "Peer networking"]'::jsonb,
-'Integration architects and developers', 'https://community.integratewise.co', 12)
+'Integration architects and developers', 'https://community.spineworkspace.co', 12)
 
 ON CONFLICT DO NOTHING;

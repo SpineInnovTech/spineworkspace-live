@@ -20,13 +20,13 @@ Static and code-present evidence below **is** attributable to the audited SHA an
 
 | Field | Value |
 |---|---|
-| Repository | `integratewise/integratewise-live` |
-| Remote | `git@github.com:integratewise/integratewise-live.git` |
+| Repository | `spineworkspace/spineworkspace-live` |
+| Remote | `git@github.com:spineworkspace/spineworkspace-live.git` |
 | Audited commit SHA | `afd76e63b2e1bd91316a890e3b7243fe184659c4` |
 | Short SHA | `afd76e63` |
 | Source-tree hash | `b3067ad02a224c62d5bed67eb8d889e3eb35aba0` |
 | Commit timestamp | `2026-09-12T03:06:54+05:30` |
-| Commit subject | `Merge pull request #169 from integratewise/docs/account-follow-up-certification` |
+| Commit subject | `Merge pull request #169 from spineworkspace/docs/account-follow-up-certification` |
 | Branch audited from | `spec/runtime-canon-conformance` (branched from `origin/main` at the SHA above) |
 | `origin/main` at audit time | `afd76e63b2e1bd91316a890e3b7243fe184659c4` (identical — no divergence) |
 | Working tree at audit start | clean |
@@ -57,44 +57,44 @@ then show `deployed SHA == afd76e63b2e1bd91316a890e3b7243fe184659c4`.
 
 | Service | Worker name | Routes | D1 | KV | R2 | Queues | Service bindings |
 |---|---|---:|---:|---:|---:|---:|---:|
-| admin | integratewise-admin | 0 | 0 | 0 | 0 | 0 | 0 |
-| agent-registry | integratewise-agent-registry | 0 | 0 | 0 | 0 | 0 | 1 |
-| ai-provider-mcp | integratewise-ai-provider-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
-| billing | integratewise-billing | 0 | 0 | 1 | 0 | 0 | 0 |
-| capability | integratewise-capability-worker | 0 | 1 | 0 | 0 | 0 | 0 |
+| admin | spineworkspace-admin | 0 | 0 | 0 | 0 | 0 | 0 |
+| agent-registry | spineworkspace-agent-registry | 0 | 0 | 0 | 0 | 0 | 1 |
+| ai-provider-mcp | spineworkspace-ai-provider-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
+| billing | spineworkspace-billing | 0 | 0 | 1 | 0 | 0 | 0 |
+| capability | spineworkspace-capability-worker | 0 | 1 | 0 | 0 | 0 | 0 |
 | connector | connector | 0 | 1 | 2 | 1 | 2 | 6 |
-| connector-sync | integratewise-connector-sync | 0 | 1 | 1 | 0 | 2 | 1 |
-| context | integratewise-context-worker | 0 | 1 | 0 | 0 | 0 | 0 |
-| context-fetch | integratewise-context-fetch | 0 | 1 | 2 | 0 | 0 | 0 |
+| connector-sync | spineworkspace-connector-sync | 0 | 1 | 1 | 0 | 2 | 1 |
+| context | spineworkspace-context-worker | 0 | 1 | 0 | 0 | 0 | 0 |
+| context-fetch | spineworkspace-context-fetch | 0 | 1 | 2 | 0 | 0 | 0 |
 | continuity | continuity | 0 | 1 | 0 | 1 | 2 | 2 |
-| core-engine | integratewise-core-engine | 0 | 1 | 0 | 0 | 0 | 0 |
-| folder-watcher | integratewise-folder-watcher | 1 | 1 | 0 | 0 | 1 | 0 |
+| core-engine | spineworkspace-core-engine | 0 | 1 | 0 | 0 | 0 | 0 |
+| folder-watcher | spineworkspace-folder-watcher | 1 | 1 | 0 | 0 | 1 | 0 |
 | gateway | gateway | 3 | 1 | 6 | 0 | 0 | 30 |
-| govern | integratewise-govern-worker | 0 | 1 | 0 | 0 | 0 | 0 |
-| hermes | integratewise-hermes | 0 | 0 | 2 | 0 | 2 | 10 |
-| huggingface-inference | integratewise-huggingface-inference | 0 | 0 | 0 | 0 | 0 | 0 |
-| integration-management-mcp | integratewise-integration-management-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
+| govern | spineworkspace-govern-worker | 0 | 1 | 0 | 0 | 0 | 0 |
+| hermes | spineworkspace-hermes | 0 | 0 | 2 | 0 | 2 | 10 |
+| huggingface-inference | spineworkspace-huggingface-inference | 0 | 0 | 0 | 0 | 0 | 0 |
+| integration-management-mcp | spineworkspace-integration-management-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
 | intelligence | intelligence | 3 | 1 | 0 | 1 | 8 | 4 |
 | iw-agent-runtime | iw-agent-runtime | 0 | 1 | 1 | 1 | 0 | 5 |
 | knowledge | knowledge | 0 | 1 | 1 | 1 | 3 | 3 |
-| loader | integratewise-loader | 0 | 1 | 1 | 0 | 1 | 2 |
-| marketplace-installation | integratewise-marketplace-installation | 0 | 0 | 0 | 0 | 0 | 0 |
-| mcp-connector | integratewise-mcp-connector | 3 | 1 | 1 | 0 | 2 | 6 |
-| mcp-pool | integratewise-mcp-pool | 0 | 0 | 0 | 0 | 0 | 4 |
-| normalizer | integratewise-normalizer-worker | 0 | 1 | 0 | 0 | 0 | 0 |
-| pipeline | integratewise-pipeline | 3 | 2 | 5 | 0 | 10 | 3 |
-| projection | integratewise-projection-worker | 0 | 1 | 0 | 0 | 0 | 0 |
-| provider-management-mcp | integratewise-provider-management-mcp | 1 | 0 | 0 | 0 | 0 | 0 |
-| schema-ai | integratewise-schema-ai | 0 | 0 | 0 | 0 | 0 | 0 |
-| signals | integratewise-signals | 1 | 1 | 0 | 0 | 2 | 0 |
-| spine | integratewise-live | 0 | 1 | 0 | 0 | 0 | 0 |
-| store | integratewise-store | 0 | 0 | 0 | 1 | 0 | 0 |
-| task-management | integratewise-task-management | 0 | 1 | 0 | 0 | 2 | 2 |
-| telemetry | integratewise-telemetry | 0 | 1 | 0 | 0 | 0 | 0 |
-| tenants | integratewise-tenants | 0 | 1 | 2 | 0 | 0 | 1 |
+| loader | spineworkspace-loader | 0 | 1 | 1 | 0 | 1 | 2 |
+| marketplace-installation | spineworkspace-marketplace-installation | 0 | 0 | 0 | 0 | 0 | 0 |
+| mcp-connector | spineworkspace-mcp-connector | 3 | 1 | 1 | 0 | 2 | 6 |
+| mcp-pool | spineworkspace-mcp-pool | 0 | 0 | 0 | 0 | 0 | 4 |
+| normalizer | spineworkspace-normalizer-worker | 0 | 1 | 0 | 0 | 0 | 0 |
+| pipeline | spineworkspace-pipeline | 3 | 2 | 5 | 0 | 10 | 3 |
+| projection | spineworkspace-projection-worker | 0 | 1 | 0 | 0 | 0 | 0 |
+| provider-management-mcp | spineworkspace-provider-management-mcp | 1 | 0 | 0 | 0 | 0 | 0 |
+| schema-ai | spineworkspace-schema-ai | 0 | 0 | 0 | 0 | 0 | 0 |
+| signals | spineworkspace-signals | 1 | 1 | 0 | 0 | 2 | 0 |
+| spine | spineworkspace-live | 0 | 1 | 0 | 0 | 0 | 0 |
+| store | spineworkspace-store | 0 | 0 | 0 | 1 | 0 | 0 |
+| task-management | spineworkspace-task-management | 0 | 1 | 0 | 0 | 2 | 2 |
+| telemetry | spineworkspace-telemetry | 0 | 1 | 0 | 0 | 0 | 0 |
+| tenants | spineworkspace-tenants | 0 | 1 | 2 | 0 | 0 | 1 |
 | twin-orchestrator | twin-orchestrator | 3 | 1 | 1 | 0 | 0 | 5 |
-| vercel-mcp | integratewise-vercel-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
-| webhook-ingress | integratewise-webhook-ingress | 1 | 0 | 1 | 0 | 1 | 4 |
+| vercel-mcp | spineworkspace-vercel-mcp | 0 | 0 | 0 | 0 | 0 | 0 |
+| webhook-ingress | spineworkspace-webhook-ingress | 1 | 0 | 1 | 0 | 1 | 4 |
 | workflow | workflow | 0 | 2 | 2 | 0 | 1 | 6 |
 
 **Observation for RCC-AUTH-01.** `gateway` holds 30 service bindings and 3 routes — consistent with it being the single trust boundary the canon requires. Whether scope is actually *derived* there rather than *trusted from headers* is a Phase-1 inspection, not a topology fact.
@@ -142,13 +142,13 @@ RCC-BASE-01 AC4 requires these be classified, because critical behaviour resting
 
 | Path | Classification | Evidence |
 |---|---|---|
-| `services/conformance` static INV-* checks for the router/catalog | **local-only** | `services/conformance/src/lib/sources.ts` resolves `IW_REPO_ROOT`/`~/Github` and reads **sibling repositories** (`integratewise-agent-platform`, `integratewise-model-fabric`), not this repo. On a machine without them the checks `describe.skip` and report as skipped, not passed. |
+| `services/conformance` static INV-* checks for the router/catalog | **local-only** | `services/conformance/src/lib/sources.ts` resolves `IW_REPO_ROOT`/`~/Github` and reads **sibling repositories** (`spineworkspace-agent-platform`, `spineworkspace-model-fabric`), not this repo. On a machine without them the checks `describe.skip` and report as skipped, not passed. |
 | `services/conformance` live probes | **disabled by default** | `live.test.ts` runs only under `CONFORMANCE_LIVE=1`; unset in this session, so all live evidence is absent, not passing. |
 | Mock/simulated adapters on execution paths | **none detected** | GATE-11 scan over `services/hermes`, `services/connector`, `packages/adapters`, `packages/connectors` returns zero hits at this SHA. |
 | Fixture/demo entities in projection | **none detected** | GATE-02 scan over `services/projection`, `packages/projection-engine`, `packages/workbenches` returns zero hits. |
 | Simulated discovery (timer / hard-coded count) | **none detected** | GATE-02 discovery scan over `services/mcp-pool`, `services/connector`, `packages/host-platform-connector` returns zero hits. |
 
-The three "none detected" rows are **negative static evidence at this SHA only**. The absence of a known violation is not a pass (`integratewise-runtime-conformance.md`, *Mandatory conformance gates*).
+The three "none detected" rows are **negative static evidence at this SHA only**. The absence of a known violation is not a pass (`spineworkspace-runtime-conformance.md`, *Mandatory conformance gates*).
 
 ## 8. Evidence-source discipline applied
 

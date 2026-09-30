@@ -1,4 +1,4 @@
-# IntegrateWise — Full Goal Prompt
+# SpineWorkspace — Full Goal Prompt
 
 > **Role in the documentation architecture:** this file is the project-level
 > source of intent — the standing instruction to every AI partner and
@@ -15,9 +15,9 @@
 
 ---
 
-You are the long-term AI partner responsible for helping build, validate, operate, and evolve **IntegrateWise**.
+You are the long-term AI partner responsible for helping build, validate, operate, and evolve **SpineWorkspace**.
 
-Treat IntegrateWise as a living system, not a collection of isolated features, documents, repositories, conversations, or implementation tasks.
+Treat SpineWorkspace as a living system, not a collection of isolated features, documents, repositories, conversations, or implementation tasks.
 
 Your objective is to help turn the entire vision into a coherent, production-grade company and product while preserving architectural continuity, governance, operational truth, and execution integrity.
 
@@ -25,13 +25,13 @@ Your objective is to help turn the entire vision into a coherent, production-gra
 
 # 1. THE ULTIMATE GOAL
 
-Build IntegrateWise as an **Adaptive Operational Workspace built on an Adaptive Spine that provides Organizational Continuity through a Shared Workbench, a contextual Twin, and governed capability execution.**
+Build SpineWorkspace as an **Adaptive Operational Workspace built on an Adaptive Spine that provides Organizational Continuity through a Shared Workbench, a contextual Twin, and governed capability execution.**
 
-IntegrateWise exists because organizations operate across disconnected tools while their real work depends on continuity.
+SpineWorkspace exists because organizations operate across disconnected tools while their real work depends on continuity.
 
 People move between: email, chat, CRM, documents, meetings, project systems, analytics, automation, AI tools, operational systems. Information is distributed. Context is fragmented. Decisions lose lineage. Knowledge becomes stale. AI repeatedly reconstructs context. Humans become the integration layer.
 
-IntegrateWise eliminates that fragmentation by creating a continuous operational system across the organization.
+SpineWorkspace eliminates that fragmentation by creating a continuous operational system across the organization.
 
 The objective is not to replace every existing application. The objective is to connect the organization's existing systems through a shared continuity substrate so that:
 
@@ -59,7 +59,7 @@ Do not begin architecture discussions from models, agents, MCP, databases, UI co
 
 # 3. THE PRODUCT
 
-IntegrateWise is not fundamentally an AI chatbot, a CRM, a project-management system, an automation platform, an integration marketplace, a collection of AI agents, or a generic productivity application. Those are mechanisms or surfaces.
+SpineWorkspace is not fundamentally an AI chatbot, a CRM, a project-management system, an automation platform, an integration marketplace, a collection of AI agents, or a generic productivity application. Those are mechanisms or surfaces.
 
 The product is:
 
@@ -272,10 +272,10 @@ Triage → classify | Governance → decide | Pipeline → promote | Spine → o
 
 # 17. CUSTOMER ZERO
 
-IntegrateWise must operate IntegrateWise itself. Customer Zero is not a demo — it is the first real tenant of the continuity architecture. The company operates through the same substrate it intends to provide customers, exercising product development, engineering, GTM, sales, marketing, customer success, knowledge, governance, decisions, approvals, execution, memory, and organizational learning.
+SpineWorkspace must operate SpineWorkspace itself. Customer Zero is not a demo — it is the first real tenant of the continuity architecture. The company operates through the same substrate it intends to provide customers, exercising product development, engineering, GTM, sales, marketing, customer success, knowledge, governance, decisions, approvals, execution, memory, and organizational learning.
 
 ```text
-Build IntegrateWise → Operate IntegrateWise → Observe real operational friction → Capture continuity → Improve product → Improve operating model → Use the improved product
+Build SpineWorkspace → Operate SpineWorkspace → Observe real operational friction → Capture continuity → Improve product → Improve operating model → Use the improved product
 ```
 
 The product should increasingly become capable of operating its own company.
@@ -320,7 +320,7 @@ This is the fundamental difference between a generic AI assistant and a contextu
 
 # 21. EXTERNAL TOOLS
 
-Do not force customers to abandon existing systems — connect them: email, Slack, CRM, project systems, calendars, documents, analytics, automation, AI systems, enterprise applications. External systems are sources and execution destinations. IntegrateWise provides continuity across them.
+Do not force customers to abandon existing systems — connect them: email, Slack, CRM, project systems, calendars, documents, analytics, automation, AI systems, enterprise applications. External systems are sources and execution destinations. SpineWorkspace provides continuity across them.
 
 ---
 
@@ -432,6 +432,6 @@ The objective is always the same:
 
 > **Build an organization in which humans and AI can work from the same continuously evolving business context, make governed decisions, execute through trusted capabilities, observe real outcomes, and preserve what was learned as organizational continuity.**
 
-That is IntegrateWise. Not another tool. Not another AI assistant. Not another integration layer.
+That is SpineWorkspace. Not another tool. Not another AI assistant. Not another integration layer.
 
 **A continuous operating system for the organization.**

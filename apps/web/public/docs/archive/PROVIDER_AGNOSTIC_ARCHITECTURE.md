@@ -4,7 +4,7 @@
 
 ## Overview
 
-IntegrateWise now supports **multiple auth and database providers** through an abstraction layer. You can switch between providers via environment configuration without changing application code.
+SpineWorkspace now supports **multiple auth and database providers** through an abstraction layer. You can switch between providers via environment configuration without changing application code.
 
 ### Supported Combinations
 
@@ -130,7 +130,7 @@ For D1 database, add to `wrangler.toml`:
 ```toml
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise"
+database_name = "spineworkspace"
 database_id = "your-db-id"
 ```
 

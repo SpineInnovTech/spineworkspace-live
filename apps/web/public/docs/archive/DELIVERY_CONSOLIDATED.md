@@ -1,4 +1,4 @@
-# IntegrateWise - Consolidated Delivery Document
+# SpineWorkspace - Consolidated Delivery Document
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -10,7 +10,7 @@
 
 ## DELIVERY SUMMARY
 
-This consolidated delivery represents a complete end-to-end enhancement of the IntegrateWise platform with:
+This consolidated delivery represents a complete end-to-end enhancement of the SpineWorkspace platform with:
 
 1. **Landing Page Redesign** - Outcomes-focused messaging with premium design
 2. **Repository Cleanup** - Removed unused bootstrap package
@@ -59,7 +59,7 @@ This consolidated delivery represents a complete end-to-end enhancement of the I
 
 **Commits**:
 
-- `8c025f9` - chore: remove unused @integratewise/bootstrap package and dependencies
+- `8c025f9` - chore: remove unused @spineworkspace/bootstrap package and dependencies
 
 **What Removed**:
 
@@ -275,7 +275,7 @@ Tables:
 **Cloudflare Infrastructure**:
 
 - Service: twin-orchestrator (Worker)
-- Database: D1 (integratewise-spine-cache)
+- Database: D1 (spineworkspace-spine-cache)
 - Cache: KV namespace
 - Service Bindings: 5 connected services
   - MCP_CONNECTOR (external integrations)
@@ -457,7 +457,7 @@ Tables:
 d0b5907 - docs: comprehensive AI integration documentation
 b68dac8 - feat: add AI-powered Customer Success workbench example
 a5d57a5 - feat: wire AI models, agents, and insights throughout
-8c025f9 - chore: remove unused @integratewise/bootstrap package
+8c025f9 - chore: remove unused @spineworkspace/bootstrap package
 ```
 
 All commits are on branch: `v0/integratewi-6d89e410`
@@ -469,7 +469,7 @@ All commits are on branch: `v0/integratewi-6d89e410`
 Architecture details saved to memory for future reference:
 
 - `v0_memories/user/orchestrator-complete.md`
-- `v0_memories/user/integratewise-ai-architecture.md`
+- `v0_memories/user/spineworkspace-ai-architecture.md`
 
 ---
 

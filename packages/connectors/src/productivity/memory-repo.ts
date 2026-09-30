@@ -5,7 +5,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 export interface MemoryRepoConfig extends ConnectorConfig {
   vaultPath: string;

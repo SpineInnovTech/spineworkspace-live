@@ -53,7 +53,7 @@ RUNTIME SERVICE IDENTITY
 
 Current wrangler manifests show:
 
-- services/govern/wrangler.toml name = integratewise-govern
+- services/govern/wrangler.toml name = spineworkspace-govern
 
 Target runtime identity is `governance`.
 

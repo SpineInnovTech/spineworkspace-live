@@ -1,7 +1,7 @@
-# Agent Session Notes — IntegrateWise Repository
+# Agent Session Notes — SpineWorkspace Repository
 
 > **Date:** March 27, 2026  
-> **Repository:** `/Users/nirmal/Github/integratewise-live`  
+> **Repository:** `/Users/nirmal/Github/spineworkspace-live`  
 > **Architecture:** v4.1 — L0 → L1 → L2 → L3 Data Flow  
 > **Purpose:** Comprehensive notes for the next agent working on this codebase
 
@@ -135,7 +135,7 @@ if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
 
 ### L0 → L1 → L2 → L3 Data Flow
 
-IntegrateWise uses a layered architecture for progressive data disclosure:
+SpineWorkspace uses a layered architecture for progressive data disclosure:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -510,7 +510,7 @@ function WorkspaceShellNew() {
 ### Typecheck
 
 ```bash
-pnpm --filter @integratewise/web typecheck
+pnpm --filter @spineworkspace/web typecheck
 ```
 
 **Expected Output:** No errors  
@@ -519,7 +519,7 @@ pnpm --filter @integratewise/web typecheck
 ### Build
 
 ```bash
-pnpm --filter @integratewise/web build
+pnpm --filter @spineworkspace/web build
 ```
 
 **Expected Output:**
@@ -553,7 +553,7 @@ grep -E "^\s+\w+:" apps/web/src/components/workspace/content-router.tsx | head -
 
 ```bash
 # Start dev server
-pnpm --filter @integratewise/web dev
+pnpm --filter @spineworkspace/web dev
 
 # Then test:
 # 1. Login flow
@@ -620,7 +620,7 @@ Check `workspace-shell-new.tsx` path parsing logic. Ensure using `replace()` not
 ## 10. PROJECT STRUCTURE QUICK REFERENCE
 
 ```
-/Users/nirmal/Github/integratewise-live/
+/Users/nirmal/Github/spineworkspace-live/
 ├── apps/
 │   ├── web/                          # Main web application
 │   │   ├── src/
@@ -640,7 +640,7 @@ Check `workspace-shell-new.tsx` path parsing logic. Ensure using `replace()` not
 │   │   │   │   │   └── account-success/
 │   │   │   │   └── cognitive/        # L2: Happy Path / AI Layer
 │   │   │   └── routes/               # Route definitions
-│   │   └── package.json              # @integratewise/web
+│   │   └── package.json              # @spineworkspace/web
 │   └── technical_marketing/          # Landing page application
 ├── packages/                         # Shared packages
 ├── services/                         # Backend services
@@ -652,10 +652,10 @@ Check `workspace-shell-new.tsx` path parsing logic. Ensure using `replace()` not
 
 ## 11. CONTACT & RESOURCES
 
-- **Project:** IntegrateWise — "Knowledge Workspace over the Spine, empowered by AI"
+- **Project:** SpineWorkspace — "Knowledge Workspace over the Spine, empowered by AI"
 - **Architecture:** v4.1 (March 23, 2026)
 - **Founder:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
-- **Main Agent Instructions:** See `/Users/nirmal/Github/integratewise-live/AGENTS.md`
+- **Main Agent Instructions:** See `/Users/nirmal/Github/spineworkspace-live/AGENTS.md`
 
 ### Related Documentation
 
@@ -826,18 +826,18 @@ When a connector is first connected, `triggerInitialConnectorHydration()` fires 
 
 - **File:** `services/workflow/src/index.ts` line 4
 - **Problem:** `import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema"` — direct relative path instead of workspace import.
-- **Fix:** Change to `import { resolveTenantAdaptiveSchema } from "@integratewise/types"`
+- **Fix:** Change to `import { resolveTenantAdaptiveSchema } from "@spineworkspace/types"`
 
 **FIX-011: Standardise path casing — resolve /Users/Nirmal vs /Users/nirmal**
 
-- **Problem:** Indexed codebase path is `/Users/nirmal/Github/integratewise-live` (lowercase) but shell `pwd` resolves to `/Users/Nirmal/Github/integratewise-live` (uppercase N). Confuses agents, semantic search, and any tool that path-matches.
-- **Fix:** Add to `~/.zshrc`: `export IW_REPO="$HOME/Github/integratewise-live"`. Always navigate with `cd $IW_REPO`. Check `ls /Users/ | grep -i nirmal` to confirm canonical casing. Update `AGENTS.md` with canonical repo path.
+- **Problem:** Indexed codebase path is `/Users/nirmal/Github/spineworkspace-live` (lowercase) but shell `pwd` resolves to `/Users/Nirmal/Github/spineworkspace-live` (uppercase N). Confuses agents, semantic search, and any tool that path-matches.
+- **Fix:** Add to `~/.zshrc`: `export IW_REPO="$HOME/Github/spineworkspace-live"`. Always navigate with `cd $IW_REPO`. Check `ls /Users/ | grep -i nirmal` to confirm canonical casing. Update `AGENTS.md` with canonical repo path.
 
 ---
 
 ## 4. STRATEGIC CONTEXT
 
-### What IntegrateWise Is
+### What SpineWorkspace Is
 
 A **Knowledge Workspace built on the Spine, powered by governed AI** — not a dashboard, not a chatbot, not a data warehouse. Connects to every tool a company uses, normalises everything through an 8-stage pipeline into the Spine (single source of truth), runs AI reasoning on top to surface signals and propose actions — but **never acts without human approval**.
 
@@ -909,7 +909,7 @@ See: `/Users/nirmal/Github/AGENT_SESSION_2026-03-30.md`
 
 **New Work:**
 
-- Built IntegrateWise Integration Brandstore Hub (webhooks, APIs, workflows)
+- Built SpineWorkspace Integration Brandstore Hub (webhooks, APIs, workflows)
 - Created standalone login page in FrontEnd/login-page/
 - Configured Claude Desktop MCP connectors
 - Fixed .zshrc startup errors

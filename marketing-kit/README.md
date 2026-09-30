@@ -1,8 +1,8 @@
 # SpineWorkspace — Sales & Marketing Kit
 
-Brand-accurate sales and marketing collateral for **SpineWorkspace** (product) by **IntegrateWise** (company/infrastructure).
+Brand-accurate sales and marketing collateral for **SpineWorkspace** (product) by **SpineWorkspace** (company/infrastructure).
 
-**Copy authority:** [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) and the approved public positioning in [`apps/marketing/lib/marketing-positioning.ts`](../apps/marketing/lib/marketing-positioning.ts). Every asset uses the canonical tagline _"One spine. Every operation. Governed."_, the core principle _"Humans govern. AI helps. Spine preserves continuity."_, and one-word **SpineWorkspace** spelling.
+**Copy authority:** [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) and the approved public positioning in [`apps/marketing/lib/marketing-positioning.ts`](../apps/marketing/lib/marketing-positioning.ts). Every asset uses the canonical tagline _"One spine. Every operation. Governed."_, the core principle _"Humans govern. AI helps. Spine preserves continuity."_, and one-word **SpineWorkspace** spelling.
 
 **Design authority:** `packages/design-system` foundation tokens v1 (dark surfaces `#0f1115`–`#1c212b`, primary `#00a1e0` / `#0176d3`, text `#e6e8ec`/`#9aa3b2`), Inter + IBM Plex Mono, and the official woven logomark from `apps/web/public/`.
 

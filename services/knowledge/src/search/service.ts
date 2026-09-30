@@ -411,7 +411,7 @@ export class SearchService {
     // 1. Query Cloudflare AI Search if available
     if (this.env.AI_SEARCH) {
       try {
-        const instance = this.env.AI_SEARCH.get("integratewise-knowledge");
+        const instance = this.env.AI_SEARCH.get("spineworkspace-knowledge");
         const searchRes = await instance.search(query, {
           limit: topK,
           filter: { tenant_id: tenantId },

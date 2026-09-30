@@ -1,6 +1,6 @@
-/** Public, governed client for the IntegrateWise Gateway. */
+/** Public, governed client for the SpineWorkspace Gateway. */
 export { ApiError } from "./errors.js";
-export { createPlatformClient, IntegrateWise } from "./platform-client.js";
+export { createPlatformClient, SpineWorkspace } from "./platform-client.js";
 export type {
   AccessTokenProvider,
   ActiveWorkbenchContext,
@@ -11,7 +11,7 @@ export type {
   CapabilityPlan,
   CapabilityRisk,
   ConnectedEcosystemResponse,
-  IntegrateWiseClientConfig,
+  SpineWorkspaceClientConfig,
   PlatformCatalogue,
   PlatformEndpointDescriptor,
   PlatformEndpointsResponse,

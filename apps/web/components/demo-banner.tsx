@@ -45,7 +45,7 @@ export function DemoBanner() {
           <div className="flex items-center gap-3">
             <Eye className="h-4 w-4 text-primary" />
             <span className="text-sm text-primary/90">
-              <strong>Customer Zero — Guest View:</strong> You are watching IntegrateWise run its
+              <strong>Customer Zero — Guest View:</strong> You are watching SpineWorkspace run its
               own business live. Some actions are view-only <Eye className="h-3.5 w-3.5 inline" />{" "}
               and internal areas are restricted <Ban className="h-3.5 w-3.5 inline" />.
             </span>

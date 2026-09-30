@@ -1,8 +1,8 @@
 /**
- * IntegrateWise MCP Tool Server — tool definitions and invoke handlers.
+ * SpineWorkspace MCP Tool Server — tool definitions and invoke handlers.
  *
  * Real intent: MCP is the protocol layer for external AI systems (Claude, ChatGPT, Perplexity, etc.)
- * to talk to IntegrateWise. Primary tools are Knowledge Bank (kb.*): session summaries, articles,
+ * to talk to SpineWorkspace. Primary tools are Knowledge Bank (kb.*): session summaries, articles,
  * search, topics — Flow C ingest and compounding.
  */
 
@@ -29,12 +29,12 @@ export type Bindings = {
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key (memory writes, KB writes)
   DB?: D1Database; // D1 operational Spine substrate (V0 authority — not a cache)
-  KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
-  PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
+  KNOWLEDGE?: Fetcher; // Service binding to spineworkspace-knowledge
+  PIPELINE?: Fetcher; // Service binding to spineworkspace-pipeline
   CONTINUITY?: Fetcher; // Service binding to continuity
   GOVERN?: Fetcher; // Service binding to the Governance decision engine
   GOVERN_SERVICE_SECRET?: string; // Outbound x-service-secret for govern actor-resolved routes
-  INTELLIGENCE?: Fetcher; // Service binding to integratewise-intelligence
+  INTELLIGENCE?: Fetcher; // Service binding to spineworkspace-intelligence
   AGENT_RUNTIME?: Fetcher; // Service binding to iw-agent-runtime
   PIPELINE_QUEUE?: Queue; // Queue producer binding
   // DECISION 22: Supabase env vars removed. Auth via IW OAuth / MCP API key / CF Access only.
@@ -1381,7 +1381,7 @@ export async function verifyAuth(
     return null;
   }
 
-  // --- Start IntegrateWise OAuth Verification ---
+  // --- Start SpineWorkspace OAuth Verification ---
   if (token.split(".").length === 3) {
     try {
       const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
@@ -1401,7 +1401,7 @@ export async function verifyAuth(
         (env as any).OAUTH_HS256_SECRET
       );
       if (result.valid && result.payload) {
-        log.info("IntegrateWise OAuth token verification successful", {
+        log.info("SpineWorkspace OAuth token verification successful", {
           tenant_id: result.payload.tenant_id,
           user_id: result.payload.sub,
         });
@@ -1412,13 +1412,13 @@ export async function verifyAuth(
           scope: result.payload.scope || undefined,
         };
       } else {
-        log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
+        log.warn("SpineWorkspace OAuth token verification failed", { error: result.error });
       }
     } catch (e: any) {
-      log.info("Not an IntegrateWise OAuth token or verification error", { error: e.message });
+      log.info("Not an SpineWorkspace OAuth token or verification error", { error: e.message });
     }
   }
-  // --- End IntegrateWise OAuth Verification ---
+  // --- End SpineWorkspace OAuth Verification ---
 
   // Triage bot API key: grants TriageBot role + write access to protected tools
   if (env.TRIAGE_BOT_API_KEY && token === env.TRIAGE_BOT_API_KEY) {
@@ -1533,7 +1533,7 @@ function getArticleMetadataPath(tenantId: string, articleId: string): string {
 
 /**
  * Upload file to Store service via R2
- * Routes through KNOWLEDGE service binding to integratewise-knowledge → integratewise-store
+ * Routes through KNOWLEDGE service binding to spineworkspace-knowledge → spineworkspace-store
  */
 async function uploadFileToStore(
   env: Bindings,
@@ -1594,7 +1594,7 @@ async function uploadFileToStore(
 
 /**
  * Fetch file from Store service via R2
- * Routes through KNOWLEDGE service binding to integratewise-knowledge → integratewise-store
+ * Routes through KNOWLEDGE service binding to spineworkspace-knowledge → spineworkspace-store
  */
 async function fetchFileFromStore(
   env: Bindings,
@@ -1644,7 +1644,7 @@ export async function writeSessionSummary(
   log: Log,
   _idempotencyKey?: string
 ): Promise<any> {
-  const bucket = env.KB_BUCKET || "integratewise-kb-default";
+  const bucket = env.KB_BUCKET || "spineworkspace-kb-default";
   const artifactId = generateArtifactId();
   const gcsUri = getSessionSummaryGcsUri(input.tenant_id, input.session_id, bucket);
   const metadataPath = getSessionMetadataPath(input.tenant_id, input.session_id);
@@ -1738,7 +1738,7 @@ export async function writeArticle(
   env: Bindings,
   log: Log
 ): Promise<any> {
-  const bucket = env.KB_BUCKET || "integratewise-kb-default";
+  const bucket = env.KB_BUCKET || "spineworkspace-kb-default";
   const articleId =
     input.article_id || `article_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
   const artifactId = generateArtifactId();
@@ -1804,7 +1804,7 @@ export async function getArtifact(
   const fileResponse = await fetchFileFromStore(env, input.tenant_id, input.artifact_id, log);
 
   const r2Uri = fileResponse
-    ? `r2://${env.KB_BUCKET || "integratewise-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`
+    ? `r2://${env.KB_BUCKET || "spineworkspace-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`
     : undefined;
 
   // Placeholder response with Store service file reference
@@ -1814,7 +1814,7 @@ export async function getArtifact(
     created_at: new Date().toISOString(),
     gcs_uri:
       r2Uri ||
-      `gs://${env.KB_BUCKET || "integratewise-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`,
+      `gs://${env.KB_BUCKET || "spineworkspace-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`,
     signed_url: r2Uri || undefined,
   };
 }
@@ -2912,7 +2912,7 @@ export async function writePersonal(
  */
 export async function toolsHandler(c: Context) {
   return c.json({
-    name: "integratewise-custom-connector",
+    name: "spineworkspace-custom-connector",
     version: "1.0.0",
     protocol: "mcp-like",
     tools: TOOL_DEFINITIONS,

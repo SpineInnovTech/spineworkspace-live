@@ -36,7 +36,7 @@ The literal conversational sentence `Waiting for your decision on how to proceed
 
 | Route                                      | Route File                                                       | Imported Client                 | Downstream URL/Binding                                                                         | Runtime Service                                                                                                                                     | Persistence                                                                     | Read/Write | Canonical Authority |
 | ------------------------------------------ | ---------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------- | ------------------- |
-| `/api/spine/tenant/[tenantId]`             | `apps/live/app/api/spine/tenant/[id]/route.ts`                   | Native `fetch`; no Spine client | `${GATEWAY_URL}/spine/tenant/${tenantId}`; default `https://gateway.integratewise.workers.dev` | Default hostname does not resolve; configured live custom domain belongs to bare `gateway`, whose inspected source has no `/spine/tenant/*` handler | None verified; route fabricates tenant DTO on a downstream 404                  | Read       | UNKNOWN             |
+| `/api/spine/tenant/[tenantId]`             | `apps/live/app/api/spine/tenant/[id]/route.ts`                   | Native `fetch`; no Spine client | `${GATEWAY_URL}/spine/tenant/${tenantId}`; default `https://gateway.spineworkspace.workers.dev` | Default hostname does not resolve; configured live custom domain belongs to bare `gateway`, whose inspected source has no `/spine/tenant/*` handler | None verified; route fabricates tenant DTO on a downstream 404                  | Read       | UNKNOWN             |
 | `/api/spine/workspace/[userId]/[tenantId]` | `apps/live/app/api/spine/workspace/[userId]/[tenantId]/route.ts` | Clerk `auth`, native `fetch`    | `${GATEWAY_URL}/spine/workspace/${userId}/${tenantId}`                                         | Same unresolved default; inspected Gateway handles `/api/v1/workspace/*`, not `/spine/workspace/*`                                                  | None verified; route fabricates workspace DTO and returns 200 on downstream 404 | Read       | UNKNOWN             |
 | `POST /api/spine/workspace`                | `apps/live/app/api/spine/workspace/route.ts`                     | Clerk `auth`, native `fetch`    | `${GATEWAY_URL}/spine/workspace`                                                               | Same unresolved default; no matching handler found in inspected Gateway                                                                             | No verified write or readback                                                   | Write      | UNKNOWN             |
 
@@ -48,7 +48,7 @@ The inspected Gateway source routes canonical-looking Spine/entity traffic diffe
 - Projection reads use `PIPELINE` at `/v1/spine/entities/*`.
 - `/api/v1/workspace/*` is either handled D1-direct by `workspace-spine.ts` or falls through to `BFF`.
 - `workspace-spine.ts` persists schema configuration directly to D1 `tenant_spine_config`; this is not the contract called by the new Next.js routes.
-- Live bare `gateway` binds `PIPELINE` to `integratewise-pipeline`, while live `gateway-prod` binds production traffic to `pipeline-prod`.
+- Live bare `gateway` binds `PIPELINE` to `spineworkspace-pipeline`, while live `gateway-prod` binds production traffic to `pipeline-prod`.
 
 Therefore the implemented activation routes do not prove canonical Spine access. Even if `GATEWAY_URL` is overridden, their path contract does not match the inspected Gateway source. A route name containing `spine` is not evidence of Spine authority.
 
@@ -119,7 +119,7 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 - `HISTORICAL_ACTIVE`: has a custom domain, is the target of a deployed service binding, has active queue/scheduled/DO behavior, or is otherwise demonstrably connected to the current topology but is outside the target identity set.
 - `HISTORICAL_DORMANT`: explicit staging/test/template/dev variant with no evidence that production traffic depends on it.
 - `DUPLICATE_RUNTIME`: parallel implementation of a logical service for which another deployed identity is also active/targeted.
-- `UNKNOWN`: evidence does not establish its place in the IntegrateWise runtime.
+- `UNKNOWN`: evidence does not establish its place in the SpineWorkspace runtime.
 
 |   # | Worker                                | Classification     | Evidence                                                                 |
 | --: | ------------------------------------- | ------------------ | ------------------------------------------------------------------------ |
@@ -127,7 +127,7 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 |   2 | browser-agent                         | UNKNOWN            | Scheduled browser/D1 service; no route or known canonical owner          |
 |   3 | connector                             | HISTORICAL_ACTIVE  | Bound by live `gateway`; queues, D1, KV, R2                              |
 |   4 | connector-prod                        | HISTORICAL_ACTIVE  | Bound by `gateway-prod`; production resource bindings                    |
-|   5 | continuity                            | DUPLICATE_RUNTIME  | Bound by MCP/agent/twin; parallel to `integratewise-continuity`          |
+|   5 | continuity                            | DUPLICATE_RUNTIME  | Bound by MCP/agent/twin; parallel to `spineworkspace-continuity`          |
 |   6 | continuity-prod                       | DUPLICATE_RUNTIME  | Production parallel; bound to `knowledge-prod`/`pipeline-prod`           |
 |   7 | continurityops                        | HISTORICAL_ACTIVE  | Custom domain `customerzero.spineworkspace.com`                            |
 |   8 | cus0                                  | UNKNOWN            | Customer-specific name; no bindings/domain evidence                      |
@@ -140,63 +140,63 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 |  15 | hub-controller                        | HISTORICAL_DORMANT | No bindings/domain; superseded-looking API sibling                       |
 |  16 | hub-controller-api                    | HISTORICAL_ACTIVE  | Bound by `gateway-prod`; D1 + KV                                         |
 |  17 | integratewis21                        | UNKNOWN            | Typo-like name; only AI binding                                          |
-|  18 | integratewise-act                     | DUPLICATE_RUNTIME  | Legacy cognitive role parallel to intelligence/Hermes                    |
-|  19 | integratewise-act-staging             | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  20 | integratewise-admin                   | TARGET_RUNTIME     | Target admin identity; custom domain                                     |
-|  21 | integratewise-admin-staging           | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
-|  22 | integratewise-agent-registry          | HISTORICAL_ACTIVE  | D1-backed deployed registry, recent June update                          |
-|  23 | integratewise-agents                  | HISTORICAL_ACTIVE  | Workflow + D1 + AI; explicit Spine/Knowledge dependencies                |
-|  24 | integratewise-bff                     | HISTORICAL_ACTIVE  | Bound by `integratewise-gateway` and webhook ingress                     |
-|  25 | integratewise-bff-staging             | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  26 | integratewise-billing                 | TARGET_RUNTIME     | Target billing identity                                                  |
-|  27 | integratewise-connector               | DUPLICATE_RUNTIME  | Parallel to connector family; bound by BFF/intelligence/webhooks         |
-|  28 | integratewise-connector-manager       | HISTORICAL_ACTIVE  | D1/KV/Vectorize stateful connector runtime                               |
-|  29 | integratewise-connector-staging       | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  30 | integratewise-connector-sync          | HISTORICAL_ACTIVE  | Bound by gateways; scheduled/queue/DO runtime                            |
-|  31 | integratewise-continuity              | TARGET_RUNTIME     | Target continuity identity; custom domain                                |
-|  32 | integratewise-folder-watcher          | HISTORICAL_ACTIVE  | Custom dev domain; bound by webhook ingress                              |
-|  33 | integratewise-gateway                 | DUPLICATE_RUNTIME  | Parallel gateway implementation; service graph but no custom domain      |
-|  34 | integratewise-gateway-staging         | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
-|  35 | integratewise-govern                  | DUPLICATE_RUNTIME  | Governance-role implementation under historical name                     |
-|  36 | integratewise-govern-staging          | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  37 | integratewise-hermes                  | TARGET_RUNTIME     | Target Hermes identity; queue handler                                    |
-|  38 | integratewise-intelligence            | HISTORICAL_ACTIVE  | Bound by gateway, pipeline, BFF, knowledge; queue consumer               |
-|  39 | integratewise-intelligence-staging    | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  40 | integratewise-iq-hub                  | HISTORICAL_ACTIVE  | Custom domain + D1                                                       |
-|  41 | integratewise-iq-hub-staging          | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  42 | integratewise-knowledge               | TARGET_RUNTIME     | Target identity; custom domain, DO, queue, cron, D1/R2                   |
-|  43 | integratewise-knowledge-staging       | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  44 | integratewise-l2                      | HISTORICAL_ACTIVE  | Bound by both gateway variants                                           |
-|  45 | integratewise-live                    | HISTORICAL_ACTIVE  | Recently modified product Worker                                         |
-|  46 | integratewise-live-dev                | HISTORICAL_DORMANT | Explicit dev duplicate                                                   |
-|  47 | integratewise-live-prod               | DUPLICATE_RUNTIME  | Product production duplicate with no route evidence                      |
-|  48 | integratewise-live-production         | DUPLICATE_RUNTIME  | Second product production duplicate                                      |
-|  49 | integratewise-loader                  | TARGET_RUNTIME     | Target loader identity; `hooks.spineworkspace.com`                         |
-|  50 | integratewise-loader-staging          | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
-|  51 | integratewise-maketingsite            | HISTORICAL_DORMANT | Typo duplicate; no domain/bindings                                       |
-|  52 | integratewise-marketingsite           | HISTORICAL_ACTIVE  | Product marketing Worker, but no canonical service role                  |
-|  53 | integratewise-mcp-connector           | TARGET_RUNTIME     | Target MCP identity; custom domain, queues, D1, bindings                 |
-|  54 | integratewise-mcp-connector-staging   | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  55 | integratewise-mcp-tool-server         | HISTORICAL_ACTIVE  | Custom domain and MCP KV                                                 |
-|  56 | integratewise-mcp-tool-server-staging | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  57 | integratewise-normalizer              | TARGET_RUNTIME     | Target identity; custom domain + queue                                   |
-|  58 | integratewise-normalizer-staging      | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
-|  59 | integratewise-pipeline                | HISTORICAL_ACTIVE  | Dev custom domain; central bindings/queues; current write-path candidate |
-|  60 | integratewise-pipeline-staging        | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  61 | integratewise-spine                   | HISTORICAL_ACTIVE  | Custom `spine.spineworkspace.com`; separate D1/Neon lineage                |
-|  62 | integratewise-spine-staging           | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  63 | integratewise-spine-v2                | DUPLICATE_RUNTIME  | Parallel Spine implementation on shared cache D1                         |
-|  64 | integratewise-spine-v2-production     | DUPLICATE_RUNTIME  | Production-named parallel Spine implementation                           |
-|  65 | integratewise-spine-v2-staging        | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  66 | integratewise-store                   | TARGET_RUNTIME     | Target store identity; custom domain                                     |
-|  67 | integratewise-store-staging           | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
-|  68 | integratewise-telemetry-staging       | HISTORICAL_DORMANT | Staging-only tail Worker; no production identity                         |
-|  69 | integratewise-tenants                 | TARGET_RUNTIME     | Target tenant identity                                                   |
-|  70 | integratewise-think                   | HISTORICAL_ACTIVE  | Custom domain; referenced by cognitive service graph                     |
-|  71 | integratewise-think-staging           | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  72 | integratewise-webhook-ingress         | TARGET_RUNTIME     | Target identity; production custom domain, queue/workflow bindings       |
-|  73 | integratewise-webhooks                | DUPLICATE_RUNTIME  | Parallel webhook implementation with separate D1/Neon lineage            |
-|  74 | integratewise-workflow                | TARGET_RUNTIME     | Target workflow identity; D1 + Workflow binding                          |
+|  18 | spineworkspace-act                     | DUPLICATE_RUNTIME  | Legacy cognitive role parallel to intelligence/Hermes                    |
+|  19 | spineworkspace-act-staging             | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  20 | spineworkspace-admin                   | TARGET_RUNTIME     | Target admin identity; custom domain                                     |
+|  21 | spineworkspace-admin-staging           | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
+|  22 | spineworkspace-agent-registry          | HISTORICAL_ACTIVE  | D1-backed deployed registry, recent June update                          |
+|  23 | spineworkspace-agents                  | HISTORICAL_ACTIVE  | Workflow + D1 + AI; explicit Spine/Knowledge dependencies                |
+|  24 | spineworkspace-bff                     | HISTORICAL_ACTIVE  | Bound by `spineworkspace-gateway` and webhook ingress                     |
+|  25 | spineworkspace-bff-staging             | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  26 | spineworkspace-billing                 | TARGET_RUNTIME     | Target billing identity                                                  |
+|  27 | spineworkspace-connector               | DUPLICATE_RUNTIME  | Parallel to connector family; bound by BFF/intelligence/webhooks         |
+|  28 | spineworkspace-connector-manager       | HISTORICAL_ACTIVE  | D1/KV/Vectorize stateful connector runtime                               |
+|  29 | spineworkspace-connector-staging       | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  30 | spineworkspace-connector-sync          | HISTORICAL_ACTIVE  | Bound by gateways; scheduled/queue/DO runtime                            |
+|  31 | spineworkspace-continuity              | TARGET_RUNTIME     | Target continuity identity; custom domain                                |
+|  32 | spineworkspace-folder-watcher          | HISTORICAL_ACTIVE  | Custom dev domain; bound by webhook ingress                              |
+|  33 | spineworkspace-gateway                 | DUPLICATE_RUNTIME  | Parallel gateway implementation; service graph but no custom domain      |
+|  34 | spineworkspace-gateway-staging         | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
+|  35 | spineworkspace-govern                  | DUPLICATE_RUNTIME  | Governance-role implementation under historical name                     |
+|  36 | spineworkspace-govern-staging          | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  37 | spineworkspace-hermes                  | TARGET_RUNTIME     | Target Hermes identity; queue handler                                    |
+|  38 | spineworkspace-intelligence            | HISTORICAL_ACTIVE  | Bound by gateway, pipeline, BFF, knowledge; queue consumer               |
+|  39 | spineworkspace-intelligence-staging    | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  40 | spineworkspace-iq-hub                  | HISTORICAL_ACTIVE  | Custom domain + D1                                                       |
+|  41 | spineworkspace-iq-hub-staging          | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  42 | spineworkspace-knowledge               | TARGET_RUNTIME     | Target identity; custom domain, DO, queue, cron, D1/R2                   |
+|  43 | spineworkspace-knowledge-staging       | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  44 | spineworkspace-l2                      | HISTORICAL_ACTIVE  | Bound by both gateway variants                                           |
+|  45 | spineworkspace-live                    | HISTORICAL_ACTIVE  | Recently modified product Worker                                         |
+|  46 | spineworkspace-live-dev                | HISTORICAL_DORMANT | Explicit dev duplicate                                                   |
+|  47 | spineworkspace-live-prod               | DUPLICATE_RUNTIME  | Product production duplicate with no route evidence                      |
+|  48 | spineworkspace-live-production         | DUPLICATE_RUNTIME  | Second product production duplicate                                      |
+|  49 | spineworkspace-loader                  | TARGET_RUNTIME     | Target loader identity; `hooks.spineworkspace.com`                         |
+|  50 | spineworkspace-loader-staging          | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
+|  51 | spineworkspace-maketingsite            | HISTORICAL_DORMANT | Typo duplicate; no domain/bindings                                       |
+|  52 | spineworkspace-marketingsite           | HISTORICAL_ACTIVE  | Product marketing Worker, but no canonical service role                  |
+|  53 | spineworkspace-mcp-connector           | TARGET_RUNTIME     | Target MCP identity; custom domain, queues, D1, bindings                 |
+|  54 | spineworkspace-mcp-connector-staging   | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  55 | spineworkspace-mcp-tool-server         | HISTORICAL_ACTIVE  | Custom domain and MCP KV                                                 |
+|  56 | spineworkspace-mcp-tool-server-staging | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  57 | spineworkspace-normalizer              | TARGET_RUNTIME     | Target identity; custom domain + queue                                   |
+|  58 | spineworkspace-normalizer-staging      | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
+|  59 | spineworkspace-pipeline                | HISTORICAL_ACTIVE  | Dev custom domain; central bindings/queues; current write-path candidate |
+|  60 | spineworkspace-pipeline-staging        | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  61 | spineworkspace-spine                   | HISTORICAL_ACTIVE  | Custom `spine.spineworkspace.com`; separate D1/Neon lineage                |
+|  62 | spineworkspace-spine-staging           | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  63 | spineworkspace-spine-v2                | DUPLICATE_RUNTIME  | Parallel Spine implementation on shared cache D1                         |
+|  64 | spineworkspace-spine-v2-production     | DUPLICATE_RUNTIME  | Production-named parallel Spine implementation                           |
+|  65 | spineworkspace-spine-v2-staging        | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  66 | spineworkspace-store                   | TARGET_RUNTIME     | Target store identity; custom domain                                     |
+|  67 | spineworkspace-store-staging           | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
+|  68 | spineworkspace-telemetry-staging       | HISTORICAL_DORMANT | Staging-only tail Worker; no production identity                         |
+|  69 | spineworkspace-tenants                 | TARGET_RUNTIME     | Target tenant identity                                                   |
+|  70 | spineworkspace-think                   | HISTORICAL_ACTIVE  | Custom domain; referenced by cognitive service graph                     |
+|  71 | spineworkspace-think-staging           | HISTORICAL_DORMANT | Explicit staging identity                                                |
+|  72 | spineworkspace-webhook-ingress         | TARGET_RUNTIME     | Target identity; production custom domain, queue/workflow bindings       |
+|  73 | spineworkspace-webhooks                | DUPLICATE_RUNTIME  | Parallel webhook implementation with separate D1/Neon lineage            |
+|  74 | spineworkspace-workflow                | TARGET_RUNTIME     | Target workflow identity; D1 + Workflow binding                          |
 |  75 | intelligence                          | HISTORICAL_ACTIVE  | Dev custom domain; bound by bare gateway/agent/twin/workflow             |
 |  76 | intelligence-prod                     | HISTORICAL_ACTIVE  | Production custom domain; bound by `gateway-prod`                        |
 |  77 | iw-agent-runtime                      | HISTORICAL_ACTIVE  | Bound by both gateways; D1/KV/DO runtime                                 |
@@ -248,7 +248,7 @@ The account evidence also proves that the active production graph remains histor
 
 | File                                      | MERGE_BASE / OURS                                                                                                                                              | THEIRS                                                                                                                                      | SELECTED_RESULT                       | Semantic difference                                                                                                                                                                                                               |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `services/connector/wrangler.toml`        | Base/ours has queues `pipeline-process` and `knowledge-ingest`, D1 `integratewise-spine-cache`, KV, and R2, but no standalone Loader/Store production bindings | Adds `LOADER→integratewise-loader`, `MCP→integratewise-mcp-connector`, `STORE→integratewise-store`; test adds Loader/Store staging bindings | Both alternatives plus markers remain | Worker names unchanged; no route/custom-domain delta in block; queue/D1/KV/R2 unchanged; service-binding topology unresolved; no DO/cron delta                                                                                    |
+| `services/connector/wrangler.toml`        | Base/ours has queues `pipeline-process` and `knowledge-ingest`, D1 `spineworkspace-spine-cache`, KV, and R2, but no standalone Loader/Store production bindings | Adds `LOADER→spineworkspace-loader`, `MCP→spineworkspace-mcp-connector`, `STORE→spineworkspace-store`; test adds Loader/Store staging bindings | Both alternatives plus markers remain | Worker names unchanged; no route/custom-domain delta in block; queue/D1/KV/R2 unchanged; service-binding topology unresolved; no DO/cron delta                                                                                    |
 | `services/continuity/wrangler.toml`       | Base/ours has dev queue producer+consumer and cron; prod lacks queue producer/consumer                                                                         | Theirs clarifies queue handler comment and adds prod `TASKS_QUEUE` producer and consumer                                                    | Both alternatives plus markers remain | Names/routes/services/D1/cron unchanged; production queue semantics unresolved; no KV/R2/DO delta                                                                                                                                 |
 | `services/gateway/wrangler.toml`          | Base/ours has Gateway service graph without Hub Controller/Admin/Billing/Tenants additions                                                                     | Theirs adds those four service bindings in dev, test, and prod                                                                              | Both alternatives plus markers remain | Names and routes remain `gateway.dev.spineworkspace.com`, test route, and prod `gateway.spineworkspace.com`/auth route; service topology unresolved; D1/KV and other bindings unchanged in conflict blocks; no queue/R2/DO/cron delta |
 | `services/iw-agent-runtime/wrangler.toml` | Base/ours default model is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`                                                                                          | Theirs default model is `openrouter/x-ai/grok-4.1-fast`                                                                                     | Both values plus markers remain       | Name/routes/service bindings/D1/KV/DO unchanged; model provider and required secret/runtime path unresolved; no queue/R2/cron delta                                                                                               |

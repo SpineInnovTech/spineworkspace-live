@@ -4,7 +4,7 @@
  * Handles OAuth callbacks from Descope Outbound Apps (Salesforce, GitHub, etc.).
  * Exchanges authorization code for connection reference, stored in Descope backend.
  *
- * Canonical principle: No tokens stored in IntegrateWise.
+ * Canonical principle: No tokens stored in SpineWorkspace.
  * Only authorizationRef stored in Spine (e.g., "descope:salesforce:iw").
  * Descope manages all credentials, tokens, and refresh logic.
  */

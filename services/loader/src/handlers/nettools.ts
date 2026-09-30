@@ -29,7 +29,7 @@ export async function httpConnectivityHandler(c: Context) {
     const response = await fetch(url, {
       method: "HEAD", // Use HEAD to minimize data transfer
       headers: {
-        "User-Agent": "IntegrateWise-NetTools/1.0",
+        "User-Agent": "SpineWorkspace-NetTools/1.0",
       },
       // Set a reasonable timeout
       signal: AbortSignal.timeout(10000), // 10 second timeout
@@ -83,7 +83,7 @@ export async function dnsResolutionHandler(c: Context) {
     const response = await fetch(testUrl, {
       method: "HEAD",
       headers: {
-        "User-Agent": "IntegrateWise-NetTools/1.0",
+        "User-Agent": "SpineWorkspace-NetTools/1.0",
       },
       signal: AbortSignal.timeout(5000),
     });
@@ -158,7 +158,7 @@ export async function serviceConnectivityHandler(c: Context) {
     const response = await fetch(`${targetUrl}/health`, {
       method: "GET",
       headers: {
-        "User-Agent": "IntegrateWise-NetTools/1.0",
+        "User-Agent": "SpineWorkspace-NetTools/1.0",
       },
       signal: AbortSignal.timeout(5000),
     });
@@ -290,7 +290,7 @@ export async function nettoolsInfoHandler(c: Context) {
     {
       id: "service-connectivity",
       name: "Service Connectivity Test",
-      description: "Test connectivity to internal IntegrateWise services",
+      description: "Test connectivity to internal SpineWorkspace services",
       endpoint: "/nettools/service-connectivity",
       parameters: {
         service: "string (required) - Service name (normalizer, store, spine, etc.)",

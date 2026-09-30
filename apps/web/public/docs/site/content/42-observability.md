@@ -1,10 +1,10 @@
 # Observability
 
-Observability in IntegrateWise is built around three behaviors: trace execution, measure health, and preserve accountability.
+Observability in SpineWorkspace is built around three behaviors: trace execution, measure health, and preserve accountability.
 
 For canonical runtime and operations context, see:
 
-- `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
+- `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`
 - `docs/ops/RUNTIME_TOPOLOGY.md`
 - `docs/internal/operations/DEPLOYMENT_RUNBOOK.md`
 

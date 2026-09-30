@@ -1,9 +1,9 @@
-# IntegrateWise and SpineWorkspace — Full Product, Platform, Runtime, and Ecosystem Write-Up
+# SpineWorkspace and SpineWorkspace — Full Product, Platform, Runtime, and Ecosystem Write-Up
 
 **Date:** 2026-09-16 · **Class:** Founder explanation write-up — the total
 narrative for agents, developers, investors, partners, and future
 implementation work.
-**Authority:** Explains `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`; does not
+**Authority:** Explains `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`; does not
 redefine it. Where this document and `00` disagree, `00` wins and the
 disagreement is a defect in this document — file it, do not edit `00` from here.
 
@@ -13,13 +13,13 @@ disagreement is a defect in this document — file it, do not edit `00` from her
 
 **SpineWorkspace** is the product where people and AI do work together.
 
-**IntegrateWise** is the governed infrastructure platform that makes
+**SpineWorkspace** is the governed infrastructure platform that makes
 SpineWorkspace possible.
 
 ```text
 SpineWorkspace = the human and AI work experience
 
-IntegrateWise  = the platform that connects software, assembles business
+SpineWorkspace  = the platform that connects software, assembles business
                  context, governs capability access, executes approved
                  actions, verifies outcomes, and preserves continuity
 ```
@@ -649,7 +649,7 @@ The system has four governed profiles:
 | ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Base / Platform Owner   | Platform governance, policy, configuration, administration, consequential approvals    | Broad authority, but high-impact actions require step-up approval  |
 | Development Environment | Codebase development, agent-assisted implementation, diagnostics, tests, quality gates | Local/dev/test-only; no default production authority               |
-| Customer Zero           | IntegrateWise as its own real reference customer                                       | Isolated Customer Zero tenant and certification/product operations |
+| Customer Zero           | SpineWorkspace as its own real reference customer                                       | Isolated Customer Zero tenant and certification/product operations |
 | External Customer       | External organization uses the product                                                 | Strict tenant/workspace-scoped projections and governed actions    |
 
 The Development Environment is a real profile because developers and coding
@@ -659,7 +659,7 @@ production access.
 
 ## 16. Customer Zero
 
-Customer Zero is IntegrateWise using SpineWorkspace as a real reference
+Customer Zero is SpineWorkspace using SpineWorkspace as a real reference
 customer.
 
 ```text
@@ -684,7 +684,7 @@ Account context
 ```
 
 Customer Zero can have controlled internal diagnostic capability because
-IntegrateWise operates it, but it must still preserve the same core product
+SpineWorkspace operates it, but it must still preserve the same core product
 truth that external customers receive: real tenant context, real business
 objects, real Work, real governance, real evidence, real reconciliation,
 real continuity.
@@ -910,7 +910,7 @@ Support · Product · Databases · APIs · Hosts · MCP · Webhooks
                               │
                               ▼
 
-INTEGRATEWISE PLATFORM
+SPINEWORKSPACE PLATFORM
 ──────────────────────────────────────────────────────────────
 One Access
 → identity · tenant · workspace · role · profile · authority
@@ -998,6 +998,6 @@ And the non-negotiable boundary is:
 > reconciliation → continuity → evidence.**
 
 That is the complete model: **SpineWorkspace is where work happens;
-IntegrateWise is the governed operational runtime that connects the
+SpineWorkspace is the governed operational runtime that connects the
 ecosystem, assembles context, coordinates people and AI, and keeps the
 organization's work continuous, verifiable, and under human control.**

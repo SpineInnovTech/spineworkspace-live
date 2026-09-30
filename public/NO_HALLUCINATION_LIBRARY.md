@@ -1,10 +1,10 @@
 # No-Hallucination Library
 
-> Canonical grounding assets so AI assistants answer about IntegrateWise from **source of truth only** — no hallucination without citation.
+> Canonical grounding assets so AI assistants answer about SpineWorkspace from **source of truth only** — no hallucination without citation.
 
 ## What it is
 
-The **No-Hallucination Library** is the set of static, versioned files that AI agents (Claude, ChatGPT, Cursor, Perplexity, Gemini, MCP clients) **must** read before answering questions about IntegrateWise. Every claim about product, architecture, or process should be traceable to these files or to cited Spine/evidence.
+The **No-Hallucination Library** is the set of static, versioned files that AI agents (Claude, ChatGPT, Cursor, Perplexity, Gemini, MCP clients) **must** read before answering questions about SpineWorkspace. Every claim about product, architecture, or process should be traceable to these files or to cited Spine/evidence.
 
 ## Canonical files (this repo)
 
@@ -71,7 +71,7 @@ After edits:
 
 - **Spine** = source of truth for **domain data** (accounts, deals, tickets, etc.). Entity 360 and L2 reason over Spine only.
 - **Evidence drawer / evidence_refs** = source of truth for **why** a recommendation was made (citations).
-- **No-Hallucination Library** = source of truth for **what IntegrateWise is** (product, architecture at public level, governance, identity). No AI should describe IntegrateWise from memory alone.
+- **No-Hallucination Library** = source of truth for **what SpineWorkspace is** (product, architecture at public level, governance, identity). No AI should describe SpineWorkspace from memory alone.
 
 Together: **Library (identity) + Spine (data) + Evidence (citations)** = no hallucination with attribution.
 

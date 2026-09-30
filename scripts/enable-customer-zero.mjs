@@ -19,7 +19,7 @@ const flag = remote ? "--remote" : "--local";
 console.log(`\n▶ Applying Customer Zero migration (${flag})...\n`);
 
 try {
-  execSync(`npx wrangler d1 migrations apply integratewise-spine-cache ${flag}`, {
+  execSync(`npx wrangler d1 migrations apply spineworkspace-spine-cache ${flag}`, {
     cwd: TENANTS_DIR,
     stdio: "inherit",
   });
@@ -37,7 +37,7 @@ console.log(`\n▶ Verifying Customer Zero seed...\n`);
 
 try {
   execSync(
-    `npx wrangler d1 execute integratewise-spine-cache ${flag} --command "${verifySql.replace(/\n/g, " ")}"`,
+    `npx wrangler d1 execute spineworkspace-spine-cache ${flag} --command "${verifySql.replace(/\n/g, " ")}"`,
     { cwd: TENANTS_DIR, stdio: "inherit" }
   );
 } catch {

@@ -23,7 +23,7 @@
   "verification": [
     "Confirm docs/canonical/09-CAPABILITY-FABRIC-AND-ADK.md and docs/canonical/adr/ADR-2026-09-11-01-host-federation-boundary.md exist and open cleanly.",
     "Grep the 09 doc for the exact strings 'host_api', 'native_oauth', 'external_write', 'DOWNSTREAM IMPLEMENTATION SPECIFICATION' and 'ADR-2026-09-06-03' to confirm verbatim body + declared class + reconciliation.",
-    "Confirm `git diff docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` is empty (00 untouched).",
+    "Confirm `git diff docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` is empty (00 untouched).",
     "Verify relative links resolve, e.g. that the cited adr/ file paths exist under docs/canonical/adr/."
   ],
   "blocked_reason": null,

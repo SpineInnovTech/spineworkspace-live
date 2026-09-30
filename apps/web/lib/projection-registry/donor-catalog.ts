@@ -19,47 +19,47 @@ const donor = (
 const IW = {
   accountSuccess: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/account-success"
   ),
   bizops: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/bizops"
   ),
   finance: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/finance"
   ),
   itAdmin: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/it-admin"
   ),
   marketing: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/marketing"
   ),
   productEngineering: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/product-engineering"
   ),
   revops: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/revops"
   ),
   salesops: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/salesops"
   ),
   service: donor(
     "iw-spine-network-mcp",
-    "integratewise/iw-spine-network-mcp",
+    "spineworkspace/iw-spine-network-mcp",
     "components/l1/service"
   ),
 } as const;
@@ -84,7 +84,7 @@ const BI_APP = donor(
 );
 const BOOK_APP = donor(
   "book-of-projects-app",
-  "integratewise/org-mem.bookofprojects-integratewise",
+  "spineworkspace/org-mem.bookofprojects-spineworkspace",
   "src",
   "composed"
 );

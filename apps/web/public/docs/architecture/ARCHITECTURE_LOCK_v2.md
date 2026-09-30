@@ -1,4 +1,4 @@
-# IntegrateWise — Architecture Lock v2.0
+# SpineWorkspace — Architecture Lock v2.0
 
 **Status**: FROZEN
 **Date**: September 2, 2026
@@ -249,7 +249,7 @@ The AI Workbench contains:
 
 **Service**: `services/gateway/` (46 files)
 **Domain**: `gateway.dev.spineworkspace.com`
-**D1**: `integratewise-spine-cache`
+**D1**: `spineworkspace-spine-cache`
 
 ### Env Bindings (Frozen)
 
@@ -499,7 +499,7 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 | Database                    | Binding      | Purpose                    |
 | --------------------------- | ------------ | -------------------------- |
-| `integratewise-spine-cache` | DB (gateway) | Auth, tenant, user records |
+| `spineworkspace-spine-cache` | DB (gateway) | Auth, tenant, user records |
 
 ## KV (Hot Cache)
 

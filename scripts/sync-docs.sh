@@ -1,8 +1,8 @@
 #!/bin/bash
-# Sync internal docs from integratewise-live/docs/ to integratewise-docs VitePress site
+# Sync internal docs from spineworkspace-live/docs/ to spineworkspace-docs VitePress site
 #
 # Usage:
-#   ./scripts/sync-docs.sh /path/to/integratewise-docs
+#   ./scripts/sync-docs.sh /path/to/spineworkspace-docs
 #
 # Features:
 # 1. Copies MD content with VitePress frontmatter injection
@@ -15,19 +15,19 @@
 
 set -e
 
-DOCS_REPO="${1:-../integratewise-docs}"
+DOCS_REPO="${1:-../spineworkspace-docs}"
 SOURCE="docs"
 VITEPRESS_CONTENT="$DOCS_REPO/docs"
 INTERNAL="$VITEPRESS_CONTENT/internal"
 
 if [ ! -d "$DOCS_REPO" ]; then
   echo "Error: Docs repo not found at $DOCS_REPO"
-  echo "Usage: ./scripts/sync-docs.sh /path/to/integratewise-docs"
+  echo "Usage: ./scripts/sync-docs.sh /path/to/spineworkspace-docs"
   exit 1
 fi
 
 echo "╔══════════════════════════════════════════════╗"
-echo "║  IntegrateWise Docs Sync → VitePress        ║"
+echo "║  SpineWorkspace Docs Sync → VitePress        ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "  Source: $SOURCE/"
@@ -241,7 +241,7 @@ editLink: false
 layout: doc
 ---
 
-# IntegrateWise Internal Documentation
+# SpineWorkspace Internal Documentation
 
 > Product docs for the System of Context, governed AI, and connected operations.
 
@@ -249,7 +249,7 @@ layout: doc
 
 ## 🕸️ Architecture
 
-Learn how IntegrateWise links accounts, people, documents, signals, and actions into one operating model. The Spine, Entity 360, Twin Trigger Engine, and 8-stage pipeline.
+Learn how SpineWorkspace links accounts, people, documents, signals, and actions into one operating model. The Spine, Entity 360, Twin Trigger Engine, and 8-stage pipeline.
 
 → [Architecture Decisions](/internal/architecture/ARCHITECTURE_DECISIONS)
 → [System Data Flow](/internal/architecture/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION)
@@ -278,7 +278,7 @@ Understand how CRM, support, billing, collaboration, and internal knowledge syst
 
 ## 🧪 Operations & Rollout
 
-Use onboarding, implementation, and governance docs to roll IntegrateWise into revenue and operations teams.
+Use onboarding, implementation, and governance docs to roll SpineWorkspace into revenue and operations teams.
 
 → [Deployment Guide](/internal/operations/DEPLOYMENT_GUIDE)
 → [Developer Onboarding](/internal/operations/DEVELOPER_ONBOARDING)
@@ -297,7 +297,7 @@ Step-by-step guides for common operations and incident response.
 - **Product first**: the workspace and outcomes should be easy to understand on first read.
 - **Context before intelligence**: AI only becomes useful when the underlying context is linked and stable.
 - **Govern before act**: recommendations stay reviewable, explainable, and auditable.
-- **Connectors inform, but do not define truth**: source systems contribute signals while IntegrateWise maintains the operating model.
+- **Connectors inform, but do not define truth**: source systems contribute signals while SpineWorkspace maintains the operating model.
 :::
 
 ---

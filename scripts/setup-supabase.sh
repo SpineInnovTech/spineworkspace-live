@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Setup Supabase Project for IntegrateWise
+# Setup Supabase Project for SpineWorkspace
 # ============================================================================
 # This script helps you:
 # 1. Check Supabase connection
@@ -20,7 +20,7 @@ NC='\033[0m'
 
 # Get Supabase credentials
 echo "╔══════════════════════════════════════════════════════════════════════╗"
-echo "║           IntegrateWise - Supabase Setup                             ║"
+echo "║           SpineWorkspace - Supabase Setup                             ║"
 echo "╚══════════════════════════════════════════════════════════════════════╝"
 echo ""
 

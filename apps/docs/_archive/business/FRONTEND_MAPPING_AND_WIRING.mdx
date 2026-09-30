@@ -76,8 +76,8 @@
 | finance_manager | revops | sales | business-ops |
 | engineering_lead | personal | bizops | developer |
 | marketing_manager | personal | bizops | developer |
-| ops_manager | integratewise-apac | bizops | admin |
-| ceo | integratewise-apac | bizops | admin |
+| ops_manager | spineworkspace-apac | bizops | admin |
+| ceo | spineworkspace-apac | bizops | admin |
 | support_lead | account-success | bizops | business-ops |
 
 ## L1 Projection System Wiring
@@ -117,7 +117,7 @@ DomainShell (workspace-shell.tsx)
       ├── salesops/shell.tsx (Sales Dashboard)
       ├── revops/shell.tsx (RevOps Dashboard)
       ├── personal/shell.tsx (Personal Dashboard)
-      └── integratewise-apac/shell.tsx (Console)
+      └── spineworkspace-apac/shell.tsx (Console)
 ```
 
 ## Pin-to-Pin Mapping Points
@@ -215,4 +215,4 @@ function getDataSource(source: string, domain: DomainId) {
 
 ## Summary
 
-The frontend has 5 domain workspaces (personal, account-success, revops, salesops, integratewise-apac) that will be populated by the L1 projection system. Each role automatically maps to a domain, which loads a tailored set of metrics, widgets, views, and quick actions. The spine-projection utilities ensure metrics are calculated contextually per domain.
+The frontend has 5 domain workspaces (personal, account-success, revops, salesops, spineworkspace-apac) that will be populated by the L1 projection system. Each role automatically maps to a domain, which loads a tailored set of metrics, widgets, views, and quick actions. The spine-projection utilities ensure metrics are calculated contextually per domain.

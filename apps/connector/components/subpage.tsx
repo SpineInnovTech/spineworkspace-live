@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageHeader } from "@integratewise/design-system";
+import { PageHeader } from "@spineworkspace/design-system";
 import { ConnectorShell } from "./connector-shell";
 
 export function ConnectorSubpage({

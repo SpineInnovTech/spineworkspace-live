@@ -54,12 +54,12 @@
 
 | Binding   | Target Service | Target Worker Name            | Exists on `origin/main`                       |
 | --------- | -------------- | ----------------------------- | --------------------------------------------- |
-| `ADMIN`   | Admin          | `integratewise-admin`         | ✅ Service exists (`services/admin/`)         |
-| `BILLING` | Billing        | `integratewise-billing`       | ✅ Service exists (`services/billing/`)       |
-| `TENANTS` | Tenants        | `integratewise-tenants`       | ✅ Service exists (`services/tenants/`)       |
-| `LOADER`  | Loader         | `integratewise-loader`        | ✅ Service exists (`services/loader/`)        |
-| `MCP`     | MCP Connector  | `integratewise-mcp-connector` | ✅ Service exists (`services/mcp-connector/`) |
-| `STORE`   | Store          | `integratewise-store`         | ✅ Service exists (`services/store/`)         |
+| `ADMIN`   | Admin          | `spineworkspace-admin`         | ✅ Service exists (`services/admin/`)         |
+| `BILLING` | Billing        | `spineworkspace-billing`       | ✅ Service exists (`services/billing/`)       |
+| `TENANTS` | Tenants        | `spineworkspace-tenants`       | ✅ Service exists (`services/tenants/`)       |
+| `LOADER`  | Loader         | `spineworkspace-loader`        | ✅ Service exists (`services/loader/`)        |
+| `MCP`     | MCP Connector  | `spineworkspace-mcp-connector` | ✅ Service exists (`services/mcp-connector/`) |
+| `STORE`   | Store          | `spineworkspace-store`         | ✅ Service exists (`services/store/`)         |
 
 ### 3.2 Binding Name Conflicts on `origin/main`
 
@@ -76,7 +76,7 @@
 
 ### 3.3 Service Deployment Names Verification
 
-All six target worker names (`integratewise-admin`, `integratewise-billing`, `integratewise-tenants`, `integratewise-loader`, `integratewise-mcp-connector`, `integratewise-store`) correspond to actual service directories on `origin/main`. The Cloudflare Worker deployment names match the service binding `service = **service** values.
+All six target worker names (`spineworkspace-admin`, `spineworkspace-billing`, `spineworkspace-tenants`, `spineworkspace-loader`, `spineworkspace-mcp-connector`, `spineworkspace-store`) correspond to actual service directories on `origin/main`. The Cloudflare Worker deployment names match the service binding `service = **service** values.
 
 ---
 

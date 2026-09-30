@@ -1,5 +1,5 @@
 -- Seed Core Entity Types for Adaptive Spine
--- These 13+ types form the canonical entity set for IntegrateWise
+-- These 13+ types form the canonical entity set for SpineWorkspace
 
 INSERT INTO entity_types (name, plural_name, description, icon_name, color_hex, category, required_fields)
 VALUES

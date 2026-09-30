@@ -30,7 +30,7 @@ I have created a **comprehensive 3-document package** that maps every component 
   7. OPERATE & EVOLVE
 
 - Top Center: Projection Layer (7 different frontends)
-  - Native Workbench (IntegrateWise)
+  - Native Workbench (SpineWorkspace)
   - Role-Based Workbenches (Sales, CS, Finance, Ops, Eng, HR, Legal)
   - AI-Generated Apps
   - Customer Portal (Branded)
@@ -38,7 +38,7 @@ I have created a **comprehensive 3-document package** that maps every component 
   - Mobile & Desktop
 
 - Center: Gateway Layer
-  - Single Worker: `integratewise-gateway`
+  - Single Worker: `spineworkspace-gateway`
   - 8 Endpoint Groups with routes and handlers
 
 - Core Services (Detailed breakdowns):
@@ -148,7 +148,7 @@ Description: Returns complete entity view across all sources
 The deployed app at:
 
 ```
-https://web-arugyvamj-integratewises-projects.vercel.app/
+https://web-arugyvamj-spineworkspaces-projects.vercel.app/
 ```
 
 Shows Vercel SSO login because:

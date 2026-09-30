@@ -1,14 +1,14 @@
 #!/bin/bash
-# Fetch a fresh IntegrateWise MCP OAuth token (client_credentials).
+# Fetch a fresh SpineWorkspace MCP OAuth token (client_credentials).
 # Usage:
 #   ./scripts/mcp-get-token.sh              # print token to stdout
 #   ./scripts/mcp-get-token.sh --export     # print export statements
-#   ./scripts/mcp-get-token.sh --write-env  # write ~/.integratewise-mcp.env
+#   ./scripts/mcp-get-token.sh --write-env  # write ~/.spineworkspace-mcp.env
 
 set -euo pipefail
 
-MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.spineworkspace.com}"
-TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
+MCP_URL="${SPINEWORKSPACE_MCP_URL:-https://mcp.spineworkspace.com}"
+TENANT_ID="${SPINEWORKSPACE_TENANT_ID:-spineworkspace}"
 MODE="${1:-}"
 
 RESP=$(curl -s -X POST "$MCP_URL/oauth/token" \
@@ -26,19 +26,19 @@ fi
 
 case "$MODE" in
   --export)
-    echo "export INTEGRATEWISE_MCP_URL=\"$MCP_URL\""
-    echo "export INTEGRATEWISE_TENANT_ID=\"$TENANT_ID\""
-    echo "export INTEGRATEWISE_MCP_TOKEN=\"$TOKEN\""
+    echo "export SPINEWORKSPACE_MCP_URL=\"$MCP_URL\""
+    echo "export SPINEWORKSPACE_TENANT_ID=\"$TENANT_ID\""
+    echo "export SPINEWORKSPACE_MCP_TOKEN=\"$TOKEN\""
     echo "# expires_in: ${EXPIRES}s (~1 hour)"
     ;;
   --write-env)
-    ENV_FILE="${HOME}/.integratewise-mcp.env"
+    ENV_FILE="${HOME}/.spineworkspace-mcp.env"
     cat > "$ENV_FILE" <<EOF
-# IntegrateWise MCP OAuth credentials (auto-generated)
-# Refresh: ~/Github/integratewise-live/scripts/mcp-get-token.sh --write-env
-INTEGRATEWISE_MCP_URL=$MCP_URL
-INTEGRATEWISE_TENANT_ID=$TENANT_ID
-INTEGRATEWISE_MCP_TOKEN=$TOKEN
+# SpineWorkspace MCP OAuth credentials (auto-generated)
+# Refresh: ~/Github/spineworkspace-live/scripts/mcp-get-token.sh --write-env
+SPINEWORKSPACE_MCP_URL=$MCP_URL
+SPINEWORKSPACE_TENANT_ID=$TENANT_ID
+SPINEWORKSPACE_MCP_TOKEN=$TOKEN
 # expires_in: ${EXPIRES}s
 EOF
     chmod 600 "$ENV_FILE"

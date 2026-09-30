@@ -4,7 +4,7 @@
   "build_system": "Turborepo + pnpm. Full workspace build is PRE-EXISTINGLY RED (unresolved imports; spine-schema#build has a known DTS duplicate-export failure that aborts the governed-chain build step). This is BASELINE, not a regression. Validate per-package instead.",
   "test_framework": "vitest (per package: `vitest run`). mcp-pool uses `--passWithNoTests`.",
   "build_command": "Per-package: `pnpm --filter <pkg> build`. Do NOT rely on full `pnpm build` (pre-existing red).",
-  "test_command": "Scoped: `pnpm --filter @integratewise/capability test|typecheck`; `pnpm --filter @integratewise/mcp-connector test|typecheck`; `pnpm --filter @integratewise/mcp-pool test|typecheck`; `pnpm --filter @integratewise/connector test|typecheck`; and `pnpm test:governed-chain` when the governed chain is touched.",
+  "test_command": "Scoped: `pnpm --filter @spineworkspace/capability test|typecheck`; `pnpm --filter @spineworkspace/mcp-connector test|typecheck`; `pnpm --filter @spineworkspace/mcp-pool test|typecheck`; `pnpm --filter @spineworkspace/connector test|typecheck`; and `pnpm test:governed-chain` when the governed chain is touched.",
   "verification_instructions": "For every package changed, run its `test` and `typecheck` filters and compare error/test counts against the recorded baseline below. Record baseline-vs-new counts. Do not treat pre-existing cross-package errors as regressions.",
   "snapshot_or_generated_files": "None relevant. planHash is pinned by a regression test in packages/capability (route.test.ts) — any change that alters planHash is a FAILURE.",
   "setup_instructions": "Dependencies already installed. Repo already on branch arch/host-federated-capability with clean tree. Commit onto THIS branch (do NOT branch off main, do NOT push, do NOT open a PR).",
@@ -34,9 +34,9 @@
   ],
   "directory_structure": "packages/capability = the capability fabric (contracts, registry/resolution, authorization gate, risk taxonomy). packages/spine-schema = canonical entity/field schema (ConnectionBinding entity). services/connector = connector-lifecycle Worker (revocation handler). services/mcp-connector = public MCP tool surface (spine-mcp-server, mcp-server, context-boundary, governance-client, middleware). services/mcp-pool = governed internal MCP invocation router. docs/canonical = architecture authority (00 frozen), target spec (09), gap register (17), ADRs (adr/).",
   "baselines": {
-    "@integratewise/capability": "test: 65 pass (9 files); typecheck: clean (0 errors)",
-    "@integratewise/mcp-connector": "test: 53 pass (6 files); typecheck: clean (0 errors)",
-    "@integratewise/mcp-pool": "test: 21 pass (4 files); typecheck: clean (0 errors)",
-    "@integratewise/connector": "test: 17 pass (2 files); typecheck: 5 PRE-EXISTING errors ALL in ../loader/src/index.ts (a dependency), 0 errors in services/connector/src"
+    "@spineworkspace/capability": "test: 65 pass (9 files); typecheck: clean (0 errors)",
+    "@spineworkspace/mcp-connector": "test: 53 pass (6 files); typecheck: clean (0 errors)",
+    "@spineworkspace/mcp-pool": "test: 21 pass (4 files); typecheck: clean (0 errors)",
+    "@spineworkspace/connector": "test: 17 pass (2 files); typecheck: 5 PRE-EXISTING errors ALL in ../loader/src/index.ts (a dependency), 0 errors in services/connector/src"
   }
 }

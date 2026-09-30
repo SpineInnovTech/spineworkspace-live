@@ -2,7 +2,7 @@
  * Knowledge Service - Day 2 Implementation
  *
  * Provides semantic search, document chunking, and embedding management
- * for the IntegrateWise Knowledge Pipeline.
+ * for the SpineWorkspace Knowledge Pipeline.
  *
  * Best Practice: All endpoints include correlation_id for request tracing.
  */
@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import { neonShim as neon } from "./db-shim";
 import { z } from "zod";
 import { cors } from "hono/cors";
-import { enforceTenantLimits } from "@integratewise/connector-utils";
+import { enforceTenantLimits } from "@spineworkspace/connector-utils";
 
 // Import knowledge modules
 import { chunkDocument, chunkSession } from "./chunking";
@@ -1446,7 +1446,7 @@ Respond with ONLY a JSON object:
 /**
  * POST /v1/triage/session — Triage bot (Cloudflare AI): session/memory triage after MCP capture.
  * Called by MCP Connector after save_session_memory. Uses Workers AI to classify priority, category, sentiment;
- * writes to triage_results with platform='integratewise_session' for consolidation/review and AI agent access.
+ * writes to triage_results with platform='spineworkspace_session' for consolidation/review and AI agent access.
  */
 app.post("/v1/triage/session", async (c) => {
   const correlationId = getCorrelationId(c);
@@ -1538,7 +1538,7 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
     const sql = neon(c.env);
     await sql`
             INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
-            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture" })}, ${approvalStatus}, NOW(), NOW())
+            VALUES (${sessionId}, 'spineworkspace_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture" })}, ${approvalStatus}, NOW(), NOW())
         `.catch(() => null);
   } catch (err: any) {
     logWithContext(correlationId, "warn", "Triage session insert failed (non-blocking)", {
@@ -2060,7 +2060,7 @@ app.post("/v1/store/upload", async (c) => {
 
 // ============================================================================
 // Queue Handler (v3.6 Section 19.7)
-// Consumes: integratewise-knowledge-ingest
+// Consumes: spineworkspace-knowledge-ingest
 // Processes document chunks, embeddings, and session summaries
 // ============================================================================
 export const queue = {

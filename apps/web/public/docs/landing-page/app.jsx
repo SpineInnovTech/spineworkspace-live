@@ -10,7 +10,7 @@ const Logomark = ({ size = 28 }) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       style={{ display: "block" }}
-      aria-label="IntegrateWise"
+      aria-label="SpineWorkspace"
       role="img"
     >
       <path
@@ -42,7 +42,7 @@ const Nav = () => (
       <span className="nav-brand-mark" style={{ color: "var(--forest-4)" }}>
         <Logomark size={40} />
       </span>
-      <span>IntegrateWise</span>
+      <span>SpineWorkspace</span>
     </div>
     <div className="nav-links">
       <a href="#platform">Platform</a>

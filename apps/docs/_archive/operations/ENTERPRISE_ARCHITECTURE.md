@@ -11,7 +11,7 @@
 > permanent Twin panel or historical performance/SLA claims below without
 > current evidence.
 
-# Original Snapshot: IntegrateWise Enterprise Architecture
+# Original Snapshot: SpineWorkspace Enterprise Architecture
 
 ## The Business Operating System Map
 
@@ -29,7 +29,7 @@
 
 This is the **Enterprise Architecture** — one level above the Platform Architecture. Where the Platform Architecture explains how each system works, this document explains **why each system exists and how they fit together as a single business operating system**.
 
-If you are a new engineer joining IntegrateWise, read this first. If you are a founder explaining the company to an investor, hand them this document. If you are a customer-success lead wondering why a feature works the way it does, the answer is in here.
+If you are a new engineer joining SpineWorkspace, read this first. If you are a founder explaining the company to an investor, hand them this document. If you are a customer-success lead wondering why a feature works the way it does, the answer is in here.
 
 **This document is the map. The 35 architecture documents are the territory.**
 
@@ -47,7 +47,7 @@ The workbench is not a feature. It is THE product. The AI Twin has its own home 
 
 #### 2. Platform Activation Through Frozen Contracts
 
-Eight frozen contracts make IntegrateWise replaceable:
+Eight frozen contracts make SpineWorkspace replaceable:
 
 1. PlatformRequest/Response (envelopes)
 2. Capability (atomic work unit)
@@ -58,7 +58,7 @@ Eight frozen contracts make IntegrateWise replaceable:
 7. ToolAction (execution primitive)
 8. ProviderAction (external integration primitive)
 
-`@integratewise/sdk` makes any frontend functional: a Vite app, a Next.js app, a Replit prototype, an Electron desktop app, a mobile React Native app. Same spine, same capabilities, same governance.
+`@spineworkspace/sdk` makes any frontend functional: a Vite app, a Next.js app, a Replit prototype, an Electron desktop app, a mobile React Native app. Same spine, same capabilities, same governance.
 
 #### 3. The Synthesis: Adaptive Platform
 
@@ -66,13 +66,13 @@ When you combine both:
 
 - **Recovery:** Workbench is human-centric, eight lenses (Sales, CS, Finance, Ops, HR, Exec, Personal, Developer)
 - **Activation:** Those eight lenses become Projections via `iw.workbench.lens()`
-- **Result:** Any frontend using `@integratewise/sdk` becomes an IntegrateWise workbench
+- **Result:** Any frontend using `@spineworkspace/sdk` becomes an SpineWorkspace workbench
 
 ### The One-Liner
 
 > **One JWT. One SSE connection. One Bridge. The Bridge connects to everything else.**
 
-The IntegrateWise Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
+The SpineWorkspace Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
 
 **Doctrine:** _Truth you own. AI you rent. Approval in between._
 
@@ -142,17 +142,17 @@ The Enterprise Architecture is organized into **nine execution layers**. Each la
 
 ### LAYER 1 — BUSINESS
 
-_The "why" layer. Why does IntegrateWise exist? What does it believe?_
+_The "why" layer. Why does SpineWorkspace exist? What does it believe?_
 
 #### 1.1 Mission
 
-IntegrateWise is **The Operational Continuity Platform** — the infrastructure layer that preserves context, memory, and governance across every tool, every person, and every AI.
+SpineWorkspace is **The Operational Continuity Platform** — the infrastructure layer that preserves context, memory, and governance across every tool, every person, and every AI.
 
 #### 1.2 Vision
 
 > **Nothing important is forgotten.**
 
-When a team uses IntegrateWise, context flows continuously. Decisions are preserved. Institutional knowledge compounds. AI assistants know what the team knows. No one starts from zero.
+When a team uses SpineWorkspace, context flows continuously. Decisions are preserved. Institutional knowledge compounds. AI assistants know what the team knows. No one starts from zero.
 
 #### 1.3 Doctrine
 
@@ -186,7 +186,7 @@ _"They connect apps; we connect context."_
 
 #### 1.5 Business Ontology
 
-IntegrateWise's business ontology is the bridge between how a company describes itself and how the system represents that company. It is the **lingua franca** between business intent and system execution.
+SpineWorkspace's business ontology is the bridge between how a company describes itself and how the system represents that company. It is the **lingua franca** between business intent and system execution.
 
 ```
 Business Ontology
@@ -319,7 +319,7 @@ Workspace OS
 
 #### 2.2 The Projection Engine
 
-Every frontend in the IntegrateWise ecosystem receives exactly **three things**:
+Every frontend in the SpineWorkspace ecosystem receives exactly **three things**:
 
 1. **Projection Manifest** — What can this frontend do? (navigation, widgets, commands, capabilities)
 2. **Gateway SDK** — How does it talk to the backend? (type-safe API client)
@@ -490,7 +490,7 @@ L7 Organizational Memory (approved facts, decisions, playbooks, policies, relati
 L8 Knowledge (documents, runbooks, research, templates, SOPs)
 ```
 
-**The Promotion Queue is "the single most important screen in IntegrateWise."** It is where AI learns, human approves, organization remembers. Per-persona queue: Maya sees sales pattern candidates, Sana sees compliance pattern candidates, Nadia sees flight-risk pattern candidates.
+**The Promotion Queue is "the single most important screen in SpineWorkspace."** It is where AI learns, human approves, organization remembers. Per-persona queue: Maya sees sales pattern candidates, Sana sees compliance pattern candidates, Nadia sees flight-risk pattern candidates.
 
 #### 3.4 Signals & Intelligence
 
@@ -963,7 +963,7 @@ Key Metrics:
 
 ```
 SDKs:
-├── @integratewise/sdk: Consumer facade (browser, server, mobile)
+├── @spineworkspace/sdk: Consumer facade (browser, server, mobile)
 ├── packages/api-client: Gateway SDK (internal)
 ├── packages/mcp-types: Shared MCP schemas
 └── packages/twin-types: Shared Twin/ADK types
@@ -1176,7 +1176,7 @@ Disaster Recovery:
 | `HANDOFF_ACCEPTANCE.md`              | Handoff acceptance criteria | What "done" means for each phase.                   |
 | `CUSTOMER_ZERO_LAUNCH.md`            | Customer Zero launch plan   | The first real tenant's journey.                    |
 | `RECOVERY_PLAN_EXECUTIVE_SUMMARY.md` | Recovery plan               | How to recover from critical failures.              |
-| `INTEGRATEWISE_RECOVERY_PLAN.md`     | Full recovery plan          | Detailed recovery procedures.                       |
+| `SPINEWORKSPACE_RECOVERY_PLAN.md`     | Full recovery plan          | Detailed recovery procedures.                       |
 
 ---
 
@@ -1234,7 +1234,7 @@ Versioning Strategy:
 ├── Semantic versioning for all services (major.minor.patch)
 ├── API versioning: /api/v1/ → /api/v2/ (major versions only)
 ├── Capability versioning: capability_name@version
-├── SDK versioning: @integratewise/sdk@major.minor.patch
+├── SDK versioning: @spineworkspace/sdk@major.minor.patch
 └── Schema versioning: tenant_spine_config.schema_version
 
 Controlled Evolution:
@@ -1439,7 +1439,7 @@ This is the complete user journey, traced through all 9 layers. Follow Maya (Sal
 4. **Acted** only after she approved
 5. **Learned** from her decision to help her next time
 
-**That is the IntegrateWise operating system.**
+**That is the SpineWorkspace operating system.**
 
 ---
 
@@ -1552,7 +1552,7 @@ This section maps every architecture document to the layer it serves and the que
 
 | #   | Document                              | Question It Answers             | Key Decisions                    |
 | --- | ------------------------------------- | ------------------------------- | -------------------------------- |
-| 1   | `INTEGRATED_VISION.md`                | Why does IntegrateWise exist?   | "Nothing is lost in context."    |
+| 1   | `INTEGRATED_VISION.md`                | Why does SpineWorkspace exist?   | "Nothing is lost in context."    |
 | 2   | `CANON.md`                            | What is the canonical truth?    | Document index, locked decisions |
 | 3   | `PLATFORM_ACTIVATION_FRAMEWORK.md`    | How does the platform activate? | Onboarding → hydration → value   |
 | 4   | `ONBOARDING_API_CONTRACT.md`          | How do users onboard?           | 7-step wizard, persona matrix    |
@@ -1649,7 +1649,7 @@ This section maps every architecture document to the layer it serves and the que
 7. **Truth You Own. AI You Rent. Approval In Between.** The organization owns its data. AI proposes. Humans decide.
 8. **Context You Own. AI You Rent. Approval In Between.** The organization owns its context. AI assists. Humans approve.
 9. **Human Workbench is Primary.** AI is infrastructure, not the product. The workbench is where work happens.
-10. **Nothing Important Is Forgotten.** That is the product. That is the moat. That is why IntegrateWise exists.
+10. **Nothing Important Is Forgotten.** That is the product. That is the moat. That is why SpineWorkspace exists.
 
 ---
 
@@ -1657,7 +1657,7 @@ This section maps every architecture document to the layer it serves and the que
 
 | Field           | Value                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------- |
-| **Document**    | IntegrateWise Enterprise Architecture                                                           |
+| **Document**    | SpineWorkspace Enterprise Architecture                                                           |
 | **Version**     | 1.0.0                                                                                           |
 | **Date**        | 2026-07-06                                                                                      |
 | **Status**      | FINAL                                                                                           |
@@ -1665,7 +1665,7 @@ This section maps every architecture document to the layer it serves and the que
 | **Scope**       | 9-layer enterprise architecture, 5 core engines, 3 foundational assets, 43 referenced documents |
 | **Supersedes**  | All previous "Platform Architecture" documents (those are the territory; this is the map)       |
 | **Next Review** | Quarterly or after major architectural decisions (DECISION 28+)                                 |
-| **Repository**  | https://github.com/NirmalPrinceJ/integratewise-live                                             |
+| **Repository**  | https://github.com/NirmalPrinceJ/spineworkspace-live                                             |
 | **Product**     | IW Continuity Bridge                                                                            |
 | **Category**    | The Operational Continuity Platform                                                             |
 

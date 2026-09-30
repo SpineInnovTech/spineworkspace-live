@@ -1,7 +1,7 @@
 {
-  "name": "integratewise-webhooks",
+  "name": "spineworkspace-webhooks",
   "version": "1.0.0",
-  "description": "IntegrateWise Webhook Ingress - Cloudflare Worker",
+  "description": "SpineWorkspace Webhook Ingress - Cloudflare Worker",
   "main": "src/worker.ts",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
@@ -13,14 +13,14 @@
     "webhooks",
     "cloudflare",
     "workers",
-    "integratewise"
+    "spineworkspace"
   ],
-  "author": "IntegrateWise",
+  "author": "SpineWorkspace",
   "license": "MIT",
   "type": "module",
   "dependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
-    "@integratewise/tenancy": "workspace:*",
+    "@spineworkspace/tenancy": "workspace:*",
     "@supabase/supabase-js": "^2.47.0",
     "itty-router": "^5.0.22",
     "wrangler": "4.76.0"

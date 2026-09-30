@@ -37,22 +37,22 @@ interface PlatformEndpoint {
   summary: string;
 }
 
-const CATALOG_VERSION = "integratewise-platform-catalog.v1";
+const CATALOG_VERSION = "spineworkspace-platform-catalog.v1";
 
 const PUBLIC_PACKAGES: readonly PublicPackage[] = Object.freeze([
   {
-    name: "@integratewise/sdk",
+    name: "@spineworkspace/sdk",
     version: "1.0.0",
-    description: "Typed client for the governed IntegrateWise Gateway API.",
-    install: "npm install @integratewise/sdk",
+    description: "Typed client for the governed SpineWorkspace Gateway API.",
+    install: "npm install @spineworkspace/sdk",
     access: "public",
   },
   {
-    name: "@integratewise/spine-schema",
+    name: "@spineworkspace/spine-schema",
     version: "1.0.0",
     description:
       "Canonical Spine v1 entities, field semantics, workbench definitions, and registry.",
-    install: "npm install @integratewise/spine-schema",
+    install: "npm install @spineworkspace/spine-schema",
     access: "public",
   },
 ]);
@@ -129,7 +129,7 @@ const PLATFORM_ENDPOINTS: readonly PlatformEndpoint[] = Object.freeze([
     path: "/api/v1/platform",
     authentication: "none",
     governance: "read_only",
-    summary: "Discover the IntegrateWise Platform API and its resources.",
+    summary: "Discover the SpineWorkspace Platform API and its resources.",
   },
   {
     id: "platform_packages",
@@ -440,10 +440,10 @@ function createOpenApi(origin: string): Record<string, unknown> {
   return {
     openapi: "3.1.0",
     info: {
-      title: "IntegrateWise Platform API",
+      title: "SpineWorkspace Platform API",
       version: "v1",
       description:
-        "Gateway contract for IntegrateWise. All tenant data and capability actions are governed by the Gateway; no direct internal service access is available.",
+        "Gateway contract for SpineWorkspace. All tenant data and capability actions are governed by the Gateway; no direct internal service access is available.",
     },
     servers: [{ url: origin }],
     security: [{ bearerAuth: [] }],

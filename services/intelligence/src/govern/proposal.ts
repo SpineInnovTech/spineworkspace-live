@@ -23,8 +23,8 @@ import type {
   ProposalGovernanceLevel,
   ProposalExecutionResult,
   ProposalContinuityWriteback,
-} from "@integratewise/types";
-import { canTransition, toOpsProjection } from "@integratewise/types";
+} from "@spineworkspace/types";
+import { canTransition, toOpsProjection } from "@spineworkspace/types";
 import { logDecision } from "./audit";
 import type { Env } from "./types";
 

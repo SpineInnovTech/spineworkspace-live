@@ -13,7 +13,7 @@
  * chain + KPI refs + a context snapshot + a formed-against timestamp), and
  * carries an honest-degradation `GroundingState` that REUSES the exact
  * vocabulary of `BusinessContextAlignment` / `FreshnessSummary` in
- * `@integratewise/context-contracts` (freshness, chainComplete, uncertainty).
+ * `@spineworkspace/context-contracts` (freshness, chainComplete, uncertainty).
  *
  * The staleness/invalidation logic here is a PURE function: no I/O, no store,
  * no clock. Given what a continuity item was formed against and the CURRENT
@@ -27,7 +27,7 @@
 
 /**
  * Freshness vocabulary, mirroring `FreshnessSource.status` /
- * `BusinessKpiAlignment` freshness in `@integratewise/context-contracts`.
+ * `BusinessKpiAlignment` freshness in `@spineworkspace/context-contracts`.
  * `unknown` is included so a continuity item whose grounding was never assessed
  * can say so honestly rather than defaulting to `live`.
  */

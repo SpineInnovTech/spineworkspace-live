@@ -233,7 +233,7 @@ const marketplaceRecords = withUpdated([
     id: "mk-0",
     name: "Salesforce Revenue Pack",
     type: "Pack",
-    owner: "IntegrateWise",
+    owner: "SpineWorkspace",
     status: "Active",
     detail: "Opportunity, renewal and pipeline projections with governed writeback.",
     meta: ["4,120 installs", "Plugin + MCP", "Revenue"],
@@ -243,7 +243,7 @@ const marketplaceRecords = withUpdated([
     id: "mk-1",
     name: "IW-Spine-Network MCP",
     type: "MCP server",
-    owner: "IntegrateWise",
+    owner: "SpineWorkspace",
     status: "Active",
     detail: "Remote 19-tool protocol endpoint with Open Workbench handoff.",
     meta: ["12,840 installs", "19 tools", "Featured"],
@@ -253,7 +253,7 @@ const marketplaceRecords = withUpdated([
     id: "mk-2",
     name: "IW-Spine-Network Plugin",
     type: "Plugin",
-    owner: "IntegrateWise",
+    owner: "SpineWorkspace",
     status: "Healthy",
     detail: "Focused control surface inside ChatGPT, Claude and compatible hosts.",
     meta: ["9,310 installs", "Host UI", "Featured"],
@@ -263,7 +263,7 @@ const marketplaceRecords = withUpdated([
     id: "mk-3",
     name: "Incident Response MCP",
     type: "MCP server",
-    owner: "IntegrateWise",
+    owner: "SpineWorkspace",
     status: "Active",
     detail: "Correlate signals, propose escalations, and page on-call under approval.",
     meta: ["3,380 installs", "7 tools", "Operations"],
@@ -273,7 +273,7 @@ const marketplaceRecords = withUpdated([
     id: "mk-4",
     name: "Stripe Connector",
     type: "Connector",
-    owner: "IntegrateWise",
+    owner: "SpineWorkspace",
     status: "Healthy",
     detail: "Payment and payout projections with human-approval writeback.",
     meta: ["Managed OAuth", "Spine native", "Finance"],
@@ -679,7 +679,7 @@ export function isAdminSurfaceId(value: string): value is AdminSurfaceId {
  * Platform Control Board — multi-tenant SaaS super-admin projection
  *
  * This is the product-wide admin surface (not a single tenant). It models the
- * entire IntegrateWise fleet: every tenant workspace, the agent/worker fleet,
+ * entire SpineWorkspace fleet: every tenant workspace, the agent/worker fleet,
  * the platform Brain, and the Capability Manager. Mock projection data that
  * mirrors the shape of the live control-plane APIs.
  * ------------------------------------------------------------------------- */

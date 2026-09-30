@@ -88,22 +88,22 @@ pnpm release:core \
 - [ ] **Metadata Availability**:
 
   ```bash
-  curl https://test-mcp.integratewise.ai/.well-known/oauth-authorization-server
+  curl https://test-mcp.spineworkspace.ai/.well-known/oauth-authorization-server
   ```
 
   Expected response:
 
   ```json
   {
-    "issuer": "https://auth.integratewise.ai",
-    "authorization_endpoint": "https://auth.integratewise.ai/oauth/authorize",
-    "integratewise_availability": "enabled"
+    "issuer": "https://auth.spineworkspace.ai",
+    "authorization_endpoint": "https://auth.spineworkspace.ai/oauth/authorize",
+    "spineworkspace_availability": "enabled"
   }
   ```
 
 - [ ] **JWKS Availability**:
   ```bash
-  curl https://test-mcp.integratewise.ai/.well-known/jwks.json
+  curl https://test-mcp.spineworkspace.ai/.well-known/jwks.json
   ```
   Expected: Array with public RSA keys, `kid: "iw-oauth-key-1"`
 
@@ -112,7 +112,7 @@ pnpm release:core \
 - [ ] **Catalog Loads**:
 
   ```bash
-  curl https://test-mcp.integratewise.ai/tools
+  curl https://test-mcp.spineworkspace.ai/tools
   ```
 
   Expected: 401 with `WWW-Authenticate` header (requires bearer token for protected resource)
@@ -120,7 +120,7 @@ pnpm release:core \
 - [ ] **With Bearer Token**:
       Generate valid JWT with `tenant_id: "iw-customer-zero"` scope `mcp:tools`
   ```bash
-  curl -H "Authorization: Bearer <token>" https://test-mcp.integratewise.ai/tools
+  curl -H "Authorization: Bearer <token>" https://test-mcp.spineworkspace.ai/tools
   ```
   Expected: 200 with connector catalog (19 Continuity Bridge tools)
 
@@ -129,18 +129,18 @@ pnpm release:core \
 - [ ] **Authorize Page Loads**:
 
   ```bash
-  curl "https://test-mcp.integratewise.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc"
+  curl "https://test-mcp.spineworkspace.ai/oauth/authorize?response_type=code&client_id=test&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc"
   ```
 
   Expected: 200 HTML with consent form
 
 - [ ] **Consent Form Shows User & Workspace**:
   ```bash
-  curl -X GET "https://test-mcp.integratewise.ai/oauth/authorize" \
-    -H "x-user-email: user@integratewise.ai" \
+  curl -X GET "https://test-mcp.spineworkspace.ai/oauth/authorize" \
+    -H "x-user-email: user@spineworkspace.ai" \
     -H "x-tenant-id: iw-customer-zero"
   ```
-  Expected: HTML form displays "User: user@integratewise.ai" and "Workspace: iw-customer-zero"
+  Expected: HTML form displays "User: user@spineworkspace.ai" and "Workspace: iw-customer-zero"
 
 ### OAuth Token Exchange
 
@@ -152,7 +152,7 @@ pnpm release:core \
      ```
   2. Exchange code:
      ```bash
-     curl -X POST https://test-mcp.integratewise.ai/oauth/token \
+     curl -X POST https://test-mcp.spineworkspace.ai/oauth/token \
        -H "Content-Type: application/x-www-form-urlencoded" \
        -d "grant_type=authorization_code&code=code_test_123&redirect_uri=https://client.example.com/callback"
      ```
@@ -163,8 +163,8 @@ pnpm release:core \
       Expected claims:
   ```json
   {
-    "iss": "https://auth.integratewise.ai",
-    "aud": "https://mcp.integratewise.ai",
+    "iss": "https://auth.spineworkspace.ai",
+    "aud": "https://mcp.spineworkspace.ai",
     "tenant_id": "iw-customer-zero",
     "role": "Member",
     "scope": "mcp:tools"
@@ -177,7 +177,7 @@ pnpm release:core \
       Existing pre-provisioned `iw-customer-zero` clients should still authenticate
 
   ```bash
-  curl -H "x-tenant-id: iw-customer-zero" https://test-mcp.integratewise.ai/tools
+  curl -H "x-tenant-id: iw-customer-zero" https://test-mcp.spineworkspace.ai/tools
   ```
 
   Expected: 200 with tools (Gateway passes Customer Zero auth)
@@ -193,7 +193,7 @@ pnpm release:core \
 | ------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------- |
 | 403 private_alpha                    | MCP_EXTERNAL_OAUTH_ENABLED not set | Verify wrangler.toml [env.test] has `MCP_EXTERNAL_OAUTH_ENABLED = "true"` |
 | OAuth metadata shows "private_alpha" | Flag still false                   | Redeploy test with correct flag                                           |
-| Authorize page blank/error           | Routing or CORS                    | Check Cloudflare Workers logs for mcp.integratewise.ai                    |
+| Authorize page blank/error           | Routing or CORS                    | Check Cloudflare Workers logs for mcp.spineworkspace.ai                    |
 | Token exchange 400                   | Missing KV seed or format          | Check MCP_IDEMPOTENCY KV has correct code structure                       |
 | Tenant mismatch error                | User tenant ≠ client tenant        | Seed test code with tenant matching x-tenant-id header                    |
 | Redirect URI validation fails        | Not in whitelist                   | Ensure redirect_uri in request matches oauth_clients D1 record            |

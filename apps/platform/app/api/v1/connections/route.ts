@@ -8,7 +8,7 @@ import { listConnections, upsertConnection } from "@/lib/server/store";
  * Shared connection registry.
  *
  * One connection per provider per tenant. When any user connects an app
- * (Salesforce, Slack, ...) from any IntegrateWise surface, every other app
+ * (Salesforce, Slack, ...) from any SpineWorkspace surface, every other app
  * reuses that same connection — there is never a second OAuth grant for the
  * same provider.
  */

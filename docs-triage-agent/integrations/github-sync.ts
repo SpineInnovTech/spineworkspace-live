@@ -1,6 +1,6 @@
 /**
  * GitHub Integration
- * Syncs documentation between integratewise-live/docs (WIP) and integratewise-docs (production)
+ * Syncs documentation between spineworkspace-live/docs (WIP) and spineworkspace-docs (production)
  */
 
 import { DocumentTriageAgent } from "../core/triage-agent";

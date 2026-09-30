@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Captures unauthenticated screens from the IntegrateWise web app.
+ * Captures unauthenticated screens from the SpineWorkspace web app.
  * Requires: pnpm dev running on http://localhost:3000
  * Usage:    node scripts/capture-unauth-shots.mjs
  */
-import { chromium } from "/Users/nirmal/Github/integratewise-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
 import { mkdirSync } from "fs";
 import { join } from "path";
 

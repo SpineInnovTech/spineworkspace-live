@@ -15,7 +15,7 @@
  * existing gateway session and resolves context by `ctx` key.
  */
 
-import { isCustomerZeroTenant } from "@integratewise/types";
+import { isCustomerZeroTenant } from "@spineworkspace/types";
 import { signJWT } from "./lib/jwt";
 import type { Env } from "./index";
 

@@ -1,7 +1,7 @@
 /**
  * Platform Microfrontend — Main Export
  * All features surface: Platform Control Board
- * IntegrateWise Kernel: Spine, ADK, Discovery, Capability Resolver, Loader, Normalizer, Projection
+ * SpineWorkspace Kernel: Spine, ADK, Discovery, Capability Resolver, Loader, Normalizer, Projection
  */
 
 // Design Tokens (single source of truth)
@@ -35,7 +35,7 @@ export { PlatformShell } from "./components/PlatformShell";
 export { PlatformSidebar } from "./components/PlatformSidebar";
 export { PlatformHeader } from "./components/PlatformHeader";
 
-// Kernel Views — IntegrateWise-owned
+// Kernel Views — SpineWorkspace-owned
 export { SpineFabricView } from "./components/spine/SpineFabricView";
 export { SpineNetworkView } from "./components/spine/SpineNetworkView";
 export { OODAPipelineView } from "./components/pipeline/OODAPipelineView";

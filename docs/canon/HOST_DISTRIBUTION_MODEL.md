@@ -63,7 +63,7 @@ reach behind another host's delegation boundary.
 
 | Repo                             | Manages                                                                                                                                               |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `integratewise-live` (this repo) | Operational memory, operational DBs, agent memory, continuity, Spine Fabric surfaces                                                                  |
+| `spineworkspace-live` (this repo) | Operational memory, operational DBs, agent memory, continuity, Spine Fabric surfaces                                                                  |
 | Platform repo                    | Shared platform concerns — identity, connector lifecycle, capability/tool registries, MCP infrastructure, model management, governance, observability |
 
 Operational → canonical synchronization happens between the two planes:

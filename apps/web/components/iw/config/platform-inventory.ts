@@ -437,7 +437,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "loader",
     label: "Loader",
-    packageName: "@integratewise/loader",
+    packageName: "@spineworkspace/loader",
     location: "components/activation/loader/file-upload-handler.tsx",
     purpose: "Intake, triage, routing, and governed first-mile validation.",
     source: "v11-canonical-spec",
@@ -447,7 +447,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "normalize",
     label: "Normalize / Spine",
-    packageName: "@integratewise/spine",
+    packageName: "@spineworkspace/spine",
     location: "components/l1/spine-projection.ts",
     purpose: "Normalize once into canonical Spine records, then render anywhere.",
     source: "v11-canonical-spec",
@@ -457,7 +457,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "think",
     label: "Think / IQ Hub",
-    packageName: "@integratewise/iq-hub",
+    packageName: "@spineworkspace/iq-hub",
     location: "components/iw/panels/twin-panel.tsx",
     purpose: "Governed working memory, context composition, and insight generation.",
     source: "v11-canonical-spec",
@@ -467,7 +467,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "act",
     label: "Act / Brain Agent",
-    packageName: "@integratewise/brain-agent",
+    packageName: "@spineworkspace/brain-agent",
     location: "components/iw/dialogs/entity-workspace.tsx",
     purpose: "Governed execution through suggest, draft, confirm, and run flows.",
     source: "v11-canonical-spec",
@@ -477,7 +477,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "govern",
     label: "Govern",
-    packageName: "@integratewise/governance",
+    packageName: "@spineworkspace/governance",
     location: "components/iw/views/platform.tsx",
     purpose: "Permissions, approvals, policy gates, and immutable audit flow.",
     source: "v11-canonical-spec",
@@ -487,7 +487,7 @@ export const CANONICAL_MODULES: InventoryModule[] = [
   {
     id: "connectors",
     label: "Connectors",
-    packageName: "@integratewise/connectors",
+    packageName: "@spineworkspace/connectors",
     location: "components/onboarding/connect-step.tsx",
     purpose: "Connector-first zero-friction integrations with staged ingest paths.",
     source: "v11-canonical-spec",

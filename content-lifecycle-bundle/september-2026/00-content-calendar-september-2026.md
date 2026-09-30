@@ -3,7 +3,7 @@
 **Period:** September 3 – 30, 2026
 **Phase:** Post-introduction deepening (the product was introduced in the July–August cycle)
 **Primary Channel:** Founder-led LinkedIn + Newsletter
-**Guiding Authority:** [SpineWorkspace / IntegrateWise Canon](../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) (2026-08-31)
+**Guiding Authority:** [SpineWorkspace / SpineWorkspace Canon](../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) (2026-08-31)
 
 ---
 

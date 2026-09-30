@@ -10,7 +10,7 @@ import type {
   Entity360Projection,
   EntityContext,
   EntityContextUncertainty,
-} from "@integratewise/types";
+} from "@spineworkspace/types";
 
 export const ACTIVE_CONTEXT_CONTRACT_VERSION = "active-context.v1" as const;
 

@@ -1,4 +1,4 @@
-# IntegrateWise — Continuity Resource Graph
+# SpineWorkspace — Continuity Resource Graph
 
 **Status:** Canonical architecture — founder model
 **Date:** 20 September 2026
@@ -12,12 +12,12 @@ The object being unified is not "MCP connections." It is the full operational st
 
 > **Do not centralize the tools. Centralize continuity.**
 
-IntegrateWise does not replace the user's existing AI, tools, memory, workflows, automations or connections. It discovers the existing ecosystem, understands how its resources relate to the same people, accounts, entities and Work, eliminates unnecessary duplication, and establishes continuity across them.
+SpineWorkspace does not replace the user's existing AI, tools, memory, workflows, automations or connections. It discovers the existing ecosystem, understands how its resources relate to the same people, accounts, entities and Work, eliminates unnecessary duplication, and establishes continuity across them.
 
 ## 2. The canonical model
 
 ```text
-                    INTEGRATEWISE CONTINUITY FABRIC
+                    SPINEWORKSPACE CONTINUITY FABRIC
 
                               WORK
                                │
@@ -54,7 +54,7 @@ Claude                    Devin                   ChatGPT                 OpenCo
 └─ workflows              └─ skills               └─ Drive
 ```
 
-IntegrateWise builds **relationships across them** — it does not migrate them into one replacement system:
+SpineWorkspace builds **relationships across them** — it does not migrate them into one replacement system:
 
 ```text
 Work: "Implement customer continuity runtime"
@@ -140,7 +140,7 @@ Workflow / Automation
 └─ Work relationships
 ```
 
-If a working workflow exists, IntegrateWise calls or coordinates it rather than rebuilding it.
+If a working workflow exists, SpineWorkspace calls or coordinates it rather than rebuilding it.
 
 ## 5. Two forms of deduplication
 
@@ -149,7 +149,7 @@ If a working workflow exists, IntegrateWise calls or coordinates it rather than 
 Same logical thing across surfaces resolves to one canonical entity:
 
 ```text
-"IntegrateWise" · "spineworkspace.com" · CRM account X · Apollo org X · Salesforce org X
+"SpineWorkspace" · "spineworkspace.com" · CRM account X · Apollo org X · Salesforce org X
 → canonical entity
 ```
 

@@ -21,13 +21,13 @@ INSERT INTO platform.tenants (
   settings, feature_flags, storage_mode, active_workbench_profile
 ) VALUES (
   'iw-customer-zero',
-  'IntegrateWise Customer Zero',
+  'SpineWorkspace Customer Zero',
   'customer-zero',
   'active',
   'enterprise',
   'dedicated_schema',
   'us-east-1',
-  '{"organization_kind":"b2b_saas","primary_domain":"integratewise.ai","seed_version":"v1.1"}'::jsonb,
+  '{"organization_kind":"b2b_saas","primary_domain":"spineworkspace.ai","seed_version":"v1.1"}'::jsonb,
   '{"neon_spine":true,"workbench_overview":true,"knowledge_search":true,"operational_views":true}'::jsonb,
   'neon_canonical',
   'executive'
@@ -42,11 +42,11 @@ ON CONFLICT (tenant_id) DO UPDATE SET
 INSERT INTO platform.source_connections (
   tenant_id, provider, connection_ref, status, scopes, supported_capabilities, health, metadata, last_synced_at
 ) VALUES
-  ('iw-customer-zero', 'gmail', 'conn_gmail_cz', 'active', ARRAY['mail.read', 'mail.send'], ARRAY['gmail.message.send', 'gmail.thread.read'], 'healthy', '{"account":"founder@integratewise.ai"}'::jsonb, now()),
-  ('iw-customer-zero', 'notion', 'conn_notion_cz', 'active', ARRAY['pages.read', 'pages.write'], ARRAY['notion.page.read'], 'healthy', '{"workspace":"IntegrateWise HQ"}'::jsonb, now()),
+  ('iw-customer-zero', 'gmail', 'conn_gmail_cz', 'active', ARRAY['mail.read', 'mail.send'], ARRAY['gmail.message.send', 'gmail.thread.read'], 'healthy', '{"account":"founder@spineworkspace.ai"}'::jsonb, now()),
+  ('iw-customer-zero', 'notion', 'conn_notion_cz', 'active', ARRAY['pages.read', 'pages.write'], ARRAY['notion.page.read'], 'healthy', '{"workspace":"SpineWorkspace HQ"}'::jsonb, now()),
   ('iw-customer-zero', 'stripe', 'conn_stripe_cz', 'active', ARRAY['invoices.read', 'customers.read'], ARRAY['stripe.invoice.read'], 'healthy', '{"livemode":false}'::jsonb, now()),
-  ('iw-customer-zero', 'salesforce', 'conn_salesforce_cz', 'active', ARRAY['api', 'refresh_token'], ARRAY['salesforce.account.update'], 'healthy', '{"instance_url":"https://integratewise.my.salesforce.com"}'::jsonb, now()),
-  ('iw-customer-zero', 'slack', 'conn_slack_cz', 'active', ARRAY['channels.read', 'chat.write'], ARRAY['slack.message.send'], 'healthy', '{"team_name":"IntegrateWise"}'::jsonb, now()),
+  ('iw-customer-zero', 'salesforce', 'conn_salesforce_cz', 'active', ARRAY['api', 'refresh_token'], ARRAY['salesforce.account.update'], 'healthy', '{"instance_url":"https://spineworkspace.my.salesforce.com"}'::jsonb, now()),
+  ('iw-customer-zero', 'slack', 'conn_slack_cz', 'active', ARRAY['channels.read', 'chat.write'], ARRAY['slack.message.send'], 'healthy', '{"team_name":"SpineWorkspace"}'::jsonb, now()),
   ('iw-customer-zero', 'google_calendar', 'conn_gcal_cz', 'active', ARRAY['calendar.read', 'calendar.events'], ARRAY['calendar.event.create'], 'healthy', '{"calendar_id":"primary"}'::jsonb, now())
 ON CONFLICT (tenant_id, provider, connection_ref) DO UPDATE SET
   status = EXCLUDED.status, scopes = EXCLUDED.scopes, supported_capabilities = EXCLUDED.supported_capabilities,
@@ -64,9 +64,9 @@ ON CONFLICT (tenant_id, capability_key, version) DO UPDATE SET
   output_schema = EXCLUDED.output_schema, updated_at = now();
 
 -- Current canonical entities with concrete business fields
-SELECT spine.write_entity('iw-customer-zero', 'org_integratewise', 'Organization', 'IntegrateWise', 'active', 'BIZOPS', 'saas',
+SELECT spine.write_entity('iw-customer-zero', 'org_spineworkspace', 'Organization', 'SpineWorkspace', 'active', 'BIZOPS', 'saas',
   '{"visibility":"tenant"}'::jsonb,
-  '{"summary":"Customer Zero organization running the IntegrateWise workbench.","company_name":"IntegrateWise","domain":"integratewise.ai","industry":"SaaS","arr":2400000,"mrr":200000,"employee_count":45,"health_score":84,"health_band":"Green","risk_tier":"LOW"}'::jsonb,
+  '{"summary":"Customer Zero organization running the SpineWorkspace workbench.","company_name":"SpineWorkspace","domain":"spineworkspace.ai","industry":"SaaS","arr":2400000,"mrr":200000,"employee_count":45,"health_score":84,"health_band":"Green","risk_tier":"LOW"}'::jsonb,
   '{}'::jsonb, '{"source":"demo_seed","confidence":1}'::jsonb, 'system', 'seed');
 
 SELECT spine.write_entity('iw-customer-zero', 'org_acme_corp', 'Organization', 'Acme Global Enterprises', 'active', 'BIZOPS', 'saas',
@@ -76,12 +76,12 @@ SELECT spine.write_entity('iw-customer-zero', 'org_acme_corp', 'Organization', '
 
 SELECT spine.write_entity('iw-customer-zero', 'wsp_customer_zero', 'Workspace', 'Customer Zero Workbench', 'active', 'BIZOPS', 'saas',
   '{"visibility":"tenant"}'::jsonb,
-  '{"summary":"Cross-functional operating surface for the IntegrateWise team."}'::jsonb,
+  '{"summary":"Cross-functional operating surface for the SpineWorkspace team."}'::jsonb,
   '{}'::jsonb, '{"source":"demo_seed","confidence":1}'::jsonb, 'system', 'seed');
 
 SELECT spine.write_entity('iw-customer-zero', 'usr_nirmal', 'Person', 'Nirmal', 'active', 'BIZOPS', 'saas',
   '{"visibility":"tenant"}'::jsonb,
-  '{"first_name":"Nirmal","last_name":"Founder","email":"nirmal@integratewise.ai","role":"Founder","department":"Leadership"}'::jsonb,
+  '{"first_name":"Nirmal","last_name":"Founder","email":"nirmal@spineworkspace.ai","role":"Founder","department":"Leadership"}'::jsonb,
   '{}'::jsonb, '{"source":"demo_seed","confidence":1}'::jsonb, 'system', 'seed');
 
 SELECT spine.write_entity('iw-customer-zero', 'usr_sarah_chen', 'Person', 'Sarah Chen', 'active', 'CUSTOMER_SUCCESS', 'saas',
@@ -151,7 +151,7 @@ INSERT INTO spine.relationships (
 )
 SELECT 'iw-customer-zero', v.source_id, v.source_type, v.target_id, v.target_type, v.relationship_type, v.confidence, v.metadata, 'seed'
 FROM (VALUES
-  ('org_integratewise', 'Organization', 'wsp_customer_zero', 'Workspace', 'owns', 1.000::numeric, '{}'::jsonb),
+  ('org_spineworkspace', 'Organization', 'wsp_customer_zero', 'Workspace', 'owns', 1.000::numeric, '{}'::jsonb),
   ('org_acme_corp', 'Organization', 'out_acme_renewal', 'Outcome', 'has_deal', 1.000::numeric, '{}'::jsonb),
   ('org_acme_corp', 'Organization', 'usr_sarah_chen', 'Person', 'employs', 1.000::numeric, '{}'::jsonb),
   ('usr_nirmal', 'Person', 'team_platform', 'Team', 'belongs_to', 1.000::numeric, '{}'::jsonb),
@@ -188,7 +188,7 @@ INSERT INTO spine.evidence (
     '{
       "sender_name": "Sarah Chen",
       "sender_email": "sarah.chen@acme.com",
-      "recipient_emails": ["nirmal@integratewise.ai", "team@integratewise.ai"],
+      "recipient_emails": ["nirmal@spineworkspace.ai", "team@spineworkspace.ai"],
       "cc_emails": ["procurement@acme.com"],
       "subject": "Urgent: Renewal Timeline & Pricing Discussion for Q3",
       "preview": "Hi Nirmal, we reviewed the proposal. Before executive sign-off next Tuesday, we need clarification on SLA terms.",
@@ -220,7 +220,7 @@ INSERT INTO spine.evidence (
       "channel_name": "customer-success",
       "user_id": "U01ABC789",
       "user_name": "Alex Rivera",
-      "user_email": "alex.rivera@integratewise.ai",
+      "user_email": "alex.rivera@spineworkspace.ai",
       "content": "Sarah from Acme flagged SLA redlines in email today. Can we jump on a quick huddle before our 3pm sync? Renewal is $240K at risk.",
       "reactions": [
         {"name": "eyes", "count": 4},
@@ -275,8 +275,8 @@ ON CONFLICT DO NOTHING;
 INSERT INTO spine.activities (
   id, tenant_id, activity_type, title, description, status, priority, due_at, assigned_to, related_canonical_id, source_provider, source_reference, sync_state, metadata
 ) VALUES
-  ('10000000-0000-4000-8000-000000000001', 'iw-customer-zero', 'task', 'Review renewal recovery plan', 'Prepare the evidence-backed recovery plan before the executive review.', 'todo', 'critical', now() + interval '1 day', 'usr_nirmal', 'sig_renewal_risk', 'integratewise', NULL, 'local_only', '{"category":"renewal","effort":"45 min","impact":"Protect $240K renewal"}'::jsonb),
-  ('10000000-0000-4000-8000-000000000002', 'iw-customer-zero', 'task', 'Connect the Customer Zero projection', 'Verify the Workbench reads canonical Neon state through the Gateway.', 'in_progress', 'high', now() + interval '2 days', 'usr_nirmal', 'prj_neon_spine', 'integratewise', NULL, 'local_only', '{"category":"technical","effort":"2 hrs","impact":"Live operating surface"}'::jsonb),
+  ('10000000-0000-4000-8000-000000000001', 'iw-customer-zero', 'task', 'Review renewal recovery plan', 'Prepare the evidence-backed recovery plan before the executive review.', 'todo', 'critical', now() + interval '1 day', 'usr_nirmal', 'sig_renewal_risk', 'spineworkspace', NULL, 'local_only', '{"category":"renewal","effort":"45 min","impact":"Protect $240K renewal"}'::jsonb),
+  ('10000000-0000-4000-8000-000000000002', 'iw-customer-zero', 'task', 'Connect the Customer Zero projection', 'Verify the Workbench reads canonical Neon state through the Gateway.', 'in_progress', 'high', now() + interval '2 days', 'usr_nirmal', 'prj_neon_spine', 'spineworkspace', NULL, 'local_only', '{"category":"technical","effort":"2 hrs","impact":"Live operating surface"}'::jsonb),
   ('10000000-0000-4000-8000-000000000003', 'iw-customer-zero', 'task', 'Approve Salesforce account update', 'Review the prepared source-system change before it can be synchronized.', 'review', 'high', now() + interval '3 days', 'usr_nirmal', 'cap_tasks_update', 'salesforce', '001-demo', 'pending_sync', '{"category":"approval","effort":"10 min","impact":"Keep CRM current"}'::jsonb),
   ('10000000-0000-4000-8000-000000000004', 'iw-customer-zero', 'task', 'Publish activation doctrine', 'Promote approved activation guidance to the shared knowledge surface.', 'done', 'medium', now() - interval '1 day', 'usr_nirmal', 'knw_activation_doctrine', 'notion', 'demo-activation-doctrine', 'synced', '{"category":"knowledge","effort":"30 min","impact":"Shared operating context"}'::jsonb),
   ('10000000-0000-4000-8000-000000000005', 'iw-customer-zero', 'meeting', 'Acme Global Executive Renewal Alignment', 'Review contract redlines, SLA terms, and confirm timeline with Sarah Chen.', 'scheduled', 'critical', now() + interval '4 hours', 'usr_nirmal', 'out_acme_renewal', 'google_calendar', 'gcal_event_acme_01', 'synced', '{
@@ -284,11 +284,11 @@ INSERT INTO spine.activities (
     "end_time": "2026-09-05T14:30:00Z",
     "duration_minutes": 30,
     "meeting_url": "https://meet.google.com/abc-defg-hij",
-    "organizer": "nirmal@integratewise.ai",
+    "organizer": "nirmal@spineworkspace.ai",
     "attendees": [
-      {"name": "Nirmal", "email": "nirmal@integratewise.ai", "response_status": "accepted"},
+      {"name": "Nirmal", "email": "nirmal@spineworkspace.ai", "response_status": "accepted"},
       {"name": "Sarah Chen", "email": "sarah.chen@acme.com", "response_status": "accepted"},
-      {"name": "Alex Rivera", "email": "alex.rivera@integratewise.ai", "response_status": "tentative"}
+      {"name": "Alex Rivera", "email": "alex.rivera@spineworkspace.ai", "response_status": "tentative"}
     ]
   }'::jsonb)
 ON CONFLICT (id) DO UPDATE SET

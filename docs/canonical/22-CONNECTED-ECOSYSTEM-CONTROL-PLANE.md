@@ -492,7 +492,7 @@ Partition D1 audit by tenant/time — a single D1 database is single-threaded an
 
 | Property | Host-connected | Host-controlled | IW-native |
 |---|---|---|---|
-| Runtime owner | Customer/host | IntegrateWise | IntegrateWise |
+| Runtime owner | Customer/host | SpineWorkspace | SpineWorkspace |
 | Vendor credential owner | Usually customer/host | IW-managed tenant binding | None or internal service identity |
 | Examples | Customer MCP, internal API, n8n, host Agent | Salesforce connector, managed GitHub MCP | Spine Tools |
 | Capability layer | Same semantic graph | Same | Same |

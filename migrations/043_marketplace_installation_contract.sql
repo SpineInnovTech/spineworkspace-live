@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS marketplace_acquisition_installations (
   external_account_id        TEXT,
   external_team_id           TEXT,
 
-  -- IntegrateWise binding
+  -- SpineWorkspace binding
   tenant_id                  TEXT NOT NULL REFERENCES spine_tenants(id),
   workspace_id               TEXT NOT NULL,
   spine_network_id           TEXT NOT NULL,

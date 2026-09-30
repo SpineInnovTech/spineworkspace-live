@@ -1,9 +1,9 @@
-# IntegrateWise Monorepo — Comprehensive Codebase Review
+# SpineWorkspace Monorepo — Comprehensive Codebase Review
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** May 18, 2026  
-**Repository:** NirmalPrinceJ/integratewise-live  
+**Repository:** NirmalPrinceJ/spineworkspace-live  
 **Branch:** main (ai-connector-error)  
 **Package Manager:** pnpm v9.0.0  
 **Build Tool:** Vite (with Tailwind CSS)
@@ -12,7 +12,7 @@
 
 ## Executive Summary
 
-IntegrateWise is a **Knowledge Workspace over the Spine, empowered by AI** — a sophisticated monorepo built with **Vite + React**, deployed on **Cloudflare (Pages + Workers)**, backed by **Supabase PostgreSQL** and structured around:
+SpineWorkspace is a **Knowledge Workspace over the Spine, empowered by AI** — a sophisticated monorepo built with **Vite + React**, deployed on **Cloudflare (Pages + Workers)**, backed by **Supabase PostgreSQL** and structured around:
 
 - **L0 → L1 → L2 → L3 Architecture** (Onboarding → Workspace → Cognitive Layer → Backend)
 - **12 Domain Views** (Sales, Marketing, Finance, RevOps, Account Success, Service, Product Engineering, etc.)
@@ -50,7 +50,7 @@ The codebase is **mature, well-organized, and production-ready** with solid patt
 │   ├── analytics/                 # Analytics integration
 │   ├── accelerators/              # Domain-specific accelerators
 │   ├── integration-tests/         # End-to-end tests
-│   └── integratewise-mcp-tool-connector/  # MCP bridge
+│   └── spineworkspace-mcp-tool-connector/  # MCP bridge
 ├── services/                      # Backend Cloudflare Workers
 │   ├── gateway/                   # API gateway (ingress point)
 │   ├── workflow/                  # Workflow orchestration
@@ -317,7 +317,7 @@ Located in `components/core/auth/`:
 
 ### RBAC (Role-Based Access Control)
 
-- **Package:** `@integratewise/rbac`
+- **Package:** `@spineworkspace/rbac`
 - **Stored in:** `components/core/rbac/`
 - **Supports:** Department-based roles, domain-scoped permissions
 
@@ -354,7 +354,7 @@ const slots = useScopedSlots();
 
 ### Supabase Integration
 
-- **Package:** `@integratewise/supabase`
+- **Package:** `@spineworkspace/supabase`
 - **Auth:** Native Supabase Auth (PKCE)
 - **Realtime:** WebSocket subscriptions for live updates
 - **Database:** PostgreSQL SSOT via Spine
@@ -572,7 +572,7 @@ components/
 ### Token Generation
 
 - **Script:** `scripts/extract-figma-tokens.js`
-- **Output:** `src/integratewise-figma-tokens.json`
+- **Output:** `src/spineworkspace-figma-tokens.json`
 - **CSS:** `src/figma-theme-merged.css`
 
 ### Component Library
@@ -747,7 +747,7 @@ Based on this review, here are recommended UI improvements:
 
 ## Summary
 
-IntegrateWise is a **well-engineered, sophisticated workspace application** built on solid architectural principles. The monorepo is organized, the component structure is logical, and the design system is consistent. The codebase is **production-ready but has room for modern UI/UX improvements** — particularly around navigation discoverability, mobile responsiveness, and dark mode support.
+SpineWorkspace is a **well-engineered, sophisticated workspace application** built on solid architectural principles. The monorepo is organized, the component structure is logical, and the design system is consistent. The codebase is **production-ready but has room for modern UI/UX improvements** — particularly around navigation discoverability, mobile responsiveness, and dark mode support.
 
 The AI integration (L2 cognitive layer) is innovative and governance-focused, making this a unique workspace product rather than just another dashboard.
 

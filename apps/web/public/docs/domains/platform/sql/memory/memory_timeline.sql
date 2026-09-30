@@ -1,4 +1,4 @@
--- IntegrateWise Platform — Dynamic Memory Layer
+-- SpineWorkspace Platform — Dynamic Memory Layer
 -- Spine Domain: memory_timeline
 -- Target: Cloudflare D1 (SQLite-compatible)
 -- Generated: Spine Domain Architect

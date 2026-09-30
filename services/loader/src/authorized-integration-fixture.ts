@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PipelineQueueMessage } from "@integratewise/types";
+import type { PipelineQueueMessage } from "@spineworkspace/types";
 
 const CredentialKey =
   /(^|_)(access_?token|refresh_?token|api_?key|client_?secret|password|authorization|cookie)s?$/i;

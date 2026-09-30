@@ -4,7 +4,7 @@ import {
   ConnectorConfig,
   ConnectorError,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 // ============================================================================
 // Cohere Connector — Cohere API v2 (Capability Connector)
@@ -156,7 +156,7 @@ export class CohereConnector extends BaseConnector {
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json",
-        "X-Client-Name": "integratewise",
+        "X-Client-Name": "spineworkspace",
       },
     });
 

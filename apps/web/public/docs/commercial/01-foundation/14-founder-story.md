@@ -17,7 +17,7 @@ The founder story is the company's most credible asset pre-traction: it explains
 
 ## 1. The Story (canonical long form)
 
-Nirmal spent his career living both halves of the problem IntegrateWise solves.
+Nirmal spent his career living both halves of the problem SpineWorkspace solves.
 
 As a **MuleSoft architect**, he designed enterprise integration for systems that were never meant to talk to each other — auth, normalization, governance, the plumbing beneath the world's biggest companies. He knew exactly how data moves between systems, and exactly why moving data was never enough: the pipes carry records, not meaning. Context — why the data matters, what happened before, what should happen next — leaked out of every connection.
 
@@ -27,17 +27,17 @@ Then an **$8 million account went red.** Renewal at risk, everyone resigned to t
 
 The lesson wasn't "I saved an account." The lesson was structural: _the picture existed all along; no system was responsible for holding it._ Not the CRM, not the support desk, not the BI stack, not the new AI assistants — each owned a fragment and guarded it. And the AI tools he tried made it worse: they forgot what he told them, stopped halfway, and invented what they didn't know. He was still the memory. He was still the follow-through. He was still the truth.
 
-So he built the thing that should have existed: first as **Mule Nexus (2024)**, saving accounts in the ecosystem he knew best; then, as it became clear the problem was universal — every CSM, every ops lead, every founder is the Human API — it became **IntegrateWise**: the workspace for human and AI collaborative work. Every person with a Twin on their bench. Every organization owning its own spine of truth. Every AI action governed by the person accountable for it.
+So he built the thing that should have existed: first as **Mule Nexus (2024)**, saving accounts in the ecosystem he knew best; then, as it became clear the problem was universal — every CSM, every ops lead, every founder is the Human API — it became **SpineWorkspace**: the workspace for human and AI collaborative work. Every person with a Twin on their bench. Every organization owning its own spine of truth. Every AI action governed by the person accountable for it.
 
 The architecture carries his biography: enterprise-grade governance because he built integration for enterprises; approval gates because he watched trust die without them; continuity because he lived what it costs to reconstruct context every morning; and a spine that no vendor owns — because he was the vendor-neutral layer once, in person, and no one should have to be.
 
 ## 2. The Story (60-second spoken form)
 
-> "I was a MuleSoft architect and a CSM — I built integrations for a living, and I still spent three hours a day copy-pasting between my own tools. The moment that changed everything: an $8M account going red. The warning signs existed for months, scattered across fourteen systems. I built a spine that assembled the whole picture, and we saved it. That's when I understood — the picture always exists; nothing is responsible for holding it. And the AI everyone was excited about couldn't hold it either: it forgot, it stalled, it made things up. So I built IntegrateWise: one workspace where you and a governed Twin work over truth your organization owns. I built the thing I needed on the worst morning of my career."
+> "I was a MuleSoft architect and a CSM — I built integrations for a living, and I still spent three hours a day copy-pasting between my own tools. The moment that changed everything: an $8M account going red. The warning signs existed for months, scattered across fourteen systems. I built a spine that assembled the whole picture, and we saved it. That's when I understood — the picture always exists; nothing is responsible for holding it. And the AI everyone was excited about couldn't hold it either: it forgot, it stalled, it made things up. So I built SpineWorkspace: one workspace where you and a governed Twin work over truth your organization owns. I built the thing I needed on the worst morning of my career."
 
 ## 3. The Story (press boilerplate, 40 words)
 
-> IntegrateWise founder Nirmal is a former MuleSoft architect and CSM who saved an $8M account by assembling truth scattered across fourteen tools — then built that spine into a product: the workspace for human and AI collaborative work.
+> SpineWorkspace founder Nirmal is a former MuleSoft architect and CSM who saved an $8M account by assembling truth scattered across fourteen tools — then built that spine into a product: the workspace for human and AI collaborative work.
 
 ## 4. Usage Rules
 

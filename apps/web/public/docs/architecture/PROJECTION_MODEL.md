@@ -96,7 +96,7 @@ Spine (D1 domain partitions: decide/build/grow/run/cross)
 
 Frontend hooks: `use-morning-context.ts` / `use-hydration.ts` (hydration), `api-cs.ts` +
 `use-cs-data.ts` (CS page projections), `use-proposals.ts` (ops). Typed projection shapes live in
-`@integratewise/types` (`SuccessPageProjection`, `ProposalOpsProjection`, `MorningContext`).
+`@spineworkspace/types` (`SuccessPageProjection`, `ProposalOpsProjection`, `MorningContext`).
 
 > ⚠️ Migration note: parts of `useProjection()` still read context via a Supabase-style client
 > (`spineClient.from(...)`). Target: resolve `UserContext`/`TenantContext` through the gateway
@@ -154,7 +154,7 @@ never invents its own context.
 | Hydration (returning user)               | `apps/web/src/hooks/use-morning-context.ts`, `use-hydration.ts`                             |
 | Gateway projection endpoints (D1-direct) | `services/gateway/src/workspace-spine.ts`                                                   |
 | Domain config + department mapping       | `packages/types/src/schema.ts` (`DOMAIN_SPINE_CONFIG`, `DEPARTMENT_TO_CONFIG_KEY`)          |
-| Typed projection shapes                  | `@integratewise/types` (`SuccessPageProjection`, `ProposalOpsProjection`, `MorningContext`) |
+| Typed projection shapes                  | `@spineworkspace/types` (`SuccessPageProjection`, `ProposalOpsProjection`, `MorningContext`) |
 
 ---
 

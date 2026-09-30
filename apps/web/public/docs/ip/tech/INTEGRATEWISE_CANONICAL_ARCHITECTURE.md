@@ -1,4 +1,4 @@
-# IntegrateWise — Canonical Architecture
+# SpineWorkspace — Canonical Architecture
 
 **Version:** 2.0
 **Date:** 2026-06-09
@@ -405,7 +405,7 @@ Scopes: mcp:tools, mcp:resources, tenant:read/write, memory:read/write
 
 ```
 Gateway: https://gateway.spineworkspace.com
-Auth: JWT (Firebase Auth or IntegrateWise OAuth)
+Auth: JWT (Firebase Auth or SpineWorkspace OAuth)
 Endpoints: /api/v1/spine/*, /api/v1/memory/*, /api/v1/signals/*
 Rate Limits: 1000 req/min per tenant
 ```
@@ -413,9 +413,9 @@ Rate Limits: 1000 req/min per tenant
 **TypeScript SDK:**
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
-const iw = new IntegrateWise({ apiKey: "..." });
+const iw = new SpineWorkspace({ apiKey: "..." });
 
 // Query Spine
 const entity = await iw.spine.getEntity("person-123");
@@ -434,7 +434,7 @@ const proposal = await iw.proposals.create({
 **React Hooks:**
 
 ```typescript
-import { useEntity, useProposals } from '@integratewise/react';
+import { useEntity, useProposals } from '@spineworkspace/react';
 
 function AccountView({ accountId }) {
   const { entity, loading } = useEntity(accountId);
@@ -480,7 +480,7 @@ Mode: Hands-free, brief responses
 
 ```
 Endpoint: https://twin.dev.spineworkspace.com/v1/chat/completions
-Auth: Bearer token (IntegrateWise OAuth)
+Auth: Bearer token (SpineWorkspace OAuth)
 Format: OpenAI-compatible
 Use Case: Custom integrations, automation
 ```
@@ -540,7 +540,7 @@ Use Case: Structured CRUD operations
 ### 2. Browser Agent (Playwright)
 
 ```
-Location: VPS (integratewise-ops/vps-operations-stack/browser-agent/)
+Location: VPS (spineworkspace-ops/vps-operations-stack/browser-agent/)
 Stack: Playwright + Express
 Use Case: Web forms, screenshots, data extraction (no API)
 Governance: Always requires approval (high-risk)
@@ -552,7 +552,7 @@ Governance: Always requires approval (high-risk)
 Count: 20 canonical tools
 Protocol: MCP (Model Context Protocol)
 Auth: OAuth 2.0 + service bindings
-Use Case: IntegrateWise-native operations
+Use Case: SpineWorkspace-native operations
 ```
 
 ### 4. Workflows (Durable Execution)
@@ -789,7 +789,7 @@ Infinite Capabilities = Observe + Reason + Execute + Learn = Business Value
 
 ## FILES
 
-- **This document:** `docs/tech/INTEGRATEWISE_CANONICAL_ARCHITECTURE.md`
+- **This document:** `docs/tech/SPINEWORKSPACE_CANONICAL_ARCHITECTURE.md`
 - **Twin Runtime:** `services/twin-orchestrator/`
 - **Memory Doctrine:** `docs/tech/MEMORY_GOVERNANCE_DOCTRINE.md`
 - **Triage Schema:** `.iw-memory/specs/twin-owui/triage-output-schema.ts`
@@ -804,7 +804,7 @@ Infinite Capabilities = Observe + Reason + Execute + Learn = Business Value
 
 ---
 
-**This is IntegrateWise.**
+**This is SpineWorkspace.**
 
 One Twin. One Spine. One Memory. One Governance. One Bridge.
 Many Interfaces. Many Execution Providers.

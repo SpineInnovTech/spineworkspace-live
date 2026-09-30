@@ -1,6 +1,6 @@
-# IntegrateWise Connectors & Accelerators
+# SpineWorkspace Connectors & Accelerators
 
-This package contains the core integration logic for IntegrateWise.
+This package contains the core integration logic for SpineWorkspace.
 
 ## Rule: never implement a stub
 
@@ -64,7 +64,7 @@ All catalog connectors use **real auth verification** in `testConnection()`: the
 ## Usage
 
 \`\`\`typescript
-import { createZohoBooksConnector } from "@integratewise/connectors";
+import { createZohoBooksConnector } from "@spineworkspace/connectors";
 
 const connector = createZohoBooksConnector({
 clientId: "...",

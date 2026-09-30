@@ -14,7 +14,7 @@ export function getProvidersForDomain(domain: DomainId): ProviderDefinition[] {
     category: c.category,
     connectorClass: c.class as new (
       config: any
-    ) => import("@integratewise/connector-contracts").BaseConnector,
+    ) => import("@spineworkspace/connector-contracts").BaseConnector,
     authType: c.authType === "oauth" ? "oauth2" : "api_key",
     description: `${c.name} — connector`,
   }));

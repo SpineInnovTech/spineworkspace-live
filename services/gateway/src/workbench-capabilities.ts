@@ -22,8 +22,12 @@ import {
   type CompiledRuntimeWiring,
   type RuntimeProviderRegistryEntry,
 } from "./runtime-wiring";
+import {
+  isReadCapabilityId,
+  resolveGatewayCapability,
+  type GatewayCapabilitySurface,
+} from "./canonical-resolution";
 import { createNangoClient, NangoClient } from "./lib/nango-client";
-import { executeApprovedPlan, type CapabilityExecutionPlan } from "./internal/capability-execution";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -710,6 +714,107 @@ function routeForDefinition(
   return route?.provider === definition.provider ? route : null;
 }
 
+/**
+ * The deployment capability surface this Gateway serves, derived from the
+ * tenant-restricted compiled wiring (never the activated manifest — a
+ * capability with no active connection must still be a known semantic so the
+ * resolver can answer `activation_required` rather than `unavailable`).
+ */
+export async function workbenchCapabilitySurface(
+  db: D1Database,
+  tenantId: string
+): Promise<readonly GatewayCapabilitySurface[]> {
+  const wiring = await getCompiledRuntimeWiring(db, tenantId);
+  return wiring.bindings.map((binding) => {
+    const definition = getCapability(binding.capabilityId);
+    return {
+      capabilityId: binding.capabilityId,
+      provider: binding.provider,
+      adapter: binding.adapter,
+      risk:
+        binding.adapter === "managed"
+          ? isReadCapabilityId(binding.capabilityId)
+            ? "read"
+            : "medium"
+          : definition?.risk || "high",
+      providerConfigKeys: binding.providerConfigKeys,
+    };
+  });
+}
+
+/**
+ * Canonical authority gate. The activated manifest pins WHICH deployed route
+ * this plan uses; the canonical capability fabric decides WHETHER the tenant
+ * is authorized to reach it right now (confirmed connections, unrevoked
+ * projections, host bindings that are actually active). A veto is final —
+ * there is no fallback that resolves authority the fabric denied.
+ */
+async function requireCanonicalResolution(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  capabilityId: string,
+  manifest: ActivatedRuntimeManifest,
+  route?: ActivatedRuntimeRoute
+): Promise<void> {
+  const surface = await workbenchCapabilitySurface(db, actor.tenantId);
+  const resolution = await resolveGatewayCapability({
+    db,
+    actor: {
+      actorId: actor.userId,
+      tenantId: actor.tenantId,
+      roles: [actor.role],
+    },
+    capabilityId,
+    surface,
+    manifestBindings: manifest.bindings.map((b) => ({
+      providerConfigKey: b.providerConfigKey,
+      capabilityId: b.capabilityId,
+      adapter: b.adapter,
+    })),
+  });
+  if (!resolution.resolved) {
+    if (resolution.reason === "authorization_denied") {
+      throw new CapabilityError(
+        403,
+        "capability_not_authorized",
+        "Capability resolution denied this route for the current tenant state."
+      );
+    }
+    if (resolution.terminalState === "activation_required") {
+      throw new CapabilityError(
+        409,
+        "capability_not_activated",
+        "This capability requires an active connection before it can be used."
+      );
+    }
+    throw new CapabilityError(
+      409,
+      "capability_unavailable",
+      `This capability is unavailable (${resolution.reason}).`
+    );
+  }
+  if (resolution.terminalState !== "resolved_managed") {
+    // A host- or spine-plane resolution is connectivity evidence through the
+    // owning plane, not a Nango-executable connection. Plans fail closed
+    // rather than signing a proposal this runtime can never honor.
+    throw new CapabilityError(
+      409,
+      "capability_not_executable",
+      "This capability is served through a host or Spine plane and is not executable through the governed Nango runtime."
+    );
+  }
+  // Two planes must agree on WHICH connection executes: the canonical
+  // resolution's confirmed connection and the activated manifest's pinned
+  // route. A disagreement is wiring drift — fail closed.
+  if (route && resolution.resolved.connectionId !== route.connectionId) {
+    throw new CapabilityError(
+      409,
+      "activated_route_changed",
+      "Capability resolution and the activated route disagree on the connection. Prepare the action again in the current Workbench context."
+    );
+  }
+}
+
 async function requireReadyCapability(
   db: D1Database,
   actor: WorkbenchCapabilityActor,
@@ -741,6 +846,10 @@ async function requireReadyCapability(
       "This capability is not configured and active for the tenant."
     );
   }
+  // Canonical authority gate — the manifest pinned a route; the capability
+  // fabric confirms the tenant is actually authorized to reach it now
+  // (confirmed connection, unrevoked projection, plane agreement).
+  await requireCanonicalResolution(db, actor, capabilityId, manifest, route);
   if (
     definition.isContextCompatible &&
     !(await definition.isContextCompatible(db, actor, activeContext))
@@ -849,6 +958,67 @@ async function completeActionRun(
   }
 }
 
+/**
+ * Record the execution on the shared outcome substrate. Provider
+ * acknowledgement lands as reported status only — `verified_at` stays NULL
+ * until an independent source read-back confirms the expected effect. This is
+ * the same `outcome_events` surface the host-execution reconcile loop uses,
+ * so one verifier can cover both execution paths.
+ *
+ * evidence_json carries only what a verifier needs to re-observe the effect:
+ * the plan identity, expected target, and the provider result reference —
+ * never the request payload or provider response body.
+ */
+async function recordExecutionOutcome(
+  db: D1Database,
+  input: {
+    tenantId: string;
+    planId: string;
+    runId: string;
+    execution: CapabilityPlanExecution;
+    status: "success" | "failure";
+    reference?: Record<string, unknown>;
+    errorClass?: string;
+  }
+): Promise<void> {
+  try {
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO outcome_events
+           (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at, verified_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+      )
+      .bind(
+        `woe_${crypto.randomUUID()}`,
+        input.planId,
+        input.status,
+        JSON.stringify({
+          run_id: input.runId,
+          expected_effect: {
+            capability_id: input.execution.capabilityId,
+            provider: input.execution.provider,
+            provider_config_key: input.execution.providerConfigKey,
+            method: input.execution.request.method,
+            endpoint: input.execution.request.endpoint,
+            entity_type: input.execution.activeContext.entityType,
+            entity_id: input.execution.activeContext.entityId,
+          },
+          result_reference: input.reference || null,
+          error_class: input.errorClass || null,
+        }),
+        "workbench_capability",
+        `capability-execution:${input.runId}`,
+        now,
+        now
+      )
+      .run();
+  } catch {
+    // Outcome recording is best-effort; the proposal/run rows remain the
+    // primary execution ledger.
+  }
+}
+
 function canApprove(role: string): boolean {
   return !["viewer", "read_only", "readonly"].includes(role.trim().toLowerCase());
 }
@@ -897,7 +1067,16 @@ async function resolveCapabilities(
 
     const capabilities = [] as ReturnType<typeof publicCapability>[];
     for (const definition of WORKBENCH_CAPABILITIES) {
-      if (!routeForDefinition(manifest, definition)) continue;
+      const route = routeForDefinition(manifest, definition);
+      if (!route) continue;
+      // Canonical authority gate — a capability the fabric cannot resolve for
+      // this tenant right now (revoked projection, drifted plane) is never
+      // offered to the browser.
+      try {
+        await requireCanonicalResolution(env.DB, actor, definition.id, manifest, route);
+      } catch {
+        continue;
+      }
       if (
         definition.isContextCompatible &&
         !(await definition.isContextCompatible(env.DB, actor, activeContext))
@@ -1176,6 +1355,10 @@ async function approvePlan(
         "The plan route is no longer the tenant's activated route. Prepare it again for review."
       );
     }
+    // Canonical re-authorization: a connection revoked or a projection vetoed
+    // between prepare and approve must fail closed — the signed plan does not
+    // grant authority the fabric no longer confirms.
+    await requireCanonicalResolution(env.DB, actor, execution.capabilityId, manifest, route);
 
     // Conditional state transition is the idempotency gate. Only the request
     // which changes pending → approved may call Nango.
@@ -1216,6 +1399,14 @@ async function approvePlan(
         throw new Error("Execution state could not be persisted");
       }
       await completeActionRun(env.DB, runId, "success", reference);
+      await recordExecutionOutcome(env.DB, {
+        tenantId: actor.tenantId,
+        planId,
+        runId,
+        execution,
+        status: "success",
+        reference,
+      });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
@@ -1228,6 +1419,14 @@ async function approvePlan(
       });
     } catch (error) {
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
+      await recordExecutionOutcome(env.DB, {
+        tenantId: actor.tenantId,
+        planId,
+        runId,
+        execution,
+        status: "failure",
+        errorClass: "provider_execution_failed",
+      });
       await appendAudit(env.DB, actor, "workbench_capability.execution_failed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,

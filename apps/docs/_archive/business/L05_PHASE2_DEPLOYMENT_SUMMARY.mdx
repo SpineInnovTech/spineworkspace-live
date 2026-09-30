@@ -37,10 +37,10 @@
 **Bindings Verified:**
 
 - ✅ Producer for `continuity-triage` queue
-- ✅ Service binding: `KNOWLEDGE` → `integratewise-knowledge`
-- ✅ Service binding: `MCP_CONNECTOR` → `integratewise-mcp-connector`
-- ✅ Service binding: `PIPELINE` → `integratewise-pipeline`
-- ✅ D1: `integratewise-spine-cache`
+- ✅ Service binding: `KNOWLEDGE` → `spineworkspace-knowledge`
+- ✅ Service binding: `MCP_CONNECTOR` → `spineworkspace-mcp-connector`
+- ✅ Service binding: `PIPELINE` → `spineworkspace-pipeline`
+- ✅ D1: `spineworkspace-spine-cache`
 - ✅ Queue producer: `TASKS_QUEUE` → `continuity-triage`
 
 **Code Changes:**
@@ -64,7 +64,7 @@ Cloudflare Dashboard → Queues → continuity-triage → Add Consumer → conti
 
 ### ✅ intelligence Worker
 
-**URL:** https://intelligence.dev.integratewise.ai
+**URL:** https://intelligence.dev.spineworkspace.ai
 
 **Status:** DEPLOYED
 
@@ -75,13 +75,13 @@ Cloudflare Dashboard → Queues → continuity-triage → Add Consumer → conti
 - ✅ Producer for `ops-dlq` queue
 - ✅ Workflow: `triage-workflow` (TriageWorkflow)
 - ✅ Workflow: `bulk-cleanup-swarm` (BulkCleanupSwarmWorkflow)
-- ✅ Service binding: `CONNECTOR` → `integratewise-connector`
-- ✅ Service binding: `WORKFLOW` → `integratewise-workflow`
-- ✅ Service binding: `KNOWLEDGE` → `integratewise-knowledge`
-- ✅ Service binding: `PIPELINE` → `integratewise-pipeline`
-- ✅ D1: `integratewise-spine-cache`
-- ✅ AI Search: `integratewise-intelligence`
-- ✅ R2: `integratewise-files-prod`
+- ✅ Service binding: `CONNECTOR` → `spineworkspace-connector`
+- ✅ Service binding: `WORKFLOW` → `spineworkspace-workflow`
+- ✅ Service binding: `KNOWLEDGE` → `spineworkspace-knowledge`
+- ✅ Service binding: `PIPELINE` → `spineworkspace-pipeline`
+- ✅ D1: `spineworkspace-spine-cache`
+- ✅ AI Search: `spineworkspace-intelligence`
+- ✅ R2: `spineworkspace-files-prod`
 - ✅ OpenRouter API key (Secrets Store)
 - ✅ Workers AI binding
 
@@ -143,7 +143,7 @@ Deleted queue execution-outcomes.
 | **`intelligence-act`**       | **1**     | 1         | **✅ READY**        | Producer binding added             |
 | `connector-sync`             | 1         | 1         | ✅ WORKING          | Nango webhook flow                 |
 | `accelerator-trigger`        | 2         | 1         | ✅ WORKING          | Acceleration triggers              |
-| `integratewise-think-queue`  | 0         | 1         | ⚠️ ORPHAN           | Legacy queue (deprecated)          |
+| `spineworkspace-think-queue`  | 0         | 1         | ⚠️ ORPHAN           | Legacy queue (deprecated)          |
 | ~~`execution-outcomes`~~     | -         | -         | **🗑️ DELETED**      | Unused                             |
 
 ---
@@ -232,7 +232,7 @@ wrangler queues consumer list signals
 
 #### connector-sync Cron
 
-1. Cloudflare Dashboard → Workers → **integratewise-connector-sync** → **Triggers** tab
+1. Cloudflare Dashboard → Workers → **spineworkspace-connector-sync** → **Triggers** tab
 2. Add:
 
 | Cron        | Description         |
@@ -365,7 +365,7 @@ Expected output:
 
 ### Phase 3: AI Search Migration
 
-1. Verify AI Search namespace exists: `integratewise-intelligence`
+1. Verify AI Search namespace exists: `spineworkspace-intelligence`
 2. Bulk upload org_memory content to AI Search
 3. Update knowledge service search endpoints
 4. Test MCP search integration
@@ -420,7 +420,7 @@ wrangler queues create execution-outcomes
 **Workers Live:**
 
 - continuity: https://continuity.connect-a1b.workers.dev
-- intelligence: https://intelligence.dev.integratewise.ai
+- intelligence: https://intelligence.dev.spineworkspace.ai
 
 **Code Changes:** All deployed and operational
 

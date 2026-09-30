@@ -14,7 +14,7 @@ import type {
   ConnectionBindingLookup,
   SemanticCapability,
   ToolCapability,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export interface RegistryFetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
@@ -58,11 +58,32 @@ export class IntegrationManagementRegistryClient
       // Service-binding fetches do not reliably inject cf-worker in this
       // estate, so the caller stamps the internal trust assertion itself.
       // Public callers cannot forge it — the edge strips inbound cf-worker.
-      "cf-worker": "integratewise-govern-worker",
+      "cf-worker": "spineworkspace-govern-worker",
     };
     if (options.serviceSecret) {
       this.headers["x-service-secret"] = options.serviceSecret;
     }
+  }
+
+  /**
+   * Request-scoped prefetch caches. `fabricFor` constructs a fresh client per
+   * request, so these collapse the per-capability fan-out — each source
+   * provider used to issue its own filtered call per semantic, exceeding the
+   * Workers subrequest limit on `/v1/capabilities`.
+   */
+  private allSemanticsPromise?: Promise<readonly SemanticCapability[]>;
+  private allToolsPromise?: Promise<readonly ToolCapability[]>;
+  private readonly allRoutesCache = new Map<
+    string,
+    Promise<readonly CapabilityRouteDescriptor[]>
+  >();
+  private readonly allBindingsCache = new Map<
+    string,
+    Promise<readonly ConnectionBinding[]>
+  >();
+
+  async listSemantic(): Promise<readonly SemanticCapability[]> {
+    return this.prefetchSemantics();
   }
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
@@ -76,13 +97,8 @@ export class IntegrationManagementRegistryClient
   }
 
   async listTools(capabilityId?: string): Promise<readonly ToolCapability[]> {
-    const path = capabilityId
-      ? `/api/v1/capability-registry/tools?capabilityId=${encodeURIComponent(capabilityId)}`
-      : "/api/v1/capability-registry/tools";
-    const res = await this.fetch(path);
-    this.assertAvailable(res);
-    const body = (await res.json()) as { tools: ToolCapability[] };
-    return body.tools ?? [];
+    const all = await this.prefetchTools();
+    return capabilityId ? all.filter((tool) => tool.capabilityId === capabilityId) : all;
   }
 
   async listRoutes(query: {
@@ -90,13 +106,8 @@ export class IntegrationManagementRegistryClient
     workspaceId: string;
     capabilityId: string;
   }): Promise<readonly CapabilityRouteDescriptor[]> {
-    const res = await this.fetch(
-      `/api/v1/capability-registry/routes?capabilityId=${encodeURIComponent(query.capabilityId)}`,
-      { headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId } }
-    );
-    this.assertAvailable(res);
-    const body = (await res.json()) as { routes: CapabilityRouteDescriptor[] };
-    return body.routes ?? [];
+    const all = await this.prefetchRoutes(query.tenantId, query.workspaceId);
+    return all.filter((route) => route.capabilityId === query.capabilityId);
   }
 
   async listBindings(query: {
@@ -104,15 +115,75 @@ export class IntegrationManagementRegistryClient
     workspaceId: string;
     capabilityId?: string;
   }): Promise<readonly ConnectionBinding[]> {
-    const path = query.capabilityId
-      ? `/api/v1/capability-registry/bindings?capabilityId=${encodeURIComponent(query.capabilityId)}`
-      : "/api/v1/capability-registry/bindings";
-    const res = await this.fetch(path, {
-      headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId },
-    });
-    this.assertAvailable(res);
-    const body = (await res.json()) as { bindings: ConnectionBinding[] };
-    return body.bindings ?? [];
+    const all = await this.prefetchBindings(query.tenantId, query.workspaceId);
+    if (!query.capabilityId) return all;
+    const routes = await this.prefetchRoutes(query.tenantId, query.workspaceId);
+    const eligible = new Set(
+      routes
+        .filter((route) => route.capabilityId === query.capabilityId)
+        .map((route) => route.connectionBindingId)
+    );
+    return all.filter((binding) => eligible.has(binding.id));
+  }
+
+  private prefetchSemantics(): Promise<readonly SemanticCapability[]> {
+    this.allSemanticsPromise ??= this.fetch("/api/v1/capability-registry/semantics").then(
+      async (res) => {
+        this.assertAvailable(res);
+        const body = (await res.json()) as { semantics: SemanticCapability[] };
+        return body.semantics ?? [];
+      }
+    );
+    return this.allSemanticsPromise;
+  }
+
+  private prefetchTools(): Promise<readonly ToolCapability[]> {
+    this.allToolsPromise ??= this.fetch("/api/v1/capability-registry/tools").then(
+      async (res) => {
+        this.assertAvailable(res);
+        const body = (await res.json()) as { tools: ToolCapability[] };
+        return body.tools ?? [];
+      }
+    );
+    return this.allToolsPromise;
+  }
+
+  private prefetchRoutes(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<readonly CapabilityRouteDescriptor[]> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.allRoutesCache.get(key);
+    if (!cached) {
+      cached = this.fetch("/api/v1/capability-registry/routes", {
+        headers: { "x-tenant-id": tenantId, "x-workspace-id": workspaceId },
+      }).then(async (res) => {
+        this.assertAvailable(res);
+        const body = (await res.json()) as { routes: CapabilityRouteDescriptor[] };
+        return body.routes ?? [];
+      });
+      this.allRoutesCache.set(key, cached);
+    }
+    return cached;
+  }
+
+  private prefetchBindings(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<readonly ConnectionBinding[]> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.allBindingsCache.get(key);
+    if (!cached) {
+      cached = this.fetch("/api/v1/capability-registry/bindings", {
+        headers: { "x-tenant-id": tenantId, "x-workspace-id": workspaceId },
+      }).then(async (res) => {
+        this.assertAvailable(res);
+        const body = (await res.json()) as { bindings: ConnectionBinding[] };
+        return body.bindings ?? [];
+      });
+      this.allBindingsCache.set(key, cached);
+    }
+    return cached;
   }
 
   private assertAvailable(response: Response): void {

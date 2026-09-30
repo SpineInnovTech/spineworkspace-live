@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/lib",
+  "name": "@spineworkspace/lib",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -28,7 +28,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1135.0",
     "@aws-sdk/s3-request-presigner": "^3.1135.0",
-    "@integratewise/types": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
     "@types/uuid": "^11.0.0",
     "openai": "^7.17.0",
     "uuid": "^13.0.0"

@@ -15,12 +15,12 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       schema_version: "v1",
-      name_for_human: "IntegrateWise",
-      name_for_model: "integratewise",
+      name_for_human: "SpineWorkspace",
+      name_for_model: "spineworkspace",
       description_for_human:
         "Query your business data — deals, accounts, tasks, meetings — from all your connected apps in one place. One connection. All Spine verbs.",
       description_for_model:
-        "IntegrateWise MCP Pool gives you Spine-native access to a tenant's canonical business data. Use spine.query to retrieve entities (accounts, deals, contacts, tasks, meetings), spine.search for semantic search, entity.get for full record detail, memory.read for working context, memory.propose to queue a governed write (no direct writes — all go through HITL triage), inbox.list for pending approvals, connectors.status to see which source systems are connected, and twin.ask to get grounded answers from the IntegrateWise Twin. All data is de-duplicated and governed regardless of source system.",
+        "SpineWorkspace MCP Pool gives you Spine-native access to a tenant's canonical business data. Use spine.query to retrieve entities (accounts, deals, contacts, tasks, meetings), spine.search for semantic search, entity.get for full record detail, memory.read for working context, memory.propose to queue a governed write (no direct writes — all go through HITL triage), inbox.list for pending approvals, connectors.status to see which source systems are connected, and twin.ask to get grounded answers from the SpineWorkspace Twin. All data is de-duplicated and governed regardless of source system.",
       auth: {
         type: "user_http",
         authorization_type: "bearer",

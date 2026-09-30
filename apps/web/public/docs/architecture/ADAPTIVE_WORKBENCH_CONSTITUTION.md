@@ -171,7 +171,7 @@ Projection Refresh
 
 ## 6. Invariants
 
-1. The user never leaves IntegrateWise.
+1. The user never leaves SpineWorkspace.
 2. All projections come from the Spine.
 3. External applications are execution providers only.
 4. Twin is always context-bound.

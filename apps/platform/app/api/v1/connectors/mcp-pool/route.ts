@@ -25,7 +25,7 @@
  */
 
 import { type NextRequest, NextResponse } from "next/server";
-import { buildManifest, toClientConfig } from "@integratewise/connectors/mcp-pool";
+import { buildManifest, toClientConfig } from "@spineworkspace/connectors/mcp-pool";
 import { resolveActor } from "@/lib/server/session";
 import { verifyApiKey } from "@/lib/server/api-keys";
 

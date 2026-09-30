@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "IntegrateWise",
-    "slug": "integratewise",
+    "name": "SpineWorkspace",
+    "slug": "spineworkspace",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "integratewise",
+    "scheme": "spineworkspace",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
@@ -15,14 +15,14 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.integratewise.app"
+      "bundleIdentifier": "com.spineworkspace.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#2D4A7C"
       },
-      "package": "com.integratewise.app"
+      "package": "com.spineworkspace.app"
     },
     "web": {
       "bundler": "metro",

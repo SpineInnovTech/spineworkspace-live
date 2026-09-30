@@ -1,7 +1,7 @@
 # Phase D/E/O/R evidence — ingestion, Spine, promotion gate, idempotency (live, local)
 
 **Date:** 2026-09-13
-**Environment:** local dev mesh — gateway `:8786`, pipeline `:8794`, normalizer `:8793`, shared wrangler state `--persist-to /tmp/iw-local-state` (single D1 `integratewise-spine-cache`), OmniRoute `:20128`
+**Environment:** local dev mesh — gateway `:8786`, pipeline `:8794`, normalizer `:8793`, shared wrangler state `--persist-to /tmp/iw-local-state` (single D1 `spineworkspace-spine-cache`), OmniRoute `:20128`
 **Audited branch:** `spec/runtime-canon-conformance` @ working tree of 2026-09-13
 **Evidence classes:** E4 (live), E5 (end-to-end trace), E6 (governance), E7 (failure), E8 (persistence/rehydration)
 

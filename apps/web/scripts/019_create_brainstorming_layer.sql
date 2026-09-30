@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS brainstorm_sessions (
   key_insights TEXT[],
   action_items TEXT[],
   embedding vector(1536), -- For semantic similarity
-  source VARCHAR(50) DEFAULT 'manual', -- 'webhooks.integratewise.online', 'manual', 'slack', 'notion'
+  source VARCHAR(50) DEFAULT 'manual', -- 'webhooks.spineworkspace.online', 'manual', 'slack', 'notion'
   source_url TEXT,
   metadata JSONB DEFAULT '{}',
   session_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

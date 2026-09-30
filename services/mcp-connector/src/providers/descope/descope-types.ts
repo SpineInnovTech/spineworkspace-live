@@ -1,12 +1,12 @@
 /**
- * Descope MCP Adapter — IntegrateWise-owned contracts.
+ * Descope MCP Adapter — SpineWorkspace-owned contracts.
  *
  * This module defines the boundary contracts between the Capability Fabric
  * (which selects the route and authorizes the consequence) and the Descope
  * MCP Adapter (which resolves outbound authorization and executes the
  * activated provider route).
  *
- * Canonical law: IntegrateWise stores the reference. Descope owns
+ * Canonical law: SpineWorkspace stores the reference. Descope owns
  * authorization state. No access tokens, refresh tokens, or Descope SDK
  * types cross this boundary.
  */
@@ -38,7 +38,7 @@ export interface AuthorizationResolutionRequest {
 /**
  * Output of connection resolution. Contains only the runtime metadata
  * required to invoke the authorized provider route. Tokens are never
- * materialized into IntegrateWise state.
+ * materialized into SpineWorkspace state.
  */
 export interface ResolvedAuthorizationContext {
   tenantId: string;
@@ -48,7 +48,7 @@ export interface ResolvedAuthorizationContext {
   authorizationRef: string;
   /** Descope outbound app id the connection resolves to. */
   outboundAppId: string;
-  /** Descope connection id (opaque to IntegrateWise beyond this reference). */
+  /** Descope connection id (opaque to SpineWorkspace beyond this reference). */
   descopeConnectionId: string;
   /** Resolved provider (github, gmail, google_drive, ...). */
   provider: string;

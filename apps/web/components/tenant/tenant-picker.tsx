@@ -60,7 +60,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
       <nav className="border-b border-border/50 sticky top-0 z-50 backdrop-blur-md bg-background/95">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold">IntegrateWise</span>
+            <span className="text-xl font-bold">SpineWorkspace</span>
           </div>
           <p className="text-sm text-muted-foreground">Select your workspace</p>
         </div>
@@ -166,7 +166,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
       {/* Footer */}
       <footer className="border-t border-border/50 bg-muted/20 mt-20 px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between text-sm text-muted-foreground">
-          <p>&copy; 2026 IntegrateWise. All rights reserved.</p>
+          <p>&copy; 2026 SpineWorkspace. All rights reserved.</p>
           <div className="flex gap-6 mt-4 sm:mt-0">
             <Link href="#" className="hover:text-foreground transition-colors">
               Privacy

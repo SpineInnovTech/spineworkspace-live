@@ -322,10 +322,10 @@ POST /api/v1/projections/render
 
 ```typescript
 // Customer Success app
-import { GatewayClient } from '@integratewise/gateway-client'
+import { GatewayClient } from '@spineworkspace/gateway-client'
 
 const client = new GatewayClient({
-  url: 'https://integratewise-gateway.workers.dev',
+  url: 'https://spineworkspace-gateway.workers.dev',
   manifest: 'customer-success' // Only these capabilities
 })
 
@@ -506,7 +506,7 @@ const startupManifest = {
 };
 
 // Request resolution
-const resolved = await fetch("https://gateway.integratewise.dev/api/v1/resolve-capabilities", {
+const resolved = await fetch("https://gateway.spineworkspace.dev/api/v1/resolve-capabilities", {
   method: "POST",
   body: JSON.stringify({
     frontendType: "custom",

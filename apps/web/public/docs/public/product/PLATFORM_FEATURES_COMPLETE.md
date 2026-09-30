@@ -1,6 +1,6 @@
-# IntegrateWise — Complete Platform Features
+# SpineWorkspace — Complete Platform Features
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > A Knowledge Workspace over the Spine, powered by AI.
@@ -187,7 +187,7 @@ AI Source → D1 Buffer → Triage Bot → Confidence Scoring → Human Approval
 
 ## 5.1 APPROVAL-BASED PERSONAL MEMORY (No-Hallucination Memory)
 
-The single most unique capability in IntegrateWise. No other platform has this.
+The single most unique capability in SpineWorkspace. No other platform has this.
 
 ### The Problem
 
@@ -532,7 +532,7 @@ The system progressively activates capabilities as data flows in.
 
 ## 15. WHAT MAKES IT DIFFERENT
 
-| Capability                        | IntegrateWise                                                                              | Gainsight    | Totango      | CDPs                      | Internal dashboards |
+| Capability                        | SpineWorkspace                                                                              | Gainsight    | Totango      | CDPs                      | Internal dashboards |
 | --------------------------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ | ------------------------- | ------------------- |
 | Universal (any industry)          | Yes — SaaS, finance, hospitality, SMB, freelancers                                         | CS-only      | CS-only      | Marketing only            | Custom per team     |
 | Unified entity across all sources | Yes (Entity 360)                                                                           | Partial      | Partial      | Marketing only            | No                  |

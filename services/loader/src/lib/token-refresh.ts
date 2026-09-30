@@ -6,7 +6,7 @@
  * connector API calls.
  *
  * v2 improvements:
- * - Uses shared crypto from @integratewise/lib/crypto (no duplicated AES code)
+ * - Uses shared crypto from @spineworkspace/lib/crypto (no duplicated AES code)
  * - Includes client_id + client_secret in refresh grant (reads from connector metadata)
  * - KV-based token caching (50-min TTL) + D1 connectors table (DECISION 22) — no Supabase in hot path.
  *
@@ -15,7 +15,7 @@
  *   // token is guaranteed non-expired (or throws if refresh fails)
  */
 
-import { encryptToken, decryptToken } from "@integratewise/lib/crypto";
+import { encryptToken, decryptToken } from "@spineworkspace/lib/crypto";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -37,7 +37,7 @@ export interface ConnectorTokenRow {
 }
 
 export interface TokenRefreshEnv {
-  /** D1 connectors token store (integratewise-spine-cache) — DECISION 22, no Supabase. */
+  /** D1 connectors token store (spineworkspace-spine-cache) — DECISION 22, no Supabase. */
   EDGE_DB: D1Database;
   TOKEN_ENCRYPTION_KEY?: string;
   /** KV namespace for caching decrypted tokens (uses CONNECTOR_STATUS binding) */

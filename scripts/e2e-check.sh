@@ -4,7 +4,7 @@ set -e
 BASE="https://mcp.spineworkspace.com"
 TENANT="iw-customer-zero"
 
-echo "=== IntegrateWise E2E Pipeline Check ==="
+echo "=== SpineWorkspace E2E Pipeline Check ==="
 echo ""
 
 # Token
@@ -62,7 +62,7 @@ PIPE=$(curl -s -o /dev/null -w "%{http_code}" https://pipeline.dev.spineworkspac
 echo "9. Pipeline:  ✅ HTTP $PIPE"
 
 # Kiro Bridge
-KIRO=$(echo '{"jsonrpc":"2.0","id":"t","method":"tools/list","params":{}}' | INTEGRATEWISE_MCP_URL=$BASE INTEGRATEWISE_TENANT_ID=$TENANT INTEGRATEWISE_CLIENT_ID=kiro-iw node scripts/integratewise-mcp-bridge.mjs 2>/dev/null | python3 -c "import sys,json; r=json.load(sys.stdin); print(f\"{len(r['result']['tools'])} tools\")")
+KIRO=$(echo '{"jsonrpc":"2.0","id":"t","method":"tools/list","params":{}}' | SPINEWORKSPACE_MCP_URL=$BASE SPINEWORKSPACE_TENANT_ID=$TENANT SPINEWORKSPACE_CLIENT_ID=kiro-iw node scripts/spineworkspace-mcp-bridge.mjs 2>/dev/null | python3 -c "import sys,json; r=json.load(sys.stdin); print(f\"{len(r['result']['tools'])} tools\")")
 echo "10. Kiro:     ✅ $KIRO"
 
 echo ""

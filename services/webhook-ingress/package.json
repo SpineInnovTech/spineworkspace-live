@@ -1,5 +1,5 @@
 {
-  "name": "integratewise-webhook-ingress",
+  "name": "spineworkspace-webhook-ingress",
   "version": "1.0.0",
   "description": "Webhook ingress and real-time connector event broadcasting",
   "main": "src/index.ts",

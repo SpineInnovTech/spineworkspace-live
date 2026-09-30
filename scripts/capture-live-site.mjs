@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Capture live IntegrateWise marketing site: screenshots + scroll video.
+ * Capture live SpineWorkspace marketing site: screenshots + scroll video.
  */
-import { chromium } from "/Users/nirmal/Github/integratewise-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
 import { mkdirSync } from "fs";
 
 const OUT = "/tmp/iw-site/shots";

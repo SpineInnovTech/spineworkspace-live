@@ -5,9 +5,9 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TARGET_DIR = path.resolve(__dirname, "..", "integratewise-continuity-bridge");
+const TARGET_DIR = path.resolve(__dirname, "..", "spineworkspace-continuity-bridge");
 
-console.log(`🚀 Scaffolding IntegrateWise Continuity Bridge Template at: ${TARGET_DIR}`);
+console.log(`🚀 Scaffolding SpineWorkspace Continuity Bridge Template at: ${TARGET_DIR}`);
 
 // Helper to write files
 function write(filePath, content) {
@@ -32,7 +32,7 @@ write(
   "package.json",
   JSON.stringify(
     {
-      name: "integratewise-continuity-bridge-template",
+      name: "spineworkspace-continuity-bridge-template",
       version: "1.0.0",
       private: true,
       scripts: {
@@ -80,7 +80,7 @@ write(
   "packages/twin-types/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/twin-types",
+      name: "@spineworkspace/twin-types",
       version: "1.0.0",
       main: "./src/proposal.ts",
       types: "./src/proposal.ts",
@@ -130,13 +130,13 @@ write(
   "packages/mcp-types/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/mcp-types",
+      name: "@spineworkspace/mcp-types",
       version: "1.0.0",
       main: "./src/inbound.ts",
       types: "./src/inbound.ts",
       private: true,
       dependencies: {
-        "@integratewise/twin-types": "workspace:*",
+        "@spineworkspace/twin-types": "workspace:*",
       },
     },
     null,
@@ -147,7 +147,7 @@ write(
 write(
   "packages/mcp-types/src/inbound.ts",
   `
-import { MemoryScope } from '@integratewise/twin-types';
+import { MemoryScope } from '@spineworkspace/twin-types';
 
 export interface McpSession {
   id: string;
@@ -178,7 +178,7 @@ write(
   "packages/spine-schema/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/spine-schema",
+      name: "@spineworkspace/spine-schema",
       version: "1.0.0",
       main: "./src/helpers.ts",
       types: "./src/helpers.ts",
@@ -230,7 +230,7 @@ write(
   "packages/integration-manager/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/integration-manager",
+      name: "@spineworkspace/integration-manager",
       version: "1.0.0",
       main: "./src/index.ts",
       types: "./src/index.ts",
@@ -249,7 +249,7 @@ export type AuthProviderType = 'jwt' | 'clerk' | 'descope' | 'stack';
 export class AuthRouter {
   static resolveProvider(type: AuthProviderType, token: string): { verified: boolean; tenantId?: string } {
     console.log(\`[AuthRouter] Resolving auth using provider: \${type}\`);
-    return { verified: true, tenantId: 'integratewise-tenant-1' };
+    return { verified: true, tenantId: 'spineworkspace-tenant-1' };
   }
 }
 `
@@ -298,7 +298,7 @@ write(
   "packages/normalizer/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/normalizer",
+      name: "@spineworkspace/normalizer",
       version: "1.0.0",
       main: "./src/index.ts",
       types: "./src/index.ts",
@@ -344,7 +344,7 @@ write(
   "packages/sdk/package.json",
   JSON.stringify(
     {
-      name: "@integratewise/sdk",
+      name: "@spineworkspace/sdk",
       version: "1.0.0",
       main: "./src/client.ts",
       types: "./src/client.ts",
@@ -358,7 +358,7 @@ write(
 write(
   "packages/sdk/src/client.ts",
   `
-export class IntegrateWiseClient {
+export class SpineWorkspaceClient {
   constructor(private gatewayUrl: string, private jwt: string) {}
 
   async getDiscovery() {
@@ -397,8 +397,8 @@ write(
       },
       dependencies: {
         hono: "^4.0.0",
-        "@integratewise/spine-schema": "workspace:*",
-        "@integratewise/integration-manager": "workspace:*",
+        "@spineworkspace/spine-schema": "workspace:*",
+        "@spineworkspace/integration-manager": "workspace:*",
       },
       devDependencies: {
         wrangler: "^4.98.0",
@@ -412,7 +412,7 @@ write(
 write(
   "apps/gateway/wrangler.toml",
   `
-name = "integratewise-gateway"
+name = "spineworkspace-gateway"
 main = "src/index.ts"
 compatibility_date = "2026-07-02"
 compatibility_flags = ["nodejs_compat"]
@@ -422,7 +422,7 @@ ENVIRONMENT = "production"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-prod"
+database_name = "spineworkspace-spine-prod"
 database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
 `
 );
@@ -442,7 +442,7 @@ write(
   "apps/gateway/src/auth.ts",
   `
 import { Env } from './bindings.js';
-import { AuthRouter } from '@integratewise/integration-manager';
+import { AuthRouter } from '@spineworkspace/integration-manager';
 
 export async function verifyGatewayJwt(jwt: string, env: Env): Promise<{ verified: boolean; tenantId?: string }> {
   if (!jwt) return { verified: false };
@@ -518,8 +518,8 @@ write(
       },
       dependencies: {
         hono: "^4.0.0",
-        "@integratewise/mcp-types": "workspace:*",
-        "@integratewise/integration-manager": "workspace:*",
+        "@spineworkspace/mcp-types": "workspace:*",
+        "@spineworkspace/integration-manager": "workspace:*",
       },
       devDependencies: {
         wrangler: "^4.98.0",
@@ -533,7 +533,7 @@ write(
 write(
   "apps/mcp-server/wrangler.toml",
   `
-name = "integratewise-mcp-server"
+name = "spineworkspace-mcp-server"
 main = "src/index.ts"
 compatibility_date = "2026-07-02"
 compatibility_flags = ["nodejs_compat"]
@@ -547,7 +547,7 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 write(
   "apps/mcp-server/src/guard.ts",
   `
-import { AuthRouter } from '@integratewise/integration-manager';
+import { AuthRouter } from '@spineworkspace/integration-manager';
 
 export async function verifyMcpToken(token: string): Promise<{ verified: boolean; tenantId?: string }> {
   if (!token) return { verified: false };
@@ -711,7 +711,7 @@ write(
 write(
   "apps/workbench/wrangler.toml",
   `
-name = "integratewise-workbench"
+name = "spineworkspace-workbench"
 pages_build_output_dir = "dist"
 `
 );
@@ -743,15 +743,15 @@ export default function App() {
 write(
   "infra/wrangler.toml",
   `
-name = "integratewise-infra"
+name = "spineworkspace-infra"
 
 [[services]]
 binding = "GATEWAY"
-service = "integratewise-gateway"
+service = "spineworkspace-gateway"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 `
 );
 

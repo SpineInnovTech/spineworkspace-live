@@ -14,7 +14,7 @@
  * unsupported.
  */
 
-import { BaseConnector } from "@integratewise/connector-contracts";
+import { BaseConnector } from "@spineworkspace/connector-contracts";
 import { HubSpotConnector } from "./crm/hubspot";
 import { SalesforceConnector } from "./crm/salesforce";
 import { PipedriveConnector } from "./crm/pipedrive";

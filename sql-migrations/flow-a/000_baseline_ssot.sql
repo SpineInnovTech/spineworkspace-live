@@ -1,4 +1,4 @@
--- Baseline SSOT Schema for IntegrateWise (Flow A)
+-- Baseline SSOT Schema for SpineWorkspace (Flow A)
 -- Includes raw webhooks and normalized spine events
 
 -- 1. Webhooks Table (The Raw Landing Zone)

@@ -32,7 +32,7 @@ import {
 } from "@/lib/view-adapters";
 import { resolveDomainId, ALL_PUBLIC_DOMAINS } from "@/lib/domain-aliases";
 import { createCapabilityIntent } from "@/components/workbench/work-ooda-controller";
-import type { SharedWorkbench } from "@integratewise/projection-engine";
+import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

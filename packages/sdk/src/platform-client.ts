@@ -4,7 +4,7 @@ import type {
   ApprovedCapabilityPlan,
   CapabilityManifest,
   ConnectedEcosystemResponse,
-  IntegrateWiseClientConfig,
+  SpineWorkspaceClientConfig,
   PlatformCatalogue,
   PlatformEndpointsResponse,
   PlatformPackagesResponse,
@@ -22,7 +22,7 @@ type JsonBody = Record<string, unknown>;
  * resolves a server-owned capability manifest, prepares an immutable plan,
  * and performs a side effect only when the user explicitly approves it.
  */
-export class IntegrateWise {
+export class SpineWorkspace {
   private readonly baseUrl: string;
   private readonly getAccessToken: AccessTokenProvider;
   private readonly fetchImplementation: typeof globalThis.fetch;
@@ -35,7 +35,7 @@ export class IntegrateWise {
   };
 
   /** Alias kept for natural plural call sites. */
-  readonly capabilities: IntegrateWise["capability"];
+  readonly capabilities: SpineWorkspace["capability"];
 
   readonly workbench: {
     connectedEcosystem: () => Promise<ConnectedEcosystemResponse>;
@@ -50,14 +50,14 @@ export class IntegrateWise {
     openApi: () => Promise<Record<string, unknown>>;
   };
 
-  constructor(config: IntegrateWiseClientConfig) {
+  constructor(config: SpineWorkspaceClientConfig) {
     this.baseUrl = normalizeBaseUrl(config.baseUrl);
     this.getAccessToken = config.getAccessToken ?? (() => undefined);
     this.fetchImplementation = config.fetch ?? globalThis.fetch;
     this.credentials = config.credentials ?? "include";
 
     if (typeof this.fetchImplementation !== "function") {
-      throw new Error("A fetch implementation is required to use @integratewise/sdk.");
+      throw new Error("A fetch implementation is required to use @spineworkspace/sdk.");
     }
 
     this.capability = {
@@ -94,7 +94,7 @@ export class IntegrateWise {
     const token = await this.getAccessToken();
     if (!token) {
       throw new ApiError(
-        "An authenticated IntegrateWise session is required.",
+        "An authenticated SpineWorkspace session is required.",
         401,
         "unauthorized"
       );
@@ -152,8 +152,8 @@ export class IntegrateWise {
   }
 }
 
-export function createPlatformClient(config: IntegrateWiseClientConfig): IntegrateWise {
-  return new IntegrateWise(config);
+export function createPlatformClient(config: SpineWorkspaceClientConfig): SpineWorkspace {
+  return new SpineWorkspace(config);
 }
 
 function normalizeBaseUrl(value: string): string {

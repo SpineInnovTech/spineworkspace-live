@@ -19,7 +19,7 @@ import {
   BaseConnector,
   ConnectorConfig,
   ConnectorMetadata,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 
 function adapterMetadata(id: string, name: string): ConnectorMetadata {
   return {

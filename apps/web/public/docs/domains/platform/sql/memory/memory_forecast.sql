@@ -1,5 +1,5 @@
 -- =============================================================================
--- IntegrateWise Platform :: Dynamic Memory Layer
+-- SpineWorkspace Platform :: Dynamic Memory Layer
 -- Domain: Forecast
 -- Table: memory_forecast
 -- =============================================================================

@@ -1,4 +1,4 @@
-# IntegrateWise Security & Compliance Pack
+# SpineWorkspace Security & Compliance Pack
 
 ## Security Whitepaper & Compliance Documentation
 
@@ -32,7 +32,7 @@
 
 ## 1.1 Security Commitment
 
-IntegrateWise is built with security as a foundational principle. We understand that our customers trust us with their most sensitive business data, and we take that responsibility seriously.
+SpineWorkspace is built with security as a foundational principle. We understand that our customers trust us with their most sensitive business data, and we take that responsibility seriously.
 
 **Core Security Principles:**
 
@@ -61,7 +61,7 @@ IntegrateWise is built with security as a foundational principle. We understand 
 
 ## 1.3 You Own Your Data
 
-IntegrateWise operates on a fundamental principle: **your data belongs to you**.
+SpineWorkspace operates on a fundamental principle: **your data belongs to you**.
 
 - **No data selling:** We never sell, rent, or share your data
 - **No AI training:** Your data is never used to train AI models
@@ -177,7 +177,7 @@ IntegrateWise operates on a fundamental principle: **your data belongs to you**.
 │                         DATA FLOW SECURITY                                   │
 └─────────────────────────────────────────────────────────────────────────────┘
 
-     External Tool                IntegrateWise                    User
+     External Tool                SpineWorkspace                    User
      (e.g., HubSpot)
            │                            │                            │
            │  TLS 1.3 encrypted         │                            │
@@ -373,7 +373,7 @@ Additional encryption for highly sensitive fields:
 
 ## 6.1 Role-Based Access Control (RBAC)
 
-IntegrateWise implements RBAC with four standard roles:
+SpineWorkspace implements RBAC with four standard roles:
 
 | Role        | Description      | Permissions                               |
 | ----------- | ---------------- | ----------------------------------------- |
@@ -426,7 +426,7 @@ In addition to roles, access is controlled by Hub (team/function) membership:
 
 ## 6.4 SOC 2 Control Mapping
 
-| SOC 2 Control                     | IntegrateWise Implementation         |
+| SOC 2 Control                     | SpineWorkspace Implementation         |
 | --------------------------------- | ------------------------------------ |
 | **CC6.1** - Logical access        | RBAC + Hub-based access              |
 | **CC6.2** - Prior authorization   | Role assignment requires Admin       |
@@ -476,7 +476,7 @@ In addition to roles, access is controlled by Hub (team/function) membership:
 │                      MFA AUTHENTICATION FLOW                                 │
 └─────────────────────────────────────────────────────────────────────────────┘
 
-     User                        IntegrateWise                    TOTP App
+     User                        SpineWorkspace                    TOTP App
        │                              │                              │
        │  1. Email + Password         │                              │
        │  ───────────────────────▶    │                              │
@@ -511,7 +511,7 @@ For Enterprise customers:
 | ---------------------- | ---------------------------------------------- |
 | **IdP Support**        | Okta, Azure AD, OneLogin, PingFederate, custom |
 | **Just-In-Time (JIT)** | User auto-provisioning on first login          |
-| **Group Mapping**      | IdP groups → IntegrateWise roles               |
+| **Group Mapping**      | IdP groups → SpineWorkspace roles               |
 | **Forced SSO**         | Disable password auth for org                  |
 | **SCIM**               | Coming Q3 2026                                 |
 
@@ -682,12 +682,12 @@ We use the **API** versions of these services, not the consumer products. API te
 
 **Security Team Contact:**
 
-- Email: security@integratewise.com
+- Email: security@spineworkspace.com
 - Response SLA: 24 hours for non-critical, 4 hours for critical
 
 **Vulnerability Disclosure:**
 
-- Email: security@integratewise.com
+- Email: security@spineworkspace.com
 - Subject: "Responsible Disclosure: [Brief Description]"
 - We do not currently have a bug bounty program
 
@@ -829,7 +829,7 @@ A: Primary data is stored in AWS us-east-1 (N. Virginia) via Supabase. Edge cach
 A: Yes. TLS 1.3 in transit, AES-256 at rest.
 
 **Q: Do you have a SOC 2 report?**
-A: SOC 2 Type II is in progress (expected Q2 2026). Contact security@integratewise.com for current status.
+A: SOC 2 Type II is in progress (expected Q2 2026). Contact security@spineworkspace.com for current status.
 
 ### Access Control
 
@@ -856,7 +856,7 @@ A: No. Your data is never used for AI model training. We use API versions of Ope
 ### Incident Response
 
 **Q: How do I report a security issue?**
-A: Email security@integratewise.com. We respond within 24 hours.
+A: Email security@spineworkspace.com. We respond within 24 hours.
 
 **Q: Will I be notified of a breach?**
 A: Yes. Within 24 hours if your data is potentially affected.
@@ -875,11 +875,11 @@ A: Yes. All primary vendors have SOC 2 Type II or equivalent.
 
 | Purpose                   | Contact                      |
 | ------------------------- | ---------------------------- |
-| **Security questions**    | security@integratewise.com   |
-| **Vulnerability reports** | security@integratewise.com   |
-| **DPA requests**          | legal@integratewise.com      |
-| **Compliance inquiries**  | compliance@integratewise.com |
-| **General support**       | support@integratewise.com    |
+| **Security questions**    | security@spineworkspace.com   |
+| **Vulnerability reports** | security@spineworkspace.com   |
+| **DPA requests**          | legal@spineworkspace.com      |
+| **Compliance inquiries**  | compliance@spineworkspace.com |
+| **General support**       | support@spineworkspace.com    |
 
 ---
 
@@ -891,7 +891,7 @@ A: Yes. All primary vendors have SOC 2 Type II or equivalent.
 
 ---
 
-**IntegrateWise Security & Compliance Pack**  
+**SpineWorkspace Security & Compliance Pack**  
 _Version 1.0 — January 2026_
 
-For security questions: security@integratewise.com
+For security questions: security@spineworkspace.com

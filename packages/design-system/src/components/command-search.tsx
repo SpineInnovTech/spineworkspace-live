@@ -64,7 +64,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0 gap-0 bg-card overflow-hidden">
         <DialogDescription className="sr-only">
-          Search for documents, tasks, metrics, and settings across IntegrateWise
+          Search for documents, tasks, metrics, and settings across SpineWorkspace
         </DialogDescription>
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted/30">
           <div className="flex gap-1.5">

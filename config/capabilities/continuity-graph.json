@@ -1755,9 +1755,9 @@
       ]
     },
     {
-      "id": "mcp_server:integratewise",
+      "id": "mcp_server:spineworkspace",
       "object_type": "mcp_server",
-      "identity_key": "integratewise",
+      "identity_key": "spineworkspace",
       "bindings": [
         {
           "host": "claude-code",
@@ -1780,7 +1780,7 @@
         },
         {
           "host": "claude-code",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1792,7 +1792,7 @@
         },
         {
           "host": "claude-code",
-          "ref": "openapi-integratewise",
+          "ref": "openapi-spineworkspace",
           "transport": "stdio",
           "endpoint": ""
         },
@@ -1816,7 +1816,7 @@
         },
         {
           "host": "claude-desktop",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1828,7 +1828,7 @@
         },
         {
           "host": "cursor",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1853,7 +1853,7 @@
         },
         {
           "host": "cursor",
-          "ref": "openapi-integratewise",
+          "ref": "openapi-spineworkspace",
           "transport": "stdio",
           "endpoint": ""
         },
@@ -1877,7 +1877,7 @@
         },
         {
           "host": "windsurf",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1890,7 +1890,7 @@
         },
         {
           "host": "opencode",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1902,7 +1902,7 @@
         },
         {
           "host": "opencode",
-          "ref": "openapi-integratewise",
+          "ref": "openapi-spineworkspace",
           "transport": "stdio",
           "endpoint": ""
         },
@@ -1932,7 +1932,7 @@
         },
         {
           "host": "codex",
-          "ref": "integratewise-docs",
+          "ref": "spineworkspace-docs",
           "transport": "http",
           "endpoint": "https://docs.spineworkspace.com/mcp"
         },
@@ -1944,7 +1944,7 @@
         },
         {
           "host": "codex",
-          "ref": "openapi-integratewise",
+          "ref": "openapi-spineworkspace",
           "transport": "stdio",
           "endpoint": ""
         },
@@ -4520,16 +4520,16 @@
     }
   ],
   "mcp_bindings": {
-    "integratewise": {
+    "spineworkspace": {
       "ids": [
         "hermes",
-        "integratewise-docs",
+        "spineworkspace-docs",
         "iw-mcp",
         "iw-mcppool",
         "iw-mcppool-http",
         "iw-spine",
         "mcpflare",
-        "openapi-integratewise"
+        "openapi-spineworkspace"
       ],
       "hosts": [
         "claude-code",

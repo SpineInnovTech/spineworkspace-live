@@ -85,7 +85,7 @@ export const DEPARTMENTS: Record<DepartmentId, DepartmentConfig> = {
       act: "Set strategic direction, allocate resources",
     },
     defaultTimeslot: 8,
-    briefPrompt: `You are delivering the Founder Daily Brief for IntegrateWise at 08:00 IST. Provide:
+    briefPrompt: `You are delivering the Founder Daily Brief for SpineWorkspace at 08:00 IST. Provide:
 1. **Priorities** — top 3 things to focus on today
 2. **KPI snapshot** — revenue, users, pipeline movement
 3. **Blockers** — anything stuck or needing decision

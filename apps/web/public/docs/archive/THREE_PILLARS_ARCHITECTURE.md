@@ -2,7 +2,7 @@
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
-## IntegrateWise Frontend Pattern
+## SpineWorkspace Frontend Pattern
 
 **Date:** June 27, 2026  
 **Pattern:** Frontend Consolidation  
@@ -12,7 +12,7 @@
 
 ## The Insight
 
-Every frontend in the IntegrateWise ecosystem gets exactly **three things**:
+Every frontend in the SpineWorkspace ecosystem gets exactly **three things**:
 
 ```
 Frontend
@@ -145,7 +145,7 @@ Health       → System health monitoring
 import { initializeGateway } from "@/lib";
 
 initializeGateway({
-  baseUrl: "https://api.integratewise.com",
+  baseUrl: "https://api.spineworkspace.com",
   projectId: "project-123",
 });
 

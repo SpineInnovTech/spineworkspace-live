@@ -1,5 +1,5 @@
 /**
- * GatewayClient — base class for all @integratewise/sdk domain modules.
+ * GatewayClient — base class for all @spineworkspace/sdk domain modules.
  * All writes route through gateway → govern → Triage Bot → store (Write Law).
  * No direct DB calls. No lib/ imports.
  */

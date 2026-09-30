@@ -1,4 +1,4 @@
-# IntegrateWise Data Governance & Privacy Guide
+# SpineWorkspace Data Governance & Privacy Guide
 
 ## Data Classification, Privacy, and Compliance
 
@@ -307,7 +307,7 @@ GET /v1/exports/exp_abc123/download
 
 ## 5.1 GDPR Overview
 
-The General Data Protection Regulation (GDPR) applies to IntegrateWise when:
+The General Data Protection Regulation (GDPR) applies to SpineWorkspace when:
 
 - Processing data of EU/EEA residents
 - Customers are EU-based organizations
@@ -414,7 +414,7 @@ The California Consumer Privacy Act (CCPA) applies when:
 
 ## 6.4 Do Not Sell Statement
 
-**IntegrateWise does not sell personal information.**
+**SpineWorkspace does not sell personal information.**
 
 We do not:
 
@@ -447,21 +447,21 @@ Enterprise customers can connect their own AI models:
      ─────────────                    ─────────
 
      ┌─────────────┐                 ┌─────────────┐
-     │ IntegrateWise│                 │ IntegrateWise│
+     │ SpineWorkspace│                 │ SpineWorkspace│
      │   App       │                 │   App       │
      └──────┬──────┘                 └──────┬──────┘
             │                               │
             │ Prompt                        │ Prompt
             ▼                               ▼
      ┌─────────────┐                 ┌─────────────┐
-     │ IntegrateWise│                 │  Customer's │
+     │ SpineWorkspace│                 │  Customer's │
      │  AI Account │                 │  AI Account │
      │  (OpenAI)   │                 │  (OpenAI)   │
      └─────────────┘                 └─────────────┘
             │                               │
             │                               │
             ▼                               ▼
-     IntegrateWise                   Customer controls:
+     SpineWorkspace                   Customer controls:
      controls:                       • Data retention
      • Standard policies             • Model selection
      • Our DPA with OpenAI           • Their DPA with OpenAI
@@ -483,7 +483,7 @@ Enterprise customers can connect their own AI models:
 // Data flow with BYOM
 async function generateWithBYOM(prompt: string, config: AIConfig) {
   // Data goes directly to customer's AI provider
-  // IntegrateWise never stores the prompt or response
+  // SpineWorkspace never stores the prompt or response
   // Audit log records: "AI request sent to customer BYOM"
 
   return await callAI(config.endpoint, config.api_key, prompt);
@@ -516,7 +516,7 @@ We provide Data Processing Agreements (DPAs) for:
 
 ## 8.3 DPA Request Process
 
-1. Contact legal@integratewise.com
+1. Contact legal@spineworkspace.com
 2. Receive standard DPA template
 3. Review and sign
 4. Countersigned DPA returned
@@ -598,7 +598,7 @@ Turnaround: 5-10 business days
 
 ---
 
-**IntegrateWise Data Governance & Privacy Guide**  
+**SpineWorkspace Data Governance & Privacy Guide**  
 _Version 1.0 — January 2026_
 
-For questions: privacy@integratewise.com
+For questions: privacy@spineworkspace.com

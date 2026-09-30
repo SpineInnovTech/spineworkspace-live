@@ -1,18 +1,18 @@
-# A Day With IntegrateWise
+# A Day With SpineWorkspace
 
 **Truth you own. AI you rent. Approval in between.**
 
 ---
 
-## Before IntegrateWise
+## Before SpineWorkspace
 
-## After IntegrateWise
+## After SpineWorkspace
 
 **Morning**
 Open email, Slack, CRM, support tool, project board, calendar, notes. Reconstruct yesterday's context. Explain the situation to an AI. Start the real work after the preparation work.
 
 **Morning**
-Open IntegrateWise. Work is already there. Twin already noticed what changed while you were away. No briefing required.
+Open SpineWorkspace. Work is already there. Twin already noticed what changed while you were away. No briefing required.
 
 **During the work**
 Switch tools to find information. Note, update, and re-update across systems. Ask an AI for the same summaries you already explained yesterday.

@@ -46,7 +46,7 @@ service = "intelligence"  ✅
 
 [[d1_databases]]
 binding = "D1"
-database_name = "integratewise-spine-cache"  ✅
+database_name = "spineworkspace-spine-cache"  ✅
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[kv_namespaces]]
@@ -304,7 +304,7 @@ wrangler secret put OPENROUTER_API_KEY
 ## Next: Deploy
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 
 # 1. Intelligence
 cd services/intelligence

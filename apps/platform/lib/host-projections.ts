@@ -7,12 +7,12 @@
  *
  * Hosts can be:
  * - Vercel Marketplace
- * - Custom IntegrateWise hosts
+ * - Custom SpineWorkspace hosts
  * - Enterprise connector registries
  * - Third-party integration platforms
  */
 
-export type HostType = "vercel" | "integratewise" | "custom" | "enterprise";
+export type HostType = "vercel" | "spineworkspace" | "custom" | "enterprise";
 
 export interface ConnectorHost {
   id: string;
@@ -61,15 +61,15 @@ export const CONNECTOR_HOSTS: Record<string, ConnectorHost> = {
     status: "active",
     projectionUrl: "/api/v1/projections/vercel",
   },
-  integratewise: {
-    id: "integratewise-host",
-    name: "IntegrateWise Platform",
-    type: "integratewise",
-    endpoint: "https://platform.integratewise.com/api",
+  spineworkspace: {
+    id: "spineworkspace-host",
+    name: "SpineWorkspace Platform",
+    type: "spineworkspace",
+    endpoint: "https://platform.spineworkspace.com/api",
     apiVersion: "v2",
     discoveryUrl: "/connectors/discovery",
     status: "active",
-    projectionUrl: "/api/v1/projections/integratewise",
+    projectionUrl: "/api/v1/projections/spineworkspace",
   },
   enterprise: {
     id: "enterprise-registry",

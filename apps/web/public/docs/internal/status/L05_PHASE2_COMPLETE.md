@@ -44,13 +44,13 @@ Bindings: AI, AI_SEARCH, OPENROUTER_API_KEY, INTELLIGENCE_ACT_QUEUE (producer)
 ```bash
 curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
-  -d '{"question":"What is IntegrateWise?","tier":"fast"}'
+  -d '{"question":"What is SpineWorkspace?","tier":"fast"}'
 
 Response:
 {
   "success": true,
   "data": {
-    "content": "I don't have information on IntegrateWise.",
+    "content": "I don't have information on SpineWorkspace.",
     "model": "@cf/meta/llama-3.1-8b-instruct",
     "provider": "workers-ai",
     "cost": 0
@@ -76,9 +76,9 @@ Provider: workers-ai (OpenRouter not needed for this query)
 | Binding                  | Resource                   | Status              |
 | ------------------------ | -------------------------- | ------------------- |
 | `AI`                     | Workers AI                 | ✅ Working          |
-| `AI_SEARCH`              | integratewise-intelligence | ✅ Bound (empty)    |
+| `AI_SEARCH`              | spineworkspace-intelligence | ✅ Bound (empty)    |
 | `OPENROUTER_API_KEY`     | Secrets Store              | ✅ Configured       |
-| `AI_GATEWAY_ID`          | integratewise-ai-dev       | ✅ Available        |
+| `AI_GATEWAY_ID`          | spineworkspace-ai-dev       | ✅ Available        |
 | `INTELLIGENCE_ACT_QUEUE` | intelligence-act           | ✅ Producer ready   |
 | `TASKS_QUEUE`            | continuity-triage          | ✅ Producer working |
 
@@ -147,7 +147,7 @@ Provider: workers-ai (OpenRouter not needed for this query)
 
 # 2. Trigger initial crawl
 curl -X POST \
-  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/integratewise-intelligence/refresh" \
+  "https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai-search/rags/spineworkspace-intelligence/refresh" \
   -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
 ```
 
@@ -163,7 +163,7 @@ curl -X POST \
 
 ### ✅ No New Workers Created
 
-**Rejected:** Standalone `integratewise-ai-orchestrator`  
+**Rejected:** Standalone `spineworkspace-ai-orchestrator`  
 **Adopted:** Enhanced existing `intelligence` worker
 
 **Rationale:**

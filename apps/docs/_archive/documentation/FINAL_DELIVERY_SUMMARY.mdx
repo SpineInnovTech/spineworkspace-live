@@ -1,4 +1,4 @@
-# 🎉 INTEGRATEWISE v1.0 — COMPLETE DELIVERY
+# 🎉 SPINEWORKSPACE v1.0 — COMPLETE DELIVERY
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -177,10 +177,10 @@ GO_LIVE_DEPLOYMENT_GUIDE.md (610 lines)
 All frontends use same SDK:
 
 ```typescript
-import { GatewayClient } from '@integratewise/gateway-client'
+import { GatewayClient } from '@spineworkspace/gateway-client'
 
 const client = new GatewayClient({
-  url: 'https://integratewise-gateway.workers.dev',
+  url: 'https://spineworkspace-gateway.workers.dev',
   token: 'jwt_token_here'
 })
 
@@ -230,7 +230,7 @@ npm run setup:connectors --auto
 ### Phase 2: Wiring (2 hours)
 ```bash
 # Update environment
-export GATEWAY_URL=https://integratewise-gateway.workers.dev
+export GATEWAY_URL=https://spineworkspace-gateway.workers.dev
 
 # Update web app
 cd apps/web && npm run deploy

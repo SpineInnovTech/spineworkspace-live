@@ -5,8 +5,8 @@
 export function corsMiddleware(request: Request): void {
   const origin = request.headers.get("Origin");
   const allowedOrigins = [
-    "https://platform.integratewise.com",
-    "https://integratewise.vercel.app",
+    "https://platform.spineworkspace.com",
+    "https://spineworkspace.vercel.app",
     "http://localhost:3000",
     "http://localhost:3001",
   ];

@@ -1,6 +1,6 @@
-# IntegrateWise — Full Positioning & Product Context
+# SpineWorkspace — Full Positioning & Product Context
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > This document is the single source of truth for anyone building the website,
@@ -26,7 +26,7 @@
 
 > This is the organizing story for the website, LinkedIn, the pitch, and demos.
 > Everything below it (the 20 products, Spine, Twin, projections) is **mechanism** —
-> it supports the promise; it is not the promise. Doctrine: IntegrateWise is the
+> it supports the promise; it is not the promise. Doctrine: SpineWorkspace is the
 > **IW Continuity Bridge** — NOT an OS, NOT a platform, NOT a tool (AGENTS.md, DECISION 23).
 > So we never lead with "Operating System" or "Platform"; we lead with the promise.
 
@@ -46,7 +46,7 @@ We are selling **trust in AI again** — AI that behaves the way people expected
 > a sales sequence, an account query) it let him down in a way that cost him time, not
 > saved it. It forgot what he told it. It stopped halfway through. It gave him a confident,
 > completely wrong answer. So he demoted it. Quietly. Without announcing it.
-> **That is the gap IntegrateWise was built to close.**
+> **That is the gap SpineWorkspace was built to close.**
 
 ### The market = the 80% who quietly demoted it
 
@@ -64,9 +64,9 @@ now use AI only for low-risk work. They already crossed adoption. They don't nee
 | **Hallucination** | "It says things confidently — and they're wrong." | No grounding in verified truth  |
 | **Human API**     | "I'm the one copy-pasting between tools."         | The user is the integration     |
 
-### Frustration → what IntegrateWise does (same plain language both sides)
+### Frustration → what SpineWorkspace does (same plain language both sides)
 
-| What he says                   | What IntegrateWise does                                               |
+| What he says                   | What SpineWorkspace does                                               |
 | ------------------------------ | --------------------------------------------------------------------- |
 | "Remember what I told you."    | Briefed once, it holds — governed memory on the Spine                 |
 | "Don't make me repeat myself." | Context persists across sessions, tools, and AIs                      |
@@ -115,13 +115,13 @@ That is the moment they think: _"This is how I expected AI to work the first tim
 
 ---
 
-## PART 1: WHAT INTEGRATEWISE IS
+## PART 1: WHAT SPINEWORKSPACE IS
 
 ### The 30-Second Pitch
 
 Your tools do not talk to each other. Your AI does not know context. You are the bridge — the Human API. You copy-paste between Salesforce and Zendesk. You summarize Slack threads for your CRM. You check WhatsApp, then Tally, then Razorpay, then Sheets — every single morning.
 
-IntegrateWise connects your tools, builds a single source of truth (the Spine), assembles a complete 360-degree view of every entity, and uses AI to surface evidence-backed insights. But the AI only acts with your approval, and only remembers what you verify.
+SpineWorkspace connects your tools, builds a single source of truth (the Spine), assembles a complete 360-degree view of every entity, and uses AI to surface evidence-backed insights. But the AI only acts with your approval, and only remembers what you verify.
 
 ### One-Liner
 
@@ -131,7 +131,7 @@ IntegrateWise connects your tools, builds a single source of truth (the Spine), 
 
 ### The Trust Line (TruthLayer)
 
-Every AI remembers. Only IntegrateWise remembers the truth.
+Every AI remembers. Only SpineWorkspace remembers the truth.
 
 ### The Hero Anchor
 
@@ -242,7 +242,7 @@ Account Success is universal relationship management. It works for anyone who ma
 - Features: Predictive churn detection using cross-system weak signal correlation (usage decline + support spike + engagement drop + context gap = churn risk before the score moves). Auto-drafted intervention plans with specific actions, timelines, and evidence. HITL approval workflow — Twin proposes, you approve before any action is taken. Outcome-based learning loop — Twin learns from which interventions saved accounts vs which failed. Portfolio-level risk heatmap showing all accounts by risk level.
 - TruthLayer integration: Triage bot watches every customer interaction across all connected systems. Proposes memory entries (e.g., "Customer X mentioned budget freeze in last QBR — flag as risk signal?"). You approve. That becomes verified account memory. Twin now operates on confirmed truth, not inferred guesses. No hallucinated risk score triggers a false alarm to the CRO.
 - UI: Intelligence Center — portfolio management view with health heatmap, trigger feed, team performance, accounts needing attention.
-- Why it matters: This is where IntegrateWise becomes irreplaceable. The Twin with TruthLayer catches churn signals that rules-based systems miss, and the verified memory means you can trust the predictions.
+- Why it matters: This is where SpineWorkspace becomes irreplaceable. The Twin with TruthLayer catches churn signals that rules-based systems miss, and the verified memory means you can trust the predictions.
 
 **8. SuccessCommand**
 
@@ -251,7 +251,7 @@ Account Success is universal relationship management. It works for anyone who ma
 - Features: Unified Entity 360 view with all 6 layers (Truth, Context, Signals, Memory, Goals, Relationships). Twin-generated account strategies with evidence chains. Auto-drafted executive summaries and board-level reports. Portfolio optimization proposals (which accounts to invest in, which to manage for retention). Cross-product intelligence — Twin sees patterns across ChurnShield, SuccessPilot, DealDesk data. Full learning memory across all interactions.
 - TruthLayer integration: Full verified memory across all accounts. Twin proposes strategic moves, drafts board-level reports — all through approval gate. Nothing reaches the CRO or board without human verification.
 - UI: Strategic View — executive dashboard with Big 4 metrics, value by segment, initiative portfolio, at-risk accounts.
-- Why it matters: This is the product that sells to the CRO. It is the reason IntegrateWise becomes the system of record for customer intelligence, not just a dashboard.
+- Why it matters: This is the product that sells to the CRO. It is the reason SpineWorkspace becomes the system of record for customer intelligence, not just a dashboard.
 
 ### BUSINESS OPS (7 products)
 
@@ -317,7 +317,7 @@ Business Ops is universal operational visibility. It works for anyone who runs a
 - Features: Unified business Entity 360 showing every operational dimension in one view. Twin-generated weekly briefs ("3 things that need your attention this week" with evidence). Operational rhythm automation (Monday brief, Friday review, monthly board prep). Cross-function pattern detection (e.g., "Support load increased 40% while hiring pipeline is empty — this will break in 3 weeks"). Decision proposals with HITL approval. Full learning memory across all interactions — Twin gets smarter over time.
 - TruthLayer integration: Full verified memory across all business operations. Twin proposes weekly priorities, drafts decision briefs — all through approval gate. Nothing reaches the CEO or board without human verification.
 - UI: Ops Cockpit daily view + Executive Suite (CEO View, COO View, CIO/CTO View). BizOps domain has cross-department access to all other domains via prefixed routes.
-- Why it matters: This is the product that replaces the founder's 12-tab morning routine. It is the reason IntegrateWise becomes the governed workspace for the business, not just a dashboard.
+- Why it matters: This is the product that replaces the founder's 12-tab morning routine. It is the reason SpineWorkspace becomes the governed workspace for the business, not just a dashboard.
 
 ### PERSONAL SPACE (5 products)
 
@@ -367,7 +367,7 @@ Personal Space is the private workspace for individual productivity, growth, and
 - TruthLayer integration: Triage bot watches goals, health data, learning progress, relationship interactions, financial changes. Proposes memory entries ("You completed Module 7 of AWS certification — update learning path?"). You approve. Your personal memory is yours — verified, portable, accessible to any AI you choose to use. Switch from Claude to GPT to Gemini — your verified memory stays.
 - Memory View: This is where TruthLayer lives in Personal Space. Tabs: Memories (verified knowledge), Triage Inbox (pending proposals), Sessions (AI conversation history), Topics (organized by subject), Search (across all personal knowledge).
 - HITL on all life actions — Twin never changes your goals, adjusts your budget, or modifies your plans without your approval.
-- Why it matters: This is the product that makes IntegrateWise personal. It is the reason someone uses IntegrateWise even if they do not manage accounts or run a business. Everyone has a life to manage.
+- Why it matters: This is the product that makes SpineWorkspace personal. It is the reason someone uses SpineWorkspace even if they do not manage accounts or run a business. Everyone has a life to manage.
 
 ---
 
@@ -449,7 +449,7 @@ Market validation numbers:
 
 The Twin without verified memory is just another chatbot guessing. The Twin WITH TruthLayer is an advisor you can actually trust. That trust delta is the entire pricing gap between Basic Twin and Full Twin.
 
-Guru charges $25/user/month just for approval-gated knowledge articles. IntegrateWise offers approval-gated memory across an entire life/business workspace. The value is 10x.
+Guru charges $25/user/month just for approval-gated knowledge articles. SpineWorkspace offers approval-gated memory across an entire life/business workspace. The value is 10x.
 
 ---
 
@@ -457,7 +457,7 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 ### Direct Competitors (Account Success)
 
-| Capability               | IntegrateWise                 | Gainsight  | Totango    | ChurnZero  |
+| Capability               | SpineWorkspace                 | Gainsight  | Totango    | ChurnZero  |
 | ------------------------ | ----------------------------- | ---------- | ---------- | ---------- |
 | Universal (any industry) | Yes                           | CS-only    | CS-only    | CS-only    |
 | Connectors out of box    | 70+                           | ~30        | ~20        | ~25        |
@@ -471,7 +471,7 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 ### Direct Competitors (Business Ops)
 
-| Capability            | IntegrateWise  | Databox      | Notion       | Internal dashboards  |
+| Capability            | SpineWorkspace  | Databox      | Notion       | Internal dashboards  |
 | --------------------- | -------------- | ------------ | ------------ | -------------------- |
 | Cross-tool data       | 70+ connectors | Display-only | Manual entry | Engineering required |
 | AI reasoning          | Twin Engine    | No           | No           | No                   |
@@ -482,7 +482,7 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 ### AI Memory Competitors
 
-| Capability               | ChatGPT        | Gemini         | Copilot        | Mem0    | Guru                | IntegrateWise                   |
+| Capability               | ChatGPT        | Gemini         | Copilot        | Mem0    | Guru                | SpineWorkspace                   |
 | ------------------------ | -------------- | -------------- | -------------- | ------- | ------------------- | ------------------------------- |
 | AI writes to memory      | Auto           | Auto           | Auto           | Auto    | Manual (articles)   | Triage then Approval then Truth |
 | Human approval gate      | No             | No             | No             | No      | Yes (articles only) | Yes (everything)                |
@@ -565,7 +565,7 @@ HOW IT WORKS (3 steps)
   3. Reason (Twin triggers, evidence-backed, governed)
 
 TRUTHLAYER SECTION
-  "Every AI remembers. Only IntegrateWise remembers the truth."
+  "Every AI remembers. Only SpineWorkspace remembers the truth."
   Visual: AI proposes --> Triage Bot scores --> You approve --> Spine truth
   "Nothing hallucinated. Nothing assumed. Nothing written without your say."
 
@@ -654,11 +654,11 @@ That is TruthLayer. It is included in every Full Twin product. It is the reason 
 | Objection                           | Response                                                                                                                                                                                                                                                                                                     |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | "We already use Gainsight"          | "Gainsight gives you health scores based on rules you configure. We give you verified truth — the Twin reads weak signals across every connected system and only operates on facts you have approved. No hallucinated risk scores. No false alarms."                                                         |
-| "We built internal dashboards"      | "Dashboards show data. IntegrateWise surfaces insights with evidence. The Twin does not just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you why and what to do. And TruthLayer ensures every insight is based on verified facts."          |
+| "We built internal dashboards"      | "Dashboards show data. SpineWorkspace surfaces insights with evidence. The Twin does not just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you why and what to do. And TruthLayer ensures every insight is based on verified facts."          |
 | "Our data is too messy"             | "That is exactly why you need DataSentinel. Our 8-stage pipeline normalizes, deduplicates, and resolves entities across systems. Identity Resolution with HITL merge workflow handles the duplicates. Messy data is our input — clean, unified profiles are our output."                                     |
-| "How is this different from a CDP?" | "CDPs focus on marketing audiences. IntegrateWise focuses on operational intelligence — account health, business operations, personal productivity. We share the identity resolution DNA but serve completely different users."                                                                              |
+| "How is this different from a CDP?" | "CDPs focus on marketing audiences. SpineWorkspace focuses on operational intelligence — account health, business operations, personal productivity. We share the identity resolution DNA but serve completely different users."                                                                              |
 | "What about AI hallucinations?"     | "That is our biggest differentiator. Every other platform lets AI write to memory automatically. We are the only one with TruthLayer — a triage bot that scores every AI output, and nothing becomes truth without your approval. 82% of consumers see AI data collection as a threat. We built the answer." |
-| "We cannot afford another tool"     | "Account managers spend 3+ hours per day on data gathering. At $80/hr fully loaded, that is $62K per year per person. A team of 10 wastes $620K per year. IntegrateWise Starter is $299/mo. It pays for itself in the first month."                                                                          |
+| "We cannot afford another tool"     | "Account managers spend 3+ hours per day on data gathering. At $80/hr fully loaded, that is $62K per year per person. A team of 10 wastes $620K per year. SpineWorkspace Starter is $299/mo. It pays for itself in the first month."                                                                          |
 | "Too many products, too complex"    | "You do not buy 20 products. You pick one surface — Account Success, Business Ops, or Personal. You start with Starter tier (data + dashboards). When you are ready for AI, you upgrade to Growth. When you want AI you can trust, you upgrade to Command. Three tiers. One upgrade path."                   |
 
 ---
@@ -692,7 +692,7 @@ That is TruthLayer. It is included in every Full Twin product. It is the reason 
 - "Connect your tools. See the truth. Trust the AI."
 - "AI proposes. You approve. Truth is written once."
 - "Same platform. Any industry. Any size."
-- "Every AI remembers. Only IntegrateWise remembers the truth."
+- "Every AI remembers. Only SpineWorkspace remembers the truth."
 - "The first AI platform where nothing becomes truth without your approval."
 - "3 product families. Pick the one that matches your pain. Book a demo."
 

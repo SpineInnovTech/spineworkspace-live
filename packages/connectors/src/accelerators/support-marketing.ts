@@ -1,4 +1,4 @@
-import { BaseAccelerator } from "@integratewise/connector-contracts";
+import { BaseAccelerator } from "@spineworkspace/connector-contracts";
 
 export class SupportMarketingAccelerator extends BaseAccelerator {
   async analyzeAttribution(_leads: any[]): Promise<any> {

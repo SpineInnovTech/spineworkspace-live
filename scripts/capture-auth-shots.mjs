@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
  * Creates a temp Supabase user, logs in via Playwright, captures screenshots
- * of authenticated IntegrateWise views, then deletes the user.
+ * of authenticated SpineWorkspace views, then deletes the user.
  *
  * Requires .env at repo root with: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  * Requires apps/web dev server on http://localhost:3000
  */
-import { chromium } from "/Users/nirmal/Github/integratewise-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
 import { mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 
-const ROOT = "/Users/nirmal/Github/integratewise-live";
+const ROOT = "/Users/nirmal/Github/spineworkspace-live";
 const OUT = "/tmp/iw-shots";
 mkdirSync(OUT, { recursive: true });
 

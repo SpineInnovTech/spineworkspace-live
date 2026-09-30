@@ -4,11 +4,11 @@
 
 ---
 
-## What IntegrateWise Is
+## What SpineWorkspace Is
 
-IntegrateWise is a connected operational workbench with a persistent AI Twin that stays on the job.
+SpineWorkspace is a connected operational workbench with a persistent AI Twin that stays on the job.
 
-The user's daily work already happens across many tools—CRM, email, projects, messaging, docs, tickets. Right now, the job of _coordinating_ that work is manual, repetitive, and exhausting even before the actual work begins. IntegrateWise replaces that coordination cycle with one place to work and an AI Twin that carries the context from task to task, day to day.
+The user's daily work already happens across many tools—CRM, email, projects, messaging, docs, tickets. Right now, the job of _coordinating_ that work is manual, repetitive, and exhausting even before the actual work begins. SpineWorkspace replaces that coordination cycle with one place to work and an AI Twin that carries the context from task to task, day to day.
 
 ---
 
@@ -19,7 +19,7 @@ Your Twin remembers the work.
 AI does the hard lifting.  
 You stay in control.
 
-These are not new messages taken in isolation. Every IntegrateWise capability exists to make those four promise-words reliable, every day, across every connected department.
+These are not new messages taken in isolation. Every SpineWorkspace capability exists to make those four promise-words reliable, every day, across every connected department.
 
 ## The Problem We Solve
 
@@ -29,13 +29,13 @@ Every morning starts with the same cycle: find the customer file, check the note
 
 Most AI today is a blank conversation that forgets context the moment a session ends, relies on the user to gather the same information AI was supposed to help with, and offers no reliable continuity from yesterday to today.
 
-IntegrateWise ends that exact cycle.
+SpineWorkspace ends that exact cycle.
 
 ## What Makes It Different
 
 ### Continuity, not chat.
 
-A typical AI assistant starts from blank context every session. Your IntegrateWise Twin remembers the work you allowed it to remember. The next day does not begin from zero.
+A typical AI assistant starts from blank context every session. Your SpineWorkspace Twin remembers the work you allowed it to remember. The next day does not begin from zero.
 
 ### Memory you own, memory it rents.
 
@@ -58,17 +58,17 @@ Behind those four buttons is a governed flow that keeps AI useful and human cont
 
 ## Who It Is For
 
-IntegrateWise is built for any role whose work depends on connected operational systems. Customer Success sees account details, support history, renewals, and commitments in one place and asks the Twin to prepare the next conversation. Engineering sees issues, incidents, dependencies, and current decisions, and asks the Twin to explain what changed. Finance sees invoices, vendors, approvals, and cash-related work. Founders see customers, revenue, product, hiring, and decisions together. Each person sees only the work relevant to their role.
+SpineWorkspace is built for any role whose work depends on connected operational systems. Customer Success sees account details, support history, renewals, and commitments in one place and asks the Twin to prepare the next conversation. Engineering sees issues, incidents, dependencies, and current decisions, and asks the Twin to explain what changed. Finance sees invoices, vendors, approvals, and cash-related work. Founders see customers, revenue, product, hiring, and decisions together. Each person sees only the work relevant to their role.
 
 ## The Market Position
 
-Enterprises have spent decades integrating best-of-breed systems. The result is connected data and disconnected workforces. IntegrateWise is the ~governed~ layer above those integrations: a shared operational workbench for every department, governed by human approval, powered by a persistent AI Twin that understands continuity.
+Enterprises have spent decades integrating best-of-breed systems. The result is connected data and disconnected workforces. SpineWorkspace is the ~governed~ layer above those integrations: a shared operational workbench for every department, governed by human approval, powered by a persistent AI Twin that understands continuity.
 
 We do not replace specialist tools. We coordinate around them.
 
 ## Patient Claims
 
-- IntegrateWise reduces time spent searching, switching tools, repeating context to AI, copying updates between systems, and rebuilding yesterday's state.
+- SpineWorkspace reduces time spent searching, switching tools, repeating context to AI, copying updates between systems, and rebuilding yesterday's state.
 - The platform is validated against Canonical Acceptance Criteria including workbench-first composition, four-button interaction, twin memory without drift, two-gate governance, and Spine-first state ownership.
 - Approval is a hard gate: no authorization, no execution.
 - The product layer does not conflate OODA with deployment topology.

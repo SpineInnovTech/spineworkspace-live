@@ -2,7 +2,7 @@
 
 **Your work, ready for you. The hard lifting, handled. You stay in control.**
 
-IntegrateWise helps people stop spending their day hunting for information, reconstructing context, checking every tool, and starting routine work from zero. It connects the tools they already use and prepares the work before they arrive.
+SpineWorkspace helps people stop spending their day hunting for information, reconstructing context, checking every tool, and starting routine work from zero. It connects the tools they already use and prepares the work before they arrive.
 
 ## Start here
 
@@ -13,7 +13,7 @@ IntegrateWise helps people stop spending their day hunting for information, reco
 
 ## The customer promise
 
-The product should feel like this: the user opens IntegrateWise, sees what changed, understands what needs attention, picks up where they left off, and starts with the information and draft work already assembled.
+The product should feel like this: the user opens SpineWorkspace, sees what changed, understands what needs attention, picks up where they left off, and starts with the information and draft work already assembled.
 
 AI reads, connects, remembers, notices, organizes, drafts, and tracks. It does not send, change, decide, or run work on its own. The user remains in control.
 

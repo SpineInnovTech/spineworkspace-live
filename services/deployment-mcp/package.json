@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/deployment-mcp",
+  "name": "@spineworkspace/deployment-mcp",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@integratewise/capability": "workspace:*",
+    "@spineworkspace/capability": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.24.0"
   },

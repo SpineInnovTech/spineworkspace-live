@@ -10,7 +10,7 @@
 
 ## What Was Accomplished
 
-The IntegrateWise platform now has a fully integrated **Twin 2.0 Pro** - an AI mind that continuously watches workspace context and proactively surfaces intelligence without interrupting the user's flow.
+The SpineWorkspace platform now has a fully integrated **Twin 2.0 Pro** - an AI mind that continuously watches workspace context and proactively surfaces intelligence without interrupting the user's flow.
 
 ### The Vision Realized
 

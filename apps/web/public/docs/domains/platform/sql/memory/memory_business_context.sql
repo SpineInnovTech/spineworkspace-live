@@ -1,4 +1,4 @@
--- IntegrateWise Platform: Dynamic Memory Layer
+-- SpineWorkspace Platform: Dynamic Memory Layer
 -- Domain: Business Context Memory
 -- Pipeline Layer: L4 (Evolution)
 --

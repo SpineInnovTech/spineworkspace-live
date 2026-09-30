@@ -2,7 +2,7 @@
 
 **Class:** ALIGNMENT — this document **describes** the repository. It never defines architecture.
 Where it disagrees with
-[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), the
+[`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md), the
 disagreement is a gap to close in code.
 
 Part I maps the nine planes to real code. Part II is the ranked gap register.
@@ -250,14 +250,14 @@ deployment change.
 
 | Sense                        | Where                                               | Example values                           |
 | ---------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| Participant class _(canon)_  | `00-INTEGRATEWISE-CANON.md`                         | Human Workbench, AI Workbench            |
+| Participant class _(canon)_  | `00-SPINEWORKSPACE-CANON.md`                         | Human Workbench, AI Workbench            |
 | Department / domain _(live)_ | `packages/workbench-config`, `packages/workbenches` | cs, finance, engineering, founder        |
 | Surface / modality _(live)_  | `apps/web/components/workbenches/`                  | email, calendar, tasks, inbox, approvals |
 
 ### Action taken
 
 `packages/types/src/projection-layers.ts` **deleted**, and its barrel export removed from
-`@integratewise/types`. Beyond squatting on `WorkbenchType`, it defined **`TwinWorkbench`** — the
+`@spineworkspace/types`. Beyond squatting on `WorkbenchType`, it defined **`TwinWorkbench`** — the
 exact term superseded by [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md)
 — and being barrel-exported made it reachable by autocomplete and adoptable at any time. Same
 shape as `G-06`: dead code encoding a superseded model.
@@ -724,6 +724,323 @@ is correctly denied — each host key must be re-minted with
 
 ---
 
+## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs + Workbench/handoff unified in composition + cache anchor producer; production evidence open)**
+
+The canonical resolver now carries the full host-first source vocabulary and
+explicit terminal states. Previously `packages/capability` resolved only
+`host | managed | iw-native` with no boundary awareness and no named
+terminals; Spine-canonical/cache rungs and the One Access boundary facet were
+absent from the resolution model entirely.
+
+**Contract** (`resolveCapability` in `packages/capability/src/resolver.ts`):
+
+- Sources: `host` → `spine-canonical` → `managed` → `iw-native` →
+  `spine-cache` (precedence order; `SOURCE_PRECEDENCE`).
+- Terminals (no silent fallback): `resolved_host`,
+  `resolved_spine_canonical`, `resolved_managed`, `resolved_cache`,
+  `activation_required` (capability exists, no confirmed route —
+  `no_connection`), `unavailable` (denied / not found / unusable).
+- Spine planes: `SpineCanonicalSourceProvider` + `SpineCacheSourceProvider`
+  bind `sourceKind: "spine-canonical" | "spine-cache"` tools **only** when
+  `riskClass === "read"` — writes structurally cannot resolve through a data
+  plane. Cache answers only while fresh (`maxStalenessMs`, per-call
+  requirement overrides provider policy) and complete (`complete` unless
+  `allowPartial`). New `SpineNativeAuthority` binding kind
+  (`plane: canonical | cache`, `asOf`) carries tenant/workspace/scopes with
+  no credential.
+- One Access boundary (`input.boundary`, mirrors the facet emitted by
+  `services/one-access` and the gateway's activated-manifest plane):
+  projection rows visible for the provider/connection where none is
+  `active`/`connected` veto the route (terminal rows → `unavailable`,
+  unconfirmed rows → `activation_required`); host routes additionally require
+  a confirmed projection row and honor per-row `capabilityIds` when the
+  manifest plane resolved them — a `hostCapabilities` declaration alone is
+  never runtime-access evidence. The boundary vetoes only what it sees; an
+  empty plane does not fabricate absence over lanes it cannot observe.
+- `ResolutionBoundaryLookup` port + `D1ResolutionBoundaryLookup` (reads
+  `tenant_integrations` on the shared edge DB, `connection_registry` plane)
+  wired into govern `/v1/capability/prepare` and `/v1/capabilities`.
+- `CapabilityRoute` carries `spine_plane`: spine-plane reads never dispatch
+  through Hermes — `services/hermes` rejects an approved `spine_plane` plan
+  with `spine_plane_route_not_executable` rather than coercing into a
+  provider adapter.
+
+**Live lookup surface (2026-10 wiring):**
+
+- `RegistrySpineCanonicalLookup` — the durable ToolCapability registry *is*
+  the declaration of which semantic reads the canonical plane serves
+  (enabled `spine-canonical` read tools ⇒ `handlerRef
+  spine:canonical:{capabilityId}`, granted scopes = union of tool scopes; no
+  external binding). `D1SpineCacheLookup` — reads the `spine_read_cache`
+  freshness anchor on `CONNECTIONS_DB` (`spineworkspace-spine-cache`,
+  migration `d1/021`); the anchor is stamped by the materializing plane —
+  absent row or absent table answers null, never fabricated freshness.
+- Govern `fabricFor` now composes the full rung:
+  `HostCapabilitySourceProvider → SpineCanonicalSourceProvider →
+  ManagedCapabilitySourceProvider → IWNativeCapabilitySourceProvider →
+  SpineCacheSourceProvider` with `SPINE_CACHE_POLICY` (15 min staleness,
+  partial coverage barred; per-call `requirements.maxStalenessMs` tightens).
+- Canonical catalog seeds `spine.*` + `spine.cache.*` read tools for
+  `crm.account.read`, `crm.opportunity.read`, `support.ticket.read`,
+  `crm.task.read`, `email.thread.read`; `capability-registry.json` declares
+  matching `spine_canonical`/`spine_cache` candidate routes;
+  `validate-capability-registry.mjs` enforces declared ⇒ bindable for both
+  kinds.
+
+**Workbench/handoff unification (2026-10 wiring):** `services/gateway/src/
+canonical-resolution.ts` is the gateway-side composition of the SAME
+`resolveCapability` resolver — synthesized `CapabilityMetadataLookup`
+(deployment surface = tenant-restricted compiled wiring, never the activated
+manifest), `tenant_integrations`-projected `Connection`/`ConnectionBinding`/
+`CapabilityRouteDescriptor` lookups (raw provider refs as connection ids so
+the boundary's `connectionReference` projections match; `managed:` refs as
+host bindings emitted with honest status so revoked/expired rows classify
+terminal `unavailable` instead of disappearing), and the activated-manifest
+boundary overlay (`capabilityIds` per provider key, lane lists — the same
+math the One Access facet in `index.ts` now shares via
+`gatewayResolutionBoundary`). Consumers: workbench `resolve/invoke/approve`
+(canonical gate + resolved-source `resolved_managed` required + plane
+agreement check `resolved.connectionId === route.connectionId`), handoff
+`resolveHostExecutionRoutes` (requires `resolved_host` + single host), twin
+`/api/v1/twin/propose`. The manifest keeps its real role — deployment
+pinning, version binding into signed plans, executor targeting — and no
+longer answers WHERE a capability can run.
+
+**Authority invariant preserved:** resolution still answers WHERE only —
+the envelope carries no plan/decision; host `authorization_denied` remains
+terminal (never falls to managed/native); Govern → Hermes composition
+unchanged. Boundary veto is eligibility, not authorization.
+
+**Evidence table (live resolution paths):**
+
+| Path | Resolver | Class |
+| --- | --- | --- |
+| govern `POST /v1/capability/prepare`, `GET /v1/capabilities` | canonical `resolveCapability` + boundary | canonical |
+| mcp-connector `governance-client` → govern | transport to canonical | canonical facade |
+| hermes `POST /execute` | consumes plan+decision only | canonical |
+| connector `/internal/capability/dispatch` | rehydrates plan-stamped tool id | canonical |
+| twin proposals → `MCP_CONNECTOR /invoke` | via mcp-connector → govern | canonical |
+| twin `/api/v1/twin/propose` | canonical `resolveCapability` via `resolveGatewayCapability` (manifest = boundary evidence) | canonical |
+| gateway `/api/v1/workbench/capabilities/*` | canonical `resolveCapability` + activated-manifest route pin + signed plans + role gate + `action_runs`/`outcome_events` | canonical |
+| gateway `/api/v1/handoff/*` | canonical `resolveCapability` (host lane) via `resolveGatewayCapability` | canonical |
+| gateway `POST /api/v1/capabilities/resolve` | ADK `createResolver` | **legacy introspection** — marked `resolution_class: "legacy_introspection"`; callers: `apps/web` platform/spineworkspace clients; retires when canonical surface covers previews; cannot execute, never authorization evidence |
+| gateway `GET /api/v1/capabilities` | IM bindings → ADK static fallback | legacy introspection (list only) |
+| mcp-servers `routeCapability`/`classifyCapability` | name-prefix router to spine/connector/hermes bindings | bypass-class (role-gated; `spine_connector_call` posts a schema the dispatch rejects — dead path) |
+| `packages/api/src/adk-routes.ts` `/resolve` | inline D1 resolver | unmounted (R15 enforced) |
+| twin `capability-registry.ts` | own D1 registry | dormant — zero call sites |
+
+**Tests:** `host-first-routing.test.ts` — 12 cases covering precedence
+(host > canonical > managed > cache), declared-unconfirmed host →
+`activation_required`, revoked projection → `unavailable`, per-row
+capabilityIds gating, expired host authorization terminal, host denial
+fail-closed, cache freshness/completeness gating, missing connection →
+`activation_required`, unknown capability → `unavailable`, and writes
+structurally barred from spine planes. `spine-plane-lookups.test.ts` — 9
+cases against the live lookups and the real catalog: registry-declared
+canonical resolution with no external binding, cache anchored behind
+canonical and only while fresh+complete, stale anchor →
+`activation_required`, absent table/row → null, tenant isolation on the
+anchor key. Govern `durable-source-precedence` adds a live `fabricFor`
+case: a declared canonical read outranks a healthy managed connection.
+Gateway `canonical-resolution.test.ts` — 9 cases on the unified seam:
+managed/host lane resolution through the real composition, aliased provider
+keys (`google-mail` → `gmail`), revoked → `unavailable`, pending →
+`activation_required`, undeployed → `unavailable`, manifest capabilityIds
+gating host lanes, boundary overlay shape. Workbench/handoff/twin suites
+regress-clean on the unified path.
+
+**Remaining rungs (why PARTIAL):**
+
+1. ~~No live spine lookup implementations~~ — wired in composition on
+   `devin/backend-closure-p0`. ~~Anchor producer~~ — **implemented:**
+   `stampSpineReadAnchors` (`packages/capability/spine-read-anchor.ts`)
+   is called from both loader edge-projection sites
+   (`loader/src/index.ts` `connector/sync` + `processCreamyLayer`) only
+   after the `spine_entities` batch lands; `complete` requires an
+   exhausted cursor and zero ingest rejections, and is monotonic — a
+   later partial pass refreshes `materialized_at` but cannot revoke a
+   full pass's coverage (projection upserts never delete; revocation
+   flows through connection lifecycle at the boundary). Anchors stamp
+   the tenant-plane scope (`workspace_id: ''`); per-capability coverage
+   is declared in `SPINE_READ_ENTITY_COVERAGE`, conservative by
+   construction (unmapped entity types stamp nothing). Producer/consumer
+   agreement is tested through `D1SpineCacheLookup`. `d1/021` applied to
+   `spineworkspace-spine-cache`; govern redeployed (see production evidence
+   below). Loader workspace-scoped stamping is committed on this branch —
+   deploy pending `wrangler login` (OAuth refresh exhausted).
+
+   **Production evidence (2026-09-29, `devin/backend-closure-p0`
+   `4b4670a9e`):** durable Neon registry seeded from the verified Devin
+   host-connected estate (`tenant_connections`: github/vercel/neon/
+   descope/devin — `host_composed`, healthy, active) — 13 semantics,
+   8 host tools, 10 spine canonical/cache read tools, 8 routes,
+   5 `spine.connection_binding` rows, all `iw-customer-zero`/`iw-customer-zero`
+   scoped via the registry API + idempotent SQL upsert for bindings (no API
+   exists for `connection_binding`). Live results: `GET /v1/capabilities` →
+   13 capabilities, host plane via `cnb_cz_devin_*` (reads `available`,
+   `action.execute`/`db.branch.manage`/`identity.user.manage` →
+   `approval_required`), spine reads via `spine:canonical` plane;
+   `POST /v1/capability/prepare` → `repo.read` resolves
+   `resolved_host` (`tool:host:devin:github:repo.read`, `cnb_cz_devin_github`,
+   `mcp_pool`, decision `allowed`/`read_only_capability`) and
+   `crm.account.read`/`support.ticket.read` resolve
+   `resolved_spine_canonical` (`spine_plane`). Freshness gate verified
+   fail-closed: canonical tool disabled + stale `spine_read_cache` anchor
+   (past 15-min policy) → `no_connection` rather than `resolved_cache`.
+   Subrequest-limit defect found+fixed en route: per-capability fan-out to
+   the registry service binding exceeded Workers' 50-subrequest cap —
+   request-scoped prefetch in the registry client + D1 lookups collapsed it
+   to ~5 upstream calls. Schema drift fixed in `095`: `route` CHECK gained
+   `spine_plane`, `source_kind` CHECK gained `spine-canonical`/`spine-cache`.
+   **Still open:** `resolved_cache` live path — needs a fresh anchor from a
+   real materialization pass; no CRM/support/email provider is connected for
+   CZ today, so cache correctly reports unavailable (activation gap, honest).
+   Loader deploy pending Cloudflare re-auth.
+
+   **Host Connected Estate — full-estate model (2026-09-30):** the earlier
+   five-binding seed was corrected — `tenant_connections` rows cover only the
+   host-composed provider plane, not the host's complete connected
+   environment. The canonical model: `HostConnectedEnvironment` = every asset
+   the host exposes (MCP servers, agents, models, skills, workflows,
+   automations, schedules, tasks, plugins, native tools, connected apps,
+   runtimes, memory, resources) at **capability-class** granularity — Spine
+   records the envelope, never per-tool schemas or credentials. Discovery
+   records that an asset *exists*; a `spine.connection_binding` separately
+   establishes reachable + authorized + healthy + eligible.
+
+   New schema `096` adds `platform.host_environment_inventory`
+   (asset-kind/lifecycle/authorization/health as separate axes, evidence
+   JSONB, `inventory_epoch` versioning) and `connection_binding.asset_ref`
+   linking eligibility bindings to their inventory asset. Registry API gained
+   `POST/GET /api/v1/capability-registry/host-inventory`.
+
+   **Customer Zero inventory (epoch 1, host `devin`):** 97 assets — 65 MCP
+   servers, 13 agents, 2 models, 3 skill families, 14 host-native surfaces
+   (automations, schedules, sessions, playbooks, knowledge, oncall, reviews,
+   code scans, billing, MCP installs, integrations, VM sandbox, browser).
+   Probe-derived states honored: `github`/`customer-io`/`mailerlite` =
+   `authenticated` (live auth probes passed) → bound as
+   `cnb_cz_devin_mcp_{github,customerio,mailerlite}`; `pipedrive-openapi` =
+   `attached`/`unauthorized` (live 401) → recorded, **not bound** — its
+   `crm.*` envelope is an activation gap, not a route; `gmail`/
+   `google-calendar` = `attached`/`degraded` (enumeration OK, calls fail);
+   `perplexity`/`spineworkspace`/`iw-spine` = `unavailable`. `repo.read` and
+   `repo.pr.read` now carry two host routes (native `host_api` binding +
+   `mcp` binding) — the canonical multi-route-per-capability shape. Re-verified
+   live: `GET /v1/capabilities` → full surface intact; `prepare repo.read` →
+   `resolved_host` unchanged. Seed artifact:
+   `scripts/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
+
+   **Deployed + endpoint-verified (2026-09-30):** `spineworkspace-integration-
+   management-mcp-prod` `3a3597a1` — `GET host-inventory` returns the 97-asset
+   estate scoped to tenant/workspace; `POST` round-trips idempotently (201 +
+   filtered list). Store/endpoint tests cover upsert idempotency, scope
+   filtering, kind validation, and auth rejection (14 tests). Epoch-1 probe
+   corrections recorded in-generator: `devin` MCP = `unauthorized` (org
+   primitives need DEVIN_API_KEY — not in vault), `omniroute` = `degraded`
+   (API surface 404s). Loader `*/5` cron survived deploy (prior schedule
+   intact); anchor-scoping fix live. Remaining evidence: pipedrive/gmail
+   reconnect → unauthorized→bound transition proof; `resolved_cache` still
+   needs a fresh materialization anchor (requires a connected source).
+
+   **Epoch 2 — Devin org-native plane authenticated + enumerated live
+   (2026-09-30):** `DEVIN_SERVICE_USER_KEY` + `X-Org-Id` (both vaulted;
+   org `ea954b43…`) authorize `GET /v3/organizations/*` reads that a PAT
+   cannot reach (PAT is MCP-edge only). Org estate: 6 enabled automations
+   (Weekly Changelog, Dependency Vulnerability Scanner, Code Pattern
+   Enforcer, Weekly Status Digest, Cloudflare Security Audit, Changelog
+   maintenance), 104 sessions, 16 knowledge notes, GitHub integration
+   installed, MCP catalog 185 entries with exactly 1 org-installed
+   (`cloudflare-ai-gateway`, oauth). `devin` mcp_server asset →
+   `authenticated`; primitive surfaces carry real instance counts; the six
+   automation instances are first-class assets (`automation:auto-*`,
+   orgScope). New binding `cnb_cz_devin_mcp_devin`. Total: **103 assets,
+   applied live** via `POST /api/v1/capability-registry/host-inventory`
+   (chunked ≤40/request — single-invocation subrequest cap found+fixed).
+   Org install path is classified not mass-applied: 26 `native_preferred`
+   (session-connected ∧ catalog URL ∧ mostly vaulted creds), 8
+   `duplicate_optional`, 4 `unsupported` (no catalog URL). Blocked on
+   `org.mcp_servers.manage` (and `org.membership.view`) grants on the
+   service user — admin action, not code.
+
+   **Projection law restored + bridge made real (2026-09-30):**
+   `sync-mcp-global.py` `write_host_projections` was pattern-blind —
+   bridge hosts received the full 85-server shared dump with resolved
+   secrets; `spine-guard` caught it (77 new violations vs the
+   `9a2201a` baseline) and blocked the vault commit. Fixed at the
+   generator, not the law: `bridge` → declared bridge entry only,
+   `complement` → shared minus native capped at `max_direct`, `direct` →
+   full set; drifted live host configs (cursor/kiro/devin/kirocrew/
+   opencode 56–85 direct servers incl. literal secrets) rewritten to
+   bridge/complement shape; `hosts.json` bridge name corrected
+   (`spineworkspace` → `iw-mcppool-http`). Guard: 8/8 hosts pass clean.
+   Commit `38efea2` (vault).
+
+   **Canonical upstream deployed inside spineworkspace.com (2026-09-30,
+   `5168a55a3`):** `spine-mcp-gateway-prod` (`apps/mcp-servers`) deployed —
+   `mcp-gateway.spineworkspace.com` custom domain + workers.dev. Fixed
+   binding targets (`spineworkspace-hermes`, `spineworkspace-intelligence` —
+   the `-prod` names never existed), added prod bindings that have real
+   upstreams (KNOWLEDGE, CONTINUITY, SIGNALS, WORKFLOW); TWIN +
+   AGENT_REGISTRY intentionally unbound (no prod deployments — tools report
+   unavailable honestly). `TENANT_OVERRIDES` maps the Descope inbound-app
+   M2M `sub` → `iw-customer-zero`.
+
+   **Bridge auth + pool upstream (2026-09-30, pool `807a7c7`):** the
+   working machine credential is the Descope **inbound-app**
+   `client_credentials` grant (`DESCOPE_INBOUND_APP_CLIENT_ID`/`SECRET`,
+   vaulted) → JWT verified by the gateway via Descope JWKS —
+   `DESCOPE_HOST_KEY_*` values are NOT valid Descope access keys
+   (`E062801`) and remain bridge-side identity claims only. Pool
+   `upstreamToken()`: passthrough > JWT-shaped host key > M2M mint
+   (cached to exp−60s) > `IW_MCP_TOKEN` fallback; `IW_MCP_URL` repointed
+   `mcp.spineworkspace.ai` → `mcp-gateway.spineworkspace.com`. Live chain
+   proven end-to-end under launchd supervision
+   (`com.spineworkspace.iw-mcppool`, RunAtLoad+KeepAlive, creds resolved
+   from keychain→Infisical at start — `bin/iw-mcppool-wrap.sh`):
+   `X-IW-Host: devin` → `iw-mcppool-http` 127.0.0.1:3456/mcp → M2M JWT →
+   `mcp-gateway.spineworkspace.com/api/*` → tenant-resolved dispatch →
+   real answers (spine entity list, kb list; continuity 500/signals 404
+   are downstream-worker gaps, not bridge failures). Gateway also serves
+   a native MCP surface at `/mcp` — 47 tools, the canonical remote IW
+   capability plane (manifest entry `iw-mcp-gateway`).
+2. ~~Workbench/handoff parallel fabrics~~ — unified on
+   `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
+   Outstanding evidence: gateway redeploy from this source plus a live-path
+   walk (resolve → invoke → approve → handoff prepare) showing canonical
+   stamps in provenance.
+3. mcp-servers `routeCapability` name routing and the ADK introspection
+   route remain — documented above as bypass-class/legacy; neither can
+   execute governed actions.
+4. ~~Outcome verification gap~~ — **implemented.** The handoff outcome
+   path previously stamped `verified_at` nowhere and trusted the
+   reporter's claim end to end. `verifyOutcome`
+   (`packages/capability/src/outcome-verification.ts`) now runs the
+   governed loop on every outcome: expected effects stamped from the
+   resolved routes' catalog effect signatures (provider-disambiguated,
+   `create` targetIds never asserted) → observed via edge-projection
+   read-back (`provider_read_back` — post-dispatch materialization only)
+   and reporter-structured `observed_effects`/evidence
+   (`provider_response`) → `compareEffects` (the comparison core
+   extracted from `reconcile()` — same canonical law). Verdicts:
+   `reconciled` | `partially_reconciled` | `reconciliation_failed` |
+   `unverifiable` — the last distinguishing "channels observed and
+   contradicted" from "nothing observable". Only `reconciled` stamps
+   `outcome_events.verified_at`. The verdict flows into
+   `reconcileIntoSpine`: evidence entities record `verified` /
+   `contradicted` / `host_reported_success` honestly, and Work status is
+   verification-modulated — contradicted or partially-matched claims
+   land `attention_required` even when the reporter's finding says
+   otherwise. Replay re-verifies (a healed retry can earn `verified_at`
+   once the projection catches up). The intelligence outcome surface
+   (`services/intelligence` `ingestOutcome`) shares the same verifier on
+   the same edge DB. Outstanding: direct provider read-back (the
+   projection channel is sync-lag bound) and `d1/021` + redeploy
+   evidence. The dormant `handoff/outcome.ts` variant still writes
+   `verified_at` on reported success — dead code, flagged for removal.
+
+---
+
 ## Still open (unchanged)
 
 - **G-13** — GH Actions `startup_failure` on every run since ~2026-07-22.
@@ -731,7 +1048,7 @@ is correctly denied — each host key must be re-minted with
   content — a minimal push-triggered workflow on a fresh branch dies
   identically (0s, `path: "BuildFailed"`), repo Actions config is
   `enabled:true / allowed_actions:all`, all 38 workflow files parse
-  cleanly, and the `integratewise` org is on the **GitHub Free** plan
+  cleanly, and the `spineworkspace` org is on the **GitHub Free** plan
   with a private repo. Probable cause: Actions minutes exhausted,
   unpaid invoice, or plan downgrade — billing/admin scope required.
   Owner remediation: Organization → Settings → Billing → check Actions
@@ -800,6 +1117,68 @@ is correctly denied — each host key must be re-minted with
   `direction` governs health coloring, and connection state derives
   strictly from canonical-read health (`degraded`). Canonical Work
   `active` maps to `in_progress`. Production reachability requires the
-  reconciled Spine worker name (`integratewise-spine-prod`, matching the
+  reconciled Spine worker name (`spineworkspace-spine-prod`, matching the
   Gateway `SPINE` binding) to actually deploy — register closure is held
   until fresh review passes and deployment is verified.
+
+  **Public-path proof (2026-09-30, reviewed SHA `7c23154db` frozen):**
+  `spineworkspace-spine-prod` serving version `03fcd4f4` is the reviewed
+  build (uploaded `e99290d0` from worktree pinned at
+  `7c23154dbb40cada215e9cf5d982c1327fa215f2`; same code + `DATABASE_URL`
+  secret-plane). Deployed bundle verified to contain the canonical
+  routes + `resolveProjectionScope`/`ensureCanonicalMembership`/
+  `kpi_records`/`work_records`/`signal_records` markers. Worker-level
+  read-path was proven 2026-09-29 via `wrangler dev --remote` (live Work
+  records, honest-empty KPI/Signal, viewer 403, bad-domain 400, mine=200,
+  JIT rows persisted). Public-path through `gateway.spineworkspace.com`
+  (env.prod deployed onto script `gateway` — previously the live worker
+  carried NO service bindings; `/api/v1/spine/*` returned 502/503):
+  unauth → 401 Missing JWT; authed ungranted principal (M2M + JIT member)
+  → 403 `no_read_authority` on kpis/signals/work; `?domain=bogus` → 400
+  `unknown_projection_domain`; forged `x-user-email`/`x-user-id`/`x-org-id`
+  headers do NOT elevate (403 stands — gateway strips caller identity);
+  cross-tenant `x-tenant-id` → 403 `Tenant mismatch`; `work?mine=true` →
+  200 owner-scope (empty — JIT'd viewer owns no Work). Open: no prod
+  principal currently carries domain `full_read` coverage — only JIT'd
+  viewer members exist — so a public-path 200 on domain-scoped reads is
+  pending a real founder grant (the 200-with-data path remains proven at
+  worker level). Vercel preview for `apps/web` is blocked by Hobby-plan
+  private-org policy (independent of this change).
+
+---
+
+## G-21 · Repository namespace cutover — integratewise-live → spineworkspace-live — **OPEN (partial)**
+
+2026-09-30 namespace cutover executed alongside tranche-2 worker migration:
+
+**Done**
+- GitHub repo renamed `integratewise/integratewise-live` → `integratewise/spineworkspace-live`
+  (repo ID `R_kgDORO2IOQ` unchanged; GitHub redirect active as fallback)
+- Local checkout `/Users/nirmal/Github/integratewise-live` → `spineworkspace-live`;
+  `origin` repointed; both worktrees repaired (`pr264-deploy` @ `7c23154db`,
+  `integratewise-live.worktrees/pasted-text-processing`)
+- Machine-level consumers repointed: `~/.mcp.json` + `~/.config/devin/mcp_config.json`
+  bridge paths; `dev-spine-vault/spine-desk/config/mcp-global.json` +
+  `user-profile.json` workspace paths
+- Repo `.mcp.json` uses `${workspaceFolder}` — unaffected
+- GitHub Actions workflows contain no hardcoded repo URLs — unaffected
+- GitHub App installations + webhooks keyed by repo ID — unaffected
+
+**Not moved (Phase-2 resource scope, not repo scope)**
+- `infra/aws/terraform`: `backend.tf` state key + `var.project_name` feed live
+  AWS resource names + Secrets Manager ARN patterns — rename = resource drift
+- Vercel: 7 projects (`marketing`, `platform`, `integratewise-live`,
+  `integratewise-live-platform`, `spineworkspace`, `integratewise-live-desktop`,
+  `integratewise-ecosystem`) still show `integratewise/integratewise-live` —
+  link survives via repo ID + GitHub App rename event; explicit PATCH denied
+  by token scope (`forbidden`); needs owner-scope repoint
+- Devin project/repo registration — account-side, cannot change from repo
+- ~~`integratewise` GitHub org~~ — org login renamed to `SpineInnovLabs`
+  (final target `SpineInnovLabs/spineworkspace-live` achieved; origin repointed,
+  `integratewise/*` redirects remain as fallback)
+
+**Deferred with tranche-2 worker migration:** queue consumers + crons stay on
+legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
+in gateway (pre-existing); `mcp.spineworkspace.com` well-known intercepted by
+account Access edge (`integratewise.cloudflareaccess.com` — unrenamable team
+domain); DO state fresh on new workers (namespaced, cannot share).

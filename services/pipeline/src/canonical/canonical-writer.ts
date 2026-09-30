@@ -7,7 +7,7 @@
  *
  * CRITICAL BOUNDARY RULE (R8):
  *   The Pipeline writes canonical entities to NEON PostgreSQL, not D1.
- *   D1 (integratewise-canonical-spine) is the edge cache, NOT the canonical store.
+ *   D1 (spineworkspace-canonical-spine) is the edge cache, NOT the canonical store.
  *   Neon PostgreSQL is the single source of truth for spine_entities,
  *   spine_relationships, and spine_timeline.
  *
@@ -33,14 +33,14 @@ import {
   generateCanonicalId,
 } from "./entity-type-map";
 import type { MappingResolver } from "./mapping-resolver";
-import type { ProviderObjectClass } from "@integratewise/spine-schema";
+import type { ProviderObjectClass } from "@spineworkspace/spine-schema";
 
 /**
  * G-18: Classifier that maps a (provider, providerObjectName) pair to its
  * ProviderObjectClass. Supplied by the connector registry
  * (ConnectorRegistry.classifyProviderObject) so the writer no longer assumes
  * BUSINESS_ENTITY. Injected as an OPTIONAL function to keep the pipeline
- * decoupled from @integratewise/connectors and backward-compatible with
+ * decoupled from @spineworkspace/connectors and backward-compatible with
  * existing constructor callers.
  */
 export type ProviderObjectClassifier = (
@@ -134,7 +134,7 @@ export type NeonSqlFunction = (
  * If you're reading this because a test failed, it means someone tried to
  * write canonical entities to D1. That's the drift this guard prevents.
  *
- * See: docs/architecture/INTEGRATEWISE_ARCHITECTURE.md §7.4 (R8)
+ * See: docs/architecture/SPINEWORKSPACE_ARCHITECTURE.md §7.4 (R8)
  */
 export function validateBoundaryGuard(
   neonSql: NeonSqlFunction | undefined,

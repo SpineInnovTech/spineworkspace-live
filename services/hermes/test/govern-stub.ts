@@ -26,7 +26,7 @@ import {
   type ExecutionPlan,
   type GovernanceDecision,
   type ObservedEffect,
-} from "@integratewise/capability";
+} from "@spineworkspace/capability";
 
 export const TENANT = "ten_acme";
 export const WORKSPACE = "wsp_revenue";

@@ -7,7 +7,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || "development",
   gcp: {
     projectId: process.env.GCP_PROJECT_ID || "",
-    bucketName: process.env.GCS_BUCKET_NAME || "integratewise-kb",
+    bucketName: process.env.GCS_BUCKET_NAME || "spineworkspace-kb",
     vertexSearchLocation: process.env.VERTEX_SEARCH_LOCATION || "global",
     vertexSearchDatastoreId:
       process.env.VERTEX_SEARCH_DATASTORE_ID || "knowledge-bank_default_data_store",

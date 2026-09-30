@@ -1,8 +1,8 @@
-# IntegrateWise
+# SpineWorkspace
 
-> **IntegrateWise is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
+> **SpineWorkspace is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
-**Company:** IntegrateWise  
+**Company:** SpineWorkspace  
 **Company / platform domain:** `spineworkspace.com`  
 **Product:** SpineWorkspace  
 **Product domain:** `spineworkspace.com`
@@ -299,7 +299,7 @@ Organizational memory is validated, contextualized and governed business knowled
 
 ## Platform substrate
 
-IntegrateWise provides the infrastructure required to make SpineWorkspace operate:
+SpineWorkspace provides the infrastructure required to make SpineWorkspace operate:
 
 | Platform capability               | Responsibility                                                  |
 | --------------------------------- | --------------------------------------------------------------- |
@@ -317,14 +317,14 @@ IntegrateWise provides the infrastructure required to make SpineWorkspace operat
 | **Verification / Reconciliation** | Proves resulting business state and closes the continuity loop  |
 | **Observability / Audit**         | Runtime evidence, accountability and operational visibility     |
 
-> **IntegrateWise provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
+> **SpineWorkspace provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
 
 ## Repository role
 
-`integratewise-live` is the primary integrated implementation surface for the IntegrateWise platform and SpineWorkspace product architecture.
+`spineworkspace-live` is the primary integrated implementation surface for the SpineWorkspace platform and SpineWorkspace product architecture.
 
 ```text
-integratewise-live/
+spineworkspace-live/
 ├── apps/             # Product and platform application surfaces
 ├── packages/         # Shared contracts, schemas and libraries
 ├── services/         # Platform, Spine, intelligence, integration and runtime services
@@ -340,7 +340,7 @@ Folder names are implementation structure, not architectural authority. The cano
 
 The current canonical source is:
 
-1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — current product and architecture canon.
+1. [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) — current product and architecture canon.
 2. `docs/canonical/adr/` — explicit architectural decisions and supersession records.
 3. [`ROADMAP.md`](ROADMAP.md) — implementation roadmap and exit criteria.
 4. Applicable frozen architecture and contract documents under `docs/`.
@@ -352,8 +352,8 @@ The current canonical source is:
 Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
 ```bash
-git clone https://github.com/integratewise/integratewise-live.git
-cd integratewise-live
+git clone https://github.com/spineworkspace/spineworkspace-live.git
+cd spineworkspace-live
 pnpm install
 cp .env.example .env.local
 pnpm dev
@@ -370,7 +370,7 @@ pnpm build
 
 ## Architectural invariants
 
-1. **IntegrateWise is the company and infrastructure platform; SpineWorkspace is the product.**
+1. **SpineWorkspace is the company and infrastructure platform; SpineWorkspace is the product.**
 2. **Business Context is the semantic foundation of SpineWorkspace.**
 3. **The Business Context Spine is the substrate through which work receives business meaning and continuity.**
 4. **Human Workbench and AI Workbench are projections over the same business reality.**
@@ -408,4 +408,4 @@ See the canonical documentation and `ROADMAP.md` for implementation sequencing.
 
 ## License
 
-Proprietary — IntegrateWise.
+Proprietary — SpineWorkspace.

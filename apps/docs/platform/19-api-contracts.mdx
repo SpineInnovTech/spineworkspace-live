@@ -21,5 +21,5 @@ X-IW-Feature-Flags header; tenant overrides honor most-specific scope.
 19.5 Configuration system
 Server-driven config: tenant_spine_config (existing) + feature_flags + experiment_assignments.
 19.6 Testing strategy
-Contract tests against openapi spec (@integratewise/contract-tests).
+Contract tests against openapi spec (@spineworkspace/contract-tests).
 Synthetic tenant population tests.

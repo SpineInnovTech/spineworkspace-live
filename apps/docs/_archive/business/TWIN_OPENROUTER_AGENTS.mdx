@@ -60,8 +60,8 @@ if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://integratewise.ai",
-      "X-Title": "IntegrateWise Twin Orchestrator",
+      "HTTP-Referer": "https://spineworkspace.ai",
+      "X-Title": "SpineWorkspace Twin Orchestrator",
     },
     body: JSON.stringify({
       model: "openrouter/auto",
@@ -196,7 +196,7 @@ OpenRouter automatically:
 ### Step 1: Deploy Intelligence Worker
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 unset CLOUDFLARE_API_TOKEN
 wrangler deploy --config services/intelligence/wrangler.toml --env=""
 ```
@@ -219,7 +219,7 @@ wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 
 ```bash
 # Test Intelligence worker agent endpoint
-curl -X POST https://intelligence.dev.integratewise.ai/v1/ai/agent \
+curl -X POST https://intelligence.dev.spineworkspace.ai/v1/ai/agent \
   -H "Content-Type: application/json" \
   -H "x-tenant-id: iw-customer-zero" \
   -d '{
@@ -251,7 +251,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/ai/agent \
 
 ```bash
 # Trigger manual observe (uses OpenRouter agent internally)
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.ai/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 
@@ -405,7 +405,7 @@ OpenRouter agents support tool calling:
       "type": "function",
       "function": {
         "name": "query_spine",
-        "description": "Query IntegrateWise Spine for entity data",
+        "description": "Query SpineWorkspace Spine for entity data",
         "parameters": { ... }
       }
     }

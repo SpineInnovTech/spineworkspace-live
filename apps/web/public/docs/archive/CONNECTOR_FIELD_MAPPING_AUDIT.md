@@ -126,7 +126,7 @@ Spine Insert
 | account_id            | uuid    | BLOCK       | `hs_object_id`                            | ✅     | Gen if missing                  |
 | account_name          | string  | BLOCK       | `name`                                    | ✅     | Max 256 chars                   |
 | domain                | string  | BLOCK       | `hs_lead_status` domain extract           | ⚠️     | Fallback to email domain        |
-| industry              | enum    | BLOCK       | `industry`                                | ✅     | Map to IntegrateWise enum       |
+| industry              | enum    | BLOCK       | `industry`                                | ✅     | Map to SpineWorkspace enum       |
 | created_date          | date    | BLOCK       | `createdate`                              | ✅     | Parse ISO 8601                  |
 | tenant_id             | uuid    | BLOCK       | Context                                   | ✅     | From auth token                 |
 | deal_count            | number  | DERIVE      | COUNT(spine_deals)                        | ✅     | Computed at read                |

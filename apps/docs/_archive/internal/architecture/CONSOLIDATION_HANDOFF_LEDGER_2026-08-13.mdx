@@ -2,14 +2,14 @@
 
 ## Objective
 
-Safely consolidate the fetched v2.2 baseline with valuable local IntegrateWise work using a cherry-pick-led integration branch. Preservation precedes integration. Public marketing remains separate from the authenticated Workbench and must not expose Brand Store, Book of Records, or Org Memory as public solution routes.
+Safely consolidate the fetched v2.2 baseline with valuable local SpineWorkspace work using a cherry-pick-led integration branch. Preservation precedes integration. Public marketing remains separate from the authenticated Workbench and must not expose Brand Store, Book of Records, or Org Memory as public solution routes.
 
 ## Direct-main state
 
-- **Canonical local project checkout:** `/Users/nirmal/Github/integratewise-v22-integration`
+- **Canonical local project checkout:** `/Users/nirmal/Github/spineworkspace-v22-integration`
 - `main`: `4a71e2c53b46a64fb69a246090e86f111b50dc82`, based on fetched v2.2 and containing 15 local consolidation commits.
 - Upstream fetched baseline: `origin/main` = `9aa0be03aa2e27e2e8453754b243125f885879fe`
-- The canonical local `main` is clean and 15 commits ahead of `origin/main`. The former direct checkout at `/Users/nirmal/Github/integratewise-live` now deliberately uses `recovery/main-pre-v22-consolidation-20260813` at `bcc32af33`; it is retained as a recovery reference, not the active project folder.
+- The canonical local `main` is clean and 15 commits ahead of `origin/main`. The former direct checkout at `/Users/nirmal/Github/spineworkspace-live` now deliberately uses `recovery/main-pre-v22-consolidation-20260813` at `bcc32af33`; it is retained as a recovery reference, not the active project folder.
 
 ## Safety references
 
@@ -35,11 +35,11 @@ All refs below are under `refs/safety/20260813-pre-cherrypick/`:
 | Location                                   | Initial state                                          | Result                                                 | Classification                                                          |
 | ------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------- |
 | direct main                                | 3 local commits; broad merge started then aborted      | preserved by `main` and safety refs                    | baseline only                                                           |
-| `.codex/worktrees/e521/integratewise-live` | 2 modified docs + GTM doc                              | committed `52a7caecf`                                  | docs donor; taxonomy review needed                                      |
-| `.codex/worktrees/21a4/integratewise-live` | 24 modified architecture docs                          | committed `b10fcd8f0`                                  | canonical-doc donor; high authority overlap                             |
-| `.codex/worktrees/3f4d/integratewise-live` | 3 modified + 6 untracked host/CORS sources             | committed `2f1ffccd2`                                  | runtime-safety donor                                                    |
+| `.codex/worktrees/e521/spineworkspace-live` | 2 modified docs + GTM doc                              | committed `52a7caecf`                                  | docs donor; taxonomy review needed                                      |
+| `.codex/worktrees/21a4/spineworkspace-live` | 24 modified architecture docs                          | committed `b10fcd8f0`                                  | canonical-doc donor; high authority overlap                             |
+| `.codex/worktrees/3f4d/spineworkspace-live` | 3 modified + 6 untracked host/CORS sources             | committed `2f1ffccd2`                                  | runtime-safety donor                                                    |
 | `workspaces/.../port-vila`                 | 29 projection/marketing/test changes                   | committed `bab8f6439`; formatting normalized two files | donor; deletes need review                                              |
-| `Github/integratewise-live-end-state`      | clean branch, 46 ahead/4 behind its upstream           | branch tip retained                                    | donor, not automatically mergeable                                      |
+| `Github/spineworkspace-live-end-state`      | clean branch, 46 ahead/4 behind its upstream           | branch tip retained                                    | donor, not automatically mergeable                                      |
 | `.codex/worktrees/422f` and `b22c`         | stale Gitfile points to missing Kimi checkout metadata | physical directories retained; no alteration           | orphaned checkout; requires separate file-level recovery before cleanup |
 | nested `apps/marketing-sites`              | clean separate Git repository                          | no action                                              | independent clean repository                                            |
 
@@ -47,7 +47,7 @@ No staged dirty worktree contained secret-named or generated-file candidates. Th
 
 ## Active integration branch and cherry-pick ledger
 
-- Worktree: `/Users/nirmal/Github/integratewise-v22-integration`
+- Worktree: `/Users/nirmal/Github/spineworkspace-v22-integration`
 - Branch: `integration/v22-cherrypick-20260813`
 - Base: `origin/main` / v2.2 `9aa0be03a`
 
@@ -74,7 +74,7 @@ This is the verified, task-relevant continuation record for the SpineWorkspace P
 ### Product doctrine and non-negotiable boundaries
 
 - There is one authenticated Workbench with contextual role/department/lifecycle projections, not independent truth-owning applications. Hostnames may request a projection but never establish tenant, user, role, workspace, or credential authority. Evidence: imported `packages/workbench-config/src/entry-hosts.ts`, `apps/web/lib/entry-context.ts`, `apps/web/proxy.ts`, and `services/gateway/src/cors.ts` in `2e348b0fa`.
-- The canonical Spine/business context remains governed operational truth; bounded cache/memory/projections are reconstructable or subordinate. Credentials remain host/vault owned and must not be replicated into frontend projections. Evidence: local [`INTEGRATEWISE_ARCHITECTURE.md`](INTEGRATEWISE_ARCHITECTURE.md), incoming v2.2 architecture, and `V2_2_RECONCILIATION_AND_INTEGRATION_RECORD_2026-08-13.md`.
+- The canonical Spine/business context remains governed operational truth; bounded cache/memory/projections are reconstructable or subordinate. Credentials remain host/vault owned and must not be replicated into frontend projections. Evidence: local [`SPINEWORKSPACE_ARCHITECTURE.md`](SPINEWORKSPACE_ARCHITECTURE.md), incoming v2.2 architecture, and `V2_2_RECONCILIATION_AND_INTEGRATION_RECORD_2026-08-13.md`.
 - Silent Twin is a contextual, governed inline product capability. It may reason, draft, and propose but has no autonomous authority, self-approval ability, provider credential ownership, or direct canonical-write permission. Evidence: v2.2 §§7–9 and reconciliation D-05.
 - Governance separates proposal, approval, action, audit/evidence, and reconciliation. Consequential external mutations default to approval-required. Evidence: incoming `EXECUTION_MODE_TOOL_CAPABILITIES.md`; not all declared handlers are runtime-proven.
 
@@ -103,14 +103,14 @@ This is the verified, task-relevant continuation record for the SpineWorkspace P
 
 ### Founder decisions still open
 
-1. Whether `SpineWorkspace` is the public brand/primary domain or an IntegrateWise category/runtime term.
+1. Whether `SpineWorkspace` is the public brand/primary domain or an SpineWorkspace category/runtime term.
 2. The final single documentation authority index and canonical filename policy.
 3. The compatibility/URL policy for v2.2 aliases including `founderops`, `businessops`, `productengineering`, and `orgmemory`.
 4. Whether to selectively revive the authority-sensitive local marketing/docs commit `2187bc915` after a route-by-route review.
 
 ## Exact next safe action
 
-Complete the integration-worktree dependency installation and run focused host grammar/CORS, projection, marketing-taxonomy, and capability-contract tests. A first focused attempt (`pnpm --filter @integratewise/web test -- lib/entry-context.test.ts`) was **environment-blocked** because this new worktree has no `node_modules` and `vitest` was not found; it did not execute a test suite or indicate a source failure. Review [`CROSS_SURFACE_RECONCILIATION_GATE_2026-08-13.md`](CROSS_SURFACE_RECONCILIATION_GATE_2026-08-13.md), then provide the integrated branch for founder review before merging it normally into `main`. Do not revive the broad merge.
+Complete the integration-worktree dependency installation and run focused host grammar/CORS, projection, marketing-taxonomy, and capability-contract tests. A first focused attempt (`pnpm --filter @spineworkspace/web test -- lib/entry-context.test.ts`) was **environment-blocked** because this new worktree has no `node_modules` and `vitest` was not found; it did not execute a test suite or indicate a source failure. Review [`CROSS_SURFACE_RECONCILIATION_GATE_2026-08-13.md`](CROSS_SURFACE_RECONCILIATION_GATE_2026-08-13.md), then provide the integrated branch for founder review before merging it normally into `main`. Do not revive the broad merge.
 
 ## Do not do
 

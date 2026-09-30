@@ -8,7 +8,7 @@
 export interface HostDefinition {
   id: string;
   tenantId?: string;
-  type: "integratewise-web" | "integratewise-platform";
+  type: "spineworkspace-web" | "spineworkspace-platform";
   name: string;
   clientId: string;
   allowedScopes: string[];

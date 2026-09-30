@@ -187,15 +187,15 @@ export interface HostEnvironment {
 
 export const HOST_ENVIRONMENTS: HostEnvironment[] = [
   {
-    id: "integratewise-web",
-    label: "IntegrateWise Web",
+    id: "spineworkspace-web",
+    label: "SpineWorkspace Web",
     description: "Full browser workbench experience",
     icon: null as any,
     capabilities: ["workbench", "context", "agents", "marketplace"],
   },
   {
-    id: "integratewise-platform",
-    label: "IntegrateWise Platform",
+    id: "spineworkspace-platform",
+    label: "SpineWorkspace Platform",
     description: "Platform Control Board (privileged)",
     icon: null as any,
     capabilities: ["governance", "spine-admin", "agent-mgmt", "observability"],

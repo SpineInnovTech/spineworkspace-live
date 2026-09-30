@@ -1,6 +1,6 @@
-# IntegrateWise — Complete Positioning & Product Context
+# SpineWorkspace — Complete Positioning & Product Context
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > This document is the single source of truth for anyone building the website,
@@ -23,7 +23,7 @@
 
 ## TABLE OF CONTENTS
 
-1. What IntegrateWise Is
+1. What SpineWorkspace Is
 2. The Core Problem We Solve
 3. The Three Product Families (Sold Through the User Workbench)
 4. The 20 Products (Complete Definitions)
@@ -41,15 +41,15 @@
 
 ---
 
-## 1. WHAT INTEGRATEWISE IS
+## 1. WHAT SPINEWORKSPACE IS
 
-IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed AI.
+SpineWorkspace is a Knowledge Workspace built on the Spine, powered by governed AI.
 
 It connects every tool a business or individual uses into one workspace. It normalizes data into a single source of truth (the Spine), assembles a complete 360-degree view of every entity (Entity 360), and uses AI (the Twin) to surface evidence-backed insights. The AI only acts with human approval, and only remembers what you verify (TruthLayer).
 
 **One-liner:** "A Knowledge Workspace over the Spine, powered by AI."
 
-**Trust line:** "Every AI remembers. Only IntegrateWise remembers the truth."
+**Trust line:** "Every AI remembers. Only SpineWorkspace remembers the truth."
 
 **Hero anchor:** "Your tools don't talk to each other. Your AI doesn't know context. You are the bridge. The Human API."
 

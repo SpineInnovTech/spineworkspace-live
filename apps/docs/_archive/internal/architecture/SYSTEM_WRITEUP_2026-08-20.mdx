@@ -1,4 +1,4 @@
-# IntegrateWise Full System Writeup
+# SpineWorkspace Full System Writeup
 
 **Date:** 2026-08-20
 **Status:** Assessment snapshot — not canonical architecture
@@ -7,7 +7,7 @@
 
 ## Overview
 
-IntegrateWise is structured as a platform monorepo centered on governed operational continuity rather than a single standalone application. The repository combines user-facing apps, reusable domain and platform packages, deployable backend services, integration layers, infrastructure assets, migrations, and testing suites under a single workspace-oriented codebase.
+SpineWorkspace is structured as a platform monorepo centered on governed operational continuity rather than a single standalone application. The repository combines user-facing apps, reusable domain and platform packages, deployable backend services, integration layers, infrastructure assets, migrations, and testing suites under a single workspace-oriented codebase.
 
 The strongest architectural pattern is separation of concerns across presentation, reusable platform logic, and runtime execution. Apps appear to own product surfaces and user journeys, packages hold contracts and reusable logic, and services implement operational execution for context, governance, ingestion, orchestration, and AI-related runtime paths.
 
@@ -87,6 +87,6 @@ A true end-to-end loop for this platform should prove the full chain from authen
 
 ## Assessment
 
-IntegrateWise has the architecture of a serious platform, with unusually explicit attention to governed execution, canonical context, and continuity verification. Its design intent is strong and differentiated, especially where it treats AI and agents as bounded participants inside a governed operational system rather than as autonomous system-of-record substitutes.
+SpineWorkspace has the architecture of a serious platform, with unusually explicit attention to governed execution, canonical context, and continuity verification. Its design intent is strong and differentiated, especially where it treats AI and agents as bounded participants inside a governed operational system rather than as autonomous system-of-record substitutes.
 
 The main challenge is not conceptual ambition but proof and completion. The repo already contains the right categories of code and verification hooks, but the remaining work is to eliminate TODO paths, close readback and persistence gaps, harden degraded states, and convert architectural doctrine into indisputable end-to-end runtime evidence.

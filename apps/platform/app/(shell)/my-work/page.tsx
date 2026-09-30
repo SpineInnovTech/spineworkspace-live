@@ -3,7 +3,7 @@ import Link from "next/link";
 import { myWork, type WorkItem } from "@/lib/data";
 
 export const metadata = {
-  title: "My Work — IntegrateWise Platform",
+  title: "My Work — SpineWorkspace Platform",
 };
 
 const statusConfig: Record<WorkItem["status"], { label: string; cls: string }> = {

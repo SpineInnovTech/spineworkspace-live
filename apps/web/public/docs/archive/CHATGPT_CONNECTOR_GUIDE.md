@@ -1,10 +1,10 @@
-# ChatGPT Connector Registration for IntegrateWise
+# ChatGPT Connector Registration for SpineWorkspace
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Overview
 
-IntegrateWise MCP Server is registered as a **ChatGPT Connector** allowing enterprise ChatGPT users to access:
+SpineWorkspace MCP Server is registered as a **ChatGPT Connector** allowing enterprise ChatGPT users to access:
 
 - **spine.query** — unified operational data
 - **spine.get** — entity details
@@ -12,14 +12,14 @@ IntegrateWise MCP Server is registered as a **ChatGPT Connector** allowing enter
 - **memory.propose** — capture insights
 - **spine.connected_sources** — connection status
 
-ChatGPT can then use its own connectors (Salesforce, Gmail, etc.) to reach external tools, with IntegrateWise in the middle as the **continuity brain**.
+ChatGPT can then use its own connectors (Salesforce, Gmail, etc.) to reach external tools, with SpineWorkspace in the middle as the **continuity brain**.
 
 ## Architecture
 
 ```
 ChatGPT Enterprise
   ├─ ChatGPT Connectors (Salesforce, Gmail, etc.)
-  └─ IntegrateWise MCP Server (our connector)
+  └─ SpineWorkspace MCP Server (our connector)
        ├─ spine.query → D1 vault → Salesforce/Gmail data
        ├─ memory.search → vector DB → org knowledge
        └─ memory.propose → proposals table → triage bot
@@ -36,7 +36,7 @@ Go to **ChatGPT Enterprise Settings** → **Connectors** → **Create Connector*
 Fill in:
 
 ```
-Name: IntegrateWise Spine
+Name: SpineWorkspace Spine
 Description: Unified operational truth — query sales data, accounts, memories
 
 Category: Data Integration
@@ -124,7 +124,7 @@ Ensure bindings:
 ### 5. Test in ChatGPT
 
 1. **Connect Connector:**
-   - ChatGPT Settings → Connectors → IntegrateWise Spine
+   - ChatGPT Settings → Connectors → SpineWorkspace Spine
    - Authorize (OAuth) or paste API key
    - Test connection
 
@@ -142,7 +142,7 @@ Ensure bindings:
 
 ```
 1. User opens ChatGPT Enterprise
-2. Selects "IntegrateWise Spine" connector
+2. Selects "SpineWorkspace Spine" connector
 3. AuthenticatesOAuth) → gets MCP token
 4. Token stored in ChatGPT session
 5. User asks question (e.g., "Show me high-risk accounts")
@@ -157,7 +157,7 @@ Ensure bindings:
 
 **User:** "What are my top 3 expansion opportunities this quarter?"
 
-**ChatGPT (using IntegrateWise):**
+**ChatGPT (using SpineWorkspace):**
 
 ```
 Calling: spine.query({

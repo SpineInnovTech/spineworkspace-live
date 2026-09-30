@@ -28,7 +28,7 @@ if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": "https://spineworkspace.com",
-      "X-Title": "IntegrateWise Twin Orchestrator",
+      "X-Title": "SpineWorkspace Twin Orchestrator",
     },
     body: JSON.stringify({
       model: body.model || "openrouter/auto",
@@ -74,7 +74,7 @@ async function reasonAboutContext(
   context: TwinContext,
   tenantId: string
 ): Promise<Reasoning> {
-  const systemPrompt = `You are the Twin cognitive orchestrator for IntegrateWise.
+  const systemPrompt = `You are the Twin cognitive orchestrator for SpineWorkspace.
 
 Your role is to:
 1. Observe system state (memory, signals, proposals, operations, time)

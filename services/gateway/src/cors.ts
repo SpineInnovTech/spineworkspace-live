@@ -10,7 +10,7 @@
  * user or department authority.
  */
 
-import { isProjectionEntryHostname } from "@integratewise/workbench-config";
+import { isProjectionEntryHostname } from "@spineworkspace/workbench-config";
 
 export interface CorsEnv {
   ALLOWED_ORIGINS?: string;

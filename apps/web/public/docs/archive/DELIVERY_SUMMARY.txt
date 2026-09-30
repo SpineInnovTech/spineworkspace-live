@@ -135,7 +135,7 @@ HOW TO USE
     SalesRevOpsWorkbench,
     MetricEngine,
     METRICS_BY_DOMAIN,
-  } from '@integratewise/domain-shells/workbenches';
+  } from '@spineworkspace/domain-shells/workbenches';
 
   export default function SalesPage() {
     const spineRows = useSpineRows('sales_revops');

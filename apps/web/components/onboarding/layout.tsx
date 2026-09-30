@@ -43,7 +43,7 @@ export function OnboardingLayout({
         {/* Progress Bar */}
         <div className="mb-8 px-8 pt-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-foreground">IntegrateWise Setup</h1>
+            <h1 className="text-2xl font-bold text-foreground">SpineWorkspace Setup</h1>
             <span className="text-sm text-muted-foreground">
               Step {currentStep} of {steps.length}
             </span>

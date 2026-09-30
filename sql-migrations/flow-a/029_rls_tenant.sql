@@ -1,4 +1,4 @@
--- IntegrateWise OS: Row Level Security (RLS) Policies
+-- SpineWorkspace OS: Row Level Security (RLS) Policies
 -- Tenant isolation and service-role bypass configuration
 -- Run after creating the base tables
 

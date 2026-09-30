@@ -1,6 +1,6 @@
 # Positioning Framework — Launch Phase Addendum
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Addresses 6 gaps identified in strategic review.
@@ -260,7 +260,7 @@ Sales line: "See value in minutes, not months. Connect one tool and watch your d
 
 ### Add Productized Services Reference
 
-In addition to subscription tiers, IntegrateWise offers 5 productized services for implementation and activation:
+In addition to subscription tiers, SpineWorkspace offers 5 productized services for implementation and activation:
 
 1. Spine Foundation Sprint
 2. Connector Activation Pack
@@ -309,7 +309,7 @@ Use this as the QA punch list before pushing to Cloudflare Pages. Every item mus
 - [ ] Secondary CTA: "Join Early Access" (email capture form)
 - [ ] No "No credit card" copy anywhere on the page
 - [ ] No "Connect your first tool in 2 minutes" copy anywhere
-- [ ] Headline: "Every AI remembers. Only IntegrateWise remembers the truth."
+- [ ] Headline: "Every AI remembers. Only SpineWorkspace remembers the truth."
 - [ ] Sub-headline references $67B hallucination problem
 
 ### Entity 360 Demo Section
@@ -358,7 +358,7 @@ Use this as the QA punch list before pushing to Cloudflare Pages. Every item mus
 - [ ] 4-column layout: Brand, Platform, Company, Resources
 - [ ] Social links: Twitter/X, LinkedIn, GitHub
 - [ ] Legal links: Privacy, Terms, Cookies
-- [ ] Copyright: 2026 IntegrateWise
+- [ ] Copyright: 2026 SpineWorkspace
 
 ### Technical
 
@@ -408,8 +408,8 @@ Book these within 7 days of site going live. These are the highest-probability f
 | Stack               | Stripe + HubSpot/Pipedrive + Slack + Google Sheets + 3-5 other tools                                                                    |
 | Entry product       | OpsCore (Full Twin) — unified business Entity 360, weekly briefs                                                                        |
 | Upgrade path        | Already at top tier. Expand to team seats.                                                                                              |
-| Why second          | You are the proof point. Show them YOUR dashboard running YOUR business on IntegrateWise. Founder-to-founder credibility is unbeatable. |
-| Demo focus          | Show your own OpsCore dashboard. "This is how I run IntegrateWise. Same platform, your business."                                       |
+| Why second          | You are the proof point. Show them YOUR dashboard running YOUR business on SpineWorkspace. Founder-to-founder credibility is unbeatable. |
+| Demo focus          | Show your own OpsCore dashboard. "This is how I run SpineWorkspace. Same platform, your business."                                       |
 | Qualifying question | "How many tabs do you have open right now?"                                                                                             |
 
 ### Pilot 3: MuleSoft / Salesforce Network Contact

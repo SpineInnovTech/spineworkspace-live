@@ -2,11 +2,11 @@
 
 The Integration Manager governs external connection lifecycles, authenticates boundary nodes, and manages the ConnectionProviderRegistry.
 
-For the canonical platform contract, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/24-integration-manager.md`.
+For the canonical platform contract, see `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md` and `docs/platform-specs/24-integration-manager.md`.
 
 ## Role
 
-The Integration Manager is responsible for every external connection event that crosses the boundary between IntegrateWise and outside systems. It does not manage internal storage, cache, identity, observability, or billing providers.
+The Integration Manager is responsible for every external connection event that crosses the boundary between SpineWorkspace and outside systems. It does not manage internal storage, cache, identity, observability, or billing providers.
 
 ## What it governs
 
@@ -48,7 +48,7 @@ Workbench users see explicit warnings when actions are unavailable or limited du
 
 ## Partner considerations
 
-Partners integrating with IntegrateWise should treat connection state as governed metadata, not as a freeform property store. Connection changes may trigger capability availability changes, capability render updates in the Workbench, and cache invalidation. Build for that.
+Partners integrating with SpineWorkspace should treat connection state as governed metadata, not as a freeform property store. Connection changes may trigger capability availability changes, capability render updates in the Workbench, and cache invalidation. Build for that.
 
 Outbound writes to external systems must not be assumed to succeed immediately. Expect governed approval, execution-plan pipeline states, async execution, and outcome reconciliation before provider changes are treated as canonical.
 

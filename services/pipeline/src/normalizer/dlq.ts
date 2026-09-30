@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Normalizer Service - Dead Letter Queue (DLQ) Module
+ * SpineWorkspace Normalizer Service - Dead Letter Queue (DLQ) Module
  *
  * Handles failed normalization attempts by routing them to a DLQ for
  * review, retry, and resolution.

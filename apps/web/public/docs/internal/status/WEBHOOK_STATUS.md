@@ -63,9 +63,9 @@ All webhook endpoints tested and confirmed operational:
 
 **Changes:**
 
-- ✅ Fixed service binding names (added `integratewise-` prefix)
-- ✅ Updated worker name to `integratewise-webhook-ingress`
-- ✅ Removed broken `@integratewise/types` workspace dependency
+- ✅ Fixed service binding names (added `spineworkspace-` prefix)
+- ✅ Updated worker name to `spineworkspace-webhook-ingress`
+- ✅ Removed broken `@spineworkspace/types` workspace dependency
 - ✅ Inlined `resolveEntityTypeAlias` function
 - ⚠️ Commented out `FOLDER_WATCHER` binding (service not yet deployed)
 
@@ -73,7 +73,7 @@ All webhook endpoints tested and confirmed operational:
 
 **Changes:**
 
-- ✅ Removed `@integratewise/types` dependency
+- ✅ Removed `@spineworkspace/types` dependency
 - ✅ Kept only `hono` as runtime dependency
 
 **File:** `services/webhook-ingress/src/index.ts`
@@ -90,7 +90,7 @@ All webhook endpoints tested and confirmed operational:
 
 **Changes:**
 
-- ✅ Updated `WEBHOOK_INGRESS` service binding to `integratewise-webhook-ingress`
+- ✅ Updated `WEBHOOK_INGRESS` service binding to `spineworkspace-webhook-ingress`
 - ✅ Verified all service bindings point to correct worker names
 
 ## Known Issues
@@ -103,9 +103,9 @@ All webhook endpoints tested and confirmed operational:
 
 **Affected URLs:**
 
-- `https://integratewise-webhook-ingress.connect-a1b.workers.dev/*`
-- `https://integratewise-gateway.connect-a1b.workers.dev/*`
-- `https://integratewise-pipeline.connect-a1b.workers.dev/*`
+- `https://spineworkspace-webhook-ingress.connect-a1b.workers.dev/*`
+- `https://spineworkspace-gateway.connect-a1b.workers.dev/*`
+- `https://spineworkspace-pipeline.connect-a1b.workers.dev/*`
 
 **Status:** Cloudflare subdomain routing issue, does not affect production
 
@@ -116,7 +116,7 @@ All webhook endpoints tested and confirmed operational:
 
 ### Issue #2: FOLDER_WATCHER Binding
 
-**Problem:** `integratewise-folder-watcher` service binding returns error
+**Problem:** `spineworkspace-folder-watcher` service binding returns error
 
 **Impact:** ⚠️ MINOR - Folder monitor webhooks unavailable
 
@@ -208,8 +208,8 @@ curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/github?tenantId=iw
 
 **Monitoring:**
 
-- Cloudflare Dashboard: Workers > integratewise-webhook-ingress
-- Logs: `wrangler tail integratewise-webhook-ingress`
+- Cloudflare Dashboard: Workers > spineworkspace-webhook-ingress
+- Logs: `wrangler tail spineworkspace-webhook-ingress`
 - Health: https://ingress.dev.spineworkspace.com/health
 
 ---

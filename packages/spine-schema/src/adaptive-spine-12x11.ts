@@ -383,7 +383,7 @@ export interface SpineClause {
 export interface SpineObligation {
   obligation_id: string;
   contract_id: string;
-  responsible_party: "IntegrateWise" | "Customer" | "Mutual";
+  responsible_party: "SpineWorkspace" | "Customer" | "Mutual";
   description: string;
   due_date?: string;
   status: GlobalStatus;

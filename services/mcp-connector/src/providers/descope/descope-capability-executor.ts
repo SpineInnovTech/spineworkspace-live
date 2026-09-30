@@ -113,7 +113,7 @@ export class DescopeCapabilityExecutor {
   ): Promise<{ reference?: string; metadata: Record<string, unknown> }> {
     // The HTTP call to the provider uses the Descope-issued outbound
     // connection credential, fetched server-side by the Descope client. No
-    // token is materialized into IntegrateWise state.
+    // token is materialized into SpineWorkspace state.
     const url = `${resolved.descopeConnectionId}/v1/invoke`;
     const res = await fetch(url, {
       method: "POST",

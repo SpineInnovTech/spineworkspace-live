@@ -293,7 +293,7 @@ function TwinPanelBlock() {
     { role: "user", text: "Draft a follow-up email to Jordan at Acme." },
     {
       role: "twin",
-      text: 'Draft ready. Subject: "Next steps on IntegrateWise renewal." Requires your approval before send — proposal queued in inbox.',
+      text: 'Draft ready. Subject: "Next steps on SpineWorkspace renewal." Requires your approval before send — proposal queued in inbox.',
     },
   ];
   return (
@@ -481,7 +481,7 @@ export function Features() {
               </p>
               <h3 className="text-2xl font-bold text-balance">AI proposes. Humans decide.</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                IntegrateWise separates intelligence from authority. The Twin may observe, assemble
+                SpineWorkspace separates intelligence from authority. The Twin may observe, assemble
                 context, investigate, draft, recommend, prepare an execution plan, request approval,
                 and track approved work. The Twin cannot bypass workspace policy, governance,
                 permission, or required approval.
@@ -514,7 +514,7 @@ export function Features() {
         <div className="space-y-6 reveal">
           <div className="text-center space-y-3">
             <p className="text-xs font-semibold text-primary uppercase tracking-widest">
-              IntegrateWise Spine Network
+              SpineWorkspace Spine Network
             </p>
             <h3 className="text-3xl font-bold text-balance">
               The connected engine behind the Workbench.

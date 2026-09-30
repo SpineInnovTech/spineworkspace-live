@@ -12,7 +12,7 @@ spineworkspace.com (this repo — platform shell)
 └── /\* → platform (this repo)
 
 What each repo owns
-RepoRouteRoleintegratewise-live (this)/*Platform shell, canonical truth, session issueriw-spine-network-mcp/network/*MCP channel frontend — connector catalog, MCP hub, network surfacesiw-one-auth-ecosystem/auth/\*Identity UI — login, signup, session issuance
+RepoRouteRolespineworkspace-live (this)/*Platform shell, canonical truth, session issueriw-spine-network-mcp/network/*MCP channel frontend — connector catalog, MCP hub, network surfacesiw-one-auth-ecosystem/auth/\*Identity UI — login, signup, session issuance
 Shared session contract
 The platform already issues an HMAC-SHA256-signed iw_session cookie scoped to .spineworkspace.com. Both microfrontends read this cookie — no local auth state.
 Session payload (already implemented in apps/platform/lib/server/session.ts):
@@ -20,7 +20,7 @@ Session payload (already implemented in apps/platform/lib/server/session.ts):
 Cookie: iw_session, httpOnly, sameSite: lax, domain: .spineworkspace.com
 Changes per repo
 
-1. integratewise-live (this repo) — platform shell
+1. spineworkspace-live (this repo) — platform shell
    apps/platform/next.config.mjs — add rewrites:
    async rewrites() {
    return [

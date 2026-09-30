@@ -12,10 +12,10 @@ name: CI — Build & Validate
 #     promotion, connector, projection engine, public MCP) is a BLOCKING gate in
 #     the `governed-chain` job below, along with the architecture boundaries.
 #     Those are the platform's safety invariants, not a health signal.
-#   - @integratewise/marketing is the canonical marketing site for spineworkspace.com
+#   - @spineworkspace/marketing is the canonical marketing site for spineworkspace.com
 #     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
 #     blocking gate below.
-#   - @integratewise/portfolio was deprecated and absorbed into apps/platform.
+#   - @spineworkspace/portfolio was deprecated and absorbed into apps/platform.
 
 on:
   pull_request:
@@ -114,12 +114,12 @@ jobs:
       - name: Active-package tests (deprecated + integration excluded)
         run: |
           pnpm exec turbo test --continue \
-            --filter='!@integratewise/act' \
-            --filter='!integratewise-normalizer-service' \
-            --filter='!@integratewise/think' \
-            --filter='!integratewise-store-service' \
-            --filter='!integratewise-loader-service' \
-            --filter='!@integratewise/integration-tests'
+            --filter='!@spineworkspace/act' \
+            --filter='!spineworkspace-normalizer-service' \
+            --filter='!@spineworkspace/think' \
+            --filter='!spineworkspace-store-service' \
+            --filter='!spineworkspace-loader-service' \
+            --filter='!@spineworkspace/integration-tests'
 
   governed-chain:
     name: Governed execution chain + architecture boundaries (hard gate)

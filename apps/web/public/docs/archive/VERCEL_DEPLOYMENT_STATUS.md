@@ -1,10 +1,10 @@
-# IntegrateWise Vercel Deployment Status
+# SpineWorkspace Vercel Deployment Status
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Current Status: DEPLOYED ✓
 
-**Production URL**: https://web-arugyvamj-integratewises-projects.vercel.app  
+**Production URL**: https://web-arugyvamj-spineworkspaces-projects.vercel.app  
 **Alias**: https://web-two-chi-13.vercel.app  
 **Demo Page**: `/public-demo` (working locally, gated on Vercel by project auth)
 
@@ -72,7 +72,7 @@ Set in Vercel project settings (currently using placeholders):
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-NEXT_PUBLIC_APP_URL=https://integratewise.vercel.app
+NEXT_PUBLIC_APP_URL=https://spineworkspace.vercel.app
 ```
 
 ## Next Steps
@@ -93,7 +93,7 @@ pnpm dev
 
 ## Production Access
 
-Current: https://web-arugyvamj-integratewises-projects.vercel.app/public-demo  
+Current: https://web-arugyvamj-spineworkspaces-projects.vercel.app/public-demo  
 (May be gated by Vercel project authentication)
 
 Contact: Use GitHub PR or reach out to team to request public demo link access.

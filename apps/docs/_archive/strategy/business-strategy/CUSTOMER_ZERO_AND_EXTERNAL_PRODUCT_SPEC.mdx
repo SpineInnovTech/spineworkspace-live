@@ -1,4 +1,4 @@
-# IntegrateWise — Customer Zero and External Product Split Specification
+# SpineWorkspace — Customer Zero and External Product Split Specification
 
 **Status:** Current  
 **Date:** 2026-07-29  
@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-This document defines the canonical **three runtime profiles** for IntegrateWise:
+This document defines the canonical **three runtime profiles** for SpineWorkspace:
 
 1. **Dev Internal**
 2. **Customer Zero**
@@ -37,10 +37,10 @@ It specifies:
 
 ## 3. Repository Split Strategy
 
-One repository, `integratewise-live`, serves all three profiles. The split is **tenant/runtime-context-driven**, not branch-driven.
+One repository, `spineworkspace-live`, serves all three profiles. The split is **tenant/runtime-context-driven**, not branch-driven.
 
 ```text
-integratewise-live/
+spineworkspace-live/
 ├── services/
 │   ├── gateway/
 │   ├── spine/
@@ -60,7 +60,7 @@ integratewise-live/
 | Profile              | How selected                                                                              | Tenant                                          | Data                                                                         | Deployment                                                                                                                                    |
 | -------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Dev Internal**     | Local env / seed auth                                                                     | Local dev tenant                                | Local Neon or Docker Postgres; seed data allowed                             | Local Workers / turbo dev                                                                                                                     |
-| **Customer Zero**    | Header `x-tenant-id: iw-customer-zero` or dedicated host `customer-zero.integratewise.ai` | `iw-customer-zero`                              | Real isolated operational partition; real providers, real audit, real queues | Cloudflare Workers + dedicated Neon database                                                                                                  |
+| **Customer Zero**    | Header `x-tenant-id: iw-customer-zero` or dedicated host `customer-zero.spineworkspace.ai` | `iw-customer-zero`                              | Real isolated operational partition; real providers, real audit, real queues | Cloudflare Workers + dedicated Neon database                                                                                                  |
 | **External Product** | Header `x-tenant-id: <external-tenant>` or marketplace installation JWT                   | `<tenant-slug>` generated at install/activation | Tenant-isolated data in shared schema; strict row-level isolation            | Cloudflare Workers shared stateless deployment + shared Neon with RLS, or dedicated physical deployment if approved isolation policy requires |
 
 ### 3.2 Feature/Config Gating
@@ -91,7 +91,7 @@ ELSE IF profile == External Product
 
 | Mode                 | Trigger                                                                 | URL pattern     | Behavior                                                                                                          |
 | -------------------- | ----------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Customer Zero**    | Login with `@integratewise.ai` email or `x-tenant-id: iw-customer-zero` | `/app/platform` | Full admin surfaces, internal connector tray, raw audit, seed data controls, 55-tool internal MCP pool visibility |
+| **Customer Zero**    | Login with `@spineworkspace.ai` email or `x-tenant-id: iw-customer-zero` | `/app/platform` | Full admin surfaces, internal connector tray, raw audit, seed data controls, 55-tool internal MCP pool visibility |
 | **External Product** | Marketplace installation JWT or external email domain                   | `/app/platform` | Reduced 19-tool surface, no internal diagnostics, no raw pool visibility, tenant-scoped projections only          |
 
 ### 4.2 Frontend Boundary Rules
@@ -157,7 +157,7 @@ When the MCP marketplace install flow appears inside ChatGPT:
 
 ### 6.1 Definition
 
-Customer Zero is **IntegrateWise’s own production tenant**, identified by `tenant_id = iw-customer-zero`. It is not a test tenant. It is not shared. It is the reference activation profile.
+Customer Zero is **SpineWorkspace’s own production tenant**, identified by `tenant_id = iw-customer-zero`. It is not a test tenant. It is not shared. It is the reference activation profile.
 
 ### 6.2 What Runs in Customer Zero
 
@@ -167,7 +167,7 @@ Customer Zero is **IntegrateWise’s own production tenant**, identified by `ten
 - Real OAuth + Clerk identity
 - Real queue/DLQ/audit
 - Full 19-tool public MCP surface
-- Internal diagnostic surfaces exposed only to `@integratewise.ai` identities
+- Internal diagnostic surfaces exposed only to `@spineworkspace.ai` identities
 
 ### 6.3 Customer Zero Platform Repo Mapping
 
@@ -239,7 +239,7 @@ External user installs IW-Spine-Network MCP from marketplace
 
 ## 8. Platform Repo Mapping
 
-The platform repo (`integratewise-live`) owns all services, migrations, packages, marketplace definitions, and docs. It does not fork per lane.
+The platform repo (`spineworkspace-live`) owns all services, migrations, packages, marketplace definitions, and docs. It does not fork per lane.
 
 ### 8.1 Directory Ownership
 
@@ -262,7 +262,7 @@ Branching inside the platform repo must be by `tenant_id` or `request.origin`, n
 ```typescript
 // Example: gateway route gating
 const isInternalTenant = tenantId === "iw-customer-zero";
-const isInternalOrigin = request.headers.get("x-origin")?.includes("integratewise.ai");
+const isInternalOrigin = request.headers.get("x-origin")?.includes("spineworkspace.ai");
 
 if (!isInternalTenant && !isInternalOrigin && isInternalRoute(path)) {
   return new Response("Forbidden", { status: 403 });
@@ -292,7 +292,7 @@ if (tenantId === "iw-customer-zero") {
 ### 9.1 Customer Zero Frontend
 
 - Route: `/app/platform`
-- Auth: Clerk with `@integratewise.ai` approved domain
+- Auth: Clerk with `@spineworkspace.ai` approved domain
 - Surfaces: all 12 surfaces active
 - Capability actions: full set including internal connectors, seed data, diagnostic actions
 - Projections: full unfiltered
@@ -343,10 +343,10 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 - Workers: dedicated or tagged with `IW_CUSTOMER_ZERO=true`
 - Database: dedicated Neon database or schema
 - Domains:
-  - `gateway.integratewise.ai` → Customer Zero Gateway
-  - `workbench.integratewise.ai` → Customer Zero Workbench
-  - `marketplace.integratewise.ai` → Customer Zero Marketplace
-- Auth: Clerk production org with `@integratewise.ai` domain
+  - `gateway.spineworkspace.ai` → Customer Zero Gateway
+  - `workbench.spineworkspace.ai` → Customer Zero Workbench
+  - `marketplace.spineworkspace.ai` → Customer Zero Marketplace
+- Auth: Clerk production org with `@spineworkspace.ai` domain
 - Secrets: Customer Zero secrets in Secret Store under `CUSTOMER_ZERO_*` namespace
 
 ### 10.2 External Product Deployment
@@ -354,9 +354,9 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 - Workers: shared stateless Platform Workers
 - Database: shared Neon with strict RLS
 - Domains:
-  - `gateway.integratewise.ai` → public Gateway (routes to shared workers)
-  - `workbench.integratewise.ai` → public Workbench
-  - `marketplace.integratewise.ai` → public Marketplace
+  - `gateway.spineworkspace.ai` → public Gateway (routes to shared workers)
+  - `workbench.spineworkspace.ai` → public Workbench
+  - `marketplace.spineworkspace.ai` → public Marketplace
 - Auth: Clerk production org with external domains + marketplace JWT
 - Secrets: per-tenant secrets in Secret Store under `TENANT_<slug>_*`
 
@@ -367,7 +367,7 @@ Frontend renders conditionally from `available_surfaces`, `available_actions`, `
 | Workers           | Dedicated or tagged | Shared stateless               |
 | Database          | Dedicated           | Shared + RLS                   |
 | Tenant ID         | `iw-customer-zero`  | Auto-generated                 |
-| Auth domain       | `@integratewise.ai` | External domains + marketplace |
+| Auth domain       | `@spineworkspace.ai` | External domains + marketplace |
 | Internal routes   | Exposed             | Hidden                         |
 | 55-tool pool      | Visible             | Hidden                         |
 | Diagnostic API    | Enabled             | Disabled                       |

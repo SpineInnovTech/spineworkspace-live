@@ -2,12 +2,12 @@
   "mcpServers": {
     "iw-mcp": {
       "command": "node",
-      "args": ["/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs"],
+      "args": ["/Users/nirmal/Github/spineworkspace-live/scripts/spineworkspace-mcp-bridge.mjs"],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
-        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero",
-        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "iw-customer-zero"
+        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
+        "SPINEWORKSPACE_TENANT_ID": "iw-customer-zero",
+        "SPINEWORKSPACE_ORGANIZATION_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "iw-customer-zero"
       }
     },
     "omniroute": {
@@ -191,14 +191,14 @@
     "firecrawl": {
       "url": "https://mcp.firecrawl.dev/${FIRECRAWL_API_KEY}/v2/mcp"
     },
-    "openapi-integratewise": {
+    "openapi-spineworkspace": {
       "command": "uvx",
       "args": ["awslabs.openapi-mcp-server@latest"],
       "env": {
         "OPENAPI_SPEC_URL": "https://api.spineworkspace.com/openapi.json",
         "API_BASE_URL": "https://api.spineworkspace.com",
         "CUS0_TENANT_ID": "iw-customer-zero",
-        "CUS0_ORGANIZATION_ID": "integratewise"
+        "CUS0_ORGANIZATION_ID": "spineworkspace"
       }
     },
     "pipedrive-openapi": {
@@ -209,15 +209,15 @@
         "API_BASE_URL": "https://api.pipedrive.com",
         "PIPEDRIVE_API_TOKEN": "${PIPEDRIVE_API_TOKEN}",
         "CUS0_TENANT_ID": "iw-customer-zero",
-        "CUS0_ORGANIZATION_ID": "integratewise"
+        "CUS0_ORGANIZATION_ID": "spineworkspace"
       }
     },
-    "filesystem-integratewise": {
+    "filesystem-spineworkspace": {
       "command": "npx",
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/Users/nirmal/Github/integratewise-live"
+        "/Users/nirmal/Github/spineworkspace-live"
       ]
     },
     "filesystem-workspace": {

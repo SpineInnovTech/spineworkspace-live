@@ -59,15 +59,15 @@ jobs:
           KEEP="gateway-prod pipeline-prod connector-prod intelligence-prod \
                 knowledge-prod workflow-prod continuity-prod \
                 mcp-connector-prod folder-watcher-prod \
-                integratewise-tenants integratewise-admin integratewise-billing \
-                integratewise-webhook-ingress \
-                integratewise-connector-sync integratewise-mcp-connector \
-                integratewise-spine iw-agent-runtime hub-controller-api \
-                integratewise-hermes"
+                spineworkspace-tenants spineworkspace-admin spineworkspace-billing \
+                spineworkspace-webhook-ingress \
+                spineworkspace-connector-sync spineworkspace-mcp-connector \
+                spineworkspace-spine iw-agent-runtime hub-controller-api \
+                spineworkspace-hermes"
           # AI gateway / MCP set:
-          KEEP="$KEEP integratewise-mcp-pool-prod \
-                integratewise-integration-management-mcp-prod \
-                integratewise-anthropic-mcp-prod integratewise-perplexity-mcp-prod"
+          KEEP="$KEEP spineworkspace-mcp-pool-prod \
+                spineworkspace-integration-management-mcp-prod \
+                spineworkspace-anthropic-mcp-prod spineworkspace-perplexity-mcp-prod"
 
           in_keep() { for k in $KEEP; do [ "$k" = "$1" ] && return 0; done; return 1; }
 

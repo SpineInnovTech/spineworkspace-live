@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
-import { createTraceId } from "@integratewise/projection-contracts";
+import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
+import { createTraceId } from "@spineworkspace/projection-contracts";
 
 import { resolveActor } from "@/lib/server/session";
 

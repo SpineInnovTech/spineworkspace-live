@@ -1,5 +1,5 @@
 -- ============================================================
--- INTEGRATEWISE — MIGRATION 048
+-- SPINEWORKSPACE — MIGRATION 048
 -- Universal Spine Full Depth Expansion
 -- 12 Domains × ~200 Fields Each
 -- Same intelligence depth as Migration 033 (CSM/TAM)

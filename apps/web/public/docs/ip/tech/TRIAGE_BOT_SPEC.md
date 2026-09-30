@@ -5,7 +5,7 @@
 
 ## 1. The Core Principle: Spine vs. Book of Projects
 
-IntegrateWise maintains a strict architectural boundary between operational truth and institutional memory:
+SpineWorkspace maintains a strict architectural boundary between operational truth and institutional memory:
 
 - **The Spine (Operational Truth):** What the business knows about the world right now. Mutable, continuous, flat entities (Accounts, Deals, Tasks).
 - **The Book of Projects (Institutional Memory):** What the business knows about itself. Append-only, episodic, versioned graphs of knowledge (Decisions, Learnings, Episodes).

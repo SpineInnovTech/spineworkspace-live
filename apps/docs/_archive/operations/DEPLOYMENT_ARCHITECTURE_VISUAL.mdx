@@ -1,10 +1,10 @@
-# IntegrateWise Complete Deployment Architecture
+# SpineWorkspace Complete Deployment Architecture
 
 ## High-Level Overview
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    INTEGRATEWISE PLATFORM                       │
+│                    SPINEWORKSPACE PLATFORM                       │
 │                   3 Deployment Profiles                          │
 └─────────────────────────────────────────────────────────────────┘
 
@@ -25,7 +25,7 @@
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                         DEV PROFILE                              │
-│                   dev.integratewise.internal                    │
+│                   dev.spineworkspace.internal                    │
 └─────────────────────────────────────────────────────────────────┘
 
         DEVELOPERS
@@ -54,7 +54,7 @@
              ▼
     ┌──────────────────────────┐
     │  Neon PostgreSQL (dev)   │ ◄─── Connection pool: 10-100
-    │ neon.dev.integratewise   │      Statement cache disabled
+    │ neon.dev.spineworkspace   │      Statement cache disabled
     │ .internal:5432           │      Idle timeout: 60s
     └──────────────────────────┘
              │
@@ -86,7 +86,7 @@ Cost: ~$105/month
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                  CUSTOMER ZERO PROFILE                           │
-│              app.customer-zero.integratewise.com                 │
+│              app.customer-zero.spineworkspace.com                 │
 └─────────────────────────────────────────────────────────────────┘
 
     CUSTOMER ZERO
@@ -132,7 +132,7 @@ Cost: ~$105/month
     ┌──────────────────────────┐
     │  Neon PostgreSQL         │ ◄─── Dedicated instance
     │ neon.customer-zero       │      Connection pool: 10-100
-    │ .integratewise.internal  │      Statement cache: 50
+    │ .spineworkspace.internal  │      Statement cache: 50
     │ :5432                    │      Idle timeout: 60s
     │ (CUSTOMER ZERO)          │      Continuous backup
     └──────────────────────────┘
@@ -174,7 +174,7 @@ Security: SOC 2 ready, mTLS, backup certs
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │               EXTERNAL USERS PROFILE (PRODUCTION)                │
-│                    app.integratewise.com                         │
+│                    app.spineworkspace.com                         │
 │                  5-Region Global Deployment                      │
 └─────────────────────────────────────────────────────────────────┘
 
@@ -249,7 +249,7 @@ Security: SOC 2 ready, mTLS, backup certs
         ▼           ▼           ▼
     ┌─────────────────────────────────────┐
     │    Neon Multi-Tenant PostgreSQL     │
-    │  neon.integratewise.io (3 regions)  │
+    │  neon.spineworkspace.io (3 regions)  │
     │                                     │
     │  Primary + Read Replicas (per region)│
     │  Connection pool: 50-500            │

@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-The destination: what the world looks like if IntegrateWise fully succeeds. The vision is the fixed star; strategy ([50 GTM](../09-gtm/50-gtm-strategy.md)) and roadmap ([69](../12-corporate/69-product-roadmap-story.md)) are the navigation that may change.
+The destination: what the world looks like if SpineWorkspace fully succeeds. The vision is the fixed star; strategy ([50 GTM](../09-gtm/50-gtm-strategy.md)) and roadmap ([69](../12-corporate/69-product-roadmap-story.md)) are the navigation that may change.
 
 **Target audience:** Everyone — team, candidates, investors, customers who ask "where is this going?"
 

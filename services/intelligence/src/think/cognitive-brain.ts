@@ -19,7 +19,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { resolveEntityTypeAlias } from "@integratewise/types";
+import { resolveEntityTypeAlias } from "@spineworkspace/types";
 import { Entity360Client } from "./entity360-client";
 import { getActionMetadata } from "./actions";
 
@@ -499,9 +499,9 @@ app.post("/v1/brainstorm", async (c) => {
           const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
 
           // Build system prompt with organizational context and Library grounding
-          const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
+          const systemPrompt = `You are the SpineWorkspace Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
 
-No-Hallucination rule: For any claim about IntegrateWise product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe IntegrateWise from memory alone; cite or rely on these grounding files.
+No-Hallucination rule: For any claim about SpineWorkspace product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe SpineWorkspace from memory alone; cite or rely on these grounding files.
 
 Your Role:
 - Provide actionable, specific insights grounded in actual organizational data
@@ -531,7 +531,7 @@ Response Style:
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${apiKey}`,
                 "HTTP-Referer": "https://spineworkspace.com",
-                "X-Title": "IntegrateWise",
+                "X-Title": "SpineWorkspace",
               },
               body: JSON.stringify({
                 model: modelToUse,
@@ -819,7 +819,7 @@ Respond ONLY with valid JSON.`;
               "Content-Type": "application/json",
               Authorization: `Bearer ${apiKey}`,
               "HTTP-Referer": "https://spineworkspace.com",
-              "X-Title": "IntegrateWise",
+              "X-Title": "SpineWorkspace",
             },
             body: JSON.stringify({
               model: extractionModel,
@@ -908,7 +908,7 @@ Respond ONLY with valid JSON.`;
             body: JSON.stringify({
               tenant_id: tenantId,
               session_id: sessionId,
-              tool_source: "integratewise",
+              tool_source: "spineworkspace",
               summary: extractedData.summary || "",
               memories: memories.map((m: any) => ({
                 memory_type: m.memory_type || "insight",
@@ -1658,11 +1658,11 @@ ${
 }`;
           }
 
-          const systemPrompt = `You are the IntegrateWise Digital Twin — the AI that thinks in context. You live inside a B2B Knowledge Workspace and have access to the entity's Truth layer, Context (documents, emails, meeting notes), Knowledge Base (AI session summaries from prior conversations), and Goals with Milestones.
+          const systemPrompt = `You are the SpineWorkspace Digital Twin — the AI that thinks in context. You live inside a B2B Knowledge Workspace and have access to the entity's Truth layer, Context (documents, emails, meeting notes), Knowledge Base (AI session summaries from prior conversations), and Goals with Milestones.
 
 Your job: reason over this real data and give precise, grounded answers. When you identify risks, patterns, or opportunities, surface them as clear insights the user can act on.
 
-No-Hallucination rule: For any claim about IntegrateWise, use only: ${libraryBase}/llm.txt and ${libraryBase}/context.json. For entity-specific answers, rely ONLY on the Entity 360 data below. Never fabricate entity data. If data is missing, say so.
+No-Hallucination rule: For any claim about SpineWorkspace, use only: ${libraryBase}/llm.txt and ${libraryBase}/context.json. For entity-specific answers, rely ONLY on the Entity 360 data below. Never fabricate entity data. If data is missing, say so.
 
 ${entityContextBlock || "No specific entity scoped — answering from general workspace context."}
 
@@ -1701,7 +1701,7 @@ Response Guidelines:
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${apiKey}`,
                 "HTTP-Referer": "https://spineworkspace.com",
-                "X-Title": "IntegrateWise Twin",
+                "X-Title": "SpineWorkspace Twin",
               },
               body: JSON.stringify({
                 model: modelToUse,

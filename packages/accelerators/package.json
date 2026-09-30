@@ -1,11 +1,11 @@
 {
-  "name": "@integratewise/accelerators",
+  "name": "@spineworkspace/accelerators",
   "version": "0.1.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "@integratewise/connectors": "workspace:*",
-    "@integratewise/types": "workspace:^"
+    "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/types": "workspace:^"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

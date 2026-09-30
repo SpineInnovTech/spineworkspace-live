@@ -8,7 +8,7 @@ set -euo pipefail
 
 SERVICE="${1:-}"
 REGION="${AWS_REGION:-ap-southeast-2}"
-PROJECT="integratewise-live"
+PROJECT="spineworkspace-live"
 ENV="dev"
 CLUSTER="${PROJECT}-${ENV}"
 

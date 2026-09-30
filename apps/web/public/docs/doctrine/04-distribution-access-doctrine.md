@@ -16,7 +16,7 @@ The Bridge is a facade over platform contracts. It must not expose internal data
 
 ## Approved access shapes
 
-Distribution may package the Bridge for an IntegrateWise application, an authenticated MCP client, a supported skill, or a starter integration. Each package must carry the same semantics, boundary checks, and auditability. Packaging is not authority: installation does not grant tenant access.
+Distribution may package the Bridge for an SpineWorkspace application, an authenticated MCP client, a supported skill, or a starter integration. Each package must carry the same semantics, boundary checks, and auditability. Packaging is not authority: installation does not grant tenant access.
 
 An access request must resolve the caller’s tenant membership and role server-side, establish a `ContextBoundary`, and return only the permitted projection. High-impact operations retain their existing approval and execution controls.
 

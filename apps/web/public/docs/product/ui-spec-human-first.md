@@ -1,7 +1,7 @@
-# IntegrateWise Continuity Bridge — Human-First UI Specification
+# SpineWorkspace Continuity Bridge — Human-First UI Specification
 
 > **Version:** 2.0.0 | **Date:** 2026-07-03 | **Status:** Human-First Product Specification  
-> **For:** IntegrateWise Engineering & Product Design Teams  
+> **For:** SpineWorkspace Engineering & Product Design Teams  
 > **Scope:** Revised UI specification applying human-first philosophy to all 8 user-facing product components.  
 > **Philosophy:** The human is the protagonist. AI is the supporting character.
 
@@ -323,7 +323,7 @@ interface TopBarProps {
 
 - Height: `64px` (`h-16`)
 - Background: `--iw-surface` with `border-b border-neutral-200`
-- Left: IntegrateWise logo + tenant name (unchanged)
+- Left: SpineWorkspace logo + tenant name (unchanged)
 - Center: Universal search bar (unchanged)
 - Right cluster (gap-2):
   - Notification bell: unchanged
@@ -1661,7 +1661,7 @@ The screen reader experience of a human-first AI interface is critical. The AI m
 
 | Scenario                 | Before (AI-First)                                                                                                                 | After (Human-First)                                                                                                                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Open app**             | "IntegrateWise. Twin is active. 3 proposals need attention. Lead Intelligence panel."                                             | "IntegrateWise. Workbench. Entity list. 42 accounts. Acme Corporation, high confidence data available."                                                                                       |
+| **Open app**             | "SpineWorkspace. Twin is active. 3 proposals need attention. Lead Intelligence panel."                                             | "SpineWorkspace. Workbench. Entity list. 42 accounts. Acme Corporation, high confidence data available."                                                                                       |
 | **Navigate entity list** | "Acme Corporation. Confidence 0.92. AI suggests: send follow-up."                                                                 | "Acme Corporation. AI status: high. Button: Ask AI."                                                                                                                                          |
 | **View entity**          | "Detail pane. Acme Corporation. Lead Intelligence: sentiment positive, key topics renewal pricing. AI suggests: escalate to CSM." | "Detail pane. Acme Corporation. Traits: Industry SaaS, Revenue 1.2M. Button: Ask AI."                                                                                                         |
 | **AI panel open**        | "Twin chat. Message: Based on account health... Proposal: escalate to CSM. Approve, Modify, Dismiss."                             | "AI Assistant panel. AI insights: confidence high, sentiment positive, key topics renewal pricing. Suggested actions: send follow-up, review tickets. Question input: Ask about this entity." |

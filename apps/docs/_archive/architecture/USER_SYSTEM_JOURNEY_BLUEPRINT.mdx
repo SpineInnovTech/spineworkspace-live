@@ -97,7 +97,7 @@ flowchart TB
     %% Data Plane
     subgraph Data["🗄️ Cloudflare Data Plane (Single Source of Truth)"]
         direction TB
-        D1["D1 (integratewise-spine-cache)<br/>tenant_spine_config<br/>decide_data | build_data | grow_data | run_data | cross_data"]
+        D1["D1 (spineworkspace-spine-cache)<br/>tenant_spine_config<br/>decide_data | build_data | grow_data | run_data | cross_data"]
         KV["KV (hot cache + signals)"]
         Vectorize["Vectorize + AI Search<br/>(semantic knowledge)"]
         DOs["Durable Objects<br/>Twin sessions • FolderWatcher • HITL"]
@@ -220,7 +220,7 @@ _Important:_ The UI (all layers) only ever reads projections assembled from the 
 - **Single Source of Truth:** D1 (`tenant_spine_config` + domain partitions). Gateway serves many reads directly.
 - **Design System:** `--iw-forest` / `--iw-gold` + `iw-` classes (old blue/purple leaks have been cleaned in active paths).
 - **Customer Zero Verification:** 7 real checkpoints (identity, connectors, hydration, spine, memory, continuity, twin) — all D1 queries, visible in admin.
-- **No direct execution in product** except for IntegrateWise's own ops (Customer Zero).
+- **No direct execution in product** except for SpineWorkspace's own ops (Customer Zero).
 
 ---
 

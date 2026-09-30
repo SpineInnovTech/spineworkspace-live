@@ -69,7 +69,7 @@ Example: Sales rep reviewing a deal
 WHAT YOU'RE BUILDING
 ─────────────────────────────────────────────────────────────────────────────
 
-A SINGLE OPERATING SYSTEM for running IntegrateWise where:
+A SINGLE OPERATING SYSTEM for running SpineWorkspace where:
 
 ✓ Every human decision is informed by real-time data
 ✓ Every team sees relevant context from other teams

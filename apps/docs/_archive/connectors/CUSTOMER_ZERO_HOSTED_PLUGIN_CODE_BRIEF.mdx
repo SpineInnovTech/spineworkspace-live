@@ -25,14 +25,14 @@ AI host
           ↓
      public IW Spine Tools
           ↓
-     IntegrateWise Platform
+     SpineWorkspace Platform
 ```
 
 The host is the primary conversational controller. The Plugin does not deploy
 or require another general chat agent merely to render and operate the
 workspace.
 
-IntegrateWise still supplies Platform intelligence:
+SpineWorkspace still supplies Platform intelligence:
 
 - Triage organizes incoming activity;
 - Search and Context assemble relevant records;
@@ -74,14 +74,14 @@ Onboarding must not:
 
 ## 3. Meaning of “inside our tenant”
 
-Initial users are hosted inside the **IntegrateWise-managed shared SaaS
+Initial users are hosted inside the **SpineWorkspace-managed shared SaaS
 environment**.
 
 They are not all placed in the same logical business tenant.
 
 ```text
-IntegrateWise-managed Platform account/environment
-├── iw-customer-zero                         # IntegrateWise operations
+SpineWorkspace-managed Platform account/environment
+├── iw-customer-zero                         # SpineWorkspace operations
 ├── tenant-customer-a                        # logically isolated customer
 ├── tenant-customer-b                        # logically isolated customer
 └── tenant-personal-c                        # logical personal account, if offered
@@ -109,8 +109,8 @@ The codebase has one trunk and two server-selected audience profiles:
 | ------------------- | -------------------------------------------------- | ----------------------------------- |
 | Profile             | `customer_zero`                                    | `external`                          |
 | Tenant              | Expected `iw-customer-zero` after membership proof | Dynamically resolved logical tenant |
-| Data                | IntegrateWise production operations                | Customer-isolated data              |
-| Connections         | IntegrateWise-owned                                | Customer-consented                  |
+| Data                | SpineWorkspace production operations                | Customer-isolated data              |
+| Connections         | SpineWorkspace-owned                                | Customer-consented                  |
 | Operator modules    | RBAC-gated                                         | Not exposed                         |
 | Internal MCP Pool   | Platform operator access only                      | Never exposed                       |
 | Public Plugin tools | Exact 19 IW Spine Tools                            | Exact 19 IW Spine Tools             |
@@ -152,7 +152,7 @@ ownership.
 | ---------------- | ------------------------------------------------------------------------------- |
 | `host_composed`  | Host can use another enabled application in the current conversation/session    |
 | `host_delegated` | Host and user/admin explicitly delegate a supported persistent capability to IW |
-| `iw_direct`      | User connects the provider through IntegrateWise Connector Marketplace          |
+| `iw_direct`      | User connects the provider through SpineWorkspace Connector Marketplace          |
 
 If ChatGPT, Claude or Perplexity exposes ten connected applications through a
 supported composition/discovery contract, the Plugin may project those

@@ -12,7 +12,7 @@
     "isolatedModules": true,
     "baseUrl": ".",
     "paths": {
-      "@integratewise/*": ["../*/src"]
+      "@spineworkspace/*": ["../*/src"]
     },
     "types": ["node"]
   },

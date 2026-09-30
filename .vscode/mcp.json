@@ -1,27 +1,27 @@
 {
   "servers": {
-    "integratewise": {
+    "spineworkspace": {
       "type": "stdio",
       "command": "node",
       "args": [
-        "scripts/integratewise-mcp-bridge.mjs"
+        "scripts/spineworkspace-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
+        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw"
       }
     },
-    "integratewise-full": {
+    "spineworkspace-full": {
       "type": "stdio",
       "command": "node",
       "args": [
-        "scripts/integratewise-mcp-bridge.mjs"
+        "scripts/spineworkspace-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
-        "INTEGRATEWISE_TENANT_ID": "integratewise",
-        "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
+        "SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com",
+        "SPINEWORKSPACE_TENANT_ID": "spineworkspace",
+        "SPINEWORKSPACE_CLIENT_ID": "cursor-iw"
       }
     },
     "Perplexity": {
@@ -36,23 +36,23 @@
       "type": "http",
       "url": "https://index.mintlify.com/mcp"
     },
-    "integratewise-docs": {
+    "spineworkspace-docs": {
       "type": "http",
       "url": "https://docs.spineworkspace.com/mcp"
     }
   },
   "inputs": [
     {
-      "id": "integratewise_mcp_url",
+      "id": "spineworkspace_mcp_url",
       "type": "promptString",
-      "description": "Optional override for IntegrateWise MCP (leave to use project default https://mcp.spineworkspace.com)",
+      "description": "Optional override for SpineWorkspace MCP (leave to use project default https://mcp.spineworkspace.com)",
       "default": "https://mcp.spineworkspace.com"
     },
     {
-      "id": "integratewise_tenant_id",
+      "id": "spineworkspace_tenant_id",
       "type": "promptString",
-      "description": "Optional tenant override (default: integratewise)",
-      "default": "integratewise"
+      "description": "Optional tenant override (default: spineworkspace)",
+      "default": "spineworkspace"
     }
   ]
 }

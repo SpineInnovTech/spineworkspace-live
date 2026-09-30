@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make the canonical `@integratewise/capability` resolver preserve trusted identity and prove host → managed → iw-native transport independence before wiring the public Gateway to it.
+**Goal:** Make the canonical `@spineworkspace/capability` resolver preserve trusted identity and prove host → managed → iw-native transport independence before wiring the public Gateway to it.
 
 **Architecture:** `CapabilityIntent` is the only upstream business contract. `packages/capability/src/resolver.ts` resolves an authorized source in canonical precedence order and returns tenant/workspace/actor provenance intact. Conformance tests then prove the same semantic capability can resolve through host, managed, and IW-native sources without changing the semantic/governance contract. Gateway adoption is a subsequent slice once this boundary is green.
 
-**Tech Stack:** TypeScript, Vitest, pnpm workspace, `@integratewise/capability`.
+**Tech Stack:** TypeScript, Vitest, pnpm workspace, `@spineworkspace/capability`.
 
 **Spec:** `docs/architecture/CAPABILITY_FIRST_CONFORMANCE.md`
 
@@ -47,7 +47,7 @@ expect(result.authority.actorId).toBe("actor_001");
 Run:
 
 ```bash
-pnpm --filter @integratewise/capability test -- resolver.test.ts
+pnpm --filter @spineworkspace/capability test -- resolver.test.ts
 ```
 
 Expected: FAIL because `buildEnvelope()` currently writes empty strings for tenant, workspace, and actor identity.
@@ -67,7 +67,7 @@ Call it as `buildEnvelope(best, authResult.grantedScopes ?? [], input)`.
 - [ ] **Step 4: Run focused tests and verify GREEN**
 
 ```bash
-pnpm --filter @integratewise/capability test -- resolver.test.ts
+pnpm --filter @spineworkspace/capability test -- resolver.test.ts
 ```
 
 Expected: all resolver tests pass.
@@ -75,7 +75,7 @@ Expected: all resolver tests pass.
 - [ ] **Step 5: Run package typecheck**
 
 ```bash
-pnpm --filter @integratewise/capability typecheck
+pnpm --filter @spineworkspace/capability typecheck
 ```
 
 Expected: PASS.
@@ -119,7 +119,7 @@ Also retain an explicit host-denial test proving `authorization_denied` rather t
 - [ ] **Step 2: Run conformance test and verify RED if Task 1 is not yet green**
 
 ```bash
-pnpm --filter @integratewise/capability test -- resolver.conformance.test.ts
+pnpm --filter @spineworkspace/capability test -- resolver.conformance.test.ts
 ```
 
 Expected before Task 1 implementation: identity assertions fail. Expected after Task 1: PASS without additional production behavior.
@@ -127,7 +127,7 @@ Expected before Task 1 implementation: identity assertions fail. Expected after 
 - [ ] **Step 3: Run the full capability package test suite**
 
 ```bash
-pnpm --filter @integratewise/capability test
+pnpm --filter @spineworkspace/capability test
 ```
 
 Expected: PASS.
@@ -153,7 +153,7 @@ git commit -m "test(capability): prove source-independent resolution contract"
 **Interfaces:**
 
 - Current public route: `POST /api/v1/capabilities/resolve`.
-- Target dependency: `@integratewise/capability` canonical resolver, not `@integratewise/adk` provider/connector resolver.
+- Target dependency: `@spineworkspace/capability` canonical resolver, not `@spineworkspace/adk` provider/connector resolver.
 
 - [ ] **Step 1: Record the exact legacy behavior to preserve or retire**
 

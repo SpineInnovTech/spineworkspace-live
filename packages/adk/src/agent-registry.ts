@@ -114,7 +114,7 @@ export class AgentRegistry {
   }
 }
 
-/** Default agents in the IntegrateWise ecosystem */
+/** Default agents in the SpineWorkspace ecosystem */
 export const DEFAULT_AGENTS: AgentEntry[] = [
   {
     id: "twin",

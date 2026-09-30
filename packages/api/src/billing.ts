@@ -169,7 +169,7 @@ app.get("/api/billing/checkout", async (c) => {
     // In production, call Stripe API to create checkout session
     // For now, return the price ID and a mock checkout URL
     const baseUrl =
-      c.env.CHECKOUT_RETURN_URL || "https://integratewise-platform.pages.dev/dashboard";
+      c.env.CHECKOUT_RETURN_URL || "https://spineworkspace-platform.pages.dev/dashboard";
     return c.json({
       success: true,
       data: {

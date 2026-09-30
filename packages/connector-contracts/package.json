@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/connector-contracts",
+  "name": "@spineworkspace/connector-contracts",
   "version": "1.0.0",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

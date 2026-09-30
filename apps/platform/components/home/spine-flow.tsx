@@ -12,7 +12,7 @@ interface Stage {
 /**
  * Spine flow — a real pipeline projection (Network Traffic Analyzer pattern),
  * not synthetic packets. Reads: connected tools → gateway → Spine → Twin →
- * governed outcomes. Each node is a live stage in the IntegrateWise runtime.
+ * governed outcomes. Each node is a live stage in the SpineWorkspace runtime.
  */
 export function SpineFlow({
   connected,

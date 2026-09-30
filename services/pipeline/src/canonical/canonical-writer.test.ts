@@ -8,7 +8,7 @@ import { validateBoundaryGuard } from "./canonical-writer";
  * canonical store. Neon PostgreSQL is the single source of truth.
  *
  * R8 = Pipeline writes canonical entities to Neon, not D1.
- * See: docs/architecture/INTEGRATEWISE_ARCHITECTURE.md §7.4
+ * See: docs/architecture/SPINEWORKSPACE_ARCHITECTURE.md §7.4
  */
 
 function makeNeonSql() {

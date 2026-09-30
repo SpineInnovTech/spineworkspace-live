@@ -14,7 +14,7 @@ export PATH=$HOME/.local/share/pnpm:$PATH   # pnpm is NOT on PATH by default
 cd apps/web && pnpm dev                     # Next.js 16 + Turbopack → http://localhost:3000
 ```
 
-- `@integratewise/contracts` dist must be built (`pnpm --filter @integratewise/contracts build`) or the web build fails.
+- `@spineworkspace/contracts` dist must be built (`pnpm --filter @spineworkspace/contracts build`) or the web build fails.
 - Demo mode is active when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is unset — /login, /signup, /, /onboarding render without real auth. OAuth buttons are inert in demo mode.
 
 ## /workspace & /platform are guarded by proxy.ts

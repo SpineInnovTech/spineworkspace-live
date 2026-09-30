@@ -1,7 +1,7 @@
 # Loop 2 Live Trace — Memory Promotion (2026-09-16)
 
 Environment: `pipeline-test` version `019220fb` · tenant `iw-customer-zero` ·
-D1 `integratewise-spine-test` · queue `memory-promote-test`.
+D1 `spineworkspace-spine-test` · queue `memory-promote-test`.
 
 The second closed loop — governed outcome → memory candidate → promotion
 review → published Organizational Memory → Twin grounding — is now exercised

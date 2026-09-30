@@ -590,11 +590,11 @@ CREATE INDEX IF NOT EXISTS idx_cz_playbooks_tenant ON customer_zero_playbooks(te
 CREATE INDEX IF NOT EXISTS idx_cz_playbooks_active ON customer_zero_playbooks(is_active) WHERE is_active = true;
 
 -- ============================================================================
--- Seed: Customer Zero (IntegrateWise as its own first customer)
+-- Seed: Customer Zero (SpineWorkspace as its own first customer)
 -- ============================================================================
 
 INSERT INTO customer_zero_accounts (account_id, tenant_id, account_name, account_type, account_status, source_system, industry, region, country)
-VALUES ('iw-customer-zero', 'iw-tenant-001', 'IntegrateWise (Customer Zero)', 'enterprise', 'active', 'manual', 'Technology', 'Global', 'India')
+VALUES ('iw-customer-zero', 'iw-tenant-001', 'SpineWorkspace (Customer Zero)', 'enterprise', 'active', 'manual', 'Technology', 'Global', 'India')
 ON CONFLICT (account_id) DO NOTHING;
 
 -- ============================================================================

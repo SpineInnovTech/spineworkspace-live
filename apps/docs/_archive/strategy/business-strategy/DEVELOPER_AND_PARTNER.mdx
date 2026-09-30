@@ -1,6 +1,6 @@
-# IntegrateWise Developer and Partner Documentation
+# SpineWorkspace Developer and Partner Documentation
 
-**Source of truth:** `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`  
+**Source of truth:** `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`  
 **Audience:** Developers, partners, integrators, and technical buyers  
 **Purpose:** Onboard quickly, understand the integration model, and implement against stable contracts
 
@@ -16,11 +16,11 @@ All links in this docs set point to documents that should be created or expanded
 
 ## 1. Conceptual Model
 
-### 1.1 What IntegrateWise Is
+### 1.1 What SpineWorkspace Is
 
-IntegrateWise is not an automation tool, an integration platform, or an AI chat wrapper.
+SpineWorkspace is not an automation tool, an integration platform, or an AI chat wrapper.
 
-IntegrateWise is an operational continuity platform.
+SpineWorkspace is an operational continuity platform.
 
 It connects the tools a team already uses, preserves operational memory across those tools, and exposes that continuity through one composed Workbench.
 
@@ -56,7 +56,7 @@ The platform is precise.
 
 ### 1.3 Where You Fit
 
-Developers and partners interact with IntegrateWise at three levels:
+Developers and partners interact with SpineWorkspace at three levels:
 
 - Connection: connect tools, systems, intelligence, and capabilities
 - Composition: extend Workbench behavior and context projection
@@ -70,7 +70,7 @@ You do not need to understand the full platform to contribute.
 
 ### 2.1 The Four Paths
 
-IntegrateWise preserves four distinct connection and capability paths.
+SpineWorkspace preserves four distinct connection and capability paths.
 
 | Path          | Purpose                                            | Typical Integrator                                      |
 | ------------- | -------------------------------------------------- | ------------------------------------------------------- |
@@ -85,7 +85,7 @@ Not every connection should become a capability.
 
 A connection makes a system reachable.
 
-A capability defines how IntegrateWise uses that reachability: intent, inputs, outputs, authority, evidence requirements, execution mode, risk, governance policy, sync policy, and promotion policy.
+A capability defines how SpineWorkspace uses that reachability: intent, inputs, outputs, authority, evidence requirements, execution mode, risk, governance policy, sync policy, and promotion policy.
 
 ### 2.3 Integration Manager Ownership
 
@@ -404,7 +404,7 @@ Key areas:
 
 | Document                                               | Purpose                                      |
 | ------------------------------------------------------ | -------------------------------------------- |
-| `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`       | Top-level product and platform specification |
+| `docs/spec/SPINEWORKSPACE_CANONICAL_SPEC_v1.0.md`       | Top-level product and platform specification |
 | `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md` | Platform architecture reference              |
 | `docs/product/L1_WORKBENCH.md`                         | L1 Workbench surface specification           |
 | `docs/architecture/WORKBENCH_DOCTRINE.md`              | Workbench composition doctrine               |

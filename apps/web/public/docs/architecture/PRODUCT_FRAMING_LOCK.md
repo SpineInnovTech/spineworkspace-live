@@ -2,7 +2,7 @@
 >
 > **This document is no longer current.** It is retained as lineage, not as authority.
 >
-> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > Superseded in these areas:
 >
@@ -18,9 +18,9 @@
 
 ---
 
-# IntegrateWise / SpineWorkspace — Product Framing Lock
+# SpineWorkspace / SpineWorkspace — Product Framing Lock
 
-**Status:** SUPERSEDED by `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` (2026-08-31)  
+**Status:** SUPERSEDED by `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` (2026-08-31)  
 **Effective:** 2026-08-25  
 **Scope:** Product identity, business model, system narrative and terminology  
 **Authority:** Product framing layer; technical contracts remain governed by the applicable frozen architecture/contracts.
@@ -29,12 +29,12 @@
 
 | Term                   | Canonical meaning                                                 |
 | ---------------------- | ----------------------------------------------------------------- |
-| **IntegrateWise**      | The company and platform builder.                                 |
-| **spineworkspace.com**   | IntegrateWise company/platform domain.                            |
-| **SpineWorkspace**     | The customer product and work environment built by IntegrateWise. |
+| **SpineWorkspace**      | The company and platform builder.                                 |
+| **spineworkspace.com**   | SpineWorkspace company/platform domain.                            |
+| **SpineWorkspace**     | The customer product and work environment built by SpineWorkspace. |
 | **spineworkspace.com** | SpineWorkspace product domain.                                    |
 
-Never use IntegrateWise as the product name. Never use SpineWorkspace as the company name.
+Never use SpineWorkspace as the product name. Never use SpineWorkspace as the company name.
 
 ## 2. Core product thesis
 
@@ -346,7 +346,7 @@ Where an implementation contract is frozen elsewhere, engineering must preserve 
 The product framing target is therefore:
 
 ```text
-INTEGRATEWISE
+SPINEWORKSPACE
 Company / platform builder
         ↓
 SPINEWORKSPACE

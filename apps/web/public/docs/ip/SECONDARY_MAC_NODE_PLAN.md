@@ -1,4 +1,4 @@
-# IntegrateWise — Secondary Mac Workflow Node Plan
+# SpineWorkspace — Secondary Mac Workflow Node Plan
 
 ## Distributed Continuity Runtime Expansion — May 2026
 
@@ -10,7 +10,7 @@ Open WebUI = operational continuity surface
 ## PHASE 1 — Base Connectivity
 
 1. Connect second Mac via Tailscale + SSH
-2. Clone integratewise-live repos
+2. Clone spineworkspace-live repos
 3. Sync secrets/environment
 4. Install Docker + n8n
 5. Configure shared Firestore/Spine DB access

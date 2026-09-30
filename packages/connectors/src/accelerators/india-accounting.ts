@@ -2,7 +2,7 @@ import {
   BaseAccelerator,
   AcceleratorConfig,
   AcceleratorError,
-} from "@integratewise/connector-contracts";
+} from "@spineworkspace/connector-contracts";
 import { ZohoBooksConnector, ZohoInvoice } from "../accounting/zoho-books";
 import { IndiaFilingsConnector } from "../compliance/indiafilings";
 import { GSTPortalConnector, GSTR3BData } from "../compliance/gst-portal";

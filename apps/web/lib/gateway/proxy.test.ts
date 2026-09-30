@@ -22,29 +22,29 @@ describe("server Gateway authority", () => {
   it("accepts only a credential-free HTTPS origin", () => {
     expect(
       resolveGatewayOrigin({
-        INTEGRATEWISE_GATEWAY_URL: "https://gateway.spineworkspace.com",
+        SPINEWORKSPACE_GATEWAY_URL: "https://gateway.spineworkspace.com",
       })
     ).toBe("https://gateway.spineworkspace.com");
     expect(
-      resolveGatewayOrigin({ INTEGRATEWISE_GATEWAY_URL: "https://user:secret@example.com" })
+      resolveGatewayOrigin({ SPINEWORKSPACE_GATEWAY_URL: "https://user:secret@example.com" })
     ).toBeNull();
     expect(
-      resolveGatewayOrigin({ INTEGRATEWISE_GATEWAY_URL: "https://example.com/proxy" })
+      resolveGatewayOrigin({ SPINEWORKSPACE_GATEWAY_URL: "https://example.com/proxy" })
     ).toBeNull();
-    expect(resolveGatewayOrigin({ INTEGRATEWISE_GATEWAY_URL: "http://example.com" })).toBeNull();
+    expect(resolveGatewayOrigin({ SPINEWORKSPACE_GATEWAY_URL: "http://example.com" })).toBeNull();
   });
 
   it("permits HTTP only for an explicitly enabled loopback", () => {
     expect(
       resolveGatewayOrigin({
-        INTEGRATEWISE_GATEWAY_URL: "http://localhost:8787",
-        INTEGRATEWISE_ALLOW_INSECURE_LOOPBACK_GATEWAY: "true",
+        SPINEWORKSPACE_GATEWAY_URL: "http://localhost:8787",
+        SPINEWORKSPACE_ALLOW_INSECURE_LOOPBACK_GATEWAY: "true",
       })
     ).toBe("http://localhost:8787");
     expect(
       resolveGatewayOrigin({
-        INTEGRATEWISE_GATEWAY_URL: "http://gateway.internal",
-        INTEGRATEWISE_ALLOW_INSECURE_LOOPBACK_GATEWAY: "true",
+        SPINEWORKSPACE_GATEWAY_URL: "http://gateway.internal",
+        SPINEWORKSPACE_ALLOW_INSECURE_LOOPBACK_GATEWAY: "true",
       })
     ).toBeNull();
   });

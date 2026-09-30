@@ -77,7 +77,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "When the required capability floor cannot be satisfied, routing returns an error or queues for human decision. It never substitutes a lower-capability route.",
     canon: "Confidence can increase trust in a proposal. Confidence never grants authority.",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 7 Governance — authorize",
     authority: "verified",
     severity: "stop-ship",
@@ -87,7 +87,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "A model with unknown or absent capability metadata is excluded from candidate selection. Unknown is never treated as satisfying a requirement.",
     canon: "confidence must never grant authority. Authority comes from Governance.",
-    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
     clause: "§ 18.2 Business Context Spine Schema",
     authority: "verified",
     severity: "stop-ship",
@@ -120,7 +120,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Catalog, capability and routing failures are surfaced. No empty catch swallows a resolution error into a silent fallback.",
     canon: "The system must not silently choose a value where tenant policy requires resolution.",
-    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
     clause: "§ 57 Conflict States",
     authority: "verified",
     severity: "stop-ship",
@@ -131,7 +131,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Credential redaction is enabled before any request or response artifact is persisted to disk.",
     canon:
       "Provider credentials remain managed connection artifacts. One Auth supplies the shared organisational authority context around them.",
-    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
     clause: "§ 8 One Auth — Ecosystem Entry",
     authority: "verified",
     severity: "stop-ship",
@@ -167,7 +167,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Canonical business state is written only through the promotion path into services/spine/src/canonical-store.ts. Hermes, Twin, UI, capability implementations and raw SQL are not canonical writers.",
     canon: "Canonical truth written only through the governed promotion path into the Spine writer",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-01",
     authority: "verified",
     severity: "stop-ship",
@@ -178,7 +178,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Operational reality reaches Spine only through Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance/Promotion Evaluation → Spine → Projection. No stage is bypassed and no fixture stands in for a stage.",
     canon:
       "`Source→Connection→Loader→Normalizer→ER→Governance/Promotion→Spine→Projection`; no stage bypassed",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-02",
     authority: "verified",
     severity: "stop-ship",
@@ -188,7 +188,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Human, Organization and AI continuity are governed scopes of the one Spine. No separate memory database or parallel continuity store holds independent authority.",
     canon: "Human/Org/AI continuity are governed scopes of one Spine; no separate memory products",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-03",
     authority: "verified",
     severity: "stop-ship",
@@ -199,7 +199,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "OmniRoute is used where it supplies the AI ecosystem, but ONLY behind the runtime adapter port — no canonical contract may require OmniRoute-specific semantics. The Capability Fabric emits a route profile, never a concrete model.",
     canon:
       "OmniRoute is used where it supplies the AI ecosystem, but ONLY behind the runtime adapter port — no canonical contract may require OmniRoute-specific semantics",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-04",
     authority: "verified",
     severity: "stop-ship",
@@ -210,7 +210,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "MCP Pool federates registration metadata, manifests, health and routing metadata only. Capability identity resolution stays with the Capability Fabric, and one source registers once.",
     canon: "MCP Pool federates metadata only; Fabric owns capability resolution",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-05",
     authority: "verified",
     severity: "stop-ship",
@@ -220,7 +220,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Spine Tools expose business-semantic operations with evidence and provenance. No storage-shaped tool (get_d1_row, read_kv, query_vector, get_embedding) and no raw SQL is reachable from runtime, model or agent code.",
     canon: "Spine Tools expose business meaning, never storage internals",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-06",
     authority: "verified",
     severity: "stop-ship",
@@ -231,7 +231,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "The Continuity Bridge exchanges governed context, capabilities and continuity. It never exchanges raw credentials or provider sessions, and never durably owns canonical continuity.",
     canon:
       "Bridge exchanges context/capabilities/continuity; never owns them durably or exchanges credentials",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-07",
     authority: "verified",
     severity: "stop-ship",
@@ -242,7 +242,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Capability identity and plane classification belong to the enterprise capability, not to the vendor that executes it. No vendor-keyed capability id and no provider-specific business-context API.",
     canon: "Capability identity + plane independent of provider source",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-08",
     authority: "verified",
     severity: "stop-ship",
@@ -253,7 +253,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Twin proposes, Fabric resolves, Plan Builder drafts, Governance authorizes that exact plan version, Hermes coordinates, adapters execute. No component collapses two of these roles, and approval binds to ExecutionPlan.planHash.",
     canon:
       "Twin proposes → Fabric resolves → Plan Builder drafts → Governance authorizes exact plan version → Hermes coordinates → Adapters execute",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-09",
     authority: "verified",
     severity: "stop-ship",
@@ -265,7 +265,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Promotion derives `promotable` from the reconciliation state, preserves immutable provenance, spawns a linked operational record rather than transforming the cognitive one, and resolves to exactly one of PROMOTE, HOLD, REJECT, NO_OP.",
     canon:
       "`promotable` derived from reconciliation state; outcome ∈ {PROMOTE, HOLD, REJECT, NO_OP}; spawn, never transform",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-10",
     authority: "verified",
     severity: "stop-ship",
@@ -276,7 +276,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Completion is set only after independent verification and reconciliation. A provider ACK or HTTP 2xx sets `submitted` / `verification_pending`, never `completed`, and no mock adapter is reachable on a certification path.",
     canon:
       "`Provider→Verification→Reconciliation→Loader→Normalizer→Promotion→Spine→Projection`; transport success ≠ truth",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-11",
     authority: "verified",
     severity: "stop-ship",
@@ -286,7 +286,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Usable ecosystem models, agents, MCPs, workflows, provider APIs and runtimes are reused or federated. No second generic router, marketplace, memory product or connector-per-workbench is built.",
     canon: "Existing models/agents/MCPs/workflows/provider APIs reused or federated, not rebuilt",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-12",
     authority: "verified",
     severity: "material",
@@ -294,10 +294,10 @@ export const INVARIANTS: Record<string, Invariant> = {
   OMNIROUTE_REPLACEABLE: {
     id: "GATE-13",
     statement:
-      "Removing OmniRoute and substituting another AI runtime adapter must not change any canonical IntegrateWise contract, contract shape, or governance semantic. No canonical import of OmniRoute types outside the adapter boundary.",
+      "Removing OmniRoute and substituting another AI runtime adapter must not change any canonical SpineWorkspace contract, contract shape, or governance semantic. No canonical import of OmniRoute types outside the adapter boundary.",
     canon:
-      "Removing OmniRoute and substituting another AI runtime adapter must not change any canonical IntegrateWise contract, contract shape, or governance semantic. No canonical import of OmniRoute types outside the adapter boundary.",
-    source: ".kiro/steering/integratewise-locked-canon.md",
+      "Removing OmniRoute and substituting another AI runtime adapter must not change any canonical SpineWorkspace contract, contract shape, or governance semantic. No canonical import of OmniRoute types outside the adapter boundary.",
+    source: ".kiro/steering/spineworkspace-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-13",
     authority: "verified",
     severity: "stop-ship",

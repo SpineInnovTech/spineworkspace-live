@@ -1,4 +1,4 @@
-# INTEGRATEWISE v1.0 — GO-LIVE DEPLOYMENT GUIDE
+# SPINEWORKSPACE v1.0 — GO-LIVE DEPLOYMENT GUIDE
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -45,7 +45,7 @@ npm install
 npm run deploy
 
 # Verify deployment
-curl https://integratewise-gateway.workers.dev/api/v1/health
+curl https://spineworkspace-gateway.workers.dev/api/v1/health
 # Expected: { status: "ok", database: "connecting..." }
 ```
 
@@ -59,7 +59,7 @@ curl https://integratewise-gateway.workers.dev/api/v1/health
 
 ```
 NEON_DATABASE_URL=postgresql://...
-CORE_ENGINE_URL=https://integratewise-core-engine.workers.dev
+CORE_ENGINE_URL=https://spineworkspace-core-engine.workers.dev
 AUTH_JWT_SECRET=your-secret-here
 RATE_LIMIT_QUOTA=10000
 ```
@@ -76,7 +76,7 @@ npm run build
 npm run deploy
 
 # Verify deployment
-curl https://integratewise-core-engine.workers.dev/health
+curl https://spineworkspace-core-engine.workers.dev/health
 # Expected: { status: "ok", service: "core-engine", version: "1.0.0" }
 ```
 
@@ -98,7 +98,7 @@ NEON_DATABASE_URL=postgresql://...
 
 ```bash
 # Get Neon connection string
-export DATABASE_URL="postgresql://user:password@host/integratewise"
+export DATABASE_URL="postgresql://user:password@host/spineworkspace"
 
 # Connect to database
 psql $DATABASE_URL
@@ -184,9 +184,9 @@ cd apps/web
 
 # Update environment
 cat > .env.local << EOF
-NEXT_PUBLIC_GATEWAY_URL=https://integratewise-gateway.workers.dev
-NEXT_PUBLIC_CORE_ENGINE_URL=https://integratewise-core-engine.workers.dev
-NEXT_PUBLIC_WEBSOCKET_URL=wss://integratewise-gateway.workers.dev
+NEXT_PUBLIC_GATEWAY_URL=https://spineworkspace-gateway.workers.dev
+NEXT_PUBLIC_CORE_ENGINE_URL=https://spineworkspace-core-engine.workers.dev
+NEXT_PUBLIC_WEBSOCKET_URL=wss://spineworkspace-gateway.workers.dev
 EOF
 
 # Install dependencies
@@ -216,8 +216,8 @@ cd apps/mobile
 
 # Update config
 cat > config.ts << EOF
-export const GATEWAY_URL = 'https://integratewise-gateway.workers.dev'
-export const WEBSOCKET_URL = 'wss://integratewise-gateway.workers.dev'
+export const GATEWAY_URL = 'https://spineworkspace-gateway.workers.dev'
+export const WEBSOCKET_URL = 'wss://spineworkspace-gateway.workers.dev'
 EOF
 
 npm install
@@ -237,7 +237,7 @@ npm run deploy:play-store
 cd apps/desktop
 
 cat > config.ts << EOF
-export const GATEWAY_URL = 'https://integratewise-gateway.workers.dev'
+export const GATEWAY_URL = 'https://spineworkspace-gateway.workers.dev'
 EOF
 
 npm run build
@@ -331,15 +331,15 @@ npm run test:memory:query --query "renewal risk"
 
 ```bash
 # All services running
-curl https://integratewise-gateway.workers.dev/api/v1/health
-curl https://integratewise-core-engine.workers.dev/health
+curl https://spineworkspace-gateway.workers.dev/api/v1/health
+curl https://spineworkspace-core-engine.workers.dev/health
 
 # Database connected
 psql $DATABASE_URL -c "SELECT 1"
 
 # Connectors configured
 curl -H "Authorization: Bearer $TOKEN" \
-  https://integratewise-gateway.workers.dev/api/v1/connectors
+  https://spineworkspace-gateway.workers.dev/api/v1/connectors
 
 # WebSocket working
 npm run test:websocket
@@ -384,10 +384,10 @@ npm run monitor:start
 
 ```bash
 # Send to users
-email: "IntegrateWise v1.0 is now live! ✨"
+email: "SpineWorkspace v1.0 is now live! ✨"
 
 # Update status page
-https://status.integratewise.com/
+https://status.spineworkspace.com/
   "Platform is live and accepting requests"
 
 # Post to social
@@ -519,7 +519,7 @@ npm run logs:view --last-1h
 npm run gateway:rollback --version=v1.0-previous
 
 # 4. Verify
-curl https://integratewise-gateway.workers.dev/api/v1/health
+curl https://spineworkspace-gateway.workers.dev/api/v1/health
 
 # 5. Investigate root cause
 npm run debug:issue

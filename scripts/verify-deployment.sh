@@ -11,7 +11,7 @@ STRICT="${STRICT:-0}"
 FAILED=0
 
 echo "════════════════════════════════════════"
-echo " IntegrateWise Deployment Verification"
+echo " SpineWorkspace Deployment Verification"
 echo " Base URL: $BASE_URL"
 echo "════════════════════════════════════════"
 

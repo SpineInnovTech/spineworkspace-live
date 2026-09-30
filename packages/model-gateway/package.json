@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/model-gateway",
+  "name": "@spineworkspace/model-gateway",
   "version": "0.1.0",
   "description": "Model Gateway - routes chat/completions to llama.cpp, Hugging Face, OpenAI, or any OpenAI-compatible provider",
   "main": "src/index.ts",
@@ -11,11 +11,11 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*",
-    "@integratewise/provider-base": "workspace:*",
+    "@spineworkspace/types": "workspace:*",
+    "@spineworkspace/provider-base": "workspace:*",
     "hono": "^4.0.0",
     "zod": "^3.22.0",
-    "@integratewise/omni-router": "workspace:*"
+    "@spineworkspace/omni-router": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",

@@ -1,8 +1,8 @@
-# v0 Prompt: IntegrateWise One Access Network — Universal Identity, Connection, Discovery, Capability & Spine
+# v0 Prompt: SpineWorkspace One Access Network — Universal Identity, Connection, Discovery, Capability & Spine
 
 ## Context Summary
 
-This prompt builds the **One Access Network** frontend UI surfaces (`apps/one-access`) — the universal identity, connection, discovery, capability, and semantic Spine layer that is consumed by all IntegrateWise applications, agents, hosts, plugins, and MCP clients.
+This prompt builds the **One Access Network** frontend UI surfaces (`apps/one-access`) — the universal identity, connection, discovery, capability, and semantic Spine layer that is consumed by all SpineWorkspace applications, agents, hosts, plugins, and MCP clients.
 
 ### What Already Exists (Backend APIs Ready)
 
@@ -46,7 +46,7 @@ The **One Access Network UI** — a host-neutral control surface with these rout
 
 ## Design Direction
 
-Use the existing IntegrateWise design identity:
+Use the existing SpineWorkspace design identity:
 
 **Quiet enterprise** — Paper and forest — Neutral light and dark surfaces — Forest green accent (#1a3a2a) — Dense but highly readable operational layouts — Strong information hierarchy — Minimal decorative gradients — Subtle borders and restrained shadows — Desktop-first, responsive down to tablet and mobile — Accessible keyboard navigation
 
@@ -58,10 +58,10 @@ Use existing design-system tokens where possible. The UI should feel like one co
 
 Create a complete shell with:
 
-- Product logo and product name ("IntegrateWise One Access")
+- Product logo and product name ("SpineWorkspace One Access")
 - **Tenant selector** (multi-tenant)
 - **Workspace selector** (workbench context)
-- **Host selector** (IntegrateWise Web, IntegrateWise Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External Application)
+- **Host selector** (SpineWorkspace Web, SpineWorkspace Platform, ChatGPT, Claude, MCP Client, Agent Runtime, External Application)
 - **Environment selector** (development, staging, production)
 - Global search (Cmd+K)
 - Command palette button
@@ -86,7 +86,7 @@ Universal identity, consent, and shared-access management experience.
 
 ### Tabs/Subpages:
 
-- **Sign In** — Hosted login screen with IntegrateWise branding, email input, Continue button, SSO options, Passkey option, Trust/privacy message, Approved client card, Requested scopes summary, Redirect destination summary
+- **Sign In** — Hosted login screen with SpineWorkspace branding, email input, Continue button, SSO options, Passkey option, Trust/privacy message, Approved client card, Requested scopes summary, Redirect destination summary
 - **Client Applications** — List + detail: Client name, Client ID, Redirect URIs, Allowed scopes, Allowed hosts, Environment, Status, Last activity, Active grants, Edit/Disable actions
 - **Sessions** — Active sessions table with revoke action
 - **Consent** — Granted consents, scopes, expiry, revoke
@@ -422,7 +422,7 @@ Upstream trace, Downstream trace, Sensitive-data filter, Export, Impact analysis
 
 ### List:
 
-IntegrateWise Web, IntegrateWise Platform, ChatGPT, Claude, MCP Clients, Agent Runtimes, Plugins, External Applications
+SpineWorkspace Web, SpineWorkspace Platform, ChatGPT, Claude, MCP Clients, Agent Runtimes, Plugins, External Applications
 
 ### Host Detail:
 

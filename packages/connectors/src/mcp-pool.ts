@@ -1,5 +1,5 @@
 /**
- * MCP Pool Connector — canonical pool manifest for IntegrateWise.
+ * MCP Pool Connector — canonical pool manifest for SpineWorkspace.
  *
  * This is the single source of truth for which MCP servers are published for
  * each environment/tenant profile. Consuming apps (platform, web, agents) import
@@ -35,7 +35,7 @@ export type McpTransport = StdioTransport | HttpTransport;
 // ─── Server entry ─────────────────────────────────────────────────────────────
 
 export type McpServerCategory =
-  | "integratewise" // First-party IW servers
+  | "spineworkspace" // First-party IW servers
   | "cloudflare" // Cloudflare platform services
   | "devtools" // Engineering / developer tooling
   | "productivity" // Workspace / knowledge
@@ -73,20 +73,20 @@ export interface McpPoolManifest {
 function iwBridgeServer(bridgePath: string): McpServer {
   return {
     id: "iw-mcp",
-    name: "IntegrateWise MCP Bridge",
+    name: "SpineWorkspace MCP Bridge",
     description:
-      "stdio bridge to the IntegrateWise cloud MCP server. Handles OAuth client_credentials, " +
+      "stdio bridge to the SpineWorkspace cloud MCP server. Handles OAuth client_credentials, " +
       "token refresh, and transparent JSON-RPC forwarding to https://mcp.spineworkspace.com.",
-    category: "integratewise",
+    category: "spineworkspace",
     transport: {
       type: "stdio",
       command: "node",
       args: [bridgePath],
       env: {
-        INTEGRATEWISE_MCP_URL: "https://mcp.spineworkspace.com",
-        INTEGRATEWISE_TENANT_ID: "iw-customer-zero",
-        INTEGRATEWISE_ORGANIZATION_ID: "integratewise",
-        INTEGRATEWISE_CLIENT_ID: "iw-customer-zero",
+        SPINEWORKSPACE_MCP_URL: "https://mcp.spineworkspace.com",
+        SPINEWORKSPACE_TENANT_ID: "iw-customer-zero",
+        SPINEWORKSPACE_ORGANIZATION_ID: "spineworkspace",
+        SPINEWORKSPACE_CLIENT_ID: "iw-customer-zero",
       },
     },
     enabled: true,
@@ -276,7 +276,7 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
         API_BASE_URL: "https://api.pipedrive.com",
         PIPEDRIVE_API_TOKEN: "${PIPEDRIVE_API_TOKEN}",
         CUS0_TENANT_ID: "iw-customer-zero",
-        CUS0_ORGANIZATION_ID: "integratewise",
+        CUS0_ORGANIZATION_ID: "spineworkspace",
       },
     },
     enabled: false,
@@ -377,11 +377,11 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
     tags: ["utility"],
   },
   {
-    id: "openapi-integratewise",
-    name: "IntegrateWise OpenAPI",
+    id: "openapi-spineworkspace",
+    name: "SpineWorkspace OpenAPI",
     description:
-      "IntegrateWise REST API via AWS Labs OpenAPI MCP server — full platform access over MCP.",
-    category: "integratewise",
+      "SpineWorkspace REST API via AWS Labs OpenAPI MCP server — full platform access over MCP.",
+    category: "spineworkspace",
     transport: {
       type: "stdio",
       command: "uvx",
@@ -390,11 +390,11 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
         OPENAPI_SPEC_URL: "https://api.spineworkspace.com/openapi.json",
         API_BASE_URL: "https://api.spineworkspace.com",
         CUS0_TENANT_ID: "iw-customer-zero",
-        CUS0_ORGANIZATION_ID: "integratewise",
+        CUS0_ORGANIZATION_ID: "spineworkspace",
       },
     },
     enabled: false,
-    tags: ["integratewise", "openapi", "first-party"],
+    tags: ["spineworkspace", "openapi", "first-party"],
   },
 ];
 
@@ -402,9 +402,9 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
 
 function filesystemServer(repoPath: string): McpServer {
   return {
-    id: "filesystem-integratewise",
-    name: "Filesystem (IntegrateWise repo)",
-    description: "Read/write access to the IntegrateWise monorepo via filesystem MCP server.",
+    id: "filesystem-spineworkspace",
+    name: "Filesystem (SpineWorkspace repo)",
+    description: "Read/write access to the SpineWorkspace monorepo via filesystem MCP server.",
     category: "utility",
     transport: {
       type: "stdio",
@@ -423,14 +423,14 @@ function filesystemServer(repoPath: string): McpServer {
  * Bridge path points to the monorepo scripts directory.
  */
 export function buildDevManifest(opts?: { repoRoot?: string }): McpPoolManifest {
-  const repoRoot = opts?.repoRoot ?? "/Users/nirmal/Github/integratewise-live";
-  const bridgePath = `${repoRoot}/scripts/integratewise-mcp-bridge.mjs`;
+  const repoRoot = opts?.repoRoot ?? "/Users/nirmal/Github/spineworkspace-live";
+  const bridgePath = `${repoRoot}/scripts/spineworkspace-mcp-bridge.mjs`;
 
   return {
     version: "1.0",
     publishedAt: new Date().toISOString(),
     tenantId: "dev",
-    organizationId: "integratewise",
+    organizationId: "spineworkspace",
     profile: "dev",
     servers: [iwBridgeServer(bridgePath), filesystemServer(repoRoot), ...POOL_SERVERS],
   };
@@ -442,17 +442,17 @@ export function buildDevManifest(opts?: { repoRoot?: string }): McpPoolManifest 
  */
 export function buildCustomerZeroManifest(): McpPoolManifest {
   // In production/CI the bridge is installed globally via npm
-  const bridgePath = "/usr/local/lib/node_modules/@integratewise/mcp-bridge/dist/bridge.mjs";
+  const bridgePath = "/usr/local/lib/node_modules/@spineworkspace/mcp-bridge/dist/bridge.mjs";
 
   return {
     version: "1.0",
     publishedAt: new Date().toISOString(),
     tenantId: "iw-customer-zero",
-    organizationId: "integratewise",
+    organizationId: "spineworkspace",
     profile: "customer-zero",
     servers: [
       iwBridgeServer(bridgePath),
-      filesystemServer("/opt/integratewise/live"),
+      filesystemServer("/opt/spineworkspace/live"),
       ...POOL_SERVERS,
     ],
   };
@@ -512,7 +512,7 @@ export function getEnabledServers(manifest: McpPoolManifest): McpServer[] {
 /** Servers grouped by category. */
 export function groupByCategory(manifest: McpPoolManifest): Record<McpServerCategory, McpServer[]> {
   const out: Record<McpServerCategory, McpServer[]> = {
-    integratewise: [],
+    spineworkspace: [],
     cloudflare: [],
     devtools: [],
     productivity: [],

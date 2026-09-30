@@ -13,8 +13,8 @@
 All authenticated endpoints require:
 
 ```bash
-Authorization: Bearer YOUR_INTEGRATEWISE_API_TOKEN
-x-tenant-id: YOUR_INTEGRATEWISE_TENANT_ID
+Authorization: Bearer YOUR_SPINEWORKSPACE_API_TOKEN
+x-tenant-id: YOUR_SPINEWORKSPACE_TENANT_ID
 x-user-id: your-user-id           # optional
 x-user-role: owner|admin|manager|member|viewer  # optional
 ```
@@ -51,8 +51,8 @@ x-user-role: owner|admin|manager|member|viewer  # optional
 **Example Request:**
 
 ```bash
-curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-     -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+curl -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+     -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
      "https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES"
 ```
 
@@ -133,8 +133,8 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"provider":"salesforce","flowType":"A"}' \
   "https://gateway.dev.spineworkspace.com/api/v1/workspace/register-connector"
@@ -181,7 +181,7 @@ curl -X POST \
   "domain": "SALES",
   "total": 45,
   "catalogSize": 100,
-  "source": "integratewise-connectors",
+  "source": "spineworkspace-connectors",
   "accelerators": [...]
 }
 ```
@@ -202,8 +202,8 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
   "https://gateway.dev.spineworkspace.com/api/v1/integrations/salesforce/authorize"
 ```
 
@@ -255,8 +255,8 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"capability":"salesforce:read-accounts","params":{"limit":10}}' \
   "https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve"
@@ -548,8 +548,8 @@ X-RateLimit-Reset: 1721580060
 ```bash
 curl -X GET \
   https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID"
 ```
 
 ### With JSON Body
@@ -557,8 +557,8 @@ curl -X GET \
 ```bash
 curl -X POST \
   https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"capability":"salesforce:read-accounts","params":{"limit":10}}'
 ```
@@ -568,8 +568,8 @@ curl -X POST \
 ```bash
 curl -X GET \
   "https://gateway.dev.spineworkspace.com/api/v1/workspace/entities?type=deal&limit=20" \
-  -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-  -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
+  -H "Authorization: Bearer $SPINEWORKSPACE_API_TOKEN" \
+  -H "x-tenant-id: $SPINEWORKSPACE_TENANT_ID"
 ```
 
 ---
@@ -651,19 +651,19 @@ curl -X GET \
 ## 📚 SDK
 
 ```bash
-npm install @integratewise/sdk
+npm install @spineworkspace/sdk
 ```
 
 ```typescript
-import { IntegrateWise } from "@integratewise/sdk";
+import { SpineWorkspace } from "@spineworkspace/sdk";
 
-const client = new IntegrateWise({
+const client = new SpineWorkspace({
   baseUrl: "https://gateway.dev.spineworkspace.com",
-  token: process.env.INTEGRATEWISE_API_TOKEN,
+  token: process.env.SPINEWORKSPACE_API_TOKEN,
   context: {
     identity: {
       userId: "user-123",
-      tenantId: process.env.INTEGRATEWISE_TENANT_ID,
+      tenantId: process.env.SPINEWORKSPACE_TENANT_ID,
       organizationId: "org-789",
     },
     request: { id: `req-${Date.now()}`, timestamp: Date.now(), version: "1.0" },
@@ -700,7 +700,7 @@ const proposal = await client.proposals.create({
 ## 🎯 Get Started
 
 1. **Get credentials** — Sign in via OAuth at `/api/v1/auth/descope?provider=google`
-2. **Set environment variables** — `INTEGRATEWISE_API_TOKEN` and `INTEGRATEWISE_TENANT_ID`
+2. **Set environment variables** — `SPINEWORKSPACE_API_TOKEN` and `SPINEWORKSPACE_TENANT_ID`
 3. **Verify access** — `GET /health`
 4. **Explore connectors** — `GET /api/v1/workspace/connectors/catalog`
 5. **Connect a source** — `POST /api/v1/workspace/register-connector`

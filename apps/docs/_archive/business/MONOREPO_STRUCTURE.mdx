@@ -1,4 +1,4 @@
-# IntegrateWise Monorepo Structure
+# SpineWorkspace Monorepo Structure
 
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
@@ -6,7 +6,7 @@
 ## High-Level Vision
 
 ```
-integratewise/
+spineworkspace/
 ├── apps/                      # User-facing applications
 │   ├── ai-workspace/          # Flagship app (L3 Twin + L4 Memory + L2 Intelligence)
 │   ├── workbench-sales/       # Sales (Coming v1.1)
@@ -202,7 +202,7 @@ packages/platform/gateway/
 Usage in apps:
 
 ```typescript
-import { useGateway } from "@integratewise/gateway"
+import { useGateway } from "@spineworkspace/gateway"
 
 const { user, org, role } = useGateway()
 const users = await gateway.getUsers()
@@ -232,7 +232,7 @@ packages/platform/spine/
 Usage in apps:
 
 ```typescript
-import { useSpine } from "@integratewise/spine"
+import { useSpine } from "@spineworkspace/spine"
 
 const { customers, loading } = useSpine().getCustomers()
 const customer = await spine.getEntityById("customer", id)
@@ -556,8 +556,8 @@ admin/        → Vercel
 
 ```bash
 # Clone repo
-git clone https://github.com/integratewise/integratewise.git
-cd integratewise
+git clone https://github.com/spineworkspace/spineworkspace.git
+cd spineworkspace
 
 # Install dependencies
 pnpm install

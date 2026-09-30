@@ -1,6 +1,6 @@
 /**
  * OAuth JWT signing helper (RS256) — copied from gateway during Wave 1 decoupling.
- * Final home: @integratewise/auth-sdk.
+ * Final home: @spineworkspace/auth-sdk.
  */
 
 export interface JWTPayload {

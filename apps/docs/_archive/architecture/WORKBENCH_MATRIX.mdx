@@ -1,4 +1,4 @@
-# IntegrateWise — Workbench Matrix (Canonical)
+# SpineWorkspace — Workbench Matrix (Canonical)
 
 **Status**: FROZEN
 **Date**: July 17, 2026

@@ -1,12 +1,12 @@
 # Product–Platform Boundary and Go-Live Standard
 
-**Status:** SUPERSEDED — absorbed into INTEGRATEWISE_ARCHITECTURE.md v2.1. Historical reference only.
+**Status:** SUPERSEDED — absorbed into SPINEWORKSPACE_ARCHITECTURE.md v2.1. Historical reference only.
 **Date:** July 28, 2026
 **Purpose:** Turn the canonical Product/Platform separation into release gates, ownership rules, and a minimum viable production sequence.
 
 ## 1. Decision
 
-IntegrateWise has one product experience and one platform authority:
+SpineWorkspace has one product experience and one platform authority:
 
 ```text
 Product (Workbench experience)
@@ -58,7 +58,7 @@ Two infrastructure purposes must be isolated. They may use the same platform cod
 | Partition                   | Purpose                                                                                    | Required isolation                                                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product engineering         | Build, CI/CD, local development, integration testing, staging, and platform administration | Non-production credentials and seeded/test tenants only; cannot operate Customer Zero sources                                                     |
-| Customer Zero operations    | IntegrateWise operating its own business through the product                               | Dedicated `iw-customer-zero` tenant, production-grade credentials, data, audit, queues, and runtime policies; cannot be used as generic test data |
+| Customer Zero operations    | SpineWorkspace operating its own business through the product                               | Dedicated `iw-customer-zero` tenant, production-grade credentials, data, audit, queues, and runtime policies; cannot be used as generic test data |
 | Customer production tenants | Customer-facing production operation                                                       | Separate tenant-scoped canonical data, connections, credentials, policies, and capability grants                                                  |
 | Connector Marketplace       | Shared product surface for catalog and activation                                          | May be one application, but its catalog, install state, and every activation must resolve within the requester’s partition and tenant             |
 
@@ -66,7 +66,7 @@ The internal MCP Pool is Platform/Customer Zero operational infrastructure; it i
 
 ## 3.1.1 Deployment and distribution law
 
-IntegrateWise may deploy multiple Product applications: role-specific Workbench apps, onboarding, Marketplace, marketing, or full-stack product applications. They may be hosted on Vercel, Netlify, or another compatible edge host. That is a Product delivery choice, not a Platform deployment.
+SpineWorkspace may deploy multiple Product applications: role-specific Workbench apps, onboarding, Marketplace, marketing, or full-stack product applications. They may be hosted on Vercel, Netlify, or another compatible edge host. That is a Product delivery choice, not a Platform deployment.
 
 Every such application uses the same rule:
 
@@ -109,7 +109,7 @@ conversation and declared app orchestration through the sandboxed IW MCP App
 UI. It does not grant IW direct access to ChatGPT's DOM or other app
 credentials.
 
-**Standalone MCP marketplace lane:** when the user installs from an MCP registry/directory, IntegrateWise provides its own browser-based software instead of relying on the host’s native UI.
+**Standalone MCP marketplace lane:** when the user installs from an MCP registry/directory, SpineWorkspace provides its own browser-based software instead of relying on the host’s native UI.
 
 Marketplace channels fall into three categories:
 
@@ -131,14 +131,14 @@ through explicit host delegation or a direct IW connector binding.
 For the Vercel channel, publish a provider integration called
 **IW-Spine-Network** with a native product called **IW-Spine-Network MCP**. This
 is the required package when the intended user experience is: install
-IntegrateWise in Vercel, then use its governed Spine tools through Vercel Agent
+SpineWorkspace in Vercel, then use its governed Spine tools through Vercel Agent
 Tools.
 
 | Published component                        | Why it exists                                                                                            | Platform implementation                                                                                            |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **IW-Spine-Network** listing               | Marketplace discovery, legal/support metadata, install entry point                                       | Listing metadata, documentation, privacy policy, EULA, support contact, configuration and redirect URLs            |
 | **IW-Spine-Network MCP** native product    | Makes the approved IW MCP tool surface available to an installed Vercel team through Agent Tools         | Cloudflare-hosted native-integration server plus the OAuth-protected public 19-tool IW Spine Tools MCP contract    |
-| **Vercel connector**                       | Brings authorized Vercel project/deployment/operational context into IntegrateWise                       | Integration Manager connector; it normalizes Vercel data through Pipeline and exposes governed Vercel capabilities |
+| **Vercel connector**                       | Brings authorized Vercel project/deployment/operational context into SpineWorkspace                       | Integration Manager connector; it normalizes Vercel data through Pipeline and exposes governed Vercel capabilities |
 | **Installation and configuration surface** | Lets a team choose the IW tenant/workspace, permitted Vercel projects, sync policy, and activation scope | Cloudflare-hosted configuration application; invokes Configuration, Integration, and Activation Managers           |
 | **Webhook endpoint**                       | Receives Vercel installation, lifecycle, and allowed resource events                                     | Verified ingress → Gateway → Integration Manager/Pipeline; no browser-mediated secrets                             |
 | **MCP tool manifest**                      | Declares the semantic tools exposed in Vercel Agent Tools                                                | Maps only to the frozen public IW Spine Tools; never exposes internal Pool/provider/credential tools               |
@@ -155,7 +155,7 @@ Vercel project events/data → Vercel connector → Pipeline → Spine → Workb
 ```text
 Vercel team installs IW-Spine-Network MCP
   → Vercel installation identity is verified server-to-server
-  → user signs in to IntegrateWise or creates an IW tenant
+  → user signs in to SpineWorkspace or creates an IW tenant
   → administrator selects target IW tenant/workspace and permitted Vercel projects
   → consent records scopes, source access, policy, and data-sharing purpose
   → Installation ↔ IW tenant/workspace ↔ Vercel connection is recorded
@@ -164,11 +164,11 @@ Vercel team installs IW-Spine-Network MCP
 
 Required records are: Vercel installation/team reference, IW tenant/workspace reference, connection id, allowed project/resource scope, granted capabilities, consent/policy version, credential reference, and audit lineage. Secrets and access tokens remain in the credential wall; they are never published to the listing, browser, or MCP tool result.
 
-The IW user login remains the canonical human identity. The Vercel installation identifies the Vercel team and installation, not an independent IntegrateWise tenant. Reinstallation receives a new installation identity and must repeat the binding/consent flow.
+The IW user login remains the canonical human identity. The Vercel installation identifies the Vercel team and installation, not an independent SpineWorkspace tenant. Reinstallation receives a new installation identity and must repeat the binding/consent flow.
 
 ## 3.1.3 Provider-neutral connector tray
 
-The Workbench and Marketplace show a connector tray/catalog based on what the tenant is permitted to use. A user chooses a desired system or capability; they do not select an infrastructure implementation that IntegrateWise has hard-coded as mandatory.
+The Workbench and Marketplace show a connector tray/catalog based on what the tenant is permitted to use. A user chooses a desired system or capability; they do not select an infrastructure implementation that SpineWorkspace has hard-coded as mandatory.
 
 ```text
 User intent / selected tool

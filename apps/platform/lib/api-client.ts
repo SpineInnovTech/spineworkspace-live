@@ -2,15 +2,15 @@
 
 import useSWR, { mutate } from "swr";
 
-import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
+import type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
 // Re-export for consumers that only import from this client.
-export type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
+export type { WorkspaceDiscoveryProjection } from "@spineworkspace/projection-contracts";
 
 /**
  * Typed frontend client for the shared platform API.
  *
- * Every IntegrateWise app talks to the same /api/v1 surface, authenticated by
+ * Every SpineWorkspace app talks to the same /api/v1 surface, authenticated by
  * the shared iw_session cookie (or a bearer API key for machine callers).
  * SWR deduplicates requests and keeps state in sync between components.
  */

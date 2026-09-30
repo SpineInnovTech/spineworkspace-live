@@ -1,6 +1,6 @@
 # 🔄 THE COMPLETE OPERATING LOOP (End-to-End Flow)
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > **Status:** FROZEN - Final Framework
@@ -122,7 +122,7 @@ flowchart TB
         end
 
         subgraph PLATFORM["12. PLATFORM (L12)"]
-            PLAT_TITLE[INTEGRATEWISE SUBSTRATE
+            PLAT_TITLE[SPINEWORKSPACE SUBSTRATE
             Enabling infrastructure]
             IDENTITY[Identity & Auth]
             CONNECTIVITY[Connectivity]
@@ -326,7 +326,7 @@ flowchart TB
         TITLE[SpineWorkspace Architecture]
 
         subgraph STATEMENT["The Statement:"]
-            S1[IntegrateWise builds SpineWorkspace]
+            S1[SpineWorkspace builds SpineWorkspace]
             S2[to give humans and AI a shared, governed way]
             S3[to work on business objectives,]
             S4[using Spine Fabric as the contextual business memory layer,]
@@ -445,7 +445,7 @@ flowchart TB
         end
 
         subgraph PLATFORM[Platform]
-            P[INTEGRATEWISE SUBSTRATE
+            P[SPINEWORKSPACE SUBSTRATE
             Enables all worlds]
         end
 
@@ -495,7 +495,7 @@ flowchart TB
 
 ### The One Sentence:
 
-> **IntegrateWise builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
+> **SpineWorkspace builds SpineWorkspace to give humans and AI a shared, governed way to work on business objectives, using Spine Fabric as the contextual business memory layer, operational projections as the working environment, the Twin as the user's AI work partner, and the platform's capabilities, agents, workflows and connectivity to execute and reconcile work across the systems an organization already uses.**
 
 ### The Deepest Question:
 

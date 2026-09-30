@@ -5,7 +5,7 @@
 
 ## 1. Decision
 
-IntegrateWise uses one versioned code line and three isolated operational rings:
+SpineWorkspace uses one versioned code line and three isolated operational rings:
 
 1. `development`
 2. `customer_zero`
@@ -53,14 +53,14 @@ Rules:
 Purpose:
 
 - first production tenant;
-- IntegrateWise operational workload;
+- SpineWorkspace operational workload;
 - proof environment for the exact external Product contract;
 - controlled Platform-operator administration.
 
 Rules:
 
 - expected tenant is `iw-customer-zero`, resolved from authenticated membership and installation state;
-- uses real IntegrateWise-owned connections and production policies;
+- uses real SpineWorkspace-owned connections and production policies;
 - has dedicated state, credentials, queues, caches, indexes, memory, evidence, and audit streams;
 - exposes the exact customer-facing 19-tool contract for parity;
 - internal operator capabilities remain a separate RBAC-governed Platform surface and are never added to the public MCP catalog;
@@ -72,7 +72,7 @@ Purpose:
 
 - external customer Plugin and MCP installations;
 - browser Workbench tenants;
-- shared IntegrateWise-managed production Platform.
+- shared SpineWorkspace-managed production Platform.
 
 Rules:
 
@@ -161,9 +161,9 @@ Do not generate hundreds of resources merely because hundreds of Wrangler bindin
 The MCP Pool is deployed once per ring:
 
 ```text
-integratewise-mcp-pool-dev
-integratewise-mcp-pool-customer-zero
-integratewise-mcp-pool-prod
+spineworkspace-mcp-pool-dev
+spineworkspace-mcp-pool-customer-zero
+spineworkspace-mcp-pool-prod
 ```
 
 Exact deployed names may differ, but the three-ring distinction is mandatory.
@@ -185,7 +185,7 @@ No Cloudflare service binding may cross from one ring to another.
 | ----------------------------- | ----------------------------------------- | ------------------------------------------ | ------------------------------- |
 | Public semantic tools         | contract-compatible; diagnostics separate | exact 19                                   | exact 19                        |
 | Internal capability discovery | developer/operator only                   | RBAC operator only                         | never exposed                   |
-| Connectors                    | preview/test credentials                  | IntegrateWise-owned production connections | customer-authorized connections |
+| Connectors                    | preview/test credentials                  | SpineWorkspace-owned production connections | customer-authorized connections |
 | Writes                        | test ring only                            | governed production writes                 | governed tenant-scoped writes   |
 | Approval                      | required for production-parity tests      | mandatory                                  | mandatory                       |
 | Memory promotion              | isolated test lifecycle                   | isolated C0 lifecycle                      | tenant-scoped prod lifecycle    |

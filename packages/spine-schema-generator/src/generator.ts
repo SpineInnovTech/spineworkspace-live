@@ -8,7 +8,7 @@
  * - D1 migration fragments
  * - validation/registry metadata for MCP Pool capability contracts
  *
- * This separates IntegrateWise from a generic ETL tool:
+ * This separates SpineWorkspace from a generic ETL tool:
  * providers declare schema shape up front, and the Spine/materializers
  * are derived from that contract instead of being bolted on afterwards.
  */
@@ -18,7 +18,7 @@ import type {
   ProviderEntitySchema,
   ProviderRegistration,
   ProviderCapability,
-} from "@integratewise/provider-base";
+} from "@spineworkspace/provider-base";
 
 export interface GeneratedEntityFile {
   fileName: string;

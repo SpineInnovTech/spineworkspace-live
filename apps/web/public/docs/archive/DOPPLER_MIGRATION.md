@@ -41,11 +41,11 @@
 
 ```bash
 # Start dev server with Doppler
-cd integratewise-complete/apps/web
+cd spineworkspace-complete/apps/web
 doppler run -- npm run dev
 
 # Or configure once
-doppler setup  # Select: integratewise → dev
+doppler setup  # Select: spineworkspace → dev
 doppler run -- npm run dev
 ```
 
@@ -82,7 +82,7 @@ Configure these in your Doppler project (dev/staging/prod):
 ## Doppler Project Structure
 
 ```
-integratewise (Doppler Project)
+spineworkspace (Doppler Project)
 ├── dev environment
 │   ├── VITE_SUPABASE_URL=https://dev-project.supabase.co
 │   └── VITE_SUPABASE_ANON_KEY=...
@@ -117,9 +117,9 @@ integratewise (Doppler Project)
 3. **Setup Project:**
 
    ```bash
-   cd integratewise-complete/apps/web
+   cd spineworkspace-complete/apps/web
    doppler setup
-   # Select: integratewise → dev
+   # Select: spineworkspace → dev
    ```
 
 4. **Migrate Secrets:**
@@ -227,7 +227,7 @@ doppler activity
 Run the deployment check to verify Doppler setup:
 
 ```bash
-cd /Users/nirmal/Github/integratewise-live
+cd /Users/nirmal/Github/spineworkspace-live
 ./scripts/deploy-check.sh
 ```
 

@@ -6,7 +6,7 @@ description: >
   External devs use MCP Connector (19 public tools) only.
 license: MIT
 metadata:
-  author: integratewise
+  author: spineworkspace
   version: "1.0.0"
   pack: mcp
 ---

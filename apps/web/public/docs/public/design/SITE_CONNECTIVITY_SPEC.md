@@ -1,4 +1,4 @@
-# IntegrateWise — Site Connectivity Spec
+# SpineWorkspace — Site Connectivity Spec
 
 > How all surfaces link to each other. One ecosystem, consistent navigation.
 
@@ -8,11 +8,11 @@
 
 | Surface        | URL                          | Repo               | Purpose                                                                 |
 | -------------- | ---------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| Marketing Site | `spineworkspace.com`           | integratewise-lg   | Public website — hero, solutions, pricing, CTAs                         |
-| Public Docs    | `docs.spineworkspace.com`      | integratewise-docs | Product documentation — story, workspace, spine, connectors, reference  |
-| Internal Docs  | `int-docs.spineworkspace.com`  | integratewise-docs | Team docs — product, GTM, architecture, operations, playbooks, runbooks |
-| Changelog      | `changelog.spineworkspace.com` | integratewise-docs | Product updates, release notes, version history                         |
-| App            | `app.spineworkspace.com`       | integratewise-live | The product — workspace, Twin, connectors, L2 overlay                   |
+| Marketing Site | `spineworkspace.com`           | spineworkspace-lg   | Public website — hero, solutions, pricing, CTAs                         |
+| Public Docs    | `docs.spineworkspace.com`      | spineworkspace-docs | Product documentation — story, workspace, spine, connectors, reference  |
+| Internal Docs  | `int-docs.spineworkspace.com`  | spineworkspace-docs | Team docs — product, GTM, architecture, operations, playbooks, runbooks |
+| Changelog      | `changelog.spineworkspace.com` | spineworkspace-docs | Product updates, release notes, version history                         |
+| App            | `app.spineworkspace.com`       | spineworkspace-live | The product — workspace, Twin, connectors, L2 overlay                   |
 
 ---
 
@@ -38,7 +38,7 @@
 
 | Link Location                      | Links To                    | URL                                    |
 | ---------------------------------- | --------------------------- | -------------------------------------- |
-| Top nav → "IntegrateWise"          | Marketing site home         | `spineworkspace.com`                     |
+| Top nav → "SpineWorkspace"          | Marketing site home         | `spineworkspace.com`                     |
 | Top nav → "What's New"             | Changelog home              | `changelog.spineworkspace.com`           |
 | Any "Book a Demo" CTA              | Marketing contact page      | `spineworkspace.com/contact?intent=demo` |
 | Any "Try it" / "Get started"       | Marketing contact page      | `spineworkspace.com/contact`             |
@@ -61,7 +61,7 @@
 | Link Location              | Links To               | URL                        |
 | -------------------------- | ---------------------- | -------------------------- |
 | Top nav → "Docs"           | Public Docs home       | `docs.spineworkspace.com`    |
-| Top nav → "IntegrateWise"  | Marketing site home    | `spineworkspace.com`         |
+| Top nav → "SpineWorkspace"  | Marketing site home    | `spineworkspace.com`         |
 | Any feature mention → docs | Relevant docs page     | `docs.spineworkspace.com/*`  |
 | Any "Try it" CTA           | Marketing contact page | `spineworkspace.com/contact` |
 
@@ -90,15 +90,15 @@ Logo    Solutions    Platform    Pricing    Docs↗    Changelog↗    [Sign in]
 **Docs site header (already in VitePress config):**
 
 ```
-Logo    The Story    Workspace    Spine    Connectors    What's New↗    IntegrateWise↗
+Logo    The Story    Workspace    Spine    Connectors    What's New↗    SpineWorkspace↗
 ```
 
-Update "What's New" link from `integratewise-changelog.web.app` to `changelog.spineworkspace.com`.
+Update "What's New" link from `spineworkspace-changelog.web.app` to `changelog.spineworkspace.com`.
 
 **Changelog header:**
 
 ```
-Logo    Changelog    Docs↗    IntegrateWise↗
+Logo    Changelog    Docs↗    SpineWorkspace↗
 ```
 
 **Internal docs header:**
@@ -113,7 +113,7 @@ The `↗` indicates an external link (opens in same tab, different subdomain).
 
 ## URL Updates Needed
 
-### integratewise-docs repo (VitePress config)
+### spineworkspace-docs repo (VitePress config)
 
 In `docs/.vitepress/config.ts`, update:
 
@@ -129,12 +129,12 @@ And in the nav:
 
 ```typescript
 // Current:
-{ text: "IntegrateWise", link: "https://spineworkspace.com" }
+{ text: "SpineWorkspace", link: "https://spineworkspace.com" }
 
 // Keep as-is — this is correct
 ```
 
-### integratewise-lg repo (marketing site)
+### spineworkspace-lg repo (marketing site)
 
 In `components/header.tsx`, add:
 
@@ -151,7 +151,7 @@ Changelog → https://changelog.spineworkspace.com
 API Reference → https://docs.spineworkspace.com/reference/depth-matrix
 ```
 
-### integratewise-live repo (app)
+### spineworkspace-live repo (app)
 
 In the app's help menu or settings, add:
 
@@ -166,7 +166,7 @@ What's New → https://changelog.spineworkspace.com
 
 | Element       | Marketing Site         | Public Docs                                            | Internal Docs          | Changelog              | App                           |
 | ------------- | ---------------------- | ------------------------------------------------------ | ---------------------- | ---------------------- | ----------------------------- |
-| Logo          | IntegrateWise wordmark | IntegrateWise wordmark                                 | IntegrateWise wordmark | IntegrateWise wordmark | IntegrateWise logo + wordmark |
+| Logo          | SpineWorkspace wordmark | SpineWorkspace wordmark                                 | SpineWorkspace wordmark | SpineWorkspace wordmark | SpineWorkspace logo + wordmark |
 | Primary color | Emerald `#1BA784`      | VitePress default (blue) — consider theming to emerald | Same as docs           | Same as docs           | Navy `#4154A3`                |
 | Font          | Inter                  | VitePress default (Inter if configured)                | Same as docs           | Same as docs           | Inter                         |
 | Footer        | Full 4-column          | VitePress default                                      | VitePress default      | VitePress default      | Minimal                       |
@@ -199,14 +199,14 @@ Each surface should have proper meta tags that reference the others:
 **Docs site:**
 
 ```html
-<meta property="og:site_name" content="IntegrateWise Docs" />
+<meta property="og:site_name" content="SpineWorkspace Docs" />
 <link rel="canonical" href="https://docs.spineworkspace.com/..." />
 ```
 
 **Changelog:**
 
 ```html
-<meta property="og:site_name" content="IntegrateWise Changelog" />
+<meta property="og:site_name" content="SpineWorkspace Changelog" />
 ```
 
 ---

@@ -142,8 +142,8 @@ Workbench (renders metrics + data gaps)
 ### 1. Render a Workbench
 
 ```tsx
-import { SalesRevOpsWorkbench } from "@integratewise/domain-shells/workbenches";
-import { MetricEngine, METRICS_BY_DOMAIN } from "@integratewise/domain-shells/workbenches";
+import { SalesRevOpsWorkbench } from "@spineworkspace/domain-shells/workbenches";
+import { MetricEngine, METRICS_BY_DOMAIN } from "@spineworkspace/domain-shells/workbenches";
 
 export default function SalesPage() {
   const spineRows = useSpineRows("sales_revops");
@@ -172,8 +172,8 @@ export default function SalesPage() {
 ### 2. Compute a Single Metric
 
 ```tsx
-import { MetricEngine } from "@integratewise/domain-shells/workbenches";
-import { SALES_REVOPS_METRICS } from "@integratewise/domain-shells/workbenches";
+import { MetricEngine } from "@spineworkspace/domain-shells/workbenches";
+import { SALES_REVOPS_METRICS } from "@spineworkspace/domain-shells/workbenches";
 
 const pipelineMetric = MetricEngine.computeMetric(
   SALES_REVOPS_METRICS[0],
@@ -196,7 +196,7 @@ console.log(pipelineMetric);
 ### 3. Handle Data Gaps
 
 ```tsx
-import { DataGapPrompt } from "@integratewise/domain-shells/workbenches";
+import { DataGapPrompt } from "@spineworkspace/domain-shells/workbenches";
 
 const dataQuality = MetricEngine.assessDataQuality("sales_revops", spineRows, canonicalFields);
 
@@ -210,8 +210,8 @@ const dataQuality = MetricEngine.assessDataQuality("sales_revops", spineRows, ca
 "use client";
 
 import React, { useMemo } from "react";
-import { SpineCard, DataGapPrompt } from "@integratewise/domain-shells/workbenches";
-import type { ComputedMetric, DataQityStatus } from "@integratewise/domain-shells/workbenches";
+import { SpineCard, DataGapPrompt } from "@spineworkspace/domain-shells/workbenches";
+import type { ComputedMetric, DataQityStatus } from "@spineworkspace/domain-shells/workbenches";
 
 interface MyWorkbenchProps {
   metrics: ComputedMetric[];
@@ -358,7 +358,7 @@ packages/domain-shells/workbenches/
 ### Unit Test: MetricEngine
 
 ```tsx
-import { MetricEngine } from "@integratewise/domain-shells/workbenches";
+import { MetricEngine } from "@spineworkspace/domain-shells/workbenches";
 
 const metric = MetricEngine.computeMetric({ formula: "SUM(amount)", field_refs: ["amount"] }, [
   { data: { amount: 100 } },
@@ -370,7 +370,7 @@ expect(metric.value).toBe(300);
 ### Component Test: SpineCard
 
 ```tsx
-import { SpineCard } from '@integratewise/domain-shells/workbenches';
+import { SpineCard } from '@spineworkspace/domain-shells/workbenches';
 
 render(
   <SpineCard

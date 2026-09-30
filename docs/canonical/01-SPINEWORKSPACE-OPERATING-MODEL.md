@@ -2,7 +2,7 @@
 title: SpineWorkspace Canonical Operating Model
 status: proposed
 authority: human-approved-canonical
-owner: IntegrateWise
+owner: SpineWorkspace
 product: SpineWorkspace
 version: 0.1.0
 effective_date: 2026-09-04
@@ -16,14 +16,14 @@ change_policy: >
 implementation_status: target-operating-model
 source_provenance:
   - SpineWorkspace_Founder_Canon_2026-08-31.md (v6.0.0, founder-authoritative)
-  - IntegrateWise — Book of Record.md (v1.1, 2026-07-28)
+  - SpineWorkspace — Book of Record.md (v1.1, 2026-07-28)
   - Auth-Ecosystem-and-Platform.md (2026-08-06, OneAuth → ecosystem entry model)
   - host-aware-continuity-runtime-spec-v1.md (host-first routing, frozen decisions)
   - 01_SPINEWORKSPACE_FULL_ONTOLOGY_AND_FLOWS.md (26-section canonical ontology)
   - 08_COMMUNICATIONS_OVER_THE_BRIDGE.md (Bridge message envelope, channel taxonomy)
   - "Role Workbench, Projection and Dynamic Memory Package (role workbench grammar)"
-  - IntegrateWise Universal Tenant Spine Schema v1.md (9 domains, 6 storage layers)
-  - 12_INTEGRATEWISE_GTM_CANONICAL.md (wedge, ICP)
+  - SpineWorkspace Universal Tenant Spine Schema v1.md (9 domains, 6 storage layers)
+  - 12_SPINEWORKSPACE_GTM_CANONICAL.md (wedge, ICP)
   - 04_FRONTEND_BACKEND_MEMORY_SCHEMA_MAP.md (projection ownership, standard envelope)
   - Canon 6.1.0 schema/SSOT suite (2026-09-03, landed in-repo)
   - FOUNDER-ARCHITECTURE-FLOW / FOUNDER-FINAL-GOAL / FOUNDER-FINAL-ARCHITECTURE (2026-09-04)
@@ -54,7 +54,7 @@ _planned capability_. Claims below are model claims; implementation status lives
 > **SpineWorkspace is a human–AI work coordination environment centered on Business Context, with
 > Spine Fabric providing contextual business memory and operational continuity, the Human
 > Workbench providing the human operating surface, the AI Workbench (Twin + Spine Agents) providing
-> the AI operating surface, and the IntegrateWise platform providing governed connectivity,
+> the AI operating surface, and the SpineWorkspace platform providing governed connectivity,
 > communication, capability and execution.**
 
 **Founder framing (load-bearing):** _"We are not solving the memory problem for AI only — humans
@@ -74,13 +74,13 @@ workspace, and approved actions and events go back to the tools and return as re
 
 | Level                                 | Meaning                                                                     |
 | ------------------------------------- | --------------------------------------------------------------------------- |
-| **IntegrateWise**                     | Company and infrastructure platform (`spineworkspace.com`).                   |
+| **SpineWorkspace**                     | Company and infrastructure platform (`spineworkspace.com`).                   |
 | **SpineWorkspace**                    | The product and daily working experience (`spineworkspace.com`).            |
 | **Spine Context & Continuity System** | Business Context Spine + Personal Contextual Memory + AI Continuity Memory. |
 | **Human Workbench**                   | Primary user-facing operating surface.                                      |
 | **AI Workbench**                      | AI-side operating environment hosting Twin and Spine Agents.                |
 
-Never call IntegrateWise the product; never call SpineWorkspace the company. The dual-domain rule
+Never call SpineWorkspace the product; never call SpineWorkspace the company. The dual-domain rule
 (`spineworkspace.com` company/platform · `spineworkspace.com` product) is frozen.
 
 ## 3. ONEAUTH — host-controlled entry and trust boundary
@@ -93,7 +93,7 @@ and activation policy.
 
 - **OneAuth establishes the trust boundary before anything is installed, projected, synchronized
   or executed.** `Host Identity + Host Connections + Organization Policy + User Entitlements =
-IntegrateWise Workspace Access`.
+SpineWorkspace Workspace Access`.
 - **OneAuth does not copy provider credentials.** Provider credentials remain _managed connection
   artifacts_ owned by the host or Integration Manager; OneAuth supplies the shared organizational
   authority context around them.
@@ -113,7 +113,7 @@ model/runtime discovery · health and availability discovery.
 **Discovery answers what exists. It does not authorize execution.** Its output becomes the
 **workspace bootstrap contract** that onboarding consumes. Host capabilities enter the runtime
 only through explicit mechanisms — host-declared capability context, tool-result handoff,
-workflow-level orchestration, explicit IntegrateWise connection, or installation manifest — and
+workflow-level orchestration, explicit SpineWorkspace connection, or installation manifest — and
 _expected availability is never proof of actual runtime access_.
 
 ## 5. HOST-FIRST CAPABILITY ROUTING
@@ -130,7 +130,7 @@ Capabilities are modeled on two sides:
 
 - **HostCapability** — exposed by the active host under current user/workspace permissions;
   `availability: confirmed | declared | unknown` (declared is never proof of access).
-- **SpineCapability** — canonical context or IntegrateWise-managed capability;
+- **SpineCapability** — canonical context or SpineWorkspace-managed capability;
   `freshness: live | synced | historical`; `authority: system-of-record | canonical | derived`;
   `adapter: nango | mcp | native`.
 
@@ -139,7 +139,7 @@ Capabilities are modeled on two sides:
 ```text
 1. Confirmed host-native live capability
 2. Spine canonical context
-3. IntegrateWise-managed live connector
+3. SpineWorkspace-managed live connector
 4. Spine Cache or historical Spine data
 5. Request connection
 6. Unavailable
@@ -148,16 +148,16 @@ Capabilities are modeled on two sides:
 The resolver MAY combine routes (Gmail host-native while Salesforce and Slack come from the
 Spine). **Write precedence (default):** resolve canonical target and policy → create proposal →
 determine allowed execution routes → prefer confirmed host-native execution when
-policy-approved → otherwise IntegrateWise Capability Fabric → capture execution receipt →
+policy-approved → otherwise SpineWorkspace Capability Fabric → capture execution receipt →
 normalize and reconcile → rehydrate Workbench and Spine Cache.
 
 A **ConnectionBinding** maps a host connection, a canonical principal, and an optional
-IntegrateWise integration. Governing principle: **Host-first access. Spine-complete context.
+SpineWorkspace integration. Governing principle: **Host-first access. Spine-complete context.
 Policy-governed execution. Canonical reconciliation.**
 
 ## 6. CONNECTOR PROJECTIONS — managed connectors, never copies
 
-IntegrateWise connectors are **projections of connectors the host (or Integration Manager)
+SpineWorkspace connectors are **projections of connectors the host (or Integration Manager)
 already owns** — one connection supports multiple workloads without duplicating the provider
 credential:
 
@@ -438,7 +438,7 @@ cache never becomes truth.
 5–20 CSMs, ~USD 5k–50k ACV, HubSpot/Freshworks/Zoho/Freshdesk/Jira/Slack estates),
 **no replacement of existing systems**. Tier B: digital/IT services. Tier C: operations-heavy SMB.
 
-**Customer Zero:** IntegrateWise operates IntegrateWise on the same substrate — the first real
+**Customer Zero:** SpineWorkspace operates SpineWorkspace on the same substrate — the first real
 tenant, preserving the company's own operating history. Lifecycle-first: a company runs through
 recurring lifecycle events (Company lifecycle → operating lifecycle → event → state transition →
 SOP → activities → records/evidence → AI preparation → human decision/approval → capability
@@ -452,7 +452,7 @@ operational readiness.
 
 ## 17. TWENTY CANONICAL LAWS
 
-1. IntegrateWise is the company; SpineWorkspace is the product.
+1. SpineWorkspace is the company; SpineWorkspace is the product.
 2. Business Context is the core product concern.
 3. Spine Fabric is contextual business memory and operational continuity.
 4. One canonical organizational reality; many governed projections.
@@ -471,7 +471,7 @@ operational readiness.
 17. Memory informs organizational truth; it does not silently become organizational truth.
 18. Organizational Memory is published only through governed promotion.
 19. Personal/reversible adaptation may auto-tune; shared/consequential change requires governance.
-20. IntegrateWise Platform remains substrate, not a second Workbench.
+20. SpineWorkspace Platform remains substrate, not a second Workbench.
 
 These laws are individually recorded as ADRs 2026-09-04-04 … 2026-09-04-13 where they carry
 implementation consequence (see `adr/`).

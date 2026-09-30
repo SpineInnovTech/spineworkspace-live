@@ -122,7 +122,7 @@ wrangler publish --env production
 wrangler tail --env production
 
 # Query
-wrangler d1 execute integratewise-prod --command "SELECT ..."
+wrangler d1 execute spineworkspace-prod --command "SELECT ..."
 ```
 
 ---

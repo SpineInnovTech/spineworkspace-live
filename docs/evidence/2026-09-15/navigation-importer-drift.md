@@ -37,7 +37,7 @@ the importer cannot currently reproduce the committed generated artifacts.
 
 ## Proof
 
-- `pnpm --filter @integratewise/spreadsheet-importer typecheck` — clean
+- `pnpm --filter @spineworkspace/spreadsheet-importer typecheck` — clean
 - Importer `vitest run` — 5/5 pass
 - `check:generated-spreadsheets` — **fails (pre-existing on all 4 artifacts;
   unchanged in kind by this commit)**

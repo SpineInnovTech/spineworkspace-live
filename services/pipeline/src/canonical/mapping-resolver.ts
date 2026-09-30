@@ -15,8 +15,8 @@ import type {
   FieldResolution,
   MappingActivation,
   ProviderObjectClass,
-} from "@integratewise/spine-schema";
-import { MappingActivationStore, resolveRecord } from "@integratewise/spine-schema";
+} from "@spineworkspace/spine-schema";
+import { MappingActivationStore, resolveRecord } from "@spineworkspace/spine-schema";
 
 // ─── Input / Output Types ───────────────────────────────────────────────────
 

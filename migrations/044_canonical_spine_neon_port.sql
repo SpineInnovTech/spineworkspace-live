@@ -5,7 +5,7 @@
 -- This migration creates the canonical Spine tables in Neon PostgreSQL,
 -- matching the D1 schema at sql-migrations/080_canonical_spine_entities.sql.
 --
--- CRITICAL: This is the canonical SSOT. D1 (integratewise-canonical-spine)
+-- CRITICAL: This is the canonical SSOT. D1 (spineworkspace-canonical-spine)
 -- is the edge cache, NOT the canonical store. The Pipeline MUST write here.
 --
 -- Owner: Platform backend (Pipeline service)

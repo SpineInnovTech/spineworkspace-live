@@ -13,7 +13,7 @@ import type { Context } from "hono";
 import { verifyStripeSignature } from "../lib/signature";
 import { processFlowA } from "../lib/flowA";
 import { mapSourceToEntityType } from "../pipeline";
-// Inline types replacing @integratewise/lib/webhook-processor and @integratewise/lib/error-handling
+// Inline types replacing @spineworkspace/lib/webhook-processor and @spineworkspace/lib/error-handling
 interface WebhookPayload {
   id: string;
   eventType: string;

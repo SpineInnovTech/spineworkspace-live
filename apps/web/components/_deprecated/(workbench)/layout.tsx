@@ -7,8 +7,8 @@ interface WorkbenchLayoutProps {
 
 export const metadata = {
   title: {
-    template: "%s | IntegrateWise Workbench",
-    default: "IntegrateWise Workbench",
+    template: "%s | SpineWorkspace Workbench",
+    default: "SpineWorkspace Workbench",
   },
   description: "Unified workbench for role-based work, communication, and knowledge",
 };

@@ -41,7 +41,7 @@ The five people in every deal — what each one wants, fears, measures, and need
 **Wants:** fewer integration tickets; one governed truth without a migration; to retire "version 3 of the dashboard"; provenance on every number leadership quotes.
 **Fears:** another system writing garbage into the CRM; sync storms; being blamed for a vendor's data mess.
 **Measures:** data quality, reporting latency, integration backlog, tool spend per seat.
-**Message:** "Your tools stay. Your data stays. IntegrateWise connects the truth — every field with source attribution, every write governed."
+**Message:** "Your tools stay. Your data stays. SpineWorkspace connects the truth — every field with source attribution, every write governed."
 **Proof they need:** provenance panel; write-path governance (no connector writes directly to the Spine; nothing writes back without approval); connector setup in minutes, live.
 **Strategic role:** wedge-deal validator → **expansion champion** for Sales/Ops workbenches ([46](../08-customer-success/46-expansion-strategy.md)). Invest beyond the deal.
 

@@ -245,7 +245,7 @@ wrangler tail --env production
 ### Test OAuth Endpoint
 
 ```bash
-curl https://integratewise.com/auth/authorize \
+curl https://spineworkspace.com/auth/authorize \
   -G \
   --data-urlencode "app=claude" \
   --data-urlencode "redirect_uri=claude-extension://callback" \
@@ -259,11 +259,11 @@ Expected: 302 redirect with `?token=...&tenant_id=...`
 
 ```bash
 # Without token:
-curl https://gateway.integratewise.com/api/v1/health
+curl https://gateway.spineworkspace.com/api/v1/health
 # Response: 401 Unauthorized
 
 # With token:
-curl https://gateway.integratewise.com/api/v1/health \
+curl https://gateway.spineworkspace.com/api/v1/health \
   -H "Authorization: Bearer eyJhbGc..."
 # Response: 200 OK
 ```
@@ -272,19 +272,19 @@ curl https://gateway.integratewise.com/api/v1/health \
 
 ```bash
 # Claude Desktop
-curl "https://integratewise.com/auth/authorize?app=claude&..."
+curl "https://spineworkspace.com/auth/authorize?app=claude&..."
 
 # ChatGPT
-curl "https://integratewise.com/auth/authorize?app=chatgpt&..."
+curl "https://spineworkspace.com/auth/authorize?app=chatgpt&..."
 
 # Perplexity
-curl "https://integratewise.com/auth/authorize?app=perplexity&..."
+curl "https://spineworkspace.com/auth/authorize?app=perplexity&..."
 
 # Replit
-curl "https://integratewise.com/auth/authorize?app=replit&..."
+curl "https://spineworkspace.com/auth/authorize?app=replit&..."
 
 # Lovable
-curl "https://integratewise.com/auth/authorize?app=lovable&..."
+curl "https://spineworkspace.com/auth/authorize?app=lovable&..."
 ```
 
 All should redirect with token.
@@ -309,7 +309,7 @@ All should redirect with token.
 
 3. Clear all tokens from KV
    ```bash
-   wrangler kv:key delete integratewise_tokens "*"
+   wrangler kv:key delete spineworkspace_tokens "*"
    ```
 
 Time to rollback: < 10 minutes

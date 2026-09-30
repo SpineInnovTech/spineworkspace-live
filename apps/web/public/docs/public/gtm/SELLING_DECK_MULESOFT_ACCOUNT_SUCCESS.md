@@ -1,6 +1,6 @@
 # Selling Deck — Account Success
 
-> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
+> **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Universal sales deck. Works for SaaS, financial services, hospitality, SMB, freelancers — any industry.
@@ -34,7 +34,7 @@ This is the same pain whether you're a CSM at a SaaS company, a CA managing 50 c
 
 ## Slide 2: What People Do Today vs. What They Should Do
 
-| Activity               | Today (Manual)               | With IntegrateWise                    |
+| Activity               | Today (Manual)               | With SpineWorkspace                    |
 | ---------------------- | ---------------------------- | ------------------------------------- |
 | Account health check   | 45 min across 4 tools        | 10 seconds in Accounts Hub            |
 | Meeting preparation    | 2-4 hours                    | 12 minutes (Entity 360 auto-assembly) |
@@ -111,13 +111,13 @@ Powered by:
 | Average account value       | $85,000/yr         | ₹50,000/yr        | ₹5,000/mo             |
 | Time saved (70% reduction)  | $336,000/yr        | ₹37L/yr           | 1.4 hrs/day           |
 | Risk caught earlier         | 2% churn prevented | 5 deadlines saved | 10 customers retained |
-| IntegrateWise cost          | $12,000/yr         | ₹36,000/yr        | ₹12,000/yr            |
+| SpineWorkspace cost          | $12,000/yr         | ₹36,000/yr        | ₹12,000/yr            |
 
 ---
 
 ## Slide 9: Competitive Comparison
 
-| Capability              | IntegrateWise   | Gainsight / Totango | Zoho CRM    | Spreadsheets |
+| Capability              | SpineWorkspace   | Gainsight / Totango | Zoho CRM    | Spreadsheets |
 | ----------------------- | --------------- | ------------------- | ----------- | ------------ |
 | Works for any industry  | ✅              | ❌ CS-only          | ❌ CRM-only | ✅ (manual)  |
 | Identity resolution     | ✅ Built-in     | ❌ Manual           | ❌          | ❌           |

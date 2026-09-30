@@ -1,5 +1,5 @@
 /**
- * @integratewise/host-platform-connector — Host Platform Discovery
+ * @spineworkspace/host-platform-connector — Host Platform Discovery
  *
  * The missing piece for cascade discovery. Connects to host platforms
  * (ChatGPT, Claude, etc.) to discover their connected tools and import

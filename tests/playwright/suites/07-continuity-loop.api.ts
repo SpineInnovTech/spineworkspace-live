@@ -1,7 +1,7 @@
 /**
  * Suite 7 — Continuity Loop E2E
  *
- * THE critical test. Proves the entire IntegrateWise doctrine works end-to-end:
+ * THE critical test. Proves the entire SpineWorkspace doctrine works end-to-end:
  * Signal → Twin → Proposal → Governance → Execution → Outcome → Truth → Memory
  *
  * Constitutional Law 7: The Continuity Loop is provably closed.

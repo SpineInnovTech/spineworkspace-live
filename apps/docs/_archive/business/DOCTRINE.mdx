@@ -1,4 +1,4 @@
-INTEGRATEWISE — COMPLETE PRODUCT DOCTRINE
+SPINEWORKSPACE — COMPLETE PRODUCT DOCTRINE
 Build Brief for Lovable
 Version: Final — May 2026
 
@@ -9,10 +9,10 @@ PART 1 — THE CATEGORY
 THE COMPANY DESCRIPTION
 
 One line:
-IntegrateWise is the continuity layer for the AI era.
+SpineWorkspace is the continuity layer for the AI era.
 
 Long form:
-IntegrateWise is the continuity layer for the AI era —
+SpineWorkspace is the continuity layer for the AI era —
 connecting systems through a shared protocol, preserving
 organizational memory in a unified Spine, and governing how
 intelligence reasons and acts across tools, models, and time.
@@ -37,7 +37,7 @@ Knowledge decays.
 Decisions lose lineage.
 Humans become translators between systems.
 
-IntegrateWise exists to restore continuity.
+SpineWorkspace exists to restore continuity.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PART 3 — THE 18 PROBLEMS
@@ -262,7 +262,7 @@ PART 10 — THE STRATEGIC PROPERTIES
 
 5. The architecture gets stronger as MCP adoption increases.
    (Competitors are threatened by standardization.
-   IntegrateWise benefits from it.)
+   SpineWorkspace benefits from it.)
 
 6. Knowledge survives tool changes, model changes, team changes.
 

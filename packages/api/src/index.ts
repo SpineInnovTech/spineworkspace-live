@@ -177,7 +177,7 @@ app.use(
       "http://localhost:3000",
       "https://hub-controller.pages.dev",
       "https://1d15f5c7.hub-controller.pages.dev",
-      "https://integratewise-platform.pages.dev",
+      "https://spineworkspace-platform.pages.dev",
     ],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
@@ -1345,7 +1345,7 @@ app.post("/api/onboarding/complete", async (c) => {
     jwtSecret
   );
 
-  const dashboardUrl = `https://integratewise-platform.pages.dev/dashboard?tenant=${tenantId}`;
+  const dashboardUrl = `https://spineworkspace-platform.pages.dev/dashboard?tenant=${tenantId}`;
 
   return c.json({
     success: true,

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { MarketingRoute } from "@/components/marketing-route";
 
 export const metadata: Metadata = {
-  title: "IntegrateWise — The Operational Continuity Platform",
+  title: "SpineWorkspace — The Operational Continuity Platform",
   description:
-    "IntegrateWise connects governed context, capability, execution, and evidence across your operational lifecycle.",
+    "SpineWorkspace connects governed context, capability, execution, and evidence across your operational lifecycle.",
 };
 
 export default async function RoutePage({ params }: { params: Promise<{ slug: string[] }> }) {

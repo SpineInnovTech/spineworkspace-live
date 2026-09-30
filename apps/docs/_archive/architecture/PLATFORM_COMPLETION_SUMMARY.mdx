@@ -1,17 +1,17 @@
-# IntegrateWise Platform - Phase 3 Complete
+# SpineWorkspace Platform - Phase 3 Complete
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status**: PRODUCTION READY - Ready for Staging Deployment  
 **Latest Release**: v3.0.0-phase3-complete  
 **Date**: July 6, 2026  
-**Repository**: NirmalPrinceJ/integratewise-live (v0/integratewi-a2d6d137)
+**Repository**: NirmalPrinceJ/spineworkspace-live (v0/integratewi-a2d6d137)
 
 ---
 
 ## Overview
 
-The IntegrateWise platform is now **feature-complete** with all core systems implemented and integrated. The platform delivers unified intelligence for B2B revenue teams with:
+The SpineWorkspace platform is now **feature-complete** with all core systems implemented and integrated. The platform delivers unified intelligence for B2B revenue teams with:
 
 - **Connectivity**: One-click connection to any business tool
 - **Unification**: Single source of truth across all systems
@@ -553,4 +553,4 @@ Every action:
 
 **Status**: PRODUCTION READY FOR STAGING DEPLOYMENT
 
-The IntegrateWise platform is complete, tested, and ready to go live. All core systems are in place and integrated. Backend wiring and real data integration will happen in the next phase.
+The SpineWorkspace platform is complete, tested, and ready to go live. All core systems are in place and integrated. Backend wiring and real data integration will happen in the next phase.

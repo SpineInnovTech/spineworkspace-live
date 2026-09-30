@@ -30,7 +30,7 @@ function loadChromium() {
     deviceScaleFactor: 1,
   });
   await page.goto(
-    "file:///Users/nirmal/Github/integratewise-live/apps/web/public/integratewise-logomark-woven.svg"
+    "file:///Users/nirmal/Github/spineworkspace-live/apps/web/public/spineworkspace-logomark-woven.svg"
   );
   await page.screenshot({
     path: path.join(__dirname, "deck", "assets", "logomark.png"),

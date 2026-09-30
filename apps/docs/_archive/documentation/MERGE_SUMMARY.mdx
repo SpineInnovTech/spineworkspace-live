@@ -1,4 +1,4 @@
-# IntegrateWise — 4-Way Merge Summary (by App & Department)
+# SpineWorkspace — 4-Way Merge Summary (by App & Department)
 
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
@@ -9,7 +9,7 @@
 
 ## What Was Done
 
-All 4 source zips were extracted and merged into the live monorepo at `/Users/nirmal/Documents/kimi/workspace/integratewise/`, organized by **app** and **department route groups**.
+All 4 source zips were extracted and merged into the live monorepo at `/Users/nirmal/Documents/kimi/workspace/spineworkspace/`, organized by **app** and **department route groups**.
 
 ### Merge Results
 
@@ -113,7 +113,7 @@ packages/
 ├── handoff-adapters/    → Handoff adapters
 ├── hermes-spine-memory/ → Spine memory
 ├── identity/            → Identity platform
-├── integratewise-mcp-tool-connector/ → MCP connector
+├── spineworkspace-mcp-tool-connector/ → MCP connector
 ├── intelligence/        → Intelligence layer
 ├── knowledge/           → Knowledge system
 ├── knowledge-bank-ui/   → Knowledge bank UI
@@ -187,7 +187,7 @@ services/
 3. **API route bloat** — 80+ API routes in `apps/workspace/src/app/api/`. These should gradually move to the Hono backend (`packages/api/src/`).
 4. **Migration numbering** — v0-core migrations (001–028) may conflict with existing migrations (032–034). Renumbering needed.
 5. **Build verification needed** — Run `pnpm build` in `apps/workspace/` to verify the merged code compiles.
-6. **Import paths** — Some components may reference `@/components/ui/` instead of `@integratewise/design-system`. Update as needed.
+6. **Import paths** — Some components may reference `@/components/ui/` instead of `@spineworkspace/design-system`. Update as needed.
 7. **TypeScript errors** — Expect ~40–50 TS errors from the merged code. Most are from missing types or stub implementations.
 
 ---

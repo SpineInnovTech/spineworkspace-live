@@ -1,4 +1,4 @@
-name = "integratewise-context-worker"
+name = "spineworkspace-context-worker"
 [observability]
 enabled = true
 [observability.logs]
@@ -18,13 +18,13 @@ SERVICE_NAME = "context"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.test]
 name = "context-test"
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-test"
+database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 

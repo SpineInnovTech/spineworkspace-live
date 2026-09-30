@@ -1,4 +1,4 @@
-import { BaseConnector, SyncResult, CircuitStatus } from "@integratewise/connector-contracts";
+import { BaseConnector, SyncResult, CircuitStatus } from "@spineworkspace/connector-contracts";
 import { CircuitBreaker, executeWithRetry } from "./resilience";
 
 export interface ScheduledTask {

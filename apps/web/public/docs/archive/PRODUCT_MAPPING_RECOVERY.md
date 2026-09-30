@@ -133,7 +133,7 @@
 - AI has boundaries (can't override human work)
 - AI has visibility (human always sees what it's doing)
 
-### Level 3: Continuity Engine (Always IntegrateWise)
+### Level 3: Continuity Engine (Always SpineWorkspace)
 
 **Current State:**
 
@@ -146,7 +146,7 @@
 
 - **Identity (Always IW)**
   - Authentication (not delegated)
-  - Authorization (IntegrateWise governs)
+  - Authorization (SpineWorkspace governs)
   - Organizations, Teams, Roles
   - Permissions, Boundaries
   - Governance policies

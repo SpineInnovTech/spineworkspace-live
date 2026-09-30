@@ -1,15 +1,15 @@
-# IntegrateWise Platform Architecture — Multi-Protocol Platform
+# SpineWorkspace Platform Architecture — Multi-Protocol Platform
 
-This document defines the canonical architecture for IntegrateWise as a multi-protocol platform.
+This document defines the canonical architecture for SpineWorkspace as a multi-protocol platform.
 
 ---
 
 ## Core Principle
 
-IntegrateWise is not a single REST or GraphQL API. It is a **multi-protocol platform**.
+SpineWorkspace is not a single REST or GraphQL API. It is a **multi-protocol platform**.
 
 ```
-                    IntegrateWise
+                    SpineWorkspace
                 ┌──────────────────┐
                 │ UI Protocol      │
                 ├──────────────────┤
@@ -164,10 +164,10 @@ Customer Zero
 Instead of one monolithic SDK, split by protocol:
 
 ```
-@integratewise/sdk                    ← umbrella/primary package
-@integratewise/ui-client              ← UI Protocol
-@integratewise/capability-client      ← Capability Protocol
-@integratewise/spine-client           ← Spine Network Protocol
+@spineworkspace/sdk                    ← umbrella/primary package
+@spineworkspace/ui-client              ← UI Protocol
+@spineworkspace/capability-client      ← Capability Protocol
+@spineworkspace/spine-client           ← Spine Network Protocol
 ```
 
 ### Primary Entry Point
@@ -175,16 +175,16 @@ Instead of one monolithic SDK, split by protocol:
 Most developers install one package:
 
 ```bash
-pnpm add @integratewise/sdk
+pnpm add @spineworkspace/sdk
 ```
 
 ```typescript
-import { createPlatformClient } from "@integratewise/sdk";
+import { createPlatformClient } from "@spineworkspace/sdk";
 
 const platform = createPlatformClient({
-  endpoint: "https://gateway.dev.integratewise.ai",
-  token: INTEGRATEWISE_API_TOKEN,
-  tenantId: INTEGRATEWISE_TENANT_ID,
+  endpoint: "https://gateway.dev.spineworkspace.ai",
+  token: SPINEWORKSPACE_API_TOKEN,
+  tenantId: SPINEWORKSPACE_TENANT_ID,
 });
 
 // UI Protocol
@@ -207,9 +207,9 @@ await platform.spine.remember({ type: "semantic", content: {...} });
 Advanced consumers can install sub-packages:
 
 ```bash
-pnpm add @integratewise/ui-client
-pnpm add @integratewise/capability-client
-pnpm add @integratewise/spine-client
+pnpm add @spineworkspace/ui-client
+pnpm add @spineworkspace/capability-client
+pnpm add @spineworkspace/spine-client
 ```
 
 ---
@@ -438,7 +438,7 @@ This becomes the authoritative source for:
 
 ## Summary
 
-| Concept      | Old Thinking      | IntegrateWise Thinking                                 |
+| Concept      | Old Thinking      | SpineWorkspace Thinking                                 |
 | ------------ | ----------------- | ------------------------------------------------------ |
 | Database     | Schema = tables   | Spine = operational metadata registry                  |
 | API          | Single REST API   | Multiple protocols (UI, Capability, Spine, Event, MCP) |

@@ -365,7 +365,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       const forwardedReq = env.CONNECTOR.fetch.mock.calls[0][0] as Request;
       expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-101");
       expect(forwardedReq.headers.get("x-user-id")).toBe("mcp-client");
-      expect(forwardedReq.headers.get("cf-worker")).toBe("integratewise-gateway");
+      expect(forwardedReq.headers.get("cf-worker")).toBe("spineworkspace-gateway");
       expect(forwardedReq.headers.get("x-iw-gateway-auth")).toBe("test-gateway-connector-secret");
     });
   });

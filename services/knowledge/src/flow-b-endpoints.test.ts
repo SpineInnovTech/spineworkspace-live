@@ -42,7 +42,7 @@ vi.mock("./search", () => ({
   createSearchService: vi.fn(),
 }));
 
-vi.mock("@integratewise/connector-utils", () => ({
+vi.mock("@spineworkspace/connector-utils", () => ({
   enforceTenantLimits: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 

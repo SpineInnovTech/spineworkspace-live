@@ -6,9 +6,9 @@
 // All mutations follow: Intent → Twin Proposal → Capability Resolution → Policy Check →
 // Approval (if required) → Execution → Provider Acceptance → Reconciliation → Spine Update.
 
-import type { GovernanceDecisionOutcome } from "@integratewise/capability";
-import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { InteractionControl } from "@integratewise/workbench-config";
+import type { GovernanceDecisionOutcome } from "@spineworkspace/capability";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { InteractionControl } from "@spineworkspace/workbench-config";
 
 import { Button } from "@/components/ui/button";
 
