@@ -184,10 +184,11 @@ const toolMap: Record<string, ToolHandler> = {
   "discovery.register": (args) => {
     const a = args as any;
     const tenantId = a.tenantId || "default";
-    return connectorManager.registerDiscoveredTool(tenantId, {
+    return connectorManager.registerDiscoveredTool({
+      tenantId,
       toolId: a.toolId,
       platform: a.platform,
-      config: a.config,
+      config: a.config ?? {},
     });
   },
   "discovery.list": (args) => {
@@ -373,10 +374,11 @@ function buildApp(_env: Bindings) {
       return c.json({ success: false, error: "Missing tenantId" }, 400);
     }
 
-    const entry = connectorManager.registerDiscoveredTool(tenantId, {
+    const entry = connectorManager.registerDiscoveredTool({
+      tenantId,
       toolId: body.toolId,
       platform: body.platform as any,
-      config: body.config,
+      config: body.config ?? {},
     });
 
     return c.json({

@@ -9,6 +9,7 @@ import type {
 import {
   NeonCapabilityRegistryStore,
   type CapabilityToolRegistration,
+  type HostEnvironmentAsset,
   type NeonSqlFunction,
 } from "./capability-registry-store";
 
@@ -33,6 +34,9 @@ function fakeSql(rowsByTable: Record<string, Record<string, unknown>[]>) {
     }
     if (/FROM spine\.connection_binding/.test(text)) {
       return rowsByTable.bindings ?? [];
+    }
+    if (/FROM platform\.host_environment_inventory/.test(text)) {
+      return rowsByTable.hostAssets ?? [];
     }
     return [];
   };
@@ -229,5 +233,111 @@ describe("NeonCapabilityRegistryStore", () => {
     expect(read?.text).toMatch(/workspace_id\s*=\s*\?/);
     expect("upsertBinding" in store).toBe(false);
     expect("revokeBinding" in store).toBe(false);
+  });
+
+  it("upserts host environment assets idempotently on the natural key without credentials", async () => {
+    const { sql, calls } = fakeSql({});
+    const store = new NeonCapabilityRegistryStore(sql);
+    const asset: HostEnvironmentAsset = {
+      id: "hei_tenant_001_host_mcp_server_github",
+      host: "devin",
+      assetKind: "mcp_server",
+      assetId: "github",
+      provider: "github",
+      transport: "mcp",
+      capabilityClasses: ["repo.read", "repo.write", "issue.manage", "pull_request.manage"],
+      lifecycleState: "attached",
+      authorizationState: "authenticated",
+      healthState: "healthy",
+      inventoryEpoch: 1,
+      evidence: { probe: "get_me", probeResult: "ok" },
+    };
+
+    await store.upsertHostAsset(asset, "tenant_001", "workspace_001");
+    await store.upsertHostAsset(asset, "tenant_001", "workspace_001");
+
+    const writes = calls.filter((call) => /INSERT INTO platform\.host_environment_inventory/.test(call.text));
+    expect(writes).toHaveLength(2);
+    expect(writes[0]?.text).toMatch(
+      /ON CONFLICT \(tenant_id, workspace_id, host, asset_kind, asset_id\)\s+DO UPDATE/
+    );
+    expect(writes[0]?.text).toMatch(/COALESCE\(\?::timestamptz, now\(\)\)/);
+    expect(writes[0]?.text.toLowerCase()).not.toContain("token");
+    expect(writes[0]?.text.toLowerCase()).not.toContain("credential");
+    expect(writes[0]?.values).toContain("mcp_server");
+    expect(writes[0]?.values).toContain("tenant_001");
+    expect(writes[0]?.values).toContain("workspace_001");
+  });
+
+  it("records discovered-but-unauthorized and degraded assets verbatim — discovery is not eligibility", async () => {
+    const { sql, calls } = fakeSql({});
+    const store = new NeonCapabilityRegistryStore(sql);
+    const unauthorized: HostEnvironmentAsset = {
+      id: "hei_tenant_001_host_mcp_server_pipedrive",
+      host: "devin",
+      assetKind: "mcp_server",
+      assetId: "pipedrive-openapi",
+      provider: "pipedrive",
+      transport: "mcp",
+      capabilityClasses: ["crm.account.read", "crm.deal.manage"],
+      lifecycleState: "attached",
+      authorizationState: "unauthorized",
+      healthState: "healthy",
+      evidence: { probe: "getCurrencies", probeResult: "401" },
+    };
+
+    await store.upsertHostAsset(unauthorized, "tenant_001", "workspace_001");
+
+    const write = calls.find((call) => /INSERT INTO platform\.host_environment_inventory/.test(call.text));
+    expect(write?.values).toContain("unauthorized");
+    expect(write?.values).toContain("attached");
+    expect(write?.values).not.toContain("active");
+  });
+
+  it("lists host assets always scoped to tenant and workspace with optional host/kind filters", async () => {
+    const row = {
+      id: "hei_tenant_001_host_mcp_server_github",
+      tenant_id: "tenant_001",
+      workspace_id: "workspace_001",
+      host: "devin",
+      asset_kind: "mcp_server",
+      asset_id: "github",
+      provider: "github",
+      transport: "mcp",
+      capability_classes: ["repo.read"],
+      lifecycle_state: "attached",
+      authorization_state: "authenticated",
+      health_state: "healthy",
+      observed_at: "2026-09-30T00:00:00.000Z",
+      inventory_epoch: 1,
+      evidence: { probe: "get_me" },
+    };
+    const { sql, calls } = fakeSql({ hostAssets: [row] });
+    const store = new NeonCapabilityRegistryStore(sql);
+
+    const assets = await store.listHostAssets({
+      tenantId: "tenant_001",
+      workspaceId: "workspace_001",
+      host: "devin",
+      assetKind: "mcp_server",
+    });
+
+    const read = calls.find((call) => /FROM platform\.host_environment_inventory/.test(call.text));
+    expect(read?.text).toMatch(/tenant_id\s*=\s*\?/);
+    expect(read?.text).toMatch(/workspace_id\s*=\s*\?/);
+    expect(read?.text).toMatch(/host\s*=\s*\?/);
+    expect(read?.text).toMatch(/asset_kind\s*=\s*\?/);
+    expect(assets).toHaveLength(1);
+    expect(assets[0]).toMatchObject({
+      id: row.id,
+      host: "devin",
+      assetKind: "mcp_server",
+      assetId: "github",
+      lifecycleState: "attached",
+      authorizationState: "authenticated",
+      healthState: "healthy",
+      inventoryEpoch: 1,
+    });
+    expect(assets[0]?.capabilityClasses).toEqual(["repo.read"]);
   });
 });
