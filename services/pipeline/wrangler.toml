@@ -310,26 +310,29 @@ binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
+[env.prod.ai]
+binding = "AI"
+
 [env.prod.vars]
 ENVIRONMENT = "prod"
 DB_NAME = "spine-prod"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 
-[[env.prod.queues.consumers]]
-queue = "pipeline-process"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
+# queue = "pipeline-process"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "accelerator-trigger"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
+# queue = "accelerator-trigger"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "memory-promote"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
+# queue = "memory-promote"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
@@ -359,9 +362,10 @@ binding = "SIGNAL_QUEUE"
 queue = "memory-promote"
 binding = "MEMORY_PROMOTE"
 
-[[env.prod.services]]
-binding = "SPINE"
-service = "spineworkspace-pipeline"
+# [[env.prod.services]] — self-binding needs OAuth-scope services write;
+# code falls back to SPINE_URL-style HTTP when unbound (normalizer FIX-007)
+# binding = "SPINE"
+# service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "BFF"
@@ -369,7 +373,7 @@ service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "MCP"

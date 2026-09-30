@@ -1,3 +1,8 @@
+name = "spineworkspace-marketplace-installation"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
@@ -7,10 +12,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "spineworkspace-marketplace-installation"
-main = "src/index.ts"
-compatibility_date = "2026-04-01"
-compatibility_flags = ["nodejs_compat"]
 
 # D1 Database for marketplace installation state
 [env.dev]

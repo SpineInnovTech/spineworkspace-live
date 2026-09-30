@@ -20,6 +20,8 @@ LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
+# SUPERMEMORY_API_KEY: Worker secret for Twin cross-session memory (wrangler secret put SUPERMEMORY_API_KEY).
+# Local dev: add SUPERMEMORY_API_KEY to services/iw-agent-runtime/.dev.vars (gitignored).
 
 # Direct D1 binding for spine read operations
 [[d1_databases]]
@@ -92,9 +94,10 @@ name = "TENANT_BRAIN"
 class_name = "TenantBrainDO"
 
 # Class registration migrations
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-prod"
+# R2 disabled on this account (dashboard toggle needed)
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-prod"
 
 [[migrations]]
 tag = "v1"
@@ -124,6 +127,8 @@ LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
+# SUPERMEMORY_API_KEY: Worker secret for Twin cross-session memory (wrangler secret put SUPERMEMORY_API_KEY).
+# Local dev: add SUPERMEMORY_API_KEY to services/iw-agent-runtime/.dev.vars (gitignored).
 
 [[env.test.d1_databases]]
 binding = "D1"
@@ -211,9 +216,9 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-[[env.prod.r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-prod"
+# [[env.prod.r2_buckets]] — R2 disabled on account
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-prod"
 
 [dev]
 port = 8808

@@ -365,6 +365,10 @@ service = "mcp-connector-test"
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
+[[env.test.services]]
+binding = "SPINE"
+service = "integratewise-spine-test"
+
 # [[env.test.services]] — target does not exist yet (tranche-3 scope)
 # binding = "SPINE"
 # service = "spineworkspace-spine-test"
@@ -386,81 +390,37 @@ service = "hub-controller-api-test"
 # binding = "ADMIN"
 # service = "spineworkspace-admin-staging"
 
-[[env.test.services]]
-binding = "BILLING"
-service = "spineworkspace-billing-staging"
-
-[[env.test.services]]
-binding = "TENANTS"
-service = "spineworkspace-tenants-staging"
-
-[[env.test.services]]
-binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-test"
-
-[[env.test.services]]
-binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-test"
-
-# NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
 # service = "folder-watcher-test"
 [[env.test.services]]
 binding = "HERMES"
-service = "spineworkspace-hermes-test"
+service = "integratewise-hermes-test"
 
-[[env.test.services]]
-binding = "AGENT_REGISTRY"
-service = "spineworkspace-agent-registry-test"
-
+# [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "CONTINUITY"
 service = "continuity-test"
 
-[[env.test.services]]
-binding = "LOADER"
-service = "spineworkspace-loader-test"
-
-[[env.test.services]]
-binding = "STORE"
-service = "spineworkspace-store-test"
-
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "SIGNALS"
-service = "spineworkspace-signals-test"
+service = "integratewise-signals-test"
 
-[[env.test.services]]
-binding = "TELEMETRY"
-service = "spineworkspace-telemetry-test"
-
+# [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "TWIN_ORCHESTRATOR"
 service = "twin-orchestrator-test"
 
-[[env.test.services]]
-binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
-
-[[env.test.services]]
-binding = "PROVIDER_MANAGEMENT_MCP"
-service = "spineworkspace-provider-management-mcp-test"
-
-[[env.test.services]]
-binding = "SCHEMA_AI"
-service = "spineworkspace-schema-ai-test"
-
-[[env.test.services]]
-binding = "TASK_MANAGEMENT"
-service = "spineworkspace-task-management-test"
-
-# VERCEL_MCP unbound in test — spineworkspace-vercel-mcp-test is not declared
-# by any wrangler in the repo (services/vercel-mcp has no prod/test names).
-# Restore once that service declares a deployable identity.
-
-# One Access — trusted claims producers for the projection boundary.
-# Co-hosted on this worker (loopback bindings): POST /resolve → authority
-# grant / audience host respectively.
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
+# [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "PROJECTION_AUTHORITY"
 service = "gateway-test"
@@ -607,7 +567,7 @@ secret_name = "STRIPE_WEBHOOK_SECRET"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
@@ -623,7 +583,7 @@ service = "spineworkspace-mcp-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -639,11 +599,11 @@ service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "spineworkspace-agent-runtime"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+service = "spineworkspace-webhook-ingress"
 
 [[env.prod.services]]
 binding = "HUB_CONTROLLER"
@@ -651,15 +611,15 @@ service = "hub-controller-api"
 
 [[env.prod.services]]
 binding = "ADMIN"
-service = "integratewise-admin"
+service = "spineworkspace-admin"
 
 [[env.prod.services]]
 binding = "BILLING"
-service = "integratewise-billing"
+service = "spineworkspace-billing"
 
 [[env.prod.services]]
 binding = "TENANTS"
-service = "integratewise-tenants"
+service = "spineworkspace-tenants"
 
 
 [[env.prod.services]]
@@ -680,7 +640,7 @@ service = "spineworkspace-loader"
 
 [[env.prod.services]]
 binding = "STORE"
-service = "integratewise-store"
+service = "spineworkspace-store"
 
 [[env.prod.services]]
 binding = "SIGNALS"
@@ -688,11 +648,11 @@ service = "spineworkspace-signals"
 
 [[env.prod.services]]
 binding = "TELEMETRY"
-service = "integratewise-telemetry"
+service = "spineworkspace-telemetry"
 
 [[env.prod.services]]
 binding = "TWIN_ORCHESTRATOR"
-service = "twin-orchestrator"
+service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
@@ -700,7 +660,7 @@ service = "spineworkspace-integration-management-mcp"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "integratewise-provider-management-mcp"
+service = "spineworkspace-provider-management-mcp-prod"
 
 # [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
 # binding = "SCHEMA_AI"
@@ -735,7 +695,7 @@ service = "spineworkspace-mcp-pool"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"
-service = "integratewise-marketplace-installation-prod"
+service = "spineworkspace-marketplace-installation"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"

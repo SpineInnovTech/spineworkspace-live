@@ -83,6 +83,18 @@ binding = "DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
+[[env.prod.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.prod.durable_objects.bindings]]
+name = "SYNC_SCHEDULER"
+class_name = "SyncSchedulerDO"
+
+[[env.prod.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSchedulerDO"]
+
 [dev]
 inspector_port = 9244
 port = 8784

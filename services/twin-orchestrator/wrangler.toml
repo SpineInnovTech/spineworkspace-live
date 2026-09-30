@@ -21,7 +21,7 @@ route = { pattern = "twin.dev.spineworkspace.com", custom_domain = true }
 
 # Scheduled orchestration loop (every 5 minutes)
 [triggers]
-crons = ["*/5 * * * *"]  # Every 5 minutes: observe → reason → propose → coordinate
+# crons = ["*/5 * * * *"]  # account 5-cron cap; legacy twin-orchestrator owns schedule until cutover
 
 [vars]
 ENVIRONMENT = "dev"
@@ -63,12 +63,12 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 # Vectorize for semantic search over memory/knowledge
 [[vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 # AI Search for semantic search (uses same index)
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 # Workflows — Phase 4 (placeholders, not yet implemented)
 # [[workflows]]
@@ -123,11 +123,11 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 # Vectorize for semantic search over memory/knowledge
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 [[env.test.vectorize]]
 binding = "AI_SEARCH"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 # Workers AI binding for embeddings
 [env.test.ai]
@@ -160,7 +160,7 @@ service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
@@ -174,11 +174,11 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 # Vectorize for semantic search over memory/knowledge
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 [[env.prod.vectorize]]
 binding = "AI_SEARCH"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 # Workers AI binding for embeddings
 [env.prod.ai]
