@@ -3,7 +3,7 @@
 **Status:** SUPERSEDED by `ADR-2026-09-28-01` (2026-09-28) — the two-brand
 separation below was collapsed: **Spine Workspace** is now the single
 canonical identity for company, brand, product, and platform;
-"SpineWorkspace" survives only as the legal/historical entity reference.
+"IntegrateWise" survives only as the legal/historical entity reference (superseded by ADR-2026-09-28-01; entity now Spine InnovLabs).
 Preserved here for history.
 
 ## Context

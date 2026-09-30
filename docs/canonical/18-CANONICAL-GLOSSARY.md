@@ -29,7 +29,8 @@ providing governed connectivity, communication, capability and execution.
 | Term                  | Frozen meaning                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**   | The canonical identity: company-facing brand, product, and platform (`spineworkspace.com`). Compact form is canonical everywhere; "Spine Workspace" is informal prose only. (ADR-2026-09-28-01) |
-| **SpineWorkspace**     | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
+| **Spine InnovLabs**   | Parent company / org name — the entity layer above SpineWorkspace. (Founder direction 2026-09-30; ADR-2026-09-28-01)                                 |
+| **IntegrateWise**      | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
 | **Spine**             | The governed contextual / business operating layer underneath the workspace.                                                                         |
 | **Spine Fabric**      | The context, truth, relationship, signal, and continuity fabric (see Context, memory and state).                                                       |
 | **Spine Workbench**   | The human work surface — see **Human Workbench**.                                                                                                    |

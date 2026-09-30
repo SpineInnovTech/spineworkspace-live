@@ -19,10 +19,10 @@ decision lives in ADR-2026-09-28-01. This note is wording only.
   Canonical form is compact (`SpineWorkspace`) in all technical
   identifiers, code, domains and scanned user-facing surfaces;
   "Spine Workspace" is the informal prose rendering.
-- **SpineWorkspace** — legacy/legal/historical terminology only.
-  Survives as IntegrateWise LLP, `@spineworkspace/*` identifiers, tenant
-  slugs, URLs and code symbols pending the dedicated mechanical
-  migration. It is never a product, platform or AI-system name.
+- **Spine InnovLabs** — the parent company / org name (entity layer).
+- **IntegrateWise** — legacy/legal/historical terminology only.
+  Survives as IntegrateWise LLP pending the dedicated legal transition.
+  It is never a product, platform or AI-system name.
 
 ## 2. One-line positioning
 
