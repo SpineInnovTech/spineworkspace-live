@@ -357,21 +357,21 @@ service = "connector-test"
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-[[env.test.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-test"
+# [[env.test.services]] — target does not exist yet (tranche-3 scope)
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
-[[env.test.services]]
-binding = "SPINE"
-service = "spineworkspace-spine-test"
+# [[env.test.services]] — target does not exist yet (tranche-3 scope)
+# binding = "SPINE"
+# service = "spineworkspace-spine-test"
 
-[[env.test.services]]
-binding = "BFF"
-service = "workflow-test"
+# [[env.test.services]] — target does not exist yet (tranche-3 scope)
+# binding = "BFF"
+# service = "workflow-test"
 
 [[env.test.services]]
 binding = "WEBHOOK_INGRESS"
@@ -382,9 +382,9 @@ service = "webhook-ingress-test"
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-[[env.test.services]]
-binding = "ADMIN"
-service = "spineworkspace-admin-staging"
+# [[env.test.services]] — target does not exist yet (tranche-3 scope)
+# binding = "ADMIN"
+# service = "spineworkspace-admin-staging"
 
 [[env.test.services]]
 binding = "BILLING"
