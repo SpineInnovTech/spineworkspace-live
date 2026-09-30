@@ -5,7 +5,8 @@
 // This is the "single source of personal work truth" — everything assigned to
 // the current user across all functions.
 //
-// Fixture data is clearly marked. No fabricated APIs.
+// No fixture data — the list renders what canonical Spine Work returns,
+// and renders honestly empty when nothing has been reported.
 
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -42,109 +43,7 @@ interface WorkItem {
   linkedEntities: { id: string; name: string; type: string }[];
 }
 
-// FIXTURE DATA — represents what the Spine would return for the current user's
-// aggregated work. Not connected to a live API.
-const WORK_ITEMS: WorkItem[] = [
-  {
-    id: "TSK-001",
-    kind: "task",
-    title: "Escalate SLA clause to legal — Acme Corp renewal",
-    description: "Sarah Kimura waiting on SLA sign-off before $480k renewal can move to signature.",
-    priority: "critical",
-    status: "in_progress",
-    due: "Today",
-    entity: "Acme Corp",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-  },
-  {
-    id: "APR-003",
-    kind: "approval",
-    title: "Approve Tier 1 promotion — Meridian Financial",
-    description: "Twin proposes promoting Meridian from Tier 2 to Tier 1 based on ARR trajectory.",
-    priority: "high",
-    status: "review",
-    due: "2 hours",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-  },
-  {
-    id: "Q-005",
-    kind: "queue",
-    title: "CFO Business Case — Bravo Industries $180k",
-    description: "Champion getting CFO pushback on ACV. Need financial justification doc.",
-    priority: "high",
-    status: "waiting",
-    due: "Tomorrow",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-  },
-  {
-    id: "DLD-002",
-    kind: "deadline",
-    title: "Q3 pipeline review — board prep Friday",
-    description: "$380k gap across 3 at-risk deals. Need exec alignment before Friday.",
-    priority: "high",
-    status: "todo",
-    due: "Fri",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-  },
-  {
-    id: "TSK-007",
-    kind: "task",
-    title: "Send CTO status update — Vertex onboarding",
-    description: "Week 3 SAML SSO blocker. CTO wants executive update by 5 PM today.",
-    priority: "critical",
-    status: "in_progress",
-    due: "Today",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-  },
-  {
-    id: "APR-004",
-    kind: "approval",
-    title: "Approve contract redlines — Pinnacle Group $240k",
-    description: "Legal accepted standard terms. EU data residency and liability cap remain.",
-    priority: "medium",
-    status: "review",
-    due: "Thu",
-    entity: "Pinnacle Group",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-  },
-  {
-    id: "TSK-012",
-    kind: "task",
-    title: "Schedule health check — CloudMatrix Inc",
-    description: "Usage down 34%, health score 51. Renewal in 47 days. CSM outreach needed.",
-    priority: "high",
-    status: "todo",
-    due: "This week",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-  },
-];
+
 
 const KIND_META: Record<WorkKind, { icon: typeof Clock; label: string; color: string }> = {
   task: { icon: CheckCircle2, label: "Task", color: "text-blue-400" },
@@ -168,28 +67,93 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
   waiting: { label: "Waiting", className: "bg-amber-500/15 text-amber-400" },
 };
 
-export function MyWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function MyWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
-  // Live Work from Spine Tools
+  // Live Work from the canonical Spine read — owner-scoped (mine=true).
+  // `unavailable` is distinct from empty: a degraded/failed canonical
+  // read must never render as "no work reported".
   const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/spine/business-context")
-      .then((r) => r.json())
-      .then((data: any) => {
+    fetch("/api/spine/business-context?mine=true")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: {
+        businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
+        degraded?: boolean;
+        source?: string;
+      } | null) => {
         if (cancelled) return;
-        const bc = data.businessContext;
-        if (bc?.work?.length && data.source === "spine") {
-          setLiveWork(bc.work);
+        const bc = data?.businessContext;
+        if (data?.degraded === true || !data) {
+          // Canonical read plane failed/degraded — unavailable, not empty.
+          setUnavailable(true);
+          setLiveWork([]);
+          return;
+        }
+        if (Array.isArray(bc?.work)) {
+          // Canonical work_records rows — mapped through the route's
+          // {id, name, status, data} envelope (data carries work_type,
+          // priority, due_at, objective, owner_id, …).
+          setLiveWork(bc.work.map((w: { id?: string; name?: string; status?: string; data?: Record<string, unknown> }) => {
+            const d = w.data ?? {};
+            const wt = String(d.work_type ?? "");
+            const st = String(d.status ?? w.status ?? "");
+            const pr = String(d.priority ?? "medium");
+            const dueIso = typeof d.due_at === "string" ? d.due_at : undefined;
+            const dueDate = dueIso ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z") : null;
+            const related = Array.isArray(d.related_entity_ids)
+              ? d.related_entity_ids
+                  .map((e) =>
+                    typeof e === "string"
+                      ? e
+                      : e && typeof e === "object"
+                        ? String((e as Record<string, unknown>).id ?? "")
+                        : ""
+                  )
+                  .filter(Boolean)
+              : [];
+            return {
+              id: w.id,
+              kind: /approval|review/.test(wt) || st === "waiting_approval"
+                ? "approval"
+                : /queue/.test(wt)
+                  ? "queue"
+                  : wt === "deadline" || /renewal|milestone/.test(wt)
+                    ? "deadline"
+                    : "task",
+              title: w.name ?? "Work",
+              description: d.objective ?? d.next_action ?? "",
+              priority: pr === "urgent" ? "critical" : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
+              status: st === "in_progress" || st === "active" ? "in_progress"
+                : st === "blocked" ? "blocked"
+                : st === "review" || st === "waiting_approval" ? "review"
+                : st.startsWith("waiting") ? "waiting"
+                : "todo",
+              due: dueDate && !Number.isNaN(dueDate.getTime())
+                ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                : "—",
+              entity: "",
+              entityType: wt,
+              linkedEntities: related.map((id) => ({ id, name: id, type: "entity" })),
+            } as WorkItem;
+          }));
+        } else if (!cancelled) {
+          // Successful read, no Work rows — honest empty state.
+          setLiveWork([]);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cancelled) return;
+        setUnavailable(true);
+        setLiveWork([]);
+      });
     return () => { cancelled = true; };
   }, []);
 
-  const workItems = liveWork ?? WORK_ITEMS;
+  const workItems = liveWork ?? [];
 
   const filtered = filter === "all" ? workItems : workItems.filter((i) => i.kind === filter);
   const criticalCount = workItems.filter((i) => i.priority === "critical").length;
@@ -228,7 +192,7 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
           </div>
           <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
             <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">{WORK_ITEMS.length} total items</span>
+            <span className="text-sm font-medium">{workItems.length} total items</span>
           </div>
         </div>
 
@@ -258,6 +222,19 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
 
         {/* Work items list */}
         <div className="space-y-2">
+          {/* Global state keys off the complete queue: loading, unavailable,
+              or a genuinely empty queue. A filter miss on a non-empty queue
+              falls through to the category-specific message below. */}
+          {(liveWork === null || unavailable || workItems.length === 0) &&
+            filtered.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                {liveWork === null
+                  ? "Loading work…"
+                  : unavailable
+                    ? "Work projection unavailable — the canonical read did not complete."
+                    : "No open work reported."}
+              </p>
+            )}
           {filtered.map((item) => {
             const kindMeta = KIND_META[item.kind];
             const KindIcon = kindMeta.icon;
@@ -314,7 +291,7 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
             );
           })}
 
-          {filtered.length === 0 && (
+          {filtered.length === 0 && workItems.length > 0 && (
             <div className="flex flex-col items-center justify-center gap-3 py-16">
               <CheckCircle2 className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No items in this category</p>

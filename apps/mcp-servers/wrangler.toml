@@ -136,7 +136,9 @@ id = "a225534d087f4ccba42590e270a1f936"
 
 [[env.production.services]]
 binding = "SPINE"
-service = "integratewise-live-prod"
+# Spine prod worker renamed integratewise-live-prod → integratewise-spine-prod
+# (matches services/spine [env.prod] and the Gateway SPINE binding).
+service = "integratewise-spine-prod"
 
 [[env.production.services]]
 binding = "CONNECTOR"

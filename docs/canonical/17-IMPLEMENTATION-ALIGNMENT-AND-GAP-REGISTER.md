@@ -778,8 +778,28 @@ is correctly denied — each host key must be re-minted with
   formatting-sensitive. Hardening: emit a machine-readable catalog
   artifact (e.g. generated `tool-catalog.json`) at build time and have
   the validator consume that instead of parsing TypeScript source.
-- **Fixture-driven role dashboards** — `apps/web/components/workbench/
-  dashboards.tsx` embeds per-role fixture KPI/alert/task constants
-  (Founder, Sales, CS, Marketing, Finance, Operations, Product,
-  Engineering, Admin); mounted inside `HomeIAView`. De-fixture to
-  authorized projections in a dedicated pass.
+- **Fixture-driven role dashboards — remediation landed, pending
+  re-review (PR #264).** `apps/web/components/workbench/dashboards.tsx`
+  renders the authorized Business Context projection end-to-end:
+  canonical Neon readers (`GET /api/v1/spine/{kpis,signals,work}` →
+  `spine.kpi_records / spine.signal_records / spine.work_records`) →
+  `/api/spine/business-context` (canonical `?domain=` scope validated
+  against the KPIDomain registry — unknown slugs fail closed 400) → one
+  shared snapshot (`DashboardSnapshotProvider`, domain-keyed and cleared
+  on projection change/failure) → canonical field mapping. Authorization
+  is enforced server-side on the canonical routes: the gateway-verified
+  actor resolves through `platform.tenant_users` → `org_roles` →
+  `user_domain_access`/`domain_role_access` to granted
+  `platform.business_domains`, translated to canonical domains; only
+  executive/platform role categories read tenant-wide, all others are
+  confined to granted domains (403 on unauthorized scope). Work scope
+  normalizes canonical domains to `context_contract.department` slugs
+  and includes signal-linked Work via `spine.kpi_signal_links` even when
+  the producer did not stamp a department. KPI `improving`/`degrading`
+  semantic trends are handled distinctly from `up`/`down` movement,
+  `direction` governs health coloring, and connection state derives
+  strictly from canonical-read health (`degraded`). Canonical Work
+  `active` maps to `in_progress`. Production reachability requires the
+  reconciled Spine worker name (`integratewise-spine-prod`, matching the
+  Gateway `SPINE` binding) to actually deploy — register closure is held
+  until fresh review passes and deployment is verified.

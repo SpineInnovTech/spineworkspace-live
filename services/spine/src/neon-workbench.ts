@@ -5,6 +5,7 @@
 
 import { neon } from "@neondatabase/serverless";
 import type { Hono } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 
 export interface NeonWorkbenchBindings {
@@ -122,7 +123,10 @@ function boundedLimit(value: string | undefined, fallback = 25): number {
   return Number.isFinite(parsed) ? Math.max(1, Math.min(parsed, 100)) : fallback;
 }
 
-function serviceError(error: unknown): { status: number; body: Record<string, string> } {
+function serviceError(error: unknown): {
+  status: ContentfulStatusCode;
+  body: Record<string, string>;
+} {
   if (error instanceof Error && error.message === "spine_database_unavailable") {
     return { status: 503, body: { error: "spine_database_unavailable" } };
   }
@@ -156,6 +160,269 @@ function database(env: NeonWorkbenchBindings) {
   return neon(env.DATABASE_URL);
 }
 
+type NeonSql = ReturnType<typeof database>;
+
+/* ── Projection authorization ───────────────────────────────────
+ * Canonical read surfaces enforce effective domain grants server-side.
+ * The actor (gateway-verified x-user-id, JIT-anchored into
+ * platform.tenant_users) resolves through user_domain_access /
+ * domain_role_access to the business domains they may read.
+ *
+ * Only unconditional full_read/write grants produce read authority —
+ * a partial_read or conditional grant cannot be faithfully enforced
+ * by these readers, so it excludes the domain rather than widening it.
+ * Tenant-wide (unrestricted) reads require an unconditional grant on
+ * EVERY active business domain — role category is never shorthand for
+ * authority. Unknown or unauthorized parameters fail closed.
+ */
+
+/** Canonical KPI/Signal domains — the only valid `domain` values. */
+const KPI_DOMAINS = [
+  "Executive",
+  "Sales",
+  "RevOps",
+  "CustomerSuccess",
+  "Support",
+  "Marketing",
+  "Finance",
+  "Operations",
+  "Product",
+  "Engineering",
+  "People",
+  "Legal",
+  "Platform",
+] as const;
+type KpiDomain = (typeof KPI_DOMAINS)[number];
+
+/**
+ * platform.business_domains id → canonical KPIDomains a grant on that
+ * business domain authorizes read access to. Mirrors the seeded
+ * domain→app-category mapping (sql-migrations/083): Support sits under
+ * Operations, Marketing/CS under Revenue, Engineering under Platform.
+ */
+const BUSINESS_DOMAIN_KPIS: Record<string, readonly KpiDomain[]> = {
+  "domain-revenue": ["Sales", "RevOps", "CustomerSuccess", "Marketing"],
+  "domain-operations": ["Operations", "Support"],
+  "domain-finance": ["Finance"],
+  "domain-legal": ["Legal"],
+  "domain-people": ["People"],
+  "domain-product": ["Product"],
+  "domain-communications": [],
+  "domain-knowledge": [],
+  "domain-platform": ["Platform", "Engineering"],
+};
+
+/**
+ * Canonical domain → context_contract.department slug candidates on Work
+ * records. Work producers write free-form department slugs ("cs"), while
+ * KPI/Signal carry canonical domains ("CustomerSuccess") — this map is
+ * the single normalization point between the two vocabularies.
+ */
+const KPI_DOMAIN_DEPARTMENTS: Record<KpiDomain, readonly string[]> = {
+  Executive: ["executive", "founder", "strategy"],
+  Sales: ["sales"],
+  RevOps: ["revops", "rev-ops", "revenue-operations"],
+  CustomerSuccess: ["cs", "customer-success", "customersuccess", "account-success"],
+  Support: ["support", "customer-support"],
+  Marketing: ["marketing", "growth"],
+  Finance: ["finance", "finops"],
+  Operations: ["operations", "ops", "bizops", "businessops"],
+  Product: ["product"],
+  Engineering: ["engineering", "eng", "technology", "productengineering"],
+  People: ["people", "hr", "human-resources"],
+  Legal: ["legal"],
+  Platform: ["platform", "admin", "administration", "it-admin", "it"],
+};
+
+/** department slug → owning canonical domain (reverse index). */
+const DEPARTMENT_SLUG_DOMAIN = new Map<string, KpiDomain>(
+  KPI_DOMAINS.flatMap((d) => KPI_DOMAIN_DEPARTMENTS[d].map((s) => [s, d] as const))
+);
+
+interface ProjectionScope {
+  /**
+   * Tenant-wide read authority — TRUE ONLY when the actor holds an
+   * unconditional full_read/write grant on every active business domain
+   * in the tenant. Role *category* alone is never authority: seeded
+   * platform-category roles (e.g. role-viewer) carry only partial_read
+   * grants and must not escape scoping.
+   */
+  unrestricted: boolean;
+  /** authorized canonical domains (empty = no read authority) */
+  domains: KpiDomain[];
+  /** authorized Work department slugs, flattened from domains */
+  departments: string[];
+  /** canonical tenant_users.id for the actor, when provisioned */
+  memberId?: string;
+}
+
+/**
+ * Anchors the gateway-verified principal in canonical Neon authority.
+ * The Gateway JIT-provisions membership into its D1 plane; the canonical
+ * read plane resolves grants through platform.tenant_users in Neon —
+ * without this bridge a valid new principal resolves to zero grants not
+ * because access was denied but because no canonical row exists yet.
+ * The verified One Access role is carried into a canonical org role and
+ * the grant projection recomputed — authority still derives only from
+ * seeded domain grants; an existing member's assignments are never
+ * silently mutated by a JIT touch.
+ */
+const JIT_ORG_ROLE: Record<string, string> = {
+  owner: "role-founder",
+  admin: "role-platform-admin",
+};
+const JIT_DEFAULT_ROLE = "role-viewer";
+
+async function ensureCanonicalMembership(
+  sql: NeonSql,
+  tenantId: string,
+  actorId: string,
+  email?: string,
+  roleHint?: string
+): Promise<void> {
+  // Without an email claim the NOT NULL + UNIQUE(tenant_id,email)
+  // constraint can't be satisfied — record nothing rather than
+  // fabricate an identity field. Grants then resolve empty (fail closed).
+  if (!email) return;
+  const orgRoleId = JIT_ORG_ROLE[(roleHint ?? "").toLowerCase()] ?? JIT_DEFAULT_ROLE;
+  // Provision only on real change — RETURNING emits a row solely when a
+  // new member was inserted (xmax = 0) or the identity link actually
+  // changed. The three parallel canonical reads therefore serialize:
+  // exactly one concurrent caller provisions, the others conflict-noop.
+  // Recompute (DELETE+INSERT under unique constraint) runs only on
+  // change, never per-request.
+  const provisioned = (await sql`
+    INSERT INTO platform.tenant_users (tenant_id, external_user_id, email, org_role_id, lifecycle_state)
+    VALUES (${tenantId}, ${actorId}, ${email}, ${orgRoleId}, 'active')
+    ON CONFLICT (tenant_id, email)
+    DO UPDATE SET external_user_id = EXCLUDED.external_user_id
+    WHERE platform.tenant_users.external_user_id IS DISTINCT FROM EXCLUDED.external_user_id
+    RETURNING id, org_role_id
+  `) as { id?: string; org_role_id?: string | null }[];
+  const member = provisioned[0];
+  if (!member?.id) return; // already provisioned — nothing to do
+  const effectiveRole = member.org_role_id ?? orgRoleId;
+  await sql`
+    INSERT INTO platform.user_role_assignments (tenant_id, user_id, org_role_id, is_primary, granted_by)
+    SELECT ${tenantId}, ${member.id}::uuid, ${effectiveRole}, true, 'jit'
+    ON CONFLICT (tenant_id, user_id, org_role_id) DO NOTHING
+  `;
+  await sql`
+    SELECT platform.recompute_user_domain_access(${tenantId}, ${member.id}::uuid)
+  `;
+}
+
+async function resolveProjectionScope(
+  sql: NeonSql,
+  tenantId: string,
+  actorId: string
+): Promise<ProjectionScope> {
+  // Effective authority = unconditional grants only. access_level must be
+  // full_read or write, field_restrictions must be empty, and conditions
+  // must be NULL — a partial/conditional grant can not be enforced by
+  // these readers, so its domain is excluded rather than widened.
+  const grantRows = (await sql`
+    SELECT DISTINCT g.business_domain_id
+    FROM (
+      SELECT uda.business_domain_id
+      FROM platform.user_domain_access uda
+      JOIN platform.tenant_users tu ON tu.id = uda.user_id
+      -- recompute_user_domain_access materializes access_level +
+      -- field_restrictions but DROPS the source grant's conditions —
+      -- join back to domain_role_access so a conditional grant can
+      -- never surface here as an unconditional materialized row.
+      JOIN platform.domain_role_access src
+        ON src.org_role_id = uda.source_role_id
+        AND src.business_domain_id = uda.business_domain_id
+        AND src.conditions IS NULL
+      WHERE uda.tenant_id = ${tenantId}
+        AND tu.external_user_id = ${actorId}
+        AND tu.lifecycle_state = 'active'
+        AND uda.access_level IN ('full_read', 'write')
+        AND uda.field_restrictions = '[]'::jsonb
+      UNION
+      SELECT dra.business_domain_id
+      FROM platform.domain_role_access dra
+      JOIN platform.tenant_users tu
+        ON tu.tenant_id = ${tenantId}
+        AND tu.external_user_id = ${actorId}
+        AND tu.lifecycle_state = 'active'
+        AND (
+          tu.org_role_id = dra.org_role_id
+          OR EXISTS (
+            SELECT 1
+            FROM platform.user_role_assignments ura
+            WHERE ura.tenant_id = tu.tenant_id
+              AND ura.user_id = tu.id
+              AND ura.org_role_id = dra.org_role_id
+              AND ura.revoked_at IS NULL
+          )
+        )
+      WHERE dra.access_level IN ('full_read', 'write')
+        AND dra.field_restrictions = '[]'::jsonb
+        AND dra.conditions IS NULL
+    ) g
+  `) as { business_domain_id?: string }[];
+
+  const memberRows = (await sql`
+    SELECT id FROM platform.tenant_users
+    WHERE tenant_id = ${tenantId}
+      AND external_user_id = ${actorId}
+      AND lifecycle_state = 'active'
+    LIMIT 1
+  `) as { id?: string }[];
+
+  // Tenant-wide authority = unconditional grant on EVERY active business
+  // domain the tenant has activated. tenant_business_domains is the
+  // activation ledger; when it is unpopulated the seeded global domain
+  // set is the coverage bar.
+  const activeDomainRows = (await sql`
+    SELECT business_domain_id FROM platform.tenant_business_domains
+    WHERE tenant_id = ${tenantId} AND status = 'active'
+  `) as { business_domain_id?: string }[];
+  const coverage =
+    activeDomainRows.length > 0
+      ? activeDomainRows.map((r) => r.business_domain_id)
+      : Object.keys(BUSINESS_DOMAIN_KPIS);
+  const granted = new Set(grantRows.map((g) => g.business_domain_id));
+  const unrestricted = coverage.every((d) => granted.has(d));
+
+  const domainSet = new Set<KpiDomain>();
+  for (const g of grantRows) {
+    for (const d of BUSINESS_DOMAIN_KPIS[g.business_domain_id ?? ""] ?? []) domainSet.add(d);
+  }
+  if (unrestricted) domainSet.add("Executive");
+  const domains = [...domainSet];
+  const departments = [...new Set(domains.flatMap((d) => KPI_DOMAIN_DEPARTMENTS[d]))];
+  return { unrestricted, domains, departments, memberId: memberRows[0]?.id };
+}
+
+type DomainParam =
+  | { kind: "none" }
+  | { kind: "domain"; domain: KpiDomain }
+  | { kind: "invalid" };
+
+/** Canonicalizes a `domain` filter; unknown values fail closed. */
+function resolveDomainParam(raw: string | undefined): DomainParam {
+  if (!raw) return { kind: "none" };
+  const match = KPI_DOMAINS.find((d) => d.toLowerCase() === raw.toLowerCase());
+  return match ? { kind: "domain", domain: match } : { kind: "invalid" };
+}
+
+/**
+ * Canonicalizes a `department` filter. Accepts a canonical domain name
+ * ("CustomerSuccess") or a department slug ("cs") and resolves to the
+ * owning domain — the slug vocabulary is never matched raw against
+ * Work rows when it maps to a canonical domain.
+ */
+function resolveDepartmentParam(raw: string | undefined): DomainParam {
+  if (!raw) return { kind: "none" };
+  const asDomain = KPI_DOMAINS.find((d) => d.toLowerCase() === raw.toLowerCase());
+  if (asDomain) return { kind: "domain", domain: asDomain };
+  const viaSlug = DEPARTMENT_SLUG_DOMAIN.get(raw.toLowerCase());
+  return viaSlug ? { kind: "domain", domain: viaSlug } : { kind: "invalid" };
+}
+
 function activityResponse(row: Record<string, unknown>) {
   return {
     id: row.id,
@@ -181,7 +448,7 @@ function normalizeWorkspaceEnvironment(value: unknown): DiscoveryWorkspace["envi
 }
 
 /** Mounts canonical Neon Workbench routes inside the Spine worker. */
-export function mountNeonWorkbenchRoutes(app: Hono<any>) {
+export function mountNeonWorkbenchRoutes(app: Hono) {
   app.get("/api/v1/spine/workbench", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
@@ -230,7 +497,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -254,7 +521,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows.map(activityResponse) });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -274,7 +541,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: activityResponse(activity) }, 201);
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -305,7 +572,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: activityResponse(activity) });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -327,7 +594,238 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
+    }
+  });
+
+  /**
+   * Canonical KPI records — authorized projection for the Business
+   * Context surface. Reads spine.kpi_records (the canonical write plane
+   * for KPICanonicalWriter). `domain` must be a canonical KPIDomain —
+   * unknown values fail closed (400), unauthorized values deny (403),
+   * and absent scope filters to the actor's granted domains.
+   */
+  app.get("/api/v1/spine/kpis", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
+      );
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDomainParam(c.req.query("domain")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      // An explicit domain must be inside the granted set — even for
+      // unrestricted actors, whose scope equals all *activated* domains
+      // plus Executive, never arbitrary rows.
+      if (requested && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
+      // Zero accepted grants is an explicit authorization state, not an
+      // empty dataset — deny rather than return a misleading empty 200.
+      // JIT least-privilege maps new members to role-viewer (partial_read),
+      // so an ordinary member lands here until governance assigns an
+      // accepted grant.
+      if (scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      // Stored domain values can arrive lowercase from producers — compare
+      // canonicalized on both sides. The read is always bounded to the
+      // granted set: "unrestricted" means all activated domains, not all
+      // rows in the table.
+      const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
+      const rows = await sql`
+        SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
+               unit, currency, target_value, target_type, previous_value, trend,
+               direction, status, period, entity_type, entity_id, dimension_set,
+               last_calculated_at, freshness_at, source_system, updated_at
+        FROM spine.kpi_records
+        WHERE tenant_id = ${tenantId}
+          AND status_lifecycle = 'active'
+          AND LOWER(domain) = ANY(${granted})
+          -- Per-record governance: only tenant-wide records flow through
+          -- this shared projection until record-level ACL exists.
+          AND COALESCE(visibility_scope, 'tenant') = 'tenant'
+          AND COALESCE(classification, 'internal') IN ('internal', 'public')
+        ORDER BY updated_at DESC
+        LIMIT ${limit}
+      `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status);
+    }
+  });
+
+  /**
+   * Canonical Work records — non-terminal Work for the Business Context
+   * projection, ordered by canonical priority then due_at. `department`
+   * accepts a canonical domain or a known department slug and resolves
+   * to the owning domain; unknown values fail closed (400). Scoped reads
+   * match context_contract.department slugs OR Work linked through the
+   * canonical KPI→Signal→Work chain to an authorized-domain Signal —
+   * signal-generated Work is not lost when its context contract lacks a
+   * department.
+   */
+  app.get("/api/v1/spine/work", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
+      );
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDepartmentParam(c.req.query("department")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_department" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      if (requested && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
+      const mine = c.req.query("mine") === "true";
+      // Domain-scoped Work requires at least one accepted grant; mine=true
+      // is exempt — owner-scope is its own authority.
+      if (!mine && scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const grantedDomains = (requested ? [requested] : scope.domains).map((d) =>
+        d.toLowerCase()
+      );
+      const grantedDepartments = requested
+        ? [...KPI_DOMAIN_DEPARTMENTS[requested]]
+        : scope.departments;
+      // owner_id may carry the actor's external id or the canonical
+      // tenant_users.id — match both. Owner-scope is its own authority
+      // (your own Work is always visible to you).
+      const memberId = scope.memberId ?? actorId;
+      const rows = mine
+        ? await sql`
+            SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
+                   w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
+                   w.verification_state, w.reconciliation_state, w.related_entity_ids,
+                   w.context_contract ->> 'department' AS department, w.updated_at
+            FROM spine.work_records w
+            WHERE w.tenant_id = ${tenantId}
+              AND w.status NOT IN ('completed', 'verified', 'cancelled')
+              AND w.owner_id IN (${actorId}, ${memberId})
+            ORDER BY CASE w.priority
+                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 ELSE 3 END,
+                     w.due_at ASC NULLS LAST
+            LIMIT ${limit}
+          `
+        : await sql`
+            SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
+                   w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
+                   w.verification_state, w.reconciliation_state, w.related_entity_ids,
+                   w.context_contract ->> 'department' AS department, w.updated_at
+            FROM spine.work_records w
+            WHERE w.tenant_id = ${tenantId}
+              AND w.status NOT IN ('completed', 'verified', 'cancelled')
+              -- Per-record sensitivity in the context contract must not
+              -- flow into shared projections until record ACL exists.
+              AND (
+                w.context_contract ->> 'sensitivity_level' IS NULL
+                OR w.context_contract ->> 'sensitivity_level' IN ('internal', 'public', 'standard', 'normal')
+              )
+              AND (
+                LOWER(w.context_contract ->> 'department') = ANY(${grantedDepartments})
+                OR EXISTS (
+                  SELECT 1
+                  FROM spine.kpi_signal_links l
+                  JOIN spine.signal_records s
+                    ON s.signal_id = l.signal_id AND s.tenant_id = l.tenant_id
+                  WHERE l.work_id = w.work_id
+                    AND LOWER(s.domain) = ANY(${grantedDomains})
+                )
+              )
+            ORDER BY CASE w.priority
+                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 ELSE 3 END,
+                     w.due_at ASC NULLS LAST
+            LIMIT ${limit}
+          `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status);
+    }
+  });
+
+  /**
+   * Canonical Signal records — live-lifecycle Signals for the Business
+   * Context projection (active / acknowledged / investigating /
+   * work_created; resolved and dismissed are terminal and excluded).
+   * Top-level severity is canonical — never buried in payload. Optional
+   * domain scope matches signal_records.domain.
+   */
+  app.get("/api/v1/spine/signals", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
+      );
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDomainParam(c.req.query("domain")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      if (requested && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
+      if (scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
+      const rows = await sql`
+        SELECT signal_id, signal_type, domain, severity, priority, status,
+               direction, current_value, baseline_value, delta, delta_percent,
+               entity_id, entity_type, impact, evidence, recommended_work,
+               source_kpi_id, resolution, resolved_at, first_seen_at,
+               last_seen_at, metadata, updated_at
+        FROM spine.signal_records
+        WHERE tenant_id = ${tenantId}
+          -- Operational status AND lifecycle both gate a live projection:
+          -- an archived/deleted record must not resurface as live.
+          AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
+          AND COALESCE(status_lifecycle, 'active') = 'active'
+          AND LOWER(domain) = ANY(${granted})
+          AND COALESCE(visibility_scope, 'tenant') = 'tenant'
+          AND COALESCE(classification, 'internal') IN ('internal', 'public')
+        ORDER BY CASE severity
+                   WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+                   WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
+                 last_seen_at DESC NULLS LAST
+        LIMIT ${limit}
+      `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -339,7 +837,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       const limit = boundedLimit(c.req.query("limit"), 50);
       const view = c.req.param("view").toLowerCase();
 
-      let rows: any[] = [];
+      let rows: Record<string, unknown>[] = [];
       switch (view) {
         case "emails":
           rows = await sql`
@@ -421,7 +919,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows, view, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -449,7 +947,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows[0], tenant_id: tenantId });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -503,7 +1001,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         LIMIT 50
       `;
 
-      const signals = signalRows.map((s: any) => {
+      const signals = signalRows.map((s: Record<string, unknown>) => {
         const meta = (s.metadata ?? {}) as Record<string, unknown>;
         return {
           signal_id: s.signal_id,
@@ -555,7 +1053,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -605,7 +1103,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         LIMIT ${limit}
       `;
 
-      const signals = signalRows.map((s: any) => {
+      const signals = signalRows.map((s: Record<string, unknown>) => {
         const meta = (s.metadata ?? {}) as Record<string, unknown>;
         return {
           signal_id: s.signal_id,
@@ -651,7 +1149,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ signals });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -668,7 +1166,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -685,7 +1183,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -825,7 +1323,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         },
         capabilities: [],
         approvals: {
-          pending: Number((pendingApprovals[0] as any)?.count || 0),
+          pending: Number((pendingApprovals[0] as { count?: string | number })?.count || 0),
           urgent: 0,
         },
         continuity: {
@@ -859,7 +1357,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json(body);
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 }

@@ -2369,17 +2369,23 @@ const handler = {
       });
     }
 
-    // Enrich request with auth context and forward
+    // Enrich request with auth context and forward. Conditional identity
+    // headers are deleted first so a caller-supplied value can never pass
+    // through when the verified profile lacks that claim — downstream
+    // services treat these headers as trusted assertions.
     const enrichedHeaders = new Headers(request.headers);
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
+    enrichedHeaders.delete("x-org-id");
     if (profileOrgId) {
       enrichedHeaders.set("x-org-id", profileOrgId);
     }
+    enrichedHeaders.delete("x-team-id");
     if (profileTeamId) {
       enrichedHeaders.set("x-team-id", profileTeamId);
     }
+    enrichedHeaders.delete("x-user-email");
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
     }

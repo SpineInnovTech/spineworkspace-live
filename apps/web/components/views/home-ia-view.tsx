@@ -13,13 +13,14 @@
  * Twin is contextual — appears where needed in Work, not as a separate area.
  *
  * Data: the authorized Business Context projection
- * (/api/spine/business-context → get_goals/get_kpis/get_signals/get_work)
+ * (/api/spine/business-context → canonical Neon kpi/signal/work readers
+ * + edge goals/evidence)
  * and the real Twin ask seam (/api/twin). When nothing has been reported
  * the view renders honest empty states — it never fabricates goals,
  * signals, work, or Twin responses.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Target,
   TrendingUp,
@@ -35,6 +36,9 @@ import {
 import { cn } from "@/lib/utils";
 import { useDepartment } from "@/components/providers/department-provider";
 import {
+  DashboardSnapshotProvider,
+  projectionScopeForSlug,
+  DomainDashboard,
   FounderDashboard,
   SalesDashboard,
   CSDashboard,
@@ -94,7 +98,8 @@ function num(v: unknown): string | undefined {
 
 function fmtSince(iso?: string): string {
   if (!iso) return "";
-  const d = new Date(iso);
+  const normalized = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : iso.replace(" ", "T") + "Z";
+  const d = new Date(normalized);
   if (Number.isNaN(d.getTime())) return "";
   const mins = Math.floor((Date.now() - d.getTime()) / 60000);
   if (mins < 60) return `${Math.max(mins, 1)} min ago`;
@@ -102,6 +107,21 @@ function fmtSince(iso?: string): string {
   if (hours < 24) return `${hours} hours ago`;
   if (hours < 48) return "Yesterday";
   return `${Math.floor(hours / 24)} days ago`;
+}
+
+function fmtDue(iso?: string): string {
+  if (!iso) return "—";
+  const normalized = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : iso.replace(" ", "T") + "Z";
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return "—";
+  const now = Date.now();
+  const diffDays = Math.round((d.getTime() - now) / 86400000);
+  if (diffDays < -1) return `${Math.abs(diffDays)} days overdue`;
+  if (diffDays === -1) return "Yesterday";
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  if (diffDays < 14) return `In ${diffDays} days`;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function mapGoal(item: SpineItem): Goal {
@@ -121,33 +141,42 @@ function mapGoal(item: SpineItem): Goal {
 
 function mapSignal(item: SpineItem): Signal {
   const d = item.data ?? {};
+  // Canonical signal_records: severity is top-level (critical/high/…),
+  // entity binding is entity_type + entity_id, timestamps are last_seen_at.
   const sev = (str(d.severity) ?? str(d.priority) ?? "").toLowerCase();
+  const entity =
+    str(d.entity_type) && str(d.entity_id)
+      ? `${str(d.entity_type)} ${str(d.entity_id)}`
+      : str(d.entity) ?? str(d.entity_name) ?? str(d.account) ?? "—";
   return {
     id: item.id,
     severity: sev === "critical" || sev === "high" ? "critical" : sev === "info" || sev === "low" ? "info" : "warning",
     title: str(item.name) ?? "Signal",
     description: str(d.description) ?? str(d.summary) ?? str(d.finding) ?? "",
-    linkedEntity: str(d.entity) ?? str(d.entity_name) ?? str(d.account) ?? "—",
-    since: fmtSince(item.updated_at) || "recently",
+    linkedEntity: entity,
+    since: fmtSince(str(d.last_seen_at) ?? item.updated_at) || "recently",
   };
 }
 
 function mapWork(item: SpineItem): WorkItem {
   const d = item.data ?? {};
+  // Canonical work_records: status in draft|ready|in_progress|waiting_*|
+  // blocked (+terminal excluded upstream), due_at is the canonical deadline.
   const st = (str(d.status) ?? item.status ?? "").toLowerCase();
+  const dueIso = str(d.due_at) ?? str(d.due_date) ?? str(d.dueDate);
   return {
     id: item.id,
     title: str(item.name) ?? "Work",
     status: /blocked|failed/.test(st)
       ? "blocked"
-      : /review|attention|approval/.test(st)
+      : /review|attention|approval|waiting/.test(st)
         ? "attention_required"
-        : /done|closed|resolved|complete/.test(st)
+        : /done|closed|resolved|complete|verified|cancelled/.test(st)
           ? "resolved"
           : "in_progress",
-    entity: str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "—",
-    due: fmtSince(str(d.due_date) ?? str(d.dueDate)) || (str(d.due) ?? "—"),
-    hasProposal: Boolean(d.proposed_action) || Boolean(d.has_proposal),
+    entity: str(d.entity_id) ?? str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "—",
+    due: dueIso ? fmtDue(dueIso) : str(d.due) ?? "—",
+    hasProposal: Boolean(d.next_action) || Boolean(d.proposed_action) || Boolean(d.has_proposal),
   };
 }
 
@@ -204,13 +233,56 @@ export function HomeIAView() {
     signals: Signal[];
     work: WorkItem[];
     source: "spine" | "empty";
-  }>({ goals: [], signals: [], work: [], source: "empty" });
+    /** canonical read plane health — drives the connection indicator */
+    connected: boolean;
+  }>({ goals: [], signals: [], work: [], source: "empty", connected: false });
+
+  // Raw canonical/edge rows retained for the mounted role dashboard — one
+  // fetch serves both the home overview and the dashboard projection.
+  const [rawContext, setRawContext] = useState<{
+    kpis: SpineItem[];
+    signals: SpineItem[];
+    work: SpineItem[];
+    connected: boolean;
+    domain?: string;
+  }>({ kpis: [], signals: [], work: [], connected: false });
+
+  // Projection scope resolves server-side vocabulary only; an
+  // unrecognized slug fails closed rather than widening to the
+  // tenant-wide executive projection.
+  const scope = projectionScopeForSlug(currentSlug);
+  const domain = scope.kind === "domain" ? scope.domain : undefined;
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/spine/business-context")
-      .then((r) => r.json())
-      .then((data: { businessContext?: Record<string, SpineItem[]>; source?: string } | null) => {
+    // Clear prior-domain state before the new fetch — the old
+    // projection must not linger while the next one loads.
+    setLoading(true);
+    setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+    setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
+    // Reset the Twin conversation for the new projection — the greeting
+    // effect refuses to reseed while messages exist, so a stale prior-
+    // department thread must be dropped here. Abort any in-flight Twin
+    // request too: its completion would otherwise append a prior-domain
+    // answer into the freshly seeded thread.
+    twinAbort.current?.abort();
+    twinAbort.current = null;
+    setMessages([]);
+    setIsProcessing(false);
+    if (scope.kind === "unknown") {
+      setLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
+    fetch(`/api/spine/business-context${qs}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: {
+        businessContext?: Record<string, SpineItem[]>;
+        source?: string;
+        degraded?: boolean;
+      } | null) => {
         if (cancelled) return;
         const bc = data?.businessContext;
         setLiveData({
@@ -218,14 +290,28 @@ export function HomeIAView() {
           signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
           work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
           source: data?.source === "spine" ? "spine" : "empty",
+          connected: data?.degraded === false,
+        });
+        setRawContext({
+          kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
+          signals: Array.isArray(bc?.signals) ? bc.signals : [],
+          work: Array.isArray(bc?.work) ? bc.work : [],
+          connected: data?.degraded === false,
+          domain,
         });
       })
-      .catch(() => {})
+      .catch(() => {
+        // A failed canonical fetch clears state — never leave the prior
+        // domain's records rendered under a new projection.
+        if (cancelled) return;
+        setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+        setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [domain, scope.kind]);
 
   const goals = liveData.goals;
   const signals = liveData.signals;
@@ -236,6 +322,9 @@ export function HomeIAView() {
   const [messages, setMessages] = useState<
     Array<{ role: "user" | "assistant"; content: string; timestamp: string }>
   >([]);
+  // In-flight /api/twin request — aborted when the projection switches so
+  // a prior-domain reply can never land in the new thread.
+  const twinAbort = useRef<AbortController | null>(null);
 
   // Seed the Twin greeting from the real projection once it resolves.
   useEffect(() => {
@@ -258,13 +347,20 @@ export function HomeIAView() {
     setMessages((prev) => [...prev, { role: "user", content: userMsg, timestamp: "Just now" }]);
     setPromptInput("");
     setIsProcessing(true);
+    const controller = new AbortController();
+    twinAbort.current = controller;
     try {
       const res = await fetch("/api/twin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "ask", prompt: userMsg }),
+        signal: controller.signal,
       });
       const body = (await res.json().catch(() => null)) as { response?: string } | null;
+      // Projection switched mid-flight — the domain effect aborted this
+      // request; discard the reply rather than appending it to the new
+      // domain's thread.
+      if (controller.signal.aborted) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -277,6 +373,7 @@ export function HomeIAView() {
         },
       ]);
     } catch {
+      if (controller.signal.aborted) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -286,45 +383,83 @@ export function HomeIAView() {
         },
       ]);
     } finally {
-      setIsProcessing(false);
+      if (!controller.signal.aborted) setIsProcessing(false);
     }
   };
 
   const criticalSignals = signals.filter((s) => s.severity === "critical").length;
   const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
+  // A failed canonical read must not render as confirmed-empty — outage
+  // and "nothing reported" are different claims.
+  const sectionUnavailable = (
+    <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+      Temporarily unavailable — the canonical read did not complete.
+    </p>
+  );
+
   const renderRoleDashboard = () => {
-    switch (currentSlug) {
-      case "sales":
-        return <SalesDashboard />;
-      case "cs":
-      case "customer-success":
-      case "account-success":
-        return <CSDashboard />;
-      case "marketing":
-        return <MarketingDashboard />;
-      case "finance":
-        return <FinanceDashboard />;
-      case "operations":
-      case "bizops":
-      case "businessops":
-        return <OperationsDashboard />;
-      case "engineering":
-      case "technology":
-      case "productengineering":
-        return <EngineeringDashboard />;
-      case "product":
-        return <ProductDashboard />;
-      case "admin":
-      case "administration":
-      case "it-admin":
-        return <AdminDashboard />;
-      case "founder":
-      case "strategy":
-      case "executive":
-      default:
-        return <FounderDashboard />;
-    }
+    // Dispatch on the resolved projection scope, not raw slugs — every
+    // alias (ops, eng, growth, finops, success, hr, it, …) lands on its
+    // canonical domain automatically; unknown slugs fail closed.
+    const dashboard = (() => {
+      if (scope.kind === "tenant") return <FounderDashboard />;
+      if (scope.kind === "domain") {
+        switch (scope.domain) {
+        case "Sales":
+          return <SalesDashboard />;
+        case "CustomerSuccess":
+          return <CSDashboard />;
+        case "Marketing":
+          return <MarketingDashboard />;
+        case "Finance":
+          return <FinanceDashboard />;
+        case "Operations":
+          return <OperationsDashboard />;
+        case "Engineering":
+          return <EngineeringDashboard />;
+        case "Product":
+          return <ProductDashboard />;
+        case "Platform":
+          return <AdminDashboard />;
+        default:
+          // Canonical domains without a bespoke dashboard (Support,
+          // RevOps, People, Legal, …) render the shared Spine-backed
+          // shell scoped to their domain — still fail-closed: the
+          // domain filter is enforced server-side.
+          return (
+            <DomainDashboard
+              title={`${department?.name ?? "Domain"} Operations`}
+              subtitle="Domain KPIs, live signals, and priority work."
+              domain={scope.domain}
+            />
+          );
+        }
+      }
+      // Unknown projection slug — fail closed, never widen to the
+      // tenant-wide executive projection.
+      return (
+        <div className="rounded-lg border border-dashed border-border/60 p-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            This work projection is not available for your access scope.
+          </p>
+        </div>
+      );
+    })();
+    return (
+      <DashboardSnapshotProvider
+        value={{
+          kpis: rawContext.kpis,
+          signals: rawContext.signals,
+          work: rawContext.work,
+          connected: rawContext.connected,
+          loading,
+          domain,
+        }}
+      >
+        {dashboard}
+      </DashboardSnapshotProvider>
+    );
   };
 
   return (
@@ -340,7 +475,9 @@ export function HomeIAView() {
               ? "Loading Business Context…"
               : liveData.source === "spine"
                 ? `${goals.length} goals · ${criticalSignals} critical signals · ${activeWork} active Work`
-                : "No Business Context reported yet"}
+                : liveData.connected
+                  ? "No Business Context reported yet"
+                  : "Spine read unavailable"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -348,10 +485,10 @@ export function HomeIAView() {
             <span
               className={cn(
                 "h-2 w-2 rounded-full",
-                liveData.source === "spine" ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"
+                liveData.connected ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"
               )}
             />
-            {liveData.source === "spine" ? "Spine connected" : "Nothing reported"}
+            {liveData.connected ? "Spine connected" : "Spine unavailable"}
           </span>
         </div>
       </header>
@@ -370,6 +507,8 @@ export function HomeIAView() {
                   <div key={i} className="h-28 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : goals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No goals have been reported to the Spine for this workspace.
@@ -428,6 +567,8 @@ export function HomeIAView() {
                   <div key={i} className="h-16 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : signals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No signals are pending — nothing needs attention.
@@ -475,6 +616,8 @@ export function HomeIAView() {
                   <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : workItems.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No active work has been reported.

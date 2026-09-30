@@ -1,27 +1,19 @@
 "use client";
 
-import React from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   TrendingUp,
   TrendingDown,
   AlertTriangle,
   CheckCircle2,
   Clock,
-  ArrowRight,
-  DollarSign,
-  Users,
-  ShieldAlert,
-  Zap,
-  Activity,
-  Calendar,
-  Layers,
-  Sparkles,
+  Database,
 } from "lucide-react";
 
 interface KpiMetric {
+  id: string;
   label: string;
   value: string;
   target?: string;
@@ -45,6 +37,347 @@ interface PriorityTask {
   status: "pending" | "in_progress" | "review";
   assignedTo?: string;
 }
+
+interface SpineItem {
+  id?: string;
+  name?: string;
+  status?: string;
+  data?: Record<string, unknown>;
+  updated_at?: string;
+}
+
+export interface BusinessContextSnapshot {
+  kpis: SpineItem[];
+  signals: SpineItem[];
+  work: SpineItem[];
+  /** canonical read plane answered; false = degraded (never substituted) */
+  connected: boolean;
+  loading: boolean;
+  /**
+   * Canonical domain this snapshot was fetched for (undefined = the
+   * tenant-wide executive projection). A snapshot only satisfies a
+   * dashboard requesting the same domain — mismatches refetch so a
+   * projection switch never renders the prior domain's records.
+   */
+  domain?: string;
+}
+
+/**
+ * Shared snapshot context. HomeIAView already fetches the Business Context
+ * projection for its overview sections — it provides the same response here
+ * so the mounted role dashboard reuses one fetch instead of issuing a
+ * second request (and a second set of upstream reads).
+ */
+const DashboardSnapshotContext = createContext<BusinessContextSnapshot | null>(null);
+
+export function DashboardSnapshotProvider({
+  value,
+  children,
+}: {
+  value: BusinessContextSnapshot;
+  children: React.ReactNode;
+}) {
+  return (
+    <DashboardSnapshotContext.Provider value={value}>
+      {children}
+    </DashboardSnapshotContext.Provider>
+  );
+}
+
+/**
+ * Sidebar slug → canonical KPIDomain. Founder/executive renders the
+ * tenant-wide executive view (no domain filter); every other role is
+ * scoped server-side to its canonical domain.
+ */
+const SLUG_DOMAIN: Record<string, string> = {
+  sales: "Sales",
+  cs: "CustomerSuccess",
+  "customer-success": "CustomerSuccess",
+  "account-success": "CustomerSuccess",
+  success: "CustomerSuccess",
+  support: "Support",
+  "customer-support": "Support",
+  revops: "RevOps",
+  "rev-ops": "RevOps",
+  "revenue-operations": "RevOps",
+  marketing: "Marketing",
+  growth: "Marketing",
+  finance: "Finance",
+  finops: "Finance",
+  operations: "Operations",
+  ops: "Operations",
+  bizops: "Operations",
+  businessops: "Operations",
+  engineering: "Engineering",
+  technology: "Engineering",
+  productengineering: "Engineering",
+  eng: "Engineering",
+  product: "Product",
+  people: "People",
+  hr: "People",
+  "human-resources": "People",
+  legal: "Legal",
+  admin: "Platform",
+  administration: "Platform",
+  "it-admin": "Platform",
+  it: "Platform",
+  platform: "Platform",
+};
+
+export function domainForSlug(slug: string): string | undefined {
+  return SLUG_DOMAIN[slug];
+}
+
+/**
+ * Slugs that legitimately render the tenant-wide executive projection.
+ * Everything else must resolve to a canonical domain — an unrecognized
+ * projection slug fails closed (renders nothing) instead of widening to
+ * the founder view.
+ */
+const TENANT_WIDE_SLUGS = new Set([
+  "founder",
+  "executive",
+  "strategy",
+  "ceo",
+  "owner",
+  "home",
+]);
+
+export type ProjectionScope =
+  | { kind: "tenant" }
+  | { kind: "domain"; domain: string }
+  | { kind: "unknown" };
+
+export function projectionScopeForSlug(slug: string): ProjectionScope {
+  if (TENANT_WIDE_SLUGS.has(slug)) return { kind: "tenant" };
+  const domain = domainForSlug(slug);
+  return domain ? { kind: "domain", domain } : { kind: "unknown" };
+}
+
+/* ── Canonical field mapping ──────────────────────────────────────── */
+
+function toDate(v: unknown): Date | null {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+  if (typeof v === "string" && v) {
+    // Normalize timestamp strings lacking a zone designator to UTC —
+    // Postgres/D1 serializations like "2026-09-29 12:00:00" would
+    // otherwise parse in the browser's local zone.
+    const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(v) ? v : v.replace(" ", "T") + "Z";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+
+function relativeTime(v: unknown): string {
+  const d = toDate(v);
+  if (!d) return "";
+  const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function shortDate(v: unknown): string {
+  const d = toDate(v);
+  return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+}
+
+function str(v: unknown): string | undefined {
+  if (typeof v === "string" && v) return v;
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return undefined;
+}
+
+function num(v: unknown): number | undefined {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  const n = Number(str(v));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function formatValue(value: number, unit?: string, currency?: string): string {
+  const formatted = Math.abs(value) >= 1000
+    ? value.toLocaleString("en-US", { maximumFractionDigits: 1 })
+    : Number.isInteger(value)
+      ? String(value)
+      : value.toFixed(1);
+  if (currency === "USD" || unit === "USD") return `$${formatted}`;
+  if (unit === "%") return `${formatted}%`;
+  if (unit && ["days", "score", "count"].includes(unit)) return unit === "count" ? formatted : `${formatted} ${unit}`;
+  return unit ? `${formatted}${unit}` : formatted;
+}
+
+function mapKpi(e: SpineItem): KpiMetric | null {
+  const d = e.data ?? {};
+  const value = num(d.value) ?? num(d.current_value);
+  // Never substitute lifecycle status for a measurement — a KPI without
+  // a canonical value is skipped, not mislabeled.
+  if (value === undefined) return null;
+  const unit = str(d.unit);
+  const currency = str(d.currency);
+  const target = num(d.target_value) ?? num(d.target);
+  const previous = num(d.previous_value);
+  const delta = previous !== undefined ? value - previous : undefined;
+
+  // Canonical trend vocabularies stay distinct: `up`/`down`/`flat` are
+  // movement directions; `improving`/`degrading` are semantic health
+  // judgements from the evaluator, not directions. For semantic trends
+  // the arrow derives from the actual previous-value delta (a churn KPI
+  // can be "improving" while moving down).
+  const rawTrend = (str(d.trend) ?? "").toLowerCase();
+  const semanticHealth =
+    rawTrend === "improving" ? true : rawTrend === "degrading" ? false : undefined;
+  const trend: KpiMetric["trend"] =
+    rawTrend === "up" || rawTrend === "down"
+      ? (rawTrend as "up" | "down")
+      : delta !== undefined && delta !== 0
+        ? delta > 0
+          ? "up"
+          : "down"
+        : "neutral";
+
+  // Canonical direction governs coloring: for lower_is_better metrics an
+  // "up" movement is adverse, not favorable. Canonical status wins when
+  // the evaluator has already judged the measurement; semantic trend is
+  // the next authority; movement+direction is the fallback.
+  const status = (str(d.status) ?? "").toLowerCase();
+  const isPositive =
+    status === "on_track" || status === "achieved"
+      ? true
+      : status === "at_risk" || status === "breached"
+        ? false
+        : semanticHealth !== undefined
+          ? semanticHealth
+          : trend === "neutral"
+            ? true
+            : (trend === "up") !== (str(d.direction) === "lower_is_better");
+
+  return {
+    id: e.id ?? str(d.metric_key) ?? `${str(d.domain)}:${e.name}`,
+    label: e.name ?? "KPI",
+    value: formatValue(value, unit, currency),
+    target: target !== undefined ? formatValue(target, unit, currency) : undefined,
+    change:
+      delta !== undefined
+        ? `${delta > 0 ? "+" : ""}${unit === "%" ? delta.toFixed(1) + "pt" : delta.toLocaleString("en-US", { maximumFractionDigits: 1 })}`
+        : "",
+    trend,
+    isPositive,
+  };
+}
+
+function mapSignal(s: SpineItem): AlertSignal {
+  const d = s.data ?? {};
+  const rawSev = (str(d.severity) ?? str(d.priority) ?? "info").toLowerCase();
+  return {
+    id: s.id ?? "",
+    title: s.name ?? "Signal",
+    description: str(d.description) ?? "",
+    severity:
+      rawSev === "critical" || rawSev === "urgent" || rawSev === "high"
+        ? "urgent"
+        : rawSev === "medium" || rawSev === "warning"
+          ? "warning"
+          : "info",
+    time: relativeTime(s.updated_at ?? d.last_seen_at),
+  };
+}
+
+function mapTask(e: SpineItem): PriorityTask {
+  const d = e.data ?? {};
+  const rawStatus = (str(d.status) ?? e.status ?? "pending").toLowerCase();
+  return {
+    id: e.id ?? "",
+    title: e.name ?? str(d.objective) ?? "Work item",
+    // Canonical due_at — absent stays absent; no synthesized deadline.
+    dueDate: shortDate(d.due_at ?? d.due_date ?? d.deadline) || relativeTime(e.updated_at),
+    status:
+      rawStatus === "in_progress" || rawStatus === "active"
+        ? "in_progress"
+        : rawStatus === "waiting_approval" ||
+            rawStatus === "waiting_input" ||
+            rawStatus === "blocked"
+          ? "review"
+          : "pending", // draft | ready
+    assignedTo: str(d.owner_id),
+  };
+}
+
+const EMPTY_SNAPSHOT: BusinessContextSnapshot = {
+  kpis: [],
+  signals: [],
+  work: [],
+  connected: false,
+  loading: true,
+};
+
+function useContextDashboard(domain?: string): {
+  kpis: KpiMetric[];
+  alerts: AlertSignal[];
+  tasks: PriorityTask[];
+  connected: boolean;
+  loading: boolean;
+} {
+  const snapshot = useContext(DashboardSnapshotContext);
+  // A provider snapshot only satisfies this dashboard when it was fetched
+  // for the same domain — a mismatched snapshot is stale prior-domain data.
+  const matching = snapshot && snapshot.domain === domain ? snapshot : null;
+  const [own, setOwn] = useState<BusinessContextSnapshot>({ ...EMPTY_SNAPSHOT, domain });
+
+  useEffect(() => {
+    if (matching) return; // parent-provided snapshot — no second fetch
+    let cancelled = false;
+    // Clear immediately on domain change so prior-domain records are
+    // never rendered while the new projection loads.
+    setOwn({ ...EMPTY_SNAPSHOT, domain });
+    const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
+    fetch(`/api/spine/business-context${qs}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (cancelled) return;
+        const body = json as {
+          businessContext?: {
+            kpis?: SpineItem[];
+            signals?: SpineItem[];
+            work?: SpineItem[];
+          };
+          source?: string;
+          degraded?: boolean;
+        } | null;
+        const bc = body?.businessContext ?? {};
+        setOwn({
+          kpis: Array.isArray(bc.kpis) ? bc.kpis : [],
+          signals: Array.isArray(bc.signals) ? bc.signals : [],
+          work: Array.isArray(bc.work) ? bc.work : [],
+          // Connected reflects canonical-read health only — edge rows
+          // never turn a degraded canonical read into a green state.
+          connected: body?.degraded === false,
+          loading: false,
+          domain,
+        });
+      })
+      .catch(() => {
+        if (!cancelled)
+          setOwn({ ...EMPTY_SNAPSHOT, loading: false, connected: false, domain });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [domain, matching]);
+
+  const src = matching ?? (own.domain === domain ? own : EMPTY_SNAPSHOT);
+  return {
+    kpis: src.kpis.map(mapKpi).filter((k): k is KpiMetric => k !== null),
+    alerts: src.signals.map(mapSignal),
+    tasks: src.work.map(mapTask),
+    connected: src.connected,
+    loading: src.loading,
+  };
+}
+
+/* ── Sections ─────────────────────────────────────────────────────── */
 
 function MetricCard({ metric }: { metric: KpiMetric }) {
   return (
@@ -72,7 +405,7 @@ function MetricCard({ metric }: { metric: KpiMetric }) {
   );
 }
 
-function AlertsSection({ alerts }: { alerts: AlertSignal[] }) {
+function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: boolean }) {
   return (
     <Card className="border-border/80 bg-card">
       <CardHeader className="pb-3">
@@ -87,1078 +420,250 @@ function AlertsSection({ alerts }: { alerts: AlertSignal[] }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-2.5">
-        {alerts.map((alert) => (
-          <div
-            key={alert.id}
-            className="flex items-start justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
-          >
-            <div className="space-y-0.5 pr-2">
-              <div className="font-medium text-foreground flex items-center gap-1.5">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    alert.severity === "urgent"
-                      ? "bg-rose-500 animate-pulse"
-                      : alert.severity === "warning"
-                        ? "bg-amber-500"
-                        : "bg-blue-500"
-                  }`}
-                />
-                {alert.title}
+        {alerts.length === 0 ? (
+          <p className="text-xs text-muted-foreground py-4 text-center">
+            {loading ? "Loading signals…" : "No live signals reported."}
+          </p>
+        ) : (
+          alerts.map((alert) => (
+            <div
+              key={alert.id}
+              className="flex items-start justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
+            >
+              <div className="space-y-0.5 pr-2">
+                <div className="font-medium text-foreground flex items-center gap-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      alert.severity === "urgent"
+                        ? "bg-rose-500 animate-pulse"
+                        : alert.severity === "warning"
+                          ? "bg-amber-500"
+                          : "bg-blue-500"
+                    }`}
+                  />
+                  {alert.title}
+                </div>
+                {alert.description && (
+                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                    {alert.description}
+                  </p>
+                )}
               </div>
-              <p className="text-muted-foreground text-[11px] leading-relaxed">
-                {alert.description}
-              </p>
+              {alert.time && (
+                <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
+              )}
             </div>
-            <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
-          </div>
-        ))}
+          ))
+        )}
       </CardContent>
     </Card>
   );
 }
 
-function TasksSection({ tasks }: { tasks: PriorityTask[] }) {
+function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: boolean }) {
   return (
     <Card className="border-border/80 bg-card">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-primary" />
-            Priority Operational Tasks
+            Priority Work Queue
           </CardTitle>
           <Badge variant="outline" className="text-[11px]">
-            {tasks.length} Queued
+            {tasks.length} Open
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-2.5">
-        {tasks.map((task) => (
-          <div
-            key={task.id}
-            className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
-          >
-            <div className="font-medium text-foreground truncate pr-2">{task.title}</div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                {task.dueDate}
-              </span>
-              <Badge
-                variant={task.status === "in_progress" ? "default" : "secondary"}
-                className="text-[10px] uppercase font-mono px-1.5 py-0"
-              >
-                {task.status.replace("_", " ")}
-              </Badge>
+        {tasks.length === 0 ? (
+          <p className="text-xs text-muted-foreground py-4 text-center">
+            {loading ? "Loading work…" : "No open work reported."}
+          </p>
+        ) : (
+          tasks.map((task) => (
+            <div
+              key={task.id}
+              className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
+            >
+              <div className="font-medium text-foreground truncate pr-2">{task.title}</div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {task.dueDate && (
+                  <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {task.dueDate}
+                  </span>
+                )}
+                <Badge
+                  variant={task.status === "in_progress" ? "default" : "secondary"}
+                  className="text-[10px] uppercase font-mono px-1.5 py-0"
+                >
+                  {task.status.replace("_", " ")}
+                </Badge>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </CardContent>
     </Card>
   );
 }
 
-// 1. Founder Dashboard (Strategic Command Center)
-export function FounderDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "MRR",
-      value: "$182.5K",
-      target: "$200K",
-      change: "+8.4%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "ARR",
-      value: "$2.19M",
-      target: "$2.4M",
-      change: "+12.1%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Net Burn",
-      value: "$42.0K/mo",
-      target: "<$50K",
-      change: "-4.2%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Runway",
-      value: "18.4 mos",
-      target: "18+ mos",
-      change: "+1.2 mos",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Team Size",
-      value: "24",
-      target: "26 FTE",
-      change: "+2 hiring",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "NPS Score",
-      value: "64",
-      target: "60+",
-      change: "+4 pts",
-      trend: "up",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "f-1",
-      title: "Series A Extension term sheet review",
-      description: "Lead investor requested revised financial projection model before Friday.",
-      severity: "urgent",
-      time: "10m ago",
-    },
-    {
-      id: "f-2",
-      title: "Key Account Churn Risk: Acme Corp ($120k ARR)",
-      description: "CSM reported health score drop to 54 due to delayed API feature release.",
-      severity: "warning",
-      time: "1h ago",
-    },
-    {
-      id: "f-3",
-      title: "Engineering hiring milestone",
-      description: "Principal Distributed Systems Engineer offer out with 48h deadline.",
-      severity: "info",
-      time: "3h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "ft-1",
-      title: "Board of Directors Q3 Strategy Deck",
-      dueDate: "Tomorrow, 2:00 PM",
-      status: "in_progress",
-    },
-    {
-      id: "ft-2",
-      title: "Executive Sign-off: Engineering Compensation Bands",
-      dueDate: "Sep 8",
-      status: "pending",
-    },
-    {
-      id: "ft-3",
-      title: "Partnership Agreement with Cloudflare",
-      dueDate: "Sep 10",
-      status: "review",
-    },
-  ];
-
+function DashboardShell({
+  title,
+  subtitle,
+  domain,
+}: {
+  title: string;
+  subtitle: string;
+  domain?: string;
+}) {
+  const { kpis, alerts, tasks, connected, loading } = useContextDashboard(domain);
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Executive Command Center</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Real-time strategic overview, live SaaS metrics, and cross-domain health.
-          </p>
+          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
         <Badge variant="outline" className="text-xs gap-1.5 py-1">
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
-          Twin Continuity: 98%
+          <Database className="w-3.5 h-3.5 text-primary" />
+          {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: unavailable"}
         </Badge>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
+      {loading ? (
+        <p className="text-xs text-muted-foreground py-6 text-center">Loading business context…</p>
+      ) : kpis.length === 0 ? (
+        <Card className="p-6 border-dashed">
+          <p className="text-sm text-muted-foreground text-center">
+            {domain
+              ? `No ${domain} KPIs reported yet — they appear here when Spine reports them.`
+              : "No KPIs reported yet — they appear here when Spine reports them."}
+          </p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {kpis.map((kpi) => (
+            <MetricCard key={kpi.id} metric={kpi} />
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
+        <AlertsSection alerts={alerts} loading={loading} />
+        <TasksSection tasks={tasks} loading={loading} />
       </div>
     </div>
+  );
+}
+
+/** Shared Spine-backed shell for canonical domains without a bespoke dashboard. */
+export function DomainDashboard({
+  title,
+  subtitle,
+  domain,
+}: {
+  title: string;
+  subtitle: string;
+  domain: string;
+}) {
+  return <DashboardShell title={title} subtitle={subtitle} domain={domain} />;
+}
+
+// 1. Founder Dashboard (Strategic Command Center) — tenant-wide executive view
+export function FounderDashboard() {
+  return (
+    <DashboardShell
+      title="Executive Command Center"
+      subtitle="Real-time strategic overview, live SaaS metrics, and cross-domain health."
+    />
   );
 }
 
 // 2. Sales Dashboard (Pipeline Command Center)
 export function SalesDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Pipeline Value",
-      value: "$1.42M",
-      target: "$1.5M",
-      change: "+18.2%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Win Rate",
-      value: "34.2%",
-      target: "30.0%",
-      change: "+2.4%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Avg Deal Size",
-      value: "$48.5K",
-      target: "$45.0K",
-      change: "+7.8%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Sales Cycle",
-      value: "32 days",
-      target: "35 days",
-      change: "-3 days",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Quota Attainment",
-      value: "92.0%",
-      target: "100%",
-      change: "+6.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Closing This Week",
-      value: "$185K",
-      target: "$150K",
-      change: "4 deals",
-      trend: "up",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "s-1",
-      title: "Apex Global deal stalled in negotiation ($95K ARR)",
-      description: "No rep touchpoint for 11 days. Competitor discount rumored in procurement.",
-      severity: "urgent",
-      time: "25m ago",
-    },
-    {
-      id: "s-2",
-      title: "Contract Redline received from Initech ($60K ARR)",
-      description: "Legal rider submitted regarding 99.9% uptime SLA clause.",
-      severity: "warning",
-      time: "2h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "st-1",
-      title: "Executive Follow-up: Apex Global Procurement",
-      dueDate: "Today, 4:30 PM",
-      status: "in_progress",
-    },
-    {
-      id: "st-2",
-      title: "Deliver Custom Demo for Stark Industries",
-      dueDate: "Tomorrow, 10:00 AM",
-      status: "pending",
-    },
-    {
-      id: "st-3",
-      title: "Quarterly Pipeline Review with SDR Team",
-      dueDate: "Sep 9",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Sales Pipeline Command</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Active revenue pipeline, deal velocity, and quota pacing.
-          </p>
-        </div>
-        <Button size="sm" className="text-xs h-8">
-          + New Opportunity
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Sales Pipeline Command"
+      subtitle="Active revenue pipeline, deal velocity, and quota pacing."
+      domain="Sales"
+    />
   );
 }
 
-// 3. Customer Success Dashboard (Account Health Center)
+// 3. Customer Success Dashboard (Retention & Health)
 export function CSDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Net Revenue Retention",
-      value: "116.0%",
-      target: "115%",
-      change: "+2.1%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Gross Retention",
-      value: "95.4%",
-      target: "95%",
-      change: "+0.4%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Avg Health Score",
-      value: "82/100",
-      target: "80+",
-      change: "+3 pts",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "CSAT Score",
-      value: "4.85 / 5",
-      target: "4.8",
-      change: "+0.1",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Time to Value",
-      value: "16 days",
-      target: "21 days",
-      change: "-5 days",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Renewal Pipeline",
-      value: "$640K",
-      target: "$600K",
-      change: "12 accts",
-      trend: "up",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "cs-1",
-      title: "Acme Corp product usage drop (-24%)",
-      description: "Active seat count declined over last 14 days. Q4 renewal at risk.",
-      severity: "urgent",
-      time: "40m ago",
-    },
-    {
-      id: "cs-2",
-      title: "Expansion Signal: Delta Logistics reached 98% tier capacity",
-      description: "Customer requested pricing for 50 additional operator licenses.",
-      severity: "info",
-      time: "3h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "cst-1",
-      title: "Conduct QBR with Umbrella Corp VP Engineering",
-      dueDate: "Today, 3:00 PM",
-      status: "in_progress",
-    },
-    {
-      id: "cst-2",
-      title: "Review Health Remediation Plan for Acme Corp",
-      dueDate: "Tomorrow, 11:00 AM",
-      status: "pending",
-    },
-    {
-      id: "cst-3",
-      title: "Prepare Renewal Proposal for Cyberdyne ($85K)",
-      dueDate: "Sep 9",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Customer Success & Retention Hub</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Portfolio health scores, renewal pipeline, and customer sentiment signals.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Customer Success & Retention Hub"
+      subtitle="Portfolio health scores, renewal pipeline, and customer sentiment signals."
+      domain="CustomerSuccess"
+    />
   );
 }
 
-// 4. Marketing Dashboard (Campaign Command Center)
+// 4. Marketing Dashboard (Demand & Reach)
 export function MarketingDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "MQLs (This Mo)",
-      value: "428",
-      target: "400",
-      change: "+14.2%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Blended CAC",
-      value: "$1,620",
-      target: "<$1,800",
-      change: "-8.4%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Customer LTV",
-      value: "$15.4K",
-      target: "$14K",
-      change: "+10.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Campaign ROI",
-      value: "3.8x",
-      target: "3.0x",
-      change: "+0.6x",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Brand Sentiment",
-      value: "88%",
-      target: "85%",
-      change: "+3.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Web Traffic",
-      value: "68.4K",
-      target: "60K",
-      change: "+18.0%",
-      trend: "up",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "m-1",
-      title: "Paid Search CPL spike in EMEA Campaign",
-      description: "Cost per lead increased 38% following bidding keyword algorithm update.",
-      severity: "warning",
-      time: "1h ago",
-    },
-    {
-      id: "m-2",
-      title: "Viral spike: Enterprise AI Whitepaper shared by Gartner Analyst",
-      description: "Inbound organic downloads +210% over the last 24 hours.",
-      severity: "info",
-      time: "4h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "mt-1",
-      title: "Launch Product Feature Announcement Campaign",
-      dueDate: "Tomorrow, 9:00 AM",
-      status: "in_progress",
-    },
-    {
-      id: "mt-2",
-      title: "Approve Content Calendar for Next Month",
-      dueDate: "Sep 8",
-      status: "pending",
-    },
-    {
-      id: "mt-3",
-      title: "Review SaaStr Conference Sponsorship Opportunity",
-      dueDate: "Sep 12",
-      status: "review",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Marketing & Demand Generation</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Acquisition pipeline, CAC efficiency, content reach, and brand health.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Marketing & Demand Generation"
+      subtitle="Acquisition pipeline, CAC efficiency, content reach, and brand health."
+      domain="Marketing"
+    />
   );
 }
 
-// 5. Finance Dashboard (Financial Operations Center)
+// 5. Finance Dashboard (Cash & Margin)
 export function FinanceDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Cash Balance",
-      value: "$3.24M",
-      target: "$3.0M",
-      change: "+$28K",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Net Cash Flow",
-      value: "+$34.0K",
-      target: "Positive",
-      change: "+14.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Monthly Burn",
-      value: "$42.0K",
-      target: "<$50K",
-      change: "-4.2%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "YoY Growth",
-      value: "+34.0%",
-      target: "30%",
-      change: "+4.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Gross Margin",
-      value: "78.2%",
-      target: "75%",
-      change: "+1.8%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "DSO",
-      value: "36 days",
-      target: "<45 days",
-      change: "-4 days",
-      trend: "down",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "fi-1",
-      title: "Overdue Receivables: 2 Enterprise Invoices > 30 Days",
-      description: "Globex ($32,000) and Wayne Enterprises ($16,000) overdue past payment terms.",
-      severity: "urgent",
-      time: "2h ago",
-    },
-    {
-      id: "fi-2",
-      title: "Infrastructure Cost Anomaly: Cloudflare R2 Bandwidth +28%",
-      description: "Spine sync volume spike observed over the weekend.",
-      severity: "warning",
-      time: "5h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "fit-1",
-      title: "Approve Vendor Batch Payment ($62,400)",
-      dueDate: "Today, 5:00 PM",
-      status: "pending",
-    },
-    {
-      id: "fit-2",
-      title: "Send Payment Reminder to Globex Accounts Payable",
-      dueDate: "Tomorrow, 10:00 AM",
-      status: "in_progress",
-    },
-    {
-      id: "fit-3",
-      title: "Monthly Bank & Credit Card Reconciliation",
-      dueDate: "Sep 10",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Financial Operations & Cash Flow</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Runway monitoring, billing operations, collections, and margin analysis.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Financial Operations & Cash Flow"
+      subtitle="Runway monitoring, billing operations, collections, and margin analysis."
+      domain="Finance"
+    />
   );
 }
 
-// 6. Operations Dashboard (Operations Command Center)
+// 6. Operations Dashboard (Process & Velocity)
 export function OperationsDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Process Efficiency",
-      value: "92.4%",
-      target: "90%",
-      change: "+2.4%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Team Utilization",
-      value: "84.0%",
-      target: "80-85%",
-      change: "+1.2%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Open Bottlenecks",
-      value: "2",
-      target: "0",
-      change: "-1 solved",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Project Health",
-      value: "8.8 / 10",
-      target: "8.0+",
-      change: "+0.3",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "On-Time Delivery",
-      value: "96.0%",
-      target: "95%",
-      change: "+2.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Cost Per Run",
-      value: "$0.42",
-      target: "<$0.50",
-      change: "-$0.06",
-      trend: "down",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "op-1",
-      title: "Onboarding bottleneck: manual compliance verify takes 48h",
-      description: "Customer Success handoff delayed for 3 newly signed accounts.",
-      severity: "warning",
-      time: "1h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "opt-1",
-      title: "Automate CRM-to-Billing Sync Workflow via Hermes",
-      dueDate: "Tomorrow, 4:00 PM",
-      status: "in_progress",
-    },
-    {
-      id: "opt-2",
-      title: "Review Cross-Department Capacity Allocation",
-      dueDate: "Sep 8",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Business Operations Hub</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Cross-functional process velocity, throughput bottlenecks, and automation.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Business Operations Hub"
+      subtitle="Cross-functional process velocity, throughput bottlenecks, and automation."
+      domain="Operations"
+    />
   );
 }
 
-// 7. Product Dashboard (Product Strategy & Adoption)
+// 7. Product Dashboard (Strategy & Engagement)
 export function ProductDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Active Users (MAU)",
-      value: "12.4K",
-      target: "12K",
-      change: "+14.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Feature Adoption",
-      value: "64.2%",
-      target: "60%",
-      change: "+5.1%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Roadmap Pace",
-      value: "91.0%",
-      target: "90%",
-      change: "+3.0%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Release Velocity",
-      value: "14 / mo",
-      target: "12",
-      change: "+2 features",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Day 30 Retention",
-      value: "82.0%",
-      target: "80%",
-      change: "+2.5%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Open Bugs",
-      value: "14",
-      target: "<20",
-      change: "-4 closed",
-      trend: "down",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "pr-1",
-      title: "Feature feedback anomaly: Canvas Zoom shortcut confusion",
-      description: "Support received 8 tickets regarding touchpad gesture collision.",
-      severity: "warning",
-      time: "3h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "prt-1",
-      title: "Finalize PRD: Multi-Tenant RBAC Governance Matrix",
-      dueDate: "Today, 6:00 PM",
-      status: "in_progress",
-    },
-    {
-      id: "prt-2",
-      title: "Review User Testing Video Sessions for Sprint 28",
-      dueDate: "Tomorrow, 2:00 PM",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Product Strategy & Engagement</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Feature telemetry, cohort retention, product roadmap, and customer feedback.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Product Strategy & Engagement"
+      subtitle="Feature telemetry, cohort retention, product roadmap, and customer feedback."
+      domain="Product"
+    />
   );
 }
 
-// 8. Engineering Dashboard (Engineering Command Center)
+// 8. Engineering Dashboard (Health & Delivery)
 export function EngineeringDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Deploy Frequency",
-      value: "5.4 / day",
-      target: "4.0+",
-      change: "+1.2/day",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "MTTR",
-      value: "18 mins",
-      target: "<30m",
-      change: "-6 mins",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Change Fail Rate",
-      value: "1.4%",
-      target: "<2.0%",
-      change: "-0.6%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "System Uptime",
-      value: "99.98%",
-      target: "99.95%",
-      change: "Healthy",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Tech Debt Index",
-      value: "14%",
-      target: "<15%",
-      change: "-2%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Open PRs",
-      value: "8",
-      target: "<10",
-      change: "6 reviewed",
-      trend: "neutral",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "eng-1",
-      title: "Edge Worker P99 latency anomaly (340ms on Spine query)",
-      description: "Neon connection pool saturated during morning sync window. Hyperdrive enabled.",
-      severity: "warning",
-      time: "15m ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "engt-1",
-      title: "Review PR #241: Multi-Domain Business Context Enrichment",
-      dueDate: "Today, 4:00 PM",
-      status: "review",
-    },
-    {
-      id: "engt-2",
-      title: "Deploy Database Migration 087 to Production Cluster",
-      dueDate: "Tomorrow, 8:00 AM",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Engineering Health & Delivery</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            DORA metrics, system reliability, CI/CD pipeline, and technical debt index.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Engineering Health & Delivery"
+      subtitle="DORA metrics, system reliability, CI/CD pipeline, and technical debt index."
+      domain="Engineering"
+    />
   );
 }
 
-// 9. Admin Dashboard (System Administration & Security)
+// 9. Admin Dashboard (Governance & Control)
 export function AdminDashboard() {
-  const kpis: KpiMetric[] = [
-    {
-      label: "Active Users",
-      value: "84",
-      target: "100",
-      change: "+6 this wk",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Connectors Active",
-      value: "12 / 14",
-      target: "14",
-      change: "2 pending",
-      trend: "neutral",
-      isPositive: true,
-    },
-    {
-      label: "API Requests",
-      value: "1.24M",
-      target: "Normal",
-      change: "+8.2%",
-      trend: "up",
-      isPositive: true,
-    },
-    {
-      label: "Pending Approvals",
-      value: "3",
-      target: "0",
-      change: "Action req",
-      trend: "down",
-      isPositive: false,
-    },
-    {
-      label: "System Error Rate",
-      value: "0.02%",
-      target: "<0.1%",
-      change: "-0.01%",
-      trend: "down",
-      isPositive: true,
-    },
-    {
-      label: "Security Posture",
-      value: "98/100",
-      target: "95+",
-      change: "Compliant",
-      trend: "up",
-      isPositive: true,
-    },
-  ];
-
-  const alerts: AlertSignal[] = [
-    {
-      id: "adm-1",
-      title: "HubSpot OAuth token expiring in 48 hours",
-      description: "Workspace connector requires administrator re-authorization before Friday.",
-      severity: "warning",
-      time: "2h ago",
-    },
-  ];
-
-  const tasks: PriorityTask[] = [
-    {
-      id: "admt-1",
-      title: "Review & Approve Pending Governance Proposals",
-      dueDate: "Today, 5:00 PM",
-      status: "pending",
-    },
-    {
-      id: "admt-2",
-      title: "Quarterly Access Audit & Contractor Permissions Review",
-      dueDate: "Sep 15",
-      status: "pending",
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Platform Administration & Governance</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Tenant provisioning, connected integrations, governance controls, and audit logs.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.label} metric={kpi} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AlertsSection alerts={alerts} />
-        <TasksSection tasks={tasks} />
-      </div>
-    </div>
+    <DashboardShell
+      title="Platform Administration & Governance"
+      subtitle="Tenant provisioning, connected integrations, governance controls, and audit logs."
+      domain="Platform"
+    />
   );
 }
