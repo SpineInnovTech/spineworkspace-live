@@ -149,7 +149,7 @@ export interface Env {
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_WEBHOOK_SECRET?: string | { get(): Promise<string> };
   RAZORPAY_WEBHOOK_SECRET?: string;
   /** Slack app signing secret for webhook signature verification (Slack = connection layer for AIs, tools, connectors) */
   SLACK_SIGNING_SECRET?: string;
@@ -497,6 +497,18 @@ function getTenantId(request: Request): string | undefined {
 }
 
 function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
+  // Loopback bindings (env.PROJECTION_*) require a service-registry write the
+  // deploy token can't perform; fall back to in-process entrypoint invocation
+  // when they are unbound — identical env surface, same fetch contract.
+  const entrypointFallback = <T extends WorkerEntrypoint<Env>>(
+    cls: new (ctx: ExecutionContext, env: Env) => T
+  ): Fetcher =>
+    ({
+      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+        const ep = new cls({} as ExecutionContext, env);
+        return ep.fetch!(new Request(input, init));
+      },
+    }) as unknown as Fetcher;
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -513,13 +525,21 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
   return {
     authority: {
       resolve: async (identity) => {
-        const value = await resolve(env.PROJECTION_AUTHORITY, "/resolve", identity);
+        const value = await resolve(
+          env.PROJECTION_AUTHORITY ?? entrypointFallback(AuthorityResolver),
+          "/resolve",
+          identity
+        );
         return parseProjectionAuthorityGrant(value);
       },
     },
     audience: {
       resolve: async (identity) => {
-        const value = await resolve(env.PROJECTION_AUDIENCE, "/resolve", identity);
+        const value = await resolve(
+          env.PROJECTION_AUDIENCE ?? entrypointFallback(AudienceResolver),
+          "/resolve",
+          identity
+        );
         if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
         return { hostname: (value as { hostname: string }).hostname };
       },
@@ -3304,7 +3324,7 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
 
   if (provider === "stripe") {
     const signatureHeader = request.headers.get("stripe-signature");
-    const secret = env.STRIPE_WEBHOOK_SECRET;
+    const secret = await resolveSecretString(env.STRIPE_WEBHOOK_SECRET);
     if (!signatureHeader || !secret) return false;
 
     const body = await request.text();

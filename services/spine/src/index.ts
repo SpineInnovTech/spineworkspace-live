@@ -11,6 +11,7 @@ import { mountNeonWorkbenchRoutes } from "./neon-workbench";
 interface Bindings {
   DB?: D1Database;
   DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString: string };
 }
 
 const app = new Hono<{ Bindings: Bindings }>();

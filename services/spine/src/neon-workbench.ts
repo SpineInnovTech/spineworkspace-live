@@ -4,12 +4,14 @@
  */
 
 import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import type { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 
 export interface NeonWorkbenchBindings {
   DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString: string };
 }
 
 interface DiscoveryPrincipal {
@@ -155,9 +157,15 @@ function requireActor(request: Request): string {
   return actorId;
 }
 
-function database(env: NeonWorkbenchBindings) {
+function database(env: NeonWorkbenchBindings): postgres.Sql {
+  // Hyperdrive connectionString speaks postgres wire protocol — use the
+  // postgres.js driver (tagged-template compatible with the neon client).
+  // env.DATABASE_URL (direct Neon serverless transport) remains the fallback.
+  if (env.HYPERDRIVE?.connectionString) {
+    return postgres(env.HYPERDRIVE.connectionString, { prepare: false });
+  }
   if (!env.DATABASE_URL) throw new Error("spine_database_unavailable");
-  return neon(env.DATABASE_URL);
+  return neon(env.DATABASE_URL) as unknown as postgres.Sql;
 }
 
 type NeonSql = ReturnType<typeof database>;

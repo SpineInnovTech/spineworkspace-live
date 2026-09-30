@@ -55,3 +55,10 @@ vars = { ENVIRONMENT = "production" }
 binding = "DB"
 database_name = "spineworkspace-spine"
 database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
+
+# Canonical Neon via Hyperdrive (origin ep-polished-meadow / neondb — the live
+# prod plane). Preferable to a per-worker DATABASE_URL secret: credentials stay
+# in the Hyperdrive config, workers bind by reference.
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "61b606441e3946b59c8861154a315573"

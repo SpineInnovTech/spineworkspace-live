@@ -75,7 +75,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp"
 
 [[env.prod.secrets_store_secrets]]
 binding = "SERVICE_SECRET"

@@ -213,15 +213,15 @@ service = "continuity"
 # Co-hosted on this worker (see AuthorityResolver / AudienceResolver exports in
 # src/index.ts): the account is at the Workers plan limit, and the resolvers
 # must read the same tenant store this Gateway writes.
-[[services]]
-binding = "PROJECTION_AUTHORITY"
-service = "spineworkspace-gateway"
-entrypoint = "AuthorityResolver"
+# [[services]]
+# binding = "PROJECTION_AUTHORITY"
+# service = "spineworkspace-gateway"
+# entrypoint = "AuthorityResolver"
 
-[[services]]
-binding = "PROJECTION_AUDIENCE"
-service = "spineworkspace-gateway"
-entrypoint = "AudienceResolver"
+# [[services]]
+# binding = "PROJECTION_AUDIENCE"
+# service = "spineworkspace-gateway"
+# entrypoint = "AudienceResolver"
 
 # [[services]]
 # binding = "LOADER"
@@ -561,6 +561,18 @@ id = "61b606441e3946b59c8861154a315573"
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DESCOPE_MANAGEMENT_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+[[env.prod.secrets_store_secrets]]
+binding = "OAUTH_PRIVATE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_PRIVATE_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "STRIPE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_WEBHOOK_SECRET"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.
@@ -595,23 +607,23 @@ secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "spineworkspace-intelligence"
+service = "intelligence-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "spineworkspace-connector"
+service = "connector-prod"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
-service = "spineworkspace-mcp-connector"
+service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "spineworkspace-connector-sync"
+service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -619,19 +631,19 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "spineworkspace-spine-prod"
+service = "spineworkspace-spine"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "spineworkspace-workflow"
+service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "spineworkspace-agent-runtime"
+service = "iw-agent-runtime"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
-service = "spineworkspace-webhook-ingress"
+service = "integratewise-webhook-ingress"
 
 [[env.prod.services]]
 binding = "HUB_CONTROLLER"
@@ -639,20 +651,20 @@ service = "hub-controller-api"
 
 [[env.prod.services]]
 binding = "ADMIN"
-service = "spineworkspace-admin"
+service = "integratewise-admin"
 
 [[env.prod.services]]
 binding = "BILLING"
-service = "spineworkspace-billing"
+service = "integratewise-billing"
 
 [[env.prod.services]]
 binding = "TENANTS"
-service = "spineworkspace-tenants"
+service = "integratewise-tenants"
 
 
 [[env.prod.services]]
 binding = "HERMES"
-service = "spineworkspace-hermes"
+service = "integratewise-hermes"
 
 # [[env.prod.services]] — AGENT_REGISTRY unbound: spineworkspace-agent-registry-prod not deployed (only -test deployed)
 # binding = "AGENT_REGISTRY"
@@ -660,7 +672,7 @@ service = "spineworkspace-hermes"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "spineworkspace-continuity"
+service = "integratewise-continuity"
 
 [[env.prod.services]]
 binding = "LOADER"
@@ -668,27 +680,27 @@ service = "spineworkspace-loader"
 
 [[env.prod.services]]
 binding = "STORE"
-service = "spineworkspace-store"
+service = "integratewise-store"
 
 [[env.prod.services]]
 binding = "SIGNALS"
-service = "spineworkspace-signals"
+service = "integratewise-signals"
 
 [[env.prod.services]]
 binding = "TELEMETRY"
-service = "spineworkspace-telemetry"
+service = "integratewise-telemetry"
 
 [[env.prod.services]]
 binding = "TWIN_ORCHESTRATOR"
-service = "spineworkspace-twin-orchestrator"
+service = "twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "spineworkspace-provider-management-mcp"
+service = "integratewise-provider-management-mcp"
 
 # [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
 # binding = "SCHEMA_AI"
@@ -707,23 +719,23 @@ service = "spineworkspace-provider-management-mcp"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-prod"
+service = "integratewise-mcp-pool-prod"
 
 # One Access — trusted claims producers for the projection boundary.
-# Co-hosted on this worker (loopback bindings).
-[[env.prod.services]]
-binding = "PROJECTION_AUTHORITY"
-service = "spineworkspace-gateway"
-entrypoint = "AuthorityResolver"
-
-[[env.prod.services]]
-binding = "PROJECTION_AUDIENCE"
-service = "spineworkspace-gateway"
-entrypoint = "AudienceResolver"
+# Entrypoint self-bindings require a workers/services write the deploy token
+# cannot perform; src/index.ts resolves them in-process when unbound.
+# [[env.prod.services]]
+# binding = "PROJECTION_AUTHORITY"
+# service = "spineworkspace-gateway"
+# entrypoint = "AuthorityResolver"
+# [[env.prod.services]]
+# binding = "PROJECTION_AUDIENCE"
+# service = "spineworkspace-gateway"
+# entrypoint = "AudienceResolver"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-prod"
+service = "integratewise-marketplace-installation-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"
