@@ -61,7 +61,7 @@ const discovered = { lifecycleState: "discovered", authorizationState: "unknown"
 
 const MCP_SERVERS = [
   // probed live this epoch
-  ["devin", "devin", ["session.manage", "automation.manage", "schedule.manage", "playbook.manage", "knowledge.manage", "review.manage", "oncall.read", "codescan.manage", "billing.read", "mcp.install.manage", "repo.docs.ask"], { lifecycleState: "attached", authorizationState: "unauthorized", healthState: "healthy", evidence: { listed: true, probe: "devin_automation_manage", probeResult: "auth_required", probe2: "mcp edge OK, org REST 403 (X-Org-Id org-ea954b43a41346f881b94bf64e828923)", note: "vaulted DEVIN_API_KEY is MCP-edge-valid but lacks org scope — needs org-scoped service-user token" } }],
+  ["devin", "devin", ["session.manage", "automation.manage", "schedule.manage", "playbook.manage", "knowledge.manage", "review.manage", "oncall.read", "codescan.manage", "billing.read", "mcp.install.manage", "repo.docs.ask"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, probe: "devin_automation_manage + X-Org-Id", probeResult: "authenticated", note: "DEVIN_SERVICE_USER_KEY + DEVIN_ORG_ID (vaulted) authorizes org reads; mcp_servers.manage + membership.view not granted; oncall/billing not enabled for org" } }],
   ["github", "github", ["repo.read", "repo.write", "issue.manage", "pull_request.manage", "actions.inspect", "code.search"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, probe: "get_me", probeResult: "ok", principal: "NirmalPrinceJ" } }],
   ["customer-io", "customer-io", ["messaging.campaign.manage", "messaging.audience.manage", "customer.profile.read", "messaging.broadcast.manage"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, toolsCount: 8, probe: "cio_auth_status", probeResult: "verified", account: "233350" } }],
   ["mailerlite", "mailerlite", ["marketing.campaign.manage", "marketing.subscriber.manage", "marketing.automation.manage", "marketing.group.manage"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, probe: "get_auth_status", probeResult: "authenticated" } }],
@@ -158,22 +158,31 @@ const HOST_SURFACES = [
   { assetId: "skills:repo", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: ".agents/skills, .devin/skills" }) },
   { assetId: "skills:global", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: "~/.claude, ~/.cursor, ~/.agents skills" }) },
   { assetId: "skills:plugin-spineworkspace", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: "spineworkspace plugin manifest" }) },
-  // Devin-native primitives (via the devin MCP server's manage tools)
-  { assetId: "primitive:automations", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.manage", "automation.trigger"], ...listed(undefined, { surface: "devin_automation_manage" }) },
-  { assetId: "primitive:schedules", assetKind: "schedule", provider: "devin", transport: "mcp", capabilityClasses: ["schedule.manage", "session.schedule"], ...listed(undefined, { surface: "devin_schedule_manage" }) },
-  { assetId: "primitive:sessions", assetKind: "task", provider: "devin", transport: "mcp", capabilityClasses: ["session.create", "session.interact", "session.search"], ...listed(undefined, { surface: "devin_session_*" }) },
-  { assetId: "primitive:playbooks", assetKind: "workflow", provider: "devin", transport: "mcp", capabilityClasses: ["playbook.manage"], ...listed(undefined, { surface: "devin_playbook_manage" }) },
-  { assetId: "primitive:knowledge", assetKind: "memory", provider: "devin", transport: "mcp", capabilityClasses: ["knowledge.manage", "knowledge.suggest"], ...listed(undefined, { surface: "devin_knowledge_manage" }) },
-  { assetId: "primitive:oncall", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["oncall.read", "oncall.page"], ...listed(undefined, { surface: "devin_oncall_manage" }) },
-  { assetId: "primitive:reviews", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["review.trigger", "review.read"], ...listed(undefined, { surface: "devin_review_manage" }) },
-  { assetId: "primitive:code-scans", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["codescan.manage", "finding.remediate"], ...listed(undefined, { surface: "devin_code_scan_manage" }) },
-  { assetId: "primitive:billing-tags", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["billing.tag.manage", "usage.report"], ...listed(undefined, { surface: "devin_billing_tag_manage" }) },
-  { assetId: "primitive:mcp-installs", assetKind: "plugin", provider: "devin", transport: "mcp", capabilityClasses: ["mcp.install.manage"], ...listed(undefined, { surface: "devin_mcp_server_manage" }) },
-  { assetId: "primitive:org-users", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["org.user.list"], ...listed(undefined, { surface: "devin_user_list" }) },
-  { assetId: "primitive:integrations", assetKind: "connected_app", provider: "devin", transport: "mcp", capabilityClasses: ["integration.list", "settings.lookup"], ...listed(undefined, { surface: "devin_list_integrations" }) },
+  // Devin-native primitives (via the devin MCP server's manage tools) —
+  // epoch 2: verified live against org-ea954b43a41346f881b94bf64e828923
+  // via DEVIN_SERVICE_USER_KEY + X-Org-Id.
+  { assetId: "primitive:automations", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.manage", "automation.trigger"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_automation_manage", instances: 6, ids: ["auto-54edba4470324ec9a678b14d2ac6709f", "auto-f07722d371d44d9aa43015159ecba1bd", "auto-4fd7c1439de34588bd2b30cbe79a0340", "auto-263dd078eeab416e93fe000c0641643f", "auto-3b88193f9b6e4c07a82948a3c2a7e682", "auto-b457b04afe874b278e413ee22cc69f68"], names: ["Weekly Changelog", "Dependency Vulnerability Scanner", "Code Pattern Enforcer", "Weekly Status Digest", "Cloudflare Security Audit", "Changelog maintenance (integratewise-live)"] } },
+  { assetId: "primitive:schedules", assetKind: "schedule", provider: "devin", transport: "mcp", capabilityClasses: ["schedule.manage", "session.schedule"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_schedule_manage", instances: 0, note: "empty — no scheduled sessions" } },
+  { assetId: "primitive:sessions", assetKind: "task", provider: "devin", transport: "mcp", capabilityClasses: ["session.create", "session.interact", "session.search"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_session_search", instances: 104 } },
+  { assetId: "primitive:playbooks", assetKind: "workflow", provider: "devin", transport: "mcp", capabilityClasses: ["playbook.manage"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_playbook_manage", instances: 0 } },
+  { assetId: "primitive:knowledge", assetKind: "memory", provider: "devin", transport: "mcp", capabilityClasses: ["knowledge.manage", "knowledge.suggest"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_knowledge_manage", instances: 16 } },
+  { assetId: "primitive:oncall", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["oncall.read", "oncall.page"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "unavailable", evidence: { surface: "devin_oncall_manage", probeResult: "oncall not enabled for this organization" } },
+  { assetId: "primitive:reviews", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["review.trigger", "review.read"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_review_manage", note: "per-PR actions only (trigger/get_status/get_findings/report_triage)" } },
+  { assetId: "primitive:code-scans", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["codescan.manage", "finding.remediate"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_code_scan_manage", instances: 0, profiles: 0 } },
+  { assetId: "primitive:billing-tags", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["billing.tag.manage", "usage.report"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "unavailable", evidence: { surface: "devin_billing_tag_manage", probeResult: "billing tags not enabled for this organization" } },
+  { assetId: "primitive:mcp-installs", assetKind: "plugin", provider: "devin", transport: "mcp", capabilityClasses: ["mcp.install.manage"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "degraded", evidence: { surface: "GET /v3/organizations/{org}/mcp-servers", catalog: 185, installed: 1, installedIds: ["cloudflare-ai-gateway"], probeResult: "read OK; install/update blocked — org.mcp_servers.manage not granted to service user" } },
+  { assetId: "primitive:org-users", assetKind: "native_tool", provider: "devin", transport: "mcp", capabilityClasses: ["org.user.list"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "degraded", evidence: { surface: "devin_user_list", probeResult: "403 — org.membership.view not granted to service user" } },
+  { assetId: "primitive:integrations", assetKind: "connected_app", provider: "devin", transport: "mcp", capabilityClasses: ["integration.list", "settings.lookup"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { surface: "devin_list_integrations", installed: ["github"], notInstalled: ["gitlab", "bitbucket", "azure-devops", "jira", "linear", "slack", "microsoftTeams"] } },
   // runtime surfaces
   { assetId: "runtime:devin-vm", assetKind: "sandbox", provider: "devin", transport: "local", capabilityClasses: ["shell.execute", "process.run", "file.system"], ...listed(undefined, { surface: "exec/file tools" }) },
   { assetId: "runtime:browser", assetKind: "browser", provider: "devin", transport: "local", capabilityClasses: ["browser.use"], ...listed(undefined, { surface: "browser tools" }) },
+  // org-scoped automation instances (epoch 2 — live enumeration, all enabled)
+  { assetId: "automation:auto-54edba4470324ec9a678b14d2ac6709f", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Weekly Changelog", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-f07722d371d44d9aa43015159ecba1bd", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Dependency Vulnerability Scanner", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-4fd7c1439de34588bd2b30cbe79a0340", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Code Pattern Enforcer", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-263dd078eeab416e93fe000c0641643f", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.message"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Weekly Status Digest", trigger: "schedule:recurring", action: "message_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-3b88193f9b6e4c07a82948a3c2a7e682", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Cloudflare Security Audit", trigger: "schedule:recurring", action: "start_session", orgScope: true, enabled: true } },
+  { assetId: "automation:auto-b457b04afe874b278e413ee22cc69f68", assetKind: "automation", provider: "devin", transport: "mcp", capabilityClasses: ["automation.trigger", "session.start"], lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { name: "Changelog maintenance (integratewise-live)", trigger: "github:pull_request", action: "start_session", orgScope: true, enabled: true } },
 ];
 
 const ASSETS = [
@@ -204,6 +213,11 @@ const ASSETS = [
 // Discovered/attached-but-unauthorized assets (pipedrive 401, gmail/calendar
 // connect failures) get inventory rows but NO binding: discovery != authority.
 const NEW_BINDINGS = [
+  {
+    id: "cnb_cz_devin_mcp_devin", provider: "devin", transport: "mcp",
+    scopes: ["session.manage", "automation.manage", "knowledge.manage", "schedule.manage", "playbook.manage", "codescan.manage", "integration.list", "mcp.install.read", "repo.docs.ask"],
+    assetRef: `hei_${TENANT}_${HOST}_mcp_server_devin`,
+  },
   {
     id: "cnb_cz_devin_mcp_github", provider: "github", transport: "mcp",
     scopes: ["repo.read", "repo.pr.read"],
@@ -315,9 +329,12 @@ async function post(path, body) {
 let apiStatus = "skipped";
 if (SERVICE_SECRET) {
   try {
-    // host-inventory endpoint is new — probe once; fall back to SQL silently.
-    await post("/api/v1/capability-registry/host-inventory", { assets: ASSETS.slice(0, 1) });
-    await post("/api/v1/capability-registry/host-inventory", { assets: ASSETS.slice(1) });
+    // host-inventory endpoint: each upsert is one DB subrequest; a single
+    // Worker invocation caps at ~50 — chunk batches under the limit.
+    const CHUNK = 40;
+    for (let i = 0; i < ASSETS.length; i += CHUNK) {
+      await post("/api/v1/capability-registry/host-inventory", { assets: ASSETS.slice(i, i + CHUNK) });
+    }
     apiStatus = `inventory_api_ok(${ASSETS.length})`;
   } catch (e) {
     apiStatus = `inventory_api_unavailable(${String(e.message ?? e).slice(0, 80)}) — use SQL`;
