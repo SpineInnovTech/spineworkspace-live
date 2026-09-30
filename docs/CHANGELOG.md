@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
+  checkout as the `node` runtime user with `server certificate verification
+  failed. CAfile: none`. Added `ca-certificates` to `.cursor/Dockerfile` so
+  install-phase clones succeed after Save.
+  - Proof: `environment-build-logs` for `bld-20260930-45efd7d6` — SSL failure on
+    node clone after successful Docker build
+  - Proof: Dockerfile adds `ca-certificates` to apt install line
+  - Boundary: promotable system build pending after merge to `main`
+
 ### Added
 
 - **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** `iw-current` branch landing:
