@@ -1173,8 +1173,9 @@ regress-clean on the unified path.
   link survives via repo ID + GitHub App rename event; explicit PATCH denied
   by token scope (`forbidden`); needs owner-scope repoint
 - Devin project/repo registration — account-side, cannot change from repo
-- `integratewise` GitHub org — separate identity-plane migration (final target
-  `spineworkspace/spineworkspace-live`)
+- ~~`integratewise` GitHub org~~ — org login renamed to `Spineworkspace`
+  (final target `Spineworkspace/spineworkspace-live` achieved; origin repointed,
+  `integratewise/*` redirects remain as fallback)
 
 **Deferred with tranche-2 worker migration:** queue consumers + crons stay on
 legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
