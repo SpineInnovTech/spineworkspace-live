@@ -128,7 +128,7 @@ service = "pipeline"
 # get_available_actions all resolve through the Governance decision engine.
 [[services]]
 binding = "GOVERN"
-service = "integratewise-govern-worker"
+service = "govern-prod"
 
 [[services]]
 binding = "INTELLIGENCE"
@@ -340,7 +340,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "continuity-prod"
+service = "integratewise-continuity"
 
 [[env.prod.services]]
 binding = "PIPELINE"

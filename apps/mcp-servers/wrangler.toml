@@ -44,7 +44,7 @@ service = "integratewise-hermes"
 
 [[env.development.services]]
 binding = "GOVERN"
-service = "integratewise-govern-worker"
+service = "govern-test"
 
 [env.staging]
 name = "spine-mcp-gateway-staging"

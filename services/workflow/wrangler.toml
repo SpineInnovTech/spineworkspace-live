@@ -177,7 +177,7 @@ binding = "ACT"
 service = "intelligence-test"
 
 [env.prod]
-name = "workflow-prod"
+name = "integratewise-workflow"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]

@@ -17,7 +17,7 @@ head_sampling_rate = 1
 # Cron is scoped to production only: the account's Workers Free plan allows
 # 5 cron triggers total, so test/dev deployments must not register one.
 [env.production]
-name = "integratewise-signals-prod"
+name = "integratewise-signals"
 routes = [
   { pattern = "signals.integratewise.com/*", zone_name = "integratewise.com" }
 ]

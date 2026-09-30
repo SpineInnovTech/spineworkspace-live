@@ -18,7 +18,7 @@ head_sampling_rate = 0.1
 # GOVERN is the authority source: Hermes verifies every execution against it.
 [[services]]
 binding = "GOVERN"
-service = "integratewise-govern-worker"
+service = "govern-prod"
 
 # CONNECTOR owns provider credentials and protocols. Hermes never sees a credential.
 [[services]]
@@ -162,7 +162,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # objects, migrations, KV, queues and vars are all redefined here (mirroring
 # env.test) with -prod targets and prod-provisioned resource IDs.
 [env.prod]
-name = "integratewise-hermes-prod"
+name = "integratewise-hermes"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
@@ -203,7 +203,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "continuity-prod"
+service = "integratewise-continuity"
 
 [[env.prod.services]]
 binding = "WORKFLOW"

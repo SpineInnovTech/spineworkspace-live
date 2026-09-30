@@ -87,7 +87,7 @@ max_batch_timeout = 30
 # Deploy: wrangler deploy --env=prod
 # ═══════════════════════════════════════════════
 [env.prod]
-name = "continuity-prod"
+name = "integratewise-continuity"
 
 [env.prod.triggers]
 crons = [

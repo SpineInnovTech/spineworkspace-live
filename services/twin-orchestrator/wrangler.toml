@@ -139,7 +139,7 @@ binding = "AI"
 
 # Production environment
 [env.prod]
-name = "twin-orchestrator-prod"
+name = "twin-orchestrator"
 route = { pattern = "twin.spineworkspace.com", custom_domain = true }
 
 [env.prod.vars]
@@ -164,7 +164,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "continuity-prod"
+service = "integratewise-continuity"
 
 [[env.prod.d1_databases]]
 binding = "D1"

@@ -454,9 +454,9 @@ service = "integratewise-schema-ai-test"
 binding = "TASK_MANAGEMENT"
 service = "integratewise-task-management-test"
 
-[[env.test.services]]
-binding = "VERCEL_MCP"
-service = "integratewise-vercel-mcp-test"
+# VERCEL_MCP unbound in test — integratewise-vercel-mcp-test is not declared
+# by any wrangler in the repo (services/vercel-mcp has no prod/test names).
+# Restore once that service declares a deployable identity.
 
 # One Access — trusted claims producers for the projection boundary.
 # Co-hosted on this worker (loopback bindings): POST /resolve → authority
@@ -514,7 +514,7 @@ id = "0a275ba61e2647efa1a47fd23dc96a35"
 # ═══════════════════════════════════════════════
 
 [env.prod]
-name = "gateway-prod"
+name = "gateway"
 routes = [
   { pattern = "gateway.spineworkspace.com", custom_domain = true },
   { pattern = "auth.spineworkspace.com", custom_domain = true },
@@ -611,7 +611,7 @@ service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "connector-sync-prod"
+service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -627,7 +627,7 @@ service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime-prod"
+service = "iw-agent-runtime"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
@@ -635,7 +635,7 @@ service = "integratewise-webhook-ingress"
 
 [[env.prod.services]]
 binding = "HUB_CONTROLLER"
-service = "hub-controller-api-prod"
+service = "hub-controller-api"
 
 [[env.prod.services]]
 binding = "ADMIN"
@@ -652,35 +652,35 @@ service = "integratewise-tenants"
 
 [[env.prod.services]]
 binding = "HERMES"
-service = "integratewise-hermes-prod"
+service = "integratewise-hermes"
 
-[[env.prod.services]]
-binding = "AGENT_REGISTRY"
-service = "integratewise-agent-registry-prod"
+# [[env.prod.services]] — AGENT_REGISTRY unbound: integratewise-agent-registry-prod not deployed (only -test deployed)
+# binding = "AGENT_REGISTRY"
+# service = "integratewise-agent-registry-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "continuity-prod"
+service = "integratewise-continuity"
 
 [[env.prod.services]]
 binding = "LOADER"
-service = "integratewise-loader-prod"
+service = "integratewise-loader"
 
 [[env.prod.services]]
 binding = "STORE"
-service = "integratewise-store-prod"
+service = "integratewise-store"
 
 [[env.prod.services]]
 binding = "SIGNALS"
-service = "integratewise-signals-prod"
+service = "integratewise-signals"
 
 [[env.prod.services]]
 binding = "TELEMETRY"
-service = "integratewise-telemetry-prod"
+service = "integratewise-telemetry"
 
 [[env.prod.services]]
 binding = "TWIN_ORCHESTRATOR"
-service = "twin-orchestrator-prod"
+service = "twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
@@ -688,23 +688,22 @@ service = "integratewise-integration-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "integratewise-provider-management-mcp-prod"
+service = "integratewise-provider-management-mcp"
 
-[[env.prod.services]]
-binding = "SCHEMA_AI"
-service = "integratewise-schema-ai-prod"
+# [[env.prod.services]] — SCHEMA_AI unbound: integratewise-schema-ai-prod not deployed (only -test deployed)
+# binding = "SCHEMA_AI"
+# service = "integratewise-schema-ai-prod"
 
-[[env.prod.services]]
-binding = "TASK_MANAGEMENT"
-service = "integratewise-task-management-prod"
+# [[env.prod.services]] — TASK_MANAGEMENT unbound: integratewise-task-management not deployed (only -test deployed)
+# binding = "TASK_MANAGEMENT"
+# service = "integratewise-task-management"
 
-[[env.prod.services]]
-binding = "VERCEL_MCP"
-service = "integratewise-vercel-mcp-prod"
+# VERCEL_MCP unbound in prod — integratewise-vercel-mcp-prod is not declared
+# anywhere (services/vercel-mcp env names are unset). Restore on first deploy.
 
-[[env.prod.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-prod"
+# [[env.prod.services]] — FOLDER_WATCHER unbound: folder-watcher-prod not deployed (no deployment exists)
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-prod"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
@@ -714,12 +713,12 @@ service = "integratewise-mcp-pool-prod"
 # Co-hosted on this worker (loopback bindings).
 [[env.prod.services]]
 binding = "PROJECTION_AUTHORITY"
-service = "gateway-prod"
+service = "gateway"
 entrypoint = "AuthorityResolver"
 
 [[env.prod.services]]
 binding = "PROJECTION_AUDIENCE"
-service = "gateway-prod"
+service = "gateway"
 entrypoint = "AudienceResolver"
 
 [[env.prod.services]]
@@ -755,6 +754,5 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[env.prod.r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# env.prod FILES removed — R2 not enabled on this account (10136) and no code
+# references env.FILES. Restore when R2 is activated.

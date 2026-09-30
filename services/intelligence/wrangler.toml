@@ -137,7 +137,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[workflows]]
-name = "bulk-cleanup-swarm"
+name = "integratewise-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
@@ -298,7 +298,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[env.test.workflows]]
-name = "bulk-cleanup-swarm"
+name = "integratewise-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
@@ -441,7 +441,7 @@ binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
 [[env.prod.workflows]]
-name = "bulk-cleanup-swarm"
+name = "integratewise-intelligence"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 

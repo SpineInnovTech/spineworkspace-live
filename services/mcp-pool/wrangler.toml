@@ -134,4 +134,4 @@ service = "integratewise-spine-prod"
 # pre-wired registrations (memory-mcp, session-mcp, tool-mcp) are silently skipped.
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "continuity-prod"
+service = "integratewise-continuity"

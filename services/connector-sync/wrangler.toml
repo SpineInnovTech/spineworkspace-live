@@ -67,7 +67,7 @@ database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
-name = "connector-sync-prod"
+name = "integratewise-connector-sync"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
@@ -76,7 +76,7 @@ FULL_SYNC_DELAY_HOURS = "36"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector-prod"
+service = "connector-prod"
 
 [[env.prod.d1_databases]]
 binding = "DB"

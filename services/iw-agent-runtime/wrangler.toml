@@ -195,7 +195,7 @@ service = "knowledge-test"
 
 # ─── Production environment ────────────────────────────────────────────────
 [env.prod]
-name = "iw-agent-runtime-prod"
+name = "iw-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
