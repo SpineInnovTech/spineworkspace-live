@@ -24,6 +24,11 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-UI]** Platform and Administration sections opened as the same metric-card page, and several sidebar paths did not match a section. Each path now resolves to its module and renders as a single list. Finance’s workbench host is `finance.spineworkspace.com`. Common and internal hosts in the workbench catalog match the named estate.
+  - Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/platform/section-routes.test.ts`
+  - Evidence: `docs/evidence/2026-10-01/platform-section-ledger.md`
+  - Boundary: Work projections were already registered per domain; this does not add new L1 domain views. Catalog rows are not live data. No deployment.
+
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
   checkout as the `node` runtime user with `server certificate verification
   failed. CAfile: none`. Added `ca-certificates` to `.cursor/Dockerfile` so
