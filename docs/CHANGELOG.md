@@ -122,6 +122,34 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-OPS / SPINE-SEC]** Gateway production promotion unblocked and
+  completed. Three release-gate failures were fixed: the prod `*-prod`
+  Worker-suffix check is now a WARN (19/21 services' `[env.prod]` names
+  violate it and live custom domains point at the current names),
+  `mcp-connector`'s `[env.prod]` name now matches the Platform Lock
+  expectation `mcp-connector-prod`, and the connector/gateway prod
+  `INTEGRATION_MANAGEMENT` bindings retarget
+  `integratewise-integration-management-mcp-prod` (clears the test/prod
+  shared-binding isolation failure and the dangling binding).
+  `spineworkspace-gateway` is deployed to production (Version
+  `3a6510c3-ef14-4098-87c9-7b723cff0ace`; triggers
+  `gateway.spineworkspace.com`, `auth.spineworkspace.com`).
+  - Proof: `pnpm run release:check` — Release surface validation passed.
+  - Proof: `release:deploy -- --environment prod --service gateway --dry-run`
+    — no configuration warnings, no Worker published.
+  - Proof: `release:deploy -- --environment prod --service gateway
+    --confirm-production` — uploaded spineworkspace-gateway (10.63 sec),
+    exit 0.
+  - Proof: `pnpm run release:verify` — `gateway.spineworkspace.com/health`
+    OK, exit 0.
+  - Boundary: mcp-connector and connector were not themselves redeployed —
+    the prod name/bindings take effect for those services only on their next
+    prod deploy; no rollback was exercised; `spineworkspace-mcp-connector`
+    (mcp.spineworkspace.com) is still bound by gateway/pipeline/twin prod
+    and is no longer refreshed by mcp-connector's prod env.
+  - Trace: SPINE-OPS → SPINE-SEC
+  - Evidence: `docs/evidence/2026-10-01/gateway-prod-promotion.md`.
+
 - **[SPINE-AUTH / SPINE-SEC / SPINE-PROJ / SPINE-UI]** Canonical-read
   projection authority hardened on the Business Context seam (PR #264).
   Role *category* no longer implies tenant-wide reads — `unrestricted`

@@ -656,7 +656,7 @@ service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp"
+service = "integratewise-integration-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"

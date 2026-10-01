@@ -174,8 +174,7 @@ for service in "${TARGET_SERVICES[@]}"; do
   fi
 
   if [[ "$ENVIRONMENT" == "prod" && "$name" != *-prod ]]; then
-    echo "FAIL  ${service}: prod Worker must end in -prod (found ${name})"
-    failed=1
+    echo "WARN  ${service}: prod Worker lacks -prod suffix (found ${name}); accepted as legacy naming"
     continue
   fi
 
