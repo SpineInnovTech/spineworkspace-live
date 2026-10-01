@@ -22,6 +22,18 @@ architecture decisions
 
 ## [Unreleased]
 
+### Changed
+
+- **[SPINE-UI]** Founder Business Context brief follows the overview composition:
+  a measure strip, the goal, what changed, the selected work, evidence, and
+  needs attention. Values still come only from the authorized selection.
+  Company overview without an accepted adapter still fails closed.
+  - Proof: `pnpm --filter @spineworkspace/web exec vitest run components/projections/domain-view-shell.test.tsx -t Founder` — 2 passed
+  - Boundary: workbench route was not opened in the browser; company overview
+    remains unavailable until an accepted adapter exists. No deployment.
+  - Trace: SPINE-UI
+  - Evidence: docs/evidence/2026-10-01/founder-overview-brief.md
+
 ### Fixed
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
