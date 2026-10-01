@@ -35,7 +35,16 @@ The isolation check no longer expects the retired pair `mcp-connector-test` / `m
 
 ## Baseline promotion
 
-Not performed. `CLOUDFLARE_API_TOKEN` is unset and `wrangler whoami` reports no authenticated session. The deployment record stays null. A later explicit promotion can publish, smoke `https://gateway.spineworkspace.com/health`, and write the record. Until that record is committed, identical trees still take the deploy path rather than `SKIP DEPLOY`.
+Not performed. The deployment record stays null. A later explicit promotion still requires `--confirm-production`, a `/health` smoke, and a committed record before identical trees skip.
+
+An earlier cloud-agent dry-run failed while resolving `zod` and `@spineworkspace/*` because that environment had not run `pnpm install`. That was not a Gateway source defect. After `bash .cursor/cloud-agent-install.sh`:
+
+- `pnpm exec wrangler deploy --dry-run -c wrangler.toml --env prod` from `services/gateway` — exit 0
+- Total Upload: 2162.02 KiB / gzip: 407.99 KiB
+- Prod bindings present include `SPINE`, `HERMES`, `MCP_POOL`, and `MCP_CONNECTOR` → `spineworkspace-mcp-connector`
+- `--dry-run: exiting now` — nothing published
+
+Manual dry-runs from `services/gateway` must pass `-c wrangler.toml`. Without it, Wrangler selects the repo-root config, which has no prod environment. `scripts/release/deploy-platform.sh` already passes `-c`.
 
 ## What this does not prove
 

@@ -24,6 +24,17 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-OPS]** Cloud Agent install now builds the current
+  `@spineworkspace/contracts` and `@spineworkspace/projection-engine`
+  packages. The previous filters named `@integratewise/*`, which are not
+  workspace packages, and it also invoked `build` on design-system and
+  workbench-config, which export TypeScript source and have no build script.
+  - Proof: `bash .cursor/cloud-agent-install.sh` — completed
+  - Proof: `pnpm exec wrangler deploy --dry-run -c wrangler.toml --env prod` from `services/gateway` — exit 0, Total Upload 2162.02 KiB, no Worker published
+  - Boundary: production Gateway was not promoted; deployment record remains null
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
 - **[SPINE-OPS]** The MCP Connector isolation check now locks the deployed
   Spine Workspace identities: test `mcp-connector-test`, prod
   `spineworkspace-mcp-connector`. It still fails when those names drift, when
