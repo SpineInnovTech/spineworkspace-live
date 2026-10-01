@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-OPS]** Gateway publication is separated from application and core
+  service releases. A build deploys the Gateway only when its source, bundled
+  services, direct packages, wrangler config, binding manifest, or
+  gateway-specific migrations change, and only through an explicit promotion.
+  Equal source/config hashes skip the deploy and leave the published worker,
+  bindings, and routes in place.
+  - Proof: `pnpm run test:gateway-deploy-guard`
+  - Proof: `pnpm run check:deployment-policy`
+  - Boundary: no Gateway was deployed; production promotion stays manual; the
+    prod worker name remains `spineworkspace-gateway`
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
 ### Fixed
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git

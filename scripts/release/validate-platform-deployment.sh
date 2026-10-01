@@ -26,9 +26,9 @@ The 3 Canonical Platform Profiles:
   2. customer-zero - SpineWorkspace internal dogfooding (test environment)
   3. external      - Production multi-tenant enterprise surface (prod environment)
 
-The core profile is ordered so that the Gateway is deployed last:
-pipeline, connector, mcp-connector, connector-sync, knowledge, continuity,
-intelligence, workflow, gateway.
+The core profile does not include the Gateway. Gateway publication is an
+explicit promotion via --service gateway, and only when its source or
+deployment configuration changed.
 EOF
 }
 
@@ -79,6 +79,8 @@ esac
 # This is the current deployable platform profile. It deliberately contains
 # only Workers with explicit test and prod configurations; a Worker without
 # those surfaces must be completed before it is added here.
+# Gateway is intentionally absent. Core validation must not treat it as part
+# of an application or service release. It remains a named promotion target.
 CORE_SERVICES=(
   pipeline
   connector
@@ -91,8 +93,8 @@ CORE_SERVICES=(
   hermes
   workflow
   mcp-pool
-  gateway
 )
+GATEWAY_SERVICE="gateway"
 
 contains_core_service() {
   local candidate="$1"
@@ -110,11 +112,11 @@ fi
 
 if [[ "$SERVICE" == "core" ]]; then
   TARGET_SERVICES=("${CORE_SERVICES[@]}")
-elif contains_core_service "$SERVICE"; then
+elif [[ "$SERVICE" == "$GATEWAY_SERVICE" ]] || contains_core_service "$SERVICE"; then
   TARGET_SERVICES=("$SERVICE")
 else
   echo "Unknown core release service: $SERVICE" >&2
-  printf 'Allowed services: core, %s\n' "${CORE_SERVICES[*]}" >&2
+  printf 'Allowed services: core, gateway, %s\n' "${CORE_SERVICES[*]}" >&2
   exit 2
 fi
 
@@ -174,9 +176,14 @@ for service in "${TARGET_SERVICES[@]}"; do
   fi
 
   if [[ "$ENVIRONMENT" == "prod" && "$name" != *-prod ]]; then
-    echo "FAIL  ${service}: prod Worker must end in -prod (found ${name})"
-    failed=1
-    continue
+    # The Gateway worker keeps its long-lived production name. Renaming it
+    # would recreate the trust boundary this release path is required to leave
+    # alone. Every other core Worker still uses the -prod suffix.
+    if [[ "$service" != "gateway" || "$name" != "spineworkspace-gateway" ]]; then
+      echo "FAIL  ${service}: prod Worker must end in -prod (found ${name})"
+      failed=1
+      continue
+    fi
   fi
 
   echo "OK    ${service} -> ${name}"

@@ -1,0 +1,144 @@
+name: Deploy Gateway
+
+# Gateway-only promotion. workflow_dispatch only. Production is explicit:
+# confirm_production plus test evidence, then smoke. A failed smoke rolls the
+# worker back so traffic stays on the previous version and the deployment
+# record is left unchanged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target Gateway surface"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - prod
+      dry_run:
+        description: "Validate only. Do not publish."
+        required: true
+        default: true
+        type: boolean
+      confirm_production:
+        description: "I confirm this is an approved Gateway production promotion"
+        required: true
+        default: false
+        type: boolean
+      test_release_evidence:
+        description: "Required for prod: successful test Gateway release evidence"
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-gateway-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  promote:
+    name: Promote Gateway to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment == 'prod' && 'production' || 'test' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require evidence before a production promotion
+        if: ${{ inputs.environment == 'prod' }}
+        env:
+          TEST_RELEASE_EVIDENCE: ${{ inputs.test_release_evidence }}
+        run: |
+          if [ "${{ inputs.confirm_production }}" != "true" ]; then
+            echo "::error::Gateway production promotion requires confirm_production=true."
+            exit 1
+          fi
+          if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
+            echo "::error::Gateway production promotion requires test release evidence."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Contract and boundary tests
+        run: node --test scripts/gateway/deployment-guard.test.mjs
+
+      - name: Skip when the deployed Gateway hash already matches
+        id: guard
+        run: |
+          output="$(node scripts/gateway/deployment-guard.mjs --environment "${{ inputs.environment }}")"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -qx 'SKIP DEPLOY'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Gateway source/config hash matches the deployment record. Skipping publish."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        if: steps.guard.outputs.skip != 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js with pnpm cache
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Publish Gateway
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          args=(--environment "${{ inputs.environment }}" --service gateway)
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            args+=(--confirm-production)
+          fi
+          pnpm run release:deploy -- "${args[@]}"
+
+      - name: Smoke test and keep the previous version if proof fails
+        if: steps.guard.outputs.skip != 'true' && inputs.dry_run != true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            url="https://gateway.spineworkspace.com/health"
+          else
+            url="https://gateway.test.spineworkspace.com/health"
+          fi
+          if curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$url"; then
+            echo "Gateway smoke passed for $url"
+            exit 0
+          fi
+          echo "::error::Gateway smoke failed. Rolling back so traffic stays on the previous version."
+          pnpm exec wrangler rollback -c services/gateway/wrangler.toml --env "${{ inputs.environment }}" --yes || true
+          git checkout -- docs/operations/gateway-deployment-record.json || true
+          exit 1
+
+      - name: Upload deployment record
+        if: steps.guard.outputs.skip != 'true' && inputs.dry_run != true && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gateway-deployment-record-${{ inputs.environment }}
+          path: docs/operations/gateway-deployment-record.json

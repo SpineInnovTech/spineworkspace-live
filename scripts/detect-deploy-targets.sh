@@ -9,27 +9,34 @@
 # changing a sub-service (e.g. normalizer) also deploys its parent
 # consolidated worker (pipeline).
 #
-# Shared package changes (packages/**) trigger ALL worker deploys.
+# Shared package changes (packages/**) and lockfile changes trigger worker
+# deploys except the Gateway. The Gateway is a long-lived trust boundary:
+# it is selected only when its own source, bundled services, direct packages,
+# or gateway migrations change.
 #
-# Output: JSON array of service directory names, e.g. ["gateway","pipeline"]
+# Output: JSON array of service directory names, e.g. ["pipeline"]
 # Compatible with bash 3.2+ (macOS) — no associative arrays.
 # ────────────────────────────────────────────────────────────────────────
 set -eo pipefail
 
-# All deployable workers (have their own wrangler.toml)
-ALL_WORKERS="gateway pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector"
+# All deployable workers (have their own wrangler.toml). Gateway is omitted
+# from the shared-package blast radius and added only by touches_gateway.
+ALL_WORKERS="pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector"
 
 # ── Consolidated worker dependency map ──────────────────────────────────
 # Returns the parent consolidated worker for a sub-service, or empty.
 #
 # v3.6 Architecture:
 #   gateway     bundles: admin, billing, tenants (via relative imports)
+#               Gateway itself is not auto-selected from unrelated package edits.
 #   pipeline    bundles: normalizer, spine-v2
 #   connector   bundles: loader, mcp-connector, store
 #   intelligence bundles: think, act, govern, agents
 get_parent() {
   case "$1" in
-    admin|billing|tenants)    echo "gateway" ;;
+    # Bundled into the Gateway worker, but Gateway publication is decided by
+    # touches_gateway so a non-gateway release cannot inherit it by accident.
+    admin|billing|tenants)    echo "" ;;
     normalizer|spine-v2)      echo "pipeline" ;;
     loader|store)             echo "connector" ;;
     mcp-connector)            echo "connector" ;;
@@ -38,10 +45,24 @@ get_parent() {
   esac
 }
 
-# Check if a service is directly deployable (has wrangler.toml)
+# Check if a service is directly deployable (has wrangler.toml).
+# Gateway is deployable only through the gateway promotion path.
 is_deployable() {
   case "$1" in
-    gateway|pipeline|connector|connector-sync|intelligence|knowledge|workflow|tenants|admin|billing|webhook-ingress|mcp-connector)
+    pipeline|connector|connector-sync|intelligence|knowledge|workflow|tenants|admin|billing|webhook-ingress|mcp-connector)
+      return 0 ;;
+    *)
+      return 1 ;;
+  esac
+}
+
+touches_gateway() {
+  case "$1" in
+    services/gateway/*|services/admin/*|services/billing/*|services/tenants/*)
+      return 0 ;;
+    packages/adk/*|packages/capability/*|packages/connector-contracts/*|packages/connector-utils/*|packages/connectors/*|packages/context-contracts/*|packages/projection-engine/*|packages/sdk/*|packages/types/*|packages/workbench-config/*)
+      return 0 ;;
+    sql-migrations/*[Gg]ateway*)
       return 0 ;;
     *)
       return 1 ;;
@@ -58,54 +79,54 @@ fi
 
 # ── Detect what changed ─────────────────────────────────────────────────
 DEPLOY_LIST=""
-
-# Check if shared packages changed
 PACKAGES_CHANGED=false
-echo "$CHANGED" | while IFS= read -r file; do
+INCLUDE_GATEWAY=false
+
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
   case "$file" in
     packages/*|pnpm-lock.yaml)
-      # Signal to parent shell via temp file (subshell limitation)
-      echo "true" > /tmp/_iw_pkg_changed
-      break
+      PACKAGES_CHANGED=true
       ;;
   esac
-done
+  if touches_gateway "$file"; then
+    INCLUDE_GATEWAY=true
+  fi
+done <<< "$CHANGED"
 
-if [ -f /tmp/_iw_pkg_changed ]; then
-  PACKAGES_CHANGED=true
-  rm -f /tmp/_iw_pkg_changed
-fi
+append_service() {
+  local svc="$1"
+  [ -z "$svc" ] && return 0
+  case " $DEPLOY_LIST " in
+    *" $svc "*) ;;
+    *) DEPLOY_LIST="$DEPLOY_LIST $svc" ;;
+  esac
+}
 
 if [ "$PACKAGES_CHANGED" = "true" ]; then
-  # Shared packages changed → deploy ALL workers
-  DEPLOY_LIST="$ALL_WORKERS"
+  # Shared packages or the lockfile changed → deploy non-gateway workers.
+  # Lockfile changes alone must not select the Gateway.
+  for svc in $ALL_WORKERS; do
+    append_service "$svc"
+  done
 else
-  # Only deploy services whose code changed + their parents
   while IFS= read -r file; do
+    [ -z "$file" ] && continue
     case "$file" in
       services/*)
-        # Extract: services/gateway/src/index.ts → gateway
         svc=$(echo "$file" | cut -d/ -f2)
-
-        # Add this service if it's directly deployable
         if is_deployable "$svc"; then
-          case " $DEPLOY_LIST " in
-            *" $svc "*) ;; # already in list
-            *) DEPLOY_LIST="$DEPLOY_LIST $svc" ;;
-          esac
+          append_service "$svc"
         fi
-
-        # If it's a sub-service, also deploy the parent consolidated worker
         parent=$(get_parent "$svc")
-        if [ -n "$parent" ]; then
-          case " $DEPLOY_LIST " in
-            *" $parent "*) ;; # already in list
-            *) DEPLOY_LIST="$DEPLOY_LIST $parent" ;;
-          esac
-        fi
+        append_service "$parent"
         ;;
     esac
   done <<< "$CHANGED"
+fi
+
+if [ "$INCLUDE_GATEWAY" = "true" ]; then
+  append_service "gateway"
 fi
 
 # ── Output as JSON array ────────────────────────────────────────────────

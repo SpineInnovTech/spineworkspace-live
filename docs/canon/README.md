@@ -85,6 +85,9 @@ reconciliation.
 - [`01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md`](01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md)
   — canon-adjacent contract: Spine Core vs Memory Fabric vs Agent Home vs
   Fortress ownership, L1–L8 memory planes.
+- [`GATEWAY_DEPLOYMENT.md`](GATEWAY_DEPLOYMENT.md) — Gateway is a long-lived
+  trust boundary. Application and service builds consume it; only a deliberate
+  Gateway change may produce a new Gateway deployment.
 
 ## Maintenance rule
 
