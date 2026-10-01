@@ -324,7 +324,7 @@ binding = "STORE"
 service = "integratewise-store"
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp"
+service = "integratewise-integration-management-mcp-prod"
 
 # [[env.prod.services]] — connector-sync commented until it migrates
 # binding = "CONNECTOR_SYNC"

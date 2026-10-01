@@ -268,7 +268,7 @@ INFISICAL_ENV = "prod"
 INFISICAL_SECRET_PATH = "/"
 
 [env.prod]
-name = "spineworkspace-mcp-connector"
+name = "mcp-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 routes = [{ pattern = "mcp.spineworkspace.com", custom_domain = true }]
 
