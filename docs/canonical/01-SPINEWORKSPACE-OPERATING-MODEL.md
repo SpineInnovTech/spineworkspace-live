@@ -452,7 +452,7 @@ operational readiness.
 
 ## 17. TWENTY CANONICAL LAWS
 
-1. SpineWorkspace is the company; SpineWorkspace is the product.
+1. Spine InnovLabs is the parent company and org; SpineWorkspace is the product.
 2. Business Context is the core product concern.
 3. Spine Fabric is contextual business memory and operational continuity.
 4. One canonical organizational reality; many governed projections.

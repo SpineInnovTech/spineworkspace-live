@@ -10,8 +10,10 @@
 Canonical identity (ADR-2026-09-28-01): **SpineWorkspace** is the single
 identity — company-facing brand, product, and platform (compact form is
 canonical everywhere; "Spine Workspace" is informal prose only).
+**Spine InnovLabs** is the parent company / org name — the entity layer
+above SpineWorkspace (founder direction 2026-09-30).
 Code identifiers keep `@spineworkspace/*`, repo/service names, and the
-`spineworkspace` tenant slug pending mechanical migration. "SpineWorkspace"
+`spineworkspace` tenant slug pending mechanical migration. "IntegrateWise"
 survives only as the legal/historical entity reference (IntegrateWise LLP)
 and in code identifiers.
 

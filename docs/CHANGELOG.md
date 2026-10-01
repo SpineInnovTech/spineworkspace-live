@@ -733,6 +733,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-DOC]** Canonical identity block now records the full hierarchy:
+  **Spine InnovLabs** (parent company / GitHub org) → **SpineWorkspace**
+  (product/platform) → IntegrateWise (legal/historical only), per founder
+  direction 2026-09-30 and ADR-2026-09-28-01. Applied to
+  `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`,
+  `01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the `AGENTS.md` identity
+  paragraph.
+  - Proof: docs-only wording change; no runtime behavior affected.
+  - Boundary: code identifiers, tenants, workers, domains unchanged; seven
+    downstream marketing/docs copies still say "SpineWorkspace is the
+    company" (flagged, not yet fixed).
+  - Trace: SPINE-DOC.
+
 - **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
   legacy server-list format to the semantic contract
   (`required_capabilities` + derived surface); its `always_loaded` remains
