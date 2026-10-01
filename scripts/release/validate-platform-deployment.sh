@@ -189,23 +189,6 @@ for service in "${TARGET_SERVICES[@]}"; do
   echo "OK    ${service} -> ${name}"
 done
 
-# The MCP Connector isolation is an explicit Platform Lock invariant, so it
-# remains checked even for a single-service validation of another Worker.
-MCP_CONFIG="services/mcp-connector/wrangler.toml"
-if [[ -f "$MCP_CONFIG" ]]; then
-  test_name="$(environment_worker_name "$MCP_CONFIG" test)"
-  prod_name="$(environment_worker_name "$MCP_CONFIG" prod)"
-  if [[ "$test_name" != "mcp-connector-test" || "$prod_name" != "mcp-connector-prod" ]]; then
-    echo "FAIL  mcp-connector isolation: expected mcp-connector-test and mcp-connector-prod"
-    failed=1
-  else
-    echo "OK    mcp-connector isolation"
-  fi
-else
-  echo "FAIL  mcp-connector: missing ${MCP_CONFIG}"
-  failed=1
-fi
-
 # --- Custom-domain route uniqueness -----------------------------------------
 # A custom domain claimed in more than one section means the last deploy wins,
 # so a routine default-env deploy can silently repoint a published endpoint.
@@ -264,6 +247,82 @@ env_binding_targets() {
     }
   ' "$config" | sort -u
 }
+
+# The MCP Connector isolation is an explicit Platform Lock invariant, so it
+# remains checked even for a single-service validation of another Worker.
+# Canonical deployed identities (wrangler [env.test] / [env.prod]):
+#   test = mcp-connector-test
+#   prod = spineworkspace-mcp-connector
+# spineworkspace-mcp-connector-prod is not the live prod worker. Gateway and
+# the prod mesh bind spineworkspace-mcp-connector. The check still requires
+# distinct workers, distinct binding targets, distinct routes, and no
+# cross-environment service binding.
+MCP_CONFIG="services/mcp-connector/wrangler.toml"
+MCP_TEST_WORKER="mcp-connector-test"
+MCP_PROD_WORKER="spineworkspace-mcp-connector"
+if [[ -f "$MCP_CONFIG" ]]; then
+  test_name="$(environment_worker_name "$MCP_CONFIG" test)"
+  prod_name="$(environment_worker_name "$MCP_CONFIG" prod)"
+  mcp_failed=0
+  if [[ "$test_name" != "$MCP_TEST_WORKER" || "$prod_name" != "$MCP_PROD_WORKER" ]]; then
+    echo "FAIL  mcp-connector isolation: expected test ${MCP_TEST_WORKER} and prod ${MCP_PROD_WORKER} (found test ${test_name:-<empty>}, prod ${prod_name:-<empty>})"
+    mcp_failed=1
+  fi
+  if [[ -n "$test_name" && "$test_name" == "$prod_name" ]]; then
+    echo "FAIL  mcp-connector isolation: test worker and prod worker are the same"
+    mcp_failed=1
+  fi
+
+  mcp_shared="$(comm -12 \
+    <(env_binding_targets "$MCP_CONFIG" test) \
+    <(env_binding_targets "$MCP_CONFIG" prod))"
+  if [[ -n "$mcp_shared" ]]; then
+    echo "FAIL  mcp-connector isolation: test and prod share binding targets:"
+    echo "$mcp_shared" | sed 's/^/        /'
+    mcp_failed=1
+  fi
+
+  mcp_test_services="$(env_binding_targets "$MCP_CONFIG" test | awk -F= '$1=="service" { print $2 }')"
+  mcp_prod_services="$(env_binding_targets "$MCP_CONFIG" prod | awk -F= '$1=="service" { print $2 }')"
+  if printf '%s\n' "$mcp_test_services" | grep -qx "$MCP_PROD_WORKER"; then
+    echo "FAIL  mcp-connector isolation: test binds the prod worker ${MCP_PROD_WORKER}"
+    mcp_failed=1
+  fi
+  if printf '%s\n' "$mcp_prod_services" | grep -qx "$MCP_TEST_WORKER"; then
+    echo "FAIL  mcp-connector isolation: prod binds the test worker ${MCP_TEST_WORKER}"
+    mcp_failed=1
+  fi
+  if printf '%s\n' "$mcp_prod_services" | grep -Eq -- '-test$'; then
+    echo "FAIL  mcp-connector isolation: prod service binding targets a test worker:"
+    printf '%s\n' "$mcp_prod_services" | grep -E -- '-test$' | sed 's/^/        /'
+    mcp_failed=1
+  fi
+  if printf '%s\n' "$mcp_test_services" | grep -Eq -- '-prod$'; then
+    echo "FAIL  mcp-connector isolation: test service binding targets a prod worker:"
+    printf '%s\n' "$mcp_test_services" | grep -E -- '-prod$' | sed 's/^/        /'
+    mcp_failed=1
+  fi
+
+  mcp_test_route="$(section_route_patterns "$MCP_CONFIG" "[env.test]")"
+  mcp_prod_route="$(section_route_patterns "$MCP_CONFIG" "[env.prod]")"
+  if [[ -n "$mcp_test_route" && "$mcp_test_route" == "$mcp_prod_route" ]]; then
+    echo "FAIL  mcp-connector isolation: test and prod claim the same route ${mcp_test_route}"
+    mcp_failed=1
+  fi
+  if [[ "$mcp_test_route" == "mcp.spineworkspace.com" || "$mcp_prod_route" == "mcp.test.spineworkspace.com" ]]; then
+    echo "FAIL  mcp-connector isolation: route assigned to the other environment (test ${mcp_test_route}, prod ${mcp_prod_route})"
+    mcp_failed=1
+  fi
+
+  if [[ "$mcp_failed" -ne 0 ]]; then
+    failed=1
+  else
+    echo "OK    mcp-connector isolation (${MCP_TEST_WORKER} != ${MCP_PROD_WORKER})"
+  fi
+else
+  echo "FAIL  mcp-connector: missing ${MCP_CONFIG}"
+  failed=1
+fi
 
 for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"

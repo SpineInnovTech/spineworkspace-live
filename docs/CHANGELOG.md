@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS]** The MCP Connector isolation check now locks the deployed
+  Spine Workspace identities: test `mcp-connector-test`, prod
+  `spineworkspace-mcp-connector`. It still fails when those names drift, when
+  test and prod are the same worker, when they share a D1, KV, queue, or
+  service target, when a service binding crosses environments, or when they
+  claim the same route. `spineworkspace-mcp-connector-prod` is not the live
+  prod worker; the prod mesh, including Gateway, binds
+  `spineworkspace-mcp-connector`.
+  - Proof: `bash scripts/release/validate-platform-deployment.sh --environment prod --service gateway` — release surface validation passed, including `OK mcp-connector isolation (mcp-connector-test != spineworkspace-mcp-connector)`
+  - Boundary: no Gateway publish. This environment has no Cloudflare credentials, so the null deployment record was left unchanged.
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
 ### Added
 
 - **[SPINE-OPS]** Gateway publication is separated from application and core

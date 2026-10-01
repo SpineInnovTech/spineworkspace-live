@@ -89,3 +89,5 @@ Workflows:
 ```
 
 `scripts/release/deploy-platform.sh --service core` does not publish the Gateway. `--service gateway` runs the hash guard before Wrangler.
+
+Gateway validation also runs the MCP Connector isolation check. The locked identities are the deployed workers `mcp-connector-test` and `spineworkspace-mcp-connector`. Test and prod must keep distinct workers, binding targets, and routes.
