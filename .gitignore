@@ -34,7 +34,11 @@ next-env.d.ts
 # IDE
 .vscode/
 .idea/
-.cursor/
+.cursor/*
+!.cursor/environment.json
+!.cursor/cloud-agent-install.sh
+!.cursor/cloud-agent-start.sh
+!.cursor/cloud-agent-web-dev.sh
 
 # OS
 .DS_Store
@@ -92,7 +96,6 @@ docs/archive/
 .v2c/
 .video_agent/
 .claude/
-.cursor/
 .kimi/
 .kiro/
 .opencode/

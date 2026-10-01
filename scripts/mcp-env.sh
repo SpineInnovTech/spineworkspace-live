@@ -100,6 +100,7 @@ MCP_ENV_VARS=(
   FIGMA_ACCESS_TOKEN
   GITHUB_MODELS_TOKEN
   SUPABASE_ACCESS_TOKEN
+  CLOUDFLARE_API_TOKEN
 )
 
 _dump="$(infisical export --env="$IW_ENV" --path=/ --projectId="$IW_PROJECT_ID" --format=dotenv 2>/dev/null)"
