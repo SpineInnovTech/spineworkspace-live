@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+### Changed
+
+- **[SPINE-UI]** Public marketing homepage is now a single account brief.
+  The previous page stacked a centered product mock, numbered cards, pricing
+  tiles, and a second gray card grid. The homepage now shows one compiled
+  account, rewritten by who is looking, with acceptance required before the
+  next step is marked ready.
+  - Proof: `pnpm --filter @spineworkspace/marketing exec tsc --noEmit` — clean
+  - Proof: vitest `apps/marketing/lib/marketing-positioning.test.ts` — 7 passed.
+    `solution-taxonomy.test.ts` still fails on pre-existing counts (16 vs 21,
+    hosts on `.com` vs `.ai`); not touched by this change.
+  - Boundary: no workbench projection, auth, or deployment change. Role copy
+    is a fixture, not live Spine data.
+  - Trace: SPINE-UI
+  - Evidence: docs/evidence/2026-10-01/marketing-account-brief.md
+
 ### Fixed
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
