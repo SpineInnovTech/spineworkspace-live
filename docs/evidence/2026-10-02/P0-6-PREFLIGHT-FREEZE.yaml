@@ -2,11 +2,11 @@
 # Do not substitute vendor names until resolved from One Access bindings.
 # Redaction-first: ids only; no secrets or credential values.
 
-release_sha: 77c10f17d9d74332e9826334aa5eb99650f5b078
+release_sha: d8259d73ed37a844470fef855c20c89b605f318d
 certification_branch: cursor/p0-6-runtime-certification
 certification_started: 2026-10-02
 
-tenant: null # Customer Zero tenant id/name — fill from One Access
+tenant: iw-customer-zero
 workspace: null
 user: null # release user principal
 role: null # trusted role resolved by One Access

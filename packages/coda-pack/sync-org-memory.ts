@@ -59,8 +59,16 @@ interface OrgMemoryEntry {
   created_at: string;
 }
 
+function requireMcpApiKey(): string {
+  const apiKey = process.env.MCP_API_KEY;
+  if (!apiKey) {
+    throw new Error("MCP_API_KEY env var is required (no hardcoded fallback)");
+  }
+  return apiKey;
+}
+
 async function fetchOrgMemory(): Promise<OrgMemoryEntry[]> {
-  const apiKey = process.env.MCP_API_KEY || "iw-mcp-spine-key-2026";
+  const apiKey = requireMcpApiKey();
 
   const response = await fetch(MCP_URL, {
     method: "POST",
@@ -81,7 +89,7 @@ async function fetchOrgMemory(): Promise<OrgMemoryEntry[]> {
 }
 
 async function fetchPersonalMemory(categories?: string[]): Promise<any[]> {
-  const apiKey = process.env.MCP_API_KEY || "iw-mcp-spine-key-2026";
+  const apiKey = requireMcpApiKey();
   const catFilter = categories?.length
     ? categories
     : ["preference", "behavior", "context", "decision"];

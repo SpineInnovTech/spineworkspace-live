@@ -61,7 +61,7 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |

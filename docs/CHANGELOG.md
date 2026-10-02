@@ -24,6 +24,23 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS / SPINE-TWIN]** iw-agent-runtime prod service bindings + binding gate:
+  prod `wrangler.toml` now declares INTELLIGENCE/PIPELINE/CONTINUITY/CONNECTOR/KNOWLEDGE
+  + AI + Durable Objects (C13 Twin recall via CONTINUITY). Added
+  `verify-agent-runtime-bindings.mjs` and `p0-6-preflight-scaffold.mjs`.
+
+  Proof: `node scripts/verify-agent-runtime-bindings.mjs` — default/test/prod PASS
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 12 pass, 2 known-fail, 0 fail
+  Boundary: prod deploy + live C13 recall trace not performed
+  Trace: SPINE-OPS → SPINE-TWIN
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
+- **[SPINE-SEC]** Remove hardcoded MCP_API_KEY fallback in coda-pack sync script (G45).
+
+  Proof: `rg 'iw-mcp-spine-key' packages/coda-pack` — 0 matches
+  Boundary: credential rotation closure evidence still pending operator audit
+  Trace: SPINE-SEC
+
 - **[SPINE-MEM / SPINE-OPS]** Continuity historical-recall API + C14 harness:
   `GET /v1/continuity/historical-recall` centralizes Supermemory search on the
   continuity worker; Twin prefers CONTINUITY binding. Added
