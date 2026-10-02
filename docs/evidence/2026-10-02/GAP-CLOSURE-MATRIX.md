@@ -38,7 +38,16 @@
 
 ## Projection-only gaps (no further code defects)
 
-G09, G11, G12, G14, G15, G17 — workbench/template/chat surface breadth and durable template registry.
+G09, G11, G12, G14, G17 — workbench/template/chat surface breadth.
+
+## Template + grounding — code closed, deploy/runtime proof pending
+
+| Gap | Status | Proof |
+| --- | --- | --- |
+| G15 | WIRING | D1 `template_instances` + gateway CRUD + `GatewayTemplateInstanceStore` |
+| G16 | WIRING | Shared `template-action-capabilities`; honest `NOT_WIRED` for unmapped actions |
+| G39 | WIRING | Supermemory grounding mirror (`authority=historical_episodic`); Twin recall pending |
+| G50 | CODE CLOSED | continuity-assembler + context-fetch + Supermemory mirror; live loop pending |
 
 ## Runtime-proof-only gaps (P0.6)
 
@@ -46,7 +55,7 @@ G21, G42, G44, G45, G52 — require live Customer Zero traces, external host ins
 
 ## Partial gaps that are not code defects
 
-G02, G03, G23, G27, G32, G35, G38, G39, G50 — operational population, freshness triggers, Hermes→Pipeline handoff, memory audiences, Supermemory complement, re-grounding callers.
+G02, G03, G23, G27, G32, G35, G38 — operational population, freshness triggers, Hermes→Pipeline handoff, memory audiences.
 
 ## Validation run (this commit)
 

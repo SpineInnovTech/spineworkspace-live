@@ -120,6 +120,26 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C13-supermemory-grounding-bridge",
+    cert: "C13",
+    cmd: [
+      "pnpm",
+      "--filter",
+      "./services/continuity",
+      "exec",
+      "vitest",
+      "run",
+      "src/supermemory-grounding-bridge.test.ts",
+    ],
+    dimension: "WIRED",
+  },
+  {
+    id: "C13-failure-matrix-contract",
+    cert: "C13",
+    cmd: ["node", "--test", "scripts/p0-6-failure-matrix.test.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C11-gateway-bindings-inventory",
     cert: "C11",
     cmd: ["node", "scripts/verify-gateway-bindings.mjs"],

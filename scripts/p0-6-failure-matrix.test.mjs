@@ -47,6 +47,11 @@ const LOCAL_ANCHORS = [
     proof: "scripts/check-architecture-boundaries.mjs Rule R22",
     cert: "C06",
   },
+  {
+    fault: "Supermemory historical conflict → canonical Spine remains authoritative",
+    proof: "services/continuity/src/supermemory-grounding-bridge.test.ts",
+    cert: "C13",
+  },
 ];
 
 /** Faults requiring live Customer Zero injection (C08 failure matrix). */

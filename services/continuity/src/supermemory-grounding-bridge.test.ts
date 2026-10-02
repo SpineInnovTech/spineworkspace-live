@@ -56,10 +56,14 @@ describe("supermemory-grounding-bridge", () => {
         customId: string;
         containerTag: string;
         content: string;
+        metadata: { authority: string; source: string };
       };
       expect(body.customId).toBe("org_mem_tenant-1_stale");
       expect(body.containerTag).toBe("iw_spine");
       expect(body.content).toContain("tenant=tenant-1");
+      // C13: Supermemory mirror is historical/episodic only — never operational authority.
+      expect(body.metadata.authority).toBe("historical_episodic");
+      expect(body.metadata.source).toBe("spine_org_memory");
       return new Response("{}", { status: 201 });
     });
 

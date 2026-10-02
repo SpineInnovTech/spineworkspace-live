@@ -45,7 +45,7 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 | **C10** | External host (G42) | **Pending** | PASS | PARTIAL | — | — |
 | **C11** | Dependency/readiness | **In progress** | PASS | **FAIL** | — | — |
 | **C12** | CI/build/migration @ release SHA | **In progress** | PASS | PASS | — | — |
-| **C13** | Supermemory historical continuity | **Pending** | PASS | — | — | — |
+| **C13** | Supermemory historical continuity | **In progress** | PASS | **PASS** (local) | — | — |
 | **C14** | End-to-end renewal-risk loop | **Pending** | PASS | PARTIAL | — | — |
 
 ### C12 local gate evidence (2026-10-02 @ starting SHA)
@@ -135,7 +135,9 @@ Historical recall ≠ organizational-memory promotion
 
 Historical recall **may** improve long-horizon continuity and explain evolution.
 
-**Blocker at program open:** Supermemory MCP not connected in Cloud Agent environment.
+**WIRED (local @ `cursor/p0-6-runtime-certification`):** `services/continuity/src/supermemory-grounding-bridge.ts` mirrors stale org_memory grounding to Supermemory with `metadata.authority=historical_episodic` (D1 remains authoritative). Gates: `C13-supermemory-grounding-bridge`, `C13-failure-matrix-contract` in `verify-p0-6-certification.mjs`.
+
+**Blocker for PRODUCTION PROVEN:** live Supermemory ingest on deployed continuity worker (`SUPERMEMORY_API_KEY`); Twin scoped historical recall not yet demonstrated end-to-end.
 
 ## Final certification gate
 
