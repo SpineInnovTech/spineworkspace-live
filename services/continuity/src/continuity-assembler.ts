@@ -213,6 +213,15 @@ function parseOrgMemoryBusinessContextRef(content: string): BusinessContextRef |
 export interface OrgMemoryGroundingPersistUpdate {
   memoryId: string;
   contentJson: string;
+  lineageRef?: string | null;
+}
+
+export interface ContinuityAssemblerHooks {
+  /** When Supermemory is configured, mirror stale grounding as historical/episodic metadata. */
+  mirrorGroundingToSupermemory?: (
+    updates: OrgMemoryGroundingPersistUpdate[],
+    tenantId: string
+  ) => Promise<void>;
 }
 
 function parseOrgMemoryContentRecord(content: string): Record<string, unknown> {
@@ -252,6 +261,7 @@ function partitionGroundedOrgRows(
     persistUpdates.push({
       memoryId: String(row.id),
       contentJson: JSON.stringify(contentRecord),
+      lineageRef: row.lineage_ref ? String(row.lineage_ref) : null,
     });
   }
 
@@ -363,7 +373,8 @@ async function resolveEntityBusinessContext(
  */
 export async function assembleContinuity(
   db: D1Database,
-  q: ContinuityQuery
+  q: ContinuityQuery,
+  hooks?: ContinuityAssemblerHooks
 ): Promise<ContinuityMemoryScopes> {
   const scopes = q.scopes && q.scopes.length ? q.scopes : DEFAULT_SCOPES;
   const limit = Math.min(q.limit ?? 50, 200);
@@ -482,6 +493,9 @@ export async function assembleContinuity(
   }
 
   await persistOrgMemoryGroundingUpdates(db, q.tenantId, groundingPersistUpdates);
+  if (hooks?.mirrorGroundingToSupermemory && groundingPersistUpdates.length > 0) {
+    await hooks.mirrorGroundingToSupermemory(groundingPersistUpdates, q.tenantId);
+  }
 
   const counts: Record<ContinuityScope, number> = {
     org: result.org.length,

@@ -17,6 +17,7 @@ CHECKPOINT_INTERVAL = "50"
 
 # Secrets (set via wrangler secret put):
 # TRIAGE_BOT_API_KEY = "..."
+# SUPERMEMORY_API_KEY = "..."  # Optional G50 grounding mirror (historical/episodic; D1 remains authoritative)
 # NOTE: SUPABASE_* secrets removed — service uses env.DB (D1) exclusively (DECISION 22)
 
 # Service bindings

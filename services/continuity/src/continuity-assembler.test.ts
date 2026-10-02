@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assembleContinuity,
   persistOrgMemoryGroundingUpdates,
+  type OrgMemoryGroundingPersistUpdate,
 } from "./continuity-assembler";
 
 describe("Continuity business context", () => {
@@ -171,6 +172,76 @@ describe("Continuity business context", () => {
     });
 
     expect(result.scopes.org).toHaveLength(0);
+  });
+
+  it("invokes Supermemory mirror hook after persisting stale grounding (G50)", async () => {
+    const formedRef = {
+      objectiveId: "obj-a",
+      goalId: "goal-a",
+      kpiRefs: ["health_score"],
+      contextSnapshotId: "snap-1",
+      formedAgainstAt: "2026-08-01T00:00:00.000Z",
+    };
+    const mirror = vi.fn<
+      (updates: OrgMemoryGroundingPersistUpdate[], tenantId: string) => Promise<void>
+    >(async () => undefined);
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn(() => ({
+          first: vi.fn(async () => {
+            if (!sql.includes("tenant_spine_config")) return null;
+            return { twin_context: JSON.stringify({ department: "SALES" }) };
+          }),
+          all: vi.fn(async () => {
+            if (!sql.includes("org_memory")) return { results: [] };
+            return {
+              results: [
+                {
+                  id: "stale",
+                  topic: "Stale",
+                  category: "account_context",
+                  content: JSON.stringify({ businessContextRef: formedRef }),
+                  confidence: 0.8,
+                  updated_at: "2026-01-01",
+                  created_at: "2026-01-01",
+                  lineage_ref: "obj:abc",
+                },
+              ],
+            };
+          }),
+          run: vi.fn(async () => undefined),
+        })),
+      })),
+      batch: vi.fn(async () => undefined),
+    };
+
+    await assembleContinuity(
+      db as unknown as D1Database,
+      {
+        tenantId: "tenant-123",
+        scopes: ["org"],
+        groundingContext: {
+          objectiveId: "obj-b",
+          goalId: "goal-b",
+          kpiRefs: ["health_score"],
+          contextSnapshotId: "snap-2",
+          chainComplete: true,
+          freshness: "live",
+        },
+      },
+      { mirrorGroundingToSupermemory: mirror }
+    );
+
+    expect(mirror).toHaveBeenCalledTimes(1);
+    expect(mirror).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          memoryId: "stale",
+          lineageRef: "obj:abc",
+        }),
+      ],
+      "tenant-123"
+    );
   });
 
   it("persists stale groundingState onto org_memory when withholding rows (G50)", async () => {

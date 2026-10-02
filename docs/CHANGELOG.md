@@ -24,13 +24,23 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-MEM / SPINE-WORK]** G50 stale org_memory grounding now mirrors to
+  Supermemory as historical/episodic metadata when `SUPERMEMORY_API_KEY` is set
+  (PATCH metadata-first, POST upsert via `customId`; D1 `org_memory` remains
+  authoritative per ADR-2026-09-30-01).
+
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts src/supermemory-grounding-bridge.test.ts` — 12/12 pass
+  Boundary: live Supermemory ingest not proven in deployed continuity worker; no deployment performed
+  Trace: SPINE-MEM → SPINE-CTX → SPINE-TWIN
+  Evidence: services/continuity/src/supermemory-grounding-bridge.ts
+
 - **[SPINE-MEM / SPINE-WORK]** G50 org_memory re-grounding now persists stale
   `groundingState` during continuity assembly (not only withhold), and entity
   `spine_entities.metadata` can supply `objectiveId` / `goalId` / `contextSnapshotId`
   when callers omit explicit `groundingContext`.
 
-  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts` — 6/6 pass
-  Boundary: CouchDB `hermes-spine-memory` continuity objects still have no production caller
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts` — 7/7 pass
+  Boundary: Supermemory mirror requires worker secret; live goal-change loop unproven in deployed env
   Trace: SPINE-MEM → SPINE-CTX → SPINE-TWIN
   Evidence: services/continuity/src/continuity-assembler.ts
 

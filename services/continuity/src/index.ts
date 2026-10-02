@@ -80,6 +80,9 @@ interface Env {
    * checked against the secret when configured).
    */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  /** Optional Supermemory mirror for G50 stale org_memory grounding (ADR-2026-09-30-01). */
+  SUPERMEMORY_API_KEY?: string;
+  SUPERMEMORY_CONTAINER_TAG?: string;
 }
 
 function getConfig(env: Env) {
@@ -654,16 +657,23 @@ app.get("/v1/continuity/assemble", async (c) => {
     }
   }
 
-  const bundle = await assembleContinuity(c.env.DB, {
-    tenantId,
-    userId,
-    role,
-    scopes,
-    limit,
-    entityId,
-    accountId,
-    groundingContext,
-  });
+  const { createSupermemoryGroundingMirror } = await import("./supermemory-grounding-bridge.js");
+  const supermemoryMirror = createSupermemoryGroundingMirror(c.env);
+
+  const bundle = await assembleContinuity(
+    c.env.DB,
+    {
+      tenantId,
+      userId,
+      role,
+      scopes,
+      limit,
+      entityId,
+      accountId,
+      groundingContext,
+    },
+    supermemoryMirror ? { mirrorGroundingToSupermemory: supermemoryMirror } : undefined
+  );
   return c.json(bundle);
 });
 
