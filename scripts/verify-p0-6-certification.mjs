@@ -186,6 +186,18 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "G45-credential-containment-audit",
+    cert: "C12",
+    cmd: ["node", "scripts/p0-6-g45-credential-audit.mjs"],
+    dimension: "WIRED",
+  },
+  {
+    id: "G44-local-release-cert-bundle",
+    cert: "C12",
+    cmd: ["node", "scripts/p0-6-g44-local-release-cert.mjs", "--stdout-only"],
+    dimension: "WIRED",
+  },
+  {
     id: "C12-architecture-boundaries",
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],

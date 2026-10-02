@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+/**
+ * Emit One Access / ecosystem-graph hints for P0.6 pre-flight freeze population.
+ *
+ * Does NOT write vendor-bound fields into the freeze — operators must confirm
+ * bindings in One Access before certification. Hints cite registry sources only.
+ *
+ * Usage:
+ *   node scripts/p0-6-preflight-hints.mjs
+ *   node scripts/p0-6-preflight-hints.mjs --json
+ */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const jsonOut = process.argv.includes("--json");
+const tenant = "iw-customer-zero";
+
+const profile = JSON.parse(
+  readFileSync(join(root, "config/profiles/customer-zero.json"), "utf8")
+);
+const graph = JSON.parse(
+  readFileSync(join(root, "config/capabilities/ecosystem-graph.json"), "utf8")
+);
+
+const eligibleSurface = profile?.derived?.mcp_surface?.eligible ?? [];
+
+const categoryHints = {
+  crm: [],
+  communication: [],
+  support: [],
+  other: [],
+};
+
+for (const provider of graph.providers ?? []) {
+  const category = provider.category ?? "other";
+  const pid = provider.provider_id ?? "";
+  const bucket =
+    category === "crm" || pid === "apollo" || pid === "pipedrive-openapi"
+      ? "crm"
+      : category === "email" ||
+          category === "productivity" ||
+          pid === "gmail" ||
+          pid.startsWith("google-") ||
+          pid === "google-calendar" ||
+          pid === "google-workspace"
+        ? "communication"
+        : category === "support"
+          ? "support"
+          : "other";
+
+  const routes = [];
+  for (const account of provider.external_accounts ?? []) {
+    for (const route of account.routes ?? []) {
+      routes.push({
+        route_id: route.route_id,
+        host: route.host,
+        server_id: route.server_id,
+        classification: route.classification,
+        confidence: route.confidence,
+        auth_binding_id: route.auth_binding_id ?? null,
+        route_status: route.route_status ?? null,
+        account_fingerprint: account.fingerprint ?? null,
+        resolution_confidence: account.resolution_confidence ?? null,
+        human_verified: (account.evidence ?? []).some((e) => e.type === "human_verified"),
+      });
+    }
+  }
+
+  if (routes.length === 0) continue;
+
+  const entry = {
+    provider_id: provider.provider_id,
+    name: provider.name,
+    category: provider.category ?? null,
+    route_count: routes.length,
+    routes,
+    on_eligible_surface: eligibleSurface.includes(provider.provider_id),
+  };
+
+  const routeServerOnSurface = routes.some((r) =>
+    eligibleSurface.includes(r.server_id)
+  );
+  entry.on_eligible_surface =
+    entry.on_eligible_surface || routeServerOnSurface;
+
+  if (bucket === "other" && !entry.on_eligible_surface) continue;
+  categoryHints[bucket].push(entry);
+}
+
+const tenantBindings = (graph.auth_bindings ?? []).filter(
+  (b) => b.tenant_id === tenant
+);
+
+const report = {
+  tenant,
+  sources: [
+    "config/profiles/customer-zero.json",
+    "config/capabilities/ecosystem-graph.json",
+  ],
+  eligible_mcp_surface: eligibleSurface,
+  category_hints: categoryHints,
+  tenant_auth_bindings: tenantBindings.map((b) => ({
+    auth_binding_id: b.auth_binding_id,
+    provider: b.provider,
+    status: b.status,
+    credential_owner: b.credential_owner,
+    hosts: b.hosts,
+  })),
+  operator_notes: [
+    "Populate freeze fields only after One Access confirms authorized bindings.",
+    "Use auth_binding_id or route_id as connection_id when no Spine connection row exists yet.",
+    "support.* has no declared provider in ecosystem-graph — resolve from One Access before C01.",
+    "communication.artifact_id is a permitted artifact handle (email thread, doc, etc.), not a connection id.",
+    "Run: node scripts/p0-6-preflight-scaffold.mjs --apply (non-vendor fields only)",
+  ],
+  suggested_freeze_mapping: {
+    crm: categoryHints.crm
+      .filter((p) => p.on_eligible_surface)
+      .map((p) => ({
+        provider: p.provider_id,
+        connection_id_candidates: [
+          ...new Set(
+            p.routes
+              .map((r) => r.auth_binding_id)
+              .filter(Boolean)
+          ),
+        ],
+        confidence: "registry_hint_only",
+      })),
+    communication: categoryHints.communication
+      .filter((p) => p.on_eligible_surface)
+      .map((p) => ({
+        provider: p.provider_id,
+        connection_id_candidates: [
+          ...new Set(
+            p.routes
+              .map((r) => r.auth_binding_id)
+              .filter(Boolean)
+          ),
+        ],
+        confidence: "registry_hint_only",
+      })),
+    support: [],
+  },
+};
+
+if (jsonOut) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  console.log("=== P0.6 pre-flight freeze hints (operator) ===");
+  console.log(`tenant: ${tenant}`);
+  console.log("");
+  console.log("Eligible Customer Zero MCP surface:");
+  for (const id of eligibleSurface) console.log(`  - ${id}`);
+  console.log("");
+  console.log("CRM hints (eligible surface only):");
+  for (const row of report.suggested_freeze_mapping.crm) {
+    console.log(
+      `  - ${row.provider} → connection_id candidates: ${row.connection_id_candidates.join(", ") || "(none)"}`
+    );
+  }
+  console.log("");
+  console.log("Communication hints (eligible surface only):");
+  for (const row of report.suggested_freeze_mapping.communication) {
+    console.log(
+      `  - ${row.provider} → connection_id candidates: ${row.connection_id_candidates.join(", ") || "(none)"}`
+    );
+  }
+  console.log("");
+  console.log("Support: no ecosystem-graph provider — resolve from One Access.");
+  console.log("");
+  console.log("Operator notes:");
+  for (const note of report.operator_notes) console.log(`  - ${note}`);
+}
+
+process.exit(0);

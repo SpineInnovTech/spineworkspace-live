@@ -43,8 +43,8 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 | **C08** | Failure/recovery (P0.3) | **Pending** | PASS | PARTIAL | — | — |
 | **C09** | Cross-tenant negative (P0.2/P0.5) | **Pending** | PASS | PASS | — | — |
 | **C10** | External host (G42) | **Pending** | PASS | PARTIAL | — | — |
-| **C11** | Dependency/readiness | **In progress** | PASS | **FAIL** | — | — |
-| **C12** | CI/build/migration @ release SHA | **In progress** | PASS | PASS | — | — |
+| **C11** | Dependency/readiness | **In progress** | PASS | **PASS** (config) | — | — |
+| **C12** | CI/build/migration @ release SHA | **In progress** | PASS | PASS | PARTIAL (local) | — |
 | **C13** | Supermemory historical continuity | **In progress** | PASS | **PASS** (local) | — | — |
 | **C14** | End-to-end renewal-risk loop | **Pending** | PASS | PARTIAL | — | — |
 
@@ -59,16 +59,24 @@ C12-p0-regression-approval             PASS (11/11)
 C12-p0-regression-continuity-bridge    PASS (20/20)
 C12-p0-regression-work-continuity      PASS (15/15)
 C12-p0-regression-gateway              PASS (28/28)
-C11-gateway-bindings-inventory         KNOWN_FAIL (2/23 default; CONTEXT_FETCH missing all envs)
+C11-gateway-bindings-inventory         PASS (23/23 default, test, prod)
+C11-agent-runtime-bindings             PASS (default/test/prod)
+G45-credential-containment-audit       PASS (static scan; fail-closed consumers OK)
+G44-local-release-cert-bundle          PASS (Proven locally — see g44-local-release-cert.json)
+C14-preflight-validate                 KNOWN_FAIL (freeze incomplete — operator)
 C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology — not P0.6 regression)
 ```
 
-**C12 WIRED:** PASS at P0 regression slice (80 tests).  
-**C12 PRODUCTION PROVEN:** Pending full turbo/CI at release SHA on deployment estate.
+**C12 WIRED:** PASS at P0 regression slice (80 tests) + G44/G45 local bundle.  
+**C12 PRODUCTION PROVEN:** Pending GitHub Actions green + applied migrations at release SHA on deployment estate.
 
-### C11 blocker detail
+### C11 / G44 / G45 local evidence (2026-10-02)
 
-`verify-gateway-bindings.mjs` reports missing service bindings including `CONTEXT_FETCH`, `PROJECTION_AUTHORITY` across environments. Live dev gateway `/health/ready` returns `503 binding_not_configured`. This is a **release-critical readiness gap** for PRODUCTION PROVEN — not a reason to reopen P0.5.
+- `verify-gateway-bindings.mjs` — **PASS** (23/23 required bindings in default, test, prod).
+- `verify-agent-runtime-bindings.mjs` — **PASS** (CONTINUITY + ecosystem bindings declared in prod).
+- `p0-6-g44-local-release-cert.mjs` — writes `g44-local-release-cert.json` (G44 **Proven locally**).
+- `p0-6-g45-credential-audit.mjs` — static scan PASS; operator rotation ledger still required for PRODUCTION PROVEN.
+- `p0-6-preflight-hints.mjs` — registry hints for operator freeze population (does not auto-apply vendor fields).
 
 ## Mandatory trace lineage (C05–C08)
 
@@ -142,7 +150,7 @@ Historical recall **may** improve long-horizon continuity and explain evolution.
 - `services/iw-agent-runtime/src/ecosystem/supermemory-recall.ts` prefers CONTINUITY binding for recall, filters to `historical_episodic`, and labels results non-authoritative in Twin context (activation gate unchanged).
 - `services/iw-agent-runtime/wrangler.toml` prod env declares CONTINUITY → `spineworkspace-continuity` (and core ecosystem bindings) so deployed Twin can reach historical recall without direct Supermemory secret.
 
-Gates: `C13-supermemory-grounding-bridge`, `C13-continuity-historical-recall`, `C13-twin-historical-recall`, `C13-failure-matrix-contract`, `C14-preflight-validate`, `C11-agent-runtime-bindings` in `verify-p0-6-certification.mjs`. Operator harness: `node scripts/p0-6-c14-harness.mjs`. Non-vendor freeze scaffold: `node scripts/p0-6-preflight-scaffold.mjs --apply`.
+Gates: `C13-*`, `C14-preflight-validate`, `C11-*`, `G44-local-release-cert-bundle`, `G45-credential-containment-audit` in `verify-p0-6-certification.mjs`. Operator harness: `node scripts/p0-6-c14-harness.mjs`. Non-vendor freeze scaffold: `node scripts/p0-6-preflight-scaffold.mjs --apply`. Registry hints: `node scripts/p0-6-preflight-hints.mjs`.
 
 **Blocker for PRODUCTION PROVEN:** live Supermemory ingest on deployed continuity + runtime workers (`SUPERMEMORY_API_KEY`); Customer Zero end-to-end recall trace not yet captured.
 

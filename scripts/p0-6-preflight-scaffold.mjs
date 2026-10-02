@@ -68,6 +68,8 @@ if (planned.length === 0) {
 console.log("");
 console.log("Operator must still populate from One Access:");
 console.log("  workspace, user, role, host.*, crm.*, support.*, communication.*, work.*, goal.*, runtime.*, trace_lineage_template.*");
+console.log("");
+console.log("Registry hints (do not auto-apply): node scripts/p0-6-preflight-hints.mjs");
 
 if (apply && planned.length > 0) {
   writeFileSync(freezePath, freeze, "utf8");

@@ -1,0 +1,62 @@
+{
+  "gap": "G44",
+  "generated_at": "2026-10-02T18:56:08.923Z",
+  "release_sha": "68130aea28a4361e2ec5e0d80b0c4a37ca9ae7c4",
+  "certification_branch": "cursor/p0-6-runtime-certification",
+  "profile": "development",
+  "checks": [
+    {
+      "id": "authority-convergence",
+      "status": "PASS",
+      "note": null,
+      "duration_ms": 26,
+      "tail": "     approved:false + pending_canonical_approval markers present\n[A8] PASS — Authority lineage guards exported from capability package\n     authority-lineage export: true\n\nRESULT PASS — 0 fail / 8 pass"
+    },
+    {
+      "id": "gateway-bindings",
+      "status": "PASS",
+      "note": null,
+      "duration_ms": 34,
+      "tail": "[env]  default services-declared=23  required-covered=23/23\n[env]  test    services-declared=25  required-covered=23/23\n[env]  prod    services-declared=29  required-covered=23/23\n[info] declared-but-never-fetched: LOADER, PROVIDER_MANAGEMENT_MCP, SIGNALS, STORE, TELEMETRY, TWIN_ORCHESTRATOR\nRESULT: PASS — every env covers 100% of code-required service bindings."
+    },
+    {
+      "id": "agent-runtime-bindings",
+      "status": "PASS",
+      "note": null,
+      "duration_ms": 24,
+      "tail": "  CONTINUITY -> spineworkspace-continuity\n  CONNECTOR -> spineworkspace-connector\n  KNOWLEDGE -> spineworkspace-knowledge\n\nPASS: all environments declare required Twin service bindings + AI"
+    },
+    {
+      "id": "g45-credential-audit",
+      "status": "PASS",
+      "note": null,
+      "duration_ms": 160,
+      "tail": "findings: none\nfail-closed consumers:\n  - packages/coda-pack/sync-org-memory.ts: OK\n  - scripts/sync-memory-vault.ts: OK\nboundary: Static scan only — operator must still supply rotation/consumer verification ledger."
+    },
+    {
+      "id": "mcp-registry",
+      "status": "KNOWN_FAIL",
+      "note": "Pre-existing route_kind violations — not P0.6 regression",
+      "duration_ms": 65,
+      "tail": "  ✗ email.thread.read: invalid route_kind \"spine_canonical\"\n  ✗ email.thread.read: invalid route_kind \"spine_cache\"\n  ✗ crm.opportunity.read: invalid route_kind \"spine_canonical\"\n  ✗ crm.opportunity.read: invalid route_kind \"spine_cache\"\n  ✗ support.ticket.read: invalid route_kind \"spine_canonical\"\n  ✗ support.ticket.read: invalid route_kind \"spine_cache\"\n  ✗ crm.task.read: invalid route_kind \"spine_canonical\"\n  ✗ crm.task.read: invalid route_kind \"spine_cache\""
+    },
+    {
+      "id": "project-profiles",
+      "status": "KNOWN_FAIL",
+      "note": "Derived profile blocks stale — regenerate on dedicated branch",
+      "duration_ms": 34,
+      "tail": "project-profiles: 3 violation(s)\n  ✗ customer-zero.json: derived block stale — run node scripts/project-profiles.mjs\n  ✗ engineering.json: derived block stale — run node scripts/project-profiles.mjs\n  ✗ sales.json: derived block stale — run node scripts/project-profiles.mjs"
+    }
+  ],
+  "summary": {
+    "pass": 4,
+    "known_fail": 2,
+    "fail": 0
+  },
+  "status": "Proven locally",
+  "boundary": [
+    "Does not prove GitHub Actions green or applied D1/Neon migrations in prod.",
+    "Does not substitute Customer Zero live trace (G21/G42/C01–C14 PRODUCTION PROVEN).",
+    "KNOWN_FAIL rows are recorded pre-existing tooling drift, not release blockers for P0.6 WIRED gates."
+  ]
+}

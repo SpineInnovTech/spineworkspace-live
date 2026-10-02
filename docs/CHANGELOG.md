@@ -24,6 +24,18 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS / SPINE-SEC]** P0.6 operator tooling — preflight hints, G44 local cert, G45 audit:
+  `p0-6-preflight-hints.mjs` surfaces Customer Zero registry hints without inventing
+  providers; `p0-6-g44-local-release-cert.mjs` records local release proof bundle;
+  `p0-6-g45-credential-audit.mjs` static scan for embedded bearer literals.
+
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 14 pass, 2 known-fail, 0 fail
+  Proof: `node scripts/p0-6-g44-local-release-cert.mjs` — status Proven locally
+  Proof: `node scripts/p0-6-g45-credential-audit.mjs` — pass (no findings)
+  Boundary: G44/G45 PRODUCTION PROVEN still needs CI green + operator rotation ledger
+  Trace: SPINE-OPS → SPINE-SEC
+  Evidence: docs/evidence/2026-10-02/g44-local-release-cert.json
+
 - **[SPINE-OPS / SPINE-TWIN]** iw-agent-runtime prod service bindings + binding gate:
   prod `wrangler.toml` now declares INTELLIGENCE/PIPELINE/CONTINUITY/CONNECTOR/KNOWLEDGE
   + AI + Durable Objects (C13 Twin recall via CONTINUITY). Added
