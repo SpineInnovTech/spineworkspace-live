@@ -2,7 +2,7 @@
 
 **Branch:** `cursor/remediation-p0-1-goal-truth-6413`  
 **Baseline SHA:** `f23c7fd1` (release-control view `c53a2a91`)  
-**Remediation SHA:** (recorded at commit)  
+**Remediation SHA:** `075707c2`  
 **Date:** 2026-10-02
 
 ## A. Baseline
