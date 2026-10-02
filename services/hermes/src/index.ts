@@ -23,7 +23,6 @@ import {
   ProviderAdapterRegistry,
   executeGoverned,
   isPresentableAsComplete,
-  projectionInvalidationKeys,
   type AuthorizedExecutionCommand,
   type GovernedExecutionResult,
 } from "@spineworkspace/capability";
@@ -39,6 +38,11 @@ import { MCPPoolCapabilityAdapter } from "./mcp-pool-adapter";
 import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
 import { createSSEResponse, StreamHubDO } from "./stream";
 import { ExecutionEngineDO } from "./execution-engine";
+import {
+  promoteOutcome,
+  processPromotionQueueMessage,
+  type PromotionQueueMessage,
+} from "./promotion";
 import type { OrchestrationRequest } from "./types";
 
 export { StreamHubDO, ExecutionEngineDO };
@@ -60,6 +64,7 @@ interface Env {
   PROJECTION_CACHE?: KVNamespace;
   EXECUTION_META?: KVNamespace;
   RATE_LIMIT?: KVNamespace;
+  OUTCOMES_QUEUE?: Queue;
   STREAM_HUB: DurableObjectNamespace;
   SERVICE_SECRET?: string;
   APPROVAL_SIGNING_SECRET?: string;
@@ -370,32 +375,6 @@ function runtimeStateFor(result: GovernedExecutionResult): "healthy" | "partial"
   return "failed";
 }
 
-/** Promotion Law: the reconciled outcome goes to the Pipeline, not to Spine. */
-async function promoteOutcome(result: GovernedExecutionResult, env: Env): Promise<void> {
-  if (!env.PIPELINE) return;
-  if (!result.promotion.promotable) return;
-
-  await env.PIPELINE.fetch(
-    new Request("https://pipeline/v1/promotion/execution-outcome", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-tenant-id": result.plan.tenantId,
-        "x-correlation-id": result.plan.correlationId,
-        ...(env.SERVICE_SECRET ? { "x-service-secret": env.SERVICE_SECRET } : {}),
-      },
-      body: JSON.stringify({
-        envelope: result.promotion,
-        projection_invalidation_keys: projectionInvalidationKeys(result.promotion),
-      }),
-    })
-  ).catch(() => {
-    // Promotion is retried by the Pipeline's own queue. Swallowing here does
-    // not change what the caller was told: the response already reports the
-    // reconciliation state, not a promoted state.
-  });
-}
-
 async function cacheExecution(result: GovernedExecutionResult, env: Env): Promise<void> {
   if (!env.EXECUTION_META) return;
   await env.EXECUTION_META.put(
@@ -546,4 +525,24 @@ app.notFound((c) =>
   )
 );
 
-export default app;
+export { app };
+
+export default {
+  fetch: app.fetch,
+
+  async queue(batch: MessageBatch<PromotionQueueMessage>, env: Env): Promise<void> {
+    for (const message of batch.messages) {
+      if (message.body?.kind !== "execution_outcome_promotion") {
+        message.ack();
+        continue;
+      }
+
+      const disposition = await processPromotionQueueMessage(message.body, env);
+      if (disposition === "requeued") {
+        message.ack();
+        continue;
+      }
+      message.ack();
+    }
+  },
+};

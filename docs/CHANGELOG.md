@@ -24,6 +24,29 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS / SPINE-EXEC]** Gateway service bindings complete for default, test, and prod
+  (`services/gateway/wrangler.toml`): all 23 code-required `[[services]]` targets declared per
+  environment, including CONTEXT_FETCH, PROJECTION_AUTHORITY/AUDIENCE, FOLDER_WATCHER, and
+  marketplace/integration MCP surfaces. C11 local inventory gate now passes.
+
+  Proof: `node scripts/verify-gateway-bindings.mjs` — PASS (23/23 default, test, prod)
+  Proof: `node scripts/verify-p0-6-certification.mjs` — C11 PASS (7 pass / 1 known-fail R18)
+  Boundary: binding declaration only; deploy + live route proof still required for PRODUCTION PROVEN
+  Trace: SPINE-OPS → SPINE-EXEC → SPINE-CAP
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
+- **[SPINE-EXEC / SPINE-VERIFY]** Hermes execution-outcome promotion is durable: Pipeline
+  responses are checked (202/2xx vs 409/5xx), retryable failures enqueue on OUTCOMES_QUEUE,
+  permanent refusals and exhausted retries record audit rows in EXECUTION_META, and the worker
+  exports a queue consumer for promotion retries.
+
+  Proof: `pnpm --filter ./services/hermes test` — 21/21 pass (incl. promotion.test.ts 4/4)
+  Boundary: queue consumer not runtime-proven in deployed env; Spine canonical write still Pipeline-owned
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-OPS
+  Evidence: services/hermes/src/promotion.ts
+
+### Added
+
 - **[SPINE-DOC / SPINE-CTX]** Canonical diagram label contract: `docs/canon/SHARED-BUSINESS-CONTEXT-DIAGRAM.md`
   freezes **Shared Business Context** (not "operational truth") for agent- and pitch-facing graphs.
   Glossary retired-term row; end-to-end deck slide 19; Pipeline band labels; operating-pack and
