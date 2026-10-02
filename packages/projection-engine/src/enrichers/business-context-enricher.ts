@@ -16,6 +16,24 @@
 
 import type { BusinessObjective, BusinessGoal, BusinessKPI } from "../types/index";
 import type { SpineEntity, LegacyProjectionRequest } from "../types";
+import {
+  buildDefinitionGoal,
+  buildDefinitionKpi,
+  buildDefinitionObjective,
+  buildDerivedKpi,
+  definitionGoalId,
+  definitionObjectiveId,
+  indexPersistedGoalsByMetricName,
+  indexPersistedKpisByMetricKey,
+  mapPersistedGoal,
+  mapPersistedObjective,
+  resolveKpiFromPersisted,
+  isKpiLagging,
+  type EntityDerivedMetric,
+  type PersistedGoalRow,
+  type PersistedKpiRow,
+} from "../truth/goal-truth";
+import { mapGoalStatus, evaluateMetricStatus } from "../truth/kpi-evaluation";
 
 export interface BusinessContext {
   objectives: BusinessObjective[];
@@ -858,112 +876,122 @@ export class BusinessContextEnricher {
     const { tenant_id, department } = request;
     const normalizedDomain = this.resolveDomain(department);
 
-    // Compute live metrics from assembled entities where available
-    const liveMetrics = this.computeLiveEntityMetrics(entities);
-
     const template =
       BusinessContextEnricher.DOMAIN_TEMPLATES[normalizedDomain] ||
       BusinessContextEnricher.DOMAIN_TEMPLATES.BIZOPS;
 
-    const now = new Date().toISOString();
-    const targetDate = "2026-12-31";
+    const derivedMetrics = this.computeEntityDerivedMetrics(entities);
+    const derivedByKey = new Map(derivedMetrics.map((m) => [m.metric_key, m]));
+
+    const [persistedGoals, firstClassRows, canonicalRecords] = await Promise.all([
+      this.fetchPersistedGoals(tenant_id),
+      this.fetchFirstClassKpiRows(tenant_id),
+      this.resolveCanonicalKpiRecords(request),
+    ]);
+
+    const persistedKpiRows: PersistedKpiRow[] = [
+      ...firstClassRows,
+      ...canonicalRecords.map((rec) => ({
+        kpi_id: rec.kpi_id,
+        tenant_id: rec.tenant_id,
+        metric_name: rec.metric_name,
+        metric_key: rec.metric_key,
+        value: rec.value,
+        target_value: rec.target_value,
+        unit: rec.unit,
+        trend: rec.trend,
+        direction: rec.direction,
+        entity_type: rec.entity_type,
+        entity_id: rec.entity_id,
+        goal_id: rec.goal_id,
+        last_calculated_at: rec.last_calculated_at,
+        updated_at: rec.updated_at,
+        created_at: rec.created_at,
+      })),
+    ];
+
+    const kpisByMetricKey = indexPersistedKpisByMetricKey(persistedKpiRows);
+    const goalsByMetricName = indexPersistedGoalsByMetricName(persistedGoals);
+    const consumedKpiIds = new Set<string>();
+    const consumedGoalIds = new Set<string>();
 
     const objectives: BusinessObjective[] = [];
     const goals: BusinessGoal[] = [];
-    let kpis: BusinessKPI[] = [];
+    const kpis: BusinessKPI[] = [];
 
     for (const objTpl of template.objectives) {
-      const objId = `${objTpl.suffix}_${tenant_id}`;
-      objectives.push({
-        id: objId,
-        tenant_id,
-        name: objTpl.name,
-        description: objTpl.description,
-        target_date: targetDate,
-        status: "active",
-        priority: objTpl.priority,
-        created_at: now,
-        updated_at: now,
-      });
+      const objectiveId = definitionObjectiveId(normalizedDomain, objTpl.suffix);
+      objectives.push(buildDefinitionObjective(objTpl, tenant_id, normalizedDomain));
 
       for (const goalTpl of objTpl.goals) {
-        const goalId = `${goalTpl.suffix}_${tenant_id}`;
-        let goalCurrent = goalTpl.default_current;
+        const persistedGoal =
+          goalsByMetricName.get(goalTpl.suffix.toLowerCase()) ??
+          goalsByMetricName.get(goalTpl.name.toLowerCase());
 
-        // Overlay live metric if available
-        if (goalTpl.suffix.includes("pipeline") && liveMetrics.pipelineValue > 0) {
-          goalCurrent = liveMetrics.pipelineValue;
-        } else if (goalTpl.suffix.includes("health") && liveMetrics.averageHealthScore > 0) {
-          goalCurrent = liveMetrics.averageHealthScore;
+        const goalId = persistedGoal
+          ? persistedGoal.goal_id
+          : definitionGoalId(normalizedDomain, goalTpl.suffix);
+
+        if (persistedGoal) {
+          consumedGoalIds.add(persistedGoal.goal_id);
+          goals.push(
+            mapPersistedGoal(
+              persistedGoal,
+              objectiveId,
+              tenant_id,
+              goalTpl.kpis[0]?.direction ?? "higher_is_better"
+            )
+          );
+        } else {
+          const derivedGoalMetric = derivedByKey.get(goalTpl.suffix);
+          const definitionGoal = buildDefinitionGoal(goalTpl, objectiveId, tenant_id, normalizedDomain);
+          if (derivedGoalMetric) {
+            definitionGoal.current_value = derivedGoalMetric.current_value;
+            definitionGoal.value_state = "available";
+            definitionGoal.provenance = derivedGoalMetric.provenance;
+            definitionGoal.status = mapGoalStatus(
+              undefined,
+              evaluateMetricStatus({
+                current: derivedGoalMetric.current_value,
+                target: goalTpl.target_value,
+                direction: goalTpl.kpis[0]?.direction ?? "higher_is_better",
+              })
+            );
+          }
+          goals.push(definitionGoal);
         }
 
-        const isAtRisk = goalCurrent < goalTpl.target_value * 0.9;
-        const goalStatus = isAtRisk ? "at_risk" : "on_track";
-
-        goals.push({
-          id: goalId,
-          objective_id: objId,
-          tenant_id,
-          name: goalTpl.name,
-          target_value: goalTpl.target_value,
-          current_value: goalCurrent,
-          unit: goalTpl.unit,
-          target_date: targetDate,
-          status: goalStatus,
-          created_at: now,
-          updated_at: now,
-        });
-
         for (const kpiTpl of goalTpl.kpis) {
-          const kpiId = `kpi_${tenant_id}_${kpiTpl.suffix}`;
-          let kpiCurrent = kpiTpl.default_current;
-
-          // Compute live KPI value from assembled entities
-          if (kpiTpl.suffix === "pipeline_value" && liveMetrics.pipelineValue > 0) {
-            kpiCurrent = liveMetrics.pipelineValue;
-          } else if (kpiTpl.suffix === "win_rate" && liveMetrics.winRate !== null) {
-            kpiCurrent = liveMetrics.winRate;
-          } else if (
-            kpiTpl.suffix === "customer_health_score" &&
-            liveMetrics.averageHealthScore > 0
-          ) {
-            kpiCurrent = liveMetrics.averageHealthScore;
-          } else if (kpiTpl.suffix === "overdue_ar" && liveMetrics.overdueInvoicesAmount > 0) {
-            kpiCurrent = liveMetrics.overdueInvoicesAmount;
+          const persistedKpi = kpisByMetricKey.get(kpiTpl.suffix.toLowerCase());
+          if (persistedKpi) {
+            consumedKpiIds.add(persistedKpi.kpi_id);
+            kpis.push(resolveKpiFromPersisted(persistedKpi, tenant_id, goalId, kpiTpl));
+            continue;
           }
 
-          kpis.push({
-            id: kpiId,
-            goal_id: goalId,
-            tenant_id,
-            name: kpiTpl.name,
-            current_value: kpiCurrent,
-            target_value: kpiTpl.target_value,
-            unit: kpiTpl.unit,
-            trend: kpiTpl.trend,
-            entity_id: "portfolio",
-            entity_type: kpiTpl.entity_type || "Account",
-            last_measured_at: now,
-            created_at: now,
-            updated_at: now,
-          });
+          const derived = derivedByKey.get(kpiTpl.suffix);
+          if (derived) {
+            kpis.push(buildDerivedKpi(kpiTpl, goalId, tenant_id, normalizedDomain, derived));
+            continue;
+          }
+
+          kpis.push(buildDefinitionKpi(kpiTpl, goalId, tenant_id, normalizedDomain));
         }
       }
     }
 
-    // G-19: surface first-class canonical KPI records (spine.kpi_records)
-    // ALONGSIDE the computed entity-level KPI dimensions. Additive — the
-    // template-derived KPIs above are preserved; canonical records are appended
-    // so the workbench view reflects first-class KPIs, not only computed ones.
-    const canonicalKpis = await this.resolveCanonicalKpiRecords(request);
-    for (const rec of canonicalKpis) {
-      kpis.push(this.mapCanonicalKpiToBusinessKpi(rec, tenant_id, now));
+    for (const row of persistedGoals) {
+      if (consumedGoalIds.has(row.goal_id)) continue;
+      objectives.push(mapPersistedObjective(row, tenant_id, department));
+      goals.push(mapPersistedGoal(row, row.goal_id, tenant_id));
     }
-    // G-19 production seam: first-class KPIs via the Pipeline read binding
-    // (the projection engine cannot reach Neon; Pipeline is the sole Spine
-    // reader). Merged idempotently — `firstclass_` ids never collide with
-    // template or injected canonical KPI ids.
-    kpis = this.mergeFirstClassKPIs(kpis, await this.fetchFirstClassKPIs(tenant_id, now));
+
+    for (const row of persistedKpiRows) {
+      if (consumedKpiIds.has(row.kpi_id)) continue;
+      const goalId = row.goal_id ?? definitionGoalId(normalizedDomain, "unassigned");
+      kpis.push(resolveKpiFromPersisted(row, tenant_id, goalId));
+      consumedKpiIds.add(row.kpi_id);
+    }
 
     const priorities = this.derivePriorities(objectives, goals, kpis);
 
@@ -1003,12 +1031,37 @@ export class BusinessContextEnricher {
   }
 
   /**
-   * Fetch the tenant's first-class canonical KPI records through the Pipeline
-   * service binding (the projection engine cannot reach Neon directly; the
-   * Pipeline worker is the sole Spine reader/writer). Returns [] on any error
-   * or when the binding is unavailable, so KPI surfacing is purely additive.
+   * Fetch persisted goals from the Pipeline read binding (spine.goal).
    */
-  private async fetchFirstClassKPIs(tenantId: string, now: string): Promise<BusinessKPI[]> {
+  private async fetchPersistedGoals(tenantId: string): Promise<PersistedGoalRow[]> {
+    const pipeline = (this.env as Record<string, unknown> | undefined)?.PIPELINE as
+      | { fetch?: (url: string, init?: RequestInit) => Promise<Response> }
+      | undefined;
+    if (!pipeline || typeof pipeline.fetch !== "function" || !tenantId) {
+      return [];
+    }
+
+    try {
+      const res = await pipeline.fetch("http://internal/v1/spine/goals?limit=200", {
+        headers: {
+          "x-tenant-id": tenantId,
+          "cf-worker": "projection-engine",
+        },
+      });
+      if (!res.ok) return [];
+      const body: any = await res.json();
+      const rows: PersistedGoalRow[] = Array.isArray(body) ? body : body.goals || body.data || [];
+      return rows;
+    } catch (err) {
+      console.warn("[BusinessContextEnricher] Persisted goal fetch failed:", err);
+      return [];
+    }
+  }
+
+  /**
+   * Fetch first-class KPI rows from Pipeline (spine.kpi_records).
+   */
+  private async fetchFirstClassKpiRows(tenantId: string): Promise<PersistedKpiRow[]> {
     const pipeline = (this.env as Record<string, unknown> | undefined)?.PIPELINE as
       | { fetch?: (url: string, init?: RequestInit) => Promise<Response> }
       | undefined;
@@ -1025,96 +1078,77 @@ export class BusinessContextEnricher {
       });
       if (!res.ok) return [];
       const body: any = await res.json();
-      const rows: any[] = Array.isArray(body) ? body : body.kpis || body.data || [];
-      return rows.map((row) => this.toBusinessKPI(row, tenantId, now));
+      const rows: PersistedKpiRow[] = Array.isArray(body) ? body : body.kpis || body.data || [];
+      return rows;
     } catch (err) {
       console.warn("[BusinessContextEnricher] First-class KPI fetch failed:", err);
       return [];
     }
   }
 
-  /**
-   * Map a canonical spine.kpi_records row to the projection BusinessKPI shape.
-   * The `firstclass_` id prefix keeps first-class KPIs distinct from template
-   * KPIs and injected canonical records.
-   */
-  private toBusinessKPI(row: any, tenantId: string, now: string): BusinessKPI {
-    const rawTrend = String(row.trend ?? "flat").toLowerCase();
-    const trend: "up" | "down" | "flat" =
-      rawTrend === "up" || rawTrend === "improving"
-        ? "up"
-        : rawTrend === "down" || rawTrend === "degrading"
-          ? "down"
-          : "flat";
-
-    return {
-      id: `firstclass_${row.kpi_id}`,
-      goal_id: "",
-      tenant_id: row.tenant_id ?? tenantId,
-      name: row.metric_name ?? row.metric_key ?? "KPI",
-      current_value: Number(row.value ?? 0),
-      target_value: Number(row.target_value ?? row.value ?? 0),
-      unit: row.unit ?? undefined,
-      trend,
-      entity_id: row.entity_id ?? "portfolio",
-      entity_type: row.entity_type ?? "Account",
-      last_measured_at: row.freshness_at ?? row.updated_at ?? now,
-      created_at: now,
-      updated_at: row.updated_at ?? now,
-    };
-  }
-
-  /**
-   * Merge first-class KPIs into the template/entity-level KPI list without
-   * clobbering existing entries. First-class KPIs are keyed by their canonical
-   * id so repeated calls are idempotent and template KPIs remain intact.
-   */
-  private mergeFirstClassKPIs(
-    templateKpis: BusinessKPI[],
-    firstClassKpis: BusinessKPI[]
-  ): BusinessKPI[] {
-    if (firstClassKpis.length === 0) return templateKpis;
-    const existingIds = new Set(templateKpis.map((k) => k.id));
-    const additions = firstClassKpis.filter((k) => !existingIds.has(k.id));
-    return [...templateKpis, ...additions];
-  }
-
-  /**
-   * Map a canonical KPI record onto the projection's BusinessKPI shape.
-   */
-  private mapCanonicalKpiToBusinessKpi(
-    rec: CanonicalKpiRecordInput,
-    tenantId: string,
-    now: string
-  ): BusinessKPI {
-    const trend: "up" | "down" | "flat" =
-      rec.trend === "up" || rec.trend === "improving"
-        ? "up"
-        : rec.trend === "down" || rec.trend === "degrading"
-          ? "down"
-          : "flat";
-
-    return {
-      id: rec.kpi_id,
-      goal_id: rec.goal_id ?? "canonical",
-      tenant_id: rec.tenant_id ?? tenantId,
-      name: rec.metric_name,
-      current_value: rec.value,
-      target_value: rec.target_value ?? rec.value,
-      unit: rec.unit,
-      trend,
-      entity_id: rec.entity_id ?? "portfolio",
-      entity_type: rec.entity_type ?? "Account",
-      last_measured_at: rec.last_calculated_at ?? rec.updated_at ?? now,
-      created_at: rec.created_at ?? now,
-      updated_at: rec.updated_at ?? now,
-    };
-  }
-
   private resolveDomain(department?: string): string {
     if (!department) return "BIZOPS";
     const slug = department.toLowerCase().trim();
     return BusinessContextEnricher.DOMAIN_MAP[slug] || department.toUpperCase();
+  }
+
+  /**
+   * Evidence-backed deterministic derivations from assembled Spine entities.
+   * These are factual only when underlying entity evidence exists.
+   */
+  private computeEntityDerivedMetrics(entities: SpineEntity[]): EntityDerivedMetric[] {
+    const live = this.computeLiveEntityMetrics(entities);
+    const derived: EntityDerivedMetric[] = [];
+
+    if (live.pipelineValue > 0) {
+      derived.push({
+        metric_key: "pipeline_value",
+        current_value: live.pipelineValue,
+        provenance: {
+          source: "derived",
+          derived_from: "entity:deal:aggregate",
+          evidence: "sum(deal.amount) from assembled entities",
+        },
+      });
+    }
+
+    if (live.winRate !== null) {
+      derived.push({
+        metric_key: "win_rate",
+        current_value: live.winRate,
+        provenance: {
+          source: "derived",
+          derived_from: "entity:deal:closed_ratio",
+          evidence: "closed_won / (closed_won + closed_lost)",
+        },
+      });
+    }
+
+    if (live.averageHealthScore > 0) {
+      derived.push({
+        metric_key: "customer_health_score",
+        current_value: live.averageHealthScore,
+        provenance: {
+          source: "derived",
+          derived_from: "entity:account:health_average",
+          evidence: "average(account.health_score)",
+        },
+      });
+    }
+
+    if (live.overdueInvoicesAmount > 0) {
+      derived.push({
+        metric_key: "overdue_ar",
+        current_value: live.overdueInvoicesAmount,
+        provenance: {
+          source: "derived",
+          derived_from: "entity:invoice:overdue_sum",
+          evidence: "sum(invoice.amount where status=overdue)",
+        },
+      });
+    }
+
+    return derived;
   }
 
   private computeLiveEntityMetrics(entities: SpineEntity[]): {
@@ -1134,7 +1168,17 @@ export class BusinessContextEnricher {
 
     for (const entity of entities) {
       const type = (entity.entity_type || "").toLowerCase();
-      const meta = (entity as any).metadata || {};
+      const rawMeta = (entity as any).metadata;
+      const meta =
+        typeof rawMeta === "string"
+          ? (() => {
+              try {
+                return JSON.parse(rawMeta) as Record<string, unknown>;
+              } catch {
+                return {};
+              }
+            })()
+          : (rawMeta as Record<string, unknown>) || {};
 
       if (type === "deal" || type === "opportunity") {
         const amount = Number(
@@ -1188,18 +1232,21 @@ export class BusinessContextEnricher {
   ): string[] {
     const priorities: string[] = [];
 
-    // Prioritize KPIs lagging behind target_value
-    const laggingKPIs = kpis.filter((k) => k.current_value < k.target_value);
+    const laggingKPIs = kpis.filter((k) => isKpiLagging(k));
     for (const kpi of laggingKPIs) {
       priorities.push(
         `Address at-risk metric: ${kpi.name} (current: ${kpi.current_value}${kpi.unit ?? ""}, target: ${kpi.target_value}${kpi.unit ?? ""})`
       );
     }
 
-    // Prioritize at-risk goals
     const atRiskGoals = goals.filter((g) => g.status === "at_risk");
     for (const goal of atRiskGoals) {
       priorities.push(`Recover goal: ${goal.name}`);
+    }
+
+    const missingData = kpis.filter((k) => k.value_state === "source_required").length;
+    if (missingData > 0) {
+      priorities.push(`Connect sources for ${missingData} expected KPI definition(s) without observations`);
     }
 
     if (priorities.length === 0) {

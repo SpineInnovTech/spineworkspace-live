@@ -210,6 +210,39 @@ export interface Conversation {
 
 // ─── Business Context (Semantic Foundation) ──────────────────────────
 
+/** Explicit absence/readiness for factual business values in projections. */
+export type BusinessValueState =
+  | "available"
+  | "unavailable"
+  | "stale"
+  | "source_required"
+  | "not_hydrated"
+  | "invalid"
+  | "conflict"
+  | "unknown";
+
+export type KpiEvaluationStatus =
+  | "on_track"
+  | "at_risk"
+  | "off_track"
+  | "achieved"
+  | "breached"
+  | "unknown";
+
+export type KpiEvaluationDirection =
+  | "higher_is_better"
+  | "lower_is_better"
+  | "target_range"
+  | "exact_target"
+  | "boolean_state";
+
+export interface BusinessProvenance {
+  source: "persisted" | "derived" | "template_definition";
+  source_id?: string;
+  derived_from?: string;
+  evidence?: string;
+}
+
 export interface BusinessObjective {
   id: string;
   tenant_id: string;
@@ -223,8 +256,10 @@ export interface BusinessObjective {
   owner_id?: string;
   department?: string;
   priority: "critical" | "high" | "medium" | "low";
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
+  value_state?: BusinessValueState;
+  provenance?: BusinessProvenance;
 }
 
 export interface BusinessGoal {
@@ -233,13 +268,15 @@ export interface BusinessGoal {
   tenant_id: string;
   name: string;
   description?: string;
-  target_value: number;
-  current_value: number;
+  target_value: number | null;
+  current_value: number | null;
   unit?: string;
-  target_date: string;
-  status: "on_track" | "at_risk" | "off_track" | "achieved";
-  created_at: string;
-  updated_at: string;
+  target_date?: string;
+  status: "on_track" | "at_risk" | "off_track" | "achieved" | "unknown";
+  created_at?: string;
+  updated_at?: string;
+  value_state?: BusinessValueState;
+  provenance?: BusinessProvenance;
 }
 
 export interface BusinessKPI {
@@ -247,15 +284,21 @@ export interface BusinessKPI {
   goal_id: string;
   tenant_id: string;
   name: string;
-  target_value: number;
-  current_value: number;
+  metric_key?: string;
+  target_value: number | null;
+  current_value: number | null;
   unit?: string;
   trend: "up" | "down" | "flat";
   entity_id: string;
   entity_type: string;
-  last_measured_at: string;
-  created_at: string;
-  updated_at: string;
+  last_measured_at: string | null;
+  created_at?: string;
+  updated_at?: string;
+  value_state: BusinessValueState;
+  evaluation_status: KpiEvaluationStatus;
+  evaluation_direction?: KpiEvaluationDirection;
+  provenance?: BusinessProvenance;
+  freshness_state?: BusinessValueState;
 }
 
 // ─── Signals & Intelligence ──────────────────────────────────────────

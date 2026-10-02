@@ -3060,6 +3060,37 @@ export default {
       }
     }
 
+    const isGoalRead =
+      (url.pathname === "/v1/spine/goals" || url.pathname === "/api/goals") &&
+      request.method === "GET";
+    if (isGoalRead) {
+      const tenantId =
+        request.headers.get("x-tenant-id") || url.searchParams.get("tenant_id") || "";
+      if (!tenantId) {
+        return json({ goals: [] });
+      }
+      if (!env.DATABASE_URL) {
+        return json({ goals: [] });
+      }
+      try {
+        const { neon } = await import("@neondatabase/serverless");
+        const neonSql = neon(env.DATABASE_URL);
+        const limit = Math.min(parseInt(url.searchParams.get("limit") || "200", 10) || 200, 500);
+        const rows = await neonSql`
+          SELECT goal_id, tenant_id, name, description, target_value, current_value,
+                 metric_name, period_start, period_end, status, created_at, updated_at
+          FROM spine.goal
+          WHERE tenant_id = ${tenantId}
+          ORDER BY updated_at DESC NULLS LAST, name
+          LIMIT ${limit}
+        `;
+        return json({ goals: rows });
+      } catch (err: any) {
+        console.warn(`[Pipeline:GoalRead] Failed to read goals (non-fatal): ${err?.message}`);
+        return json({ goals: [] });
+      }
+    }
+
     // Spine routes: entity reads, dashboard, signals
     if (
       url.pathname === "/api/entities" ||

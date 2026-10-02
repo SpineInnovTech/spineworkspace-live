@@ -299,13 +299,13 @@ describe("Projection Engine", () => {
     expect(response.workbench.business_objectives.length).toBeGreaterThan(0);
     expect(response.workbench.business_objectives[0].name).toContain("Pipeline Quota");
 
-    const pipelineKpi = response.workbench.business_kpis.find((k) =>
-      k.id.includes("pipeline_value")
+    const pipelineKpi = response.workbench.business_kpis.find(
+      (k) => k.metric_key === "pipeline_value" || k.id.includes("pipeline_value")
     );
     expect(pipelineKpi).toBeDefined();
     expect(pipelineKpi?.name).toBe("Total Open Pipeline Value");
-    // Computed from live deals in entities
     expect(pipelineKpi?.current_value).toBe(400000);
+    expect(pipelineKpi?.provenance?.source).toBe("derived");
   });
 
   it("surfaces first-class canonical KPI records into business_kpis (G-19), additive to computed dimensions", async () => {
@@ -362,18 +362,43 @@ function entityRow(id: string, entityType: string, metadata: Record<string, unkn
 }
 
 function queryDatabase(entityRows: ReturnType<typeof entityRow>[]) {
+  const pragmaColumns = [
+    { name: "id" },
+    { name: "entity_type" },
+    { name: "name" },
+    { name: "status" },
+    { name: "metadata" },
+    { name: "source_tool" },
+    { name: "source_id" },
+    { name: "tenant_id" },
+    { name: "created_at" },
+    { name: "updated_at" },
+  ];
+
+  function statementFor(query: string) {
+    const runAll = async () => {
+      if (query.includes("PRAGMA table_info")) {
+        return { results: pragmaColumns };
+      }
+      if (query.includes("FROM spine_entities")) {
+        return { results: entityRows };
+      }
+      return { results: [] };
+    };
+
+    return {
+      all: runAll,
+      first: async () => null,
+      bind: () => ({
+        all: runAll,
+        first: async () => null,
+      }),
+    };
+  }
+
   return {
     prepare(query: string) {
-      return {
-        bind() {
-          return {
-            all: async () => ({
-              results: query.includes("FROM spine_entities") ? entityRows : [],
-            }),
-            first: async () => null,
-          };
-        },
-      };
+      return statementFor(query);
     },
   };
 }

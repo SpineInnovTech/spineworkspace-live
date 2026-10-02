@@ -69,6 +69,8 @@ function businessContext(): BusinessContext {
         last_measured_at: now,
         created_at: now,
         updated_at: now,
+        value_state: "available",
+        evaluation_status: "on_track",
       },
       {
         id: "kpi-nps",
@@ -83,6 +85,8 @@ function businessContext(): BusinessContext {
         last_measured_at: now,
         created_at: now,
         updated_at: now,
+        value_state: "available",
+        evaluation_status: "on_track",
       },
     ],
     priorities: [],

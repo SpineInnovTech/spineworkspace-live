@@ -22,6 +22,29 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-PROJ / SPINE-KPI]** P0.1 TRUTH closure (G47, G48, G53): production
+  Workbench projections no longer fabricate goal/KPI factual state from
+  templates. `BusinessContextEnricher` emits structure-only template
+  definitions when tenant observations are missing (`value_state`,
+  `evaluation_status: unknown`), persisted Pipeline KPI/goal rows win over
+  template configuration, entity-derived metrics carry `provenance.source:
+  derived`, and direction-aware KPI evaluation supports
+  `higher_is_better`, `lower_is_better`, `target_range`, `exact_target`,
+  and `boolean_state`. Added `GET /v1/spine/goals` Pipeline read route.
+
+  Proof: `pnpm exec vitest run` (packages/projection-engine) — 97/97 pass
+  incl. fabrication guard + compose() integration
+
+  Boundary: goals route not live-integration-tested against Neon; frontend
+  value_state rendering is incremental; template `default_current` fields
+  remain as deprecated metadata only
+
+  Trace: SPINE-PROJ → SPINE-KPI → SPINE-CTX
+
+  Evidence: `docs/evidence/2026-10-02/P0-1-TRUTH-REMEDIATION-G47-G48-G53.md`
+
 ### Added
 
 - **[SPINE-DOC]** Release-control view for continuity + goal-progression at

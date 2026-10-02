@@ -85,19 +85,37 @@ function mapKpis(wb: SharedWorkbench): KPIViewModel[] {
   return kpis.map((k: any) => ({
     kpiId: k.kpi_id ?? k.id ?? "unknown",
     name: k.name ?? k.kpi_name ?? "KPI",
-    value: k.current_value ?? k.value ?? 0,
+    value:
+      typeof k.current_value === "number"
+        ? k.current_value
+        : typeof k.value === "number"
+          ? k.value
+          : "—",
     unit: k.unit,
     status: resolveKpiStatus(k),
     explanation: k.explanation ?? k.business_question,
     freshness: k.freshness as ContextFreshness | undefined,
-    coverageOrLimitation: k.coverage_limitation ?? k.limitation,
-    evidenceRef: k.evidence_ref ?? k.evidenceRef,
+    coverageOrLimitation: k.coverage_limitation ?? k.limitation ?? k.value_state,
+    evidenceRef: k.evidence_ref ?? k.evidenceRef ?? k.provenance?.source_id,
   }));
 }
 
 function resolveKpiStatus(k: any): KPIViewModel["status"] {
+  if (k.evaluation_status) {
+    switch (k.evaluation_status) {
+      case "on_track":
+      case "achieved":
+        return "healthy";
+      case "at_risk":
+        return "at_risk";
+      case "off_track":
+      case "breached":
+        return "critical";
+      default:
+        return "unknown";
+    }
+  }
   if (k.status) return k.status;
-  // Derive a coarse status from a numeric value + target when available.
   if (typeof k.current_value === "number" && typeof k.target_value === "number") {
     const ratio = k.current_value / Math.max(k.target_value, 1);
     if (ratio >= 1) return "healthy";
