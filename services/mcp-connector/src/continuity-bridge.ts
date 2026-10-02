@@ -1377,6 +1377,64 @@ function stringValue(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+/** Owner/work-scoped references for continuity reads — never tenant-wide recency. */
+export function continuityScopeReferences(
+  active: Record<string, unknown> | null | undefined
+): Set<string> {
+  const refs = new Set<string>();
+  if (!active) return refs;
+  for (const key of ["context_id", "entity_id", "work_id", "contextId", "entityId", "workId"]) {
+    const value = stringValue(active[key]);
+    if (value) refs.add(value);
+  }
+  return refs;
+}
+
+export function entityMatchesContinuityScope(
+  row: Record<string, unknown>,
+  scopeReferences: Set<string>
+): boolean {
+  if (scopeReferences.size === 0) return false;
+  const id = stringValue(row.id);
+  if (id && scopeReferences.has(id)) return true;
+  const entityId = stringValue(row.entity_id);
+  if (entityId && scopeReferences.has(entityId)) return true;
+  const rawData = row.data;
+  const data =
+    typeof rawData === "string"
+      ? (() => {
+          try {
+            return JSON.parse(rawData) as Record<string, unknown>;
+          } catch {
+            return null;
+          }
+        })()
+      : rawData && typeof rawData === "object"
+        ? (rawData as Record<string, unknown>)
+        : null;
+  if (!data) return false;
+  const workId = stringValue(data.work_id);
+  if (workId && scopeReferences.has(workId)) return true;
+  const related = data.related_entity_ids;
+  if (Array.isArray(related)) {
+    for (const ref of related) {
+      if (typeof ref === "string" && scopeReferences.has(ref)) return true;
+    }
+  }
+  return false;
+}
+
+export function signalMatchesContinuityScope(
+  signal: Record<string, unknown>,
+  scopeReferences: Set<string>
+): boolean {
+  if (scopeReferences.size === 0) return false;
+  return [signal.entity_id, signal.source_entity_id, signal.work_id].some((value) => {
+    const ref = stringValue(value);
+    return Boolean(ref && scopeReferences.has(ref));
+  });
+}
+
 function humanizeSignal(value: string): string {
   return value.replace(/[._-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
@@ -2121,26 +2179,51 @@ export async function dispatchBridgeTool(
         // active_work_context is keyed (tenant_id, user_id) — a human's live
         // focus is personal plane, never shared across the tenant.
         const currentCtx = await env.DB.prepare(
-          "SELECT * FROM active_work_context WHERE tenant_id = ? AND user_id = ? ORDER BY updated_at DESC LIMIT 1"
+          "SELECT * FROM active_work_context WHERE tenant_id = ? AND user_id = ?"
         ).bind(actor.tenant_id, actor.user_id).first().catch(() => null);
+        const scopeReferences = continuityScopeReferences(
+          (currentCtx as Record<string, unknown> | null) ?? null
+        );
+        // Without an owner/work-scoped identity, refuse tenant-wide recency fallbacks.
+        if (scopeReferences.size === 0) {
+          return {
+            current_context: currentCtx ?? {},
+            original_snapshot: {},
+            changes: [],
+            matters_most: [],
+            since,
+            message: "No owner/work-scoped continuity identity; tenant-wide baseline denied",
+          };
+        }
         const checkpoint = await env.DB.prepare(
-          "SELECT * FROM continuity_checkpoints WHERE tenant_id = ? ORDER BY checkpoint_at DESC LIMIT 1"
-        ).bind(actor.tenant_id).first().catch(() => null);
+          "SELECT * FROM continuity_checkpoints WHERE tenant_id = ? AND user_id = ? ORDER BY checkpoint_at DESC LIMIT 1"
+        ).bind(actor.tenant_id, actor.user_id).first().catch(() => null);
         const changesRes = await env.DB.prepare(
-          "SELECT id, entity_type, name, status, updated_at, created_at FROM spine_entities WHERE tenant_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT ?"
-        ).bind(actor.tenant_id, since, limit).all();
+          "SELECT id, entity_type, name, status, updated_at, created_at, data FROM spine_entities WHERE tenant_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT ?"
+        )
+          .bind(actor.tenant_id, since, limit * 5)
+          .all();
+        const changes = (changesRes.results ?? [])
+          .filter((row) => entityMatchesContinuityScope(row as Record<string, unknown>, scopeReferences))
+          .slice(0, limit);
         const mattersRes = await env.DB.prepare(
-          `SELECT id, entity_type, name, status, updated_at FROM spine_entities
+          `SELECT id, entity_type, name, status, updated_at, data FROM spine_entities
              WHERE tenant_id = ? AND (entity_type = 'signal' OR entity_type = 'goal' OR entity_type = 'kpi'
                OR (entity_type = 'work' AND status IN ('blocked','attention_required')))
              ORDER BY updated_at DESC LIMIT ?`
-        ).bind(actor.tenant_id, limit).all();
+        )
+          .bind(actor.tenant_id, limit * 5)
+          .all();
+        const matters_most = (mattersRes.results ?? [])
+          .filter((row) => entityMatchesContinuityScope(row as Record<string, unknown>, scopeReferences))
+          .slice(0, limit);
         return {
           current_context: currentCtx ?? {},
           original_snapshot: checkpoint ?? {},
-          changes: changesRes.results ?? [],
-          matters_most: mattersRes.results ?? [],
+          changes,
+          matters_most,
           since,
+          scope: { references: [...scopeReferences] },
         };
       } catch (err) {
         log.warn("get_context_continuity failed", { error: String(err) });

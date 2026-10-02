@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { dispatchBridgeTool, resolveWorkbenchContinuity } from "./continuity-bridge";
+import {
+  continuityScopeReferences,
+  dispatchBridgeTool,
+  entityMatchesContinuityScope,
+  resolveWorkbenchContinuity,
+} from "./continuity-bridge";
 
 const { proposeMemoryMock } = vi.hoisted(() => ({ proposeMemoryMock: vi.fn() }));
 
@@ -403,5 +408,131 @@ describe("fetch_secret_refs — governed credential fetch", () => {
     const detail = String(auditCalls(calls)[0]?.binds?.[4] ?? "");
     expect(detail).toContain("fetch_secret_refs");
     expect(detail).not.toMatch(/secretValue|st\.|tok_/);
+  });
+});
+
+describe("get_context_continuity scoped baseline (G49)", () => {
+  const actor = {
+    tenant_id: "tenant-123",
+    user_id: "user-a",
+    roles: ["member"],
+    scope: "continuity:read",
+  };
+
+  function dbForContinuity(options: {
+    active?: Record<string, unknown> | null;
+    checkpoint?: Record<string, unknown> | null;
+    entities?: Record<string, unknown>[];
+  }) {
+    const calls: { sql: string; binds: unknown[] }[] = [];
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => {
+          calls.push({ sql, binds });
+          return {
+            first: vi.fn(async () => {
+              if (sql.includes("active_work_context")) return options.active ?? null;
+              if (sql.includes("continuity_checkpoints")) return options.checkpoint ?? null;
+              return null;
+            }),
+            all: vi.fn(async () => {
+              if (sql.includes("spine_entities") && sql.includes("entity_type = 'signal'")) {
+                return {
+                  results: (options.entities ?? []).filter((row) =>
+                    ["signal", "goal", "kpi", "work"].includes(String(row.entity_type))
+                  ),
+                };
+              }
+              if (sql.includes("spine_entities")) {
+                return { results: options.entities ?? [] };
+              }
+              return { results: [] };
+            }),
+          };
+        }),
+      })),
+    };
+    return { db, calls };
+  }
+
+  it("scopes checkpoint to owner, not tenant-latest", async () => {
+    const { db, calls } = dbForContinuity({
+      active: {
+        tenant_id: "tenant-123",
+        user_id: "user-a",
+        work_id: "work-a",
+        entity_id: "acct-a",
+        context_id: "work:work-a",
+      },
+      checkpoint: { id: "cp-user-a", user_id: "user-a" },
+      entities: [],
+    });
+
+    const result = (await dispatchBridgeTool(
+      "get_context_continuity",
+      {},
+      { DB: db } as any,
+      actor,
+      log as any
+    )) as any;
+
+    expect(result.original_snapshot).toEqual({ id: "cp-user-a", user_id: "user-a" });
+    const checkpointCall = calls.find((c) => c.sql.includes("continuity_checkpoints"));
+    expect(checkpointCall?.sql).toContain("user_id");
+    expect(checkpointCall?.binds).toEqual(["tenant-123", "user-a"]);
+  });
+
+  it("does not return another Work item's continuity in the same tenant", async () => {
+    const scope = continuityScopeReferences({
+      work_id: "work-a",
+      entity_id: "acct-a",
+    });
+    const entities = [
+      { id: "work-a", entity_type: "work", name: "Work A", updated_at: "2026-10-02T12:00:00.000Z" },
+      { id: "work-b", entity_type: "work", name: "Work B", updated_at: "2026-10-02T13:00:00.000Z" },
+    ];
+    const scoped = entities.filter((row) => entityMatchesContinuityScope(row, scope));
+    expect(scoped.map((row) => row.id)).toEqual(["work-a"]);
+  });
+
+  it("denies tenant-wide baseline when no owner/work identity exists", async () => {
+    const { db } = dbForContinuity({ active: null, entities: [{ id: "work-b", entity_type: "work" }] });
+
+    const result = (await dispatchBridgeTool(
+      "get_context_continuity",
+      {},
+      { DB: db } as any,
+      actor,
+      log as any
+    )) as any;
+
+    expect(result.original_snapshot).toEqual({});
+    expect(result.changes).toEqual([]);
+    expect(result.message).toContain("tenant-wide baseline denied");
+  });
+
+  it("filters changes and salience to the active work scope", async () => {
+    const { db } = dbForContinuity({
+      active: { work_id: "work-a", entity_id: "acct-a" },
+      checkpoint: { id: "cp-1", user_id: "user-a" },
+      entities: [
+        { id: "acct-a", entity_type: "account", name: "Acme", updated_at: "2026-10-02T11:00:00.000Z" },
+        { id: "acct-b", entity_type: "account", name: "Beta", updated_at: "2026-10-02T12:00:00.000Z" },
+        { id: "kpi-1", entity_type: "kpi", name: "NRR", updated_at: "2026-10-02T10:00:00.000Z", data: { work_id: "work-a" } },
+      ],
+    });
+
+    const result = (await dispatchBridgeTool(
+      "get_context_continuity",
+      { since: "2026-10-01T00:00:00.000Z" },
+      { DB: db } as any,
+      actor,
+      log as any
+    )) as any;
+
+    expect(result.changes.map((row: { id: string }) => row.id)).toEqual(["acct-a", "kpi-1"]);
+    expect(result.matters_most.map((row: { id: string }) => row.id)).toEqual(["kpi-1"]);
+    expect(result.changes.map((row: { id: string }) => row.id)).not.toContain("acct-b");
+    expect(result.scope.references).toContain("work-a");
   });
 });

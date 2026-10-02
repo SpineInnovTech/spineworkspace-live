@@ -2486,6 +2486,7 @@ export default {
       try {
         const body = (await request.json()) as {
           run_id?: string;
+          work_id?: string;
           stage?: string;
           actor?: string;
           outcome?: string;
@@ -2509,11 +2510,13 @@ export default {
         );
         const writer = new ContinuityRunCanonicalWriter(neonSql as any);
         const advanced = await writer.appendStage(
+          tenantId,
           body.run_id,
           body.stage,
           body.actor ?? "handoff_state_machine",
           body.outcome,
-          body.metadata
+          body.metadata,
+          body.work_id ? { workId: body.work_id } : undefined
         );
 
         if (!advanced) {

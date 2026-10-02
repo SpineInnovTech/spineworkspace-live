@@ -261,9 +261,9 @@ describe("E2E: Canonicalization-to-Continuity", () => {
     });
     expect(runResult.success).toBe(true);
 
-    await runWriter.appendStage("run-acme-001", "context_assembly", "cs-twin", "loaded");
-    await runWriter.appendStage("run-acme-001", "governance", "engine", "allowed");
-    await runWriter.appendStage("run-acme-001", "execution", "hermes", "started");
+    await runWriter.appendStage(TENANT_ID, "run-acme-001", "context_assembly", "cs-twin", "loaded");
+    await runWriter.appendStage(TENANT_ID, "run-acme-001", "governance", "engine", "allowed");
+    await runWriter.appendStage(TENANT_ID, "run-acme-001", "execution", "hermes", "started");
   });
 
   it("4b: Full KPI → Signal → Work → verified chain (G-20)", async () => {

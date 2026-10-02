@@ -60,6 +60,18 @@ architecture decisions
 
   Evidence: `docs/evidence/2026-10-02/P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md`
 
+- **[SPINE-MEM]** P0.2 scoped continuity (G49, G51, G54): owner/work-scoped
+  `get_context_continuity` baseline; Work upsert refreshes mutable continuity
+  fields; `appendStage` binds trusted tenant (+ optional work_id).
+
+  Proof: `pnpm --filter ./services/pipeline exec vitest run src/canonical/work-continuity-writer.test.ts src/canonical/work-ingestion.test.ts` — 28/28 pass
+  Proof: `pnpm --filter ./services/mcp-connector exec vitest run src/continuity-bridge.test.ts` — 20/20 pass
+  Proof: `pnpm --filter ./packages/projection-engine exec vitest run` — 98/98 pass
+
+  Boundary: continuity service D1 path unchanged; no deployment; P0.6 for live negative tests.
+  Trace: SPINE-MEM → SPINE-WORK → SPINE-CTX
+  Evidence: `docs/evidence/2026-10-02/P0-2-SCOPED-CONTINUITY-G49-G51-G54.md`
+
 - **[SPINE-DOC]** Release-control disposition for P0.1 Context: G47/G48/G53
   recorded **CLOSED** (code/wired); production proof **PARTIAL**; next slice
   P0.2 Scoped Continuity (G49, G51, G54).

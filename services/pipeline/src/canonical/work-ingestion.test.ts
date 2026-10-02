@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { ingestWork, verifyWorkChain, resolvedSignalId } from "./work-ingestion";
+import { ingestWork, verifyWorkChain, resolvedSignalId, normalizedRecordToWork } from "./work-ingestion";
 import { getCanonicalType } from "./entity-type-map";
 import type { CanonicalWorkRecord } from "./work-continuity-writer";
 
@@ -41,6 +41,45 @@ function sampleWork(
     ...overrides,
   };
 }
+
+describe("normalizedRecordToWork (G51)", () => {
+  it("maps mutable continuity fields from normalized data", () => {
+    const work = normalizedRecordToWork(
+      {
+        tenant_id: "tenant-abc",
+        type: "work",
+        data: {
+          work_id: "work-a",
+          objective: "Close renewal",
+          related_kpi_ids: ["kpi-1"],
+          context_contract: { work_id: "work-a", role: "cs" },
+          previous_holder: "user-a",
+          continuity_thread_id: "thread-a",
+          last_context_at: "2026-10-02T10:00:00.000Z",
+        },
+      },
+      "tenant-abc"
+    );
+
+    expect(work.objective).toBe("Close renewal");
+    expect(work.related_kpi_ids).toEqual(["kpi-1"]);
+    expect(work.context_contract).toEqual({ work_id: "work-a", role: "cs" });
+    expect(work.previous_holder).toBe("user-a");
+    expect(work.continuity_thread_id).toBe("thread-a");
+    expect(work.last_context_at).toBe("2026-10-02T10:00:00.000Z");
+  });
+
+  it("stamps last_context_at when context_contract changes without an explicit timestamp", () => {
+    const work = normalizedRecordToWork({
+      tenant_id: "tenant-abc",
+      data: {
+        work_id: "work-b",
+        context_contract: { work_id: "work-b" },
+      },
+    });
+    expect(work.last_context_at).toBeDefined();
+  });
+});
 
 describe("entity-type-map guard", () => {
   it("still maps 'work' -> 'Work'", () => {

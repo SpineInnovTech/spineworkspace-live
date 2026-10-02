@@ -200,12 +200,19 @@ describe("ContinuityRunCanonicalWriter", () => {
   it("appends stage transition", async () => {
     const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
     // Should not throw
-    await writer.appendStage("run-001", "governance", "governance-engine", "allowed");
+    await writer.appendStage("tenant-abc", "run-001", "governance", "governance-engine", "allowed");
+  });
+
+  it("returns false when tenant_id is missing (fail-closed)", async () => {
+    const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
+    const advanced = await writer.appendStage("", "run-001", "governance", "governance-engine");
+    expect(advanced).toBe(false);
   });
 
   it("returns false when the run_id does not exist (fail-closed)", async () => {
     const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
     const advanced = await writer.appendStage(
+      "tenant-abc",
       "run-missing",
       "governance",
       "governance-engine",
@@ -214,15 +221,84 @@ describe("ContinuityRunCanonicalWriter", () => {
     expect(advanced).toBe(false);
   });
 
-  it("returns true when a run row matched", async () => {
-    const hitSql = (() => Promise.resolve([{ run_id: "run-001" }])) as any;
+  it("returns true when a run row matched under tenant scope", async () => {
+    const queries: string[] = [];
+    const hitSql = ((strings: TemplateStringsArray) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([{ run_id: "run-001" }]);
+    }) as any;
     const writer = new ContinuityRunCanonicalWriter(hitSql);
     const advanced = await writer.appendStage(
+      "tenant-abc",
       "run-001",
       "governance",
       "governance-engine",
       "allowed"
     );
     expect(advanced).toBe(true);
+    expect(queries.some((q) => q.includes("tenant_id"))).toBe(true);
+  });
+
+  it("refuses foreign-tenant run advancement even when run_id exists elsewhere", async () => {
+    const queries: string[] = [];
+    const missSql = ((strings: TemplateStringsArray) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([]);
+    }) as any;
+    const writer = new ContinuityRunCanonicalWriter(missSql);
+    const advanced = await writer.appendStage(
+      "tenant-trusted",
+      "run-foreign",
+      "governance",
+      "governance-engine"
+    );
+    expect(advanced).toBe(false);
+    expect(queries.some((q) => q.includes("tenant_id"))).toBe(true);
+  });
+
+  it("binds work_id when provided so run_id alone is insufficient", async () => {
+    const queries: string[] = [];
+    const hitSql = ((strings: TemplateStringsArray) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([{ run_id: "run-001" }]);
+    }) as any;
+    const writer = new ContinuityRunCanonicalWriter(hitSql);
+    await writer.appendStage("tenant-abc", "run-001", "execution", "hermes", "started", undefined, {
+      workId: "work-renewal-001",
+    });
+    expect(queries.some((q) => q.includes("work_id"))).toBe(true);
+  });
+});
+
+describe("WorkCanonicalWriter upsert continuity fields (G51)", () => {
+  it("refreshes mutable continuity fields on conflict", async () => {
+    const queries: string[] = [];
+    const sql = ((strings: TemplateStringsArray) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([]);
+    }) as any;
+    const writer = new WorkCanonicalWriter(sql);
+    await writer.write(
+      sampleWork({
+        objective: "Updated renewal objective",
+        related_kpi_ids: ["kpi-nrr-002"],
+        context_contract: { work_id: "work-renewal-001", snapshot_timestamp: "2026-10-02T00:00:00.000Z" },
+        last_context_at: "2026-10-02T12:00:00.000Z",
+        previous_holder: "user-cs-lead",
+        continuity_thread_id: "thread-renewal-001",
+      })
+    );
+    const upsert = queries.find((q) => q.includes("ON CONFLICT"));
+    expect(upsert).toBeDefined();
+    for (const field of [
+      "objective",
+      "related_kpi_ids",
+      "context_contract",
+      "last_context_at",
+      "previous_holder",
+      "continuity_thread_id",
+    ]) {
+      expect(upsert).toContain(field);
+    }
   });
 });

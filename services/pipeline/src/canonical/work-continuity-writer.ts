@@ -194,11 +194,19 @@ export class WorkCanonicalWriter {
           ${now}, ${now}, ${JSON.stringify(work.metadata ?? {})}
         )
         ON CONFLICT (work_id) DO UPDATE SET
+          workspace_id = EXCLUDED.workspace_id,
+          title = EXCLUDED.title,
+          objective = EXCLUDED.objective,
           status = EXCLUDED.status,
           priority = EXCLUDED.priority,
           owner_id = EXCLUDED.owner_id,
           current_holder = EXCLUDED.current_holder,
+          previous_holder = EXCLUDED.previous_holder,
           handoff_state = EXCLUDED.handoff_state,
+          related_kpi_ids = EXCLUDED.related_kpi_ids,
+          context_contract = EXCLUDED.context_contract,
+          continuity_thread_id = EXCLUDED.continuity_thread_id,
+          last_context_at = EXCLUDED.last_context_at,
           verification_state = EXCLUDED.verification_state,
           reconciliation_state = EXCLUDED.reconciliation_state,
           outcome_refs = EXCLUDED.outcome_refs,
@@ -408,30 +416,54 @@ export class ContinuityRunCanonicalWriter {
    * must fail closed, never report a silent success.
    */
   async appendStage(
+    tenantId: string,
     runId: string,
     stage: string,
     actor: string,
     outcome?: string,
-    metadata?: Record<string, unknown>
+    metadata?: Record<string, unknown>,
+    scope?: { workId?: string }
   ): Promise<boolean> {
+    if (!tenantId) return false;
     const now = new Date().toISOString();
+    const workId = scope?.workId;
 
-    const rows = await this.neonSql`
-      UPDATE spine.continuity_runs
-      SET current_stage = ${stage},
-          stage_history = stage_history || ${JSON.stringify([
-            {
-              stage,
-              entered_at: now,
-              actor,
-              outcome,
-              metadata,
-            },
-          ])}::jsonb,
-          updated_at = ${now}
-      WHERE run_id = ${runId}
-      RETURNING run_id
-    `;
+    const rows = workId
+      ? await this.neonSql`
+          UPDATE spine.continuity_runs
+          SET current_stage = ${stage},
+              stage_history = stage_history || ${JSON.stringify([
+                {
+                  stage,
+                  entered_at: now,
+                  actor,
+                  outcome,
+                  metadata,
+                },
+              ])}::jsonb,
+              updated_at = ${now}
+          WHERE run_id = ${runId}
+            AND tenant_id = ${tenantId}
+            AND work_id = ${workId}
+          RETURNING run_id
+        `
+      : await this.neonSql`
+          UPDATE spine.continuity_runs
+          SET current_stage = ${stage},
+              stage_history = stage_history || ${JSON.stringify([
+                {
+                  stage,
+                  entered_at: now,
+                  actor,
+                  outcome,
+                  metadata,
+                },
+              ])}::jsonb,
+              updated_at = ${now}
+          WHERE run_id = ${runId}
+            AND tenant_id = ${tenantId}
+          RETURNING run_id
+        `;
     return rows.length > 0;
   }
 }

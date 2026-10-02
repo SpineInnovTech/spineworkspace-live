@@ -108,6 +108,10 @@ export function normalizedRecordToWork(
     assigned_agent_ids: asStringArray(data.assigned_agent_ids),
     related_entity_ids: asStringArray(data.related_entity_ids),
     related_kpi_ids: asStringArray(data.related_kpi_ids),
+    context_contract:
+      data.context_contract && typeof data.context_contract === "object"
+        ? (data.context_contract as Record<string, unknown>)
+        : undefined,
     handoff_state: asString(data.handoff_state),
     current_holder: asString(data.current_holder) ?? ownerId,
     previous_holder: asString(data.previous_holder),
@@ -116,6 +120,9 @@ export function normalizedRecordToWork(
     reconciliation_state: asString(data.reconciliation_state),
     next_action: asString(data.next_action),
     due_at: asString(data.due_at),
+    last_context_at:
+      asString(data.last_context_at) ??
+      (data.context_contract ? new Date().toISOString() : undefined),
     metadata: (data.metadata as Record<string, unknown> | undefined) ?? {},
     resolves_signal_id: asString(data.resolves_signal_id) ?? asString(data.source_signal_id),
   };
