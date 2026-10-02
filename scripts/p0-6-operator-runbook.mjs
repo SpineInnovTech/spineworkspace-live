@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * P0.6 operator runbook — single entry for local gates + freeze guidance.
+ *
+ * Does not perform live certification. Surfaces blockers and next commands.
+ *
+ * Usage:
+ *   node scripts/p0-6-operator-runbook.mjs
+ *   node scripts/p0-6-operator-runbook.mjs --json
+ */
+import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const jsonOut = process.argv.includes("--json");
+
+function run(cmd, args, { allowFail = false } = {}) {
+  try {
+    const out = execFileSync(cmd, args, {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    return { ok: true, out, code: 0 };
+  } catch (e) {
+    const out = `${e.stdout ?? ""}${e.stderr ?? ""}`.trim();
+    const code = e.status ?? 1;
+    if (allowFail) return { ok: false, out, code };
+    throw new Error(out);
+  }
+}
+
+const steps = [];
+
+const cert = run("node", ["scripts/verify-p0-6-certification.mjs", "--json"], {
+  allowFail: true,
+});
+steps.push({
+  id: "local-certification",
+  command: "node scripts/verify-p0-6-certification.mjs",
+  ok: cert.ok,
+  exit_code: cert.code,
+  summary: cert.ok ? JSON.parse(cert.out).local_summary : null,
+});
+
+const deploy = run("node", ["scripts/p0-6-deploy-readiness.mjs", "--json"], {
+  allowFail: true,
+});
+steps.push({
+  id: "deploy-readiness",
+  command: "node scripts/p0-6-deploy-readiness.mjs",
+  ok: deploy.ok,
+  exit_code: deploy.code,
+  ready: deploy.ok ? JSON.parse(deploy.out).ready_for_deploy_attempt : false,
+});
+
+const preflight = run("node", ["scripts/p0-6-preflight-validate.mjs", "--json"], {
+  allowFail: true,
+});
+let preflightReport = { populated: false, missing_fields: ["validation failed"] };
+if (preflight.out) {
+  try {
+    preflightReport = JSON.parse(preflight.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "preflight-validate",
+  command: "node scripts/p0-6-preflight-validate.mjs",
+  ok: preflightReport.populated === true,
+  exit_code: preflight.code,
+  missing_fields: preflightReport.missing_fields ?? ["validation failed"],
+});
+
+const capture = run("node", ["scripts/p0-6-capture-revisions.mjs", "--json"], {
+  allowFail: true,
+});
+let captureReport = { captured: 0, auth_blocked: capture.code === 2 };
+if (capture.out) {
+  try {
+    captureReport = JSON.parse(capture.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "capture-revisions",
+  command: "node scripts/p0-6-capture-revisions.mjs --apply",
+  ok: captureReport.captured > 0,
+  exit_code: capture.code,
+  auth_blocked: captureReport.auth_blocked ?? capture.code === 2,
+  captured: captureReport.captured ?? 0,
+});
+
+const nextCommands = [
+  "node scripts/p0-6-preflight-hints.mjs",
+  "node scripts/p0-6-preflight-scaffold.mjs --apply",
+  "# Populate vendor fields in docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml from One Access",
+  "node scripts/p0-6-preflight-validate.mjs",
+  "node scripts/p0-6-deploy-readiness.mjs",
+  "# Deploy certification workers (preview first)",
+  "node scripts/p0-6-capture-revisions.mjs --apply",
+  "node scripts/p0-6-c01-multi-source-harness.mjs",
+  "node scripts/p0-6-g42-host-install-harness.mjs",
+  "node scripts/p0-6-c14-harness.mjs",
+];
+
+const blockers = [];
+if (!steps.find((s) => s.id === "local-certification")?.ok) {
+  blockers.push("Local certification gates failing — fix before live work");
+}
+if (!preflightReport.populated) {
+  blockers.push(`Pre-flight freeze incomplete (${preflightReport.missing_fields?.length ?? "?"} fields)`);
+}
+if (!steps.find((s) => s.id === "deploy-readiness")?.ok) {
+  blockers.push("Deploy readiness failing — bindings/migrations incomplete");
+}
+if ((captureReport.captured ?? 0) === 0) {
+  blockers.push("Live worker revisions not captured — wrangler auth + deploy required");
+}
+
+const report = {
+  program: "P0.6-operator-runbook",
+  steps,
+  blockers,
+  ready_for_live_certification: blockers.length === 0,
+  next_commands: nextCommands,
+  evidence_templates: [
+    "docs/evidence/2026-10-02/g45-rotation-ledger-template.json",
+    "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
+  ],
+};
+
+if (jsonOut) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  console.log("=== P0.6 operator runbook ===");
+  for (const step of steps) {
+    console.log(`[${step.ok ? "OK" : "BLOCKED"}] ${step.id} (exit ${step.exit_code})`);
+  }
+  console.log("");
+  console.log(`ready_for_live_certification: ${report.ready_for_live_certification}`);
+  if (blockers.length > 0) {
+    console.log("blockers:");
+    for (const b of blockers) console.log(`  - ${b}`);
+  }
+  console.log("");
+  console.log("Next commands:");
+  for (const cmd of nextCommands) console.log(`  ${cmd}`);
+}
+
+process.exit(report.ready_for_live_certification ? 0 : 2);

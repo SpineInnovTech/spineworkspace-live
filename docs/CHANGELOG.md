@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 operator harness pack for live certification:
+  `p0-6-operator-runbook.mjs` (unified gate summary), `p0-6-c01-multi-source-harness.mjs`
+  (C01/G21), `p0-6-g42-host-install-harness.mjs` (C10/G42), and
+  `g45-rotation-ledger-template.json` for operator rotation closure.
+
+  Proof: `node scripts/p0-6-operator-runbook.mjs` — exit 2 (expected: freeze incomplete)
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 16 pass, 3 known-fail, 0 fail
+  Boundary: harnesses emit checklists only; G21/G42 PRODUCTION PROVEN still requires live traces
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-OPS]** context-fetch prod env + revision capture helper:
   `services/context-fetch/wrangler.toml` gains `[env.prod]` (closes C00 deploy-gap);
   `p0-6-capture-revisions.mjs` captures live worker version ids into freeze `runtime.*`

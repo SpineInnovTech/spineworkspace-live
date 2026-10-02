@@ -79,6 +79,10 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 - `p0-6-preflight-hints.mjs` — registry hints for operator freeze population (does not auto-apply vendor fields).
 - `p0-6-c00-environment-freeze.mjs` — declared prod worker inventory (7/7 incl. context-fetch env.prod).
 - `p0-6-capture-revisions.mjs` — wrangler-backed `runtime.*_revision` capture (`--apply` writes freeze).
+- `p0-6-operator-runbook.mjs` — unified local gate + blocker summary for operators.
+- `p0-6-c01-multi-source-harness.mjs` — C01/G21 live checklist (real CRM + support + communication).
+- `p0-6-g42-host-install-harness.mjs` — C10/G42 host install/discovery/consent checklist.
+- `g45-rotation-ledger-template.json` — operator rotation + consumer verification ledger template.
 - `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
 ## Mandatory trace lineage (C05–C08)

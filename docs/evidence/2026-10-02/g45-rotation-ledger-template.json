@@ -1,0 +1,42 @@
+{
+  "gap": "G45",
+  "status": "pending_operator",
+  "release_sha": null,
+  "certification_branch": "cursor/p0-6-runtime-certification",
+  "incident_ref": null,
+  "rotation_completed_at": null,
+  "static_scan": {
+    "command": "node scripts/p0-6-g45-credential-audit.mjs",
+    "last_result": null,
+    "note": "Static scan PASS does not replace rotation verification."
+  },
+  "rotated_credentials": [
+    {
+      "name": "MCP_API_KEY",
+      "vault_path": "iw-providers/<env>/",
+      "rotated": false,
+      "rotated_at": null,
+      "consumer_verified": false,
+      "consumers_checked": []
+    }
+  ],
+  "consumer_verification": [
+    {
+      "consumer": "packages/coda-pack/sync-org-memory.ts",
+      "method": "fail-closed without env var",
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "consumer": "scripts/sync-memory-vault.ts",
+      "method": "fail-closed without env var",
+      "verified": false,
+      "verified_at": null
+    }
+  ],
+  "operator_sign_off": {
+    "name": null,
+    "completed_at": null,
+    "notes": "Redaction-first — record key names and verification outcomes only; never commit secret values."
+  }
+}

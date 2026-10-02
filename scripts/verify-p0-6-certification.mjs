@@ -210,6 +210,14 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C00-capture-revisions",
+    cert: "C00",
+    cmd: ["node", "scripts/p0-6-capture-revisions.mjs"],
+    dimension: "RUNTIME OBSERVED",
+    allowFail: true,
+    note: "Expected fail without CLOUDFLARE_API_TOKEN — run with --apply after deploy",
+  },
+  {
     id: "C12-architecture-boundaries",
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],
