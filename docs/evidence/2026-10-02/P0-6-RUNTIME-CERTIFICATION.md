@@ -32,7 +32,7 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 
 | ID | Certification | Status (program open) | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- | --- | --- |
-| **C00** | Environment freeze | **Pending** | PASS | — | — | — |
+| **C00** | Environment freeze | **In progress** | PASS | PARTIAL (worker inventory) | — | — |
 | **C01** | Multi-source Business Context (G21) | **Blocked** (pre-flight) | PASS | PARTIAL | — | — |
 | **C02** | Goal/KPI projection truth (P0.1 residual) | **Pending** | PASS | PASS | PARTIAL | — |
 | **C03** | Bounded active context (G08) | **Pending** | PASS | PASS | — | — |
@@ -43,7 +43,7 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 | **C08** | Failure/recovery (P0.3) | **Pending** | PASS | PARTIAL | — | — |
 | **C09** | Cross-tenant negative (P0.2/P0.5) | **Pending** | PASS | PASS | — | — |
 | **C10** | External host (G42) | **Pending** | PASS | PARTIAL | — | — |
-| **C11** | Dependency/readiness | **In progress** | PASS | **PASS** (config) | — | — |
+| **C11** | Dependency/readiness | **In progress** | PASS | **PASS** (config + deploy readiness) | — | — |
 | **C12** | CI/build/migration @ release SHA | **In progress** | PASS | PASS | PARTIAL (local) | — |
 | **C13** | Supermemory historical continuity | **In progress** | PASS | **PASS** (local) | — | — |
 | **C14** | End-to-end renewal-risk loop | **Pending** | PASS | PARTIAL | — | — |
@@ -77,6 +77,8 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 - `p0-6-g44-local-release-cert.mjs` — writes `g44-local-release-cert.json` (G44 **Proven locally**).
 - `p0-6-g45-credential-audit.mjs` — static scan PASS; operator rotation ledger still required for PRODUCTION PROVEN.
 - `p0-6-preflight-hints.mjs` — registry hints for operator freeze population (does not auto-apply vendor fields).
+- `p0-6-c00-environment-freeze.mjs` — declared prod worker inventory + revision capture commands.
+- `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
 ## Mandatory trace lineage (C05–C08)
 
@@ -169,8 +171,11 @@ architecture/code/wired  →  production-proven release vertical
 ## Harness commands
 
 ```text
-node scripts/verify-p0-6-certification.mjs          # local C12 + C11 inventory
+node scripts/verify-p0-6-certification.mjs          # local gates (16 pass @ b7879314+)
 node scripts/verify-p0-6-certification.mjs --json   # machine-readable report
+node scripts/p0-6-c00-environment-freeze.mjs        # C00 prod worker inventory
+node scripts/p0-6-deploy-readiness.mjs              # deploy config readiness
+node scripts/p0-6-preflight-hints.mjs             # operator freeze hints
 node --test scripts/p0-6-failure-matrix.test.mjs    # failure matrix anchors
 node scripts/verify-continuity-proofs.mjs <tenant>  # live D1 (requires wrangler OAuth)
 ```

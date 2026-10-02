@@ -198,6 +198,18 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C00-environment-freeze-inventory",
+    cert: "C00",
+    cmd: ["node", "scripts/p0-6-c00-environment-freeze.mjs"],
+    dimension: "DEFINED",
+  },
+  {
+    id: "C11-deploy-readiness",
+    cert: "C11",
+    cmd: ["node", "scripts/p0-6-deploy-readiness.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C12-architecture-boundaries",
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],

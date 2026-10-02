@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** C00 environment freeze + deploy readiness gates:
+  `p0-6-c00-environment-freeze.mjs` inventories declared prod workers;
+  `p0-6-deploy-readiness.mjs` checks bindings, SUPERMEMORY secret docs, G15 migration,
+  and CONTINUITY binding before deploy attempts.
+
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 16 pass, 2 known-fail, 0 fail
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — ready_for_deploy_attempt true
+  Boundary: context-fetch lacks env.prod; live wrangler version ids still operator-captured
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-OPS / SPINE-SEC]** P0.6 operator tooling — preflight hints, G44 local cert, G45 audit:
   `p0-6-preflight-hints.mjs` surfaces Customer Zero registry hints without inventing
   providers; `p0-6-g44-local-release-cert.mjs` records local release proof bundle;

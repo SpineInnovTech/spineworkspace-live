@@ -61,12 +61,12 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
 | C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
-| C11 readiness | PASS | **PARTIAL** (CONTEXT_FETCH wired; prod 22/23; deploy proof pending) | — | — |
+| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; live revision proof pending) | — | — |
 | C13 Supermemory | PASS | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix) | Pending live ingest | Pending |
 
 Gap register at this revision (post code-defect sweep @ `cursor/p0-6-runtime-certification`):

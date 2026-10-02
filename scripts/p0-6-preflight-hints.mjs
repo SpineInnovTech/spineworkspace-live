@@ -108,12 +108,19 @@ const report = {
     credential_owner: b.credential_owner,
     hosts: b.hosts,
   })),
+  support_resolution: {
+    eligible_mcp_surface: false,
+    note:
+      "Customer Zero profile has no eligible support MCP (linear is ineligible/disabled). Resolve support.provider + support.connection_id from One Access — capability registry lists zendesk, intercom, hubspot as connector routes for support.ticket.read.",
+    capability_registry_candidates: ["zendesk", "intercom", "hubspot"],
+  },
   operator_notes: [
     "Populate freeze fields only after One Access confirms authorized bindings.",
     "Use auth_binding_id or route_id as connection_id when no Spine connection row exists yet.",
-    "support.* has no declared provider in ecosystem-graph — resolve from One Access before C01.",
+    "support.* is NOT inferable from eligible MCP surface — One Access is mandatory before C01.",
     "communication.artifact_id is a permitted artifact handle (email thread, doc, etc.), not a connection id.",
     "Run: node scripts/p0-6-preflight-scaffold.mjs --apply (non-vendor fields only)",
+    "Run: node scripts/p0-6-c00-environment-freeze.mjs (prod worker inventory + revision capture commands)",
   ],
   suggested_freeze_mapping: {
     crm: categoryHints.crm
