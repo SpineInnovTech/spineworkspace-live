@@ -22,6 +22,24 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-DOC]** Release-control view for continuity + goal-progression at
+  `f23c7fd1`: five closure defects, corrected gap-register counts (54 rows:
+  13/20/15/2/4), P0.1–P0.6 remediation slices, four-dimension readiness model.
+  Assessment artifacts and gap register archived under
+  `docs/evidence/2026-10-02/`; `docs/TRACEABILITY.md` links the authoritative
+  go/no-go posture.
+
+  Proof: docs-only change; gap counts verified from
+  `SpineWorkspace_Gap_Register.csv` via CSV parse.
+
+  Boundary: no product code changed; does not certify release.
+
+  Trace: SPINE-DOC → SPINE-CTX → SPINE-VERIFY
+
+  Evidence: `docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`
+
 ### Fixed
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
