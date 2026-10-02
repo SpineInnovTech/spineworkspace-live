@@ -1,13 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { proxy, createNangoClientMock } = vi.hoisted(() => ({
+const { proxy, createNangoClientMock, canonicalWrites } = vi.hoisted(() => ({
   proxy: vi.fn(),
   createNangoClientMock: vi.fn(),
+  canonicalWrites: [] as Record<string, unknown>[],
 }));
 
 vi.mock("./lib/nango-client", () => ({
   createNangoClient: createNangoClientMock,
 }));
+
+vi.mock("./spine-postgres", () => ({
+  createCanonicalSpineWriter: (hyperdrive: unknown) => {
+    if (!hyperdrive) return null;
+    return async (write: Record<string, unknown>) => {
+      canonicalWrites.push(write);
+      return { id: "uuid-mock", canonicalId: write.canonicalId, version: 1, deduplicated: false };
+    };
+  },
+}));
+
+const hyperdrive = { connectionString: "postgres://hyperdrive.local/db" };
 
 import { __test__, routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import {
@@ -19,6 +32,17 @@ import {
 
 const actor = { tenantId: "tenant-a", userId: "user-a", role: "member" };
 
+interface SpineEntityRow {
+  id: string;
+  tenant_id: string;
+  source_id?: string;
+  entity_type?: string;
+  source?: string;
+  status?: string;
+  data?: string;
+  updated_at?: string;
+}
+
 interface DbOptions {
   context?: Record<string, string | null> | null;
   integrations?: Array<Record<string, string | null>>;
@@ -26,10 +50,24 @@ interface DbOptions {
   salesforceRecordId?: string | null;
   proposal?: Record<string, string | null> | null;
   approvalChanges?: number;
+  entities?: SpineEntityRow[];
 }
 
 function createDb(options: DbOptions = {}) {
   const calls: Array<{ sql: string; binds: unknown[] }> = [];
+  const entities = [...(options.entities || [])];
+  if (options.salesforceRecordId) {
+    entities.push({
+      id: "spine-acme",
+      tenant_id: "tenant-a",
+      source_id: options.salesforceRecordId,
+      entity_type: "account",
+      source: "salesforce",
+      status: "active",
+      updated_at: new Date().toISOString(),
+      data: "{}",
+    });
+  }
   const db = {
     prepare: vi.fn((sql: string) => ({
       bind: (...binds: unknown[]) => {
@@ -44,21 +82,63 @@ function createDb(options: DbOptions = {}) {
           first: vi.fn(async () => {
             if (sql.includes("FROM active_work_context")) return options.context || null;
             if (sql.includes("FROM tenant_spine_config")) return options.runtimeConfig || null;
-            if (sql.includes("FROM spine_entities")) {
-              return options.salesforceRecordId ? { source_id: options.salesforceRecordId } : null;
-            }
             if (sql.includes("FROM action_proposals")) return options.proposal || null;
             if (sql.includes("SELECT id") && sql.includes("tenant_integrations")) {
               return (options.integrations || []).length ? { id: "connection-row" } : null;
             }
+            if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {
+              return (
+                entities.find(
+                  (e) =>
+                    e.tenant_id === binds[0] &&
+                    (e.source_id === binds[1] || e.id === binds[2])
+                ) || null
+              );
+            }
+            if (sql.includes("FROM spine_entities") && sql.includes("source = 'salesforce'")) {
+              return (
+                entities.find(
+                  (e) =>
+                    e.tenant_id === binds[0] &&
+                    e.id === binds[1] &&
+                    e.source === "salesforce"
+                ) || null
+              );
+            }
+            if (sql.includes("SELECT id, data FROM spine_entities")) {
+              return entities.find((e) => e.tenant_id === binds[0] && e.id === binds[1]) || null;
+            }
+            if (sql.includes("SELECT id FROM spine_entities")) {
+              return entities.find((e) => e.id === binds[0]) || null;
+            }
+            if (sql.includes("FROM spine_entities")) {
+              return entities.find((e) => e.tenant_id === binds[0] && e.id === binds[1]) || null;
+            }
             return null;
           }),
-          run: vi.fn(async () => ({ meta: { changes: options.approvalChanges ?? 1 } })),
+          run: vi.fn(async () => {
+            if (sql.includes("INSERT INTO spine_entities")) {
+              entities.push({
+                id: String(binds[0]),
+                tenant_id: String(binds[1]),
+                entity_type: "execution_evidence",
+                source: "workbench_capability",
+                status: String(binds[6]),
+                data: String(binds[7]),
+                updated_at: String(binds[9]),
+              });
+            }
+            if (sql.includes("UPDATE spine_entities SET data = ?")) {
+              const row = entities.find((e) => e.id === binds[2]);
+              if (row) row.data = String(binds[0]);
+            }
+            return { meta: { changes: options.approvalChanges ?? 1 } };
+          }),
         };
       },
     })),
   };
-  return { db, calls };
+  return { db, calls, entities };
 }
 
 function activeContext() {
@@ -105,6 +185,7 @@ function bootstrapManifestVersion() {
 describe("Workbench Capability Fabric", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    canonicalWrites.length = 0;
     proxy.mockResolvedValue({ id: "provider-result" });
     createNangoClientMock.mockReturnValue({ proxy });
   });
@@ -306,10 +387,15 @@ describe("Workbench Capability Fabric", () => {
     const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
-    expect(body).toEqual({
-      status: "executed",
-      planId: "wcp-1",
-      result: { provider: "slack", channel: "C123", timestamp: "1710000000.0001" },
+    expect(body.status).toBe("verification_pending");
+    expect(body.acknowledged).toBe(true);
+    expect(body.planId).toBe("wcp-1");
+    expect(body.reconciled).toBe(false);
+    expect(body.verification.state).toBe("unverifiable");
+    expect(body.result).toEqual({
+      provider: "slack",
+      channel: "C123",
+      timestamp: "1710000000.0001",
     });
     expect(createNangoClientMock).toHaveBeenCalledWith("nango-secret");
     expect(proxy).toHaveBeenCalledWith("POST", "slack", "tenant-a:slack", "/api/chat.postMessage", {
@@ -391,6 +477,13 @@ describe("Workbench Capability Fabric", () => {
     // verified_at is bound as SQL-literal NULL — ack is not verification.
     expect(binds).toHaveLength(8);
     expect(outcomeInsert!.sql).toContain(", NULL)");
+    const verifyUpdate = calls.find((call) => call.sql.includes("UPDATE outcome_events"));
+    expect(verifyUpdate).toBeDefined();
+    expect(verifyUpdate!.binds[0]).toBeNull();
+    const envelope = JSON.parse(verifyUpdate!.binds[1] as string) as {
+      verification?: { state?: string };
+    };
+    expect(envelope.verification?.state).toBe("unverifiable");
   });
 
   it("records a failure outcome when provider execution fails", async () => {
@@ -615,6 +708,263 @@ describe("Workbench Capability Fabric", () => {
     expect(response?.status).toBe(403);
     expect(body.error).toBe("approval_not_authorized");
     expect(proxy).not.toHaveBeenCalled();
+  });
+
+  it("never returns terminal reconciled success from provider acknowledgement alone", async () => {
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "slack.message.send",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "slack",
+      providerConfigKey: "slack",
+      connectionId: "tenant-a:slack",
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/app/work/sales/accounts/spine-acme",
+        viewId: "sales-accounts",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "POST" as const,
+        endpoint: "/api/chat.postMessage",
+        data: { channel: "C123", text: "Ack only" },
+      },
+      review: { channel: "C123", text: "Ack only" },
+      preparedBy: "user-a",
+      preparedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-ack-only",
+      action_type: "workbench.capability.slack.message.send",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
+    };
+    const { db } = createDb({ proposal, integrations: integrations() });
+    proxy.mockResolvedValue({ channel: "C123", ts: "1710000000.0001" });
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-ack-only/approve",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
+      { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
+      actor
+    );
+    const body = (await response?.json()) as {
+      status?: string;
+      reconciled?: boolean;
+      verification?: { state?: string };
+    };
+
+    expect(response?.status).toBe(200);
+    expect(body.status).not.toBe("reconciled");
+    expect(body.reconciled).toBe(false);
+    expect(body.verification?.state).not.toBe("reconciled");
+  });
+
+  it("reconciles when provider acknowledgement matches observed Salesforce state", async () => {
+    const preparedAt = new Date().toISOString();
+    const observedAt = new Date(Date.now() + 5_000).toISOString();
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "salesforce.account.update",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "salesforce",
+      providerConfigKey: "salesforce",
+      connectionId: "tenant-a:salesforce",
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/app/work/sales/accounts/spine-acme",
+        viewId: "sales-accounts",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "PATCH" as const,
+        endpoint: "/services/data/v60.0/sobjects/Account/001ABCDEF123456",
+        data: { Industry: "Renewal" },
+      },
+      review: { industry: "Renewal" },
+      preparedBy: "user-a",
+      preparedAt,
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-sf-match",
+      action_type: "workbench.capability.salesforce.account.update",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
+    };
+    const { db } = createDb({
+      proposal,
+      integrations: integrations(),
+      salesforceRecordId: "001ABCDEF123456",
+      entities: [
+        {
+          id: "spine-acme",
+          tenant_id: "tenant-a",
+          source_id: "001ABCDEF123456",
+          entity_type: "account",
+          source: "salesforce",
+          status: "active",
+          updated_at: observedAt,
+          data: JSON.stringify({ industry: "Renewal" }),
+        },
+        {
+          id: "acct-projection",
+          tenant_id: "tenant-a",
+          source_id: "001ABCDEF123456",
+          entity_type: "account",
+          status: "active",
+          updated_at: observedAt,
+          data: JSON.stringify({ industry: "Renewal" }),
+        },
+      ],
+    });
+    proxy.mockResolvedValue({});
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-sf-match/approve",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
+      { DB: db as any, NANGO_SECRET_KEY: "nango-secret", HYPERDRIVE: hyperdrive },
+      actor
+    );
+    const body = (await response?.json()) as {
+      status?: string;
+      reconciled?: boolean;
+      verification?: { state?: string };
+    };
+
+    expect(response?.status).toBe(200);
+    expect(body.status).toBe("reconciled");
+    expect(body.reconciled).toBe(true);
+    expect(body.verification?.state).toBe("reconciled");
+    expect(canonicalWrites.length).toBeGreaterThan(0);
+  });
+
+  it("stays verification_pending when no observable state exists yet after acknowledgement", async () => {
+    const preparedAt = new Date().toISOString();
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "salesforce.account.update",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "salesforce",
+      providerConfigKey: "salesforce",
+      connectionId: "tenant-a:salesforce",
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/app/work/sales/accounts/spine-acme",
+        viewId: "sales-accounts",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "PATCH" as const,
+        endpoint: "/services/data/v60.0/sobjects/Account/001ABCDEF123456",
+        data: { Industry: "Renewal" },
+      },
+      review: { industry: "Renewal" },
+      preparedBy: "user-a",
+      preparedAt,
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-sf-mismatch",
+      action_type: "workbench.capability.salesforce.account.update",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
+    };
+    const { db } = createDb({
+      proposal,
+      integrations: integrations(),
+      salesforceRecordId: "001ABCDEF123456",
+      entities: [
+        {
+          id: "spine-acme",
+          tenant_id: "tenant-a",
+          source_id: "001ABCDEF123456",
+          entity_type: "account",
+          source: "salesforce",
+          status: "active",
+          updated_at: "2026-09-29T10:04:00.000Z",
+          data: JSON.stringify({ industry: "Active" }),
+        },
+        {
+          id: "acct-projection",
+          tenant_id: "tenant-a",
+          source_id: "001ABCDEF123456",
+          entity_type: "account",
+          status: "active",
+          updated_at: "2026-09-29T09:00:00.000Z",
+          data: JSON.stringify({ industry: "Active" }),
+        },
+      ],
+    });
+    proxy.mockResolvedValue({});
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-sf-mismatch/approve",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
+      { DB: db as any, NANGO_SECRET_KEY: "nango-secret", HYPERDRIVE: hyperdrive },
+      actor
+    );
+    const body = (await response?.json()) as {
+      status?: string;
+      reconciled?: boolean;
+      verification?: { state?: string };
+    };
+
+    expect(response?.status).toBe(200);
+    expect(body.status).toBe("verification_pending");
+    expect(body.reconciled).toBe(false);
+    expect(body.verification?.state).toBe("unverifiable");
+    expect(canonicalWrites).toHaveLength(0);
+  });
+
+  it("maps reconciliation failures to divergent closure status", () => {
+    expect(
+      __test__.closureStatusFromVerification({
+        state: "reconciliation_failed",
+        reconciliationId: "ver_1",
+        expectedCount: 1,
+        matchedCount: 0,
+        observationSources: ["provider_response"],
+        mismatchReasons: ["no_observed_effect"],
+      })
+    ).toBe("divergent");
   });
 
   it("requires an explicit approval confirmation before reading or executing a plan", async () => {

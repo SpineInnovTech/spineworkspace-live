@@ -815,10 +815,14 @@ async function reconcileIntoSpine(
     // claim or partially-matched observation requires attention even when the
     // reporter's finding says otherwise; a verified failure claim still means
     // the work is not done.
+    const reporterWorkStatus =
+      verification?.state === "reconciled" || verification?.state === "promoted"
+        ? recon.work_status
+        : undefined;
     const nextStatus =
       contradicted || verification?.state === "partially_reconciled"
         ? "attention_required"
-        : recon.work_status ||
+        : reporterWorkStatus ||
           (status === "success"
             ? "in_progress"
             : status === "partial"

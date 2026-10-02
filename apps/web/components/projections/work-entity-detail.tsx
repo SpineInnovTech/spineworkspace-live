@@ -121,8 +121,13 @@ export function WorkEntityDetail({
   const status = typeof entity.status === "string" ? entity.status : null;
   const evidenceRefs = asStringArray(data.evidence_refs);
   const lastExecution = asRecord(data.last_execution);
+  const lastVerification = asRecord(data.last_verification);
   const lastReconciledAt =
     typeof data.last_reconciled_at === "string" ? data.last_reconciled_at : null;
+  const verificationState =
+    lastVerification && typeof lastVerification.state === "string"
+      ? lastVerification.state
+      : null;
   const evidenceById = new Map(evidenceEntities.map((e) => [e.id, e]));
 
   // Fetch the Twin proposal for this Work entity.
@@ -360,8 +365,8 @@ export function WorkEntityDetail({
                 {host && <span className="text-muted-foreground"> via {host}</span>}
               </p>
               <p className="text-xs text-muted-foreground">
-                Executing governed action — the Work card updates when Spine reconciles the
-                outcome.
+                Action sent — verifying outcome against observed provider state before this Work
+                can complete.
               </p>
             </div>
           )}
@@ -373,7 +378,14 @@ export function WorkEntityDetail({
                 {host && <span className="text-muted-foreground"> via {host}</span>}
               </p>
               <p className="text-xs text-muted-foreground">
-                Outcome returned — Spine reconciled this Work. Refreshing projection…
+                {verificationState === "reconciled" || verificationState === "promoted"
+                  ? "Outcome verified and reconciled — refreshing projection…"
+                  : verificationState === "partially_reconciled" ||
+                      verificationState === "reconciliation_failed"
+                    ? "Action acknowledged — expected outcome not confirmed. Needs reconciliation."
+                    : phase.handoff.state === "COMPLETED"
+                      ? "Handoff completed — verifying outcome before Work closure."
+                      : "Outcome returned — awaiting independent verification."}
               </p>
             </div>
           )}

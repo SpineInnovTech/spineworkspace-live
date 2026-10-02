@@ -578,6 +578,30 @@ describe("Host execution route", () => {
     expect(evData.verification.observation_sources).toContain("provider_read_back");
   });
 
+  it("does not complete Work from reporter work_status without verified reconciliation", async () => {
+    const db = createDb({
+      packages: [{ ...executingPackage }],
+      entities: [{ ...workEntity }],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: executingPackage.package_id,
+        status: "success",
+        source: "devin",
+        idempotency_key: "outcome-work-status-bypass",
+        evidence: [],
+        reconciliation: { finding: "Looks done", work_status: "completed" },
+      }),
+      { DB: db, HYPERDRIVE: hyperdrive },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const work = (db as unknown as { _entities: Row[] })._entities.find(
+      (e) => e.id === "ent_work_cz_production_health"
+    );
+    expect(work!.status).toBe("in_progress");
+  });
+
   it("an unobservable success report stays unverified", async () => {
     const db = createDb({
       packages: [{ ...executingPackage }],

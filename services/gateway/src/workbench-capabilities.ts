@@ -28,11 +28,15 @@ import {
   type GatewayCapabilitySurface,
 } from "./canonical-resolution";
 import { createNangoClient, NangoClient } from "./lib/nango-client";
+import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
+import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
   DB?: D1Database;
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
+  HYPERDRIVE?: HyperdriveLike;
+  CACHE?: KVNamespace;
 }
 
 export interface WorkbenchCapabilityActor {
@@ -969,6 +973,105 @@ async function completeActionRun(
  * the plan identity, expected target, and the provider result reference —
  * never the request payload or provider response body.
  */
+/** Workbench capability id → semantic capability id for verifyOutcome routing. */
+const WORKBENCH_SEMANTIC_CAPABILITY: Record<string, string> = {
+  "salesforce.account.update": "crm.account.update",
+  "gmail.message.send": "email.send",
+  "jira.issue.create": "crm.task.create",
+};
+
+type WorkbenchClosureStatus = "acknowledged" | "verification_pending" | "reconciled" | "divergent";
+
+function closureStatusFromVerification(verification: OutcomeVerification): WorkbenchClosureStatus {
+  switch (verification.state) {
+    case "reconciled":
+    case "promoted":
+      return "reconciled";
+    case "partially_reconciled":
+    case "reconciliation_failed":
+      return "divergent";
+    case "provider_acknowledged":
+    case "reconciling":
+      return "verification_pending";
+    default:
+      return "verification_pending";
+  }
+}
+
+function actionKindForCapability(capabilityId: string): string {
+  if (capabilityId.endsWith(".create")) return "create";
+  if (capabilityId.includes(".send")) return "send";
+  return "update";
+}
+
+async function resolveVerificationTarget(
+  db: D1Database,
+  tenantId: string,
+  execution: CapabilityPlanExecution,
+  reference: Record<string, unknown>
+): Promise<string | undefined> {
+  if (execution.capabilityId === "salesforce.account.update" && execution.activeContext.entityId) {
+    const row = await db
+      .prepare(
+        `SELECT source_id
+           FROM spine_entities
+          WHERE tenant_id = ? AND id = ? AND source = 'salesforce' AND status = 'active'
+          LIMIT 1`
+      )
+      .bind(tenantId, execution.activeContext.entityId)
+      .first<{ source_id?: string | null }>();
+    return row?.source_id || undefined;
+  }
+  if (execution.capabilityId === "jira.issue.create") {
+    const issueKey = reference.issueKey ?? reference.key;
+    if (typeof issueKey === "string" && issueKey.trim()) return issueKey.trim();
+  }
+  return execution.activeContext.entityId;
+}
+
+function reporterObservedEffectsFromReference(
+  execution: CapabilityPlanExecution,
+  reference: Record<string, unknown>
+): { observed_effects: Record<string, string>[] } | undefined {
+  const effects: Record<string, string>[] = [];
+  switch (execution.capabilityId) {
+    case "jira.issue.create": {
+      const issueKey = reference.issueKey ?? reference.key;
+      const issueId = reference.issueId ?? reference.id;
+      const targetId =
+        typeof issueKey === "string"
+          ? issueKey
+          : typeof issueId === "string"
+            ? issueId
+            : undefined;
+      if (targetId) {
+        effects.push({
+          kind: "crm_task",
+          operation: "create",
+          target_type: "salesforce_task",
+          target_id: targetId,
+        });
+      }
+      break;
+    }
+    case "gmail.message.send": {
+      const messageId = reference.messageId ?? reference.id;
+      if (typeof messageId === "string") {
+        effects.push({
+          kind: "email_message",
+          operation: "send",
+          target_type: "gmail_message",
+          target_id: messageId,
+        });
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  return effects.length ? { observed_effects: effects } : undefined;
+}
+
 async function recordExecutionOutcome(
   db: D1Database,
   input: {
@@ -980,43 +1083,297 @@ async function recordExecutionOutcome(
     reference?: Record<string, unknown>;
     errorClass?: string;
   }
+): Promise<string> {
+  const now = new Date().toISOString();
+  const outcomeId = `woe_${crypto.randomUUID()}`;
+  await db
+    .prepare(
+      `INSERT INTO outcome_events
+         (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at, verified_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+    )
+    .bind(
+      outcomeId,
+      input.planId,
+      input.status,
+      JSON.stringify({
+        run_id: input.runId,
+        expected_effect: {
+          capability_id: input.execution.capabilityId,
+          provider: input.execution.provider,
+          provider_config_key: input.execution.providerConfigKey,
+          method: input.execution.request.method,
+          endpoint: input.execution.request.endpoint,
+          entity_type: input.execution.activeContext.entityType,
+          entity_id: input.execution.activeContext.entityId,
+        },
+        result_reference: input.reference || null,
+        error_class: input.errorClass || null,
+      }),
+      "workbench_capability",
+      `capability-execution:${input.runId}`,
+      now,
+      now
+    )
+    .run();
+  return outcomeId;
+}
+
+async function persistOutcomeVerification(
+  db: D1Database,
+  outcomeId: string,
+  verification: OutcomeVerification,
+  reference: Record<string, unknown>,
+  execution: CapabilityPlanExecution
 ): Promise<void> {
-  try {
-    const now = new Date().toISOString();
-    await db
-      .prepare(
-        `INSERT INTO outcome_events
-           (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at, verified_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
-      )
-      .bind(
-        `woe_${crypto.randomUUID()}`,
-        input.planId,
-        input.status,
-        JSON.stringify({
-          run_id: input.runId,
-          expected_effect: {
-            capability_id: input.execution.capabilityId,
-            provider: input.execution.provider,
-            provider_config_key: input.execution.providerConfigKey,
-            method: input.execution.request.method,
-            endpoint: input.execution.request.endpoint,
-            entity_type: input.execution.activeContext.entityType,
-            entity_id: input.execution.activeContext.entityId,
-          },
-          result_reference: input.reference || null,
-          error_class: input.errorClass || null,
-        }),
-        "workbench_capability",
-        `capability-execution:${input.runId}`,
-        now,
-        now
-      )
-      .run();
-  } catch {
-    // Outcome recording is best-effort; the proposal/run rows remain the
-    // primary execution ledger.
+  await db
+    .prepare("UPDATE outcome_events SET verified_at = ?, evidence_json = ? WHERE id = ?")
+    .bind(
+      verification.verifiedAt ?? null,
+      JSON.stringify({
+        expected_effect: {
+          capability_id: execution.capabilityId,
+          provider: execution.provider,
+          entity_id: execution.activeContext.entityId,
+        },
+        result_reference: reference,
+        verification: {
+          state: verification.state,
+          reconciliation_id: verification.reconciliationId,
+          expected: verification.expectedCount,
+          matched: verification.matchedCount,
+          observation_sources: verification.observationSources,
+          mismatches: verification.mismatchReasons.slice(0, 20),
+        },
+      }),
+      outcomeId
+    )
+    .run();
+}
+
+async function reconcileWorkbenchOutcome(
+  env: WorkbenchCapabilityEnv,
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  planId: string,
+  execution: CapabilityPlanExecution,
+  reference: Record<string, unknown>,
+  verification: OutcomeVerification,
+  outcomeRef: string,
+  now: string
+): Promise<{ evidenceEntityId: string | null; reconciled: boolean }> {
+  const evidenceId = `ent_ev_wcp_${planId.replace(/-/g, "").slice(0, 16)}`;
+  const verified = verification.state === "reconciled" || verification.state === "promoted";
+  const contradicted =
+    verification.state !== "unverifiable" &&
+    verification.state !== "reconciled" &&
+    verification.state !== "promoted" &&
+    verification.expectedCount > 0;
+  const evStatus = verified
+    ? "verified"
+    : contradicted
+      ? "contradicted"
+      : "provider_acknowledged";
+  const evData = {
+    plan_id: planId,
+    capability_id: execution.capabilityId,
+    provider: execution.provider,
+    context_id: execution.activeContext.contextId,
+    entity_id: execution.activeContext.entityId,
+    result_reference: reference,
+    verification: {
+      state: verification.state,
+      reconciliation_id: verification.reconciliationId,
+      expected: verification.expectedCount,
+      matched: verification.matchedCount,
+      observation_sources: verification.observationSources,
+      verified_at: verification.verifiedAt ?? null,
+    },
+    observed_at: now,
+    outcome_ref: outcomeRef,
+  };
+  const evName = `${execution.capabilityId} via ${execution.provider}`;
+
+  if (env.HYPERDRIVE && verified) {
+    const writer = createCanonicalSpineWriter(env.HYPERDRIVE);
+    await writer({
+      canonicalId: evidenceId,
+      entityType: "execution_evidence",
+      tenantId: actor.tenantId,
+      name: evName,
+      status: evStatus,
+      payload: evData,
+      canonicalFields: { name: evName, status: evStatus, provider: execution.provider },
+      sourceConnector: "workbench_capability",
+      sourceRecordId: `evidence:${planId}`,
+      evidenceRefs: [evidenceId],
+      actor: { type: "workbench_capability", id: planId, connector: execution.provider },
+      correlationId: outcomeRef,
+    });
+  } else if (verified && !env.HYPERDRIVE) {
+    return { evidenceEntityId: null, reconciled: false };
   }
+
+  try {
+    const exists = await db
+      .prepare("SELECT id FROM spine_entities WHERE id = ?")
+      .bind(evidenceId)
+      .first();
+    if (!exists) {
+      await db
+        .prepare(
+          `/* EDGE_PROJECTION_WRITE */
+           INSERT INTO spine_entities
+             (id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at)
+           VALUES (?, ?, 'execution_evidence', ?, 'workbench_capability', ?, ?, ?, '{}', ?, ?)`
+        )
+        .bind(
+          evidenceId,
+          actor.tenantId,
+          evName,
+          `evidence:${planId}`,
+          evStatus,
+          JSON.stringify(evData),
+          now,
+          now
+        )
+        .run();
+    }
+
+    if (execution.activeContext.entityId) {
+      const entity = await db
+        .prepare(
+          `SELECT id, data FROM spine_entities
+            WHERE tenant_id = ? AND id = ?`
+        )
+        .bind(actor.tenantId, execution.activeContext.entityId)
+        .first<{ id: string; data?: string }>();
+      if (entity) {
+        let entityData: Record<string, unknown> = {};
+        try {
+          entityData = entity.data ? (JSON.parse(entity.data) as Record<string, unknown>) : {};
+        } catch {
+          entityData = {};
+        }
+        const mergedRefs = [
+          ...new Set<string>([...((entityData.evidence_refs as string[]) || []), evidenceId]),
+        ];
+        const nextData = {
+          ...entityData,
+          evidence_refs: mergedRefs,
+          last_verification: {
+            state: verification.state,
+            reconciliation_id: verification.reconciliationId,
+            matched: verification.matchedCount,
+            expected: verification.expectedCount,
+            verified_at: verification.verifiedAt ?? null,
+          },
+          last_reconciled_at: now,
+        };
+        await db
+          .prepare(
+            `/* EDGE_PROJECTION_WRITE */
+             UPDATE spine_entities SET data = ?, updated_at = ? WHERE id = ?`
+          )
+          .bind(JSON.stringify(nextData), now, entity.id)
+          .run();
+      }
+    }
+  } catch (edgeErr) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        code: "workbench_edge_reconciliation_failed",
+        tenantId: actor.tenantId,
+        planId,
+        error: edgeErr instanceof Error ? edgeErr.message : String(edgeErr),
+      })
+    );
+    return { evidenceEntityId: null, reconciled: false };
+  }
+
+  if (env.CACHE && verified) {
+    await env.CACHE.delete(`projection:${actor.tenantId}:${execution.activeContext.route}`).catch(
+      () => undefined
+    );
+  }
+
+  return { evidenceEntityId: evidenceId, reconciled: verified };
+}
+
+async function verifyAndReconcileWorkbenchExecution(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  input: {
+    planId: string;
+    runId: string;
+    execution: CapabilityPlanExecution;
+    reference: Record<string, unknown>;
+    dispatchedAt: string;
+  }
+): Promise<{
+  closureStatus: WorkbenchClosureStatus;
+  verification: OutcomeVerification;
+  reconciled: boolean;
+  evidenceEntityId: string | null;
+}> {
+  const db = env.DB;
+  if (!db) {
+    throw new CapabilityError(503, "capability_service_unavailable", "Database unavailable.");
+  }
+  const now = new Date().toISOString();
+  const outcomeId = await recordExecutionOutcome(db, {
+    tenantId: actor.tenantId,
+    planId: input.planId,
+    runId: input.runId,
+    execution: input.execution,
+    status: "success",
+    reference: input.reference,
+  });
+
+  const semanticCapabilityId = WORKBENCH_SEMANTIC_CAPABILITY[input.execution.capabilityId];
+  const target = await resolveVerificationTarget(db, actor.tenantId, input.execution, input.reference);
+  const verifyPackage = {
+    package_id: input.planId,
+    created_at: input.execution.preparedAt,
+    payload_json: JSON.stringify({
+      action: { kind: actionKindForCapability(input.execution.capabilityId), target },
+      resolved_routes: semanticCapabilityId
+        ? [{ capabilityId: semanticCapabilityId, provider: input.execution.provider }]
+        : [],
+    }),
+  };
+  const reporterPayload = reporterObservedEffectsFromReference(input.execution, input.reference);
+  const verification = await verifyOutcome(
+    db,
+    actor.tenantId,
+    verifyPackage,
+    {
+      status: "success",
+      reconciliation: reporterPayload,
+    },
+    input.dispatchedAt,
+    now
+  );
+  await persistOutcomeVerification(db, outcomeId, verification, input.reference, input.execution);
+
+  const { evidenceEntityId, reconciled } = await reconcileWorkbenchOutcome(
+    env,
+    db,
+    actor,
+    input.planId,
+    input.execution,
+    input.reference,
+    verification,
+    `capability-execution:${input.runId}`,
+    now
+  );
+
+  const closureStatus = reconciled
+    ? "reconciled"
+    : closureStatusFromVerification(verification);
+
+  return { closureStatus, verification, reconciled, evidenceEntityId };
 }
 
 function canApprove(role: string): boolean {
@@ -1384,6 +1741,7 @@ async function approvePlan(
     });
 
     const runId = await insertActionRun(env.DB, actor, planId);
+    const dispatchedAt = new Date().toISOString();
     try {
       const nango = createNangoClient(secret);
       const providerResult = await executeProviderRequest(nango, execution, route);
@@ -1399,23 +1757,35 @@ async function approvePlan(
         throw new Error("Execution state could not be persisted");
       }
       await completeActionRun(env.DB, runId, "success", reference);
-      await recordExecutionOutcome(env.DB, {
-        tenantId: actor.tenantId,
+      const closure = await verifyAndReconcileWorkbenchExecution(env, actor, {
         planId,
         runId,
         execution,
-        status: "success",
         reference,
+        dispatchedAt,
       });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
         contextId: execution.activeContext.contextId,
+        verification_state: closure.verification.state,
+        closure_status: closure.closureStatus,
+        reconciled: closure.reconciled,
       });
       return json({
-        status: "executed",
+        status: closure.closureStatus,
+        acknowledged: true,
         planId,
         result: { provider: execution.provider, ...reference },
+        verification: {
+          state: closure.verification.state,
+          expected: closure.verification.expectedCount,
+          matched: closure.verification.matchedCount,
+          observation_sources: closure.verification.observationSources,
+          verified_at: closure.verification.verifiedAt ?? null,
+        },
+        reconciled: closure.reconciled,
+        evidence_entity: closure.evidenceEntityId,
       });
     } catch (error) {
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
@@ -1529,4 +1899,8 @@ export const __test__ = {
   canonicalJson,
   planSignature,
   gmailRawMessage,
+  WORKBENCH_SEMANTIC_CAPABILITY,
+  closureStatusFromVerification,
+  reporterObservedEffectsFromReference,
+  verifyAndReconcileWorkbenchExecution,
 };

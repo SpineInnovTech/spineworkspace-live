@@ -162,17 +162,11 @@ Downstream projection invalidation, knowledge, signals, and notifications consum
 
 **Goal:** Workbench mutations use the existing verification subsystem.
 
-`verifyOutcome()` exists in `packages/capability/src/outcome-verification.ts` and is used on host-execution and intelligence handoff paths. **G31 is a wiring defect:** the Workbench consumer does not call it; `verified_at` stays NULL on acknowledgement.
+**Disposition:** CODE CLOSED / WIRED CLOSED (G31; G32 workbench durable closure wired). Production proof **PARTIAL**.
 
-**Required shape:**
+Workbench approve path now calls `verifyOutcome()`, persists verification on `outcome_events`, reconciles evidence to D1 + canonical Neon when bound, and returns honest closure status. Host execution `work_status` is gated on reconciled verification.
 
-```text
-Workbench → Capability → Governance → Hermes → provider acknowledgement
-→ source observation → verifyOutcome() → expected vs actual → reconciliation
-→ governed canonical commit → Work update → projection invalidation → Workbench rehydrate
-```
-
-**Exit test:** Provider acknowledgement alone can never close Work.
+**Evidence:** [`P0-4-VERIFIED-CLOSURE-G31-G32.md`](./P0-4-VERIFIED-CLOSURE-G31-G32.md)
 
 ---
 

@@ -24,6 +24,25 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-EXEC / SPINE-VERIFY]** P0.4 verified closure (G31, G32): Workbench
+  capability approve path now calls shared `verifyOutcome()` after provider
+  acknowledgement, persists verification on `outcome_events`, reconciles
+  `execution_evidence` to D1 edge + canonical Neon when bound, and returns
+  honest closure status (`verification_pending` / `reconciled` / `divergent`)
+  instead of terminal `executed`. Host execution no longer honors reporter
+  `work_status` without a reconciled verification verdict. Work detail UI
+  distinguishes ack vs verified vs divergent states.
+
+  Proof: `pnpm --filter ./services/gateway exec vitest run src/workbench-capabilities.test.ts src/host-execution.test.ts` — 28/28 pass
+  Proof: `pnpm --filter ./packages/capability exec vitest run src/outcome-verification.test.ts src/return-path.test.ts` — 21/21 pass
+  Proof: `pnpm --filter ./services/gateway exec tsc --noEmit` — clean
+
+  Boundary: Hermes→Pipeline promotion handoff still best-effort; work-entity
+  terminal closure requires explicit work binding; no deployment; live
+  cross-tenant/provider proof deferred to P0.6.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-WORK → SPINE-UI
+  Evidence: `docs/evidence/2026-10-02/P0-4-VERIFIED-CLOSURE-G31-G32.md`
+
 - **[SPINE-CTX / SPINE-MEM]** P0.3 canonical write integrity (G22): Neon
   invalidate + entity + timeline commit in one `transaction()`; durable
   `pipeline_outbox_events` intent recorded pending before Neon and marked
