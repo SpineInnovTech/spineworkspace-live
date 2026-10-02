@@ -180,6 +180,12 @@ const LOCAL_GATES = [
     note: "Honest inventory — missing bindings are certification blockers for PRODUCTION PROVEN",
   },
   {
+    id: "C11-agent-runtime-bindings",
+    cert: "C11",
+    cmd: ["node", "scripts/verify-agent-runtime-bindings.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C12-architecture-boundaries",
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],

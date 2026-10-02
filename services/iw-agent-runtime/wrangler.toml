@@ -206,6 +206,8 @@ name = "spineworkspace-agent-runtime"
 ENVIRONMENT = "production"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# JWT_SECRET / SUPERMEMORY_API_KEY: wrangler secret put (prod). Twin prefers CONTINUITY
+# binding for historical recall; direct SUPERMEMORY_API_KEY is local-dev fallback only.
 
 [[env.prod.d1_databases]]
 binding = "D1"
@@ -215,6 +217,62 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 [[env.prod.kv_namespaces]]
 binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[env.prod.ai]
+binding = "AI"
+
+[[env.prod.durable_objects.bindings]]
+name = "TWIN_AGENT"
+class_name = "TwinAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "DISCOVERY_AGENT"
+class_name = "DiscoveryAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "SCHEMA_AGENT"
+class_name = "SchemaAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TRIAGE_AGENT"
+class_name = "TriageAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "COWORKER_AGENT"
+class_name = "CollaborationLogAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "ADAPTIVE_AUTOTUNER_AGENT"
+class_name = "AdaptiveAutotunerAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "CONFIGURATION_AGENT"
+class_name = "ConfigurationAgent"
+
+[[env.prod.durable_objects.bindings]]
+name = "TENANT_BRAIN"
+class_name = "TenantBrainDO"
+
+# Service bindings — names match gateway prod ring (spineworkspace-*).
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "spineworkspace-intelligence"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "spineworkspace-continuity"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "spineworkspace-connector"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "spineworkspace-knowledge"
 
 # [[env.prod.r2_buckets]] — R2 disabled on account
 # binding = "FILES"
