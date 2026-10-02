@@ -68,6 +68,12 @@ const CONTINUITY_RUN_STAGES: ReadonlySet<string> = new Set<ContinuityRunStage>([
   "canonical_refresh",
 ]);
 
+/** SHA-256 hex digest of org_memory.content — binds review to exact bytes (G37). */
+async function hashOrgMemoryContent(content: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export interface Env {
   // Legacy Supabase credentials — optional per desupabase mapping:
   // PostgreSQL → D1 ; realtime → DOs/Queues/KV ; metadata → D1 tenant_spine_config + domain partitions.
@@ -2101,10 +2107,17 @@ export default {
       )
         .bind(tenantId)
         .all();
+      const pending = rows.results || [];
+      const withHashes = await Promise.all(
+        pending.map(async (row: Record<string, unknown>) => ({
+          ...row,
+          content_hash: await hashOrgMemoryContent(String(row.content ?? "")),
+        }))
+      );
       return json({
         success: true,
-        data: rows.results || [],
-        count: rows.results?.length || 0,
+        data: withHashes,
+        count: withHashes.length,
       });
     }
 
@@ -2119,6 +2132,7 @@ export default {
           decision?: string;
           reviewer_id?: string;
           reason?: string;
+          content_hash?: string;
         };
         if (!body.memory_id || !body.decision || !body.reviewer_id) {
           return json(
@@ -2132,7 +2146,7 @@ export default {
         }
 
         const row = await env.CACHE_DB.prepare(
-          `SELECT id, tenant_id, governance_state, lineage_ref, category, requested_by FROM org_memory WHERE id = ? LIMIT 1`
+          `SELECT id, tenant_id, governance_state, lineage_ref, category, requested_by, content FROM org_memory WHERE id = ? LIMIT 1`
         )
           .bind(body.memory_id)
           .first<{
@@ -2142,6 +2156,7 @@ export default {
             lineage_ref: string | null;
             category: string | null;
             requested_by: string | null;
+            content: string;
           }>();
         // Cross-tenant ids are indistinguishable from missing ones.
         if (!row || row.tenant_id !== tenantId) {
@@ -2204,15 +2219,30 @@ export default {
             { status: 409 }
           );
         }
+        const currentContentHash = await hashOrgMemoryContent(row.content ?? "");
+        if (body.content_hash && body.content_hash !== currentContentHash) {
+          return json(
+            {
+              error: "content_version_mismatch",
+              message:
+                "Reviewed content hash does not match current candidate content. Refresh and re-review.",
+              memory_id: row.id,
+              expected_hash: currentContentHash,
+            },
+            { status: 409 }
+          );
+        }
+
         const now = new Date().toISOString();
         const newState = decision === "approve" ? "approved" : "rejected";
         if (decision === "approve") {
           await env.CACHE_DB.prepare(
             `UPDATE org_memory
-               SET governance_state = 'approved', approved_by = ?, approved_at = ?, updated_at = ?
-             WHERE id = ?`
+               SET governance_state = 'approved', approved_by = ?, approved_at = ?, updated_at = ?,
+                   approved_content_hash = ?
+             WHERE id = ? AND content = ?`
           )
-            .bind(body.reviewer_id, now, now, row.id)
+            .bind(body.reviewer_id, now, now, currentContentHash, row.id, row.content)
             .run();
         } else {
           await env.CACHE_DB.prepare(
@@ -2248,6 +2278,7 @@ export default {
           governance_state: newState,
           reviewed_by: body.reviewer_id,
           reviewed_at: now,
+          approved_content_hash: decision === "approve" ? currentContentHash : undefined,
         });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });

@@ -37,11 +37,12 @@ export interface CanvasNode {
   description: string;
   x: number;
   y: number;
-  status?: "active" | "completed" | "at-risk" | "draft";
+  status?: "active" | "completed" | "at-risk" | "draft" | "failed";
   tags?: string[];
   entityRef?: string;
   connections?: string[]; // IDs of target nodes
   proposalsCount?: number;
+  lastError?: string;
 }
 
 export interface InteractiveCanvasSurfaceProps {
@@ -234,7 +235,7 @@ export function InteractiveCanvasSurface({
       return;
     }
     try {
-      await fetch("/api/twin", {
+      const response = await fetch("/api/twin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -242,11 +243,30 @@ export function InteractiveCanvasSurface({
           proposal: { nodeId: node.id, title: node.title },
         }),
       });
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        success?: boolean;
+      } | null;
+      if (!response.ok || payload?.error || payload?.success === false) {
+        setNodes((prev) =>
+          prev.map((n) =>
+            n.id === node.id ? { ...n, status: "failed", lastError: payload?.error ?? "approve_failed" } : n
+          )
+        );
+        return;
+      }
       setNodes((prev) =>
         prev.map((n) => (n.id === node.id ? { ...n, proposalsCount: 0, status: "completed" } : n))
       );
     } catch (e) {
       console.error("Approve Twin's Action failed:", e);
+      setNodes((prev) =>
+        prev.map((n) =>
+          n.id === node.id
+            ? { ...n, status: "failed", lastError: e instanceof Error ? e.message : "approve_failed" }
+            : n
+        )
+      );
     }
   };
 

@@ -209,6 +209,11 @@ service = "spineworkspace-live"
 binding = "CONTINUITY"
 service = "continuity"
 
+# Bounded active context assembly (G08) — forwards signed context-fetch requests.
+[[services]]
+binding = "CONTEXT_FETCH"
+service = "spineworkspace-context-fetch"
+
 # One Access — trusted claims producers for the projection boundary.
 # Co-hosted on this worker (see AuthorityResolver / AudienceResolver exports in
 # src/index.ts): the account is at the Workers plan limit, and the resolvers
@@ -421,6 +426,10 @@ service = "twin-orchestrator-test"
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
+[[env.test.services]]
+binding = "CONTEXT_FETCH"
+service = "spineworkspace-context-fetch"
+
 [[env.test.services]]
 binding = "PROJECTION_AUTHORITY"
 service = "gateway-test"
@@ -681,17 +690,20 @@ service = "spineworkspace-provider-management-mcp-prod"
 binding = "MCP_POOL"
 service = "spineworkspace-mcp-pool"
 
+[[env.prod.services]]
+binding = "CONTEXT_FETCH"
+service = "spineworkspace-context-fetch"
+
 # One Access — trusted claims producers for the projection boundary.
-# Entrypoint self-bindings require a workers/services write the deploy token
-# cannot perform; src/index.ts resolves them in-process when unbound.
-# [[env.prod.services]]
-# binding = "PROJECTION_AUTHORITY"
-# service = "spineworkspace-gateway"
-# entrypoint = "AuthorityResolver"
-# [[env.prod.services]]
-# binding = "PROJECTION_AUDIENCE"
-# service = "spineworkspace-gateway"
-# entrypoint = "AudienceResolver"
+[[env.prod.services]]
+binding = "PROJECTION_AUTHORITY"
+service = "spineworkspace-gateway"
+entrypoint = "AuthorityResolver"
+
+[[env.prod.services]]
+binding = "PROJECTION_AUDIENCE"
+service = "spineworkspace-gateway"
+entrypoint = "AudienceResolver"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"

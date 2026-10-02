@@ -145,27 +145,17 @@ export class TemplateManager {
       data: instance.data,
     };
 
-    // Log action execution
-    console.log(`[Template Action] ${action.name} on ${template.name}`, executionContext);
+    // Governed capability dispatch is not wired for template actions yet.
+    // Return an honest not-wired result — never claim success without execution (G16).
+    console.log(`[Template Action] not_wired ${action.name} on ${template.name}`, executionContext);
 
-    try {
-      // Action execution would typically:
-      // 1. Trigger capability engine for AI actions
-      // 2. Call connectors for external integrations
-      // 3. Execute automations
-      // 4. Update instance state
-
-      return {
-        success: true,
-        action: action.name,
-        result: "Action executed successfully",
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Unknown error",
-      };
-    }
+    return {
+      success: false,
+      error: "NOT_WIRED",
+      action: action.name,
+      message:
+        "Template action dispatch requires governed capability wiring; no execution was performed.",
+    };
   }
 
   // Get dashboard data for department

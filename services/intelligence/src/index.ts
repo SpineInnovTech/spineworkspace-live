@@ -350,6 +350,24 @@ export default {
       }
     }
 
+    // Handoff state query (G34) — GET /api/v1/handoff/:id/state
+    const handoffStateMatch = url.pathname.match(/^\/api\/v1\/handoff\/([^/]+)\/state$/);
+    if (handoffStateMatch && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const { queryHandoffState } = await import("./handoff/state-query");
+      const result = await queryHandoffState(env.D1, handoffStateMatch[1], tenantId);
+      return new Response(JSON.stringify(result.body), {
+        status: result.status,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     // Handoff outcome ingestion (Phase 6 Task 24 / G-20).
     // POST /api/v1/handoff/outcome — accepts an execution outcome, transitions
     // the handoff package state, and (when the Pipeline binding is present and

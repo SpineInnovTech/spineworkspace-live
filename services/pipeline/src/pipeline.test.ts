@@ -129,7 +129,7 @@ function setupReviewDb(): any {
     CREATE TABLE org_memory (
       id TEXT PRIMARY KEY, tenant_id TEXT, topic TEXT, category TEXT, content TEXT,
       governance_state TEXT, confidence REAL, metadata TEXT,
-      lineage_ref TEXT, approved_by TEXT, approved_at TEXT,
+      lineage_ref TEXT, approved_by TEXT, approved_at TEXT, approved_content_hash TEXT,
       created_at TEXT, updated_at TEXT,
       requested_by TEXT, requested_at TEXT, request_source TEXT, request_reason TEXT
     );
@@ -237,5 +237,24 @@ maybeDescribe("promotion review — separation of duties (G-41)", () => {
     expect(res.status).toBe(409);
     const body = (await res.json()) as any;
     expect(body.error).toBe("requester_provenance_required");
+  });
+
+  it("rejects approval when supplied content_hash does not match current content (G37)", async () => {
+    const res = await pipeline.fetch(
+      reviewRequest("/v1/memory/promotion/decision", "t1", {
+        method: "POST",
+        body: JSON.stringify({
+          memory_id: "mem-2",
+          decision: "approve",
+          reviewer_id: "user-b",
+          content_hash: "deadbeef",
+        }),
+      }),
+      env,
+      ctx
+    );
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe("content_version_mismatch");
   });
 });

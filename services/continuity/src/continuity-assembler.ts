@@ -32,6 +32,28 @@ export interface ContinuityMemory {
   lineageRef: string | null;
 }
 
+async function hashOrgMemoryContent(content: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Approved memory with a stored hash is withheld when content drifted post-review (G37). */
+async function filterApprovedOrgRows(
+  rows: Record<string, unknown>[]
+): Promise<Record<string, unknown>[]> {
+  const kept: Record<string, unknown>[] = [];
+  for (const row of rows) {
+    const boundHash = row.approved_content_hash as string | null | undefined;
+    if (!boundHash) {
+      kept.push(row);
+      continue;
+    }
+    const current = await hashOrgMemoryContent(String(row.content ?? ""));
+    if (current === boundHash) kept.push(row);
+  }
+  return kept;
+}
+
 /**
  * Memory-scope assembly for one continuity query (org/team/role/personal).
  *
@@ -217,7 +239,8 @@ export async function assembleContinuity(
   if (scopes.includes("org")) {
     const rows = await db
       .prepare(
-        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref
+        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref,
+                approved_content_hash
            FROM org_memory
           WHERE tenant_id = ? AND governance_state = 'approved'
             AND (access_scope = 'org' OR access_scope IS NULL)
@@ -226,13 +249,15 @@ export async function assembleContinuity(
       )
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
-    result.org = (rows.results || []).map(mapOrgRow);
+    const approved = await filterApprovedOrgRows(rows.results || []);
+    result.org = approved.map(mapOrgRow);
   }
 
   if (scopes.includes("team")) {
     const rows = await db
       .prepare(
-        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref
+        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref,
+                approved_content_hash
            FROM org_memory
           WHERE tenant_id = ? AND governance_state = 'approved' AND access_scope = 'team'
           ORDER BY confidence DESC, updated_at DESC
@@ -240,14 +265,16 @@ export async function assembleContinuity(
       )
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
-    result.team = (rows.results || []).map(mapOrgRow);
+    const approved = await filterApprovedOrgRows(rows.results || []);
+    result.team = approved.map(mapOrgRow);
   }
 
   if (scopes.includes("role") && role) {
     // related_departments is a JSON array string; match the role token within it.
     const rows = await db
       .prepare(
-        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref
+        `SELECT id, topic, category, content, confidence, updated_at, created_at, lineage_ref,
+                approved_content_hash
            FROM org_memory
           WHERE tenant_id = ? AND governance_state = 'approved'
             AND related_departments LIKE ?
@@ -256,7 +283,8 @@ export async function assembleContinuity(
       )
       .bind(q.tenantId, `%"${role}"%`, limit)
       .all<Record<string, unknown>>();
-    result.role = (rows.results || []).map(mapOrgRow);
+    const approved = await filterApprovedOrgRows(rows.results || []);
+    result.role = approved.map(mapOrgRow);
   }
 
   if (scopes.includes("personal") && q.userId) {
