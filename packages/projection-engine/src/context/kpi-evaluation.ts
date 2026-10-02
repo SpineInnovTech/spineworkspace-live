@@ -1,5 +1,5 @@
 /**
- * KPI evaluation semantics for projection truth (G53).
+ * KPI evaluation semantics for projection context (G53).
  *
  * Direction-aware status evaluation — never assumes higher-is-better.
  */

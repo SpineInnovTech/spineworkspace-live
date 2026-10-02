@@ -3,7 +3,7 @@ import {
   buildDefinitionKpi,
   findFabricatedFacts,
   resolveKpiFromPersisted,
-} from "./goal-truth";
+} from "./goal-context";
 
 describe("fabrication guard", () => {
   it("flags template-derived KPIs that carry factual current values", () => {

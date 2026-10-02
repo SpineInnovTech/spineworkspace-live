@@ -1,4 +1,4 @@
-# P0.1 TRUTH Remediation — G47, G48, G53
+# P0.1 Context Remediation — G47, G48, G53
 
 **Branch:** `cursor/remediation-p0-1-goal-truth-6413`  
 **Baseline SHA:** `f23c7fd1` (release-control view `c53a2a91`)  
@@ -30,13 +30,13 @@ apps/web/lib/projection-route-loader.ts
 | `objective-chain-resolver.ts` | **PARTIAL** | Had direction-aware breach logic; not wired into enricher output |
 | `GET /v1/spine/kpis` (Pipeline) | **IMPLEMENTED** | Persisted KPI read existed |
 | `GET /v1/spine/goals` (Pipeline) | **ABSENT (pre-fix)** | Added in this remediation |
-| `truth/kpi-evaluation.ts` | **ABSENT (pre-fix)** | New canonical evaluation semantics |
-| `truth/goal-truth.ts` | **ABSENT (pre-fix)** | New resolution + fabrication guard |
+| `context/kpi-evaluation.ts` | **ABSENT (pre-fix)** | New canonical evaluation semantics |
+| `context/goal-context.ts` | **ABSENT (pre-fix)** | New resolution + fabrication guard |
 | Legacy template `default_current` fields | **TEST-ONLY / DEFINITION** | Retained as template metadata; not emitted as factual values |
 
 ## C. Root cause
 
-### G47 — synthesized/fabricated goal truth
+### G47 — synthesized/fabricated goal context
 
 - **Root cause:** `BusinessContextEnricher` copied `default_current` from `DOMAIN_TEMPLATES` into `current_value`, generated tenant-suffixed synthetic IDs, and stamped `last_measured_at` with `new Date().toISOString()` on every read.
 - **Path:** `compose()` → `BusinessContextEnricher.enrich()`
@@ -58,8 +58,8 @@ apps/web/lib/projection-route-loader.ts
 
 | Path | Responsibility | Change |
 | --- | --- | --- |
-| `packages/projection-engine/src/truth/kpi-evaluation.ts` | G53 semantics | Direction-aware `evaluateMetricStatus()` |
-| `packages/projection-engine/src/truth/goal-truth.ts` | Truth resolution | Template vs persisted vs derived; `findFabricatedFacts()` guard |
+| `packages/projection-engine/src/context/kpi-evaluation.ts` | G53 semantics | Direction-aware `evaluateMetricStatus()` |
+| `packages/projection-engine/src/context/goal-context.ts` | Context resolution | Template vs persisted vs derived; `findFabricatedFacts()` guard |
 | `packages/projection-engine/src/types/index.ts` | Contract | `value_state`, `evaluation_status`, `provenance`, nullable factual fields |
 | `packages/projection-engine/src/enrichers/business-context-enricher.ts` | Composer | Templates → structure only; persisted/derived facts win |
 | `services/pipeline/src/index.ts` | Spine read | `GET /v1/spine/goals` |
@@ -83,7 +83,7 @@ cd packages/projection-engine && pnpm exec vitest run
 
 cd packages/projection-engine && pnpm exec vitest run \
   src/enrichers/business-context-enricher.test.ts \
-  src/truth/ \
+  src/context/ \
   src/projection-engine.test.ts
 # 46 tests — all pass (includes fabrication guard G-19)
 ```
@@ -91,7 +91,7 @@ cd packages/projection-engine && pnpm exec vitest run \
 New regression coverage:
 
 - A. Missing state — no fabricated `current_value` or `measured_at`
-- B. Persisted truth — identity, values, timestamps, provenance survive
+- B. Persisted context — identity, values, timestamps, provenance survive
 - C. Precedence — tenant state wins over template configuration
 - D. Tenant isolation — no cross-tenant inheritance
 - E. Stable reads — business timestamps unchanged across repeated reads

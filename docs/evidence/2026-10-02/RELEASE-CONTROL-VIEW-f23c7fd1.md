@@ -19,7 +19,7 @@ Once those closure defects are closed, the problem changes from *“Is the archi
 The product is **not** blocked by missing architecture. It is blocked by **five closure defects**:
 
 ```text
-1. Truth can still be synthesized
+1. Context can still be synthesized
 2. Continuity can still escape the correct scope
 3. Execution can still close without independent verification
 4. Some AI paths can still bypass canonical authority
@@ -64,7 +64,7 @@ A subsystem can be 100% architecture / 90% code / 55% wired / 20% proven. That i
 
 Execute as integrated slices, not disconnected tickets.
 
-### P0.1 — Truth (G47, G48, G53)
+### P0.1 — Context (G47, G48, G53)
 
 **Goal:** No user-visible business fact may originate from a departmental template.
 
@@ -79,7 +79,7 @@ apps/web → projection-route-loader → Gateway → packages/projection-engine
 
 ```text
 Template = presentation + structure
-Persisted tenant state = truth
+Persisted tenant state = context
 ```
 
 Templates may carry `metric_key`, `display_name`, `expected_unit`, `direction`, `recommended_threshold`, `empty_state`, `required_sources` — **not** `current_value`, `actual`, `current_status`, or `measured_at = now()` unless derived from real tenant evidence.

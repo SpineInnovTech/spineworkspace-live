@@ -32,8 +32,8 @@ import {
   type EntityDerivedMetric,
   type PersistedGoalRow,
   type PersistedKpiRow,
-} from "../truth/goal-truth";
-import { mapGoalStatus, evaluateMetricStatus } from "../truth/kpi-evaluation";
+} from "../context/goal-context";
+import { mapGoalStatus, evaluateMetricStatus } from "../context/kpi-evaluation";
 
 export interface BusinessContext {
   objectives: BusinessObjective[];

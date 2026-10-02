@@ -49,8 +49,8 @@ export type {
   KpiEvaluationStatus,
   KpiEvaluationDirection,
 } from "./types/index";
-export { evaluateMetricStatus } from "./truth/kpi-evaluation";
-export { findFabricatedFacts } from "./truth/goal-truth";
+export { evaluateMetricStatus } from "./context/kpi-evaluation";
+export { findFabricatedFacts } from "./context/goal-context";
 export {
   ProjectionEngine,
   ProjectionCompositionError,

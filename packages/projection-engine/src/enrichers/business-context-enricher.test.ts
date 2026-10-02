@@ -1,10 +1,10 @@
 /**
- * Business Context Enricher — Goal/KPI truth tests (P0.1 / G47, G48, G53)
+ * Business Context Enricher — Goal/KPI context tests (P0.1 / G47, G48, G53)
  */
 
 import { describe, it, expect } from "vitest";
 import { BusinessContextEnricher } from "./business-context-enricher";
-import { findFabricatedFacts } from "../truth/goal-truth";
+import { findFabricatedFacts } from "../context/goal-context";
 
 function makeRequest(tenantId = "tenant-abc", department = "customer-success") {
   return {
@@ -26,7 +26,7 @@ function pipelineBinding(handlers: Record<string, () => Promise<Response>>) {
   };
 }
 
-describe("BusinessContextEnricher goal/KPI truth", () => {
+describe("BusinessContextEnricher goal/KPI context", () => {
   it("A. missing state: no fabricated current values or measured_at", async () => {
     const enricher = new BusinessContextEnricher({});
     const ctx = await enricher.enrich([], makeRequest());
@@ -42,7 +42,7 @@ describe("BusinessContextEnricher goal/KPI truth", () => {
     expect(findFabricatedFacts(ctx.kpis, ctx.goals)).toEqual([]);
   });
 
-  it("B. persisted truth: KPI identity, values, timestamps, provenance survive", async () => {
+  it("B. persisted context: KPI identity, values, timestamps, provenance survive", async () => {
     const pipeline = pipelineBinding({
       "/v1/spine/kpis": async () =>
         new Response(

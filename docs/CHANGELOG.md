@@ -24,7 +24,7 @@ architecture decisions
 
 ### Fixed
 
-- **[SPINE-PROJ / SPINE-KPI]** P0.1 TRUTH closure (G47, G48, G53): production
+- **[SPINE-PROJ / SPINE-KPI]** P0.1 context closure (G47, G48, G53): production
   Workbench projections no longer fabricate goal/KPI factual state from
   templates. `BusinessContextEnricher` emits structure-only template
   definitions when tenant observations are missing (`value_state`,
@@ -43,7 +43,7 @@ architecture decisions
 
   Trace: SPINE-PROJ → SPINE-KPI → SPINE-CTX
 
-  Evidence: `docs/evidence/2026-10-02/P0-1-TRUTH-REMEDIATION-G47-G48-G53.md`
+  Evidence: `docs/evidence/2026-10-02/P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md`
 
 ### Added
 

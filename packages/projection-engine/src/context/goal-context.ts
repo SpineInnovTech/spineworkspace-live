@@ -1,5 +1,5 @@
 /**
- * Goal/KPI truth resolution and fabrication guard (P0.1 / G47, G48, G53).
+ * Goal/KPI context resolution and fabrication guard (P0.1 / G47, G48, G53).
  *
  * Templates supply structure; persisted Spine state and evidence-backed
  * derivations supply facts. Missing state is explicit — never synthesized.
