@@ -1,47 +1,82 @@
-import { createClient } from "@/lib/supabase/server";
 import { generateText } from "ai";
 import { NextResponse } from "next/server";
+import { fetchAiBoundedContext } from "@/lib/ai-bounded-context";
+
+const UNTRUSTED_IDENTITY_KEYS = new Set([
+  "tenantId",
+  "tenant_id",
+  "workspaceId",
+  "workspace_id",
+  "role",
+  "roles",
+  "department",
+  "admin",
+  "permissions",
+]);
 
 export async function POST(request: Request) {
   try {
-    const { message, context } = (await request.json().catch(() => ({}))) as any;
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
     if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
-    const supabase = await createClient();
+    for (const key of UNTRUSTED_IDENTITY_KEYS) {
+      if (key in body) {
+        return NextResponse.json(
+          { error: "UNTRUSTED_IDENTITY_REJECTED", field: key },
+          { status: 403 }
+        );
+      }
+    }
 
-    // Gather context from the database
-    const [metricsRes, documentsRes, tasksRes] = await Promise.all([
-      supabase
-        .from("metrics")
-        .select("metric_name, metric_value, change_percentage, change_direction")
-        .limit(10),
-      supabase.from("documents").select("title, category, description").limit(20),
-      supabase.from("tasks").select("title, status, priority, due_date").limit(10),
-    ]);
+    const bounded = await fetchAiBoundedContext(request.headers, message);
+    if (bounded.status === "unauthenticated") {
+      return NextResponse.json(
+        {
+          error: "AUTHENTICATION_REQUIRED",
+          response:
+            "Sign in to use AI chat. Business context is only available through authorized server-side context assembly.",
+        },
+        { status: 401 }
+      );
+    }
+    if (bounded.status === "unavailable") {
+      return NextResponse.json(
+        {
+          error: bounded.code,
+          response:
+            "Authorized business context is unavailable right now. I cannot answer from broad legacy data sources.",
+          context_state: "degraded",
+        },
+        { status: 503 }
+      );
+    }
 
-    const metrics = metricsRes.data || [];
-    const documents = documentsRes.data || [];
-    const tasks = tasksRes.data || [];
-
-    // Build context string
     const contextString = `
-You are an AI assistant for SpineWorkspace, a business command center.
+You are an AI assistant for SpineWorkspace.
 
-Current Business Metrics:
-${metrics.map((m) => `- ${m.metric_name}: ${m.metric_value} (${m.change_direction} ${m.change_percentage}%)`).join("\n")}
+You may reason only over the following authorized bounded context assembled by the server:
+${bounded.summary}
 
-Available Documents (${documents.length}):
-${documents.map((d) => `- ${d.title} (${d.category}): ${d.description}`).join("\n")}
-
-Current Tasks (${tasks.length}):
-${tasks.map((t) => `- ${t.title} [${t.status}] - ${t.priority} priority, due: ${t.due_date || "no date"}`).join("\n")}
+Bundle snapshot (authorized projection only):
+${JSON.stringify(
+  {
+    selection: bounded.bundle.selection,
+    evidence: bounded.bundle.evidence?.slice(0, 5),
+    knowledge: bounded.bundle.knowledge?.slice(0, 5),
+    capabilities: bounded.bundle.capabilities?.slice(0, 10),
+  },
+  null,
+  2
+)}
 
 User Question: ${message}
 
-Provide a helpful, concise response based on the available business data. If you don't have specific information, say so and offer to help in another way.
+Provide a helpful, concise response grounded in the authorized context above.
+If the context does not contain enough information, say so explicitly and do not invent business facts.
 `;
 
     const { text } = await generateText({
@@ -49,15 +84,19 @@ Provide a helpful, concise response based on the available business data. If you
       prompt: contextString,
     });
 
-    return NextResponse.json({ response: text });
+    return NextResponse.json({
+      response: text,
+      context_state: "authorized_bounded",
+      authority: "trusted_server_context",
+    });
   } catch (error) {
     console.error("AI chat error:", error);
     return NextResponse.json(
       {
-        response:
-          "I'm having trouble processing your request right now. Please try again or check that all integrations are properly configured.",
+        error: "AI_CHAT_FAILED",
+        response: "Authorized AI chat is temporarily unavailable.",
       },
-      { status: 200 }
+      { status: 503 }
     );
   }
 }

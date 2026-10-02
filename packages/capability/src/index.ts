@@ -33,6 +33,7 @@ export * from "./source-providers";
 export * from "./spine-read-anchor";
 export * from "./outcome-verification";
 export * from "./host-capability-contract";
+export * from "./authority-lineage";
 
 /**
  * Retained for existing capability service binding shape. New code should

@@ -173,69 +173,9 @@ Provide your output as a clean, structured JSON object with two top-level keys:
       }
     );
 
-    // Post-process playbook for Coda MCP tool execution (connects AI to Coda L4)
     const playbook = cognitivePayload.playbook;
-    const codaResults: any[] = [];
-    if (playbook && playbook.steps) {
-      for (const step of playbook.steps) {
-        if (step.tool && step.tool.startsWith("coda.")) {
-          // AI (Twin) executes Coda via MCP - no direct tool access.
-          // For founder personal OS: uses is_personal scope, pulls from personal_memory (fed by .iw-memory).
-          // In production: call MCP server or handler for the tool (coda.read_page, sync_memory_to_doc, etc.).
-          console.log(
-            `[Twin AI] Executing Coda MCP step: ${step.tool} params=${JSON.stringify(step.arguments || {})}`
-          );
-
-          const params = step.arguments || {};
-          try {
-            if (step.tool && step.tool.startsWith("coda.")) {
-              // Execute Coda step via internal MCP call (the AI connects to Coda through MCP, not direct API)
-              // This ensures the Twin uses the MCP layer for L4 Coda, aligning with the Spine/MCP architecture.
-              const mcpPayload = {
-                request_id: `twin-coda-${Date.now()}-${step.tool}`,
-                actor: { tenant_id: tenantId, user_id: userId || "nirmal", roles: ["Founder"] },
-                tool: {
-                  name: step.tool,
-                  arguments: { tenant_id: tenantId, user_id: userId || "nirmal", ...params },
-                },
-              };
-              try {
-                const mcpRes = await fetch("https://mcp.spineworkspace.com/invoke", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${this.env.MCP_API_KEY || "iw-mcp-spine-key-2026"}`,
-                    "x-tenant-id": tenantId,
-                  },
-                  body: JSON.stringify(mcpPayload),
-                });
-                if (mcpRes.ok) {
-                  const mcpResult = (await mcpRes.json()) as any;
-                  codaResults.push({ tool: step.tool, result: mcpResult });
-                  if (step.tool === "coda.read_page" && mcpResult.content) {
-                    cognitivePayload.briefing += `\n\n**Coda Page: ${params.page_id_or_name}** (read via MCP L4):\n${mcpResult.content.slice(0, 3000)}`;
-                  } else if (step.tool === "coda.sync_memory_to_doc" && mcpResult.doc_url) {
-                    cognitivePayload.briefing += `\n\n**Coda Sync**: ${mcpResult.status || "Synced"} to ${mcpResult.doc_url} via MCP (L4 projection).`;
-                  } else if (step.tool === "coda.connect_doc" && mcpResult.doc_url) {
-                    cognitivePayload.briefing += `\n\n**Coda Connected**: ${mcpResult.doc_url} registered via MCP for L4.`;
-                  }
-                } else {
-                  console.warn(`[Twin] MCP Coda call failed: ${mcpRes.status}`);
-                }
-              } catch (mcpErr: any) {
-                console.warn(`[Twin] MCP Coda execution error: ${mcpErr.message}`);
-              }
-            }
-          } catch (codaErr: any) {
-            console.warn(`[Twin AI] Coda MCP step failed: ${codaErr.message}`);
-          }
-        }
-      }
-    }
-    if (codaResults.length > 0) {
-      cognitivePayload.reasoning += ` | Coda MCP actions executed: ${codaResults.length}`;
-      (cognitivePayload as any).coda_results = codaResults;
-    }
+    // P0.5 G33: Twin prepares playbooks only. Raw MCP/provider mutation requires
+    // Capability → Governance → Hermes — never direct invoke from orchestrator.
 
     // Step 3: Route playbooks to D1 / Queue if compiled and approved
     if (playbook) {

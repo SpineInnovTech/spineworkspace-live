@@ -24,8 +24,13 @@ import type {
   ProposalExecutionResult,
   ProposalContinuityWriteback,
 } from "@spineworkspace/types";
+import { triagePriorityFromConfidence } from "@spineworkspace/capability";
 import { canTransition, toOpsProjection } from "@spineworkspace/types";
 import { logDecision } from "./audit";
+import {
+  createCanonicalApprovalRecord,
+  requireExecutionApprovalLineage,
+} from "./approval-lineage";
 import type { Env } from "./types";
 
 // ─── D1 JSON helpers ──────────────────────────────────────────────────────────
@@ -533,8 +538,10 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
     finalScoreBreakdown = scoreResult.breakdown;
 
     if (scoreResult.decision === "auto_approved") {
-      finalStatus = "approved";
-      finalGovLevel = "auto";
+      // High confidence elevates triage priority only — it never grants authority.
+      finalStatus = "pending_review";
+      finalGovLevel = "manual";
+      reviewNotes = `High triage confidence (${triagePriorityFromConfidence(scoreResult.score)} priority) — human approval required before execution.`;
     } else if (scoreResult.decision === "rejected") {
       finalStatus = "rejected";
       reviewNotes = `Auto-rejected: ${scoreResult.reasoning}`;
@@ -578,15 +585,6 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
     .run();
 
   const finalProposal = deserializeProposal(record);
-
-  // Trigger Operator execution asynchronously if auto-approved
-  if (finalStatus === "approved") {
-    try {
-      await executeAction(env, finalProposal);
-    } catch (err: any) {
-      console.error(`Failed to execute auto-approved proposal ${id}: ${err.message}`);
-    }
-  }
 
   return finalProposal;
 }
@@ -726,8 +724,9 @@ export async function approveProposal(
     signatureKey
   );
 
-  // Create Execution Package on approval (Priority 2 integration)
-  // This turns the approved proposal into a first-class handoff artifact.
+  const approvalRecord = await createCanonicalApprovalRecord(env, updatedProposal, reviewed_by);
+
+  // Create Execution Package on approval — binds distinct canonical approval lineage.
   const pkgId = `epkg:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const pkgNow = new Date().toISOString();
   try {
@@ -741,12 +740,13 @@ export async function approveProposal(
         tenant_id,
         proposal.action_description || "Execution Package",
         proposal_id,
-        proposal_id, // approval same as proposal for now
+        approvalRecord.approval_id,
         JSON.stringify(proposal.action_parameters || { steps: [] }),
         JSON.stringify([]),
         JSON.stringify({
           entity: proposal.originating_entity_id,
           reasoning: proposal.reasoning_summary,
+          approval: approvalRecord,
         }),
         pkgNow,
         pkgNow
@@ -947,6 +947,8 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
   const db = env.D1;
   const now = new Date().toISOString();
   let outcomeSummary = "Action executed successfully.";
+
+  await requireExecutionApprovalLineage(env, proposal);
 
   // Mark as executing
   await markProposalExecuting(env, proposal.tenant_id, proposal.id, "operator");

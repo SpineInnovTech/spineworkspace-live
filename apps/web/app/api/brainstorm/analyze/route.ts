@@ -124,32 +124,21 @@ Focus on concrete, implementable actions that drive business results.
 
     console.log("[v0] Created insights:", insights?.length);
 
-    // Auto-execute high-confidence, high-priority actions
-    const autoExecute = insights?.filter(
-      (i) => i.priority === "urgent" || (i.priority === "high" && i.confidence_score > 0.85)
-    );
-
-    if (autoExecute && autoExecute.length > 0) {
-      console.log("[v0] Auto-executing", autoExecute.length, "high-priority insights");
-
-      for (const insight of autoExecute) {
-        await fetch(
-          `${process.env.NEXT_PUBLIC_URL || "http://localhost:3000"}/api/brainstorm/execute`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ insight_id: insight.id }),
-          }
-        ).catch((err) => console.error("[v0] Error executing insight:", err));
-      }
-    }
+    // Confidence affects triage ranking only — never execution authority (P0.5 G19).
+    const stagedForGovernance =
+      insights?.filter(
+        (i) => i.priority === "urgent" || (i.priority === "high" && i.confidence_score > 0.85)
+      ) ?? [];
 
     return NextResponse.json({
       success: true,
       session_id,
       insights: analysis.key_insights,
       actions: analysis.action_items.length,
-      auto_executed: autoExecute?.length || 0,
+      staged_candidates: stagedForGovernance.length,
+      promotion_status: "pending_governance",
+      authority_note:
+        "High-confidence brainstorm items are staged for governance review — not auto-executed.",
     });
   } catch (error) {
     console.error("[v0] Analysis error:", error);

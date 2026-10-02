@@ -575,7 +575,9 @@ export class TwinAgent extends Agent<Env, TwinState> {
       // For observability
       lineage: {
         proposedBy: "twin",
-        approved: true,
+        approved: false,
+        approvalId: null,
+        authority: "pending_canonical_approval",
         exportedAt: now,
       },
     };

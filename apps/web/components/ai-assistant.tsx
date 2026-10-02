@@ -29,7 +29,7 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
     {
       role: "assistant",
       content:
-        "Hello! I'm your AI assistant with access to all your business metrics, documents, and tasks. How can I help you today?",
+        "Hello! I'm your AI assistant. I can help using only the business context your organization has authorized for you. How can I help you today?",
     },
   ]);
   const [input, setInput] = useState("");
