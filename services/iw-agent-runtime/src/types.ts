@@ -106,7 +106,7 @@ export interface Env {
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;
 
-  /** Optional Supermemory historical recall (C13 — non-authoritative episodic plane). */
+  /** Optional Supermemory historical recall (C13 — non-authoritative episodic plane). Set via wrangler secret / .dev.vars — never a plain var. */
   SUPERMEMORY_API_KEY?: string;
   SUPERMEMORY_CONTAINER_TAG?: string;
 }

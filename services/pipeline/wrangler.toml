@@ -319,20 +319,20 @@ DB_NAME = "spine-prod"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 
-# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
-# queue = "pipeline-process"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[env.prod.queues.consumers]]
+queue = "pipeline-process"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
-# queue = "accelerator-trigger"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[env.prod.queues.consumers]]
+queue = "accelerator-trigger"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# [[env.prod.queues.consumers]] — legacy worker owns this queue for now
-# queue = "memory-promote"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[env.prod.queues.consumers]]
+queue = "memory-promote"
+max_batch_size = 10
+max_batch_timeout = 30
 
 [[env.prod.queues.producers]]
 queue = "pipeline-process"

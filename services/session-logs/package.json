@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@cloudflare/workers-types": "^4.20240620.0",
+    "supermemory": "^4.25.4",
     "uuid": "^10.0.0"
   },
   "devDependencies": {

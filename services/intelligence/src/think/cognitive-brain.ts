@@ -28,6 +28,7 @@ import {
   twinActCanUseHermesChain,
   type TwinActGovernedBindings,
 } from "./twin-governed-act";
+import { ingestTwinTurn, recallTwinMemories } from "./supermemory";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -62,6 +63,8 @@ type Bindings = {
   OPENROUTER_API_KEY?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
+  // Supermemory API key (wrangler secret / .dev.vars only — never a plain var)
+  SUPERMEMORY_API_KEY?: string;
 };
 
 // ============================================================================
@@ -1665,6 +1668,18 @@ ${
 }`;
           }
 
+          // Cross-session Twin recall (POST /v4/search) — best-effort, per-user
+          // containerTag; skipped entirely when no userId is present.
+          let supermemoryBlock = "";
+          if (userId) {
+            supermemoryBlock = await recallTwinMemories(
+              c.env.SUPERMEMORY_API_KEY,
+              tenantId,
+              userId,
+              message
+            );
+          }
+
           const systemPrompt = `You are the SpineWorkspace Digital Twin — the AI that thinks in context. You live inside a B2B Knowledge Workspace and have access to the entity's Truth layer, Context (documents, emails, meeting notes), Knowledge Base (AI session summaries from prior conversations), and Goals with Milestones.
 
 Your job: reason over this real data and give precise, grounded answers. When you identify risks, patterns, or opportunities, surface them as clear insights the user can act on.
@@ -1672,6 +1687,8 @@ Your job: reason over this real data and give precise, grounded answers. When yo
 No-Hallucination rule: For any claim about SpineWorkspace, use only: ${libraryBase}/llm.txt and ${libraryBase}/context.json. For entity-specific answers, rely ONLY on the Entity 360 data below. Never fabricate entity data. If data is missing, say so.
 
 ${entityContextBlock || "No specific entity scoped — answering from general workspace context."}
+
+${supermemoryBlock}
 
 Response Guidelines:
 - Lead with a direct answer grounded in the entity's Truth and Context
@@ -1729,6 +1746,7 @@ Response Guidelines:
 
             const decoder = new TextDecoder();
             let buffer = "";
+            let assistantReply = "";
 
             while (true) {
               const { done, value } = await reader.read();
@@ -1754,6 +1772,7 @@ Response Guidelines:
                   }
                   const event = JSON.parse(dataStr);
                   if (event.choices?.[0]?.delta?.content) {
+                    assistantReply += event.choices[0].delta.content;
                     send({
                       type: "twin_chunk",
                       content: event.choices[0].delta.content,
@@ -1762,6 +1781,22 @@ Response Guidelines:
                 } catch {
                   /* ignore non-JSON lines */
                 }
+              }
+            }
+
+            // Persist the completed turn for cross-session recall — best-effort,
+            // kept alive past the response via waitUntil when available.
+            if (userId && assistantReply.trim()) {
+              const ingestPromise = ingestTwinTurn(
+                c.env.SUPERMEMORY_API_KEY,
+                tenantId,
+                userId,
+                { sessionId: correlationId, userMessage: message, assistantReply }
+              );
+              try {
+                c.executionCtx?.waitUntil(ingestPromise);
+              } catch {
+                await ingestPromise;
               }
             }
           } catch (err: any) {
