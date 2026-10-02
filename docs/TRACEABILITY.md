@@ -57,7 +57,17 @@ Supporting assessment artifacts (same folder):
 **P0 remediation slices** (execute as integrated verticals, not disconnected
 tickets): P0.1 Context (**code/wired closed**) → P0.2 Scoped continuity (**code/wired closed**) → P0.3
 Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**code/wired closed**) → P0.5 Authority convergence (**code/wired closed**)
-→ P0.6 Runtime proof.
+→ **P0.6 Runtime proof (IN PROGRESS — certification program on `cursor/p0-6-runtime-certification` @ `b0a93280`).**
+
+P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
+Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
+Harness: `node scripts/verify-p0-6-certification.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+
+| Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
+| --- | --- | --- | --- | --- |
+| C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
+| C11 readiness | PASS | **FAIL** (gateway bindings incomplete) | — | — |
+| C13 Supermemory | PASS | Pending MCP | — | — |
 
 Gap register at this revision: 16 Implemented, 19 Partial, 13 Conflicting, 2
 Absent, 4 Unknown (G47/G48/G53 closed on remediation branch; live Neon goals

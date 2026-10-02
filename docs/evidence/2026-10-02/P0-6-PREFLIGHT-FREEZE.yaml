@@ -1,0 +1,64 @@
+# P0.6 Pre-flight freeze — populate BEFORE executing C01.
+# Do not substitute vendor names until resolved from One Access bindings.
+# Redaction-first: ids only; no secrets or credential values.
+
+release_sha: b0a93280af557fd750d6da876039ce370c0d5fa3
+certification_branch: cursor/p0-6-runtime-certification
+certification_started: 2026-10-02
+
+tenant: null # Customer Zero tenant id/name — fill from One Access
+workspace: null
+user: null # release user principal
+role: null # trusted role resolved by One Access
+
+host:
+  type: null # ChatGPT / other approved host
+  installation_id: null
+
+crm:
+  provider: null # exact authorized provider from One Access — no invented names
+  connection_id: null
+
+support:
+  provider: null # exact authorized provider from One Access
+  connection_id: null
+
+communication:
+  provider: null # exact permitted communication artifact source
+  artifact_id: null
+
+work:
+  work_id: null # renewal-risk Work item created for C14
+  continuity_run_id: null
+  continuity_thread_id: null
+
+goal:
+  objective_id: null
+  goal_id: null
+  kpi_id: null
+
+runtime:
+  gateway_revision: null
+  pipeline_revision: null
+  hermes_revision: null
+  context_fetch_revision: null
+  mcp_revision: null
+  continuity_revision: null
+  intelligence_revision: null
+
+trace_lineage_template:
+  tenant_id: null
+  workspace_id: null
+  user_id: null
+  work_id: null
+  trace_id: null
+  correlation_id: null
+  causation_id: null
+  capability_run_id: null
+  approval_id: null
+  delegation_id: null
+  execution_id: null
+  outcome_event_id: null
+  verification_id: null
+  reconciliation_id: null
+  continuity_run_id: null

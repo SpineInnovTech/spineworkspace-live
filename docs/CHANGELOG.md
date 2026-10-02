@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-OPS / SPINE-MEM / SPINE-CTX]** P0.6 runtime certification program opened on
+  `cursor/p0-6-runtime-certification` (@ P0.5 `b0a93280`): finite certification matrix
+  C00–C14, pre-flight freeze template, local gate harness
+  (`verify-p0-6-certification.mjs`), failure-matrix test registry, four-dimension
+  release-control disposition (DEFINED / WIRED / RUNTIME OBSERVED / PRODUCTION PROVEN).
+  C12 WIRED slice passes 80 P0 regression tests; C11 gateway bindings inventory fails
+  honestly; live Customer Zero journeys blocked pending pre-flight population.
+
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 6 pass / 2 known-fail (inventory)
+  Proof: `node --test scripts/p0-6-failure-matrix.test.mjs` — 3/3 pass
+  Boundary: no deployment; pre-flight not populated; C01–C10/C13–C14 live proof pending
+  Trace: SPINE-OPS → SPINE-MEM → SPINE-CTX → SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 ### Fixed
 
 - **[SPINE-AUTH / SPINE-GOV / SPINE-TWIN]** P0.5 authority convergence (G18, G19,
