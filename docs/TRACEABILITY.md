@@ -49,13 +49,14 @@ Supporting assessment artifacts (same folder):
 
 1. Context can still be synthesized (G47, G48, G53) — **P0.1 code/wired closed** on PR #275 @ `e50a4120`; production proof **partial**
 2. Continuity can still escape the correct scope (G49, G51, G54) — **P0.2 code/wired closed** on `remediation/p0-2-scoped-continuity`; production proof **partial**
-3. Execution can still close without independent verification (G31, G32)
-4. Some AI paths can still bypass canonical authority (G18, G19, G29, G33)
-5. Runtime proof is still incomplete (G08, G21, G42–G44)
+3. Canonical write can still diverge from durable event intent (G22) — **P0.3 code/wired closed** on `remediation/p0-3-canonical-write-integrity`; production proof **partial**
+4. Execution can still close without independent verification (G31, G32)
+5. Some AI paths can still bypass canonical authority (G18, G19, G29, G33)
+6. Runtime proof is still incomplete (G08, G21, G42–G44)
 
 **P0 remediation slices** (execute as integrated verticals, not disconnected
 tickets): P0.1 Context (**code/wired closed**) → P0.2 Scoped continuity (**code/wired closed**) → P0.3
-Canonical write integrity → P0.4 Verified closure → P0.5 Authority convergence
+Canonical write integrity (**code/wired closed**) → P0.4 Verified closure → P0.5 Authority convergence
 → P0.6 Runtime proof.
 
 Gap register at this revision: 16 Implemented, 19 Partial, 13 Conflicting, 2

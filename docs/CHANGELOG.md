@@ -24,6 +24,19 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-CTX / SPINE-MEM]** P0.3 canonical write integrity (G22): Neon
+  invalidate + entity + timeline commit in one `transaction()`; durable
+  `pipeline_outbox_events` intent recorded pending before Neon and marked
+  ready only after confirmation; removed best-effort
+  `operational_promotion_staging` swallow.
+
+  Proof: `pnpm --filter ./services/pipeline exec vitest run src/canonical/canonical-writer.test.ts` — 10/10 pass
+
+  Boundary: D1 edge cache remains best-effort; cross-substrate orphan window
+  uses G-39 drain; no deployment; live crash proof deferred to P0.6.
+  Trace: SPINE-CTX → SPINE-MEM → SPINE-OPS
+  Evidence: `docs/evidence/2026-10-02/P0-3-CANONICAL-WRITE-INTEGRITY-G22.md`
+
 - **[SPINE-PROJ / SPINE-KPI]** P0.1 context closure (G47, G48, G53): production
   Workbench projections no longer fabricate goal/KPI factual state from
   templates. `BusinessContextEnricher` emits structure-only template

@@ -34,6 +34,8 @@ import {
 } from "./entity-type-map";
 import type { MappingResolver } from "./mapping-resolver";
 import type { ProviderObjectClass } from "@spineworkspace/spine-schema";
+import { buildOutboxEventStatement, markOutboxReady } from "./promotion-outbox";
+import type { SpineWriteEvent } from "../memory-promoter";
 
 /**
  * G-18: Classifier that maps a (provider, providerObjectName) pair to its
@@ -200,6 +202,24 @@ export class CanonicalSpineWriter {
   }
 
   /**
+   * G-22: commit invalidate + entity + timeline atomically when the driver
+   * exposes `transaction()`. Test mocks must implement the same semantics.
+   */
+  private async executeNeonTransaction(queries: unknown[]): Promise<void> {
+    if (queries.length === 0) return;
+    const sql = this.neonSql as NeonSqlFunction & {
+      transaction?: (batch: unknown[], options?: { isolationLevel?: string }) => Promise<unknown>;
+    };
+    if (sql.transaction) {
+      await sql.transaction(queries, { isolationLevel: "ReadCommitted" });
+      return;
+    }
+    for (const query of queries) {
+      await query;
+    }
+  }
+
+  /**
    * Build evidence_refs array from field_sources provenance.
    * This is the architecturally correct home for field-level provenance
    * per the Spine ontology — evidence is a first-class concept.
@@ -299,15 +319,18 @@ export class CanonicalSpineWriter {
       );
 
       const id = crypto.randomUUID();
+      const timelineId = crypto.randomUUID();
       const now = Math.floor(Date.now() / 1000);
       let neon_written = false;
       let d1_written = false;
       let outbox_id: string | undefined;
 
       // ── NEON WRITE (canonical SSOT — ALWAYS attempted) ───────────────────
-      // This is the authoritative write. D1 is secondary.
+      // G-22: version invalidation, entity insert, and timeline append commit
+      // atomically in one Neon transaction. Durable promotion intent is recorded
+      // as a pending outbox row BEFORE the transaction and marked ready only
+      // after Neon confirms — mirroring the G-39 seam on the D1 domain path.
 
-      // Check if entity already exists in Neon
       const existingRows = await this.neonSql`
         SELECT id, version FROM spine_entities
         WHERE canonical_id = ${canonical_id}
@@ -324,20 +347,11 @@ export class CanonicalSpineWriter {
       if (existing) {
         operation = "update";
         version = ((existing.version as number) ?? 0) + 1;
-
-        // Invalidate old version in Neon
-        await this.neonSql`
-          UPDATE spine_entities
-          SET valid_until = ${now}, updated_at = ${now}
-          WHERE id = ${existing.id}
-        `;
       } else {
         operation = "insert";
         version = 1;
       }
 
-      // Write entity to Neon
-      // Extract common fields from canonical_fields for typed columns
       const cf = canonicalFields;
       const nameVal = (cf.name as string) ?? (data as Record<string, unknown>).name ?? null;
       const statusVal =
@@ -348,8 +362,40 @@ export class CanonicalSpineWriter {
       const roleVal = (cf.role as string) ?? (data as Record<string, unknown>).role ?? null;
       const deptVal =
         (cf.department as string) ?? (data as Record<string, unknown>).department ?? null;
+      const evidenceRefs = this.buildEvidenceRefs(record);
+      const timelinePayload = JSON.stringify({
+        source_record: record,
+        mapped_type: record.type,
+      });
 
-      await this.neonSql`
+      const spineWriteEvent: SpineWriteEvent = {
+        event: "spine.written",
+        tenant_id: record.tenant_id,
+        entity_id: canonical_id,
+        entity_type: canonical_type,
+        name: (nameVal as string | null) ?? record.source_id ?? record.id,
+        source: record.source_tool ?? "pipeline",
+        data: data as Record<string, unknown>,
+        written_at: new Date(now * 1000).toISOString(),
+      };
+
+      if (this.d1) {
+        const built = buildOutboxEventStatement(this.d1 as unknown as D1Database, spineWriteEvent);
+        outbox_id = built.id;
+        await built.statement.run();
+      }
+
+      const neonQueries: unknown[] = [];
+
+      if (existing) {
+        neonQueries.push(this.neonSql`
+          UPDATE spine_entities
+          SET valid_until = ${now}, updated_at = ${now}
+          WHERE id = ${existing.id}
+        `);
+      }
+
+      neonQueries.push(this.neonSql`
         INSERT INTO spine_entities (
           id, canonical_id, entity_type, tenant_id, version,
           name, status, schema_version,
@@ -365,7 +411,7 @@ export class CanonicalSpineWriter {
           ${JSON.stringify(data)}, ${JSON.stringify(canonicalFields)}, ${JSON.stringify(fieldResolutions)},
           ${mappingVersionId ?? null}, ${mappingVersionHash ?? null},
           ${record.source_tool ?? null}, ${record.source_id ?? null},
-          ${JSON.stringify(this.buildEvidenceRefs(record))}, ${now}, ${null}, ${now}, ${now}
+          ${JSON.stringify(evidenceRefs)}, ${now}, ${null}, ${now}, ${now}
         )
         ON CONFLICT (id) DO UPDATE SET
           version = EXCLUDED.version,
@@ -377,25 +423,29 @@ export class CanonicalSpineWriter {
           mapping_version_id = EXCLUDED.mapping_version_id,
           mapping_version_hash = EXCLUDED.mapping_version_hash,
           updated_at = EXCLUDED.updated_at
-      `;
+      `);
 
-      // Write timeline to Neon
-      await this.neonSql`
+      neonQueries.push(this.neonSql`
         INSERT INTO spine_timeline (
           id, tenant_id, entity_canonical_id, entity_type, entity_version,
           event_type, operation, actor_type, actor_id, actor_connector,
           evidence_refs, correlation_id, payload, timestamp
         ) VALUES (
-          ${crypto.randomUUID()}, ${record.tenant_id}, ${canonical_id}, ${canonical_type},
+          ${timelineId}, ${record.tenant_id}, ${canonical_id}, ${canonical_type},
           ${version}, ${operation === "insert" ? "created" : "updated"},
           ${operation === "insert" ? "insert" : "append"}, ${"pipeline"}, ${record.id},
-          ${record.source_tool ?? null}, ${JSON.stringify(this.buildEvidenceRefs(record))},
-          ${correlation_id ?? null}, ${JSON.stringify({ source_record: record, mapped_type: record.type })},
+          ${record.source_tool ?? null}, ${JSON.stringify(evidenceRefs)},
+          ${correlation_id ?? null}, ${timelinePayload},
           ${now}
         )
-      `;
+      `);
 
+      await this.executeNeonTransaction(neonQueries);
       neon_written = true;
+
+      if (outbox_id && this.d1) {
+        await markOutboxReady(this.d1 as unknown as D1Database, outbox_id);
+      }
 
       // ── D1 EDGE CACHE (best-effort, non-fatal) ──────────────────────────
       // D1 is the edge cache for fast reads. Failure here is non-fatal.
@@ -484,38 +534,6 @@ export class CanonicalSpineWriter {
             `[CanonicalSpineWriter] D1 edge cache write failed (non-fatal, Neon succeeded): ${d1Err.message}`
           );
         }
-      }
-
-      // ── Outbox staging (for downstream consumers) ────────────────────────
-      outbox_id = crypto.randomUUID();
-      try {
-        if (this.d1) {
-          await this.d1
-            .prepare(
-              `INSERT INTO operational_promotion_staging (
-                id, tenant_id, entity_canonical_id, entity_type, entity_version,
-                operation, source_connector, source_record_id,
-                payload, status, created_at, applied_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-            )
-            .bind(
-              outbox_id,
-              record.tenant_id,
-              canonical_id,
-              canonical_type,
-              version,
-              operation,
-              record.source_tool ?? null,
-              record.source_id ?? null,
-              JSON.stringify(data),
-              "applied",
-              now,
-              now
-            )
-            .run();
-        }
-      } catch {
-        outbox_id = undefined;
       }
 
       // ── Create default relationships ─────────────────────────────────────

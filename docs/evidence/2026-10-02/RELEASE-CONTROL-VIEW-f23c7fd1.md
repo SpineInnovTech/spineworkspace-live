@@ -16,14 +16,15 @@ Once those closure defects are closed, the problem changes from *“Is the archi
 
 ## What blocks release
 
-The product is **not** blocked by missing architecture. It is blocked by **five closure defects**:
+The product is **not** blocked by missing architecture. It is blocked by **six closure defects** (three remediated code/wired; production proof partial):
 
 ```text
 1. Context can still be synthesized          ← P0.1 CODE/WIRED CLOSED (production proof partial)
-2. Continuity can still escape the correct scope
-3. Execution can still close without independent verification
-4. Some AI paths can still bypass canonical authority
-5. Runtime proof is still incomplete
+2. Continuity can still escape the correct scope ← P0.2 CODE/WIRED CLOSED (production proof partial)
+3. Canonical write can diverge from event intent ← P0.3 CODE/WIRED CLOSED (production proof partial)
+4. Execution can still close without independent verification
+5. Some AI paths can still bypass canonical authority
+6. Runtime proof is still incomplete
 ```
 
 This is a **make every live path obey the platform** problem, not a build-the-platform problem.
@@ -34,9 +35,9 @@ This is a **make every live path obey the platform** problem, not a build-the-pl
 
 | Status | Count | Gap IDs |
 |--------|------:|---------|
-| **Implemented** | 16 | G01, G04, G05, G07, G10, G20, G24, G25, G26, G28, G30, G36, G40, G47, G48, G53 |
+| **Implemented** | 20 | G01, G04, G05, G07, G10, G20, G22, G24, G25, G26, G28, G30, G36, G40, G47, G48, G49, G51, G53, G54 |
 | **Partial** | 19 | G02, G03, G06, G08, G09, G11, G12, G14, G17, G23, G27, G32, G34, G35, G38, G39, G43, G50, G52 |
-| **Conflicting** | 13 | G13, G16, G18, G19, G22, G29, G33, G37, G41, G46, G49, G51, G54 |
+| **Conflicting** | 9 | G13, G16, G18, G19, G29, G33, G37, G41, G46 |
 | **Absent** | 2 | G15, G31 |
 | **Unknown** | 4 | G21, G42, G44, G45 |
 | **Total** | **54** | |
@@ -131,6 +132,10 @@ Work upsert must advance mutable context fields (`current_executor`, `state`, `a
 
 **Exit test:** Two simultaneous Work items for one tenant cannot read or advance one another's continuity.
 
+**Disposition:** CODE CLOSED / WIRED CLOSED (G49, G51, G54). Production proof **PARTIAL**.
+
+**Evidence:** [`P0-2-SCOPED-CONTINUITY-G49-G51-G54.md`](./P0-2-SCOPED-CONTINUITY-G49-G51-G54.md)
+
 ---
 
 ### P0.3 — Canonical write integrity (G22)
@@ -138,17 +143,18 @@ Work upsert must advance mutable context fields (`current_executor`, `state`, `a
 **Goal:** Canonical state + event publication become one atomic unit.
 
 ```text
-BEGIN
-  write canonical state
-  write provenance
-  write audit linkage
-  write transactional outbox
-COMMIT
+pending outbox (D1)
+→ Neon transaction { invalidate, entity, timeline }
+→ mark outbox ready
 ```
 
 Downstream projection invalidation, knowledge, signals, and notifications consume from the outbox.
 
-**Exit test:** Simulated crash between state write and event publication cannot leave an unrecoverable half-commit.
+**Exit test:** Simulated failure between state write and event intent cannot leave an unrecoverable half-commit.
+
+**Disposition:** CODE CLOSED / WIRED CLOSED (G22). Production proof **PARTIAL**.
+
+**Evidence:** [`P0-3-CANONICAL-WRITE-INTEGRITY-G22.md`](./P0-3-CANONICAL-WRITE-INTEGRITY-G22.md)
 
 ---
 

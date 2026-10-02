@@ -93,6 +93,11 @@ function makeNeonSql() {
     // INSERT, UPDATE, DELETE — return success
     return Promise.resolve([] as Record<string, unknown>[]);
   };
+  (handler as NeonSqlFunction & { transaction?: (q: unknown[]) => Promise<unknown> }).transaction =
+    async (queries: unknown[]) => {
+      for (const query of queries) await query;
+      return [];
+    };
   return handler;
 }
 

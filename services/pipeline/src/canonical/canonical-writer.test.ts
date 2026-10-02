@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { validateBoundaryGuard } from "./canonical-writer";
+import {
+  CanonicalSpineWriter,
+  validateBoundaryGuard,
+  type NeonSqlFunction,
+} from "./canonical-writer";
 
 /**
  * R8 BOUNDARY ENFORCEMENT TESTS
@@ -11,21 +15,104 @@ import { validateBoundaryGuard } from "./canonical-writer";
  * See: docs/architecture/SPINEWORKSPACE_ARCHITECTURE.md §7.4
  */
 
-function makeNeonSql() {
-  return (() => []) as any;
+function makeNeonSql(
+  opts: {
+    existing?: { id: string; version: number };
+    failOn?: "invalidate" | "entity" | "timeline";
+    trackTransaction?: boolean;
+  } = {}
+) {
+  const executed: string[] = [];
+  const transactionCalls: number[] = [];
+
+  const handler: NeonSqlFunction = (strings: TemplateStringsArray) => {
+    const query = strings.join("?").trim().toUpperCase();
+    executed.push(query);
+
+    if (query.startsWith("SELECT")) {
+      return Promise.resolve(
+        opts.existing ? [opts.existing as Record<string, unknown>] : []
+      );
+    }
+
+    if (opts.failOn === "invalidate" && query.startsWith("UPDATE")) {
+      return Promise.reject(new Error("invalidate failed"));
+    }
+    if (opts.failOn === "entity" && query.startsWith("INSERT INTO SPINE_ENTITIES")) {
+      return Promise.reject(new Error("entity insert failed"));
+    }
+    if (opts.failOn === "timeline" && query.startsWith("INSERT INTO SPINE_TIMELINE")) {
+      return Promise.reject(new Error("timeline insert failed"));
+    }
+
+    return Promise.resolve([] as Record<string, unknown>[]);
+  };
+
+  handler.transaction = async (queries: unknown[]) => {
+    transactionCalls.push(queries.length);
+    for (const query of queries) {
+      await query;
+    }
+    return [];
+  };
+
+  return { sql: handler, executed, transactionCalls };
 }
 
-function makeD1() {
+function makeD1(opts?: {
+  failOutboxInsert?: boolean;
+  order?: string[];
+}) {
+  const rows = new Map<string, { status: string; payload: string }>();
+
   return {
-    prepare: () => ({
-      bind: () => ({
-        run: () => Promise.resolve({ meta: {} }),
-        first: () => Promise.resolve(null),
-        all: () => Promise.resolve({ results: [] }),
-      }),
-    }),
+    prepare(sql: string) {
+      let params: unknown[] = [];
+      const api = {
+        bind(...args: unknown[]) {
+          params = args;
+          return api;
+        },
+        async run() {
+          if (sql.includes("pipeline_outbox_events") && sql.trim().startsWith("INSERT")) {
+            opts?.order?.push("outbox-pending");
+            if (opts?.failOutboxInsert) {
+              throw new Error("outbox insert failed");
+            }
+            const [id, , payload] = params as [string, string, string, string];
+            rows.set(id, { status: "pending", payload });
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes("pipeline_outbox_events") && sql.includes("status = 'ready'")) {
+            opts?.order?.push("outbox-ready");
+            const id = params[1] as string;
+            const row = rows.get(id);
+            if (row) row.status = "ready";
+            return { meta: { changes: 1 } };
+          }
+          return { meta: {} };
+        },
+        async first() {
+          return null;
+        },
+        async all() {
+          return { results: [] };
+        },
+      };
+      return api;
+    },
+    rows,
   } as any;
 }
+
+const baseRecord = {
+  id: "rec-g22-1",
+  tenant_id: "tenant-g22",
+  type: "account",
+  data: { Name: "Acme Corp", Industry: "Technology" },
+  source_tool: "salesforce",
+  source_id: "001xx",
+};
 
 describe("R8: Canonical Spine Writer boundary enforcement", () => {
   it("rejects writes when Neon SQL is missing (D1-only would be canonical)", () => {
@@ -42,14 +129,104 @@ describe("R8: Canonical Spine Writer boundary enforcement", () => {
   });
 
   it("accepts writes when Neon SQL is provided (D1 optional as edge cache)", () => {
-    const result = validateBoundaryGuard(makeNeonSql(), makeD1());
+    const { sql } = makeNeonSql();
+    const result = validateBoundaryGuard(sql, makeD1());
     expect(result.valid).toBe(true);
     expect(result.error).toBeUndefined();
   });
 
   it("accepts writes when only Neon SQL is provided (no D1)", () => {
-    const result = validateBoundaryGuard(makeNeonSql(), undefined);
+    const { sql } = makeNeonSql();
+    const result = validateBoundaryGuard(sql, undefined);
     expect(result.valid).toBe(true);
     expect(result.error).toBeUndefined();
+  });
+});
+
+describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
+  it("commits invalidate + entity + timeline in one Neon transaction", async () => {
+    const { sql, transactionCalls } = makeNeonSql({
+      existing: { id: "old-row", version: 2 },
+    });
+    const d1 = makeD1();
+    const writer = new CanonicalSpineWriter(sql, d1);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(true);
+    expect(result.neon_written).toBe(true);
+    expect(transactionCalls).toEqual([3]);
+    expect(result.outbox_id).toBeDefined();
+    const row = d1.rows.get(result.outbox_id!);
+    expect(row?.status).toBe("ready");
+    expect(JSON.parse(row!.payload).entity_id).toBe(result.canonical_id);
+  });
+
+  it("records pending outbox before Neon commit and marks ready only after success", async () => {
+    const order: string[] = [];
+    const { sql } = makeNeonSql();
+    sql.transaction = async (queries) => {
+      order.push("neon-transaction-start");
+      for (const query of queries) await query;
+      order.push("neon-transaction-end");
+      return [];
+    };
+
+    const d1 = makeD1({ order });
+    const writer = new CanonicalSpineWriter(sql, d1);
+    await writer.write(baseRecord);
+
+    expect(order.indexOf("outbox-pending")).toBeLessThan(order.indexOf("neon-transaction-start"));
+    expect(order.indexOf("neon-transaction-end")).toBeLessThan(order.indexOf("outbox-ready"));
+  });
+
+  it("fails the write when outbox intent cannot be recorded — Neon never commits", async () => {
+    const { sql, transactionCalls } = makeNeonSql();
+    const d1 = makeD1({ failOutboxInsert: true });
+    const writer = new CanonicalSpineWriter(sql, d1);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(false);
+    expect(result.neon_written).toBe(false);
+    expect(transactionCalls).toHaveLength(0);
+    expect(d1.rows.size).toBe(0);
+  });
+
+  it("leaves outbox pending when Neon transaction fails — no ready/sent state", async () => {
+    const { sql } = makeNeonSql({ failOn: "timeline" });
+    const d1 = makeD1();
+    const writer = new CanonicalSpineWriter(sql, d1);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(false);
+    expect(result.neon_written).toBe(false);
+    const pending = [...d1.rows.values()].filter((r) => r.status === "pending");
+    expect(pending).toHaveLength(1);
+    expect([...d1.rows.values()].some((r) => r.status === "ready")).toBe(false);
+  });
+
+  it("does not mark outbox ready when Neon transaction fails mid-flight", async () => {
+    const { sql } = makeNeonSql({ failOn: "entity" });
+    const d1 = makeD1();
+    const writer = new CanonicalSpineWriter(sql, d1);
+
+    await writer.write(baseRecord);
+
+    for (const row of d1.rows.values()) {
+      expect(row.status).toBe("pending");
+    }
+  });
+
+  it("succeeds without outbox when D1 is not configured", async () => {
+    const { sql, transactionCalls } = makeNeonSql();
+    const writer = new CanonicalSpineWriter(sql);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(true);
+    expect(result.outbox_id).toBeUndefined();
+    expect(transactionCalls).toEqual([2]);
   });
 });
