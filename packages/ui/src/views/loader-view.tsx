@@ -20,8 +20,6 @@ import {
   RefreshCw,
   Sparkles,
 } from "lucide-react";
-import { TemplateBYOT } from "@/components/loader/template-byot";
-import { CreamyPreview } from "@/components/loader/creamy-preview";
 
 interface LoaderRun {
   id: string;
@@ -330,7 +328,6 @@ export function LoaderView() {
         {/* Preview Mode Tab */}
         <TabsContent value="preview" className="space-y-4">
           {creamyExtractId ? (
-            <CreamyPreview
               creamyExtractId={creamyExtractId}
               workspaceId={workspaceId}
               onApprove={(jobId) => {
@@ -377,8 +374,6 @@ export function LoaderView() {
 
         {/* BYOT Template Tab */}
         <TabsContent value="byot" className="space-y-4">
-          <TemplateBYOT workspaceId="current-workspace" />
-        </TabsContent>
       </Tabs>
     </div>
   );
