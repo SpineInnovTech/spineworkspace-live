@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deriveBusinessContext } from "./context-plan.js";
+import { deriveBusinessContext, resolveReadSnapshotObjectiveChain } from "./context-plan.js";
 
 // KPI dimensions live under selectionFields.attributes (projection-engine §11.1a).
 const attributes = {
@@ -69,5 +69,43 @@ describe("deriveBusinessContext", () => {
     expect(alignment?.chainComplete).toBe(true);
     expect(alignment?.priorityRank).toBe(1);
     expect(alignment?.kpis).toEqual([]);
+  });
+});
+
+describe("resolveReadSnapshotObjectiveChain", () => {
+  it("returns null when the objective chain cannot be completed", () => {
+    expect(
+      resolveReadSnapshotObjectiveChain(
+        { attributes: { health_score: 78 } },
+        [],
+        new Date("2026-10-02T00:00:00.000Z")
+      )
+    ).toBeNull();
+  });
+
+  it("resolves flattened attributes into a ranked objective chain", () => {
+    const chain = resolveReadSnapshotObjectiveChain(
+      {
+        canonicalType: "Account",
+        attributes: {
+          health_score: 78,
+          objective_id: "obj-a",
+          objective_label: "Maintain Customer Retention",
+          goal_id: "goal-a",
+          goal_label: "Average health score > 80",
+          objective_priority: "critical",
+        },
+      },
+      [],
+      new Date("2026-10-02T00:00:00.000Z")
+    );
+
+    expect(chain).toEqual({
+      objectiveId: "obj-a",
+      objectiveLabel: "Maintain Customer Retention",
+      goalId: "goal-a",
+      goalLabel: "Average health score > 80",
+      priorityRank: 2,
+    });
   });
 });

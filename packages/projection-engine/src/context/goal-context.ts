@@ -223,7 +223,7 @@ export function resolveKpiFromPersisted(
   const target =
     row.target_value != null && Number.isFinite(Number(row.target_value))
       ? Number(row.target_value)
-      : template?.target_value ?? null;
+      : null;
 
   const evaluation =
     mapPersistedKpiStatus(row.status) ??
@@ -301,12 +301,6 @@ export function buildDerivedKpi(
   domain: string,
   derived: EntityDerivedMetric
 ): BusinessKPI {
-  const evaluation = evaluateMetricStatus({
-    current: derived.current_value,
-    target: slot.target_value,
-    direction: slot.direction,
-  });
-
   return {
     id: definitionKpiId(domain, slot.suffix),
     goal_id: goalId,
@@ -314,14 +308,14 @@ export function buildDerivedKpi(
     name: slot.name,
     metric_key: slot.suffix,
     current_value: derived.current_value,
-    target_value: slot.target_value,
+    target_value: null,
     unit: slot.unit,
     trend: slot.trend,
     entity_id: "portfolio",
     entity_type: slot.entity_type ?? "Account",
     last_measured_at: null,
     value_state: "available",
-    evaluation_status: evaluation,
+    evaluation_status: "unknown",
     evaluation_direction: slot.direction,
     provenance: derived.provenance,
     freshness_state: "not_hydrated",

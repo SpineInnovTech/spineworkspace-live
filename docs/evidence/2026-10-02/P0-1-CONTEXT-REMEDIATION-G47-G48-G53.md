@@ -79,13 +79,10 @@ apps/web/lib/projection-route-loader.ts
 
 ```bash
 cd packages/projection-engine && pnpm exec vitest run
-# 11 files, 97 tests — all pass
+# 11 files, 98 tests — all pass (2026-10-02 follow-up slice)
 
-cd packages/projection-engine && pnpm exec vitest run \
-  src/enrichers/business-context-enricher.test.ts \
-  src/context/ \
-  src/projection-engine.test.ts
-# 46 tests — all pass (includes fabrication guard G-19)
+cd services/context-fetch && pnpm exec vitest run
+# 4 files, 49 tests — all pass (includes resolveReadSnapshotObjectiveChain)
 ```
 
 New regression coverage:
@@ -103,9 +100,14 @@ New regression coverage:
 
 | Gap | Status | Evidence |
 | --- | --- | --- |
-| G47 | **CLOSED** | Enricher unit + integration tests; no `default_current` in output path; fabrication guard |
-| G48 | **CLOSED** | Persisted KPI/goal precedence tests; goals read route added |
+| G47 | **CLOSED (follow-up)** | `buildDerivedKpi()` no longer evaluates observations against template `target_value`; derived goals keep `status: unknown` until tenant adopts a target; persisted KPI resolution ignores template target fallback |
+| G48 | **CLOSED (follow-up)** | `services/context-fetch/src/index.ts` read path now resolves `objectiveChain` via `resolveReadSnapshotObjectiveChain()` before bundle assembly |
 | G53 | **CLOSED** | `kpi-evaluation.test.ts` + enricher semantic tests |
+
+### Follow-up slice (review feedback on `0ffb247f`)
+
+- **G48:** Production `read()` snapshot omitted `objectiveChain` while `deriveBusinessContext()` consumed it. Fixed by threading flattened attributes + related Objective/Goal entities through `resolveObjectiveChain` / `computePriorityRank`.
+- **G47:** Derived KPI observations were scored against recommended template targets. Fixed by emitting observation-only derived KPIs (`target_value: null`, `evaluation_status: unknown`).
 
 ## H. Residual risks
 
@@ -119,7 +121,7 @@ New regression coverage:
 
 **Question:** Can any production Workbench projection still show a current business fact that cannot be traced to tenant-owned persisted state or an evidence-backed deterministic derivation?
 
-**Answer: NO** — for the `BusinessContextEnricher` production compose path, subject to residual risks above.
+**Answer: NO** — for the `BusinessContextEnricher` production compose path and the context-fetch selected-context read path, subject to residual risks above.
 
 **Evidence:**
 

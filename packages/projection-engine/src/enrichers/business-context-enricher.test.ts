@@ -216,6 +216,8 @@ describe("BusinessContextEnricher goal/KPI context", () => {
 
     const pipelineKpi = ctx.kpis.find((k) => k.metric_key === "pipeline_value");
     expect(pipelineKpi?.current_value).toBe(400000);
+    expect(pipelineKpi?.target_value).toBeNull();
+    expect(pipelineKpi?.evaluation_status).toBe("unknown");
     expect(pipelineKpi?.provenance?.source).toBe("derived");
     expect(pipelineKpi?.provenance?.derived_from).toContain("entity:deal");
   });

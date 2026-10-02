@@ -41,9 +41,12 @@ import type {
   UnresolvedEntityLink,
 } from "@spineworkspace/types";
 
+import type { ChainRelatedEntity } from "@spineworkspace/projection-engine";
+
 import {
   ContextFetchError,
   createContextFetchService,
+  resolveReadSnapshotObjectiveChain,
   type ContextFetchPorts,
   type ContextPlan,
   type ContextReadSnapshot,
@@ -1348,8 +1351,21 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         updatedAt: selected.updated_at,
       };
 
+      const projectedSelectionFields = projectFields(selectionFields, compiledAccess.allowedFields);
+      const chainRelatedEntities: ChainRelatedEntity[] = relatedRows.map((row) => ({
+        canonicalId: row.entity_spine_id,
+        canonicalType: row.canonical_type,
+        label: row.display_label,
+        relationshipType: row.relationship_type,
+      }));
+      const objectiveChain = resolveReadSnapshotObjectiveChain(
+        projectedSelectionFields,
+        chainRelatedEntities,
+        now
+      );
+
       return {
-        selectionFields: projectFields(selectionFields, compiledAccess.allowedFields),
+        selectionFields: projectedSelectionFields,
         entityInput,
         knowledge,
         memory,
@@ -1361,6 +1377,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         ),
         freshnessSources,
         uncertainties: disclosedUncertainties,
+        objectiveChain,
       };
     },
 

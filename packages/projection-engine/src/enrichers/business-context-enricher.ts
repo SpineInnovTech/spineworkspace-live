@@ -949,14 +949,7 @@ export class BusinessContextEnricher {
             definitionGoal.current_value = derivedGoalMetric.current_value;
             definitionGoal.value_state = "available";
             definitionGoal.provenance = derivedGoalMetric.provenance;
-            definitionGoal.status = mapGoalStatus(
-              undefined,
-              evaluateMetricStatus({
-                current: derivedGoalMetric.current_value,
-                target: goalTpl.target_value,
-                direction: goalTpl.kpis[0]?.direction ?? "higher_is_better",
-              })
-            );
+            definitionGoal.status = "unknown";
           }
           goals.push(definitionGoal);
         }

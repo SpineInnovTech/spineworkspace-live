@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   buildDefinitionKpi,
+  buildDerivedKpi,
   findFabricatedFacts,
   resolveKpiFromPersisted,
 } from "./goal-context";
@@ -29,6 +30,32 @@ describe("fabrication guard", () => {
       []
     );
     expect(violations.length).toBeGreaterThan(0);
+  });
+
+  it("does not evaluate derived observations against template targets", () => {
+    const kpi = buildDerivedKpi(
+      {
+        suffix: "pipeline_value",
+        name: "Pipeline Value",
+        target_value: 500000,
+        unit: "USD",
+        trend: "up",
+        direction: "higher_is_better",
+      },
+      "goal-1",
+      "tenant-a",
+      "SALES",
+      {
+        metric_key: "pipeline_value",
+        current_value: 400000,
+        provenance: { source: "derived", derived_from: ["entity:deal"] },
+      }
+    );
+
+    expect(kpi.current_value).toBe(400000);
+    expect(kpi.target_value).toBeNull();
+    expect(kpi.evaluation_status).toBe("unknown");
+    expect(findFabricatedFacts([kpi], [])).toEqual([]);
   });
 
   it("passes when persisted KPIs carry factual values with provenance", () => {

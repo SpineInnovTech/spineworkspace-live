@@ -31,6 +31,13 @@ import type {
   EntityContextUncertainty,
 } from "@spineworkspace/types";
 
+import {
+  computePriorityRank,
+  resolveObjectiveChain,
+  type ChainRelatedEntity,
+  type KpiHealthInput,
+} from "@spineworkspace/projection-engine";
+
 import { gateEntity360 } from "./entity360-gate.js";
 import {
   ContextRequestError,
@@ -232,6 +239,82 @@ export interface ResolvedObjectiveChain {
   goalLabel: string;
   /** 1 = highest business priority among the domain's objectives. */
   priorityRank: number;
+}
+
+function kpiHealthFromAttributes(attributes: Record<string, unknown>): KpiHealthInput[] {
+  const kpis: KpiHealthInput[] = [];
+  if (typeof attributes.health_score === "number") {
+    kpis.push({ healthScore: attributes.health_score });
+  }
+  if (
+    typeof attributes.current_value === "number" &&
+    typeof attributes.target_value === "number"
+  ) {
+    kpis.push({
+      currentValue: attributes.current_value,
+      targetValue: attributes.target_value,
+    });
+  }
+  return kpis;
+}
+
+function entityHasKpiMeasure(attributes: Record<string, unknown>): boolean {
+  return (
+    typeof attributes.health_score === "number" ||
+    typeof attributes.current_value === "number" ||
+    typeof attributes.probability === "number"
+  );
+}
+
+/**
+ * G-12 / G48 — resolve the objective→goal chain for a context-fetch read snapshot.
+ *
+ * Walks flattened selection attributes and related Objective/Goal entities via the
+ * projection-engine resolver. Returns null when the chain is incomplete or when
+ * priority rank cannot be computed from real inputs (honest partial).
+ */
+export function resolveReadSnapshotObjectiveChain(
+  selectionFields: Record<string, JsonValue>,
+  relatedEntities: ChainRelatedEntity[],
+  now = new Date()
+): ResolvedObjectiveChain | null {
+  const attributes =
+    selectionFields.attributes && typeof selectionFields.attributes === "object"
+      ? (selectionFields.attributes as Record<string, unknown>)
+      : {};
+
+  const resolved = resolveObjectiveChain(
+    {
+      anchorType:
+        typeof selectionFields.canonicalType === "string"
+          ? selectionFields.canonicalType
+          : undefined,
+      attributes,
+      relatedEntities,
+    },
+    entityHasKpiMeasure(attributes)
+  );
+
+  if (!resolved.chainComplete || !resolved.objectiveId || !resolved.goalId) {
+    return null;
+  }
+
+  const priorityRank = computePriorityRank({
+    objectivePriority: resolved.objectivePriority,
+    kpis: kpiHealthFromAttributes(attributes),
+    workDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
+    now,
+  });
+
+  if (priorityRank === undefined) return null;
+
+  return {
+    objectiveId: resolved.objectiveId,
+    objectiveLabel: resolved.objectiveLabel ?? resolved.objectiveId,
+    goalId: resolved.goalId,
+    goalLabel: resolved.goalLabel ?? resolved.goalId,
+    priorityRank,
+  };
 }
 
 /**
