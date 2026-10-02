@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** context-fetch prod env + revision capture helper:
+  `services/context-fetch/wrangler.toml` gains `[env.prod]` (closes C00 deploy-gap);
+  `p0-6-capture-revisions.mjs` captures live worker version ids into freeze `runtime.*`
+  when wrangler is authenticated.
+
+  Proof: `node scripts/p0-6-c00-environment-freeze.mjs` — 7/7 declared, 0 deploy gaps
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — ready_for_deploy_attempt true (context-fetch-prod-env PASS)
+  Boundary: revision capture requires operator Cloudflare auth; C01–C14 live proof still pending
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-OPS]** C00 environment freeze + deploy readiness gates:
   `p0-6-c00-environment-freeze.mjs` inventories declared prod workers;
   `p0-6-deploy-readiness.mjs` checks bindings, SUPERMEMORY secret docs, G15 migration,

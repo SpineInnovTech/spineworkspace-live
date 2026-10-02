@@ -79,6 +79,21 @@ checks.push({
     : "prod name missing",
 });
 
+const contextFetchToml = readFileSync(
+  join(root, "services/context-fetch/wrangler.toml"),
+  "utf8"
+);
+const contextFetchProd = /\[env\.prod\]\s*\nname\s*=\s*"spineworkspace-context-fetch"/.test(
+  contextFetchToml
+);
+checks.push({
+  id: "context-fetch-prod-env",
+  status: contextFetchProd ? "PASS" : "FAIL",
+  tail: contextFetchProd
+    ? "context-fetch env.prod declared (C00 deploy gap closed)"
+    : "context-fetch missing env.prod block",
+});
+
 const agentToml = readFileSync(
   join(root, "services/iw-agent-runtime/wrangler.toml"),
   "utf8"

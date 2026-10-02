@@ -77,8 +77,8 @@ const report = {
   inventory,
   operator_steps: [
     "Deploy certification workers to preview or prod per release plan.",
-    "For each prod_worker above: wrangler versions list --name <worker> --json",
-    "Copy the active version id into P0-6-PREFLIGHT-FREEZE.yaml runtime.*_revision fields.",
+    "Run: node scripts/p0-6-capture-revisions.mjs --apply (requires wrangler auth)",
+    "Or manually: wrangler versions list --name <worker> --json → runtime.*_revision fields",
     "Record SUPERMEMORY_API_KEY on spineworkspace-continuity before C13 live proof.",
     "Apply D1 migration sql-migrations/d1/022_template_instances.sql before G15 live use.",
   ],

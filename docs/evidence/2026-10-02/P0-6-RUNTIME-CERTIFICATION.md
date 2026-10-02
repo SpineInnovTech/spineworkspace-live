@@ -77,7 +77,8 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 - `p0-6-g44-local-release-cert.mjs` — writes `g44-local-release-cert.json` (G44 **Proven locally**).
 - `p0-6-g45-credential-audit.mjs` — static scan PASS; operator rotation ledger still required for PRODUCTION PROVEN.
 - `p0-6-preflight-hints.mjs` — registry hints for operator freeze population (does not auto-apply vendor fields).
-- `p0-6-c00-environment-freeze.mjs` — declared prod worker inventory + revision capture commands.
+- `p0-6-c00-environment-freeze.mjs` — declared prod worker inventory (7/7 incl. context-fetch env.prod).
+- `p0-6-capture-revisions.mjs` — wrangler-backed `runtime.*_revision` capture (`--apply` writes freeze).
 - `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
 ## Mandatory trace lineage (C05–C08)

@@ -61,7 +61,7 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Gap register at this revision (post code-defect sweep @ `cursor/p0-6-runtime-cer
 **~24 Implemented**, **~20 Partial (mostly WIRING/PROJECTION)**, **~4 Conflicting (G46 R18/docs only)**,
 **0 Absent**, **4 Unknown (runtime proof)**. G15 template registry moved to Partial (D1 + gateway wired). See
 [`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).
-CONTEXT_FETCH declared all gateway envs; prod bindings 22/23 (FOLDER_WATCHER intentionally unbound).
+CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod bindings 22/23 (FOLDER_WATCHER intentionally unbound).
 The Customer Zero account loop evidence below remains
 valid historical/demonstrated proof for its scoped journey; it does **not**
 supersede the October 2026 continuity assessment for release certification on
