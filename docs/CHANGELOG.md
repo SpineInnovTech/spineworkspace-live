@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-TWIN / SPINE-MEM]** C13 Twin scoped Supermemory historical recall:
+  `iw-agent-runtime` searches `/v3/search` with `authority=historical_episodic`
+  container tags, appends a non-authoritative episodic block after governed
+  search context (does not affect activation gate).
+
+  Proof: `node --test services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts` — 5/5 pass
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 10 pass, 1 known-fail (R18)
+  Boundary: live Supermemory corpus + deployed `SUPERMEMORY_API_KEY` on runtime not proven
+  Trace: SPINE-TWIN → SPINE-MEM
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-MEM / SPINE-OPS]** P0.6 C13 wired local gates: Supermemory grounding
   bridge tests + failure-matrix authority contract; gap register G15/G16/G39/G50
   evidence updated to reflect template registry and re-grounding callers.

@@ -52,6 +52,11 @@ const LOCAL_ANCHORS = [
     proof: "services/continuity/src/supermemory-grounding-bridge.test.ts",
     cert: "C13",
   },
+  {
+    fault: "Twin Supermemory recall must stay non-authoritative",
+    proof: "services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts",
+    cert: "C13",
+  },
 ];
 
 /** Faults requiring live Customer Zero injection (C08 failure matrix). */

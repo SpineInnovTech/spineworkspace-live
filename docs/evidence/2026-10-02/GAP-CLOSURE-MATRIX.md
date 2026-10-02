@@ -46,7 +46,7 @@ G09, G11, G12, G14, G17 — workbench/template/chat surface breadth.
 | --- | --- | --- |
 | G15 | WIRING | D1 `template_instances` + gateway CRUD + `GatewayTemplateInstanceStore` |
 | G16 | WIRING | Shared `template-action-capabilities`; honest `NOT_WIRED` for unmapped actions |
-| G39 | WIRING | Supermemory grounding mirror (`authority=historical_episodic`); Twin recall pending |
+| G39 | WIRING | Supermemory grounding mirror + Twin historical recall wired locally; live ingest pending |
 | G50 | CODE CLOSED | continuity-assembler + context-fetch + Supermemory mirror; live loop pending |
 
 ## Runtime-proof-only gaps (P0.6)

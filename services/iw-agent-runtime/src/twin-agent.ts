@@ -249,7 +249,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
     // 2. Context retrieval — Continuity is the PRIMARY grounding, then Spine/search.
     let retrieved = { context: "", count: 0 };
     if (params.use_knowledge !== false) {
-      retrieved = await retrieveContext(this.env, tenantId, params.message);
+      retrieved = await retrieveContext(this.env, tenantId, params.message, { userId });
     }
     const continuityText = continuityContext(continuity);
     if (continuityText) {
@@ -377,7 +377,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
     const query =
       params?.focus || "daily priorities, open signals, recent decisions, founder context";
-    const retrieved = await retrieveContext(this.env, tenantId, query);
+    const retrieved = await retrieveContext(this.env, tenantId, query, { userId });
 
     const systemPrompt = buildTwinSystemPrompt(
       buildLearnedProfileBlock(this.state.learned_profile),
@@ -441,7 +441,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
     let retrieved = { context: "", count: 0 };
     if (params.use_knowledge !== false) {
-      retrieved = await retrieveContext(this.env, tenantId, params.message);
+      retrieved = await retrieveContext(this.env, tenantId, params.message, { userId });
     }
 
     const systemPrompt = buildTwinSystemPrompt(
@@ -731,7 +731,9 @@ export class TwinAgent extends Agent<Env, TwinState> {
   @callable()
   async getContext(params: { message: string; use_knowledge?: boolean }) {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
-    const result = await retrieveContext(this.env, tenantId, params.message);
+    const result = await retrieveContext(this.env, tenantId, params.message, {
+      userId: this.state.user_id,
+    });
     return {
       ...result,
       user_id: this.state.user_id,

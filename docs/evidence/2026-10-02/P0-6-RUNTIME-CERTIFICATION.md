@@ -135,9 +135,14 @@ Historical recall ≠ organizational-memory promotion
 
 Historical recall **may** improve long-horizon continuity and explain evolution.
 
-**WIRED (local @ `cursor/p0-6-runtime-certification`):** `services/continuity/src/supermemory-grounding-bridge.ts` mirrors stale org_memory grounding to Supermemory with `metadata.authority=historical_episodic` (D1 remains authoritative). Gates: `C13-supermemory-grounding-bridge`, `C13-failure-matrix-contract` in `verify-p0-6-certification.mjs`.
+**WIRED (local @ `cursor/p0-6-runtime-certification`):**
 
-**Blocker for PRODUCTION PROVEN:** live Supermemory ingest on deployed continuity worker (`SUPERMEMORY_API_KEY`); Twin scoped historical recall not yet demonstrated end-to-end.
+- `services/continuity/src/supermemory-grounding-bridge.ts` mirrors stale org_memory grounding to Supermemory with `metadata.authority=historical_episodic` (D1 remains authoritative).
+- `services/iw-agent-runtime/src/ecosystem/supermemory-recall.ts` performs scoped `/v3/search` recall, filters to `historical_episodic`, and labels results non-authoritative in Twin context (activation gate unchanged).
+
+Gates: `C13-supermemory-grounding-bridge`, `C13-twin-historical-recall`, `C13-failure-matrix-contract` in `verify-p0-6-certification.mjs`.
+
+**Blocker for PRODUCTION PROVEN:** live Supermemory ingest on deployed continuity + runtime workers (`SUPERMEMORY_API_KEY`); Customer Zero end-to-end recall trace not yet captured.
 
 ## Final certification gate
 

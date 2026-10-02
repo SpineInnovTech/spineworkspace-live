@@ -5,6 +5,10 @@ import { emitTriageInput } from "./memory-pipeline";
 import { mcpSearch, mcpToolCall } from "./mcp";
 import { spineHealth, spineReadMemory, spineReadEngineering } from "./spine";
 import type { EngineeringProjection } from "./spine";
+import {
+  appendHistoricalRecallToContext,
+  type RetrieveContextOptions,
+} from "./supermemory-recall";
 
 // Engineering-intent detector: when the user asks about engineering activity, the
 // Twin grounds its answer in the SPINE Engineering projection (build_data) — never
@@ -40,7 +44,12 @@ function formatEngineering(e: EngineeringProjection): string {
   ].join("\n");
 }
 
-export async function retrieveContext(env: Env, tenantId: string, query: string) {
+export async function retrieveContext(
+  env: Env,
+  tenantId: string,
+  query: string,
+  options?: RetrieveContextOptions
+) {
   const [aiHits, convHits, mcpHits] = await Promise.all([
     aiSearch(env, query, 6).catch(() => []),
     conversationalSearch(env, tenantId, query, 4).catch(() => []),
@@ -49,6 +58,7 @@ export async function retrieveContext(env: Env, tenantId: string, query: string)
 
   const all = [...convHits, ...aiHits, ...mcpHits];
   let context = contextFromHits(all);
+  let historicalHits = 0;
   let engineeringIncluded = false;
 
   // Engineering questions ("what changed in engineering this week?") are grounded
@@ -67,15 +77,26 @@ export async function retrieveContext(env: Env, tenantId: string, query: string)
     }
   }
 
+  const historical = await appendHistoricalRecallToContext(env, tenantId, query, context, options);
+  context = historical.context;
+  historicalHits = historical.historicalHits;
+
   return {
     hits: all,
     context,
-    count: all.length + (engineeringIncluded ? 1 : 0),
+    count: all.length + (engineeringIncluded ? 1 : 0) + historicalHits,
     transports: {
       ai_search: env.KNOWLEDGE ? "KNOWLEDGE service binding" : "unavailable",
       conversational: env.CACHE ? "CACHE KV binding" : "unavailable",
       mcp: env.CONNECTOR ? "CONNECTOR service binding" : "unavailable",
       engineering: engineeringIncluded ? "SPINE build_data (D1-direct)" : "not-requested",
+      supermemory_historical: env.SUPERMEMORY_API_KEY
+        ? historicalHits > 0
+          ? `${historicalHits} episodic hit(s)`
+          : historical.historicalSkipped
+            ? "configured-but-empty"
+            : "configured-no-hits"
+        : "not-configured",
     },
   };
 }

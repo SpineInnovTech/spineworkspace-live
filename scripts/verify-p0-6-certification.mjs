@@ -140,6 +140,16 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C13-twin-historical-recall",
+    cert: "C13",
+    cmd: [
+      "node",
+      "--test",
+      "services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts",
+    ],
+    dimension: "WIRED",
+  },
+  {
     id: "C11-gateway-bindings-inventory",
     cert: "C11",
     cmd: ["node", "scripts/verify-gateway-bindings.mjs"],
