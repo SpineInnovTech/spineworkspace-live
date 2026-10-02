@@ -435,6 +435,36 @@ export interface ProjectionInteractionContext {
   canApprovePendingProposal: boolean;
 }
 
+/** One Access connection projection — no credentials, tenant-scoped evidence only. */
+export interface ProjectionOneAccessConnection {
+  providerConfigKey: string;
+  connectionReference: string;
+  status: string;
+  host: string | null;
+  scopes: string[];
+  capabilityIds: string[];
+  updatedAt: string | null;
+}
+
+export interface ProjectionOneAccessActivationState {
+  resolutionPlane: "activated_manifest" | "connection_registry" | "unavailable";
+  manifestVersion: string | null;
+  source: string | null;
+  activatedAt: string | null;
+  activatedBindingCount: number;
+  confirmedConnectionCount: number;
+}
+
+/** Resolved One Access boundary supplied by the Gateway authority plane. */
+export interface ProjectionOneAccessBoundary {
+  confirmedConnections: ProjectionOneAccessConnection[];
+  connectorProjections: ProjectionOneAccessConnection[];
+  hostCapabilities: string[];
+  managedCapabilities: string[];
+  spineCapabilities: string[];
+  activationState: ProjectionOneAccessActivationState;
+}
+
 /** Values in this structure are supplied only by the authenticated Gateway boundary. */
 export interface ProjectionProfileAuthority {
   permissions: string[];
@@ -444,6 +474,8 @@ export interface ProjectionProfileAuthority {
   contextLimits: ProjectionContextLimits;
   interaction: ProjectionInteractionContext;
   executableBindings: string[];
+  /** When present, capability activation is enforced at binding resolution time (G06). */
+  oneAccess?: ProjectionOneAccessBoundary;
 }
 
 export interface ProjectionDimensions {

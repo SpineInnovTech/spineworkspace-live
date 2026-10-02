@@ -417,6 +417,58 @@ describe("ProjectionProfileResolver", () => {
     expect(profile.pipelines[0].execution).toEqual({ kind: "descriptor" });
   });
 
+  it("enforces One Access activation boundaries on capabilities and bindings", () => {
+    const resolver = new ProjectionProfileResolver(source);
+    const limitedOneAccess = {
+      confirmedConnections: [],
+      connectorProjections: [],
+      hostCapabilities: [],
+      managedCapabilities: [],
+      spineCapabilities: ["twin.*"],
+      activationState: {
+        resolutionPlane: "activated_manifest" as const,
+        manifestVersion: "v-test",
+        source: "bootstrap",
+        activatedAt: "2026-09-18T00:00:00.000Z",
+        activatedBindingCount: 1,
+        confirmedConnectionCount: 0,
+      },
+    };
+
+    const profile = resolver.resolve(request, { ...authority, oneAccess: limitedOneAccess });
+    expect(profile.capabilities).toEqual([]);
+    expect(profile.skills).toEqual([]);
+    expect(profile.agents).toEqual([]);
+    expect(profile.workflows).toEqual([]);
+    expect(profile.pipelines).toEqual([]);
+  });
+
+  it("keeps executable bindings when One Access confirms the capability plane", () => {
+    const resolver = new ProjectionProfileResolver(source);
+    const activatedOneAccess = {
+      confirmedConnections: [],
+      connectorProjections: [],
+      hostCapabilities: ["sales.pipeline.read"],
+      managedCapabilities: [],
+      spineCapabilities: ["sales.*"],
+      activationState: {
+        resolutionPlane: "activated_manifest" as const,
+        manifestVersion: "v-test",
+        source: "bootstrap",
+        activatedAt: "2026-09-18T00:00:00.000Z",
+        activatedBindingCount: 1,
+        confirmedConnectionCount: 0,
+      },
+    };
+
+    const profile = resolver.resolve(request, { ...authority, oneAccess: activatedOneAccess });
+    expect(profile.capabilities).toContain("sales.pipeline.read");
+    expect(profile.pipelines[0].execution).toEqual({
+      kind: "executable_binding",
+      bindingRef: "pipeline:sales-sync",
+    });
+  });
+
   it("shows approval only for a concrete pending proposal and matching authority", () => {
     const resolver = new ProjectionProfileResolver(source);
     const withoutProposal = resolver.resolve(request, authority);

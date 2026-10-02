@@ -751,6 +751,7 @@ function toProfileAuthority(authenticated: AuthenticatedProjectionContext) {
     contextLimits: { ...authenticated.contextLimits },
     interaction: { ...authenticated.interaction },
     executableBindings: [...authenticated.executableBindings],
+    ...(authenticated.oneAccess ? { oneAccess: authenticated.oneAccess } : {}),
   };
 }
 

@@ -8,6 +8,7 @@ import {
   type InteractionControl,
   type ProjectionDimensions,
   type ProjectionManifestSource,
+  type ProjectionOneAccessBoundary,
   type ProjectionProfileAuthority,
   type ProjectionSourceBinding,
   type ProjectionSourceManifest,
@@ -89,8 +90,10 @@ export class ProjectionProfileResolver {
         ? resolveFieldVisibility(selectedManifestView, authority, contextLimits.maxFields)
         : [],
       contextLimits,
-      capabilities: manifest.capabilityRefs.filter((capability) =>
-        matchesAny(authority.effectiveCapabilities, capability)
+      capabilities: manifest.capabilityRefs.filter(
+        (capability) =>
+          matchesAny(authority.effectiveCapabilities, capability) &&
+          isActivatedCapability(capability, authority.oneAccess)
       ),
       skills: resolveBindings(manifest.skills, authority),
       agents: resolveBindings(manifest.agents, authority),
@@ -167,9 +170,19 @@ function resolveBindings(
     .filter((binding) => {
       if (!includesEvery(authority.permissions, binding.requiredPermissions ?? [])) return false;
       if (!includesEvery(authority.entitlements, binding.requiredEntitlements ?? [])) return false;
-      return (
-        !binding.capabilityRef || matchesAny(authority.effectiveCapabilities, binding.capabilityRef)
-      );
+      if (
+        binding.capabilityRef &&
+        !matchesAny(authority.effectiveCapabilities, binding.capabilityRef)
+      ) {
+        return false;
+      }
+      if (
+        binding.capabilityRef &&
+        !isActivatedCapability(binding.capabilityRef, authority.oneAccess)
+      ) {
+        return false;
+      }
+      return true;
     })
     .map((binding) => ({
       id: binding.id,
@@ -179,10 +192,26 @@ function resolveBindings(
       ...(isWorkflow(binding) ? { trigger: binding.trigger } : {}),
       execution:
         binding.executableBindingRef &&
-        authority.executableBindings.includes(binding.executableBindingRef)
+        authority.executableBindings.includes(binding.executableBindingRef) &&
+        (!binding.capabilityRef ||
+          isActivatedCapability(binding.capabilityRef, authority.oneAccess))
           ? { kind: "executable_binding", bindingRef: binding.executableBindingRef }
           : { kind: "descriptor" },
     }));
+}
+
+function isActivatedCapability(
+  capabilityRef: string,
+  oneAccess?: ProjectionOneAccessBoundary
+): boolean {
+  if (!oneAccess) return true;
+  if (oneAccess.activationState.resolutionPlane === "unavailable") return false;
+  const activated = [
+    ...oneAccess.hostCapabilities,
+    ...oneAccess.managedCapabilities,
+    ...oneAccess.spineCapabilities,
+  ];
+  return activated.some((grant) => matchGrant(grant, capabilityRef));
 }
 
 function resolveInteractionPolicy(authority: ProjectionProfileAuthority) {
