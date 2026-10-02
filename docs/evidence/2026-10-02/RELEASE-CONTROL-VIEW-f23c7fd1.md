@@ -19,7 +19,7 @@ Once those closure defects are closed, the problem changes from *“Is the archi
 The product is **not** blocked by missing architecture. It is blocked by **five closure defects**:
 
 ```text
-1. Context can still be synthesized
+1. Context can still be synthesized          ← P0.1 CODE/WIRED CLOSED (production proof partial)
 2. Continuity can still escape the correct scope
 3. Execution can still close without independent verification
 4. Some AI paths can still bypass canonical authority
@@ -34,9 +34,9 @@ This is a **make every live path obey the platform** problem, not a build-the-pl
 
 | Status | Count | Gap IDs |
 |--------|------:|---------|
-| **Implemented** | 13 | G01, G04, G05, G07, G10, G20, G24, G25, G26, G28, G30, G36, G40 |
-| **Partial** | 20 | G02, G03, G06, G08, G09, G11, G12, G14, G17, G23, G27, G32, G34, G35, G38, G39, G43, G48, G50, G52 |
-| **Conflicting** | 15 | G13, G16, G18, G19, G22, G29, G33, G37, G41, G46, G47, G49, G51, G53, G54 |
+| **Implemented** | 16 | G01, G04, G05, G07, G10, G20, G24, G25, G26, G28, G30, G36, G40, G47, G48, G53 |
+| **Partial** | 19 | G02, G03, G06, G08, G09, G11, G12, G14, G17, G23, G27, G32, G34, G35, G38, G39, G43, G50, G52 |
+| **Conflicting** | 13 | G13, G16, G18, G19, G22, G29, G33, G37, G41, G46, G49, G51, G54 |
 | **Absent** | 2 | G15, G31 |
 | **Unknown** | 4 | G21, G42, G44, G45 |
 | **Total** | **54** | |
@@ -68,25 +68,48 @@ Execute as integrated slices, not disconnected tickets.
 
 **Goal:** No user-visible business fact may originate from a departmental template.
 
-**Problem path:**
+**Remediation branch:** [`cursor/remediation-p0-1-goal-truth-6413`](https://github.com/SpineInnovLabs/spineworkspace-live/pull/275) — head **`e50a4120`** (includes vocabulary refactor `0ffb247f` truth→context rename + G47/G48 wired follow-up).
+
+| Slice | Status (2026-10-02) |
+|-------|---------------------|
+| P0.1 Context | **CODE CLOSED / WIRED CLOSED** |
+| G47 | **CLOSED** |
+| G48 | **CLOSED** |
+| G53 | **CLOSED** |
+| Production proof | **PARTIAL** — goals route not yet exercised against live Neon; CI/deployment signals on PR head are not architecture proof |
+
+**Problem path (pre-remediation):**
 
 ```text
 apps/web → projection-route-loader → Gateway → packages/projection-engine
 → BusinessContextEnricher → departmental templates → synthetic objective/KPI/goal state
 ```
 
-**Rule:**
+**Rule (restored invariant):**
 
 ```text
-Template = presentation + structure
-Persisted tenant state = context
+Template           = structure / semantics / readiness expectations
+Persisted state    = factual state
+Evidence-backed    = derived factual state
+Missing state      = explicit unknown / unavailable / incomplete
+
+Never: template + missing data → plausible current business fact
 ```
 
 Templates may carry `metric_key`, `display_name`, `expected_unit`, `direction`, `recommended_threshold`, `empty_state`, `required_sources` — **not** `current_value`, `actual`, `current_status`, or `measured_at = now()` unless derived from real tenant evidence.
 
-KPI evaluation must be direction-aware (`higher_is_better`, `lower_is_better`, `target_range`, etc.) before `on_track` / `at_risk` are computed.
+KPI evaluation is direction-aware (`higher_is_better`, `lower_is_better`, `target_range`, etc.) before `on_track` / `at_risk` are computed.
 
-**Exit test:** An unconfigured tenant can never display plausible invented progress.
+**Exit test:** An unconfigured tenant can never display plausible invented progress — **proven locally** via projection-engine + context-fetch tests; **not** full production-environment proof.
+
+**Follow-ups (do not reopen P0.1):**
+
+- Rename remaining `default_current` template metadata → `recommended_threshold`
+- Replace heuristic persisted-goal matching with stable canonical IDs/mapping
+- Explicitly render all `value_state` variants in the frontend
+- Exercise goals route against live Neon during P0.6 runtime proof
+
+**Evidence:** [`P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md`](./P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md)
 
 ---
 
@@ -245,7 +268,7 @@ Different ID schemes — map conceptually, not by number.
 |----------|----------------------|
 | **Architecture credible** | Yes |
 | **Governed execution core** | Yes (strongest chain) |
-| **Certified continuity product** | **No** — P0.1–P0.6 open |
+| **Certified continuity product** | **No** — P0.2–P0.6 open; P0.1 code/wired closed |
 | **Release-ready** | **No** — per `docs/TRACEABILITY.md` vocabulary |
 
-**Next gate:** Close P0.1–P0.6 with trace evidence under `docs/evidence/2026-10-02/` (or dated follow-up folders) before declaring Release-ready on the continuity + goal-progression journey.
+**Next gate:** P0.2 Scoped Continuity (G49, G51, G54), then P0.3–P0.6 with trace evidence under `docs/evidence/2026-10-02/` (or dated follow-up folders) before declaring Release-ready on the continuity + goal-progression journey.

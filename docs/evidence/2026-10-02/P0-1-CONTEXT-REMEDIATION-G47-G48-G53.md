@@ -1,9 +1,10 @@
 # P0.1 Context Remediation — G47, G48, G53
 
-**Branch:** `cursor/remediation-p0-1-goal-truth-6413`  
+**Branch:** `cursor/remediation-p0-1-goal-truth-6413` (PR #275)  
 **Baseline SHA:** `f23c7fd1` (release-control view `c53a2a91`)  
-**Remediation SHA:** `075707c2`  
-**Date:** 2026-10-02
+**Remediation SHA:** `e50a4120` (includes vocabulary refactor `0ffb247f`)  
+**Date:** 2026-10-02  
+**Disposition:** CODE CLOSED / WIRED CLOSED — production proof **PARTIAL**
 
 ## A. Baseline
 

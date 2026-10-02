@@ -45,6 +45,31 @@ architecture decisions
 
   Evidence: `docs/evidence/2026-10-02/P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md`
 
+- **[SPINE-CTX / SPINE-PROJ]** P0.1 context follow-up (G47/G48): context-fetch
+  `read()` now resolves `objectiveChain` for `deriveBusinessContext()` via
+  `resolveReadSnapshotObjectiveChain()`; derived KPIs no longer score
+  observations against unrecommended template targets (`target_value: null`,
+  `evaluation_status: unknown`).
+
+  Proof: `pnpm exec vitest run` (packages/projection-engine) — 98/98 pass;
+  `pnpm exec vitest run` (services/context-fetch) — 49/49 pass
+
+  Boundary: no live CI proof for this head; release certification still pending
+
+  Trace: SPINE-CTX → SPINE-PROJ
+
+  Evidence: `docs/evidence/2026-10-02/P0-1-CONTEXT-REMEDIATION-G47-G48-G53.md`
+
+- **[SPINE-DOC]** Release-control disposition for P0.1 Context: G47/G48/G53
+  recorded **CLOSED** (code/wired); production proof **PARTIAL**; next slice
+  P0.2 Scoped Continuity (G49, G51, G54).
+
+  Proof: docs-only change; no runtime affected
+
+  Trace: SPINE-DOC
+
+  Evidence: `docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`
+
 ### Added
 
 - **[SPINE-DOC]** Release-control view for continuity + goal-progression at
