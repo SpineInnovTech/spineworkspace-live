@@ -2,6 +2,7 @@ import {
   assessGrounding,
   type BusinessContextRef,
   type CurrentBusinessContext,
+  type GroundingFreshness,
 } from "@spineworkspace/spine-schema";
 
 /**
@@ -132,6 +133,65 @@ function tenantBusinessContext(
     ...(department ? { department } : {}),
     ...declared,
   };
+}
+
+export function parseGroundingContextInput(value: unknown): CurrentBusinessContext | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const objectiveId = nonEmptyString(record.objectiveId ?? record.objective_id);
+  const goalId = nonEmptyString(record.goalId ?? record.goal_id);
+  const contextSnapshotId = nonEmptyString(
+    record.contextSnapshotId ?? record.context_snapshot_id
+  );
+  const contextVersion =
+    typeof record.contextVersion === "number"
+      ? record.contextVersion
+      : typeof record.context_version === "number"
+        ? record.context_version
+        : undefined;
+  const chainComplete =
+    typeof record.chainComplete === "boolean"
+      ? record.chainComplete
+      : typeof record.chain_complete === "boolean"
+        ? record.chain_complete
+        : undefined;
+  const freshness =
+    typeof record.freshness === "string"
+      ? (record.freshness as GroundingFreshness)
+      : undefined;
+  const rawKpiRefs = record.kpiRefs ?? record.kpi_refs;
+  const kpiRefs = Array.isArray(rawKpiRefs)
+    ? rawKpiRefs.filter((entry): entry is string => typeof entry === "string" && Boolean(entry))
+    : undefined;
+
+  if (!objectiveId && !goalId && !kpiRefs?.length && !contextSnapshotId) {
+    return undefined;
+  }
+
+  return {
+    ...(objectiveId ? { objectiveId } : {}),
+    ...(goalId ? { goalId } : {}),
+    ...(kpiRefs?.length ? { kpiRefs } : {}),
+    ...(contextSnapshotId ? { contextSnapshotId } : {}),
+    ...(contextVersion !== undefined ? { contextVersion } : {}),
+    ...(chainComplete !== undefined ? { chainComplete } : {}),
+    ...(freshness ? { freshness } : {}),
+  };
+}
+
+function resolveGroundingContext(
+  query: ContinuityQuery,
+  twinContext: Record<string, unknown>,
+  entityBusinessContext?: Record<string, unknown>
+): CurrentBusinessContext | undefined {
+  return (
+    query.groundingContext ??
+    parseGroundingContextInput(twinContext.groundingContext ?? twinContext.grounding_context) ??
+    parseGroundingContextInput(
+      twinContext.currentBusinessContext ?? twinContext.current_business_context
+    ) ??
+    parseGroundingContextInput(entityBusinessContext)
+  );
 }
 
 function parseOrgMemoryBusinessContextRef(content: string): BusinessContextRef | undefined {
@@ -265,6 +325,12 @@ export async function assembleContinuity(
       ? (twinContext.department as string).toUpperCase()
       : null);
 
+  const targetEntityId = q.entityId || q.accountId;
+  const entityBusinessContext = targetEntityId
+    ? await resolveEntityBusinessContext(db, q.tenantId, targetEntityId)
+    : undefined;
+  const groundingContext = resolveGroundingContext(q, twinContext ?? {}, entityBusinessContext);
+
   const result: Record<ContinuityScope, ContinuityMemory[]> = {
     org: [],
     team: [],
@@ -286,7 +352,7 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    const grounded = filterGroundedOrgRows(approved, groundingContext);
     result.org = grounded.map(mapOrgRow);
   }
 
@@ -303,7 +369,7 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    const grounded = filterGroundedOrgRows(approved, groundingContext);
     result.team = grounded.map(mapOrgRow);
   }
 
@@ -322,7 +388,7 @@ export async function assembleContinuity(
       .bind(q.tenantId, `%"${role}"%`, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    const grounded = filterGroundedOrgRows(approved, groundingContext);
     result.role = grounded.map(mapOrgRow);
   }
 
@@ -347,12 +413,6 @@ export async function assembleContinuity(
     personal: result.personal.length,
   };
   const totalMemories = counts.org + counts.team + counts.role + counts.personal;
-
-  const targetEntityId = q.entityId || q.accountId;
-  let entityBusinessContext: Record<string, unknown> | undefined;
-  if (targetEntityId) {
-    entityBusinessContext = await resolveEntityBusinessContext(db, q.tenantId, targetEntityId);
-  }
 
   return {
     tenantId: q.tenantId,

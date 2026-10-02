@@ -49,7 +49,12 @@ import {
   nowIso,
   type DbConfig,
 } from "./supabase";
-import { assembleContinuity, type ContinuityScope } from "./continuity-assembler";
+import {
+  assembleContinuity,
+  parseGroundingContextInput,
+  type ContinuityScope,
+} from "./continuity-assembler";
+import type { CurrentBusinessContext } from "@spineworkspace/spine-schema";
 
 // ============================================================================
 // Environment
@@ -639,6 +644,15 @@ app.get("/v1/continuity/assemble", async (c) => {
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
   const entityId = c.req.query("entity_id") || undefined;
   const accountId = c.req.query("account_id") || undefined;
+  const groundingParam = c.req.query("grounding_context");
+  let groundingContext: CurrentBusinessContext | undefined;
+  if (groundingParam) {
+    try {
+      groundingContext = parseGroundingContextInput(JSON.parse(groundingParam));
+    } catch {
+      return c.json({ error: "grounding_context must be valid JSON" }, 400);
+    }
+  }
 
   const bundle = await assembleContinuity(c.env.DB, {
     tenantId,
@@ -648,6 +662,7 @@ app.get("/v1/continuity/assemble", async (c) => {
     limit,
     entityId,
     accountId,
+    groundingContext,
   });
   return c.json(bundle);
 });

@@ -144,6 +144,7 @@ case "$cmd" in
     apply services/intelligence/migrations/d1_memory.sql     services/continuity/wrangler.toml
     apply sql-migrations/d1/013_capability_fabric_authority.sql services/gateway/wrangler.toml
     apply sql-migrations/d1/017_tenant_connections_single_home.sql services/gateway/wrangler.toml
+    apply sql-migrations/d1/022_template_instances.sql        services/gateway/wrangler.toml
     # 080's partial index needs the WHERE clause stripped for D1 batch mode (F-V08)
     python3 - <<'EOF'
 src = "sql-migrations/080_canonical_spine_entities.sql"

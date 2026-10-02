@@ -6,6 +6,8 @@
  * connector/tool APIs. This module calls the continuity assembler endpoint.
  */
 
+import type { CurrentBusinessContext } from "@spineworkspace/spine-schema";
+
 import type { Env } from "../types";
 
 export type ContinuityScope = "org" | "team" | "role" | "personal";
@@ -36,7 +38,14 @@ export interface ContinuityBundle {
 export async function assembleContinuity(
   env: Env,
   tenantId: string,
-  opts?: { userId?: string; role?: string; limit?: number; entityId?: string; accountId?: string }
+  opts?: {
+    userId?: string;
+    role?: string;
+    limit?: number;
+    entityId?: string;
+    accountId?: string;
+    groundingContext?: CurrentBusinessContext;
+  }
 ): Promise<ContinuityBundle | null> {
   if (!env.CONTINUITY) return null;
   const qs = new URLSearchParams();
@@ -45,6 +54,9 @@ export async function assembleContinuity(
   if (opts?.limit) qs.set("limit", String(opts.limit));
   if (opts?.entityId) qs.set("entity_id", opts.entityId);
   if (opts?.accountId) qs.set("account_id", opts.accountId);
+  if (opts?.groundingContext) {
+    qs.set("grounding_context", JSON.stringify(opts.groundingContext));
+  }
 
   try {
     const res = await env.CONTINUITY.fetch(

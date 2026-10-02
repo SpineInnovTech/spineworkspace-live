@@ -36,6 +36,17 @@ architecture decisions
   Trace: SPINE-MEM → SPINE-CTX → SPINE-TWIN
   Evidence: services/context-fetch/src/memory-grounding.ts, services/continuity/src/continuity-assembler.ts
 
+- **[SPINE-MEM / SPINE-TWIN]** G50 groundingContext wired through continuity callers:
+  `/v1/continuity/assemble` accepts `grounding_context` JSON, assembler auto-resolves from
+  `twin_context` / entity business context when omitted, and iw-agent-runtime forwards the
+  param to the continuity service. Local dev mesh applies `022_template_instances.sql`.
+
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts` — 3/3 pass
+  Proof: `node --import tsx --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts` — 1/1 pass
+  Boundary: Twin still relies on continuity/twin_context for grounding identity unless caller passes explicit context
+  Trace: SPINE-MEM → SPINE-TWIN
+  Evidence: services/continuity/src/index.ts, services/iw-agent-runtime/src/ecosystem/continuity.ts
+
 - **[SPINE-AUTH / SPINE-PROJ]** One Access activation boundary now flows through projection
   profile authority: gateway `toProfileAuthority()` preserves `oneAccess`, workbench-config
   types carry the facet, and the projection profile resolver filters capabilities, skills,
