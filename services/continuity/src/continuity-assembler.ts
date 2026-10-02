@@ -210,16 +210,72 @@ function parseOrgMemoryBusinessContextRef(content: string): BusinessContextRef |
   return undefined;
 }
 
-function filterGroundedOrgRows(
+export interface OrgMemoryGroundingPersistUpdate {
+  memoryId: string;
+  contentJson: string;
+}
+
+function parseOrgMemoryContentRecord(content: string): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(content) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return { ...(parsed as Record<string, unknown>) };
+    }
+  } catch {
+    // Plain-text org memory has no JSON envelope.
+  }
+  return {};
+}
+
+function partitionGroundedOrgRows(
   rows: Record<string, unknown>[],
   current: CurrentBusinessContext | undefined
-): Record<string, unknown>[] {
-  if (!current) return rows;
-  return rows.filter((row) => {
+): { kept: Record<string, unknown>[]; persistUpdates: OrgMemoryGroundingPersistUpdate[] } {
+  if (!current) return { kept: rows, persistUpdates: [] };
+
+  const kept: Record<string, unknown>[] = [];
+  const persistUpdates: OrgMemoryGroundingPersistUpdate[] = [];
+
+  for (const row of rows) {
     const ref = parseOrgMemoryBusinessContextRef(String(row.content ?? ""));
-    if (!ref) return true;
-    return !assessGrounding(ref, current).state.stale;
-  });
+    if (!ref) {
+      kept.push(row);
+      continue;
+    }
+    const assessment = assessGrounding(ref, current);
+    if (!assessment.state.stale) {
+      kept.push(row);
+      continue;
+    }
+    const contentRecord = parseOrgMemoryContentRecord(String(row.content ?? ""));
+    contentRecord.groundingState = assessment.state;
+    persistUpdates.push({
+      memoryId: String(row.id),
+      contentJson: JSON.stringify(contentRecord),
+    });
+  }
+
+  return { kept, persistUpdates };
+}
+
+/** Persist stale `groundingState` back to governed org_memory (G50). */
+export async function persistOrgMemoryGroundingUpdates(
+  db: D1Database,
+  tenantId: string,
+  updates: OrgMemoryGroundingPersistUpdate[]
+): Promise<void> {
+  if (updates.length === 0) return;
+  const now = new Date().toISOString();
+  const statements = updates.map((update) =>
+    db
+      .prepare(
+        `UPDATE org_memory
+            SET content = ?1, updated_at = ?2
+          WHERE id = ?3 AND tenant_id = ?4`
+      )
+      .bind(update.contentJson, now, update.memoryId, tenantId)
+  );
+  await db.batch(statements);
 }
 
 function mapOrgRow(r: Record<string, unknown>): ContinuityMemory {
@@ -265,6 +321,18 @@ async function resolveEntityBusinessContext(
     const businessModel = nonEmptyString(entityBiz.business_model || metadata.business_model);
     const growthStage = nonEmptyString(entityBiz.growth_stage || metadata.growth_stage);
     const tier = nonEmptyString(entityBiz.tier || metadata.tier);
+    const objectiveId = nonEmptyString(
+      entityBiz.objective_id ?? entityBiz.objectiveId ?? metadata.objective_id ?? metadata.objectiveId
+    );
+    const goalId = nonEmptyString(
+      entityBiz.goal_id ?? entityBiz.goalId ?? metadata.goal_id ?? metadata.goalId
+    );
+    const contextSnapshotId = nonEmptyString(
+      entityBiz.context_snapshot_id ??
+        entityBiz.contextSnapshotId ??
+        metadata.context_snapshot_id ??
+        metadata.contextSnapshotId
+    );
 
     return {
       entity_id: String(row.id),
@@ -278,6 +346,9 @@ async function resolveEntityBusinessContext(
       ...(businessModel ? { business_model: businessModel } : {}),
       ...(growthStage ? { growth_stage: growthStage } : {}),
       ...(tier ? { tier } : {}),
+      ...(objectiveId ? { objectiveId } : {}),
+      ...(goalId ? { goalId } : {}),
+      ...(contextSnapshotId ? { contextSnapshotId } : {}),
       ...entityBiz,
     };
   } catch (err) {
@@ -337,6 +408,7 @@ export async function assembleContinuity(
     role: [],
     personal: [],
   };
+  const groundingPersistUpdates: OrgMemoryGroundingPersistUpdate[] = [];
 
   if (scopes.includes("org")) {
     const rows = await db
@@ -352,8 +424,9 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, groundingContext);
-    result.org = grounded.map(mapOrgRow);
+    const { kept, persistUpdates } = partitionGroundedOrgRows(approved, groundingContext);
+    groundingPersistUpdates.push(...persistUpdates);
+    result.org = kept.map(mapOrgRow);
   }
 
   if (scopes.includes("team")) {
@@ -369,8 +442,9 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, groundingContext);
-    result.team = grounded.map(mapOrgRow);
+    const { kept, persistUpdates } = partitionGroundedOrgRows(approved, groundingContext);
+    groundingPersistUpdates.push(...persistUpdates);
+    result.team = kept.map(mapOrgRow);
   }
 
   if (scopes.includes("role") && role) {
@@ -388,8 +462,9 @@ export async function assembleContinuity(
       .bind(q.tenantId, `%"${role}"%`, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    const grounded = filterGroundedOrgRows(approved, groundingContext);
-    result.role = grounded.map(mapOrgRow);
+    const { kept, persistUpdates } = partitionGroundedOrgRows(approved, groundingContext);
+    groundingPersistUpdates.push(...persistUpdates);
+    result.role = kept.map(mapOrgRow);
   }
 
   if (scopes.includes("personal") && q.userId) {
@@ -405,6 +480,8 @@ export async function assembleContinuity(
       .all<Record<string, unknown>>();
     result.personal = (rows.results || []).map(mapOrgRow);
   }
+
+  await persistOrgMemoryGroundingUpdates(db, q.tenantId, groundingPersistUpdates);
 
   const counts: Record<ContinuityScope, number> = {
     org: result.org.length,

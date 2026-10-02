@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { assembleContinuity } from "./continuity-assembler";
+import {
+  assembleContinuity,
+  persistOrgMemoryGroundingUpdates,
+} from "./continuity-assembler";
 
 describe("Continuity business context", () => {
   it("assembles governed tenant business context from server-side Spine configuration", async () => {
@@ -90,8 +93,10 @@ describe("Continuity business context", () => {
               ],
             };
           }),
+          run: vi.fn(async () => undefined),
         })),
       })),
+      batch: vi.fn(async () => undefined),
     };
 
     const result = await assembleContinuity(db as unknown as D1Database, {
@@ -154,8 +159,10 @@ describe("Continuity business context", () => {
               ],
             };
           }),
+          run: vi.fn(async () => undefined),
         })),
       })),
+      batch: vi.fn(async () => undefined),
     };
 
     const result = await assembleContinuity(db as unknown as D1Database, {
@@ -164,5 +171,144 @@ describe("Continuity business context", () => {
     });
 
     expect(result.scopes.org).toHaveLength(0);
+  });
+
+  it("persists stale groundingState onto org_memory when withholding rows (G50)", async () => {
+    const formedRef = {
+      objectiveId: "obj-a",
+      goalId: "goal-a",
+      kpiRefs: ["health_score"],
+      contextSnapshotId: "snap-1",
+      formedAgainstAt: "2026-08-01T00:00:00.000Z",
+    };
+    const updates: Array<{ sql: string; binds: unknown[] }> = [];
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => {
+          const statement = {
+            first: vi.fn(async () => {
+              if (!sql.includes("tenant_spine_config")) return null;
+              return { twin_context: JSON.stringify({ department: "SALES" }) };
+            }),
+            all: vi.fn(async () => {
+              if (!sql.includes("org_memory")) return { results: [] };
+              return {
+                results: [
+                  {
+                    id: "stale",
+                    topic: "Stale",
+                    category: "account_context",
+                    content: JSON.stringify({ businessContextRef: formedRef }),
+                    confidence: 0.8,
+                    updated_at: "2026-01-01",
+                    created_at: "2026-01-01",
+                    lineage_ref: null,
+                  },
+                ],
+              };
+            }),
+            run: vi.fn(async () => {
+              updates.push({ sql, binds });
+            }),
+          };
+          return statement;
+        }),
+      })),
+      batch: vi.fn(async (statements: Array<{ run: () => Promise<void> }>) => {
+        for (const statement of statements) {
+          await statement.run();
+        }
+      }),
+    };
+
+    await assembleContinuity(db as unknown as D1Database, {
+      tenantId: "tenant-123",
+      scopes: ["org"],
+      groundingContext: {
+        objectiveId: "obj-b",
+        goalId: "goal-b",
+        kpiRefs: ["health_score"],
+        contextSnapshotId: "snap-2",
+        chainComplete: true,
+        freshness: "live",
+      },
+    });
+
+    expect(updates).toHaveLength(1);
+    expect(updates[0].sql).toContain("UPDATE org_memory");
+    const persisted = JSON.parse(String(updates[0].binds[0])) as {
+      groundingState?: { stale?: boolean };
+    };
+    expect(persisted.groundingState?.stale).toBe(true);
+  });
+
+  it("auto-resolves groundingContext from entity metadata when entityId is set (G50)", async () => {
+    const formedRef = {
+      objectiveId: "obj-a",
+      goalId: "goal-a",
+      contextSnapshotId: "snap-1",
+      formedAgainstAt: "2026-08-01T00:00:00.000Z",
+    };
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn(() => ({
+          first: vi.fn(async () => {
+            if (sql.includes("tenant_spine_config")) {
+              return { twin_context: JSON.stringify({ department: "SALES" }) };
+            }
+            if (sql.includes("spine_entities")) {
+              return {
+                id: "acct-1",
+                entity_type: "account",
+                name: "Acme",
+                metadata: JSON.stringify({
+                  objectiveId: "obj-b",
+                  goalId: "goal-b",
+                  contextSnapshotId: "snap-2",
+                }),
+                updated_at: "2026-01-01",
+              };
+            }
+            return null;
+          }),
+          all: vi.fn(async () => {
+            if (!sql.includes("org_memory")) return { results: [] };
+            return {
+              results: [
+                {
+                  id: "stale",
+                  topic: "Stale",
+                  category: "account_context",
+                  content: JSON.stringify({ businessContextRef: formedRef }),
+                  confidence: 0.8,
+                  updated_at: "2026-01-01",
+                  created_at: "2026-01-01",
+                  lineage_ref: null,
+                },
+              ],
+            };
+          }),
+          run: vi.fn(async () => undefined),
+        })),
+      })),
+      batch: vi.fn(async () => undefined),
+    };
+
+    const result = await assembleContinuity(db as unknown as D1Database, {
+      tenantId: "tenant-123",
+      scopes: ["org"],
+      entityId: "acct-1",
+    });
+
+    expect(result.scopes.org).toHaveLength(0);
+    expect(result.entityBusinessContext?.objectiveId).toBe("obj-b");
+  });
+});
+
+describe("persistOrgMemoryGroundingUpdates", () => {
+  it("no-ops when there are no updates", async () => {
+    const db = { batch: vi.fn() };
+    await persistOrgMemoryGroundingUpdates(db as unknown as D1Database, "tenant-1", []);
+    expect(db.batch).not.toHaveBeenCalled();
   });
 });
