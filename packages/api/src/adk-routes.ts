@@ -147,7 +147,7 @@ const TIER_ORDER = ["free", "starter", "pro", "enterprise"];
 const BUILTIN_CAPABILITIES: Omit<AdkCapability, "id" | "created_at" | "updated_at">[] = [
   {
     name: "spine.entity.read",
-    description: "Query normalized entities from the operational truth layer.",
+    description: "Query normalized entities from the shared business context layer.",
     min_tier: "free",
     scopes: JSON.stringify(["read:spine"]),
     requires_connector: 0,

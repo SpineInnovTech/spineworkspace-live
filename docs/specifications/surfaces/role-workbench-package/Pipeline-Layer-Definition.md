@@ -250,13 +250,13 @@ The activation host becomes the first node in the tenant's Spine Network; the Di
 5. Auth vs. connector separation
    Identity auth (who you are) and connector auth (what you've connected) stay separate concerns. Identity/session/tenant/role live in the header + profile block; the Connected Tools tray handles integration connectors only. Bindings split by layer: router-based for internal routing/shell selection; configuration-based (connector catalog, OAuth configs, feature flags, deployment targets) for everything external users configure.
 
-The Spine holds the truth, the Projection shapes what each user sees, the Continuity Loop keeps it current, the Capability Fabric makes it extensible, the Twin surfaces evidence when the user needs it, and the Evidence Chain makes every piece of intelligence traceable to its original source.
+The Spine holds shared business context, the Projection shapes what each user sees, the Continuity Loop keeps it current, the Capability Fabric makes it extensible, the Twin surfaces evidence when the user needs it, and the Evidence Chain makes every piece of intelligence traceable to its original source.
 
 The mental model in one sentence
 IV. Tenant Spine & Business Context
 
 1. The Spine must stay generic
-   The Spine schema is domain-neutral; development is a first-class domain pack, not the assumed shape. No tenant is assumed to have accounts, opportunities, tickets, repositories, deployments, campaigns, or invoices. All domain entities are tenant-defined, imported, generated, or mapped. Bands: Operational Truth, Knowledge & Evidence, Memory & Continuity.
+   The Spine schema is domain-neutral; development is a first-class domain pack, not the assumed shape. No tenant is assumed to have accounts, opportunities, tickets, repositories, deployments, campaigns, or invoices. All domain entities are tenant-defined, imported, generated, or mapped. Bands: **Shared Business Context**, Knowledge & Evidence, Memory & Continuity. (Retired label: ~~Operational Truth~~.)
 
 2. MCP Spine incorporates the Tenant Spine
    The schema-related (MCP) Spine directly incorporates the tenant Spine schema. When a tenant imports a schema — e.g. a development tenant — it imports the tenant schema with its business context. Business context and business KPIs are primary: they cannot be hardcoded and must be prepared for arbitrary shapes.

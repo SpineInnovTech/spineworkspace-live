@@ -3,7 +3,7 @@
 **Status:** CANON-ADJACENT CONTRACT — normative; semantics defer to the Founder Canon
 **Authority:** Founder Canon > 00-CANON > ADR-2026-09-03-03 > this contract
 **Implements:** ADR-2026-09-03-03 (memory provider abstraction, L1–L8 level model)
-**Scope:** the boundary between operational truth, business context, the Memory Fabric, providers, governance, and execution
+**Scope:** the boundary between shared business context, the Memory Fabric, providers, governance, and execution
 **Non-goals:** storage DDL (doc 14), UX (doc 10), connector tool manifests (doc 07)
 
 ---
@@ -12,14 +12,14 @@
 
 | Plane             | Owner                                    | Rule                                                                                                                                                        |
 | ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Spine Core**    | Canonical business context + truth       | Business Context (goals/KPIs/processes/risks), Entities (customers/people/systems), Work (decisions/actions/outcomes), Evidence, Governance, Reconciliation |
+| **Spine Core**    | Shared business context (governed)       | Business Context (goals/KPIs/processes/risks), Entities (customers/people/systems), Work (decisions/actions/outcomes), Evidence, Governance, Reconciliation — source systems remain authoritative for their domains |
 | **Memory Fabric** | Recallable, relational, temporal context | Six kinds: contextual · semantic · episodic · temporal · graph · working. Providers hold rich contextual **copies** — never authoritative business state    |
 | **Agent Home**    | Runtime working state                    | Twin orchestration + continuity; scoped specialist runs                                                                                                     |
 | **Fortress**      | Trace + integrity evidence               | Hashes, references, approvals, traces; retention-governed                                                                                                   |
 
-**The principle:** _Spine owns canonical business context and truth. The Memory Fabric makes that context recallable, relational, temporal, and usable by humans, Twins, and agents._
+**The principle:** _Spine assembles and governs shared business context. The Memory Fabric makes that context recallable, relational, temporal, and usable by humans, Twins, and agents — without replacing source-system records._
 
-**AI rented. Memory owned. Context retained. Truth governed.**
+**AI rented. Memory owned. Context retained. Context governed.**
 
 ## 2. L1–L8 level model (memory planes by kind)
 

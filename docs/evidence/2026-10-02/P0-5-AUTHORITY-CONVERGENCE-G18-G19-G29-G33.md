@@ -91,7 +91,7 @@ These are non-authoritative runtime/orchestration state. AI confidence cannot re
 | Supabase `org_memory` (`governance_state: published`) | Organizational memory publication | Same |
 | `executeExternalAction()` | External/provider writeback (live or simulated) | Same |
 
-These paths **can** alter operational truth planes, but only after canonical approval lineage — not from AI-invented authority. That satisfies the P0.5 invariant:
+These paths **can** alter shared business context planes, but only after canonical approval lineage — not from AI-invented authority. That satisfies the P0.5 invariant:
 
 > AI cannot decide what authority it has.
 

@@ -1021,7 +1021,7 @@ function network(s, nodes, edges) {
         },
       },
       {
-        text: "promoted truth \u00B7 entities \u00B7 relationships \u00B7 decisions \u00B7 governance \u00B7 evidence \u00B7 outcomes",
+        text: "promoted context \u00B7 entities \u00B7 relationships \u00B7 decisions \u00B7 governance \u00B7 evidence \u00B7 outcomes",
         options: { fontSize: 12, color: C.muted },
       },
     ],
@@ -1355,7 +1355,7 @@ function network(s, nodes, edges) {
   const s = base(13, "> INTERACTION \u00B7 HUMAN OODA", C.accent);
   title(s, "Four canonical actions \u2014 ambient, not a toolbar", 28);
   const ooda = [
-    ["OBSERVE", "Store in Spine", "capture truth, context and evidence"],
+    ["OBSERVE", "Store in Spine", "capture context and evidence"],
     ["ORIENT", "Ask Your Twin", "understand the current context"],
     ["DECIDE", "Assign Your Twin", "delegate work and intent"],
     ["ACT", "Approve Twin\u2019s Action", "authorize consequential execution"],
@@ -2075,7 +2075,7 @@ function network(s, nodes, edges) {
 // S19 — ACTION LEDGER
 // =========================================================
 {
-  const s = base(19, "> OPERATIONAL TRUTH \u00B7 ACTION LEDGER", C.accent);
+  const s = base(19, "> SHARED BUSINESS CONTEXT \u00B7 ACTION LEDGER", C.accent);
   title(s, "The Action Ledger sits across the whole lifecycle", 26);
   const steps = [
     "Proposal",

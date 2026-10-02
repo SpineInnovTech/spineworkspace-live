@@ -54,7 +54,7 @@ The rule to freeze: **Discover and federate all capabilities that each connected
 
 ## 3. The complete architecture
 
-[Full-loop diagram: MARKET/GTM ENTRY → MARKETPLACE + PACKAGE ACTIVATION → HOST CONNECTION + AUTHORIZATION (ChatGPT/Claude/Perplexity/Cursor/Kiro/local/native SaaS; no host credentials copied) → DISCOVERY + CONNECTION BINDING REGISTRY → CAPABILITY FABRIC → CONNECT/INGEST/CANONICALIZE → SPINE/KNOWLEDGE/MEMORY (Spine=operational truth, Knowledge=evidence, Memory=governed continuity, Agent Home=temporary runtime state, Fortress=append-oriented evidence) → CONTEXT COMPILER/BUSINESS CONTEXT (ActiveContextBundle) → SPINE WORKSPACE EXPERIENCE → TWIN/OMNIROUTE/INVISIBLE AGENTIC PLANE → GOVERNANCE/ACTION/EXECUTION → RECONCILIATION/EVIDENCE/CONTINUITY LOOP. Requested ≠ accepted ≠ observed ≠ verified ≠ completed.]
+[Full-loop diagram: MARKET/GTM ENTRY → MARKETPLACE + PACKAGE ACTIVATION → HOST CONNECTION + AUTHORIZATION (ChatGPT/Claude/Perplexity/Cursor/Kiro/local/native SaaS; no host credentials copied) → DISCOVERY + CONNECTION BINDING REGISTRY → CAPABILITY FABRIC → CONNECT/INGEST/CANONICALIZE → SPINE/KNOWLEDGE/MEMORY (Spine=shared business context, Knowledge=evidence, Memory=governed continuity, Agent Home=temporary runtime state, Fortress=append-oriented evidence) → CONTEXT COMPILER/BUSINESS CONTEXT (ActiveContextBundle) → SPINE WORKSPACE EXPERIENCE → TWIN/OMNIROUTE/INVISIBLE AGENTIC PLANE → GOVERNANCE/ACTION/EXECUTION → RECONCILIATION/EVIDENCE/CONTINUITY LOOP. Requested ≠ accepted ≠ observed ≠ verified ≠ completed.]
 
 ## 4. Capability Fabric contract
 
@@ -90,6 +90,6 @@ Marketplace entry must lead directly to a completed customer work loop. Initial 
 
 ## 10. Final architecture law
 
-Hosts and providers expose authorized capabilities. ConnectionBindings record their permitted availability. Capability Fabric federates and governs those capabilities. Spine supplies business meaning/state/evidence/continuity. Context Compiler assembles what matters now. Twin coordinates invisible intelligence. OmniRoute selects eligible models/agents/execution paths. Governance authorizes effects. Connectors/MCPs/hosts/providers execute. Reconciliation verifies outcomes. Spine remembers the operational truth.
+Hosts and providers expose authorized capabilities. ConnectionBindings record their permitted availability. Capability Fabric federates and governs those capabilities. Spine supplies shared business context — meaning, state, evidence, continuity — without replacing source records. Context Compiler assembles what matters now. Twin coordinates invisible intelligence. OmniRoute selects eligible models/agents/execution paths. Governance authorizes effects. Connectors/MCPs/hosts/providers execute. Reconciliation verifies outcomes. Approved write-back re-ingests; the workbench refreshes from governed context.
 
 Final product promise: SpineWorkspace connects to the AI hosts, MCP servers, and business systems you authorize; discovers the capabilities they explicitly expose; and assembles them into one governed workspace around your business context. Final technical promise: SpineWorkspace is a governed semantic and capability federation layer—not a host scraper, credential copier, generic MCP marketplace, or agent-management interface.

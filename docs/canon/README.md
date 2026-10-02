@@ -45,18 +45,20 @@ it conflicts with a binding canonical contract or ADR:
 
 ## Required reading order
 
-1. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
+1. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
+   canonical diagram labels (**Context**, not "operational truth") for decks and agents.
+2. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
    the authority chain.
-2. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
+3. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
    missing-context flow, and the development-agent flow.
-3. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
+4. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
    profiles, environment matrix, and One Access claims.
-4. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
+5. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
    every service/package: owner, boundary, dependencies, profile access, status.
-5. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
+6. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
    product ships (Plugin Marketplace), where it runs (on top of
    host-controlled environments), and the repo ownership split.
-6. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+7. Then repository-local READMEs, ADRs, contracts, and tests for the area you
    are changing.
 
 Then the mandatory behavioral contract:

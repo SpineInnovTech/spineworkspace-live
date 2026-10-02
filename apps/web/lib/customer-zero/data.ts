@@ -146,7 +146,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
         },
         {
           heading: "How it works",
-          body: "Triage classifies and connects incoming activity. The Spine Network preserves operational truth. The Workbench shows what changed, what matters, and what needs a human decision.",
+          body: "Triage classifies and connects incoming activity. The Spine Network preserves shared business context. The Workbench shows what changed, what matters, and what needs a human decision.",
         },
         {
           heading: "Governance",
@@ -221,7 +221,7 @@ export const customerZeroSeed: CustomerZeroSnapshot = {
         },
         {
           heading: "How it works",
-          body: "Triage structures incoming activity, the Spine Network preserves connected operational truth, and the Twin prepares evidence-backed actions inside the Workbench.",
+          body: "Triage structures incoming activity, the Spine Network preserves connected business context, and the Twin prepares evidence-backed actions inside the Workbench.",
         },
         {
           heading: "Design-partner start",

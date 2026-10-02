@@ -5,7 +5,7 @@
  * promotion path — `promotable` is derived from reconciliation state, never
  * asserted by a caller. Region/scope distinction: Spine truth, Promoted Memory,
  * Knowledge and Twin Memory remain distinguishable governed scopes — memory
- * never presents itself as canonical operational truth. Entity-type neutrality:
+ * never presents itself as shared business context. Entity-type neutrality:
  * the shared contracts carry no domain specialization that would prevent reuse
  * for another canonical entity type.
  */

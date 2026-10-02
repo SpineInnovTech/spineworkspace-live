@@ -121,7 +121,7 @@ new work through the governed path.
 ```text
 Runtime events → Triage (only writer to shared memory staging, L1–L3)
   → governance review → publish
-  → governed pipeline writers → canonical truth (L7–L8)
+  → governed pipeline writers → shared business context (L7–L8)
   → Memory Fabric providers hold recallable COPIES — never authoritative state
   → Continuity Bridge carries Work handoffs, checkpoints, resume context
 ```

@@ -186,7 +186,7 @@ function buildTwinSystemPrompt(params: { context: any; tenantId: string; userId:
 You observe, reason, propose, coordinate, and learn. You do NOT execute actions directly.
 
 # CURRENT CONTEXT
-**Spine (Operational Truth):**
+**Spine (Shared Business Context):**
 - Entities: ${context.spine?.entity_count || 0} total
 - Recent changes: ${context.spine?.recent_changes?.length || 0}
 

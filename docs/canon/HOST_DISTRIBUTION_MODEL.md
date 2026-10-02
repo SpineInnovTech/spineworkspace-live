@@ -67,7 +67,7 @@ reach behind another host's delegation boundary.
 | Platform repo                    | Shared platform concerns — identity, connector lifecycle, capability/tool registries, MCP infrastructure, model management, governance, observability |
 
 Operational → canonical synchronization happens between the two planes:
-the operational stores feed governed promotion into canonical Spine truth;
+the operational stores feed governed promotion into shared business context on the Spine;
 neither repo unilaterally owns the other plane's semantics.
 
 ## Doctrine

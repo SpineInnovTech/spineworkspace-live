@@ -2,7 +2,7 @@
  * D1-backed authority stores.
  *
  * Storage authority: D1 holds bounded operational state — authority records,
- * idempotency and replay guards. It is never canonical operational truth, and
+ * idempotency and replay guards. It is never shared business context, and
  * nothing here answers a canonical read. Canonical outcomes reach Neon only
  * through Pipeline promotion.
  *

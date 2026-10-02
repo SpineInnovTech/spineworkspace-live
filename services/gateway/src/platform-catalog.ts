@@ -69,7 +69,7 @@ const PLATFORM_SERVICES: readonly PlatformService[] = Object.freeze([
   {
     id: "spine",
     name: "Adaptive Spine and Workbench",
-    description: "Canonical operational truth and its role-specific Workbench projections.",
+    description: "Shared business context and its role-specific Workbench projections.",
     access: "gateway_only",
     endpointGroups: ["workspace", "projections"],
   },

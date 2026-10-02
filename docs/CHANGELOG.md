@@ -24,6 +24,16 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-DOC / SPINE-CTX]** Canonical diagram label contract: `docs/canon/SHARED-BUSINESS-CONTEXT-DIAGRAM.md`
+  freezes **Shared Business Context** (not "operational truth") for agent- and pitch-facing graphs.
+  Glossary retired-term row; end-to-end deck slide 19; Pipeline band labels; operating-pack and
+  agent-facing API/MCP/Twin strings aligned.
+
+  Proof: docs-only + string-label changes; no runtime behavior affected
+  Boundary: historical founder prose and archive docs not bulk-rewritten
+  Trace: SPINE-DOC → SPINE-CTX
+  Evidence: docs/canon/SHARED-BUSINESS-CONTEXT-DIAGRAM.md
+
 - **[SPINE-GOV / SPINE-MEM / SPINE-CAP / SPINE-UI / SPINE-OPS]** Gap code-defect sweep on
   `cursor/p0-6-runtime-certification`: CONTEXT_FETCH + prod projection bindings declared;
   canvas honest completion (G13); template NOT_WIRED (G16); memory approval content-hash

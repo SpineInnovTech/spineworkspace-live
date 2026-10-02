@@ -4,9 +4,9 @@ sidebarTitle: "Spine Schema"
 description: "The canonical data model for Spine Fabric — what is stored, how it is organized, and the rules that govern every record."
 ---
 
-Spine Schema defines the canonical data model for all operational truth in SpineWorkspace. Every entity, relationship, event, decision, piece of evidence, work item, and memory entry follows this schema.
+Spine Schema defines the canonical data model for **shared business context** in SpineWorkspace. Every entity, relationship, event, decision, piece of evidence, work item, and memory entry follows this schema.
 
-The schema is not a single database table. It is a **multi-store fabric** where each layer owns a specific class of truth.
+The schema is not a single database table. It is a **multi-store fabric** where each layer owns a specific class of governed context. Source applications remain authoritative for their domains.
 
 ## Governing Rules
 
@@ -22,7 +22,7 @@ The Spine is a 6-layer fabric:
 
 | Layer | Store | What It Owns | Access Pattern |
 |-------|-------|-------------|----------------|
-| **L1** | PostgreSQL / Neon / D1 | Structured operational truth — entities, relationships, tasks, approvals, signals | SQL via Projection Platform |
+| **L1** | PostgreSQL / Neon / D1 | Structured shared business context — entities, relationships, tasks, approvals, signals | SQL via Projection Platform |
 | **L2** | Redis / KV | Hot state — projection caches, SLA countdowns, queue positions, session context | Key-value, sub-100ms |
 | **L3** | R2 / Object Storage | Attachments — documents, recordings, exports, images | Signed URLs, streaming |
 | **L4** | Conversational Store | Ingested channels — email threads, chat transcripts, call recordings | Append-only, Pipeline-processed |

@@ -218,7 +218,7 @@ const SPINE_MCP_TOOLS: Tool[] = withContextEnvelopeSchema([
   {
     name: "spine.query",
     description:
-      "Query the unified operational truth. Returns normalized entities across all connected tools. Source tool identity is erased — you get canonical entities only.",
+      "Query shared business context. Returns normalized entities across all connected tools. Source tool identity is erased — you get canonical entities only. Source systems remain authoritative for their domains.",
     inputSchema: {
       type: "object",
       required: ["tenant_id", "entity_type"],
