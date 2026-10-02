@@ -24,6 +24,27 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-AUTH / SPINE-GOV / SPINE-TWIN]** P0.5 authority convergence (G18, G19,
+  G29, G33): mounted AI chat now consumes Gateway `context:fetch` bounded context
+  only (rejects untrusted identity keys; fail-closed without auth/context).
+  Brainstorm execute path quarantined; analyze stages high-confidence items for
+  governance instead of auto-mutating. Intelligence proposals mint distinct
+  `apr_*` approval artifacts and require lineage before `executeAction`; confidence
+  affects triage priority only. Twin orchestrator removed raw MCP invoke; handoff
+  packages no longer advertise approved lineage without canonical approval.
+
+  Proof: `pnpm --filter ./packages/capability exec vitest run src/authority-lineage.test.ts` — 6/6 pass
+  Proof: `pnpm --filter ./services/intelligence exec vitest run src/govern/proposal.test.ts src/govern/approval-lineage.test.ts` — 11/11 pass
+  Proof: `pnpm --filter ./apps/web exec vitest run app/api/ai/chat/route.test.ts app/api/brainstorm/execute/route.test.ts` — 4/4 pass
+  Proof: `pnpm --filter ./services/gateway exec vitest run src/workbench-capabilities.test.ts src/host-execution.test.ts` — 28/28 pass
+  Proof: `node scripts/verify-authority-convergence.mjs` — 8/8 pass
+
+  Boundary: intelligence internal execute still writes D1 after lineage gate;
+  brainstorm analyze input still uses Supabase session reads; Hermes routing for
+  all proposal types and live authority proof deferred to P0.6.
+  Trace: SPINE-AUTH → SPINE-GOV → SPINE-CAP → SPINE-TWIN
+  Evidence: docs/evidence/2026-10-02/P0-5-AUTHORITY-CONVERGENCE-G18-G19-G29-G33.md
+
 - **[SPINE-EXEC / SPINE-VERIFY]** P0.4 verified closure (G31, G32): Workbench
   capability approve path now calls shared `verifyOutcome()` after provider
   acknowledgement, persists verification on `outcome_events`, reconciles
