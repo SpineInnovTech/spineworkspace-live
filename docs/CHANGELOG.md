@@ -799,6 +799,88 @@ architecture decisions
   - Boundary: consolidated record.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #181).
 
+## [2026-10-02] — Weekly digest (Sep 25 – Oct 2)
+
+Weekly digest of the 26 pull requests merged to `main` between
+2026-09-25 and 2026-10-02, grouped by change type. One line per change;
+the full evidence-oriented entries each PR wrote on landing live under
+[Unreleased] above.
+
+### Breaking changes
+
+- **[SPINE-OPS]** Repo-wide `integratewise` → `spineworkspace` canonical
+  rename (marked `refactor!`): packages, workers, and docs renamed;
+  tranche-1 worker migration onto `spineworkspace-*` names, with a
+  pre-deletion snapshot of 28 structurally orphaned workers. Migration
+  filenames were reverted to preserve history. (#268)
+
+### Features
+
+- **[SPINE-UI]** Admin navigation completed and 7 planned domain
+  projections stubbed in the workbench. (#240)
+- **[SPINE-CTX]** Canonical Neon write authority for host
+  reconciliation, with storage-role boundary enforcement. (#242)
+- **[SPINE-AUTH]** One-auth hosts reconcile: provider/account
+  normalization and host identity federation (G-11). (#243)
+- **[SPINE-AUTH]** iw-current continuity reconcile: P0-C funnel, JWKS,
+  and deny-by-default authorization (G-12). (#244)
+- **[SPINE-AUTH]** Browser-bound SSO consent via Descope OIDC replaces
+  the token-paste host-connection flow (G-18). (#251)
+- **[SPINE-VERIFY]** Verified host estate self-reporting (G-19). (#252)
+- **[SPINE-PROJ]** Home view and activation flow run on real projections
+  instead of fixtures. (#253)
+- **[SPINE-CAP]** Renewal-risk capability vertical set plus route→tool
+  conformance. (#257)
+- **[SPINE-ECO]** Loader provider adapter factory — bounded
+  fetch-to-ingest wiring (ADR-2026-09-28-02). (#258)
+- **[SPINE-PROJ]** Role dashboards de-fixtured onto canonical Neon
+  Business Context. (#264)
+- **[SPINE-CAP]** Backend-closure P0 batch: One Access boundary facet on
+  authority resolvers, execution outcomes on the shared
+  `outcome_events` substrate, host-first capability routing with
+  terminal states, spine-canonical/spine-cache read rungs in govern,
+  Host Connected Environment inventory plane + Customer Zero estate,
+  and `spine-mcp-gateway-prod` deployed at
+  `mcp-gateway.spineworkspace.com` (G-20). (#268)
+
+### Bug fixes
+
+- **[SPINE-ECO]** Host tenant binding with governed backfill, closing
+  R12/R19/R9 boundaries (P0-A/B/C/D). (#245)
+- **[SPINE-SEC]** Host credentials bound to a single adapter — G-16
+  closed. (#247)
+- **[SPINE-SEC]** Public OAuth privilege-escalation path and HS256
+  literal closed — public surface hardening. (#250)
+- **[SPINE-OPS]** Gateway prod release-gate failures cleared and the
+  gateway promoted. (#273)
+- **[SPINE-OPS]** Cloud Agent environment builds fixed: `ca-certificates`
+  installed so workspace git checkout succeeds as the `node` user.
+  (#268)
+
+### Improvements
+
+- **[SPINE-UI]** ThemeSwitcher accessibility and keyboard focus
+  enhanced. (#241)
+- **[SPINE-SEC]** Vulnerable dependencies pinned to patched versions in
+  the scheduled dependency audit. (#237)
+- **[SPINE-UI]** Dead Supabase HomeView deleted; mounted home
+  de-fixtured. (#254)
+- **[SPINE-OPS]** Repo-managed cloud-agent development environment
+  added. (#267)
+- **[SPINE-DOC]** Canon: Host Connected Environment narrative frozen.
+  (#255)
+- **[SPINE-DOC]** Canon: SpineWorkspace identity, first-release
+  vertical, and fabric state model recorded. (#256)
+- **[SPINE-DOC]** Canon: R18 vocabulary baseline remediated across all
+  170 files. (#265)
+- **[SPINE-SEC]** Ops: G-14 secret-rotation preparation package. (#259)
+- **[SPINE-OPS]** Ops: durable rollback bundle and checksum recorded in
+  the G-14 runbook. (#260)
+- **[SPINE-SEC]** Ops: live Descope access-key audit — zero active host
+  keys carry `host_adapter`. (#261)
+- **[SPINE-OPS]** Ops: drift-set rule locked — classify before
+  deactivate, never bulk-delete. (#263)
+
 ## [2026-09-15] — KPI Signal Foundation
 
 ### Added
