@@ -24,6 +24,18 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-MEM / SPINE-CTX]** G50 runtime re-grounding extended to MEMORY DO hot path and
+  continuity-assembler: context-fetch reassesses hot entries with `businessContextRef`,
+  persists stale `groundingState` via `POST /grounding` on `ContextMemoryDO`, and
+  continuity-assembler withholds stale approved `org_memory` when callers pass
+  `groundingContext`.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — pass (memory-grounding 6/6 + DO integration)
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts` — pass
+  Boundary: live goal-change loop and hermes-spine-memory callers still unproven in deployed env
+  Trace: SPINE-MEM → SPINE-CTX → SPINE-TWIN
+  Evidence: services/context-fetch/src/memory-grounding.ts, services/continuity/src/continuity-assembler.ts
+
 - **[SPINE-AUTH / SPINE-PROJ]** One Access activation boundary now flows through projection
   profile authority: gateway `toProfileAuthority()` preserves `oneAccess`, workbench-config
   types carry the facet, and the projection profile resolver filters capabilities, skills,

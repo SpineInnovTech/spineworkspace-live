@@ -1155,6 +1155,79 @@ describe("D1 context authorization boundary", () => {
     }
   );
 
+  it("persists stale groundingState onto a hot memory entry via POST /grounding", async () => {
+    const values = new Map<string, unknown>();
+    const storage = {
+      async get<T>(key: string): Promise<T | undefined> {
+        const value = values.get(key);
+        return value === undefined ? undefined : (structuredClone(value) as T);
+      },
+      async put(key: string, value: unknown): Promise<void> {
+        values.set(key, structuredClone(value));
+      },
+      async transaction<T>(callback: (transaction: DurableObjectTransaction) => Promise<T>) {
+        return callback(storage as unknown as DurableObjectTransaction);
+      },
+    };
+    const durable = new ContextMemoryDO({ storage } as unknown as DurableObjectState, {
+      DB: makeD1(db),
+    });
+    const write = durable.contextPut as unknown as (
+      owner: { tenantId: string; scope: HotMemoryScope; ownerId: string },
+      entry: Record<string, unknown>
+    ) => Promise<void>;
+    const owner = { tenantId: "tenant-a", scope: "user" as const, ownerId: "principal-a" };
+    const entry = {
+      ...hotMemoryEntry("hot-grounded"),
+      content_json: JSON.stringify({
+        businessContextRef: {
+          goalId: "goal-a",
+          formedAgainstAt: "2026-08-01T00:00:00.000Z",
+        },
+      }),
+    };
+    await write.call(durable, owner, entry);
+
+    const grounding = await durable.fetch(
+      new Request("https://memory.internal/grounding", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenant_id: owner.tenantId,
+          scope: owner.scope,
+          owner_id: owner.ownerId,
+          memory_id: "hot-grounded",
+          content_record: {
+            businessContextRef: {
+              goalId: "goal-a",
+              formedAgainstAt: "2026-08-01T00:00:00.000Z",
+            },
+            groundingState: { freshness: "stale", chainComplete: true, stale: true },
+          },
+        }),
+      })
+    );
+    expect(grounding.status).toBe(200);
+
+    const read = await durable.fetch(
+      new Request("https://memory.internal/context", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          scope: owner.scope,
+          tenant_id: owner.tenantId,
+          owner_id: owner.ownerId,
+          limit: 12,
+        }),
+      })
+    );
+    const payload = (await read.json()) as Record<string, Array<Record<string, unknown>>>;
+    const stored = payload.user[0];
+    expect(JSON.parse(String(stored?.content_json))).toMatchObject({
+      groundingState: { stale: true, freshness: "stale" },
+    });
+  });
+
   it("allows capabilities only after explicit role and permission policy evaluation", async () => {
     db.prepare(
       `UPDATE tenant_view_registry SET action_projection_json = ?

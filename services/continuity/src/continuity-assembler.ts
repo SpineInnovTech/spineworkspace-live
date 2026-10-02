@@ -1,3 +1,9 @@
+import {
+  assessGrounding,
+  type BusinessContextRef,
+  type CurrentBusinessContext,
+} from "@spineworkspace/spine-schema";
+
 /**
  * Continuity Assembler (spine-hydration-lifecycle Phase 6).
  *
@@ -20,6 +26,8 @@ export interface ContinuityQuery {
   limit?: number;
   entityId?: string;
   accountId?: string;
+  /** When set, org/team/role memory with `businessContextRef` is re-grounded and stale rows withheld (G50). */
+  groundingContext?: CurrentBusinessContext;
 }
 
 export interface ContinuityMemory {
@@ -124,6 +132,34 @@ function tenantBusinessContext(
     ...(department ? { department } : {}),
     ...declared,
   };
+}
+
+function parseOrgMemoryBusinessContextRef(content: string): BusinessContextRef | undefined {
+  try {
+    const parsed = JSON.parse(content) as Record<string, unknown>;
+    const ref = parsed.businessContextRef ?? parsed.business_context_ref;
+    if (ref && typeof ref === "object" && !Array.isArray(ref)) {
+      const formedAgainstAt = (ref as Record<string, unknown>).formedAgainstAt;
+      if (typeof formedAgainstAt === "string" && formedAgainstAt) {
+        return ref as BusinessContextRef;
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function filterGroundedOrgRows(
+  rows: Record<string, unknown>[],
+  current: CurrentBusinessContext | undefined
+): Record<string, unknown>[] {
+  if (!current) return rows;
+  return rows.filter((row) => {
+    const ref = parseOrgMemoryBusinessContextRef(String(row.content ?? ""));
+    if (!ref) return true;
+    return !assessGrounding(ref, current).state.stale;
+  });
 }
 
 function mapOrgRow(r: Record<string, unknown>): ContinuityMemory {
@@ -250,7 +286,8 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    result.org = approved.map(mapOrgRow);
+    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    result.org = grounded.map(mapOrgRow);
   }
 
   if (scopes.includes("team")) {
@@ -266,7 +303,8 @@ export async function assembleContinuity(
       .bind(q.tenantId, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    result.team = approved.map(mapOrgRow);
+    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    result.team = grounded.map(mapOrgRow);
   }
 
   if (scopes.includes("role") && role) {
@@ -284,7 +322,8 @@ export async function assembleContinuity(
       .bind(q.tenantId, `%"${role}"%`, limit)
       .all<Record<string, unknown>>();
     const approved = await filterApprovedOrgRows(rows.results || []);
-    result.role = approved.map(mapOrgRow);
+    const grounded = filterGroundedOrgRows(approved, q.groundingContext);
+    result.role = grounded.map(mapOrgRow);
   }
 
   if (scopes.includes("personal") && q.userId) {

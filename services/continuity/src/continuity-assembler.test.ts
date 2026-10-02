@@ -47,4 +47,66 @@ describe("Continuity business context", () => {
       strategic_priority: "retention",
     });
   });
+
+  it("withholds org memory whose businessContextRef is stale under groundingContext (G50)", async () => {
+    const formedRef = {
+      objectiveId: "obj-a",
+      goalId: "goal-a",
+      kpiRefs: ["health_score"],
+      contextSnapshotId: "snap-1",
+      formedAgainstAt: "2026-08-01T00:00:00.000Z",
+    };
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn(() => ({
+          first: vi.fn(async () => {
+            if (!sql.includes("tenant_spine_config")) return null;
+            return { twin_context: JSON.stringify({ department: "SALES" }) };
+          }),
+          all: vi.fn(async () => {
+            if (!sql.includes("org_memory")) return { results: [] };
+            return {
+              results: [
+                {
+                  id: "ungrounded",
+                  topic: "Ungrounded",
+                  category: "account_context",
+                  content: "plain approved memory without grounding ref",
+                  confidence: 0.9,
+                  updated_at: "2026-01-01",
+                  created_at: "2026-01-01",
+                  lineage_ref: null,
+                },
+                {
+                  id: "stale",
+                  topic: "Stale",
+                  category: "account_context",
+                  content: JSON.stringify({ businessContextRef: formedRef }),
+                  confidence: 0.8,
+                  updated_at: "2026-01-01",
+                  created_at: "2026-01-01",
+                  lineage_ref: null,
+                },
+              ],
+            };
+          }),
+        })),
+      })),
+    };
+
+    const result = await assembleContinuity(db as unknown as D1Database, {
+      tenantId: "tenant-123",
+      scopes: ["org"],
+      groundingContext: {
+        objectiveId: "obj-b",
+        goalId: "goal-b",
+        kpiRefs: ["health_score"],
+        contextSnapshotId: "snap-2",
+        chainComplete: true,
+        freshness: "live",
+      },
+    });
+
+    expect(result.scopes.org.map((row) => row.id)).toEqual(["ungrounded"]);
+  });
 });

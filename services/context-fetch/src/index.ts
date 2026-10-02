@@ -56,6 +56,8 @@ import {
 import {
   alignmentToCurrentContext,
   parseGroundingFromContent,
+  parseGroundingFromEntry,
+  persistHotMemoryGroundingUpdates,
   persistMemoryGroundingUpdates,
   reassessMemoryGrounding,
   type MemoryGroundingSource,
@@ -706,10 +708,10 @@ async function loadMemory(
             limit: 12,
           }),
         });
-        return { scope, response };
+        return { scope, ownerId, response };
       })
     );
-    for (const { scope, response } of hotResponses) {
+    for (const { scope, ownerId, response } of hotResponses) {
       if (!response.ok) continue;
       const hot = (await response.json()) as Record<string, unknown[]>;
       for (const value of hot[scope] ?? []) {
@@ -724,6 +726,17 @@ async function loadMemory(
           observedAt,
           ...(typeof value.confidence === "number" ? { confidence: value.confidence } : {}),
         });
+        const parsedGrounding = parseGroundingFromEntry(value);
+        if (parsedGrounding.businessContextRef) {
+          sources.set(memoryId, {
+            memoryId,
+            businessContextRef: parsedGrounding.businessContextRef,
+            contentRecord: parsedGrounding.contentRecord,
+            origin: "do",
+            doScope: scope,
+            doOwnerId: ownerId,
+          });
+        }
       }
     }
   }
@@ -773,6 +786,7 @@ async function loadMemory(
       memoryId: row.memory_id,
       businessContextRef: parsedContent.businessContextRef,
       contentRecord: parsedContent.contentRecord,
+      origin: "d1",
     });
   }
   return { memory: output, sources };
@@ -1402,6 +1416,11 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
       memory = groundingReassess.memory;
       if (groundingReassess.persistUpdates.length > 0) {
         await persistMemoryGroundingUpdates(env.DB, plan.tenantId, groundingReassess.persistUpdates);
+        await persistHotMemoryGroundingUpdates(
+          env.MEMORY,
+          plan.tenantId,
+          groundingReassess.persistUpdates
+        );
       }
 
       return {
@@ -1693,7 +1712,14 @@ export class ContextMemoryDO extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
-    if (request.method !== "POST" || !new URL(request.url).pathname.endsWith("/context")) {
+    if (request.method !== "POST") {
+      return json({ error: "NOT_FOUND" }, 404);
+    }
+    const pathname = new URL(request.url).pathname;
+    if (pathname.endsWith("/grounding")) {
+      return this.handleGroundingPost(request);
+    }
+    if (!pathname.endsWith("/context")) {
       return json({ error: "NOT_FOUND" }, 404);
     }
     let body: { tenant_id?: unknown; scope?: unknown; owner_id?: unknown; limit?: number };
@@ -1733,6 +1759,67 @@ export class ContextMemoryDO extends DurableObject<Env> {
       (await this.ctx.storage.get<Array<Record<string, JsonValue>>>(`${scope}:entries`)) ?? [];
     output[scope] = entries.slice(0, limit);
     return json(output);
+  }
+
+  private async handleGroundingPost(request: Request): Promise<Response> {
+    let body: {
+      tenant_id?: unknown;
+      scope?: unknown;
+      owner_id?: unknown;
+      memory_id?: unknown;
+      content_record?: unknown;
+    };
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "INVALID_REQUEST" }, 400);
+    }
+    if (
+      typeof body.tenant_id !== "string" ||
+      !body.tenant_id ||
+      !["session", "user", "work"].includes(String(body.scope)) ||
+      typeof body.owner_id !== "string" ||
+      !body.owner_id ||
+      typeof body.memory_id !== "string" ||
+      !body.memory_id ||
+      !isRecord(body.content_record)
+    ) {
+      return json({ error: "INVALID_REQUEST" }, 400);
+    }
+    const scope = body.scope as "session" | "user" | "work";
+    const owner = {
+      version: "context-memory-owner.v1" as const,
+      tenantId: body.tenant_id,
+      scope,
+      ownerId: body.owner_id,
+    };
+    const memoryId = body.memory_id;
+    const contentRecord = body.content_record as Record<string, JsonValue>;
+    const ownership = await this.withClaimedScopeOwner(owner, async (transaction) => {
+      const key = `${scope}:entries`;
+      const entries =
+        (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
+      const index = entries.findIndex(
+        (entry) => String(entry.memoryId ?? entry.memory_id) === memoryId
+      );
+      if (index < 0) return false;
+      const nextEntry: Record<string, JsonValue> = {
+        ...entries[index],
+        content_json: JSON.stringify(contentRecord),
+      };
+      if (contentRecord.groundingState !== undefined) {
+        nextEntry.groundingState = contentRecord.groundingState as JsonValue;
+      }
+      if (contentRecord.businessContextRef !== undefined) {
+        nextEntry.businessContextRef = contentRecord.businessContextRef as JsonValue;
+      }
+      entries[index] = nextEntry;
+      await transaction.put(key, entries);
+      return true;
+    });
+    if (!ownership.allowed) return json({ error: "MEMORY_SCOPE_FORBIDDEN" }, 403);
+    if (!ownership.value) return json({ error: "MEMORY_NOT_FOUND" }, 404);
+    return json({ ok: true });
   }
 
   async contextPut(

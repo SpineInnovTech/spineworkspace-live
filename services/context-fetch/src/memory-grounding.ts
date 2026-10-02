@@ -15,15 +15,23 @@ import {
   type GroundingState,
 } from "@spineworkspace/spine-schema";
 
+export type MemoryGroundingOrigin = "d1" | "do";
+
 export interface MemoryGroundingSource {
   memoryId: string;
   businessContextRef?: BusinessContextRef;
   contentRecord: Record<string, unknown>;
+  origin: MemoryGroundingOrigin;
+  doScope?: "session" | "user" | "work";
+  doOwnerId?: string;
 }
 
 export interface MemoryGroundingPersistUpdate {
   memoryId: string;
   contentJson: string;
+  origin: MemoryGroundingOrigin;
+  doScope?: "session" | "user" | "work";
+  doOwnerId?: string;
 }
 
 export interface MemoryGroundingReassessResult {
@@ -106,6 +114,9 @@ function reassessItem(
   const persistUpdate: MemoryGroundingPersistUpdate = {
     memoryId: item.memoryId,
     contentJson: JSON.stringify(contentRecord),
+    origin: source!.origin,
+    ...(source!.doScope ? { doScope: source!.doScope } : {}),
+    ...(source!.doOwnerId ? { doOwnerId: source!.doOwnerId } : {}),
   };
   const uncertainty: EntityContextUncertainty = {
     code: "memory_grounding_stale",
@@ -160,14 +171,53 @@ export function reassessMemoryGrounding(
   return { memory: reassessed, persistUpdates, uncertainties, staleMemoryIds };
 }
 
+export function parseGroundingFromEntry(value: Record<string, unknown>): {
+  businessContextRef?: BusinessContextRef;
+  groundingState?: GroundingState;
+  contentRecord: Record<string, unknown>;
+} {
+  const directRef = value.businessContextRef ?? value.business_context_ref;
+  const rawContent = value.content_json ?? value.content;
+  const parsedContent =
+    typeof rawContent === "string"
+      ? parseGroundingFromContent(parseJsonRecord(rawContent))
+      : parseGroundingFromContent(rawContent);
+  const businessContextRef = isBusinessContextRef(directRef)
+    ? directRef
+    : parsedContent.businessContextRef;
+  const contentRecord =
+    Object.keys(parsedContent.contentRecord).length > 0
+      ? parsedContent.contentRecord
+      : businessContextRef
+        ? { businessContextRef }
+        : {};
+  if (businessContextRef && !contentRecord.businessContextRef) {
+    contentRecord.businessContextRef = businessContextRef;
+  }
+  return {
+    businessContextRef,
+    groundingState: parsedContent.groundingState,
+    contentRecord,
+  };
+}
+
+function parseJsonRecord(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return {};
+  }
+}
+
 export async function persistMemoryGroundingUpdates(
   db: D1Database,
   tenantId: string,
   updates: MemoryGroundingPersistUpdate[]
 ): Promise<void> {
-  if (updates.length === 0) return;
+  const d1Updates = updates.filter((update) => update.origin === "d1");
+  if (d1Updates.length === 0) return;
   const now = new Date().toISOString();
-  const statements = updates.map((update) =>
+  const statements = d1Updates.map((update) =>
     db
       .prepare(
         `UPDATE memory_entries
@@ -177,4 +227,40 @@ export async function persistMemoryGroundingUpdates(
       .bind(update.contentJson, now, update.memoryId, tenantId)
   );
   await db.batch(statements);
+}
+
+interface HotMemoryGroundingBinding {
+  idFromName(name: string): DurableObjectId;
+  get(id: DurableObjectId): { fetch(input: RequestInfo, init?: RequestInit): Promise<Response> };
+}
+
+export async function persistHotMemoryGroundingUpdates(
+  memoryBinding: HotMemoryGroundingBinding | undefined,
+  tenantId: string,
+  updates: MemoryGroundingPersistUpdate[]
+): Promise<void> {
+  const doUpdates = updates.filter(
+    (update) => update.origin === "do" && update.doScope && update.doOwnerId
+  );
+  if (!memoryBinding || doUpdates.length === 0) return;
+
+  await Promise.all(
+    doUpdates.map(async (update) => {
+      const durableId = memoryBinding.idFromName(
+        `${tenantId}:${update.doScope}:${update.doOwnerId}`
+      );
+      const contentRecord = parseJsonRecord(update.contentJson) as Record<string, unknown>;
+      await memoryBinding.get(durableId).fetch("https://memory.internal/grounding", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          scope: update.doScope,
+          owner_id: update.doOwnerId,
+          memory_id: update.memoryId,
+          content_record: contentRecord,
+        }),
+      });
+    })
+  );
 }

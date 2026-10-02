@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@spineworkspace/spine-schema": "workspace:*",
     "hono": "^4.6.0",
     "zod": "^3.23.0"
   },
