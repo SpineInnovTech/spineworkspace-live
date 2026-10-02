@@ -1,5 +1,6 @@
 import { Agent, callable } from "agents";
 import { gatewayChat, emitTriageInput, retrieveContext } from "./ecosystem";
+import { getTwinProfile, ingestTwinTurn, searchTwinMemories } from "./ecosystem/supermemory";
 import { assembleContinuity, continuityContext } from "./ecosystem/continuity";
 import { evaluateActivation } from "./activation";
 import { withAgentTurn } from "./tracing";
@@ -259,6 +260,31 @@ export class TwinAgent extends Agent<Env, TwinState> {
       };
     }
 
+    // 2b. Supermemory cross-session recall (POST /v4/search) — best-effort.
+    if (params.use_knowledge !== false) {
+      const supermemory = await searchTwinMemories(this.env, tenantId, userId, params.message);
+      if (supermemory.context) {
+        retrieved = {
+          context: retrieved.context
+            ? `${supermemory.context}\n\n${retrieved.context}`
+            : supermemory.context,
+          count: retrieved.count + supermemory.count,
+        };
+      }
+
+      // 2c. Supermemory user profile (POST /v4/profile) — static + dynamic
+      // facts augmenting the DO-state learned_profile; best-effort.
+      const profile = await getTwinProfile(this.env, tenantId, userId);
+      if (profile.context) {
+        retrieved = {
+          context: retrieved.context
+            ? `${profile.context}\n\n${retrieved.context}`
+            : profile.context,
+          count: retrieved.count + profile.staticFacts.length + profile.dynamicFacts.length,
+        };
+      }
+    }
+
     // 2. Query recent turns from DO SQLite for warm history
     const historyRows = this.sql<{ role: string; content: string }>`
       SELECT role, content FROM conversation_turns
@@ -320,6 +346,14 @@ export class TwinAgent extends Agent<Env, TwinState> {
       console.error("[Twin Agent] Failed to emit session event to Continuity:", err.message);
     }
 
+    // 7b. Ingest turn into Supermemory (POST /v3/documents, taskType memory) — best-effort.
+    await ingestTwinTurn(this.env, tenantId, userId, {
+      sessionId,
+      userMessage: params.message,
+      assistantReply: result.reply,
+      turnId: assistantTurnId,
+    });
+
     // 8. Broadcast update
     this.broadcast(
       JSON.stringify({
@@ -379,9 +413,15 @@ export class TwinAgent extends Agent<Env, TwinState> {
       params?.focus || "daily priorities, open signals, recent decisions, founder context";
     const retrieved = await retrieveContext(this.env, tenantId, query);
 
+    // Supermemory user profile (POST /v4/profile) — best-effort augmentation.
+    const smProfile = await getTwinProfile(this.env, tenantId, userId);
+    const briefContext = smProfile.context
+      ? `${smProfile.context}\n\n${retrieved.context || ""}`.trim()
+      : retrieved.context;
+
     const systemPrompt = buildTwinSystemPrompt(
       buildLearnedProfileBlock(this.state.learned_profile),
-      retrieved.context || undefined,
+      briefContext || undefined,
       `Task: Produce a crisp, strategic Daily Morning Brief for ${userId}.\nStructure: Overview, Key Signals, Proposals, Recommended Focus Areas.\nGround strictly in context.`
     );
 
@@ -444,9 +484,15 @@ export class TwinAgent extends Agent<Env, TwinState> {
       retrieved = await retrieveContext(this.env, tenantId, params.message);
     }
 
+    // Supermemory user profile (POST /v4/profile) — best-effort augmentation.
+    const smProfile = await getTwinProfile(this.env, tenantId, userId);
+    const reasoningContext = smProfile.context
+      ? `${smProfile.context}\n\n${retrieved.context || ""}`.trim()
+      : retrieved.context;
+
     const systemPrompt = buildTwinSystemPrompt(
       buildLearnedProfileBlock(this.state.learned_profile),
-      retrieved.context || undefined,
+      reasoningContext || undefined,
       "Task: Perform deep reasoning. Clear sections: Situation, Analysis, Recommended Stance."
     );
 

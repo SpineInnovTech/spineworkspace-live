@@ -399,23 +399,25 @@ binding = "AI"
 # binding = "VECTOR_INDEX"
 # index_name = "intelligence-embeddings"
 
-# [[env.prod.queues.consumers]]
-# queue = "intelligence-events"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[env.prod.queues.consumers]]
+queue = "intelligence-events"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# [[env.prod.queues.consumers]]
-# queue = "intelligence-act"
-# max_batch_size = 10
-# max_batch_timeout = 30
-# [[env.prod.queues.consumers]]
-# queue = "ops-dlq"
-# max_batch_size = 10
-# max_batch_timeout = 30
-# [[env.prod.queues.consumers]]
-# queue = "signals"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[env.prod.queues.consumers]]
+queue = "signals"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "intelligence-act"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_batch_timeout = 30
 
 [[env.prod.queues.producers]]
 queue = "pipeline-process"

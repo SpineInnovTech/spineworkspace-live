@@ -39,6 +39,10 @@
     "spineworkspace-docs": {
       "type": "http",
       "url": "https://docs.spineworkspace.com/mcp"
+    },
+    "supermemory-docs": {
+      "type": "http",
+      "url": "https://supermemory.ai/docs/mcp"
     }
   },
   "inputs": [

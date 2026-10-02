@@ -38,3 +38,34 @@
 | perplexity_compute  | pplx_asi               | Complex multi-step tasks |
 
 <!-- PERPLEXITY-MCP-END -->
+
+<!-- SPINE-RUNTIME-INVARIANTS-START -->
+
+# Spine Workspace Canonical Runtime & Naming Invariants
+
+@[Spine Workspace Canonical Runtime & Naming Invariants](.agents/rules/spine-workspace-runtime-invariants.md)
+
+### Core Constraints & Invariants Summary
+1. **Canonical Hierarchy**: Parent: Spine InnovLabs | Brand/Product: Spine Workspace | Machine namespace: `spineworkspace` | GitHub: `SpineInnovLabs/spineworkspace-live` | Domain: `spineworkspace.com` | IntegrateWise LLP: Historic/legal only.
+2. **No New IntegrateWise Namespace**: No new `integratewise`, `@integratewise/*`, or `integratewise-*` names. All new runtime/infra must use `spineworkspace-*`.
+3. **No Blind Renames**: Never use repo-wide `sed` against live D1/KV/R2/queues/DO/secrets/tenants. Follow: discover → classify → replacement → rebind → verify → drain → retire.
+4. **External Systems Remain Source Authority**: Salesforce/GitHub/Gmail/Stripe remain source truth. Spine = governed operational context; Supermemory = continuity context.
+5. **Host Connected Environment Is First-Class**: Host = execution environment (ChatGPT, Claude, Devin, Cursor, Kiro, Copilot). Persist broad capability classes + provenance/authority/health.
+6. **Host-First Resolution Precedence**: 1. Host-native capability → 2. Spine canonical context → 3. Managed live capability → 4. Spine cache → 5. `activation_required` → 6. `unavailable`.
+7. **Discovery Is Not Eligibility**: `platform.host_environment_inventory` (discovered) vs `spine.connection_binding` (authorized & healthy).
+8. **Capability Registry Reflects Connected Reality**: Derive capabilities strictly from confirmed connected state; missing providers resolve as `activation_required`/`unavailable`.
+9. **Execution Invariant**: Capability → Governance → Hermes → Provider/Host → Outcome Event → Observation → Verification → Canonical Context Update → Projection Refresh.
+10. **Approval Mandatory for Consequential Writes**: Never infer mutating authorization from connectivity alone.
+11. **Work Is Durable Coordination Unit**: Execution across actors must carry `work_id`. Twin does not autonomously own consequential work.
+12. **Worker Migration Safety**: Leaf workers before ingress; reuse stateful resource IDs initially; verify zero traffic/bindings/crons before legacy retirement.
+13. **Queue & Cron Single-Owner Invariant**: Never allow legacy and `spineworkspace` workers to consume the same queue or own the same cron schedule simultaneously.
+14. **Stateful Resource Migration Protocol**: D1/KV/R2/queues/DO migrations are separate Phase 2 work with count/checksum verification and rollback copies.
+15. **Secrets Management**: Never print secrets; prefer account Secrets Store references; secret changes do not alter reviewed code SHA.
+16. **Supermemory Context Rules**: Tag: `spineworkspace`. No raw transcript firehose; ingest curated markdown/session summaries.
+17. **Historical Compatibility**: `iw-*`, `IW_*`, `iw_*` are transitional only. Support temporary dual-read/dual-register, then remove.
+18. **Repository Identity**: Canonical repo is `SpineInnovLabs/spineworkspace-live` at `~/Github/spineworkspace-live`.
+19. **Evidence Over Assumption**: Verify live deployed bindings, routes, queues, and behaviors; repo config alone is not deployment proof.
+20. **Do Not Reinvent Architecture Vocabulary**: Extend existing Spine/One Access/Capability/Governance/Work/Context contracts in `docs/canonical/`.
+
+<!-- SPINE-RUNTIME-INVARIANTS-END -->
+

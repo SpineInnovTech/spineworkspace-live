@@ -78,6 +78,11 @@ FULL_SYNC_DELAY_HOURS = "36"
 binding = "CONNECTOR"
 service = "spineworkspace-connector"
 
+[[env.prod.queues.consumers]]
+queue = "connector-sync"
+max_batch_size = 10
+max_batch_timeout = 30
+
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"

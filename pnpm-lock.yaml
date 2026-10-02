@@ -2707,6 +2707,9 @@ importers:
       hono:
         specifier: ^4.13.7
         version: 4.13.9
+      supermemory:
+        specifier: ^4.25.4
+        version: 4.25.4
       zod:
         specifier: ^3.24.0
         version: 3.25.76
@@ -2741,6 +2744,9 @@ importers:
       hono:
         specifier: ^4.13.7
         version: 4.13.9
+      supermemory:
+        specifier: ^4.25.4
+        version: 4.25.4
       zod:
         specifier: ^3.23.0
         version: 3.25.76
@@ -2772,6 +2778,9 @@ importers:
       hono:
         specifier: ^4.13.7
         version: 4.13.9
+      supermemory:
+        specifier: ^4.25.4
+        version: 4.25.4
       zod:
         specifier: ^3.24.0
         version: 3.25.76
@@ -3050,6 +3059,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20240620.0
         version: 4.20260702.1
+      supermemory:
+        specifier: ^4.25.4
+        version: 4.25.4
       uuid:
         specifier: ^10.0.0
         version: 10.0.0
@@ -3247,6 +3259,9 @@ importers:
       hono:
         specifier: ^4.13.7
         version: 4.13.9
+      supermemory:
+        specifier: ^4.25.4
+        version: 4.25.4
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20241127.0
@@ -15702,6 +15717,10 @@ packages:
   sumchecker@3.0.1:
     resolution: {integrity: sha512-MvjXzkz/BOfyVDkG0oFOtBxHX2u3gKbMHIF/dXblZsgD3BWOFLmHovIpZY7BykJdAjcqRCBi1WYBNdEC9yI7vg==}
     engines: {node: '>= 8.0'}
+
+  supermemory@4.25.4:
+    resolution: {integrity: sha512-97ME3rlmu7OmsXJTb9OgXOD+3VUv4Wej0ZX9xezG+LKkMwrzi4xeeAZaOJFcr0oI/QQjcHG2WOzm+und1e7MFA==}
+    hasBin: true
 
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
@@ -33115,6 +33134,8 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
+
+  supermemory@4.25.4: {}
 
   supports-color@10.2.2: {}
 

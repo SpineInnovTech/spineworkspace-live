@@ -105,6 +105,9 @@ export interface Env {
 
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;
+
+  // Supermemory API key (set via wrangler secret / .dev.vars — never a plain var)
+  SUPERMEMORY_API_KEY?: string;
 }
 
 export interface SessionLogParams {
