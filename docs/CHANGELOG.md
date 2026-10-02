@@ -24,6 +24,16 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-MEM / SPINE-OPS]** P0.6 C13 wired local gates: Supermemory grounding
+  bridge tests + failure-matrix authority contract; gap register G15/G16/G39/G50
+  evidence updated to reflect template registry and re-grounding callers.
+
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 9 pass, 1 known-fail (R18)
+  Proof: `node --test scripts/p0-6-failure-matrix.test.mjs` — pass (incl. C13 anchor)
+  Boundary: C13 PRODUCTION PROVEN still requires live Supermemory ingest + Twin recall
+  Trace: SPINE-MEM → SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-MEM / SPINE-WORK]** G50 stale org_memory grounding now mirrors to
   Supermemory as historical/episodic metadata when `SUPERMEMORY_API_KEY` is set
   (PATCH metadata-first, POST upsert via `customId`; D1 `org_memory` remains
