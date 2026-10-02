@@ -46,12 +46,20 @@ import type { ChainRelatedEntity } from "@spineworkspace/projection-engine";
 import {
   ContextFetchError,
   createContextFetchService,
+  deriveBusinessContext,
   resolveReadSnapshotObjectiveChain,
   type ContextFetchPorts,
   type ContextPlan,
   type ContextReadSnapshot,
   type LastFormedEntity360Snapshot,
 } from "./context-plan.js";
+import {
+  alignmentToCurrentContext,
+  parseGroundingFromContent,
+  persistMemoryGroundingUpdates,
+  reassessMemoryGrounding,
+  type MemoryGroundingSource,
+} from "./memory-grounding.js";
 import {
   parseAuthorizedContextFetchRequest,
   type AuthorizedContextFetchRequest,
@@ -660,11 +668,16 @@ function externalIdentityTimestampUncertainties(
   });
 }
 
+interface LoadedMemory {
+  memory: MemoryScopes;
+  sources: Map<string, MemoryGroundingSource>;
+}
+
 async function loadMemory(
   env: Env,
   plan: ContextPlan,
   access: CompiledViewAccess
-): Promise<MemoryScopes> {
+): Promise<LoadedMemory> {
   const output: MemoryScopes = {
     session: [],
     user: [],
@@ -672,7 +685,8 @@ async function loadMemory(
     entity: [],
     organization: [],
   };
-  if (!plan.scopes.includes("memory")) return output;
+  const sources = new Map<string, MemoryGroundingSource>();
+  if (!plan.scopes.includes("memory")) return { memory: output, sources };
   if (env.MEMORY) {
     const addresses = [
       { scope: "session" as const, ownerId: plan.sessionId },
@@ -714,7 +728,7 @@ async function loadMemory(
     }
   }
   const rows = await env.DB.prepare(
-    `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence
+    `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence, content_json
          FROM memory_entries
         WHERE tenant_id = ?1 AND status = 'active'
           AND (expires_at IS NULL OR expires_at > datetime('now'))
@@ -734,6 +748,7 @@ async function loadMemory(
       source_refs_json: string;
       updated_at: string;
       confidence: number | null;
+      content_json: string | null;
     }>();
   const keyByScope: Record<string, keyof MemoryScopes> = {
     session: "session",
@@ -753,8 +768,14 @@ async function loadMemory(
       ...(row.confidence === null ? {} : { confidence: row.confidence }),
     };
     output[key].push(item);
+    const parsedContent = parseGroundingFromContent(parseJson(row.content_json ?? "{}", {}));
+    sources.set(row.memory_id, {
+      memoryId: row.memory_id,
+      businessContextRef: parsedContent.businessContextRef,
+      contentRecord: parsedContent.contentRecord,
+    });
   }
-  return output;
+  return { memory: output, sources };
 }
 
 async function loadAiOutputs(db: D1Database, plan: ContextPlan): Promise<EvidenceBoundOutput[]> {
@@ -1127,7 +1148,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         selected.entity_spine_id,
         ...relatedRows.map((row) => row.entity_spine_id),
       ];
-      const [externalByEntity, sourceLinksByEntity, unresolved, memory, aiOutputs] =
+      const [externalByEntity, sourceLinksByEntity, unresolved, loadedMemory, aiOutputs] =
         await Promise.all([
           loadExternalIdentities(env.DB, plan.tenantId, entityIds),
           loadSourceLinks(env.DB, plan.tenantId, entityIds),
@@ -1135,6 +1156,8 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           loadMemory(env, plan, compiledAccess),
           loadAiOutputs(env.DB, plan),
         ]);
+      let memory = loadedMemory.memory;
+      const memoryGroundingSources = loadedMemory.sources;
 
       const relationshipDisclosures = relatedRows.map(relationshipDisclosure);
       const provenanceUncertaintiesByEntity = new Map(
@@ -1363,6 +1386,23 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         chainRelatedEntities,
         now
       );
+      const businessContext = deriveBusinessContext(projectedSelectionFields, objectiveChain);
+      const currentGrounding = alignmentToCurrentContext(
+        businessContext,
+        typeof projectedSelectionFields.updatedAt === "string"
+          ? projectedSelectionFields.updatedAt
+          : undefined
+      );
+      const groundingReassess = reassessMemoryGrounding(
+        memory,
+        memoryGroundingSources,
+        currentGrounding,
+        now.toISOString()
+      );
+      memory = groundingReassess.memory;
+      if (groundingReassess.persistUpdates.length > 0) {
+        await persistMemoryGroundingUpdates(env.DB, plan.tenantId, groundingReassess.persistUpdates);
+      }
 
       return {
         selectionFields: projectedSelectionFields,
@@ -1376,7 +1416,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           compiledAccess
         ),
         freshnessSources,
-        uncertainties: disclosedUncertainties,
+        uncertainties: [...disclosedUncertainties, ...groundingReassess.uncertainties],
         objectiveChain,
       };
     },

@@ -331,9 +331,13 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     );
     CREATE TABLE memory_entries (
       memory_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT, user_id TEXT,
-      subject_spine_id TEXT, memory_scope TEXT NOT NULL, summary TEXT,
-      source_refs_json TEXT NOT NULL, updated_at TEXT NOT NULL, confidence REAL,
-      status TEXT NOT NULL, expires_at TEXT
+      subject_spine_id TEXT, memory_scope TEXT NOT NULL, memory_kind TEXT NOT NULL DEFAULT 'note',
+      memory_key TEXT NOT NULL DEFAULT '', content_json TEXT NOT NULL DEFAULT '{}',
+      summary TEXT, source_refs_json TEXT NOT NULL, provenance_json TEXT NOT NULL DEFAULT '{}',
+      confidence REAL, write_authority TEXT NOT NULL DEFAULT 'system',
+      approval_id TEXT, status TEXT NOT NULL, vector_collection TEXT, vector_id TEXT,
+      valid_from TEXT NOT NULL DEFAULT (datetime('now')), valid_to TEXT,
+      updated_at TEXT NOT NULL, expires_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE TABLE evidence_bound_ai_outputs (
       output_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_spine_id TEXT NOT NULL,
@@ -439,15 +443,19 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
   );
 
   const insertMemory = db.prepare(
-    `INSERT INTO memory_entries VALUES (?, 'tenant-a', ?, ?, ?, ?, ?, '[]',
-      '2026-08-09T00:00:00.000Z', 1, 'active', NULL)`
+    `INSERT INTO memory_entries (
+      memory_id, tenant_id, workspace_id, user_id, subject_spine_id, memory_scope,
+      memory_kind, memory_key, content_json, summary, source_refs_json, provenance_json,
+      confidence, write_authority, status, updated_at, expires_at, created_at
+    ) VALUES (?, 'tenant-a', ?, ?, ?, ?, 'note', ?, '{}', ?, '[]', '{}', 1, 'system', 'active',
+      '2026-08-09T00:00:00.000Z', NULL, '2026-08-09T00:00:00.000Z')`
   );
-  insertMemory.run("user-a", null, "principal-a", null, "user", "principal-a memory");
-  insertMemory.run("user-b", null, "principal-b", null, "user", "principal-b memory");
-  insertMemory.run("work-a", "workspace-a", null, null, "work", "workspace-a memory");
-  insertMemory.run("work-b", "workspace-b", null, null, "work", "workspace-b memory");
-  insertMemory.run("entity-a", null, null, "account-a", "entity", "entity memory");
-  insertMemory.run("org-a", null, null, null, "org", "organization memory");
+  insertMemory.run("user-a", null, "principal-a", null, "user", "user-a", "principal-a memory");
+  insertMemory.run("user-b", null, "principal-b", null, "user", "user-b", "principal-b memory");
+  insertMemory.run("work-a", "workspace-a", null, null, "work", "work-a", "workspace-a memory");
+  insertMemory.run("work-b", "workspace-b", null, null, "work", "work-b", "workspace-b memory");
+  insertMemory.run("entity-a", null, null, "account-a", "entity", "entity-a", "entity memory");
+  insertMemory.run("org-a", null, null, null, "org", "org-a", "organization memory");
   return db;
 }
 

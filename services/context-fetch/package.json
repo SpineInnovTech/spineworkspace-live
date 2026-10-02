@@ -15,6 +15,7 @@
   "dependencies": {
     "@spineworkspace/context-contracts": "workspace:*",
     "@spineworkspace/projection-engine": "workspace:*",
+    "@spineworkspace/spine-schema": "workspace:*",
     "@spineworkspace/types": "workspace:*"
   },
   "devDependencies": {
