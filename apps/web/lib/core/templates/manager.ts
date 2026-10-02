@@ -1,106 +1,102 @@
-import type { OperationalTemplate, TemplateInstance } from "./types";
+import type { OperationalTemplate, TemplateActionResult, TemplateInstance } from "./types";
 import { getTemplateRegistry } from "./definitions";
+import { resolveTemplateActionCapability } from "./action-dispatch";
+import {
+  GatewayTemplateInstanceStore,
+  InMemoryTemplateInstanceStore,
+  type TemplateInstanceStore,
+} from "./store";
+
+function defaultStore(): TemplateInstanceStore {
+  if (typeof window === "undefined") {
+    return new InMemoryTemplateInstanceStore();
+  }
+  return new GatewayTemplateInstanceStore();
+}
 
 export class TemplateManager {
   private registry = getTemplateRegistry();
-  private instances: Map<string, TemplateInstance> = new Map();
+  private store: TemplateInstanceStore;
+  private cache: Map<string, TemplateInstance> = new Map();
 
-  constructor() {}
+  constructor(store?: TemplateInstanceStore) {
+    this.store = store ?? defaultStore();
+  }
 
-  // Get template by ID
   getTemplate(id: string): OperationalTemplate | undefined {
     return this.registry.getTemplate(id);
   }
 
-  // Get all templates
   getAllTemplates(): OperationalTemplate[] {
     return this.registry.templates;
   }
 
-  // Get templates by department
   getTemplatesByDepartment(department: string): OperationalTemplate[] {
     return this.registry.getTemplatesByDepartment(department);
   }
 
-  // Search templates
   searchTemplates(query: string): OperationalTemplate[] {
     return this.registry.searchTemplates(query);
   }
 
-  // Create new instance from template
-  createInstance(
+  async createInstance(
     templateId: string,
     userId: string,
-    initialData: Record<string, any> = {}
-  ): TemplateInstance | null {
+    initialData: Record<string, unknown> = {}
+  ): Promise<TemplateInstance | null> {
     const template = this.getTemplate(templateId);
     if (!template) return null;
 
-    const instance: TemplateInstance = {
-      id: `instance-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      templateId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      createdBy: userId,
-      data: initialData,
-      status: "draft",
-    };
-
-    this.instances.set(instance.id, instance);
+    const instance = await this.store.create(templateId, userId, initialData);
+    if (instance) this.cache.set(instance.id, instance);
     return instance;
   }
 
-  // Get instance
-  getInstance(instanceId: string): TemplateInstance | undefined {
-    return this.instances.get(instanceId);
+  async getInstance(instanceId: string): Promise<TemplateInstance | undefined> {
+    const cached = this.cache.get(instanceId);
+    if (cached) return cached;
+    const instance = await this.store.get(instanceId);
+    if (instance) this.cache.set(instance.id, instance);
+    return instance ?? undefined;
   }
 
-  // Update instance
-  updateInstance(
+  async updateInstance(
     instanceId: string,
-    updates: Partial<Record<string, any>>
-  ): TemplateInstance | null {
-    const instance = this.getInstance(instanceId);
-    if (!instance) return null;
-
-    instance.data = { ...instance.data, ...updates };
-    instance.updatedAt = new Date();
-    return instance;
+    updates: Partial<Record<string, unknown>>
+  ): Promise<TemplateInstance | null> {
+    const updated = await this.store.update(instanceId, updates);
+    if (updated) this.cache.set(instanceId, updated);
+    return updated;
   }
 
-  // Activate instance
-  activateInstance(instanceId: string): TemplateInstance | null {
-    const instance = this.getInstance(instanceId);
-    if (!instance) return null;
-
-    instance.status = "active";
-    instance.updatedAt = new Date();
-    return instance;
+  async activateInstance(instanceId: string): Promise<TemplateInstance | null> {
+    const activated = await this.store.activate(instanceId);
+    if (activated) this.cache.set(instanceId, activated);
+    return activated;
   }
 
-  // Archive instance
-  archiveInstance(instanceId: string): TemplateInstance | null {
-    const instance = this.getInstance(instanceId);
-    if (!instance) return null;
-
-    instance.status = "archived";
-    instance.updatedAt = new Date();
-    return instance;
+  async archiveInstance(instanceId: string): Promise<TemplateInstance | null> {
+    const archived = await this.store.archive(instanceId);
+    if (archived) this.cache.set(instanceId, archived);
+    return archived;
   }
 
-  // Get all instances for a template
-  getInstancesByTemplate(templateId: string): TemplateInstance[] {
-    return Array.from(this.instances.values()).filter(
-      (i) => i.templateId === templateId && i.status !== "archived"
-    );
+  async listInstances(templateId?: string): Promise<TemplateInstance[]> {
+    const instances = await this.store.list(templateId);
+    for (const instance of instances) this.cache.set(instance.id, instance);
+    return instances;
   }
 
-  // Get all active instances
-  getActiveInstances(): TemplateInstance[] {
-    return Array.from(this.instances.values()).filter((i) => i.status === "active");
+  async getInstancesByTemplate(templateId: string): Promise<TemplateInstance[]> {
+    const instances = await this.store.list(templateId);
+    return instances.filter((instance) => instance.status !== "archived");
   }
 
-  // Get template field by ID from section
+  async getActiveInstances(): Promise<TemplateInstance[]> {
+    const instances = await this.store.list(undefined, "active");
+    return instances;
+  }
+
   getTemplateField(templateId: string, sectionId: string, fieldId: string) {
     const template = this.getTemplate(templateId);
     if (!template) return null;
@@ -111,69 +107,82 @@ export class TemplateManager {
     return section.fields.find((f) => f.id === fieldId) || null;
   }
 
-  // Get template actions
   getTemplateActions(templateId: string) {
     const template = this.getTemplate(templateId);
     return template?.actions || [];
   }
 
-  // Execute template action
   async executeAction(
     templateId: string,
     instanceId: string,
     actionId: string,
-    context: Record<string, any> = {}
-  ) {
+    context: Record<string, unknown> = {}
+  ): Promise<TemplateActionResult> {
     const template = this.getTemplate(templateId);
-    const instance = this.getInstance(instanceId);
+    const instance = await this.getInstance(instanceId);
 
     if (!template || !instance) {
       return { success: false, error: "Template or instance not found" };
     }
 
-    const action = template.actions.find((a) => a.id === actionId);
+    const action = template.actions.find((candidate) => candidate.id === actionId);
     if (!action) {
       return { success: false, error: "Action not found" };
     }
 
-    // Prepare context
-    const executionContext = {
+    const capabilityId = resolveTemplateActionCapability(action, actionId);
+    if (!capabilityId) {
+      return {
+        success: false,
+        error: "NOT_WIRED",
+        action: action.name,
+        message:
+          "Template action has no governed capability mapping; no execution was performed.",
+      };
+    }
+
+    const dispatch = await this.store.executeAction(templateId, instanceId, actionId, capabilityId, {
       ...context,
       template,
       instance,
       action,
       data: instance.data,
-    };
+    });
 
-    // Governed capability dispatch is not wired for template actions yet.
-    // Return an honest not-wired result — never claim success without execution (G16).
-    console.log(`[Template Action] not_wired ${action.name} on ${template.name}`, executionContext);
+    const httpStatus = typeof dispatch.httpStatus === "number" ? dispatch.httpStatus : 500;
+    const success = dispatch.success === true && httpStatus < 400;
 
     return {
-      success: false,
-      error: "NOT_WIRED",
+      success,
+      error: success ? undefined : String(dispatch.error ?? "capability_dispatch_failed"),
       action: action.name,
-      message:
-        "Template action dispatch requires governed capability wiring; no execution was performed.",
+      capabilityId,
+      governance: dispatch.governance,
+      message: success
+        ? "Capability plan prepared through governed dispatch."
+        : "Governed capability dispatch did not complete successfully.",
     };
   }
 
-  // Get dashboard data for department
-  getDashboardData(department: string) {
+  async getDashboardData(department: string) {
     const templates = this.getTemplatesByDepartment(department);
-    const instances = templates.flatMap((t) => this.getInstancesByTemplate(t.id));
+    const instances = (
+      await Promise.all(templates.map((template) => this.getInstancesByTemplate(template.id)))
+    ).flat();
 
     return {
       department,
       totalTemplates: templates.length,
-      activeInstances: instances.filter((i) => i.status === "active").length,
+      activeInstances: instances.filter((instance) => instance.status === "active").length,
       totalInstances: instances.length,
-      templates: templates.map((t) => ({
-        id: t.id,
-        name: t.name,
-        icon: t.icon,
-        instances: this.getInstancesByTemplate(t.id).length,
-      })),
+      templates: await Promise.all(
+        templates.map(async (template) => ({
+          id: template.id,
+          name: template.name,
+          icon: template.icon,
+          instances: (await this.getInstancesByTemplate(template.id)).length,
+        }))
+      ),
     };
   }
 }

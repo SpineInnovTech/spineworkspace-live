@@ -24,6 +24,28 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-AUTH / SPINE-PROJ]** One Access activation boundary now flows through projection
+  profile authority: gateway `toProfileAuthority()` preserves `oneAccess`, workbench-config
+  types carry the facet, and the projection profile resolver filters capabilities, skills,
+  agents, workflows, and pipelines by activated bindings (fails closed when
+  `resolutionPlane === "unavailable"`).
+
+  Proof: `pnpm exec vitest run packages/projection-engine/src/resolvers/projection-profile-resolver.test.ts` — 23/23 pass
+  Boundary: live One Access manifest + connection registry proof still required for G06 PRODUCTION PROVEN
+  Trace: SPINE-AUTH → SPINE-PROJ → SPINE-CAP
+  Evidence: packages/projection-engine/src/resolvers/projection-profile-resolver.ts
+
+- **[SPINE-WORK / SPINE-GOV / SPINE-CAP]** Durable tenant-bound template instance registry
+  (D1 `template_instances`, gateway `/api/v1/workbench/template-instances`) replaces the
+  in-memory web manager; mapped actions dispatch through the Workbench Capability Fabric
+  with honest `NOT_WIRED` for unmapped actions.
+
+  Proof: `pnpm exec vitest run services/gateway/src/template-instances.test.ts` — 2/2 pass
+  Proof: `pnpm exec vitest run apps/web/lib/core/templates/action-dispatch.test.ts apps/web/lib/core/templates/manager.test.ts` — 4/4 pass
+  Boundary: D1 migration not applied in deployed env; full governed execute path needs live CRM/support proof
+  Trace: SPINE-WORK → SPINE-GOV → SPINE-CAP
+  Evidence: sql-migrations/d1/022_template_instances.sql
+
 - **[SPINE-OPS / SPINE-EXEC]** Gateway service bindings complete for default, test, and prod
   (`services/gateway/wrangler.toml`): all 23 code-required `[[services]]` targets declared per
   environment, including CONTEXT_FETCH, PROJECTION_AUTHORITY/AUDIENCE, FOLDER_WATCHER, and

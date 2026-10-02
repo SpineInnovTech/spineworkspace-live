@@ -65,6 +65,7 @@ import {
   routeWorkbenchCapabilityRequest,
 } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
@@ -2609,6 +2610,23 @@ const handler = {
         corsCapability.headers.set("Access-Control-Allow-Credentials", "true");
         corsCapability.headers.set("Vary", "Origin");
         return corsCapability;
+      }
+    }
+
+    if (url.pathname.startsWith("/api/v1/workbench/template-instances")) {
+      const templateResponse = await routeTemplateInstanceRequest(enrichedRequest, env, {
+        tenantId,
+        workspaceId: profileTeamId || profileOrgId || tenantId,
+        userId: user.id,
+        role: profile?.role || "member",
+        policySnapshotId: "membership-v1",
+      });
+      if (templateResponse) {
+        const corsTemplate = new Response(templateResponse.body, templateResponse);
+        corsTemplate.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsTemplate.headers.set("Access-Control-Allow-Credentials", "true");
+        corsTemplate.headers.set("Vary", "Origin");
+        return corsTemplate;
       }
     }
 

@@ -30,10 +30,10 @@ export function useTemplates() {
 
   // Create new instance
   const createInstance = useCallback(
-    (templateId: string, userId: string = "user-1", initialData = {}) => {
+    async (templateId: string, userId: string = "user-1", initialData = {}) => {
       setLoading(true);
       try {
-        const instance = templateManager.createInstance(templateId, userId, initialData);
+        const instance = await templateManager.createInstance(templateId, userId, initialData);
         if (instance) {
           setInstances((prev) => [...prev, instance]);
           return instance;
@@ -47,10 +47,10 @@ export function useTemplates() {
   );
 
   // Update instance
-  const updateInstance = useCallback((instanceId: string, updates: Record<string, any>) => {
+  const updateInstance = useCallback(async (instanceId: string, updates: Record<string, any>) => {
     setLoading(true);
     try {
-      const updated = templateManager.updateInstance(instanceId, updates);
+      const updated = await templateManager.updateInstance(instanceId, updates);
       if (updated) {
         setInstances((prev) => prev.map((i) => (i.id === instanceId ? updated : i)));
         return updated;
@@ -62,10 +62,10 @@ export function useTemplates() {
   }, []);
 
   // Activate instance
-  const activateInstance = useCallback((instanceId: string) => {
+  const activateInstance = useCallback(async (instanceId: string) => {
     setLoading(true);
     try {
-      const activated = templateManager.activateInstance(instanceId);
+      const activated = await templateManager.activateInstance(instanceId);
       if (activated) {
         setInstances((prev) => prev.map((i) => (i.id === instanceId ? activated : i)));
         return activated;
@@ -77,10 +77,10 @@ export function useTemplates() {
   }, []);
 
   // Archive instance
-  const archiveInstance = useCallback((instanceId: string) => {
+  const archiveInstance = useCallback(async (instanceId: string) => {
     setLoading(true);
     try {
-      const archived = templateManager.archiveInstance(instanceId);
+      const archived = await templateManager.archiveInstance(instanceId);
       if (archived) {
         setInstances((prev) => prev.map((i) => (i.id === instanceId ? archived : i)));
         return archived;
@@ -111,12 +111,12 @@ export function useTemplates() {
   );
 
   // Get active instances for template
-  const getActiveInstances = useCallback((templateId: string) => {
+  const getActiveInstances = useCallback(async (templateId: string) => {
     return templateManager.getInstancesByTemplate(templateId);
   }, []);
 
   // Get dashboard data
-  const getDashboardData = useCallback((department: string) => {
+  const getDashboardData = useCallback(async (department: string) => {
     return templateManager.getDashboardData(department);
   }, []);
 

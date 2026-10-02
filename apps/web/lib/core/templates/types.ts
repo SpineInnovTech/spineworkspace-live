@@ -65,11 +65,25 @@ export interface OperationalTemplate {
 export interface TemplateInstance {
   id: string;
   templateId: string;
+  tenantId?: string;
+  workspaceId?: string;
+  templateVersion?: number;
+  policySnapshotId?: string;
+  projectionBindings?: string[];
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;
   data: Record<string, any>;
   status: "draft" | "active" | "archived";
+}
+
+export interface TemplateActionResult {
+  success: boolean;
+  error?: string;
+  action?: string;
+  capabilityId?: string;
+  message?: string;
+  governance?: unknown;
 }
 
 export interface TemplateRegistry {
