@@ -2,7 +2,7 @@
 # Do not substitute vendor names until resolved from One Access bindings.
 # Redaction-first: ids only; no secrets or credential values.
 
-release_sha: d8259d73ed37a844470fef855c20c89b605f318d
+release_sha: 0fa23e682f77991c7c84a762a313f719e7e47b29
 certification_branch: cursor/p0-6-runtime-certification
 certification_started: 2026-10-02
 
