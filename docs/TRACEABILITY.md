@@ -66,12 +66,15 @@ Harness: `node scripts/verify-p0-6-certification.mjs` · `node --test scripts/p0
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
 | C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
-| C11 readiness | PASS | **FAIL** (gateway bindings incomplete) | — | — |
+| C11 readiness | PASS | **PARTIAL** (CONTEXT_FETCH wired; prod 22/23; deploy proof pending) | — | — |
 | C13 Supermemory | PASS | Pending MCP | — | — |
 
-Gap register at this revision: 16 Implemented, 19 Partial, 13 Conflicting, 2
-Absent, 4 Unknown (G47/G48/G53 closed on remediation branch; live Neon goals
-route proof deferred to P0.6). The Customer Zero account loop evidence below remains
+Gap register at this revision (post code-defect sweep @ `cursor/p0-6-runtime-certification`):
+**~24 Implemented**, **~20 Partial (mostly WIRING/PROJECTION)**, **~4 Conflicting (G46 R18/docs only)**,
+**2 Absent (G15 template registry)**, **4 Unknown (runtime proof)**. See
+[`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).
+CONTEXT_FETCH declared all gateway envs; prod bindings 22/23 (FOLDER_WATCHER intentionally unbound).
+The Customer Zero account loop evidence below remains
 valid historical/demonstrated proof for its scoped journey; it does **not**
 supersede the October 2026 continuity assessment for release certification on
 the broader goal-progression product loop.

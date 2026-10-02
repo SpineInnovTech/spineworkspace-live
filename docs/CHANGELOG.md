@@ -24,6 +24,21 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-GOV / SPINE-MEM / SPINE-CAP / SPINE-UI / SPINE-OPS]** Gap code-defect sweep on
+  `cursor/p0-6-runtime-certification`: CONTEXT_FETCH + prod projection bindings declared;
+  canvas honest completion (G13); template NOT_WIRED (G16); memory approval content-hash
+  binding (G37); MCP health tool count aligned to 29 (G41); intelligence handoff state
+  route mounted (G34). Conflicting register rows G13/G18/G19/G29/G33/G37/G41 reclassified;
+  remaining work is wiring/deploy, projection breadth, and P0.6 live proof only.
+
+  Proof: `node scripts/verify-gateway-bindings.mjs` — CONTEXT_FETCH in default/test/prod; prod 22/23
+  Proof: `pnpm exec vitest run services/pipeline/src/pipeline.test.ts` — 8/8 pass
+  Proof: `pnpm exec vitest run services/mcp-connector/src/lib/oauth-scopes.test.ts` — 6/6 pass
+  Proof: `pnpm verify:p0-6-certification` — 6 pass / 2 known-fail (pre-deploy inventory + R18)
+  Boundary: no deployment; FOLDER_WATCHER unbound; PRODUCTION PROVEN requires C00–C14 live traces
+  Trace: SPINE-GOV → SPINE-MEM → SPINE-CAP → SPINE-UI → SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md
+
 - **[SPINE-OPS / SPINE-MEM / SPINE-CTX]** P0.6 runtime certification program opened on
   `cursor/p0-6-runtime-certification` (@ P0.5 `b0a93280`): finite certification matrix
   C00–C14, pre-flight freeze template, local gate harness

@@ -1,0 +1,60 @@
+# Gap Closure Matrix — Post P0.5 Code Defect Sweep
+
+**Branch:** `cursor/p0-6-runtime-certification`  
+**Date:** 2026-10-02  
+**Intent:** Close all **code defects** and **Conflicting** register rows so only **wiring**, **projections**, and **runtime proof** remain.
+
+## Disposition vocabulary
+
+| Bucket | Meaning |
+| --- | --- |
+| **CODE CLOSED** | Implementation complete; local tests pass |
+| **WIRING** | Config/bindings/deploy or service-to-service connection remains |
+| **PROJECTION** | UI/workbench surface breadth or template persistence |
+| **RUNTIME PROOF** | P0.6 C00–C14 live Customer Zero certification |
+
+## Conflicting gaps — resolved in this sweep
+
+| Gap | Was | Now | Proof |
+| --- | --- | --- | --- |
+| G13 | Conflicting | CODE CLOSED | Canvas checks HTTP status/body before marking completed |
+| G16 | Conflicting | WIRING | Template manager returns honest `NOT_WIRED` (no fake success) |
+| G18 | Conflicting | CODE CLOSED | `apps/web/app/api/ai/chat/route.ts` uses bounded context only (P0.5) |
+| G19 | Conflicting | CODE CLOSED | Execute quarantined 403; analyze stages candidates only |
+| G29 | Conflicting | CODE CLOSED | Distinct `approval_id` via `createCanonicalApprovalRecord` (P0.5) |
+| G33 | Conflicting | CODE CLOSED | Twin orchestrator routes playbooks only (P0.5 G33) |
+| G37 | Conflicting | CODE CLOSED | `approved_content_hash` + review binding + continuity filter |
+| G41 | Conflicting | CODE CLOSED | Health `/health` tool count derives from 29 public definitions |
+| G46 | Conflicting | Partial | MCP count aligned; R18 canon terminology remains pre-existing |
+
+## Wiring gaps — config landed, deploy proof pending
+
+| Gap | Status | Remaining |
+| --- | --- | --- |
+| G08 | WIRING | `CONTEXT_FETCH` declared all envs; live signed fetch needs deploy |
+| G43 | WIRING | Prod 22/23 bindings; `FOLDER_WATCHER` intentionally unbound (no worker) |
+| G06 | WIRING | One Access grant facet exists; consumers not fully wired |
+| G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |
+
+## Projection-only gaps (no further code defects)
+
+G09, G11, G12, G14, G15, G17 — workbench/template/chat surface breadth and durable template registry.
+
+## Runtime-proof-only gaps (P0.6)
+
+G21, G42, G44, G45, G52 — require live Customer Zero traces, external host install, CI/release evidence, credential closure audit.
+
+## Partial gaps that are not code defects
+
+G02, G03, G23, G27, G32, G35, G38, G39, G50 — operational population, freshness triggers, Hermes→Pipeline handoff, memory audiences, Supermemory complement, re-grounding callers.
+
+## Validation run (this commit)
+
+```text
+Proof: node scripts/verify-gateway-bindings.mjs — CONTEXT_FETCH present default/test/prod; prod 22/23
+Proof: pnpm exec vitest run services/pipeline/src/pipeline.test.ts — 8/8 pass (incl. G37 hash mismatch)
+Proof: pnpm exec vitest run services/mcp-connector/src/lib/oauth-scopes.test.ts — 6/6 pass
+Proof: pnpm verify:p0-6-certification — 6 PASS, 2 KNOWN_FAIL (inventory pre-deploy + R18 pre-existing)
+```
+
+**Honest boundary:** PRODUCTION PROVEN requires pre-flight freeze, deployed bindings, and C00–C14 live traces — not claimed by this sweep.
