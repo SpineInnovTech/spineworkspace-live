@@ -677,6 +677,24 @@ app.get("/v1/continuity/assemble", async (c) => {
   return c.json(bundle);
 });
 
+app.get("/v1/continuity/historical-recall", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const query = c.req.query("q")?.trim();
+  if (!query) return c.json({ error: "q query parameter required" }, 400);
+
+  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
+  const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
+
+  const { recallHistoricalContext } = await import("./supermemory-recall.js");
+  const result = await recallHistoricalContext(c.env, tenantId, query, userId);
+  if (limit !== undefined && !Number.isNaN(limit) && result.hits.length > limit) {
+    result.hits = result.hits.slice(0, limit);
+  }
+  return c.json(result);
+});
+
 app.post("/v1/continuity/search", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);

@@ -65,7 +65,32 @@ test("searchSupermemoryHistorical filters to historical_episodic metadata", asyn
   assert.equal(result.hits[0]?.authority, SUPERMEMORY_HISTORICAL_AUTHORITY);
 });
 
-test("recallHistoricalContext skips when API key is absent", async () => {
+test("recallHistoricalContext prefers CONTINUITY binding over direct API key", async () => {
+  let continuityCalled = false;
+  const env = {
+    CONTINUITY: {
+      fetch: async (url: string) => {
+        continuityCalled = true;
+        assert.match(url, /historical-recall/);
+        return new Response(
+          JSON.stringify({
+            hits: [{ text: "via continuity", authority: SUPERMEMORY_HISTORICAL_AUTHORITY }],
+            skipped: false,
+          }),
+          { status: 200 }
+        );
+      },
+    },
+    SUPERMEMORY_API_KEY: "should-not-be-used",
+  };
+
+  const result = await recallHistoricalContext(env, "tenant-1", "renewal", "user-1");
+  assert.equal(continuityCalled, true);
+  assert.equal(result.hits.length, 1);
+  assert.equal(result.hits[0]?.text, "via continuity");
+});
+
+test("recallHistoricalContext skips when no continuity binding or API key", async () => {
   const result = await recallHistoricalContext({}, "tenant-1", "renewal");
   assert.equal(result.skipped, true);
   assert.equal(result.hits.length, 0);

@@ -150,6 +150,28 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C13-continuity-historical-recall",
+    cert: "C13",
+    cmd: [
+      "pnpm",
+      "--filter",
+      "./services/continuity",
+      "exec",
+      "vitest",
+      "run",
+      "src/supermemory-recall.test.ts",
+    ],
+    dimension: "WIRED",
+  },
+  {
+    id: "C14-preflight-validate",
+    cert: "C14",
+    cmd: ["node", "scripts/p0-6-preflight-validate.mjs"],
+    dimension: "DEFINED",
+    allowFail: true,
+    note: "Expected fail until Customer Zero freeze populated by operator",
+  },
+  {
     id: "C11-gateway-bindings-inventory",
     cert: "C11",
     cmd: ["node", "scripts/verify-gateway-bindings.mjs"],

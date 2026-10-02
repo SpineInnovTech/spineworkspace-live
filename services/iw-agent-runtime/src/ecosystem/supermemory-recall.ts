@@ -167,18 +167,59 @@ export function formatHistoricalRecallBlock(hits: SupermemoryHistoricalHit[]): s
   ].join("\n");
 }
 
+type RecallEnv = SupermemoryRecallEnv & {
+  CONTINUITY?: { fetch: typeof fetch };
+};
+
+async function recallViaContinuityBinding(
+  env: RecallEnv,
+  tenantId: string,
+  query: string,
+  userId?: string
+): Promise<SupermemoryRecallResult | null> {
+  if (!env.CONTINUITY) return null;
+  const qs = new URLSearchParams({ q: query });
+  if (userId) qs.set("user_id", userId);
+  try {
+    const res = await env.CONTINUITY.fetch(
+      `http://internal/v1/continuity/historical-recall?${qs.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          "x-tenant-id": tenantId,
+          ...(userId ? { "x-user-id": userId } : {}),
+        },
+      }
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as SupermemoryRecallResult;
+  } catch {
+    return null;
+  }
+}
+
 export async function recallHistoricalContext(
-  env: SupermemoryRecallEnv,
+  env: RecallEnv,
   tenantId: string,
   query: string,
   userId?: string
 ): Promise<SupermemoryRecallResult> {
-  const apiKey = env.SUPERMEMORY_API_KEY;
-  if (!apiKey) {
-    return { hits: [], skipped: true, reason: "SUPERMEMORY_API_KEY not configured" };
-  }
   if (!query.trim()) {
     return { hits: [], skipped: true, reason: "empty query" };
+  }
+
+  const viaContinuity = await recallViaContinuityBinding(env, tenantId, query, userId);
+  if (viaContinuity) {
+    return viaContinuity;
+  }
+
+  const apiKey = env.SUPERMEMORY_API_KEY;
+  if (!apiKey) {
+    return {
+      hits: [],
+      skipped: true,
+      reason: "historical recall unavailable (no CONTINUITY binding or SUPERMEMORY_API_KEY)",
+    };
   }
 
   try {

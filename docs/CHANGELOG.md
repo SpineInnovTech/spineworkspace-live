@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-MEM / SPINE-OPS]** Continuity historical-recall API + C14 harness:
+  `GET /v1/continuity/historical-recall` centralizes Supermemory search on the
+  continuity worker; Twin prefers CONTINUITY binding. Added
+  `p0-6-preflight-validate.mjs` and `p0-6-c14-harness.mjs` for operator-led C14.
+
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/supermemory-recall.test.ts` — 3/3 pass
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 11 pass, 2 known-fail (R18 + preflight)
+  Boundary: pre-flight freeze still unpopulated; C14 live execution blocked
+  Trace: SPINE-MEM → SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-TWIN / SPINE-MEM]** C13 Twin scoped Supermemory historical recall:
   `iw-agent-runtime` searches `/v3/search` with `authority=historical_episodic`
   container tags, appends a non-authoritative episodic block after governed

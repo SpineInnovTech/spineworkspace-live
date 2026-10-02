@@ -138,9 +138,10 @@ Historical recall **may** improve long-horizon continuity and explain evolution.
 **WIRED (local @ `cursor/p0-6-runtime-certification`):**
 
 - `services/continuity/src/supermemory-grounding-bridge.ts` mirrors stale org_memory grounding to Supermemory with `metadata.authority=historical_episodic` (D1 remains authoritative).
-- `services/iw-agent-runtime/src/ecosystem/supermemory-recall.ts` performs scoped `/v3/search` recall, filters to `historical_episodic`, and labels results non-authoritative in Twin context (activation gate unchanged).
+- `services/continuity/src/supermemory-recall.ts` exposes `GET /v1/continuity/historical-recall` (single-secret Supermemory path on continuity worker).
+- `services/iw-agent-runtime/src/ecosystem/supermemory-recall.ts` prefers CONTINUITY binding for recall, filters to `historical_episodic`, and labels results non-authoritative in Twin context (activation gate unchanged).
 
-Gates: `C13-supermemory-grounding-bridge`, `C13-twin-historical-recall`, `C13-failure-matrix-contract` in `verify-p0-6-certification.mjs`.
+Gates: `C13-supermemory-grounding-bridge`, `C13-continuity-historical-recall`, `C13-twin-historical-recall`, `C13-failure-matrix-contract`, `C14-preflight-validate` in `verify-p0-6-certification.mjs`. Operator harness: `node scripts/p0-6-c14-harness.mjs`.
 
 **Blocker for PRODUCTION PROVEN:** live Supermemory ingest on deployed continuity + runtime workers (`SUPERMEMORY_API_KEY`); Customer Zero end-to-end recall trace not yet captured.
 
