@@ -782,6 +782,48 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
   return violations;
 });
 
+// Rule 20: P0.5 authority convergence — no enabled AI bypass paths
+check("R20", "P0.5: mounted AI routes must not bypass authority chain", () => {
+  const violations = [];
+  const aiChat = readFileSync(join(ROOT, "apps/web/app/api/ai/chat/route.ts"), "utf-8");
+  if (!/fetchAiBoundedContext/.test(aiChat) || /createClient|from "@\/lib\/supabase/.test(aiChat)) {
+    violations.push(
+      "apps/web/app/api/ai/chat/route.ts: must use fetchAiBoundedContext (no direct Supabase reads)"
+    );
+  }
+  const brainstormExecute = readFileSync(
+    join(ROOT, "apps/web/app/api/brainstorm/execute/route.ts"),
+    "utf-8"
+  );
+  if (!/BRAINSTORM_EXECUTE_QUARANTINED/.test(brainstormExecute)) {
+    violations.push(
+      "apps/web/app/api/brainstorm/execute/route.ts: must remain quarantined (G19)"
+    );
+  }
+  const twinOrch = readFileSync(
+    join(ROOT, "services/intelligence/src/agents/specialized/twin-orchestrator.ts"),
+    "utf-8"
+  );
+  if (/mcp\.spineworkspace\.com\/invoke/.test(twinOrch)) {
+    violations.push(
+      "services/intelligence/src/agents/specialized/twin-orchestrator.ts: raw MCP invoke forbidden (G33)"
+    );
+  }
+  const proposalSrc = readFileSync(
+    join(ROOT, "services/intelligence/src/govern/proposal.ts"),
+    "utf-8"
+  );
+  if (
+    !/requireExecutionApprovalLineage/.test(proposalSrc) ||
+    /approval same as proposal for now/.test(proposalSrc)
+  ) {
+    violations.push(
+      "services/intelligence/src/govern/proposal.ts: execution must require distinct approval lineage (G29)"
+    );
+  }
+  return violations;
+});
+
 // Summary
 console.log("\n" + "═".repeat(60));
 const strict = process.argv.includes("--strict");

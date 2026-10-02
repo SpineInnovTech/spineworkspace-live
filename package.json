@@ -63,6 +63,7 @@
     "verify:spine-schema": "NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs",
     "verify:gateway-bindings": "node scripts/verify-gateway-bindings.mjs",
     "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs",
+    "verify:authority-convergence": "node scripts/verify-authority-convergence.mjs",
     "validate:mcp": "node scripts/validate-mcp-registry.mjs",
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
     "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs"

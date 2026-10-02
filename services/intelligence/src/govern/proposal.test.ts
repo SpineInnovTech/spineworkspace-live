@@ -4,7 +4,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { scoreProposal, executeAction, createProposal } from "./proposal";
-import type { Proposal, ProposalStatus } from "@spineworkspace/types";
+import type { ProposalStatus } from "@spineworkspace/types";
+import { createTestProposal } from "./proposal.test-helpers";
 
 // =============================================================================
 // MOCK D1 DATABASE
@@ -72,48 +73,6 @@ const mockEnv = {
 };
 
 // =============================================================================
-// TEST DATA FACTORIES
-// =============================================================================
-
-const createTestProposal = (overrides: Partial<Proposal> = {}): Proposal => ({
-  id: "proposal-001",
-  tenant_id: "tenant-001",
-  status: "pending_review",
-  governance_level: "manual",
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-  originating_entity_id: "account-001",
-  originating_entity_type: "account",
-  originating_signal: {
-    signal_id: "signal-001",
-    signal_category: "churn_risk",
-    signal_confidence: 0.9,
-    signal_severity: "high",
-    key_indicators: [{ name: "nps", value: 12, trend: "down" }],
-    reasoning: "Account has low NPS and high churn probability.",
-  },
-  lineage_id: "lineage-001",
-  action_type: "create_task",
-  action_target: {
-    entity_id: "task-001",
-    entity_type: "task",
-  },
-  action_parameters: {
-    priority: "high",
-    due_date: "2026-06-15",
-  },
-  action_description:
-    "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
-  confidence: 0.92,
-  reasoning_summary:
-    "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
-  evidence_count: 5,
-  ops_priority: "high",
-  ops_surface: "queue",
-  ...overrides,
-});
-
-// =============================================================================
 // TEST CASES
 // =============================================================================
 
@@ -127,6 +86,9 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
     // Set default behavior for first() based on prepared SQL
     mockD1.firstMock.mockImplementation(() => {
       const sql = mockD1.getActiveSql();
+      if (sql.includes("execution_packages")) {
+        return { approval_id: "apr_test_distinct", id: "epkg-test", status: "approved" };
+      }
       if (sql.includes("FROM governance_data")) {
         if (sql.includes("type = 'sync_status'")) {
           return null;
@@ -240,6 +202,39 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
     });
   });
 
+  describe("createProposal() authority convergence", () => {
+    it("stages high-confidence agent proposals for review instead of auto-approving", async () => {
+      const input = {
+        tenant_id: "tenant-001",
+        originating_entity_id: "account-001",
+        originating_entity_type: "account",
+        originating_signal: {
+          signal_id: "sig-auto",
+          signal_category: "churn_risk",
+          signal_confidence: 0.95,
+          signal_severity: "high" as const,
+          key_indicators: [{ name: "nps", value: 10, trend: "down" }],
+          reasoning: "High churn risk",
+        },
+        action_type: "notify" as const,
+        action_target: { entity_id: "account-001", entity_type: "account" },
+        action_parameters: {},
+        action_description:
+          "Send a comprehensive onboarding email with detailed platform usage setup instructions and best practice documentation to the primary stakeholder to drive adoption.",
+        confidence: 0.95,
+        reasoning_summary:
+          "High confidence signal derived from platform usage data indicating strong interest in technical optimization and advanced setup configurations.",
+        evidence_count: 5,
+      };
+
+      const env = { ...mockEnv, D1: mockD1.db };
+      const proposal = await createProposal(env, input as any);
+
+      expect(proposal.status).toBe("pending_review");
+      expect(proposal.review_notes).toMatch(/human approval required/i);
+    });
+  });
+
   describe("createProposal() User Bypass", () => {
     it("should bypass scoring and stage directly to pending_review if source is user", async () => {
       const input = {
@@ -273,6 +268,20 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
   });
 
   describe("executeAction()", () => {
+    it("rejects execution when approval_id equals proposal_id", async () => {
+      const proposal = createTestProposal({ status: "approved" });
+      mockD1.firstMock.mockImplementation(() => {
+        const sql = mockD1.getActiveSql();
+        if (sql.includes("execution_packages")) {
+          return { approval_id: proposal.id };
+        }
+        return null;
+      });
+
+      const env = { ...mockEnv, D1: mockD1.db };
+      await expect(executeAction(env, proposal)).rejects.toThrow(/proposal_id cannot masquerade/i);
+    });
+
     it("should execute create_task by inserting to build_data and link_data D1 tables and logging lineage", async () => {
       const proposal = createTestProposal({
         action_type: "create_task",
