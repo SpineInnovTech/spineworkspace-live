@@ -113,34 +113,33 @@ ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 
 # Service bindings to sibling Workers (dev instances)
-# [[services]]
-# binding = "PIPELINE"
-# service = "pipeline"
+[[services]]
+binding = "PIPELINE"
+service = "pipeline"
 
-# [[services]]
-# binding = "AGENT_RUNTIME"
-# service = "spineworkspace-agent-runtime"
+[[services]]
+binding = "AGENT_RUNTIME"
+service = "spineworkspace-agent-runtime"
 
-# [[services]]
-# binding = "INTELLIGENCE"
-# service = "intelligence"
+[[services]]
+binding = "INTELLIGENCE"
+service = "intelligence"
 
-# Additional service bindings (v3.6 consolidated model)
-# [[services]]
-# binding = "CONNECTOR"
-# service = "connector"
+[[services]]
+binding = "CONNECTOR"
+service = "connector"
 
-# [[services]]
-# binding = "MCP_CONNECTOR"
-# service = "mcp-connector"
+[[services]]
+binding = "MCP_CONNECTOR"
+service = "spineworkspace-mcp-connector"
 
-# [[services]]
-# binding = "CONNECTOR_SYNC"
-# service = "connector-sync"
+[[services]]
+binding = "CONNECTOR_SYNC"
+service = "spineworkspace-connector-sync"
 
-# [[services]]
-# binding = "KNOWLEDGE"
-# service = "knowledge"
+[[services]]
+binding = "KNOWLEDGE"
+service = "knowledge"
 
 # Canonical Spine read plane — the Business Context route issues
 # /api/v1/spine/* reads through this binding; without it dev requests
@@ -149,51 +148,48 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 binding = "SPINE"
 service = "spineworkspace-live"
 
-# [[services]]
-# binding = "BFF"
-# service = "workflow"
+[[services]]
+binding = "BFF"
+service = "workflow"
 
-# [[services]]
-# binding = "WEBHOOK_INGRESS"
-# service = "spineworkspace-webhook-ingress"
+[[services]]
+binding = "WEBHOOK_INGRESS"
+service = "spineworkspace-webhook-ingress"
 
-# [[services]]
-# binding = "MCP_POOL"
-# service = "spineworkspace-mcp-pool"
+[[services]]
+binding = "MCP_POOL"
+service = "spineworkspace-mcp-pool"
 
 # MarketplaceInstallation state machine. Owns the governed onboarding sequence
 # for every entry channel (connected-tool OAuth, MCP workbench, plugin host).
 # consent_required is a governance gate; only this service enforces it.
-# [[services]]
-# binding = "MARKETPLACE_INSTALLATION"
-# service = "spineworkspace-marketplace-installation"
+[[services]]
+binding = "MARKETPLACE_INSTALLATION"
+service = "spineworkspace-marketplace-installation-dev"
 
-# [[services]]
-# binding = "HUB_CONTROLLER"
-# service = "hub-controller-api"
+[[services]]
+binding = "HUB_CONTROLLER"
+service = "hub-controller-api"
 
-# [[services]]
-# binding = "ADMIN"
-# service = "spineworkspace-admin"
+[[services]]
+binding = "ADMIN"
+service = "spineworkspace-admin"
 
-# [[services]]
-# binding = "BILLING"
-# service = "spineworkspace-billing"
+[[services]]
+binding = "BILLING"
+service = "spineworkspace-billing"
 
-# [[services]]
-# binding = "TENANTS"
-# service = "spineworkspace-tenants"
+[[services]]
+binding = "TENANTS"
+service = "spineworkspace-tenants"
 
-# NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
-# Re-add once folder-watcher is live on Cloudflare.
-# [[services]]
-# binding = "FOLDER_WATCHER"
-# service = "folder-watcher"
+[[services]]
+binding = "FOLDER_WATCHER"
+service = "spineworkspace-folder-watcher"
 
-# Bound services — orchestration and infrastructure
-# [[services]]
-# binding = "HERMES"
-# service = "spineworkspace-hermes"
+[[services]]
+binding = "HERMES"
+service = "spineworkspace-hermes"
 
 # [[services]]
 # binding = "AGENT_REGISTRY"
@@ -218,15 +214,15 @@ service = "spineworkspace-context-fetch"
 # Co-hosted on this worker (see AuthorityResolver / AudienceResolver exports in
 # src/index.ts): the account is at the Workers plan limit, and the resolvers
 # must read the same tenant store this Gateway writes.
-# [[services]]
-# binding = "PROJECTION_AUTHORITY"
-# service = "spineworkspace-gateway"
-# entrypoint = "AuthorityResolver"
+[[services]]
+binding = "PROJECTION_AUTHORITY"
+service = "spineworkspace-gateway"
+entrypoint = "AuthorityResolver"
 
-# [[services]]
-# binding = "PROJECTION_AUDIENCE"
-# service = "spineworkspace-gateway"
-# entrypoint = "AudienceResolver"
+[[services]]
+binding = "PROJECTION_AUDIENCE"
+service = "spineworkspace-gateway"
+entrypoint = "AudienceResolver"
 
 # [[services]]
 # binding = "LOADER"
@@ -248,9 +244,9 @@ service = "spineworkspace-context-fetch"
 # binding = "TWIN_ORCHESTRATOR"
 # service = "spineworkspace-twin-orchestrator"
 
-# [[services]]
-# binding = "INTEGRATION_MANAGEMENT_MCP"
-# service = "spineworkspace-integration-management-mcp"
+[[services]]
+binding = "INTEGRATION_MANAGEMENT_MCP"
+service = "spineworkspace-integration-management-mcp-test"
 
 # [[services]]
 # binding = "PROVIDER_MANAGEMENT_MCP"
@@ -362,9 +358,9 @@ service = "connector-test"
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "CONNECTOR_SYNC"
-# service = "connector-sync-test"
+[[env.test.services]]
+binding = "CONNECTOR_SYNC"
+service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -378,9 +374,9 @@ service = "integratewise-spine-test"
 # binding = "SPINE"
 # service = "spineworkspace-spine-test"
 
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "BFF"
-# service = "workflow-test"
+[[env.test.services]]
+binding = "BFF"
+service = "workflow-test"
 
 [[env.test.services]]
 binding = "WEBHOOK_INGRESS"
@@ -391,17 +387,33 @@ service = "webhook-ingress-test"
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "ADMIN"
-# service = "spineworkspace-admin-staging"
+[[env.test.services]]
+binding = "ADMIN"
+service = "spineworkspace-admin-staging"
 
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]] removed — target slated for deletion
-# [[env.test.services]]
-# binding = "FOLDER_WATCHER"
-# service = "folder-watcher-test"
+[[env.test.services]]
+binding = "BILLING"
+service = "spineworkspace-billing-staging"
+
+[[env.test.services]]
+binding = "TENANTS"
+service = "spineworkspace-tenants-staging"
+
+[[env.test.services]]
+binding = "FOLDER_WATCHER"
+service = "folder-watcher-test"
+
+[[env.test.services]]
+binding = "MCP_POOL"
+service = "spineworkspace-mcp-pool-test"
+
+[[env.test.services]]
+binding = "MARKETPLACE_INSTALLATION"
+service = "spineworkspace-marketplace-installation-test"
+
+[[env.test.services]]
+binding = "INTEGRATION_MANAGEMENT_MCP"
+service = "spineworkspace-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
@@ -682,9 +694,9 @@ service = "spineworkspace-provider-management-mcp-prod"
 # VERCEL_MCP unbound in prod — spineworkspace-vercel-mcp-prod is not declared
 # anywhere (services/vercel-mcp env names are unset). Restore on first deploy.
 
-# [[env.prod.services]] — FOLDER_WATCHER unbound: folder-watcher-prod not deployed (no deployment exists)
-# binding = "FOLDER_WATCHER"
-# service = "folder-watcher-prod"
+[[env.prod.services]]
+binding = "FOLDER_WATCHER"
+service = "folder-watcher-prod"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
