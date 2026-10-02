@@ -75,6 +75,16 @@ const checks = [
     allowFail: false,
   },
   {
+    id: "c00-environment-freeze",
+    cmd: ["node", "scripts/p0-6-c00-environment-freeze.mjs"],
+    allowFail: false,
+  },
+  {
+    id: "deploy-readiness",
+    cmd: ["node", "scripts/p0-6-deploy-readiness.mjs"],
+    allowFail: false,
+  },
+  {
     id: "mcp-registry",
     cmd: ["node", "scripts/validate-mcp-registry.mjs"],
     allowFail: true,

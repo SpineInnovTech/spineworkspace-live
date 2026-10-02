@@ -24,6 +24,19 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 preview deploy plan + G44 gate expansion:
+  `p0-6-preview-deploy-plan.mjs` prints ordered operator deploy commands (continuity,
+  iw-agent-runtime, context-fetch, G15 D1 migration) without deploying;
+  `p0-6-g44-local-release-cert.mjs` now includes `c00-environment-freeze` and
+  `deploy-readiness` checks; operator runbook references deploy plan.
+
+  Proof: `node scripts/p0-6-preview-deploy-plan.mjs` — exit 0, ready_for_deploy_attempt true
+  Proof: `node scripts/p0-6-g44-local-release-cert.mjs` — status Proven locally (6 pass, 2 known-fail)
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 16 pass, 3 known-fail, 0 fail
+  Boundary: script prints commands only; live deploy + C01–C14 traces still operator-blocked
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/g44-local-release-cert.json
+
 - **[SPINE-OPS]** P0.6 operator harness pack for live certification:
   `p0-6-operator-runbook.mjs` (unified gate summary), `p0-6-c01-multi-source-harness.mjs`
   (C01/G21), `p0-6-g42-host-install-harness.mjs` (C10/G42), and
