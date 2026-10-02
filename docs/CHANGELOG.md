@@ -24,6 +24,27 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-MEM / SPINE-WORK]** G50 org_memory re-grounding now persists stale
+  `groundingState` during continuity assembly (not only withhold), and entity
+  `spine_entities.metadata` can supply `objectiveId` / `goalId` / `contextSnapshotId`
+  when callers omit explicit `groundingContext`.
+
+  Proof: `pnpm --filter @spineworkspace/continuity exec vitest run src/continuity-assembler.test.ts` — 6/6 pass
+  Boundary: CouchDB `hermes-spine-memory` continuity objects still have no production caller
+  Trace: SPINE-MEM → SPINE-CTX → SPINE-TWIN
+  Evidence: services/continuity/src/continuity-assembler.ts
+
+- **[SPINE-WORK / SPINE-CAP]** G16 template action capability map centralized in
+  `@spineworkspace/workbench-config` and expanded for `escalate-risk`, `launch-campaign`,
+  `update-status`, and `mark-won`; gateway and web both import the shared resolver.
+
+  Proof: `pnpm --filter @spineworkspace/workbench-config test` — 13/13 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/template-instances.test.ts` — 2/2 pass
+  Proof: `pnpm --filter ./apps/web exec vitest run lib/core/templates/action-dispatch.test.ts` — 3/3 pass
+  Boundary: `record-payment` and other finance actions remain honestly `NOT_WIRED`
+  Trace: SPINE-WORK → SPINE-CAP → SPINE-GOV
+  Evidence: packages/workbench-config/src/template-action-capabilities.ts
+
 - **[SPINE-MEM / SPINE-CTX]** G50 runtime re-grounding extended to MEMORY DO hot path and
   continuity-assembler: context-fetch reassesses hot entries with `businessContextRef`,
   persists stale `groundingState` via `POST /grounding` on `ContextMemoryDO`, and

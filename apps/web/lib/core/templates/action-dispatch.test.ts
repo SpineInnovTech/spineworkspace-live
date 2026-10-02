@@ -11,11 +11,20 @@ describe("resolveTemplateActionCapability", () => {
     ).toBe("gmail.message.send");
   });
 
+  it("maps action ids through the shared registry", () => {
+    expect(
+      resolveTemplateActionCapability(
+        { id: "escalate", name: "Escalate", description: "", icon: "", trigger: "button" },
+        "escalate-risk"
+      )
+    ).toBe("salesforce.account.update");
+  });
+
   it("returns null when no governed mapping exists", () => {
     expect(
       resolveTemplateActionCapability(
         { id: "noop", name: "Noop", description: "", icon: "", trigger: "button" },
-        "noop"
+        "record-payment"
       )
     ).toBeNull();
   });

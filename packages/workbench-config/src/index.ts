@@ -128,6 +128,14 @@ export {
 } from "./domain-workbenches";
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
 
+/** Governed template action → capability mappings (G16). */
+export {
+  TEMPLATE_ACTION_CAPABILITY_MAP,
+  TEMPLATE_CONNECTOR_CAPABILITY_MAP,
+  resolveTemplateActionCapability,
+} from "./template-action-capabilities";
+export type { TemplateActionCapabilityInput } from "./template-action-capabilities";
+
 /** Get role config for a CTXEnum value. */
 export function getRoleForContext(ctx: string): RoleConfig | undefined {
   const ctxMap: Record<string, RoleId> = {

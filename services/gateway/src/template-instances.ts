@@ -6,6 +6,7 @@
  * Capability Fabric when a governed capability mapping exists.
  */
 
+import { resolveTemplateActionCapability } from "@spineworkspace/workbench-config";
 import { z } from "zod";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 
@@ -58,16 +59,6 @@ const ExecuteBody = z
     input: z.record(z.unknown()).optional(),
   })
   .strict();
-
-const TEMPLATE_ACTION_CAPABILITY_MAP: Record<string, string> = {
-  "close-deal": "salesforce.account.update",
-};
-
-const TEMPLATE_CONNECTOR_CAPABILITY_MAP: Record<string, string> = {
-  email: "gmail.message.send",
-  calendar: "google-calendar.event.create",
-  slack: "slack.message.send",
-};
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -132,18 +123,7 @@ async function getInstance(
   return row ? rowToRecord(row) : null;
 }
 
-export function resolveTemplateActionCapability(
-  action: { capability?: string; connector?: string },
-  actionId: string
-): string | null {
-  if (action.capability) {
-    return TEMPLATE_ACTION_CAPABILITY_MAP[action.capability] ?? action.capability;
-  }
-  if (action.connector) {
-    return TEMPLATE_CONNECTOR_CAPABILITY_MAP[action.connector] ?? null;
-  }
-  return TEMPLATE_ACTION_CAPABILITY_MAP[actionId] ?? null;
-}
+export { resolveTemplateActionCapability } from "@spineworkspace/workbench-config";
 
 export async function routeTemplateInstanceRequest(
   request: Request,

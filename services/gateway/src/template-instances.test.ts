@@ -81,6 +81,7 @@ describe("template instance registry", () => {
     expect(resolveTemplateActionCapability({ capability: "close-deal" }, "mark-won")).toBe(
       "salesforce.account.update"
     );
+    expect(resolveTemplateActionCapability({}, "escalate-risk")).toBe("salesforce.account.update");
     expect(resolveTemplateActionCapability({}, "unknown")).toBeNull();
   });
 
