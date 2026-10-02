@@ -444,9 +444,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
       )}
 
       {/* ─── Accelerators Tab ────────────────────────────────────────── */}
-      {activeTab === "estate" && (
-        <EstatePanel estate={estate} loading={ecosystem.loading} />
-      )}
+      {activeTab === "estate" && <EstatePanel estate={estate} loading={ecosystem.loading} />}
       {activeTab === "accelerators" && (
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">
@@ -1400,7 +1398,11 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
   }
 
   const routeTone = (s: string) =>
-    s === "reachable" || s === "verified" ? "ok" : s === "expired" || s === "broken" ? "bad" : "muted";
+    s === "reachable" || s === "verified"
+      ? "ok"
+      : s === "expired" || s === "broken"
+        ? "bad"
+        : "muted";
   const bindTone = (s: string) =>
     s === "verified" ? "ok" : s === "expired" || s === "invalid" ? "bad" : "muted";
 
@@ -1410,7 +1412,11 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
       !q ||
       p.id.includes(q) ||
       (p.name || "").toLowerCase().includes(q) ||
-      p.accounts.some((a) => (a.displayName || a.fingerprint || "").toLowerCase().includes(q) || a.routes.some((r) => r.host.includes(q)))
+      p.accounts.some(
+        (a) =>
+          (a.displayName || a.fingerprint || "").toLowerCase().includes(q) ||
+          a.routes.some((r) => r.host.includes(q))
+      )
   );
 
   const tenantLabel = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
@@ -1437,7 +1443,9 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
           <p className="text-sm font-semibold">{tenantLabel}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Identity Authority</p>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Identity Authority
+          </p>
           <p className="text-sm font-semibold">{authorityNames.join(", ") || "—"}</p>
         </div>
         <div>
@@ -1445,7 +1453,9 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
           <p className="text-sm font-semibold">{hostSet.join(", ") || "—"}</p>
         </div>
         <div className="ml-auto text-right">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Graph snapshot</p>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Graph snapshot
+          </p>
           <p className="text-[11px] text-muted-foreground">
             {new Date(estate.generatedAt).toLocaleString()}
           </p>
@@ -1489,28 +1499,46 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
                 {!p.declared && <StatusChip label="undeclared" tone="warn" />}
               </div>
               <span className="text-[10px] text-muted-foreground">
-                {p.accounts.reduce((n, a) => n + a.routes.length, 0)} routes · {p.accounts.filter((a) => a.fingerprint).length} accounts
+                {p.accounts.reduce((n, a) => n + a.routes.length, 0)} routes ·{" "}
+                {p.accounts.filter((a) => a.fingerprint).length} accounts
               </span>
             </div>
             {p.accounts.map((a) => (
               <div key={a.fingerprint || "unresolved"} className="px-4 py-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-medium">{a.displayName || a.fingerprint || "account unresolved"}</span>
-                  {a.ecosystemState && <StatusChip label={a.ecosystemState} tone={a.ecosystemState === "CONNECTED_ACCOUNT_VERIFIED" ? "ok" : "muted"} />}
+                  <span className="text-xs font-medium">
+                    {a.displayName || a.fingerprint || "account unresolved"}
+                  </span>
+                  {a.ecosystemState && (
+                    <StatusChip
+                      label={a.ecosystemState}
+                      tone={a.ecosystemState === "CONNECTED_ACCOUNT_VERIFIED" ? "ok" : "muted"}
+                    />
+                  )}
                   {a.confidence !== undefined && (
-                    <span className="text-[10px] text-muted-foreground">conf {a.confidence.toFixed(2)}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      conf {a.confidence.toFixed(2)}
+                    </span>
                   )}
                 </div>
                 <div className="mt-1.5 space-y-1">
                   {a.routes.map((r) => (
-                    <div key={r.routeId} className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
+                    <div
+                      key={r.routeId}
+                      className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap"
+                    >
                       <span className="font-medium text-foreground">{r.host}</span>
                       <span>·</span>
                       <span>{r.accessSurface}</span>
                       <span>·</span>
                       <span className="truncate max-w-[220px]">{r.serverId}</span>
                       <StatusChip label={r.routeStatus} tone={routeTone(r.routeStatus)} />
-                      <StatusChip label={r.classification} tone={r.classification === "SAME_ACCOUNT_DUPLICATE_ROUTE" ? "warn" : "muted"} />
+                      <StatusChip
+                        label={r.classification}
+                        tone={
+                          r.classification === "SAME_ACCOUNT_DUPLICATE_ROUTE" ? "warn" : "muted"
+                        }
+                      />
                     </div>
                   ))}
                 </div>
@@ -1540,9 +1568,13 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
                 <span className="text-muted-foreground">· {b.authType}</span>
                 <StatusChip label={b.status} tone={bindTone(b.status)} />
                 {b.externalAccountId && (
-                  <span className="text-muted-foreground truncate max-w-[240px]">{b.externalAccountId}</span>
+                  <span className="text-muted-foreground truncate max-w-[240px]">
+                    {b.externalAccountId}
+                  </span>
                 )}
-                <span className="ml-auto text-muted-foreground">{b.routeCount} route{b.routeCount === 1 ? "" : "s"}</span>
+                <span className="ml-auto text-muted-foreground">
+                  {b.routeCount} route{b.routeCount === 1 ? "" : "s"}
+                </span>
               </div>
             ))}
         </div>
@@ -1550,5 +1582,3 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
     </div>
   );
 }
-
-export default IntegrationHub;

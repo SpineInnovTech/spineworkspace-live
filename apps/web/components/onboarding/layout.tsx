@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export interface OnboardingStep {
+interface OnboardingStep {
   id: number;
   label: string;
   completed: boolean;
@@ -37,13 +37,13 @@ export function OnboardingLayout({
   const showBack = currentStep > 1;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       {/* Card Container */}
       <div className="w-full max-w-2xl">
         {/* Progress Bar */}
         <div className="mb-8 px-8 pt-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-foreground">IntegrateWise Setup</h1>
+            <h1 className="text-2xl font-bold text-foreground">SpineWorkspace Setup</h1>
             <span className="text-sm text-muted-foreground">
               Step {currentStep} of {steps.length}
             </span>

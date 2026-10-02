@@ -26,7 +26,7 @@ export const PUBLIC_JWK = {
 };
 
 // Descope public key for JWT verification (fetched from JWKS endpoint)
-export const DESCOPE_PUBLIC_JWK = {
+const DESCOPE_PUBLIC_JWK = {
   kty: "RSA",
   n: "0FsSD0yzrKT_GVhkEOPSdDKfkq_liyeHSshpkqPsx3_rzkDiX3CMhxqWdRUJmS8hG4ReipWrBdwSXV4Qdo_XiXwTNRkUcfkB-OGg4x9GbpeolVk3ki_8GnK-ihUxUBS_ajKjCw17szdEecrtBGm76HAEN7RwWi1sa-P2ZPaCzo4URQjosyRMXyD0tEaF8XsOxGHREncbCqliWnI2GQO3b6CVHj0tYyFkLpK1_-uhGLV3doR5ZR3SOLhs5ee651-sCp1JLWuFCKTZseaSBJm9jKdg0f_DhV4g9t5WnWQA7hprEvCmanL9G6YbJ_xGAIIChqsH1hwTUBEQsJJkdQ3DEQ",
   e: "AQAB",
@@ -196,11 +196,21 @@ export async function verifyJWT(
       return { valid: false, error: "Token not active yet" };
     }
     // Accept Descope issuer (https://api.descope.com/v1/apps/...) or IntegrateWise issuer
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("integratewise") && !payload.iss.includes("descope")) {
+    if (
+      payload.iss &&
+      payload.iss !== expectedIssuer &&
+      !payload.iss.includes("integratewise") &&
+      !payload.iss.includes("descope")
+    ) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
     // Accept Descope audience or IntegrateWise audience
-    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("integratewise") && !payload.aud.includes("descope")) {
+    if (
+      payload.aud &&
+      payload.aud !== expectedAudience &&
+      !payload.aud.includes("integratewise") &&
+      !payload.aud.includes("descope")
+    ) {
       return { valid: false, error: `Invalid audience: ${payload.aud}` };
     }
 
@@ -248,7 +258,7 @@ export async function verifyJWT(
           const jwksUrl = `https://api.descope.com/${projectId}/.well-known/jwks.json`;
           const jwksResponse = await fetch(jwksUrl);
           if (jwksResponse.ok) {
-            const jwks = await jwksResponse.json() as { keys: JsonWebKey[] };
+            const jwks = (await jwksResponse.json()) as { keys: JsonWebKey[] };
             if (jwks.keys?.length > 0) {
               verificationKey = jwks.keys[0];
             }

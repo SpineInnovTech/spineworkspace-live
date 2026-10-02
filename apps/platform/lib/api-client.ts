@@ -5,8 +5,6 @@ import useSWR, { mutate } from "swr";
 import type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
 
 // Re-export for consumers that only import from this client.
-export type { WorkspaceDiscoveryProjection } from "@integratewise/projection-contracts";
-
 /**
  * Typed frontend client for the shared platform API.
  *
@@ -41,7 +39,7 @@ export interface SharedConnection {
   scopes: string[];
 }
 
-export interface SessionInfo {
+interface SessionInfo {
   authenticated: boolean;
   userId?: string;
   tenantId?: string;
@@ -86,13 +84,13 @@ const fetcher = <T>(path: string) => request<T>(path);
 // Session
 // ---------------------------------------------------------------------------
 
-export function useSession() {
+function useSession() {
   return useSWR<SessionInfo>("/auth/session", fetcher, {
     shouldRetryOnError: false,
   });
 }
 
-export async function signOut(): Promise<void> {
+async function signOut(): Promise<void> {
   await request("/auth/session", { method: "DELETE" });
   await mutate("/auth/session");
 }
@@ -176,7 +174,7 @@ export async function disconnectProvider(provider: string): Promise<void> {
  * @param enabled Pass `false` (or an unauthenticated SWR null-key pattern)
  *   to skip fetching until the session is confirmed.
  */
-export function useWorkspaceDiscovery(enabled = true) {
+function useWorkspaceDiscovery(enabled = true) {
   return useSWR<WorkspaceDiscoveryProjection>(enabled ? "/workspace/discovery" : null, fetcher, {
     // Respect freshUntil from the projection — default 5 min dedupe window.
     dedupingInterval: 5 * 60 * 1000,
@@ -185,6 +183,6 @@ export function useWorkspaceDiscovery(enabled = true) {
   });
 }
 
-export async function refreshWorkspaceDiscovery(): Promise<void> {
+async function refreshWorkspaceDiscovery(): Promise<void> {
   await mutate("/workspace/discovery");
 }

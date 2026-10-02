@@ -6,15 +6,9 @@ import type { ProjectionId } from "./types";
  * 2. spineworkspace.com — The Product, User Runtime & Workbenches
  */
 
-export const INTEGRATEWISE_CORPORATE_HOSTS = new Set([
-  "www",
-  "security",
-  "developers",
-  "status",
-  "api",
-]);
+const INTEGRATEWISE_CORPORATE_HOSTS = new Set(["www", "security", "developers", "status", "api"]);
 
-export const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
+const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
   "www",
   "app",
   "api",
@@ -35,7 +29,7 @@ export const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
   "dev",
 ]);
 
-export const ALL_RESERVED_HOSTS = new Set([
+const ALL_RESERVED_HOSTS = new Set([
   ...INTEGRATEWISE_CORPORATE_HOSTS,
   ...SPINEWORKSPACE_RESERVED_HOSTS,
 ]);

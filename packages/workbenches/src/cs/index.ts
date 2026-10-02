@@ -18,15 +18,3 @@ export const csWorkbench: DomainWorkbenchDefinition = {
   twins: csTwins,
   workflows: csWorkflows,
 };
-
-export {
-  csManifest,
-  csViews,
-  csEntities,
-  csKPIs,
-  csSignals,
-  csCapabilities,
-  csTwins,
-  csWorkflows,
-  csRoles,
-};

@@ -242,5 +242,3 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
     </div>
   );
 }
-
-export default ProfileStep;

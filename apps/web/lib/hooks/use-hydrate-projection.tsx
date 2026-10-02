@@ -2,10 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
-import {
-  deriveProjectionStatus,
-  type ProjectionStatus,
-} from "@/lib/projection-state";
+import { deriveProjectionStatus, type ProjectionStatus } from "@/lib/projection-state";
 
 interface ProjectionDataContextValue {
   payload: AuthorizedProjectionPayload | null;
@@ -48,9 +45,7 @@ export function ProjectionDataProvider({
   children: ReactNode;
 }) {
   const status = useMemo<ProjectionStatus>(() => {
-    const entityCount = payload
-      ? Object.values(payload.workbench.entities).flat().length
-      : 0;
+    const entityCount = payload ? Object.values(payload.workbench.entities).flat().length : 0;
     return deriveProjectionStatus({
       hasPayload: payload !== null,
       entityCount,
@@ -68,7 +63,7 @@ export function ProjectionDataProvider({
   );
 }
 
-export function useProjectionPayload(): AuthorizedProjectionPayload | null {
+function useProjectionPayload(): AuthorizedProjectionPayload | null {
   return useContext(ProjectionDataContext).payload;
 }
 
@@ -116,13 +111,13 @@ export function useHydrateProjection<T = Record<string, unknown>>(
   return { data, loading: false, error: null, status };
 }
 
-export function useSpineProjection<T = Record<string, unknown>>(
+function useSpineProjection<T = Record<string, unknown>>(
   projectionId?: string
 ): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {
   return useHydrateProjection<T>(projectionId);
 }
 
-export function useHydrateDomainTable<T = unknown[]>(
+function useHydrateDomainTable<T = unknown[]>(
   _projectionId: string,
   entityType: string
 ): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {

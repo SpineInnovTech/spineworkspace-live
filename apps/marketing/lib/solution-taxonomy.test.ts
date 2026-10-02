@@ -58,7 +58,7 @@ describe("Marketing Landing Hosts", () => {
 
   it("all hosts have valid format", () => {
     MARKETING_LANDING_HOSTS.forEach((host) => {
-      expect(host.hostname).toMatch(/^[a-z0-9-]+\.integratewise\.ai$/);
+      expect(host.hostname).toMatch(/^[a-z0-9-]+\.spineworkspace\.com$/);
       expect(host.destination).toMatch(/^\/solutions\/[a-z0-9-]+$/);
     });
   });

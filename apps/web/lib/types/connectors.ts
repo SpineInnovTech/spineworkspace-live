@@ -4,19 +4,13 @@
  * (Customer Zero, Marketplace, Admin, Twin)
  */
 
-export type AuthType = "api_key" | "oauth2" | "basic_auth" | "bearer_token" | "mtls" | "none";
+type AuthType = "api_key" | "oauth2" | "basic_auth" | "bearer_token" | "mtls" | "none";
 
-export type IntegrationType =
-  | "REST"
-  | "GraphQL"
-  | "Webhook"
-  | "EventStream"
-  | "Database"
-  | "FileTransfer";
+type IntegrationType = "REST" | "GraphQL" | "Webhook" | "EventStream" | "Database" | "FileTransfer";
 
-export type ConnectorStatus = "active" | "beta" | "deprecated" | "planned" | "sunset" | "retired";
+type ConnectorStatus = "active" | "beta" | "deprecated" | "planned" | "sunset" | "retired";
 
-export type ConnectorHealthStatus = "healthy" | "warning" | "error" | "unknown";
+type ConnectorHealthStatus = "healthy" | "warning" | "error" | "unknown";
 
 export interface TenantConnector {
   // Identification
@@ -76,7 +70,7 @@ export interface TenantConnector {
   updatedAt: number;
 }
 
-export interface ConnectorCredentials {
+interface ConnectorCredentials {
   // Depends on authType
   apiKey?: string;
   token?: string;
@@ -96,7 +90,7 @@ export interface ConnectorCredentials {
   customHeaders?: Record<string, string>;
 }
 
-export interface ConnectorPermissions {
+interface ConnectorPermissions {
   canEdit: boolean;
   canDelete: boolean;
   canShare: boolean;
@@ -104,7 +98,7 @@ export interface ConnectorPermissions {
   canManageWebhooks: boolean;
 }
 
-export interface ConnectorCatalogEntry {
+interface ConnectorCatalogEntry {
   id: string;
   provider: string;
   label: string;
@@ -116,11 +110,11 @@ export interface ConnectorCatalogEntry {
   description?: string;
 }
 
-export interface ProjectedConnector extends ConnectorCatalogEntry {
+interface ProjectedConnector extends ConnectorCatalogEntry {
   relevanceScore: number;
 }
 
-export interface ConnectorInstance {
+interface ConnectorInstance {
   id: string;
   system: string;
   tenantId: string;
@@ -130,7 +124,7 @@ export interface ConnectorInstance {
   name: string;
 }
 
-export interface ConnectorWebhook {
+interface ConnectorWebhook {
   id: string;
   tenantId: string;
   connectorId: string;
@@ -142,7 +136,7 @@ export interface ConnectorWebhook {
   updatedAt: number;
 }
 
-export interface ConnectorSync {
+interface ConnectorSync {
   id: string;
   tenantId: string;
   connectorId: string;

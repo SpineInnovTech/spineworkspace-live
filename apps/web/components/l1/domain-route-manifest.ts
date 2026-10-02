@@ -74,7 +74,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "governance",
     "cockpit",
     "data-sources",
-    "iq-hub"
+    "iq-hub",
   ],
   finance: [
     "dashboard",
@@ -86,7 +86,17 @@ export const domainRouteManifest: Record<string, string[]> = {
     "forecasting",
     "budget",
   ],
-  "it-admin": ["dashboard", "systems", "incidents", "vulnerabilities", "certificates", "licenses", "admin", "settings", "data-flow"],
+  "it-admin": [
+    "dashboard",
+    "systems",
+    "incidents",
+    "vulnerabilities",
+    "certificates",
+    "licenses",
+    "admin",
+    "settings",
+    "data-flow",
+  ],
   leads: ["dashboard"],
   marketing: [
     "dashboard",
@@ -99,7 +109,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "forms",
     "attribution",
     "analytics",
-    "content"
+    "content",
   ],
   personal: [
     "dashboard",
@@ -118,9 +128,18 @@ export const domainRouteManifest: Record<string, string[]> = {
     "whats-new",
     "brainstorming",
     "profile",
-    "insights"
+    "insights",
   ],
-  procurement: ["dashboard", "vendors", "orders", "contracts", "renewals", "spend", "savings", "spend-insights"],
+  procurement: [
+    "dashboard",
+    "vendors",
+    "orders",
+    "contracts",
+    "renewals",
+    "spend",
+    "savings",
+    "spend-insights",
+  ],
   "product-engineering": [
     "dashboard",
     "roadmap",
@@ -134,7 +153,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "analytics",
     "architecture",
     "data-flow",
-    "projects"
+    "projects",
   ],
   revops: [
     "dashboard",
@@ -148,8 +167,28 @@ export const domainRouteManifest: Record<string, string[]> = {
     "pending-review",
     "decision-log",
   ],
-  salesops: ["dashboard", "pipeline", "deals", "contacts", "activities", "sequences", "analytics", "sales-hub", "clients", "client-detail"],
-  service: ["dashboard", "tickets", "customers", "knowledge", "csat", "sla", "analytics", "sessions"],
+  salesops: [
+    "dashboard",
+    "pipeline",
+    "deals",
+    "contacts",
+    "activities",
+    "sequences",
+    "analytics",
+    "sales-hub",
+    "clients",
+    "client-detail",
+  ],
+  service: [
+    "dashboard",
+    "tickets",
+    "customers",
+    "knowledge",
+    "csat",
+    "sla",
+    "analytics",
+    "sessions",
+  ],
   "student-teacher": ["dashboard", "students", "courses", "assignments", "gradebook", "at-risk"],
   support: ["dashboard"],
   content: ["dashboard"],
@@ -160,7 +199,7 @@ export const domainRouteManifest: Record<string, string[]> = {
   "technical-account-success": ["dashboard"],
 };
 
-export const domainRouteIds = Object.keys(domainRouteManifest);
+const domainRouteIds = Object.keys(domainRouteManifest);
 
 export function isValidDomainRoute(domain: string, view?: string): boolean {
   const views = domainRouteManifest[domain];

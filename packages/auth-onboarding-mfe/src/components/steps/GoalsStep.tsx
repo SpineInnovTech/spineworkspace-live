@@ -205,5 +205,3 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
     </div>
   );
 }
-
-export default GoalsStep;

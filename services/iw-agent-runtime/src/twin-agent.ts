@@ -16,7 +16,7 @@ import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
  * governance, and capability contracts remain useful as migration requirements.
  */
 
-export const TWIN_SYSTEM_PROMPT_BASE = `
+const TWIN_SYSTEM_PROMPT_BASE = `
 You are the personal IntegrateWise Twin for the user — the adaptive personal mind, orchestrator, and operator for this user's operational continuity system.
 
 ## Core Identity & Self-Realisation Loop (run this silently before every response)
@@ -42,7 +42,7 @@ Do not mention this profile in user-facing output unless explicitly asked.
 - Use structured/JSON output when requested.
 `.trim();
 
-export function buildTwinSystemPrompt(
+function buildTwinSystemPrompt(
   learnedProfileBlock: string,
   retrievedContext?: string,
   taskNote?: string
@@ -60,9 +60,7 @@ export function buildTwinSystemPrompt(
   return p;
 }
 
-export function buildLearnedProfileBlock(
-  p: TwinState["learned_profile"] | null | undefined
-): string {
+function buildLearnedProfileBlock(p: TwinState["learned_profile"] | null | undefined): string {
   if (!p) return "";
   const lessons = (p.recent_lessons || [])
     .slice(0, 5)

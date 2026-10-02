@@ -22,15 +22,3 @@ export const knowledgeManagementWorkbench: DomainWorkbenchDefinition = {
   twins: knowledgeManagementTwins,
   workflows: knowledgeManagementWorkflows,
 };
-
-export {
-  knowledgeManagementManifest,
-  knowledgeManagementViews,
-  knowledgeManagementEntities,
-  knowledgeManagementKPIs,
-  knowledgeManagementSignals,
-  knowledgeManagementCapabilities,
-  knowledgeManagementTwins,
-  knowledgeManagementWorkflows,
-  knowledgeManagementRoles,
-};

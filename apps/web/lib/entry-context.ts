@@ -21,7 +21,7 @@ import {
 import type { ProjectionId } from "./projection-registry/types";
 import { PROJECTION_REGISTRY } from "./projection-registry/registry";
 
-export type { EntryHost, EntryHostKind };
+export type { EntryHost };
 
 export const PROJECTION_HINT_HEADER = "x-iw-projection-hint";
 
@@ -39,7 +39,7 @@ export function parseEntryHostname(input: string): EntryHost {
   return parseSharedEntryHostname(input);
 }
 
-export function projectionLandingPath(projectionId: ProjectionId): string | null {
+function projectionLandingPath(projectionId: ProjectionId): string | null {
   const manifest = PROJECTION_REGISTRY[projectionId];
   const landing = manifest?.views?.[0]?.path;
   return landing ? `/${landing}` : null;

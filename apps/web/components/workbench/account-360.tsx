@@ -431,5 +431,3 @@ function ActionRow({ action }: { action: ActionViewModel }) {
     </div>
   );
 }
-
-export default Account360View;

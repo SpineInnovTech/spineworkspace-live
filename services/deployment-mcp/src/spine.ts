@@ -11,11 +11,7 @@ function platformTenantId(env: Env): string {
   return env.PLATFORM_TENANT_ID ?? "iw-platform-operator";
 }
 
-export async function spineFetch(
-  env: Env,
-  path: string,
-  init?: RequestInit
-): Promise<Response | null> {
+async function spineFetch(env: Env, path: string, init?: RequestInit): Promise<Response | null> {
   if (!env.SPINE) return null;
   return env.SPINE.fetch(`https://spine${path}`, {
     ...init,

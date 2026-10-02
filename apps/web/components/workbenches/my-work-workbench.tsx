@@ -1,13 +1,6 @@
 "use client";
 
-// My Work Workbench — aggregates tasks, approvals, queue items, and deadlines
-// from existing workbench components into a single personal work dashboard.
-// This is the "single source of personal work truth" — everything assigned to
-// the current user across all functions.
-//
-// Fixture data is clearly marked. No fabricated APIs.
-
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,11 +12,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Filter,
-  Sparkles,
   Link2,
   Calendar,
   Shield,
+  Inbox,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 type WorkKind = "task" | "approval" | "queue" | "deadline";
 type WorkPriority = "critical" | "high" | "medium" | "low";
@@ -42,111 +36,94 @@ interface WorkItem {
   linkedEntities: { id: string; name: string; type: string }[];
 }
 
-// FIXTURE DATA — represents what the Spine would return for the current user's
-// aggregated work. Not connected to a live API.
-const WORK_ITEMS: WorkItem[] = [
-  {
-    id: "TSK-001",
-    kind: "task",
-    title: "Escalate SLA clause to legal — Acme Corp renewal",
-    description: "Sarah Kimura waiting on SLA sign-off before $480k renewal can move to signature.",
-    priority: "critical",
-    status: "in_progress",
-    due: "Today",
-    entity: "Acme Corp",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-  },
-  {
-    id: "APR-003",
-    kind: "approval",
-    title: "Approve Tier 1 promotion — Meridian Financial",
-    description: "Twin proposes promoting Meridian from Tier 2 to Tier 1 based on ARR trajectory.",
-    priority: "high",
-    status: "review",
-    due: "2 hours",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-  },
-  {
-    id: "Q-005",
-    kind: "queue",
-    title: "CFO Business Case — Bravo Industries $180k",
-    description: "Champion getting CFO pushback on ACV. Need financial justification doc.",
-    priority: "high",
-    status: "waiting",
-    due: "Tomorrow",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-  },
-  {
-    id: "DLD-002",
-    kind: "deadline",
-    title: "Q3 pipeline review — board prep Friday",
-    description: "$380k gap across 3 at-risk deals. Need exec alignment before Friday.",
-    priority: "high",
-    status: "todo",
-    due: "Fri",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-  },
-  {
-    id: "TSK-007",
-    kind: "task",
-    title: "Send CTO status update — Vertex onboarding",
-    description: "Week 3 SAML SSO blocker. CTO wants executive update by 5 PM today.",
-    priority: "critical",
-    status: "in_progress",
-    due: "Today",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-  },
-  {
-    id: "APR-004",
-    kind: "approval",
-    title: "Approve contract redlines — Pinnacle Group $240k",
-    description: "Legal accepted standard terms. EU data residency and liability cap remain.",
-    priority: "medium",
-    status: "review",
-    due: "Thu",
-    entity: "Pinnacle Group",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-  },
-  {
-    id: "TSK-012",
-    kind: "task",
-    title: "Schedule health check — CloudMatrix Inc",
-    description: "Usage down 34%, health score 51. Renewal in 47 days. CSM outreach needed.",
-    priority: "high",
-    status: "todo",
-    due: "This week",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-  },
-];
+interface SpineItem {
+  id: string;
+  name?: string;
+  status?: string;
+  data?: Record<string, unknown>;
+  updated_at?: string;
+}
 
-const KIND_META: Record<WorkKind, { icon: typeof Clock; label: string; color: string }> = {
+function text(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function mapWorkKind(item: SpineItem): WorkKind {
+  const data = item.data ?? {};
+  const raw = (
+    text(data.kind) ??
+    text(data.type) ??
+    text(data.category) ??
+    text(data.work_type) ??
+    "task"
+  ).toLowerCase();
+
+  if (raw.includes("approval") || raw.includes("review")) return "approval";
+  if (raw.includes("queue")) return "queue";
+  if (raw.includes("deadline")) return "deadline";
+  return "task";
+}
+
+function mapWorkPriority(item: SpineItem): WorkPriority {
+  const data = item.data ?? {};
+  const raw = (text(data.priority) ?? text(data.severity) ?? "medium").toLowerCase();
+
+  if (raw === "critical") return "critical";
+  if (raw === "high") return "high";
+  if (raw === "low") return "low";
+  return "medium";
+}
+
+function mapWorkStatus(item: SpineItem): WorkStatus {
+  const data = item.data ?? {};
+  const raw = (text(data.status) ?? item.status ?? "").toLowerCase();
+
+  if (raw.includes("blocked") || raw.includes("failed")) return "blocked";
+  if (raw.includes("review") || raw.includes("approval")) return "review";
+  if (raw.includes("wait")) return "waiting";
+  if (raw.includes("progress") || raw.includes("active") || raw.includes("running")) {
+    return "in_progress";
+  }
+  return "todo";
+}
+
+function mapLinkedEntities(item: SpineItem): WorkItem["linkedEntities"] {
+  const data = item.data ?? {};
+  const linked = data.linked_entities;
+
+  if (!Array.isArray(linked)) return [];
+
+  return linked.flatMap((entity) => {
+    if (!entity || typeof entity !== "object") return [];
+    const record = entity as Record<string, unknown>;
+    const id = text(record.id);
+    const name = text(record.name);
+    const type = text(record.type);
+
+    if (!id || !name || !type) return [];
+    return [{ id, name, type }];
+  });
+}
+
+function mapWorkItem(item: SpineItem): WorkItem {
+  const data = item.data ?? {};
+
+  return {
+    id: item.id,
+    kind: mapWorkKind(item),
+    title: text(item.name) ?? "Work item",
+    description:
+      text(data.description) ?? text(data.summary) ?? text(data.detail) ?? "No description yet.",
+    priority: mapWorkPriority(item),
+    status: mapWorkStatus(item),
+    due: text(data.due) ?? text(data.due_date) ?? text(data.dueDate) ?? "—",
+    entity: text(data.entity) ?? text(data.entity_name) ?? text(data.account) ?? "—",
+    entityType: text(data.entity_type) ?? text(data.record_type) ?? "Record",
+    linkedEntities: mapLinkedEntities(item),
+  };
+}
+
+const KIND_META: Record<WorkKind, { icon: LucideIcon; label: string; color: string }> = {
   task: { icon: CheckCircle2, label: "Task", color: "text-blue-400" },
   approval: { icon: Shield, label: "Approval", color: "text-violet-400" },
   queue: { icon: ArrowRight, label: "Queue", color: "text-orange-400" },
@@ -169,33 +146,39 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
 };
 
 export function MyWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [filter, setFilter] = useState<"all" | WorkKind>("all");
+  void destination;
 
-  // Live Work from Spine Tools
-  const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
+  const [filter, setFilter] = useState<"all" | WorkKind>("all");
+  const [workItems, setWorkItems] = useState<WorkItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/spine/business-context")
-      .then((r) => r.json())
-      .then((data: any) => {
+
+    fetch("/api/spine/business-context", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { businessContext?: { work?: SpineItem[] } } | null) => {
         if (cancelled) return;
-        const bc = data.businessContext;
-        if (bc?.work?.length && data.source === "spine") {
-          setLiveWork(bc.work);
-        }
+        const work = data?.businessContext?.work;
+        setWorkItems(Array.isArray(work) ? work.map(mapWorkItem) : []);
       })
-      .catch(() => {});
-    return () => { cancelled = true; };
+      .catch(() => {
+        if (!cancelled) setWorkItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const workItems = liveWork ?? WORK_ITEMS;
+  const filtered = filter === "all" ? workItems : workItems.filter((item) => item.kind === filter);
+  const criticalCount = workItems.filter((item) => item.priority === "critical").length;
+  const approvalsCount = workItems.filter((item) => item.kind === "approval").length;
 
-  const filtered = filter === "all" ? workItems : workItems.filter((i) => i.kind === filter);
-  const criticalCount = workItems.filter((i) => i.priority === "critical").length;
-  const approvalsCount = workItems.filter((i) => i.kind === "approval").length;
-
-  const FILTERS: { key: typeof filter; label: string }[] = [
+  const filters: { key: typeof filter; label: string }[] = [
     { key: "all", label: `All · ${workItems.length}` },
     { key: "task", label: "Tasks" },
     { key: "approval", label: `Approvals · ${approvalsCount}` },
@@ -207,7 +190,7 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
     <ProjectionShell
       breadcrumb={["My Work"]}
       title="My Work"
-      description="Everything assigned to you across all functions — the single source of personal work truth."
+      description="Everything assigned to you across connected work surfaces."
       entity="work_item"
       projection="feed"
       projectionSwitcher={["feed", "table"]}
@@ -216,7 +199,6 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
       selected={null}
     >
       <div className="space-y-4">
-        {/* Summary strip */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
             <AlertTriangle className="h-4 w-4 text-red-400" />
@@ -227,25 +209,24 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
             <span className="text-sm font-medium">{approvalsCount} approvals pending</span>
           </div>
           <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">{WORK_ITEMS.length} total items</span>
+            <Inbox className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{workItems.length} total items</span>
           </div>
         </div>
 
-        {/* Filter bar */}
         <div className="flex items-center gap-1 overflow-x-auto">
-          {FILTERS.map((f) => (
+          {filters.map((item) => (
             <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
+              key={item.key}
+              onClick={() => setFilter(item.key)}
               className={cn(
                 "whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors",
-                filter === f.key
+                filter === item.key
                   ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {f.label}
+              {item.label}
             </button>
           ))}
           <div className="ml-auto">
@@ -256,71 +237,75 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
           </div>
         </div>
 
-        {/* Work items list */}
-        <div className="space-y-2">
-          {filtered.map((item) => {
-            const kindMeta = KIND_META[item.kind];
-            const KindIcon = kindMeta.icon;
-            const priMeta = PRIORITY_META[item.priority];
-            const stMeta = STATUS_META[item.status];
-            return (
-              <div
-                key={item.id}
-                className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 hover:border-primary/30 transition-colors cursor-pointer"
-              >
-                <div className="mt-0.5 flex-shrink-0">
-                  <KindIcon className={cn("h-4 w-4", kindMeta.color)} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">{item.title}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
-                    </div>
-                    <span className="flex-shrink-0 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {item.due}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                    <Badge
-                      variant="outline"
-                      className={cn("px-1.5 py-0 text-[10px]", priMeta.className)}
-                    >
-                      {priMeta.label}
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className={cn("px-1.5 py-0 text-[10px]", stMeta.className)}
-                    >
-                      {stMeta.label}
-                    </Badge>
-                    <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                      {kindMeta.label}
-                    </Badge>
-                    {item.linkedEntities.slice(0, 2).map((ent) => (
-                      <span
-                        key={ent.id}
-                        className="flex items-center gap-1 text-[10px] text-muted-foreground"
-                      >
-                        <Link2 className="h-2.5 w-2.5" />
-                        {ent.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <ArrowRight className="mt-1 h-4 w-4 flex-shrink-0 text-muted-foreground/40" />
-              </div>
-            );
-          })}
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+            <Clock className="h-6 w-6 animate-pulse text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">Loading work…</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+            <CheckCircle2 className="h-6 w-6 text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">No work items yet</p>
+            <p className="max-w-sm text-xs text-muted-foreground/70">
+              This work feed is not yet connected for this workspace.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filtered.map((item) => {
+              const kindMeta = KIND_META[item.kind];
+              const KindIcon = kindMeta.icon;
+              const priorityMeta = PRIORITY_META[item.priority];
+              const statusMeta = STATUS_META[item.status];
 
-          {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16">
-              <CheckCircle2 className="h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">No items in this category</p>
-            </div>
-          )}
-        </div>
+              return (
+                <div
+                  key={item.id}
+                  className="cursor-pointer rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/30"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex-shrink-0">
+                      <KindIcon className={cn("h-4 w-4", kindMeta.color)} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground">{item.title}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
+                        </div>
+                        <span className="flex flex-shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {item.due}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", priorityMeta.className)}>
+                          {priorityMeta.label}
+                        </Badge>
+                        <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", statusMeta.className)}>
+                          {statusMeta.label}
+                        </Badge>
+                        <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                          {kindMeta.label}
+                        </Badge>
+                        {item.linkedEntities.slice(0, 2).map((entity) => (
+                          <span
+                            key={entity.id}
+                            className="flex items-center gap-1 text-[10px] text-muted-foreground"
+                          >
+                            <Link2 className="h-2.5 w-2.5" />
+                            {entity.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <ArrowRight className="mt-1 h-4 w-4 flex-shrink-0 text-muted-foreground/40" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </ProjectionShell>
   );

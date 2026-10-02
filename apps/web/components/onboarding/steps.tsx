@@ -1,6 +1,27 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Crown,
+  TrendingUp,
+  BarChart3,
+  Zap,
+  Users,
+  Headphones,
+  Megaphone,
+  DollarSign,
+  Settings,
+  Lightbulb,
+  Wrench,
+  HeartHandshake,
+  Scale,
+  ShieldCheck,
+  Cloud,
+  HeartPulse,
+  Landmark,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
@@ -120,90 +141,90 @@ export function OrganizationStep({
 }
 
 // ============ Step 2: Role ============
-const ROLES: Array<{ id: Role; name: string; description: string; icon: string }> = [
+export const ROLES: Array<{ id: Role; name: string; description: string; icon: LucideIcon }> = [
   {
     id: "founder",
     name: "Founder / CEO",
     description: "Company overview, strategy, & portfolio health",
-    icon: "👑",
+    icon: Crown,
   },
   {
     id: "sales-rep",
     name: "Sales Rep / AE",
     description: "Personal pipeline, accounts, & deal velocity",
-    icon: "📈",
+    icon: TrendingUp,
   },
   {
     id: "sales-manager",
     name: "Sales Manager / VP",
     description: "Team pipeline, forecasting, & deal coaching",
-    icon: "📊",
+    icon: BarChart3,
   },
   {
     id: "revops",
     name: "Revenue Operations",
     description: "Full funnel attribution & multi-system pipeline",
-    icon: "⚡",
+    icon: Zap,
   },
   {
     id: "cs-manager",
     name: "Customer Success / CSM",
     description: "Customer portfolio, health scores, & renewals",
-    icon: "👥",
+    icon: Users,
   },
   {
     id: "support",
     name: "Customer Support Lead",
     description: "Ticket queues, SLA tracking, & incident response",
-    icon: "🎧",
+    icon: Headphones,
   },
   {
     id: "marketing",
     name: "Marketing & Growth",
     description: "Campaigns, content studio, & lead attribution",
-    icon: "📢",
+    icon: Megaphone,
   },
   {
     id: "finance",
     name: "Finance & Accounting",
     description: "MRR / ARR, invoices, & cash flow forecasts",
-    icon: "💰",
+    icon: DollarSign,
   },
   {
     id: "operations",
     name: "Business Operations",
     description: "Cross-functional processes, workflows, & KPIs",
-    icon: "⚙️",
+    icon: Settings,
   },
   {
     id: "product",
     name: "Product Management",
     description: "Roadmap, feature backlog, & launch telemetry",
-    icon: "💡",
+    icon: Lightbulb,
   },
   {
     id: "engineering",
     name: "Engineering / DevOps",
     description: "Repositories, services, & deployment velocity",
-    icon: "🔧",
+    icon: Wrench,
   },
   {
     id: "hr",
     name: "People / HR",
     description: "Team roster, hiring, & employee enablement",
-    icon: "🤝",
+    icon: HeartHandshake,
   },
   {
     id: "legal",
     name: "Legal & Compliance",
     description: "Contract review, governance gates, & policies",
-    icon: "⚖️",
+    icon: Scale,
   },
   {
     id: "admin",
     name: "Workspace Administrator",
     description: "Platform security, tenant schemas, & MCP mesh",
-    icon: "🛡️",
+    icon: ShieldCheck,
   },
 ];
 
@@ -235,14 +256,23 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
             )}
           >
             <div className="flex items-start gap-3">
-              <span className="text-2xl">{role.icon}</span>
+              <span
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-md border",
+                  selectedRole === role.id
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border bg-background text-muted-foreground"
+                )}
+              >
+                <role.icon className="size-4" aria-hidden="true" />
+              </span>
               <div className="flex-1">
                 <div className="font-medium text-foreground">{role.name}</div>
                 <div className="text-sm text-muted-foreground">{role.description}</div>
               </div>
               {selectedRole === role.id && (
                 <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs">
-                  ✓
+                  <Check className="size-3" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -254,7 +284,7 @@ export function RoleStep({ selectedRole, onRoleSelect }: RoleStepProps) {
 }
 
 // ============ Step 3: Department ============
-const DEPARTMENTS: Array<{ id: Department; name: string }> = [
+export const DEPARTMENTS: Array<{ id: Department; name: string }> = [
   { id: "leadership", name: "Executive & Leadership" },
   { id: "sales", name: "Sales & Commercial" },
   { id: "revops", name: "Revenue Operations" },
@@ -312,10 +342,10 @@ export function DepartmentStep({ selectedDepartment, onDepartmentSelect }: Depar
 }
 
 // ============ Step 4: Industry ============
-const INDUSTRIES: Array<{ id: Industry; name: string; emoji: string; example: string }> = [
-  { id: "saas", name: "SaaS", emoji: "☁️", example: "Software-as-a-Service" },
-  { id: "healthcare", name: "Healthcare", emoji: "⚕️", example: "Medical/Health Services" },
-  { id: "fintech", name: "Fintech", emoji: "🏦", example: "Financial Technology" },
+export const INDUSTRIES: Array<{ id: Industry; name: string; icon: LucideIcon; example: string }> = [
+  { id: "saas", name: "SaaS", icon: Cloud, example: "Software-as-a-Service" },
+  { id: "healthcare", name: "Healthcare", icon: HeartPulse, example: "Medical/Health Services" },
+  { id: "fintech", name: "Fintech", icon: Landmark, example: "Financial Technology" },
 ];
 
 interface IndustryStepProps {
@@ -345,7 +375,16 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
                 : "border-border hover:border-primary/30 bg-secondary"
             )}
           >
-            <div className="text-4xl mb-3">{industry.emoji}</div>
+            <div
+              className={cn(
+                "mx-auto mb-3 flex size-11 items-center justify-center rounded-md border",
+                selectedIndustry === industry.id
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border bg-background text-muted-foreground"
+              )}
+            >
+              <industry.icon className="size-5" aria-hidden="true" />
+            </div>
             <div className="font-semibold text-foreground text-lg mb-1">{industry.name}</div>
             <div className="text-sm text-muted-foreground">{industry.example}</div>
             {selectedIndustry === industry.id && (
@@ -357,7 +396,7 @@ export function IndustryStep({ selectedIndustry, onIndustrySelect }: IndustrySte
 
       <div className="p-4 bg-secondary rounded-lg">
         <p className="text-sm text-muted-foreground">
-          💡 Your industry choice affects vocabulary, KPI calculations, and default filters
+          Your industry choice affects vocabulary, KPI calculations, and default filters
           throughout your workspace.
         </p>
       </div>

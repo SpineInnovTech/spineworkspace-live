@@ -371,10 +371,7 @@ async function emitRefreshSignal(
   }
 }
 
-export function resultReference(
-  capabilityId: string,
-  providerResult: unknown
-): Record<string, unknown> {
+function resultReference(capabilityId: string, providerResult: unknown): Record<string, unknown> {
   const record =
     providerResult && typeof providerResult === "object"
       ? (providerResult as Record<string, unknown>)

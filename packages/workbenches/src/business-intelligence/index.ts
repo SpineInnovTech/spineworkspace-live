@@ -22,15 +22,3 @@ export const businessIntelligenceWorkbench: DomainWorkbenchDefinition = {
   twins: businessIntelligenceTwins,
   workflows: businessIntelligenceWorkflows,
 };
-
-export {
-  businessIntelligenceManifest,
-  businessIntelligenceViews,
-  businessIntelligenceEntities,
-  businessIntelligenceKPIs,
-  businessIntelligenceSignals,
-  businessIntelligenceCapabilities,
-  businessIntelligenceTwins,
-  businessIntelligenceWorkflows,
-  businessIntelligenceRoles,
-};

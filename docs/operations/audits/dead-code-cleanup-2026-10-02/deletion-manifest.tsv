@@ -1,0 +1,988 @@
+path	category	reason_deleted	proof_reference_batch
+apps/marketing/components/final-cta.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/components/footer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/components/hero-section.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/components/navigation.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/components/ui/button.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/hooks/use-has-mounted.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/marketing/lib/utils.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/one-access/src/app/api/v1/connectors/_data.ts	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/one-access/src/app/api/v1/connectors/connection-data.ts	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/one-access/src/lib/universal-types.ts	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/platform-console/src/components/layout.tsx	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/platform-console/src/components/ui.tsx	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/platform-console/src/lib/types.ts	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/platform/components/TailAdminArchitecture.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/approvals/approval-queue.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/configuration/config-manager-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/connectors/connector-catalog.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/marketplace/vercel-marketplace-grid.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/profile-switcher.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/ui/badge.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/ui/button.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/components/ui/slot.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/hooks/use-discovery.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/hooks/useConnectorProjections.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/connector-manager.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/connector-projections.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/hooks/use-profile-routing.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/host-projections.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/mcp-pool.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/mcp-server-registry.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/platform-auth.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/platform/lib/vercel-marketplace-projection.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/portfolio/components/hero-animation.tsx	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/portfolio/components/theme-provider.tsx	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/portfolio/styles/globals.css	apps-legacy-subtrees	Unused app subtree/components not referenced by active routes/entrypoints	Knip findings + no importer checks + app builds
+apps/web/app/spine-theme.css	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/approvals/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/calendar/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/calls/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/chat/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/email/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/home/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/inbox/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/layout.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/meetings/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/notifications/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/queue/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/tasks/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/(workbench)/workbench/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/l2-removed/approvals/approval-modal.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/l2-removed/approvals/execution-status-card.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/l2-removed/approvals/pending-approvals-card.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/tasks/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/workbench/[role]/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/workbench/layout.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/_deprecated/workbench/page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/analytics-dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/coda/template-analysis-dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/core/auth/auth-provider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/core/auth/login-page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/core/hydration/hooks.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/core/hydration/use-intent-command.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/core/site/landing-page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/customer-zero-banner.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/customer-zero/documentation-browser.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/customer-zero/onboarding-demo.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/customer-zero/platform-explorer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/customer-zero/service-topology-diagram.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/dialogs/add-lead-dialog.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/docs/doc-viewer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/contacts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/csm-calendar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/csm-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/csm-intelligence-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/documents-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/executive-dashboard-wired.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/health-gauge.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/intelligence-overlay.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/kanban-board.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/meetings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/projects-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/risk-matrix-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/success-projection-utils.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/account-health-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/account-master-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/account-team-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/api-portfolio-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/at-risk-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/business-context-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/capabilities-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/company-growth-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-account-detail-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-contacts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-meetings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/cs-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/csm-accounts-hub.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/engagement-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/initiatives-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/insights-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/intelligence-center.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/people-team-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/platform-health-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/product-client-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/risk-register-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/stakeholder-outcomes-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/strategic-account-success.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/strategic-objectives-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/success-plans-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/task-manager-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/tasks-cards-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/account-success/views/value-streams-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/bizops-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/bizops-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/calendar-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/clients-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/connector-catalog-web.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/crm-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/documents-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/integrations-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/metrics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/ops-command-center-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/sales-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/strategic-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/bizops-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/business-intelligence-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/ceo-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/cio-cto-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/cockpit-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/coo-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/data-sources-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/founder-ops-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/governance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/human-resources-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/integrations-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/iq-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/knowledge-management-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/legal-compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/metrics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/operations-center-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/partnerships-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/strategic-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/views/strategy-leadership-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/workflow-canvas-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/bizops/workflows-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/expenses-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/finance-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/invoice-approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/revenue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/banking-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/budgets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/expenses-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/forecasting-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/investments-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/invoice-approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/invoices-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/payroll-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/revenue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/finance/views/tax-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/it-admin-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/access-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/audits-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/data-flow-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/devices-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/incidents-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/inventory-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/licensing-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/network-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/policies-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/requests-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/security-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/software-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/it-admin/views/vendors-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/leads/leads-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/leads/leads-workbench.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/attribution-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/campaigns-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/email-studio-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/forms-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/marketing-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/social-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/attribution-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/blog-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/campaigns-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/content-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/email-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/forms-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/leads-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/social-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/marketing/views/website-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/bookmarks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/founder-decisions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/founder-projects-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/founder-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/hub-home-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/hub-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/knowledge-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/personal-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/views/brainstorming-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/views/home-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/views/insights-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/views/profile-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/views/today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/personal/whats-new-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/procurement-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/catalog-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/contracts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/pos-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/requests-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/spend-insights-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/spend-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/procurement/views/vendors-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/bugs-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/features-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/feedback-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/incident-queue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/releases-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/roadmap-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/sprints-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/architecture-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/bugs-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/code-reviews-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/data-flow-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/deployments-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/features-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/feedback-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/incident-queue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/projects-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/releases-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/roadmap-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/sprints-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/product-engineering/views/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/registry.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/pending-review-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/revops-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/revops-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/capacity-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/commissions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/deals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/forecasting-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/pending-review-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/pipeline-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/quotas-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/revops/views/territories-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/sales-workspace.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/salesops-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/activities-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/client-detail-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/clients-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/contacts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/contracts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/deals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/enablement-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/performance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/pipeline-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/quotes-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/salesops/views/sales-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/customers-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/knowledge-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/satisfaction-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/service-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/sla-dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/tickets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/customers-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/knowledge-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/satisfaction-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/sessions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/sla-dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/service/views/tickets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/shared-views/knowledge-hub.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/shared-views/product-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/shared-views/readiness-bar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/spine-projection.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/student-teacher/at-risk-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/student-teacher/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/student-teacher/student-teacher-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/workbench/active-context-provider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/workbench/entity-kanban.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/workbench/entity-list.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/domain-views/workbench/twin-placement.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/email-composer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/entity-data-table.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/error-boundary.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/errors/governed-error-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/department-schema.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/nav.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/platform-inventory.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/spine-table-map.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/surface-backend-contracts.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/config/workbench-catalog.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/dialogs/entity-workspace.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/layouts/workspace-shell.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/onboarding/connectors-step.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/onboarding/onboarding-flow.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/panels/twin-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/state/role-context.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/state/runtime-contracts.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/state/workspace-store.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/twin/twin-context-provider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/admin.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/ai-models-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/approvals.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/brainstorming.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/chat-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/communications.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/connected-ecosystem-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/governance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/home.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/my-work.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/personal.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/platform.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/work.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/iw/views/workspace-primitives.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/executive-dashboard-wired.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/health-gauge.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/intelligence-overlay.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/kanban-board.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/risk-matrix-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/success-projection-utils.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/account-360-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/api-portfolio-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/at-risk-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/cs-decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/cs-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/csm-accounts-hub.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/product-client-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/account-success/views/tasks-cards-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/bizops-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/metrics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/ops-command-center-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/strategic-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/bizops-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/business-intelligence-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/founder-ops-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/human-resources-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/legal-compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/partnerships-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/views/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/workflow-canvas-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/bizops/workflows-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/content/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/domain-aliases.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/domain-route-shell.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/domain-sidebar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/domain-types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/domain-view-registry.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/expenses-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/invoice-approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/revenue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/banking-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/budgets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/expenses-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/forecasting-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/investments-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/invoice-approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/invoices-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/payroll-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/revenue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/finance/views/tax-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/founderops/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/humanresources/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/access-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/audits-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/devices-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/incidents-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/inventory-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/licensing-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/network-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/policies-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/requests-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/security-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/software-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/it-admin/views/vendors-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/legal/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/attribution-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/campaigns-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/email-studio-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/forms-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/marketing-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/social-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/marketing/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/ops/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/founder-decisions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/founder-projects-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/founder-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/hub-home-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/hub-today-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/knowledge-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/product-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/personal/whats-new-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/approvals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/catalog-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/compliance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/contracts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/pos-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/renewals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/requests-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/spend-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/procurement/views/vendors-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/bugs-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/features-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/feedback-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/incident-queue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/releases-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/roadmap-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/sprints-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/bugs-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/code-reviews-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/deployments-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/feedback-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/incident-queue-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/roadmap-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/product-engineering/views/sprints-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/pending-review-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/revops-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/capacity-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/commissions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/deals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/decision-log-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/forecasting-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/pending-review-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/pipeline-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/quotas-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/revops/views/territories-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/sales-workspace.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/activities-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/contacts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/contracts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/enablement-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/performance-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/salesops/views/quotes-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/customers-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/knowledge-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/service-views.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/sla-dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/tickets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/customers-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/satisfaction-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/service/views/sla-dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/student-teacher/at-risk-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/support/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/technical-account-success/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/views/knowledge-hub.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/views/product-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/workbench/entity-kanban.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l1/workbench/entity-list.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/l2/errors/governed-error-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing-page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/features.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/footer-cta.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/hero.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/how-it-works.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/security-card.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/trusted-by.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/landing/workbenches.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/mcp/mcp-connection-hub.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/onboarding/onboarding-steps.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/operational-timeline.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/platform/primitives.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projection-runtime/projection-view-shell.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/account-attention-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/agent-activation-drawer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/canvas-surface.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/entity-projection-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/projection-aware-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/projection-surfaces.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/projections/spine-document-viewer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/record-editor.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/shell/workspace-ooda-bar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/shell/workspace-twin-panel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/spine/readiness-bar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/spine/spine-client.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/templates/template-card.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/templates/templates-grid.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/tenant/landing-page.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/tenant/tenant-picker.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/theme-provider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/accordion.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/alert-dialog.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/alert.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/aspect-ratio.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/breadcrumb.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/calendar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/carousel.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/chart.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/collapsible.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/context-menu.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/drawer.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/form.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/hover-card.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/input-otp.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/menubar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/navigation-menu.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/pagination.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/radio-group.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/resizable.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/sidebar.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/slider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/toggle-group.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/toggle.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/ui/utils.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/account-success/views/cs-account-detail-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/account-success/views/cs-accounts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/account-success/views/cs-contacts-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/account-success/views/cs-meetings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/agent-runtime-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/architecture-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/brainstorming-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/campaigns-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/client-detail-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/clients-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/command-center-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/connector-marketplace.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/content-library-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/customer-zero-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/data-flow-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/data-sources-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/deals-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/engineering/views/bugs-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/evidence-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/integrations-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/knowledge-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/leads-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/marketing/views/leads-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/metrics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/our-business-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/pipeline-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/products-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/projects-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/sales-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/services-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/sessions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/settings-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/strategic-hub-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/analytics-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/customers-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/fabric-admin-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/knowledge-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/satisfaction-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/sessions-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/sla-dashboard-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/support/views/tickets-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/tasks-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/website-manager-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/views/workspace-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/widgets/environment-preview.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/work/work-view-scaffold.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/action-ledger.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/department-workbench.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/entity-grid.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/lifecycle-view.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/ooda-buttons.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/role-based-workbench.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/sales-workbench.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/store-spine-modal.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/twin-signal-feed.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/workbench-router.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workbench/workbench-shell.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/components/workspace/founder-dashboard.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-api.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-cs-data.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-l2.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-live-projection.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-mobile.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-neon-spine-activities.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-proposals.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/hooks/use-signals.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/ai/catalog.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/ai/tools/connector-tools.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/ai/tools/spine-tools.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/ai/twin/engine.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/api-cs.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/auth/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/connectors/logos.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/connectors/projection.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/connectors/registry.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/agents/catalog.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/capability-context/context-builder.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/capability-engine/engine.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/capability-fabric/executor.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/capability-registry/registry.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/capability-registry/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/connectors/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/connectors/manager.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/connectors/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/lifecycle/engine.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/lifecycle/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/lifecycle/recurring-scheduler.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/lifecycle/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/scheduling/calendar.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/scheduling/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/scheduling/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/templates/definitions.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/templates/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/templates/manager.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/templates/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/twin-memory/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/twin-memory/store.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/twin-memory/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/workbenches/configurations.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/workbenches/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/workbenches/manager.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/core/workbenches/types.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-coda-docs.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-connectors.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-gateway.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-ooda-handlers.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-spine-projection.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-spine.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-stub.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-templates.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-twin.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/hooks/use-workspace-entities.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/ia-navigation.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/integrations/mcp-pool.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/l2-client.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/lens/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/lens/lens-provider.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/mock-auth.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/nav.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/platform/departments.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/platform/gateway-client.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/platform/spine-service.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/platform/spine.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/projection-data-context.tsx	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/projection-registry/donor-view-inventory.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/projection-registry/projection-shell-profile.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/projection-registry/work/engineering.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/secrets/cloudflare-kv.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/spine-network/index.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/stubs/react-router.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/supabase/proxy.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/work/admin-preview.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/work/industry-presets.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/work/router.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/workspace/business-object.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/lib/workspace/workspace-config.ts	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+apps/web/src/app/admin/mcp-pool-control-board/page.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/api/marketplace/activate/route.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/api/marketplace/apps/route.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/api/marketplace/catalog/route.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/api/marketplace/connections/route.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/api/marketplace/onboarding-complete/route.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/governance/page.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/marketplace/spine/_components/spine-marketplace.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/app/marketplace/spine/page.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/connectivity/connectors/connect-button.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/connectivity/connectors/oauth-callback.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/l1/workspace/twin-button.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/l1/workspace/twin-panel.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/l1/workspace/workspace-shell-new.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/l2/governance/post-proposal-gate.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/l2/governance/pre-proposal-gate.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/marketplace/ConnectorActivationPipeline.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/ui/badge.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/ui/button.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/ui/input.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/components/workbench/panels/connector-tile.tsx	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/api-client.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/platform/spine-platform.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/projection/compose.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/projection/index.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/projection/nav-builder.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/department-seed.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/departments.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/entities.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/knowledge.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/spine-store.server.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/spine/workbenchData.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/twin-runtime.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/src/lib/utils.ts	apps-web-shadow-src-tree	Shadowed duplicate Next.js src/app tree and orphaned src components/lib; app/ is canonical route root and src tree had no runtime importers	Route inventory + importer grep + typecheck A/B
+apps/web/styles/globals.css	apps-unused-files	Unused app files removed after route/import verification	Knip + route inventory + builds
+check_migrations.js	root-orphan-scripts	Ad-hoc root scripts with no package/bin/CI references	repo-wide reference grep + entrypoint inventory
+packages/api/src/adk-routes.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/api/src/capability-routes.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/api/src/integrations.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/api/src/knowledge-sync.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/api/src/mcp.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/coda-pack/sync-acme-template.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/coda-pack/sync-org-memory.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/connectors/src/adapters/freshsales.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/connectors/src/adapters/razorpay.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/connectors/src/compliance/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/connectors/src/project-management/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/connectors/src/spine-emitter.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/contracts/src/authority.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/capability-engine/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/capability-metrics/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/capability-registry/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/execution-orchestrator/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-engine/approval-queue.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-engine/engine.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-engine/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-engine/types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-integration/executor-integration.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/governance-integration/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/workflow-router/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/workspace-context/context-provider.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/core/workspace-context/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/design-system/src/styles/globals.css	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/design-system/styles.css	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/account-success-shell-redesigned.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/account-success-shell-v0.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/account-success-shell.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/components/theme-switcher.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/hooks/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/hooks/use-workbench-integration.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/intelligence-overlay-enhanced.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/utils/branding.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/components/cross-domain-context.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/components/data-gap-prompt.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/components/spine-card.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/foundation/metric-engine.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/foundation/metrics-definitions.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/foundation/org-context.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/foundation/spine-types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/domain-shells/workbenches/sales-revops-workbench.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/handoff-adapters/src/idempotency.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/handoff-adapters/src/json-adapter.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/integratewise-mcp-tool-connector/src/worker.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/knowledge-bank-ui/components/icons/CloseIcon.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/bootstrap.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/capabilities.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/context.tsx	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/engine.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/metrics.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/orchestrator.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/registry.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/lib/capability-fabric/types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/base.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/huggingface.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/llamacpp.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/omniroute.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/providers/openai.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/registry.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/model-gateway/src/types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/omni-router/src/executors/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/rbac/src/worker-middleware.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/accounts.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/ai/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/auth/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/billing/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/capability.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/client.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/connectors/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/cs/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/goals/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/governance/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/insights/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/memory.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/metrics/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/proposals.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/triage/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/sdk/src/workspace/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/spine-entities/src/account.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/spine-entities/src/contact.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/spine-schema-generator/src/schema-types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/spine-schema/src/lifecycle.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/index.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/manager.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/provider.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/providers/razorpay.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/providers/stripe.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/tenancy/src/billing/types.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/business-objects.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/event-bus.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/normalizer-compat-rebind.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/normalizer-compat-values.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/normalizer-compat.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/types/src/operational-domains.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/ui/src/components/use-mobile.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/ui/src/styles/colors.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+packages/workbench-config/src/canonical/projections.ts	packages-unused-modules	Unused package modules/fixtures/scripts removed after reference validation	Knip findings + workspace typecheck
+run-neon-queries.mjs	root-orphan-scripts	Ad-hoc root scripts with no package/bin/CI references	repo-wide reference grep + entrypoint inventory
+services/admin/dashboard/page.tsx	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/billing/lib/admin.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/billing/lib/hooks.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/billing/lib/index.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/connector/src/entitlement-gate.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/connector/src/lib/pipedream.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/connector/src/sync-consumer.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/connector/src/sync-producer.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/connector/src/token-refresh.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/ai-plugin-marketplace.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/clerk-auth.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/continuity.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/governance.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/lib/service-call.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/gateway/src/onboarding.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/govern/governance-engine.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/handoff/index.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/handoff/outcome.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/handoff/routes.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/handoff/state-query.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/handoff/tenant-class.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/think/context.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/intelligence/src/think/use-cases/billing.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/iw-agent-runtime/src/ecosystem/bindings.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/iw-agent-runtime/src/index.min.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/config.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/index.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/jobs/topic-sync.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/middleware/auth.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/routes/inbox.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/routes/ingest.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/routes/search.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/routes/topics.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/services/firestore.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/services/search.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/services/storage.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/server/src/types.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/embeddings.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/search/ai-search-service.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/search/searchable-record.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/services/ai-conversation-service.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/continuity-object-factory.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/index.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/knowledge-model.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/lineage-tracker.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/promotion-gate.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/knowledge/src/synthesis/triage-bot.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/check-tables.js	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/run-migrations.js	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/scripts/webflow-content-generator.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/scripts/webflow-enhance-site.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/scripts/webflow-site-audit.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/ai-relay.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/api.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/cron.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/discord.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/enhanced-stripe.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/hubspot.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/integrations.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/loaders.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/nettools.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/notion.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/slack.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/stripe.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/telemetry.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/tools.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/webflow.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/handlers/webform.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/jobs/ai-session-sync.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/firestore.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/flowA.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/generic-handler.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/idempotency.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/logging.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/schema.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/signature.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/tool-registry.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/lib/webflow-client.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/pipeline-stages.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/loader/src/pipeline.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/scripts/register-oauth-client.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/agent/communication.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/agent/index.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/agent/mcp-tools.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/agent/registry.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/agent/spine-cache.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/handlers/coda-proxy.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/lib/descope-session.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/lib/firestore.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/lib/jwt-verify.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/middleware/actor.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-connector/src/middleware/auth.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-pool/src/required-bindings.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/mcp-pool/src/version-resolver.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/pipeline/src/canonical/connection-token-persistence.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/pipeline/src/canonical/operational-definitions.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/pipeline/src/index-minimal.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/pipeline/src/normalizer/eslint.config.js	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/pipeline/src/normalizer/idempotency.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/projection/src/manifest-loader.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/session-logs/src/ingest/ingest-local.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/session-logs/src/ingest/ingest-worker.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/spine/src/canonical-store.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/spine/src/entity-store.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/spine/src/schema.sql.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/task-management/src/scheduler-do.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/tenants/src/flow-c-config.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/twin-orchestrator/src/capability-registry.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/twin-orchestrator/src/memory.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/twin-orchestrator/src/proactive-monitor.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/twin-orchestrator/src/session-logger.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/twin-orchestrator/src/workflow-engine.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/webhook-ingress/src/index-minimal.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/workflow/src/transformers/today-transformer.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+services/workflow/src/views.ts	services-unused-modules	Unused service modules/tests/scripts removed after reference validation	Knip findings + turbo typecheck/test/build comparisons
+tools/scripts/spreadsheet-importer/src/role-defaults.ts	tools-script-orphan	Orphaned helper not imported by spreadsheet importer runtime	import grep + check:dead-code + typecheck
+verify-pages.js	root-orphan-scripts	Ad-hoc root scripts with no package/bin/CI references	repo-wide reference grep + entrypoint inventory
+x.js	root-orphan-scripts	Ad-hoc root scripts with no package/bin/CI references	repo-wide reference grep + entrypoint inventory

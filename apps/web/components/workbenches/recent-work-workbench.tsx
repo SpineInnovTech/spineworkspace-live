@@ -2,11 +2,8 @@
 
 // Recent Work Workbench — recently viewed and worked-on entities with resume
 // entry points. Organized by recency and context.
-//
-// FIXTURE DATA — represents what the personal memory plane would return.
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
@@ -35,92 +32,6 @@ interface RecentItem {
   starred: boolean;
 }
 
-const RECENT_ITEMS: RecentItem[] = [
-  {
-    id: "ACC-441",
-    name: "Acme Corp",
-    type: "account",
-    lastViewed: "2 min ago",
-    context: "Renewal discussion — $480k/yr 3-year structure",
-    resumePoint: "Inbox: Sarah Kimura email",
-    linkedEntities: [
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-      { id: "CON-119", name: "Sarah Kimura", type: "Contact" },
-    ],
-    starred: true,
-  },
-  {
-    id: "DEA-771",
-    name: "Bravo Industries $180k",
-    type: "deal",
-    lastViewed: "15 min ago",
-    context: "CFO pushback on ACV — Business Case approach",
-    resumePoint: "Queue: CFO Business Case item",
-    linkedEntities: [{ id: "ACC-212", name: "Bravo Industries", type: "Account" }],
-    starred: false,
-  },
-  {
-    id: "ACC-309",
-    name: "CloudMatrix Inc",
-    type: "account",
-    lastViewed: "45 min ago",
-    context: "Churn risk signal — usage down 34%",
-    resumePoint: "Inbox: Twin signal item",
-    linkedEntities: [{ id: "DEA-903", name: "Renewal $210k", type: "Deal" }],
-    starred: false,
-  },
-  {
-    id: "ACC-517",
-    name: "Meridian Financial",
-    type: "account",
-    lastViewed: "1 hour ago",
-    context: "Tier 1 promotion approval pending",
-    resumePoint: "Approvals: Tier promotion request",
-    linkedEntities: [{ id: "DEA-644", name: "Expansion $95k", type: "Deal" }],
-    starred: true,
-  },
-  {
-    id: "ACC-104",
-    name: "Vertex Systems",
-    type: "account",
-    lastViewed: "Yesterday",
-    context: "Week 3 SAML SSO onboarding blocker",
-    resumePoint: "Inbox: Priya handoff item",
-    linkedEntities: [],
-    starred: false,
-  },
-  {
-    id: "ACC-555",
-    name: "Pinnacle Group",
-    type: "account",
-    lastViewed: "Yesterday",
-    context: "Contract redlines — EU residency + liability cap",
-    resumePoint: "Documents: Final redlined contract",
-    linkedEntities: [{ id: "DEA-667", name: "$240k New Business", type: "Deal" }],
-    starred: false,
-  },
-  {
-    id: "RPT-221",
-    name: "Q3 Pipeline Report",
-    type: "report",
-    lastViewed: "Yesterday",
-    context: "$380k gap across 3 at-risk deals",
-    resumePoint: "Activity: Pipeline gap signal",
-    linkedEntities: [{ id: "DEA-771", name: "Bravo Industries", type: "Deal" }],
-    starred: true,
-  },
-  {
-    id: "ACC-288",
-    name: "Nexus Dynamics",
-    type: "account",
-    lastViewed: "2 days ago",
-    context: "Strategic partnership request from CEO",
-    resumePoint: "Inbox: David Thornton email",
-    linkedEntities: [{ id: "CON-441", name: "David Thornton", type: "Contact" }],
-    starred: false,
-  },
-];
-
 const TYPE_META: Record<EntityType, { icon: typeof Building2; color: string }> = {
   account: { icon: Building2, color: "text-blue-400" },
   deal: { icon: TrendingUp, color: "text-emerald-400" },
@@ -129,10 +40,11 @@ const TYPE_META: Record<EntityType, { icon: typeof Building2; color: string }> =
   project: { icon: FileText, color: "text-violet-400" },
 };
 
-export function RecentWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function RecentWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const [items] = useState<RecentItem[]>([]);
   const [filter, setFilter] = useState<"all" | EntityType>("all");
 
-  const filtered = filter === "all" ? RECENT_ITEMS : RECENT_ITEMS.filter((i) => i.type === filter);
+  const filtered = filter === "all" ? items : items.filter((item) => item.type === filter);
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
@@ -141,6 +53,8 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
     { key: "report", label: "Reports" },
     { key: "contact", label: "Contacts" },
   ];
+
+  const hasItems = items.length > 0;
 
   return (
     <ProjectionShell
@@ -155,18 +69,18 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
     >
       <div className="space-y-4">
         <div className="flex items-center gap-1 overflow-x-auto">
-          {FILTERS.map((f) => (
+          {FILTERS.map((item) => (
             <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
+              key={item.key}
+              onClick={() => setFilter(item.key)}
               className={cn(
                 "whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors",
-                filter === f.key
+                filter === item.key
                   ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {f.label}
+              {item.label}
             </button>
           ))}
         </div>
@@ -202,13 +116,13 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
                       <RotateCcw className="h-2.5 w-2.5" />
                       {item.resumePoint}
                     </span>
-                    {item.linkedEntities.slice(0, 2).map((ent) => (
+                    {item.linkedEntities.slice(0, 2).map((entity) => (
                       <span
-                        key={ent.id}
+                        key={entity.id}
                         className="flex items-center gap-1 text-[10px] text-muted-foreground"
                       >
                         <Link2 className="h-2.5 w-2.5" />
-                        {ent.name}
+                        {entity.name}
                       </span>
                     ))}
                   </div>
@@ -219,9 +133,17 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
           })}
 
           {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16">
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
               <Clock className="h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">No recent items in this category</p>
+              <p className="text-sm text-muted-foreground">
+                {hasItems ? "No recent items in this category" : "No recent work yet"}
+              </p>
+              {!hasItems && (
+                <p className="max-w-sm text-xs text-muted-foreground/70">
+                  This recent work surface is not yet connected, so your recently opened items will
+                  appear here once it is available.
+                </p>
+              )}
             </div>
           )}
         </div>

@@ -80,7 +80,7 @@ export type ProjectionContextResolution =
   | { status: "forbidden" }
   | { status: "unavailable" };
 
-export interface ProjectionViewPolicy {
+interface ProjectionViewPolicy {
   requiredPermissions: string[];
   requiredEntitlements: string[];
   requiredCapabilities: string[];
@@ -336,7 +336,10 @@ const EXPLICIT_PROJECTION_ROLE_RULES = {
 const projectionManifestSource: ProjectionManifestSource = {
   resolveProjectionId(hostname, explicitProjectionId?: string) {
     // 1. Explicit projection ID (highest priority)
-    if (explicitProjectionId && (PROJECTION_REGISTRY as Record<string, unknown>)[explicitProjectionId]) {
+    if (
+      explicitProjectionId &&
+      (PROJECTION_REGISTRY as Record<string, unknown>)[explicitProjectionId]
+    ) {
       return explicitProjectionId;
     }
     // 2. Hostname-based resolution (spineworkspace.com subdomains)
@@ -438,7 +441,11 @@ export async function routeProjectionRequest(
   const requestedViewPath = url.searchParams.get("view") ?? "";
   // Explicit projection ID from query parameter (passed by web app)
   const explicitProjection = url.searchParams.get("projection") ?? undefined;
-  const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);
+  const projectionRequest = buildProjectionRequest(
+    authenticated,
+    requestedViewPath,
+    explicitProjection
+  );
   const authority = toProfileAuthority(authenticated);
   const engine = getEngine(env);
 

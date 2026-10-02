@@ -1,9 +1,7 @@
 "use client";
 
 // Personal Activity Workbench — personal operational timeline.
-// Work history, AI activity, decisions, context switches, and workspace interactions.
-//
-// FIXTURE DATA — represents what the personal memory plane would return.
+// Work history, decisions, context switches, and workspace interactions.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -35,84 +33,6 @@ interface PersonalActivityEntry {
   outcome?: "completed" | "rejected" | "pending";
 }
 
-const ENTRIES: PersonalActivityEntry[] = [
-  {
-    id: "PA-001",
-    type: "view",
-    action: "Viewed Acme Corp renewal inbox item",
-    entity: "Acme Corp",
-    entityType: "Account",
-    timestamp: "9:14 AM",
-    detail: "Read Sarah Kimura email about $480k renewal terms and SLA sign-off.",
-  },
-  {
-    id: "PA-002",
-    type: "ai_action",
-    action: "Twin drafted reply to Sarah Kimura",
-    entity: "Acme Corp",
-    entityType: "Account",
-    timestamp: "9:15 AM",
-    detail: "Twin prepared a reply confirming $480k/yr 3-year structure. 91% confidence.",
-    outcome: "pending",
-  },
-  {
-    id: "PA-003",
-    type: "decision",
-    action: "Approved Bravo Industries queue item",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    timestamp: "8:55 AM",
-    detail: "Directed Marcus to send CFO Business Case template before discounting.",
-    outcome: "completed",
-  },
-  {
-    id: "PA-004",
-    type: "view",
-    action: "Viewed CloudMatrix churn signal",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    timestamp: "8:31 AM",
-    detail: "Reviewed Twin signal — usage down 34%, health 51/100, renewal in 47 days.",
-  },
-  {
-    id: "PA-005",
-    type: "context_switch",
-    action: "Switched from Sales to Customer Success context",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    timestamp: "7:45 AM",
-    detail: "Reviewed Tier 1 promotion proposal. Twin confidence 85%.",
-  },
-  {
-    id: "PA-006",
-    type: "handoff",
-    action: "Received handoff from Priya Nair",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    timestamp: "Yesterday",
-    detail: "Week 3 SAML SSO onboarding blocker. Escalation needed for engineering.",
-  },
-  {
-    id: "PA-007",
-    type: "edit",
-    action: "Updated note: Q3 pipeline review prep",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    timestamp: "Yesterday",
-    detail: "Added notes on 3 at-risk deals and exec review recommendations.",
-  },
-  {
-    id: "PA-008",
-    type: "decision",
-    action: "Rejected proposed discount for Bravo Industries",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    timestamp: "Yesterday",
-    detail: "Directed AE to try CFO Business Case approach before offering $155k discount.",
-    outcome: "rejected",
-  },
-];
-
 const TYPE_META: Record<ActivityType, { icon: typeof Eye; label: string; color: string }> = {
   view: { icon: Eye, label: "View", color: "text-blue-400" },
   edit: { icon: Edit, label: "Edit", color: "text-emerald-400" },
@@ -128,10 +48,11 @@ const OUTCOME_META = {
   pending: { icon: Sparkles, color: "text-amber-400", label: "Pending" },
 };
 
-export function PersonalActivityWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function PersonalActivityWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const [entries] = useState<PersonalActivityEntry[]>([]);
   const [filter, setFilter] = useState<"all" | ActivityType>("all");
 
-  const filtered = filter === "all" ? ENTRIES : ENTRIES.filter((e) => e.type === filter);
+  const filtered = filter === "all" ? entries : entries.filter((entry) => entry.type === filter);
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
@@ -146,7 +67,7 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
     <ProjectionShell
       breadcrumb={["Personal", "Activity"]}
       title="Activity"
-      description="Personal operational timeline. Work history, AI activity, decisions, and context switches."
+      description="Personal operational timeline for work history, decisions, and context switches."
       entity="personal_activity"
       projection="feed"
       activeProjection="feed"
@@ -155,18 +76,18 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
     >
       <div className="space-y-4">
         <div className="flex items-center gap-1 overflow-x-auto">
-          {FILTERS.map((f) => (
+          {FILTERS.map((filterOption) => (
             <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
+              key={filterOption.key}
+              onClick={() => setFilter(filterOption.key)}
               className={cn(
                 "whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors",
-                filter === f.key
+                filter === filterOption.key
                   ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {f.label}
+              {filterOption.label}
             </button>
           ))}
         </div>
@@ -176,10 +97,11 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
             const meta = TYPE_META[entry.type];
             const Icon = meta.icon;
             const OutcomeIcon = entry.outcome ? OUTCOME_META[entry.outcome].icon : null;
+
             return (
               <div
                 key={entry.id}
-                className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 hover:bg-muted/30 transition-colors"
+                className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/30"
               >
                 <div className={cn("mt-0.5 flex-shrink-0", meta.color)}>
                   <Icon className="h-4 w-4" />
@@ -220,9 +142,12 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
           })}
 
           {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16">
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
               <History className="h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">No activity in this category</p>
+              <p className="text-sm text-muted-foreground">No personal activity yet</p>
+              <p className="max-w-sm text-xs text-muted-foreground/70">
+                Personal activity will appear here once this surface is connected.
+              </p>
             </div>
           )}
         </div>

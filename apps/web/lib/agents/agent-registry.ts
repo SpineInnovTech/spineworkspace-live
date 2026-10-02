@@ -31,9 +31,7 @@ registerBuiltinConnectors(omniRouter);
  */
 const toolRuntime: ToolRuntimePort = new ToolRuntimeAdapter();
 
-export { toolRuntime };
-
-export interface AgentCapability {
+interface AgentCapability {
   id: string;
   name: string;
   description: string;
@@ -85,14 +83,14 @@ export interface AgentExecutionRequest {
   contextParameters?: Record<string, unknown>;
 }
 
-export interface AgentObservation {
+interface AgentObservation {
   source: string;
   type: string;
   data: Record<string, unknown>;
   timestamp: string;
 }
 
-export interface AgentReasoningStep {
+interface AgentReasoningStep {
   step: number;
   phase: "Observe" | "Orient" | "Decide" | "Act";
   title: string;
@@ -100,7 +98,7 @@ export interface AgentReasoningStep {
   confidence?: number;
 }
 
-export interface AgentProposal {
+interface AgentProposal {
   id: string;
   title: string;
   summary: string;

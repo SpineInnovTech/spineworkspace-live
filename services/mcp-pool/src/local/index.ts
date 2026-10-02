@@ -5,5 +5,4 @@
  * They are NOT exposed to production environments.
  */
 
-export { OllamaProvider } from "./ollama-provider";
 export { localLlmChatTool, localLlmHealthTool } from "./local-llm-tool";

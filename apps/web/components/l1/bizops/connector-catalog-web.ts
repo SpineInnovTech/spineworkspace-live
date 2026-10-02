@@ -11,7 +11,7 @@
  */
 
 export type Department = string;
-export type Industry = string;
+type Industry = string;
 
 interface AcceleratorCatalogEntry {
   id: string;
@@ -42,7 +42,7 @@ export const CONNECTOR_DEPARTMENTS: Department[] = [
   "people",
   "personal",
 ];
-export const CONNECTOR_INDUSTRIES: Industry[] = ["general"];
+const CONNECTOR_INDUSTRIES: Industry[] = ["general"];
 
 // ─── Emoji + description map for catalog entries (product display layer) ────
 // The package holds the canonical connector definitions; this map adds
@@ -503,7 +503,10 @@ function inferDomain(id: string): string {
   return "productivity";
 }
 
-function toWebEntry([id, pres]: [string, (typeof CONNECTOR_PRESENTATION)[string]]): WebConnectorCatalogEntry {
+function toWebEntry([id, pres]: [
+  string,
+  (typeof CONNECTOR_PRESENTATION)[string],
+]): WebConnectorCatalogEntry {
   return {
     id,
     name: displayName(id),
@@ -516,7 +519,9 @@ function toWebEntry([id, pres]: [string, (typeof CONNECTOR_PRESENTATION)[string]
     industries: ["general"],
     canonicalObjects: pres.canonicalObjects,
     capabilities: pres.capabilities,
-    mcpTools: pres.capabilities.map((capability) => `${id}.${capability.toLowerCase().replaceAll(" ", "_")}`),
+    mcpTools: pres.capabilities.map(
+      (capability) => `${id}.${capability.toLowerCase().replaceAll(" ", "_")}`
+    ),
     webhookSupport: true,
     supportedEntities: pres.canonicalObjects,
   };
@@ -527,13 +532,25 @@ export const WEB_CONNECTOR_CATALOG: WebConnectorCatalogEntry[] =
   Object.entries(CONNECTOR_PRESENTATION).map(toWebEntry);
 
 /** Serializable catalog (no class refs) — mirrors the backend response. */
-export const WEB_SERIALIZABLE_CATALOG = WEB_CONNECTOR_CATALOG;
+const WEB_SERIALIZABLE_CATALOG = WEB_CONNECTOR_CATALOG;
 
 /** Accelerators (require connectors to activate). */
 export const WEB_ACCELERATOR_CATALOG: AcceleratorCatalogEntry[] = [
-  { id: "revenue-operations", name: "Revenue Operations", required_connector_ids: ["salesforce", "slack"] },
-  { id: "customer-success", name: "Customer Success", required_connector_ids: ["hubspot", "zendesk"] },
-  { id: "finance-operations", name: "Finance Operations", required_connector_ids: ["stripe", "quickbooks"] },
+  {
+    id: "revenue-operations",
+    name: "Revenue Operations",
+    required_connector_ids: ["salesforce", "slack"],
+  },
+  {
+    id: "customer-success",
+    name: "Customer Success",
+    required_connector_ids: ["hubspot", "zendesk"],
+  },
+  {
+    id: "finance-operations",
+    name: "Finance Operations",
+    required_connector_ids: ["stripe", "quickbooks"],
+  },
 ];
 
 /** MCP servers available in the platform. */

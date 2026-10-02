@@ -11,7 +11,7 @@
 
 import { isCustomerZeroEmail } from "@integratewise/types";
 
-export type Surface = "integratewise-web" | "integratewise-api" | "iw-mcp";
+type Surface = "integratewise-web" | "integratewise-api" | "iw-mcp";
 
 export interface VerifiedPrincipal {
   userId: string;
@@ -49,7 +49,7 @@ export interface MapDescopePrincipalOptions {
   customerZeroDomain?: string;
 }
 
-export interface ValidateDescopeOptions {
+interface ValidateDescopeOptions {
   surface: Surface;
 }
 
@@ -114,7 +114,10 @@ export function mapDescopePrincipal(
   };
 }
 
-export function classifyTenantFromDescope(email?: string, customerZeroDomain?: string): {
+export function classifyTenantFromDescope(
+  email?: string,
+  customerZeroDomain?: string
+): {
   tenantId: string;
   organizationId?: string;
   roles: string[];

@@ -13,9 +13,7 @@
  * the last execution carries continuity. Nothing is invented client-side.
  */
 
-import {
-  getActivatedWorkbenchRuntimeEvidence,
-} from "./workbench-capabilities";
+import { getActivatedWorkbenchRuntimeEvidence } from "./workbench-capabilities";
 import { safeParseJson } from "@integratewise/types";
 
 export interface TwinProposalActor {
@@ -28,7 +26,8 @@ export interface TwinProposalEnv {
   DB?: D1Database;
 }
 
-const READ_CAPABILITY = /(?:^|[._])(read|get|list|inspect|discover|query|search|describe)(?:[._]|$)/i;
+const READ_CAPABILITY =
+  /(?:^|[._])(read|get|list|inspect|discover|query|search|describe)(?:[._]|$)/i;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -50,9 +49,11 @@ interface ProposalAction {
  * from providers/finding. Returns null when nothing executable can be
  * proposed — Twin must say so rather than fabricate.
  */
-function deriveAction(
-  work: { name?: string; status?: string; data: Record<string, unknown> }
-): ProposalAction | null {
+function deriveAction(work: {
+  name?: string;
+  status?: string;
+  data: Record<string, unknown>;
+}): ProposalAction | null {
   const explicit = work.data.proposed_action as
     | { kind?: string; target?: string; params?: Record<string, unknown>; capabilities?: string[] }
     | undefined;
@@ -81,7 +82,7 @@ function deriveAction(
   return null;
 }
 
-export async function handleTwinPropose(
+async function handleTwinPropose(
   env: TwinProposalEnv,
   actor: TwinProposalActor,
   request: Request
@@ -120,7 +121,8 @@ export async function handleTwinPropose(
   const unavailable: string[] = [];
   for (const capabilityId of action.capabilities) {
     const route = runtime.manifest.bindings.find((b) => b.capabilityId === capabilityId);
-    if (route) resolvedRoutes.push({ capabilityId, provider: route.provider, adapter: route.adapter });
+    if (route)
+      resolvedRoutes.push({ capabilityId, provider: route.provider, adapter: route.adapter });
     else unavailable.push(capabilityId);
   }
 
@@ -137,9 +139,7 @@ export async function handleTwinPropose(
     lastExecution
       ? `Last verified ${lastExecution.observed_at || "previously"} (${lastExecution.status}) via ${lastExecution.host || "host"} — re-check state.`
       : "No prior execution recorded — first verification.",
-    unavailable.length
-      ? `Unavailable capabilities excluded: ${unavailable.join(", ")}`
-      : null,
+    unavailable.length ? `Unavailable capabilities excluded: ${unavailable.join(", ")}` : null,
   ]
     .filter(Boolean)
     .join(" ");

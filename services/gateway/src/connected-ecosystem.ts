@@ -19,7 +19,7 @@ export interface ConnectedEcosystemEnv {
   DB?: D1Database;
 }
 
-export interface ConnectedEcosystemRouteEvidence {
+interface ConnectedEcosystemRouteEvidence {
   /** Stable product capability contract, not a provider endpoint. */
   capabilityId: string;
   provider: string;
@@ -33,13 +33,13 @@ export interface ConnectedEcosystemRouteEvidence {
   };
 }
 
-export interface ConnectedEcosystemIntegrationEvidence {
+interface ConnectedEcosystemIntegrationEvidence {
   provider: string;
   activatedCapabilityIds: readonly string[];
   health: "active" | "connected";
 }
 
-export type ConnectedEcosystemWorkContext =
+type ConnectedEcosystemWorkContext =
   | {
       state: "active";
       contextId: string;
@@ -50,7 +50,7 @@ export type ConnectedEcosystemWorkContext =
   | { state: "none" }
   | { state: "unavailable" };
 
-export interface ConnectedEcosystemRelationshipSummary {
+interface ConnectedEcosystemRelationshipSummary {
   verification: "verified";
   entity: { id: string; type: string };
   relationshipCount: number;
@@ -84,7 +84,7 @@ export interface ConnectedEcosystemResponse {
   estate?: ConnectedEcosystemEstate;
 }
 
-export interface ConnectedEcosystemEstate {
+interface ConnectedEcosystemEstate {
   generatedAt: string;
   authoritySet: ReadonlyArray<Record<string, unknown>>;
   principals: readonly string[];
@@ -152,23 +152,28 @@ const CAPABILITY_EVIDENCE: Record<
     capabilities: ["Create a reviewed task, bug, or story"],
   },
   "repo.read": {
-    contribution: "Reads the connected GitHub organization and repositories through the host plane.",
+    contribution:
+      "Reads the connected GitHub organization and repositories through the host plane.",
     capabilities: ["Read repository and organization state"],
   },
   "repo.pr.read": {
-    contribution: "Reads pull requests in the connected GitHub organization through the host plane.",
+    contribution:
+      "Reads pull requests in the connected GitHub organization through the host plane.",
     capabilities: ["Read pull requests"],
   },
   "infrastructure.inspect": {
-    contribution: "Inspects connected deployment teams, projects, and repository links through the host plane.",
+    contribution:
+      "Inspects connected deployment teams, projects, and repository links through the host plane.",
     capabilities: ["Inspect deployment infrastructure"],
   },
   "db.branch.manage": {
-    contribution: "Reaches the connected database organization and its branches through the host plane.",
+    contribution:
+      "Reaches the connected database organization and its branches through the host plane.",
     capabilities: ["Inspect and manage database branches"],
   },
   "identity.user.manage": {
-    contribution: "Reaches the connected identity project and its user records through the host plane.",
+    contribution:
+      "Reaches the connected identity project and its user records through the host plane.",
     capabilities: ["Inspect and manage project identities"],
   },
   "connector.discover": {
@@ -358,18 +363,36 @@ async function readEcosystemEstate(
       }
     };
 
-    const providers = new Map<string, {
-      id: string; name: string; category?: string; declared: boolean;
-      accounts: Map<string, {
-        fingerprint: string | null; displayName?: string; accountType?: string;
-        confidence?: number; ecosystemState?: string;
-        routes: Array<{
-          routeId: string; host: string; accessSurface: string; serverId: string;
-          routeStatus: string; classification: string; confidence?: number;
-          authBindingId?: string; evidenceCount: number;
-        }>;
-      }>;
-    }>();
+    const providers = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        category?: string;
+        declared: boolean;
+        accounts: Map<
+          string,
+          {
+            fingerprint: string | null;
+            displayName?: string;
+            accountType?: string;
+            confidence?: number;
+            ecosystemState?: string;
+            routes: Array<{
+              routeId: string;
+              host: string;
+              accessSurface: string;
+              serverId: string;
+              routeStatus: string;
+              classification: string;
+              confidence?: number;
+              authBindingId?: string;
+              evidenceCount: number;
+            }>;
+          }
+        >;
+      }
+    >();
     const bindings: ConnectedEcosystemEstate["bindings"][number][] = [];
     let authoritySet: ReadonlyArray<Record<string, unknown>> = [];
     let generatedAt = "";
@@ -378,7 +401,10 @@ async function readEcosystemEstate(
       const p = providers.get(pid)!;
       const key = fp || "unresolved";
       let a = p.accounts.get(key);
-      if (!a) { a = { fingerprint: fp, routes: [] }; p.accounts.set(key, a); }
+      if (!a) {
+        a = { fingerprint: fp, routes: [] };
+        p.accounts.set(key, a);
+      }
       return a;
     };
 
@@ -391,8 +417,11 @@ async function readEcosystemEstate(
       } else if (row.entity_type === "ecosystem.provider") {
         const id = String(m.canonical_key || row.source_id || "");
         providers.set(id, {
-          id, name: row.name || id, category: m.category as string | undefined,
-          declared: Boolean(m.declared), accounts: new Map(),
+          id,
+          name: row.name || id,
+          category: m.category as string | undefined,
+          declared: Boolean(m.declared),
+          accounts: new Map(),
         });
       } else if (row.entity_type === "ecosystem.external_account") {
         const pid = String(m.provider_id || "");
@@ -442,12 +471,15 @@ async function readEcosystemEstate(
     for (const b of bindings) bindingsByStatus[b.status] = (bindingsByStatus[b.status] || 0) + 1;
     for (const p of providers.values())
       for (const a of p.accounts.values())
-        for (const r of a.routes) routesByStatus[r.routeStatus] = (routesByStatus[r.routeStatus] || 0) + 1;
+        for (const r of a.routes)
+          routesByStatus[r.routeStatus] = (routesByStatus[r.routeStatus] || 0) + 1;
 
     return {
       generatedAt,
       authoritySet,
-      principals: [...new Set(bindings.map((b) => b.principalId).filter((x) => x && x !== "usr:unresolved"))],
+      principals: [
+        ...new Set(bindings.map((b) => b.principalId).filter((x) => x && x !== "usr:unresolved")),
+      ],
       bindingsByStatus,
       routesByStatus,
       providers: [...providers.values()]
@@ -550,6 +582,6 @@ export async function routeConnectedEcosystemRequest(
   }
 }
 
-export const __test__ = {
+const __test__ = {
   CAPABILITY_EVIDENCE,
 };

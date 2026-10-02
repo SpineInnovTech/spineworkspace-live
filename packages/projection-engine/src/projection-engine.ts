@@ -568,7 +568,7 @@ export class ProjectionEngine {
   }
 }
 
-export type { ProjectionRequest, ProjectionResponse, SharedWorkbench } from "./types";
+export type { ProjectionRequest, ProjectionResponse } from "./types";
 
 export class ProjectionCompositionError extends Error {
   constructor(

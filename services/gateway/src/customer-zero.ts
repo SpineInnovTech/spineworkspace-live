@@ -44,8 +44,7 @@ export async function ensureCustomerZeroMembership(
   principalId: string,
   opts?: { tenantId?: string | null }
 ): Promise<void> {
-  const isMember =
-    isCustomerZeroEmail(email) || opts?.tenantId === CUSTOMER_ZERO_TENANT_ID;
+  const isMember = isCustomerZeroEmail(email) || opts?.tenantId === CUSTOMER_ZERO_TENANT_ID;
   if (!isMember || !env.DB || !principalId) return;
 
   const profile = resolveCustomerZeroProfile(email);
@@ -98,6 +97,6 @@ export async function ensureCustomerZeroMembership(
   }
 }
 
-export function customerZeroHasTwinEntitlement(tenantId: string): boolean {
+function customerZeroHasTwinEntitlement(tenantId: string): boolean {
   return tenantId === CUSTOMER_ZERO_TENANT_ID;
 }

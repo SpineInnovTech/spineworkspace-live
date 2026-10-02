@@ -288,4 +288,4 @@ app.get("/api/auth/me", async (c) => {
 });
 
 export default app;
-export type { JWTPayload };
+;

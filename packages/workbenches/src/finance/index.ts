@@ -18,15 +18,3 @@ export const financeWorkbench: DomainWorkbenchDefinition = {
   twins: financeTwins,
   workflows: financeWorkflows,
 };
-
-export {
-  financeManifest,
-  financeViews,
-  financeEntities,
-  financeKPIs,
-  financeSignals,
-  financeCapabilities,
-  financeTwins,
-  financeWorkflows,
-  financeRoles,
-};

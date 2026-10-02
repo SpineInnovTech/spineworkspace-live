@@ -111,5 +111,3 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
     </div>
   );
 }
-
-export default WelcomeStep;

@@ -35,7 +35,7 @@ import type {
 /**
  * Hook to get the MCP Pool client instance
  */
-export function useSpineNetworkClient() {
+function useSpineNetworkClient() {
   const [client] = useState(() => {
     // Get from session or initialize with tenant context
     // This will be injected by the app context
@@ -52,10 +52,7 @@ export function useSpineNetworkClient() {
 /**
  * Hook to query entities through Spine
  */
-export function useSpineQuery(
-  request: SpineQueryRequest | null,
-  options: { revalidate?: boolean } = {}
-) {
+function useSpineQuery(request: SpineQueryRequest | null, options: { revalidate?: boolean } = {}) {
   const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<SpineQueryResponse>(
@@ -84,7 +81,7 @@ export function useSpineQuery(
 /**
  * Hook to search entities across Spine
  */
-export function useSpineSearch(
+function useSpineSearch(
   request: SpineSearchRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
@@ -109,10 +106,7 @@ export function useSpineSearch(
 /**
  * Hook to read memory for user/team/org scope
  */
-export function useMemoryRead(
-  request: MemoryReadRequest | null,
-  options: { revalidate?: boolean } = {}
-) {
+function useMemoryRead(request: MemoryReadRequest | null, options: { revalidate?: boolean } = {}) {
   const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<MemoryReadResponse>(
@@ -135,7 +129,7 @@ export function useMemoryRead(
 /**
  * Hook to propose writes to memory (through governance)
  */
-export function useMemoryPropose() {
+function useMemoryPropose() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -191,7 +185,7 @@ export function useInboxList(
 /**
  * Hook to check connector status
  */
-export function useConnectorsStatus(options: { revalidate?: boolean } = {}) {
+function useConnectorsStatus(options: { revalidate?: boolean } = {}) {
   const client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<ConnectorsStatusResponse>(
@@ -214,10 +208,7 @@ export function useConnectorsStatus(options: { revalidate?: boolean } = {}) {
 /**
  * Hook to fetch single entity with relationships
  */
-export function useEntityGet(
-  request: EntityGetRequest | null,
-  options: { revalidate?: boolean } = {}
-) {
+function useEntityGet(request: EntityGetRequest | null, options: { revalidate?: boolean } = {}) {
   const client = useSpineNetworkClient();
 
   const { data, isLoading, error } = useSWR<EntityGetResponse>(
@@ -239,7 +230,7 @@ export function useEntityGet(
 /**
  * Hook to send/reply to emails
  */
-export function useEmailSend() {
+function useEmailSend() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -268,7 +259,7 @@ export function useEmailSend() {
 /**
  * Hook to update records through governance
  */
-export function useRecordUpdate() {
+function useRecordUpdate() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -297,7 +288,7 @@ export function useRecordUpdate() {
 /**
  * Hook to create new records
  */
-export function useRecordCreate() {
+function useRecordCreate() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -326,7 +317,7 @@ export function useRecordCreate() {
 /**
  * Hook to delete records through governance
  */
-export function useRecordDelete() {
+function useRecordDelete() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -355,7 +346,7 @@ export function useRecordDelete() {
 /**
  * Hook to update task status/assignment
  */
-export function useTaskUpdate() {
+function useTaskUpdate() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -384,7 +375,7 @@ export function useTaskUpdate() {
 /**
  * Hook to respond to approval requests
  */
-export function useApprovalRespond() {
+function useApprovalRespond() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -413,7 +404,7 @@ export function useApprovalRespond() {
 /**
  * Hook to link entities together
  */
-export function useEntityLink() {
+function useEntityLink() {
   const client = useSpineNetworkClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

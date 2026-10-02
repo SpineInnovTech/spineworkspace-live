@@ -42,7 +42,7 @@ import {
 
 export type ResolvedDomainView = ResolvedWorkView;
 
-export interface AuthorizedEntityProvenance {
+interface AuthorizedEntityProvenance {
   source_tool_id: string;
   source_tool_name: string;
   raw_id: string;
@@ -64,7 +64,7 @@ export interface AuthorizedSpineEntity {
   provenance?: AuthorizedEntityProvenance;
 }
 
-export interface AuthorizedRelationship {
+interface AuthorizedRelationship {
   source_entity_id: string;
   target_entity_id: string;
   relationship_type: string;
@@ -73,7 +73,7 @@ export interface AuthorizedRelationship {
   metadata?: Record<string, unknown>;
 }
 
-export interface AuthorizedTimelineEvent {
+interface AuthorizedTimelineEvent {
   id: string;
   type: string;
   title: string;
@@ -114,7 +114,7 @@ export interface AuthorizedCapability {
  * vocabulary. It tells the surface what to show; it is never an authorization.
  * Acting still requires a Governance decision on an immutable execution plan.
  */
-export interface GovernanceStateProjection {
+interface GovernanceStateProjection {
   capability_id: string;
   decision: GovernanceDecisionOutcome;
   reason: string;
@@ -167,7 +167,7 @@ export interface AuthorizedProposal {
   metadata?: Record<string, unknown>;
 }
 
-export interface AuthorizedKnowledgeContext {
+interface AuthorizedKnowledgeContext {
   topic_summaries: unknown[];
   learnings: unknown[];
   recent_conversations: unknown[];
@@ -233,7 +233,7 @@ export interface AuthorizedProjectionPayload {
   metadata: AuthorizedWorkbenchProvenance;
 }
 
-export type DomainViewRuntimeStatus = "loading" | "ready" | "forbidden" | "error";
+type DomainViewRuntimeStatus = "loading" | "ready" | "forbidden" | "error";
 
 export interface DomainViewInteractions {
   onAssignTwin?: (invocation: ContextualTwinInvocation & { intent: "assign" }) => void;
@@ -556,7 +556,8 @@ export function DomainViewShell({
   ) {
     return (
       <HonestState name="Founder overview unavailable">
-        This view needs an authorized company overview contract before it can show Business Context and Work. Choose an available Work view from the navigation.
+        This view needs an authorized company overview contract before it can show Business Context
+        and Work. Choose an available Work view from the navigation.
       </HonestState>
     );
   }
@@ -660,7 +661,8 @@ export function DomainViewShell({
             />
             {entities.length === 0 ? (
               <HonestState name="Empty projection">
-                No authorized records were returned for this view. Check another Work view, or ask your workspace administrator whether this source has been connected.
+                No authorized records were returned for this view. Check another Work view, or ask
+                your workspace administrator whether this source has been connected.
               </HonestState>
             ) : hasExactDonorBinding && runtimeBinding ? (
               <DomainViewAdapter
@@ -871,9 +873,15 @@ export function DomainViewShell({
           }
           case "business-context": {
             // Derive business context from entities and signals
-            const goalEntities = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
-            const kpiEntities = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
-            const highSignals = payload.workbench.signals.filter(s => s.severity === "critical" || s.severity === "high");
+            const goalEntities = entities.filter(
+              (e) => e.entity_type === "goal" || e.entity_type === "objective"
+            );
+            const kpiEntities = entities.filter(
+              (e) => e.entity_type === "kpi" || e.entity_type === "metric"
+            );
+            const highSignals = payload.workbench.signals.filter(
+              (s) => s.severity === "critical" || s.severity === "high"
+            );
             const hasContext = goalEntities.length || kpiEntities.length || highSignals.length;
             return hasContext ? (
               <div className="space-y-2">
@@ -881,7 +889,9 @@ export function DomainViewShell({
                   <div>
                     <span className="text-[10px] uppercase text-muted-foreground">Goals</span>
                     {goalEntities.slice(0, 3).map((g) => (
-                      <p key={g.id} className="text-xs text-foreground">{g.name}</p>
+                      <p key={g.id} className="text-xs text-foreground">
+                        {g.name}
+                      </p>
                     ))}
                   </div>
                 )}
@@ -889,7 +899,10 @@ export function DomainViewShell({
                   <div>
                     <span className="text-[10px] uppercase text-muted-foreground">KPIs</span>
                     {kpiEntities.slice(0, 3).map((k) => (
-                      <p key={k.id} className="text-xs text-foreground">{k.name} {String((k.metadata as Record<string, unknown>)?.current_value ?? "")}</p>
+                      <p key={k.id} className="text-xs text-foreground">
+                        {k.name}{" "}
+                        {String((k.metadata as Record<string, unknown>)?.current_value ?? "")}
+                      </p>
                     ))}
                   </div>
                 )}
@@ -897,48 +910,70 @@ export function DomainViewShell({
                   <div>
                     <span className="text-[10px] uppercase text-muted-foreground">Attention</span>
                     {highSignals.slice(0, 3).map((s) => (
-                      <p key={s.id} className="text-xs text-foreground">{s.title}</p>
+                      <p key={s.id} className="text-xs text-foreground">
+                        {s.title}
+                      </p>
                     ))}
                   </div>
                 )}
               </div>
-            ) : emptyBlockData("business context");
+            ) : (
+              emptyBlockData("business context")
+            );
           }
           case "goal": {
-            const goals = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
+            const goals = entities.filter(
+              (e) => e.entity_type === "goal" || e.entity_type === "objective"
+            );
             return goals.length > 0 ? (
               <ul className="space-y-1">
                 {goals.slice(0, 5).map((g) => (
-                  <li key={g.id} className="text-xs text-foreground">{g.name} {g.status ? `(${g.status})` : ""}</li>
+                  <li key={g.id} className="text-xs text-foreground">
+                    {g.name} {g.status ? `(${g.status})` : ""}
+                  </li>
                 ))}
               </ul>
-            ) : emptyBlockData("goals");
+            ) : (
+              emptyBlockData("goals")
+            );
           }
           case "kpi": {
-            const kpis = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
+            const kpis = entities.filter(
+              (e) => e.entity_type === "kpi" || e.entity_type === "metric"
+            );
             return kpis.length > 0 ? (
               <ul className="space-y-1">
                 {kpis.slice(0, 5).map((k) => (
                   <li key={k.id} className="flex items-center justify-between text-xs">
                     <span className="text-foreground">{k.name}</span>
-                    <span className="text-[10px] text-muted-foreground">{String((k.metadata as Record<string, unknown>)?.current_value ?? "—")}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {String((k.metadata as Record<string, unknown>)?.current_value ?? "—")}
+                    </span>
                   </li>
                 ))}
               </ul>
-            ) : emptyBlockData("KPIs");
+            ) : (
+              emptyBlockData("KPIs")
+            );
           }
           case "work": {
-            const workItems = (payload.workbench.entities["work_item"] ?? entities).filter(e => e.entity_type === "work_item" || e.entity_type === "task");
+            const workItems = (payload.workbench.entities["work_item"] ?? entities).filter(
+              (e) => e.entity_type === "work_item" || e.entity_type === "task"
+            );
             return workItems.length > 0 ? (
               <ul className="space-y-1">
                 {workItems.slice(0, 5).map((w) => (
                   <li key={w.id} className="flex items-center justify-between text-xs">
                     <span className="text-foreground">{w.name}</span>
-                    <span className="text-[10px] uppercase text-muted-foreground">{w.status ?? "active"}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">
+                      {w.status ?? "active"}
+                    </span>
                   </li>
                 ))}
               </ul>
-            ) : emptyBlockData("work items");
+            ) : (
+              emptyBlockData("work items")
+            );
           }
           case "entity": {
             return entities.length > 0 ? (
@@ -946,18 +981,25 @@ export function DomainViewShell({
                 {entities.slice(0, 6).map((entity) => (
                   <li key={entity.id} className="flex items-center justify-between text-xs">
                     <span className="text-foreground">{entity.name}</span>
-                    <span className="text-[10px] uppercase text-muted-foreground">{entity.entity_type}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">
+                      {entity.entity_type}
+                    </span>
                   </li>
                 ))}
               </ul>
-            ) : emptyBlockData("entities");
+            ) : (
+              emptyBlockData("entities")
+            );
           }
           case "evidence": {
             const prov = payload.workbench.provenance;
             // Extract document entities from the projection
-            const docs = entities.filter(e =>
-              e.entity_type === "document" || e.entity_type === "file" ||
-              e.entity_type === "knowledge_article" || e.entity_type === "report"
+            const docs = entities.filter(
+              (e) =>
+                e.entity_type === "document" ||
+                e.entity_type === "file" ||
+                e.entity_type === "knowledge_article" ||
+                e.entity_type === "report"
             );
             return (
               <div className="space-y-3">
@@ -972,12 +1014,21 @@ export function DomainViewShell({
                   <div className="space-y-2">
                     <span className="text-[10px] uppercase text-muted-foreground">Documents</span>
                     {docs.slice(0, 5).map((doc) => (
-                      <div key={doc.id} className="flex items-center gap-2 text-xs p-2 rounded border">
+                      <div
+                        key={doc.id}
+                        className="flex items-center gap-2 text-xs p-2 rounded border"
+                      >
                         <span className="text-muted-foreground">
-                          {doc.entity_type === "document" ? "📄" : doc.entity_type === "file" ? "📎" : "📊"}
+                          {doc.entity_type === "document"
+                            ? "📄"
+                            : doc.entity_type === "file"
+                              ? "📎"
+                              : "📊"}
                         </span>
                         <span className="text-foreground truncate">{doc.name}</span>
-                        <span className="text-[10px] text-muted-foreground ml-auto">{doc.entity_type}</span>
+                        <span className="text-[10px] text-muted-foreground ml-auto">
+                          {doc.entity_type}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -991,13 +1042,18 @@ export function DomainViewShell({
             return actions.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 {actions.slice(0, 5).map((a) => (
-                  <span key={a.id} className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-foreground">
+                  <span
+                    key={a.id}
+                    className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-foreground"
+                  >
                     {a.label}
                     {a.requires_approval && <span className="ml-1 text-amber-500">🔒</span>}
                   </span>
                 ))}
               </div>
-            ) : emptyBlockData("actions");
+            ) : (
+              emptyBlockData("actions")
+            );
           }
           default:
             return null;
@@ -1453,7 +1509,9 @@ export function DomainViewShell({
         <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
           <header className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{view.label}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {view.label}
+              </h1>
             </div>
             <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
           </header>

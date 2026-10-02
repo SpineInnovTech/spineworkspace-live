@@ -21,8 +21,6 @@ import { PROJECTION_HINT_HEADER, TENANT_SLUG_HINT_HEADER } from "@/lib/entry-con
 import type { ProjectionId } from "@/lib/projection-registry/types";
 
 export { PROJECTION_HINT_HEADER, TENANT_SLUG_HINT_HEADER };
-export type { EntryHost, EntryHostKind };
-
 export interface SubdomainResolution {
   /** The raw hostname that was parsed. */
   hostname: string | null;

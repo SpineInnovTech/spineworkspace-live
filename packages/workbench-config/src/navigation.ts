@@ -9,11 +9,7 @@ export {
   COMMON_NAVIGATION,
   ECOSYSTEM_NAVIGATION,
   PLATFORM_NAVIGATION,
-  WORKBENCH_NAVIGATION_GROUPS,
-  WORK_NAVIGATION_BY_ROLE,
   resolveCommonNavigation,
   resolveEcosystemNavigation,
   resolvePlatformNavigation,
-  resolveWorkbenchNavigationGroups,
-  resolveWorkNavigationForRole,
 } from "./generated/navigation";

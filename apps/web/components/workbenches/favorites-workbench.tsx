@@ -2,11 +2,8 @@
 
 // Favorites Workbench — pinned and favorite entities in a grid layout.
 // Cross-layer favorites: accounts, deals, reports, contacts, and documents.
-//
-// FIXTURE DATA — represents what the personal memory plane would return.
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
@@ -35,81 +32,6 @@ interface FavItem {
   pinnedAt: string;
 }
 
-const FAV_ITEMS: FavItem[] = [
-  {
-    id: "ACC-441",
-    name: "Acme Corp",
-    type: "account",
-    subtitle: "Enterprise · $480k renewal",
-    context: "Active renewal — SLA sign-off pending",
-    linkedEntities: [{ id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" }],
-    pinnedAt: "Today",
-  },
-  {
-    id: "ACC-517",
-    name: "Meridian Financial",
-    type: "account",
-    subtitle: "Tier 2 → Tier 1 candidate",
-    context: "Approval pending for tier promotion",
-    linkedEntities: [{ id: "DEA-644", name: "Expansion $95k", type: "Deal" }],
-    pinnedAt: "Today",
-  },
-  {
-    id: "RPT-221",
-    name: "Q3 Pipeline Report",
-    type: "report",
-    subtitle: "Revenue Operations",
-    context: "$380k gap — board prep Friday",
-    linkedEntities: [],
-    pinnedAt: "Yesterday",
-  },
-  {
-    id: "DEA-882",
-    name: "Enterprise Renewal $480k",
-    type: "deal",
-    subtitle: "Acme Corp · Renewal",
-    context: "3-year lock-in at $480k/yr",
-    linkedEntities: [{ id: "ACC-441", name: "Acme Corp", type: "Account" }],
-    pinnedAt: "Yesterday",
-  },
-  {
-    id: "CON-119",
-    name: "Sarah Kimura",
-    type: "contact",
-    subtitle: "VP Procurement · Acme Corp",
-    context: "Key stakeholder for renewal",
-    linkedEntities: [{ id: "ACC-441", name: "Acme Corp", type: "Account" }],
-    pinnedAt: "2 days ago",
-  },
-  {
-    id: "ACC-288",
-    name: "Nexus Dynamics",
-    type: "account",
-    subtitle: "Strategic partnership candidate",
-    context: "CEO outreach — partnership exploration",
-    linkedEntities: [{ id: "CON-441", name: "David Thornton", type: "Contact" }],
-    pinnedAt: "3 days ago",
-  },
-  {
-    id: "DOC-004",
-    name: "Pinnacle Final Contract",
-    type: "document",
-    subtitle: "Contract · v5 redlines",
-    context: "EU residency + liability cap remaining",
-    linkedEntities: [{ id: "ACC-555", name: "Pinnacle Group", type: "Account" }],
-    pinnedAt: "Last week",
-  },
-  {
-    id: "DEA-903",
-    name: "CloudMatrix Renewal $210k",
-    type: "deal",
-    subtitle: "At risk · 47 days to renewal",
-    context: "Usage down 34% — churn signal",
-    linkedEntities: [{ id: "ACC-309", name: "CloudMatrix Inc", type: "Account" }],
-    pinnedAt: "Last week",
-  },
-];
-
 const TYPE_META: Record<FavType, { icon: typeof Star; color: string; bg: string }> = {
   account: { icon: Building2, color: "text-blue-400", bg: "bg-blue-500/10" },
   deal: { icon: TrendingUp, color: "text-emerald-400", bg: "bg-emerald-500/10" },
@@ -118,19 +40,21 @@ const TYPE_META: Record<FavType, { icon: typeof Star; color: string; bg: string 
   document: { icon: FileText, color: "text-violet-400", bg: "bg-violet-500/10" },
 };
 
-export function FavoritesWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function FavoritesWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const [items] = useState<FavItem[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | FavType>("all");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
 
-  const filtered = FAV_ITEMS.filter((item) => {
+  const filtered = items.filter((item) => {
     if (filter !== "all" && item.type !== filter) return false;
     if (
       search &&
       !item.name.toLowerCase().includes(search.toLowerCase()) &&
       !item.subtitle.toLowerCase().includes(search.toLowerCase())
-    )
+    ) {
       return false;
+    }
     return true;
   });
 
@@ -142,6 +66,8 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
     { key: "report", label: "Reports" },
     { key: "document", label: "Documents" },
   ];
+
+  const hasItems = items.length > 0;
 
   return (
     <ProjectionShell
@@ -192,18 +118,18 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
         </div>
 
         <div className="flex items-center gap-1 overflow-x-auto">
-          {FILTERS.map((f) => (
+          {FILTERS.map((item) => (
             <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
+              key={item.key}
+              onClick={() => setFilter(item.key)}
               className={cn(
                 "whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors",
-                filter === f.key
+                filter === item.key
                   ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {f.label}
+              {item.label}
             </button>
           ))}
         </div>
@@ -241,9 +167,7 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
                         {item.linkedEntities[0].name}
                       </span>
                     )}
-                    <span className="text-[10px] text-muted-foreground ml-auto">
-                      {item.pinnedAt}
-                    </span>
+                    <span className="text-[10px] text-muted-foreground ml-auto">{item.pinnedAt}</span>
                   </div>
                 </div>
               );
@@ -272,9 +196,7 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
                     <p className="text-sm font-medium text-foreground truncate">{item.name}</p>
                     <p className="text-[10px] text-muted-foreground truncate">{item.context}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground flex-shrink-0">
-                    {item.pinnedAt}
-                  </span>
+                  <span className="text-[10px] text-muted-foreground flex-shrink-0">{item.pinnedAt}</span>
                   <ArrowRight className="h-4 w-4 text-muted-foreground/40 flex-shrink-0" />
                 </div>
               );
@@ -283,9 +205,16 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
         )}
 
         {filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center gap-3 py-16">
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
             <Star className="h-8 w-8 text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">No favorites found</p>
+            <p className="text-sm text-muted-foreground">
+              {hasItems ? "No favorites match this view" : "No favorites yet"}
+            </p>
+            {!hasItems && (
+              <p className="max-w-sm text-xs text-muted-foreground/70">
+                Items you pin for quick access will appear here once this surface is connected.
+              </p>
+            )}
           </div>
         )}
       </div>

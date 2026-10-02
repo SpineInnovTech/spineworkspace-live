@@ -17,4 +17,3 @@ export function CloudinaryImage({ alt, className }: CloudinaryImageProps) {
     </div>
   );
 }
-export default CloudinaryImage;

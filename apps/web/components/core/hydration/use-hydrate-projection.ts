@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 /**
  * Re-export from the real projection hydration hook.
@@ -11,11 +11,4 @@
  * when rendered inside the projection pipeline.
  */
 
-export {
-  useHydrateProjection,
-  useHydrateDomainTable,
-  useSpineProjection,
-  useProjectionPayload,
-  ProjectionDataProvider,
-  projectionEntityPlural,
-} from '@/lib/hooks/use-hydrate-projection'
+export { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";

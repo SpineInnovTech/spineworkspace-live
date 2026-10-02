@@ -32,15 +32,7 @@ interface StatsCardProps {
   description?: string;
 }
 
-export function StatsCard({
-  label,
-  value,
-  change,
-  trend,
-  icon,
-  iconBg,
-  description,
-}: StatsCardProps) {
+function StatsCard({ label, value, change, trend, icon, iconBg, description }: StatsCardProps) {
   const isUp = trend === "up";
   const isDown = trend === "down";
 
@@ -98,7 +90,7 @@ interface PageHeaderProps {
   breadcrumbs?: { label: string; href?: string }[];
 }
 
-export function PageHeader({ title, description, action, breadcrumbs }: PageHeaderProps) {
+function PageHeader({ title, description, action, breadcrumbs }: PageHeaderProps) {
   return (
     <div className="mb-6">
       {breadcrumbs && breadcrumbs.length > 0 && (

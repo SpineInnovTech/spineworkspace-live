@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { getDataProvider } from "@/lib/data";
 import { traceHeaders } from "@/lib/trace";
 import {
@@ -27,6 +28,9 @@ import {
   DepartmentStep,
   IndustryStep,
   ConfirmStep,
+  ROLES,
+  DEPARTMENTS,
+  INDUSTRIES,
 } from "./steps";
 import { ConnectStep } from "./connect-step";
 import { DiscoverStep } from "./discover-step";
@@ -91,6 +95,10 @@ export function OnboardingContainer({
   const [stepError, setStepError] = useState<string | null>(null);
   const [connectedIds, setConnectedIds] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<ConfigurePreferences | null>(null);
+  const [hydrationOutcome, setHydrationOutcome] = useState<{
+    entitiesTotal: number | null;
+    honest: "hydrated" | "partial" | "empty";
+  } | null>(null);
 
   // Restore persisted onboarding state once on mount: resume the machine at
   // the first incomplete step, then open the routed step when progress allows
@@ -124,6 +132,18 @@ export function OnboardingContainer({
         }
         if (typeof profile.connectedConnectors === "string") {
           setConnectedIds(profile.connectedConnectors.split(",").filter(Boolean));
+        }
+        if (
+          typeof profile.hydrationOutcome === "string" &&
+          (profile.hydrationOutcome === "hydrated" ||
+            profile.hydrationOutcome === "partial" ||
+            profile.hydrationOutcome === "empty")
+        ) {
+          const total = profile.hydratedEntities;
+          setHydrationOutcome({
+            entitiesTotal: typeof total === "number" ? total : null,
+            honest: profile.hydrationOutcome,
+          });
         }
         if (profile.governancePosture || profile.projectionDepth || profile.primaryDomain) {
           setPreferences({
@@ -519,6 +539,7 @@ export function OnboardingContainer({
           onError={setStepError}
           onComplete={(outcome) => {
             setStepError(null);
+            setHydrationOutcome(outcome);
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
@@ -533,17 +554,74 @@ export function OnboardingContainer({
       )}
       {step === "workspace-ready" && (
         <div className="flex flex-col gap-6">
-          <div>
-            <h2 className="text-xl font-semibold">Your common workbench is ready</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              The shared workspace is now the stable surface for governed work. Your projection
-              resolves continuously from your role, work, context, policy, and capabilities.
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-            Business context, personal context, and memory remain separate while working from the
-            same Spine.
-          </div>
+          {isSubmitting ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+              <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
+              <p className="text-sm font-medium text-foreground">Launching your workspace…</p>
+              <p className="text-xs text-muted-foreground">
+                Finishing setup and opening the Workbench.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary">
+                  <CheckCircle2 className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-xl font-semibold text-foreground">
+                    Your common workbench is ready
+                  </h2>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    The shared workspace is now the stable surface for governed work. Your
+                    projection resolves continuously from your role, work, context, policy, and
+                    capabilities.
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-border rounded-lg border border-border">
+                {[
+                  { label: "Organization", value: existingTenant ?? serverTenantId ?? tenant },
+                  { label: "Role", value: ROLES.find((r) => r.id === role)?.name ?? "—" },
+                  {
+                    label: "Department",
+                    value: DEPARTMENTS.find((d) => d.id === department)?.name ?? "—",
+                  },
+                  { label: "Industry", value: INDUSTRIES.find((i) => i.id === industry)?.name ?? "—" },
+                  {
+                    label: "Connected sources",
+                    value:
+                      connectedIds.length > 0
+                        ? `${connectedIds.length} connected`
+                        : "None connected yet",
+                  },
+                  {
+                    label: "Business Context Spine",
+                    value:
+                      hydrationOutcome?.honest === "hydrated"
+                        ? `${hydrationOutcome.entitiesTotal ?? 0} entities hydrated`
+                        : hydrationOutcome?.honest === "partial"
+                          ? `${hydrationOutcome.entitiesTotal ?? 0} entities so far — still syncing`
+                          : "No entities yet — still awaiting sources",
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  >
+                    <span className="text-muted-foreground">{row.label}</span>
+                    <span className="font-medium text-foreground">{row.value || "—"}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+                Business context, personal context, and memory remain separate while working from
+                the same Spine.
+              </div>
+            </>
+          )}
         </div>
       )}
     </OnboardingLayout>

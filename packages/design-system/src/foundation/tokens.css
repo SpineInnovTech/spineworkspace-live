@@ -13,17 +13,17 @@
   color-scheme: light;
 
   /* ===== Surfaces ===== */
-  --iw-bg-primary: #F9FAFB;        /* Page background — off-white */
-  --iw-bg-secondary: #F3F4F6;      /* Slightly deeper sunken areas */
+  --iw-bg-primary: #FFFFFF;        /* App/page background — white */
+  --iw-bg-secondary: #F3F6F9;      /* Surface gray — sunken panels, page chrome */
   --iw-bg-card: #FFFFFF;            /* Card and panel surfaces */
   --iw-bg-elevated: #FFFFFF;        /* Popovers, dropdowns */
-  --iw-bg-sunken: #F3F4F6;          /* Table backgrounds, disabled areas */
-  --iw-bg-hover: #F3F4F6;           /* Hover states */
+  --iw-bg-sunken: #F3F6F9;          /* Table backgrounds, disabled areas */
+  --iw-bg-hover: #EAF0F5;           /* Hover states */
 
   /* ===== Borders ===== */
-  --iw-border: #E5E7EB;             /* Card borders, table lines, dividers */
-  --iw-border-strong: #D1D5DB;      /* Emphasized borders */
-  --iw-border-accent: rgba(37, 99, 235, 0.2); /* Blue accent border */
+  --iw-border: #E2E8EF;             /* Card borders, table lines, dividers */
+  --iw-border-strong: #CBD5E1;      /* Emphasized borders */
+  --iw-border-accent: rgba(1, 118, 211, 0.2); /* Action-blue accent border */
 
   /* ===== Text ===== */
   --iw-text-primary: #111827;       /* Headings, primary content */
@@ -32,9 +32,12 @@
   --iw-text-inverse: #FFFFFF;       /* Text on dark/colored backgrounds */
 
   /* ===== Brand / primary action ===== */
-  --iw-primary: #2563EB;            /* Deep blue — primary actions, links, accents */
-  --iw-primary-hover: #1D4ED8;      /* Darker blue for hover */
-  --iw-primary-soft: #EFF6FF;       /* Light blue tint — active sidebar, highlight boxes */
+  /* Salesforce Lightning-aligned brand pair: navy chrome + action blue. */
+  --iw-navy: #032D60;               /* Brand navy — headers, active nav, dark chrome */
+  --iw-navy-foreground: #FFFFFF;    /* Text on navy backgrounds */
+  --iw-primary: #0176D3;            /* Action blue — primary actions, links, accents */
+  --iw-primary-hover: #014486;      /* Darker blue for hover */
+  --iw-primary-soft: #EAF4FC;       /* Light blue tint — active sidebar, highlight boxes */
   --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
 
   /* ===== Status badges (exact from design image) ===== */
@@ -45,10 +48,10 @@
   --iw-warning-soft: rgba(249, 115, 22, 0.1);
 
   /* "In progress" — blue fill + dark blue text */
-  --iw-info: #2563EB;               /* Info accent */
+  --iw-info: #0176D3;               /* Info accent */
   --iw-info-fill: #DBEAFE;          /* Badge background */
   --iw-info-text: #1E40AF;          /* Badge text */
-  --iw-info-soft: rgba(37, 99, 235, 0.08);
+  --iw-info-soft: rgba(1, 118, 211, 0.08);
 
   /* "Not started" — gray fill + dark gray text */
   --iw-neutral-fill: #F3F4F6;      /* Badge background */
@@ -89,7 +92,7 @@
   --iw-text-tertiary: var(--iw-text-muted);
 
   /* ===== Focus ===== */
-  --iw-ring: #2563EB;
+  --iw-ring: #0176D3;
 
   /* ===== Typography ===== */
   --iw-font-sans:
@@ -150,6 +153,8 @@
   --input: var(--iw-border);
   --ring: var(--iw-ring);
   --radius: var(--iw-radius);
+  --navy: var(--iw-navy);
+  --navy-foreground: var(--iw-navy-foreground);
 }
 
 .dark {
@@ -164,17 +169,19 @@
 
   --iw-border: #262B35;
   --iw-border-strong: #343B47;
-  --iw-border-accent: rgba(37, 99, 235, 0.3);
+  --iw-border-accent: rgba(0, 161, 224, 0.3);
 
   --iw-text-primary: #E6E8EC;
   --iw-text-secondary: #9AA3B2;
   --iw-text-muted: #6E7686;
   --iw-text-inverse: #0F1115;
 
-  --iw-primary: #3B82F6;
-  --iw-primary-hover: #60A5FA;
-  --iw-primary-soft: rgba(59, 130, 246, 0.12);
+  --iw-primary: #00A1E0;
+  --iw-primary-hover: #4DB8EC;
+  --iw-primary-soft: rgba(0, 161, 224, 0.12);
   --iw-primary-foreground: #FFFFFF;
+  --iw-navy: #0B3D6E;
+  --iw-navy-foreground: #FFFFFF;
 
   --iw-warning: #FB923C;
   --iw-warning-fill: rgba(251, 146, 60, 0.15);
@@ -196,7 +203,7 @@
   --iw-info: #60A5FA;
   --iw-info-soft: rgba(96, 165, 250, 0.12);
 
-  --iw-ring: #3B82F6;
+  --iw-ring: #00A1E0;
 
   --iw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --iw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
@@ -226,6 +233,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
   --font-sans: var(--iw-font-sans);
   --font-mono: var(--iw-font-mono);
   --radius-sm: calc(var(--radius) - 2px);

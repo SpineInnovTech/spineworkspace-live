@@ -41,14 +41,14 @@ export interface TableColumnDef {
   width?: string;
 }
 
-export interface FilterDef {
+interface FilterDef {
   key: string;
   label: string;
   type: "select" | "text" | "date-range";
   options?: string[];
 }
 
-export interface SortDef {
+interface SortDef {
   key: string;
   direction: "asc" | "desc";
 }
@@ -86,7 +86,7 @@ export interface BoardViewData {
   actions: AvailableAction[];
 }
 
-export interface BoardStage {
+interface BoardStage {
   id: string;
   label: string;
   color?: string;
@@ -136,7 +136,7 @@ export interface DashboardViewData {
   readiness: number;
 }
 
-export interface DashboardKPI {
+interface DashboardKPI {
   id: string;
   label: string;
   value: string;
@@ -154,12 +154,16 @@ export function adaptToDashboard(workbench: SharedWorkbench): DashboardViewData 
       delta: kpi.target_value
         ? `${kpi.current_value && kpi.target_value ? Math.round(((kpi.current_value - kpi.target_value) / kpi.target_value) * 100) : 0}%`
         : undefined,
-      trend: kpi.current_value && kpi.target_value
-        ? kpi.current_value >= kpi.target_value ? "up" : "down"
-        : "flat",
-      severity: kpi.current_value && kpi.target_value && kpi.current_value >= kpi.target_value
-        ? "positive"
-        : "attention",
+      trend:
+        kpi.current_value && kpi.target_value
+          ? kpi.current_value >= kpi.target_value
+            ? "up"
+            : "down"
+          : "flat",
+      severity:
+        kpi.current_value && kpi.target_value && kpi.current_value >= kpi.target_value
+          ? "positive"
+          : "attention",
     })),
     signals: workbench.signals.slice(0, 5),
     recentEntities: Object.values(workbench.entities).flat().slice(0, 10),
@@ -176,7 +180,7 @@ export interface CalendarViewData {
   dateRange: { start: string; end: string };
 }
 
-export interface CalendarEvent {
+interface CalendarEvent {
   id: string;
   title: string;
   start: string;
@@ -203,7 +207,7 @@ export function adaptToCalendar(
       title: e.name,
       start: e.due_date ?? e.target_date ?? e.effective_date ?? e.sla_due_at ?? now.toISOString(),
       entity: e,
-      type: e.entity_type.includes("renewal") ? "renewal" as const : "deadline" as const,
+      type: e.entity_type.includes("renewal") ? ("renewal" as const) : ("deadline" as const),
     }));
 
   return {
@@ -219,7 +223,7 @@ export interface FeedViewData {
   hasMore: boolean;
 }
 
-export interface FeedItem {
+interface FeedItem {
   id: string;
   type: "signal" | "activity" | "decision" | "milestone";
   title: string;
@@ -246,7 +250,7 @@ export function adaptToFeed(workbench: SharedWorkbench): FeedViewData {
 
   const timelineItems: FeedItem[] = workbench.timeline.map((t) => ({
     id: t.id,
-    type: t.type.includes("decision") ? "decision" as const : "activity" as const,
+    type: t.type.includes("decision") ? ("decision" as const) : ("activity" as const),
     title: t.title,
     description: t.description,
     timestamp: t.timestamp,
@@ -271,7 +275,7 @@ export interface CanvasViewData {
   actions: AvailableAction[];
 }
 
-export interface CanvasBlock {
+interface CanvasBlock {
   id: string;
   type: "metric" | "chart" | "table" | "timeline" | "signals" | "notes" | "twin";
   title: string;
@@ -330,9 +334,9 @@ export function adaptToCanvas(workbench: SharedWorkbench): CanvasViewData {
 
 // ─── Unified Adapter ────────────────────────────────────────────────────────
 
-export type ViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
+type ViewKind = "table" | "board" | "calendar" | "dashboard" | "canvas" | "feed";
 
-export type ViewDataMap = {
+type ViewDataMap = {
   table: TableViewData;
   board: BoardViewData;
   calendar: CalendarViewData;
@@ -341,7 +345,7 @@ export type ViewDataMap = {
   feed: FeedViewData;
 };
 
-export function adaptWorkbench<K extends ViewKind>(
+function adaptWorkbench<K extends ViewKind>(
   workbench: SharedWorkbench,
   kind: K,
   options?: Record<string, unknown>
@@ -361,10 +365,7 @@ export function adaptWorkbench<K extends ViewKind>(
         options?.stages as string[]
       ) as ViewDataMap[K];
     case "calendar":
-      return adaptToCalendar(
-        workbench,
-        (options?.entityTypes as string[]) ?? []
-      ) as ViewDataMap[K];
+      return adaptToCalendar(workbench, (options?.entityTypes as string[]) ?? []) as ViewDataMap[K];
     case "dashboard":
       return adaptToDashboard(workbench) as ViewDataMap[K];
     case "canvas":

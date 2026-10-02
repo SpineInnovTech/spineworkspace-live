@@ -15,14 +15,14 @@ import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
 import type { Lead, LeadStage, CRMActivity } from "@/components/l1/bizops/bizops-data";
 
-export type { Lead, LeadStage, CRMActivity };
+export type { Lead, LeadStage };
 
 // ─── Outbox (pending sync-out) ──────────────────────────────────────────────
 
 const OVERRIDES_KEY = "iw_leads_local_v1";
 const OUTBOX_KEY = "iw_leads_outbox_v1";
 
-export interface LeadMutation {
+interface LeadMutation {
   id: string;
   leadId: string;
   patch: Partial<Lead>;
@@ -47,7 +47,7 @@ function writeJSON(key: string, value: unknown) {
   }
 }
 
-export function readOutbox(): LeadMutation[] {
+function readOutbox(): LeadMutation[] {
   return readJSON<LeadMutation[]>(OUTBOX_KEY, []);
 }
 
@@ -56,7 +56,7 @@ export function readOutbox(): LeadMutation[] {
  * Failures are non-fatal by design: the mutation stays queued and the
  * local state remains the working truth until sync succeeds.
  */
-export async function flushOutbox(): Promise<{ synced: number; pending: number }> {
+async function flushOutbox(): Promise<{ synced: number; pending: number }> {
   const queue = readOutbox();
   if (queue.length === 0) return { synced: 0, pending: 0 };
 
@@ -184,7 +184,15 @@ export function useLeads(): UseLeadsResult {
     });
   }, [remote, overrides]);
 
-  return { leads, isLoading, error: error ? String(error) : null, pendingSync, updateLead, logActivity, refetch };
+  return {
+    leads,
+    isLoading,
+    error: error ? String(error) : null,
+    pendingSync,
+    updateLead,
+    logActivity,
+    refetch,
+  };
 }
 
 // ─── Stage helpers ──────────────────────────────────────────────────────────

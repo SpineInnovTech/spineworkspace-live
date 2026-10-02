@@ -2,8 +2,8 @@ import { isDonorRuntimeAdapterId, type DonorRuntimeAdapterId } from "./adapter-c
 import { getProjection } from "./registry";
 import type { ProjectionId, ViewKind } from "./types";
 
-export type DonorMigrationDecision = "Keep" | "Merge" | "Adapt";
-export type ContextualActionPlacement =
+type DonorMigrationDecision = "Keep" | "Merge" | "Adapt";
+type ContextualActionPlacement =
   | "section"
   | "record"
   | "selection"
@@ -258,12 +258,7 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
  *   synthesis     → genuinely cross-kind surface; requires payloadContract
  *   defer         → insufficient canonical contract or evidence
  */
-export type AccountSuccessDisposition =
-  | "bind"
-  | "preserve"
-  | "platform-link"
-  | "synthesis"
-  | "defer";
+type AccountSuccessDisposition = "bind" | "preserve" | "platform-link" | "synthesis" | "defer";
 
 export interface AccountSuccessDispositionRecord {
   readonly viewId: string;
@@ -360,7 +355,7 @@ export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRec
  * Every canonical Marketing view carries a binding OR a disposition,
  * same law as Account Success.
  */
-export type MarketingDisposition = AccountSuccessDisposition;
+type MarketingDisposition = AccountSuccessDisposition;
 export interface MarketingDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const MARKETING_VIEW_DISPOSITIONS: readonly MarketingDispositionRecord[] = [
@@ -666,7 +661,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * Every canonical Sales view carries a binding OR a disposition,
  * same law as Account Success and Marketing.
  */
-export type SalesDisposition = AccountSuccessDisposition;
+type SalesDisposition = AccountSuccessDisposition;
 export interface SalesDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const SALES_VIEW_DISPOSITIONS: readonly SalesDispositionRecord[] = [
@@ -1431,7 +1426,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * Every canonical Finance view carries a binding OR a disposition,
  * same law as Account Success and Marketing.
  */
-export type FinanceDisposition = AccountSuccessDisposition;
+type FinanceDisposition = AccountSuccessDisposition;
 export interface FinanceDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const FINANCE_VIEW_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
@@ -1638,7 +1633,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
  * Every canonical Product Engineering view carries a binding OR a
  * disposition, same law as Account Success, Marketing, and Finance.
  */
-export type ProductEngineeringDisposition = AccountSuccessDisposition;
+type ProductEngineeringDisposition = AccountSuccessDisposition;
 export interface ProductEngineeringDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const PRODUCT_ENGINEERING_VIEW_DISPOSITIONS: readonly ProductEngineeringDispositionRecord[] =
@@ -1860,7 +1855,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * Every canonical RevOps view carries a binding OR a disposition,
  * same law as the other closed projections.
  */
-export type RevOpsDisposition = AccountSuccessDisposition;
+type RevOpsDisposition = AccountSuccessDisposition;
 export interface RevOpsDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const REVOPS_VIEW_DISPOSITIONS: readonly RevOpsDispositionRecord[] = [

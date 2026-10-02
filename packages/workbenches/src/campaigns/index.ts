@@ -18,15 +18,3 @@ export const campaignsWorkbench: DomainWorkbenchDefinition = {
   twins: campaignsTwins,
   workflows: campaignsWorkflows,
 };
-
-export {
-  campaignsManifest,
-  campaignsViews,
-  campaignsEntities,
-  campaignsKPIs,
-  campaignsSignals,
-  campaignsCapabilities,
-  campaignsTwins,
-  campaignsWorkflows,
-  campaignsRoles,
-};

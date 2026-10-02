@@ -32,7 +32,7 @@ export interface SupportTicketRecord {
   updated_at?: string;
 }
 
-export interface TicketNote {
+interface TicketNote {
   id: string;
   ts: string;
   summary: string;
@@ -59,7 +59,7 @@ function writeJSON(key: string, value: unknown) {
   }
 }
 
-export interface TicketMutation {
+interface TicketMutation {
   id: string;
   ticketId: string;
   patch: Partial<SupportTicketRecord>;
@@ -67,14 +67,18 @@ export interface TicketMutation {
   attempts: number;
 }
 
-export async function flushTicketOutbox(): Promise<{ synced: number; pending: number }> {
+async function flushTicketOutbox(): Promise<{ synced: number; pending: number }> {
   const queue = readJSON<TicketMutation[]>(OUTBOX_KEY, []);
   if (queue.length === 0) return { synced: 0, pending: 0 };
   const remaining: TicketMutation[] = [];
   let synced = 0;
   for (const m of queue) {
     try {
-      await apiFetch(`/api/v1/pipeline/entity/${m.ticketId}`, { method: "PATCH", body: m.patch }, `TicketSync(${m.ticketId})`);
+      await apiFetch(
+        `/api/v1/pipeline/entity/${m.ticketId}`,
+        { method: "PATCH", body: m.patch },
+        `TicketSync(${m.ticketId})`
+      );
       synced++;
     } catch {
       remaining.push({ ...m, attempts: m.attempts + 1 });
@@ -134,10 +138,19 @@ export interface UseSupportResult {
 }
 
 export function useSupportTickets(): UseSupportResult {
-  const { data: remote, isLoading, error, refetch } = useSpineEntities<SupportTicketRecord>("ticket");
-  const [overrides, setOverrides] = useState<Record<string, Partial<SupportTicketRecord>>>(() => readJSON(OVERRIDES_KEY, {}));
+  const {
+    data: remote,
+    isLoading,
+    error,
+    refetch,
+  } = useSpineEntities<SupportTicketRecord>("ticket");
+  const [overrides, setOverrides] = useState<Record<string, Partial<SupportTicketRecord>>>(() =>
+    readJSON(OVERRIDES_KEY, {})
+  );
   const [notes, setNotes] = useState<Record<string, TicketNote[]>>(() => readJSON(NOTES_KEY, {}));
-  const [pendingSync, setPendingSync] = useState(() => readJSON<TicketMutation[]>(OUTBOX_KEY, []).length);
+  const [pendingSync, setPendingSync] = useState(
+    () => readJSON<TicketMutation[]>(OUTBOX_KEY, []).length
+  );
 
   useEffect(() => {
     flushTicketOutbox().then((r) => setPendingSync(r.pending));
@@ -150,14 +163,24 @@ export function useSupportTickets(): UseSupportResult {
       return next;
     });
     const queue = readJSON<TicketMutation[]>(OUTBOX_KEY, []);
-    queue.push({ id: `${ticketId}-${Date.now()}`, ticketId, patch, ts: new Date().toISOString(), attempts: 0 });
+    queue.push({
+      id: `${ticketId}-${Date.now()}`,
+      ticketId,
+      patch,
+      ts: new Date().toISOString(),
+      attempts: 0,
+    });
     writeJSON(OUTBOX_KEY, queue);
     setPendingSync(queue.length);
     flushTicketOutbox().then((r) => setPendingSync(r.pending));
   }, []);
 
   const logNote = useCallback((ticketId: string, summary: string) => {
-    const note: TicketNote = { id: `${ticketId}-n${Date.now()}`, ts: new Date().toISOString(), summary };
+    const note: TicketNote = {
+      id: `${ticketId}-n${Date.now()}`,
+      ts: new Date().toISOString(),
+      summary,
+    };
     setNotes((prev) => {
       const next = { ...prev, [ticketId]: [...(prev[ticketId] ?? []), note] };
       writeJSON(NOTES_KEY, next);

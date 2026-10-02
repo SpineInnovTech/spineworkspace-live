@@ -41,7 +41,7 @@ export interface ProjectionInput {
  * Fallback relevance manifest keyed by provider, used when a catalog entry does not
  * carry its own roleRelevance/industryRelevance. "*" = tool-agnostic (any industry).
  */
-export const CONNECTOR_RELEVANCE: Record<string, { roles: string[]; industries: string[] }> = {
+const CONNECTOR_RELEVANCE: Record<string, { roles: string[]; industries: string[] }> = {
   salesforce: { roles: ["SALES", "CUSTOMER_SUCCESS", "REVOPS"], industries: ["*"] },
   hubspot: { roles: ["SALES", "MARKETING", "CUSTOMER_SUCCESS", "REVOPS"], industries: ["*"] },
   pipedrive: { roles: ["SALES", "REVOPS"], industries: ["*"] },
@@ -90,11 +90,7 @@ function relevanceFor(entry: ConnectorCatalogEntry): { roles: string[]; industri
  * Relevance score: role match (+2) dominates industry match (+1).
  * "*" industry relevance always matches.
  */
-export function scoreConnector(
-  entry: ConnectorCatalogEntry,
-  role: string,
-  industry: string
-): number {
+function scoreConnector(entry: ConnectorCatalogEntry, role: string, industry: string): number {
   const { roles, industries } = relevanceFor(entry);
   let score = 0;
   if (role && roles.includes(up(role))) score += 2;

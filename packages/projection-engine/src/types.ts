@@ -4,7 +4,6 @@ import type { ResolvedProjectionProfile } from "@integratewise/workbench-config"
 // Canonical business-context types live in ./types/index.ts (canonical module);
 // re-exported here because consumers resolve "../types" to THIS file.
 import type { BusinessObjective, BusinessGoal, BusinessKPI } from "./types/index";
-export type { BusinessObjective, BusinessGoal, BusinessKPI };
 // Projection Engine — Canonical Type Contracts
 //
 // This file defines the SOLE contract between the Projection Engine and all
@@ -500,9 +499,3 @@ export interface ProjectionMetadata {
 // resolution). Commit b45ee839 added the functions only to the directory module,
 // so EntityAssembler hit "mapSpineEntitiesToView is not a function" at runtime
 // and its catch-block failed closed to an empty entity list.
-export {
-  mapSpineEntityToView,
-  mapSpineEntitiesToView,
-  mapSpineRelationshipToView,
-  mapSpineRelationshipsToView,
-} from "./types/index";

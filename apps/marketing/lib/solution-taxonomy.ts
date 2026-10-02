@@ -1,4 +1,4 @@
-export type SolutionIcon =
+type SolutionIcon =
   | "users"
   | "chart"
   | "sparkles"
@@ -205,7 +205,7 @@ export const SOLUTION_GROUPS = [
  * Do not add operational projection identities here. In particular,
  * `brandstore`, `book-of-records`, and `orgmemory` remain internal-only.
  */
-export const LEGACY_MARKETING_REDIRECTS = {
+const LEGACY_MARKETING_REDIRECTS = {
   "/account-success": "/solutions/customer-success",
   "/business-ops": "/solutions/finance",
 } as const;
@@ -219,12 +219,20 @@ export const LEGACY_MARKETING_REDIRECTS = {
  */
 export const MARKETING_LANDING_HOSTS = [
   { hostname: "customer-success.spineworkspace.com", destination: "/solutions/customer-success" },
+  { hostname: "account-success.spineworkspace.com", destination: "/solutions/account-success" },
+  {
+    hostname: "technical-account-success.spineworkspace.com",
+    destination: "/solutions/technical-account-success",
+  },
   { hostname: "finance.spineworkspace.com", destination: "/solutions/finance" },
   {
     hostname: "product-engineering.spineworkspace.com",
     destination: "/solutions/product-engineering",
   },
-  { hostname: "memoryandknowledge.spineworkspace.com", destination: "/solutions/memoryandknowledge" },
+  {
+    hostname: "memoryandknowledge.spineworkspace.com",
+    destination: "/solutions/memoryandknowledge",
+  },
   { hostname: "customer-support.spineworkspace.com", destination: "/solutions/customer-support" },
   { hostname: "individual.spineworkspace.com", destination: "/solutions/individual" },
   { hostname: "saas.spineworkspace.com", destination: "/solutions/saas" },
@@ -239,6 +247,15 @@ export const MARKETING_LANDING_HOSTS = [
   { hostname: "revops.spineworkspace.com", destination: "/solutions/revops" },
   { hostname: "operations.spineworkspace.com", destination: "/solutions/operations" },
   { hostname: "finance-leaders.spineworkspace.com", destination: "/solutions/finance-leaders" },
+  { hostname: "sales.spineworkspace.com", destination: "/solutions/sales" },
+  { hostname: "marketing.spineworkspace.com", destination: "/solutions/marketing" },
+  { hostname: "content.spineworkspace.com", destination: "/solutions/content" },
+  { hostname: "service.spineworkspace.com", destination: "/solutions/service" },
+  {
+    hostname: "productengineering.spineworkspace.com",
+    destination: "/solutions/productengineering",
+  },
+  { hostname: "personal.spineworkspace.com", destination: "/solutions/personal" },
 ] as const satisfies readonly MarketingLandingHost[];
 
 /**
@@ -247,7 +264,7 @@ export const MARKETING_LANDING_HOSTS = [
  * These are legacy paths that redirect internally and should be excluded
  * from search engine indexing.
  */
-export const PUBLIC_SITEMAP_EXCLUSIONS = new Set<string>(Object.keys(LEGACY_MARKETING_REDIRECTS));
+const PUBLIC_SITEMAP_EXCLUSIONS = new Set<string>(Object.keys(LEGACY_MARKETING_REDIRECTS));
 
 /**
  * Retrieve solutions filtered by group.

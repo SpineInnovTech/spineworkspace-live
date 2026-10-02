@@ -18,15 +18,3 @@ export const supportWorkbench: DomainWorkbenchDefinition = {
   twins: supportTwins,
   workflows: supportWorkflows,
 };
-
-export {
-  supportManifest,
-  supportViews,
-  supportEntities,
-  supportKPIs,
-  supportSignals,
-  supportCapabilities,
-  supportTwins,
-  supportWorkflows,
-  supportRoles,
-};

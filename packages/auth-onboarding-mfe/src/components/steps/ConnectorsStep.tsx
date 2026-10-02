@@ -16,7 +16,7 @@ import type {
   ProjectedConnector,
 } from "../../lib/projection/connector-projection";
 import { connector, apiFetch, ApiError } from "../../lib/api-client";
-export interface ConnectorSelection {
+interface ConnectorSelection {
   provider: string;
   flowType: "A" | "B" | "C";
 }
@@ -180,7 +180,7 @@ interface ConnectorLogoProps {
   className?: string;
 }
 
-export function ConnectorLogo({ id, name, category, className = "w-4 h-4" }: ConnectorLogoProps) {
+function ConnectorLogo({ id, name, category, className = "w-4 h-4" }: ConnectorLogoProps) {
   const [error, setError] = useState(false);
 
   if (error) {
@@ -794,5 +794,3 @@ export function ConnectorsStep({
     </div>
   );
 }
-
-export default ConnectorsStep;

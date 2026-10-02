@@ -22,7 +22,7 @@ import type {
   SourceReference,
 } from "@integratewise/spine-schema";
 
-export type { ContextDomain, ContextDomainCoverage };
+export type { ContextDomain };
 
 export type ConnectionHealth = "healthy" | "degraded" | "failed" | "unknown";
 
@@ -49,7 +49,7 @@ export type EcosystemAvailability =
  * extendable; an unlisted provider contributes no asserted domain rather than
  * a guessed one. Domain vocabulary is canonical (`@integratewise/spine-schema`).
  */
-export const PROVIDER_CONTEXT_DOMAINS: Record<string, ContextDomain[]> = {
+const PROVIDER_CONTEXT_DOMAINS: Record<string, ContextDomain[]> = {
   salesforce: ["commercial", "relationship"],
   hubspot: ["commercial", "relationship"],
   dynamics: ["commercial", "relationship"],

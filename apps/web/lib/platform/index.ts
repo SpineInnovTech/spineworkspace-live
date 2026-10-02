@@ -34,24 +34,9 @@ import {
 import type { DepartmentId, SurfaceId } from "./types";
 
 // Gateway API exports
-export { PlatformClient, type PlatformConfig } from "./api/client";
-export { createPlatformClient } from "./api/client";
-export {
-  usePlatformClient,
-  useWorkspaceProjection,
-  useWorkspaceEntities,
-  useConnectors,
-  useConnectorCatalog,
-  useIntegrations,
-  useCapabilities,
-  useBrainstorm,
-  useOnboarding,
-} from "./hooks/use-platform";
-export { PlatformProvider, usePlatform } from "./provider";
+export { PlatformProvider } from "./provider";
 
 export * from "./types";
-export { connectedSystems };
-
 /** Identity surface */
 const identity = {
   organization: () => organization,
@@ -137,7 +122,7 @@ function workspace(id: DepartmentId) {
   };
 }
 
-export const platform = {
+const platform = {
   identity,
   integrations,
   spine,
@@ -149,4 +134,4 @@ export const platform = {
   workspace,
 };
 
-export type Platform = typeof platform;
+type Platform = typeof platform;

@@ -32,7 +32,7 @@ import type {
 
 // ─── Work Context for OODA ──────────────────────────────────────────────────
 
-export interface WorkOODAContext {
+interface WorkOODAContext {
   /** The Work entity being operated on */
   workId: string;
   /** Current projection ID */
@@ -81,7 +81,7 @@ interface WorkOODAControllerProps {
   children: (context: WorkOODAContext | null, isLive: boolean) => ReactNode;
 }
 
-export function WorkOODAController({
+function WorkOODAController({
   workId,
   entityType = "work_item",
   children,
@@ -101,15 +101,13 @@ export function WorkOODAController({
 
     // Find the Work entity
     const allEntities = Object.values(
-      (data as Record<string, AuthorizedSpineEntity[]>)
+      data as Record<string, AuthorizedSpineEntity[]>
     ).flat() as AuthorizedSpineEntity[];
     const workEntity = allEntities.find((e) => e.id === workId);
     if (!workEntity) return null;
 
     // Derive business context from signals affecting this entity
-    const relatedSignals = (data.signals ?? []).filter(
-      (s) => s.entity_id === workId
-    );
+    const relatedSignals = (data.signals ?? []).filter((s) => s.entity_id === workId);
 
     return {
       workId,
@@ -144,7 +142,7 @@ export function WorkOODAController({
 
 // ─── Convenience: OODA action types ─────────────────────────────────────────
 
-export type OODAPhase = "observe" | "orient" | "decide" | "act";
+type OODAPhase = "observe" | "orient" | "decide" | "act";
 
 export interface OODAProposal {
   phase: OODAPhase;

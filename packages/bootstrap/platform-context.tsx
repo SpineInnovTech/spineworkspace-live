@@ -31,4 +31,3 @@ export function useWorkspace(): WorkspaceContext {
 }
 
 export { PlatformContext };
-export type { PlatformContextValue };

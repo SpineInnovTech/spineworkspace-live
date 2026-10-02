@@ -18,15 +18,3 @@ export const productWorkbench: DomainWorkbenchDefinition = {
   twins: productTwins,
   workflows: productWorkflows,
 };
-
-export {
-  productManifest,
-  productViews,
-  productEntities,
-  productKPIs,
-  productSignals,
-  productCapabilities,
-  productTwins,
-  productWorkflows,
-  productRoles,
-};

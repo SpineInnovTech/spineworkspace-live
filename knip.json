@@ -45,6 +45,19 @@
   ],
   "ignoreBinaries": ["wrangler", "tsx", "turbo", "lefthook", "eas", "mint", "miyo"],
   "workspaces": {
+    ".": {
+      "entry": [
+        "*.{js,mjs,cjs,ts,mts}",
+        "scripts/**/*.{js,mjs,cjs,ts,mts}",
+        "tests/**/*.{js,mjs,cjs,ts,mts,tsx}",
+        "configs/**/*.{js,mjs,cjs,ts,mts}",
+        "marketing-kit/**/*.{js,mjs,cjs,ts,mts}",
+        "docs-triage-agent/**/*.{js,mjs,cjs,ts,mts}",
+        "contracts/shared-workbench/**/*.{ts,json}",
+        "vitest-stubs/**/*.{ts,js}"
+      ],
+      "project": ["**/*.{js,mjs,cjs,ts,mts,jsx,tsx}"]
+    },
     "apps/*": {},
     "apps/desktop": {
       "entry": ["electron.vite.config.*", "src/**/*.{ts,tsx}"]

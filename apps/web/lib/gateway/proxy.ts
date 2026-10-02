@@ -140,4 +140,3 @@ export class GatewayError extends Error {
 /**
  * Export the Gateway URL for routes that need raw fetch control.
  */
-export { GATEWAY_URL };

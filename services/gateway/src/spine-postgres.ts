@@ -18,7 +18,7 @@ export interface HyperdriveLike {
   connectionString: string;
 }
 
-export interface SpineEntityRow {
+interface SpineEntityRow {
   id: string;
   tenant_id: string;
   entity_type: string;
@@ -35,7 +35,7 @@ export interface SpineEntityRow {
   canonical_fields: unknown;
 }
 
-export interface SpineEntityReadRequest {
+interface SpineEntityReadRequest {
   tenantId: string;
   entityTypes: readonly string[];
   limit: number;
@@ -43,7 +43,10 @@ export interface SpineEntityReadRequest {
 
 export type SpineEntityReader = (request: SpineEntityReadRequest) => Promise<SpineEntityRow[]>;
 
-async function withClient<T>(hyperdrive: HyperdriveLike, run: (client: Client) => Promise<T>): Promise<T> {
+async function withClient<T>(
+  hyperdrive: HyperdriveLike,
+  run: (client: Client) => Promise<T>
+): Promise<T> {
   const client = new Client({ connectionString: hyperdrive.connectionString });
   await client.connect();
   try {
@@ -153,10 +156,10 @@ export async function writeCanonicalEntity(
     }
 
     if (current) {
-      await exec(
-        `UPDATE spine_entities SET valid_until = $1, updated_at = $1 WHERE id = $2`,
-        [now, current.id]
-      );
+      await exec(`UPDATE spine_entities SET valid_until = $1, updated_at = $1 WHERE id = $2`, [
+        now,
+        current.id,
+      ]);
     }
     const version = (current?.version ?? 0) + 1;
 

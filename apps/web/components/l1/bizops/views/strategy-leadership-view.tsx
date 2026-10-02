@@ -33,7 +33,7 @@ const ENTITY_TYPES = [
   "business_context",
 ] as const;
 
-export function StrategyLeadershipView() {
+function StrategyLeadershipView() {
   const {
     data: batch,
     isLoading,
@@ -52,8 +52,10 @@ export function StrategyLeadershipView() {
 
   const avgOkrProgress = okrs.length
     ? Math.round(
-        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) as number /
-          okrs.length
+        (okrs.reduce(
+          (s: number, o: any) => s + (o.progress || o.progress_percent || 0),
+          0
+        ) as number) / okrs.length
       )
     : 0;
 

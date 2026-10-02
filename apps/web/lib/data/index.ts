@@ -30,4 +30,3 @@ export function getDataProvider(): DataProvider {
 export type * from "./types";
 
 // Export implementations for testing/override
-export { InMemoryDataProvider } from "./in-memory-provider";

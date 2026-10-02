@@ -17,9 +17,9 @@ export type MarketplaceItemState =
 
 export type MarketplaceItemStatus = "draft" | "published" | "archived";
 
-export type MarketplaceItemOrigin = "iw_direct" | "host_delegated" | "host_composed";
+type MarketplaceItemOrigin = "iw_direct" | "host_delegated" | "host_composed";
 
-export interface MarketplaceItemMetadata {
+interface MarketplaceItemMetadata {
   name?: string;
   description?: string;
   category?: string;
@@ -173,7 +173,7 @@ export async function getMarketplaceItems(
   }
 }
 
-export async function getMarketplaceItem(
+async function getMarketplaceItem(
   db: D1Database,
   tenantId: string,
   itemType: MarketplaceItemType,
@@ -378,11 +378,7 @@ export async function publishMarketplaceItem(
   }
 }
 
-export async function archiveMarketplaceItem(
-  db: D1Database,
-  tenantId: string,
-  id: string
-): Promise<void> {
+async function archiveMarketplaceItem(db: D1Database, tenantId: string, id: string): Promise<void> {
   const now = new Date().toISOString();
   try {
     await db

@@ -2,8 +2,6 @@
 
 // Knowledge Workbench — organizational knowledge base with semantic search,
 // playbooks, best practices, and source traceability.
-//
-// FIXTURE DATA — represents what the Spine knowledge plane would return.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +18,6 @@ import {
   Shield,
   Wrench,
   GraduationCap,
-  Sparkles,
 } from "lucide-react";
 
 type KnowledgeCategory = "playbook" | "best-practice" | "runbook" | "policy" | "template";
@@ -34,86 +31,7 @@ interface KnowledgeArticle {
   updatedAt: string;
   sourceRef: string;
   linkedEntities: { id: string; name: string; type: string }[];
-  twinRelevance?: string;
 }
-
-const ARTICLES: KnowledgeArticle[] = [
-  {
-    id: "KB-001",
-    title: "Renewal Risk Playbook — CSM Intervention",
-    category: "playbook",
-    summary:
-      "Step-by-step process for identifying and intervening on at-risk renewals. Usage drop thresholds, health score triggers, escalation paths, and exec sponsorship triggers.",
-    department: "Customer Success",
-    updatedAt: "2 days ago",
-    sourceRef: "cs/renewal-playbook-v4",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-    twinRelevance: "Matches current CloudMatrix churn pattern (usage down 34%, health 51)",
-  },
-  {
-    id: "KB-002",
-    title: "CFO Business Case Template — Enterprise SaaS",
-    category: "template",
-    summary:
-      "Financial justification template for CFO-level deal conversations. ROI calculation, TCO comparison, payback period, and phased rollout modeling.",
-    department: "Revenue Operations",
-    updatedAt: "1 week ago",
-    sourceRef: "revops/cfo-business-case-v2",
-    linkedEntities: [{ id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" }],
-    twinRelevance: "Recommended for Bravo Industries CFO pushback scenario",
-  },
-  {
-    id: "KB-003",
-    title: "SAML SSO Troubleshooting Guide",
-    category: "runbook",
-    summary:
-      "Common SAML SSO configuration issues and resolution steps. Subdomain-specific endpoint 403 errors, certificate validation, and IdP configuration verification.",
-    department: "Engineering",
-    updatedAt: "3 days ago",
-    sourceRef: "eng/saml-sso-runbook-v3",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-    twinRelevance: "Direct match for Vertex Systems week 3 onboarding blocker",
-  },
-  {
-    id: "KB-004",
-    title: "Tier Promotion Best Practices — Dedicated CSM Capacity",
-    category: "best-practice",
-    summary:
-      "Guidelines for evaluating CSM bandwidth before promoting accounts to Tier 1. Capacity formulas, QBR scheduling constraints, and SLA commitment thresholds.",
-    department: "Customer Success",
-    updatedAt: "5 days ago",
-    sourceRef: "cs/tier-promotion-bp-v2",
-    linkedEntities: [{ id: "ACC-517", name: "Meridian Financial", type: "Account" }],
-    twinRelevance: "Relevant to Meridian Tier 1 promotion approval pending",
-  },
-  {
-    id: "KB-005",
-    title: "Data Residency Compliance Policy — EU Hosting",
-    category: "policy",
-    summary:
-      "Standard data residency clauses for EU customers. Section 8.3 compliance requirements, hosting confirmation process, and legal sign-off workflow.",
-    department: "Legal",
-    updatedAt: "1 month ago",
-    sourceRef: "legal/eu-data-residency-v1",
-    linkedEntities: [{ id: "ACC-555", name: "Pinnacle Group", type: "Account" }],
-    twinRelevance: "Needed for Pinnacle Group contract redlines Section 8.3",
-  },
-  {
-    id: "KB-006",
-    title: "Partnership Intake Process — Strategic Alliances",
-    category: "playbook",
-    summary:
-      "Qualification criteria and intake workflow for strategic partnership requests. Co-marketing, joint GTM, and integration partnership evaluation framework.",
-    department: "Business Development",
-    updatedAt: "2 weeks ago",
-    sourceRef: "bd/partnership-intake-v1",
-    linkedEntities: [{ id: "ACC-288", name: "Nexus Dynamics", type: "Account" }],
-    twinRelevance: "Matches Nexus Dynamics CEO partnership request",
-  },
-];
 
 const CATEGORY_META: Record<
   KnowledgeCategory,
@@ -126,19 +44,21 @@ const CATEGORY_META: Record<
   template: { icon: FileText, label: "Template", color: "text-emerald-400" },
 };
 
-export function KnowledgeWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function KnowledgeWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const [articles] = useState<KnowledgeArticle[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | KnowledgeCategory>("all");
 
-  const filtered = ARTICLES.filter((a) => {
-    if (filter !== "all" && a.category !== filter) return false;
+  const filtered = articles.filter((article) => {
+    if (filter !== "all" && article.category !== filter) return false;
     if (
       search &&
-      !a.title.toLowerCase().includes(search.toLowerCase()) &&
-      !a.summary.toLowerCase().includes(search.toLowerCase()) &&
-      !a.department.toLowerCase().includes(search.toLowerCase())
-    )
+      !article.title.toLowerCase().includes(search.toLowerCase()) &&
+      !article.summary.toLowerCase().includes(search.toLowerCase()) &&
+      !article.department.toLowerCase().includes(search.toLowerCase())
+    ) {
       return false;
+    }
     return true;
   });
 
@@ -151,6 +71,8 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
     { key: "template", label: "Templates" },
   ];
 
+  const hasArticles = articles.length > 0;
+
   return (
     <ProjectionShell
       breadcrumb={["Personal", "Knowledge"]}
@@ -159,11 +81,10 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
       entity="knowledge_article"
       projection="feed"
       activeProjection="feed"
-      savedViews={["All", "By department", "Recently updated", "Twin-recommended"]}
+      savedViews={["All", "By department", "Recently updated", "By category"]}
       selected={null}
     >
       <div className="space-y-4">
-        {/* Search */}
         <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 max-w-lg">
           <Search className="h-3.5 w-3.5 text-muted-foreground" />
           <input
@@ -173,28 +94,25 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
             placeholder="Search knowledge base..."
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
         </div>
 
-        {/* Filter bar */}
         <div className="flex items-center gap-1 overflow-x-auto">
-          {FILTERS.map((f) => (
+          {FILTERS.map((item) => (
             <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
+              key={item.key}
+              onClick={() => setFilter(item.key)}
               className={cn(
                 "whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors",
-                filter === f.key
+                filter === item.key
                   ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {f.label}
+              {item.label}
             </button>
           ))}
         </div>
 
-        {/* Articles */}
         <div className="space-y-2">
           {filtered.map((article) => {
             const meta = CATEGORY_META[article.category];
@@ -219,17 +137,8 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
                       {article.summary}
                     </p>
 
-                    {article.twinRelevance && (
-                      <div className="mt-2 flex items-start gap-1.5 rounded-md border border-primary/20 bg-primary/5 px-2 py-1.5">
-                        <Sparkles className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
-                        <p className="text-[11px] text-primary">{article.twinRelevance}</p>
-                      </div>
-                    )}
-
                     <div className="mt-2 flex items-center gap-3 flex-wrap">
-                      <span className="text-[10px] text-muted-foreground">
-                        {article.department}
-                      </span>
+                      <span className="text-[10px] text-muted-foreground">{article.department}</span>
                       <span className="text-[10px] text-muted-foreground">
                         Updated {article.updatedAt}
                       </span>
@@ -237,13 +146,13 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
                         <Link2 className="h-2.5 w-2.5" />
                         {article.sourceRef}
                       </span>
-                      {article.linkedEntities.slice(0, 1).map((ent) => (
+                      {article.linkedEntities.slice(0, 1).map((entity) => (
                         <span
-                          key={ent.id}
+                          key={entity.id}
                           className="flex items-center gap-1 text-[10px] text-muted-foreground"
                         >
                           <Link2 className="h-2.5 w-2.5" />
-                          {ent.name}
+                          {entity.name}
                         </span>
                       ))}
                     </div>
@@ -255,9 +164,17 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
           })}
 
           {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16">
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
               <GraduationCap className="h-8 w-8 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">No articles found</p>
+              <p className="text-sm text-muted-foreground">
+                {hasArticles ? "No articles match this view" : "No knowledge articles yet"}
+              </p>
+              {!hasArticles && (
+                <p className="max-w-sm text-xs text-muted-foreground/70">
+                  This knowledge surface is not yet connected, so articles will appear here once
+                  that source is available.
+                </p>
+              )}
             </div>
           )}
         </div>

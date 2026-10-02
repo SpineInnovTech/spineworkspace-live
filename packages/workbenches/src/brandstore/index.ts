@@ -18,15 +18,3 @@ export const brandstoreWorkbench: DomainWorkbenchDefinition = {
   twins: brandstoreTwins,
   workflows: brandstoreWorkflows,
 };
-
-export {
-  brandstoreManifest,
-  brandstoreViews,
-  brandstoreEntities,
-  brandstoreKPIs,
-  brandstoreSignals,
-  brandstoreCapabilities,
-  brandstoreTwins,
-  brandstoreWorkflows,
-  brandstoreRoles,
-};

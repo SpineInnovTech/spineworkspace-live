@@ -88,18 +88,18 @@ describe("industry-agnostic Workbench navigation", () => {
     expect(ids).not.toContain("platform");
   });
 
-  it("uses user-language labels for the platform subgroup", () => {
+  it("uses canonical Platform vocabulary labels for the platform subgroup", () => {
     const byId = Object.fromEntries(PLATFORM_NAVIGATION.map((item) => [item.id, item.label]));
-    expect(byId["integration-manager"]).toBe("Connected Tools");
-    expect(byId["activation-hub"]).toBe("Workspace Setup");
-    expect(byId["capability-manager"]).toBe("Available Actions");
-    expect(byId["mcp-pool"]).toBe("Developer Tools");
-    expect(byId["ai-models"]).toBe("AI Settings");
-    expect(byId["memory-continuity"]).toBe("Memory & History");
+    expect(byId["integration-manager"]).toBe("Integration Manager");
+    expect(byId["activation-hub"]).toBe("Activation Hub");
+    expect(byId["capability-manager"]).toBe("Capability Manager");
+    expect(byId["mcp-pool"]).toBe("MCP Pool");
+    expect(byId["ai-models"]).toBe("AI Models");
+    expect(byId["memory-continuity"]).toBe("Memory & Continuity");
     expect(byId["automation"]).toBe("Automations");
-    expect(byId["pipelines"]).toBe("Data Updates");
-    expect(byId["governance"]).toBe("Approvals & Policies");
-    expect(byId["observability"]).toBe("System Health");
+    expect(byId["pipelines"]).toBe("Pipelines");
+    expect(byId["governance"]).toBe("Governance");
+    expect(byId["observability"]).toBe("Observability");
   });
 
   it("filters stable destinations only by server-owned permissions", () => {

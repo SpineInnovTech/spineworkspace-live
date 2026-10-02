@@ -2,45 +2,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SpineWorkspace v2 — exact values from verified design image (2026-09-26).
-   All colors reference --iw-* tokens from the design system foundation.
-   See: packages/design-system/src/foundation/tokens.css */
+/* SpineWorkspace app-shell extensions on top of the shared design-system
+   tokens (packages/design-system/src/foundation/tokens.css). The shadcn
+   aliases (--background, --primary, --border, --ring, ...) are already
+   defined there — this file only adds chart and sidebar tokens that the
+   shared foundation does not provide, so app and marketing stay on one
+   source of truth for color. */
 :root {
-  /* Surfaces — from design image */
-  --background: var(--iw-bg-primary);          /* #F9FAFB — off-white page */
-  --foreground: var(--iw-text-primary);         /* #111827 — dark headings */
-
-  --card: var(--iw-bg-card);                    /* #FFFFFF — card surfaces */
-  --card-foreground: var(--iw-text-primary);
-
-  --popover: var(--iw-bg-elevated);
-  --popover-foreground: var(--iw-text-primary);
-
-  /* Primary — deep blue from design image */
-  --primary: var(--iw-primary);                 /* #2563EB */
-  --primary-foreground: var(--iw-primary-foreground);
-
-  /* Secondary — subtle gray */
-  --secondary: var(--iw-bg-sunken);             /* #F3F4F6 */
-  --secondary-foreground: var(--iw-text-primary);
-
-  /* Muted */
-  --muted: var(--iw-bg-sunken);
-  --muted-foreground: var(--iw-text-muted);     /* #6B7280 */
-
-  /* Accent — light blue tint */
-  --accent: var(--iw-primary-soft);             /* #EFF6FF */
-  --accent-foreground: var(--iw-primary);       /* #2563EB */
-
-  /* Destructive */
-  --destructive: var(--iw-danger);              /* #DC2626 */
-  --destructive-foreground: var(--iw-danger-text);
-
-  /* Borders — subtle gray from design image */
-  --border: var(--iw-border);                   /* #E5E7EB */
-  --input: var(--iw-border);
-  --ring: var(--iw-ring);                       /* #2563EB */
-
   /* Charts */
   --chart-1: var(--iw-primary);
   --chart-2: var(--iw-info);
@@ -48,15 +16,13 @@
   --chart-4: var(--iw-warning);
   --chart-5: var(--iw-danger);
 
-  --radius: 8px;
-
-  /* Sidebar — white with blue active state from design image */
-  --sidebar: var(--iw-bg-card);                 /* #FFFFFF */
+  /* Sidebar — white surface with action-blue active state */
+  --sidebar: var(--iw-bg-card);
   --sidebar-foreground: var(--iw-text-secondary);
   --sidebar-primary: var(--iw-primary);
   --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-primary-soft);     /* #EFF6FF */
-  --sidebar-accent-foreground: var(--iw-info-text); /* #1E40AF */
+  --sidebar-accent: var(--iw-primary-soft);
+  --sidebar-accent-foreground: var(--iw-info-text);
   --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
   --sidebar-muted: var(--iw-bg-sunken);
@@ -64,25 +30,6 @@
 
 /* Dark mode — references design system dark tokens */
 .dark {
-  --background: var(--iw-bg-primary);
-  --foreground: var(--iw-text-primary);
-  --card: var(--iw-bg-card);
-  --card-foreground: var(--iw-text-primary);
-  --popover: var(--iw-bg-elevated);
-  --popover-foreground: var(--iw-text-primary);
-  --primary: var(--iw-primary);
-  --primary-foreground: var(--iw-primary-foreground);
-  --secondary: var(--iw-bg-sunken);
-  --secondary-foreground: var(--iw-text-primary);
-  --muted: var(--iw-bg-sunken);
-  --muted-foreground: var(--iw-text-muted);
-  --accent: var(--iw-primary-soft);
-  --accent-foreground: var(--iw-primary);
-  --destructive: var(--iw-danger);
-  --destructive-foreground: var(--iw-danger-text);
-  --border: var(--iw-border);
-  --input: var(--iw-border);
-  --ring: var(--iw-ring);
   --chart-1: var(--iw-primary);
   --chart-2: var(--iw-info);
   --chart-3: var(--iw-success);

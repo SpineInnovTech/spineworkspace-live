@@ -114,7 +114,7 @@ export function getProjectionOrNull(id: string): ProjectionManifest | null {
   return (PROJECTION_REGISTRY as Record<string, ProjectionManifest>)[id] ?? null;
 }
 
-export function getViewByPath(projectionId: ProjectionId, viewPath: string): ViewManifest | null {
+function getViewByPath(projectionId: ProjectionId, viewPath: string): ViewManifest | null {
   const manifest = PROJECTION_REGISTRY[projectionId];
   if (!manifest) return null;
   return manifest.views.find((v) => v.path === viewPath) ?? null;
@@ -147,5 +147,5 @@ export function getAllProjections(): ProjectionManifest[] {
   return CANONICAL_PROJECTIONS;
 }
 
-export { type ProjectionId, type ProjectionManifest, type ViewManifest } from "./types";
-export { resolveProjectionFromHost, isReservedHost, HOST_TO_PROJECTION } from "./hosts";
+export { type ProjectionId, type ProjectionManifest } from "./types";
+export { HOST_TO_PROJECTION } from "./hosts";

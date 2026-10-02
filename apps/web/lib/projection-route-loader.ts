@@ -11,7 +11,7 @@ import {
 import { getCorrelationId } from "@/lib/trace";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
-export type ActiveContextState = "available" | "not_requested" | "unavailable" | "malformed";
+type ActiveContextState = "available" | "not_requested" | "unavailable" | "malformed";
 
 export type ProjectionRouteResult =
   | {
@@ -167,11 +167,13 @@ export async function loadProjectionRoute({
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   // Pass projection ID so gateway can resolve it without hostname dependency.
   // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales")
-  const resolvedProjectionId = projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
+  const resolvedProjectionId =
+    projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
   // Strip projection prefix from view path for the gateway (e.g., "sales/dashboard" → "dashboard")
-  const gatewayViewPath = resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
-    ? viewPath.slice(resolvedProjectionId.length + 1)
-    : viewPath;
+  const gatewayViewPath =
+    resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
+      ? viewPath.slice(resolvedProjectionId.length + 1)
+      : viewPath;
   profileUrl.searchParams.set("view", gatewayViewPath);
   if (resolvedProjectionId) {
     profileUrl.searchParams.set("projection", resolvedProjectionId);

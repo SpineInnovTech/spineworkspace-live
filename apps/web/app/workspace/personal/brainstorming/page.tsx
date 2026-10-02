@@ -6,86 +6,46 @@ import {
 } from "@/components/canvas/interactive-canvas-surface";
 import { useToast } from "@/hooks/use-toast";
 
-const BRAINSTORM_NODES: CanvasNode[] = [
-  {
-    id: "brainstorm-1",
-    type: "initiative",
-    title: "AI-Native Go-to-Market Motion",
-    description:
-      "Multi-channel expansion powered by Cognitive Twin context gathering and automated signal detection.",
-    x: 60,
-    y: 80,
-    status: "active",
-    tags: ["Strategy", "Q3", "Growth"],
-    connections: ["brainstorm-2", "brainstorm-3"],
-    proposalsCount: 1,
-  },
-  {
-    id: "brainstorm-2",
-    type: "insight",
-    title: "High Intent Developer Signals",
-    description:
-      "Documentation exploration and MCP integration traffic increased by 34% over 14 days.",
-    x: 460,
-    y: 60,
-    status: "completed",
-    tags: ["Telemetry", "Spine"],
-    connections: ["brainstorm-4"],
-  },
-  {
-    id: "brainstorm-3",
-    type: "decision",
-    title: "Unified Domain Projection Shell",
-    description:
-      "Normalize once in Spine, project dynamically across all subdomains with zero UI duplication.",
-    x: 460,
-    y: 300,
-    status: "active",
-    tags: ["Architecture", "Canon"],
-    connections: ["brainstorm-4"],
-  },
-  {
-    id: "brainstorm-4",
-    type: "task",
-    title: "Hermes Automated Execution Gate",
-    description:
-      "Cryptographic human-in-the-loop sign-off before any consequential mutation touches downstream systems.",
-    x: 860,
-    y: 180,
-    status: "active",
-    tags: ["Execution", "Governance"],
-    proposalsCount: 2,
-  },
-];
+/**
+ * Brainstorming Canvas — personal, local-only ideation surface.
+ *
+ * Personal stays inside the user's own context boundary (it must not
+ * silently become Business Context). The canvas starts empty — nodes are
+ * whatever the user adds — and the Store/Ask/Assign/Approve actions are
+ * honest about what is and is not wired yet: nothing here calls Spine, Twin,
+ * or Hermes today, so no action claims a backend write, a Twin response, or
+ * a governed approval that did not happen.
+ */
+const BRAINSTORM_NODES: CanvasNode[] = [];
 
 export default function BrainstormingPage() {
   const { toast } = useToast();
 
   const handleStoreInSpine = (node: CanvasNode) => {
     toast({
-      title: "Stored in Spine",
-      description: `Saved "${node.title}" into canonical Digital Memory.`,
+      title: "Not yet connected",
+      description: `"${node.title}" is saved locally in this canvas only. Spine storage for personal ideation isn't wired up yet.`,
     });
   };
 
-  const handleAskTwin = (node: CanvasNode, prompt?: string) => {
+  const handleAskTwin = (node: CanvasNode) => {
     toast({
-      title: "Twin Context Grounded",
-      description: `Querying Twin with context from "${node.title}": ${prompt || "Analyze relationships"}`,
+      title: "Twin not available here",
+      description: `This canvas doesn't have a live Twin connection yet. "${node.title}" was not sent anywhere.`,
     });
   };
 
-  const handleAssignTwin = (node: CanvasNode, objective?: string) => {
+  const handleAssignTwin = (node: CanvasNode) => {
     toast({
-      title: "Twin Assignment Dispatched",
-      description: `Assigned objective to Twin: "${objective || "Prepare execution plan"}" for ${node.title}.`,
+      title: "Assignment not available here",
+      description: `There is no execution path wired to this canvas yet. "${node.title}" was not assigned to anything.`,
     });
   };
 
   const handleApproveAction = (node: CanvasNode) => {
     toast({
-      title: "Action Approved",
-      description: `Cryptographic approval signed for ${node.title} proposal package.`,
+      title: "No approval recorded",
+      description: `This canvas has no governed approval path. "${node.title}" was not approved anywhere outside this page.`,
     });
   };
 
@@ -94,22 +54,22 @@ export default function BrainstormingPage() {
       <div>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-            Personal & Team Ideation
+            Personal Ideation
           </span>
           <span className="text-[10px] text-muted-foreground">•</span>
-          <span className="text-[10px] text-muted-foreground font-mono">Spine Canvas Runtime</span>
+          <span className="text-[10px] text-muted-foreground font-mono">Local to this browser</span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Brainstorming Canvas</h1>
         <p className="text-xs text-muted-foreground">
-          Interactive strategy and ideation whiteboard. Drag, connect, and execute OODA actions
-          (Store, Ask, Assign, Approve) directly on every node.
+          A blank, local scratchpad for your own notes and ideas. Add nodes, drag, and connect them
+          freely. Nothing here is saved to Spine, sent to Twin, or routed for approval yet.
         </p>
       </div>
 
       <InteractiveCanvasSurface
         initialNodes={BRAINSTORM_NODES}
         domain="personal"
-        title="Strategy & Architecture Brainstorm"
+        title="Your scratchpad"
         onStoreInSpine={handleStoreInSpine}
         onAskTwin={handleAskTwin}
         onAssignTwin={handleAssignTwin}

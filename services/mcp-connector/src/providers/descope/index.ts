@@ -61,6 +61,4 @@ export class DescopeMcpAdapter {
 }
 
 export * from "./descope-types";
-export { DescopeAdapterErrors } from "./descope-errors";
-export type { DescopeClientConfig } from "./descope-client";
 export type { ResultEmitter } from "./descope-capability-executor";

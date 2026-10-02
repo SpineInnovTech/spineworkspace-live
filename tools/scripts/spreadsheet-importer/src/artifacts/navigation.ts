@@ -299,7 +299,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   // ━━━ PLATFORM (control plane) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: "integration-manager",
-    label: "Connected Tools",
+    label: "Integration Manager",
     href: "/platform/integrations",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -309,7 +309,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "activation-hub",
-    label: "Workspace Setup",
+    label: "Activation Hub",
     href: "/platform/activation",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -319,7 +319,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "capability-manager",
-    label: "Available Actions",
+    label: "Capability Manager",
     href: "/platform/capabilities",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -329,7 +329,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "mcp-pool",
-    label: "Developer Tools",
+    label: "MCP Pool",
     href: "/platform/mcp",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -339,7 +339,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "ai-models",
-    label: "AI Settings",
+    label: "AI Models",
     href: "/platform/models",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -359,7 +359,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "memory-continuity",
-    label: "Memory & History",
+    label: "Memory & Continuity",
     href: "/platform/memory",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -379,7 +379,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "pipelines",
-    label: "Data Updates",
+    label: "Pipelines",
     href: "/platform/pipelines",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -389,7 +389,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "governance",
-    label: "Approvals & Policies",
+    label: "Governance",
     href: "/platform/governance",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -399,7 +399,7 @@ export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
   },
   {
     id: "observability",
-    label: "System Health",
+    label: "Observability",
     href: "/platform/observability",
     owner: "apps/platform",
     requiredPermission: "platform:read",
@@ -725,35 +725,35 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
     items: [
       {
         id: "integration-manager",
-        label: "Connected Tools",
+        label: "Integration Manager",
         href: "/platform/integrations",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "activation-hub",
-        label: "Workspace Setup",
+        label: "Activation Hub",
         href: "/platform/activation",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "capability-manager",
-        label: "Available Actions",
+        label: "Capability Manager",
         href: "/platform/capabilities",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "mcp-pool",
-        label: "Developer Tools",
+        label: "MCP Pool",
         href: "/platform/mcp",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "ai-models",
-        label: "AI Settings",
+        label: "AI Models",
         href: "/platform/models",
         owner: "apps/platform",
         requiredPermission: "platform:read",
@@ -767,7 +767,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
       },
       {
         id: "memory-continuity",
-        label: "Memory & History",
+        label: "Memory & Continuity",
         href: "/platform/memory",
         owner: "apps/platform",
         requiredPermission: "platform:read",
@@ -781,21 +781,21 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
       },
       {
         id: "pipelines",
-        label: "Data Updates",
+        label: "Pipelines",
         href: "/platform/pipelines",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "governance",
-        label: "Approvals & Policies",
+        label: "Governance",
         href: "/platform/governance",
         owner: "apps/platform",
         requiredPermission: "platform:read",
       },
       {
         id: "observability",
-        label: "System Health",
+        label: "Observability",
         href: "/platform/observability",
         owner: "apps/platform",
         requiredPermission: "platform:read",

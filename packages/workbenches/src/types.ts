@@ -6,9 +6,7 @@
  */
 import type { ProjectionId, ProjectionViewKind } from "@integratewise/workbench-config";
 
-export type { ProjectionId, ProjectionViewKind };
-
-export interface DomainColor {
+interface DomainColor {
   hex: string;
   cssVar: string;
 }
@@ -54,7 +52,7 @@ export interface EntityDefinition {
   fields: EntityFieldDefinition[];
 }
 
-export interface EntityFieldDefinition {
+interface EntityFieldDefinition {
   id: string;
   label: string;
   type: "string" | "number" | "date" | "boolean" | "currency" | "enum" | "reference";
@@ -75,7 +73,7 @@ export interface KPIDefinition {
   };
 }
 
-export type SignalSeverity = "critical" | "high" | "medium" | "low" | "info";
+type SignalSeverity = "critical" | "high" | "medium" | "low" | "info";
 
 export interface SignalDefinition {
   id: string;
@@ -123,7 +121,7 @@ export interface WorkflowDefinition {
   governancePolicy: "allowed" | "approval_required";
 }
 
-export interface IndustryBinding {
+interface IndustryBinding {
   industryId: string;
   label: string;
   kpiOverrides?: Partial<KPIDefinition>[];

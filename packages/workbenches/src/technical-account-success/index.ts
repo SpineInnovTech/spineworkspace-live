@@ -22,15 +22,3 @@ export const technicalAccountSuccessWorkbench: DomainWorkbenchDefinition = {
   twins: technicalAccountSuccessTwins,
   workflows: technicalAccountSuccessWorkflows,
 };
-
-export {
-  technicalAccountSuccessManifest,
-  technicalAccountSuccessViews,
-  technicalAccountSuccessEntities,
-  technicalAccountSuccessKPIs,
-  technicalAccountSuccessSignals,
-  technicalAccountSuccessCapabilities,
-  technicalAccountSuccessTwins,
-  technicalAccountSuccessWorkflows,
-  technicalAccountSuccessRoles,
-};

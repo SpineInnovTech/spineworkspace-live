@@ -4,7 +4,7 @@
  */
 
 // Entity Types (canonical)
-export type EntityTypeName =
+type EntityTypeName =
   | "Account"
   | "Contact"
   | "Opportunity"
@@ -22,9 +22,9 @@ export type EntityTypeName =
   | "Proposal"
   | "Evidence";
 
-export type EntityCategory = "core" | "crm" | "ops" | "product" | "engagement";
+type EntityCategory = "core" | "crm" | "ops" | "product" | "engagement";
 
-export interface EntityType {
+interface EntityType {
   id: string;
   name: EntityTypeName;
   pluralName: string;
@@ -38,17 +38,9 @@ export interface EntityType {
 }
 
 // Entity Field Definition
-export type FieldType =
-  | "text"
-  | "number"
-  | "email"
-  | "date"
-  | "boolean"
-  | "select"
-  | "reference"
-  | "json";
+type FieldType = "text" | "number" | "email" | "date" | "boolean" | "select" | "reference" | "json";
 
-export interface EntityField {
+interface EntityField {
   id: string;
   entityTypeId: string;
   name: string;
@@ -64,7 +56,7 @@ export interface EntityField {
 }
 
 // Core Entity (spine_entities)
-export interface SpineEntity {
+interface SpineEntity {
   id: string;
   entityTypeId: string;
   data: Record<string, unknown>;
@@ -78,13 +70,13 @@ export interface SpineEntity {
 }
 
 // Entity with full type info
-export interface SpineEntityFull extends SpineEntity {
+interface SpineEntityFull extends SpineEntity {
   entityType: EntityType;
   fields: EntityField[];
 }
 
 // Relationship Types
-export type RelationshipType =
+type RelationshipType =
   | "owns"
   | "related_to"
   | "member_of"
@@ -93,7 +85,7 @@ export type RelationshipType =
   | "child"
   | "associated_with";
 
-export interface SpineRelationship {
+interface SpineRelationship {
   id: string;
   sourceEntityId: string;
   targetEntityId: string;
@@ -103,7 +95,7 @@ export interface SpineRelationship {
   createdByUserId?: string;
 }
 
-export interface RelationshipTypeDefinition {
+interface RelationshipTypeDefinition {
   id: string;
   name: RelationshipType;
   description?: string;
@@ -114,10 +106,10 @@ export interface RelationshipTypeDefinition {
 }
 
 // Timeline Entry (immutable audit log)
-export type TimelineOperation = "create" | "update" | "delete";
-export type TimelineSource = "user" | "twin" | "capability" | "api" | "import";
+type TimelineOperation = "create" | "update" | "delete";
+type TimelineSource = "user" | "twin" | "capability" | "api" | "import";
 
-export interface SpineTimeline {
+interface SpineTimeline {
   id: string;
   entityId: string;
   operation: TimelineOperation;
@@ -138,7 +130,7 @@ export interface SpineTimeline {
 }
 
 // Query & Filter Types
-export interface SpineEntityFilter {
+interface SpineEntityFilter {
   entityTypeId?: string;
   entityType?: EntityTypeName;
   status?: "active" | "inactive" | "archived";
@@ -150,7 +142,7 @@ export interface SpineEntityFilter {
   orderDirection?: "asc" | "desc";
 }
 
-export interface SpineTimelineFilter {
+interface SpineTimelineFilter {
   entityId: string;
   operation?: TimelineOperation;
   source?: TimelineSource;
@@ -161,7 +153,7 @@ export interface SpineTimelineFilter {
 }
 
 // Create & Update Inputs
-export interface CreateSpineEntityInput {
+interface CreateSpineEntityInput {
   entityTypeId: string;
   name: string;
   description?: string;
@@ -169,7 +161,7 @@ export interface CreateSpineEntityInput {
   tenantId: string;
 }
 
-export interface UpdateSpineEntityInput {
+interface UpdateSpineEntityInput {
   id: string;
   data?: Record<string, unknown>;
   name?: string;
@@ -177,14 +169,14 @@ export interface UpdateSpineEntityInput {
   status?: "active" | "inactive" | "archived";
 }
 
-export interface CreateRelationshipInput {
+interface CreateRelationshipInput {
   sourceEntityId: string;
   targetEntityId: string;
   relationshipType: RelationshipType;
   metadata?: Record<string, unknown>;
 }
 
-export interface CreateTimelineEntryInput {
+interface CreateTimelineEntryInput {
   entityId: string;
   operation: TimelineOperation;
   fieldName?: string;
@@ -197,7 +189,7 @@ export interface CreateTimelineEntryInput {
 }
 
 // Workbench Context
-export interface WorkbenchContext {
+interface WorkbenchContext {
   entityId?: string;
   entityType?: EntityTypeName;
   departmentCode?: string;
@@ -210,7 +202,7 @@ export interface WorkbenchContext {
 }
 
 // Twin Signal (observed from Spine mutations)
-export interface TwinSignal {
+interface TwinSignal {
   id: string;
   twinId: string;
   entityId: string;
@@ -278,7 +270,7 @@ export interface TwinProposal {
 }
 
 // Capability (action that can be performed)
-export interface Capability {
+interface Capability {
   id: string;
   name: string;
   description: string;

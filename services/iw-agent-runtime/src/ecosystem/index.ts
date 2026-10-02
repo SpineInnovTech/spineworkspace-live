@@ -80,7 +80,7 @@ export async function retrieveContext(env: Env, tenantId: string, query: string)
   };
 }
 
-export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promise<unknown> {
+async function ecosystemCall(env: Env, call: EcosystemCallParams): Promise<unknown> {
   const tenantId = call.tenant_id || env.DEFAULT_TENANT_ID;
 
   switch (call.target) {
@@ -121,4 +121,4 @@ export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promis
   }
 }
 
-export { gatewayChat, emitTriageInput, mcpToolCall };
+export { gatewayChat, emitTriageInput };

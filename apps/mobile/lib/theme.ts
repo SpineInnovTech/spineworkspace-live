@@ -15,5 +15,3 @@ export const COLORS = {
   red: "#DC2626",
   blue: "#3C68D9", // --primary
 };
-
-export default COLORS;
