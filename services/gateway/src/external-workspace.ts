@@ -24,6 +24,18 @@ export function externalWorkspaceTenantId(userId: string): string {
   return tenantId === CUSTOMER_ZERO_TENANT_ID ? "tenant-external-user" : tenantId;
 }
 
+export async function findExternalWorkspace(
+  db: WorkspaceDb,
+  userId: string
+): Promise<{ tenantId: string; role: string } | null> {
+  const row = await db
+    .prepare("SELECT tenant_id, role FROM tenant_users WHERE id = ? AND status = 'active' LIMIT 1")
+    .bind(userId)
+    .first<{ tenant_id?: string; role?: string }>();
+  if (!row?.tenant_id || row.tenant_id === CUSTOMER_ZERO_TENANT_ID) return null;
+  return { tenantId: row.tenant_id, role: row.role || "member" };
+}
+
 export async function provisionExternalWorkspace(
   db: WorkspaceDb,
   input: { userId: string; email: string }

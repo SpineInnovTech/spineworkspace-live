@@ -263,7 +263,7 @@ function HonestState({ name, children }: { name: string; children: ReactNode }) 
   );
 }
 
-function payloadMatches(
+export function payloadMatches(
   requestedViewPath: string,
   view: ResolvedDomainView,
   payload: AuthorizedProjectionPayload | null

@@ -39,7 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { provisionExternalWorkspace } from "./external-workspace";
+import { findExternalWorkspace, provisionExternalWorkspace } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
   routeWorkspaceSpineRequest,
@@ -2269,8 +2269,20 @@ const handler = {
           };
         } else {
           profile = await fetchProfileByEmail(user.email, env);
+          if ((!profile || !profile.tenant_id) && env.DB) {
+            const workspace = await findExternalWorkspace(env.DB, user.id);
+            if (workspace) {
+              profile = {
+                tenant_id: workspace.tenantId as any,
+                org_id: null,
+                team_id: null,
+                role: workspace.role,
+              };
+            }
+          }
           if (!profile || !profile.tenant_id) {
-            // Map Descope principal to profile when D1 doesn't have the user yet
+            // Descope tenant binding when D1 does not have the user yet.
+            // An empty binding stays empty. It is not rewritten to Customer Zero.
             profile = {
               tenant_id: (descopePrincipal.tenantId || null) as any,
               org_id: (descopePrincipal.organizationId || null) as any,

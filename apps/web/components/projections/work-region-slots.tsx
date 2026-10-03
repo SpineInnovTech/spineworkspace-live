@@ -14,10 +14,7 @@ import type {
   ResolvedWorkView,
 } from "@spineworkspace/workbench-config";
 
-import {
-  DomainViewShell,
-  type AuthorizedProjectionPayload,
-} from "@/components/projections/domain-view-shell";
+import { type AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
@@ -36,6 +33,25 @@ export type WorkSlotId =
   | "agents"
   | "workflows"
   | "twin-ooda";
+
+function projectionPayloadMatches(view: ResolvedWorkView, payload: AuthorizedProjectionPayload): boolean {
+  const profile = payload.workbench?.profile;
+  const selected = profile?.selectedView;
+  if (!profile?.dimensions || !payload.workbench || !payload.metadata) return false;
+  return (
+    profile.status === "configured" &&
+    Boolean(profile.projectionId) &&
+    profile.projectionId === payload.workbench.projection_id &&
+    profile.dimensions.tenantId === payload.workbench.tenant_id &&
+    profile.dimensions.workspaceId === payload.workbench.workspace_id &&
+    payload.metadata.source_tenants.includes(payload.workbench.tenant_id) &&
+    Boolean(selected) &&
+    selected?.id === view.id &&
+    selected?.path === view.path &&
+    selected?.kind === view.kind &&
+    selected?.entity === view.entity
+  );
+}
 
 type SlotDef = {
   id: WorkSlotId;
@@ -515,8 +531,7 @@ export function WorkRegionSlots({
   const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
   const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
 
-  // Prefer registered L1 domain views (Role×Dept×Industry rich surfaces) when
-  // present; fall back to DomainViewShell (donor / generic projection body).
+  // Domain projections render the registered view in apps/web/components/l1.
   // Resolve by view id first, then path basename (registry path drift).
   const L1View =
     getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
@@ -550,7 +565,20 @@ export function WorkRegionSlots({
 
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
-          L1View ? (
+          !projectionPayloadMatches(view, authorizedPayload) ? (
+            <section
+              role="status"
+              aria-label="Authorized projection unavailable"
+              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Authorized projection unavailable
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                The selected route and authorized projection payload do not match.
+              </p>
+            </section>
+          ) : L1View ? (
             <ProjectionDataProvider
               key={authorityKey}
               payload={authorizedPayload}
@@ -562,15 +590,19 @@ export function WorkRegionSlots({
               </div>
             </ProjectionDataProvider>
           ) : (
-            <DomainViewShell
-              key={authorityKey}
-              status="ready"
-              requestedViewPath={view.path}
-              view={view}
-              authorizedPayload={authorizedPayload}
-              activeContext={activeContext}
-              activeContextState={activeContextState}
-            />
+            <section
+              role="status"
+              aria-label="Domain view unavailable"
+              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Domain view unavailable
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {view.label} is not a registered domain view
+                {profile.projectionId ? ` for ${profile.projectionId}` : ""}.
+              </p>
+            </section>
           )
         ) : null}
         {resolvedSlot === "canvas" ? (

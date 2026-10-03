@@ -223,6 +223,36 @@ describe("server-resolved department profile", () => {
     navigation.view = ["pipeline"];
   });
 
+  it("starts a general user on the Personal domain projection", async () => {
+    const personalView = {
+      id: "dashboard",
+      label: "Personal home",
+      path: "dashboard",
+      kind: "dashboard" as const,
+      entity: "personal_metric",
+      description: "Personal overview",
+    };
+    const personalProfile: ResolvedProjectionProfile = {
+      ...configuredProfile,
+      projectionId: "personal",
+      selectedView: personalView,
+      navigation: {
+        ...configuredProfile.navigation,
+        work: [personalView],
+      },
+    };
+    const getProfile = vi.fn(async () => personalProfile);
+    render(
+      <DepartmentProvider departmentSlug={null} profileClient={{ getProfile }}>
+        <ContextProbe />
+        <IASidebar />
+      </DepartmentProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId("views").textContent).toContain("Personal home"));
+    expect(getProfile).toHaveBeenCalledWith("", "personal");
+    expect(screen.queryByText("Founder / Executive")).toBeNull();
+  });
+
   it("exposes only Work views returned by the profile endpoint", async () => {
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
@@ -259,7 +289,7 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByText("Server Home")).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "Home" })).toBeTruthy();
     expect(screen.getByText("Server Pipeline")).toBeTruthy();
     // Fixed sidebar: Platform is frozen and never driven by profile items.
     expect(screen.queryByText("Server Governance")).toBeNull();
@@ -307,9 +337,9 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByRole("heading", { name: "My Work" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Communications" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Personal" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Collapse Work" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Expand Communications" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Expand Personal" })).toBeTruthy();
     expect(screen.queryByText("Industry")).toBeNull();
   });
 
@@ -325,9 +355,9 @@ describe("server-resolved department profile", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("resolved").textContent).toBe("true"));
-    expect(screen.getByText("Server Home")).toBeTruthy();
-    expect(getProfile).toHaveBeenCalledWith("");
-    expect(getProfile).not.toHaveBeenCalledWith("home");
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+    expect(getProfile).toHaveBeenCalledWith("", "sales");
+    expect(getProfile).not.toHaveBeenCalledWith("home", "sales");
   });
 
   it("renders the real view only after an authorized compose payload is returned", async () => {
@@ -345,7 +375,8 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByText("Server Pipeline")).toBeTruthy();
+    expect(await screen.findByText("Sales Pipeline")).toBeTruthy();
+    expect(screen.getByTestId("l1-domain-view")).toBeTruthy();
     expect(screen.getByText("Server authorized deal")).toBeTruthy();
     expect(screen.queryByText("Server Permitted Skill")).toBeNull();
     expect(screen.queryByText("Server Permitted Agent")).toBeNull();

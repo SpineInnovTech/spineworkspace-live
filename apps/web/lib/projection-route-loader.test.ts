@@ -244,6 +244,43 @@ describe("server projection route loader", () => {
     );
   });
 
+  it("starts a general user on the Personal projection when the app host has no department view", async () => {
+    const authenticated = authority("tenant-user-ada");
+    const personalProfile = {
+      ...configuredProfile(authenticated),
+      projectionId: "personal",
+      selectedView: {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "dashboard",
+        kind: "dashboard",
+        entity: "personal_metric",
+        description: "Personal overview",
+      },
+    };
+    const requests: string[] = [];
+    const result = await loadMyWorkProjection({
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      gatewayOrigin: "https://gateway.spineworkspace.com",
+      fetcher: async (input) => {
+        const url = String(input);
+        requests.push(url);
+        if (url.includes("/compose/")) {
+          const composed = composedPayload(authenticated, personalProfile);
+          composed.workbench.projection_id = "personal";
+          return Response.json(composed);
+        }
+        if (url.includes("projection=personal")) {
+          return Response.json({ profile: personalProfile });
+        }
+        return Response.json({ profile: { status: "unconfigured", projectionId: null } });
+      },
+    });
+    expect(requests.some((url) => url.includes("projection=personal"))).toBe(true);
+    expect(result.status).toBe("ready");
+    if (result.status === "ready") expect(result.profile.projectionId).toBe("personal");
+  });
+
   it("uses only the configured Gateway origin and rejects a same-view compose payload from another authority", async () => {
     const profileAuthority = authority("tenant-a");
     const composeAuthority = authority("tenant-b");

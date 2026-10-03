@@ -37,6 +37,7 @@ import {
   PLATFORM_SECTIONS,
 } from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
+import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import { cn } from "@/lib/utils";
 
 /* ─── Common groups (frozen) ─────────────────────────────────────── */
@@ -304,11 +305,16 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                 />
               ));
               const projectionViews = profile
-                ? profile.navigation.work.map((view) => {
+                ? profile.navigation.work.flatMap((view) => {
+                    const projectionId = profile.projectionId ?? "";
+                    const registered =
+                      getRuntimeDomainView(projectionId, view.id) ??
+                      getRuntimeDomainView(projectionId, view.path);
+                    if (!registered) return [];
                     const href = profile.projectionId
                       ? `/workspace/work/${profile.projectionId}/${view.path}`
                       : `/workspace/work/${view.path}`;
-                    return { id: view.id, label: view.label, href };
+                    return [{ id: view.id, label: view.label, href }];
                   })
                 : [];
               return group.label ? (
@@ -334,15 +340,23 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                       />
                       <div className={cn(!compact && "ml-3 border-l border-sidebar-border pl-2")}>
                         {profile ? (
-                          projectionViews.map((view) => (
-                            <ProfileLink
-                              key={view.id}
-                              href={view.href}
-                              label={view.label}
-                              active={pathname === view.href}
-                              compact={compact}
-                            />
-                          ))
+                          projectionViews.length > 0 ? (
+                            projectionViews.map((view) => (
+                              <ProfileLink
+                                key={view.id}
+                                href={view.href}
+                                label={view.label}
+                                active={pathname === view.href}
+                                compact={compact}
+                              />
+                            ))
+                          ) : (
+                            !compact && (
+                              <p className="px-3 py-2 text-xs text-muted-foreground">
+                                No domain views are registered for this projection.
+                              </p>
+                            )
+                          )
                         ) : (
                           !compact && (
                             <p className="px-3 py-2 text-xs text-muted-foreground">

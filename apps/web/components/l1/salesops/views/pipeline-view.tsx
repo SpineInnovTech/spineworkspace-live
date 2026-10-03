@@ -46,11 +46,13 @@ export function PipelineView() {
   const isPreview = shouldShowPreview(status)
 
   const { stages, deals } = useMemo(() => {
-    if (!isLive && !isPreview) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
+    if (!isLive && !isPreview) return { stages: [], deals: [] }
 
     const entities = ((data?.opportunities ?? data?.deals ?? []) as Array<Record<string, unknown>>)
 
-    if (entities.length === 0) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
+    if (entities.length === 0) {
+      return isPreview ? { stages: MOCK_STAGES, deals: MOCK_DEALS } : { stages: [], deals: [] }
+    }
 
     const stageMap = new Map<string, { count: number; totalAmount: number }>()
     for (const entity of entities) {

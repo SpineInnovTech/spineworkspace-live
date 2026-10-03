@@ -114,17 +114,34 @@ const payload = {
   },
 } as any;
 
+function payloadFor(profile: ResolvedProjectionProfile, selected: ResolvedWorkView) {
+  const aligned = { ...profile, status: "configured" as const, selectedView: selected };
+  return {
+    ...payload,
+    metadata: { source_tenants: [profile.dimensions.tenantId] },
+    workbench: {
+      ...payload.workbench,
+      tenant_id: profile.dimensions.tenantId,
+      workspace_id: profile.dimensions.workspaceId,
+      projection_id: profile.projectionId,
+      profile: aligned,
+    },
+  };
+}
+
 describe("WorkRegionSlots", () => {
   it("always exposes Views / Canvas / Memory as first-class Work slots", async () => {
     const user = userEvent.setup();
     const profile = baseProfile();
     profile.projectionId = "content";
+    const selected = { ...view, id: "dashboard", path: "dashboard", label: "Dashboard" };
+    profile.selectedView = selected;
     render(
       <WorkRegionSlots
         authorityKey="k1"
         profile={profile}
-        view={{ ...view, id: "dashboard", path: "dashboard" }}
-        authorizedPayload={payload}
+        view={selected}
+        authorizedPayload={payloadFor(profile, selected)}
         activeContext={null}
         activeContextState="not_requested"
       />
@@ -133,7 +150,8 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByTestId("domain-view-shell")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Domain view unavailable" })).toBeTruthy();
+    expect(screen.queryByTestId("domain-view-shell")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Memory" }));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
@@ -222,12 +240,14 @@ describe("WorkRegionSlots", () => {
   it("prefers registered L1 domain views over DomainViewShell", () => {
     const profile = baseProfile();
     profile.projectionId = "content";
+    const selected = { ...view, id: "articles", path: "articles", label: "Articles" };
+    profile.selectedView = selected;
     render(
       <WorkRegionSlots
         authorityKey="k1"
         profile={profile}
-        view={{ ...view, id: "articles", path: "articles", label: "Articles" }}
-        authorizedPayload={payload}
+        view={selected}
+        authorizedPayload={payloadFor(profile, selected)}
         activeContext={null}
         activeContextState="not_requested"
       />

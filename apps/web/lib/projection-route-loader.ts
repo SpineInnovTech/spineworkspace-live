@@ -183,7 +183,15 @@ export async function loadMyWorkProjection(
   );
   const view = profile?.selectedView ?? null;
   if (!profile || profile.status !== "configured" || !profile.projectionId || !view) {
-    return { status: "not_found", message: "The My Work projection was not found." };
+    // The app host is not a department subdomain. A general user starts work
+    // on the Personal projection until a department host is selected.
+    return loadProjectionRoute({
+      ...input,
+      viewPath: "dashboard",
+      projectionId: "personal",
+      gatewayOrigin: requestOrigin,
+      fetcher,
+    });
   }
   return loadProjectionRoute({
     ...input,

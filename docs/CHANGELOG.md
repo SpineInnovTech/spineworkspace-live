@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Domain projections render the registered views in `apps/web/components/l1`.
+
+  My Work and `/workspace/work` open the L1 domain view for the authorized
+  projection. A view that is not in that registry stays unavailable. On the
+  app host, a general user starts on the Personal domain views instead of a
+  founder workbench. An authorized sales pipeline row renders inside the L1
+  pipeline view. Preview deal names stay out of a live empty pipeline.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/providers/department-provider.test.tsx components/projections/work-region-slots.test.tsx components/shell/ia-sidebar.test.tsx lib/projection-route-loader.test.ts — 31/31 pass
+  Boundary: no signed-in browser session. Live Spine rows were not rendered. Some L1 views still read their own data hooks.
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-AUTH]** A general user can sign up into their own workspace.
 
   Sign-in still recognizes Customer Zero emails. Any other signed-in person
