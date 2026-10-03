@@ -48,7 +48,7 @@ When sources conflict, higher wins:
 
 ```text
 Founder Canon / founder decisions
-> docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md + ADRs
+> docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md + ADRs
 > docs/canonical/01 operating model + downstream canonical specs
 > docs/canon/ operating pack + frozen contracts / Book of Record
 > repository docs and ADRs

@@ -9,7 +9,7 @@ description: "Downstream implementation specification for host-federated capabil
 
 **Class:** DOWNSTREAM IMPLEMENTATION SPECIFICATION
 
-Per [`README.md`](README.md), only [`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) may redefine architecture. This document **implements and refines** the host-federation and Capability Fabric portion of `00`; it does **not** redefine canon and introduces no second architecture authority. Where it appears to name a new type, enum, or lifecycle, that is a _target specification_ the code should converge toward — not a competing definition of the product hierarchy, memory boundaries, authority model, or execution model, which remain governed by `00` and the ADRs under [`adr/`](adr/).
+Per [`README.md`](README.md), only [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) may redefine architecture. This document **implements and refines** the host-federation and Capability Fabric portion of `00`; it does **not** redefine canon and introduces no second architecture authority. Where it appears to name a new type, enum, or lifecycle, that is a _target specification_ the code should converge toward — not a competing definition of the product hierarchy, memory boundaries, authority model, or execution model, which remain governed by `00` and the ADRs under [`adr/`](adr/).
 
 ### Reconciliation with accepted ADRs
 

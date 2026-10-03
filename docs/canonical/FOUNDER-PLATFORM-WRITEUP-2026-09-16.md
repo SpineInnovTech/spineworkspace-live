@@ -3,7 +3,7 @@
 **Date:** 2026-09-16 · **Class:** Founder explanation write-up — the total
 narrative for agents, developers, investors, partners, and future
 implementation work.
-**Authority:** Explains `00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`; does not
+**Authority:** Explains `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`; does not
 redefine it. Where this document and `00` disagree, `00` wins and the
 disagreement is a defect in this document — file it, do not edit `00` from here.
 

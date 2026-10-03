@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-DOC]** Canon link repair: the repo-wide rename dangled every
+  live pointer to the founder canon
+  (`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` never existed in git).
+  Repointed 17 references across 10 live authority docs to the real
+  `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`. Historical records, ADRs,
+  and the superseded manual intentionally untouched.
+
+  Proof: docs-only change; `grep` for the dangling name across the 10 files — 0 matches; target file exists
+  Boundary: no runtime behavior affected; G46 dedicated reconciliation still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/canon-link-repair.md
+
 - **[SPINE-SEC / SPINE-DOC]** R18 checker restoration: the repo-wide rename
   had rewritten the retired-brand literal inside the rule itself, so R18
   flagged the canonical name (186 false positives). Restored the

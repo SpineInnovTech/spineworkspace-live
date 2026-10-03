@@ -340,7 +340,7 @@ Folder names are implementation structure, not architectural authority. The cano
 
 The current canonical source is:
 
-1. [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md) — current product and architecture canon.
+1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — current product and architecture canon.
 2. `docs/canonical/adr/` — explicit architectural decisions and supersession records.
 3. [`ROADMAP.md`](ROADMAP.md) — implementation roadmap and exit criteria.
 4. Applicable frozen architecture and contract documents under `docs/`.
