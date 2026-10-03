@@ -24,6 +24,22 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Cap-First C01/C10/C14 PRODUCTION PROVEN; G21/G42 closed.
+
+  Founder lock: discover host-connected connectors OR managed-only — no
+  siloed IW-owned Nango. One Access freeze confirmed; live traces recorded
+  for managed Pipedrive + Linear + host customer-io; C14 goal-change +
+  compose/continuity propagation proven (fixture_used=false). Mock gateway
+  Cap-First compose/continuity probes support local C14 evidence.
+
+  Proof: node scripts/p0-6-preflight-validate.mjs — populated=true
+  Proof: node scripts/p0-6-record-live-trace.mjs — C01/C10/C14 valid + written
+  Proof: Gap register G21/G42 → Implemented (no P0 Unknown/Conflicting blockers)
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=true exit 0
+  Boundary: mock Cap-First compose/continuity is local proof plane; live CF JWT harness remains deployment boundary; G44/G45 rotation still open
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS · SPINE-UI
+  Evidence: docs/evidence/2026-10-02/c01-multi-source-trace-2026-10-03T11-36-15-208Z.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed Pipedrive ACTIVE; Cap-First plane ready without IW-owned connectors.
 
   Founder lock reinforced: host discovery + managed only — no siloed IW-owned

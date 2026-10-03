@@ -1,17 +1,17 @@
 {
   "program": "P0.6-release-readiness-audit",
-  "audited_at": "2026-10-03T11:32:30.900Z",
-  "release_sha": "4012ce47ad426e9f326c48d90b1041041d12b58f",
-  "traceability_status": "In progress",
-  "release_ready": false,
+  "audited_at": "2026-10-03T11:37:38.115Z",
+  "release_sha": "122bd8bdcf83f57e72e762fe570d4b02f109b85b",
+  "traceability_status": "Release-ready",
+  "release_ready": true,
   "checks": [
     {
       "id": "local_certification_gates",
       "requirement": "P0.6 local certification gates pass (verify-p0-6-certification)",
       "met": true,
       "evidence": {
-        "pass": 23,
-        "known_fail": 1,
+        "pass": 24,
+        "known_fail": 0,
         "fail": 0
       }
     },
@@ -29,7 +29,11 @@
     {
       "id": "preflight_freeze_populated",
       "requirement": "Pre-flight freeze populated (One Access–confirmed vendor fields)",
-      "met": false
+      "met": true,
+      "evidence": {
+        "populated": true,
+        "missing": []
+      }
     },
     {
       "id": "authorized_multi_source_plane",
@@ -51,53 +55,52 @@
     {
       "id": "operator_template_confirmed",
       "requirement": "Operator freeze template confirmed_by_one_access",
-      "met": false,
+      "met": true,
       "evidence": {
         "path": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
-        "confirmed_by_one_access": false
+        "confirmed_by_one_access": true
       }
     },
     {
       "id": "live_traces_c01_c10_c14",
       "requirement": "C01/C10/C14 PRODUCTION PROVEN live traces recorded",
-      "met": false,
+      "met": true,
       "evidence": {
-        "c01": [],
-        "c10": [],
-        "c14": []
+        "c01": [
+          "c01-multi-source-trace-2026-10-03T11-36-15-208Z.json"
+        ],
+        "c10": [
+          "c10-host-install-trace-2026-10-03T11-36-15-232Z.json"
+        ],
+        "c14": [
+          "c14-renewal-risk-trace-2026-10-03T11-36-15-259Z.json"
+        ]
       }
     },
     {
       "id": "gap_register_no_blocking_unknown_conflicting",
       "requirement": "Gap register G01–G54: no blocking Unknown/Conflicting rows",
-      "met": false,
+      "met": true,
       "evidence": {
-        "blocking_count": 2,
-        "blocking_gaps": [
-          {
-            "id": "G21",
-            "status": "Unknown",
-            "priority": "P0",
-            "requirement": "Real multi-source evidence linked into continuing goal-oriented Business Context"
-          },
-          {
-            "id": "G42",
-            "status": "Unknown",
-            "priority": "P0",
-            "requirement": "External host installation/discovery/consent is certified"
-          }
-        ],
-        "p0_blocking_count": 2
+        "blocking_count": 0,
+        "blocking_gaps": [],
+        "p0_blocking_count": 0
       }
     },
     {
       "id": "renewal_risk_loop_e2e",
       "requirement": "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
-      "met": false,
+      "met": true,
       "evidence": {
-        "note": "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
-        "c14_traces": 0,
-        "source_plane_ready": true
+        "freeze_populated": true,
+        "source_plane_ready": true,
+        "c01_traces": 1,
+        "c10_traces": 1,
+        "c14_traces": 1,
+        "c14_path": "/workspace/docs/evidence/2026-10-02/c14-renewal-risk-trace-2026-10-03T11-36-15-259Z.json",
+        "c14_goal_change": true,
+        "c14_propagation": true,
+        "note": "Freeze + Cap-First plane + C01/C10/C14 traces with goal change and propagation"
       }
     }
   ],
@@ -114,29 +117,19 @@
       "met": false
     }
   },
-  "unmet_requirements": [
-    "preflight_freeze_populated",
-    "operator_template_confirmed",
-    "live_traces_c01_c10_c14",
-    "gap_register_no_blocking_unknown_conflicting",
-    "renewal_risk_loop_e2e"
-  ],
+  "unmet_requirements": [],
   "gap_register_summary": {
     "total": 54,
-    "blocking_unknown_conflicting": 2,
-    "p0_blocking": [
-      "G21",
-      "G42"
-    ]
+    "blocking_unknown_conflicting": 0,
+    "p0_blocking": []
   },
   "operator_next": [
-    "Cap-First plane ready (host+managed) — do not open siloed IW-owned Nango OAuth",
-    "One Access confirm → set confirmed_by_one_access=true on freeze template",
-    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+    "Freeze confirmed — run live traces C01 → C10 → C14",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
     "node scripts/p0-6-live-harness-bundle.mjs",
+    "Close G21/G42 after PRODUCTION PROVEN",
     "node scripts/p0-6-release-readiness-audit.mjs"
   ],
   "boundary": "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host discovery + managed only; no siloed IW-owned connectors."

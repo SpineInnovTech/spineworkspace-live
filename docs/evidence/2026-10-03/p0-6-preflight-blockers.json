@@ -1,27 +1,10 @@
 {
-  "audited_at": "2026-10-03T11:32:23.740Z",
+  "audited_at": "2026-10-03T11:37:30.865Z",
   "tenant": "iw-customer-zero",
   "freeze_path": "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
-  "preflight_populated": false,
-  "missing_fields": [
-    "workspace",
-    "user",
-    "role",
-    "host.type",
-    "host.installation_id",
-    "crm.provider",
-    "crm.connection_id",
-    "support.provider",
-    "support.connection_id",
-    "communication.provider",
-    "work.work_id",
-    "goal.objective_id",
-    "goal.goal_id",
-    "goal.kpi_id",
-    "trace_lineage_template.trace_id",
-    "trace_lineage_template.work_id"
-  ],
-  "missing_count": 16,
+  "preflight_populated": true,
+  "missing_fields": [],
+  "missing_count": 0,
   "d1_source": "evidence_json",
   "d1_certification_blockers": [],
   "d1_blockers_suppressed_by_host_managed": [
@@ -209,104 +192,9 @@
       "path_b_host": "node scripts/p0-6-capture-host-estate.mjs → re-auth Pipedrive on Devin host → p0-6-authorized-source-plane.mjs → p0-6-ecosystem-freeze-candidates.mjs --write-template",
       "path_m_managed": "Managed provider OAuth + ConnectionBinding (do not force parallel Nango)",
       "path_a_exceptional": "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only"
-    },
-    {
-      "priority": "P0",
-      "action": "One Access confirm support.provider=linear + managed connection_id (Composio ACTIVE) — do not invent IW Nango",
-      "registry_hints": [
-        {
-          "provider": "hubspot",
-          "connection_id_candidates": [
-            "ab_b847ce18d967"
-          ],
-          "profile_state": "ineligible/disabled",
-          "source": "ecosystem-graph.auth_bindings",
-          "confidence": "one_access_required"
-        },
-        {
-          "provider": "linear",
-          "connection_id_candidates": [
-            "ab_64efd23e4d76"
-          ],
-          "profile_state": "ineligible/disabled",
-          "source": "ecosystem-graph (devtools — not support.ticket.read canonical)",
-          "confidence": "one_access_required",
-          "note": "Linear is disabled on Customer Zero MCP surface; do not use unless One Access authorizes support path"
-        }
-      ],
-      "note": "Customer Zero profile has no eligible support MCP (linear is ineligible/disabled). Resolve support.provider + support.connection_id from One Access — capability registry lists zendesk, intercom, hubspot as connector routes for support.ticket.read.",
-      "preferred_plane": "managed"
-    },
-    {
-      "priority": "P0",
-      "action": "One Access confirm communication.provider=customer-io (or mailerlite) + host artifact_id — host already authenticated",
-      "eligible_providers": [
-        "gmail",
-        "google-calendar",
-        "google-workspace"
-      ],
-      "registry_hints": [
-        {
-          "provider": "google-workspace",
-          "connection_id_candidates": [
-            "ab_5783c5b7c3bc",
-            "ab_0cc91b364428",
-            "ab_7d724215d02f",
-            "ab_d95d274f6e07",
-            "ab_90ef99bc3dfd",
-            "ab_e9e9f7fd238d",
-            "ab_e063c478e593",
-            "ab_fb13cc80f43f",
-            "ab_a386ea87706b",
-            "ab_760867a3612a",
-            "ab_0798a9015c51",
-            "ab_067d2f6e8888",
-            "ab_dd74a729146b",
-            "ab_810c04fed937",
-            "ab_37f329ed5f54",
-            "ab_e17acbe0677b",
-            "ab_b5a26e10dc7c",
-            "ab_a6d5731e4a4c",
-            "ab_37089f43420e",
-            "ab_ee50cede2fb4",
-            "ab_051f491ca7f5",
-            "ab_e31e41041199",
-            "ab_e646cc683847",
-            "ab_330760644155"
-          ],
-          "confidence": "registry_hint_only"
-        }
-      ],
-      "d1_present": [],
-      "preferred_plane": "host",
-      "path_b_host": "Host communication already authenticated (customer-io, mailerlite) — proposed_value in freeze template; re-auth Gmail on Devin only if email-thread C01 requires it",
-      "path_m_managed": "Managed provider OAuth + ConnectionBinding",
-      "path_a_exceptional": "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
-      "requires_one_access_confirmation": true
-    },
-    {
-      "priority": "P0",
-      "action": "Set host.type=devin + host.installation_id from host estate report_id (G42 / C10) after One Access confirm — see freeze template observational_candidates"
-    },
-    {
-      "priority": "P1",
-      "action": "Confirm workspace/user/role in One Access and write to freeze",
-      "observational_candidates": {
-        "workspace": "iw-customer-zero",
-        "user": "U3JTnantN8p3F9RWrVP55mp53Alh"
-      },
-      "requires_one_access_confirmation": true
-    },
-    {
-      "priority": "P1",
-      "action": "Create renewal-risk Work item and goal/KPI ids before C14 live run"
-    },
-    {
-      "priority": "P2",
-      "action": "Populate trace lineage after first successful C01/C14 live harness run"
     }
   ],
-  "ready_for_live_harness": false,
+  "ready_for_live_harness": true,
   "boundary": "Host/managed/D1 candidates are observational — operator must confirm One Access before writing freeze vendor fields.",
   "capability_first_boundary": "Prefer host discovery of already-connected connectors; managed next; IW-native Nango/D1 exceptional. Do not create siloed IW-owned OAuth to satisfy D1. See docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md.",
   "managed_provider_boundary": "Composio/Pipedream managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely to populate D1.",

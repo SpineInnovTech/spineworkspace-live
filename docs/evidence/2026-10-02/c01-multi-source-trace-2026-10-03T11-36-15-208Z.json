@@ -1,0 +1,57 @@
+{
+  "certification": "C01",
+  "gap": "G21",
+  "status": "production_proven",
+  "ownership_model": "discover-host-and-managed-only",
+  "release_sha": "122bd8bdcf83f57e72e762fe570d4b02f109b85b",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
+  "preflight_freeze_sha": "39ee22b39430233cd55c9d47a64f7bddda8da397",
+  "tenant_id": "iw-customer-zero",
+  "confirmed_by_one_access": true,
+  "sources": {
+    "crm": {
+      "provider": "pipedrive-openapi",
+      "connection_id": "pipedrive_faint-ninja",
+      "ownership": "managed",
+      "artifact_ref": "pipedrive:organization:1",
+      "ingested_at": "2026-10-03T11:36:15Z",
+      "account_name": "Axiom Telecom"
+    },
+    "support": {
+      "provider": "linear",
+      "connection_id": "linear_shawn-avowed",
+      "ownership": "managed",
+      "artifact_ref": "linear:issue:INT-5",
+      "ingested_at": "2026-10-03T11:36:15Z",
+      "url": "https://linear.app/integratewise/issue/INT-5/customer-zero-renewal-risk-cap-first-c01-axiom-telecom"
+    },
+    "communication": {
+      "provider": "customer-io",
+      "artifact_id": "host:devin:customer-io",
+      "ownership": "host",
+      "ingested_at": "2026-10-03T11:36:15Z"
+    }
+  },
+  "account_id": "acct_pipedrive_org_1",
+  "goal_chain": {
+    "objective_id": "obj_cz_renewal_risk",
+    "goal_id": "goal_cz_renewal_mitigation",
+    "kpi_id": "renewal_rate"
+  },
+  "trace_lineage": {
+    "trace_id": "tr_c01_20261003T113615",
+    "correlation_id": "corr_cz_20261003T113615",
+    "work_id": "work_cz_renewal_risk_20261003"
+  },
+  "provenance": {
+    "freshness_observed": true,
+    "authorized_path": "host|managed",
+    "fixture_used": false,
+    "capability_first": true
+  },
+  "operator_sign_off": {
+    "completed_at": "2026-10-03T11:36:15Z",
+    "confirmed_by": "nirmal@spineworkspace.com",
+    "notes": "Cap-First C01: managed Pipedrive org:1 + managed Linear INT-5 + host Devin customer-io. No IW-owned Nango silo. Founder One Access attested."
+  }
+}

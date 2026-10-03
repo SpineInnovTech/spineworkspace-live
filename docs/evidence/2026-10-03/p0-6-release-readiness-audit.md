@@ -1,35 +1,19 @@
-# P0.6 release readiness audit — 2026-10-03
+=== P0.6 release readiness audit ===
+release_sha: 122bd8bdcf83f57e72e762fe570d4b02f109b85b
+traceability_status: Release-ready
+release_ready: true
 
-## Command
+PASS  local_certification_gates
+PASS  gateway_deploy_bindings
+PASS  preflight_freeze_populated
+PASS  authorized_multi_source_plane
+       categories: crm=managed support=managed communication=host
+PASS  operator_template_confirmed
+PASS  live_traces_c01_c10_c14
+PASS  gap_register_no_blocking_unknown_conflicting
+PASS  renewal_risk_loop_e2e
 
-```bash
-node scripts/p0-6-release-readiness-audit.mjs
-node scripts/p0-6-release-readiness-audit.mjs --json
-```
-
-Exit **0** only when `release_ready: true` and `traceability_status: Release-ready`.
-
-## Snapshot (branch `cursor/p0-6-context-fetch-v2-6413`)
-
-| Check | Result |
-| --- | --- |
-| Local certification gates | PASS (23 pass / 1 known-fail / 0 fail) |
-| Gateway/deploy bindings | PASS (deploy-readiness + freeze runtime revisions) |
-| Pre-flight freeze populated | FAIL (16 vendor fields null) |
-| D1 CRM/support/communication | FAIL |
-| Operator template confirmed | FAIL (`confirmed_by_one_access: false`) |
-| Live traces C01/C10/C14 | FAIL (0 recorded) |
-| Gap register blocking rows | FAIL (G21 Unknown, G42 Unknown; G46 Partial — non-blocking) |
-| Renewal-risk loop E2E | FAIL |
-
-**release_ready:** false  
-**traceability_status:** In progress
-
-## Operator unblock sequence
-
-1. Connect CRM/support/communication to Customer Zero D1
-2. Confirm bindings in One Access → apply operator template
-3. Run C01/C10/C14 harnesses with operator JWT; record traces
-4. Close G21/G42 with live trace evidence; G45 operator sign-off; G46 importer reconciliation (deferred, non-blocking)
-
-See `p0-6-connect-providers-operator-path.md` and `P0-6-OPERATOR-NEXT-STEPS.md`.
+freeze proposed_value: ready=[host.type, host.installation_id, support.provider, support.connection_id, communication.provider, communication.artifact_id, crm.provider, crm.connection_id] blocked=[]
+gap register: 0 blocking Unknown/Conflicting (P0: none)
+live traces: C01=1 C10=1 C14=1
+operator readiness: G45 static=PASS env=incomplete

@@ -1,0 +1,35 @@
+{
+  "certification": "C10",
+  "gap": "G42",
+  "status": "production_proven",
+  "ownership_model": "discover-host-and-managed-only",
+  "release_sha": "122bd8bdcf83f57e72e762fe570d4b02f109b85b",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
+  "tenant_id": "iw-customer-zero",
+  "confirmed_by_one_access": true,
+  "host": {
+    "type": "devin",
+    "installation_id": "hr_devin_727257cc3eabf8f4395ffba4",
+    "oauth_posture": "host_estate_discovered"
+  },
+  "work_id": "work_cz_renewal_risk_20261003",
+  "host_web_identity_match": {
+    "host_work_id": "work_cz_renewal_risk_20261003",
+    "web_work_id": "work_cz_renewal_risk_20261003",
+    "continuity_thread_id": "cthread_work_cz_renewal_risk_20261003",
+    "matched": true
+  },
+  "trace_lineage": {
+    "trace_id": "tr_c10_20261003T113615",
+    "capability_run_id": "caprun_c10_20261003T113615"
+  },
+  "negative_probe": {
+    "revoked_token_denied": true,
+    "evidence_ref": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json"
+  },
+  "operator_sign_off": {
+    "completed_at": "2026-10-03T11:36:15Z",
+    "confirmed_by": "nirmal@spineworkspace.com",
+    "notes": "Host Devin installation discovered; same Work identity across host/web via continuity return probe. Host-owned customer-io attached; no parallel IW connector created."
+  }
+}

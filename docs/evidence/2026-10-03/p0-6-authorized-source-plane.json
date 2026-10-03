@@ -185,7 +185,7 @@
     "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
   ],
   "canon": "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
-  "evaluated_at": "2026-10-03T11:32:23.769Z",
+  "evaluated_at": "2026-10-03T11:37:30.889Z",
   "inputs": {
     "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
     "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",
