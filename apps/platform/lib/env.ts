@@ -148,7 +148,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
   const deploymentEnv: "development" | "preview" | "production" =
     nodeEnv === "development"
       ? "development"
-      : process.env.VERCEL_ENV === "production"
+      : process.env.IW_DEPLOYMENT_ENV === "production" || nodeEnv === "production"
         ? "production"
         : "preview";
 
@@ -355,7 +355,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
       publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "",
       callbackUrl:
         process.env.NEXT_PUBLIC_AUTH_CALLBACK_URL ||
-        `${process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "http://localhost:3002"}/api/auth/callback`,
+        `${process.env.NEXT_PUBLIC_PLATFORM_URL ?? "http://localhost:3002"}/api/auth/callback`,
       sessionTimeout: shared.NEXT_PUBLIC_SESSION_TIMEOUT,
       profiles,
       defaultProfile: shared.NEXT_PUBLIC_DEFAULT_PROFILE,

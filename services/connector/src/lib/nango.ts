@@ -298,9 +298,6 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   shopify: "shopify",
   woocommerce: "woocommerce",
 
-  // Deployment / Hosting
-  vercel: "vercel",
-
   // Other common
   typeform: "typeform",
   calendly: "calendly",

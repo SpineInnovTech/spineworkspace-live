@@ -5,7 +5,7 @@
  * - GitHub Models
  * - OpenAI
  * - Google (Gemini)
- * - Vercel (Custom endpoints)
+ * - Custom gateway endpoints
  * - XAI (Grok)
  * - OpenRouter
  * - OpenCode
@@ -37,7 +37,6 @@ export interface AIProviderConfig {
   githubToken?: string;
   openaiApiKey?: string;
   googleApiKey?: string;
-  vercelToken?: string;
   xaiApiKey?: string;
   openrouterApiKey?: string;
   opencodeApiKey?: string;
@@ -45,7 +44,6 @@ export interface AIProviderConfig {
   xiaomiApiKey?: string;
 
   xiaomiEndpoint?: string;
-  vercelEndpoint?: string;
   opencodeEndpoint?: string;
 
   defaultModel?: string;
@@ -64,7 +62,6 @@ const PROVIDER_URLS = {
   xiaomi: "https://api.xiaomi.com/v1/chat/completions",
   // Defaults for custom endpoints
   opencode: "https://api.opencode.com/v1/chat/completions",
-  vercel: "https://api.vercel.com/v1/chat/completions",
 };
 
 // ─── Default Models ─────────────────────────────────────────────────────────
@@ -78,7 +75,6 @@ const DEFAULT_MODELS: Record<string, string> = {
   anthropic: "claude-3-5-sonnet-20241022",
   xiaomi: "mimo-v2.5-pro",
   opencode: "opencode-default",
-  vercel: "vercel-default",
 };
 
 // ─── AI Provider ────────────────────────────────────────────────────────────
@@ -103,7 +99,6 @@ export class AIProvider {
     if (this.config.xaiApiKey) return "xai";
     if (this.config.openrouterApiKey) return "openrouter";
     if (this.config.anthropicApiKey) return "anthropic";
-    if (this.config.vercelToken) return "vercel";
     if (this.config.opencodeApiKey) return "opencode";
     if (this.config.xiaomiApiKey) return "xiaomi";
     throw new Error("No AI provider keys configured");
@@ -117,7 +112,6 @@ export class AIProvider {
       this.config.xaiApiKey ||
       this.config.openrouterApiKey ||
       this.config.anthropicApiKey ||
-      this.config.vercelToken ||
       this.config.opencodeApiKey ||
       this.config.xiaomiApiKey
     );
@@ -157,7 +151,7 @@ export class AIProvider {
   }
 
   // ─── OpenAI Compatible Provider Logic ─────────────────────────────────
-  // Handles GitHub, OpenAI, Google, xAI, OpenRouter, OpenCode, Vercel, Xiaomi
+  // Handles GitHub, OpenAI, Google, xAI, OpenRouter, OpenCode, Xiaomi
 
   private getProviderConfig() {
     switch (this.activeProvider) {
@@ -175,11 +169,6 @@ export class AIProvider {
         return {
           url: this.config.opencodeEndpoint || PROVIDER_URLS.opencode,
           token: this.config.opencodeApiKey,
-        };
-      case "vercel":
-        return {
-          url: this.config.vercelEndpoint || PROVIDER_URLS.vercel,
-          token: this.config.vercelToken,
         };
       case "xiaomi":
         return {

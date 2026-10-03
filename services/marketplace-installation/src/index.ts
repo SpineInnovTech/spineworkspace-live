@@ -27,7 +27,7 @@ import { z } from "zod";
 // Types
 // ---------------------------------------------------------------------------
 
-type InstallationChannel = "vercel" | "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
+type InstallationChannel = "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
 
 type InstallationStatus =
   | "initiated"
@@ -81,7 +81,6 @@ interface D1InstallationRow {
 // ---------------------------------------------------------------------------
 
 const VALID_CHANNELS: InstallationChannel[] = [
-  "vercel",
   "chatgpt",
   "github",
   "notion",

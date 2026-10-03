@@ -2,7 +2,7 @@
  * GENERATED FILE — do not edit. Regenerate with:
  *   node scripts/generate-mcp-routes.mjs
  * Source: config/capabilities/mcp-global.json (2026-09-18.freeze)
- * 40 proxiable HTTP upstreams, 37 skipped.
+ * 43 proxiable HTTP upstreams, 42 skipped.
  */
 export interface UpstreamRoute {
   endpoint: string;
@@ -27,12 +27,6 @@ export const UPSTREAM_ROUTES: Record<string, UpstreamRoute> = {
   "deepwiki": {
     "endpoint": "https://mcp.deepwiki.com/mcp",
     "headers": {}
-  },
-  "vercel": {
-    "endpoint": "https://mcp.vercel.com",
-    "headers": {
-      "Authorization": "Bearer ${VERCEL_TOKEN}"
-    }
   },
   "Perplexity": {
     "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
@@ -180,6 +174,22 @@ export const UPSTREAM_ROUTES: Record<string, UpstreamRoute> = {
   },
   "spineworkspace-docs": {
     "endpoint": "https://docs.spineworkspace.com/mcp",
+    "headers": {}
+  },
+  "iw-mcppool-http": {
+    "endpoint": "http://127.0.0.1:3456/mcp",
+    "headers": {}
+  },
+  "genspark": {
+    "endpoint": "https://www.genspark.ai/api/mcp",
+    "headers": {}
+  },
+  "SuperhumanDocs": {
+    "endpoint": "https://docs.superhuman.com/apis/mcp",
+    "headers": {}
+  },
+  "claude-code-docs": {
+    "endpoint": "https://code.claude.com/docs/mcp",
     "headers": {}
   }
 };

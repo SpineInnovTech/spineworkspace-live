@@ -457,18 +457,6 @@ const CATALOG: CatalogConnector[] = [
     publishedToNetwork: true,
   },
   {
-    id: "vercel",
-    name: "Vercel",
-    provider: "Vercel",
-    description: "Deployments, projects and domains",
-    category: "DevOps",
-    color: "#000000",
-    authType: "api_key",
-    features: ["Deployments", "Projects", "Domains", "Logs"],
-    docsUrl: "https://vercel.com/docs/rest-api",
-    spineNative: true,
-  },
-  {
     id: "jira",
     name: "Jira",
     provider: "Atlassian",

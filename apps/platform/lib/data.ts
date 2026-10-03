@@ -378,14 +378,13 @@ export const connectors: Connector[] = connectorSeed.map(
 export const connectorTotal = 64;
 
 /* ----------------------------------------------------------------------------
- * Extended connector catalog — Vercel Connect (Beta) catalog, 112 connectors.
- * Source: vercel.com/dashboard → Connect tab (founder-7650, 2026-08-01)
+ * Extended connector catalog — marketplace-style connector inventory.
  *
  * Tags map:
- *   managed        → Vercel manages OAuth token refresh for these 6 providers
- *   spineNative    → connector has MCP tag in Vercel Connect
- *   authType       → primary auth method shown in Vercel Connect UI
- *   category       → Vercel Connect's own category taxonomy
+ *   managed        → platform-managed OAuth token refresh
+ *   spineNative    → connector exposes an MCP server
+ *   authType       → primary auth method
+ *   category       → connector category taxonomy
  * --------------------------------------------------------------------------- */
 
 export type ExtendedCategory =
@@ -411,16 +410,16 @@ export interface ExtendedConnector {
   authType: ExtendedAuthType;
   /** Additional auth types shown alongside primary (e.g. OAuth + MCP + API Key) */
   authTags?: ExtendedAuthType[];
-  /** Vercel manages OAuth token refresh — no manual key rotation needed */
+  /** Platform-managed OAuth token refresh — no manual key rotation needed */
   managed?: boolean;
-  /** Connector exposes an MCP server (spineNative = has MCP tag in Vercel Connect) */
+  /** Connector exposes an MCP server */
   spineNative?: boolean;
-  /** Pinned to the "Featured" row in Vercel Connect */
+  /** Pinned to the featured row in the marketplace catalog */
   featured?: boolean;
 }
 
 export const extendedCatalog: ExtendedConnector[] = [
-  // ── Featured (Managed = Vercel handles OAuth refresh) ──────────────────────
+  // ── Featured (managed OAuth refresh) ───────────────────────────────────────
   {
     id: "slack",
     name: "Slack",
@@ -515,15 +514,6 @@ export const extendedCatalog: ExtendedConnector[] = [
     category: "Developer",
     color: "#007DC1",
     authType: "oauth2",
-  },
-  {
-    id: "vercel",
-    name: "Vercel",
-    description: "Manage projects, deployments, and env vars.",
-    category: "Developer",
-    color: "#000000",
-    authType: "mcp",
-    spineNative: true,
   },
   {
     id: "jira",
@@ -1421,7 +1411,7 @@ export const extendedCatalogCategories: Exclude<ExtendedCategory, "All">[] = [
   "Other",
 ];
 
-/** Counts per Vercel Connect category (from the Connect tab, 2026-08-01) */
+/** Counts per connector marketplace category */
 export const connectCategoryCounts: Record<Exclude<ExtendedCategory, "All">, number> = {
   AI: 12,
   Analytics: 6,

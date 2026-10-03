@@ -43,7 +43,7 @@ export interface SubdomainResolution {
  *   app.spineworkspace.com                → canonical (reserved label)
  *   sales.spineworkspace.com              → projection
  *   acme--sales.spineworkspace.com        → tenant-projection
- *   localhost:3000 / *.vercel.app       → preview
+ *   localhost:3000                        → preview
  *
  * In preview/localhost mode the resolution returns null hints — the
  * projection is resolved by the Gateway based on auth state, not by the

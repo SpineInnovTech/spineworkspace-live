@@ -5823,187 +5823,6 @@
       "resolved_route_count": 0
     },
     {
-      "provider_id": "vercel",
-      "name": "Vercel",
-      "category": "hosting",
-      "declared": true,
-      "external_accounts": [
-        {
-          "fingerprint": "vercel:user:nX4T8TJYiQNFMuChxrdXMw9T",
-          "display_name": "integratewi",
-          "account_type": "account",
-          "resolution_confidence": 0.95,
-          "evidence": [
-            {
-              "type": "provider_probe",
-              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
-              "cred": "VERCEL_TOKEN",
-              "verified_at": "2026-09-20T18:41:40.911Z"
-            },
-            {
-              "type": "provider_probe",
-              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
-              "cred": "VERCEL_TOKEN",
-              "verified_at": "2026-09-20T18:41:44.105Z"
-            },
-            {
-              "type": "provider_probe",
-              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
-              "cred": "VERCEL_TOKEN",
-              "verified_at": "2026-09-20T18:41:47.140Z"
-            },
-            {
-              "type": "provider_probe",
-              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
-              "cred": "VERCEL_TOKEN",
-              "verified_at": "2026-09-20T18:41:50.208Z"
-            },
-            {
-              "type": "provider_probe",
-              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
-              "cred": "VERCEL_TOKEN",
-              "verified_at": "2026-09-20T18:41:53.286Z"
-            }
-          ],
-          "orgs": [
-            "spine-workspace-2a626284"
-          ],
-          "routes": [
-            {
-              "route_id": "route_da1222375d70",
-              "host": "claude-code",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 1,
-              "auth": {
-                "auth_ref": "env:VERCEL_TOKEN",
-                "secret_ref": "VERCEL_TOKEN",
-                "auth_owner": "claude-code",
-                "vault_provider": "infisical/iw-providers"
-              },
-              "auth_binding_id": "ab_b74ec7d22646",
-              "route_status": "reachable"
-            },
-            {
-              "route_id": "route_c9a68a90c0fd",
-              "host": "claude-desktop",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 1,
-              "auth": {
-                "auth_ref": "env:VERCEL_TOKEN",
-                "secret_ref": "VERCEL_TOKEN",
-                "auth_owner": "claude-desktop",
-                "vault_provider": "infisical/iw-providers"
-              },
-              "auth_binding_id": "ab_b74ec7d22646",
-              "route_status": "reachable"
-            },
-            {
-              "route_id": "route_36b2c8e3c448",
-              "host": "cursor",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 1,
-              "auth": {
-                "auth_ref": "env:VERCEL_TOKEN",
-                "secret_ref": "VERCEL_TOKEN",
-                "auth_owner": "cursor",
-                "vault_provider": "infisical/iw-providers"
-              },
-              "auth_binding_id": "ab_b74ec7d22646",
-              "route_status": "reachable"
-            },
-            {
-              "route_id": "route_211fe59548d2",
-              "host": "windsurf",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 1,
-              "auth": {
-                "auth_ref": "env:VERCEL_TOKEN",
-                "secret_ref": "VERCEL_TOKEN",
-                "auth_owner": "windsurf",
-                "vault_provider": "infisical/iw-providers"
-              },
-              "auth_binding_id": "ab_b74ec7d22646",
-              "route_status": "reachable"
-            },
-            {
-              "route_id": "route_d9363b1cc841",
-              "host": "opencode",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 1,
-              "auth": {
-                "auth_ref": "env:VERCEL_TOKEN",
-                "secret_ref": "VERCEL_TOKEN",
-                "auth_owner": "opencode",
-                "vault_provider": "infisical/iw-providers"
-              },
-              "auth_binding_id": "ab_b74ec7d22646",
-              "route_status": "reachable"
-            }
-          ],
-          "ecosystem_state": "CONNECTED_ACCOUNT_VERIFIED"
-        },
-        {
-          "fingerprint": "vercel:team:spine-workspace-2a626284",
-          "display_name": "spine-workspace-2a626284",
-          "account_type": "team",
-          "resolution_confidence": 1,
-          "evidence": [
-            {
-              "type": "human_verified",
-              "value": "vercel:team:spine-workspace-2a626284"
-            }
-          ],
-          "routes": [
-            {
-              "route_id": "route_933c88cd5608",
-              "host": "codex",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
-              "auth": {},
-              "auth_binding_id": "ab_3aa421de7c32",
-              "route_status": "observed"
-            },
-            {
-              "route_id": "route_05ddb74163b2",
-              "host": "devin",
-              "access_surface": "mcp-http",
-              "server_id": "vercel",
-              "endpoint": "https://mcp.vercel.com/",
-              "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
-              "auth": {
-                "auth_ref": "input:vercel_token",
-                "auth_owner": "devin"
-              },
-              "auth_binding_id": "ab_3c866c3c4a40",
-              "route_status": "expired"
-            }
-          ],
-          "ecosystem_state": "CONNECTED_NOT_SSO_LISTED"
-        }
-      ],
-      "route_count": 7,
-      "resolved_route_count": 7
-    },
-    {
       "provider_id": "zai",
       "name": "Z.AI",
       "category": "ai",
@@ -7350,34 +7169,6 @@
         ],
         "route_ids": [
           "route_0cc4b44eff0e"
-        ]
-      },
-      {
-        "auth_binding_id": "ab_b74ec7d22646",
-        "tenant_id": "iw-customer-zero",
-        "principal_id": "usr:unresolved",
-        "provider": "vercel",
-        "provider_principal_id": null,
-        "external_account_id": "vercel:user:nX4T8TJYiQNFMuChxrdXMw9T",
-        "auth_type": "token",
-        "credential_owner": "shared-vault",
-        "credential_key": "secret:VERCEL_TOKEN",
-        "secret_ref": "VERCEL_TOKEN",
-        "vault_provider": "infisical/iw-providers",
-        "status": "verified",
-        "hosts": [
-          "claude-code",
-          "claude-desktop",
-          "cursor",
-          "windsurf",
-          "opencode"
-        ],
-        "route_ids": [
-          "route_da1222375d70",
-          "route_c9a68a90c0fd",
-          "route_36b2c8e3c448",
-          "route_211fe59548d2",
-          "route_d9363b1cc841"
         ]
       },
       {
@@ -12772,26 +12563,6 @@
         ]
       },
       {
-        "auth_binding_id": "ab_3aa421de7c32",
-        "tenant_id": "iw-customer-zero",
-        "principal_id": "usr:unresolved",
-        "provider": "vercel",
-        "provider_principal_id": null,
-        "external_account_id": "vercel:team:spine-workspace-2a626284",
-        "auth_type": "oauth",
-        "credential_owner": "codex",
-        "credential_key": "config:codex:vercel",
-        "secret_ref": null,
-        "vault_provider": null,
-        "status": "unknown",
-        "hosts": [
-          "codex"
-        ],
-        "route_ids": [
-          "route_933c88cd5608"
-        ]
-      },
-      {
         "auth_binding_id": "ab_ba9848216aa9",
         "tenant_id": "iw-customer-zero",
         "principal_id": "usr:unresolved",
@@ -13529,26 +13300,6 @@
         ],
         "route_ids": [
           "route_7168685b461c"
-        ]
-      },
-      {
-        "auth_binding_id": "ab_3c866c3c4a40",
-        "tenant_id": "iw-customer-zero",
-        "principal_id": "usr:unresolved",
-        "provider": "vercel",
-        "provider_principal_id": null,
-        "external_account_id": "vercel:team:spine-workspace-2a626284",
-        "auth_type": "oauth",
-        "credential_owner": "devin",
-        "credential_key": "oauth-or-config:devin:vercel",
-        "secret_ref": null,
-        "vault_provider": null,
-        "status": "expired",
-        "hosts": [
-          "devin"
-        ],
-        "route_ids": [
-          "route_05ddb74163b2"
         ]
       },
       {

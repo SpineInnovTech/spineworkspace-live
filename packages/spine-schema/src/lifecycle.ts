@@ -199,7 +199,7 @@ export const APP_CATEGORIES: Record<AppCategoryId, AppCategory> = {
     name: "DevOps & CI/CD",
     business_domain_id: "domain-platform",
     description: "Build, deploy, infrastructure",
-    primary_app_examples: ["GitHub", "GitLab", "CircleCI", "Vercel"],
+    primary_app_examples: ["GitHub", "GitLab", "CircleCI", "Cloudflare"],
   },
   "cat-observability": {
     id: "cat-observability",

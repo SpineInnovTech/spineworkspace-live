@@ -173,7 +173,7 @@ export interface Provider {
 // ─── Host Platform Discovery (Cascade Discovery) ───────────────────────────
 
 /** Host platform types for cascade discovery. */
-export type HostPlatform = "chatgpt" | "claude" | "github" | "vercel" | "notion" | "coda";
+export type HostPlatform = "chatgpt" | "claude" | "github" | "notion" | "coda";
 
 /** Credentials for accessing a host platform. */
 export interface HostPlatformCredentials {

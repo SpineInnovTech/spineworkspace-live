@@ -8,7 +8,6 @@ export interface Env {
   RAZORPAY_WEBHOOK_SECRET: string;
   STRIPE_ENDPOINT_SECRET: string;
   GITHUB_WEBHOOK_SECRET: string;
-  VERCEL_WEBHOOK_SECRET: string;
   AI_RELAY_SECRET: string;
   CODA_API_TOKEN: string;
   // New webhook secrets
@@ -392,7 +391,6 @@ type Provider =
   | "razorpay"
   | "stripe"
   | "github"
-  | "vercel"
   | "todoist"
   | "notion"
   | "ai_relay"
@@ -459,24 +457,6 @@ async function verifyGithub(body: string, sig: string | null, secret: string): P
   if (!sig || !secret) return !secret;
   if (!sig.startsWith("sha256=")) return false;
   return timingSafeEqual(sig.slice(7), await hmacSha256(secret, body));
-}
-
-async function verifyVercel(body: string, sig: string | null, secret: string): Promise<boolean> {
-  if (!sig || !secret) return !secret;
-  const keyBuffer = new TextEncoder().encode(secret);
-  const msgBuffer = new TextEncoder().encode(body);
-  const cryptoKey = await crypto.subtle.importKey(
-    "raw",
-    keyBuffer,
-    { name: "HMAC", hash: "SHA-1" },
-    false,
-    ["sign"]
-  );
-  const expected = await crypto.subtle.sign("HMAC", cryptoKey, msgBuffer);
-  const expectedHex = Array.from(new Uint8Array(expected))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-  return timingSafeEqual(sig, expectedHex);
 }
 
 // HubSpot uses clientSecret + body for v1 signatures
@@ -572,7 +552,6 @@ function extractHeaders(headers: Headers): Record<string, string> {
     "stripe-signature",
     "x-hub-signature-256",
     "x-github-event",
-    "x-vercel-signature",
     "x-hubspot-signature",
     "x-hubspot-signature-v3",
     "x-canva-signature",
@@ -597,8 +576,6 @@ function getEventType(
       return String(payload.type || "unknown");
     case "github":
       return headers.get("x-github-event") || "unknown";
-    case "vercel":
-      return String(payload.type || "unknown");
     case "todoist":
       return String(payload.event_name || "unknown");
     case "notion":
@@ -680,11 +657,6 @@ async function handleWebhook(request: Request, env: Env, provider: Provider): Pr
         secret = env.GITHUB_WEBHOOK_SECRET || "";
         sig = headers.get("x-hub-signature-256");
         verify = verifyGithub;
-        break;
-      case "vercel":
-        secret = env.VERCEL_WEBHOOK_SECRET || "";
-        sig = headers.get("x-vercel-signature");
-        verify = verifyVercel;
         break;
       case "todoist":
       case "notion":
@@ -820,7 +792,6 @@ export default {
       "/webhooks/razorpay": "razorpay",
       "/webhooks/stripe": "stripe",
       "/webhooks/github": "github",
-      "/webhooks/vercel": "vercel",
       "/webhooks/todoist": "todoist",
       "/webhooks/notion": "notion",
       "/webhooks/ai-relay": "ai_relay",

@@ -178,7 +178,7 @@ export class CapabilityResolver {
         description:
           "Release tracking, feature flag coordination, and deployment health monitoring",
         category: "Engineering",
-        required_connectors: ["github", "gitlab", "vercel", "netlify", "aws", "launchdarkly"],
+        required_connectors: ["github", "gitlab", "cloudflare", "netlify", "aws", "launchdarkly"],
         subscription_tier_required: "enterprise",
       },
 

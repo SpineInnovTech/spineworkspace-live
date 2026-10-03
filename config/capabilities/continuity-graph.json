@@ -2831,61 +2831,6 @@
       ]
     },
     {
-      "id": "mcp_server:vercel",
-      "object_type": "mcp_server",
-      "identity_key": "vercel",
-      "bindings": [
-        {
-          "host": "claude-code",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "env:VERCEL_TOKEN"
-        },
-        {
-          "host": "claude-desktop",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "literal"
-        },
-        {
-          "host": "cursor",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "env:VERCEL_TOKEN"
-        },
-        {
-          "host": "windsurf",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "literal"
-        },
-        {
-          "host": "opencode",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "env:VERCEL_TOKEN"
-        },
-        {
-          "host": "codex",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
-        },
-        {
-          "host": "devin",
-          "ref": "vercel",
-          "transport": "http",
-          "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "input:vercel_token"
-        }
-      ]
-    },
-    {
       "id": "mcp_server:zai",
       "object_type": "mcp_server",
       "identity_key": "zai",
@@ -3360,17 +3305,6 @@
         {
           "host": "claude-code",
           "ref": "supermemory-plugins"
-        }
-      ]
-    },
-    {
-      "id": "plugin:vercel",
-      "object_type": "plugin",
-      "identity_key": "vercel",
-      "bindings": [
-        {
-          "host": "claude-code",
-          "ref": "claude-plugins-official"
         }
       ]
     },
@@ -3897,18 +3831,6 @@
       ]
     },
     {
-      "id": "skill:deploy-to-vercel",
-      "object_type": "skill",
-      "identity_key": "deploy-to-vercel",
-      "bindings": [
-        {
-          "host": "agents-shared",
-          "ref": "~/Github/worktrees/bindings/.agents/skills/deploy-to-vercel",
-          "manifest": true
-        }
-      ]
-    },
-    {
       "id": "skill:deployment-validate",
       "object_type": "skill",
       "identity_key": "deployment-validate",
@@ -4198,18 +4120,6 @@
       ]
     },
     {
-      "id": "skill:vercel-cli-with-tokens",
-      "object_type": "skill",
-      "identity_key": "vercel-cli-with-tokens",
-      "bindings": [
-        {
-          "host": "agents-shared",
-          "ref": "~/Github/worktrees/bindings/.agents/skills/vercel-cli-with-tokens",
-          "manifest": true
-        }
-      ]
-    },
-    {
       "id": "skill:vercel-composition-patterns",
       "object_type": "skill",
       "identity_key": "vercel-composition-patterns",
@@ -4217,18 +4127,6 @@
         {
           "host": "agents-shared",
           "ref": "~/Github/worktrees/bindings/.agents/skills/vercel-composition-patterns",
-          "manifest": true
-        }
-      ]
-    },
-    {
-      "id": "skill:vercel-optimize",
-      "object_type": "skill",
-      "identity_key": "vercel-optimize",
-      "bindings": [
-        {
-          "host": "agents-shared",
-          "ref": "~/Github/worktrees/bindings/.agents/skills/vercel-optimize",
           "manifest": true
         }
       ]

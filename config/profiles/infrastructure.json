@@ -49,8 +49,7 @@
       "eligible": [
         "cloudflare-api",
         "infisical",
-        "terraform",
-        "vercel"
+        "terraform"
       ],
       "ineligible": [
         {

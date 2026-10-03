@@ -108,7 +108,6 @@ export type ConnectedSystem =
   | "deel"
   | "gusto"
   | "cloudflare"
-  | "vercel"
   | "kubernetes"
   | "meta"
   | "mailchimp"

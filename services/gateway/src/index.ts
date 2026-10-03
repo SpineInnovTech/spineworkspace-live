@@ -179,7 +179,6 @@ export interface Env {
   PROVIDER_MANAGEMENT_MCP?: Fetcher;
   SCHEMA_AI?: Fetcher;
   TASK_MANAGEMENT?: Fetcher;
-  VERCEL_MCP?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
   /** Optional RS256 verify override (JSON JWK); tests/dev only — prod uses PUBLIC_JWK. */
@@ -321,7 +320,6 @@ const WEBHOOK_INGRESS_PROVIDERS = new Set([
   "hubspot",
   "salesforce",
   "github",
-  "vercel",
   "slack-workflow",
 ]);
 const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
@@ -348,7 +346,6 @@ const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "google-ads",
   "meta",
   "whatsapp",
-  "vercel",
   "todoist",
 ]);
 
@@ -489,7 +486,6 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   PROVIDER_MANAGEMENT_MCP: "spineworkspace-provider-management-mcp",
   SCHEMA_AI: "spineworkspace-schema-ai",
   TASK_MANAGEMENT: "spineworkspace-task-management",
-  VERCEL_MCP: "spineworkspace-vercel-mcp",
 };
 
 function getTenantId(request: Request): string | undefined {

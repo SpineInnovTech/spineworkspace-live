@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-// Vercel Cron job endpoint (runs daily at 9 AM)
+// Scheduled cron job endpoint (runs daily at 9 AM)
 export async function GET(request: Request) {
   // Verify cron secret
   const authHeader = request.headers.get("authorization");

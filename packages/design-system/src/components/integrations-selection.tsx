@@ -44,7 +44,7 @@ export function IntegrationsSelection() {
     persistSelectedTools(selected);
     toast({
       title: "Tools saved",
-      description: "Configure secrets in Vercel (Doppler).",
+      description: "Configure secrets in Infisical.",
     });
   };
 
@@ -63,8 +63,7 @@ export function IntegrationsSelection() {
               Choose Your Tools
             </h1>
             <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-              Select the integrations you need. Configure environment variables in Vercel using
-              Doppler.
+              Select the integrations you need. Configure environment variables in Infisical.
             </p>
           </div>
 
@@ -188,8 +187,7 @@ export function IntegrationsSelection() {
               Ready to configure?
             </h3>
             <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
-              Save your selection and configure the required environment variables in Vercel using
-              Doppler for secret management.
+              Save your selection and configure the required environment variables in Infisical.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button

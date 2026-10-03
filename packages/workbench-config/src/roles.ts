@@ -405,7 +405,6 @@ export const technologyConfig: RoleConfig = {
     "jira",
     "linear",
     "cloudflare",
-    "vercel",
     "kubernetes",
     "slack",
     "notion",

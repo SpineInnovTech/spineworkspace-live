@@ -79,7 +79,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "SpineWorkspace Public Surface",
         description: "Corporate brand, trust center, and developer docs on spineworkspace.com.",
         status: "active",
-        meta: "Vercel / Cloudflare Edge",
+        meta: "Cloudflare Edge",
         tags: ["Marketing"],
       },
     ],

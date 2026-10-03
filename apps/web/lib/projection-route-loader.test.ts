@@ -317,7 +317,7 @@ describe("server projection route loader", () => {
       requestHeaders: new Headers({
         authorization: "Bearer secret",
         cookie: "session=secret",
-        host: "attacker.vercel.app",
+        host: "attacker.evil.example",
       }),
       gatewayOrigin: "",
       fetcher: async () => {

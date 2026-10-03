@@ -1,6 +1,5 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
@@ -64,7 +63,6 @@ export default async function RootLayout({
             <body className="font-sans antialiased">
               <DescopeAuthProvider>{children}</DescopeAuthProvider>
               <Toaster />
-              <Analytics />
             </body>
           </html>
         </PlatformProvider>
@@ -79,7 +77,6 @@ export default async function RootLayout({
       <body className="font-sans antialiased">
         <DescopeAuthProvider>{children}</DescopeAuthProvider>
         <Toaster />
-        <Analytics />
       </body>
     </html>
   );

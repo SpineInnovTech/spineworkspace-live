@@ -102,15 +102,6 @@ const CONNECTORS = [
     features: ["Tasks", "Projects", "Labels", "Comments"],
   },
   {
-    id: "vercel",
-    name: "Vercel",
-    description: "Connect for deployment events",
-    icon: Activity,
-    color: "bg-black",
-    hasOAuth: false,
-    features: ["Deployments", "Projects", "Domains", "Logs"],
-  },
-  {
     id: "zapier",
     name: "Zapier",
     description: "Connect 5000+ apps via automations",

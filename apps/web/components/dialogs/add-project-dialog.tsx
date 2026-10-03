@@ -185,7 +185,7 @@ export function AddProjectDialog({ clientId }: AddProjectDialogProps) {
             <Label htmlFor="tech_stack">Tech Stack (comma-separated)</Label>
             <Input
               id="tech_stack"
-              placeholder="Next.js, Supabase, Vercel"
+              placeholder="Next.js, Supabase, Cloudflare"
               value={formData.tech_stack}
               onChange={(e) => setFormData({ ...formData, tech_stack: e.target.value })}
             />

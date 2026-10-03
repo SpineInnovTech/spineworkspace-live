@@ -69,7 +69,7 @@ const MCP_SERVERS = [
   ["gmail", "google-mail", ["email.thread.read", "email.draft.manage", "email.label.manage", "email.message.read"], { lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, toolsCount: 23, probe: "list_labels", probeResult: "connect_failed" } }],
   ["google-calendar", "google-calendar", ["calendar.event.read", "calendar.event.manage", "calendar.list"], { lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, toolsCount: 9, probe: "list_calendars", probeResult: "connect_failed" } }],
   ["apollo", "apollo", ["sales.prospect.search", "crm.account.enrich", "sales.sequence.manage", "sales.contact.manage", "analytics.read"], listed(98)],
-  ["vercel", "vercel", ["deployment.inspect", "deployment.manage", "project.manage", "logs.read", "domain.manage"], listed(40)],
+  ["cloudflare-api", "cloudflare-api", ["deployment.inspect", "deployment.manage", "project.manage", "logs.read", "domain.manage"], listed(40)],
   ["neon", "neon", ["db.branch.manage", "db.sql.execute", "db.schema.manage", "db.migration.manage", "project.manage"], listed(40)],
   ["mcp-server-neon", "neon", ["db.branch.manage", "db.sql.execute", "db.schema.manage", "db.migration.manage"], discovered],
   ["descope", "descope", ["identity.user.manage", "identity.audit.read", "identity.tenant.manage", "identity.flow.manage"], listed(10)],

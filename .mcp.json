@@ -76,13 +76,6 @@
         "stdio"
       ]
     },
-    "vercel": {
-      "type": "http",
-      "url": "https://mcp.vercel.com",
-      "headers": {
-        "Authorization": "Bearer ${input:vercel_token}"
-      }
-    },
     "Perplexity": {
       "command": "node",
       "args": [
@@ -103,12 +96,6 @@
       "id": "devin_api_key",
       "type": "promptString",
       "description": "Devin API key (service user) — Infisical iw-providers (DEVIN_API_KEY)",
-      "password": true
-    },
-    {
-      "id": "vercel_token",
-      "type": "promptString",
-      "description": "Vercel token — Infisical iw-providers (VERCEL_TOKEN)",
       "password": true
     },
     {

@@ -1,5 +1,4 @@
 export type InstallationChannel =
-  | "vercel"
   | "chatgpt"
   | "github"
   | "notion"

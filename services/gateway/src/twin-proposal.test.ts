@@ -51,14 +51,14 @@ const managedIntegrations = [
     metadata: JSON.stringify({ host: "devin" }),
   },
   {
-    provider_config_key: "vercel",
-    nango_connection_id: "managed:vercel:spine-workspace-2a626284",
+    provider_config_key: "cloudflare-api",
+    nango_connection_id: "managed:cloudflare-api:spineworkspace",
     status: "active",
     metadata: JSON.stringify({ host: "devin" }),
   },
 ];
 
-const permit = ["github", "vercel", "devin"];
+const permit = ["github", "cloudflare-api", "devin"];
 
 function proposeRequest(body: unknown): Request {
   return new Request("https://gw/api/v1/twin/propose", {
@@ -76,7 +76,7 @@ const productionHealthWork = {
   status: "attention_required",
   data: JSON.stringify({
     objective: "Keep the production SpineWorkspace deployment aligned with canonical main.",
-    providers: ["github", "vercel"],
+    providers: ["github", "cloudflare-api"],
     finding: "Production deployment is disabled and not aligned with canonical main.",
     last_execution: { handoff_id: "635b84f8", status: "partial", host: "devin", observed_at: "2026-09-24T08:40:00Z" },
   }),

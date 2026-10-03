@@ -11,7 +11,6 @@ const connectors: { name: string; slug: string; variant: string }[] = [
   { name: "Jira", slug: "jira", variant: "default" },
   { name: "Linear", slug: "linear", variant: "default" },
   { name: "Zendesk", slug: "zendesk", variant: "default" },
-  { name: "Vercel", slug: "vercel", variant: "default" },
   { name: "Intercom", slug: "intercom", variant: "default" },
   { name: "Datadog", slug: "datadog", variant: "default" },
   { name: "Okta", slug: "okta", variant: "default" },

@@ -7,7 +7,7 @@
  * All servers are deployed to Cloudflare Workers and discoverable via registry.
  */
 
-export type MCPServerDeployment = "cloudflare" | "vercel" | "custom";
+export type MCPServerDeployment = "cloudflare" | "custom";
 
 export interface MCPServerDependency {
   name: string;

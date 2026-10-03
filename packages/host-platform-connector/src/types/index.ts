@@ -5,7 +5,7 @@
  * This is the missing piece for cascade discovery.
  */
 
-export type HostPlatform = "chatgpt" | "claude" | "github" | "vercel" | "notion" | "coda";
+export type HostPlatform = "chatgpt" | "claude" | "github" | "notion" | "coda";
 
 export interface HostPlatformCredentials {
   platform: HostPlatform;

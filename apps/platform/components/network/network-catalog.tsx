@@ -516,7 +516,7 @@ function PublishPanel({ onClose }: { onClose: () => void }) {
                 { icon: Activity, label: "19 Spine verbs (spine.query, memory.read, …)" },
                 {
                   icon: Shield,
-                  label: `${managedCount} Vercel-managed connectors (auto token refresh)`,
+                  label: `${managedCount} managed OAuth connectors (auto token refresh)`,
                 },
                 { icon: Cpu, label: `${mcpCount} MCP-native connectors (tool schemas exposed)` },
               ].map(({ icon: Icon, label }) => (

@@ -48,7 +48,6 @@ export const HOST_LOGOS: Record<string, { src: string; darkSrc?: string; alt: st
   "notion": { src: logo("notion"), alt: "Notion", darkSrc: logo("notion", "light") },
   "linear": { src: logo("linear"), alt: "Linear", darkSrc: logo("linear", "light") },
   "jira": { src: logo("jira"), alt: "Jira" },
-  "vercel": { src: logo("vercel"), alt: "Vercel", darkSrc: logo("vercel", "light") },
   "cloudflare": { src: logo("cloudflare"), alt: "Cloudflare" },
   "aws": { src: logo("amazonaws"), alt: "AWS" },
   "google": { src: logo("google", "color"), alt: "Google" },

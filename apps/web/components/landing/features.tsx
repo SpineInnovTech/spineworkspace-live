@@ -583,7 +583,7 @@ export function Features() {
                 "Claude",
                 "Gemini",
                 "Cursor",
-                "Vercel",
+                "Cloudflare",
                 "GitHub",
                 "Notion",
                 "Coda",

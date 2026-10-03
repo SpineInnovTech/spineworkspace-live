@@ -67,7 +67,6 @@ export const CONNECTOR_LOGOS: Record<string, { src: string; darkSrc?: string; al
 
   // ── DevOps ──────────────────────────────────────────────────────────────────
   github: { src: logo("github"), alt: "GitHub", darkSrc: logo("github", "light") },
-  vercel: { src: logo("vercel"), alt: "Vercel", darkSrc: logo("vercel", "light") },
   pagerduty: { src: logo("pagerduty"), alt: "PagerDuty" },
   sentry: { src: logo("sentry"), alt: "Sentry" },
   gitlab: { src: logo("gitlab"), alt: "GitLab" },

@@ -291,31 +291,6 @@
       ]
     },
     {
-      "id": "vercel",
-      "type": "mcp",
-      "transport": "http",
-      "endpoint": "https://mcp.vercel.com",
-      "headers": {
-        "Authorization": "Bearer ${VERCEL_TOKEN}"
-      },
-      "state": "available",
-      "activation": "always",
-      "exposed_globally": true,
-      "discoverable": true,
-      "owner_plane": "engineering",
-      "capabilities": [],
-      "binding_key": "vercel",
-      "connected_hosts": [
-        "claude-code",
-        "claude-desktop",
-        "codex",
-        "cursor",
-        "devin",
-        "opencode",
-        "windsurf"
-      ]
-    },
-    {
       "id": "Perplexity",
       "type": "mcp",
       "transport": "http",
