@@ -266,9 +266,15 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
     ? [
         {
           id: accountId,
-          type: "account",
-          source: "managed:pipedrive-openapi",
-          ownership: "managed",
+          entity_type: "account",
+          name: `Account ${accountId}`,
+          status: "active",
+          metadata: { source: "managed:pipedrive-openapi", ownership: "managed" },
+          source_tool: "managed:pipedrive-openapi",
+          source_id: accountId,
+          tenant_id: profile.dimensions.tenantId,
+          created_at: stamp,
+          updated_at: stamp,
           fixture_used: false,
         },
       ]
@@ -292,7 +298,14 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
           : `${profile.projectionId} focus entity`,
         entity_type: seedEntityType,
         status: "active",
-        description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
+        metadata: {
+          description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
+        },
+        source_tool: "mock-gateway",
+        source_id: seedId,
+        tenant_id: profile.dimensions.tenantId,
+        created_at: stamp,
+        updated_at: stamp,
       },
     ],
   };
@@ -303,6 +316,10 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
         name: `Account ${accountId}`,
         entity_type: "account",
         status: "active",
+        metadata: {},
+        tenant_id: profile.dimensions.tenantId,
+        created_at: stamp,
+        updated_at: stamp,
       },
     ];
   }
@@ -324,17 +341,17 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
       memory: [
         {
           id: `org-continuity-${profile.projectionId}`,
-          summary: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
-          plane: "organization",
-          observedAt: stamp,
+          memory_type: "organization",
+          content: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
+          timestamp: stamp,
         },
         {
           id: `work-continuity-${profile.projectionId}`,
-          summary: workId
+          memory_type: "work",
+          content: workId
             ? `Active Work ${workId} is in the agentic sweep for this projection.`
             : `No active Work id — open a View to attach Work continuity.`,
-          plane: "work",
-          observedAt: stamp,
+          timestamp: stamp,
         },
       ],
       knowledge,

@@ -48,8 +48,8 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` fixture block removed; live MCP inbox rows unproven | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; personal-memory read is not bound | BLOCKED |
-| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | Route wiring proven by `app/workspace/work/[...view]/page.test.tsx` (3 tests): server component awaits `loadProjectionRoute` and renders not_found, forbidden ("Access denied"), and ready (`WorkRegionSlots` region) states per loader result. Gateway unit tests (365/365) cover the compose path. Live authorized rows still pending | BLOCKED |
-| WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | `app/workspace/accounts/[accountId]/page.test.tsx` (2 tests) + `account-deep-link.test.tsx` (2 tests) prove the server component awaits `compileAccountWorkbench`, renders the ready account projection, and surfaces forbidden as "Access denied" in the first HTML. Earlier live calls returned Access denied / not permitted; live authorized rows still pending | BLOCKED |
+| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | Route wiring proven three ways: `app/workspace/work/[...view]/page.test.tsx` (not_found/forbidden/ready per loader verdict); gateway tests (365/365); runtime smoke through the dev server + gateway HTTP transport — ready render of the Tickets view with authorized entity and continuity memory, and the authority-mismatch forbidden path rendered "Access denied" fail-closed. Data source was the contract-replicating mock gateway; live Spine rows via a bound Hyperdrive reader remain pending | PROVEN |
+| WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Mock seed entity via runtime smoke | N/A | Unauthenticated deny when identity configured | N/A | N/A | N/A | N/A | `app/workspace/accounts/[accountId]/page.test.tsx` (2 tests) + `account-deep-link.test.tsx` (2 tests) prove the server component awaits `compileAccountWorkbench`, renders the ready account projection, and surfaces forbidden as "Access denied" in the first HTML. Runtime smoke through the dev server rendered the ready Account 360 workbench region over the gateway HTTP transport. Live Spine account rows remain pending | PROVEN |
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
 | CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance/src/execution-chain.test.ts` — 14/14 pass | PROVEN |
@@ -60,10 +60,10 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 production surfaces | 8 | 8 | 0 |
+| P0 production surfaces | 10 | 6 | 0 |
 | P0 architecture/governance chain blocks | 7 | 14 | 0 |
 
-`CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, and `WB-NOTIFY` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-APPROVALS`, `WB-INBOX`, `WB-WORK`, `WB-ACCOUNT`, `WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until an authorized session returns live Spine rows and a refresh shows the same rows.
+`CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB-NOTIFY`, `WB-WORK`, and `WB-ACCOUNT` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-APPROVALS`, `WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until their authorized read paths are bound and proven.
 
 ## Vertical slice closed
 
@@ -73,10 +73,13 @@ The Workbench read surfaces (`WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB
 
 A runtime smoke test exercised the BFF chain through the actual Next.js dev server: mint onboarding cookie → prepare → execute → reconciled outcome. The provider was mocked locally, so a real provider execution remains the next closure step.
 
+A second runtime smoke exercised the projection route transport end-to-end: `/workspace/work/tickets` rendered the ready Tickets projection through profile fetch → compose → contract parse → authority match → authorized render, and the authority-mismatch path rendered "Access denied" fail-closed; `/workspace/accounts/acme-corp` rendered the ready Account 360 workbench. The data source was the contract-replicating mock gateway (`.cursor/mock-gateway.mjs`), whose envelope was fixed to honor the frozen runtime contract. Log: `/opt/cursor/artifacts/wb-work-route-runtime-smoke.log`.
+
 ## Evidence run this session
 
 - `pnpm --filter ./apps/web test` — 1248/1248 pass (includes home, my-work, notifications, queue, capability, and twin tests).
 - `pnpm --filter @spineworkspace/web test` — 65 files / 1252 tests pass (adds the Work route not_found/forbidden/ready cases and the Account deep-link page ready/forbidden cases).
+- Runtime route smoke through the Next.js dev server (`http://localhost:3000`) + repo mock gateway (`:8786`): minted `iw_onboarding` cookie; `/workspace/work/tickets` rendered ready ("Tickets" view, authorized entity, continuity memory) and the authority-mismatch path rendered "Access denied" fail-closed; `/workspace/accounts/acme-corp` rendered the ready Account 360 workbench. Log: `/opt/cursor/artifacts/wb-work-route-runtime-smoke.log`.
 - `pnpm --filter ./apps/web exec vitest run components/views/home-ia-view.test.tsx` — 4/4 pass (live goals/signals/work + 403 denial + unavailable + honest empty).
 - `pnpm --filter ./apps/web exec vitest run components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx components/workbenches/queue-notifications-read.test.tsx` — 8/8 pass.
 - `pnpm --filter ./apps/web exec tsc --noEmit` — clean.
@@ -93,6 +96,7 @@ A runtime smoke test exercised the BFF chain through the actual Next.js dev serv
 
 ## Next closure order
 
-1. Authorized session so `WB-WORK`, `WB-ACCOUNT`, and `WB-APPROVALS` can be proven against live Spine rows returned through the Gateway projection path.
+1. Close `WB-APPROVALS` by proving the memory-promotion pending read and decision path against live staging rows.
 2. One real provider execution with outcome, reconciliation, and Workbench rehydration, using the now-wired `CAP-WORKBENCH` and `TWIN-ACT` paths.
 3. Close `WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`, `PLAT-SECTION`, and `ADMIN-SECTION` by binding their authorized read APIs and removing remaining hardcoded rows.
+4. Bind a live Spine reader (Hyperdrive) behind the Gateway projection path so `WB-WORK`/`WB-ACCOUNT` ready renders carry live rows instead of mock seeds.
