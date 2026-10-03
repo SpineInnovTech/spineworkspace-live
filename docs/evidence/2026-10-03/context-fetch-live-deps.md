@@ -75,6 +75,31 @@ D1 schema batches → 24/24 statements 200; 12/12 tables verified present
 curl workers.dev route → edge 404/1042 (no public ingress by design)
 ```
 
+## Addendum — worker SQL vs live schema audit (same day)
+
+Every column referenced by the deployed worker's D1 statements was
+checked against live `PRAGMA table_info` for all 13 tables it touches
+(`tenants`, `tenant_view_registry`, `entity_spine`,
+`external_identities`, `spine_relationships`, `source_links`,
+`entity_context_unresolved_links`, `entity_context_uncertainties`,
+`memory_entries`, `evidence_bound_ai_outputs`,
+`entity360_projection_snapshots`, `view_context_snapshots`,
+`context_gateway_assertion_nonces`): SELECT lists, INSERT columns,
+UPDATE targets, WHERE/ORDER BY/GROUP BY keys, the relationship
+traversal CTE, and `json_extract(attributes_json, …)` predicates.
+
+Result: **zero drift** — all referenced columns exist with compatible
+roles, and all FK parents (`tenants.tenant_id`,
+`workspaces.workspace_id`, `entity_spine.*`) exist for enforcement.
+Runtime FK compliance now depends only on provisioned rows (operator
+checklist above), never on missing schema.
+
+Known gap (no action): the integration tests use a hand-written sqlite
+schema subset rather than the migration files, so they cannot catch
+future migration-vs-code drift. A migration-driven test fixture would
+close that; left for later since the live surface is verified directly
+here.
+
 ## Boundary
 
 Schema and bindings are live; no tenant data was invented and no live
