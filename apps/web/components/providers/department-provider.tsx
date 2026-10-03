@@ -18,6 +18,9 @@ const FALLBACK_PLATFORM_NAV = PLATFORM_NAV_ITEMS.map((item) => ({
   label: item.label,
   href: item.href,
   group: "platform" as const,
+  owner: "apps/platform" as const,
+  requiredPermission: "platform:read" as const,
+  external: false,
 }));
 
 interface DepartmentSummary {

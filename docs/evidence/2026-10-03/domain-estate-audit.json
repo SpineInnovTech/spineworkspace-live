@@ -1,6 +1,6 @@
 {
   "program": "domain-estate-audit",
-  "audited_at": "2026-10-03T12:26:12.393Z",
+  "audited_at": "2026-10-03T12:32:59.875Z",
   "sidebar_grammar": [
     "Home",
     "My Work",
@@ -15,10 +15,10 @@
     "work_aliases": 4,
     "common_control": 12,
     "internal": 5,
-    "l1_rich": 18,
-    "l1_thin": 2,
+    "l1_rich": 21,
+    "l1_thin": 0,
     "l1_stub": 0,
-    "l1_missing": 1,
+    "l1_missing": 0,
     "donor_adapters": 1
   },
   "work_projections": [
@@ -34,9 +34,9 @@
       "label": "technical-account-success",
       "projectionId": "technical-account-success",
       "l1_folder": "technical-account-success",
-      "source_files": 3,
-      "source_bytes": 19896,
-      "status": "thin"
+      "source_files": 4,
+      "source_bytes": 29471,
+      "status": "rich"
     },
     {
       "label": "sales",
@@ -58,9 +58,9 @@
       "label": "content",
       "projectionId": "content",
       "l1_folder": "content",
-      "source_files": 3,
-      "source_bytes": 19310,
-      "status": "thin"
+      "source_files": 4,
+      "source_bytes": 26403,
+      "status": "rich"
     },
     {
       "label": "finance",
@@ -186,9 +186,9 @@
       "label": "book-of-records",
       "projectionId": "book-of-records",
       "l1_folder": "book-of-records",
-      "source_files": 0,
-      "source_bytes": 0,
-      "status": "missing"
+      "source_files": 10,
+      "source_bytes": 17621,
+      "status": "rich"
     },
     {
       "label": "brandstore",

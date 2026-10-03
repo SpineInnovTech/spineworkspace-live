@@ -449,6 +449,16 @@ const contentViews: DomainViewEntry[] = [
     label: "Content Workbench",
     component: load(() => import("./content/content-workbench"), "ContentWorkbench"),
   },
+  {
+    id: "articles",
+    label: "Articles",
+    component: load(() => import("./content/content-views"), "ContentArticlesView"),
+  },
+  {
+    id: "calendar",
+    label: "Content Calendar",
+    component: load(() => import("./content/content-views"), "ContentCalendarView"),
+  },
 ];
 
 /* ── humanresources ────────────────────────────────────────────── */
@@ -493,6 +503,107 @@ const technicalAccountSuccessViews: DomainViewEntry[] = [
     id: "dashboard",
     label: "Technical Accounts",
     component: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+  },
+  {
+    id: "accounts",
+    label: "Accounts",
+    component: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
+  },
+  {
+    id: "integration-health",
+    label: "Integration Health",
+    component: load(
+      () => import("./technical-account-success/tac-views"),
+      "TacIntegrationHealthView"
+    ),
+  },
+  {
+    id: "escalations",
+    label: "Escalations",
+    component: load(() => import("./technical-account-success/tac-views"), "TacEscalationsView"),
+  },
+];
+
+/* ── book-of-records ───────────────────────────────────────────── */
+const bookOfRecordsViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Records overview",
+    component: load(
+      () => import("./book-of-records/book-of-records-workbench"),
+      "BookOfRecordsWorkbench"
+    ),
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    component: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsProjectsView"
+    ),
+  },
+  {
+    id: "entities",
+    label: "Entities",
+    component: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsEntitiesView"
+    ),
+  },
+  {
+    id: "decisions",
+    label: "Decisions",
+    component: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsDecisionsView"
+    ),
+  },
+  {
+    id: "audit-trail",
+    label: "Audit Trail",
+    component: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsAuditTrailView"
+    ),
+  },
+  {
+    id: "episodes",
+    label: "Episodes",
+    component: load(() => import("./book-of-records/episodes-view"), "BookOfRecordsEpisodesView"),
+  },
+  {
+    id: "learnings",
+    label: "Learnings",
+    component: load(() => import("./book-of-records/learnings-view"), "BookOfRecordsLearningsView"),
+  },
+  {
+    id: "reconciliation",
+    label: "Reconciliation",
+    component: load(
+      () => import("./book-of-records/reconciliation-view"),
+      "BookOfRecordsReconciliationView"
+    ),
+  },
+  {
+    id: "lineage",
+    label: "Data Lineage",
+    component: load(() => import("./book-of-records/lineage-view"), "BookOfRecordsLineageView"),
+  },
+  {
+    id: "snapshots",
+    label: "Snapshots",
+    component: load(
+      () => import("./book-of-records/snapshots-view"),
+      "BookOfRecordsSnapshotsView"
+    ),
+  },
+  {
+    id: "compliance",
+    label: "Compliance",
+    component: load(
+      () => import("./book-of-records/compliance-view"),
+      "BookOfRecordsComplianceView"
+    ),
   },
 ];
 
@@ -1081,6 +1192,16 @@ export const domainRegistry: Record<string, DomainRegistryEntry> = {
     gradient: "from-[var(--iw-forest-bright)] to-[var(--iw-forest-mid)]",
     spineProjection: "technical-account-success",
     views: technicalAccountSuccessViews,
+  },
+  "book-of-records": {
+    id: "book-of-records",
+    label: "Book of Records",
+    shortLabel: "Records",
+    description: "Canonical business records, projects, decisions, and audit",
+    accentColor: "var(--iw-slate)",
+    gradient: "from-[var(--iw-slate)] to-[var(--iw-gold)]",
+    spineProjection: "book-of-records",
+    views: bookOfRecordsViews,
   },
 };
 

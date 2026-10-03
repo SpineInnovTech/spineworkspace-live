@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Expand L1 views for TAS, content, book-of-records to rich.
+
+  Multi-view L1 surfaces + `domain-route-manifest` / view registries. Estate
+  audit: 21 rich, 0 thin/missing; brandstore remains donor-adapters.
+
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — L1 rich/thin/missing/donor 21/0/0/1
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit -p tsconfig.json — 0 new errors in changed L1/sidebar files (4 pre-existing unrelated)
+  Boundary: Book of Records empty until Spine compose hydrates; Canvas/Skills/Twin-OODA still open
+  Trace: SPINE-UI · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-UI · SPINE-ECO]** Align fixed sidebar Platform/Admin with UI-DOCTRINE + live routes.
 
   `sidebar-nav.ts` binds PLATFORM_CHILDREN / ADMINISTRATION_CHILDREN to shell

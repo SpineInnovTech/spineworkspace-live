@@ -152,12 +152,30 @@ export const domainRouteManifest: Record<string, string[]> = {
   service: ["dashboard", "tickets", "customers", "knowledge", "csat", "sla", "analytics", "sessions"],
   "student-teacher": ["dashboard", "students", "courses", "assignments", "gradebook", "at-risk"],
   support: ["dashboard"],
-  content: ["dashboard"],
+  content: ["dashboard", "articles", "calendar"],
   humanresources: ["dashboard"],
   legal: ["dashboard"],
   ops: ["dashboard"],
   founderops: ["dashboard"],
-  "technical-account-success": ["dashboard"],
+  "technical-account-success": [
+    "dashboard",
+    "accounts",
+    "integration-health",
+    "escalations",
+  ],
+  "book-of-records": [
+    "dashboard",
+    "projects",
+    "entities",
+    "decisions",
+    "audit-trail",
+    "episodes",
+    "learnings",
+    "reconciliation",
+    "lineage",
+    "snapshots",
+    "compliance",
+  ],
 };
 
 export const domainRouteIds = Object.keys(domainRouteManifest);

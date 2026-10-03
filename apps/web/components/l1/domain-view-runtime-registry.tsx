@@ -210,6 +210,8 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
   content: {
     dashboard: load(() => import("./content/content-workbench"), "ContentWorkbench"),
+    articles: load(() => import("./content/content-views"), "ContentArticlesView"),
+    calendar: load(() => import("./content/content-views"), "ContentCalendarView"),
   },
   humanresources: {
     dashboard: load(() => import("./humanresources/hr-workbench"), "HRWorkbench"),
@@ -225,6 +227,58 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
   "technical-account-success": {
     dashboard: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+    accounts: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
+    "integration-health": load(
+      () => import("./technical-account-success/tac-views"),
+      "TacIntegrationHealthView"
+    ),
+    escalations: load(
+      () => import("./technical-account-success/tac-views"),
+      "TacEscalationsView"
+    ),
+  },
+  "book-of-records": {
+    dashboard: load(
+      () => import("./book-of-records/book-of-records-workbench"),
+      "BookOfRecordsWorkbench"
+    ),
+    projects: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsProjectsView"
+    ),
+    entities: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsEntitiesView"
+    ),
+    decisions: load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsDecisionsView"
+    ),
+    "audit-trail": load(
+      () => import("./book-of-records/book-of-records-views"),
+      "BookOfRecordsAuditTrailView"
+    ),
+    episodes: load(
+      () => import("./book-of-records/episodes-view"),
+      "BookOfRecordsEpisodesView"
+    ),
+    learnings: load(
+      () => import("./book-of-records/learnings-view"),
+      "BookOfRecordsLearningsView"
+    ),
+    reconciliation: load(
+      () => import("./book-of-records/reconciliation-view"),
+      "BookOfRecordsReconciliationView"
+    ),
+    lineage: load(() => import("./book-of-records/lineage-view"), "BookOfRecordsLineageView"),
+    snapshots: load(
+      () => import("./book-of-records/snapshots-view"),
+      "BookOfRecordsSnapshotsView"
+    ),
+    compliance: load(
+      () => import("./book-of-records/compliance-view"),
+      "BookOfRecordsComplianceView"
+    ),
   },
 };
 

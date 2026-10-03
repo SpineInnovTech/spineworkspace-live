@@ -58,7 +58,7 @@ const L1_FOLDER_BY_PROJECTION = {
   "business-intelligence": "bizops",
   campaigns: "marketing",
   "knowledge-management": "bizops",
-  "book-of-records": null,
+  "book-of-records": "book-of-records",
 };
 
 function walkSourceFiles(dir) {
@@ -130,10 +130,14 @@ const report = {
   internal: INTERNAL_SURFACES.map((s) => s.label),
   gaps_to_100: [
     "Canvas / Skills / Agents / Workflows / Twin-OODA Work region slots (IA §5 — Not yet)",
-    "L1 stub domains need sufficient agentic-era views (see work_projections status=stub|missing)",
-    "apps/platform Platform children must match PLATFORM_CHILDREN grammar with live routes",
+    ...(workRows.some((r) => r.status === "stub" || r.status === "missing" || r.status === "thin")
+      ? [
+          "L1 stub/thin/missing domains need sufficient agentic-era views (see work_projections status)",
+        ]
+      : []),
     "Backend Spine projection compose must authorize every work projection end-to-end",
     "Design QA: Web Interface Guidelines + composition patterns on shell + domain views",
+    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8)",
   ],
 };
 
