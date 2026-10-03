@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
+import { WorkspaceOODABar } from "./workspace-ooda-bar";
 import { openAIWorkbench } from "@/lib/twin-handoff";
 
 interface IAAppShellProps {
@@ -79,7 +80,12 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             isMobileOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
-          <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setIsMobileOpen(false)}
+          />
           <nav
             aria-label="Workspace mobile"
             className="absolute left-0 top-0 bottom-0 w-60 bg-background"
@@ -147,6 +153,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
             <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none">{children}</main>
+            {controls.length > 0 ? <WorkspaceOODABar /> : null}
           </div>
         </div>
 

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectionRouteRuntime } from "./projection-route-runtime";
 
 vi.mock("@/components/l1/domain-view-runtime-registry", () => ({ getRuntimeDomainView: () => undefined }));
-vi.mock("@/components/projections/domain-view-shell", () => ({ DomainViewShell: () => null }));
+vi.mock("@/components/projections/work-region-slots", () => ({ WorkRegionSlots: () => null }));
 afterEach(cleanup);
 
 describe("projection recovery", () => {

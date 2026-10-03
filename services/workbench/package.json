@@ -1,0 +1,20 @@
+{
+  "name": "@spineworkspace/workbench-edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Spine Workbench Edge BFF — Static Assets shell + thin Worker; Service Binding to Gateway. ADR-2026-10-03-01.",
+  "scripts": {
+    "dev": "wrangler dev --inspector-port=0",
+    "deploy": "wrangler deploy",
+    "deploy:preview": "wrangler versions upload",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.9",
+    "wrangler": "4.76.0"
+  }
+}

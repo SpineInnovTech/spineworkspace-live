@@ -501,6 +501,19 @@ const DOMAIN_DEPARTMENT_ALIASES: Record<string, string[]> = {
   ops: ["ops", "it-admin", "operations", "businessops"],
   service: ["service", "support"],
   support: ["support", "service"],
+  content: ["content", "marketing"],
+  marketing: ["marketing", "content", "campaigns"],
+  campaigns: ["campaigns", "marketing"],
+  humanresources: ["humanresources", "hr", "people"],
+  legal: ["legal"],
+  personal: ["personal"],
+  finance: ["finance"],
+  revops: ["revops"],
+  sales: ["sales"],
+  "business-intelligence": ["business-intelligence", "bi"],
+  "knowledge-management": ["knowledge-management"],
+  "technical-account-success": ["technical-account-success"],
+  "book-of-records": ["book-of-records"],
 };
 
 const EXPLICIT_PROJECTION_ROLE_RULES = {
@@ -821,11 +834,29 @@ function isProjectionViewPolicy(value: unknown): value is ProjectionViewPolicy {
   );
 }
 
-function matchesTrustedDepartment(requested: string, trusted: readonly string[]): boolean {
-  const normalized = requested.trim().toLowerCase().replaceAll("_", "-");
-  return trusted.some(
-    (department) => department.trim().toLowerCase().replaceAll("_", "-") === normalized
-  );
+function normalizeDepartmentToken(value: string): string {
+  return value.trim().toLowerCase().replaceAll("_", "-");
+}
+
+function departmentAliasSet(token: string): Set<string> {
+  const normalized = normalizeDepartmentToken(token);
+  const aliases = DOMAIN_DEPARTMENT_ALIASES[normalized] ?? [normalized];
+  return new Set(aliases.map(normalizeDepartmentToken));
+}
+
+/** Exported for unit coverage — compose/authorize path uses the same rule. */
+export function matchesTrustedDepartment(
+  requested: string,
+  trusted: readonly string[]
+): boolean {
+  const requestedSet = departmentAliasSet(requested);
+  return trusted.some((department) => {
+    const trustedSet = departmentAliasSet(department);
+    for (const alias of requestedSet) {
+      if (trustedSet.has(alias)) return true;
+    }
+    return false;
+  });
 }
 
 function json(data: unknown, status = 200): Response {

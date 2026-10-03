@@ -867,7 +867,7 @@ export function ProductFeedbackView() {
             placeholder="Search feedback..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <select

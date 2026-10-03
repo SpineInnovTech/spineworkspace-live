@@ -24,6 +24,242 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Close L1 runtime parity for all Work projections.
+
+  Nest-under-parent registry + VIEW_ALIASES cover every declared Work view id
+  (26/26). Brand Store nests onto content; Account Success wires cs-today /
+  csm-accounts-hub; RevOps territories + engineering runtime gaps closed.
+
+  Proof: node scripts/audit-l1-runtime-parity.mjs — 26/26 fully mapped; 0 missing
+  Proof: pnpm exec vitest run components/projections/work-region-slots.test.tsx components/projections/canvas-nodes-from-payload.test.ts — 14/14 pass
+  Boundary: OpenNext adapter install still pending (gap 9b); no DNS/prod
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/l1-runtime-parity.json
+  Evidence: docs/evidence/2026-10-03/work-region-memory-agentic-hosts.md
+
+- **[SPINE-UI · SPINE-VERIFY]** Multi-breakpoint vision smoke (laptop + tablet).
+
+  Targeted Playwright filter across laptop/tablet. 8 pass / 2 fail
+  (route-equivalence KPI pair mismatch). Not release-ready.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet -g "KPI strip|Account 360|route-equivalence" — 8 pass / 2 fail
+  Boundary: full matrix + vision API + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-multibp-smoke.md
+
+- **[SPINE-OPS · SPINE-UI]** OpenNext/vinext evaluation + Static Assets sync script.
+
+  Keep Next on Cloudflare Workers (not Vercel).
+  `scripts/sync-workbench-static-assets.mjs` copies OpenNext/export output into
+  `services/workbench/public` when present.
+
+  Proof: node scripts/sync-workbench-static-assets.mjs — dry-run exit 0 (no build yet)
+  Boundary: `@opennextjs/cloudflare` not installed; wrangler preview of real UI open
+  Trace: SPINE-OPS → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-opennext-eval.md
+
+- **[SPINE-OPS · SPINE-UI · SPINE-DOC]** Lock Workbench deploy fabric on Cloudflare.
+
+  ADR-2026-10-03-01: Workbench = Workers + Static Assets + thin Edge BFF
+  (`services/workbench`). Browser → Edge → Gateway Service Bindings. Work host
+  aliases share one Worker; frontend must not become a second backend. Next.js
+  stays until OpenNext/vinext (or Vite) assets wire in — Vercel is not the
+  product host.
+
+  Proof: pnpm --filter @spineworkspace/workbench-edge test — 6/6 pass
+  Proof: pnpm --filter @spineworkspace/workbench-edge exec tsc --noEmit — clean
+  Boundary: no DNS/prod deploy; apps/web CF asset pipeline pending (gap 9b)
+  Trace: SPINE-OPS → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-cloudflare-edge-bff.md
+  Evidence: docs/canonical/adr/ADR-2026-10-03-01-workbench-cloudflare-workers-edge-bff.md
+
+- **[SPINE-UI]** Account 360 QA fixture hydrate via useLayoutEffect.
+
+  Playwright `addInitScript` projections apply before paint so deep-link
+  Account 360 leaves "Loading account…" and exposes contract testids.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=desktop -g "KPI strip|freshness indicator|action lifecycle|canonical context update|route-equivalence|same projection" — 8/8 pass
+  Boundary: multi-breakpoint + vision API + human walkthrough still open for release-ready
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-desktop-smoke.md
+
+- **[SPINE-UI · SPINE-VERIFY]** Desktop vision-suite smoke against local Work shell.
+
+  Installed Playwright Chromium; ran `tests/visual` desktop project against mock
+  gateway + Next. 21 passed / 5 failed (freshness, action-state, account-360,
+  route-equivalence, causality). Not release-ready.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=desktop — 21 pass / 5 fail
+  Boundary: no vision API review; multi-breakpoint + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-desktop-smoke.md
+
+- **[SPINE-MEM · SPINE-UI · SPINE-TWIN]** Deepen Work Memory continuity + workbench design-qa.
+
+  Memory slot shows org/user/work continuity previews, Active Work/entity ids,
+  context assembly state, and Twin proposal count. Mock compose seeds memory
+  excerpts. Tracked agentic-bindings + extract script. Content/TAS/support/leads
+  inputs use focus-visible search guidelines.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 4/4 pass
+  Proof: node scripts/extract-agentic-bindings.mjs — 26/26 projections with bindings
+  Proof: mock compose sales → memory 2 excerpts + skills 3 / agents 2
+  Boundary: full org_memory browser remains Platform path; vision gate + DNS open
+  Trace: SPINE-MEM · SPINE-UI · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-03/memory-slot-continuity-depth.md
+
+- **[SPINE-TWIN · SPINE-CAP · SPINE-UI · SPINE-MEM]** Wire agentic Work sweep + Memory links + nest design-qa.
+
+  Mock gateway projects Skills/Agents/Workflows/Twin controls from registry
+  bindings and stages capability invoke as `pending_approval`. Memory slot links
+  Platform Memory & Continuity and Personal notes/knowledge. Nest L1 workbenches
+  (HR/Legal/FounderOps/Ops) get `focus-visible` search inputs. Brandstore added
+  to estate compose certify.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 116/116 pass
+  Proof: mock compose sales → 3 skills / 2 agents / 3 workflows; invoke → pending_approval
+  Boundary: propose ≠ execute; vision gate + DNS still open; brandstore donor
+  Trace: SPINE-TWIN · SPINE-CAP · SPINE-UI · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/agentic-workbench-mock-wiring.md
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-MEM]** Nest thin/missing Work hosts onto L1; Canvas + Memory first-class.
+
+  HR, Legal, Ops, Founder/FounderOps, Product, BI, Campaigns, and Knowledge
+  Management resolve dedicated L1 view maps (nest-under-parent). WorkRegionSlots
+  always exposes Views · Canvas · Memory so every Work host is a clean work
+  state; agentic slots remain declaration-gated. Ideology inventory refreshed.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/__tests__/binding-coverage.test.ts — 3/3 pass
+  Boundary: Memory slot is continuity grammar not live org_memory browser; brandstore stays donor; no DNS
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/l1-nest-canvas-memory.md
+  Evidence: docs/evidence/2026-10-03/l1-views-by-external-subdomain.md
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-DOC]** Inventory L1 views per external Work subdomain + ideology lock.
+
+  Documents every Work host’s L1 view set (13 rich / 3 thin / 6 missing-L1) and
+  locks the direction: Work = clean work state (Views + Canvas + org/user memory
+  + agentic workbench) so operators stop juggling tools and tabs.
+
+  Proof: docs-only change; no runtime behavior affected
+  Boundary: inventory only; no L1 deepen / promote / DNS
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/l1-views-by-external-subdomain.md
+
+- **[SPINE-PROJ · SPINE-CAP · SPINE-UI]** Certify full Work estate compose + governed slot propose.
+
+  Gateway compose/authorize covers all Work projections and department aliases
+  (cs, service, businessops, engineering, marketing↔content/campaigns,
+  founder↔founderops). Work Skills/Agents/Workflows bindings with a capability
+  ref Propose via `/api/v1/workbench/capabilities/{id}/invoke` (`pending_approval`,
+  aria-live). L1 marketing/bizops/product-engineering inputs use `focus-visible`.
+  DNS readiness documented without prod deploy.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 115/115 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./services/gateway exec tsc --noEmit — clean
+  Boundary: propose ≠ execute/approve; vision gate + DNS cutover still open; founder TARGET vs alias taxonomy open
+  Trace: SPINE-PROJ · SPINE-CAP · SPINE-UI
+  Evidence: docs/evidence/2026-10-03/estate-compose-slot-propose.md
+  Evidence: docs/evidence/2026-10-03/dns-deploy-readiness.md
+
+- **[SPINE-PROJ · SPINE-OPS]** Normalize work-alias entry hostname hints to canonical projection ids.
+
+  `parseEntryHostname` resolves `service`/`businessops`/`cs`/`engineering` (and
+  tenant `--` forms) through `estateProjectionIdForLabel`, matching
+  `HOST_TO_PROJECTION` / proxy hints. Audit gap list refreshed for closed slots,
+  focus design-qa, and remaining DNS/execute/vision gaps.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts — pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/entry-context.test.ts — pass
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — L1 21/0/0/0/1
+  Boundary: founder TARGET primary vs alias taxonomy still open; no DNS deploy
+  Trace: SPINE-PROJ · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
+- **[SPINE-UI · SPINE-PROJ]** Apply Web Interface Guidelines on focus L1 + wire L1 into Work Views.
+
+  Content Articles/Calendar, TAS Accounts/Integration health/Escalations,
+  Book of Records empty surface, and mobile nav overlay: `text-pretty`,
+  search naming/autocomplete/spellcheck, placeholder ellipsis, `focus-visible`,
+  decorative `aria-hidden`, loading `aria-live`, empty `role="status"`,
+  overlay close as labeled button. `WorkRegionSlots` prefers registered L1
+  domain views over `DomainViewShell`. Mock gateway gains focus view profiles
+  and stable tenant authority for local compose. Design system preserved.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx components/projections/work-region-slots.test.tsx — 7/7 pass
+  Proof: manual localhost — content/articles + calendar + TAS accounts render L1 search/empty states
+  Boundary: focus surfaces only; formal vision gate and full-estate L1 audit still open
+  Trace: SPINE-UI · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/design-qa-focus-l1.md
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-TWIN]** Compose Work region IA §5 slots + shell OODA bar.
+
+  `WorkRegionSlots` surfaces Views plus Canvas / Skills / Agents / Workflows /
+  Twin-OODA only when non-empty. `ProjectionRouteRuntime` renders the slot
+  shell; `IAAppShell` mounts `WorkspaceOODABar` when interaction controls exist.
+  Sidebar logomark gains explicit width/height (CLS).
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx components/projections/projection-route-runtime.test.tsx components/shell/ia-sidebar.test.tsx — 8/8 pass
+  Boundary: slot UIs are descriptor/list surfaces; governed execute path unchanged; design guidelines pass incomplete
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
+- **[SPINE-PROJ · SPINE-AUTH]** Close backend compose/authorize for focus Work projections.
+
+  Estate Work ids (`content`, `productengineering`, `humanresources`, `legal`,
+  `personal`, `founderops`) map through `ADAPTIVE_TO_LEGACY_DEPARTMENT`. Gateway
+  department authorize is alias-aware (`matchesTrustedDepartment` +
+  `DOMAIN_DEPARTMENT_ALIASES`). Compose tests lock sales / account-success /
+  content / TAS / book-of-records.
+
+  Proof: pnpm --filter @spineworkspace/projection-engine exec vitest run src/projection-engine.test.ts -t "adaptive department" — 27/27 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 89/89 pass
+  Proof: pnpm --filter ./services/gateway exec tsc --noEmit — clean
+  Boundary: no EXPLICIT content policy gate; Canvas/Skills/Twin-OODA + DNS still open
+  Trace: SPINE-PROJ · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/backend-compose-authorize-focus.md
+
+- **[SPINE-UI · SPINE-PROJ]** Expand L1 views for TAS, content, book-of-records to rich.
+
+  Multi-view L1 surfaces + `domain-route-manifest` / view registries. Estate
+  audit: 21 rich, 0 thin/missing; brandstore remains donor-adapters.
+
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — L1 rich/thin/missing/donor 21/0/0/1
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit -p tsconfig.json — 0 new errors in changed L1/sidebar files (4 pre-existing unrelated)
+  Boundary: Book of Records empty until Spine compose hydrates; Canvas/Skills/Twin-OODA still open
+  Trace: SPINE-UI · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
+- **[SPINE-UI · SPINE-ECO]** Align fixed sidebar Platform/Admin with UI-DOCTRINE + live routes.
+
+  `sidebar-nav.ts` binds PLATFORM_CHILDREN / ADMINISTRATION_CHILDREN to shell
+  hrefs and `apps/platform` controlPlanePath. IA sidebar + section resolvers
+  use Connected Ecosystem (not Connector Marketplace) and Plan & Usage
+  (not Admin/Paywall). Legacy path aliases remain.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/sidebar-nav.test.ts — 4/4 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/platform/section-routes.test.ts lib/admin/section-routes.test.ts components/shell/ia-sidebar.test.tsx — 10/10 pass
+  Boundary: controlPlanePath is metadata; shell still serves /platform/* and /admin/* in-app
+  Trace: SPINE-UI · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-OPS]** Bind multi-subdomain domain estate inventory.
+
+  Founder map (work / alias / common / internal / corporate) lives in
+  `packages/workbench-config/src/domain-estate.ts`. `entry-hosts` + web
+  `hosts.ts` derive reserved/projection labels from it; fixed sidebar
+  grammar constants match UI-DOCTRINE. Audit script inventories L1 depth.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts — 9/9 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/projection-registry/hosts.test.ts — 11/11 pass
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — inventory written
+  Boundary: Canvas/Skills/Agents/Twin-OODA Work slots + thin L1 domains still open; not 100% yet
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-AUTH · SPINE-OPS]** Live Descope One Access founder confirm PRODUCTION PROVEN.
 
   Management API resolved freeze subject `U3JTnantN8p3F9RWrVP55mp53Alh` /

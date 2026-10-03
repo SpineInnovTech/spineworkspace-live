@@ -9,11 +9,11 @@
  *   Communications (Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared)
  *   Personal (Notes, Knowledge Base, Brainstorming Sessions, Activity)
  *   Work — dynamic, based on Role × Department × Industry projections
- *   Platform — Integration Manager, Connector Marketplace, Activation Hub,
+ *   Platform — Integration Manager, Connected Ecosystem, Activation Hub,
  *              Capability Manager, MCP Pool, AI Models, Knowledge,
  *              Memory & Continuity, Automation, Pipelines, Governance, Observability
  *   Administration — Organizations, Users, Roles, Permissions, Audit,
- *                    Billing, Deployments, API Keys, Security, Admin, Paywall
+ *                    Billing, Deployments, API Keys, Security, Plan & Usage
  *
  * Only Work adapts dynamically; everything else is frozen.
  * Spine is a data store, not a biological spine.
@@ -30,6 +30,10 @@ import {
   Radio, Rocket, Settings, ShieldCheck, Star, Target, UserCog, UserRound,
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
+import {
+  ADMINISTRATION_NAV_ITEMS,
+  PLATFORM_NAV_ITEMS,
+} from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
 import { cn } from "@/lib/utils";
 
@@ -42,38 +46,49 @@ const commonGroups = [
   { id: "personal", label: "Personal", icon: NotebookPen },
 ] as const;
 
-/* ─── Platform items (frozen) ────────────────────────────────────── */
+const PLATFORM_ICONS: Record<string, LucideIcon> = {
+  "integration-manager": GitMerge,
+  "connected-ecosystem": Globe,
+  "activation-hub": Zap,
+  "capability-manager": Layers3,
+  "mcp-pool": Database,
+  "ai-models": Radio,
+  knowledge: BookOpen,
+  "memory-continuity": History,
+  automation: Workflow,
+  pipelines: GitMerge,
+  governance: ShieldCheck,
+  observability: BarChart3,
+};
 
-const PLATFORM_ITEMS: NavItem[] = [
-  { id: "integration-manager", label: "Integration Manager", href: "/platform/integration-manager", icon: GitMerge },
-  { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/connector-marketplace", icon: Globe },
-  { id: "activation-hub", label: "Activation Hub", href: "/platform/activation-hub", icon: Zap },
-  { id: "capability-manager", label: "Capability Manager", href: "/platform/capability-manager", icon: Layers3 },
-  { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp-pool", icon: Database },
-  { id: "ai-models", label: "AI Models", href: "/platform/ai-models", icon: Radio },
-  { id: "knowledge", label: "Knowledge", href: "/platform/knowledge", icon: BookOpen },
-  { id: "memory-continuity", label: "Memory & Continuity", href: "/platform/memory-continuity", icon: History },
-  { id: "automation", label: "Automation", href: "/platform/automation", icon: Workflow },
-  { id: "pipelines", label: "Pipelines", href: "/platform/pipelines", icon: GitMerge },
-  { id: "governance", label: "Governance", href: "/platform/governance", icon: ShieldCheck },
-  { id: "observability", label: "Observability", href: "/platform/observability", icon: BarChart3 },
-];
+const ADMIN_ICONS: Record<string, LucideIcon> = {
+  organizations: Building2,
+  users: UserRound,
+  roles: UserCog,
+  permissions: ShieldCheck,
+  audit: FileText,
+  billing: CreditCard,
+  deployments: Rocket,
+  "api-keys": Key,
+  security: Lock,
+  "plan-usage": CircleDollarSign,
+};
 
-/* ─── Administration items (frozen) ──────────────────────────────── */
+/* ─── Platform / Administration (frozen — SSOT in workbench-config) ─ */
 
-const ADMIN_ITEMS: NavItem[] = [
-  { id: "organizations", label: "Organizations", href: "/admin/organizations", icon: Building2 },
-  { id: "users", label: "Users", href: "/admin/users", icon: UserRound },
-  { id: "roles", label: "Roles", href: "/admin/roles", icon: UserCog },
-  { id: "permissions", label: "Permissions", href: "/admin/permissions", icon: ShieldCheck },
-  { id: "audit", label: "Audit", href: "/admin/audit", icon: FileText },
-  { id: "billing", label: "Billing", href: "/admin/billing", icon: CreditCard },
-  { id: "deployments", label: "Deployments", href: "/admin/deployments", icon: Rocket },
-  { id: "api-keys", label: "API Keys", href: "/admin/api-keys", icon: Key },
-  { id: "security", label: "Security", href: "/admin/security", icon: Lock },
-  { id: "admin", label: "Admin", href: "/admin", icon: Settings },
-  { id: "paywall", label: "Paywall", href: "/admin/paywall", icon: CircleDollarSign },
-];
+const PLATFORM_ITEMS: NavItem[] = PLATFORM_NAV_ITEMS.map((item) => ({
+  id: item.id,
+  label: item.label,
+  href: item.href,
+  icon: PLATFORM_ICONS[item.id] ?? Settings,
+}));
+
+const ADMIN_ITEMS: NavItem[] = ADMINISTRATION_NAV_ITEMS.map((item) => ({
+  id: item.id,
+  label: item.label,
+  href: item.href,
+  icon: ADMIN_ICONS[item.id] ?? Settings,
+}));
 
 /* ─── Destination icons ──────────────────────────────────────────── */
 
@@ -242,7 +257,13 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
     >
       {/* Logo */}
       <div className={cn("flex items-center gap-2.5 px-5 py-5", compact && "justify-center px-2")}>
-        <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="size-7 shrink-0 rounded" />
+        <img
+          src="/spineworkspace-logomark-woven.svg"
+          alt="SpineWorkspace"
+          width={28}
+          height={28}
+          className="size-7 shrink-0 rounded"
+        />
         {!compact && (
           <div>
             <p className="text-[15px] font-bold tracking-tight text-foreground">SpineWorkspace</p>

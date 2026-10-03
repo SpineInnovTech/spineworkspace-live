@@ -1,0 +1,930 @@
+{
+  "account-success": {
+    "skills": [
+      {
+        "id": "health-analysis",
+        "label": "Health Analysis",
+        "capabilityRef": "twin.health-analysis",
+        "description": "Analyze account health signals"
+      },
+      {
+        "id": "qbr-prep",
+        "label": "QBR Prep",
+        "capabilityRef": "twin.qbr-prep",
+        "description": "Prepare QBR materials and insights"
+      },
+      {
+        "id": "account-review",
+        "label": "Account Review",
+        "capabilityRef": "twin.account-review",
+        "description": "Prepare strategic account review"
+      },
+      {
+        "id": "expansion-analysis",
+        "label": "Expansion Analysis",
+        "capabilityRef": "twin.expansion-analysis",
+        "description": "Identify and analyze expansion opportunities"
+      }
+    ],
+    "agents": [
+      {
+        "id": "account-twin",
+        "label": "Account Twin",
+        "capabilityRef": "twin.account",
+        "description": "Strategic account intelligence"
+      },
+      {
+        "id": "churn-agent",
+        "label": "Churn Prevention",
+        "capabilityRef": "twin.churn",
+        "description": "Early churn signal detection"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "renewal-reminder",
+        "label": "Renewal Reminder",
+        "trigger": "schedule",
+        "description": "Renewal approach notifications"
+      },
+      {
+        "id": "health-alert",
+        "label": "Health Alert",
+        "trigger": "signal",
+        "description": "Alert on health score decline"
+      },
+      {
+        "id": "expansion-signal",
+        "label": "Expansion Signal",
+        "trigger": "signal",
+        "description": "Detect expansion opportunities"
+      },
+      {
+        "id": "risk-escalation",
+        "label": "Risk Escalation",
+        "trigger": "signal",
+        "description": "Escalate high-severity risks"
+      }
+    ]
+  },
+  "book-of-records": {
+    "skills": [
+      {
+        "id": "entity-trace",
+        "label": "Entity Trace",
+        "capabilityRef": "twin.entity-trace",
+        "description": "Trace entity provenance and lineage"
+      },
+      {
+        "id": "decision-search",
+        "label": "Decision Search",
+        "capabilityRef": "twin.decision-search",
+        "description": "Search decisions by context and outcome"
+      }
+    ],
+    "agents": [
+      {
+        "id": "records-twin",
+        "label": "Records Twin",
+        "capabilityRef": "twin.records",
+        "description": "Records integrity intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "reconciliation-run",
+        "label": "Reconciliation",
+        "trigger": "schedule",
+        "description": "Scheduled data reconciliation"
+      },
+      {
+        "id": "snapshot-capture",
+        "label": "Snapshot Capture",
+        "trigger": "schedule",
+        "description": "Periodic entity state snapshots"
+      }
+    ]
+  },
+  "brandstore": {
+    "skills": [
+      {
+        "id": "brand-check",
+        "label": "Brand Check",
+        "capabilityRef": "twin.brand-check",
+        "description": "Check content against brand guidelines"
+      },
+      {
+        "id": "asset-search",
+        "label": "Asset Search",
+        "capabilityRef": "twin.asset-search",
+        "description": "Find brand assets by description"
+      }
+    ],
+    "agents": [
+      {
+        "id": "brand-twin",
+        "label": "Brand Twin",
+        "capabilityRef": "twin.brand",
+        "description": "Brand consistency intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "asset-approval",
+        "label": "Asset Approval",
+        "trigger": "manual",
+        "description": "Brand asset approval workflow"
+      },
+      {
+        "id": "guideline-update",
+        "label": "Guideline Update",
+        "trigger": "event",
+        "description": "Notify on guideline changes"
+      }
+    ]
+  },
+  "business-intelligence": {
+    "skills": [
+      {
+        "id": "data-query",
+        "label": "Data Query",
+        "capabilityRef": "twin.data-query",
+        "description": "Natural language data queries"
+      },
+      {
+        "id": "report-gen",
+        "label": "Report Generation",
+        "capabilityRef": "twin.report-gen",
+        "description": "Generate reports from data"
+      }
+    ],
+    "agents": [
+      {
+        "id": "bi-twin",
+        "label": "BI Twin",
+        "capabilityRef": "twin.bi",
+        "description": "Business intelligence analysis"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "scheduled-report",
+        "label": "Scheduled Report",
+        "trigger": "schedule",
+        "description": "Automated report generation"
+      },
+      {
+        "id": "anomaly-alert",
+        "label": "Anomaly Alert",
+        "trigger": "signal",
+        "description": "Alert on metric anomalies"
+      }
+    ]
+  },
+  "businessops": {
+    "skills": [
+      {
+        "id": "capacity-analysis",
+        "label": "Capacity Analysis",
+        "capabilityRef": "twin.capacity-analysis",
+        "description": "Analyze team capacity and bottlenecks"
+      }
+    ],
+    "agents": [
+      {
+        "id": "ops-twin",
+        "label": "Ops Twin",
+        "capabilityRef": "twin.operations",
+        "description": "Operations intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "exception-alert",
+        "label": "Exception Alert",
+        "trigger": "signal",
+        "description": "Alert on delivery exceptions"
+      }
+    ]
+  },
+  "campaigns": {
+    "skills": [
+      {
+        "id": "campaign-optimize",
+        "label": "Campaign Optimization",
+        "capabilityRef": "twin.campaign-optimize",
+        "description": "Optimize campaign targeting and messaging"
+      },
+      {
+        "id": "content-brief",
+        "label": "Content Brief",
+        "capabilityRef": "twin.content-brief",
+        "description": "Generate content briefs"
+      }
+    ],
+    "agents": [
+      {
+        "id": "campaign-twin",
+        "label": "Campaign Twin",
+        "capabilityRef": "twin.campaign",
+        "description": "Campaign intelligence and optimization"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "campaign-approval",
+        "label": "Campaign Approval",
+        "trigger": "manual",
+        "description": "Campaign launch approval"
+      },
+      {
+        "id": "ab-test",
+        "label": "A/B Test",
+        "trigger": "event",
+        "description": "A/B test result evaluation"
+      }
+    ]
+  },
+  "content": {
+    "skills": [
+      {
+        "id": "content-analysis",
+        "label": "Content Analysis",
+        "capabilityRef": "twin.content-analysis",
+        "description": "Analyze content performance and engagement"
+      }
+    ],
+    "agents": [
+      {
+        "id": "content-twin",
+        "label": "Content Twin",
+        "capabilityRef": "twin.content",
+        "description": "Content intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "content-review",
+        "label": "Content Review",
+        "trigger": "manual",
+        "description": "Review content before publishing"
+      }
+    ]
+  },
+  "engineering": {
+    "skills": [
+      {
+        "id": "code-review",
+        "label": "Code Review",
+        "capabilityRef": "twin.code-review",
+        "description": "AI-assisted code review"
+      },
+      {
+        "id": "incident-rca",
+        "label": "Incident RCA",
+        "capabilityRef": "twin.incident-rca",
+        "description": "Root cause analysis for incidents"
+      }
+    ],
+    "agents": [
+      {
+        "id": "engineering-twin",
+        "label": "Engineering Twin",
+        "capabilityRef": "twin.engineering",
+        "description": "Engineering intelligence and ops"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "ci-pipeline",
+        "label": "CI Pipeline",
+        "trigger": "event",
+        "description": "Continuous integration pipeline"
+      },
+      {
+        "id": "deploy-approval",
+        "label": "Deploy Approval",
+        "trigger": "manual",
+        "description": "Production deployment approval"
+      }
+    ]
+  },
+  "finance": {
+    "skills": [
+      {
+        "id": "revenue-analysis",
+        "label": "Revenue Analysis",
+        "capabilityRef": "twin.revenue-analysis",
+        "description": "Analyze revenue trends and anomalies"
+      },
+      {
+        "id": "forecast-model",
+        "label": "Forecast Model",
+        "capabilityRef": "twin.forecast",
+        "description": "Generate revenue forecast models"
+      }
+    ],
+    "agents": [
+      {
+        "id": "finance-twin",
+        "label": "Finance Twin",
+        "capabilityRef": "twin.finance",
+        "description": "Financial intelligence and analysis"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "month-close",
+        "label": "Month Close",
+        "trigger": "schedule",
+        "description": "Monthly close checklist"
+      },
+      {
+        "id": "invoice-overdue",
+        "label": "Invoice Overdue",
+        "trigger": "signal",
+        "description": "Alert on overdue invoices"
+      }
+    ]
+  },
+  "founder": {
+    "skills": [
+      {
+        "id": "executive-brief",
+        "label": "Executive Brief",
+        "capabilityRef": "twin.executive-brief",
+        "description": "Generate executive summary across all departments"
+      },
+      {
+        "id": "board-report",
+        "label": "Board Report",
+        "capabilityRef": "twin.board-report",
+        "description": "Compile board-ready company report"
+      }
+    ],
+    "agents": [
+      {
+        "id": "strategy-twin",
+        "label": "Strategy Twin",
+        "capabilityRef": "twin.strategy",
+        "description": "Strategic analysis and recommendation"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "weekly-review",
+        "label": "Weekly Review",
+        "trigger": "schedule",
+        "description": "Automated weekly company review"
+      },
+      {
+        "id": "kpi-alert",
+        "label": "KPI Alert",
+        "trigger": "signal",
+        "description": "Alert on KPI threshold breach"
+      }
+    ]
+  },
+  "founderops": {
+    "skills": [
+      {
+        "id": "executive-brief",
+        "label": "Executive Brief",
+        "capabilityRef": "twin.executive-brief",
+        "description": "Generate executive summary across all departments"
+      },
+      {
+        "id": "board-report",
+        "label": "Board Report",
+        "capabilityRef": "twin.board-report",
+        "description": "Compile board-ready company report"
+      }
+    ],
+    "agents": [
+      {
+        "id": "strategy-twin",
+        "label": "Strategy Twin",
+        "capabilityRef": "twin.strategy",
+        "description": "Strategic analysis and recommendation"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "weekly-review",
+        "label": "Weekly Review",
+        "trigger": "schedule",
+        "description": "Automated weekly company review"
+      },
+      {
+        "id": "kpi-alert",
+        "label": "KPI Alert",
+        "trigger": "signal",
+        "description": "Alert on KPI threshold breach"
+      }
+    ]
+  },
+  "humanresources": {
+    "skills": [
+      {
+        "id": "employee-onboarding",
+        "label": "Employee Onboarding",
+        "capabilityRef": "twin.onboarding",
+        "description": "Streamline employee onboarding process"
+      }
+    ],
+    "agents": [
+      {
+        "id": "hr-twin",
+        "label": "HR Twin",
+        "capabilityRef": "twin.hr",
+        "description": "HR intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "hiring-workflow",
+        "label": "Hiring Workflow",
+        "trigger": "manual",
+        "description": "Manage hiring pipeline"
+      }
+    ]
+  },
+  "knowledge-management": {
+    "skills": [
+      {
+        "id": "article-draft",
+        "label": "Article Draft",
+        "capabilityRef": "twin.article-draft",
+        "description": "Draft knowledge articles"
+      },
+      {
+        "id": "policy-review",
+        "label": "Policy Review",
+        "capabilityRef": "twin.policy-review",
+        "description": "Review policy documents"
+      }
+    ],
+    "agents": [
+      {
+        "id": "km-twin",
+        "label": "KM Twin",
+        "capabilityRef": "twin.km",
+        "description": "Knowledge management intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "article-review",
+        "label": "Article Review",
+        "trigger": "event",
+        "description": "Article review and publish workflow"
+      },
+      {
+        "id": "policy-expiry",
+        "label": "Policy Expiry",
+        "trigger": "schedule",
+        "description": "Policy review reminder"
+      }
+    ]
+  },
+  "legal": {
+    "skills": [
+      {
+        "id": "contract-analysis",
+        "label": "Contract Analysis",
+        "capabilityRef": "twin.contract-analysis",
+        "description": "Analyze contract terms and risks"
+      }
+    ],
+    "agents": [
+      {
+        "id": "legal-twin",
+        "label": "Legal Twin",
+        "capabilityRef": "twin.legal",
+        "description": "Legal intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "compliance-check",
+        "label": "Compliance Check",
+        "trigger": "schedule",
+        "description": "Monthly compliance review"
+      }
+    ]
+  },
+  "marketing": {
+    "skills": [
+      {
+        "id": "content-brief",
+        "label": "Content Brief",
+        "capabilityRef": "twin.content-brief",
+        "description": "Generate content briefs from strategy"
+      },
+      {
+        "id": "campaign-analysis",
+        "label": "Campaign Analysis",
+        "capabilityRef": "twin.campaign-analysis",
+        "description": "Analyze campaign performance"
+      }
+    ],
+    "agents": [
+      {
+        "id": "marketing-twin",
+        "label": "Marketing Twin",
+        "capabilityRef": "twin.marketing",
+        "description": "Marketing intelligence and insights"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "campaign-launch",
+        "label": "Campaign Launch",
+        "trigger": "manual",
+        "description": "Campaign launch checklist workflow"
+      },
+      {
+        "id": "content-review",
+        "label": "Content Review",
+        "trigger": "event",
+        "description": "Content approval workflow"
+      }
+    ]
+  },
+  "operations": {
+    "skills": [
+      {
+        "id": "capacity-analysis",
+        "label": "Capacity Analysis",
+        "capabilityRef": "twin.capacity-analysis",
+        "description": "Analyze team capacity and bottlenecks"
+      }
+    ],
+    "agents": [
+      {
+        "id": "ops-twin",
+        "label": "Ops Twin",
+        "capabilityRef": "twin.operations",
+        "description": "Operations intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "exception-alert",
+        "label": "Exception Alert",
+        "trigger": "signal",
+        "description": "Alert on delivery exceptions"
+      }
+    ]
+  },
+  "ops": {
+    "skills": [
+      {
+        "id": "runbook-execute",
+        "label": "Runbook Execute",
+        "capabilityRef": "twin.runbook-execute",
+        "description": "Execute runbook procedures"
+      },
+      {
+        "id": "incident-brief",
+        "label": "Incident Brief",
+        "capabilityRef": "twin.incident-brief",
+        "description": "Generate incident briefings"
+      },
+      {
+        "id": "vulnerability-scan",
+        "label": "Vulnerability Scan",
+        "capabilityRef": "twin.vuln-scan",
+        "description": "Analyze vulnerability reports"
+      }
+    ],
+    "agents": [
+      {
+        "id": "ops-twin",
+        "label": "Ops Twin",
+        "capabilityRef": "twin.ops-site",
+        "description": "Site reliability intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "incident-response",
+        "label": "Incident Response",
+        "trigger": "signal",
+        "description": "Automated incident response"
+      },
+      {
+        "id": "on-call-rotation",
+        "label": "On-Call Rotation",
+        "trigger": "schedule",
+        "description": "On-call rotation management"
+      },
+      {
+        "id": "cert-expiry",
+        "label": "Certificate Expiry",
+        "trigger": "schedule",
+        "description": "Certificate expiry alerts"
+      }
+    ]
+  },
+  "orgmemory": {
+    "skills": [
+      {
+        "id": "entity-trace",
+        "label": "Entity Trace",
+        "capabilityRef": "twin.entity-trace",
+        "description": "Trace entity provenance and lineage"
+      },
+      {
+        "id": "decision-search",
+        "label": "Decision Search",
+        "capabilityRef": "twin.decision-search",
+        "description": "Search decisions by context and outcome"
+      }
+    ],
+    "agents": [
+      {
+        "id": "records-twin",
+        "label": "Records Twin",
+        "capabilityRef": "twin.records",
+        "description": "Records integrity intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "reconciliation-run",
+        "label": "Reconciliation",
+        "trigger": "schedule",
+        "description": "Scheduled data reconciliation"
+      },
+      {
+        "id": "snapshot-capture",
+        "label": "Snapshot Capture",
+        "trigger": "schedule",
+        "description": "Periodic entity state snapshots"
+      }
+    ]
+  },
+  "personal": {
+    "skills": [
+      {
+        "id": "task-management",
+        "label": "Task Management",
+        "capabilityRef": "twin.task-management",
+        "description": "Personal task prioritization and scheduling"
+      }
+    ],
+    "agents": [
+      {
+        "id": "personal-twin",
+        "label": "Personal Twin",
+        "capabilityRef": "twin.personal",
+        "description": "Personal productivity intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "daily-planning",
+        "label": "Daily Planning",
+        "trigger": "schedule",
+        "description": "Plan daily tasks and priorities"
+      }
+    ]
+  },
+  "product": {
+    "skills": [
+      {
+        "id": "roadmap-analysis",
+        "label": "Roadmap Analysis",
+        "capabilityRef": "twin.roadmap-analysis",
+        "description": "Analyze roadmap priorities and dependencies"
+      }
+    ],
+    "agents": [
+      {
+        "id": "product-twin",
+        "label": "Product Twin",
+        "capabilityRef": "twin.product",
+        "description": "Product intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "release-checklist",
+        "label": "Release Checklist",
+        "trigger": "manual",
+        "description": "Pre-release checklist"
+      }
+    ]
+  },
+  "productengineering": {
+    "skills": [
+      {
+        "id": "roadmap-analysis",
+        "label": "Roadmap Analysis",
+        "capabilityRef": "twin.roadmap-analysis",
+        "description": "Analyze roadmap priorities and dependencies"
+      }
+    ],
+    "agents": [
+      {
+        "id": "product-twin",
+        "label": "Product Twin",
+        "capabilityRef": "twin.product",
+        "description": "Product intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "release-checklist",
+        "label": "Release Checklist",
+        "trigger": "manual",
+        "description": "Pre-release checklist"
+      }
+    ]
+  },
+  "revops": {
+    "skills": [
+      {
+        "id": "forecast-analysis",
+        "label": "Forecast Analysis",
+        "capabilityRef": "twin.forecast-analysis",
+        "description": "Analyze forecast accuracy and trends"
+      }
+    ],
+    "agents": [
+      {
+        "id": "revops-twin",
+        "label": "RevOps Twin",
+        "capabilityRef": "twin.revops",
+        "description": "Revenue operations intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "forecast-review",
+        "label": "Forecast Review",
+        "trigger": "schedule",
+        "description": "Weekly forecast review"
+      }
+    ]
+  },
+  "sales": {
+    "skills": [
+      {
+        "id": "deal-analysis",
+        "label": "Deal Analysis",
+        "capabilityRef": "twin.deal-analysis",
+        "description": "Analyze deal health and next steps"
+      },
+      {
+        "id": "prospect-research",
+        "label": "Prospect Research",
+        "capabilityRef": "twin.prospect-research",
+        "description": "Research prospects and companies"
+      },
+      {
+        "id": "email-draft",
+        "label": "Email Draft",
+        "capabilityRef": "twin.email-draft",
+        "description": "Draft outreach and follow-up emails"
+      }
+    ],
+    "agents": [
+      {
+        "id": "sales-twin",
+        "label": "Sales Twin",
+        "capabilityRef": "twin.sales",
+        "description": "Sales intelligence and coaching"
+      },
+      {
+        "id": "pipeline-agent",
+        "label": "Pipeline Agent",
+        "capabilityRef": "twin.pipeline",
+        "description": "Pipeline hygiene and deal progression"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "deal-stage-update",
+        "label": "Deal Stage Update",
+        "trigger": "event",
+        "description": "Sync deal stage changes to CRM"
+      },
+      {
+        "id": "pipeline-review",
+        "label": "Pipeline Review",
+        "trigger": "schedule",
+        "description": "Weekly pipeline health check"
+      },
+      {
+        "id": "lead-routing",
+        "label": "Lead Routing",
+        "trigger": "signal",
+        "description": "Route inbound leads by territory"
+      }
+    ]
+  },
+  "service": {
+    "skills": [
+      {
+        "id": "ticket-triage",
+        "label": "Ticket Triage",
+        "capabilityRef": "twin.ticket-triage",
+        "description": "Automated ticket classification and routing"
+      }
+    ],
+    "agents": [
+      {
+        "id": "service-twin",
+        "label": "Service Twin",
+        "capabilityRef": "twin.service",
+        "description": "Service intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "escalation-workflow",
+        "label": "Escalation Workflow",
+        "trigger": "manual",
+        "description": "Escalate critical issues"
+      }
+    ]
+  },
+  "support": {
+    "skills": [
+      {
+        "id": "ticket-summary",
+        "label": "Ticket Summary",
+        "capabilityRef": "twin.ticket-summary",
+        "description": "Summarize ticket history and context"
+      },
+      {
+        "id": "resolution-suggest",
+        "label": "Resolution Suggest",
+        "capabilityRef": "twin.resolution-suggest",
+        "description": "Suggest resolutions from KB"
+      }
+    ],
+    "agents": [
+      {
+        "id": "support-twin",
+        "label": "Support Twin",
+        "capabilityRef": "twin.support",
+        "description": "Support intelligence and automation"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "sla-breach",
+        "label": "SLA Breach",
+        "trigger": "signal",
+        "description": "Alert and escalate SLA breaches"
+      },
+      {
+        "id": "ticket-routing",
+        "label": "Ticket Routing",
+        "trigger": "event",
+        "description": "Auto-route tickets by category"
+      }
+    ]
+  },
+  "technical-account-success": {
+    "skills": [
+      {
+        "id": "integration-audit",
+        "label": "Integration Audit",
+        "capabilityRef": "twin.integration-audit",
+        "description": "Audit integration configuration"
+      },
+      {
+        "id": "api-analysis",
+        "label": "API Analysis",
+        "capabilityRef": "twin.api-analysis",
+        "description": "Analyze API usage patterns"
+      }
+    ],
+    "agents": [
+      {
+        "id": "technical-twin",
+        "label": "Technical Twin",
+        "capabilityRef": "twin.technical",
+        "description": "Technical account intelligence"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "health-check",
+        "label": "Health Check",
+        "trigger": "schedule",
+        "description": "Automated integration health check"
+      },
+      {
+        "id": "escalation-route",
+        "label": "Escalation Routing",
+        "trigger": "signal",
+        "description": "Route escalations by severity"
+      }
+    ]
+  }
+}

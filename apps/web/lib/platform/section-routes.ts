@@ -1,14 +1,14 @@
 /**
  * Platform section slugs.
  *
- * The sidebar, department profile, and host catalog have used more than one
- * path for the same module (`/platform/connectors` and `/platform/integrations`
- * both mean Integration Manager). Resolve them to the key the page config uses.
+ * Canonical ids match UI-DOCTRINE / `PLATFORM_CHILDREN` (Connected Ecosystem,
+ * not Connector Marketplace). Legacy path aliases stay so old bookmarks and
+ * generated nav hrefs continue to resolve.
  */
 
 export const PLATFORM_SECTIONS = [
   "integration-manager",
-  "connector-marketplace",
+  "connected-ecosystem",
   "activation-hub",
   "capability-manager",
   "mcp-pool",
@@ -27,8 +27,10 @@ const ALIASES: Record<string, PlatformSectionId> = {
   connectors: "integration-manager",
   integrations: "integration-manager",
   "integration-manager": "integration-manager",
-  marketplace: "connector-marketplace",
-  "connector-marketplace": "connector-marketplace",
+  ecosystem: "connected-ecosystem",
+  "connected-ecosystem": "connected-ecosystem",
+  marketplace: "connected-ecosystem",
+  "connector-marketplace": "connected-ecosystem",
   activation: "activation-hub",
   "activation-hub": "activation-hub",
   capabilities: "capability-manager",

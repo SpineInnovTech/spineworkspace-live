@@ -2,11 +2,26 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
+import {
+  PLATFORM_NAV_ITEMS,
+  type ResolvedProjectionProfile,
+  type ResolvedWorkView,
+} from "@spineworkspace/workbench-config";
 import {
   projectionProfileClient,
   type ProjectionProfileClient,
 } from "@/lib/projection-profile-client";
+
+/** Dev/QA fallback Platform nav — same grammar as IA sidebar SSOT */
+const FALLBACK_PLATFORM_NAV = PLATFORM_NAV_ITEMS.map((item) => ({
+  id: item.id,
+  label: item.label,
+  href: item.href,
+  group: "platform" as const,
+  owner: "apps/platform" as const,
+  requiredPermission: "platform:read" as const,
+  external: false,
+}));
 
 interface DepartmentSummary {
   slug: string;
@@ -138,14 +153,7 @@ export function DepartmentProvider({
           { id: "brainstorming", label: "Brainstorming", href: "/workspace/personal/brainstorming", group: "personal" },
           { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
         ];
-        const platform: any[] = [
-          { id: "connected-ecosystem", label: "Connected Ecosystem", href: "/platform/connectors", group: "platform" },
-          { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", group: "platform" },
-          { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", group: "platform" },
-          { id: "capability-manager", label: "Capability Manager", href: "/platform/capabilities", group: "platform" },
-          { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp", group: "platform" },
-          { id: "governance", label: "Governance", href: "/platform/governance", group: "platform" },
-        ];
+        const platform = FALLBACK_PLATFORM_NAV;
         const workItems = [
           { id: "founder-workbench", label: "Founder / Executive", path: "founder/dashboard", kind: "dashboard" as const, entity: "account", description: "Executive overview" },
         ];
@@ -216,14 +224,7 @@ export function DepartmentProvider({
             { id: "brainstorming", label: "Brainstorming", href: "/workspace/personal/brainstorming", group: "personal" },
             { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
           ];
-          const platform: any[] = [
-            { id: "connected-ecosystem", label: "Connected Ecosystem", href: "/platform/connectors", group: "platform" },
-            { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", group: "platform" },
-            { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", group: "platform" },
-            { id: "capability-manager", label: "Capability Manager", href: "/platform/capabilities", group: "platform" },
-            { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp", group: "platform" },
-            { id: "governance", label: "Governance", href: "/platform/governance", group: "platform" },
-          ];
+          const platform = FALLBACK_PLATFORM_NAV;
           const workItems = [
             { id: "founder-workbench", label: "Founder / Executive", path: "founder/dashboard", kind: "dashboard" as const, entity: "account", description: "Executive overview" },
           ];

@@ -1,7 +1,7 @@
 # SpineWorkspace Information Architecture
 
 **Status:** Active
-**Last updated:** 2026-09-17
+**Last updated:** 2026-10-03
 
 This document captures the subdomain topology, Common Sidebar structure,
 Work region composition, and the middleware that connects entry hostnames
@@ -144,18 +144,17 @@ Implemented by `components/shell/ia-app-shell.tsx` (`IAAppShell`).
 
 ## 5. Work region composition
 
-The Work region renders only Views today. The shell is architected so that
-Canvas, Skills, Agents, Workflows, and Twin-OODA components slot in
-cleanly when they arrive — no placeholder panels are rendered.
+The Work region composes Views plus optional Canvas / Skills / Agents /
+Workflows / Twin-OODA slots. Empty slots are omitted — no placeholder panels.
 
 | Section   | Status      | Implementation path                                                                 |
 | --------- | ----------- | ----------------------------------------------------------------------------------- |
-| Views     | Implemented | `(workspace)/[...view]/page.tsx` → `loadProjectionRoute` → `ProjectionRouteRuntime` |
-| Canvas    | Not yet     | Projection manifest `ViewManifest.canvas` field defined; no renderer                |
-| Skills    | Not yet     | Projection manifest `SkillManifest[]` defined; no UI                                |
-| Agents    | Not yet     | Projection manifest `AgentBinding[]` defined; no UI                                 |
-| Workflows | Not yet     | Projection manifest `WorkflowBinding[]` defined; no UI                              |
-| Twin-OODA | Not yet     | Twin orchestrator service exists; no workbench surface                              |
+| Views     | Implemented | `ProjectionRouteRuntime` → `WorkRegionSlots` → `DomainViewShell`                    |
+| Canvas    | Implemented | Slot when `ViewManifest.canvas` is non-empty or `view.kind === "canvas"`            |
+| Skills    | Implemented | Slot from resolved profile `skills` (descriptor list; governed execute separate)    |
+| Agents    | Implemented | Slot from resolved profile `agents`                                                 |
+| Workflows | Implemented | Slot from resolved profile `workflows`                                              |
+| Twin-OODA | Implemented | Slot from `interactionPolicy.controls` + shell `WorkspaceOODABar` when controls > 0 |
 
 ---
 
@@ -167,15 +166,17 @@ Each projection is registered in
 AI model bindings, capability refs, role rules, industry rules, and
 donor sources.
 
-The `HOST_TO_PROJECTION` map in
-`apps/web/lib/projection-registry/hosts.ts` resolves subdomain labels to
-canonical `ProjectionId`s, including alias normalization (e.g., `cs` →
-`account-success`, `founder` → `founderops`, `ops` → `operations`).
+The machine-checkable estate inventory lives in
+`packages/workbench-config/src/domain-estate.ts` (founder multi-subdomain
+map). `entry-hosts.ts` and `apps/web/lib/projection-registry/hosts.ts`
+derive reserved + projection labels from that inventory so the web proxy
+and Gateway cannot drift apart.
 
-The shared hostname grammar lives in
-`packages/workbench-config/src/entry-hosts.ts` (`parseEntryHostname`,
-`ENTRY_PROJECTION_LABELS`, `RESERVED_ENTRY_LABELS`) so the web proxy and
-the Gateway cannot drift apart.
+Alias normalization examples: `cs` → `account-success`,
+`businessops` → `operations`, `service` → `support`,
+`engineering` → `productengineering`.
+
+Audit: `node --experimental-strip-types scripts/audit-domain-estate.mjs`.
 
 ---
 

@@ -98,11 +98,11 @@ const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
       },
     ],
   },
-  "connector-marketplace": {
+  "connected-ecosystem": {
     title: "Connected Ecosystem",
     category: "Discovery & Connectors",
     description:
-      "Browse, certify, and install pre-built and community MCP connectors across 100+ tools.",
+      "See what information and actions are available through approved tools — not a connector shop.",
     icon: Store,
     kpis: [
       { label: "Available Connectors", value: "128+", delta: "+6 new" },
@@ -611,7 +611,7 @@ export default function PlatformDynamicPage() {
   const { triggerSync } = useTriggerSync();
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
-    if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
+    if (sectionKey === "integration-manager" || sectionKey === "connected-ecosystem") {
       const provider = item.provider || item.title.toLowerCase().split(" ")[0];
       setSyncingId(item.id);
       try {

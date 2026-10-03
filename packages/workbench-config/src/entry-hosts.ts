@@ -9,6 +9,11 @@
  */
 
 import type { ProjectionId } from "./types";
+import {
+  estateProjectionIdForLabel,
+  estateProjectionLabels,
+  estateReservedLabels,
+} from "./domain-estate";
 
 /** Primary product domain. */
 export const ENTRY_ROOT_DOMAIN = "spineworkspace.com";
@@ -21,64 +26,24 @@ export const ENTRY_ROOT_DOMAINS = [ENTRY_ROOT_DOMAIN, LEGACY_ENTRY_ROOT_DOMAIN] 
 /**
  * Canonical projection labels permitted as a first-level entry hostname.
  *
- * Kept in lockstep with `apps/web/lib/projection-registry/types.ts` by
- * `apps/web/lib/entry-context.test.ts`.
+ * Derived from `domain-estate.ts` (founder multi-subdomain inventory).
+ * Kept in lockstep with `apps/web/lib/projection-registry/hosts.ts` by
+ * `scripts/audit-domain-estate.mjs` + host tests.
  */
-export const ENTRY_PROJECTION_LABELS = [
-  "founder",
-  "founderops",
-  "sales",
-  "cs",
-  "marketing",
-  "content",
-  "finance",
-  "revops",
-  "operations",
-  "ops",
-  "businessops",
-  "product",
-  "engineering",
-  "productengineering",
-  "account-success",
-  "technical-account-success",
-  "business-intelligence",
-  "campaigns",
-  "knowledge-management",
-  "support",
-  "service",
-  "personal",
-  "humanresources",
-  "legal",
-  "book-of-records",
-] as const;
+export const ENTRY_PROJECTION_LABELS = estateProjectionLabels() as readonly string[];
 
 const projectionLabels: ReadonlySet<string> = new Set(ENTRY_PROJECTION_LABELS);
 
 /**
  * Reserved system labels. These resolve to the canonical surface and never
- * carry a projection hint.
+ * carry a projection hint. Includes common-control + internal + corporate
+ * estate classes, plus deploy/env labels.
  */
 export const RESERVED_ENTRY_LABELS = [
-  "www",
-  "app",
-  "api",
-  "auth",
-  "platform",
-  "docs",
+  ...estateReservedLabels(),
   "staging",
   "dev",
-  "gateway",
-  "mcp",
-  "admin",
-  "connector",
-  "marketplace",
-  "onboarding",
-  "activation",
-  "orgmemory",
-  "portfolio",
-  "changelog",
-  "blog",
-  "brandstore",
+  "localhost",
 ] as const;
 
 const reservedLabels: ReadonlySet<string> = new Set(RESERVED_ENTRY_LABELS);
@@ -147,8 +112,12 @@ function isPreviewHostname(hostname: string): boolean {
   );
 }
 
-function projectionLabel(label: string): ProjectionId | null {
-  return projectionLabels.has(label) ? (label as ProjectionId) : null;
+/**
+ * Resolve a DNS label to the canonical projection id (aliases normalize).
+ * `service` → `support`, `businessops` → `operations`, etc.
+ */
+function projectionHintForLabel(label: string): ProjectionId | null {
+  return estateProjectionIdForLabel(label);
 }
 
 /** True when a label may be used as a non-authoritative tenant slug hint. */
@@ -194,14 +163,16 @@ export function parseEntryHostname(input: string): EntryHost {
 
   if (reservedLabels.has(label)) return entryHost("canonical", hostname);
 
-  const direct = projectionLabel(label);
+  const direct = projectionHintForLabel(label);
   if (direct) return entryHost("projection", hostname, direct);
 
   const separator = label.lastIndexOf(TENANT_SEPARATOR);
   if (separator <= 0) return entryHost("invalid", hostname);
 
   const tenantSlug = label.slice(0, separator);
-  const projection = projectionLabel(label.slice(separator + TENANT_SEPARATOR.length));
+  const projection = projectionHintForLabel(
+    label.slice(separator + TENANT_SEPARATOR.length)
+  );
   if (!projection || !isValidTenantSlugHint(tenantSlug)) {
     return entryHost("invalid", hostname);
   }

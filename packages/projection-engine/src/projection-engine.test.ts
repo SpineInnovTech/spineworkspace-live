@@ -11,12 +11,16 @@ import type { ProjectionRequest } from "./types";
 describe("adaptive department compatibility", () => {
   it.each([
     ["founder", "BIZOPS"],
+    ["founderops", "FOUNDER"],
     ["sales", "SALES"],
     ["cs", "CUSTOMER_SUCCESS"],
     ["marketing", "MARKETING"],
+    ["content", "MARKETING"],
     ["finance", "FINANCE"],
     ["operations", "BIZOPS"],
+    ["businessops", "BIZOPS"],
     ["product", "PRODUCT_ENGINEERING"],
+    ["productengineering", "PRODUCT_ENGINEERING"],
     ["engineering", "PRODUCT_ENGINEERING"],
     ["account-success", "CUSTOMER_SUCCESS"],
     ["technical-account-success", "SERVICE"],
@@ -25,9 +29,13 @@ describe("adaptive department compatibility", () => {
     ["knowledge-management", "BIZOPS"],
     ["revops", "REVOPS"],
     ["support", "SERVICE"],
+    ["service", "SERVICE"],
     ["brandstore", "MARKETING"],
     ["book-of-records", "BIZOPS"],
     ["ops", "BIZOPS"],
+    ["humanresources", "HUMAN_RESOURCES"],
+    ["legal", "LEGAL"],
+    ["personal", "PERSONAL"],
   ])("maps %s to %s", (adaptive, legacy) => {
     expect(adaptiveDepartmentToLegacy(adaptive)).toBe(legacy);
   });

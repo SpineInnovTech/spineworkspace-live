@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { resolvePlatformSection } from "./section-routes";
+import { PLATFORM_SECTIONS, resolvePlatformSection } from "./section-routes";
 
 describe("resolvePlatformSection", () => {
-  it("maps every sidebar and catalog alias onto one module", () => {
+  it("resolves legacy and canonical aliases to doctrine ids", () => {
     expect(resolvePlatformSection("connectors")).toBe("integration-manager");
     expect(resolvePlatformSection("integrations")).toBe("integration-manager");
-    expect(resolvePlatformSection("marketplace")).toBe("connector-marketplace");
+    expect(resolvePlatformSection("marketplace")).toBe("connected-ecosystem");
+    expect(resolvePlatformSection("connector-marketplace")).toBe(
+      "connected-ecosystem"
+    );
+    expect(resolvePlatformSection("ecosystem")).toBe("connected-ecosystem");
+    expect(resolvePlatformSection("connected-ecosystem")).toBe(
+      "connected-ecosystem"
+    );
     expect(resolvePlatformSection("activation")).toBe("activation-hub");
     expect(resolvePlatformSection("capabilities")).toBe("capability-manager");
     expect(resolvePlatformSection("mcp")).toBe("mcp-pool");
@@ -17,11 +24,16 @@ describe("resolvePlatformSection", () => {
     expect(resolvePlatformSection("observability")).toBe("observability");
   });
 
-  it("accepts the canonical section id unchanged", () => {
+  it("keeps connected-ecosystem — never connector-marketplace — as canonical", () => {
+    expect(PLATFORM_SECTIONS).toContain("connected-ecosystem");
+    expect(PLATFORM_SECTIONS).not.toContain("connector-marketplace");
+  });
+
+  it("accepts already-canonical section ids", () => {
     expect(resolvePlatformSection("activation-hub")).toBe("activation-hub");
   });
 
-  it("falls back when the slug is empty", () => {
+  it("defaults unknown/empty to integration-manager", () => {
     expect(resolvePlatformSection(undefined)).toBe("integration-manager");
     expect(resolvePlatformSection("")).toBe("integration-manager");
   });

@@ -38,7 +38,9 @@ describe("Reserved Hosts across Dual Domains", () => {
     expect(isReservedHost("marketplace")).toBe(true);
     expect(isReservedHost("connector")).toBe(true);
     expect(isReservedHost("admin")).toBe(true);
-    // brandstore is a canon business projection, not a reserved host
+    expect(isReservedHost("onboarding")).toBe(true);
+    expect(isReservedHost("portfolio")).toBe(true);
+    // brandstore is a Work projection (IW-owned brand surface), not reserved
     expect(isReservedHost("brandstore")).toBe(false);
   });
 

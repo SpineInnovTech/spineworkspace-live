@@ -83,7 +83,7 @@ export function ClientsView() {
             placeholder="Search clients..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <div className="flex gap-1 p-0.5 bg-secondary rounded-md">

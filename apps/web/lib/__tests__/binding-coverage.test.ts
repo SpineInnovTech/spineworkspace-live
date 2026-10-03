@@ -33,6 +33,9 @@ const PRESENTATION_ONLY_VIEWS = new Set([
   "wellness",
   "learning",
   "relationships",
+  // Nest-under-parent L1 view ids (reuse parent surfaces; presentation until bound)
+  "people",
+  "contracts",
 ]);
 
 // Views that are known to have bindings in view-bindings.ts

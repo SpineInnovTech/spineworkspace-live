@@ -4,7 +4,7 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
-import { DomainViewShell } from "@/components/projections/domain-view-shell";
+import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ComponentType } from "react";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
@@ -63,8 +63,21 @@ function qaViewFor(viewPath?: string): ComponentType | null {
   ) {
     return null;
   }
-  const [domain, view] = viewPath.split("/");
-  return getRuntimeDomainView(domain ?? "", view ?? "") ?? null;
+  const parts = viewPath.split("/").filter(Boolean);
+  if (parts.length >= 2) {
+    return getRuntimeDomainView(parts[0] ?? "", parts.slice(1).join("/")) ?? null;
+  }
+  // Bare view ids (e.g. "account-360") — resolve against the injected projection's
+  // department, then common Account Success fallback used by the visual fixtures.
+  const department =
+    (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
+    (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
+    "account-success";
+  return (
+    getRuntimeDomainView(String(department), viewPath) ??
+    getRuntimeDomainView("account-success", viewPath) ??
+    null
+  );
 }
 
 export function ProjectionRouteRuntime({
@@ -91,10 +104,9 @@ export function ProjectionRouteRuntime({
     return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
   }
   return (
-    <DomainViewShell
-      key={result.authorityKey}
-      status="ready"
-      requestedViewPath={result.view.path}
+    <WorkRegionSlots
+      authorityKey={result.authorityKey}
+      profile={result.profile}
       view={result.view}
       authorizedPayload={result.payload}
       activeContext={result.activeContext}

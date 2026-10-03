@@ -466,6 +466,13 @@ behavior affected`.
 - `canonical/canonical-writer.ts` — Canonical promotion
 - `memory-promoter.ts` — Memory promotion through triage→governance→publish
 
+### `services/workbench/` — Workbench Edge BFF (ADR-2026-10-03-01)
+
+- Cloudflare Workers + Static Assets + thin Edge BFF for the human Workbench
+- Browser → Workbench Edge → Service Binding → Gateway (never a second backend)
+- Work host aliases (`sales`, `finance`, …) share this Worker; hostname is projection hint only
+- `apps/web` UI build attaches as Static Assets (OpenNext/vinext or Vite — Next.js today)
+
 ### `services/gateway/` — API Gateway
 
 - Auth, routing, tenant resolution

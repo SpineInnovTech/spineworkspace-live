@@ -1,0 +1,258 @@
+{
+  "generatedAt": "2026-10-03T14:07:40.674Z",
+  "runtimeDomains": [
+    "account-success",
+    "bizops",
+    "finance",
+    "it-admin",
+    "marketing",
+    "personal",
+    "procurement",
+    "product-engineering",
+    "revops",
+    "salesops",
+    "service",
+    "student-teacher",
+    "leads",
+    "support",
+    "content",
+    "brandstore",
+    "humanresources",
+    "legal",
+    "ops",
+    "founderops",
+    "business-intelligence",
+    "campaigns",
+    "knowledge-management",
+    "technical-account-success",
+    "book-of-records"
+  ],
+  "projectionToDomain": {
+    "sales": "salesops",
+    "cs": "account-success",
+    "account-success": "account-success",
+    "operations": "bizops",
+    "businessops": "bizops",
+    "productengineering": "product-engineering",
+    "product": "product-engineering",
+    "engineering": "product-engineering",
+    "support": "service",
+    "service": "service",
+    "founder": "founderops",
+    "founderops": "founderops",
+    "business-intelligence": "business-intelligence",
+    "campaigns": "campaigns",
+    "knowledge-management": "knowledge-management",
+    "humanresources": "humanresources",
+    "legal": "legal",
+    "ops": "ops",
+    "content": "content",
+    "marketing": "marketing",
+    "orgmemory": "book-of-records",
+    "brandstore": "brandstore",
+    "personal": "personal",
+    "revops": "revops"
+  },
+  "aliasDomains": [
+    "ops",
+    "salesops",
+    "finance",
+    "service",
+    "founderops",
+    "product-engineering",
+    "account-success",
+    "bizops",
+    "marketing",
+    "campaigns",
+    "business-intelligence",
+    "knowledge-management",
+    "technical-account-success",
+    "book-of-records"
+  ],
+  "projectionsWithMissing": 0,
+  "totalMissingBindings": 0,
+  "rows": [
+    {
+      "id": "account-success",
+      "domain": "account-success",
+      "total": 38,
+      "mapped": 38,
+      "missing": []
+    },
+    {
+      "id": "book-of-records",
+      "domain": "book-of-records",
+      "total": 11,
+      "mapped": 11,
+      "missing": []
+    },
+    {
+      "id": "brandstore",
+      "domain": "brandstore",
+      "total": 9,
+      "mapped": 9,
+      "missing": []
+    },
+    {
+      "id": "business-intelligence",
+      "domain": "business-intelligence",
+      "total": 7,
+      "mapped": 7,
+      "missing": []
+    },
+    {
+      "id": "businessops",
+      "domain": "bizops",
+      "total": 8,
+      "mapped": 8,
+      "missing": []
+    },
+    {
+      "id": "campaigns",
+      "domain": "campaigns",
+      "total": 10,
+      "mapped": 10,
+      "missing": []
+    },
+    {
+      "id": "content",
+      "domain": "content",
+      "total": 3,
+      "mapped": 3,
+      "missing": []
+    },
+    {
+      "id": "engineering",
+      "domain": "product-engineering",
+      "total": 15,
+      "mapped": 15,
+      "missing": []
+    },
+    {
+      "id": "finance",
+      "domain": "finance",
+      "total": 13,
+      "mapped": 13,
+      "missing": []
+    },
+    {
+      "id": "founder",
+      "domain": "founderops",
+      "total": 11,
+      "mapped": 11,
+      "missing": []
+    },
+    {
+      "id": "founderops",
+      "domain": "founderops",
+      "total": 11,
+      "mapped": 11,
+      "missing": []
+    },
+    {
+      "id": "humanresources",
+      "domain": "humanresources",
+      "total": 3,
+      "mapped": 3,
+      "missing": []
+    },
+    {
+      "id": "knowledge-management",
+      "domain": "knowledge-management",
+      "total": 7,
+      "mapped": 7,
+      "missing": []
+    },
+    {
+      "id": "legal",
+      "domain": "legal",
+      "total": 5,
+      "mapped": 5,
+      "missing": []
+    },
+    {
+      "id": "marketing",
+      "domain": "marketing",
+      "total": 13,
+      "mapped": 13,
+      "missing": []
+    },
+    {
+      "id": "operations",
+      "domain": "bizops",
+      "total": 9,
+      "mapped": 9,
+      "missing": []
+    },
+    {
+      "id": "ops",
+      "domain": "ops",
+      "total": 17,
+      "mapped": 17,
+      "missing": []
+    },
+    {
+      "id": "orgmemory",
+      "domain": "book-of-records",
+      "total": 11,
+      "mapped": 11,
+      "missing": []
+    },
+    {
+      "id": "personal",
+      "domain": "personal",
+      "total": 3,
+      "mapped": 3,
+      "missing": []
+    },
+    {
+      "id": "product",
+      "domain": "product-engineering",
+      "total": 6,
+      "mapped": 6,
+      "missing": []
+    },
+    {
+      "id": "productengineering",
+      "domain": "product-engineering",
+      "total": 6,
+      "mapped": 6,
+      "missing": []
+    },
+    {
+      "id": "revops",
+      "domain": "revops",
+      "total": 8,
+      "mapped": 8,
+      "missing": []
+    },
+    {
+      "id": "sales",
+      "domain": "salesops",
+      "total": 13,
+      "mapped": 13,
+      "missing": []
+    },
+    {
+      "id": "service",
+      "domain": "service",
+      "total": 3,
+      "mapped": 3,
+      "missing": []
+    },
+    {
+      "id": "support",
+      "domain": "service",
+      "total": 8,
+      "mapped": 8,
+      "missing": []
+    },
+    {
+      "id": "technical-account-success",
+      "domain": "technical-account-success",
+      "total": 11,
+      "mapped": 11,
+      "missing": []
+    }
+  ]
+}
