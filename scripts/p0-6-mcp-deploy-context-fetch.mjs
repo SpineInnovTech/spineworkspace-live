@@ -48,7 +48,7 @@ const code = `async () => {
       { type: 'durable_object_namespace', name: 'MEMORY', class_name: 'ContextMemoryDO' },
       { type: 'service', name: 'SPINE', service: 'spineworkspace-spine' }
     ],
-    migrations: { new_classes: ['ContextMemoryDO'], tag: 'v1-context-memory-do' },
+    migrations: { new_sqlite_classes: ['ContextMemoryDO'], tag: 'v1-context-memory-do' },
     observability: {
       enabled: true,
       logs: { enabled: true, invocation_logs: true, head_sampling_rate: 1 },

@@ -24,6 +24,22 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS / SPINE-CTX]** First deploy of `spineworkspace-context-fetch`
+  (v1 `fc0714fd-c6a1-4aae-8bdf-1b740431e835`): gateway-only worker with Neon
+  canonical read via `SPINE` plus D1 edge cache, Vectorize, and hot-memory
+  DO. Free-plan account required `new_sqlite_classes` for `ContextMemoryDO`;
+  wrangler and deploy scripts updated to match. `context_fetch_revision`
+  recorded in the P0.6 preflight freeze. Staging KV keys deleted.
+
+  Proof: `PUT /workers/scripts/spineworkspace-context-fetch` — 200 via MCP execute
+  Proof: `GET versions?per_page=1` — fc0714fd-c6a1-4aae-8bdf-1b740431e835 (number 1)
+  Proof: `GET script settings` — 4 bindings (d1, durable_object_namespace, service, vectorize), no KV
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 20 pass, 3 known-fail, 0 fail
+  Boundary: worker exists with no traffic routed; gateway CONTEXT_FETCH redeploy, prod D1 migrations, and remaining freeze fields still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-deploy-v1.md
+  Rollback: DELETE the worker script; no prior version exists (v1 is first)
+
 - **[SPINE-CTX / SPINE-PROJ / SPINE-MEM / SPINE-VERIFY]** Truth vs context
   refinement: authority and role labels separate governed truth from task
   context. `context-fetch` presents a tenant-checked Neon `canonicalSpine`

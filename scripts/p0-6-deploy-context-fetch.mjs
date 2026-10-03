@@ -75,7 +75,7 @@ try {
       },
     ],
     migrations: {
-      new_classes: ["ContextMemoryDO"],
+      new_sqlite_classes: ["ContextMemoryDO"],
       tag: "v1-context-memory-do",
     },
     observability: {

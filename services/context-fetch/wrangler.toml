@@ -29,7 +29,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1-context-memory-do"
-new_classes = ["ContextMemoryDO"]
+new_sqlite_classes = ["ContextMemoryDO"]
 
 [observability]
 enabled = true
@@ -68,7 +68,7 @@ bindings = [
 
 [[env.prod.migrations]]
 tag = "v1-context-memory-do"
-new_classes = ["ContextMemoryDO"]
+new_sqlite_classes = ["ContextMemoryDO"]
 
 [env.prod.observability]
 enabled = true
