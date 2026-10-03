@@ -17,6 +17,10 @@ until connections exist and freeze fields are One Access–confirmed.
 
 1. Operator completes OAuth via connector/Nango for an eligible provider
    (CRM: `apollo`, `pipedrive-openapi`; comm: `gmail`, `google-calendar`).
+   **Connector id vs D1 provider:** onboarding sends `connectorId` (e.g.
+   `pipedrive-openapi`, `gmail`); Nango stores `provider_config_key` as
+   `pipedrive`, `google-mail`; D1 audit normalizes those to registry ids.
+   Run `node scripts/p0-6-nango-connect-guide.mjs` for curl/UI steps.
 2. Nango webhook hits `services/loader` → `tenant_connections` INSERT
    (see `services/loader/src/index.ts` ~line 272).
 3. Re-run audit:

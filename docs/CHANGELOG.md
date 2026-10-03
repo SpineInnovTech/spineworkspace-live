@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-ECO]** D1 provider alias normalization + Nango connect operator guide.
+
+  Normalize Nango `provider_config_key` values (`google-mail`, `pipedrive`) to
+  registry audit ids (`gmail`, `pipedrive-openapi`) in `p0-6-d1-freeze-candidates`.
+  Add `p0-6-nango-connect-guide.mjs` with Customer Zero curl/UI steps and
+  connectorId → Nango id → audit id mapping for Path A registration.
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 12/12 pass
+  Proof: node --test scripts/p0-6-nango-connect-guide.test.mjs — 7/7 pass
+  Proof: node --test scripts/lib/p0-6-provider-aliases.test.mjs — 6/6 pass
+  Boundary: live D1 still lacks CRM/support/comm; operator OAuth required
+  Trace: SPINE-OPS · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md
+
 - **[SPINE-OPS · SPINE-DOC]** Clarify Composio vs D1 path; sync preflight release_sha.
 
   Document connector Path C, Composio managed-provider boundary (OAuth ≠ D1

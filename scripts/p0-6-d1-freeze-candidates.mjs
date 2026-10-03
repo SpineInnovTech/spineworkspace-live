@@ -15,6 +15,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  D1_PROVIDER_TO_AUDIT,
+  normalizeD1Provider,
+} from "./lib/p0-6-provider-aliases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
@@ -81,14 +85,21 @@ function buildReport(connections, source) {
       row.status !== "unavailable"
   );
 
-  const byProvider = (providers) =>
-    active.filter((row) => providers.has(row.provider));
+  const normalizedActive = active.map((row) => ({
+    ...row,
+    audit_provider: normalizeD1Provider(row.provider),
+  }));
+
+  const byAuditProvider = (providers) =>
+    normalizedActive.filter((row) => providers.has(row.audit_provider));
 
   const workspaceIds = unique(active.map((r) => r.workspace_id));
   const ownerIds = unique(active.map((r) => r.owner_actor_id));
 
-  const crmPresent = byProvider(ELIGIBLE_CRM).map((r) => r.provider);
-  const commPresent = byProvider(ELIGIBLE_COMM).map((r) => r.provider);
+  const crmPresent = byAuditProvider(ELIGIBLE_CRM).map((r) => r.audit_provider);
+  const commPresent = byAuditProvider(ELIGIBLE_COMM).map(
+    (r) => r.audit_provider
+  );
 
   const crmMissing = [...ELIGIBLE_CRM].filter((p) => !crmPresent.includes(p));
   const commMissing = [...ELIGIBLE_COMM].filter((p) => !commPresent.includes(p));
@@ -113,9 +124,11 @@ function buildReport(connections, source) {
     tenant,
     database_id: d1Id,
     source,
-    d1_connections: active.map((row) => ({
+    provider_alias_map: D1_PROVIDER_TO_AUDIT,
+    d1_connections: normalizedActive.map((row) => ({
       id: row.id,
       provider: row.provider,
+      audit_provider: row.audit_provider,
       connection_type: row.connection_type,
       status: row.status,
       workspace_id: row.workspace_id,
@@ -137,7 +150,7 @@ function buildReport(connections, source) {
         eligible_providers: [...ELIGIBLE_CRM],
         present_in_d1: unique(crmPresent),
         missing_eligible: crmMissing,
-        connection_id_candidates: byProvider(ELIGIBLE_CRM).map((r) => r.id),
+        connection_id_candidates: byAuditProvider(ELIGIBLE_CRM).map((r) => r.id),
         certification_blocker: crmMissing.length === ELIGIBLE_CRM.size,
       },
       support: {
@@ -151,7 +164,7 @@ function buildReport(connections, source) {
         eligible_providers: [...ELIGIBLE_COMM],
         present_in_d1: unique(commPresent),
         missing_eligible: commMissing,
-        connection_id_candidates: byProvider(ELIGIBLE_COMM).map((r) => r.id),
+        connection_id_candidates: byAuditProvider(ELIGIBLE_COMM).map((r) => r.id),
         certification_blocker: commMissing.length === ELIGIBLE_COMM.size,
       },
     },

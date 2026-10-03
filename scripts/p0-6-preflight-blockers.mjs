@@ -177,6 +177,7 @@ const report = {
   managed_provider_boundary:
     "Composio/Pipedream managed-provider OAuth does not populate D1 tenant_connections. After OAuth, complete Nango loader webhook (Path A) or connector POST /internal/capability/connections (Path C), or use host install (Path B for G42). See docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md.",
   replay: [
+    "node scripts/p0-6-nango-connect-guide.mjs",
     "node scripts/p0-6-preflight-hints.mjs --summary",
     "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
