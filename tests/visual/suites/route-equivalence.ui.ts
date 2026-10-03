@@ -11,12 +11,35 @@
  * and the user who opens the domain view must see the same account story.
  */
 
+import { appendFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import { getProjectionFixture } from "../fixtures/account-projections";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
 
 const DEEP_LINK = "/workspace/accounts/acme-corp";
 const DOMAIN_ROUTE = "/workspace/work/account-360";
+const DEBUG_LOG = "/opt/cursor/logs/debug.log";
+
+// #region agent log
+function testDbg(hypothesisId: string, message: string, data: Record<string, unknown>) {
+  try {
+    mkdirSync(dirname(DEBUG_LOG), { recursive: true });
+    appendFileSync(
+      DEBUG_LOG,
+      JSON.stringify({
+        hypothesisId,
+        location: "route-equivalence.ui.ts",
+        message,
+        data,
+        timestamp: Date.now(),
+      }) + "\n"
+    );
+  } catch {
+    /* ignore */
+  }
+}
+// #endregion
 
 async function injectProjection(page: Page, projection: WorkbenchProjection) {
   await page.addInitScript(
@@ -29,8 +52,27 @@ async function injectProjection(page: Page, projection: WorkbenchProjection) {
 }
 
 /** The business-meaning fingerprint of an Account projection render. */
-async function accountFingerprint(page: Page) {
+async function accountFingerprint(page: Page, label: string, state: string) {
   await page.waitForLoadState("networkidle");
+  const diagnostics = await page.evaluate(() => {
+    const kpiEls = Array.from(document.querySelectorAll("[data-testid^=kpi-card]"));
+    return {
+      path: location.pathname,
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      qaMode: !!(window as any).__WORKBENCH_QA_MODE__,
+      hasInjected: !!(window as any).__WORKBENCH_PROJECTION__,
+      injectedKpis: (window as any).__WORKBENCH_PROJECTION__?.kpis?.length ?? 0,
+      kpiStrip: !!document.querySelector("[data-testid=kpi-strip]"),
+      l1DomainView: !!document.querySelector("[data-testid=l1-domain-view]"),
+      workRegionSlots: !!document.querySelector("[data-testid=work-region-slots]"),
+      unavailable: !!document.querySelector('[aria-label="Account 360 projection unavailable"]'),
+      loadingText: document.body?.innerText?.slice(0, 200) ?? "",
+      kpiCardCount: kpiEls.length,
+    };
+  });
+  // #region agent log
+  testDbg("A", `fingerprint:${label}`, { state, ...diagnostics });
+  // #endregion
   const kpiStates = await page
     .locator("[data-testid^=kpi-card]")
     .evaluateAll((els) =>
@@ -54,10 +96,19 @@ test.describe("Route equivalence — same Account, same meaning", () => {
 
       await injectProjection(page, fixture.projection);
       await page.goto(DEEP_LINK);
-      const deepLink = await accountFingerprint(page);
+      const deepLink = await accountFingerprint(page, "deep-link", state);
 
       await page.goto(DOMAIN_ROUTE);
-      const domain = await accountFingerprint(page);
+      const domain = await accountFingerprint(page, "domain", state);
+
+      // #region agent log
+      testDbg("E", "pair compare", {
+        state,
+        deepKpiLen: deepLink.kpiStates.length,
+        domainKpiLen: domain.kpiStates.length,
+        match: JSON.stringify(deepLink.kpiStates) === JSON.stringify(domain.kpiStates),
+      });
+      // #endregion
 
       // Same KPI states — every KPI card renders identical status + explanation.
       expect(domain.kpiStates).toEqual(deepLink.kpiStates);

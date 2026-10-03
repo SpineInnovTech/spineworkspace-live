@@ -15,6 +15,7 @@
  * the exact browser contract the live path produces.
  */
 
+import { useEffect } from "react";
 import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
@@ -28,10 +29,54 @@ function injectedProjection(): WorkbenchProjection | null {
   return candidate && typeof candidate === "object" ? (candidate as WorkbenchProjection) : null;
 }
 
+// #region agent log
+function dbg(hypothesisId: string, message: string, data: Record<string, unknown>) {
+  try {
+    fetch("/api/__debug_log", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        hypothesisId,
+        location: "account-360-view.tsx",
+        message,
+        data,
+        timestamp: Date.now(),
+      }),
+    }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+// #endregion
+
 export function Account360DomainView() {
   const payload = useProjectionPayload();
 
   const injected = injectedProjection();
+
+  // #region agent log
+  useEffect(() => {
+    const cards = document.querySelectorAll("[data-testid^=kpi-card]").length;
+    dbg("A", "domain-view mounted", {
+      hasInjected: !!injected,
+      injectedKpis: injected?.kpis?.length ?? 0,
+      hasPayload: !!payload,
+      qaMode: !!(window as { __WORKBENCH_QA_MODE__?: boolean }).__WORKBENCH_QA_MODE__,
+      path: window.location.pathname,
+      kpiCardsInDom: cards,
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+    });
+  }, [injected, payload]);
+  // #endregion
+
+  // #region agent log
+  dbg("C", "domain-view render", {
+    branch: injected ? "injected" : payload ? "payload" : "empty",
+    injectedKpis: injected?.kpis?.length ?? 0,
+    path: typeof window !== "undefined" ? window.location.pathname : "ssr",
+  });
+  // #endregion
+
   if (injected) {
     return <Account360View projection={injected} />;
   }

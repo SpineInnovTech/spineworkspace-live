@@ -48,6 +48,29 @@ function useAccountProjection(accountId: string): {
 
   useLayoutEffect(() => {
     const injected = readInjectedProjection();
+    // #region agent log
+    try {
+      fetch("/api/__debug_log", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          hypothesisId: "C",
+          location: "accounts/[accountId]/page.tsx",
+          message: "deep-link layout hydrate",
+          data: {
+            hasInjected: !!injected,
+            kpiCount: injected?.kpis?.length ?? 0,
+            accountId,
+            path: window.location.pathname,
+            viewport: { w: window.innerWidth, h: window.innerHeight },
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+    } catch {
+      /* ignore */
+    }
+    // #endregion
     if (injected) {
       setProjection(injected);
       setError(null);

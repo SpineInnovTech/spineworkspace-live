@@ -89,6 +89,34 @@ export function ProjectionRouteRuntime({
 }) {
   const QaView = result.status === "ready" ? null : qaViewFor(requestedViewPath);
 
+  // #region agent log
+  if (typeof window !== "undefined") {
+    try {
+      fetch("/api/__debug_log", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          hypothesisId: "B",
+          location: "projection-route-runtime.tsx",
+          message: "route runtime resolve",
+          data: {
+            status: result.status,
+            requestedViewPath: requestedViewPath ?? null,
+            hasQaView: !!QaView,
+            qaMode: !!(window as any).__WORKBENCH_QA_MODE__,
+            hasInjected: !!(window as any).__WORKBENCH_PROJECTION__,
+            path: window.location.pathname,
+            viewport: { w: window.innerWidth, h: window.innerHeight },
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+  // #endregion
+
   // Loader messages surface verbatim: each failure mode carries its own
   // honest cause (unknown view vs authority mismatch vs Gateway outage).
   // Collapsing them into generic copy would hide the reason from the user.
