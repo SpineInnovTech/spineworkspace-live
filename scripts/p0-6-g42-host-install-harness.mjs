@@ -55,7 +55,7 @@ const liveChecklist = [
   "C10.4: Host-initiated bounded context fetch succeeds (signed CONTEXT_FETCH path)",
   "C10.5: Host Twin session uses same continuity_thread_id as web session for frozen work",
   "C10.6: Negative probe — revoked/expired host token denied (no silent fallback)",
-  "C10.7: Capture host trace lineage in docs/evidence/2026-10-02/c10-host-install-trace.json",
+  "C10.7: Copy c10-host-install-trace-template.json → c10-host-install-trace-<timestamp>.json with live lineage",
 ];
 
 const blockers = [
@@ -73,7 +73,8 @@ const report = {
   mcp_oauth_note:
     "External OAuth may return private_alpha_only until externalOAuthEnabled — document actual posture in evidence.",
   live_checklist: liveChecklist,
-  evidence_output: "docs/evidence/2026-10-02/c10-host-install-trace.json",
+  evidence_template: "docs/evidence/2026-10-02/c10-host-install-trace-template.json",
+  evidence_output: "docs/evidence/2026-10-02/c10-host-install-trace-<timestamp>.json",
   ready_for_live_execution: blockers.length === 0,
   blockers,
 };

@@ -61,6 +61,8 @@ const report = {
   local_gates: localReport.local_summary,
   preflight,
   live_checklist: liveChecklist,
+  evidence_template: "docs/evidence/2026-10-02/c14-renewal-risk-trace-template.json",
+  evidence_output: "docs/evidence/2026-10-02/c14-renewal-risk-trace-<timestamp>.json",
   ready_for_live_execution: blockers.length === 0,
   blockers,
 };

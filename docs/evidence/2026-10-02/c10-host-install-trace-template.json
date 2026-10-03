@@ -1,0 +1,32 @@
+{
+  "certification": "C10",
+  "gap": "G42",
+  "status": "pending_live",
+  "release_sha": "dbc4534c515c8d5423aef70ff9ce32d9246c6fd8",
+  "certification_branch": "cursor/p0-6-runtime-certification",
+  "host": {
+    "type": null,
+    "installation_id": null,
+    "oauth_posture": null
+  },
+  "work_id": null,
+  "tenant_id": null,
+  "host_web_identity_match": {
+    "host_work_id": null,
+    "web_work_id": null,
+    "continuity_thread_id": null,
+    "matched": null
+  },
+  "trace_lineage": {
+    "trace_id": null,
+    "capability_run_id": null
+  },
+  "negative_probe": {
+    "revoked_token_denied": null,
+    "evidence_ref": null
+  },
+  "operator_sign_off": {
+    "completed_at": null,
+    "notes": "Record external OAuth posture honestly (e.g. private_alpha_only)."
+  }
+}

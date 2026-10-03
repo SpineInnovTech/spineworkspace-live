@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 live evidence scaffold for C01/C10/C14:
+  `p0-6-scaffold-live-evidence.mjs` writes redaction-first trace templates for
+  G21/C01 multi-source, G42/C10 host install, and C14 renewal-risk journeys;
+  wired into operator runbook, verify gate, G44 bundle, and harness scripts.
+
+  Proof: `node --test scripts/p0-6-scaffold-live-evidence.test.mjs` — 2/2 pass
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 18 pass, 3 known-fail, 0 fail
+  Boundary: templates are pending_live — operator copies to timestamped files after live traces
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/c01-multi-source-trace-template.json
+
 - **[SPINE-OPS]** P0.6 pre-flight field guide + auth_graph binding fix:
   `p0-6-preflight-field-guide.mjs` maps each required freeze field to One Access /
   hints / wrangler / live-trace sources; `p0-6-preflight-hints.mjs` reads

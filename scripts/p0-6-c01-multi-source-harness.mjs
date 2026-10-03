@@ -74,6 +74,7 @@ const report = {
   preflight,
   frozen_providers: frozenProviders,
   live_checklist: liveChecklist,
+  evidence_template: "docs/evidence/2026-10-02/c01-multi-source-trace-template.json",
   evidence_output:
     "docs/evidence/2026-10-02/c01-multi-source-trace-<timestamp>.json",
   ready_for_live_execution: blockers.length === 0,

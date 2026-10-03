@@ -98,6 +98,7 @@ const nextCommands = [
   "node scripts/p0-6-preflight-hints.mjs",
   "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
   "node scripts/p0-6-preflight-scaffold.mjs --apply",
+  "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
   "# Populate vendor fields in docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml from One Access",
   "node scripts/p0-6-preflight-validate.mjs",
   "node scripts/p0-6-deploy-readiness.mjs",
@@ -132,6 +133,9 @@ const report = {
   evidence_templates: [
     "docs/evidence/2026-10-02/g45-rotation-ledger-template.json",
     "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
+    "docs/evidence/2026-10-02/c01-multi-source-trace-template.json",
+    "docs/evidence/2026-10-02/c10-host-install-trace-template.json",
+    "docs/evidence/2026-10-02/c14-renewal-risk-trace-template.json",
   ],
 };
 

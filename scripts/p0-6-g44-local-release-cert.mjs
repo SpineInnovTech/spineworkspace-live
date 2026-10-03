@@ -85,6 +85,11 @@ const checks = [
     allowFail: false,
   },
   {
+    id: "live-evidence-scaffold",
+    cmd: ["node", "--test", "scripts/p0-6-scaffold-live-evidence.test.mjs"],
+    allowFail: false,
+  },
+  {
     id: "mcp-registry",
     cmd: ["node", "scripts/validate-mcp-registry.mjs"],
     allowFail: true,

@@ -1,0 +1,40 @@
+{
+  "certification": "C14",
+  "status": "pending_live",
+  "release_sha": "dbc4534c515c8d5423aef70ff9ce32d9246c6fd8",
+  "certification_branch": "cursor/p0-6-runtime-certification",
+  "tenant_id": null,
+  "work_id": null,
+  "renewal_risk_scenario": {
+    "objective_id": null,
+    "goal_id_before": null,
+    "goal_id_after": null,
+    "kpi_id": null,
+    "goal_change_observed_at": null
+  },
+  "surfaces": {
+    "host": {
+      "session_id": null,
+      "continuity_thread_id": null
+    },
+    "web": {
+      "session_id": null,
+      "continuity_thread_id": null
+    }
+  },
+  "propagation": {
+    "twin_context_updated_without_synthetic_fixture": null,
+    "workbench_projection_refreshed": null,
+    "user_return_continuity_verified": null
+  },
+  "trace_lineage": {
+    "trace_id": null,
+    "correlation_id": null,
+    "execution_id": null,
+    "verification_id": null
+  },
+  "operator_sign_off": {
+    "completed_at": null,
+    "notes": "Full C05–C08 lineage must attach before PRODUCTION PROVEN."
+  }
+}
