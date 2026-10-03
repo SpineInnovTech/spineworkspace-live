@@ -38,6 +38,9 @@ export interface SearchResult {
   entityId?: string;
   fileId?: string;
   sessionId?: string;
+  /** Retrieval results are context, never canonical facts. */
+  role?: string;
+  governanceState?: string;
   metadata?: {
     chunkIndex: number;
     chunkType: string;
@@ -54,6 +57,9 @@ export interface SessionSearchResult {
   toolNames?: string[];
   entityType?: string;
   entityId?: string;
+  /** approved_memory only on the approvedOnly path; otherwise context. */
+  role?: string;
+  governanceState?: string;
 }
 
 export interface SearchResponse {
@@ -209,6 +215,7 @@ export class SearchService {
         entityId: row.entity_id || undefined,
         fileId: row.file_id || undefined,
         sessionId: row.session_id || undefined,
+        role: "context_item",
         metadata: options.includeMetadata
           ? {
               chunkIndex: row.chunk_index,
@@ -404,6 +411,8 @@ export class SearchService {
         toolNames: r.topic ? [r.topic] : [],
         entityType: accountId ? "account" : userId ? "user" : undefined,
         entityId: accountId || userId || undefined,
+        governanceState: "approved",
+        role: "approved_memory",
       }));
     }
 
@@ -427,6 +436,8 @@ export class SearchService {
             toolNames: [],
             entityType: r.metadata?.entity_id ? "entity" : undefined,
             entityId: r.metadata?.entity_id || undefined,
+            governanceState: r.metadata?.governance_state || undefined,
+            role: "context_item",
           }));
         }
       } catch (err: any) {
@@ -463,6 +474,7 @@ export class SearchService {
       embeddingType: "chat_turn",
       sessionStart: r.created_at ? new Date(r.created_at) : undefined,
       toolNames: r.model ? [r.model] : [],
+      role: "context_item",
     }));
   }
 
@@ -583,6 +595,7 @@ export class SearchService {
       entityId: row.entity_id || undefined,
       fileId: row.file_id || undefined,
       sessionId: row.session_id || undefined,
+      role: "context_item",
       metadata: includeMetadata
         ? {
             chunkIndex: row.chunk_index,

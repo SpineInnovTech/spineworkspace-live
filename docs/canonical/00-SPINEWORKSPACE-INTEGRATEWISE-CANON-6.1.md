@@ -1501,7 +1501,7 @@ This document should be represented by the canonical repository structure:
 
 ```text
 docs/canonical/
-  00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md
+  00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md
   01-PRODUCT-AND-EXPERIENCE.md
   02-BUSINESS-CONTEXT-SPINE.md
   03-HUMAN-WORKBENCH-AND-PERSONAL-MEMORY.md

@@ -54,11 +54,45 @@ export interface SelectionContext {
   fields: Record<string, JsonValue>;
 }
 
+/** Shared authority vocabulary: who vouches for this item. */
+export type ContextAuthority =
+  | "system_of_record"
+  | "canonical"
+  | "derived"
+  | "user_supplied";
+
+/**
+ * Role of a bundle item: what it may be used for downstream.
+ * Truth roles anchor reasoning; context roles enrich it. A retrieval result,
+ * summary, or cache entry must never carry a truth role.
+ */
+export type ContextItemRole =
+  | "canonical_fact"
+  | "observed_provider_state"
+  | "evidence_artifact"
+  | "normalized_observation"
+  | "derived_signal"
+  | "memory_candidate"
+  | "approved_memory"
+  | "context_item"
+  | "agent_proposal"
+  | "execution_outcome"
+  | "reconciliation_result";
+
+/** Governance lifecycle for memory surfaced in context. */
+export type MemoryGovernanceState = "staging" | "approved";
+
 export interface KnowledgeItem {
   knowledgeId: string;
   summary: string;
   sourceRefs: string[];
   confidence?: number;
+  /** Authority of the retrieved material; retrieval is derived by default. */
+  authority?: ContextAuthority;
+  /** Retrieval results are context, never canonical facts. */
+  role?: ContextItemRole;
+  /** Present when the item passed org-memory governance. */
+  governanceState?: MemoryGovernanceState;
 }
 
 export interface KnowledgeContext {
@@ -73,6 +107,15 @@ export interface MemoryItem {
   sourceRefs: string[];
   observedAt: string;
   confidence?: number;
+  /** Request memory is derived context; only approved org memory is canonical-adjacent. */
+  authority?: ContextAuthority;
+  /** memory_candidate until it passes governed promotion to approved_memory. */
+  role?: ContextItemRole;
+  governanceState?: MemoryGovernanceState;
+  /** Which plane wrote this entry (request context vs governed org memory). */
+  writeAuthority?: string;
+  /** Governance approval that promoted this entry, when present. */
+  approvalId?: string;
 }
 
 export interface MemoryScopes {
@@ -88,9 +131,11 @@ export interface EvidenceItem {
   sourceRef: string;
   observedAt: string;
   freshness: "live" | "recent" | "stale" | "historical";
-  authority: "system_of_record" | "canonical" | "derived" | "user_supplied";
+  authority: ContextAuthority;
   summary?: string;
   redacted: boolean;
+  /** Evidence substantiates truth; it is not itself the canonical record. */
+  role?: ContextItemRole;
 }
 
 /** AI output is usable only when every referenced evidence item is in this bundle. */
@@ -198,6 +243,19 @@ export interface BusinessContextAlignment {
   source: "projection_engine" | "unavailable";
 }
 
+/**
+ * Canonical Business Context read from Neon for this tenant and entity.
+ * D1 remains the edge operational cache. KV is never this record.
+ */
+export interface CanonicalSpineContext {
+  plane: "neon";
+  role: "canonical_fact";
+  tenantId: string;
+  entityId: string;
+  record: Record<string, JsonValue>;
+  queriedAt: string;
+}
+
 export interface ActiveContextBundle {
   contextId: string;
   tenantId: string;
@@ -218,5 +276,7 @@ export interface ActiveContextBundle {
   /** Business-context alignment of the selected entity (Tier-0; optional for
    *  backward compatibility — assemblers populate it, consumers may rely on it). */
   businessContext?: BusinessContextAlignment | null;
+  /** Present when the fabric query reached Neon for this tenant. */
+  canonicalSpine?: CanonicalSpineContext | null;
   expiresAt: string;
 }

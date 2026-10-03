@@ -1918,7 +1918,7 @@ export async function dispatchBridgeTool(
     case "get_relevant_knowledge": {
       const input = KnowledgeSchema.parse(rawArgs);
       return semanticSearch(
-        { tenant_id: actor.tenant_id, q: input.query, limit: input.limit },
+        { tenant_id: actor.tenant_id, q: input.query, limit: input.limit, approved_only: true },
         env,
         log
       );

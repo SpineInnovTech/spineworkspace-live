@@ -67,7 +67,7 @@ to the Internet. Cloudflare is the public front door.
 ```text
 GOAL.md                                          ← standing intent
 docs/canonical/FOUNDER-CANON-2026-08-31.md       ← authority
-docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md
+docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md
 docs/canonical/adr/                              ← ADRs
 ```
 

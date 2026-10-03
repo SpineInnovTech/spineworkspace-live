@@ -76,16 +76,19 @@ export function ProjectionRouteRuntime({
 }) {
   const QaView = result.status === "ready" ? null : qaViewFor(requestedViewPath);
 
+  // Loader messages surface verbatim: each failure mode carries its own
+  // honest cause (unknown view vs authority mismatch vs Gateway outage).
+  // Collapsing them into generic copy would hide the reason from the user.
   if (result.status === "forbidden") {
-    return <RouteState name="Access denied" message="This view isn't available to your current workspace profile. Ask your workspace administrator to review your access." recovery="home" />;
+    return <RouteState name="Access denied" message={result.message} recovery="home" />;
   }
   if (result.status === "not_found") {
     if (QaView) return <QaView />;
-    return <RouteState name="View not found" message="This view isn't part of your current workspace. Choose another authorized view from Work, or return Home." recovery="home" />;
+    return <RouteState name="View not found" message={result.message} recovery="home" />;
   }
   if (result.status === "error") {
     if (QaView) return <QaView />;
-    return <RouteState name="Workspace view unavailable" message="We couldn't load this view from the projection service. Your work hasn't been changed. Retry loading or return Home." recovery="retry" />;
+    return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
   }
   return (
     <DomainViewShell

@@ -291,6 +291,9 @@ function determineTrustMetrics(data: any, source: string, hasR2: boolean): any {
   return {
     score: Math.min(score, 100),
     reasoning,
+    // Advisory only: this heuristic is returned for observability and is
+    // never persisted or used as a canonical write gate.
+    advisory_only: true,
     provenance: {
       source,
       verified: score > 85,

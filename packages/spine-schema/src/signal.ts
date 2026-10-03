@@ -26,6 +26,12 @@ export type SignalStatus =
   | "dismissed";
 
 /**
+ * Authority tier of a signal: derived observations stay context until their
+ * evidence is verified and their chain is reconciled.
+ */
+export type SignalAuthorityLevel = "derived" | "verified" | "reconciled";
+
+/**
  * Standard Operational Signal Types across domains (Canon 6.1 §9)
  */
 export const OPERATIONAL_SIGNAL_TYPES = [
@@ -104,6 +110,10 @@ export interface Signal {
   acknowledged_by?: string;
   /** Timestamp of resolution (ISO-8601 / undefined) */
   resolved_at?: string;
+  /** Authority tier; derived signals are context, not canonical truth. */
+  authority_level?: SignalAuthorityLevel;
+  /** Truth/context role; signals are derived_signal until reconciled. */
+  role?: "derived_signal" | "reconciliation_result";
 }
 
 /**

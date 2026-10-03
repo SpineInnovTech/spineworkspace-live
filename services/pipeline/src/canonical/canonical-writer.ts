@@ -90,6 +90,8 @@ export interface CanonicalWriteResult {
   d1_written: boolean;
   outbox_id?: string;
   error?: string;
+  /** Machine-readable failure code (e.g. MAPPING_CONFLICT) for quarantine routing. */
+  code?: string;
   /** G-18: Whether the mapping plane resolved this record */
   mapping_resolved?: boolean;
   /** G-18: Mapping version used for resolution */
@@ -300,14 +302,47 @@ export class CanonicalSpineWriter {
         fieldResolutions = mappingResult.field_resolutions;
         mappingVersionId = mappingResult.activation.mapping_version.id;
         mappingVersionHash = mappingResult.activation.mapping_version.hash;
+        // Conflict gate: source_conflict resolutions must route to human review
+        // via quarantine — they never write silently. "invalid" states from
+        // absent optional fields are excluded from resolved_fields by the
+        // mapping plane itself, so they stay on the ordinary write path.
+        const conflicted = mappingResult.field_resolutions.filter(
+          (resolution) => resolution.state === "source_conflict"
+        );
+        if (mappingResult.record_state === "source_conflict" || conflicted.length > 0) {
+          const fields = conflicted.map((resolution) => resolution.canonical_field).join(", ");
+          return {
+            success: false,
+            canonical_id: "",
+            entity_type: canonical_type,
+            version: 0,
+            relationships_created: 0,
+            neon_written: false,
+            d1_written: false,
+            code: "MAPPING_CONFLICT",
+            error:
+              `Mapping conflict (${mappingResult.record_state})` +
+              (fields ? ` on fields: ${fields}` : "") +
+              (mappingResult.errors.length ? ` — ${mappingResult.errors.join("; ")}` : ""),
+            mapping_resolved: true,
+            mapping_version_id: mappingVersionId,
+            record_state: mappingResult.record_state,
+          };
+        }
       } else {
-        // Legacy path: hardcoded entity-type-map (pre-G-18)
+        // Legacy path: hardcoded entity-type-map (pre-G-18). Raw fields the
+        // legacy map does not recognize are quarantined under _unmapped — they
+        // must not silently become canonical fields without mapping governance.
         canonical_type = getCanonicalType(record.type);
         const legacyFields = extractCanonicalFields(record.type, data);
+        const raw = data as Record<string, unknown>;
+        const unmapped: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(raw)) {
+          if (!(key in legacyFields)) unmapped[key] = value;
+        }
         canonicalFields = {
           ...legacyFields,
-          // Include raw business data for backward compat
-          ...(data as Record<string, unknown>),
+          ...(Object.keys(unmapped).length > 0 ? { _unmapped: unmapped } : {}),
         };
       }
 
@@ -493,7 +528,7 @@ export class CanonicalSpineWriter {
               JSON.stringify(data),
               record.source_tool ?? null,
               record.source_id ?? null,
-              JSON.stringify([]),
+              JSON.stringify(evidenceRefs),
               now,
               null,
               now,
@@ -520,7 +555,7 @@ export class CanonicalSpineWriter {
               "pipeline",
               record.id,
               record.source_tool ?? null,
-              JSON.stringify([]),
+              JSON.stringify(evidenceRefs),
               correlation_id ?? null,
               JSON.stringify({ source_record: record, mapped_type: record.type }),
               now

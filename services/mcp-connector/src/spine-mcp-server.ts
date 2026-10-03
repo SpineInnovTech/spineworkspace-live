@@ -449,6 +449,9 @@ async function dispatchSpineTool(
     case "memory.search": {
       const query = args.query as string;
       const limit = (args.limit as number) || 5;
+      // Sensitive entry point: approved org memory by default. Callers that
+      // need ungoverned recall pass approved_only:false explicitly.
+      const approvedOnly = (args.approved_only as boolean | undefined) ?? true;
 
       // Tier gate — free users can't search memory
       if (schema.tier === "free") {
@@ -466,16 +469,28 @@ async function dispatchSpineTool(
         returnMetadata: "all",
       });
 
+      const matches = approvedOnly
+        ? vectorResults.matches.filter(
+            (m) => (m.metadata as any)?.governance_state === "approved"
+          )
+        : vectorResults.matches;
+
       return {
         query,
-        results: vectorResults.matches.map((m) => ({
-          id: m.id,
-          score: m.score,
-          category: (m.metadata as any)?.category,
-          title: (m.metadata as any)?.title,
-          entity_refs: (m.metadata as any)?.entity_refs,
-          governance_state: (m.metadata as any)?.governance_state,
-        })),
+        role: "context_item",
+        approved_only: approvedOnly,
+        results: matches.map((m) => {
+          const governanceState = (m.metadata as any)?.governance_state;
+          return {
+            id: m.id,
+            score: m.score,
+            category: (m.metadata as any)?.category,
+            title: (m.metadata as any)?.title,
+            entity_refs: (m.metadata as any)?.entity_refs,
+            governance_state: governanceState,
+            role: governanceState === "approved" ? "approved_memory" : "memory_candidate",
+          };
+        }),
       };
     }
 

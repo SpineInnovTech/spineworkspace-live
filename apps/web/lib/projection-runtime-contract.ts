@@ -350,21 +350,26 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     }
   }
 
-  // Knowledge check
+  // Knowledge check — accepts the frozen contract shape (knowledgeId) and the
+  // legacy projection shape (topic). Optional authority/role/governance labels
+  // pass through when present.
   if (
     !Array.isArray(value.knowledge.items) ||
     !value.knowledge.items.every(
       (item) =>
         isRecord(item) &&
-        isString(item.topic) &&
         isString(item.summary) &&
-        isString(item.observedAt)
+        (isString(item.knowledgeId) || isString(item.topic)) &&
+        (item.authority === undefined || isString(item.authority)) &&
+        (item.role === undefined || isString(item.role)) &&
+        (item.governanceState === undefined || isString(item.governanceState))
     )
   ) {
     return null;
   }
 
-  // Memory check
+  // Memory check — accepts the frozen contract shape (memoryId) and the legacy
+  // projection shape (scope + provenance). Authority labels pass through.
   const mem = value.memory;
   const memoryLists = [mem.user, mem.work, mem.session, mem.entity, mem.organization];
   if (!memoryLists.every((list) => list === undefined || Array.isArray(list))) return null;
@@ -373,10 +378,14 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     !allMemories.every(
       (m) =>
         isRecord(m) &&
-        isString(m.scope) &&
         isString(m.summary) &&
         isString(m.observedAt) &&
-        isRecord(m.provenance)
+        (isString(m.memoryId) || (isString(m.scope) && isRecord(m.provenance))) &&
+        (m.authority === undefined || isString(m.authority)) &&
+        (m.role === undefined || isString(m.role)) &&
+        (m.governanceState === undefined || isString(m.governanceState)) &&
+        (m.writeAuthority === undefined || isString(m.writeAuthority)) &&
+        (m.approvalId === undefined || isString(m.approvalId))
     )
   ) {
     return null;
@@ -395,10 +404,28 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
         ["system_of_record", "canonical", "derived", "user_supplied"].includes(
           item.authority as string
         ) &&
+        (item.role === undefined || isString(item.role)) &&
         isBoolean(item.redacted)
     )
   ) {
     return null;
+  }
+
+  // Canonical Spine truth anchor — optional; when present it must be the
+  // tenant-checked Neon row, never a cache replica.
+  if (value.canonicalSpine !== undefined && value.canonicalSpine !== null) {
+    const spine = value.canonicalSpine;
+    if (
+      !isRecord(spine) ||
+      spine.plane !== "neon" ||
+      spine.role !== "canonical_fact" ||
+      !isString(spine.tenantId) ||
+      !isString(spine.entityId) ||
+      !isRecord(spine.record) ||
+      !isString(spine.queriedAt)
+    ) {
+      return null;
+    }
   }
 
   if (value.evidence.aiOutputs !== undefined) {

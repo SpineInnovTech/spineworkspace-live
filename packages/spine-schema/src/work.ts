@@ -41,6 +41,17 @@ export type VerificationState =
 export type ReconciliationState = "not_required" | "pending" | "reconciled" | "exception";
 
 /**
+ * Authority tier of a Work record: proposals stay context until governed,
+ * executed, verified, and reconciled.
+ */
+export type WorkAuthorityLevel =
+  | "proposal"
+  | "governed"
+  | "executed"
+  | "verified"
+  | "reconciled";
+
+/**
  * Context Contract boundary attached to Work (Canon 6.1 §8)
  */
 export interface WorkContextContract {
@@ -95,6 +106,8 @@ export interface Work {
   context_contract: WorkContextContract;
   /** Authority scope describing permitted capability execution bounds */
   authority_context: string;
+  /** Structured authority tier; the free-text boundary above stays for detail. */
+  authority_level?: WorkAuthorityLevel;
   /** Evidentiary records attached to this work */
   evidence_refs: string[];
   /** Governed decisions recorded during execution */

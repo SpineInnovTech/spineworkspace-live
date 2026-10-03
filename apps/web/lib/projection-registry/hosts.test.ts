@@ -7,21 +7,21 @@ import {
   resolveProjectionFromHost,
 } from "./hosts";
 
-describe("Dual-Domain identification", () => {
+describe("Single-domain identification (apex is corporate, labels are product)", () => {
   it("correctly identifies corporate hosts under spineworkspace.com", () => {
     expect(isCorporateHost("spineworkspace.com")).toBe(true);
     expect(isCorporateHost("www.spineworkspace.com")).toBe(true);
     expect(isCorporateHost("security.spineworkspace.com")).toBe(true);
     expect(isCorporateHost("developers.spineworkspace.com:443")).toBe(true);
-    expect(isCorporateHost("spineworkspace.com")).toBe(false);
+    expect(isCorporateHost("sales.spineworkspace.com")).toBe(false);
   });
 
   it("correctly identifies product/runtime hosts under spineworkspace.com", () => {
-    expect(isProductHost("spineworkspace.com")).toBe(true);
+    expect(isProductHost("spineworkspace.com")).toBe(false);
     expect(isProductHost("auth.spineworkspace.com")).toBe(true);
     expect(isProductHost("sales.spineworkspace.com")).toBe(true);
     expect(isProductHost("console.spineworkspace.com")).toBe(true);
-    expect(isProductHost("spineworkspace.com")).toBe(false);
+    expect(isProductHost("www.spineworkspace.com")).toBe(false);
   });
 });
 

@@ -22,7 +22,7 @@ describe("server-resolved Work route", () => {
     });
     render(page);
 
-    expect(screen.getByRole("status", { name: "Projection not found" })).toBeTruthy();
+    expect(screen.getByRole("status", { name: "View not found" })).toBeTruthy();
     expect(screen.getByText("The selected server Work view was not found.")).toBeTruthy();
     expect(loadRoute).toHaveBeenCalledWith({
       viewPath: "unknown-work-view",

@@ -252,7 +252,7 @@ describe("server-resolved department profile", () => {
     }
   );
 
-  it("renders Common, Work, and Platform navigation only from the server profile", async () => {
+  it("renders Common and Work navigation from the server profile with a frozen Platform section", async () => {
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
         <IASidebar />
@@ -261,7 +261,9 @@ describe("server-resolved department profile", () => {
 
     expect(await screen.findByText("Server Home")).toBeTruthy();
     expect(screen.getByText("Server Pipeline")).toBeTruthy();
-    expect(screen.getByText("Server Governance")).toBeTruthy();
+    // Fixed sidebar: Platform is frozen and never driven by profile items.
+    expect(screen.queryByText("Server Governance")).toBeNull();
+    expect(screen.getByText("Platform")).toBeTruthy();
   });
 
   it("groups the stable common navigation without using industry as a sidebar axis", async () => {
@@ -362,7 +364,10 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByRole("status", { name: "Projection forbidden" })).toBeTruthy();
+    expect(await screen.findByRole("status", { name: "Access denied" })).toBeTruthy();
+    expect(
+      screen.getByText("This projection was not authorized for the current session.")
+    ).toBeTruthy();
     expect(screen.queryByText("Server authorized deal")).toBeNull();
   });
 

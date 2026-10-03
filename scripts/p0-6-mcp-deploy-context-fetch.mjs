@@ -44,12 +44,11 @@ const code = `async () => {
     compatibility_flags: ['nodejs_compat'],
     bindings: [
       { type: 'd1', name: 'DB', id: 'ed1f534a-df1e-4783-8a74-8d6d70d067ff' },
-      { type: 'kv_namespace', name: 'VIEW_CACHE', namespace_id: 'b9d11750d16a4029919377f87e268232' },
-      { type: 'kv_namespace', name: 'CONTEXT_CACHE', namespace_id: '0310bf1de3bd476c9ddcfad6ac2b6902' },
       { type: 'vectorize', name: 'VECTORIZE', index_name: 'integratewise-knowledge' },
-      { type: 'durable_object_namespace', name: 'MEMORY', class_name: 'ContextMemoryDO' }
+      { type: 'durable_object_namespace', name: 'MEMORY', class_name: 'ContextMemoryDO' },
+      { type: 'service', name: 'SPINE', service: 'spineworkspace-spine' }
     ],
-    migrations: { new_classes: ['ContextMemoryDO'], tag: 'v1-context-memory-do' },
+    migrations: { new_sqlite_classes: ['ContextMemoryDO'], tag: 'v1-context-memory-do' },
     observability: {
       enabled: true,
       logs: { enabled: true, invocation_logs: true, head_sampling_rate: 1 },

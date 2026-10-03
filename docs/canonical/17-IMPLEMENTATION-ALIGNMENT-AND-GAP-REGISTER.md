@@ -2,7 +2,7 @@
 
 **Class:** ALIGNMENT — this document **describes** the repository. It never defines architecture.
 Where it disagrees with
-[`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md), the
+[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), the
 disagreement is a gap to close in code.
 
 Part I maps the nine planes to real code. Part II is the ranked gap register.

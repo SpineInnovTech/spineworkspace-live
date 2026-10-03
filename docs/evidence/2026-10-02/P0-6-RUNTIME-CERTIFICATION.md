@@ -127,6 +127,32 @@ Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
 - `c01-multi-source-trace-template.json`, `c10-host-install-trace-template.json`, `c14-renewal-risk-trace-template.json` — operator fill targets (not PRODUCTION PROVEN until live traces copied to timestamped files).
 - `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
+### Field notes (2026-10-03 — branch `cursor/spine-context-query-6413`)
+
+Facts landed after program open; the matrix above stays the program-open
+snapshot. No certification changes dimension here.
+
+- `spineworkspace-context-fetch` v1 deployed
+  (`fc0714fd-c6a1-4aae-8bdf-1b740431e835`) with live bindings DB + MEMORY
+  + SPINE + VECTORIZE; `runtime.context_fetch_revision` recorded in the
+  freeze. Evidence: `../2026-10-03/context-fetch-deploy-v1.md`.
+- Prod D1 holds the 12 context-fetch view tables plus `tenants.tenant_id`
+  / `workspaces.workspace_id` keys (24/24 statements verified); worker
+  SQL audited column-clean against live schema. Evidence:
+  `../2026-10-03/context-fetch-live-deps.md`.
+- Live gateway v5 confirmed without `CONTEXT_FETCH` (47 bindings
+  inventoried); redeploy runbook written, execution operator-held.
+  Evidence: `../2026-10-03/gateway-redeploy-runbook.md`.
+- Customer Zero D1 state: memory governance configured, 12 approved + 3
+  staging memories, production workspace present; tenant row, views,
+  edge entities missing. Evidence:
+  `../2026-10-03/customer-zero-readiness.md`.
+- Local gate now 21 pass / 2 known-fail / 0 fail (R18 checker restored;
+  all architecture boundaries pass).
+- `iw-customer-zero` provisioning, view seed, gateway execution, freeze
+  values, and live C01/C10/C14 traces remain operator work. C00–C14 are
+  not PRODUCTION PROVEN.
+
 ## Mandatory trace lineage (C05–C08)
 
 Every consequential certification run must retain:

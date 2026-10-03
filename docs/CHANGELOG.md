@@ -35,6 +35,171 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-02/P0-6-OPERATOR-NEXT-STEPS.md
 
+- **[SPINE-CTX / SPINE-OPS]** Migration-driven context-fetch fixtures:
+  integration tests now build sqlite schema from the shipped `0001`/`0002`
+  migration files (FK enforcement on, as in prod) instead of a hand-written
+  subset, with explicit-column fixture INSERTs. Covers the generic-500 and
+  auth-substrate-503 catastrophic paths. Migration-vs-code drift now fails
+  in tests instead of prod D1.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 61/61 pass
+  Boundary: test infrastructure only; no production behavior changed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-CTX · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/context-fetch-live-deps.md
+
+- **[SPINE-OPS / SPINE-GOV]** Downstream sweep: verified the contract
+  changes against projection-engine, gateway, govern, hermes, spine,
+  intelligence, workflow, and connector suites. Fixed 1 stale
+  intelligence mock (missing `pipeline_outbox_events` table → 108/108).
+  Gateway's 3 failures proven pre-existing with zero branch files in
+  gateway/engine; diagnosed as fallback-contract drift, not fail-open,
+  and left for the governance owner with a written verdict. Typecheck
+  sweep fixed 2 added errors of mine (test mock cast; `semanticSearch`
+  approved-only default now enforced for unparsed internal callers too).
+
+  Proof: engine 100/100, govern 25/25, hermes 21/21, spine 27/27, intelligence 108/108, workflow 11/11, connector 21/21
+  Proof: gateway failure reproduced identically with pre-change writer; branch diff on gateway/engine empty
+  Proof: `tsc --noEmit` — knowledge/intelligence/twin/continuity/types clean; pipeline identical to baseline; mcp-connector left with 2 pre-existing discovery errors only
+  Boundary: local proof only; gateway semantics await owner; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-GOV
+  Evidence: docs/evidence/2026-10-03/downstream-sweep.md
+
+- **[SPINE-OPS]** Customer Zero readiness probe: prod D1 shows memory
+  governance configured, 12 approved + 3 staging memories, and the
+  production workspace — but no tenant row, no views, no edge entities.
+  Neon direct access unavailable from here; Spine has no public ingress
+  (service-only). Produces a concrete 4-step operator provisioning
+  checklist; nothing invented.
+
+  Proof: D1 counts (config 1, memory 12+3, workspace 1, tenant/views/entities 0)
+  Proof: Neon `run_sql` HTTP 404 after `mcp_auth`; Spine workers.dev edge 404/1042
+  Boundary: read-only recon; provisioning + live traces still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/customer-zero-readiness.md
+
+- **[SPINE-OPS]** Gateway redeploy runbook: live gateway v5 confirmed
+  without `CONTEXT_FETCH` (47 bindings inventoried, 0 secrets at risk —
+  credentials sit behind Secrets Store references). Redeploy stays an
+  operator release action (program-attested tree state, trigger
+  re-verification); this change ships the read-only recon and the exact
+  one-binding delta plus rollback.
+
+  Proof: `GET gateway settings` — 200, 47 bindings, CONTEXT_FETCH absent
+  Proof: `GET gateway versions` — v5 3a6510c3 matches freeze gateway_revision
+  Boundary: no gateway write performed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/gateway-redeploy-runbook.md
+
+- **[SPINE-DOC]** Canon link repair: the repo-wide rename dangled every
+  live pointer to the founder canon
+  (`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` never existed in git).
+  Repointed 17 references across 10 live authority docs to the real
+  `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`. Historical records, ADRs,
+  and the superseded manual intentionally untouched.
+
+  Proof: docs-only change; `grep` for the dangling name across the 10 files — 0 matches; target file exists
+  Boundary: no runtime behavior affected; G46 dedicated reconciliation still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/canon-link-repair.md
+
+- **[SPINE-SEC / SPINE-DOC]** R18 checker restoration: the repo-wide rename
+  had rewritten the retired-brand literal inside the rule itself, so R18
+  flagged the canonical name (186 false positives). Restored the
+  `IntegrateWise`-as-brand patterns with byte verification; all
+  architecture boundaries pass and the P0.6 local gate moves to 21 pass /
+  2 known-fail. No product files touched.
+
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all pass (was 186 R18 hits)
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 21 pass, 2 known-fail, 0 fail
+  Boundary: local gate proof only; G46 dedicated reconciliation still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-SEC · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/r18-checker-restoration.md
+
+- **[SPINE-UI / SPINE-PROJ]** Web drift fixes: single-domain host model
+  (rename collapsed corporate/product apexes to one string, making the old
+  dual-domain tests unsatisfiable — apex is corporate per resolver + IA
+  grounding), edge proxy annotate-only per canon IA §7 (rewrite removed),
+  transport mock aligned to the assembler's PRAGMA introspection, loader
+  failure messages surfaced instead of generic copy, Platform test aligned
+  to the frozen sidebar. `discover_capabilities` registry drift analyzed
+  and left for the G46 owner (new registry contract cannot satisfy the old
+  curated expectations without fabrication).
+
+  Proof: `pnpm --filter ./apps/web test` — 44 files / 1185 tests pass (was 8 fail)
+  Boundary: local proof only; apex-corporate decision and discovery reconciliation await owner confirmation; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/web-drift-fixes.md
+
+- **[SPINE-OPS / SPINE-CTX]** Live dependencies for `spineworkspace-context-fetch`
+  v1 verified and bootstrapped: `spineworkspace-spine` and Vectorize index
+  exist; prod D1 gained `tenants.tenant_id` + `workspaces.workspace_id` keys
+  (backfilled from `slug`/`id`) and the 12 context-fetch view tables. Direct
+  HTTPS correctly has no route to the gateway-only worker (edge 404 before
+  worker code; public ingress deliberately not enabled).
+
+  Proof: `GET workers/scripts/spineworkspace-spine` — 200
+  Proof: `GET vectorize/v2/indexes/integratewise-knowledge` — 200
+  Proof: D1 `ALTER`/`UPDATE`/schema batches — 24/24 statements 200, 12/12 tables verified
+  Boundary: no tenant data invented; `iw-customer-zero` provisioning, view seed, gateway redeploy still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-live-deps.md
+
+- **[SPINE-OPS / SPINE-CTX]** First deploy of `spineworkspace-context-fetch`
+  (v1 `fc0714fd-c6a1-4aae-8bdf-1b740431e835`): gateway-only worker with Neon
+  canonical read via `SPINE` plus D1 edge cache, Vectorize, and hot-memory
+  DO. Free-plan account required `new_sqlite_classes` for `ContextMemoryDO`;
+  wrangler and deploy scripts updated to match. `context_fetch_revision`
+  recorded in the P0.6 preflight freeze. Staging KV keys deleted.
+
+  Proof: `PUT /workers/scripts/spineworkspace-context-fetch` — 200 via MCP execute
+  Proof: `GET versions?per_page=1` — fc0714fd-c6a1-4aae-8bdf-1b740431e835 (number 1)
+  Proof: `GET script settings` — 4 bindings (d1, durable_object_namespace, service, vectorize), no KV
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 20 pass, 3 known-fail, 0 fail
+  Boundary: worker exists with no traffic routed; gateway CONTEXT_FETCH redeploy, prod D1 migrations, and remaining freeze fields still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-deploy-v1.md
+  Rollback: DELETE the worker script; no prior version exists (v1 is first)
+
+- **[SPINE-CTX / SPINE-PROJ / SPINE-MEM / SPINE-VERIFY]** Truth vs context
+  refinement: authority and role labels separate governed truth from task
+  context. `context-fetch` presents a tenant-checked Neon `canonicalSpine`
+  anchor via the `SPINE` service binding with honest uncertainty when
+  unavailable; D1 stays the edge operational assembly and KV is never truth.
+  Pipeline blocks silent canonical writes (mapping-conflict gate, legacy
+  `_unmapped` quarantine, D1 provenance preserved, sectorize quarantine on
+  unconfirmed canonical, work-promotion pending reported, trust score marked
+  advisory-only, derived-KPI lineage stamped). Memory promotion requires
+  explicit tenant governance for auto-approve and preserves approved content
+  on repeat. Semantic entry points default to approved-only with role labels.
+  Hermes execution outcomes take a dedicated verified-closure path (chain +
+  observed-effects gate, continuity-run reconciliation record) instead of
+  generic entity classification or DLQ death on `stage: "normalize"`.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 60/60 pass
+  Proof: `pnpm --filter @spineworkspace/pipeline test` — 232 pass / 136 skipped
+  Proof: `pnpm --filter @spineworkspace/context-contracts test` — 24/24 pass
+  Proof: `pnpm --filter @spineworkspace/spine-schema test` — 172/172 pass
+  Proof: `pnpm --filter @spineworkspace/knowledge test` — 8/8 pass
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — ready_for_deploy_attempt true
+  Proof: `wrangler deploy --env prod --dry-run` (context-fetch) — 4 bindings incl. SPINE, no KV
+  Boundary: no production deploy; C00–C14 are not PRODUCTION PROVEN; mcp-connector 3 + apps/web 8 failures are pre-existing (registry drift, host topology) and identical with/without this change
+  Trace: SPINE-CTX · SPINE-PROJ · SPINE-MEM · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/truth-context-refinement.md
+
+- **[SPINE-CTX / SPINE-PROJ]** `spineworkspace-context-fetch` presents the
+  tenant-scoped Spine query. The response is the D1 assembly (`entity_spine`,
+  relationships, memory, evidence). The worker no longer publishes that bundle
+  to `CONTEXT_CACHE`, and prod bindings no longer include `VIEW_CACHE` or
+  `CONTEXT_CACHE`. `view_context_snapshots.workspace_id` is the trusted
+  workspace inside the tenant. User, work, and org memory stay `tenant_id`
+  plus their scope predicate.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 56/56 pass
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — context-fetch-prod-env PASS
+  Boundary: no production deploy; C00–C14 are not PRODUCTION PROVEN
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-spine-query.md
+
 ### Added
 
 - **[SPINE-OPS / SPINE-AUTH]** Cloud Agent MCP: Infisical + Descope in

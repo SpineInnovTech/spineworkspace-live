@@ -474,10 +474,15 @@ export const SemanticSearchSchema = z.object({
   q: z.string().min(1),
   entity_type: z.string().optional(),
   limit: z.number().min(1).max(50).default(10),
+  // Sensitive entry point: approved org memory by default. Callers that need
+  // ungoverned recall pass approved_only:false explicitly.
+  approved_only: z.boolean().optional().default(true),
 });
 
 export async function semanticSearch(
-  input: z.infer<typeof SemanticSearchSchema>,
+  // z.input: internal callers pass raw objects without schema parsing, so
+  // the approved-only default is enforced here, not just in the schema.
+  input: z.input<typeof SemanticSearchSchema>,
   env: Bindings,
   log: Log
 ): Promise<unknown> {
@@ -485,6 +490,7 @@ export async function semanticSearch(
   if (!env.KNOWLEDGE) {
     throw new Error("Knowledge service binding not available");
   }
+  const approvedOnly = input.approved_only ?? true;
 
   const req = new Request("http://internal/knowledge/search", {
     method: "POST",
@@ -495,9 +501,9 @@ export async function semanticSearch(
     body: JSON.stringify({
       query: input.q,
       type: "hybrid",
-      top_k: input.limit,
+      top_k: input.limit ?? 10,
       entity_type: input.entity_type,
-      approved_only: false,
+      approved_only: approvedOnly,
     }),
   });
 
@@ -512,7 +518,9 @@ export async function semanticSearch(
     tenant_id: input.tenant_id,
     q: input.q,
     count: data.results?.length || 0,
+    approved_only: approvedOnly,
   });
 
-  return data;
+  // Semantic results are task context, never canonical facts.
+  return { ...data, role: "context_item", approved_only: approvedOnly };
 }

@@ -416,7 +416,18 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
       })
     );
   }
-  const score = scoreForPromotion(event, schema);
+  const scored = scoreForPromotion(event, schema);
+  // Explicit-governance rule: without a tenant config row, DEFAULT_SCHEMA is
+  // advisory only — the promotion stays in staging for human review instead
+  // of auto-approving under default assumptions.
+  const score: PromotionScore =
+    fallback === "tenant"
+      ? scored
+      : {
+          ...scored,
+          governanceState: "staging",
+          rationale: `${scored.rationale} [schema fallback ${fallback}: forced staging]`,
+        };
   const now = new Date().toISOString();
   const auditId = crypto.randomUUID();
 
@@ -449,19 +460,31 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
   // Dedupe/reconcile by lineage_ref (source Spine entity).
   const existing = await db
     .prepare(
-      `SELECT id, confidence FROM org_memory WHERE tenant_id = ? AND lineage_ref = ? LIMIT 1`
+      `SELECT id, confidence, governance_state FROM org_memory WHERE tenant_id = ? AND lineage_ref = ? LIMIT 1`
     )
     .bind(event.tenant_id, event.entity_id)
-    .first<{ id: string; confidence: number | null }>();
+    .first<{ id: string; confidence: number | null; governance_state: string | null }>();
 
+  let preservedApproved = false;
   if (existing) {
     const newConfidence = Math.min(1, (existing.confidence ?? 0.5) + 0.1);
-    await db
-      .prepare(
-        `UPDATE org_memory SET content = ?, confidence = ?, governance_state = ?, updated_at = ? WHERE id = ?`
-      )
-      .bind(content, newConfidence, score.governanceState, now, existing.id)
-      .run();
+    if (existing.governance_state === "approved") {
+      preservedApproved = true;
+      // Approved memory is durable: a repeated derived observation strengthens
+      // confidence but never rewrites approved content or re-opens governance.
+      // Materially new content needs a fresh review decision.
+      await db
+        .prepare(`UPDATE org_memory SET confidence = ?, updated_at = ? WHERE id = ?`)
+        .bind(newConfidence, now, existing.id)
+        .run();
+    } else {
+      await db
+        .prepare(
+          `UPDATE org_memory SET content = ?, confidence = ?, governance_state = ?, updated_at = ? WHERE id = ?`
+        )
+        .bind(content, newConfidence, score.governanceState, now, existing.id)
+        .run();
+    }
   } else {
     // G-41: requester provenance enables server-side separation of duties —
     // a reviewer may not approve a candidate they themselves requested.
@@ -523,7 +546,9 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
       score.score,
       score.category,
       score.governanceState,
-      score.rationale,
+      preservedApproved
+        ? `${score.rationale} [approved content preserved; confidence strengthened]`
+        : score.rationale,
       "memory-promoter",
       now
     )

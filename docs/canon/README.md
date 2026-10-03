@@ -1,7 +1,7 @@
 # docs/canon — Agent-Ready Operating Pack
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
-**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` >
+**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` >
 ADRs > `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` > this pack > generated
 reports/audits.
 **Purpose:** Give any coding agent — Devin, Cursor, MiMo, CI agents — one short,
