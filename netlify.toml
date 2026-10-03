@@ -1,0 +1,5 @@
+# Cloudflare is the only deployment platform for this repo. Legacy Netlify
+# sites are still connected to this repo. Netlify skips the build when the
+# ignore command exits 0 — so this skips all Netlify builds unconditionally.
+[build]
+  ignore = "exit 0"
