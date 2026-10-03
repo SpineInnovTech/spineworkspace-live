@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS / SPINE-GOV]** Downstream sweep: verified the contract
+  changes against projection-engine, gateway, govern, hermes, spine,
+  intelligence, workflow, and connector suites. Fixed 1 stale
+  intelligence mock (missing `pipeline_outbox_events` table → 108/108).
+  Gateway's 3 failures proven pre-existing with zero branch files in
+  gateway/engine; diagnosed as fallback-contract drift, not fail-open,
+  and left for the governance owner with a written verdict.
+
+  Proof: engine 100/100, govern 25/25, hermes 21/21, spine 27/27, intelligence 108/108, workflow 11/11, connector 21/21
+  Proof: gateway failure reproduced identically with pre-change writer; branch diff on gateway/engine empty
+  Boundary: local proof only; gateway semantics await owner; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-GOV
+  Evidence: docs/evidence/2026-10-03/downstream-sweep.md
+
 - **[SPINE-OPS]** Customer Zero readiness probe: prod D1 shows memory
   governance configured, 12 approved + 3 staging memories, and the
   production workspace — but no tenant row, no views, no edge entities.
