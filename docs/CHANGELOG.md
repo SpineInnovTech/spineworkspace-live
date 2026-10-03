@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS / SPINE-CTX]** Live dependencies for `spineworkspace-context-fetch`
+  v1 verified and bootstrapped: `spineworkspace-spine` and Vectorize index
+  exist; prod D1 gained `tenants.tenant_id` + `workspaces.workspace_id` keys
+  (backfilled from `slug`/`id`) and the 12 context-fetch view tables. Direct
+  HTTPS correctly has no route to the gateway-only worker (edge 404 before
+  worker code; public ingress deliberately not enabled).
+
+  Proof: `GET workers/scripts/spineworkspace-spine` — 200
+  Proof: `GET vectorize/v2/indexes/integratewise-knowledge` — 200
+  Proof: D1 `ALTER`/`UPDATE`/schema batches — 24/24 statements 200, 12/12 tables verified
+  Boundary: no tenant data invented; `iw-customer-zero` provisioning, view seed, gateway redeploy still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-live-deps.md
+
 - **[SPINE-OPS / SPINE-CTX]** First deploy of `spineworkspace-context-fetch`
   (v1 `fc0714fd-c6a1-4aae-8bdf-1b740431e835`): gateway-only worker with Neon
   canonical read via `SPINE` plus D1 edge cache, Vectorize, and hot-memory
