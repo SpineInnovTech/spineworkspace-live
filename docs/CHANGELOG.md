@@ -24,11 +24,29 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-EXEC · SPINE-VERIFY]** Conformance EXEC-CHAIN-06 bridges governed loop promotion to the normalizer gate.
+
+  After EXEC-CHAIN-01 queues a real promotion envelope, EXEC-CHAIN-06 runs `handleExecutionOutcome` and asserts the message is not quarantined as `promotion_envelope_invalid` (held at Neon gate when DATABASE_URL absent).
+
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 15/15 pass
+  Boundary: no live Neon write; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md
+
+- **[SPINE-OPS · SPINE-EXEC]** Aggregated in-process full-stack wiring proof runner.
+
+  `pnpm run check:full-stack-wiring-proofs` runs binding checks, conformance EXEC-CHAIN, pipeline Workbench promotion e2e, and gateway governed Workbench vitest suites.
+
+  Proof: node scripts/check-full-stack-wiring-proofs.mjs — OK
+  Boundary: in-process only; not deployed runtime proof.
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md
+
 - **[SPINE-EXEC · SPINE-VERIFY · SPINE-MEM]** Pipeline queue consumer proves Workbench-shaped Hermes promotion envelopes.
 
   `promoteExecutionOutcome` enqueues `execution_outcome` messages; the normalizer worker `queue` handler (not a direct gate call) acks and invokes `ContinuityRunCanonicalWriter` when Neon is available (mocked in test). Closes the gap between gateway normalizer-bridge tests and the Pipeline worker entrypoint.
 
-  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts — 1/1 pass
+  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts — 2/2 pass
   Boundary: mocked Neon; deployed Pipeline + live rehydration unproven; ledger surfaces remain BLOCKED.
   Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
   Evidence: docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md

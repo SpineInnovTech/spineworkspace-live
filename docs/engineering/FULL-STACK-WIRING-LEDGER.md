@@ -105,7 +105,9 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Workbench Nango approve regression fix (`signingSecret` for non-governed path) — `workbench-capabilities.test.ts` 15/15; tenant JWT denial — `workbench-capability-governed-tenant-denial.integration.test.ts` 1/1.
 - Workbench role JWT denial (member cannot approve another preparer's SF plan; viewer forbidden) — `workbench-capability-governed-role-denial.integration.test.ts` 2/2; `GOVERNED_WORKBENCH_CAPABILITY_IDS` registry in `@spineworkspace/capability`; matrix `docs/evidence/2026-10-03/workbench-auth-denial-matrix.md`.
 - Workbench Hermes → Pipeline promotion on governed approve (harness `PIPELINE` binding + `settleHermesWaitUntil`) — gateway vitest 6/6 incl. normalizer gate; evidence `docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md`.
-- Pipeline queue consumer drains Workbench-shaped Hermes promotion — `pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts` — 1/1 pass; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
+- Pipeline queue consumer + HTTP `/v1/promotion/execution-outcome` on Workbench-shaped Hermes promotion — pipeline e2e 2/2; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
+- Conformance EXEC-CHAIN-06: governed-loop promotion envelope passes normalizer gate (not `promotion_envelope_invalid`) — `execution-chain.test.ts` 15/15; evidence `docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md`.
+- `pnpm run check:full-stack-wiring-proofs` — bindings + conformance + pipeline + gateway governed suites (in-process).
 - Governed capability semantic registry guard — `workbench-governed-dispatch.test.ts` maps every `GOVERNED_WORKBENCH_CAPABILITY_IDS` entry to `WORKBENCH_SEMANTIC_CAPABILITY`.
 
 ## Next closure order

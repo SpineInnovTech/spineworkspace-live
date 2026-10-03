@@ -6,11 +6,14 @@
 
 import { describe, expect, it, vi } from "vitest";
 
+import pipelineWorker from "../index";
 import normalizerWorker from "../normalizer/index";
 import {
   promoteExecutionOutcome,
   type PromotionEnvelopeInput,
 } from "../promotion/execution-outcome";
+
+const PIPELINE_SERVICE_SECRET = "test-service-secret-wb-promo";
 
 const continuityWrite = vi.fn().mockResolvedValue({ success: true, run_id: "run-queue-e2e" });
 
@@ -140,5 +143,64 @@ describe("Workbench-shaped Hermes promotion → queue consumer", () => {
     expect(writeInput.intent_source).toBe("hermes-execution-outcome");
     expect(writeInput.correlation_id).toBe("wcp-queue-consumer");
     expect(writeInput.tenant_id).toBe("tenant-a");
+  });
+
+  it("accepts Workbench-shaped envelope via Pipeline HTTP promotion route", async () => {
+    continuityWrite.mockClear();
+    const sent: unknown[] = [];
+    const env = {
+      SERVICE_SECRET: PIPELINE_SERVICE_SECRET,
+      PIPELINE_QUEUE: {
+        send: async (message: unknown) => {
+          sent.push(message);
+        },
+      } as unknown as Queue,
+      CACHE: { delete: async () => {} } as unknown as KVNamespace,
+    };
+
+    const res = await pipelineWorker.fetch(
+      new Request("https://pipeline/v1/promotion/execution-outcome", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-service-secret": PIPELINE_SERVICE_SECRET,
+          "x-tenant-id": "tenant-a",
+        },
+        body: JSON.stringify({
+          envelope: workbenchShapedEnvelope(),
+          projection_invalidation_keys: ["projection:tenant-a:work:wrk_sf_account"],
+        }),
+      }),
+      env as never,
+      {} as ExecutionContext
+    );
+    expect(res.status).toBe(202);
+    expect(sent).toHaveLength(1);
+
+    let acked = false;
+    await normalizerWorker.queue(
+      {
+        messages: [
+          {
+            body: sent[0],
+            ack() {
+              acked = true;
+            },
+            retry: () => {},
+          },
+        ],
+      } as never,
+      {
+        D1: noopD1(),
+        DATABASE_URL: "postgres://test/local",
+        PIPELINE_QUEUE: env.PIPELINE_QUEUE,
+        DLQ_QUEUE: { send: async () => {} } as unknown as Queue,
+        KNOWLEDGE_QUEUE: { send: async () => {} } as unknown as Queue,
+        ACCELERATOR_QUEUE: { send: async () => {} } as unknown as Queue,
+        INTELLIGENCE_QUEUE: { send: async () => {} } as unknown as Queue,
+      } as never
+    );
+    expect(acked).toBe(true);
+    expect(continuityWrite).toHaveBeenCalledTimes(1);
   });
 });

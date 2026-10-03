@@ -5,12 +5,16 @@
 
 ## What was proven
 
-`promoteExecutionOutcome` (Hermes HTTP promotion path) enqueues a message with `source_type: execution_outcome`. The Pipeline normalizer **queue consumer** (not a direct `handleExecutionOutcome` call) acks the message and invokes `ContinuityRunCanonicalWriter.write` when `DATABASE_URL` is present (mocked Neon in test).
+1. `promoteExecutionOutcome` enqueues `execution_outcome`; the normalizer **queue consumer** acks and invokes `ContinuityRunCanonicalWriter.write` when `DATABASE_URL` is present (mocked Neon).
+2. Consolidated Pipeline worker `POST /v1/promotion/execution-outcome` (service secret) accepts Workbench-shaped envelopes and the queued message drains through the same consumer path.
+3. Aggregator: `node scripts/check-full-stack-wiring-proofs.mjs` runs bindings + conformance EXEC-CHAIN + pipeline + gateway governed suites.
 
 ## Command
 
 ```bash
 pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts
+pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts
+node scripts/check-full-stack-wiring-proofs.mjs
 ```
 
 ## Boundary

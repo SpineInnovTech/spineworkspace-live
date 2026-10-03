@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Runs in-process proof commands for the full-stack wiring ledger (local only).
+ * Does not prove deployed runtime — see docs/engineering/FULL-STACK-WIRING-LEDGER.md.
+ */
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function run(label, command, args, opts = {}) {
+  const result = spawnSync(command, args, {
+    cwd: root,
+    stdio: "inherit",
+    shell: false,
+    ...opts,
+  });
+  if (result.status !== 0) {
+    console.error(`FAIL ${label} (exit ${result.status ?? "signal"})`);
+    process.exit(result.status ?? 1);
+  }
+  console.log(`OK ${label}`);
+}
+
+run("governed-wiring-bindings", "node", ["scripts/check-governed-wiring-bindings.mjs"]);
+
+run("conformance-execution-chain", "pnpm", [
+  "--filter",
+  "./services/conformance",
+  "exec",
+  "vitest",
+  "run",
+  "src/execution-chain.test.ts",
+]);
+
+run("pipeline-workbench-promotion", "pnpm", [
+  "--filter",
+  "./services/pipeline",
+  "exec",
+  "vitest",
+  "run",
+  "src/e2e/workbench-hermes-promotion-queue.integration.test.ts",
+]);
+
+run("gateway-governed-workbench", "pnpm", [
+  "--filter",
+  "./services/gateway",
+  "exec",
+  "vitest",
+  "run",
+  "src/workbench-capability-governed-approve.integration.test.ts",
+  "src/governed-playwright-gateway.integration.test.ts",
+  "src/workbench-governed-dispatch.integration.test.ts",
+  "src/workbench-governed-promotion-normalizer.integration.test.ts",
+  "src/workbench-capability-governed-tenant-denial.integration.test.ts",
+  "src/workbench-capability-governed-role-denial.integration.test.ts",
+  "src/workbench-governed-dispatch.test.ts",
+]);
+
+console.log("Full-stack wiring in-process proofs: OK");

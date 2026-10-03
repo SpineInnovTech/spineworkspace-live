@@ -66,6 +66,7 @@
     "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs",
     "verify:authority-convergence": "node scripts/verify-authority-convergence.mjs",
     "check:governed-wiring-bindings": "node scripts/check-governed-wiring-bindings.mjs",
+    "check:full-stack-wiring-proofs": "node scripts/check-full-stack-wiring-proofs.mjs",
     "verify:p0-6-certification": "node scripts/verify-p0-6-certification.mjs",
     "validate:mcp": "node scripts/validate-mcp-registry.mjs",
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
