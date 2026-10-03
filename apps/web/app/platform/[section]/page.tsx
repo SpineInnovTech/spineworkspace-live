@@ -1,8 +1,9 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { mapContinuityRuns, type ContinuityRunView } from "@/lib/continuity-runs";
 
 type PlatformSectionCopy = { title: string; description: string };
 
@@ -33,7 +34,7 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   },
   "memory-continuity": {
     title: "Memory & Continuity",
-    description: "Promoted memory is not loaded from org memory on this page.",
+    description: "Continuity runs written after a reconciled execution. Other tenants' runs are not listed.",
   },
   knowledge: {
     title: "Knowledge",
@@ -75,6 +76,41 @@ export default function PlatformDynamicPage() {
   };
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [continuityRuns, setContinuityRuns] = useState<ContinuityRunView[]>([]);
+  const [continuityState, setContinuityState] = useState<
+    "idle" | "loading" | "ready" | "unavailable" | "denied"
+  >("idle");
+  const [continuityRefresh, setContinuityRefresh] = useState(0);
+
+  useEffect(() => {
+    if (sectionKey !== "memory-continuity") return;
+    let cancelled = false;
+    setContinuityState("loading");
+    fetch("/api/platform/api/v1/spine/continuity-runs", { credentials: "include" })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.status === 401) {
+          setContinuityRuns([]);
+          setContinuityState("denied");
+          return;
+        }
+        if (!response.ok) {
+          setContinuityRuns([]);
+          setContinuityState("unavailable");
+          return;
+        }
+        setContinuityRuns(mapContinuityRuns(await response.json()));
+        setContinuityState("ready");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setContinuityRuns([]);
+        setContinuityState("unavailable");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sectionKey, continuityRefresh]);
 
   const { connectors, mutate: mutateConnectors } = usePlatformConnectors();
   const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
@@ -117,7 +153,17 @@ export default function PlatformDynamicPage() {
           tags: [c.authType.toUpperCase(), c.provider],
           provider: c.provider,
         }))
-      : [];
+      : sectionKey === "memory-continuity"
+        ? continuityRuns.map((run) => ({
+            id: run.id,
+            title: run.title,
+            description: run.description,
+            status: "active" as const,
+            meta: run.meta,
+            tags: [] as string[],
+            provider: undefined,
+          }))
+        : [];
 
   const filteredItems = liveItems.filter(
     (item) =>
@@ -126,15 +172,28 @@ export default function PlatformDynamicPage() {
   );
 
   const usingLiveConnectors = sectionKey === "integration-manager" && connectors.length > 0;
-  const freshness = healthLoading
-    ? "Checking whether the gateway is reachable."
-    : isGatewayOnline
-      ? usingLiveConnectors
-        ? `${connectors.length} connections reported by the gateway.`
-        : sectionKey === "integration-manager"
-          ? "No connections reported by the gateway."
-          : "No live source is bound for this section."
-      : "Gateway is not reachable. No catalog was substituted.";
+  const continuityFreshness =
+    continuityState === "loading"
+      ? "Loading continuity runs."
+      : continuityState === "denied"
+        ? "Sign in to read continuity runs."
+        : continuityState === "unavailable"
+          ? "Continuity runs are unavailable."
+          : continuityRuns.length > 0
+            ? `${continuityRuns.length} continuity runs for this tenant.`
+            : "No continuity runs for this tenant.";
+  const freshness =
+    sectionKey === "memory-continuity"
+      ? continuityFreshness
+      : healthLoading
+        ? "Checking whether the gateway is reachable."
+        : isGatewayOnline
+          ? usingLiveConnectors
+            ? `${connectors.length} connections reported by the gateway.`
+            : sectionKey === "integration-manager"
+              ? "No connections reported by the gateway."
+              : "No live source is bound for this section."
+          : "Gateway is not reachable. No catalog was substituted.";
 
   return (
     <SectionLedger
@@ -144,6 +203,10 @@ export default function PlatformDynamicPage() {
       query={searchQuery}
       onQuery={setSearchQuery}
       onRefresh={() => {
+        if (sectionKey === "memory-continuity") {
+          setContinuityRefresh((value) => value + 1);
+          return;
+        }
         void mutateConnectors();
         toast({
           title: "Refreshed",
@@ -154,8 +217,8 @@ export default function PlatformDynamicPage() {
         id: item.id,
         title: item.title,
         description: item.description,
-        status: usingLiveConnectors ? item.status : "Catalog",
-        meta: usingLiveConnectors ? item.meta : undefined,
+        status: usingLiveConnectors || sectionKey === "memory-continuity" ? item.status : "Catalog",
+        meta: usingLiveConnectors || sectionKey === "memory-continuity" ? item.meta : undefined,
       }))}
       notice={notice}
       onInspect={(row) => {
@@ -166,7 +229,13 @@ export default function PlatformDynamicPage() {
       empty={
         searchQuery
           ? `Nothing in ${config.title} matches that search.`
-          : `${config.title} has no rows yet.`
+          : sectionKey === "memory-continuity" && continuityState === "denied"
+            ? "Sign in to read continuity runs."
+            : sectionKey === "memory-continuity" && continuityState === "unavailable"
+              ? "Continuity runs are unavailable."
+              : sectionKey === "memory-continuity"
+                ? "No continuity runs for this tenant."
+                : `${config.title} has no rows yet.`
       }
     />
   );

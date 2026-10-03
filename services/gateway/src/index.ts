@@ -38,6 +38,7 @@ import {
   modelSwitchFetch,
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
+import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
   routeWorkspaceSpineRequest,
@@ -2853,6 +2854,15 @@ const handler = {
         workspace,
       });
       const corsResp = new Response(entResp.body, entResp);
+      corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResp.headers.set("Vary", "Origin");
+      return corsResp;
+    }
+
+    if (url.pathname === "/api/v1/spine/continuity-runs" && request.method === "GET") {
+      const runResp = await proxyContinuityRunRead(enrichedRequest, env, tenantId);
+      const corsResp = new Response(runResp.body, runResp);
       corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResp.headers.set("Access-Control-Allow-Credentials", "true");
       corsResp.headers.set("Vary", "Origin");

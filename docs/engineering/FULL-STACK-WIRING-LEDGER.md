@@ -31,7 +31,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Workbench approve calls Hermes when the binding exists. The provider in that test is the transport double, not a live provider. |
 | Execution providers | Connector dispatch from Hermes | PARTIAL | BLOCKED | Workbench approve no longer calls Nango. Slack, calendar, and other unmapped capabilities refuse instead of falling through. No live provider outcome was captured. |
 | Provider outcome / reconcile | Hermes reconcile plus Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | The workbench test observed Hermes `reconciled` against the transport double. A live provider read-back was not captured. |
-| Projection rehydration | Invalidation keys plus `GET /v1/continuity-runs` | PARTIAL | BLOCKED | A reconciled execution outcome is written to `spine.continuity_runs` and the owning tenant can read it back. Another tenant receives an empty list. The Workbench page does not call this route yet, and the write was not against live Neon. |
+| Projection rehydration | Invalidation keys plus Memory & Continuity | PARTIAL | BLOCKED | Memory & Continuity calls `GET /api/v1/spine/continuity-runs`. The gateway forwards the resolved tenant only. The pipeline returns that tenant's runs. The write and the page were not exercised against live Neon. |
 
 ## Production surfaces
 
@@ -68,11 +68,11 @@ No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACC
 
 `WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. `WB-INBOX` no longer contains the sample customer array. It maps `inbox.list` rows and shows unavailable when that read fails. Archive, mark-read, and send stay disabled. The Twin side panel no longer renders sample accounts. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
 
-Workbench approve for `salesforce.account.update` now refuses to call Nango. With Govern and Hermes bound, the approve route runs prepare, an approval token, Hermes execute, Connector dispatch, provider read-back, reconciliation, and projection-key deletion. The provider in that test is the transport double. The pipeline consumes an execution-outcome message into `spine.continuity_runs` and `GET /v1/continuity-runs` returns it only to the owning tenant. That read is not yet called by a Workbench page, and it was not executed against live Neon. The rows stay `BLOCKED` until a live provider outcome is read back and the Workbench renders the refreshed run.
+Workbench approve for `salesforce.account.update` now refuses to call Nango. With Govern and Hermes bound, the approve route runs prepare, an approval token, Hermes execute, Connector dispatch, provider read-back, reconciliation, and projection-key deletion. The provider in that test is the transport double. The pipeline consumes an execution-outcome message into `spine.continuity_runs`. Memory & Continuity reads `GET /api/v1/spine/continuity-runs`, and the gateway forwards only the resolved tenant. The page render and the SQL write were not executed against live Neon. The rows stay `BLOCKED` until a live provider outcome is read back on that page.
 
 ## Next closure order
 
 1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows.
 2. Bind `CANONICAL_GOVERN` and `HERMES` on the intelligence worker so Twin act uses this chain outside the test. The in-process govern app remains the `/v1/check` advisory and is not execution authority.
-3. Call `GET /v1/continuity-runs` from the Workbench after a projection invalidation, against live Neon.
+3. Open Memory & Continuity against live Neon after a real provider execution.
 4. One live provider execution with outcome, reconciliation, and that Workbench refresh. Unmapped workbench capabilities (Slack, Calendar) stay refused until they have a semantic capability.

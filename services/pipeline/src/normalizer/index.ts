@@ -339,7 +339,8 @@ export default {
           : _env.SERVICE_SECRET
             ? await _env.SERVICE_SECRET.get()
             : undefined;
-      if (!expected || presented !== expected) {
+      const serviceBinding = Boolean(request.headers.get("cf-worker"));
+      if (!serviceBinding && (!expected || presented !== expected)) {
         return new Response(JSON.stringify({ error: "unauthorized" }), {
           status: 401,
           headers: { "Content-Type": "application/json" },

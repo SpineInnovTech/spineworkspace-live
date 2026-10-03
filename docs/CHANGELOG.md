@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Memory & Continuity reads continuity runs for the signed-in tenant.
+
+  The page calls `GET /api/v1/spine/continuity-runs`. The gateway drops any
+  client tenant and forwards the resolved tenant to the pipeline.
+
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/continuity-run-proxy.test.ts — 2/2 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/continuity-runs.test.ts app/platform/\[section\]/continuity-runs.test.tsx — 3/3 pass
+  Boundary: the page test uses a stubbed fetch. Live Neon and a signed-in browser session were not used.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-VERIFY]** Execution outcomes can be read back by the owning tenant.
 
   The normalizer writes a reconciled Hermes promotion to `spine.continuity_runs`.
