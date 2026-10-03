@@ -191,6 +191,7 @@ steps.push({
 });
 
 const nextCommands = [
+  "node scripts/p0-6-operator-certification-run.mjs",
   "node scripts/p0-6-release-readiness-audit.mjs",
   "node scripts/p0-6-operator-env-check.mjs",
   "node scripts/p0-6-live-harness-bundle.mjs",

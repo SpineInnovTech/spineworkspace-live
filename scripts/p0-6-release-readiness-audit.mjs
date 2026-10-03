@@ -13,11 +13,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getBlockingGaps, parseGapRegister } from "./lib/parse-gap-register.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
 const evidenceDir = join(root, "docs/evidence/2026-10-02");
-const gapCsvPath = join(evidenceDir, "SpineWorkspace_Gap_Register.csv");
 const templatePath = join(
   root,
   "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json"
@@ -54,46 +54,6 @@ function listRecordedTraces(prefix) {
   }
 }
 
-function parseGapRegister() {
-  const text = readFileSync(gapCsvPath, "utf8");
-  const lines = text.trim().split("\n");
-  const header = lines[0].split(",");
-  const statusIdx = header.indexOf("status");
-  const idIdx = header.indexOf("id");
-  const priorityIdx = header.indexOf("priority");
-  const reqIdx = header.indexOf("requirement");
-
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.trim()) continue;
-    const cols = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let j = 0; j < line.length; j++) {
-      const ch = line[j];
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-        continue;
-      }
-      if (ch === "," && !inQuotes) {
-        cols.push(cur);
-        cur = "";
-        continue;
-      }
-      cur += ch;
-    }
-    cols.push(cur);
-    rows.push({
-      id: cols[idIdx],
-      status: cols[statusIdx],
-      priority: cols[priorityIdx],
-      requirement: cols[reqIdx],
-    });
-  }
-  return rows;
-}
-
 function readOperatorTemplate() {
   try {
     return JSON.parse(readFileSync(templatePath, "utf8"));
@@ -116,10 +76,9 @@ const blockers = runJson(
 const deploy = runJson("scripts/p0-6-deploy-readiness.mjs", ["--json"], { allowFail: true });
 const capture = runJson("scripts/p0-6-capture-revisions.mjs", ["--json"], { allowFail: true });
 
-const gapRows = parseGapRegister();
-const blockingGapStatuses = new Set(["Unknown", "Conflicting"]);
-const blockingGaps = gapRows.filter((r) => blockingGapStatuses.has(r.status));
-const p0BlockingGaps = blockingGaps.filter((r) => r.priority === "P0");
+const gapRows = parseGapRegister(join(evidenceDir, "SpineWorkspace_Gap_Register.csv"));
+const blockingGaps = getBlockingGaps(gapRows);
+const p0BlockingGaps = getBlockingGaps(gapRows, { priority: "P0" });
 
 const traces = {
   c01: listRecordedTraces("c01-multi-source-trace-"),

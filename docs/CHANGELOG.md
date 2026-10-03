@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-DOC]** P0.6 operator certification run + shared gap parser.
+
+  `p0-6-operator-certification-run.mjs` runs phased gates (env → local cert →
+  deploy → preflight → D1 blockers → live harness bundle → release audit) with
+  `--json` and `--stop-on-blocker`. Shared `scripts/lib/parse-gap-register.mjs`
+  deduplicates CSV parsing for certification status and release audit.
+
+  Proof: node --test scripts/p0-6-operator-certification-run.test.mjs — pass
+  Proof: node --test scripts/lib/parse-gap-register.test.mjs — pass
+  Proof: node --test scripts/p0-6-release-readiness-audit.test.mjs — pass
+  Boundary: live C01/C10/C14 still require operator credentials + One Access
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
 - **[SPINE-OPS · SPINE-DOC]** P0.6 certification status reads gap register from CSV.
 
   `p0-6-certification-status.mjs` no longer hardcodes gap statuses — it merges

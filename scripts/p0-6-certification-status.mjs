@@ -10,46 +10,13 @@
  *   node scripts/p0-6-certification-status.mjs --json
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseGapRegister } from "./lib/parse-gap-register.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const evidenceDir = join(root, "docs/evidence/2026-10-02");
-const gapCsvPath = join(evidenceDir, "SpineWorkspace_Gap_Register.csv");
-
-function parseGapRegister() {
-  const text = readFileSync(gapCsvPath, "utf8");
-  const lines = text.trim().split("\n");
-  const header = lines[0].split(",");
-  const statusIdx = header.indexOf("status");
-  const idIdx = header.indexOf("id");
-
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.trim()) continue;
-    const cols = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let j = 0; j < line.length; j++) {
-      const ch = line[j];
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-        continue;
-      }
-      if (ch === "," && !inQuotes) {
-        cols.push(cur);
-        cur = "";
-        continue;
-      }
-      cur += ch;
-    }
-    cols.push(cur);
-    rows.push({ id: cols[idIdx], status: cols[statusIdx] });
-  }
-  return rows;
-}
 
 function listRecordedTraces(prefix) {
   try {
@@ -149,6 +116,7 @@ const report = {
   ready_for_live_harness: blockersAgg.data?.ready_for_live_harness ?? false,
   production_proven_blockers: productionProvenBlockers,
   operator_commands: [
+    "node scripts/p0-6-operator-certification-run.mjs",
     "node scripts/p0-6-release-readiness-audit.mjs",
     "node scripts/p0-6-operator-runbook.mjs",
     "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
