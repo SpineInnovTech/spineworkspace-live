@@ -1,6 +1,6 @@
 {
   "program": "P0.6-poll-managed-crm",
-  "polled_at": "2026-10-03T11:21:19.427Z",
+  "polled_at": "2026-10-03T11:23:42.258Z",
   "ownership_model": "discover-host-and-managed-only",
   "crm_managed_active": [],
   "crm_ready": false,

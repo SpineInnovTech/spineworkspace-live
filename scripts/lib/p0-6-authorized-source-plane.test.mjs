@@ -123,4 +123,54 @@ assert.equal(hostNeedsReauth.categories.communication.preferred_plane, "host");
 assert.ok(hostNeedsReauth.warnings.some((w) => w.includes("re-authorize on the host")));
 assert.equal(hostNeedsReauth.ownership_model, "discover-host-and-managed-only");
 
+// Customer Zero Cap-First path: host communication + managed Linear + managed HubSpot ACTIVE → plane ready
+const czHubspotReady = evaluateAuthorizedSourcePlane({
+  host: {
+    hosts: [
+      {
+        id: "devin",
+        state: "reported",
+        connectors: [
+          {
+            provider: "pipedrive",
+            status: "attached",
+            authorization_status: "unauthorized",
+            health: "healthy",
+          },
+          {
+            provider: "customer-io",
+            status: "attached",
+            authorization_status: "authenticated",
+            health: "healthy",
+          },
+          {
+            provider: "mailerlite",
+            status: "attached",
+            authorization_status: "authenticated",
+            health: "healthy",
+          },
+        ],
+      },
+    ],
+  },
+  managed: {
+    results: {
+      hubspot: {
+        status: "active",
+        accounts: [{ id: "hubspot_cz", alias: "cz-crm-hubspot", status: "active" }],
+      },
+      linear: {
+        status: "active",
+        accounts: [{ id: "linear_shawn-avowed", alias: "cz-support", status: "active" }],
+      },
+    },
+  },
+});
+assert.equal(czHubspotReady.ready, true);
+assert.equal(czHubspotReady.categories.crm.preferred_plane, "managed");
+assert.equal(czHubspotReady.categories.crm.candidates[0].connection_id, "hubspot_cz");
+assert.equal(czHubspotReady.categories.support.preferred_plane, "managed");
+assert.equal(czHubspotReady.categories.communication.preferred_plane, "host");
+assert.equal(czHubspotReady.categories.crm.host_discovered_not_authorized, 1);
+
 console.log("p0-6-authorized-source-plane.test.mjs — pass");

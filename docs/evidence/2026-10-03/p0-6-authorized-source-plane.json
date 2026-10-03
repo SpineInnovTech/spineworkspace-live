@@ -180,7 +180,7 @@
     "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
   ],
   "canon": "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
-  "evaluated_at": "2026-10-03T11:21:31.080Z",
+  "evaluated_at": "2026-10-03T11:23:50.008Z",
   "inputs": {
     "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
     "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",

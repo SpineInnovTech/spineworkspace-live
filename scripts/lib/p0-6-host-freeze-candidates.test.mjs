@@ -109,4 +109,43 @@ assert.equal(withManaged.crm.managed_pending.length, 1);
 assert.equal(withManaged.support.managed_active.length, 1);
 assert.equal(withManaged.communication.authorized.length, 1);
 
+// HubSpot managed ACTIVE proposes CRM freeze candidates (Path M alternate)
+const hubspotActive = buildHostFreezeCandidates({
+  host: {
+    hosts: [
+      {
+        id: "devin",
+        state: "reported",
+        report_id: "hr_devin_test",
+        connectors: [
+          {
+            provider: "customer-io",
+            connection_id: "host:devin:customer-io",
+            status: "attached",
+            authorization_status: "authenticated",
+            health: "healthy",
+          },
+        ],
+      },
+    ],
+  },
+  managed: {
+    results: {
+      hubspot: {
+        status: "active",
+        accounts: [{ id: "hubspot_cz", alias: "cz-crm-hubspot", status: "active" }],
+      },
+      linear: {
+        status: "active",
+        accounts: [{ id: "linear_y", alias: "cz-support", status: "active" }],
+      },
+    },
+  },
+});
+assert.equal(hubspotActive.plane_ready, true);
+assert.equal(hubspotActive.crm.managed_active.length, 1);
+assert.equal(hubspotActive.crm.managed_active[0].provider, "hubspot");
+assert.equal(hubspotActive.crm.managed_active[0].connection_id_candidates[0], "hubspot_cz");
+assert.equal(hubspotActive.support.managed_active.length, 1);
+
 console.log("p0-6-host-freeze-candidates.test.mjs — pass");

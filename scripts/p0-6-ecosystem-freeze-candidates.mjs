@@ -317,12 +317,14 @@ function attachProposedValues(tpl, freeze, d1Report) {
   } else {
     fields["crm.provider"].proposed_value = null;
     fields["crm.provider"].proposal_blocked =
-      "CRM not authorized — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth";
+      "CRM not authorized — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive/HubSpot OAuth";
     fields["crm.connection_id"].proposed_value = null;
     fields["crm.connection_id"].proposal_blocked =
-      "CRM connection_id unavailable until host re-auth or managed active";
+      "CRM connection_id unavailable until host re-auth or managed Pipedrive/HubSpot active";
   }
 
+  // Include CRM when host/managed plane authorizes it — otherwise plane-ready CRM
+  // proposed_value would be invisible to proposed_ready_fields.
   const proposedReady = [
     "host.type",
     "host.installation_id",
@@ -330,6 +332,8 @@ function attachProposedValues(tpl, freeze, d1Report) {
     "support.connection_id",
     "communication.provider",
     "communication.artifact_id",
+    "crm.provider",
+    "crm.connection_id",
   ].filter((k) => fields[k]?.proposed_value != null);
 
   tpl.proposed_ready_fields = proposedReady;

@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** CRM proposed_ready includes managed HubSpot/Pipedrive when ACTIVE.
+
+  Freeze `proposed_ready_fields` now lists `crm.provider` / `crm.connection_id` once
+  host or managed CRM authorizes the plane (previously only host/support/comm).
+  Tests prove Customer Zero path: host communication + managed Linear + managed
+  HubSpot ACTIVE → `authorized_multi_source_plane.ready=true` without IW Nango.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass (incl. HubSpot ACTIVE CZ fixture)
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass (HubSpot managed_active)
+  Proof: hubspot-active-freeze-fixture — proposed_ready includes crm.provider=hubspot + hubspot_cz
+  Boundary: live Composio CRM still initiated; One Access + C01/C10/C14 traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C14 harness gates on Cap-First plane; founder lock reinforced.
 
   C14 harness now evaluates `authorized_multi_source_plane`, surfaces

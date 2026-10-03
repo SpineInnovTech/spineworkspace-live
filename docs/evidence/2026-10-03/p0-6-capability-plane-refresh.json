@@ -1,6 +1,6 @@
 {
   "program": "P0.6-refresh-capability-plane",
-  "refreshed_at": "2026-10-03T11:18:13.079Z",
+  "refreshed_at": "2026-10-03T11:23:50.153Z",
   "ownership_model": "discover-host-and-managed-only",
   "capture": {
     "exit": 0,
@@ -40,9 +40,9 @@
       "crm.connection_id"
     ],
     "crm_host": 0,
-    "crm_managed_pending": 5,
+    "crm_managed_pending": 7,
     "support_managed_active": 1,
-    "support_managed_pending": 2,
+    "support_managed_pending": 1,
     "communication_host": 2
   },
   "c01": {
@@ -55,7 +55,7 @@
       "communication.provider not frozen — host customer-io/mailerlite authenticated; One Access confirm proposed_value"
     ],
     "plane_gaps": [
-      "CRM plane not ready — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth"
+      "CRM plane not ready — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive/HubSpot OAuth"
     ]
   },
   "operator_next": [
