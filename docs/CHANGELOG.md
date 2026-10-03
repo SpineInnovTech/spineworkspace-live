@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-MEM · SPINE-UI]** Notes surface binds the governed personal-memory plane (read + propose).
+
+  `/workspace/personal/notes` previously rendered an empty local array with no read bound. It now reads personal notes through the MCP pool `memory.read` tool (scope `user`, category `personal_note`) with a narrowing mapper that skips malformed entries instead of casting, surfaces 401/403 as "Access denied" and transport failures as "Notes unavailable", and saves new notes through the governed `memory.propose` path — the proposal status (pending/approved) is surfaced to the user, so the browser never writes memory directly. Added `notes-workbench.test.tsx` (5 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md`: `WB-PERSONAL` notes surface bound and proven; knowledge/activity/favorites/recent-work remain unbound, so the row stays `BLOCKED` with narrowed scope, and the real-provider blocker is now recorded precisely (no provider credentials in this environment; Infisical MCP unreachable).
+
 - **[SPINE-UI · SPINE-ECO]** Inbox surface proves the spine-network read path with distinct denial and outage states.
 
   `/workspace/inbox` reads through `useInboxList` → `SpineNetworkClient.inboxList` → MCP pool `POST /tool/inbox.list`. The workbench previously swallowed fetch errors into the empty state and mapped rows through `any` casts. `SpineNetworkClient` now throws a typed `SpineNetworkError` carrying the HTTP status, the workbench surfaces 401/403 as "Access denied" and transport failures as "Inbox unavailable" instead of a fake empty inbox, and the row mapper narrows unknown source/urgency values honestly instead of casting. Added `inbox-workbench.test.tsx` (live MCP Pool rows render, 403 denial, transport failure, honest empty). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-INBOX` `PROVEN` (12 proven / 4 blocked production surfaces).
