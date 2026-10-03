@@ -24,6 +24,35 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-MEM · SPINE-UI · SPINE-TWIN]** Deepen Work Memory continuity + workbench design-qa.
+
+  Memory slot shows org/user/work continuity previews, Active Work/entity ids,
+  context assembly state, and Twin proposal count. Mock compose seeds memory
+  excerpts. Tracked agentic-bindings + extract script. Content/TAS/support/leads
+  inputs use focus-visible search guidelines.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 4/4 pass
+  Proof: node scripts/extract-agentic-bindings.mjs — 26/26 projections with bindings
+  Proof: mock compose sales → memory 2 excerpts + skills 3 / agents 2
+  Boundary: full org_memory browser remains Platform path; vision gate + DNS open
+  Trace: SPINE-MEM · SPINE-UI · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-03/memory-slot-continuity-depth.md
+
+- **[SPINE-TWIN · SPINE-CAP · SPINE-UI · SPINE-MEM]** Wire agentic Work sweep + Memory links + nest design-qa.
+
+  Mock gateway projects Skills/Agents/Workflows/Twin controls from registry
+  bindings and stages capability invoke as `pending_approval`. Memory slot links
+  Platform Memory & Continuity and Personal notes/knowledge. Nest L1 workbenches
+  (HR/Legal/FounderOps/Ops) get `focus-visible` search inputs. Brandstore added
+  to estate compose certify.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 116/116 pass
+  Proof: mock compose sales → 3 skills / 2 agents / 3 workflows; invoke → pending_approval
+  Boundary: propose ≠ execute; vision gate + DNS still open; brandstore donor
+  Trace: SPINE-TWIN · SPINE-CAP · SPINE-UI · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/agentic-workbench-mock-wiring.md
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-MEM]** Nest thin/missing Work hosts onto L1; Canvas + Memory first-class.
 
   HR, Legal, Ops, Founder/FounderOps, Product, BI, Campaigns, and Knowledge

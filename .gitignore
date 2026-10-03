@@ -88,6 +88,7 @@ docs/archive/
 !.cursor/cloud-agent-start.sh
 !.cursor/cloud-agent-web-dev.sh
 !.cursor/mock-gateway.mjs
+!.cursor/agentic-bindings.json
 !.cursor/MCP_TROUBLESHOOTING.md
 !.cursor/mcp.json
 

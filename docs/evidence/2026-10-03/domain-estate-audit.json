@@ -1,6 +1,6 @@
 {
   "program": "domain-estate-audit",
-  "audited_at": "2026-10-03T13:43:50.791Z",
+  "audited_at": "2026-10-03T13:46:06.832Z",
   "sidebar_grammar": [
     "Home",
     "My Work",
@@ -35,7 +35,7 @@
       "projectionId": "technical-account-success",
       "l1_folder": "technical-account-success",
       "source_files": 4,
-      "source_bytes": 30009,
+      "source_bytes": 30107,
       "status": "rich"
     },
     {
@@ -59,7 +59,7 @@
       "projectionId": "content",
       "l1_folder": "content",
       "source_files": 4,
-      "source_bytes": 26866,
+      "source_bytes": 26964,
       "status": "rich"
     },
     {
@@ -83,7 +83,7 @@
       "projectionId": "support",
       "l1_folder": "support",
       "source_files": 3,
-      "source_bytes": 25477,
+      "source_bytes": 25575,
       "status": "rich"
     },
     {

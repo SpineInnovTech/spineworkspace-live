@@ -233,9 +233,117 @@ function CanvasSlot({
   );
 }
 
-function MemorySlot({ projectionId }: { projectionId: string }) {
+type ContinuityPreview = {
+  id: string;
+  summary: string;
+  plane: "org" | "user" | "work" | "compose";
+  observedAt?: string;
+};
+
+function continuityFromActive(
+  items: { memoryId: string; summary: string; observedAt: string }[] | undefined,
+  plane: ContinuityPreview["plane"]
+): ContinuityPreview[] {
+  return (items ?? []).slice(0, 5).map((item) => ({
+    id: item.memoryId,
+    summary: item.summary,
+    plane,
+    observedAt: item.observedAt,
+  }));
+}
+
+function continuityFromCompose(memory: unknown[]): ContinuityPreview[] {
+  return memory.slice(0, 5).flatMap((entry, index) => {
+    if (!entry || typeof entry !== "object") return [];
+    const record = entry as Record<string, unknown>;
+    const summary =
+      typeof record.summary === "string"
+        ? record.summary
+        : typeof record.title === "string"
+          ? record.title
+          : null;
+    if (!summary) return [];
+    const id =
+      typeof record.id === "string"
+        ? record.id
+        : typeof record.memoryId === "string"
+          ? record.memoryId
+          : `compose-${index}`;
+    return [
+      {
+        id,
+        summary,
+        plane: "compose" as const,
+        observedAt: typeof record.observedAt === "string" ? record.observedAt : undefined,
+      },
+    ];
+  });
+}
+
+function MemorySlot({
+  projectionId,
+  profile,
+  activeContext,
+  authorizedPayload,
+  activeContextState,
+}: {
+  projectionId: string;
+  profile: ResolvedProjectionProfile;
+  activeContext: ActiveContextBundle | null;
+  authorizedPayload: AuthorizedProjectionPayload;
+  activeContextState: ActiveContextState;
+}) {
   const linkClass =
     "inline-flex min-h-9 items-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+
+  const orgItems = continuityFromActive(activeContext?.memory?.organization, "org");
+  const userItems = continuityFromActive(activeContext?.memory?.user, "user");
+  const workItems = continuityFromActive(activeContext?.memory?.work, "work");
+  const composeItems = continuityFromCompose(authorizedPayload.workbench.memory ?? []);
+  const learnings = authorizedPayload.workbench.knowledge?.learnings ?? [];
+  const proposals = authorizedPayload.workbench.twinContext?.recent_proposals ?? [];
+  const { activeEntityId, activeWorkId } = profile.dimensions;
+  const contextLabel =
+    activeContextState === "available"
+      ? "Active context assembled"
+      : activeContextState === "unavailable"
+        ? "Active context unavailable"
+        : activeContextState === "malformed"
+          ? "Active context malformed"
+          : "Active context not requested";
+
+  function PreviewList({
+    title,
+    items,
+    empty,
+  }: {
+    title: string;
+    items: ContinuityPreview[];
+    empty: string;
+  }) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+        {items.length === 0 ? (
+          <p className="text-xs text-muted-foreground text-pretty">{empty}</p>
+        ) : (
+          <ul className="space-y-2">
+            {items.map((item) => (
+              <li
+                key={`${item.plane}-${item.id}`}
+                className="rounded-md border border-border bg-background/60 px-3 py-2"
+              >
+                <p className="text-sm text-foreground text-pretty">{item.summary}</p>
+                {item.observedAt ? (
+                  <p className="mt-1 font-mono text-[10px] text-muted-foreground">{item.observedAt}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
   return (
     <section aria-label="Memory" className="space-y-6 px-6 py-8 sm:px-8">
@@ -244,17 +352,30 @@ function MemorySlot({ projectionId }: { projectionId: string }) {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
           Continuity for this Work host — org memory is governed Business Context;
           user memory stays in the personal boundary and never silently becomes org truth.
+          Canvas and the agentic workbench read the same projection state.
         </p>
       </div>
       <ul className="divide-y divide-border border-y border-border">
-        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">Org memory</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-              Staging → triage → governance → publish into org_memory. Platform Memory &
-              Continuity is the governed read surface; internal plane at
-              orgmemory.spineworkspace.com.
-            </p>
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Org memory</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+                Staging → triage → governance → publish into org_memory. Platform Memory &
+                Continuity is the governed read surface; internal plane at
+                orgmemory.spineworkspace.com.
+              </p>
+            </div>
+            <PreviewList
+              title="In this Work context"
+              items={[...orgItems, ...composeItems.filter((item) => item.plane === "compose")]}
+              empty="No org-memory excerpts in the current compose — open Memory & Continuity for the full governed browser."
+            />
+            {learnings.length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {learnings.length} knowledge learning{learnings.length === 1 ? "" : "s"} in compose
+              </p>
+            ) : null}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
@@ -265,13 +386,20 @@ function MemorySlot({ projectionId }: { projectionId: string }) {
             </Link>
           </div>
         </li>
-        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">User memory</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-              Personal continuity for the signed-in operator — notes, knowledge, and private
-              context under Personal / personal.spineworkspace.com.
-            </p>
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">User memory</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+                Personal continuity for the signed-in operator — notes, knowledge, and private
+                context under Personal / personal.spineworkspace.com.
+              </p>
+            </div>
+            <PreviewList
+              title="Personal continuity"
+              items={userItems}
+              empty="No personal memory excerpts in active context — open notes or knowledge in the Personal boundary."
+            />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
@@ -285,14 +413,39 @@ function MemorySlot({ projectionId }: { projectionId: string }) {
             </Link>
           </div>
         </li>
-        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">Work continuity</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-              Projection <span className="font-mono">{projectionId || "work"}</span> carries
-              active entity, Work, and Twin context so the agentic workbench (Skills · Agents ·
-              Workflows · Twin OODA) can sweep the same governed state.
-            </p>
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Work continuity</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+                Projection <span className="font-mono">{projectionId || "work"}</span> carries
+                active entity, Work, and Twin context so Skills · Agents · Workflows · Twin OODA
+                sweep the same governed state — one clean work surface, not tab juggling.
+              </p>
+            </div>
+            <dl className="grid gap-2 text-xs sm:grid-cols-2">
+              <div className="rounded-md border border-border px-3 py-2">
+                <dt className="text-muted-foreground">Active Work</dt>
+                <dd className="mt-0.5 font-mono text-foreground">{activeWorkId ?? "none"}</dd>
+              </div>
+              <div className="rounded-md border border-border px-3 py-2">
+                <dt className="text-muted-foreground">Active entity</dt>
+                <dd className="mt-0.5 font-mono text-foreground">{activeEntityId ?? "none"}</dd>
+              </div>
+              <div className="rounded-md border border-border px-3 py-2">
+                <dt className="text-muted-foreground">Context</dt>
+                <dd className="mt-0.5 text-foreground">{contextLabel}</dd>
+              </div>
+              <div className="rounded-md border border-border px-3 py-2">
+                <dt className="text-muted-foreground">Twin proposals</dt>
+                <dd className="mt-0.5 font-mono text-foreground">{proposals.length}</dd>
+              </div>
+            </dl>
+            <PreviewList
+              title="Work-scoped memory"
+              items={workItems}
+              empty="No work-scoped memory yet — continuity accumulates as Work and Twin actions land."
+            />
           </div>
           <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
             work
@@ -404,7 +557,13 @@ export function WorkRegionSlots({
           />
         ) : null}
         {resolvedSlot === "memory" ? (
-          <MemorySlot projectionId={profile.projectionId ?? ""} />
+          <MemorySlot
+            projectionId={profile.projectionId ?? ""}
+            profile={profile}
+            activeContext={activeContext}
+            authorizedPayload={authorizedPayload}
+            activeContextState={activeContextState}
+          />
         ) : null}
         {resolvedSlot === "skills" ? (
           <BindingSlot title="Skills" bindings={profile.skills} />

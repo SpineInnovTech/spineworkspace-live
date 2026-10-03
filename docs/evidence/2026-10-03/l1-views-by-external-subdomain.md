@@ -194,8 +194,8 @@ User memory: Personal primary + `personal.*` Work host.
 | Gap | Meaning |
 | --- | --- |
 | Brandstore | Donor until founder reclassifies |
-| Memory slot depth | Orientation grammar live; full org_memory browser still Platform path |
-| Agentic bindings | Per-projection Skills/Agents/Workflows declaration coverage uneven |
+| Memory slot depth | Continuity previews + Work ids live in slot; full org_memory browser still Platform path |
+| Agentic bindings | Mock + tracked `agentic-bindings.json` (26/26 manifests); prod still entitlement-gated |
 | Vision gate / DNS | Not run; no prod cutover |
 | Founder TARGET vs alias | Taxonomy lock still open |
 

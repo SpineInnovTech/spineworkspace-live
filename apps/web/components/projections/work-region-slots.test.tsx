@@ -139,12 +139,49 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
     expect(screen.getByText("Org memory")).toBeTruthy();
     expect(screen.getByText("User memory")).toBeTruthy();
+    expect(screen.getByText("Work continuity")).toBeTruthy();
+    expect(screen.getByText("Active Work")).toBeTruthy();
+    expect(screen.getByText("Active context not requested")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Open Memory & Continuity" }).getAttribute("href")
     ).toBe("/platform/memory-continuity");
     expect(screen.getByRole("link", { name: "Open notes" }).getAttribute("href")).toBe(
       "/workspace/personal/notes"
     );
+  });
+
+  it("surfaces compose memory excerpts and active Work ids in Memory", async () => {
+    const user = userEvent.setup();
+    const profile = baseProfile();
+    profile.dimensions.activeWorkId = "work-42";
+    profile.dimensions.activeEntityId = "acct-9";
+    const richPayload = {
+      ...payload,
+      workbench: {
+        ...payload.workbench,
+        memory: [
+          {
+            id: "m1",
+            summary: "Keep pipeline forecast under governed propose",
+            observedAt: "2026-10-03T12:00:00.000Z",
+          },
+        ],
+      },
+    };
+    render(
+      <WorkRegionSlots
+        authorityKey="k-mem"
+        profile={profile}
+        view={view}
+        authorizedPayload={richPayload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Memory" }));
+    expect(screen.getByText("Keep pipeline forecast under governed propose")).toBeTruthy();
+    expect(screen.getByText("work-42")).toBeTruthy();
+    expect(screen.getByText("acct-9")).toBeTruthy();
   });
 
   it("prefers registered L1 domain views over DomainViewShell", () => {

@@ -287,7 +287,22 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
       entities: accountId ? { account: [{ id: accountId }] } : {},
       relationships: [],
       timeline: [],
-      memory: [],
+      memory: [
+        {
+          id: `org-continuity-${profile.projectionId}`,
+          summary: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
+          plane: "organization",
+          observedAt: stamp,
+        },
+        {
+          id: `work-continuity-${profile.projectionId}`,
+          summary: workId
+            ? `Active Work ${workId} is in the agentic sweep for this projection.`
+            : `No active Work id — open a View to attach Work continuity.`,
+          plane: "work",
+          observedAt: stamp,
+        },
+      ],
       knowledge,
       signals: [],
       capabilities: [],
