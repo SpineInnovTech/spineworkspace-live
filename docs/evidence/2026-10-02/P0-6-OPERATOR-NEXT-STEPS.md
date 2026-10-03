@@ -1,7 +1,7 @@
 # P0.6 Operator Next Steps — Live Certification
 
-**Branch:** `cursor/p0-6-runtime-certification`  
-**Release SHA:** `f77ded16a6e4883ae4286b479e25f8007bf97dc0`  
+**Branch:** `main`  
+**Release SHA:** `fea7b16589a59b45a2726bff57869868eeb3f8ff`  
 **Status:** Local gates PASS; **not** release-ready until freeze + live traces complete.
 
 ## 1. Deploy missing worker
