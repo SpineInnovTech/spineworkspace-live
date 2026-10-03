@@ -72,7 +72,7 @@ Workbench approve for `salesforce.account.update` now refuses to call Nango. Wit
 
 ## Next closure order
 
-1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows. My Work now uses the same profile and compose path as Work.
+1. A signed-in general user, not only Customer Zero, completes onboarding and opens My Work against live Spine rows. Signup now provisions that person's own tenant. The live session was not executed here.
 2. Bind `CANONICAL_GOVERN` and `HERMES` on the intelligence worker so Twin act uses this chain outside the test. The in-process govern app remains the `/v1/check` advisory and is not execution authority.
 3. Open Memory & Continuity against live Neon after a real provider execution.
 4. One live provider execution with outcome, reconciliation, and that Workbench refresh. Unmapped workbench capabilities (Slack, Calendar) stay refused until they have a semantic capability.

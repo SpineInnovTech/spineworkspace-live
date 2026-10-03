@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH]** A general user can sign up into their own workspace.
+
+  Sign-in still recognizes Customer Zero emails. Any other signed-in person
+  without a tenant is not placed in Customer Zero. Onboarding asks the
+  gateway to create that person's workspace, then opens My Work.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/auth/session-identity.test.ts — 5/5 pass
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts — 1/1 pass
+  Boundary: Descope signup was not executed in a browser. A live external session was not used.
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-PROJ]** My Work opens the authorized domain projection.
 
   `/workspace/my-work` reads the Gateway profile, takes its home view, and
