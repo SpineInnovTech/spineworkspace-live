@@ -4,7 +4,7 @@
 // Manual, AI-generated, workflow, connector, scheduled, recurring tasks with dependencies and SLA.
 // Part of the Self-Organizing Workspace: tasks surface from Spine projections.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -47,7 +47,7 @@ interface TaskItem {
   tags: string[];
   linkedEntities: { id: string; name: string; type: string }[];
   blockingTasks?: string[];
-  twinContext: {
+  twinContext?: {
     situation: string;
     proposedAction: string;
     confidence: number;
@@ -55,247 +55,79 @@ interface TaskItem {
   };
 }
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+type SpineWorkRow = {
+  id?: string;
+  name?: string;
+  status?: string;
+  data?: Record<string, unknown>;
+};
 
-const TASKS: TaskItem[] = [
-  {
-    id: "TSK-001",
-    title: "Escalate SLA clause to legal — Acme Corp renewal",
-    description:
-      "Sarah Kimura (VP Procurement) is waiting on SLA language sign-off before moving the $480k renewal to signature. Legal needs to review the custom indemnification clause.",
-    status: "in_progress",
-    priority: "critical",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "Today",
-    entity: "Acme Corp",
-    entityType: "Account",
-    tags: ["Renewal", "Legal"],
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-      { id: "CON-119", name: "Sarah Kimura", type: "Contact" },
-    ],
-    blockingTasks: ["TSK-003"],
-    twinContext: {
-      situation:
-        "This task is the critical path blocker for the $480k Acme renewal. Sarah confirmed verbal commitment — only the SLA clause is holding up signature.",
-      proposedAction: "Draft legal escalation email with SLA clause redline and deal urgency",
-      confidence: 96,
-      nextStep:
-        "Forward SLA clause to legal@spineworkspace.com with deal context and request same-day turnaround.",
-    },
-  },
-  {
-    id: "TSK-002",
-    title: "Prepare CFO Business Case doc — Bravo Industries",
-    description:
-      "CFO is pushing back on the $180k ACV. AE Marcus Webb needs a concise ROI justification before his 2 PM call today. Use the standard CFO template.",
-    status: "todo",
-    priority: "critical",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "Today · 1:30 PM",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    tags: ["Deal Risk", "CFO"],
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-    twinContext: {
-      situation:
-        "Deal at risk from CFO price objection. Discounting now would set a bad precedent. A strong ROI doc is the right move — Twin has the Bravo Industries data ready.",
-      proposedAction:
-        "Generate CFO Business Case using Bravo's usage data and comparable ROI benchmarks",
-      confidence: 84,
-      nextStep:
-        "Open the CFO Business Case template, pre-fill Bravo's data (usage, team size, projected ROI), and share with Marcus before 1:30 PM.",
-    },
-  },
-  {
-    id: "TSK-003",
-    title: "Send Q4 renewal pricing deck to Acme Corp",
-    description:
-      "Share the updated multi-year pricing structure with Sarah Kimura once the SLA clause is resolved. Blocked on TSK-001.",
-    status: "blocked",
-    priority: "high",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "Tomorrow",
-    entity: "Acme Corp",
-    entityType: "Account",
-    tags: ["Renewal", "Q4"],
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-    blockingTasks: [],
-    twinContext: {
-      situation:
-        "This task is blocked on TSK-001 (SLA clause). Once legal signs off, the pricing deck can go out immediately — it is already prepared.",
-      proposedAction: "Review pricing deck for accuracy before sending",
-      confidence: 71,
-      nextStep: "Unblock by resolving TSK-001 first. Deck is ready at /docs/acme-q4-pricing.pdf.",
-    },
-  },
-  {
-    id: "TSK-004",
-    title: "Assign CSM for CloudMatrix rescue playbook",
-    description:
-      "CloudMatrix usage dropped 34%. Renewal is in 47 days at $210k ARR. A dedicated CSM needs to own the rescue playbook and initiate outreach within 24 hours.",
-    status: "todo",
-    priority: "high",
-    owner: "Jordan Lee",
-    ownerInitials: "JL",
-    due: "Today",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    tags: ["Churn Risk", "CSM"],
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-    twinContext: {
-      situation:
-        "Critical churn signal. Usage down 34%, health score at 51/100. Pattern matches 3 of the last 5 churned accounts at this renewal stage.",
-      proposedAction: "Assign Sofia Patel as dedicated CSM and trigger rescue playbook template",
-      confidence: 88,
-      nextStep:
-        "Assign the CloudMatrix account to Sofia Patel in the account manager, then trigger the 'At-Risk Renewal' playbook from the playbook library.",
-    },
-  },
-  {
-    id: "TSK-005",
-    title: "Countersign Pinnacle Group contract",
-    description:
-      "Pinnacle Group has sent final redlines. Two items remain: EU data residency confirmation (Section 8.3) and liability cap at 12 months (Section 12.1). Legal reviewed — both are acceptable.",
-    status: "review",
-    priority: "high",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "This week",
-    entity: "Pinnacle Group",
-    entityType: "Deal",
-    tags: ["Contract", "Legal"],
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-    twinContext: {
-      situation:
-        "Deal is at signature stage. Both legal items (EU hosting + liability cap) have been accepted internally. Just needs countersignature to close.",
-      proposedAction: "Countersign and return redlined contract to Linda Foster by Thursday",
-      confidence: 96,
-      nextStep:
-        "Retrieve the countersigned PDF from /legal/pinnacle-v3.pdf, sign, and email to lfoster@pinnaclegroup.com.",
-    },
-  },
-  {
-    id: "TSK-006",
-    title: "Approve Meridian Financial Tier 1 promotion",
-    description:
-      "Twin has proposed promoting Meridian from Tier 2 to Tier 1 support based on $320k ARR and strong expansion trajectory. Requires your approval.",
-    status: "review",
-    priority: "medium",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "This week",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    tags: ["Approval", "Tier Change"],
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-    twinContext: {
-      situation:
-        "Meridian is tracking toward $580k ARR. Tier 1 promotion increases retention probability by ~22% based on comparable accounts at this stage.",
-      proposedAction: "Approve Tier 1 support promotion in the approvals queue",
-      confidence: 85,
-      nextStep: "Navigate to Approvals > APR-004 to approve the Meridian Tier 1 support promotion.",
-    },
-  },
-  {
-    id: "TSK-007",
-    title: "Schedule Q3 pipeline review meeting",
-    description:
-      "RevOps flagged a $380k gap between current pipeline and Q3 target. Three deals at risk: Bravo ($180k), Delta Tech ($120k), Summit Group ($80k). Executive review needed before Friday.",
-    status: "todo",
-    priority: "medium",
-    owner: "Jordan Lee",
-    ownerInitials: "JL",
-    due: "This week",
-    entity: "Pipeline Health",
-    entityType: "Report",
-    tags: ["Pipeline", "Q3"],
-    linkedEntities: [
-      { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-      { id: "DEA-771", name: "Bravo Industries", type: "Deal" },
-    ],
-    twinContext: {
-      situation:
-        "Q3 gap of $380k with 3 at-risk deals. Bravo is the most recoverable ($180k, CFO objection addressable). Delta needs champion re-mapping. Summit may need adjusted payment terms.",
-      proposedAction:
-        "Schedule 60-minute pipeline review with sales leads for Wed or Thu this week",
-      confidence: 78,
-      nextStep:
-        "Send calendar invite to Marcus Webb, Jordan Lee, and Arun Rivera for Wed 3 PM — agenda template attached.",
-    },
-  },
-  {
-    id: "TSK-008",
-    title: "Send CTO status update — Vertex Systems onboarding",
-    description:
-      "Vertex's SAML SSO onboarding is blocked in week 3. Their CTO has requested an executive status update. Engineering is working on the 403 error for their subdomain configuration.",
-    status: "in_progress",
-    priority: "high",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    due: "Today · 5 PM",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    tags: ["Onboarding", "Escalation"],
-    linkedEntities: [
-      { id: "ACC-104", name: "Vertex Systems", type: "Account" },
-      { id: "CON-330", name: "Priya Nair (CSM)", type: "Contact" },
-    ],
-    twinContext: {
-      situation:
-        "At-risk onboarding. Week 3 blocker on SAML SSO is affecting Vertex's launch date. CTO is expecting an executive update — silence increases churn risk.",
-      proposedAction: "Send CTO status email with engineering timeline and resolution commitment",
-      confidence: 94,
-      nextStep:
-        "Use the Twin-drafted CTO update email (3-paragraph format: situation, what engineering is doing, and commitment to resolve by EOD tomorrow).",
-    },
-  },
-  {
-    id: "TSK-009",
-    title: "Review Nexus Dynamics partnership intake",
-    description:
-      "CEO David Thornton sent a partnership inquiry. A formal partnership intake form was sent. Next step is to review the completed form and schedule an intro call with leadership.",
-    status: "todo",
-    priority: "low",
-    owner: "Arun Rivera",
-    ownerInitials: "AR",
-    due: "Next week",
-    entity: "Nexus Dynamics",
-    entityType: "Account",
-    tags: ["Partnership", "Executive"],
-    linkedEntities: [
-      { id: "ACC-288", name: "Nexus Dynamics", type: "Account" },
-      { id: "CON-441", name: "David Thornton", type: "Contact" },
-    ],
-    twinContext: {
-      situation:
-        "Nexus Dynamics is a Series B company with 400+ employees — qualified partnership profile. David Thornton (CEO) is personally engaged, which signals high intent.",
-      proposedAction: "Review partnership form and schedule intro call for next week",
-      confidence: 68,
-      nextStep:
-        "Check the intake form response at /partnerships/nexus-intake.pdf and send calendar invite to David for a 30-min intro with leadership.",
-    },
-  },
-];
+export function mapWorkToTask(row: SpineWorkRow): TaskItem | null {
+  const data = row.data ?? {};
+  const id = row.id ?? "";
+  const title = row.name ?? "";
+  if (!id || !title) return null;
+  const workType = String(data.work_type ?? "");
+  // Approvals, deadlines, and other non-task work stay on their own surfaces.
+  if (workType && !/task|work|todo/i.test(workType)) return null;
+  const priorityRaw = String(data.priority ?? "medium");
+  const priority: TaskPriority =
+    priorityRaw === "urgent" || priorityRaw === "critical"
+      ? "critical"
+      : priorityRaw === "high" || priorityRaw === "low"
+        ? priorityRaw
+        : "medium";
+  const statusRaw = String(data.status ?? row.status ?? "todo");
+  const status: TaskStatus =
+    statusRaw === "in_progress" || statusRaw === "active"
+      ? "in_progress"
+      : statusRaw === "blocked"
+        ? "blocked"
+        : statusRaw === "review" || statusRaw === "waiting_approval"
+          ? "review"
+          : statusRaw === "done" || statusRaw === "completed" || statusRaw === "closed"
+            ? "done"
+            : "todo";
+  const dueIso = typeof data.due_at === "string" ? data.due_at : undefined;
+  const dueDate = dueIso
+    ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z")
+    : null;
+  const owner = typeof data.owner_id === "string" && data.owner_id ? data.owner_id : "Unassigned";
+  const related = Array.isArray(data.related_entity_ids) ? data.related_entity_ids : [];
+  const nextAction = typeof data.next_action === "string" ? data.next_action : "";
+  return {
+    id,
+    title,
+    description: String(data.objective ?? data.description ?? ""),
+    status,
+    priority,
+    owner,
+    ownerInitials: owner.slice(0, 2).toUpperCase(),
+    due: dueDate && !Number.isNaN(dueDate.getTime())
+      ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      : "—",
+    entity: typeof data.department === "string" ? data.department : "",
+    entityType: workType || "work",
+    tags: workType ? [workType] : [],
+    linkedEntities: related.flatMap((entry) => {
+      const idValue =
+        typeof entry === "string"
+          ? entry
+          : entry && typeof entry === "object"
+            ? String((entry as Record<string, unknown>).id ?? "")
+            : "";
+      return idValue ? [{ id: idValue, name: idValue, type: "entity" }] : [];
+    }),
+    twinContext: nextAction
+      ? {
+          situation: "Not available from Spine.",
+          proposedAction: nextAction,
+          confidence: 0,
+          nextStep: nextAction,
+        }
+      : undefined,
+  };
+}
 
 // ─── Status & Priority Meta ───────────────────────────────────────────────────
 
@@ -556,6 +388,8 @@ function TaskDetailPanel({
         {STATUS_CYCLE.map((s) => (
           <button
             key={s}
+            type="button"
+            title="Status is read from Spine. A governed work write is not wired on this surface."
             onClick={() => onStatusChange(task.id, s)}
             className={cn(
               "flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
@@ -577,28 +411,23 @@ function TaskDetailPanel({
 
       <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto">
         {/* Twin Co-worker strip */}
+        {task.twinContext ? (
         <div className="mx-4 mt-4 rounded-lg border border-primary/25 bg-primary/5 p-3">
           <div className="flex items-start gap-2">
             <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-primary/20">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-foreground">Twin</p>
+              <p className="text-xs font-semibold text-foreground">Next action</p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {task.twinContext.situation}
+                {task.twinContext.nextStep}
               </p>
-              <div className="mt-2 flex items-center gap-2">
-                <span className="flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                  <ArrowRight className="h-3 w-3" />
-                  {task.twinContext.proposedAction}
-                </span>
-                <span className="text-[10px] text-muted-foreground">
-                  {task.twinContext.confidence}%
-                </span>
-              </div>
             </div>
           </div>
         </div>
+        ) : (
+          <p className="mx-4 mt-4 text-xs text-muted-foreground">No Twin proposal is attached to this task.</p>
+        )}
 
         {/* Description */}
         <div className="mx-4 mt-3 rounded-lg border border-border bg-background p-4">
@@ -613,7 +442,7 @@ function TaskDetailPanel({
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Suggested next step
           </p>
-          <p className="text-xs leading-relaxed text-foreground/80">{task.twinContext.nextStep}</p>
+          <p className="text-xs leading-relaxed text-foreground/80">{task.twinContext?.nextStep ?? "Not available."}</p>
         </div>
 
         {/* Meta grid */}
@@ -698,23 +527,66 @@ function TaskDetailPanel({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function TasksWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [tasks, setTasks] = useState<TaskItem[]>(TASKS);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "denied" | "unavailable">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
   const [filter, setFilter] = useState<"all" | "mine" | "today" | "blocked">("all");
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/spine/business-context?mine=true")
+      .then(async (response) => {
+        if (response.status === 401 || response.status === 403) {
+          if (!cancelled) setLoadState("denied");
+          return null;
+        }
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<{
+          businessContext?: { work?: SpineWorkRow[] };
+          degraded?: boolean;
+        }>;
+      })
+      .then((data) => {
+        if (cancelled || data === null) return;
+        if (!data || data.degraded) {
+          setTasks([]);
+          setLoadState("unavailable");
+          return;
+        }
+        const mapped = (data.businessContext?.work ?? []).flatMap((row) => {
+          const task = mapWorkToTask(row);
+          return task ? [task] : [];
+        });
+        setTasks(mapped);
+        setLoadState(mapped.length === 0 ? "empty" : "ready");
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTasks([]);
+          setLoadState("unavailable");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const selectedTask = tasks.find((t) => t.id === selectedId) ?? null;
 
   const filteredTasks = tasks.filter((t) => {
-    if (filter === "mine") return t.owner === "Nirmal Prince";
-    if (filter === "today") return t.due === "Today" || t.due.includes("Today");
     if (filter === "blocked") return t.status === "blocked";
+    if (filter === "today") {
+      const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return t.due === today;
+    }
     return true;
   });
 
-  const changeStatus = (id: string, status: TaskStatus) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
-  };
+  // Status buttons stay visible as the current Spine status. They do not
+  // write locally: a task status change is a governed Work write, not a
+  // browser-only success.
+  const changeStatus = (_id: string, _status: TaskStatus) => {};
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All tasks" },
@@ -848,7 +720,13 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
                   {filteredTasks.length === 0 && (
                     <tr>
                       <td colSpan={8} className="py-16 text-center text-sm text-muted-foreground">
-                        No tasks match this filter
+                        {loadState === "loading"
+                          ? "Loading tasks from Spine…"
+                          : loadState === "denied"
+                            ? "You are not permitted to read these tasks."
+                            : loadState === "unavailable"
+                              ? "Spine work is unavailable. No tasks were invented."
+                              : "No tasks in Spine for this filter."}
                       </td>
                     </tr>
                   )}

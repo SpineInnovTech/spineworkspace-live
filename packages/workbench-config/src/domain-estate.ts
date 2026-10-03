@@ -196,5 +196,66 @@ export const ADMINISTRATION_CHILDREN = [
   "Deployments",
   "API Keys",
   "Security",
+  "Admin",
+  "Paywall",
   "Plan & Usage",
 ] as const;
+
+/**
+ * Founder hostname map (2026-10-03). Typos in the brief are normalized:
+ * `suppport` → support, `Ops` → ops, `blog..` → blog.
+ * `businessops` and `service` stay aliases of operations and support.
+ * `brandstore` is founder-internal and still routes as a Work projection
+ * so the donor brand surface keeps its host.
+ * `admin` is the common control host (listed again under internal).
+ */
+export const FOUNDER_EXTERNAL_HOSTS = [
+  "account-success",
+  "technical-account-success",
+  "businessops",
+  "finance",
+  "sales",
+  "marketing",
+  "content",
+  "service",
+  "productengineering",
+  "personal",
+  "humanresources",
+  "legal",
+  "support",
+  "founderops",
+  "ops",
+] as const;
+
+export const FOUNDER_COMMON_HOSTS = [
+  "auth",
+  "onboarding",
+  "activation",
+  "connector",
+  "platform",
+  "mcp",
+  "marketplace",
+  "admin",
+] as const;
+
+export const FOUNDER_INTERNAL_HOSTS = [
+  "docs",
+  "brandstore",
+  "orgmemory",
+  "portfolio",
+  "changelog",
+  "blog",
+  "admin",
+] as const;
+
+export function founderPlaneForLabel(
+  label: string
+): "external" | "common" | "internal" | "other" {
+  if ((FOUNDER_EXTERNAL_HOSTS as readonly string[]).includes(label)) return "external";
+  if ((FOUNDER_INTERNAL_HOSTS as readonly string[]).includes(label) && label !== "admin") {
+    return "internal";
+  }
+  if ((FOUNDER_COMMON_HOSTS as readonly string[]).includes(label)) return "common";
+  if ((FOUNDER_INTERNAL_HOSTS as readonly string[]).includes(label)) return "internal";
+  return "other";
+}

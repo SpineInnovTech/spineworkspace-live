@@ -24,6 +24,72 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
+
+  Integration Manager lists gateway connections only. Other Platform sections
+  and every Administration section stay empty until a live source is bound.
+  They do not show fabricated health, tenant ids, or ingestion counts.
+
+  Proof: n/a — UI source no longer contains the HubSpot catalog or tenant_root_9941 rows; render path uses gateway connectors or an empty list
+  Boundary: no live gateway session, so connection rows were not rendered
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+
+- **[SPINE-UI]** Communications and personal surfaces no longer ship fixture records.
+
+  Email, chat, calendar, calls, meetings, documents, notes, knowledge,
+  favorites, recent work, and both activity feeds render empty until a Spine
+  or connector read is bound. They do not invent customers.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/fixture-surfaces-empty.test.tsx — 1/1 pass
+  Boundary: these surfaces are empty, not proven reads. Connector ingest is still unbound.
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI · SPINE-SIG]** Queue and Notifications read Spine instead of fixture customers.
+
+  The queue keeps blocked, waiting, or queue-typed canonical Work. Notifications
+  render canonical signals. Accept and mark-read do not pretend a write.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/spine-business-context.test.ts components/workbenches/queue-notifications-read.test.tsx — 2/2 pass
+  Boundary: no authorized session, so live rows were not rendered. Communications and personal fixtures remain.
+  Trace: SPINE-UI → SPINE-WORK → SPINE-SIG
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI · SPINE-WORK]** Tasks reads canonical Work instead of a fixture list.
+
+  `/workspace/tasks` loads `GET /api/spine/business-context?mine=true` and
+  shows task-shaped Spine work. Empty, denied, and unavailable stay empty.
+  Status controls do not write. The full governed write and rehydration loop
+  is still open. Ledger: `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/tasks-from-work.test.ts — 1/1 pass
+  Boundary: no authorized Spine session, so the live task list was not read back. Queue, communications, and personal surfaces still use fixtures.
+  Trace: SPINE-UI → SPINE-WORK
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** Common sidebar is the same on every subdomain, and Account 360
+  reads the authorized compose.
+
+  Home, My Work, Communications, and Personal render the founder labels
+  (Activity Feed, Documents Shared, Knowledge Base, Brainstorming Sessions)
+  from one nav list, not from whichever subset a profile happens to send.
+  Administration adds Admin and Paywall beside Plan & Usage. External hosts
+  `businessops` and `service` stay aliases of operations and support.
+  `brandstore` stays a Work projection and is recorded as founder-internal.
+  The Account 360 domain view renders the gateway compose when a payload is
+  present. The account deep link compiles that same projection on the server,
+  so a denial or a ready account is in the first HTML response.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts src/sidebar-nav.test.ts — 16/16 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx lib/account-projection.test.ts components/l1/account-success/views/account-360-view.test.tsx components/projections/work-region-slots.test.tsx app/workspace/accounts/\[accountId\]/account-deep-link.test.tsx — 20/20 pass
+  Proof: curl /workspace/accounts/acme-corp and /workspace/work/account-360 — both first HTML responses contain Access denied and not permitted; neither contains Loading account
+  Proof: pnpm --filter @spineworkspace/projection-engine exec vitest run src/mappers/workbench-projection-mapper.test.ts — 11/11 pass
+  Boundary: live gateway.spineworkspace.com profile returns not permitted without a session, so browser KPI parity is unproven; sidebar section toggles did not hydrate in headless Chrome (labels are in the DOM). No DNS deploy.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/founder-host-sidebar.md
+
 - **[SPINE-UI · SPINE-PROJ]** Close L1 runtime parity for all Work projections.
 
   Nest-under-parent registry + VIEW_ALIASES cover every declared Work view id

@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import {
   ADMINISTRATION_NAV_ITEMS,
+  COMMON_NAV_ITEMS,
   PLATFORM_NAV_ITEMS,
 } from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
@@ -71,6 +72,8 @@ const ADMIN_ICONS: Record<string, LucideIcon> = {
   deployments: Rocket,
   "api-keys": Key,
   security: Lock,
+  "admin-console": Settings,
+  paywall: CreditCard,
   "plan-usage": CircleDollarSign,
 };
 
@@ -244,7 +247,7 @@ function SystemSubsection({
 
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
-  const { department, profile, isDepartmentResolved } = useDepartment();
+  const { department, profile } = useDepartment();
 
   return (
     <div
@@ -284,14 +287,11 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
           </div>
         )}
 
-        {!isDepartmentResolved || !profile ? (
-          !compact && <p className="px-3 py-2 text-xs text-muted-foreground">Resolving workspace…</p>
-        ) : (
-          <nav aria-label="Workspace sections" className="space-y-3">
+        <nav aria-label="Workspace sections" className="space-y-3">
 
-            {/* ─── Common groups (frozen) ─────────────────────── */}
+            {/* ─── Common groups — same on every subdomain ──── */}
             {commonGroups.map((group) => {
-              const items = profile.navigation.common.filter((item) => item.group === group.id);
+              const items = COMMON_NAV_ITEMS.filter((item) => item.group === group.id);
               if (items.length === 0) return null;
               const links = items.map((item) => (
                 <ProfileLink
@@ -327,7 +327,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               active={pathname.startsWith("/workspace/work/")}
               initiallyOpen
             >
-              {profile.navigation.work.map((view) => {
+              {profile ? profile.navigation.work.map((view) => {
                 const href = profile.projectionId
                   ? `/workspace/work/${profile.projectionId}/${view.path}`
                   : `/workspace/work/${view.path}`;
@@ -340,7 +340,9 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                     compact={compact}
                   />
                 );
-              })}
+              }) : (
+                !compact && <p className="px-3 py-2 text-xs text-muted-foreground">Resolving work views…</p>
+              )}
             </NavigationSection>
 
             {/* ─── Platform (frozen) ──────────────────────────── */}
@@ -376,7 +378,6 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
             </NavigationSection>
 
           </nav>
-        )}
       </div>
 
       {/* Footer */}

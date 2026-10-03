@@ -174,15 +174,26 @@ SPINEWORKSPACE
     ├── Deployments
     ├── API Keys
     ├── Security
+    ├── Admin
+    ├── Paywall
     └── Plan & Usage
 ```
 
-**Naming note:** use `Connected Ecosystem`, not `Connector Marketplace`.
-"Marketplace" is an external plugin/package acquisition surface. Inside the
-Workbench the user needs to understand what information and actions are already
-available through approved tools — not shop for connectors. The workspace
-receives only permitted projections of connected systems; it does not own raw
-credentials or replace those systems.
+**Naming note:** use `Connected Ecosystem`, not `Connector Marketplace`, for the
+sidebar item. `marketplace.spineworkspace.com` remains the common acquisition
+host. "Marketplace" is an external plugin/package acquisition surface. Inside
+the Workbench the user needs to understand what information and actions are
+already available through approved tools — not shop for connectors. The
+workspace receives only permitted projections of connected systems; it does
+not own raw credentials or replace those systems.
+
+Admin and Paywall sit in Administration beside Plan & Usage. Paywall opens
+the plan-usage ledger.
+
+**Founder hosts:** external Work hosts include `businessops` and `service`
+(aliases of operations and support) plus `support` and `ops`. `brandstore`
+is founder-internal and still routes as a Work projection. `admin` is the
+common control host and the internal administration console.
 
 ## Fixed versus projected — ownership
 
