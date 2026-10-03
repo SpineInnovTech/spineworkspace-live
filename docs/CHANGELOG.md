@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** Customer Zero readiness probe: prod D1 shows memory
+  governance configured, 12 approved + 3 staging memories, and the
+  production workspace — but no tenant row, no views, no edge entities.
+  Neon direct access unavailable from here; Spine has no public ingress
+  (service-only). Produces a concrete 4-step operator provisioning
+  checklist; nothing invented.
+
+  Proof: D1 counts (config 1, memory 12+3, workspace 1, tenant/views/entities 0)
+  Proof: Neon `run_sql` HTTP 404 after `mcp_auth`; Spine workers.dev edge 404/1042
+  Boundary: read-only recon; provisioning + live traces still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/customer-zero-readiness.md
+
 - **[SPINE-OPS]** Gateway redeploy runbook: live gateway v5 confirmed
   without `CONTEXT_FETCH` (47 bindings inventoried, 0 secrets at risk —
   credentials sit behind Secrets Store references). Redeploy stays an
