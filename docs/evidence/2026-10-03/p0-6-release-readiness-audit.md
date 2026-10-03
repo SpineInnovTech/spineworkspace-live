@@ -1,5 +1,5 @@
 === P0.6 release readiness audit ===
-release_sha: 122bd8bdcf83f57e72e762fe570d4b02f109b85b
+release_sha: 6db643b9592d7db9aa563f0200fab932f9bbb06d
 traceability_status: Release-ready
 release_ready: true
 
