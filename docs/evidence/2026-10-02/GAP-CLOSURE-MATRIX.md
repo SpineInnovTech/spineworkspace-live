@@ -25,7 +25,7 @@
 | G33 | Conflicting | CODE CLOSED | Twin orchestrator routes playbooks only (P0.5 G33) |
 | G37 | Conflicting | CODE CLOSED | `approved_content_hash` + review binding + continuity filter |
 | G41 | Conflicting | CODE CLOSED | Health `/health` tool count derives from 29 public definitions |
-| G46 | Conflicting | Partial | MCP count aligned; R18 canon terminology remains pre-existing |
+| G46 | Conflicting | **Partial** | `node scripts/check-architecture-boundaries.mjs --strict` — 22/22 PASS incl. R18; evidence `docs/evidence/2026-10-03/g46-architecture-boundaries-pass.md` |
 
 ## Wiring gaps — config landed, deploy proof pending
 

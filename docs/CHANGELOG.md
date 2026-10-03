@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-DOC · SPINE-OPS]** G46 gap register → Partial; R18 architecture boundaries pass.
+
+  Live D1 re-query (Cloudflare MCP) confirms Customer Zero still lacks CRM/support/comm.
+  `check-architecture-boundaries.mjs --strict` passes 22/22 including R18. Gap register
+  G46 moved Conflicting → Partial. D1 audit script gains `--write-evidence`.
+
+  Proof: node scripts/check-architecture-boundaries.mjs --strict — 22/22 pass
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — blocking gaps now 2 (G21, G42)
+  Boundary: live certification still blocked on One Access freeze + D1 connections
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/g46-architecture-boundaries-pass.md
+
 - **[SPINE-OPS · SPINE-SEC]** P0.6 operator env diagnostics + live harness bundle.
 
   `p0-6-operator-env-check.mjs` surfaces missing Cloudflare/Infisical credentials

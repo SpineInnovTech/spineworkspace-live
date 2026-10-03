@@ -9,8 +9,9 @@
  *   CLOUDFLARE_API_TOKEN=... node scripts/p0-6-d1-freeze-candidates.mjs
  *   node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/.../p0-6-d1-freeze-candidates.json
  *   node scripts/p0-6-d1-freeze-candidates.mjs --json
+ *   CLOUDFLARE_API_TOKEN=... node scripts/p0-6-d1-freeze-candidates.mjs --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +20,9 @@ const jsonOut = process.argv.includes("--json");
 const fromJsonIdx = process.argv.indexOf("--from-json");
 const fromJsonPath =
   fromJsonIdx >= 0 ? process.argv[fromJsonIdx + 1] : null;
+const writeEvidenceIdx = process.argv.indexOf("--write-evidence");
+const writeEvidencePath =
+  writeEvidenceIdx >= 0 ? process.argv[writeEvidenceIdx + 1] : null;
 
 const tenant = "iw-customer-zero";
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID ?? "a1bbbb12a32cdbb68dd170b09fe8b5f3";
@@ -163,6 +167,13 @@ async function main() {
        ORDER BY provider`
     );
     report = buildReport(rows, "cloudflare_api");
+  }
+
+  if (writeEvidencePath) {
+    const abs = writeEvidencePath.startsWith("/")
+      ? writeEvidencePath
+      : join(root, writeEvidencePath);
+    writeFileSync(abs, `${JSON.stringify(report, null, 2)}\n`, "utf8");
   }
 
   if (jsonOut) {

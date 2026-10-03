@@ -256,8 +256,7 @@ const LOCAL_GATES = [
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],
     dimension: "WIRED",
-    allowFail: true,
-    note: "Pre-existing R18 canon terminology violations — not P0.6 regressions",
+    note: "R18 canon terminology + MCP count aligned on current branch (G46 → Partial)",
   },
 ];
 

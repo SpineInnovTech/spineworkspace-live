@@ -28,5 +28,9 @@ test("release readiness audit exits 2 while not release-ready", () => {
   assert.equal(report.traceability_status, "In progress");
   assert.ok(report.unmet_requirements.length > 0);
   assert.ok(report.checks.some((c) => c.id === "preflight_freeze_populated" && !c.met));
-  assert.ok(report.gap_register_summary.blocking_unknown_conflicting >= 3);
+  assert.ok(report.gap_register_summary.blocking_unknown_conflicting >= 2);
+  assert.ok(
+    report.gap_register_summary.p0_blocking.includes("G21") &&
+      report.gap_register_summary.p0_blocking.includes("G42")
+  );
 });
