@@ -24,6 +24,29 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-UI]** Mock gateway Nango session stub for local onboarding connect testing.
+
+  `.cursor/mock-gateway.mjs` now serves `POST /api/v1/workspace/connectors/nango-session`
+  with `session_token` (mirrors production gateway shape) and connector catalog for
+  Path A UI smoke tests against `:8786`.
+
+  Proof: curl POST mock nango-session — returns session_token + integration_id
+  Boundary: does not perform real OAuth or D1 writes
+  Trace: SPINE-UI · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-certification-run.json
+
+- **[SPINE-OPS · SPINE-ECO]** Cloudflare MCP D1 query snippet for cloud agents without shell token.
+
+  Add `p0-6-mcp-d1-query-snippet.mjs` and accept Cloudflare MCP execute `{ results: [] }`
+  wrapper in `p0-6-d1-freeze-candidates`. Live MCP query confirms Customer Zero still
+  has five baseline connections (no CRM/support/comm).
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 13/13 pass
+  Proof: node --test scripts/p0-6-mcp-d1-query-snippet.test.mjs — 4/4 pass
+  Boundary: Nango OAuth still required for Path A D1 registration
+  Trace: SPINE-OPS · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json
+
 - **[SPINE-UI · SPINE-ECO]** Onboarding Nango session token normalization (`session_token` → `token`).
 
   Gateway Nango Connect responses expose `session_token`; onboarding proxy and

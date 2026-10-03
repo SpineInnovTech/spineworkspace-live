@@ -209,6 +209,52 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/api/v1/connectors/catalog" && req.method === "GET") {
+    json(res, 200, {
+      connectors: [
+        {
+          id: "gmail",
+          name: "Gmail",
+          category: "comms",
+          flowType: "oauth",
+          connectionMethod: "nango",
+          status: "available",
+        },
+        {
+          id: "pipedrive-openapi",
+          name: "Pipedrive",
+          category: "crm",
+          flowType: "oauth",
+          connectionMethod: "nango",
+          status: "available",
+        },
+      ],
+      total: 2,
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/workspace/connectors/nango-session" && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    let connectorId = "gmail";
+    try {
+      connectorId = JSON.parse(body || "{}").connector_id ?? connectorId;
+    } catch {
+      /* ignore */
+    }
+    const integrationMap = {
+      gmail: "google-mail",
+      "pipedrive-openapi": "pipedrive",
+    };
+    json(res, 200, {
+      session_token: `mock-nango-session-${connectorId}`,
+      integration_id: integrationMap[connectorId] ?? connectorId,
+      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    });
+    return;
+  }
+
   json(res, 404, { error: "not_found", path: url.pathname });
 });
 
