@@ -1,12 +1,22 @@
 {
-  "audited_at": "2026-10-03T10:22:17.662Z",
+  "audited_at": "2026-10-03T10:32:14.847Z",
   "tenant": "iw-customer-zero",
   "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff",
-  "source": "cloudflare_mcp_execute",
+  "source": "evidence_json",
+  "provider_alias_map": {
+    "gmail": "gmail",
+    "google-mail": "gmail",
+    "apollo": "apollo",
+    "pipedrive": "pipedrive-openapi",
+    "pipedrive-openapi": "pipedrive-openapi",
+    "google-calendar": "google-calendar",
+    "google-workspace": "google-workspace"
+  },
   "d1_connections": [
     {
       "id": "managed:descope:p3hjyxnadfub8f7r5kdaaywyjwtw",
       "provider": "descope",
+      "audit_provider": "descope",
       "connection_type": "descope",
       "status": "healthy",
       "workspace_id": "iw-customer-zero",
@@ -16,6 +26,7 @@
     {
       "id": "managed:devin:devin-cli-nirmal",
       "provider": "devin",
+      "audit_provider": "devin",
       "connection_type": "devin",
       "status": "healthy",
       "workspace_id": "iw-customer-zero",
@@ -25,6 +36,7 @@
     {
       "id": "managed:github:nirmalprincej-integratewise",
       "provider": "github",
+      "audit_provider": "github",
       "connection_type": "github",
       "status": "healthy",
       "workspace_id": "iw-customer-zero",
@@ -34,6 +46,7 @@
     {
       "id": "managed:neon:integratewise-org-fragrant-water-03734040",
       "provider": "neon",
+      "audit_provider": "neon",
       "connection_type": "neon",
       "status": "healthy",
       "workspace_id": "iw-customer-zero",
@@ -43,6 +56,7 @@
     {
       "id": "managed:vercel:spine-workspace-2a626284",
       "provider": "vercel",
+      "audit_provider": "vercel",
       "connection_type": "vercel",
       "status": "healthy",
       "workspace_id": "iw-customer-zero",

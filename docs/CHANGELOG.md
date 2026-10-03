@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Onboarding Nango session token normalization (`session_token` → `token`).
+
+  Gateway Nango Connect responses expose `session_token`; onboarding proxy and
+  ConnectStep now accept either field so Path A OAuth opens Nango Connect UI
+  without a silent token mismatch.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts — 3/3 pass
+  Boundary: live D1 CRM/support/comm still operator OAuth; no deployment
+  Trace: SPINE-UI · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json
+
 - **[SPINE-OPS · SPINE-ECO]** D1 provider alias normalization + Nango connect operator guide.
 
   Normalize Nango `provider_config_key` values (`google-mail`, `pipedrive`) to

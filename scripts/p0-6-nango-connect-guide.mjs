@@ -143,7 +143,7 @@ const guide = {
     "Composio managed-provider OAuth does NOT write tenant_connections — complete Path A or C after Composio.",
     "Support provider is not on Customer Zero MCP surface — resolve support.provider via One Access separately.",
     "D1 audit normalizes google-mail→gmail and pipedrive→pipedrive-openapi for certification checks.",
-    "Onboarding API may return session_token from connector; UI expects token — use whichever field is present.",
+    "Onboarding API normalizes connector session_token to token for Nango Connect UI.",
   ],
   nango_map_reference: loadNangoMapSnippet(),
   boundary:
