@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-EXEC · SPINE-VERIFY · SPINE-MEM]** Pipeline queue consumer proves Workbench-shaped Hermes promotion envelopes.
+
+  `promoteExecutionOutcome` enqueues `execution_outcome` messages; the normalizer worker `queue` handler (not a direct gate call) acks and invokes `ContinuityRunCanonicalWriter` when Neon is available (mocked in test). Closes the gap between gateway normalizer-bridge tests and the Pipeline worker entrypoint.
+
+  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts — 1/1 pass
+  Boundary: mocked Neon; deployed Pipeline + live rehydration unproven; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md
+
 - **[SPINE-EXEC · SPINE-VERIFY · SPINE-CAP]** Workbench governed approve now exercises Hermes → Pipeline promotion in-process.
 
   The shared governed workbench harness binds a Pipeline shim on Hermes (`PIPELINE` fetch → `promoteExecutionOutcome`) and drains `waitUntil` tails so promotion queue messages are asserted after approve. Closes the gap between conformance `EXEC-CHAIN-01` and the Workbench hot path without duplicating promotion in Gateway.
