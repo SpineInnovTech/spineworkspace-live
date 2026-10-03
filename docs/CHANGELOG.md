@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-DOC]** Re-verify Customer Zero D1 connections via Cloudflare MCP.
+
+  Live D1 query (2026-10-03) confirms five healthy connections only
+  (github, vercel, neon, descope, devin) — CRM/support/communication still
+  absent; C01/C14 remain blocked until operator registers providers.
+
+  Proof: Cloudflare MCP D1 query — 5 rows, no CRM/support/comm
+  Proof: cat mcp-d1-connections.json | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json — blockers reported
+  Boundary: connection registration requires operator OAuth/Nango or host install
+  Trace: SPINE-OPS · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
+
 - **[SPINE-OPS · SPINE-DOC]** Fix operator certification run JSON truncation + MCP D1 import.
 
   `--json` output no longer embeds full subprocess `raw` blobs (exceeded 64KB
