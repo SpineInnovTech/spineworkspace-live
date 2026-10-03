@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Inbox and Twin signal feed no longer ship fixture records.
+
+  Removed the dead `INBOX_ITEMS` mock array from `inbox-workbench.tsx` and the
+  `MOCK_SIGNALS` preview array from `twin-signal-feed.tsx`. Both surfaces now
+  render empty until their authorized reads (MCP Pool inbox list and Spine
+  signal projection) return live rows. Updated `FULL-STACK-WIRING-LEDGER.md`
+  to reflect the removal of these fixtures.
+
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web test — 1220/1220 pass
+  Proof: pnpm --filter ./apps/web build — success
+  Boundary: no live authorized session, so live inbox / signal rows were not rendered back.
+  Trace: SPINE-UI → SPINE-SIG
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** L1 operational views no longer read Supabase directly from the browser.
 
   Converted the remaining `apps/web/components/l1/*` views (salesops client detail,

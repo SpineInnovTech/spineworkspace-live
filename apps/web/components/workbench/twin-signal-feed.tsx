@@ -29,59 +29,6 @@ interface TwinSignalFeedProps {
   maxSignals?: number
 }
 
-// ─── Mock signals (dev/preview only) ────────────────────────────────────────
-
-const MOCK_SIGNALS: Signal[] = [
-  {
-    id: 'mock-1',
-    type: 'risk',
-    title: 'Account at Risk',
-    description: 'Acme Corp has not engaged in 30 days. NPS dropped 15 points.',
-    entityId: 'acc-001',
-    entityType: 'account',
-    confidence: 0.92,
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    read: false,
-    proposalId: 'prop-001',
-  },
-  {
-    id: 'mock-2',
-    type: 'opportunity',
-    title: 'Upsell Opportunity',
-    description: 'Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.',
-    entityId: 'contact-001',
-    entityType: 'contact',
-    confidence: 0.78,
-    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    read: false,
-    proposalId: 'prop-002',
-  },
-  {
-    id: 'mock-3',
-    type: 'action',
-    title: 'Schedule Renewal Call',
-    description: 'Renewal date approaching: 45 days remaining for Acme Corp.',
-    entityId: 'acc-001',
-    entityType: 'account',
-    confidence: 1.0,
-    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
-    read: true,
-    proposalId: 'prop-003',
-  },
-  {
-    id: 'mock-4',
-    type: 'insight',
-    title: 'Similar Pattern Detected',
-    description: 'TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.',
-    entityId: 'acc-002',
-    entityType: 'account',
-    confidence: 0.85,
-    timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    read: true,
-    proposalId: 'prop-004',
-  },
-]
-
 // ─── Signal mapping ─────────────────────────────────────────────────────────
 
 function mapProjectionSignal(s: AuthorizedSignal, index: number): Signal {
@@ -127,12 +74,8 @@ export function TwinSignalFeed({
         .slice(0, maxSignals)
     }
 
-    if (isPreview) {
-      return MOCK_SIGNALS.slice(0, maxSignals)
-    }
-
     return []
-  }, [data, isLive, isPreview, entityId, entityType, maxSignals])
+  }, [data, isLive, entityId, entityType, maxSignals])
 
   const unreadCount = signals.filter((s) => !s.read).length
 
@@ -155,7 +98,7 @@ export function TwinSignalFeed({
       {/* Signal List */}
       {signals.length === 0 ? (
         <Card className="p-4 text-center text-muted-foreground">
-          {isLive ? 'No signals at this time' : 'Sign in to see live signals'}
+          {isLive ? 'No signals at this time' : 'Live signals appear when a projection is authorized.'}
         </Card>
       ) : (
         <div className="space-y-2">
