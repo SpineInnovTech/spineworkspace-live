@@ -33,6 +33,13 @@ async function mintOnboarding(page: Page) {
 }
 
 test.describe("Work L1 projection hydrate (mock gateway)", () => {
+  test("Support tickets view renders authorized compose shell", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/work/tickets");
+    await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("heading", { name: "Support" })).toBeVisible({ timeout: 25_000 });
+  });
+
   test("CS Accounts Hub renders authorized account row (no fixture brands)", async ({ page }) => {
     await mintOnboarding(page);
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
