@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Twin act can execute Salesforce updates via shared Govern → Hermes dispatch.
+
+  `dispatchViaGovernedChain` moved to `@spineworkspace/capability` for Gateway and Intelligence. `/v1/twin/act` (execute mode) routes `salesforce.account.update` through `CAPABILITY_GOVERN` + `HERMES` when bound; other actions keep check → ACT.
+
+  Proof: pnpm --filter @spineworkspace/capability exec vitest run src/governed-service-dispatch.test.ts — 5/5 pass
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/think/twin-governed-act.integration.test.ts — 1/1 pass
+  Boundary: deployed Intelligence bindings and full Twin browser journey unproven; TWIN-ACT ledger still BLOCKED.
+  Trace: SPINE-TWIN → SPINE-CAP → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/twin-act-governed-hermes.md
+
 - **[SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Workbench Salesforce approve can dispatch via Govern prepare and Hermes execute.
 
   When `GOVERN`, `HERMES`, and `SERVICE_SECRET` are bound on the Gateway worker, `salesforce.account.update` approval uses `workbench-governed-dispatch.ts` instead of direct Nango. Other capabilities unchanged.

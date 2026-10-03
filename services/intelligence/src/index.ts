@@ -67,6 +67,8 @@ export interface Env {
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
   GOVERN?: Fetcher; // Self-reference for Think → Govern routing
+  CAPABILITY_GOVERN?: Fetcher; // Canonical Govern worker for Twin Hermes chain
+  HERMES?: Fetcher;
   PIPELINE: Fetcher; // MANDATORY: All canonical writes go through Pipeline (Spine Fabric contract)
   D1: D1Database;
   FILES?: R2Bucket; // R2 object storage — memory content (DOC-09 Section 3)

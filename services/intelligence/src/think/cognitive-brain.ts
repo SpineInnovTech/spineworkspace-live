@@ -22,6 +22,11 @@ import { secureHeaders } from "hono/secure-headers";
 import { resolveEntityTypeAlias } from "@spineworkspace/types";
 import { Entity360Client } from "./entity360-client";
 import { getActionMetadata } from "./actions";
+import {
+  executeTwinActViaGovernedChain,
+  twinActCanUseHermesChain,
+  type TwinActGovernedBindings,
+} from "./twin-governed-act";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -42,6 +47,9 @@ type Bindings = {
   THINK: Fetcher;
   ACT: Fetcher;
   GOVERN: Fetcher;
+  /** Canonical Govern worker for `/v1/capability/prepare` (distinct from in-process GOVERN check routes). */
+  CAPABILITY_GOVERN?: Fetcher;
+  HERMES?: Fetcher;
   KNOWLEDGE: Fetcher;
   CONNECTOR: Fetcher;
   WORKFLOW?: Fetcher;
@@ -1444,7 +1452,36 @@ app.post("/v1/twin/act", async (c) => {
     }
   }
 
+  const role = c.req.header("x-actor-role") || c.req.header("x-user-role") || "Member";
+  const governedBindings = c.env as Bindings & TwinActGovernedBindings;
+  const serviceSecret = c.env.SERVICE_SECRET || c.env.GOVERN_SERVICE_SECRET || "";
+
   try {
+    if (twinActCanUseHermesChain(governedBindings, action_key, serviceSecret)) {
+      const hermesResult = await executeTwinActViaGovernedChain(governedBindings, {
+        tenantId,
+        userId,
+        role,
+        actionKey: action_key,
+        entityType: entity_type,
+        entityId: entity_id,
+        parameters,
+        correlationId,
+      });
+      const reconciliation = hermesResult.reconciliation as Record<string, unknown> | undefined;
+      return c.json({
+        tenant_id: tenantId,
+        executed: true,
+        execution_path: "govern_prepare_hermes",
+        action_key,
+        entity_type,
+        entity_id,
+        reconciliation_state: reconciliation?.state ?? null,
+        link_knowledge_ui: linkKnowledgeUI,
+        generated_at: new Date().toISOString(),
+      });
+    }
+
     const governReq = new Request("http://govern/v1/check", {
       method: "POST",
       headers: {
@@ -1500,6 +1537,7 @@ app.post("/v1/twin/act", async (c) => {
     return c.json({
       tenant_id: tenantId,
       executed: actOk,
+      execution_path: "govern_check_act",
       action_key,
       entity_type,
       entity_id,
@@ -1508,7 +1546,16 @@ app.post("/v1/twin/act", async (c) => {
       generated_at: new Date().toISOString(),
     });
   } catch (err: any) {
-    return c.json({ error: err.message }, 500);
+    const status = typeof err?.status === "number" ? err.status : 500;
+    return c.json(
+      {
+        error: err.message,
+        code: err.code ?? "twin_act_failed",
+        tenant_id: tenantId,
+        action_key,
+      },
+      status >= 400 && status < 600 ? status : 500
+    );
   }
 });
 

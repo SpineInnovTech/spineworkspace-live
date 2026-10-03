@@ -1787,7 +1787,8 @@ async function approvePlan(
         providerResult = await dispatchViaGovernedChain(env, {
           actor,
           execution,
-          workbenchPlanId: planId,
+          correlationId: planId,
+          origin: "workbench",
           salesforceAccountRef,
           semanticCapabilityId: semanticId,
           workspaceId: deriveWorkspaceId(actor),
