@@ -210,6 +210,12 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C11-preview-deploy-plan",
+    cert: "C11",
+    cmd: ["node", "scripts/p0-6-preview-deploy-plan.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C00-capture-revisions",
     cert: "C00",
     cmd: ["node", "scripts/p0-6-capture-revisions.mjs"],

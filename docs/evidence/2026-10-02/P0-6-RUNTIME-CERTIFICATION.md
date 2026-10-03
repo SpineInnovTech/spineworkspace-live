@@ -176,8 +176,10 @@ architecture/code/wired  →  production-proven release vertical
 ## Harness commands
 
 ```text
-node scripts/verify-p0-6-certification.mjs          # local gates (16 pass @ b7879314+)
+node scripts/p0-6-operator-runbook.mjs              # unified gate summary + blockers
+node scripts/verify-p0-6-certification.mjs          # local gates (17 pass @ 6681bafc+)
 node scripts/verify-p0-6-certification.mjs --json   # machine-readable report
+node scripts/p0-6-preview-deploy-plan.mjs           # ordered deploy commands (no deploy)
 node scripts/p0-6-c00-environment-freeze.mjs        # C00 prod worker inventory
 node scripts/p0-6-deploy-readiness.mjs              # deploy config readiness
 node scripts/p0-6-preflight-hints.mjs             # operator freeze hints
