@@ -3,6 +3,7 @@
  * Test-only — not a runtime surface.
  */
 
+import { createServer, type Server } from "node:http";
 import { vi } from "vitest";
 import { signJWT } from "../lib/jwt";
 import governRuntime from "../../../govern/src/runtime";
@@ -289,5 +290,74 @@ export async function buildGovernedSalesforceProposal(
       signature: await __test__.planSignature(SERVICE_SECRET, execution),
     }),
     execution,
+  };
+}
+
+export const GATEWAY_CANONICAL_ORIGIN = "https://app.spineworkspace.com";
+
+export type GovernedGatewayHttpServer = {
+  baseUrl: string;
+  close: () => Promise<void>;
+};
+
+/** Node HTTP listener that forwards to `gateway.fetch` with the canonical app origin. */
+export async function startGovernedGatewayHttpServer(
+  env: ReturnType<typeof buildGovernedGatewayEnv>,
+  gatewayFetch: (
+    request: Request,
+    env: unknown,
+    ctx: ExecutionContext
+  ) => Response | Promise<Response>
+): Promise<GovernedGatewayHttpServer> {
+  let httpServer: Server | undefined;
+
+  httpServer = createServer(async (req, res) => {
+    const path = req.url ?? "/";
+    const url = `${GATEWAY_CANONICAL_ORIGIN}${path}`;
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) {
+      chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    }
+    const body = Buffer.concat(chunks);
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (value === undefined) continue;
+      if (Array.isArray(value)) {
+        for (const v of value) headers.append(key, v);
+      } else {
+        headers.set(key, value);
+      }
+    }
+    const workerResponse = await gatewayFetch(
+      new Request(url, { method: req.method, headers, body: body.length ? body : undefined }),
+      env as never,
+      createGatewayTestCtx()
+    );
+    res.statusCode = workerResponse.status;
+    workerResponse.headers.forEach((value, key) => {
+      res.setHeader(key, value);
+    });
+    const responseBody = Buffer.from(await workerResponse.arrayBuffer());
+    res.end(responseBody);
+  });
+
+  await new Promise<void>((resolve) => {
+    httpServer!.listen(0, "127.0.0.1", () => resolve());
+  });
+  const addr = httpServer.address();
+  if (!addr || typeof addr === "string") {
+    throw new Error("governed gateway test server failed to bind");
+  }
+
+  return {
+    baseUrl: `http://127.0.0.1:${addr.port}`,
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        if (!httpServer?.listening) {
+          resolve();
+          return;
+        }
+        httpServer.close((err) => (err ? reject(err) : resolve()));
+      }),
   };
 }

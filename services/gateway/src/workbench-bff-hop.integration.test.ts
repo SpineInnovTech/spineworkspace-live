@@ -3,7 +3,6 @@
  * Uses a real Node HTTP listener wrapping gateway.fetch (not in-process fetch only).
  */
 
-import { createServer, type Server } from "node:http";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import gateway from "./index";
 
@@ -34,60 +33,18 @@ import {
   buildGovernedChainServices,
   buildGovernedGatewayEnv,
   buildGovernedSalesforceProposal,
-  createGatewayTestCtx,
   createGovernedApproveDb,
   governedActor,
   mintGovernedGatewayJwt,
+  startGovernedGatewayHttpServer,
+  type GovernedGatewayHttpServer,
 } from "./test/governed-workbench-harness";
 
 let gatewayJwt = "";
-let gatewayEnv: ReturnType<typeof buildGovernedGatewayEnv>;
-let httpServer: Server;
-let gatewayBaseUrl = "";
+let gatewayServer: GovernedGatewayHttpServer;
 let hopProvider: ReturnType<typeof buildGovernedChainServices>["provider"];
 let hopExecution: Awaited<ReturnType<typeof buildGovernedSalesforceProposal>>["execution"];
 let hopCacheDeletes: string[] = [];
-
-const GATEWAY_CANONICAL_ORIGIN = "https://app.spineworkspace.com";
-
-async function startGatewayHttpServer(env: ReturnType<typeof buildGovernedGatewayEnv>) {
-  httpServer = createServer(async (req, res) => {
-    const path = req.url ?? "/";
-    const url = `${GATEWAY_CANONICAL_ORIGIN}${path}`;
-    const chunks: Buffer[] = [];
-    for await (const chunk of req) {
-      chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
-    }
-    const body = Buffer.concat(chunks);
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(req.headers)) {
-      if (value === undefined) continue;
-      if (Array.isArray(value)) {
-        for (const v of value) headers.append(key, v);
-      } else {
-        headers.set(key, value);
-      }
-    }
-    const workerResponse = await gateway.fetch(
-      new Request(url, { method: req.method, headers, body: body.length ? body : undefined }),
-      env as never,
-      createGatewayTestCtx()
-    );
-    res.statusCode = workerResponse.status;
-    workerResponse.headers.forEach((value, key) => {
-      res.setHeader(key, value);
-    });
-    const responseBody = Buffer.from(await workerResponse.arrayBuffer());
-    res.end(responseBody);
-  });
-
-  await new Promise<void>((resolve) => {
-    httpServer.listen(0, "127.0.0.1", () => resolve());
-  });
-  const addr = httpServer.address();
-  if (!addr || typeof addr === "string") throw new Error("gateway test server failed to bind");
-  gatewayBaseUrl = `http://127.0.0.1:${addr.port}`;
-}
 
 beforeAll(async () => {
   process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
@@ -100,10 +57,8 @@ describe("Workbench BFF HTTP hop (session Bearer → gateway listener)", () => {
     proxy.mockResolvedValue({ id: "nango-should-not-run" });
     createNangoClientMock.mockReturnValue({ proxy });
 
-    if (httpServer?.listening) {
-      await new Promise<void>((resolve, reject) => {
-        httpServer.close((err) => (err ? reject(err) : resolve()));
-      });
+    if (gatewayServer) {
+      await gatewayServer.close();
     }
 
     const { execution, ...proposal } = await buildGovernedSalesforceProposal("wcp-bff-hop", {
@@ -119,14 +74,13 @@ describe("Workbench BFF HTTP hop (session Bearer → gateway listener)", () => {
         hopCacheDeletes.push(key);
       }),
     };
-    gatewayEnv = buildGovernedGatewayEnv(db, govern, hermes, cache);
-
-    await startGatewayHttpServer(gatewayEnv);
+    const gatewayEnv = buildGovernedGatewayEnv(db, govern, hermes, cache);
+    gatewayServer = await startGovernedGatewayHttpServer(gatewayEnv, gateway.fetch.bind(gateway));
   });
 
   it("HTTP client approve reaches Govern → Hermes through TCP hop with JWT (BFF parity)", async () => {
     const response = await fetch(
-      `${gatewayBaseUrl}/api/v1/workbench/capability-plans/wcp-bff-hop/approve`,
+      `${gatewayServer.baseUrl}/api/v1/workbench/capability-plans/wcp-bff-hop/approve`,
       {
         method: "POST",
         headers: {
@@ -142,7 +96,6 @@ describe("Workbench BFF HTTP hop (session Bearer → gateway listener)", () => {
       status?: string;
       reconciled?: boolean;
       verification?: { state?: string };
-      error?: string;
     };
 
     expect(response.status).toBe(200);
