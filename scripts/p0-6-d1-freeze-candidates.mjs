@@ -67,9 +67,11 @@ function parseConnectionsPayload(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data.d1_connections)) return data.d1_connections;
   if (Array.isArray(data.connections)) return data.connections;
+  // Cloudflare MCP execute wrapper: { success, count, results: [...] }
+  if (Array.isArray(data.results)) return data.results;
   if (Array.isArray(data.result?.[0]?.results)) return data.result[0].results;
   throw new Error(
-    "JSON must be a connection array or contain d1_connections[], connections[], or result[0].results[]"
+    "JSON must be a connection array or contain d1_connections[], connections[], results[], or result[0].results[]"
   );
 }
 

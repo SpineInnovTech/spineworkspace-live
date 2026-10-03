@@ -29,11 +29,13 @@ until connections exist and freeze fields are One Access–confirmed.
    node scripts/p0-6-preflight-blockers.mjs
    ```
 
-   **Cloud agent / MCP (no shell token):** query D1 via Cloudflare MCP `execute`,
-   save the `result` array, then:
+   **Cloud agent / MCP (no shell token):** run
+   `node scripts/p0-6-mcp-d1-query-snippet.mjs`, execute the snippet via
+   Cloudflare MCP `execute`, save output (accepts `{ results: [...] }` wrapper), then:
    ```bash
-   cat mcp-d1-connections.json | node scripts/p0-6-d1-freeze-candidates.mjs \
-     --stdin-json --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
+   node scripts/p0-6-d1-freeze-candidates.mjs \
+     --from-json docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json \
+     --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
    ```
 
 ### Path B — Host-controlled install (G42 / C10)

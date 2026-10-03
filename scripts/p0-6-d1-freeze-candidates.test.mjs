@@ -68,4 +68,35 @@ assert.deepEqual(aliased.candidates.communication.present_in_d1, ["gmail"]);
 assert.equal(aliased.d1_connections[0].audit_provider, "pipedrive-openapi");
 assert.equal(aliased.d1_connections[1].audit_provider, "gmail");
 
-console.log("p0-6-d1-freeze-candidates.test.mjs — 12/12 pass");
+let mcpOut = "";
+try {
+  mcpOut = execFileSync(
+    "node",
+    ["scripts/p0-6-d1-freeze-candidates.mjs", "--stdin-json", "--json"],
+    {
+      cwd: root,
+      encoding: "utf8",
+      input: JSON.stringify({
+        success: true,
+        count: 1,
+        results: [
+          {
+            id: "crm-mcp",
+            provider: "pipedrive",
+            status: "healthy",
+            workspace_id: "iw-customer-zero",
+            owner_actor_id: "U3JTnantN8p3F9RWrVP55mp53Alh",
+          },
+        ],
+      }),
+    }
+  );
+} catch (e) {
+  assert.equal(e.status, 1);
+  mcpOut = e.stdout?.toString() ?? "";
+}
+const mcpReport = JSON.parse(mcpOut);
+assert.equal(mcpReport.d1_connections.length, 1);
+assert.equal(mcpReport.d1_connections[0].audit_provider, "pipedrive-openapi");
+
+console.log("p0-6-d1-freeze-candidates.test.mjs — 13/13 pass");

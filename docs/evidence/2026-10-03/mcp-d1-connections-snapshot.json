@@ -1,57 +1,64 @@
-[
-  {
-    "id": "managed:descope:p3hjyxnadfub8f7r5kdaaywyjwtw",
-    "tenant_id": "iw-customer-zero",
-    "workspace_id": "iw-customer-zero",
-    "connector_id": "managed:devin",
-    "connection_type": "descope",
-    "provider": "descope",
-    "status": "healthy",
-    "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
-    "authorization_status": "active"
-  },
-  {
-    "id": "managed:devin:devin-cli-nirmal",
-    "tenant_id": "iw-customer-zero",
-    "workspace_id": "iw-customer-zero",
-    "connector_id": "managed:devin",
-    "connection_type": "devin",
-    "provider": "devin",
-    "status": "healthy",
-    "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
-    "authorization_status": "active"
-  },
-  {
-    "id": "managed:github:nirmalprincej-integratewise",
-    "tenant_id": "iw-customer-zero",
-    "workspace_id": "iw-customer-zero",
-    "connector_id": "managed:devin",
-    "connection_type": "github",
-    "provider": "github",
-    "status": "healthy",
-    "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
-    "authorization_status": "active"
-  },
-  {
-    "id": "managed:neon:integratewise-org-fragrant-water-03734040",
-    "tenant_id": "iw-customer-zero",
-    "workspace_id": "iw-customer-zero",
-    "connector_id": "managed:devin",
-    "connection_type": "neon",
-    "provider": "neon",
-    "status": "healthy",
-    "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
-    "authorization_status": "active"
-  },
-  {
-    "id": "managed:vercel:spine-workspace-2a626284",
-    "tenant_id": "iw-customer-zero",
-    "workspace_id": "iw-customer-zero",
-    "connector_id": "managed:devin",
-    "connection_type": "vercel",
-    "provider": "vercel",
-    "status": "healthy",
-    "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
-    "authorization_status": "active"
-  }
-]
+{
+  "success": true,
+  "count": 5,
+  "queried_at": "2026-10-03T10:35:00.000Z",
+  "source": "cloudflare_mcp_execute",
+  "results": [
+    {
+      "id": "managed:descope:p3hjyxnadfub8f7r5kdaaywyjwtw",
+      "tenant_id": "iw-customer-zero",
+      "workspace_id": "iw-customer-zero",
+      "connector_id": "managed:devin",
+      "connection_type": "descope",
+      "provider": "descope",
+      "status": "healthy",
+      "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "authorization_status": "active"
+    },
+    {
+      "id": "managed:devin:devin-cli-nirmal",
+      "tenant_id": "iw-customer-zero",
+      "workspace_id": "iw-customer-zero",
+      "connector_id": "managed:devin",
+      "connection_type": "devin",
+      "provider": "devin",
+      "status": "healthy",
+      "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "authorization_status": "active"
+    },
+    {
+      "id": "managed:github:nirmalprincej-integratewise",
+      "tenant_id": "iw-customer-zero",
+      "workspace_id": "iw-customer-zero",
+      "connector_id": "managed:devin",
+      "connection_type": "github",
+      "provider": "github",
+      "status": "healthy",
+      "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "authorization_status": "active"
+    },
+    {
+      "id": "managed:neon:integratewise-org-fragrant-water-03734040",
+      "tenant_id": "iw-customer-zero",
+      "workspace_id": "iw-customer-zero",
+      "connector_id": "managed:devin",
+      "connection_type": "neon",
+      "provider": "neon",
+      "status": "healthy",
+      "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "authorization_status": "active"
+    },
+    {
+      "id": "managed:vercel:spine-workspace-2a626284",
+      "tenant_id": "iw-customer-zero",
+      "workspace_id": "iw-customer-zero",
+      "connector_id": "managed:devin",
+      "connection_type": "vercel",
+      "provider": "vercel",
+      "status": "healthy",
+      "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "authorization_status": "active"
+    }
+  ],
+  "errors": []
+}

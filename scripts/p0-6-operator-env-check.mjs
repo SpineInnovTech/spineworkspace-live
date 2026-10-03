@@ -94,8 +94,9 @@ const report = {
   ready_for_operator_certification: readyForLiveD1 && readyForVault,
   missing_required: requiredMissing,
   mcp_notes: [
+    "Cloudflare MCP execute can live-query D1 tenant_connections when CLOUDFLARE_API_TOKEN is unset — see scripts/p0-6-mcp-d1-query-snippet.mjs.",
     "WorkOS One Access MCP requires browser auth (needsAuth) — cannot auto-populate freeze.",
-    "Composio MCP requires auth for managed provider bindings.",
+    "Composio managed-provider OAuth does not populate D1 tenant_connections — use Nango Path A.",
     "Live C01/C10/C14 traces require operator One Access JWT + populated freeze + D1 connections.",
   ],
   boundary: "Presence and token-verify only — never logs secret values.",
