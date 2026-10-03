@@ -1,8 +1,8 @@
 # Session handoff — Cap-First plane ready (managed Pipedrive)
 
-**Agent:** Cursor Cloud  
-**Branch:** `cursor/p0-6-context-fetch-v2-6413`  
-**When:** 2026-10-03T11:29Z  
+**Agent:** Cursor Cloud
+**Branch:** `cursor/p0-6-context-fetch-v2-6413`
+**When:** 2026-10-03T11:29Z
 **Session:** wore (Composio)
 
 ## Founder lock (reinforced this turn)

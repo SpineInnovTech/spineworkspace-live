@@ -1,7 +1,7 @@
 # P0.6 — Host discovery ownership lock
 
-**Date:** 2026-10-03  
-**Status:** `authorized_multi_source_plane.ready=true` (host comm + managed Linear + managed Pipedrive)  
+**Date:** 2026-10-03
+**Status:** `authorized_multi_source_plane.ready=true` (host comm + managed Linear + managed Pipedrive)
 **Ownership model:** `discover-host-and-managed-only`
 
 ## Founder decision (locked)
