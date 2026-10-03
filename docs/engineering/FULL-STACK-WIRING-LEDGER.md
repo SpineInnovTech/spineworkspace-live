@@ -13,13 +13,13 @@ This ledger is the running closure record. It is not a claim that the product is
 | One Auth / platform binding | Gateway Descope/JWT in `services/gateway/src/index.ts`; projection context in `services/gateway/src/projections.ts` | PARTIAL | BLOCKED | Authenticated tenant/role propagation is implemented on gateway routes. No signed-in browser session was available here, so user/tenant/role/scope resolution is not runtime-proven. |
 | Integration Manager | Connector + capability registry; Platform UI is `PLATFORM_CONFIGS` | PARTIAL | BLOCKED | Registry and host/managed resolution exist. The Workbench Platform pages still render hardcoded connector rows. |
 | Gateway ingress / auth / scope / trace | `services/gateway/src/index.ts` `handler.fetch` | PARTIAL | BLOCKED | Ingress and auth enrichment exist. Projection compose now fails closed (503) when `PROJECTION_AUTHORITY` / `PROJECTION_AUDIENCE` bindings are missing unless `PROJECTION_INLINE_RESOLVERS` is enabled for local dev. Outer-boundary vitest covers tenant/role denials with zero Spine reads. Live signed-in ingress trace is still unproven. |
-| Loader / Flow A | `services/loader`, `services/pipeline` normalizer → `CanonicalSpineWriter` | PARTIAL | BLOCKED | Structured ingest and the Neon writer exist. Not executed against a live provider in this session. |
+| Loader / Flow A | `services/loader`, `services/pipeline` normalizer → `CanonicalSpineWriter` | PARTIAL | BLOCKED | Pipeline acceptance suite runs normalizer→writer→continuity in-process (8/8). External loader/provider ingest not executed this session. |
 | Flow B evidence | Knowledge queue from normalizer | PARTIAL | BLOCKED | Queue producer exists. Document → evidence → Workbench retrieval was not executed. |
 | Flow C AI / memory | `memory-promoter.ts`, intelligence Twin act | PARTIAL / BYPASSED | BLOCKED | Memory promotion is a governed staging path. Twin act uses govern check then ACT, not Govern prepare → Hermes. |
 | Flow D platform binding | No dedicated flow worker | MISSING | BLOCKED | Identity/tenant/role binding is spread across gateway auth and projection context, not a Flow D runtime. |
 | Ingestion queues | Pipeline queue consumer, DLQ binding in env | PARTIAL | BLOCKED | Retry/replay/quarantine idempotence was not executed. |
-| Normalization | `services/pipeline/src/normalizer` | PARTIAL | BLOCKED | Writer path exists. No live canonicalization proof this session. |
-| Governed Spine writers | `CanonicalSpineWriter.write` | PARTIAL | BLOCKED | Pipeline writer is the canonical path. Gateway `writeCanonicalEntity` is a second writer. |
+| Normalization | `services/pipeline/src/normalizer` | PARTIAL | PROVEN | `pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts` — 8/8 pass (2026-10-03): mapping → canonical write → KPI/signal/work → continuity bundle → promotion queue. |
+| Governed Spine writers | `CanonicalSpineWriter.write` | PARTIAL | PROVEN | Same pipeline e2e suite exercises `CanonicalSpineWriter` and downstream governed writers in-process. Gateway `writeCanonicalEntity` bypass remains a separate path. |
 | Core Spine | Neon department tables + D1 org memory | PARTIAL | BLOCKED | Stores exist. This session did not read a tenant-scoped row back into the Workbench. |
 | Context assembly | `services/context-fetch` | PARTIAL | PROVEN | `POST /v1/tenants/:id/context:fetch` is the production assembler. `pnpm --filter ./services/context-fetch test` — 63/63 pass (2026-10-03): `resolveActiveTenant` aligned to canonical `tenants.tenant_id`/`tenant_slug`, `loadRelated` uses indexed D1 placeholders only, and the node:sqlite integration harness expands `?N` bindings. The shipped-migration-set D1 authorization-boundary suite executes in-process. Live prod `context:fetch` not re-run here. `services/context` is an empty stub and is not the browser path. |
 | Projection engine | `ProjectionEngine` via gateway `routeProjectionRequest` | PARTIAL | PROVEN | In-process: `pnpm --filter ./services/gateway exec vitest run src/projections.test.ts src/gateway.test.ts` — 192/192 pass (2026-10-03), including estate compose paths, authenticated context resolution, and outer Gateway fail-closed when projection bindings are absent. Live Hyperdrive row compose for an authorized browser session remains unproven. |
@@ -48,7 +48,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Production fixture array removed; list renders MCP hook data or empty | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; personal-memory read is not bound | BLOCKED |
-| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | `page.test.tsx` proves not-found, forbidden, and ready server-loader paths; live Spine rows unproven | BLOCKED |
+| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | SSR runtime: cookie + `GET /workspace/work/tickets` → Tickets/support compose via mock gateway; marketing/dashboard HTML forbidden; `page.test.tsx` 3/3. Client re-fetch may stay on “Resolving…” without browser gateway env. Live Neon rows unproven. | BLOCKED |
 | WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | Both routes' first HTML contain Access denied and not permitted | BLOCKED |
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
@@ -61,7 +61,17 @@ This ledger is the running closure record. It is not a claim that the product is
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
 | P0 surfaces and chains in this ledger | 0 | 15 | 0 |
-| P0 architecture blocks (Context assembly, Projection engine) | 2 | 0 | 0 |
+| P0 architecture blocks (ledger table above) | 4 | 18 | 0 |
+
+**Layer percentages (2026-10-03, this branch):**
+
+| Layer | Proven | Total tracked | % |
+| --- | ---: | ---: | ---: |
+| Production Workbench surfaces | 0 | 15 | 0% |
+| Architecture blocks | 4 | 22 | 18% |
+| Full-stack end-to-end (surfaces + governed provider loop) | 0 | 1 | 0% |
+
+**Verdict:** **FULL-STACK WIRING NOT YET PROVEN**
 
 No production surface row is `PROVEN` on this branch yet. **Context assembly** is `PROVEN` in-process via the full D1 authorization-boundary suite. A successful unauthenticated denial is recorded under WB-ACCOUNT as evidence inside a `BLOCKED` read, because the successful Spine read and rehydration are still missing.
 
@@ -74,6 +84,8 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - `pnpm --filter ./services/context-fetch test` — 63/63 pass (D1 authorization-boundary suite green).
 - `pnpm --filter ./services/gateway exec vitest run src/projections.test.ts src/gateway.test.ts` — 192/192 pass (projection compose + outer fail-closed bindings).
 - `pnpm --filter ./apps/web exec vitest run app/workspace/work/[...view]/page.test.tsx` — 3/3 pass (not-found, forbidden, ready).
+- `pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts` — 8/8 pass.
+- Customer Zero local SSR: onboarding cookie + `GET /workspace/work/tickets` (mock gateway :8786) — Tickets compose in HTML; `GET /workspace/work/marketing/dashboard` — forbidden in HTML.
 
 ## Next closure order
 

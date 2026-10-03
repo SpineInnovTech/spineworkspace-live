@@ -24,6 +24,24 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CTX · SPINE-WORK]** Pipeline canonicalization→continuity acceptance suite recorded.
+
+  `canonicalization-to-continuity.test.ts` — 8/8 pass. Normalization and governed Spine writers move to PROVEN in-process on the wiring ledger.
+
+  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts — 8/8 pass
+  Boundary: no live loader/provider ingest; no deploy.
+  Trace: SPINE-CTX → SPINE-WORK → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/pipeline-canonicalization-e2e.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work route SSR runtime via mock gateway (Customer Zero local).
+
+  Onboarding cookie + server render of `/workspace/work/tickets` returns support Tickets compose from mock gateway; marketing dashboard route surfaces forbidden in HTML.
+
+  Proof: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md (curl + HTML markers)
+  Boundary: not live Hyperdrive rows; browser client may remain on “Resolving work views…” without public gateway env.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md
+
 - **[SPINE-PROJ · SPINE-AUTH]** Gateway projection boundary fails closed without service bindings.
 
   Missing `PROJECTION_AUTHORITY` / `PROJECTION_AUDIENCE` no longer falls through to in-process resolvers unless `PROJECTION_INLINE_RESOLVERS` is set for local dev. Outer Gateway compose returns 503 with zero Spine reads when bindings are absent.
