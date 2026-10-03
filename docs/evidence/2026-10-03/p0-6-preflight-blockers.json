@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-10-03T11:06:57.865Z",
+  "audited_at": "2026-10-03T11:15:19.606Z",
   "tenant": "iw-customer-zero",
   "freeze_path": "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
   "preflight_populated": false,
@@ -24,7 +24,9 @@
   "missing_count": 16,
   "d1_source": "evidence_json",
   "d1_certification_blockers": [
-    "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)",
+    "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)"
+  ],
+  "d1_blockers_suppressed_by_host_managed": [
     "No support connection in D1 — One Access mandatory for support.provider + support.connection_id",
     "No communication connection in D1 for eligible providers (gmail, google-calendar, google-workspace)"
   ],
@@ -82,13 +84,12 @@
     "ready": false,
     "categories": {
       "crm": null,
-      "support": null,
+      "support": "managed",
       "communication": "host"
     },
     "warnings": [
       "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
-      "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
+      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
     ]
   },
   "ecosystem_hint_summary": {
@@ -213,7 +214,7 @@
     },
     {
       "priority": "P0",
-      "action": "Resolve support.provider + support.connection_id from One Access (not MCP surface)",
+      "action": "One Access confirm support.provider=linear + managed connection_id (Composio ACTIVE) — do not invent IW Nango",
       "registry_hints": [
         {
           "provider": "hubspot",
@@ -235,11 +236,12 @@
           "note": "Linear is disabled on Customer Zero MCP surface; do not use unless One Access authorizes support path"
         }
       ],
-      "note": "Customer Zero profile has no eligible support MCP (linear is ineligible/disabled). Resolve support.provider + support.connection_id from One Access — capability registry lists zendesk, intercom, hubspot as connector routes for support.ticket.read."
+      "note": "Customer Zero profile has no eligible support MCP (linear is ineligible/disabled). Resolve support.provider + support.connection_id from One Access — capability registry lists zendesk, intercom, hubspot as connector routes for support.ticket.read.",
+      "preferred_plane": "managed"
     },
     {
       "priority": "P0",
-      "action": "Authorize communication via host discovery (preferred) or managed binding — set communication.provider + artifact_id after One Access confirm",
+      "action": "One Access confirm communication.provider=customer-io (or mailerlite) + host artifact_id — host already authenticated",
       "eligible_providers": [
         "gmail",
         "google-calendar",
@@ -278,9 +280,11 @@
         }
       ],
       "d1_present": [],
-      "path_b_host": "Host communication already authenticated (customer-io, mailerlite) — propose via p0-6-ecosystem-freeze-candidates.mjs; re-auth Gmail on Devin only if email-thread C01 requires it",
+      "preferred_plane": "host",
+      "path_b_host": "Host communication already authenticated (customer-io, mailerlite) — proposed_value in freeze template; re-auth Gmail on Devin only if email-thread C01 requires it",
       "path_m_managed": "Managed provider OAuth + ConnectionBinding",
-      "path_a_exceptional": "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only"
+      "path_a_exceptional": "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
+      "requires_one_access_confirmation": true
     },
     {
       "priority": "P0",

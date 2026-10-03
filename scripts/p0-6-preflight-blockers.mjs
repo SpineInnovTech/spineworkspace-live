@@ -67,14 +67,44 @@ if (fromD1Path && existsSync(fromD1Path.startsWith("/") ? fromD1Path : join(root
   }
 }
 
-const d1Blockers = d1?.certification_blockers ?? [];
+const d1BlockersRaw = d1?.certification_blockers ?? [];
 const missing = preflight.missing_fields ?? [];
+const sourcePlane = runJson("scripts/p0-6-authorized-source-plane.mjs", ["--json"]);
 
 const ecosystemCandidates = {
   crm: hints.suggested_freeze_mapping?.crm ?? [],
   communication: hints.suggested_freeze_mapping?.communication ?? [],
   support: hints.suggested_freeze_mapping?.support ?? [],
 };
+
+/** D1 blockers are IW-native custody signals — suppress when host/managed already covers the category. */
+function filterD1Blockers(blockers, plane) {
+  const cats = plane?.categories ?? {};
+  return (blockers ?? []).filter((b) => {
+    const text = String(b).toLowerCase();
+    if (text.includes("crm") && cats.crm?.preferred_plane && cats.crm.preferred_plane !== "iw-native") {
+      return false;
+    }
+    if (
+      text.includes("support") &&
+      cats.support?.preferred_plane &&
+      cats.support.preferred_plane !== "iw-native"
+    ) {
+      return false;
+    }
+    if (
+      text.includes("communication") &&
+      cats.communication?.preferred_plane &&
+      cats.communication.preferred_plane !== "iw-native"
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+const d1Blockers = filterD1Blockers(d1BlockersRaw, sourcePlane);
+const d1BlockersSuppressed = (d1BlockersRaw ?? []).filter((b) => !d1Blockers.includes(b));
 
 const operatorActions = [];
 
@@ -109,36 +139,58 @@ if (
 
 if (
   missing.some((f) => f.startsWith("support.")) ||
-  d1?.candidates?.support?.certification_blocker
+  (d1?.candidates?.support?.certification_blocker &&
+    !sourcePlane?.categories?.support?.preferred_plane)
 ) {
+  const supportPlane = sourcePlane?.categories?.support?.preferred_plane;
   operatorActions.push({
     priority: "P0",
-    action: "Resolve support.provider + support.connection_id from One Access (not MCP surface)",
+    action:
+      supportPlane === "managed"
+        ? "One Access confirm support.provider=linear + managed connection_id (Composio ACTIVE) — do not invent IW Nango"
+        : "Resolve support.provider + support.connection_id via host install or managed Composio — One Access confirm; not IW Nango silo",
     registry_hints: ecosystemCandidates.support,
     note: hints.support_resolution?.note ?? null,
+    preferred_plane: supportPlane ?? null,
+  });
+} else if (missing.some((f) => f.startsWith("support."))) {
+  operatorActions.push({
+    priority: "P0",
+    action:
+      "One Access confirm support.provider=linear + managed connection_id (Composio ACTIVE) — do not invent IW Nango",
+    preferred_plane: sourcePlane?.categories?.support?.preferred_plane ?? "managed",
+    requires_one_access_confirmation: true,
   });
 }
 
 if (
   missing.some((f) => f.startsWith("communication.")) ||
-  d1?.candidates?.communication?.certification_blocker
+  (d1?.candidates?.communication?.certification_blocker &&
+    !sourcePlane?.categories?.communication?.preferred_plane)
 ) {
+  const commPlane = sourcePlane?.categories?.communication?.preferred_plane;
   operatorActions.push({
     priority: "P0",
     action:
-      "Authorize communication via host discovery (preferred) or managed binding — set communication.provider + artifact_id after One Access confirm",
+      commPlane === "host"
+        ? "One Access confirm communication.provider=customer-io (or mailerlite) + host artifact_id — host already authenticated"
+        : "Authorize communication via host discovery (preferred) or managed binding — set communication.provider + artifact_id after One Access confirm",
     eligible_providers:
       d1?.candidates?.communication?.eligible_providers ?? [
         "gmail",
         "google-calendar",
         "google-workspace",
+        "customer-io",
+        "mailerlite",
       ],
     registry_hints: ecosystemCandidates.communication,
     d1_present: d1?.candidates?.communication?.present_in_d1 ?? [],
+    preferred_plane: commPlane ?? null,
     path_b_host:
-      "Host communication already authenticated (customer-io, mailerlite) — propose via p0-6-ecosystem-freeze-candidates.mjs; re-auth Gmail on Devin only if email-thread C01 requires it",
+      "Host communication already authenticated (customer-io, mailerlite) — proposed_value in freeze template; re-auth Gmail on Devin only if email-thread C01 requires it",
     path_m_managed: "Managed provider OAuth + ConnectionBinding",
     path_a_exceptional: "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
+    requires_one_access_confirmation: true,
   });
 }
 
@@ -164,8 +216,6 @@ if (missing.some((f) => f.startsWith("trace_lineage_template."))) {
   });
 }
 
-const sourcePlane = runJson("scripts/p0-6-authorized-source-plane.mjs", ["--json"]);
-
 const readyForLiveHarness =
   preflight.populated === true && sourcePlane?.ready === true;
 
@@ -178,6 +228,7 @@ const report = {
   missing_count: missing.length,
   d1_source: d1Source,
   d1_certification_blockers: d1Blockers,
+  d1_blockers_suppressed_by_host_managed: d1BlockersSuppressed,
   d1_candidates: d1?.candidates ?? null,
   authorized_source_plane: {
     ready: sourcePlane?.ready === true,

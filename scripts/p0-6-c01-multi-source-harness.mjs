@@ -71,6 +71,11 @@ const managed = loadJson("docs/evidence/2026-10-03/p0-6-composio-connection-stat
 const plane = evaluateAuthorizedSourcePlane({ host: hostEstate, managed });
 const hostFreeze = buildHostFreezeCandidates({ host: hostEstate, managed });
 
+const supportManagedActive = hostFreeze.support.managed_active ?? [];
+const linearActive = supportManagedActive.find(
+  (c) => c.provider === "linear" && (c.status === "active" || c.confidence === "managed_active")
+);
+
 const proposedBindings = {
   crm: {
     preferred: "host_reauth_then_freeze",
@@ -78,23 +83,40 @@ const proposedBindings = {
     host_pending_reauth: hostFreeze.crm.pending,
     managed_status: managed?.results?.pipedrive?.status ?? null,
     managed_accounts: managed?.results?.pipedrive?.accounts ?? [],
+    managed_pending: hostFreeze.crm.managed_pending ?? [],
   },
   support: {
-    preferred: "managed_or_host_install",
+    preferred: linearActive ? "managed_linear_active" : "managed_or_host_install",
     host_authorized: hostFreeze.support.authorized,
-    host_note:
-      "Devin connected_app: github only; jira/linear/slack notInstalled — Path M Composio linear/zendesk",
+    host_note: linearActive
+      ? "Path M Linear ACTIVE — propose support.provider=linear + managed connection_id; One Access confirm required"
+      : "Devin connected_app: github only; jira/linear/slack notInstalled — Path M Composio linear/zendesk",
     managed_linear: managed?.results?.linear?.status ?? null,
     managed_zendesk: managed?.results?.zendesk?.status ?? null,
+    managed_active: supportManagedActive,
     managed_accounts: [
       ...(managed?.results?.linear?.accounts ?? []),
       ...(managed?.results?.zendesk?.accounts ?? []),
     ],
+    proposed_freeze: linearActive
+      ? {
+          "support.provider": "linear",
+          "support.connection_id": linearActive.connection_id_candidates?.[0] ?? null,
+        }
+      : null,
   },
   communication: {
     preferred: "host",
     host_authorized: hostFreeze.communication.authorized,
     host_pending_reauth: hostFreeze.communication.pending,
+    proposed_freeze:
+      hostFreeze.communication.authorized?.[0] != null
+        ? {
+            "communication.provider": hostFreeze.communication.authorized[0].provider,
+            "communication.artifact_id":
+              hostFreeze.communication.authorized[0].connection_id_candidates?.[0] ?? null,
+          }
+        : null,
   },
 };
 
@@ -112,9 +134,19 @@ const blockers = [
   ...(!preflight.populated ? ["Pre-flight freeze incomplete"] : []),
   ...(!frozenProviders.crm ? ["crm.provider not frozen"] : []),
   ...(!frozenProviders.support
-    ? ["support.provider not frozen — host install Linear/Jira/Zendesk or complete managed Composio OAuth"]
+    ? [
+        plane.categories.support.ready
+          ? "support.provider not frozen — Linear managed ACTIVE; One Access confirm proposed_value=linear"
+          : "support.provider not frozen — host install Linear/Jira/Zendesk or complete managed Composio OAuth",
+      ]
     : []),
-  ...(!frozenProviders.communication ? ["communication.provider not frozen"] : []),
+  ...(!frozenProviders.communication
+    ? [
+        plane.categories.communication.ready
+          ? "communication.provider not frozen — host customer-io/mailerlite authenticated; One Access confirm proposed_value"
+          : "communication.provider not frozen",
+      ]
+    : []),
   ...(!frozenProviders.tenant ? ["tenant not frozen"] : []),
 ];
 
@@ -159,10 +191,9 @@ const report = {
   capability_first:
     "Prefer host-connected discovery; managed Composio next; do not create siloed IW-owned Nango OAuth solely for C01.",
   operator_replay: [
-    "node scripts/p0-6-capture-host-estate.mjs",
-    "Complete host re-auth (Pipedrive) and/or managed Composio OAuth (pipedrive + linear|zendesk)",
-    "node scripts/p0-6-authorized-source-plane.mjs",
-    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+    "node scripts/p0-6-refresh-capability-plane.mjs",
+    "CRM unblock: Devin Pipedrive re-auth OR managed Composio Pipedrive OAuth (Linear already ACTIVE)",
+    "Copy proposed_value → value in freeze operator template for host/support/communication (+ CRM when ready)",
     "One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access",
     "Execute C01.1–C01.6 live ingest → p0-6-record-live-trace.mjs --cert C01",
   ],

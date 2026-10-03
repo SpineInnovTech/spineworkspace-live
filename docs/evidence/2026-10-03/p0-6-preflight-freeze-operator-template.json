@@ -12,7 +12,9 @@
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
-    "Validate: node scripts/p0-6-preflight-validate.mjs"
+    "Validate: node scripts/p0-6-preflight-validate.mjs",
+    "proposed_value = Capability-First recommendation from host/managed plane — copy to value only after One Access confirms.",
+    "Do not set confirmed_by_one_access until CRM is authorized (or explicitly waived) and all required values are set."
   ],
   "fields": {
     "workspace": {
@@ -20,14 +22,18 @@
       "observational_candidates": [
         "iw-customer-zero"
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "iw-customer-zero",
+      "proposal_reason": "d1_observational_workspace"
     },
     "user": {
       "value": null,
       "observational_candidates": [
         "U3JTnantN8p3F9RWrVP55mp53Alh"
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "proposal_reason": "d1_observational_user"
     },
     "role": {
       "value": null,
@@ -43,7 +49,9 @@
         "gh-cli",
         "workspace"
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "devin",
+      "proposal_reason": "host_estate_reported"
     },
     "host.installation_id": {
       "value": null,
@@ -55,7 +63,9 @@
         "hr_gh-cli_0949eb9919c87ec828c39a6f",
         "hr_workspace_9f131b898d8447c78a4d9908"
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "hr_devin_727257cc3eabf8f4395ffba4",
+      "proposal_reason": "host_estate_report_id"
     },
     "crm.provider": {
       "value": null,
@@ -120,6 +130,17 @@
           "alias": "cz-crm",
           "ownership": "managed",
           "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_resink-tennis"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
         }
       ],
       "registry_candidates": [
@@ -149,7 +170,9 @@
           "ownership": "registry_hint"
         }
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": null,
+      "proposal_blocked": "CRM not authorized — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth"
     },
     "crm.connection_id": {
       "value": null,
@@ -214,6 +237,17 @@
           "alias": "cz-crm",
           "ownership": "managed",
           "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_resink-tennis"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
         }
       ],
       "observational_candidates": [],
@@ -248,7 +282,9 @@
           "ownership": "registry_hint"
         }
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": null,
+      "proposal_blocked": "CRM connection_id unavailable until host re-auth or managed active"
     },
     "support.provider": {
       "value": null,
@@ -310,7 +346,9 @@
           "ownership": "registry_hint"
         }
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "linear",
+      "proposal_reason": "managed_composio_active"
     },
     "support.connection_id": {
       "value": null,
@@ -376,7 +414,9 @@
           "ownership": "registry_hint"
         }
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "linear_shawn-avowed",
+      "proposal_reason": "managed_composio_active"
     },
     "communication.provider": {
       "value": null,
@@ -464,7 +504,9 @@
           "ownership": "registry_hint"
         }
       ],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "customer-io",
+      "proposal_reason": "host_estate_authenticated"
     },
     "communication.artifact_id": {
       "value": null,
@@ -495,7 +537,9 @@
         }
       ],
       "managed_candidates": [],
-      "source": "one_access"
+      "source": "one_access",
+      "proposed_value": "host:devin:customer-io",
+      "proposal_reason": "host_estate_authenticated"
     },
     "work.work_id": {
       "value": null,
@@ -533,5 +577,17 @@
       "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json"
     }
   },
-  "boundary": "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth."
+  "boundary": "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth.",
+  "proposed_ready_fields": [
+    "host.type",
+    "host.installation_id",
+    "support.provider",
+    "support.connection_id",
+    "communication.provider",
+    "communication.artifact_id"
+  ],
+  "proposed_blocked_fields": [
+    "crm.provider",
+    "crm.connection_id"
+  ]
 }

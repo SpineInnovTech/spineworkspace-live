@@ -249,6 +249,103 @@ const template = {
     "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth.",
 };
 
+/**
+ * Attach proposed_value for plane-ready bindings. Never sets value / confirmed_by_one_access.
+ * Operator copies proposed_value → value after One Access confirm.
+ */
+function attachProposedValues(tpl, freeze, d1Report) {
+  const fields = tpl.fields;
+  const ws = d1Report?.candidates?.workspace?.values?.[0];
+  const user = d1Report?.candidates?.user?.values?.[0];
+  if (ws) {
+    fields.workspace.proposed_value = ws;
+    fields.workspace.proposal_reason = "d1_observational_workspace";
+  }
+  if (user) {
+    fields.user.proposed_value = user;
+    fields.user.proposal_reason = "d1_observational_user";
+  }
+
+  const hostTypes = freeze.host.type_candidates ?? [];
+  if (hostTypes.includes("devin")) {
+    fields["host.type"].proposed_value = "devin";
+    fields["host.type"].proposal_reason = "host_estate_reported";
+  }
+  const installIds = freeze.host.installation_id_candidates ?? [];
+  const devinInstall = installIds.find((id) => String(id).startsWith("hr_devin_"));
+  if (devinInstall) {
+    fields["host.installation_id"].proposed_value = devinInstall;
+    fields["host.installation_id"].proposal_reason = "host_estate_report_id";
+  }
+
+  const supportManaged = freeze.support.managed_active ?? [];
+  const linear = supportManaged.find((c) => c.provider === "linear" && c.status === "active");
+  if (linear) {
+    fields["support.provider"].proposed_value = "linear";
+    fields["support.provider"].proposal_reason = "managed_composio_active";
+    fields["support.connection_id"].proposed_value =
+      linear.connection_id_candidates?.[0] ?? null;
+    fields["support.connection_id"].proposal_reason = "managed_composio_active";
+  }
+
+  const commHost = freeze.communication.authorized ?? [];
+  const primaryComm =
+    commHost.find((c) => c.provider === "customer-io") ?? commHost[0] ?? null;
+  if (primaryComm) {
+    fields["communication.provider"].proposed_value = primaryComm.provider;
+    fields["communication.provider"].proposal_reason = "host_estate_authenticated";
+    fields["communication.artifact_id"].proposed_value =
+      primaryComm.connection_id_candidates?.[0] ?? null;
+    fields["communication.artifact_id"].proposal_reason = "host_estate_authenticated";
+  }
+
+  // CRM: only propose when authorized on host or managed-active (never pending OAuth).
+  const crmHost = freeze.crm.authorized?.[0];
+  const crmManaged = freeze.crm.managed_active?.[0];
+  if (crmHost) {
+    fields["crm.provider"].proposed_value = crmHost.provider;
+    fields["crm.provider"].proposal_reason = "host_estate_authenticated";
+    fields["crm.connection_id"].proposed_value =
+      crmHost.connection_id_candidates?.[0] ?? null;
+    fields["crm.connection_id"].proposal_reason = "host_estate_authenticated";
+  } else if (crmManaged) {
+    fields["crm.provider"].proposed_value = crmManaged.provider;
+    fields["crm.provider"].proposal_reason = "managed_composio_active";
+    fields["crm.connection_id"].proposed_value =
+      crmManaged.connection_id_candidates?.[0] ?? null;
+    fields["crm.connection_id"].proposal_reason = "managed_composio_active";
+  } else {
+    fields["crm.provider"].proposed_value = null;
+    fields["crm.provider"].proposal_blocked =
+      "CRM not authorized — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth";
+    fields["crm.connection_id"].proposed_value = null;
+    fields["crm.connection_id"].proposal_blocked =
+      "CRM connection_id unavailable until host re-auth or managed active";
+  }
+
+  const proposedReady = [
+    "host.type",
+    "host.installation_id",
+    "support.provider",
+    "support.connection_id",
+    "communication.provider",
+    "communication.artifact_id",
+  ].filter((k) => fields[k]?.proposed_value != null);
+
+  tpl.proposed_ready_fields = proposedReady;
+  tpl.proposed_blocked_fields = ["crm.provider", "crm.connection_id"].filter(
+    (k) => fields[k]?.proposal_blocked
+  );
+  tpl.instructions = [
+    ...tpl.instructions,
+    "proposed_value = Capability-First recommendation from host/managed plane — copy to value only after One Access confirms.",
+    "Do not set confirmed_by_one_access until CRM is authorized (or explicitly waived) and all required values are set.",
+  ];
+  return tpl;
+}
+
+attachProposedValues(template, hostFreeze, d1);
+
 if (writePath) {
   const abs = writePath.startsWith("/") ? writePath : join(root, writePath);
   writeFileSync(abs, `${JSON.stringify(template, null, 2)}\n`, "utf8");

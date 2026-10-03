@@ -110,6 +110,8 @@ const report = {
     exit: freeze.exitCode,
     path: "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     confirmed_by_one_access: freezeData?.confirmed_by_one_access === true,
+    proposed_ready_fields: freezeData?.proposed_ready_fields ?? [],
+    proposed_blocked_fields: freezeData?.proposed_blocked_fields ?? [],
     crm_host: freezeData?.fields?.["crm.provider"]?.host_candidates?.length ?? 0,
     crm_managed_pending: freezeData?.fields?.["crm.provider"]?.managed_pending?.length ?? 0,
     support_managed_active:

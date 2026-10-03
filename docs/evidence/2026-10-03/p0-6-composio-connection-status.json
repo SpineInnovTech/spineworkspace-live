@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-10-03T11:11:51.199Z",
+  "audited_at": "2026-10-03T11:14:15.446Z",
   "source": "composio_mcp_manage_connections",
   "session_id": "sink",
   "ownership_model": "discover-host-and-managed-only",
@@ -29,6 +29,11 @@
         },
         {
           "id": "pipedrive_does-gilpy",
+          "alias": "cz-crm",
+          "status": "initiated"
+        },
+        {
+          "id": "pipedrive_resink-tennis",
           "alias": "cz-crm",
           "status": "initiated"
         }

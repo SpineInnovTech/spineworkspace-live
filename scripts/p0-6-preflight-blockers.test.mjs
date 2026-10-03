@@ -32,7 +32,15 @@ test("preflight blockers aggregate exits 2 while freeze incomplete", () => {
   const report = JSON.parse(out);
   assert.equal(report.preflight_populated, false);
   assert.ok(report.missing_count > 0);
-  assert.ok(report.d1_certification_blockers.length > 0);
+  // CRM still lacks host/managed auth → at least one D1/plane CRM signal remains.
+  assert.ok(
+    report.d1_certification_blockers.some((b) => String(b).toLowerCase().includes("crm")) ||
+      report.authorized_source_plane?.categories?.crm == null
+  );
+  // Support/comm host|managed ready → D1 blockers for those categories are suppressed.
+  if (report.authorized_source_plane?.categories?.support) {
+    assert.ok(Array.isArray(report.d1_blockers_suppressed_by_host_managed));
+  }
   assert.equal(report.ready_for_live_harness, false);
   assert.ok(report.operator_actions.some((a) => a.priority === "P0"));
   assert.ok(report.capability_first_boundary?.includes("host discovery"));

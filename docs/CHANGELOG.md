@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Propose ready freeze values; suppress D1 blockers when host/managed covers.
+
+  Freeze template now emits `proposed_value` for plane-ready bindings (host=devin,
+  support=linear managed ACTIVE, communication=customer-io host) without setting
+  `confirmed_by_one_access`. C01 blockers and preflight actions point at One Access
+  confirm for ready planes; D1 certification blockers suppressed when host/managed
+  already covers support/communication. CRM remains the sole plane gap.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-refresh-capability-plane.mjs — exit 2; proposed_ready includes support+comm+host; crm blocked (expected)
+  Boundary: CRM Pipedrive still unauthorized; One Access confirm + live C01/C10/C14 traces required; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed freeze candidates + one-shot capability-plane refresh.
 
   Freeze template now emits `managed_candidates` / `managed_pending` from Composio
