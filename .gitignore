@@ -89,6 +89,7 @@ docs/archive/
 !.cursor/cloud-agent-web-dev.sh
 !.cursor/mock-gateway.mjs
 !.cursor/MCP_TROUBLESHOOTING.md
+!.cursor/mcp.json
 
 # direnv
 .direnv/

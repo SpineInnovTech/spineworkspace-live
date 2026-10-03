@@ -783,6 +783,8 @@ Repo-managed Cloud Agent setup lives in `.cursor/environment.json`:
 
 Representative hello-world: mint cookie → open `/workspace/work/tickets` → Tickets projection loads via mock gateway (empty/degraded data is expected without real Spine services).
 
+**MCP servers** (`.cursor/mcp.json`): Cloudflare deploy/observability, **Infisical** (secrets vault `iw-providers`), and **Descope** (identity management). Set `INFISICAL_TOKEN` as a Cursor environment secret so the Infisical MCP can resolve `${VAR}` references (e.g. `CLOUDFLARE_API_TOKEN` for prod deploys). Descope MCP uses OAuth on first connect.
+
 ---
 
 ## Key files to read first

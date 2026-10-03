@@ -24,6 +24,16 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS / SPINE-AUTH]** Cloud Agent MCP: Infisical + Descope in
+  `.cursor/mcp.json` (tracked via gitignore exception). Infisical stdio server
+  reads `INFISICAL_TOKEN` from Cursor environment secrets; Descope HTTP MCP at
+  `https://mcp.descope.com/mcp` for identity tooling.
+
+  Proof: `.cursor/mcp.json` lists `infisical` and `descope` servers
+  Boundary: `INFISICAL_TOKEN` must be configured in Cursor environment secrets;
+  Descope MCP requires OAuth on first connect
+  Trace: SPINE-OPS · SPINE-AUTH
+
 - **[SPINE-OPS]** P0.6 Cloudflare account audit evidence + context-fetch prod binding fix:
   `p0-6-cloudflare-account-audit.json` records IntegrateWise account worker
   inventory (context-fetch missing); `context-fetch/wrangler.toml` duplicates

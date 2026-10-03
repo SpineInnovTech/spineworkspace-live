@@ -1,0 +1,30 @@
+{
+  "_comment": "Cloud Agent MCP surface. Secrets resolve from Cursor environment secrets (INFISICAL_TOKEN) or Infisical iw-providers via the infisical MCP. Canonical registry: config/capabilities/mcp-global.json.",
+  "mcpServers": {
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-docs": {
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-bindings": {
+      "url": "https://bindings.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-builds": {
+      "url": "https://builds.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-observability": {
+      "url": "https://observability.mcp.cloudflare.com/mcp"
+    },
+    "infisical": {
+      "command": "npx",
+      "args": ["-y", "@infisical/mcp"],
+      "env": {
+        "INFISICAL_AUTH_METHOD": "access-token"
+      }
+    },
+    "descope": {
+      "url": "https://mcp.descope.com/mcp"
+    }
+  }
+}
