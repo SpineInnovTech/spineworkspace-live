@@ -2,6 +2,8 @@
  * Capability-First authorized multi-source plane for P0.6.
  *
  * Precedence: host-controlled → managed provider → IW-native (exceptional).
+ * SpineWorkspace does not own connectors. Discover already-connected host
+ * estate and managed provider bindings; do not recreate siloed IW OAuth.
  * D1 tenant_connections is IW-native custody evidence — not the universal gate.
  */
 
@@ -14,6 +16,8 @@ export const ELIGIBLE_COMM = new Set([
   "google-calendar",
   "google-workspace",
   "outlook",
+  "customer-io",
+  "mailerlite",
 ]);
 export const ELIGIBLE_SUPPORT = new Set([
   "zendesk",
@@ -25,7 +29,7 @@ export const ELIGIBLE_SUPPORT = new Set([
 ]);
 
 /**
- * @typedef {{ provider: string, connection_id?: string, host_id?: string, ownership: 'host'|'managed'|'iw-native' }} SourceCandidate
+ * @typedef {{ provider: string, connection_id?: string, host_id?: string, ownership: 'host'|'managed'|'iw-native', authorization_status?: string }} SourceCandidate
  */
 
 function categoryForProvider(provider) {
@@ -37,6 +41,41 @@ function categoryForProvider(provider) {
 }
 
 /**
+ * Host connector counts toward the authorized plane only when it is usable
+ * on the host — not merely listed. Unauthorized / degraded attachments are
+ * discovered for operator re-auth on the host; they must not drive siloed
+ * IW-owned Nango OAuth.
+ *
+ * Missing authorization_status (legacy host-estate-report) remains eligible
+ * when status is connected/attached/active and health is not degraded.
+ */
+export function isHostConnectorAuthorized(connector) {
+  if (!connector || typeof connector !== "object") return false;
+  const auth = String(connector.authorization_status ?? "").toLowerCase();
+  const status = String(connector.status ?? "").toLowerCase();
+  const health = String(connector.health ?? "").toLowerCase();
+
+  if (auth === "unauthorized" || auth === "revoked" || auth === "denied") return false;
+  if (health === "degraded" || health === "unhealthy" || health === "failed") return false;
+  if (status === "disconnected" || status === "error" || status === "failed") return false;
+
+  if (auth === "authenticated" || auth === "host_owned" || auth === "authorized") return true;
+  // Explicit unknown = discovered but not proven usable — exclude from ready plane
+  if (auth === "unknown") return false;
+  // Legacy reports without auth probe: treat connected/attached as eligible
+  if (!auth) {
+    return (
+      status === "" ||
+      status === "connected" ||
+      status === "attached" ||
+      status === "active" ||
+      status === "discovered"
+    );
+  }
+  return false;
+}
+
+/**
  * Parse host-estate evidence JSON into category candidates.
  * Accepts:
  *   { hosts: [{ id, state, connectors: [{ provider, connection_id }] }] }
@@ -44,10 +83,14 @@ function categoryForProvider(provider) {
  *   Gateway GET /host-estate shape with hosts[].state === 'reported'
  */
 export function parseHostEstateEvidence(data) {
-  if (!data || typeof data !== "object") return { hosts: [], candidates: [] };
+  if (!data || typeof data !== "object") {
+    return { hosts: [], candidates: [], discovered_not_authorized: [] };
+  }
   const hosts = Array.isArray(data.hosts) ? data.hosts : [];
   /** @type {SourceCandidate[]} */
   const candidates = [];
+  /** @type {SourceCandidate[]} */
+  const discovered_not_authorized = [];
 
   for (const host of hosts) {
     const hostId = host.id ?? host.host ?? "unknown";
@@ -60,12 +103,20 @@ export function parseHostEstateEvidence(data) {
     for (const c of connectors) {
       const provider = c.provider ?? c.provider_config_key ?? c.id;
       if (!provider) continue;
-      candidates.push({
+      const row = {
         provider: normalizeD1Provider(provider) || provider,
         connection_id: c.connection_id ?? c.id ?? `host:${hostId}:${provider}`,
         host_id: hostId,
         ownership: "host",
-      });
+        authorization_status: c.authorization_status,
+        health: c.health,
+        status: c.status,
+      };
+      if (isHostConnectorAuthorized(c)) {
+        candidates.push(row);
+      } else {
+        discovered_not_authorized.push(row);
+      }
     }
 
     const accounts = Array.isArray(host.external_accounts)
@@ -76,18 +127,29 @@ export function parseHostEstateEvidence(data) {
     for (const acct of accounts) {
       const provider = typeof acct === "string" ? acct : acct.provider;
       if (!provider) continue;
-      candidates.push({
+      const authShape =
+        typeof acct === "object"
+          ? acct
+          : { provider, status: "connected", authorization_status: "host_owned" };
+      const row = {
         provider: normalizeD1Provider(provider) || provider,
         connection_id:
           (typeof acct === "object" && (acct.connection_id ?? acct.id)) ||
           `host:${hostId}:${provider}`,
         host_id: hostId,
         ownership: "host",
-      });
+        authorization_status:
+          typeof acct === "object" ? acct.authorization_status : "host_owned",
+      };
+      if (isHostConnectorAuthorized(authShape)) {
+        candidates.push(row);
+      } else {
+        discovered_not_authorized.push(row);
+      }
     }
   }
 
-  return { hosts, candidates };
+  return { hosts, candidates, discovered_not_authorized };
 }
 
 /**
@@ -215,6 +277,7 @@ export function evaluateAuthorizedSourcePlane(inputs = {}) {
   ];
 
   const buckets = bucketByCategory(all);
+  const notAuthBuckets = bucketByCategory(host.discovered_not_authorized ?? []);
 
   function categoryStatus(name) {
     const b = buckets[name];
@@ -225,10 +288,12 @@ export function evaluateAuthorizedSourcePlane(inputs = {}) {
     const ready = hostN + managedN + iwN + freezeN > 0;
     const preferred =
       hostN > 0 ? "host" : managedN > 0 ? "managed" : iwN > 0 ? "iw-native" : freezeN > 0 ? "freeze" : null;
+    const hostDiscoveredNotAuth = (notAuthBuckets[name]?.host ?? []).length;
     return {
       ready,
       preferred_plane: preferred,
       host_count: hostN,
+      host_discovered_not_authorized: hostDiscoveredNotAuth,
       managed_count: managedN,
       iw_native_count: iwN,
       freeze_confirmed_count: freezeN,
@@ -248,29 +313,42 @@ export function evaluateAuthorizedSourcePlane(inputs = {}) {
     communication.preferred_plane === "iw-native" &&
     (support.preferred_plane === "iw-native" || support.preferred_plane === "freeze");
 
+  const hostNeedsReauth =
+    (crm.host_discovered_not_authorized ?? 0) +
+      (support.host_discovered_not_authorized ?? 0) +
+      (communication.host_discovered_not_authorized ?? 0) >
+    0;
+
   return {
     program: "P0.6-authorized-source-plane",
     precedence: ["host", "managed", "iw-native"],
+    ownership_model: "discover-host-and-managed-only",
     ready,
     categories: { crm, support, communication },
     host_hosts_seen: host.hosts.length,
+    host_discovered_not_authorized: host.discovered_not_authorized ?? [],
     warnings: [
       ...(iwNativeOnly
         ? [
-            "All sources currently IW-native (D1) — prefer host discovery or managed bindings to avoid siloed IW-owned connections (Capability-First).",
+            "All sources currently IW-native (D1) — SpineWorkspace must not own siloed connectors. Re-auth on host or bind managed; do not create parallel IW Nango OAuth.",
+          ]
+        : []),
+      ...(hostNeedsReauth
+        ? [
+            "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
           ]
         : []),
       ...(!crm.ready
         ? ["CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"]
         : []),
       ...(!support.ready
-        ? ["Support not authorized on any plane — resolve via host binding or One Access"]
+        ? ["Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"]
         : []),
       ...(!communication.ready
         ? ["Communication not authorized on any plane (host estate / managed / IW-native D1 / freeze)"]
         : []),
     ],
     canon:
-      "SpineWorkspace does not own connectors as primary model. Discover host-connected + managed capabilities; IW-native Nango/D1 is exceptional.",
+      "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
   };
 }

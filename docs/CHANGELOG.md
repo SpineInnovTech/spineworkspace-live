@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Host estate capture + auth-gated plane (no IW-owned connector silos).
+
+  Founder lock: SpineWorkspace does not own connectors — discover already-connected
+  host estate or use managed providers only. `p0-6-capture-host-estate.mjs` merges
+  discover-host-estate reports with Devin inventory probes. Authorized plane counts
+  only authenticated host connectors; unauthorized/degraded attachments surface as
+  host re-auth work, not Nango silos.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node scripts/p0-6-capture-host-estate.mjs — 6 hosts; communication host-ready (customer-io, mailerlite); CRM/support blocked pending host re-auth
+  Proof: node scripts/p0-6-authorized-source-plane.mjs — ready=false (expected)
+  Boundary: Pipedrive 401 + Gmail degraded on Devin host; support unbound; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** P0.6 audit aligned to Capability-First Connectivity.
 
   Release gate `d1_crm_support_comm` replaced with `authorized_multi_source_plane`

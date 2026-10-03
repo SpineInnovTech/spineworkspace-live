@@ -1,14 +1,334 @@
 {
   "schema": "p0-6-host-estate-snapshot/1",
-  "queried_at": "2026-10-03T10:55:00.000Z",
-  "source": "awaiting_host_self_report",
+  "queried_at": "2026-10-03T10:59:32.613Z",
+  "source": "discover-host-estate+devin-inventory",
   "tenant": "iw-customer-zero",
-  "note": "Host estate is authoritative only when hosts POST signed host-estate-report/1 envelopes. Empty hosts[] means no verified self-reports yet — do not synthesize connectors from absence.",
-  "hosts": [],
-  "refresh": [
-    "node scripts/discover-host-estate.mjs --reports",
-    "POST /api/v1/integrations/host-report (host credential)",
-    "GET /api/v1/integrations/host-estate → save as this file",
-    "node scripts/p0-6-authorized-source-plane.mjs --host-json docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json"
-  ]
+  "hosts": [
+    {
+      "id": "claude-code",
+      "kind": "host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_claude-code_3ee98e037a170e9ba3a10064",
+      "summary": {
+        "connectors": 0,
+        "mcp_servers": 0,
+        "objects": 1,
+        "contexts": 1
+      },
+      "connectors": [],
+      "mcp_servers": [],
+      "external_accounts": [],
+      "origin": "host_composed"
+    },
+    {
+      "id": "windsurf",
+      "kind": "host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_windsurf_391bc61391208bc23ef089e6",
+      "summary": {
+        "connectors": 0,
+        "mcp_servers": 0,
+        "objects": 1,
+        "contexts": 1
+      },
+      "connectors": [],
+      "mcp_servers": [],
+      "external_accounts": [],
+      "origin": "host_composed"
+    },
+    {
+      "id": "devin",
+      "kind": "agent_host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_devin_727257cc3eabf8f4395ffba4",
+      "summary": {
+        "connectors": 11,
+        "mcp_servers": 5,
+        "objects": 2,
+        "contexts": 1,
+        "memory_stores": 1
+      },
+      "connectors": [
+        {
+          "provider": "spineworkspace",
+          "id": "iw-spine",
+          "connection_id": "host:devin:iw-spine",
+          "status": "connected",
+          "authorization_status": "host_owned",
+          "transport": "http"
+        },
+        {
+          "provider": "github",
+          "id": "github",
+          "connection_id": "host:devin:github",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "http"
+        },
+        {
+          "provider": "devin",
+          "id": "devin",
+          "connection_id": "host:devin:devin",
+          "status": "connected",
+          "authorization_status": "host_owned",
+          "transport": "http"
+        },
+        {
+          "provider": "cloudflare",
+          "id": "cloudflare-api",
+          "connection_id": "host:devin:cloudflare-api",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "http"
+        },
+        {
+          "provider": "context7",
+          "id": "context7",
+          "connection_id": "host:devin:context7",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "deepwiki",
+          "id": "deepwiki",
+          "connection_id": "host:devin:deepwiki",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "http"
+        },
+        {
+          "provider": "filesystem",
+          "id": "filesystem",
+          "connection_id": "host:devin:filesystem",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "infisical",
+          "id": "infisical",
+          "connection_id": "host:devin:infisical",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "playwright",
+          "id": "playwright",
+          "connection_id": "host:devin:playwright",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "terraform",
+          "id": "terraform",
+          "connection_id": "host:devin:terraform",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "perplexity",
+          "id": "Perplexity",
+          "connection_id": "host:devin:Perplexity",
+          "status": "connected",
+          "authorization_status": "unknown",
+          "transport": "stdio"
+        },
+        {
+          "provider": "pipedrive",
+          "id": "pipedrive-openapi",
+          "connection_id": "host:devin:pipedrive-openapi",
+          "status": "attached",
+          "authorization_status": "unauthorized",
+          "health": "healthy",
+          "category": "crm",
+          "evidence": {
+            "probe": "getCurrencies",
+            "probeResult": "401",
+            "toolsCount": 213
+          },
+          "source": "devin_host_inventory_epoch"
+        },
+        {
+          "provider": "apollo",
+          "id": "apollo",
+          "connection_id": "host:devin:apollo",
+          "status": "attached",
+          "authorization_status": "unknown",
+          "health": "healthy",
+          "category": "crm",
+          "evidence": {
+            "toolsCount": 98
+          },
+          "source": "devin_host_inventory_epoch"
+        },
+        {
+          "provider": "gmail",
+          "id": "gmail",
+          "connection_id": "host:devin:gmail",
+          "status": "attached",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "category": "communication",
+          "evidence": {
+            "probe": "list_labels",
+            "probeResult": "connect_failed",
+            "toolsCount": 23
+          },
+          "source": "devin_host_inventory_epoch"
+        },
+        {
+          "provider": "google-calendar",
+          "id": "google-calendar",
+          "connection_id": "host:devin:google-calendar",
+          "status": "attached",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "category": "communication",
+          "evidence": {
+            "probe": "list_calendars",
+            "probeResult": "connect_failed",
+            "toolsCount": 9
+          },
+          "source": "devin_host_inventory_epoch"
+        },
+        {
+          "provider": "customer-io",
+          "id": "customer-io",
+          "connection_id": "host:devin:customer-io",
+          "status": "attached",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "category": "communication",
+          "evidence": {
+            "probe": "cio_auth_status",
+            "probeResult": "verified",
+            "account": "233350"
+          },
+          "source": "devin_host_inventory_epoch"
+        },
+        {
+          "provider": "mailerlite",
+          "id": "mailerlite",
+          "connection_id": "host:devin:mailerlite",
+          "status": "attached",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "category": "communication",
+          "evidence": {
+            "probe": "get_auth_status",
+            "probeResult": "authenticated"
+          },
+          "source": "devin_host_inventory_epoch"
+        }
+      ],
+      "mcp_servers": [
+        {
+          "name": "iw-spine",
+          "url": "https://mcp.spineworkspace.com/mcp"
+        },
+        {
+          "name": "github",
+          "url": "https://api.githubcopilot.com/mcp/"
+        },
+        {
+          "name": "devin",
+          "url": "https://mcp.devin.ai/mcp"
+        },
+        {
+          "name": "cloudflare-api",
+          "url": "https://mcp.cloudflare.com/mcp"
+        },
+        {
+          "name": "deepwiki",
+          "url": "https://mcp.deepwiki.com/mcp"
+        }
+      ],
+      "external_accounts": [],
+      "origin": "host_composed",
+      "inventory_epoch": "2026-09-30",
+      "inventory_note": "CRM/comm auth states from inventory-devin-host-estate probes. Re-authorize Pipedrive (401) and Gmail/Calendar (connect_failed) on the Devin host — do not create siloed IW Nango connections."
+    },
+    {
+      "id": "agents-shared",
+      "kind": "host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_agents-shared_b371bb6641b193e05a7c4a23",
+      "summary": {
+        "connectors": 0,
+        "mcp_servers": 0,
+        "objects": 37,
+        "skills": 37
+      },
+      "connectors": [],
+      "mcp_servers": [],
+      "external_accounts": [],
+      "origin": "host_composed"
+    },
+    {
+      "id": "gh-cli",
+      "kind": "host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_gh-cli_0949eb9919c87ec828c39a6f",
+      "summary": {
+        "connectors": 0,
+        "mcp_servers": 0,
+        "objects": 1,
+        "external_accounts": 1
+      },
+      "connectors": [],
+      "mcp_servers": [],
+      "external_accounts": [
+        {
+          "provider": "github",
+          "connection_id": "external_account:github:cursor"
+        }
+      ],
+      "origin": "host_composed"
+    },
+    {
+      "id": "workspace",
+      "kind": "host",
+      "state": "reported",
+      "status": "discovered",
+      "reported_at": "2026-10-03T10:59:32.607Z",
+      "report_id": "hr_workspace_9f131b898d8447c78a4d9908",
+      "summary": {
+        "connectors": 0,
+        "mcp_servers": 0,
+        "objects": 21,
+        "contexts": 3,
+        "workflows": 18
+      },
+      "connectors": [],
+      "mcp_servers": [],
+      "external_accounts": [],
+      "origin": "host_composed"
+    }
+  ],
+  "certification_gaps": {
+    "crm": "Host has pipedrive attached but unauthorized (401) and apollo listed/unknown — re-auth on Devin host",
+    "communication": "customer-io + mailerlite authenticated on host; gmail/google-calendar attached but degraded — re-auth Gmail on host for email-thread C01 if required",
+    "support": "Devin connected_app integrations: github only; jira/linear/slack notInstalled — resolve support via host install or One Access"
+  },
+  "operator_next": [
+    "On Devin host: re-authorize Pipedrive MCP (clear 401) and Gmail MCP (clear connect_failed)",
+    "Do NOT create parallel IW-owned Nango OAuth for the same providers",
+    "node scripts/p0-6-authorized-source-plane.mjs",
+    "One Access confirm host binding ids → p0-6-preflight-apply.mjs --confirm-one-access"
+  ],
+  "boundary": "Observational host discovery — inventory epoch may need live re-probe before PRODUCTION PROVEN."
 }

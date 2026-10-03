@@ -99,11 +99,12 @@ const report = {
   ready_for_live_harness: blockers.data?.ready_for_live_harness === true,
   harness_ready: harness.data?.ready_for_live_execution === true,
   operator_next: [
-    "node scripts/discover-host-estate.mjs --reports  # preferred: discover already-connected host connectors",
+    "node scripts/p0-6-capture-host-estate.mjs  # discover already-connected host estate (no IW-owned OAuth)",
+    "# On Devin host: re-auth Pipedrive (401) + Gmail (connect_failed) — owner of ecosystem connections",
     "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# One Access: confirm host/managed binding ids → p0-6-preflight-apply.mjs --confirm-one-access",
-    "# IW-native Nango/D1 only if host+managed cannot supply",
+    "# Managed only if host cannot supply; IW-native Nango/D1 exceptional — never siloed parallel OAuth",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
@@ -111,7 +112,7 @@ const report = {
     "node scripts/p0-6-release-readiness-audit.mjs",
   ],
   capability_first:
-    "Host → Managed → IW-native exceptional. Do not create siloed IW-owned OAuth to satisfy D1.",
+    "Do not own connectors. Discover host-connected estate or use managed only. IW-native Nango/D1 exceptional — siloed IW OAuth is of no strategic use.",
   composio_boundary:
     "Composio managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely for D1.",
   boundary: "Checkpoint only — no freeze writes, no live ingest, no gap CSV mutation.",
@@ -129,12 +130,22 @@ if (jsonOut) {
   console.log("=== P0.6 operator checkpoint ===");
   console.log(`release_ready: ${report.release_ready}`);
   console.log(`traceability_status: ${report.traceability_status}`);
-  console.log(`crm_ready (D1): ${report.crm_ready}`);
+  console.log(
+    `crm_ready (host|managed|iw): ${report.crm_ready} plane=${sourcePlane.data?.categories?.crm?.preferred_plane ?? "none"}`
+  );
+  console.log(
+    `comm_ready: ${sourcePlane.data?.categories?.communication?.ready === true} plane=${sourcePlane.data?.categories?.communication?.preferred_plane ?? "none"}`
+  );
   console.log(`ready_for_live_harness: ${report.ready_for_live_harness}`);
   console.log(`operator_env ready: ${report.operator_env.ready_for_operator_certification}`);
+  if (sourcePlane.data?.warnings?.length) {
+    console.log("");
+    console.log("Source-plane warnings:");
+    for (const w of sourcePlane.data.warnings) console.log(`  - ${w}`);
+  }
   if (report.d1_blockers.length > 0) {
     console.log("");
-    console.log("D1 blockers:");
+    console.log("IW-native D1 gaps (exceptional path only — prefer host/managed):");
     for (const b of report.d1_blockers) console.log(`  - ${b}`);
   }
   console.log("");

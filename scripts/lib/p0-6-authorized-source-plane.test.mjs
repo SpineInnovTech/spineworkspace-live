@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { evaluateAuthorizedSourcePlane } from "./p0-6-authorized-source-plane.mjs";
+import {
+  evaluateAuthorizedSourcePlane,
+  isHostConnectorAuthorized,
+} from "./p0-6-authorized-source-plane.mjs";
 
 const empty = evaluateAuthorizedSourcePlane({});
 assert.equal(empty.ready, false);
@@ -52,6 +55,72 @@ const iwNative = evaluateAuthorizedSourcePlane({
   },
 });
 assert.equal(iwNative.ready, true);
-assert.ok(iwNative.warnings.some((w) => w.includes("IW-native")));
+assert.ok(iwNative.warnings.some((w) => w.includes("IW-native") || w.includes("siloed")));
+
+// Unauthorized / degraded host attachments are discovered but do not authorize the plane
+assert.equal(
+  isHostConnectorAuthorized({
+    provider: "pipedrive",
+    status: "attached",
+    authorization_status: "unauthorized",
+    health: "healthy",
+  }),
+  false
+);
+assert.equal(
+  isHostConnectorAuthorized({
+    provider: "gmail",
+    status: "attached",
+    authorization_status: "unknown",
+    health: "degraded",
+  }),
+  false
+);
+assert.equal(
+  isHostConnectorAuthorized({
+    provider: "customer-io",
+    status: "attached",
+    authorization_status: "authenticated",
+    health: "healthy",
+  }),
+  true
+);
+
+const hostNeedsReauth = evaluateAuthorizedSourcePlane({
+  host: {
+    hosts: [
+      {
+        id: "devin",
+        state: "reported",
+        connectors: [
+          {
+            provider: "pipedrive",
+            status: "attached",
+            authorization_status: "unauthorized",
+            health: "healthy",
+          },
+          {
+            provider: "customer-io",
+            status: "attached",
+            authorization_status: "authenticated",
+            health: "healthy",
+          },
+          {
+            provider: "gmail",
+            status: "attached",
+            authorization_status: "unknown",
+            health: "degraded",
+          },
+        ],
+      },
+    ],
+  },
+});
+assert.equal(hostNeedsReauth.categories.crm.ready, false);
+assert.equal(hostNeedsReauth.categories.crm.host_discovered_not_authorized, 1);
+assert.equal(hostNeedsReauth.categories.communication.ready, true);
+assert.equal(hostNeedsReauth.categories.communication.preferred_plane, "host");
+assert.ok(hostNeedsReauth.warnings.some((w) => w.includes("re-authorize on the host")));
+assert.equal(hostNeedsReauth.ownership_model, "discover-host-and-managed-only");
 
 console.log("p0-6-authorized-source-plane.test.mjs — pass");

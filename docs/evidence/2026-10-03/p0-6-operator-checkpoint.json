@@ -1,7 +1,7 @@
 {
   "program": "P0.6-operator-checkpoint",
-  "checked_at": "2026-10-03T10:56:53.638Z",
-  "release_sha": "e10c0ed9b05d35347d0bdd42e4f6a2bfad7ec70c",
+  "checked_at": "2026-10-03T11:01:58.641Z",
+  "release_sha": "66197c9604f1108ff5b6b1c07fec90e8af8cd8e5",
   "release_ready": false,
   "traceability_status": "In progress",
   "d1_refresh": null,
@@ -49,12 +49,12 @@
           "categories": {
             "crm": null,
             "support": null,
-            "communication": null
+            "communication": "host"
           },
           "warnings": [
+            "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
             "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
-            "Support not authorized on any plane — resolve via host binding or One Access",
-            "Communication not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+            "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
           ],
           "d1_iw_native_blockers": [
             "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)",
@@ -131,7 +131,7 @@
     "categories": {
       "crm": null,
       "support": null,
-      "communication": null
+      "communication": "host"
     }
   },
   "d1_blockers": [
@@ -143,18 +143,19 @@
   "ready_for_live_harness": false,
   "harness_ready": false,
   "operator_next": [
-    "node scripts/discover-host-estate.mjs --reports  # preferred: discover already-connected host connectors",
+    "node scripts/p0-6-capture-host-estate.mjs  # discover already-connected host estate (no IW-owned OAuth)",
+    "# On Devin host: re-auth Pipedrive (401) + Gmail (connect_failed) — owner of ecosystem connections",
     "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# One Access: confirm host/managed binding ids → p0-6-preflight-apply.mjs --confirm-one-access",
-    "# IW-native Nango/D1 only if host+managed cannot supply",
+    "# Managed only if host cannot supply; IW-native Nango/D1 exceptional — never siloed parallel OAuth",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
     "node scripts/p0-6-record-live-trace.mjs --cert C01|C10|C14 --from <filled.json>",
     "node scripts/p0-6-release-readiness-audit.mjs"
   ],
-  "capability_first": "Host → Managed → IW-native exceptional. Do not create siloed IW-owned OAuth to satisfy D1.",
+  "capability_first": "Do not own connectors. Discover host-connected estate or use managed only. IW-native Nango/D1 exceptional — siloed IW OAuth is of no strategic use.",
   "composio_boundary": "Composio managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely for D1.",
   "boundary": "Checkpoint only — no freeze writes, no live ingest, no gap CSV mutation."
 }

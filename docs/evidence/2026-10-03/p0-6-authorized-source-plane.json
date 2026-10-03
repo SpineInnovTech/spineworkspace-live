@@ -5,12 +5,14 @@
     "managed",
     "iw-native"
   ],
+  "ownership_model": "discover-host-and-managed-only",
   "ready": false,
   "categories": {
     "crm": {
       "ready": false,
       "preferred_plane": null,
       "host_count": 0,
+      "host_discovered_not_authorized": 2,
       "managed_count": 0,
       "iw_native_count": 0,
       "freeze_confirmed_count": 0,
@@ -20,29 +22,160 @@
       "ready": false,
       "preferred_plane": null,
       "host_count": 0,
+      "host_discovered_not_authorized": 0,
       "managed_count": 0,
       "iw_native_count": 0,
       "freeze_confirmed_count": 0,
       "candidates": []
     },
     "communication": {
-      "ready": false,
-      "preferred_plane": null,
-      "host_count": 0,
+      "ready": true,
+      "preferred_plane": "host",
+      "host_count": 2,
+      "host_discovered_not_authorized": 2,
       "managed_count": 0,
       "iw_native_count": 0,
       "freeze_confirmed_count": 0,
-      "candidates": []
+      "candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id": "host:devin:customer-io",
+          "host_id": "devin",
+          "ownership": "host",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "status": "attached"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id": "host:devin:mailerlite",
+          "host_id": "devin",
+          "ownership": "host",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "status": "attached"
+        }
+      ]
     }
   },
-  "host_hosts_seen": 0,
-  "warnings": [
-    "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
-    "Support not authorized on any plane — resolve via host binding or One Access",
-    "Communication not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+  "host_hosts_seen": 6,
+  "host_discovered_not_authorized": [
+    {
+      "provider": "github",
+      "connection_id": "host:devin:github",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "cloudflare",
+      "connection_id": "host:devin:cloudflare-api",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "context7",
+      "connection_id": "host:devin:context7",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "deepwiki",
+      "connection_id": "host:devin:deepwiki",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "filesystem",
+      "connection_id": "host:devin:filesystem",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "infisical",
+      "connection_id": "host:devin:infisical",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "playwright",
+      "connection_id": "host:devin:playwright",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "terraform",
+      "connection_id": "host:devin:terraform",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "perplexity",
+      "connection_id": "host:devin:Perplexity",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "pipedrive-openapi",
+      "connection_id": "host:devin:pipedrive-openapi",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unauthorized",
+      "health": "healthy",
+      "status": "attached"
+    },
+    {
+      "provider": "apollo",
+      "connection_id": "host:devin:apollo",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "healthy",
+      "status": "attached"
+    },
+    {
+      "provider": "gmail",
+      "connection_id": "host:devin:gmail",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "degraded",
+      "status": "attached"
+    },
+    {
+      "provider": "google-calendar",
+      "connection_id": "host:devin:google-calendar",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "degraded",
+      "status": "attached"
+    }
   ],
-  "canon": "SpineWorkspace does not own connectors as primary model. Discover host-connected + managed capabilities; IW-native Nango/D1 is exceptional.",
-  "evaluated_at": "2026-10-03T10:56:42.928Z",
+  "warnings": [
+    "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
+    "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
+    "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
+  ],
+  "canon": "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
+  "evaluated_at": "2026-10-03T11:01:46.350Z",
   "inputs": {
     "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
     "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",
