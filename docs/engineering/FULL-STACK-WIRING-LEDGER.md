@@ -40,7 +40,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | ID | Surface | UI Action | Projection | Context | API | Gateway | Loader/Flow | Core Spine | Capability | Governance | Hermes | Provider | Reconcile | Rehydrate | Test | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | WB-HOME | `/workspace/home` | Open home | Workbench projection | context fetch when session exists | `/api/spine/business-context`, `/api/twin` | Gateway spine reads | N/A | Canonical KPI/signal/work when authorized | N/A | N/A | N/A | N/A | N/A | N/A | Not run with a session | BLOCKED |
-| WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | UI maps rows; live read unproven | BLOCKED |
+| WB-MYWORK | `/workspace/my-work` | Open the projected domain workspace | Gateway profile home view | Context fetch when the profile has an active entity | `GET /api/v1/projections/profile` then compose | `loadMyWorkProjection` | N/A | Compose payload when authorized | Profile capabilities | Unauthenticated profile denial | N/A | N/A | N/A | N/A | Loader test resolves the home view and drops a client tenant. Live session was not used | BLOCKED |
 | WB-TASKS | `/workspace/tasks` | List tasks | Task-shaped canonical work | N/A | same mine=true read | same | N/A | same work records | N/A | 401/403 surfaced as denied | N/A | N/A | N/A | N/A | `tasks-from-work.test.ts` maps a row and drops approvals | BLOCKED |
 | WB-QUEUE | `/workspace/queue` | List blocked/waiting/queue work | Canonical work filter | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `isQueueWork` unit test; live rows unproven | BLOCKED |
 | WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
@@ -72,7 +72,7 @@ Workbench approve for `salesforce.account.update` now refuses to call Nango. Wit
 
 ## Next closure order
 
-1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows.
+1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows. My Work now uses the same profile and compose path as Work.
 2. Bind `CANONICAL_GOVERN` and `HERMES` on the intelligence worker so Twin act uses this chain outside the test. The in-process govern app remains the `/v1/check` advisory and is not execution authority.
 3. Open Memory & Continuity against live Neon after a real provider execution.
 4. One live provider execution with outcome, reconciliation, and that Workbench refresh. Unmapped workbench capabilities (Slack, Calendar) stay refused until they have a semantic capability.

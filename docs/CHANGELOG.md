@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-PROJ]** My Work opens the authorized domain projection.
+
+  `/workspace/my-work` reads the Gateway profile, takes its home view, and
+  composes that view through the same loader as `/workspace/work`. A client
+  tenant header is not forwarded.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/projection-route-loader.test.ts — 5/5 pass
+  Boundary: no signed-in session, so a live compose was not rendered.
+  Trace: SPINE-PROJ → SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** The common sidebar keeps universal work primitives and projects domain views under My Work.
 
   The Work group holds My Work plus Inbox, Tasks, Queue, Approvals,
