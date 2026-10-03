@@ -31,7 +31,7 @@
 
 | Gap | Status | Remaining |
 | --- | --- | --- |
-| G08 | WIRING | **Gateway v6 binds CONTEXT_FETCH** → context-fetch v2; tenant + views on prod D1; live signed fetch proof pending C01 |
+| G08 | WIRING → **Integrated** | Gateway v6 + context-fetch v2 **live verified** (`p0-6-live-wiring-audit.md`); signed fetch + C01 trace still pending operator freeze |
 | G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` deployed** (v1); live folder-sync proof pending C11 |
 | G06 | WIRING | One Access grant facet exists; consumers not fully wired |
 | G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |

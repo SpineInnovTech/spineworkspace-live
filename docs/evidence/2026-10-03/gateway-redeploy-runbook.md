@@ -7,8 +7,19 @@
 
 ## Verdict
 
-The live gateway does **not** bind `CONTEXT_FETCH`. Wiring
-`context:fetch` end to end requires a gateway redeploy. That redeploy is
+**Update 2026-10-03:** CONTEXT_FETCH binding is **live** on gateway v6
+(`7d5b163b-0849-4c6b-8a39-65387fa8e11e`). See
+`gateway-context-fetch-binding-v6.md` and `p0-6-live-wiring-audit.md`.
+
+The sections below document the original gap and the procedure used. Full
+wrangler redeploy remains optional; the binding was applied via settings PATCH.
+
+---
+
+## Historical gap (pre-2026-10-03)
+
+The live gateway did **not** bind `CONTEXT_FETCH`. Wiring
+`context:fetch` end to end required a gateway redeploy. That redeploy was
 an operator release action for three reasons:
 
 1. The bundle must be built from a program-attested tree state (P0.6

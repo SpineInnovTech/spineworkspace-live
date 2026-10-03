@@ -52,7 +52,7 @@ Supporting assessment artifacts (same folder):
 3. Canonical write can still diverge from durable event intent (G22) — **P0.3 code/wired closed** on `remediation/p0-3-canonical-write-integrity`; production proof **partial**
 4. Execution can still close without independent verification (G31, G32) — **P0.4 code/wired closed** on `remediation/p0-4-verified-closure`; Hermes→Pipeline promotion handoff still partial; production proof **partial**
 5. Some AI paths can still bypass canonical authority (G18, G19, G29, G33) — **P0.5 code/wired closed** on `remediation/p0-5-authority-convergence`; production proof **partial**
-6. Runtime proof is still incomplete (G08, G21, G42–G44)
+6. Runtime proof is still incomplete (G08 wiring **Integrated**; G21, G42–G44 traces pending)
 
 **P0 remediation slices** (execute as integrated verticals, not disconnected
 tickets): P0.1 Context (**code/wired closed**) → P0.2 Scoped continuity (**code/wired closed**) → P0.3
@@ -61,7 +61,7 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-record-live-trace.mjs` · `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-scaffold-live-evidence.mjs` · `node scripts/p0-6-verify-operator-artifacts.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-field-guide.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-scaffold-live-evidence.test.mjs` · `node --test scripts/p0-6-verify-operator-artifacts.test.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-live-wiring-audit.mjs` · `node scripts/p0-6-record-live-trace.mjs` · `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-scaffold-live-evidence.mjs` · `node scripts/p0-6-verify-operator-artifacts.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-field-guide.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-scaffold-live-evidence.test.mjs` · `node --test scripts/p0-6-verify-operator-artifacts.test.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Gap register at this revision (post consolidation on `main`):
 **0 Absent**, **4 Unknown (runtime proof — G21/G42/G45/G46)**. G15 template registry moved to Partial (D1 + gateway wired). See
 [`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).
 Vercel hosting removed from product path (merged from `cursor/remove-vercel-6413`); `infrastructure.inspect` routes via `cloudflare-api`.
-CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod gateway bindings **23/23** (`verify-gateway-bindings.mjs` PASS). `spineworkspace-context-fetch` **v2** live (`14507084-dc01-40d2-bc92-a31e05b96e62`, `resolveActiveTenant` verified) — evidence `docs/evidence/2026-10-03/context-fetch-deploy-v2.md`. Gateway **v6** binds `CONTEXT_FETCH` → context-fetch — evidence `docs/evidence/2026-10-03/gateway-context-fetch-binding-v6.md`. Live C01/C14 traces still blocked on pre-flight vendor fields.
+CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod gateway bindings **23/23** (`verify-gateway-bindings.mjs` PASS). `spineworkspace-context-fetch` **v2** live (`14507084-dc01-40d2-bc92-a31e05b96e62`, `resolveActiveTenant` verified) — evidence `docs/evidence/2026-10-03/context-fetch-deploy-v2.md`. Gateway **v6** binds `CONTEXT_FETCH` → context-fetch — evidence `docs/evidence/2026-10-03/gateway-context-fetch-binding-v6.md`. **Live wiring audit Integrated** — gateway v6 + D1 tenant/views verified — `docs/evidence/2026-10-03/p0-6-live-wiring-audit.md`. Live C01/C14 PRODUCTION PROVEN traces still blocked on pre-flight vendor fields + signed fetch harness.
 The Customer Zero account loop evidence below remains
 valid historical/demonstrated proof for its scoped journey; it does **not**
 supersede the October 2026 continuity assessment for release certification on

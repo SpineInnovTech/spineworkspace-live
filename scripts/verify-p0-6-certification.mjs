@@ -140,6 +140,12 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C03-live-wiring-audit",
+    cert: "C03",
+    cmd: ["node", "--test", "scripts/p0-6-live-wiring-audit.test.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C01-live-evidence-scaffold",
     cert: "C01",
     cmd: ["node", "--test", "scripts/p0-6-scaffold-live-evidence.test.mjs"],

@@ -35,7 +35,7 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 | **C00** | Environment freeze | **In progress** | PASS | PARTIAL (worker inventory) | — | — |
 | **C01** | Multi-source Business Context (G21) | **Blocked** (pre-flight) | PASS | PARTIAL | — | — |
 | **C02** | Goal/KPI projection truth (P0.1 residual) | **Pending** | PASS | PASS | PARTIAL | — |
-| **C03** | Bounded active context (G08) | **Pending** | PASS | PASS | — | — |
+| **C03** | Bounded active context (G08) | **In progress** | PASS | PASS | PARTIAL (live binding + D1 registry) | — |
 | **C04** | Human/Twin continuity (G43) | **Pending** | PASS | PASS | — | — |
 | **C05** | Governed consequential action | **Pending** | PASS | PASS | — | — |
 | **C06** | Verified external effect (G31/G32) | **Pending** | PASS | PASS | PARTIAL | — |

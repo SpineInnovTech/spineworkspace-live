@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-CTX]** Live wiring audit for G08/C03 — prod gateway v6
+  CONTEXT_FETCH binding, context-fetch v2, and Customer Zero D1 tenant/view
+  registry verified via Cloudflare account read APIs.
+
+  Proof: Cloudflare MCP execute — gateway v6 + CONTEXT_FETCH + D1 tenant/views
+  Proof: node scripts/p0-6-live-wiring-audit.mjs --from-evidence — wiring_ok true
+  Proof: node --test scripts/p0-6-live-wiring-audit.test.mjs — 2/2 pass
+  Boundary: signed context:fetch HTTP trace not captured; external domain blocked from sandbox
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/p0-6-live-wiring-audit.md
+
 - **[SPINE-OPS · SPINE-CTX]** Wire prod gateway `CONTEXT_FETCH` binding (v6)
   via Workers settings PATCH — 48 bindings incl. `spineworkspace-context-fetch`.
 

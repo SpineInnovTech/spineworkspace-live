@@ -41,7 +41,7 @@ runtime:
   gateway_revision: 7d5b163b-0849-4c6b-8a39-65387fa8e11e # v6 — CONTEXT_FETCH binding added 2026-10-03
   pipeline_revision: 980ecefe-1b7b-43e2-9696-6b7c475e50b4
   hermes_revision: e21f7475-8a5e-4266-8edd-041e72213953
-  context_fetch_revision: 14507084-dc01-40d2-bc92-a31e05b96e62# v2 deployed 2026-10-03 with resolveActiveTenant
+  context_fetch_revision: 14507084-dc01-40d2-bc92-a31e05b96e62 # v2 deployed 2026-10-03 with resolveActiveTenant
   mcp_revision: dc916af0-a9b4-4947-a152-a7b9661ecfce
   continuity_revision: d5823004-bd64-4092-8651-0c3234700f29
   intelligence_revision: 911e0615-debd-46c8-8a0e-bd2871436287
