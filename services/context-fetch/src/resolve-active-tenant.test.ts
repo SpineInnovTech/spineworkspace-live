@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
 
-type PrepareResult = { results?: unknown[]; success: boolean };
-
-function mockDb(rows: Array<{ status: string; tenant_id: string | null; id: string; slug?: string }>) {
+function mockDb(rows: Array<{ status: string; tenant_id: string; tenant_slug: string }>) {
   return {
     prepare(_sql: string) {
       return {
@@ -12,7 +10,7 @@ function mockDb(rows: Array<{ status: string; tenant_id: string | null; id: stri
           return {
             async first<T>() {
               const row = rows.find(
-                (r) => r.tenant_id === tenantId || r.id === tenantId || r.slug === tenantId
+                (r) => r.tenant_id === tenantId || r.tenant_slug === tenantId
               );
               return (row as T | undefined) ?? null;
             },
@@ -24,17 +22,16 @@ function mockDb(rows: Array<{ status: string; tenant_id: string | null; id: stri
 }
 
 describe("resolveActiveTenant", () => {
-  it("resolves Customer Zero by canonical id when tenant_id column is drifted", async () => {
+  it("resolves Customer Zero by tenant_slug and returns canonical tenant_id for registry lookups", async () => {
     const db = mockDb([
       {
-        id: "iw-customer-zero",
-        slug: "integratewise",
-        tenant_id: "integratewise",
+        tenant_id: "iw-customer-zero",
+        tenant_slug: "integratewise",
         status: "active",
       },
     ]);
 
-    const tenant = await resolveActiveTenant(db, "iw-customer-zero");
+    const tenant = await resolveActiveTenant(db, "integratewise");
     expect(tenant).toEqual({ status: "active", registryTenantId: "iw-customer-zero" });
   });
 

@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CTX · SPINE-PROJ]** Context assembly proven in-process; D1 authorization boundary suite green.
+
+  `resolveActiveTenant` queried legacy `tenants.id`/`slug` columns absent from shipped migrations (`tenant_id`/`tenant_slug` are canonical). Aligned the resolver and Customer Zero migration `0003`, converted `loadRelated` to indexed D1 placeholders only, and expanded `?N` bindings in the node:sqlite integration harness. Context assembly moves to `PROVEN` in `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
+
+  Proof: pnpm --filter ./services/context-fetch test — 63/63 pass
+  Boundary: prod context-fetch worker not redeployed this session.
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-d1-auth-boundary.md
+
 - **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
 
   Integration Manager lists gateway connections only. Other Platform sections

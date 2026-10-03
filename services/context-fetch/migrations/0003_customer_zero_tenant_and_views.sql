@@ -1,5 +1,5 @@
--- Customer Zero context-fetch provisioning (hybrid D1 schema).
--- Aligns tenants.tenant_id with canonical id and seeds renewal-risk views.
+-- Customer Zero context-fetch provisioning (canonical D1 schema).
+-- Aligns tenants.tenant_id with JWT / gateway x-tenant-id and seeds renewal-risk views.
 -- Idempotent: safe to re-run on prod spineworkspace-spine-cache.
 
 PRAGMA foreign_keys = ON;
@@ -8,8 +8,8 @@ PRAGMA foreign_keys = ON;
 UPDATE tenants
    SET tenant_id = 'iw-customer-zero',
        updated_at = datetime('now')
- WHERE id = 'iw-customer-zero'
-   AND (tenant_id IS NULL OR tenant_id != 'iw-customer-zero');
+ WHERE tenant_slug = 'iw-customer-zero'
+   AND tenant_id != 'iw-customer-zero';
 
 -- Accounts view — renewal-risk account list / account anchor reads.
 INSERT OR IGNORE INTO tenant_view_registry (

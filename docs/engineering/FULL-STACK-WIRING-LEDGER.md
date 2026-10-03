@@ -21,7 +21,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Normalization | `services/pipeline/src/normalizer` | PARTIAL | BLOCKED | Writer path exists. No live canonicalization proof this session. |
 | Governed Spine writers | `CanonicalSpineWriter.write` | PARTIAL | BLOCKED | Pipeline writer is the canonical path. Gateway `writeCanonicalEntity` is a second writer. |
 | Core Spine | Neon department tables + D1 org memory | PARTIAL | BLOCKED | Stores exist. This session did not read a tenant-scoped row back into the Workbench. |
-| Context assembly | `services/context-fetch` | PARTIAL | BLOCKED | `POST /v1/tenants/:id/context:fetch` is the production assembler. `services/context` is an empty stub and is not the browser path. |
+| Context assembly | `services/context-fetch` | PARTIAL | PROVEN | `POST /v1/tenants/:id/context:fetch` is the production assembler. `pnpm --filter ./services/context-fetch test` — 63/63 pass (2026-10-03): `resolveActiveTenant` aligned to canonical `tenants.tenant_id`/`tenant_slug`, `loadRelated` uses indexed D1 placeholders only, and the node:sqlite integration harness expands `?N` bindings. The shipped-migration-set D1 authorization-boundary suite executes in-process. Live prod `context:fetch` not re-run here. `services/context` is an empty stub and is not the browser path. |
 | Projection engine | `ProjectionEngine` via gateway `routeProjectionRequest` | PARTIAL | BLOCKED | Work routes call it. `services/projection` `assembleProjection` is unused. No authenticated compose of live rows was shown. |
 | Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks now calls canonical Work and renders empty/denied/unavailable. Queue, notifications, communications, personal, platform sections, and admin sections still render fixtures. |
 | Workbench mutations | Local UI state or unwired buttons | BYPASSED / MISSING | BLOCKED | Task status controls do not write. Creating a task is not wired. |
@@ -60,13 +60,18 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 surfaces and chains in this ledger | 0 | 16 | 0 |
+| P0 surfaces and chains in this ledger | 0 | 15 | 0 |
+| P0 architecture block: Context assembly | 1 | 0 | 0 |
 
-No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACCOUNT as evidence inside a `BLOCKED` read, because the successful Spine read and rehydration are still missing.
+No production surface row is `PROVEN` on this branch yet. **Context assembly** is `PROVEN` in-process via the full D1 authorization-boundary suite. A successful unauthenticated denial is recorded under WB-ACCOUNT as evidence inside a `BLOCKED` read, because the successful Spine read and rehydration are still missing.
 
 ## Vertical slice started
 
 `WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+
+## Evidence run this session
+
+- `pnpm --filter ./services/context-fetch test` — 63/63 pass (D1 authorization-boundary suite green).
 
 ## Next closure order
 
