@@ -56,7 +56,7 @@ Use when host cannot supply (e.g. support: Linear/Jira notInstalled on Devin; CR
 3. `node scripts/p0-6-poll-managed-crm.mjs` — refresh + promote + stage drafts when CRM ACTIVE.
 4. Persist a non-secret **ConnectionBinding** — do **not** force parallel IW Nango/D1.
 5. Managed is the only non-host path we will operate at scale — not IW-owned connector silos.
-6. **Next:** One Access confirm → apply freeze → C01/C10/C14 (see `p0-6-one-access-blocker.md`).
+6. **Next:** One Access via Descope (`p0-6-one-access-descope-confirm.mjs`) → apply `--via-descope` → C01/C10/C14 (blocker closed — see `p0-6-one-access-blocker.md`).
 
 ## Path A — IW-native Nango/D1 (exceptional)
 
@@ -98,4 +98,4 @@ node scripts/p0-6-c14-harness.mjs
 
 ## Cloud agent limitation
 
-This session cannot complete host OAuth consent, WorkOS One Access confirmation, or live ingest. It can evaluate observational planes and keep tooling aligned with Capability-First.
+This session confirms One Access via Descope (not WorkOS). Host OAuth consent remains host-owned; Cap-First live ingest uses managed/host plane. It can evaluate observational planes and keep tooling aligned with Capability-First.

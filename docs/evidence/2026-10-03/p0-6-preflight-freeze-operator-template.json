@@ -2,18 +2,18 @@
   "schema": "p0-6-preflight-freeze-operator-v1",
   "tenant": "iw-customer-zero",
   "confirmed_by_one_access": true,
-  "confirmed_at": "2026-10-03T11:35:03.292431Z",
+  "confirmed_at": "2026-10-03T11:48:43.413Z",
   "confirmed_by": "nirmal@spineworkspace.com",
   "ownership_model": "discover-host-and-managed-only",
   "instructions": [
     "Prefer host_candidates (authenticated host estate), then managed_candidates (Composio), over registry/IW-native D1.",
-    "host_pending_reauth = discovered on host but unauthorized/degraded \u2014 re-auth on the host; do NOT open siloed IW Nango OAuth.",
-    "managed_pending = Composio OAuth initiated but not active \u2014 complete managed auth; credentials stay with managed plane.",
+    "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
+    "managed_pending = Composio OAuth initiated but not active — complete managed auth; credentials stay with managed plane.",
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
     "Validate: node scripts/p0-6-preflight-validate.mjs",
-    "proposed_value = Capability-First recommendation from host/managed plane \u2014 copy to value only after One Access confirms.",
+    "proposed_value = Capability-First recommendation from host/managed plane — copy to value only after One Access confirms.",
     "Do not set confirmed_by_one_access until CRM is authorized (or explicitly waived) and all required values are set."
   ],
   "fields": {
@@ -89,7 +89,7 @@
           "health": "healthy",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         },
         {
           "provider": "apollo",
@@ -101,7 +101,7 @@
           "health": "healthy",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
       "managed_candidates": [
@@ -164,7 +164,7 @@
           "health": "healthy",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         },
         {
           "provider": "apollo",
@@ -176,7 +176,7 @@
           "health": "healthy",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
       "managed_candidates": [
@@ -357,7 +357,7 @@
           "health": "degraded",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         },
         {
           "provider": "google-calendar",
@@ -369,7 +369,7 @@
           "health": "degraded",
           "host_id": "devin",
           "ownership": "host",
-          "operator_action": "Re-authorize on the host \u2014 do not create siloed IW Nango OAuth"
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
       "managed_candidates": [],
@@ -502,7 +502,7 @@
   "host_plane": {
     "plane_ready": true,
     "warnings": [
-      "Host estate discovered attached connectors that are unauthorized/degraded \u2014 re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
+      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
     ],
     "inputs": {
       "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
@@ -547,5 +547,6 @@
       "host": "devin:hr_devin_727257cc3eabf8f4395ffba4"
     },
     "note": "Founder-owned Cloud Agent session attests Cap-First host+managed bindings for iw-customer-zero. No IW-owned Nango silo."
-  }
+  },
+  "one_access_idp": "descope"
 }

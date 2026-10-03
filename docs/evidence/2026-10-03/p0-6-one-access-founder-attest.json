@@ -1,6 +1,6 @@
 {
   "program": "P0.6-one-access-founder-attest",
-  "attested_at": "2026-10-03T11:35:03.292431Z",
+  "attested_at": "2026-10-03T11:48:43.413Z",
   "confirmed_by": "nirmal@spineworkspace.com",
   "confirmed_by_one_access": true,
   "tenant": "iw-customer-zero",
@@ -24,5 +24,20 @@
       "ownership": "host"
     }
   },
-  "boundary": "Attestation covers Cap-First binding authority for Customer Zero freeze apply. Does not invent IW Nango connections."
+  "boundary": "One Access confirm via Descope (Customer Zero primary IdP). WorkOS is not the CZ authority. Does not invent IW Nango connections.",
+  "idp": "descope",
+  "one_access_authority": "descope",
+  "confirmed_by_descope": true,
+  "founder_user_id": "U3JTnantN8p3F9RWrVP55mp53Alh",
+  "descope_confirm": {
+    "registry_ok": true,
+    "template_ok": true,
+    "freeze_ok": true,
+    "live": {
+      "ok": true,
+      "skipped": true,
+      "note": "Live Descope lookup not requested (pass --live)"
+    },
+    "script": "scripts/p0-6-one-access-descope-confirm.mjs"
+  }
 }

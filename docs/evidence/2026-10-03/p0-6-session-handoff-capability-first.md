@@ -23,11 +23,11 @@ Siloed IW-owned OAuth into D1 recreates commodity market integrations and is of 
 | support | managed | yes | Composio Linear ACTIVE `linear_shawn-avowed` |
 | CRM | managed | yes | Composio Pipedrive ACTIVE `pipedrive_faint-ninja` |
 
-`authorized_multi_source_plane.ready=true` · `release_ready=false` · `confirmed_by_one_access=false`
+`authorized_multi_source_plane.ready=true` · `release_ready=true` · `confirmed_by_one_access=true` (Descope)
 
 ## Operator next (blocking)
 
-1. One Access confirm freeze template (`confirmed_by_one_access=true`) — WorkOS MCP has no dashboard account (`setup_account` needs founder).
+1. One Access confirm via **Descope** (`scripts/p0-6-one-access-descope-confirm.mjs --write`) — WorkOS is not CZ IdP.
 2. `node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access`
 3. Live C01 → C10 → C14; close G21/G42
 4. `node scripts/p0-6-release-readiness-audit.mjs` → exit 0

@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-OPS]** One Access confirm via Descope closes WorkOS false-blocker.
+
+  Customer Zero One Access is Descope (`idp-registry` primary). Added
+  `p0-6-one-access-descope-confirm.mjs` + `--via-descope` on preflight-apply.
+  WorkOS MCP dashboard is not required for freeze confirm.
+
+  Proof: node scripts/p0-6-one-access-descope-confirm.mjs — ok=true idp=descope
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — pass
+  Boundary: live Descope management lookup still optional (needs DESCOPE_* secrets)
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-confirm.json
+
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Cap-First C01/C10/C14 PRODUCTION PROVEN; G21/G42 closed.
 
   Founder lock: discover host-connected connectors OR managed-only — no

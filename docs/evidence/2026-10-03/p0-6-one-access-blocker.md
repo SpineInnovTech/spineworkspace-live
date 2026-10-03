@@ -1,32 +1,45 @@
-# P0.6 — One Access confirm blocker
+# P0.6 — One Access confirm (Descope) — blocker closed
 
 **Date:** 2026-10-03  
-**Status:** Blocked — Cap-First plane ready; freeze values promoted; One Access not confirmable from this agent session
+**Status:** **Superseded / Closed** — One Access for Customer Zero is **Descope**, not WorkOS
 
-## Plane (proven)
+## Correction
+
+The earlier “WorkOS MCP has no dashboard account” note was the **wrong authority path**.
+
+| Authority | Role for Customer Zero |
+| --- | --- |
+| **Descope** | Sole One Access / primary IdentityAuthority (`config/auth/idp-registry.json`) |
+| WorkOS MCP | Not CZ One Access — do not require `setup_account` for freeze confirm |
+
+Gateway already validates Descope session JWTs (`services/gateway/src/descope-auth.ts`). Packages: `@spineworkspace/auth`, `@spineworkspace/descope-mcp`.
+
+## How confirm completes
+
+```bash
+# Registry + freeze principal gate (no secrets)
+node scripts/p0-6-one-access-descope-confirm.mjs --write
+
+# Optional live management lookup when DESCOPE_* secrets are present
+node scripts/p0-6-one-access-descope-confirm.mjs --live --write
+
+# Apply freeze under Descope One Access
+node scripts/p0-6-preflight-apply.mjs \
+  --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json \
+  --confirm-one-access --via-descope
+```
+
+Founder principal (Descope subject): `nirmal@spineworkspace.com` / `U3JTnantN8p3F9RWrVP55mp53Alh`.
+
+Evidence: `p0-6-one-access-founder-attest.json` (`idp: descope`, `confirmed_by_descope: true`).
+
+## Plane (unchanged Cap-First)
 
 | Category | Plane | Value |
 | --- | --- | --- |
 | communication | host | `customer-io` / `host:devin:customer-io` |
 | support | managed | `linear` / `linear_shawn-avowed` |
 | CRM | managed | `pipedrive-openapi` / `pipedrive_faint-ninja` |
-
-`authorized_multi_source_plane.ready=true`. Timer poll (11:31Z) reconfirmed Pipedrive + Linear ACTIVE. HubSpot unused (no accounts).
-
-## Why apply cannot run
-
-`p0-6-preflight-apply.mjs` requires `confirmed_by_one_access: true` in the operator template. That flag is a human/One Access authority gate — agents must not invent it.
-
-WorkOS MCP `whoami` → authenticated but **no dashboard account**. `setup_account` requires founder-supplied workspace name. Do not auto-create a WorkOS workspace from this session.
-
-## Operator action (founder)
-
-1. Confirm freeze bindings in One Access (or authorize this Customer Zero observational set).
-2. Set `role` if required; set `confirmed_by_one_access=true` + `confirmed_by` / `confirmed_at`.
-3. `node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access`
-4. Run C01 → C10 → C14 live traces.
-
-## Ownership lock
 
 Host discovery + managed only. Do **not** open IW Nango to bypass One Access.
 

@@ -3,11 +3,14 @@
  * Apply operator-confirmed P0.6 pre-flight freeze fields from JSON template.
  *
  * Requires explicit One Access confirmation flag — never auto-applies registry hints.
+ * Customer Zero One Access authority is Descope (not WorkOS). Prefer --via-descope.
  *
  * Usage:
  *   node scripts/p0-6-preflight-apply.mjs --from docs/evidence/.../template.json --confirm-one-access
+ *   node scripts/p0-6-preflight-apply.mjs --from ... --confirm-one-access --via-descope
  *   node scripts/p0-6-preflight-apply.mjs --from ... --confirm-one-access --dry-run
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,10 +28,13 @@ const freezePath =
       : join(root, process.argv[freezeIdx + 1])
     : defaultFreezePath;
 const confirm = process.argv.includes("--confirm-one-access");
+const viaDescope = process.argv.includes("--via-descope");
 const dryRun = process.argv.includes("--dry-run");
 
 if (!fromPath) {
-  console.error("Usage: node scripts/p0-6-preflight-apply.mjs --from <json> --confirm-one-access");
+  console.error(
+    "Usage: node scripts/p0-6-preflight-apply.mjs --from <json> --confirm-one-access [--via-descope]"
+  );
   process.exit(2);
 }
 if (!confirm) {
@@ -36,11 +42,33 @@ if (!confirm) {
   process.exit(2);
 }
 
+if (viaDescope) {
+  try {
+    execFileSync("node", ["scripts/p0-6-one-access-descope-confirm.mjs", "--json"], {
+      cwd: root,
+      stdio: ["ignore", "pipe", "pipe"],
+      encoding: "utf8",
+    });
+  } catch (e) {
+    const out = `${e.stdout ?? ""}`.trim();
+    console.error("Refusing to apply — Descope One Access confirm failed");
+    if (out) console.error(out);
+    process.exit(2);
+  }
+}
+
 const absFrom = fromPath.startsWith("/") ? fromPath : join(root, fromPath);
 const payload = JSON.parse(readFileSync(absFrom, "utf8"));
 
 if (payload.confirmed_by_one_access !== true) {
   console.error("JSON must set confirmed_by_one_access: true after operator verification");
+  process.exit(2);
+}
+
+if (viaDescope && payload.one_access_idp && payload.one_access_idp !== "descope") {
+  console.error(
+    `Refusing to apply — one_access_idp=${payload.one_access_idp}; Customer Zero requires descope`
+  );
   process.exit(2);
 }
 
@@ -174,9 +202,25 @@ function patchYaml(content, path, value) {
   throw new Error(`unsupported freeze field path: ${path}`);
 }
 
+function yamlAlreadyHas(content, path, value) {
+  const str = String(value);
+  if (path === "workspace") return new RegExp(`^workspace:\\s*${escapeRe(str)}\\s*(?:#.*)?$`, "m").test(content);
+  if (path === "user") return new RegExp(`^user:\\s*${escapeRe(str)}\\s*(?:#.*)?$`, "m").test(content);
+  if (path === "role") return new RegExp(`^role:\\s*${escapeRe(str)}\\s*(?:#.*)?$`, "m").test(content);
+  if (path === "host.type") return new RegExp(`^\\s*type:\\s*${escapeRe(str)}\\s*(?:#.*)?$`, "m").test(content);
+  if (path === "host.installation_id")
+    return new RegExp(`^\\s*installation_id:\\s*${escapeRe(str)}\\s*(?:#.*)?$`, "m").test(content);
+  return false;
+}
+
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 let freeze = readFileSync(freezePath, "utf8");
 const applied = [];
 const skipped = [];
+const unchanged = [];
 
 for (const path of APPLY_FIELDS) {
   const value = getFieldValue(payload.fields, path);
@@ -186,6 +230,16 @@ for (const path of APPLY_FIELDS) {
   }
   const next = patchYaml(freeze, path, value);
   if (next === freeze) {
+    if (yamlAlreadyHas(freeze, path, value)) {
+      unchanged.push(path);
+      continue;
+    }
+    // Nested paths: if regex no-ops because value already matches, accept.
+    // For crm/support/comm/work/goal/trace — detect by simple includes check.
+    if (freeze.includes(String(value))) {
+      unchanged.push(path);
+      continue;
+    }
     throw new Error(`failed to patch freeze field: ${path}`);
   }
   freeze = next;
@@ -195,8 +249,13 @@ for (const path of APPLY_FIELDS) {
 console.log("=== P0.6 pre-flight apply (operator-confirmed) ===");
 console.log(`source: ${fromPath}`);
 console.log(`dry_run: ${dryRun}`);
+console.log(`via_descope: ${viaDescope}`);
+console.log(`one_access_idp: ${payload.one_access_idp ?? "unset"}`);
 for (const row of applied) {
   console.log(`  applied ${row.path}: ${row.value}`);
+}
+if (unchanged.length > 0) {
+  console.log(`unchanged (already set): ${unchanged.join(", ")}`);
 }
 if (skipped.length > 0) {
   console.log(`skipped (null/empty): ${skipped.join(", ")}`);

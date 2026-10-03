@@ -76,7 +76,8 @@ test("preflight apply writes confirmed fields to isolated freeze copy", () => {
     { cwd: root, encoding: "utf8" }
   );
 
-  assert.match(out, /applied workspace: iw-customer-zero/);
+  // workspace may already match populated freeze → unchanged; other fields apply
+  assert.match(out, /(?:applied workspace: iw-customer-zero|unchanged \(already set\):.*workspace)/);
   assert.match(out, /Wrote/);
 
   const after = readFileSync(freezeCopy, "utf8");
@@ -103,6 +104,7 @@ test("preflight apply dry-run logs applied fields without writing", () => {
   );
   const freezeCopy = join(dir, "P0-6-PREFLIGHT-FREEZE.yaml");
   writeFileSync(freezeCopy, freezeSrc, "utf8");
+  const before = readFileSync(freezeCopy, "utf8");
 
   const out = execFileSync(
     "node",
@@ -120,6 +122,6 @@ test("preflight apply dry-run logs applied fields without writing", () => {
 
   assert.match(out, /applied workspace: iw-dry-run-only/);
   assert.match(out, /Dry-run: no write/);
-  const unchanged = readFileSync(freezeCopy, "utf8");
-  assert.match(unchanged, /^workspace: null$/m);
+  const afterDry = readFileSync(freezeCopy, "utf8");
+  assert.equal(afterDry, before);
 });
