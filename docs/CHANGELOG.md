@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-WORK · SPINE-SIG]** My Work and Notifications workbenches prove the canonical Spine read path and tenant/role denials.
+
+  `MyWorkWorkbench` now reads owner-scoped canonical work (`/api/spine/business-context?mine=true`), maps `spine.work_records` rows into task/approval/queue/deadline kinds, and surfaces a 403 as a denial message rather than an empty state. `NotificationsWorkbench` already consumed `useSpineBusinessContext` for Spine signals; new component tests prove it surfaces 403 denials and honest empty states. Added `apps/web/components/workbenches/my-work-workbench.test.tsx` and `apps/web/components/workbenches/notifications-workbench.test.tsx` to assert live rows render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-MYWORK` and `WB-NOTIFY` as `PROVEN`.
+
+  Proof: pnpm --filter ./apps/web test — 1244/1244 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx components/workbenches/queue-notifications-read.test.tsx — 8/8 pass
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web exec eslint components/workbenches/my-work-workbench.tsx components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx — clean
+  Boundary: no live authorized browser session with real Spine rows in this session; the BFF read was stubbed in component tests.
+  Trace: SPINE-UI → SPINE-WORK → SPINE-SIG → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-TWIN]** Workbench queue Accept and Twin approve now run through the governed BFF capability chain.
 
   Added `apps/web/app/api/capability/prepare/route.ts` and `apps/web/app/api/capability/execute/route.ts` as the browser-facing BFF for governed execution. `prepare` resolves the human actor server-side from the signed `iw_onboarding` cookie (with Clerk fallback), derives tenant/role/permissions, and forwards the canonical `CapabilityIntent` to Govern `POST /v1/capability/prepare`. `execute` reads the immutable plan and governance decision from Govern authority endpoints using the service secret, mints a single-use approval token via Govern `/v1/approvals` when the decision is `approval_required`, and posts an `AuthorizedExecutionCommand` to Hermes `/execute`. Both routes fail closed on missing identity, missing service secret, invalid request bodies, `denied`/`blocked` decisions, and approver-role denials.

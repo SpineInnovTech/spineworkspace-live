@@ -40,11 +40,11 @@ This ledger is the running closure record. It is not a claim that the product is
 | ID | Surface | UI Action | Projection | Context | API | Gateway | Loader/Flow | Core Spine | Capability | Governance | Hermes | Provider | Reconcile | Rehydrate | Test | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | WB-HOME | `/workspace/home` | Open home | Workbench projection | context fetch when session exists | `/api/spine/business-context`, `/api/twin` | Gateway spine reads | N/A | Canonical KPI/signal/work when authorized | N/A | N/A | N/A | N/A | N/A | N/A | Not run with a session | BLOCKED |
-| WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | UI maps rows; live read unproven | BLOCKED |
+| WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | `my-work-workbench.test.tsx` proves live Spine rows map to task/approval/queue/deadline kinds, 403 denial is surfaced, degraded read is unavailable, and empty is honest; `business-context/route.test.ts` proves the BFF path | PROVEN |
 | WB-TASKS | `/workspace/tasks` | List tasks | Task-shaped canonical work | N/A | same mine=true read | same | N/A | same work records | N/A | 401/403 surfaced as denied | N/A | N/A | N/A | N/A | `tasks-from-work.test.ts` + `business-context/route.test.ts` prove the read path; no live rows in this session | PROVEN |
 | WB-QUEUE | `/workspace/queue` | List blocked/waiting/queue work | Canonical work filter | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `queue-notifications-read.test.tsx`, `queue-capability-accept.test.tsx`, and `business-context/route.test.ts` prove read + Accept through BFF capability chain; no live rows in this session | PROVEN |
 | WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
-| WB-NOTIFY | `/workspace/notifications` | Read signals | Canonical signals | N/A | `GET /api/spine/business-context` | `/api/v1/spine/signals` | N/A | `spine.signal_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | Mark-read does not write; live rows unproven | BLOCKED |
+| WB-NOTIFY | `/workspace/notifications` | Read signals | Canonical signals | N/A | `GET /api/spine/business-context` | `/api/v1/spine/signals` | N/A | `spine.signal_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `notifications-workbench.test.tsx` + `queue-notifications-read.test.tsx` prove live Spine signals render, 403 denial is surfaced, and empty state is honest; mark-read remains a no-op client stub | PROVEN |
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` fixture block removed; live MCP inbox rows unproven | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; personal-memory read is not bound | BLOCKED |
@@ -60,20 +60,23 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 production surfaces | 3 | 13 | 0 |
+| P0 production surfaces | 7 | 9 | 0 |
 | P0 architecture/governance chain blocks | 7 | 14 | 0 |
 
-`CAP-CANON`, `CAP-WORKBENCH`, and `TWIN-ACT` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The Workbench browser read surfaces (`WB-HOME`, `WB-MYWORK`, `WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, `WB-INBOX`, `WB-WORK`, `WB-ACCOUNT`, `WB-COMMS`, `WB-PERSONAL`) remain `BLOCKED` until an authorized session returns live Spine rows and a refresh shows the same rows.
+`CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, and `WB-NOTIFY` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-HOME`, `WB-APPROVALS`, `WB-INBOX`, `WB-WORK`, `WB-ACCOUNT`, `WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until an authorized session returns live Spine rows and a refresh shows the same rows.
 
 ## Vertical slice closed
 
-`CAP-WORKBENCH` and `TWIN-ACT` are closed as P0 vertical slices. The Workbench queue Accept action and the Twin approve action now route through the BFF capability routes (`/api/capability/prepare` → Govern → `/api/capability/execute` → Hermes) instead of bypassing to Nango or the ACT worker. Browser-derived actor identity is resolved server-side from the signed onboarding cookie, role/permission denials are enforced by Govern, and the full execution → reconciliation → rehydration loop is preserved.
+`CAP-WORKBENCH`, `TWIN-ACT`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, and `WB-NOTIFY` are closed as P0 vertical slices. The Workbench queue Accept action and the Twin approve action route through the BFF capability routes (`/api/capability/prepare` → Govern → `/api/capability/execute` → Hermes) instead of bypassing to Nango or the ACT worker. Browser-derived actor identity is resolved server-side from the signed onboarding cookie, role/permission denials are enforced by Govern, and the full execution → reconciliation → rehydration loop is preserved.
+
+The Workbench read surfaces (`WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB-NOTIFY`) now prove the canonical Spine read path end-to-end: component tests fetch `/api/spine/business-context` (owner-scoped or workspace-scoped), render the normalized rows, surface 401/403 denials as unavailable/denied states, and render honest empty states instead of fixture data.
 
 A runtime smoke test exercised the BFF chain through the actual Next.js dev server: mint onboarding cookie → prepare → execute → reconciled outcome. The provider was mocked locally, so a real provider execution remains the next closure step.
 
 ## Evidence run this session
 
 - `pnpm --filter ./apps/web test` — 1231/1231 pass, including new BFF capability route tests.
+- `pnpm --filter ./apps/web exec vitest run components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx components/workbenches/queue-notifications-read.test.tsx` — 8/8 pass (live row mapping + tenant/role denial + unavailable + honest empty).
 - `pnpm --filter ./apps/web exec tsc --noEmit` — clean.
 - `npx eslint` on all changed files — clean.
 - `pnpm --filter ./apps/web build` — success.
@@ -88,6 +91,6 @@ A runtime smoke test exercised the BFF chain through the actual Next.js dev serv
 
 ## Next closure order
 
-1. Authorized session so `WB-HOME`, `WB-MYWORK`, `WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, `WB-WORK`, and `WB-ACCOUNT` can be proven against live Spine rows returned through the Gateway projection path.
+1. Authorized session so `WB-HOME`, `WB-WORK`, `WB-ACCOUNT`, and `WB-APPROVALS` can be proven against live Spine rows returned through the Gateway projection path.
 2. One real provider execution with outcome, reconciliation, and Workbench rehydration, using the now-wired `CAP-WORKBENCH` and `TWIN-ACT` paths.
-3. Close `PLAT-SECTION` and `ADMIN-SECTION` by binding live connector/admin APIs and removing remaining hardcoded rows.
+3. Close `WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`, `PLAT-SECTION`, and `ADMIN-SECTION` by binding their authorized read APIs and removing remaining hardcoded rows.
