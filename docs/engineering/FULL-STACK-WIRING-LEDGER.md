@@ -42,9 +42,9 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-HOME | `/workspace/home` | Open home | Workbench projection | context fetch when session exists | `/api/spine/business-context`, `/api/twin` | Gateway spine reads | N/A | Canonical KPI/signal/work when authorized | N/A | N/A | N/A | N/A | N/A | N/A | Not run with a session | BLOCKED |
 | WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | UI maps rows; live read unproven | BLOCKED |
 | WB-TASKS | `/workspace/tasks` | List tasks | Task-shaped canonical work | N/A | same mine=true read | same | N/A | same work records | N/A | 401/403 surfaced as denied | N/A | N/A | N/A | N/A | `tasks-from-work.test.ts` maps a row and drops approvals | BLOCKED |
-| WB-QUEUE | `/workspace/queue` | List queue | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture `QUEUE_ITEMS` still rendered | BLOCKED |
+| WB-QUEUE | `/workspace/queue` | List blocked/waiting/queue work | Canonical work filter | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `isQueueWork` unit test; live rows unproven | BLOCKED |
 | WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
-| WB-NOTIFY | `/workspace/notifications` | Read notifications | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture `NOTIFICATIONS` | BLOCKED |
+| WB-NOTIFY | `/workspace/notifications` | Read signals | Canonical signals | N/A | `GET /api/spine/business-context` | `/api/v1/spine/signals` | N/A | `spine.signal_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | Mark-read does not write; live rows unproven | BLOCKED |
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` block remains in file | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture arrays | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, brainstorming, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture arrays | BLOCKED |
@@ -66,7 +66,7 @@ No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACC
 
 ## Vertical slice started
 
-`WB-TASKS`: removed the production `TASKS` fixture (Acme, Bravo, and the rest). The page reads `GET /api/spine/business-context?mine=true`, keeps task-shaped canonical work, and renders loading, empty, denied, and unavailable without inventing rows. Status buttons do not write. Creating a task is not wired. The read is not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+`WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
 
 ## Next closure order
 
