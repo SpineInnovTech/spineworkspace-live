@@ -24,6 +24,23 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-TWIN · SPINE-GOV · SPINE-EXEC]** Twin act HTTP uses Govern→Hermes for Salesforce updates.
+
+  `POST /v1/twin/act` with `draft_only: false` returns `execution_path: govern_prepare_hermes` and reconciled state when capability bindings are present; legacy ACT worker is not invoked on that path.
+
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/think/twin-act-governed-http.integration.test.ts — 1/1 pass
+  Boundary: in-process; non-SF actions unchanged; TWIN-ACT ledger row stays BLOCKED.
+  Trace: SPINE-TWIN → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/twin-act-governed-http.md
+
+- **[SPINE-UI]** Remove fixture Twin panel observations (CloudMatrix/Acme demo copy).
+
+  `workspace-twin-panel.tsx` renders empty observations until intelligence runtime feed is bound.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/fixture-surfaces-empty.test.tsx — pass (no fixture names in comms/personal surfaces)
+  Boundary: Twin panel empty state only; live observation stream not wired.
+  Trace: SPINE-UI → SPINE-TWIN
+
 - **[SPINE-GOV · SPINE-EXEC · SPINE-CAP]** Workbench Salesforce approve uses Govern→Hermes HTTP hot path.
 
   Integration test proves `routeWorkbenchCapabilityRequest` approve for `salesforce.account.update` calls Govern prepare and Hermes execute (provider transport dispatch) without Nango proxy when bindings and `SERVICE_SECRET` are present; projection cache keys invalidated on closure.
