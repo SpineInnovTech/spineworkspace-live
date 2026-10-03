@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-CTX]** Redeploy `spineworkspace-context-fetch` v2 via
+  KV-staged Cloudflare MCP upload; live script includes `resolveActiveTenant`.
+  Deploy tooling hash aligned to string-based bundle integrity check.
+
+  Proof: Cloudflare MCP GET versions → 14507084-dc01-40d2-bc92-a31e05b96e62 (v2)
+  Proof: Cloudflare MCP GET script → resolveActiveTenant present
+  Proof: node scripts/verify-p0-6-certification.mjs — 21 pass, 2 known-fail, 0 fail
+  Boundary: gateway CONTEXT_FETCH wiring not executed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/context-fetch-deploy-v2.md
+
 - **[SPINE-AUTH · SPINE-CTX]** Customer Zero context-fetch D1 provision: align
   `tenants.tenant_id` to `iw-customer-zero`, seed `tenant_view_registry` for
   `accounts` + `tickets`, and add hybrid tenant resolution in context-fetch.

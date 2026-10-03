@@ -132,10 +132,12 @@ Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
 Facts landed after program open; the matrix above stays the program-open
 snapshot. No certification changes dimension here.
 
-- `spineworkspace-context-fetch` v1 deployed
-  (`fc0714fd-c6a1-4aae-8bdf-1b740431e835`) with live bindings DB + MEMORY
-  + SPINE + VECTORIZE; `runtime.context_fetch_revision` recorded in the
-  freeze. Evidence: `../2026-10-03/context-fetch-deploy-v1.md`.
+- `spineworkspace-context-fetch` v2 deployed
+  (`14507084-dc01-40d2-bc92-a31e05b96e62`) with `resolveActiveTenant` in live
+  script; bindings DB + MEMORY + SPINE + VECTORIZE (unchanged from v1).
+  `runtime.context_fetch_revision` updated in freeze. Evidence:
+  `../2026-10-03/context-fetch-deploy-v2.md` (v1 lineage:
+  `../2026-10-03/context-fetch-deploy-v1.md`).
 - Prod D1 holds the 12 context-fetch view tables plus `tenants.tenant_id`
   / `workspaces.workspace_id` keys (24/24 statements verified); worker
   SQL audited column-clean against live schema. Evidence:

@@ -1,7 +1,7 @@
 # Customer Zero readiness probe
 
 **Date:** 2026-10-03 (updated)
-**Status:** Tenant + view registry provisioned on prod D1; entity hydration pending
+**Status:** Tenant + view registry provisioned on prod D1; context-fetch v2 live; entity hydration pending
 **Trace:** SPINE-OPS · SPINE-MEM · SPINE-AUTH
 **Branch:** `main`
 
@@ -29,7 +29,7 @@
 1. Populate pre-flight freeze vendor fields from One Access (support provider
    mandatory confirmation).
 2. Hydrate `entity_spine` + relationships via Pipeline (not manual inserts).
-3. Gateway redeploy if context-fetch code change not yet on prod worker.
+3. Gateway redeploy to wire `CONTEXT_FETCH` binding (worker v2 live; routing operator-held).
 4. Run C01/C14 live harnesses with real CRM + support + communication bindings.
 
 ## Proof
@@ -45,5 +45,7 @@ Cloudflare D1 API apply 2026-10-03 — UPDATE tenants + INSERT 2 view rows
 
 ## Boundary
 
-D1 tenant/view provision is live; context-fetch worker deploy with
-`resolveActiveTenant` not verified on prod yet. C00–C14 are not PRODUCTION PROVEN.
+D1 tenant/view provision is live; context-fetch worker v2
+(`14507084-dc01-40d2-bc92-a31e05b96e62`) verified with `resolveActiveTenant`
+in live script. Gateway CONTEXT_FETCH wiring and live C01/C14 traces remain
+open. C00–C14 are not PRODUCTION PROVEN.
