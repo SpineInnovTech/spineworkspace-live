@@ -90,6 +90,11 @@ const checks = [
     allowFail: false,
   },
   {
+    id: "operator-artifacts",
+    cmd: ["node", "scripts/p0-6-verify-operator-artifacts.mjs"],
+    allowFail: false,
+  },
+  {
     id: "mcp-registry",
     cmd: ["node", "scripts/validate-mcp-registry.mjs"],
     allowFail: true,

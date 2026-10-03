@@ -94,6 +94,25 @@ steps.push({
   captured: captureReport.captured ?? 0,
 });
 
+const artifacts = run("node", ["scripts/p0-6-verify-operator-artifacts.mjs", "--json"], {
+  allowFail: true,
+});
+let artifactsReport = { summary: { pass: 0, fail: 1 } };
+if (artifacts.out) {
+  try {
+    artifactsReport = JSON.parse(artifacts.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "operator-artifacts",
+  command: "node scripts/p0-6-verify-operator-artifacts.mjs",
+  ok: (artifactsReport.summary?.fail ?? 1) === 0,
+  exit_code: artifacts.code,
+  summary: artifactsReport.summary ?? null,
+});
+
 const nextCommands = [
   "node scripts/p0-6-preflight-hints.mjs",
   "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
@@ -113,6 +132,9 @@ const nextCommands = [
 const blockers = [];
 if (!steps.find((s) => s.id === "local-certification")?.ok) {
   blockers.push("Local certification gates failing — fix before live work");
+}
+if (!steps.find((s) => s.id === "operator-artifacts")?.ok) {
+  blockers.push("Operator evidence artifacts missing or invalid — run p0-6-scaffold-live-evidence.mjs --apply");
 }
 if (!preflightReport.populated) {
   blockers.push(`Pre-flight freeze incomplete (${preflightReport.missing_fields?.length ?? "?"} fields)`);

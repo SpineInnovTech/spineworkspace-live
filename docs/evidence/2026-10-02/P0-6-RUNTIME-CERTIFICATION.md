@@ -84,6 +84,8 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 - `p0-6-g42-host-install-harness.mjs` — C10/G42 host install/discovery/consent checklist.
 - `g45-rotation-ledger-template.json` — operator rotation + consumer verification ledger template.
 - `p0-6-scaffold-live-evidence.mjs` — redaction-first C01/C10/C14 live trace templates (`--apply`).
+- `p0-6-verify-operator-artifacts.mjs` — structural check for live trace + G45 + freeze scaffolds.
+- `p0-6-certification-status.mjs` — aggregated posture JSON for operators and TRACEABILITY.
 - `c01-multi-source-trace-template.json`, `c10-host-install-trace-template.json`, `c14-renewal-risk-trace-template.json` — operator fill targets (not PRODUCTION PROVEN until live traces copied to timestamped files).
 - `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
@@ -178,8 +180,9 @@ architecture/code/wired  →  production-proven release vertical
 ## Harness commands
 
 ```text
+node scripts/p0-6-certification-status.mjs          # aggregated posture JSON
 node scripts/p0-6-operator-runbook.mjs              # unified gate summary + blockers
-node scripts/verify-p0-6-certification.mjs          # local gates (18 pass @ dbc4534c+)
+node scripts/verify-p0-6-certification.mjs          # local gates (19 pass @ a9c65f19+)
 node scripts/verify-p0-6-certification.mjs --json   # machine-readable report
 node scripts/p0-6-preview-deploy-plan.mjs           # ordered deploy commands (no deploy)
 node scripts/p0-6-c00-environment-freeze.mjs        # C00 prod worker inventory
@@ -188,7 +191,9 @@ node scripts/p0-6-preflight-hints.mjs             # operator freeze hints
 node scripts/p0-6-preflight-field-guide.mjs       # per-field resolution guide
 node --test scripts/p0-6-preflight-field-guide.test.mjs
 node scripts/p0-6-scaffold-live-evidence.mjs --apply  # C01/C10/C14 trace templates
+node scripts/p0-6-verify-operator-artifacts.mjs     # scaffold structural check
 node --test scripts/p0-6-scaffold-live-evidence.test.mjs
+node --test scripts/p0-6-verify-operator-artifacts.test.mjs
 node --test scripts/p0-6-failure-matrix.test.mjs    # failure matrix anchors
 node scripts/verify-continuity-proofs.mjs <tenant>  # live D1 (requires wrangler OAuth)
 ```

@@ -146,6 +146,12 @@ const LOCAL_GATES = [
     dimension: "DEFINED",
   },
   {
+    id: "C12-operator-artifacts",
+    cert: "C12",
+    cmd: ["node", "scripts/p0-6-verify-operator-artifacts.mjs"],
+    dimension: "DEFINED",
+  },
+  {
     id: "C13-twin-historical-recall",
     cert: "C13",
     cmd: [

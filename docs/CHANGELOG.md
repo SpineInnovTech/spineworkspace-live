@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 operator artifact verification + certification status:
+  `p0-6-verify-operator-artifacts.mjs` validates live trace + G45 + freeze
+  scaffolds; `p0-6-certification-status.mjs` aggregates gates, freeze, and gap
+  blockers for TRACEABILITY; wired into operator runbook and verify script.
+
+  Proof: `node --test scripts/p0-6-verify-operator-artifacts.test.mjs` — 1/1 pass
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 19 pass, 3 known-fail, 0 fail
+  Boundary: does not populate freeze or capture live traces
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-OPS]** P0.6 live evidence scaffold for C01/C10/C14:
   `p0-6-scaffold-live-evidence.mjs` writes redaction-first trace templates for
   G21/C01 multi-source, G42/C10 host install, and C14 renewal-risk journeys;

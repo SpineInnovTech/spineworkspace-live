@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/**
+ * Machine-readable P0.6 certification posture for operators and TRACEABILITY.
+ *
+ * Aggregates local gates, freeze state, deploy readiness, and gap blockers.
+ * Does not perform live certification.
+ *
+ * Usage:
+ *   node scripts/p0-6-certification-status.mjs
+ *   node scripts/p0-6-certification-status.mjs --json
+ */
+import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const jsonOut = process.argv.includes("--json");
+
+function runJson(cmd, args) {
+  try {
+    const out = execFileSync(cmd, args, {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    return { ok: true, data: JSON.parse(out) };
+  } catch (e) {
+    const out = `${e.stdout ?? ""}${e.stderr ?? ""}`.trim();
+    return { ok: false, code: e.status ?? 1, raw: out };
+  }
+}
+
+const localCert = runJson("node", ["scripts/verify-p0-6-certification.mjs", "--json"]);
+const preflight = runJson("node", ["scripts/p0-6-preflight-validate.mjs", "--json"]);
+const deploy = runJson("node", ["scripts/p0-6-deploy-readiness.mjs", "--json"]);
+const capture = runJson("node", ["scripts/p0-6-capture-revisions.mjs", "--json"]);
+const artifacts = runJson("node", ["scripts/p0-6-verify-operator-artifacts.mjs", "--json"]);
+
+const gapBlockers = [
+  { gap: "G21", status: "Unknown", certification: "C01", blocker: "Real multi-source live trace" },
+  { gap: "G42", status: "Unknown", certification: "C10", blocker: "External host install live trace" },
+  { gap: "G45", status: "In progress", certification: "C12", blocker: "Rotation ledger operator sign-off" },
+  { gap: "G46", status: "Conflicting", certification: "C12", blocker: "R18 canon terminology (deferred)" },
+];
+
+const productionProvenBlockers = [
+  ...(preflight.ok && !preflight.data.populated
+    ? [`Pre-flight freeze incomplete (${preflight.data.missing_fields?.length ?? "?"} fields)`]
+    : []),
+  ...(capture.ok && (capture.data.captured ?? 0) === 0
+    ? ["Live worker revisions not captured"]
+    : []),
+  ...(localCert.ok ? localCert.data.production_proven_blockers ?? [] : ["Local certification gates unavailable"]),
+  "C01–C14 PRODUCTION PROVEN traces not yet captured",
+];
+
+const traceabilityStatus =
+  localCert.ok &&
+  localCert.data.local_summary?.fail === 0 &&
+  preflight.ok &&
+  preflight.data.populated &&
+  capture.ok &&
+  (capture.data.captured ?? 0) > 0
+    ? "In progress"
+    : "In progress";
+
+const report = {
+  program: "P0.6-certification-status",
+  release_sha: localCert.ok ? localCert.data.release_sha : null,
+  traceability_status: traceabilityStatus,
+  release_ready: false,
+  local_certification: localCert.ok ? localCert.data.local_summary : null,
+  preflight: preflight.ok ? preflight.data : { populated: false },
+  deploy_readiness: deploy.ok ? deploy.data : null,
+  capture_revisions: capture.ok ? capture.data : null,
+  operator_artifacts: artifacts.ok ? artifacts.data.summary : null,
+  gap_blockers: gapBlockers,
+  production_proven_blockers: productionProvenBlockers,
+  operator_commands: [
+    "node scripts/p0-6-operator-runbook.mjs",
+    "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
+    "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
+    "node scripts/p0-6-preflight-validate.mjs",
+    "node scripts/p0-6-preview-deploy-plan.mjs",
+    "node scripts/p0-6-capture-revisions.mjs --apply",
+    "node scripts/p0-6-c01-multi-source-harness.mjs",
+    "node scripts/p0-6-g42-host-install-harness.mjs",
+    "node scripts/p0-6-c14-harness.mjs",
+  ],
+};
+
+if (jsonOut) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  console.log("=== P0.6 certification status ===");
+  console.log(`release_sha: ${report.release_sha ?? "unknown"}`);
+  console.log(`traceability_status: ${report.traceability_status}`);
+  console.log(`release_ready: ${report.release_ready}`);
+  if (report.local_certification) {
+    console.log(
+      `local_gates: ${report.local_certification.pass} pass / ${report.local_certification.known_fail} known-fail / ${report.local_certification.fail} fail`
+    );
+  }
+  console.log(`preflight_populated: ${report.preflight.populated}`);
+  console.log(`operator_artifacts: ${report.operator_artifacts?.pass ?? "?"} pass`);
+  console.log("");
+  console.log("PRODUCTION PROVEN blockers:");
+  for (const b of report.production_proven_blockers) console.log(`  - ${b}`);
+}
+
+process.exit(0);
