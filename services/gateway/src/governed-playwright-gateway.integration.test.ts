@@ -42,6 +42,7 @@ let gatewayServer: GovernedGatewayHttpServer;
 let providerTransport: ReturnType<typeof buildGovernedChainServices>["provider"];
 let cacheDeletes: string[] = [];
 let promotionQueue: ReturnType<typeof buildGovernedChainServices>["promotionQueue"];
+let promotionCache: ReturnType<typeof buildGovernedChainServices>["promotionCache"];
 let settleHermesWaitUntil: ReturnType<typeof buildGovernedChainServices>["settleHermesWaitUntil"];
 
 beforeAll(async () => {
@@ -64,6 +65,7 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     const chain = buildGovernedChainServices();
     providerTransport = chain.provider;
     promotionQueue = chain.promotionQueue;
+    promotionCache = chain.promotionCache;
     settleHermesWaitUntil = chain.settleHermesWaitUntil;
     const { govern, hermes } = chain;
     cacheDeletes = [];
@@ -134,5 +136,6 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     await settleHermesWaitUntil();
     expect(promotionQueue.messages).toHaveLength(1);
     expect((promotionQueue.messages[0] as { stage?: string })?.stage).toBe("normalize");
+    expect(promotionCache.deleted.length).toBeGreaterThan(0);
   });
 });

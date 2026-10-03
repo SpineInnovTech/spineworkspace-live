@@ -31,6 +31,11 @@ const checks = [
     path: join(root, "services/intelligence/wrangler.toml"),
     requiredBindings: ["CAPABILITY_GOVERN", "HERMES"],
   },
+  {
+    id: "hermes-pipeline-promotion-binding",
+    path: join(root, "services/hermes/wrangler.toml"),
+    requiredBindings: ["PIPELINE", "GOVERN", "CONNECTOR"],
+  },
 ];
 
 let failed = 0;

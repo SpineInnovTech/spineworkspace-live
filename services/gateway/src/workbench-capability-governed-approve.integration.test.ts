@@ -62,7 +62,7 @@ describe("Workbench capability approve (governed hot path)", () => {
     });
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+    const { provider, govern, hermes, promotionQueue, promotionCache, settleHermesWaitUntil } =
       buildGovernedChainServices();
     const cacheDeletes: string[] = [];
     const cache = {
@@ -112,9 +112,31 @@ describe("Workbench capability approve (governed hot path)", () => {
     expect([...cacheDeletes].sort()).toEqual([...expectedKeys].sort());
     await settleHermesWaitUntil();
     expect(promotionQueue.messages).toHaveLength(1);
-    expect((promotionQueue.messages[0] as { source_type?: string })?.source_type).toBe(
-      "execution_outcome"
-    );
+    const promotionMessage = promotionQueue.messages[0] as {
+      source_type?: string;
+      tenant_id?: string;
+      payload?: {
+        plan_hash?: string;
+        reconciliation_state?: string;
+        observed_effects?: unknown[];
+        chain?: {
+          capabilityId?: string;
+          entityId?: string;
+          correlationId?: string;
+          tenantId?: string;
+        };
+      };
+    };
+    expect(promotionMessage.source_type).toBe("execution_outcome");
+    expect(promotionMessage.tenant_id).toBe(governedActor.tenantId);
+    expect(promotionMessage.payload?.plan_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(promotionMessage.payload?.reconciliation_state).toBe("reconciled");
+    expect(promotionMessage.payload?.observed_effects?.length).toBeGreaterThan(0);
+    expect(promotionMessage.payload?.chain?.capabilityId).toBe("crm.account.update");
+    expect(promotionMessage.payload?.chain?.entityId).toBe(execution.activeContext.entityId);
+    expect(promotionMessage.payload?.chain?.correlationId).toBe("wcp-governed-hot");
+    expect(promotionMessage.payload?.chain?.tenantId).toBe(governedActor.tenantId);
+    expect(promotionCache.deleted.length).toBeGreaterThan(0);
   });
 
   it("approves governed Salesforce plan when Nango secret is absent (service-secret signing)", async () => {
@@ -123,7 +145,7 @@ describe("Workbench capability approve (governed hot path)", () => {
     );
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+    const { provider, govern, hermes, promotionQueue, promotionCache, settleHermesWaitUntil } =
       buildGovernedChainServices();
 
     const response = await routeWorkbenchCapabilityRequest(
@@ -159,7 +181,7 @@ describe("Workbench capability approve (governed hot path)", () => {
     });
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+    const { provider, govern, hermes, promotionQueue, promotionCache, settleHermesWaitUntil } =
       buildGovernedChainServices();
     const cacheDeletes: string[] = [];
     const cache = {

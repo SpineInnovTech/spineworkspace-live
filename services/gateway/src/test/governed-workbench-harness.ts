@@ -363,6 +363,7 @@ export function buildGovernedChainServices() {
     hermes,
     pipeline,
     promotionQueue,
+    promotionCache,
     settleHermesWaitUntil: () => hermesWaitUntil.settled(),
   };
 }

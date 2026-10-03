@@ -10,7 +10,9 @@ After Workbench governed Salesforce approve, Hermes hands a reconciled outcome t
 
 ## What changed
 
-- `services/gateway/src/test/governed-workbench-harness.ts` binds `PIPELINE` on Hermes with a shim around `promoteExecutionOutcome`, uses a shared `executionContext` for `waitUntil`, and exports `settleHermesWaitUntil` + `promotionQueue` for assertions.
+- `services/gateway/src/test/governed-workbench-harness.ts` binds `PIPELINE` on Hermes with a shim around `promoteExecutionOutcome`, uses a shared `executionContext` for `waitUntil`, and exports `settleHermesWaitUntil`, `promotionQueue`, and `promotionCache` for assertions.
+- Approve integration asserts promotion envelope continuity chain (`plan_hash`, `crm.account.update`, entity/correlation anchors) and Pipeline-side projection invalidation (`promotionCache.deleted`).
+- `scripts/check-governed-wiring-bindings.mjs` requires Hermes `PIPELINE` + `GOVERN` + `CONNECTOR` in `wrangler.toml`.
 
 ## Proof commands
 
