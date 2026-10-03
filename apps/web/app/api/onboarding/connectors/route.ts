@@ -83,16 +83,31 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({ connector_id: connectorId }),
     });
-    const payload: { token?: string; error?: string } = await res
-      .json()
-      .catch(() => ({}) as { error?: string });
+    const payload: {
+      token?: string;
+      session_token?: string;
+      integration_id?: string;
+      expires_at?: string;
+      error?: string;
+    } = await res.json().catch(() => ({}) as { error?: string });
     if (!res.ok) {
       return NextResponse.json(
         { error: payload?.error || "Connect session unavailable" },
         { status: res.status }
       );
     }
-    return NextResponse.json(payload);
+    const token = payload.token ?? payload.session_token;
+    if (!token) {
+      return NextResponse.json(
+        { error: "Connect session unavailable — missing token" },
+        { status: 502 }
+      );
+    }
+    return NextResponse.json({
+      token,
+      integration_id: payload.integration_id,
+      expires_at: payload.expires_at,
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Connect session unavailable" },
