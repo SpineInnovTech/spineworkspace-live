@@ -448,11 +448,11 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
       },
     ],
   },
-  paywall: {
-    title: "Paywall & Entitlement Center",
+  "plan-usage": {
+    title: "Plan & Usage",
     category: "Commerce & Tiers",
     description:
-      "Manage feature gates, tier quotas, add-on capabilities, and enterprise licensing.",
+      "Manage seats, feature gates, tier quotas, add-on capabilities, and enterprise licensing.",
     icon: DollarSign,
     kpis: [
       { label: "Licensed Seats", value: "50 / 50", delta: "100% Allocated" },
@@ -490,12 +490,13 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
 };
 
 import { usePlatformHealth } from "@/lib/platform/hooks";
+import { resolveAdminSection } from "@/lib/admin/section-routes";
 import { SectionLedger } from "@/components/shell/section-ledger";
 
 export default function AdminDynamicPage() {
   const params = useParams();
   const { toast } = useToast();
-  const sectionKey = (params?.section as string) || "organizations";
+  const sectionKey = resolveAdminSection(params?.section as string | undefined);
   const config = ADMIN_CONFIGS[sectionKey] || ADMIN_CONFIGS["organizations"];
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);

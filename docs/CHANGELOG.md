@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Align fixed sidebar Platform/Admin with UI-DOCTRINE + live routes.
+
+  `sidebar-nav.ts` binds PLATFORM_CHILDREN / ADMINISTRATION_CHILDREN to shell
+  hrefs and `apps/platform` controlPlanePath. IA sidebar + section resolvers
+  use Connected Ecosystem (not Connector Marketplace) and Plan & Usage
+  (not Admin/Paywall). Legacy path aliases remain.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/sidebar-nav.test.ts — 4/4 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/platform/section-routes.test.ts lib/admin/section-routes.test.ts components/shell/ia-sidebar.test.tsx — 10/10 pass
+  Boundary: controlPlanePath is metadata; shell still serves /platform/* and /admin/* in-app
+  Trace: SPINE-UI · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-OPS]** Bind multi-subdomain domain estate inventory.
 
   Founder map (work / alias / common / internal / corporate) lives in

@@ -34,7 +34,7 @@
 | --- | --- | --- | --- |
 | 1 | Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered | High | ProjectionRouteRuntime slots per IA §5 |
 | 2 | Thin/missing L1 views for TAS, content, book-of-records | High | Expand L1 view manifests + workbench surfaces |
-| 3 | `apps/platform` Platform children ≠ live routes for full PLATFORM_CHILDREN | High | Map platform app routes → sidebar grammar |
+| 3 | ~~`apps/platform` Platform children ≠ live routes~~ | — | **Closed:** `sidebar-nav.ts` maps PLATFORM/ADMIN grammar → shell hrefs + controlPlanePath; IA sidebar uses Connected Ecosystem + Plan & Usage |
 | 4 | Backend compose/authorize every work projection end-to-end | High | Gateway projection profile + Spine compose per host |
 | 5 | Web Interface Guidelines + composition patterns on shell + domain views | Med | Guideline pass on `ia-sidebar` + domain workbenches |
 | 6 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Deploy + wildcard verify (IA §8) |

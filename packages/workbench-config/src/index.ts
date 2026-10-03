@@ -124,6 +124,14 @@ export {
 } from "./domain-estate";
 export type { EstateClass, EstateSurface } from "./domain-estate";
 
+/** Fixed Platform / Administration sidebar destinations (shell + control-plane). */
+export {
+  PLATFORM_NAV_ITEMS,
+  ADMINISTRATION_NAV_ITEMS,
+  assertSidebarNavMatchesGrammar,
+} from "./sidebar-nav";
+export type { SidebarNavItem } from "./sidebar-nav";
+
 import type { RoleConfig, RoleId } from "./types";
 import { roleConfigs } from "./generated/roles";
 

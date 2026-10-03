@@ -52,4 +52,19 @@ describe("option-1 navigation", () => {
     );
     expect(new Set(icons).size).toBe(4);
   });
+
+  it("surfaces Connected Ecosystem and Plan & Usage — not Marketplace/Admin/Paywall", () => {
+    render(<IASidebar />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Platform" }));
+    expect(screen.getByRole("link", { name: "Connected Ecosystem" }).getAttribute("href")).toBe(
+      "/platform/connected-ecosystem"
+    );
+    expect(screen.queryByRole("link", { name: "Connector Marketplace" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Expand Administration" }));
+    expect(screen.getByRole("link", { name: "Plan & Usage" }).getAttribute("href")).toBe(
+      "/admin/plan-usage"
+    );
+    expect(screen.queryByRole("link", { name: "Paywall" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+  });
 });
