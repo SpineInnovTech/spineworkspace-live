@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** Repo hygiene: all remediation and P0.6 work consolidated on
+  `main` (`fea7b165`); superseded draft PRs #276–#278 closed; pre-flight freeze
+  and operator evidence aligned to canonical branch/SHA.
+
+  Proof: gh pr list --state open — 0 open PRs
+  Proof: git merge-base --is-ancestor for remediation/p0-2..p0-5 and cursor/p0-6 — all in main
+  Proof: node scripts/verify-p0-6-certification.mjs — 21 pass, 2 known-fail, 0 fail
+  Boundary: live Customer Zero certification traces still pending operator freeze
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml
+
 - **[SPINE-OPS]** P0.6 live Cloudflare audit refresh after Vercel merge: context-fetch
   worker confirmed deployed (v1); `folder-watcher-prod` still missing; runtime revisions
   synced into pre-flight freeze; operator next-steps runbook added.
