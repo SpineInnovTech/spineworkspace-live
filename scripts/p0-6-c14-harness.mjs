@@ -63,6 +63,8 @@ const report = {
   live_checklist: liveChecklist,
   evidence_template: "docs/evidence/2026-10-02/c14-renewal-risk-trace-template.json",
   evidence_output: "docs/evidence/2026-10-02/c14-renewal-risk-trace-<timestamp>.json",
+  record_command:
+    "node scripts/p0-6-record-live-trace.mjs --cert C14 --from <filled.json>",
   ready_for_live_execution: blockers.length === 0,
   blockers,
 };

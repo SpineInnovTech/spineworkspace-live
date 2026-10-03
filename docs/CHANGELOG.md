@@ -24,6 +24,16 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 live trace recording contract:
+  `p0-6-record-live-trace.mjs` validates operator-filled C01/C10/C14 JSON and
+  writes timestamped evidence files; certification-status reports recorded trace counts.
+
+  Proof: `node --test scripts/p0-6-record-live-trace.test.mjs` — 2/2 pass
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 20 pass, 3 known-fail, 0 fail
+  Boundary: recorded_live is not PRODUCTION PROVEN until operator live traces exist
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md
+
 - **[SPINE-OPS]** P0.6 operator artifact verification + certification status:
   `p0-6-verify-operator-artifacts.mjs` validates live trace + G45 + freeze
   scaffolds; `p0-6-certification-status.mjs` aggregates gates, freeze, and gap

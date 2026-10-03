@@ -127,6 +127,7 @@ const nextCommands = [
   "node scripts/p0-6-c01-multi-source-harness.mjs",
   "node scripts/p0-6-g42-host-install-harness.mjs",
   "node scripts/p0-6-c14-harness.mjs",
+  "# After live trace: node scripts/p0-6-record-live-trace.mjs --cert C01|C10|C14 --from <filled.json>",
 ];
 
 const blockers = [];

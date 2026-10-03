@@ -10,10 +10,22 @@
  *   node scripts/p0-6-certification-status.mjs --json
  */
 import { execFileSync } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const evidenceDir = join(root, "docs/evidence/2026-10-02");
+
+function listRecordedTraces(prefix) {
+  try {
+    return readdirSync(evidenceDir)
+      .filter((name) => name.startsWith(prefix) && name.endsWith(".json") && !name.includes("template"))
+      .sort();
+  } catch {
+    return [];
+  }
+}
 const jsonOut = process.argv.includes("--json");
 
 function runJson(cmd, args) {
@@ -74,6 +86,11 @@ const report = {
   deploy_readiness: deploy.ok ? deploy.data : null,
   capture_revisions: capture.ok ? capture.data : null,
   operator_artifacts: artifacts.ok ? artifacts.data.summary : null,
+  recorded_live_traces: {
+    c01: listRecordedTraces("c01-multi-source-trace-"),
+    c10: listRecordedTraces("c10-host-install-trace-"),
+    c14: listRecordedTraces("c14-renewal-risk-trace-"),
+  },
   gap_blockers: gapBlockers,
   production_proven_blockers: productionProvenBlockers,
   operator_commands: [
@@ -103,6 +120,9 @@ if (jsonOut) {
   }
   console.log(`preflight_populated: ${report.preflight.populated}`);
   console.log(`operator_artifacts: ${report.operator_artifacts?.pass ?? "?"} pass`);
+  console.log(
+    `recorded_traces: C01=${report.recorded_live_traces.c01.length} C10=${report.recorded_live_traces.c10.length} C14=${report.recorded_live_traces.c14.length}`
+  );
   console.log("");
   console.log("PRODUCTION PROVEN blockers:");
   for (const b of report.production_proven_blockers) console.log(`  - ${b}`);

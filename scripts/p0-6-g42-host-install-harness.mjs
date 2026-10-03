@@ -75,6 +75,8 @@ const report = {
   live_checklist: liveChecklist,
   evidence_template: "docs/evidence/2026-10-02/c10-host-install-trace-template.json",
   evidence_output: "docs/evidence/2026-10-02/c10-host-install-trace-<timestamp>.json",
+  record_command:
+    "node scripts/p0-6-record-live-trace.mjs --cert C10 --from <filled.json>",
   ready_for_live_execution: blockers.length === 0,
   blockers,
 };

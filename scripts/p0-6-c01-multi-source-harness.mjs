@@ -77,6 +77,8 @@ const report = {
   evidence_template: "docs/evidence/2026-10-02/c01-multi-source-trace-template.json",
   evidence_output:
     "docs/evidence/2026-10-02/c01-multi-source-trace-<timestamp>.json",
+  record_command:
+    "node scripts/p0-6-record-live-trace.mjs --cert C01 --from <filled.json>",
   ready_for_live_execution: blockers.length === 0,
   blockers,
   boundary:

@@ -152,6 +152,12 @@ const LOCAL_GATES = [
     dimension: "DEFINED",
   },
   {
+    id: "C01-record-live-trace-contract",
+    cert: "C01",
+    cmd: ["node", "--test", "scripts/p0-6-record-live-trace.test.mjs"],
+    dimension: "DEFINED",
+  },
+  {
     id: "C13-twin-historical-recall",
     cert: "C13",
     cmd: [

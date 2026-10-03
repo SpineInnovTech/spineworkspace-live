@@ -86,6 +86,7 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 - `p0-6-scaffold-live-evidence.mjs` — redaction-first C01/C10/C14 live trace templates (`--apply`).
 - `p0-6-verify-operator-artifacts.mjs` — structural check for live trace + G45 + freeze scaffolds.
 - `p0-6-certification-status.mjs` — aggregated posture JSON for operators and TRACEABILITY.
+- `p0-6-record-live-trace.mjs` — validate + write timestamped C01/C10/C14 evidence after live runs.
 - `c01-multi-source-trace-template.json`, `c10-host-install-trace-template.json`, `c14-renewal-risk-trace-template.json` — operator fill targets (not PRODUCTION PROVEN until live traces copied to timestamped files).
 - `p0-6-deploy-readiness.mjs` — config/bindings/secrets/migration readiness without deploy.
 
@@ -182,7 +183,7 @@ architecture/code/wired  →  production-proven release vertical
 ```text
 node scripts/p0-6-certification-status.mjs          # aggregated posture JSON
 node scripts/p0-6-operator-runbook.mjs              # unified gate summary + blockers
-node scripts/verify-p0-6-certification.mjs          # local gates (19 pass @ a9c65f19+)
+node scripts/verify-p0-6-certification.mjs          # local gates (20 pass @ 68bd00b7+)
 node scripts/verify-p0-6-certification.mjs --json   # machine-readable report
 node scripts/p0-6-preview-deploy-plan.mjs           # ordered deploy commands (no deploy)
 node scripts/p0-6-c00-environment-freeze.mjs        # C00 prod worker inventory
@@ -194,6 +195,8 @@ node scripts/p0-6-scaffold-live-evidence.mjs --apply  # C01/C10/C14 trace templa
 node scripts/p0-6-verify-operator-artifacts.mjs     # scaffold structural check
 node --test scripts/p0-6-scaffold-live-evidence.test.mjs
 node --test scripts/p0-6-verify-operator-artifacts.test.mjs
+node --test scripts/p0-6-record-live-trace.test.mjs
+node scripts/p0-6-record-live-trace.mjs --cert C01 --from <filled.json>
 node --test scripts/p0-6-failure-matrix.test.mjs    # failure matrix anchors
 node scripts/verify-continuity-proofs.mjs <tenant>  # live D1 (requires wrangler OAuth)
 ```
