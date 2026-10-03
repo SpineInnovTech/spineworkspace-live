@@ -2,7 +2,7 @@
  * Suite 09 — Canonical Business Context reads through mock gateway (:8786).
  * Proves web → /api/spine/business-context → gateway /api/v1/spine/* → UI rows.
  */
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const ONBOARDING_BODY = {
   completed: true,
@@ -28,13 +28,63 @@ const ONBOARDING_BODY = {
   },
 };
 
-test.describe("Spine business-context → Tasks workbench", () => {
-  test.beforeEach(async ({ page, request }) => {
-    await request.post("/api/onboarding/state", { data: ONBOARDING_BODY });
+async function mintOnboarding(page: Page) {
+  await page.request.post("/api/onboarding/state", { data: ONBOARDING_BODY });
+}
+
+test.describe("Spine business-context → Workbench surfaces", () => {
+  test("Tasks renders canonical work row from gateway spine read", async ({ page }) => {
+    await mintOnboarding(page);
     await page.goto("/workspace/tasks");
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
   });
 
-  test("renders canonical work row from gateway spine read", async ({ page }) => {
+  test("My Work renders owner-scoped work from mine=true read", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/my-work");
     await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Home shows connected business context and active work", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/home");
+    await expect(page.getByText(/active Work item\(s\) reported for this workspace/)).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.getByText("Confirm renewal owner").first()).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Tasks surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/tasks");
+    await expect(page.getByText("You are not permitted to read these tasks.")).toBeVisible({
+      timeout: 20_000,
+    });
+  });
+
+  test("My Work surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/my-work");
+    await expect(page.getByText("You are not permitted to read this work queue.")).toBeVisible({
+      timeout: 20_000,
+    });
   });
 });

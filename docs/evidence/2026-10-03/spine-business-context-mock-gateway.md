@@ -17,7 +17,8 @@ Uses `.cursor/mock-gateway.mjs` canonical-shaped rows — **not** live Neon Hype
 - Mock gateway adds `/api/v1/spine/kpis`, `/api/v1/spine/signals`, `/api/v1/spine/work` (optional `Authorization: Bearer denied-token` → 403).
 - `business-context` route uses `bearerFromRequestHeaders` for gateway forwards.
 - Vitest integration tests for mine=true, 403 propagation, unknown domain fail-closed.
-- Playwright suite 09: onboarding cookie + `/workspace/tasks` shows task title from spine read.
+- Playwright suite 09: Home, Tasks, My Work render spine rows; Tasks/My Work surface mock gateway 403 as denied UI.
+- My Work: 401/403 no longer misclassified as unavailable (second `then` no longer clears `denied`).
 
 ## Proof
 
@@ -28,7 +29,7 @@ curl http://127.0.0.1:8786/api/v1/spine/work?mine=true — 2 canonical work rows
 
 POST :3001/api/onboarding/state + GET :3001/api/spine/business-context?mine=true — source=spine, work[0].name=Confirm renewal owner
 
-BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 1/1 pass
+BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 5/5 pass
 ```
 
 ## Boundary

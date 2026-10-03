@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-AUTH]** My Work surfaces spine 403 as denied; Playwright covers Home/Tasks/My Work reads and denials.
+
+  Fixes My Work clearing `denied` when the business-context handler returns null after 403. Playwright suite 09 extends to Home, My Work, and tenant-denial UI on Tasks/My Work (mock gateway).
+
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 5/5 pass
+  Boundary: mock gateway; ledger surfaces remain BLOCKED until live Neon session.
+  Trace: SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
 - **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Mock gateway spine reads wire Tasks/Home business-context to canonical envelopes.
 
   Local Customer Zero: `.cursor/mock-gateway.mjs` exposes `/api/v1/spine/kpis|signals|work`; web `business-context` route forwards session bearer via `bearerFromRequestHeaders`; Playwright proves `/workspace/tasks` renders a canonical work row.

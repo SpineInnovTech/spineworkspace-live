@@ -75,24 +75,38 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
   // read must never render as "no work reported".
   const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [denied, setDenied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/spine/business-context?mine=true")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
+          if (!cancelled) {
+            setDenied(true);
+            setUnavailable(false);
+            setLiveWork([]);
+          }
+          return null;
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((data: {
         businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
         degraded?: boolean;
         source?: string;
       } | null) => {
-        if (cancelled) return;
+        if (cancelled || data === null) return;
         const bc = data?.businessContext;
-        if (data?.degraded === true || !data) {
+        setDenied(false);
+        if (data.degraded === true) {
           // Canonical read plane failed/degraded — unavailable, not empty.
           setUnavailable(true);
           setLiveWork([]);
           return;
         }
+        setUnavailable(false);
         if (Array.isArray(bc?.work)) {
           // Canonical work_records rows — mapped through the route's
           // {id, name, status, data} envelope (data carries work_type,
@@ -225,14 +239,16 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
           {/* Global state keys off the complete queue: loading, unavailable,
               or a genuinely empty queue. A filter miss on a non-empty queue
               falls through to the category-specific message below. */}
-          {(liveWork === null || unavailable || workItems.length === 0) &&
+          {(liveWork === null || denied || unavailable || workItems.length === 0) &&
             filtered.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 {liveWork === null
                   ? "Loading work…"
-                  : unavailable
-                    ? "Work projection unavailable — the canonical read did not complete."
-                    : "No open work reported."}
+                  : denied
+                    ? "You are not permitted to read this work queue."
+                    : unavailable
+                      ? "Work projection unavailable — the canonical read did not complete."
+                      : "No open work reported."}
               </p>
             )}
           {filtered.map((item) => {
