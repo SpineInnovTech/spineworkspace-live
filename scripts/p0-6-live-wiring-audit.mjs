@@ -54,6 +54,12 @@ async function auditLive() {
   const gwSettings = await cf(`/accounts/${accountId}/workers/scripts/spineworkspace-gateway/settings`);
   const bindings = gwSettings.bindings ?? [];
   const ctxBinding = bindings.find((b) => b.name === "CONTEXT_FETCH");
+  const gwAssertion = bindings.find((b) => b.name === "CONTEXT_FETCH_ASSERTION_SECRET");
+  const cfSettings = await cf(
+    `/accounts/${accountId}/workers/scripts/spineworkspace-context-fetch/settings`
+  );
+  const cfBindings = cfSettings.bindings ?? [];
+  const cfAssertion = cfBindings.find((b) => b.name === "CONTEXT_FETCH_ASSERTION_SECRET");
   const gwVersions = await cf(
     `/accounts/${accountId}/workers/scripts/spineworkspace-gateway/versions?per_page=1`
   );
@@ -71,8 +77,12 @@ async function auditLive() {
   const entityCount = await d1Query(
     `SELECT COUNT(*) AS cnt FROM entity_spine WHERE tenant_id='${tenant}'`
   );
+  const authReady =
+    gwAssertion?.secret_name === "CONTEXT_FETCH_ASSERTION_SECRET" &&
+    cfAssertion?.secret_name === "CONTEXT_FETCH_ASSERTION_SECRET";
   const ok =
     Boolean(ctxBinding?.service === "spineworkspace-context-fetch") &&
+    authReady &&
     tenants.length > 0 &&
     views.length >= 2;
   return {
@@ -85,11 +95,19 @@ async function auditLive() {
       context_fetch: ctxBinding
         ? { service: ctxBinding.service, environment: ctxBinding.environment }
         : null,
+      context_fetch_assertion_secret: gwAssertion
+        ? { store_id: gwAssertion.store_id, secret_name: gwAssertion.secret_name }
+        : null,
     },
     context_fetch: {
       version: cfLatest?.number ?? null,
       version_id: cfLatest?.id ?? null,
+      binding_count: cfBindings.length,
+      context_fetch_assertion_secret: cfAssertion
+        ? { store_id: cfAssertion.store_id, secret_name: cfAssertion.secret_name }
+        : null,
     },
+    auth_ready: authReady,
     customer_zero_d1: {
       tenant: tenants[0] ?? null,
       views,
@@ -97,7 +115,7 @@ async function auditLive() {
     },
     wiring_ok: ok,
     boundary:
-      "Binding + D1 registry only — signed context:fetch invocation requires operator auth secrets.",
+      "Binding + assertion secret + D1 registry — signed context:fetch invocation still requires operator JWT and live harness.",
   };
 }
 
@@ -129,6 +147,10 @@ async function main() {
     );
     console.log(
       `CONTEXT_FETCH → ${report.gateway.context_fetch?.service ?? "MISSING"}`
+    );
+    console.log(`auth_ready: ${report.auth_ready}`);
+    console.log(
+      `CONTEXT_FETCH_ASSERTION_SECRET gateway=${report.gateway.context_fetch_assertion_secret ? "bound" : "MISSING"} context-fetch=${report.context_fetch.context_fetch_assertion_secret ? "bound" : "MISSING"}`
     );
     console.log(
       `D1 tenant: ${report.customer_zero_d1.tenant?.tenant_id ?? "MISSING"} views=${report.customer_zero_d1.views?.length ?? 0}`

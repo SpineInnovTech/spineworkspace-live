@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-AUTH · SPINE-CTX]** Provision and bind
+  `CONTEXT_FETCH_ASSERTION_SECRET` on prod gateway (v7) and context-fetch (v3)
+  via Cloudflare Secrets Store + Workers settings PATCH.
+
+  Proof: Cloudflare MCP — secret active, gateway 49 bindings, context-fetch 5 bindings
+  Proof: node --test scripts/p0-6-live-wiring-audit.test.mjs — 3/3 pass
+  Boundary: signed context:fetch HTTP trace not captured; operator JWT still required
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-assertion-secret-binding.md
+
 - **[SPINE-OPS · SPINE-CTX]** Live wiring audit for G08/C03 — prod gateway v6
   CONTEXT_FETCH binding, context-fetch v2, and Customer Zero D1 tenant/view
   registry verified via Cloudflare account read APIs.

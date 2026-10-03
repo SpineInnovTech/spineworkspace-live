@@ -1,20 +1,36 @@
 {
-  "audited_at": "2026-10-03T09:25:00.000Z",
+  "audited_at": "2026-10-03T09:32:17.120Z",
   "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
   "source": "cloudflare_mcp_execute",
   "gateway": {
-    "version": 6,
-    "version_id": "7d5b163b-0849-4c6b-8a39-65387fa8e11e",
-    "binding_count": 48,
+    "version": 7,
+    "version_id": "682c90c6-5fc2-477a-9838-0b3a62c1cf4b",
+    "binding_count": 49,
     "context_fetch": {
       "service": "spineworkspace-context-fetch",
       "environment": "production"
+    },
+    "context_fetch_assertion_secret": {
+      "store_id": "1fd83fc5881e4cd296ae3c2fbe80693c",
+      "secret_name": "CONTEXT_FETCH_ASSERTION_SECRET"
     }
   },
   "context_fetch": {
-    "version": 2,
-    "version_id": "14507084-dc01-40d2-bc92-a31e05b96e62"
+    "version": 3,
+    "version_id": "2df2c0f4-bc49-4bf1-bb56-4541997b5ffe",
+    "binding_count": 5,
+    "context_fetch_assertion_secret": {
+      "store_id": "1fd83fc5881e4cd296ae3c2fbe80693c",
+      "secret_name": "CONTEXT_FETCH_ASSERTION_SECRET"
+    }
   },
+  "secrets_store": {
+    "context_fetch_assertion_secret": {
+      "id": "9175a79269b3455989a58f7ebf4c0634",
+      "status": "active"
+    }
+  },
+  "auth_ready": true,
   "customer_zero_d1": {
     "tenant": {
       "tenant_id": "iw-customer-zero",
@@ -37,11 +53,6 @@
     ],
     "entity_spine_count": 0
   },
-  "external_http_probe": {
-    "gateway_custom_domain": "403 — Cloudflare edge blocks sandbox/external fetch to gateway.spineworkspace.com",
-    "context_fetch_workers_dev": "403 — workers.dev disabled for direct external access",
-    "note": "Signed end-to-end context:fetch requires operator JWT + assertion secret; not attempted here."
-  },
   "wiring_ok": true,
-  "boundary": "Binding + D1 registry verified live. PRODUCTION PROVEN C03/C01 still require signed fetch trace and pre-flight vendor freeze."
+  "boundary": "Binding + assertion secret + D1 registry verified live. Signed context:fetch invocation still requires operator JWT and live harness."
 }

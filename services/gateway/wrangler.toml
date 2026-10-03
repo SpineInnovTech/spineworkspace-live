@@ -552,6 +552,10 @@ secret_name = "OAUTH_PRIVATE_KEY"
 binding = "STRIPE_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "STRIPE_WEBHOOK_SECRET"
+[[env.prod.secrets_store_secrets]]
+binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.
