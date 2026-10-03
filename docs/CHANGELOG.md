@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ · SPINE-AUTH]** Work route and Account deep link prove server-resolved projection states and tenant/role denials.
+
+  `/workspace/work/[...view]` resolves its projection through `loadProjectionRoute` on the server and renders the loader's verdict verbatim; `/workspace/accounts/:id` compiles through `compileAccountWorkbench` the same way. This change adds `apps/web/app/workspace/work/[...view]/page.test.tsx` cases proving the forbidden verdict renders "Access denied" and the ready verdict renders the authorized `WorkRegionSlots` region (alongside the existing not_found case), and adds `apps/web/app/workspace/accounts/[accountId]/page.test.tsx` proving the account page awaits the server compile, renders the ready projection, and surfaces forbidden as "Access denied" in the first HTML. Both routes' route wiring is now component-proven; live authorized rows through the Gateway projection path remain the pending closure step. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` `WB-WORK` and `WB-ACCOUNT` test evidence.
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-CTX]** Home workbench proves the canonical Business Context read path and tenant/role denials.
 
   `HomeIAView` already read `/api/spine/business-context` to assemble the daily brief. This change adds a distinct `denied` state so a 403 from the Spine BFF is surfaced as "Access denied" in the header and every section instead of being silently mapped to "Spine unavailable". Failed canonical reads still render "Temporarily unavailable", and honest empty states remain unchanged. Added `apps/web/components/views/home-ia-view.test.tsx` to assert live goals/signals/work render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-HOME` as `PROVEN`.
