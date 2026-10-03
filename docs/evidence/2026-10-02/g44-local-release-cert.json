@@ -1,7 +1,7 @@
 {
   "gap": "G44",
-  "generated_at": "2026-10-02T19:11:27.583Z",
-  "release_sha": "6681bafc4d108232b7b56e9f0f9db3f5faea955f",
+  "generated_at": "2026-10-03T01:28:54.355Z",
+  "release_sha": "2d1ca64e30b53fae22a3077fd586342f118dbf21",
   "certification_branch": "cursor/p0-6-runtime-certification",
   "profile": "development",
   "checks": [
@@ -9,56 +9,56 @@
       "id": "authority-convergence",
       "status": "PASS",
       "note": null,
-      "duration_ms": 31,
+      "duration_ms": 28,
       "tail": "     approved:false + pending_canonical_approval markers present\n[A8] PASS — Authority lineage guards exported from capability package\n     authority-lineage export: true\n\nRESULT PASS — 0 fail / 8 pass"
     },
     {
       "id": "gateway-bindings",
       "status": "PASS",
       "note": null,
-      "duration_ms": 38,
+      "duration_ms": 35,
       "tail": "[env]  default services-declared=23  required-covered=23/23\n[env]  test    services-declared=25  required-covered=23/23\n[env]  prod    services-declared=29  required-covered=23/23\n[info] declared-but-never-fetched: LOADER, PROVIDER_MANAGEMENT_MCP, SIGNALS, STORE, TELEMETRY, TWIN_ORCHESTRATOR\nRESULT: PASS — every env covers 100% of code-required service bindings."
     },
     {
       "id": "agent-runtime-bindings",
       "status": "PASS",
       "note": null,
-      "duration_ms": 25,
+      "duration_ms": 23,
       "tail": "  CONTINUITY -> spineworkspace-continuity\n  CONNECTOR -> spineworkspace-connector\n  KNOWLEDGE -> spineworkspace-knowledge\n\nPASS: all environments declare required Twin service bindings + AI"
     },
     {
       "id": "g45-credential-audit",
       "status": "PASS",
       "note": null,
-      "duration_ms": 193,
+      "duration_ms": 160,
       "tail": "findings: none\nfail-closed consumers:\n  - packages/coda-pack/sync-org-memory.ts: OK\n  - scripts/sync-memory-vault.ts: OK\nboundary: Static scan only — operator must still supply rotation/consumer verification ledger."
     },
     {
       "id": "c00-environment-freeze",
       "status": "PASS",
       "note": null,
-      "duration_ms": 27,
+      "duration_ms": 24,
       "tail": "  - Deploy certification workers to preview or prod per release plan.\n  - Run: node scripts/p0-6-capture-revisions.mjs --apply (requires wrangler auth)\n  - Or manually: wrangler versions list --name <worker> --json → runtime.*_revision fields\n  - Record SUPERMEMORY_API_KEY on spineworkspace-continuity before C13 live proof.\n  - Apply D1 migration sql-migrations/d1/022_template_instances.sql before G15 live use."
     },
     {
       "id": "deploy-readiness",
       "status": "PASS",
       "note": null,
-      "duration_ms": 116,
+      "duration_ms": 113,
       "tail": "[PASS] g15-d1-migration-present\n[PASS] continuity-prod-worker-name\n[PASS] context-fetch-prod-env\n[PASS] agent-runtime-continuity-binding\nready_for_deploy_attempt: true"
     },
     {
       "id": "mcp-registry",
       "status": "KNOWN_FAIL",
       "note": "Pre-existing route_kind violations — not P0.6 regression",
-      "duration_ms": 72,
+      "duration_ms": 67,
       "tail": "  ✗ email.thread.read: invalid route_kind \"spine_canonical\"\n  ✗ email.thread.read: invalid route_kind \"spine_cache\"\n  ✗ crm.opportunity.read: invalid route_kind \"spine_canonical\"\n  ✗ crm.opportunity.read: invalid route_kind \"spine_cache\"\n  ✗ support.ticket.read: invalid route_kind \"spine_canonical\"\n  ✗ support.ticket.read: invalid route_kind \"spine_cache\"\n  ✗ crm.task.read: invalid route_kind \"spine_canonical\"\n  ✗ crm.task.read: invalid route_kind \"spine_cache\""
     },
     {
       "id": "project-profiles",
       "status": "KNOWN_FAIL",
       "note": "Derived profile blocks stale — regenerate on dedicated branch",
-      "duration_ms": 37,
+      "duration_ms": 31,
       "tail": "project-profiles: 3 violation(s)\n  ✗ customer-zero.json: derived block stale — run node scripts/project-profiles.mjs\n  ✗ engineering.json: derived block stale — run node scripts/project-profiles.mjs\n  ✗ sales.json: derived block stale — run node scripts/project-profiles.mjs"
     }
   ],
