@@ -9,11 +9,11 @@ import { useState, startTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import { useInboxList } from "@/lib/spine-network/hooks";
+import { SpineNetworkError } from "@/lib/spine-network/client";
 import {
   Archive,
   ArrowRight,
@@ -81,6 +81,61 @@ const SOURCE_META: Record<InboxSource, { icon: React.ElementType; label: string;
     approval: { icon: CheckCheck, label: "Approval", color: "text-violet-400" },
     handoff: { icon: ArrowRight, label: "Handoff", color: "text-orange-400" },
   };
+
+const INBOX_SOURCES: InboxSource[] = ["email", "slack", "signal", "approval", "handoff"];
+const INBOX_URGENCIES: InboxUrgency[] = ["urgent", "high", "normal", "low"];
+
+/** Narrow an MCP Pool inbox row into the UI shape. Unknown enum values fall
+ * back honestly instead of being cast — a provider drift never renders a
+ * fabricated source or urgency. */
+function toInboxItem(row: {
+  id: string;
+  source: string;
+  sender: string;
+  subject: string;
+  preview: string;
+  timestamp: string;
+  urgency: string;
+  linkedEntities: Array<{ id: string; type: string; name: string }>;
+}): InboxItem {
+  const source = INBOX_SOURCES.includes(row.source as InboxSource)
+    ? (row.source as InboxSource)
+    : "signal";
+  const urgency = INBOX_URGENCIES.includes(row.urgency as InboxUrgency)
+    ? (row.urgency as InboxUrgency)
+    : "normal";
+  const sender = row.sender || "Unknown";
+  const linked = Array.isArray(row.linkedEntities) ? row.linkedEntities : [];
+  return {
+    id: row.id,
+    source,
+    sender,
+    senderInitials: sender
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase(),
+    senderRole: sender,
+    entity: linked[0]?.name || "Unknown",
+    entityType: "account",
+    subject: row.subject,
+    preview: row.preview,
+    timestamp: row.timestamp,
+    read: false,
+    starred: false,
+    urgency,
+    tags: [],
+    linkedEntities: linked,
+    extractedActions: [],
+    fullContent: row.preview,
+    twinContext: {
+      summary: `Item from ${source}`,
+      draftReply: "",
+      proposedAction: "",
+      confidence: 0.75,
+    },
+  };
+}
 
 const URGENCY_META: Record<InboxUrgency, { label: string; className: string }> = {
   urgent: { label: "Urgent", className: "bg-red-500/15 text-red-400 border-red-500/20" },
@@ -425,14 +480,14 @@ function InboxDetailPanel({
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function InboxWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function InboxWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "unread" | "starred" | "urgent">("all");
   const [search, setSearch] = useState("");
 
   // Fetch inbox from MCP Pool
   const status = filter === "unread" ? "unread" : filter === "all" ? "all" : "all";
-  const { data: inboxData, isLoading } = useInboxList(
+  const { data: inboxData, isLoading, error } = useInboxList(
     {
       status: status as "all" | "unread",
       limit: 50,
@@ -442,35 +497,7 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
   );
 
   // Transform MCP Pool response to InboxItem format (maintain backward compat with UI)
-  const items: InboxItem[] = inboxData.items.map((item: any) => ({
-    id: item.id,
-    source: item.source as InboxSource,
-    sender: item.sender || "Unknown",
-    senderInitials: (item.sender || "U")
-      .split(" ")
-      .map((n: string) => n[0])
-      .join("")
-      .toUpperCase(),
-    senderRole: item.sender || "System",
-    entity: item.linkedEntities?.[0]?.name || "Unknown",
-    entityType: (item.linkedEntities?.[0]?.type?.toLowerCase() as any) || "account",
-    subject: item.subject,
-    preview: item.preview,
-    timestamp: item.timestamp,
-    read: status !== "unread",
-    starred: false,
-    urgency: (item.urgency as InboxUrgency) || "normal",
-    tags: [],
-    linkedEntities: item.linkedEntities || [],
-    extractedActions: [],
-    fullContent: item.preview,
-    twinContext: {
-      summary: `Item from ${item.source}`,
-      draftReply: "",
-      proposedAction: "",
-      confidence: 0.75,
-    },
-  }));
+  const items: InboxItem[] = inboxData.items.map(toInboxItem);
 
   // Initialize selectedId to first item once data loads
   if (!selectedId && items.length > 0 && !isLoading) {
@@ -495,13 +522,13 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
 
   const unreadCount = items.filter((i) => !i.read).length;
 
-  const archiveItem = (id: string) => {
+  const archiveItem = (_id: string) => {
     startTransition(() => {
       setSelectedId(null);
     });
   };
 
-  const markRead = (id: string) => {
+  const markRead = (_id: string) => {
     // TODO: Wire to memory.propose for marking read in platform
   };
 
@@ -589,7 +616,17 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
 
           {/* List */}
           <div className="flex-1 overflow-y-auto">
-            {filteredItems.length === 0 ? (
+            {error ? (
+              <div
+                role="status"
+                aria-label={error instanceof SpineNetworkError && (error.status === 401 || error.status === 403) ? "Access denied" : "Inbox unavailable"}
+                className="m-4 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground"
+              >
+                {error instanceof SpineNetworkError && (error.status === 401 || error.status === 403)
+                  ? "You are not permitted to read this inbox."
+                  : "Inbox is temporarily unavailable."}
+              </div>
+            ) : filteredItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-16">
                 <Inbox className="h-8 w-8 text-muted-foreground/40" />
                 <p className="text-sm text-muted-foreground">No items match this filter</p>

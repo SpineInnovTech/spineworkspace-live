@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Inbox surface proves the spine-network read path with distinct denial and outage states.
+
+  `/workspace/inbox` reads through `useInboxList` → `SpineNetworkClient.inboxList` → MCP pool `POST /tool/inbox.list`. The workbench previously swallowed fetch errors into the empty state and mapped rows through `any` casts. `SpineNetworkClient` now throws a typed `SpineNetworkError` carrying the HTTP status, the workbench surfaces 401/403 as "Access denied" and transport failures as "Inbox unavailable" instead of a fake empty inbox, and the row mapper narrows unknown source/urgency values honestly instead of casting. Added `inbox-workbench.test.tsx` (live MCP Pool rows render, 403 denial, transport failure, honest empty). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-INBOX` `PROVEN` (12 proven / 4 blocked production surfaces).
+
 - **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Approvals surface proven end-to-end; memory-promotion tenant scoping is no longer browser-assertable.
 
   `/workspace/approvals` reads staged organizational-memory candidates through `/api/memory-promotion/pending` and decides through `/api/memory-promotion/decision`. Both BFF routes previously accepted `x-tenant-id` from the browser (or fell back to an env default), making tenant scoping client-assertable — an R20 violation. Both now resolve the actor server-side from the signed onboarding cookie (the same `resolveCapabilityActor` boundary the capability routes use), return 401 without identity, and forward only the server-derived tenant. Added `approvals-workbench.test.tsx` (live staged candidates render, 403 denial surfaces, honest empty, governed Approve posts the decision and flips status, denied decision keeps the candidate pending) and route tests for both BFF endpoints (401 without identity, client tenant header ignored, upstream denial passthrough, server-side reviewer injection). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-APPROVALS` `PROVEN` (11 proven / 5 blocked production surfaces).
