@@ -26,11 +26,13 @@ const FIELD_GUIDE = {
   },
   workspace: {
     source: "one_access",
-    resolution: "Customer Zero workspace id from One Access / gateway JWT claims",
+    resolution:
+      "Customer Zero workspace id from One Access / gateway JWT claims (D1 candidate: node scripts/p0-6-d1-freeze-candidates.mjs)",
   },
   user: {
     source: "one_access",
-    resolution: "Release certification user principal id (One Access subject)",
+    resolution:
+      "Release certification user principal id (One Access subject; D1 candidate: p0-6-d1-freeze-candidates.mjs owner_actor_id)",
   },
   role: {
     source: "one_access",
@@ -50,7 +52,8 @@ const FIELD_GUIDE = {
   },
   "crm.connection_id": {
     source: "hints",
-    resolution: "auth_binding_id from hints for chosen crm.provider (One Access must confirm)",
+    resolution:
+      "auth_binding_id from hints for chosen crm.provider (One Access must confirm; absent from D1 until connected)",
   },
   "support.provider": {
     source: "one_access",

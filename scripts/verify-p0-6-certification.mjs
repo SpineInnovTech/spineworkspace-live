@@ -242,10 +242,14 @@ const LOCAL_GATES = [
   {
     id: "C00-capture-revisions",
     cert: "C00",
-    cmd: ["node", "scripts/p0-6-capture-revisions.mjs"],
+    cmd: [
+      "node",
+      "scripts/p0-6-capture-revisions.mjs",
+      "--from-json",
+      "docs/evidence/2026-10-03/p0-6-runtime-revisions-live.json",
+      "--verify",
+    ],
     dimension: "RUNTIME OBSERVED",
-    allowFail: true,
-    note: "Expected fail without CLOUDFLARE_API_TOKEN — run with --apply after deploy",
   },
   {
     id: "C12-architecture-boundaries",

@@ -9,6 +9,7 @@
  *   node scripts/p0-6-capture-revisions.mjs
  *   node scripts/p0-6-capture-revisions.mjs --json
  *   node scripts/p0-6-capture-revisions.mjs --apply   # write runtime.* into freeze yaml
+ *   node scripts/p0-6-capture-revisions.mjs --from-json docs/evidence/.../p0-6-runtime-revisions-live.json --verify
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +20,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const freezePath = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml");
 const jsonOut = process.argv.includes("--json");
 const apply = process.argv.includes("--apply");
+const verify = process.argv.includes("--verify");
+const fromJsonIdx = process.argv.indexOf("--from-json");
+const fromJsonPath =
+  fromJsonIdx >= 0 ? process.argv[fromJsonIdx + 1] : null;
 const fromEvidence = process.argv.includes("--from-evidence");
 const evidencePath = join(
   root,
@@ -129,6 +134,45 @@ function patchYamlField(content, dottedField, value) {
   return content.replace(re, `$1${suffix}$2`);
 }
 
+function parseSimpleYamlRuntime(content) {
+  const values = {};
+  let inRuntime = false;
+  for (const line of content.split("\n")) {
+    if (/^runtime:\s*$/.test(line)) {
+      inRuntime = true;
+      continue;
+    }
+    if (inRuntime && /^\S/.test(line) && !line.startsWith("runtime:")) {
+      break;
+    }
+    if (!inRuntime) continue;
+    const match = line.match(/^\s{2}([a-z0-9_]+):\s*([^\s#]+)/i);
+    if (match) {
+      const [, key, raw] = match;
+      values[`runtime.${key}`] = raw === "null" ? null : raw;
+    }
+  }
+  return values;
+}
+
+function capturesFromJson(path) {
+  const abs = path.startsWith("/") ? path : join(root, path);
+  const data = JSON.parse(readFileSync(abs, "utf8"));
+  const workers = data.workers ?? data;
+  return SERVICE_MAP.map((svc) => {
+    const row = workers[svc.worker];
+    const versionId = row?.version_id ?? row?.versionId ?? null;
+    return {
+      freeze_field: svc.freezeField,
+      worker: svc.worker,
+      ok: Boolean(versionId),
+      version_id: versionId ? String(versionId) : null,
+      error: versionId ? null : `missing in JSON (${svc.worker})`,
+      source: data.source ?? "evidence_json",
+    };
+  });
+}
+
 function capturesFromEvidence() {
   const audit = JSON.parse(readFileSync(evidencePath, "utf8"));
   return SERVICE_MAP.map((svc) => {
@@ -162,7 +206,9 @@ async function listLatestVersion(workerName) {
 const captures = [];
 let authBlocked = false;
 
-if (fromEvidence) {
+if (fromJsonPath) {
+  captures.push(...capturesFromJson(fromJsonPath));
+} else if (fromEvidence) {
   captures.push(...capturesFromEvidence());
 } else {
   for (const svc of SERVICE_MAP) {
@@ -194,6 +240,24 @@ if (apply && captured.length > 0) {
   writeFileSync(freezePath, freeze, "utf8");
 }
 
+let verifyReport = null;
+if (verify) {
+  const freezeValues = parseSimpleYamlRuntime(readFileSync(freezePath, "utf8"));
+  const mismatches = captures
+    .filter((c) => c.ok)
+    .filter((c) => freezeValues[c.freeze_field] !== c.version_id)
+    .map((c) => ({
+      field: c.freeze_field,
+      freeze: freezeValues[c.freeze_field] ?? null,
+      live: c.version_id,
+    }));
+  verifyReport = {
+    verified: mismatches.length === 0 && captured.length === SERVICE_MAP.length,
+    mismatches,
+    source: fromJsonPath ?? (fromEvidence ? "evidence_audit" : "live_api"),
+  };
+}
+
 const report = {
   program: "P0.6-capture-revisions",
   captured: captured.length,
@@ -201,6 +265,7 @@ const report = {
   auth_blocked: authBlocked,
   captures,
   applied_fields: applied,
+  verify: verifyReport,
   freeze_path: "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
   boundary: [
     "Revision ids are runtime evidence only — operator must confirm deploy target matches certification SHA.",
@@ -223,11 +288,23 @@ if (jsonOut) {
   } else if (captured.length > 0) {
     console.log("Run with --apply to write runtime.* into P0-6-PREFLIGHT-FREEZE.yaml");
   }
+  if (verifyReport) {
+    console.log("");
+    console.log(`verify: ${verifyReport.verified ? "PASS" : "FAIL"}`);
+    for (const row of verifyReport.mismatches) {
+      console.log(`  mismatch ${row.field}: freeze=${row.freeze} live=${row.live}`);
+    }
+  }
   if (authBlocked) {
     console.log("");
     console.log("Auth required: unset CLOUDFLARE_API_TOKEN is OK for local-only work;");
     console.log("operators must authenticate wrangler before live revision capture.");
+    console.log("Or verify against MCP evidence: --from-json docs/evidence/2026-10-03/p0-6-runtime-revisions-live.json --verify");
   }
 }
 
-process.exit(authBlocked && captured.length === 0 ? 2 : failed.length > 0 ? 1 : 0);
+if (verify && verifyReport && !verifyReport.verified) {
+  process.exit(1);
+}
+
+process.exit(authBlocked && captured.length === 0 && !fromJsonPath ? 2 : failed.length > 0 ? 1 : 0);

@@ -1,8 +1,8 @@
 # P0.6 Operator Next Steps — Live Certification
 
-**Branch:** `main`  
-**Release SHA:** `88f7ca69`  
-**Status:** Local gates PASS; **not** release-ready until freeze + live traces complete.
+**Branch:** `main`
+**Release SHA:** `dd180331` (see `P0-6-PREFLIGHT-FREEZE.yaml`)
+**Status:** Local gates **23/23 pass** (1 known-fail pre-existing); **not** release-ready until freeze + live traces complete.
 
 ## 1. Deploy missing worker — **resolved**
 
@@ -17,11 +17,18 @@ pnpm exec wrangler deploy --config services/folder-watcher/wrangler.toml --env p
 Do **not** invent vendor names. Use One Access + registry hints:
 
 ```bash
+node scripts/p0-6-preflight-scaffold.mjs --apply   # release_sha + tenant only
+node scripts/p0-6-d1-freeze-candidates.mjs            # D1 connection audit (blockers)
 node scripts/p0-6-preflight-hints.mjs
 node scripts/p0-6-preflight-field-guide.mjs --missing-only
 # Edit docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml
 node scripts/p0-6-preflight-validate.mjs   # must exit 0
 ```
+
+**D1 audit result (2026-10-03):** Customer Zero has **no** CRM, support, or
+communication connections in D1. Operator must connect authorized providers
+(apollo/pipedrive-openapi, One Access support path, gmail/google-calendar) before
+C01 can start. See `docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.md`.
 
 Eligible Customer Zero MCP surface (hints only): apollo, gmail, google-calendar, iw-spine, pipedrive-openapi.
 

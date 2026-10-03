@@ -24,6 +24,22 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-AUTH]** D1 freeze-candidates audit + MCP-backed runtime
+  revision verify for P0.6 C00.
+
+  Customer Zero D1 has no CRM/support/communication connections — certification
+  blockers documented with observational workspace/user candidates only.
+  `p0-6-capture-revisions.mjs` accepts `--from-json … --verify` against live
+  MCP evidence; local gate C00-capture-revisions now PASS without shell token.
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 6/6 pass
+  Proof: node --test scripts/p0-6-capture-revisions.test.mjs — 5/5 pass
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: pre-flight vendor fields still null; One Access + live traces required
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.md,
+  docs/evidence/2026-10-03/p0-6-runtime-revisions-verified.md
+
 - **[SPINE-OPS · SPINE-AUTH · SPINE-CTX]** Provision and bind
   `CONTEXT_FETCH_ASSERTION_SECRET` on prod gateway (v7) and context-fetch (v3)
   via Cloudflare Secrets Store + Workers settings PATCH.
