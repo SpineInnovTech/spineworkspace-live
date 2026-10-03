@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Signed-cookie integration test for onboarding Nango proxy.
+
+  `route.integration.test.ts` exercises real HMAC cookie → gateway nango-session →
+  `session_token` normalization against mock gateway `:8786`.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.integration.test.ts — 1/1 pass
+  Boundary: does not perform live OAuth or D1 writes
+  Trace: SPINE-UI · SPINE-ECO
+
+- **[SPINE-OPS]** Preflight blockers operator actions link Nango guide + MCP D1 refresh.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — pass
+  Trace: SPINE-OPS
+
 - **[SPINE-OPS · SPINE-UI]** Mock gateway Nango session stub for local onboarding connect testing.
 
   `.cursor/mock-gateway.mjs` now serves `POST /api/v1/workspace/connectors/nango-session`

@@ -99,6 +99,8 @@ if (
     eligible_providers: d1?.candidates?.crm?.eligible_providers ?? ["apollo", "pipedrive-openapi"],
     registry_hints: ecosystemCandidates.crm,
     d1_present: d1?.candidates?.crm?.present_in_d1 ?? [],
+    path_a: "node scripts/p0-6-nango-connect-guide.mjs — onboarding Connect step or curl nango-session",
+    refresh_d1: "node scripts/p0-6-mcp-d1-query-snippet.mjs (Cloudflare MCP when shell token unset)",
   });
 }
 
@@ -129,6 +131,8 @@ if (
       ],
     registry_hints: ecosystemCandidates.communication,
     d1_present: d1?.candidates?.communication?.present_in_d1 ?? [],
+    path_a: "node scripts/p0-6-nango-connect-guide.mjs — connectorId gmail via onboarding Connect step",
+    refresh_d1: "node scripts/p0-6-mcp-d1-query-snippet.mjs (Cloudflare MCP when shell token unset)",
   });
 }
 
@@ -178,8 +182,9 @@ const report = {
     "Composio/Pipedream managed-provider OAuth does not populate D1 tenant_connections. After OAuth, complete Nango loader webhook (Path A) or connector POST /internal/capability/connections (Path C), or use host install (Path B for G42). See docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md.",
   replay: [
     "node scripts/p0-6-nango-connect-guide.mjs",
+    "node scripts/p0-6-mcp-d1-query-snippet.mjs",
     "node scripts/p0-6-preflight-hints.mjs --summary",
-    "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# After One Access confirm: node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "node scripts/p0-6-preflight-validate.mjs",
