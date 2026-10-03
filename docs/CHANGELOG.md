@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC]** Governed workbench harness and TCP BFF-hop integration test.
+
+  Shared `governed-workbench-harness` deduplicates Govern→Hermes fixtures; `workbench-bff-hop.integration.test.ts` proves HTTP client approve through a Node listener wrapping `gateway.fetch` (canonical origin + JWT), matching the BFF wire shape beyond in-process `gateway.fetch` alone.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 4/4 pass
+  Boundary: Next.js route handler still uses mocked global fetch in vitest; no deploy.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-bff-tcp-hop.md
+
 - **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Workbench BFF ↔ Gateway HTTP governed approve evidence.
 
   Gateway `fetch` with JWT proves the same HTTP surface the Next BFF targets for Salesforce governed approve; BFF vitest asserts session Bearer forwarding; `apiFetch` surfaces `projection_not_authorized`; Playwright adds Skills propose denial + strict-mode fix for memory rehydration.
