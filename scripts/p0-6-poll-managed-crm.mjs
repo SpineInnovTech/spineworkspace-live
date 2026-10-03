@@ -118,11 +118,22 @@ if (active.length > 0) {
       report.proposed_promoted = e.status === 0;
     }
   }
+  try {
+    execFileSync(
+      "node",
+      ["scripts/p0-6-stage-live-trace-drafts.mjs", "--write"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    );
+    report.live_drafts_staged = true;
+  } catch (e) {
+    report.live_drafts_staged = e.status === 0;
+    report.stage_drafts_exit = e.status ?? 1;
+  }
   report.operator_next = [
     "Review promoted values in p0-6-preflight-freeze-operator-template.json",
     "One Access confirm → set confirmed_by_one_access=true",
     "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
-    "C01 → C10 → C14 live traces",
+    "C01 → C10 → C14 live traces (drafts in docs/evidence/2026-10-03/p0-6-c*-live-trace-draft.json)",
   ];
 }
 

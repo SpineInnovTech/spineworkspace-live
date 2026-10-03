@@ -26,7 +26,7 @@
       "proposed_value": "iw-customer-zero",
       "proposal_reason": "d1_observational_workspace",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "user": {
       "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
@@ -37,7 +37,7 @@
       "proposed_value": "U3JTnantN8p3F9RWrVP55mp53Alh",
       "proposal_reason": "d1_observational_user",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "role": {
       "value": null,
@@ -57,7 +57,7 @@
       "proposed_value": "devin",
       "proposal_reason": "host_estate_reported",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "host.installation_id": {
       "value": "hr_devin_727257cc3eabf8f4395ffba4",
@@ -73,10 +73,10 @@
       "proposed_value": "hr_devin_727257cc3eabf8f4395ffba4",
       "proposal_reason": "host_estate_report_id",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "crm.provider": {
-      "value": null,
+      "value": "pipedrive-openapi",
       "host_candidates": [],
       "host_pending_reauth": [
         {
@@ -104,82 +104,27 @@
           "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
-      "managed_candidates": [],
+      "managed_candidates": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_faint-ninja"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-crm",
+          "ownership": "managed"
+        }
+      ],
       "managed_pending": [
         {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_cwm-frost"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_mimus-stramp"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_misura-doke"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_resink-tennis"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_does-gilpy"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
           "provider": "hubspot",
           "connection_id_candidates": [
-            "hubspot_lich-astor"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm-hubspot",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "hubspot",
-          "connection_id_candidates": [
-            "hubspot_parody-ablins"
+            "hubspot_linea-viator"
           ],
           "confidence": "managed_oauth_pending",
           "status": "initializing",
-          "alias": "cz-crm-hubspot",
+          "alias": null,
           "ownership": "managed",
           "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
         }
@@ -212,11 +157,13 @@
         }
       ],
       "source": "one_access",
-      "proposed_value": null,
-      "proposal_blocked": "CRM not authorized — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive/HubSpot OAuth"
+      "proposed_value": "pipedrive-openapi",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "crm.connection_id": {
-      "value": null,
+      "value": "pipedrive_faint-ninja",
       "host_candidates": [],
       "host_pending_reauth": [
         {
@@ -244,87 +191,34 @@
           "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
-      "managed_candidates": [],
+      "managed_candidates": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_faint-ninja"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-crm",
+          "ownership": "managed"
+        }
+      ],
       "managed_pending": [
         {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_cwm-frost"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_mimus-stramp"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_misura-doke"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_resink-tennis"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "pipedrive-openapi",
-          "connection_id_candidates": [
-            "pipedrive_does-gilpy"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
           "provider": "hubspot",
           "connection_id_candidates": [
-            "hubspot_lich-astor"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initiated",
-          "alias": "cz-crm-hubspot",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        },
-        {
-          "provider": "hubspot",
-          "connection_id_candidates": [
-            "hubspot_parody-ablins"
+            "hubspot_linea-viator"
           ],
           "confidence": "managed_oauth_pending",
           "status": "initializing",
-          "alias": "cz-crm-hubspot",
+          "alias": null,
           "ownership": "managed",
           "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
         }
       ],
-      "observational_candidates": [],
+      "observational_candidates": [
+        "pipedrive_faint-ninja"
+      ],
       "pending_reauth_connection_ids": [
         "host:devin:pipedrive-openapi",
         "host:devin:apollo"
@@ -357,8 +251,10 @@
         }
       ],
       "source": "one_access",
-      "proposed_value": null,
-      "proposal_blocked": "CRM connection_id unavailable until host re-auth or managed Pipedrive/HubSpot active"
+      "proposed_value": "pipedrive_faint-ninja",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "support.provider": {
       "value": "linear",
@@ -376,19 +272,7 @@
           "ownership": "managed"
         }
       ],
-      "managed_pending": [
-        {
-          "provider": "zendesk",
-          "connection_id_candidates": [
-            "zendesk_ouija-angola"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initializing",
-          "alias": "cz-support-zendesk",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        }
-      ],
+      "managed_pending": [],
       "registry_candidates": [
         {
           "provider": "hubspot",
@@ -413,7 +297,7 @@
       "proposed_value": "linear",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "support.connection_id": {
       "value": "linear_shawn-avowed",
@@ -431,19 +315,7 @@
           "ownership": "managed"
         }
       ],
-      "managed_pending": [
-        {
-          "provider": "zendesk",
-          "connection_id_candidates": [
-            "zendesk_ouija-angola"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initializing",
-          "alias": "cz-support-zendesk",
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        }
-      ],
+      "managed_pending": [],
       "observational_candidates": [
         "linear_shawn-avowed"
       ],
@@ -472,7 +344,7 @@
       "proposed_value": "linear_shawn-avowed",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "communication.provider": {
       "value": "customer-io",
@@ -564,7 +436,7 @@
       "proposed_value": "customer-io",
       "proposal_reason": "host_estate_authenticated",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "communication.artifact_id": {
       "value": "host:devin:customer-io",
@@ -599,7 +471,7 @@
       "proposed_value": "host:devin:customer-io",
       "proposal_reason": "host_estate_authenticated",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:25:15.697Z"
+      "promoted_at": "2026-10-03T11:29:05.512Z"
     },
     "work.work_id": {
       "value": null,
@@ -627,10 +499,9 @@
     }
   },
   "host_plane": {
-    "plane_ready": false,
+    "plane_ready": true,
     "warnings": [
-      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
     ],
     "inputs": {
       "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
@@ -644,12 +515,11 @@
     "support.provider",
     "support.connection_id",
     "communication.provider",
-    "communication.artifact_id"
-  ],
-  "proposed_blocked_fields": [
+    "communication.artifact_id",
     "crm.provider",
     "crm.connection_id"
   ],
+  "proposed_blocked_fields": [],
   "promoted_fields": [
     "host.type",
     "host.installation_id",
@@ -657,6 +527,8 @@
     "support.connection_id",
     "communication.provider",
     "communication.artifact_id",
+    "crm.provider",
+    "crm.connection_id",
     "workspace",
     "user"
   ],

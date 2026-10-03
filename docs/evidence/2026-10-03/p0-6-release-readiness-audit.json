@@ -1,7 +1,7 @@
 {
   "program": "P0.6-release-readiness-audit",
-  "audited_at": "2026-10-03T11:19:03.852Z",
-  "release_sha": "17582a6c890e5c1f798d0c1aefaa4585a62f359a",
+  "audited_at": "2026-10-03T11:30:45.876Z",
+  "release_sha": "269e4bab9e2728002231e0b10c890fff6a28b925",
   "traceability_status": "In progress",
   "release_ready": false,
   "checks": [
@@ -34,21 +34,18 @@
     {
       "id": "authorized_multi_source_plane",
       "requirement": "CRM + support + communication authorized via host binding, managed provider, or IW-native D1 (Capability-First)",
-      "met": false,
+      "met": true,
       "evidence": {
-        "ready": false,
+        "ready": true,
         "categories": {
-          "crm": null,
+          "crm": "managed",
           "support": "managed",
           "communication": "host"
         },
         "warnings": [
-          "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-          "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+          "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
         ],
-        "d1_iw_native_blockers": [
-          "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)"
-        ]
+        "d1_iw_native_blockers": []
       }
     },
     {
@@ -100,7 +97,7 @@
       "evidence": {
         "note": "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
         "c14_traces": 0,
-        "source_plane_ready": false
+        "source_plane_ready": true
       }
     }
   ],
@@ -119,7 +116,6 @@
   },
   "unmet_requirements": [
     "preflight_freeze_populated",
-    "authorized_multi_source_plane",
     "operator_template_confirmed",
     "live_traces_c01_c10_c14",
     "gap_register_no_blocking_unknown_conflicting",
@@ -134,14 +130,14 @@
     ]
   },
   "operator_next": [
-    "CRM unblock: Devin Pipedrive re-auth OR Composio Pipedrive OAuth",
-    "node scripts/p0-6-poll-managed-crm.mjs  # after managed CRM active",
-    "node scripts/p0-6-refresh-capability-plane.mjs",
-    "Copy proposed_value → value in freeze template → One Access confirm → apply",
+    "Cap-First plane ready (host+managed) — do not open siloed IW-owned Nango OAuth",
+    "One Access confirm → set confirmed_by_one_access=true on freeze template",
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
-    "node scripts/p0-6-live-harness-bundle.mjs"
+    "node scripts/p0-6-live-harness-bundle.mjs",
+    "node scripts/p0-6-release-readiness-audit.mjs"
   ],
-  "boundary": "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host → managed → IW-native exceptional."
+  "boundary": "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host discovery + managed only; no siloed IW-owned connectors."
 }

@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-10-03T11:21:31.050Z",
+  "audited_at": "2026-10-03T11:31:16.029Z",
   "tenant": "iw-customer-zero",
   "freeze_path": "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml",
   "preflight_populated": false,
@@ -23,10 +23,9 @@
   ],
   "missing_count": 16,
   "d1_source": "evidence_json",
-  "d1_certification_blockers": [
-    "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)"
-  ],
+  "d1_certification_blockers": [],
   "d1_blockers_suppressed_by_host_managed": [
+    "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)",
     "No support connection in D1 — One Access mandatory for support.provider + support.connection_id",
     "No communication connection in D1 for eligible providers (gmail, google-calendar, google-workspace)"
   ],
@@ -81,15 +80,14 @@
     }
   },
   "authorized_source_plane": {
-    "ready": false,
+    "ready": true,
     "categories": {
-      "crm": null,
+      "crm": "managed",
       "support": "managed",
       "communication": "host"
     },
     "warnings": [
-      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
     ]
   },
   "ecosystem_hint_summary": {

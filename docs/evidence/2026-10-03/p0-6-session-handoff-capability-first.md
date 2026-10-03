@@ -6,7 +6,14 @@
 
 ## Locked product law
 
-SpineWorkspace does **not** own connectors. Discover host-connected estate first; otherwise managed connectors only. Siloed IW Nango OAuth recreates commodity integrations and is of no strategic use.
+SpineWorkspace does **not** own connectors.
+
+Strategic paths that connect us to the *owner* of the ecosystem:
+
+1. **Discover** host-connected connectors, tools, plugins, MCP attachments.
+2. **Managed** connectors only (Composio / Pipedream / Nango-as-managed-provider) when host cannot supply.
+
+Siloed IW-owned OAuth into D1 recreates commodity market integrations and is of **no strategic use**.
 
 ## Plane status
 
@@ -14,28 +21,22 @@ SpineWorkspace does **not** own connectors. Discover host-connected estate first
 | --- | --- | --- | --- |
 | communication | host | yes | customer-io, mailerlite on Devin |
 | support | managed | yes | Composio Linear ACTIVE `linear_shawn-avowed` |
-| CRM | none | no | Devin Pipedrive 401; Composio Pipedrive/HubSpot initiated |
+| CRM | managed | yes | Composio Pipedrive ACTIVE `pipedrive_faint-ninja` |
 
-`authorized_multi_source_plane.ready=false` · `release_ready=false` · `confirmed_by_one_access=false`
+`authorized_multi_source_plane.ready=true` · `release_ready=false` · `confirmed_by_one_access=false`
 
-## Operator unblock (CRM)
+## Operator next (blocking)
 
-1. Prefer: re-auth Pipedrive **on Devin host** (owner of the ecosystem connection).
-2. Fallback: complete managed Composio OAuth — Pipedrive or HubSpot (links expire ~10m; timer re-issues).
-3. Never: create IW-owned Nango/D1 OAuth for the same providers.
+1. One Access confirm freeze template (`confirmed_by_one_access=true`) — WorkOS MCP has no dashboard account (`setup_account` needs founder).
+2. `node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access`
+3. Live C01 → C10 → C14; close G21/G42
+4. `node scripts/p0-6-release-readiness-audit.mjs` → exit 0
 
-## Next after CRM ACTIVE
+## Proven this session
 
-1. `node scripts/p0-6-poll-managed-crm.mjs` → refresh plane
-2. Copy `proposed_value` → `value` in freeze template
-3. One Access confirm → apply
-4. Live C01 → C10 → C14; close G21/G42
-5. `node scripts/p0-6-release-readiness-audit.mjs` → exit 0
-
-## Harnesses
-
-- C01 / C14 / G42 gate on Cap-First plane + ownership_model
-- D1 freeze audit = IW-native custody evidence only (not universal C01 gate)
+- Managed Pipedrive ACTIVE; stale initiated accounts cleaned
+- Poll → refresh → promote → stage drafts
+- Cap-First plane ready without IW-owned connectors
 
 ## Trace
 

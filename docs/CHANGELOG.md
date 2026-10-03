@@ -24,6 +24,32 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed Pipedrive ACTIVE; Cap-First plane ready without IW-owned connectors.
+
+  Founder lock reinforced: host discovery + managed only — no siloed IW-owned
+  Nango/D1 OAuth. Composio Pipedrive `pipedrive_faint-ninja` ACTIVE; poll →
+  refresh → promote → stage drafts. `authorized_multi_source_plane.ready=true`
+  (host communication + managed Linear + managed Pipedrive).
+
+  Proof: COMPOSIO_MANAGE_CONNECTIONS list — pipedrive + linear active
+  Proof: node scripts/p0-6-poll-managed-crm.mjs — crm_ready=true; promoted; drafts staged
+  Proof: authorized_multi_source_plane.json — ready=true; crm preferred_plane=managed
+  Boundary: One Access confirm + C01/C10/C14 PRODUCTION PROVEN still required; release_ready false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Poll auto-stages live drafts; apply path proven for promoted fields.
+
+  After managed CRM ACTIVE, poller now refresh → promote → stage C01/C10/C14
+  drafts. Dry-run apply on promoted host/support/comm values patches freeze YAML
+  correctly while CRM remains null until OAuth.
+
+  Proof: node scripts/p0-6-preflight-apply.mjs --dry-run on temp confirmed template — applied host/support/comm; CRM skipped
+  Proof: node scripts/p0-6-stage-live-trace-drafts.test.mjs — pass
+  Boundary: live CRM OAuth + real One Access confirm still required; canonical freeze untouched
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-apply-promoted-dry-run.md
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Stage Cap-First C01/C10/C14 live-trace drafts from freeze.
 
   `p0-6-stage-live-trace-drafts.mjs` prefills host/support/communication from

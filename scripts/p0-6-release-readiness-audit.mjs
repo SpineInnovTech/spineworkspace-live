@@ -256,18 +256,45 @@ const report = {
     blocking_unknown_conflicting: blockingGaps.length,
     p0_blocking: p0BlockingGaps.map((g) => g.id),
   },
-  operator_next: [
-    "CRM unblock: Devin Pipedrive re-auth OR Composio Pipedrive/HubSpot OAuth (no IW Nango)",
-    "node scripts/p0-6-poll-managed-crm.mjs  # after managed CRM active — auto refresh + promote",
-    "node scripts/p0-6-stage-live-trace-drafts.mjs --write",
-    "One Access confirm → set confirmed_by_one_access=true → p0-6-preflight-apply.mjs --confirm-one-access",
-    "node scripts/p0-6-c01-multi-source-harness.mjs",
-    "node scripts/p0-6-g42-host-install-harness.mjs",
-    "node scripts/p0-6-c14-harness.mjs",
-    "node scripts/p0-6-live-harness-bundle.mjs",
-  ],
+  operator_next: (() => {
+    const planeReady = sourcePlane.data?.ready === true;
+    const oneAccessOk = operatorTemplate?.confirmed_by_one_access === true;
+    if (!planeReady) {
+      return [
+        "CRM unblock: Devin Pipedrive re-auth OR Composio Pipedrive/HubSpot OAuth (no IW Nango)",
+        "node scripts/p0-6-poll-managed-crm.mjs  # after managed CRM active — auto refresh + promote",
+        "node scripts/p0-6-stage-live-trace-drafts.mjs --write",
+        "One Access confirm → set confirmed_by_one_access=true → p0-6-preflight-apply.mjs --confirm-one-access",
+        "node scripts/p0-6-c01-multi-source-harness.mjs",
+        "node scripts/p0-6-g42-host-install-harness.mjs",
+        "node scripts/p0-6-c14-harness.mjs",
+        "node scripts/p0-6-live-harness-bundle.mjs",
+      ];
+    }
+    if (!oneAccessOk) {
+      return [
+        "Cap-First plane ready (host+managed) — do not open siloed IW-owned Nango OAuth",
+        "One Access confirm → set confirmed_by_one_access=true on freeze template",
+        "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+        "node scripts/p0-6-c01-multi-source-harness.mjs",
+        "node scripts/p0-6-g42-host-install-harness.mjs",
+        "node scripts/p0-6-c14-harness.mjs",
+        "node scripts/p0-6-live-harness-bundle.mjs",
+        "node scripts/p0-6-release-readiness-audit.mjs",
+      ];
+    }
+    return [
+      "Freeze confirmed — run live traces C01 → C10 → C14",
+      "node scripts/p0-6-c01-multi-source-harness.mjs",
+      "node scripts/p0-6-g42-host-install-harness.mjs",
+      "node scripts/p0-6-c14-harness.mjs",
+      "node scripts/p0-6-live-harness-bundle.mjs",
+      "Close G21/G42 after PRODUCTION PROVEN",
+      "node scripts/p0-6-release-readiness-audit.mjs",
+    ];
+  })(),
   boundary:
-    "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host → managed → IW-native exceptional.",
+    "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host discovery + managed only; no siloed IW-owned connectors.",
 };
 
 if (jsonOut) {
