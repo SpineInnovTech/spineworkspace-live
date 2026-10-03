@@ -18,29 +18,33 @@
   ],
   "fields": {
     "workspace": {
-      "value": null,
+      "value": "iw-customer-zero",
       "observational_candidates": [
         "iw-customer-zero"
       ],
       "source": "one_access",
       "proposed_value": "iw-customer-zero",
-      "proposal_reason": "d1_observational_workspace"
+      "proposal_reason": "d1_observational_workspace",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "user": {
-      "value": null,
+      "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
       "observational_candidates": [
         "U3JTnantN8p3F9RWrVP55mp53Alh"
       ],
       "source": "one_access",
       "proposed_value": "U3JTnantN8p3F9RWrVP55mp53Alh",
-      "proposal_reason": "d1_observational_user"
+      "proposal_reason": "d1_observational_user",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "role": {
       "value": null,
       "source": "one_access"
     },
     "host.type": {
-      "value": null,
+      "value": "devin",
       "observational_candidates": [
         "claude-code",
         "windsurf",
@@ -51,10 +55,12 @@
       ],
       "source": "one_access",
       "proposed_value": "devin",
-      "proposal_reason": "host_estate_reported"
+      "proposal_reason": "host_estate_reported",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "host.installation_id": {
-      "value": null,
+      "value": "hr_devin_727257cc3eabf8f4395ffba4",
       "observational_candidates": [
         "hr_claude-code_3ee98e037a170e9ba3a10064",
         "hr_windsurf_391bc61391208bc23ef089e6",
@@ -65,7 +71,9 @@
       ],
       "source": "one_access",
       "proposed_value": "hr_devin_727257cc3eabf8f4395ffba4",
-      "proposal_reason": "host_estate_report_id"
+      "proposal_reason": "host_estate_report_id",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "crm.provider": {
       "value": null,
@@ -353,7 +361,7 @@
       "proposal_blocked": "CRM connection_id unavailable until host re-auth or managed Pipedrive/HubSpot active"
     },
     "support.provider": {
-      "value": null,
+      "value": "linear",
       "host_candidates": [],
       "host_pending_reauth": [],
       "managed_candidates": [
@@ -403,10 +411,12 @@
       ],
       "source": "one_access",
       "proposed_value": "linear",
-      "proposal_reason": "managed_composio_active"
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "support.connection_id": {
-      "value": null,
+      "value": "linear_shawn-avowed",
       "host_candidates": [],
       "host_pending_reauth": [],
       "managed_candidates": [
@@ -460,10 +470,12 @@
       ],
       "source": "one_access",
       "proposed_value": "linear_shawn-avowed",
-      "proposal_reason": "managed_composio_active"
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "communication.provider": {
-      "value": null,
+      "value": "customer-io",
       "host_candidates": [
         {
           "provider": "customer-io",
@@ -550,10 +562,12 @@
       ],
       "source": "one_access",
       "proposed_value": "customer-io",
-      "proposal_reason": "host_estate_authenticated"
+      "proposal_reason": "host_estate_authenticated",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "communication.artifact_id": {
-      "value": null,
+      "value": "host:devin:customer-io",
       "observational_candidates": [
         "host:devin:customer-io",
         "host:devin:mailerlite"
@@ -583,7 +597,9 @@
       "managed_candidates": [],
       "source": "one_access",
       "proposed_value": "host:devin:customer-io",
-      "proposal_reason": "host_estate_authenticated"
+      "proposal_reason": "host_estate_authenticated",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:25:15.697Z"
     },
     "work.work_id": {
       "value": null,
@@ -633,5 +649,16 @@
   "proposed_blocked_fields": [
     "crm.provider",
     "crm.connection_id"
-  ]
+  ],
+  "promoted_fields": [
+    "host.type",
+    "host.installation_id",
+    "support.provider",
+    "support.connection_id",
+    "communication.provider",
+    "communication.artifact_id",
+    "workspace",
+    "user"
+  ],
+  "promotion_note": "proposed_value copied to value for plane-ready bindings. confirmed_by_one_access remains false until One Access operator confirm."
 }

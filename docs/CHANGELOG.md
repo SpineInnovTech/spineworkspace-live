@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Promote proposed freeze values; auto-chain after CRM ACTIVE.
+
+  `p0-6-promote-proposed-freeze.mjs` copies plane-ready `proposed_value` → `value`
+  (host/support/comm now staged; CRM when ACTIVE) without setting
+  `confirmed_by_one_access`. Poller invokes promote after managed CRM ACTIVE.
+  Stale Composio initiated accounts cleaned to unblock OAuth completion.
+
+  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs — pass
+  Proof: node scripts/p0-6-promote-proposed-freeze.mjs --write — promoted host/support/comm; CRM skipped (expected)
+  Boundary: live CRM OAuth still required; One Access confirm + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-promote-proposed-freeze.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** CRM proposed_ready includes managed HubSpot/Pipedrive when ACTIVE.
 
   Freeze `proposed_ready_fields` now lists `crm.provider` / `crm.connection_id` once

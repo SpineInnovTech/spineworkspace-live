@@ -1,13 +1,12 @@
 {
-  "audited_at": "2026-10-03T11:51:00.000Z",
+  "audited_at": "2026-10-03T11:26:00.000Z",
   "source": "composio_mcp_manage_connections",
   "session_id": "wore",
   "ownership_model": "discover-host-and-managed-only",
   "toolkits_checked": [
     "pipedrive",
     "hubspot",
-    "linear",
-    "zendesk"
+    "linear"
   ],
   "summary": {
     "active_connections": 1,
@@ -19,47 +18,23 @@
       "status": "initiated",
       "accounts": [
         {
-          "id": "pipedrive_cwm-frost",
+          "id": "pipedrive_faint-ninja",
           "alias": "cz-crm",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_mimus-stramp",
-          "alias": "cz-crm",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_misura-doke",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_resink-tennis",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_does-gilpy",
           "status": "initiated"
         }
       ],
-      "role": "managed_crm_fallback",
-      "latest_oauth_link_note": "Re-issued; expires ~10m — see operator response"
+      "role": "managed_crm_fallback"
     },
     "hubspot": {
       "status": "initiated",
       "accounts": [
         {
-          "id": "hubspot_lich-astor",
+          "id": "hubspot_scott-unlook",
           "alias": "cz-crm-hubspot",
           "status": "initiated"
-        },
-        {
-          "id": "hubspot_parody-ablins",
-          "alias": "cz-crm-hubspot",
-          "status": "initializing"
         }
       ],
-      "role": "managed_crm_alternate",
-      "latest_oauth_link_note": "Re-issued; expires ~10m — see operator response"
+      "role": "managed_crm_alternate"
     },
     "linear": {
       "status": "active",
@@ -76,25 +51,15 @@
         }
       ],
       "role": "managed_support"
-    },
-    "zendesk": {
-      "status": "initiated",
-      "accounts": [
-        {
-          "id": "zendesk_ouija-angola",
-          "alias": "cz-support-zendesk",
-          "status": "initializing"
-        }
-      ],
-      "role": "managed_support_alternate"
     }
   },
+  "cleanup_note": "Removed stale initiated Pipedrive/HubSpot accounts (timer re-issue spam) so OAuth can complete on a single clean account per toolkit.",
   "operator_next": [
     "Complete Composio Pipedrive or HubSpot OAuth (links expire ~10m)",
     "Prefer host Devin Pipedrive re-auth when available — do not open IW Nango",
     "node scripts/p0-6-poll-managed-crm.mjs",
-    "node scripts/p0-6-refresh-capability-plane.mjs"
+    "node scripts/p0-6-promote-proposed-freeze.mjs --write (auto on ACTIVE poll)"
   ],
-  "certification_note": "Path M: Linear managed active. CRM Pipedrive/HubSpot still initiated. Do not force IW Nango/D1 silos.",
+  "certification_note": "Path M: Linear managed active. CRM still initiated after account cleanup. Do not force IW Nango/D1 silos.",
   "boundary": "Never commit secrets or durable OAuth redirect URLs. Host discovery first; managed only; no siloed IW-owned connectors."
 }

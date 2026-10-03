@@ -103,6 +103,27 @@ if (active.length > 0) {
       report.plane_refresh_note = "refresh ran; plane may still wait on freeze/C01";
     }
   }
+  // Copy proposed_value → value for ready bindings (never confirms One Access)
+  try {
+    execFileSync(
+      "node",
+      ["scripts/p0-6-promote-proposed-freeze.mjs", "--write"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    );
+    report.proposed_promoted = true;
+  } catch (e) {
+    report.proposed_promoted = false;
+    report.promote_exit = e.status ?? 1;
+    if (e.status === 0 || e.status === 2) {
+      report.proposed_promoted = e.status === 0;
+    }
+  }
+  report.operator_next = [
+    "Review promoted values in p0-6-preflight-freeze-operator-template.json",
+    "One Access confirm → set confirmed_by_one_access=true",
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+    "C01 → C10 → C14 live traces",
+  ];
 }
 
 writeFileSync(
