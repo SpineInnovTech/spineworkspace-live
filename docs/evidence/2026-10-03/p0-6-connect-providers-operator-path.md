@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-03  
 **Tenant:** `iw-customer-zero`  
-**Status:** Blocked — CRM still unauthorized (Pipedrive host 401 / managed initiated); support=managed (Linear ACTIVE); communication=host (customer-io, mailerlite); One Access not confirmed
+**Status:** Cap-First plane ready (host comm + managed Linear + managed Pipedrive ACTIVE); blocked on One Access confirm only
 
 ## Product law (locked — founder 2026-10-03)
 
@@ -50,12 +50,13 @@ Host capabilities execute **without** IW-owned `tenant_connections` when ownersh
 Use when host cannot supply (e.g. support: Linear/Jira notInstalled on Devin; CRM while Pipedrive host 401).
 
 1. Complete Composio OAuth for required toolkits (credentials stay with managed plane).
-   - CRM fallback: Pipedrive **or** HubSpot (both initiated — complete either OAuth)
-   - Support: **Linear ACTIVE** (`linear_shawn-avowed` / alias `cz-support`) — prefer over Zendesk pending
+   - CRM: **Pipedrive ACTIVE** (`pipedrive_faint-ninja` / alias `cz-crm`) — HubSpot unused
+   - Support: **Linear ACTIVE** (`linear_shawn-avowed` / alias `cz-support`)
 2. Confirm `status=active` via Composio list; refresh `p0-6-composio-connection-status.json`.
-3. `node scripts/p0-6-refresh-capability-plane.mjs` — managed plane counts when active.
+3. `node scripts/p0-6-poll-managed-crm.mjs` — refresh + promote + stage drafts when CRM ACTIVE.
 4. Persist a non-secret **ConnectionBinding** — do **not** force parallel IW Nango/D1.
 5. Managed is the only non-host path we will operate at scale — not IW-owned connector silos.
+6. **Next:** One Access confirm → apply freeze → C01/C10/C14 (see `p0-6-one-access-blocker.md`).
 
 ## Path A — IW-native Nango/D1 (exceptional)
 

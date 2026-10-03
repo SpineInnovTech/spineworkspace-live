@@ -3,7 +3,7 @@
   "gap": "G42",
   "status": "ready_for_host_web_identity",
   "ownership_model": "discover-host-and-managed-only",
-  "release_sha": "269e4bab9e2728002231e0b10c890fff6a28b925",
+  "release_sha": "4012ce47ad426e9f326c48d90b1041041d12b58f",
   "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
   "tenant_id": "iw-customer-zero",
   "confirmed_by_one_access": false,

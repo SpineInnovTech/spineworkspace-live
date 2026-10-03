@@ -1,17 +1,17 @@
 {
   "program": "P0.6-promote-proposed-freeze",
-  "template": "/tmp/p0-6-promote-UPb4Ea/template.json",
+  "template": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
   "ownership_model": "discover-host-and-managed-only",
   "promoted": [
     {
       "key": "host.type",
       "value": "devin",
-      "reason": "host_estate"
+      "reason": "host_estate_reported"
     },
     {
       "key": "host.installation_id",
-      "value": "hr_devin_test",
-      "reason": "host_estate"
+      "value": "hr_devin_727257cc3eabf8f4395ffba4",
+      "reason": "host_estate_report_id"
     },
     {
       "key": "support.provider",
@@ -20,7 +20,7 @@
     },
     {
       "key": "support.connection_id",
-      "value": "linear_y",
+      "value": "linear_shawn-avowed",
       "reason": "managed_composio_active"
     },
     {
@@ -35,25 +35,26 @@
     },
     {
       "key": "crm.provider",
-      "value": "hubspot",
+      "value": "pipedrive-openapi",
       "reason": "managed_composio_active"
     },
     {
       "key": "crm.connection_id",
-      "value": "hubspot_cz",
+      "value": "pipedrive_faint-ninja",
       "reason": "managed_composio_active"
-    }
-  ],
-  "skipped": [
+    },
     {
       "key": "workspace",
-      "reason": "no_proposed_value"
+      "value": "iw-customer-zero",
+      "reason": "d1_observational_workspace"
     },
     {
       "key": "user",
-      "reason": "no_proposed_value"
+      "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "reason": "d1_observational_user"
     }
   ],
+  "skipped": [],
   "confirmed_by_one_access": false,
   "write": true,
   "next": [
@@ -62,5 +63,5 @@
     "node scripts/p0-6-preflight-apply.mjs --from <template> --confirm-one-access"
   ],
   "boundary": "Never sets confirmed_by_one_access. Never invents IW Nango OAuth ids.",
-  "wrote": "/tmp/p0-6-promote-UPb4Ea/template.json"
+  "wrote": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json"
 }

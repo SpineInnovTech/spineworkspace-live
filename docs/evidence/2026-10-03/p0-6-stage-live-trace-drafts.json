@@ -1,8 +1,12 @@
 {
   "program": "P0.6-stage-live-trace-drafts",
   "ownership_model": "discover-host-and-managed-only",
-  "write": false,
-  "written": [],
+  "write": true,
+  "written": [
+    "docs/evidence/2026-10-03/p0-6-c01-live-trace-draft.json",
+    "docs/evidence/2026-10-03/p0-6-c10-live-trace-draft.json",
+    "docs/evidence/2026-10-03/p0-6-c14-live-trace-draft.json"
+  ],
   "staged": {
     "crm_ready": true,
     "support_ready": true,

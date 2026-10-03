@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-10-03T11:29:05.000Z",
+  "audited_at": "2026-10-03T11:31:30.000Z",
   "source": "composio_mcp_manage_connections",
   "session_id": "wore",
   "ownership_model": "discover-host-and-managed-only",
@@ -11,7 +11,7 @@
   ],
   "summary": {
     "active_connections": 2,
-    "initiated_connections": 1,
+    "initiated_connections": 0,
     "failed_connections": 0
   },
   "results": {
@@ -34,14 +34,10 @@
       "role": "managed_crm"
     },
     "hubspot": {
-      "status": "initiated",
-      "accounts": [
-        {
-          "id": "hubspot_linea-viator",
-          "status": "initializing"
-        }
-      ],
-      "role": "managed_crm_alternate_unused"
+      "status": "none",
+      "accounts": [],
+      "role": "managed_crm_alternate_unused",
+      "note": "No accounts; Pipedrive ACTIVE is CRM — do not re-issue HubSpot OAuth"
     },
     "linear": {
       "status": "active",
@@ -60,13 +56,12 @@
       "role": "managed_support"
     }
   },
-  "cleanup_note": "Removed stale initiated Pipedrive (pipedrive_toft-duvet) and HubSpot (hubspot_scott-unlook). Kept ACTIVE pipedrive_faint-ninja as managed CRM.",
   "operator_next": [
-    "node scripts/p0-6-poll-managed-crm.mjs",
     "One Access confirm freeze (confirmed_by_one_access=true)",
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "C01 → C10 → C14 live traces",
-    "Do not open IW Nango for CRM — managed Pipedrive ACTIVE"
+    "Do not open IW Nango — managed Pipedrive ACTIVE"
   ],
-  "certification_note": "Path M: Pipedrive + Linear managed ACTIVE. Host communication already authorized. Cap-First plane should become ready after poll/refresh/promote.",
+  "certification_note": "Timer poll: Pipedrive + Linear managed ACTIVE. Cap-First plane ready. HubSpot unused.",
   "boundary": "Never commit secrets or durable OAuth redirect URLs. Host discovery first; managed only; no siloed IW-owned connectors."
 }

@@ -1,7 +1,7 @@
 {
   "program": "P0.6-release-readiness-audit",
-  "audited_at": "2026-10-03T11:30:45.876Z",
-  "release_sha": "269e4bab9e2728002231e0b10c890fff6a28b925",
+  "audited_at": "2026-10-03T11:32:30.900Z",
+  "release_sha": "4012ce47ad426e9f326c48d90b1041041d12b58f",
   "traceability_status": "In progress",
   "release_ready": false,
   "checks": [

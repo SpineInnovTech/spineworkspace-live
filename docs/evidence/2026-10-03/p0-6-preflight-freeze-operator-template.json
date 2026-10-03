@@ -26,7 +26,7 @@
       "proposed_value": "iw-customer-zero",
       "proposal_reason": "d1_observational_workspace",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "user": {
       "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
@@ -37,7 +37,7 @@
       "proposed_value": "U3JTnantN8p3F9RWrVP55mp53Alh",
       "proposal_reason": "d1_observational_user",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "role": {
       "value": null,
@@ -57,7 +57,7 @@
       "proposed_value": "devin",
       "proposal_reason": "host_estate_reported",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.522Z"
     },
     "host.installation_id": {
       "value": "hr_devin_727257cc3eabf8f4395ffba4",
@@ -73,7 +73,7 @@
       "proposed_value": "hr_devin_727257cc3eabf8f4395ffba4",
       "proposal_reason": "host_estate_report_id",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "crm.provider": {
       "value": "pipedrive-openapi",
@@ -116,19 +116,7 @@
           "ownership": "managed"
         }
       ],
-      "managed_pending": [
-        {
-          "provider": "hubspot",
-          "connection_id_candidates": [
-            "hubspot_linea-viator"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initializing",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        }
-      ],
+      "managed_pending": [],
       "registry_candidates": [
         {
           "provider": "apollo",
@@ -160,7 +148,7 @@
       "proposed_value": "pipedrive-openapi",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "crm.connection_id": {
       "value": "pipedrive_faint-ninja",
@@ -203,19 +191,7 @@
           "ownership": "managed"
         }
       ],
-      "managed_pending": [
-        {
-          "provider": "hubspot",
-          "connection_id_candidates": [
-            "hubspot_linea-viator"
-          ],
-          "confidence": "managed_oauth_pending",
-          "status": "initializing",
-          "alias": null,
-          "ownership": "managed",
-          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
-        }
-      ],
+      "managed_pending": [],
       "observational_candidates": [
         "pipedrive_faint-ninja"
       ],
@@ -254,7 +230,7 @@
       "proposed_value": "pipedrive_faint-ninja",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "support.provider": {
       "value": "linear",
@@ -297,7 +273,7 @@
       "proposed_value": "linear",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "support.connection_id": {
       "value": "linear_shawn-avowed",
@@ -344,7 +320,7 @@
       "proposed_value": "linear_shawn-avowed",
       "proposal_reason": "managed_composio_active",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "communication.provider": {
       "value": "customer-io",
@@ -436,7 +412,7 @@
       "proposed_value": "customer-io",
       "proposal_reason": "host_estate_authenticated",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "communication.artifact_id": {
       "value": "host:devin:customer-io",
@@ -471,7 +447,7 @@
       "proposed_value": "host:devin:customer-io",
       "proposal_reason": "host_estate_authenticated",
       "promoted_from": "proposed_value",
-      "promoted_at": "2026-10-03T11:29:05.512Z"
+      "promoted_at": "2026-10-03T11:32:06.523Z"
     },
     "work.work_id": {
       "value": null,
