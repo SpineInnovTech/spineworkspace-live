@@ -81,9 +81,13 @@ const proposedBindings = {
     preferred: "host_reauth_then_freeze",
     host_authorized: hostFreeze.crm.authorized,
     host_pending_reauth: hostFreeze.crm.pending,
-    managed_status: managed?.results?.pipedrive?.status ?? null,
-    managed_accounts: managed?.results?.pipedrive?.accounts ?? [],
+    managed_status: managed?.results?.pipedrive?.status ?? managed?.results?.hubspot?.status ?? null,
+    managed_accounts: [
+      ...(managed?.results?.pipedrive?.accounts ?? []),
+      ...(managed?.results?.hubspot?.accounts ?? []),
+    ],
     managed_pending: hostFreeze.crm.managed_pending ?? [],
+    managed_options: ["pipedrive", "hubspot"],
   },
   support: {
     preferred: linearActive ? "managed_linear_active" : "managed_or_host_install",
@@ -153,7 +157,7 @@ const blockers = [
 const planeGaps = [];
 if (!plane.categories.crm.ready) {
   planeGaps.push(
-    "CRM plane not ready — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth"
+    "CRM plane not ready — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive/HubSpot OAuth"
   );
 }
 if (!plane.categories.support.ready) {

@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C14 harness gates on Cap-First plane; founder lock reinforced.
+
+  C14 harness now evaluates `authorized_multi_source_plane`, surfaces
+  `proposed_ready_fields` / plane gaps, and records ownership_model
+  `discover-host-and-managed-only`. C01 CRM managed_options include HubSpot
+  alongside Pipedrive. TRACEABILITY Cap-First plane paragraph + host-discovery
+  lock restate: discover host estate or managed only — no siloed IW Nango.
+
+  Proof: node scripts/p0-6-c14-harness.mjs --json — ready_for_live_execution=false; crm=none support=managed communication=host
+  Proof: node scripts/p0-6-c01-multi-source-harness.mjs --json — managed_options includes hubspot; plane crm not ready (expected)
+  Boundary: CRM OAuth/host re-auth still required; One Access + live traces pending; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed CRM poller + G42 proposed host freeze from estate.
 
   `p0-6-poll-managed-crm.mjs` detects Composio ACTIVE CRM accounts and refreshes

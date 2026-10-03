@@ -1,30 +1,42 @@
-# Session handoff — Capability-First plane (2026-10-03)
+# P0.6 session handoff — Capability-First plane
 
-## Lock
+**Date:** 2026-10-03  
+**Branch:** `cursor/p0-6-context-fetch-v2-6413`  
+**Ownership:** `discover-host-and-managed-only`
 
-SpineWorkspace does **not** own connectors. Host discovery → managed (Composio) → IW-native exceptional.
+## Locked product law
 
-## Plane
+SpineWorkspace does **not** own connectors. Discover host-connected estate first; otherwise managed connectors only. Siloed IW Nango OAuth recreates commodity integrations and is of no strategic use.
 
-| Category | preferred_plane | proposed_value |
-| --- | --- | --- |
-| Communication | host | customer-io / host:devin:customer-io |
-| Support | managed | linear / linear_shawn-avowed |
-| CRM | none | blocked — Pipedrive host 401 / Composio initiated |
+## Plane status
 
-## Tooling
+| Category | Preferred | Ready | Notes |
+| --- | --- | --- | --- |
+| communication | host | yes | customer-io, mailerlite on Devin |
+| support | managed | yes | Composio Linear ACTIVE `linear_shawn-avowed` |
+| CRM | none | no | Devin Pipedrive 401; Composio Pipedrive/HubSpot initiated |
 
-- `node scripts/p0-6-refresh-capability-plane.mjs`
-- `node scripts/p0-6-poll-managed-crm.mjs` — exit 0 when managed CRM ACTIVE
-- Freeze template `proposed_value` for host/support/comm (not confirmed)
-- Timer subscription polls Composio Pipedrive every 4m
+`authorized_multi_source_plane.ready=false` · `release_ready=false` · `confirmed_by_one_access=false`
 
-## Still blocked (release_ready=false)
+## Operator unblock (CRM)
 
-1. CRM auth (host re-auth or Composio OAuth)
-2. One Access confirm proposed_value → value
-3. C01/C10/C14 PRODUCTION PROVEN → close G21/G42
+1. Prefer: re-auth Pipedrive **on Devin host** (owner of the ecosystem connection).
+2. Fallback: complete managed Composio OAuth — Pipedrive or HubSpot (links expire ~10m; timer re-issues).
+3. Never: create IW-owned Nango/D1 OAuth for the same providers.
 
-## Boundary
+## Next after CRM ACTIVE
 
-No IW Nango silos. No auto One Access confirm.
+1. `node scripts/p0-6-poll-managed-crm.mjs` → refresh plane
+2. Copy `proposed_value` → `value` in freeze template
+3. One Access confirm → apply
+4. Live C01 → C10 → C14; close G21/G42
+5. `node scripts/p0-6-release-readiness-audit.mjs` → exit 0
+
+## Harnesses
+
+- C01 / C14 / G42 gate on Cap-First plane + ownership_model
+- D1 freeze audit = IW-native custody evidence only (not universal C01 gate)
+
+## Trace
+
+`SPINE-CAP` · `SPINE-ECO` · `SPINE-OPS`

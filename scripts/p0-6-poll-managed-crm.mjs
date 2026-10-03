@@ -77,11 +77,13 @@ const report = {
           "One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access",
         ]
       : [
-          "Complete Composio Pipedrive OAuth (or Devin host Pipedrive re-auth)",
-          "COMPOSIO_MANAGE_CONNECTIONS action=list for pipedrive",
+          "Complete Composio Pipedrive/HubSpot OAuth (or Devin host Pipedrive re-auth)",
+          "COMPOSIO_MANAGE_CONNECTIONS action=list for pipedrive + hubspot",
           "Update p0-6-composio-connection-status.json then re-run this script",
+          "Do not create siloed IW-owned Nango OAuth for CRM",
         ],
-  boundary: "Never invent IW Nango OAuth; managed credentials stay with Composio.",
+  boundary:
+    "Never invent IW Nango OAuth; discover host estate or use managed credentials only.",
 };
 
 if (active.length > 0) {

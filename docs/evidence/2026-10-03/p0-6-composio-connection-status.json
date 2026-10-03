@@ -1,10 +1,11 @@
 {
-  "audited_at": "2026-10-03T11:18:12.681Z",
+  "audited_at": "2026-10-03T11:51:00.000Z",
   "source": "composio_mcp_manage_connections",
   "session_id": "wore",
   "ownership_model": "discover-host-and-managed-only",
   "toolkits_checked": [
     "pipedrive",
+    "hubspot",
     "linear",
     "zendesk"
   ],
@@ -18,32 +19,47 @@
       "status": "initiated",
       "accounts": [
         {
-          "id": "pipedrive_repp-leady",
+          "id": "pipedrive_cwm-frost",
           "alias": "cz-crm",
           "status": "initiated"
         },
         {
-          "id": "pipedrive_ruer-scient",
-          "alias": "cz-crm",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_does-gilpy",
-          "alias": "cz-crm",
-          "status": "initiated"
-        },
-        {
-          "id": "pipedrive_resink-tennis",
+          "id": "pipedrive_mimus-stramp",
           "alias": "cz-crm",
           "status": "initiated"
         },
         {
           "id": "pipedrive_misura-doke",
-          "alias": "cz-crm",
+          "status": "initiated"
+        },
+        {
+          "id": "pipedrive_resink-tennis",
+          "status": "initiated"
+        },
+        {
+          "id": "pipedrive_does-gilpy",
           "status": "initiated"
         }
       ],
-      "role": "managed_crm_fallback"
+      "role": "managed_crm_fallback",
+      "latest_oauth_link_note": "Re-issued; expires ~10m — see operator response"
+    },
+    "hubspot": {
+      "status": "initiated",
+      "accounts": [
+        {
+          "id": "hubspot_lich-astor",
+          "alias": "cz-crm-hubspot",
+          "status": "initiated"
+        },
+        {
+          "id": "hubspot_parody-ablins",
+          "alias": "cz-crm-hubspot",
+          "status": "initializing"
+        }
+      ],
+      "role": "managed_crm_alternate",
+      "latest_oauth_link_note": "Re-issued; expires ~10m — see operator response"
     },
     "linear": {
       "status": "active",
@@ -57,11 +73,6 @@
             "email": "connect@integratewise.co",
             "name": "IntegrateWise LLP"
           }
-        },
-        {
-          "id": "linear_shott-lost",
-          "alias": "cz-support",
-          "status": "initiated"
         }
       ],
       "role": "managed_support"
@@ -75,14 +86,15 @@
           "status": "initializing"
         }
       ],
-      "role": "managed_support"
+      "role": "managed_support_alternate"
     }
   },
   "operator_next": [
-    "Complete Composio Pipedrive OAuth (link expires ~10m)",
+    "Complete Composio Pipedrive or HubSpot OAuth (links expire ~10m)",
+    "Prefer host Devin Pipedrive re-auth when available — do not open IW Nango",
     "node scripts/p0-6-poll-managed-crm.mjs",
     "node scripts/p0-6-refresh-capability-plane.mjs"
   ],
-  "certification_note": "Path M: Linear managed active. Pipedrive/Zendesk still initiated. Do not force IW Nango/D1.",
-  "boundary": "Never commit secrets or durable OAuth redirect URLs."
+  "certification_note": "Path M: Linear managed active. CRM Pipedrive/HubSpot still initiated. Do not force IW Nango/D1 silos.",
+  "boundary": "Never commit secrets or durable OAuth redirect URLs. Host discovery first; managed only; no siloed IW-owned connectors."
 }

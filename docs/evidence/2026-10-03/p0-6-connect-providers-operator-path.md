@@ -50,11 +50,12 @@ Host capabilities execute **without** IW-owned `tenant_connections` when ownersh
 Use when host cannot supply (e.g. support: Linear/Jira notInstalled on Devin; CRM while Pipedrive host 401).
 
 1. Complete Composio OAuth for required toolkits (credentials stay with managed plane).
-   - CRM fallback: Pipedrive (still initiated — complete OAuth)
+   - CRM fallback: Pipedrive **or** HubSpot (both initiated — complete either OAuth)
    - Support: **Linear ACTIVE** (`linear_shawn-avowed` / alias `cz-support`) — prefer over Zendesk pending
 2. Confirm `status=active` via Composio list; refresh `p0-6-composio-connection-status.json`.
 3. `node scripts/p0-6-refresh-capability-plane.mjs` — managed plane counts when active.
 4. Persist a non-secret **ConnectionBinding** — do **not** force parallel IW Nango/D1.
+5. Managed is the only non-host path we will operate at scale — not IW-owned connector silos.
 
 ## Path A — IW-native Nango/D1 (exceptional)
 
