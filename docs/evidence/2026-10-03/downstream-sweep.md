@@ -64,6 +64,21 @@ git diff <base> HEAD -- services/gateway packages/projection-engine → empty
 intelligence failure reproduced identically with pre-change writer
 ```
 
+## Typecheck sweep (same day, follow-up)
+
+`tsc --noEmit`: knowledge, intelligence, twin-orchestrator, continuity,
+`@spineworkspace/types` clean. Pipeline matches its pre-existing
+baseline exactly after removing one added error (test mock cast).
+`mcp-connector` had 3 errors: 2 pre-existing discovery drift (same
+owner bucket as the 3 test failures) plus 1 real defect from this
+branch — `semanticSearch` typed its input as the schema *output*, while
+the internal `continuity-bridge` caller passes raw args, which would
+have silently defeated the approved-only default (`undefined` dropped
+by `JSON.stringify`, knowledge falls back to false). Fixed by typing
+`z.input` with `?? true` enforcement inside the function and an
+explicit `approved_only: true` at the internal call site. Suite still
+112/115 (same 3 pre-existing).
+
 ## Boundary
 
 Local test proof only. Gateway boundary semantics await the

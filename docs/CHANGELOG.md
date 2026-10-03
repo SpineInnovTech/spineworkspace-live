@@ -30,10 +30,13 @@ architecture decisions
   intelligence mock (missing `pipeline_outbox_events` table → 108/108).
   Gateway's 3 failures proven pre-existing with zero branch files in
   gateway/engine; diagnosed as fallback-contract drift, not fail-open,
-  and left for the governance owner with a written verdict.
+  and left for the governance owner with a written verdict. Typecheck
+  sweep fixed 2 added errors of mine (test mock cast; `semanticSearch`
+  approved-only default now enforced for unparsed internal callers too).
 
   Proof: engine 100/100, govern 25/25, hermes 21/21, spine 27/27, intelligence 108/108, workflow 11/11, connector 21/21
   Proof: gateway failure reproduced identically with pre-change writer; branch diff on gateway/engine empty
+  Proof: `tsc --noEmit` — knowledge/intelligence/twin/continuity/types clean; pipeline identical to baseline; mcp-connector left with 2 pre-existing discovery errors only
   Boundary: local proof only; gateway semantics await owner; C00–C14 not PRODUCTION PROVEN
   Trace: SPINE-OPS · SPINE-GOV
   Evidence: docs/evidence/2026-10-03/downstream-sweep.md

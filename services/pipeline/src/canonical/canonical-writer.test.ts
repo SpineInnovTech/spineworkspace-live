@@ -266,7 +266,7 @@ describe("Truth gate: mapping conflicts and legacy quarantine", () => {
       seen.push(JSON.stringify(values));
       return (sql as any)(strings, ...values);
     }) as NeonSqlFunction;
-    trackingSql.transaction = (sql as any).transaction;
+    (trackingSql as any).transaction = (sql as any).transaction;
     const writer = new CanonicalSpineWriter(trackingSql);
 
     const result = await writer.write({
