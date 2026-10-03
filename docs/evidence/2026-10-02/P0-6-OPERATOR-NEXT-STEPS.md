@@ -17,9 +17,10 @@ pnpm exec wrangler deploy --config services/folder-watcher/wrangler.toml --env p
 Do **not** invent vendor names. Use One Access + registry hints:
 
 ```bash
+node scripts/p0-6-preflight-blockers.mjs              # aggregate validate + D1 + hints
 node scripts/p0-6-preflight-scaffold.mjs --apply   # release_sha + tenant only
 node scripts/p0-6-d1-freeze-candidates.mjs            # D1 connection audit (blockers)
-node scripts/p0-6-preflight-hints.mjs
+node scripts/p0-6-preflight-hints.mjs --summary
 node scripts/p0-6-preflight-field-guide.mjs --missing-only
 # Edit docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml
 node scripts/p0-6-preflight-validate.mjs   # must exit 0

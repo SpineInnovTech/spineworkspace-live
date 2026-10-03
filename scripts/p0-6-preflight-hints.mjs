@@ -8,6 +8,7 @@
  * Usage:
  *   node scripts/p0-6-preflight-hints.mjs
  *   node scripts/p0-6-preflight-hints.mjs --json
+ *   node scripts/p0-6-preflight-hints.mjs --summary [--json]
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,6 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
+const summaryOut = process.argv.includes("--summary");
 const tenant = "iw-customer-zero";
 
 const profile = JSON.parse(
@@ -198,6 +200,66 @@ const report = {
     support: supportMapping,
   },
 };
+
+function compactMapping(rows) {
+  return rows.map((row) => ({
+    provider: row.provider ?? row.provider_id,
+    connection_id_candidates: row.connection_id_candidates ?? [],
+    confidence: row.confidence ?? "registry_hint_only",
+    profile_state: row.profile_state ?? null,
+  }));
+}
+
+const summary = {
+  tenant,
+  eligible_mcp_count: eligibleSurface.length,
+  crm_on_surface: report.suggested_freeze_mapping.crm.length,
+  communication_on_surface: report.suggested_freeze_mapping.communication.length,
+  support_binding_count: report.suggested_freeze_mapping.support.length,
+  tenant_auth_binding_count: tenantBindings.length,
+  crm: compactMapping(report.suggested_freeze_mapping.crm),
+  communication: compactMapping(report.suggested_freeze_mapping.communication),
+  support: compactMapping(report.suggested_freeze_mapping.support),
+};
+
+if (summaryOut) {
+  report.summary = summary;
+  if (jsonOut) {
+    console.log(
+      JSON.stringify(
+        {
+          tenant: report.tenant,
+          sources: report.sources,
+          summary,
+          suggested_freeze_mapping: report.suggested_freeze_mapping,
+          support_resolution: report.support_resolution,
+          operator_notes: report.operator_notes,
+        },
+        null,
+        2
+      )
+    );
+    process.exit(0);
+  }
+  console.log("=== P0.6 pre-flight hints (summary) ===");
+  console.log(`tenant: ${tenant}`);
+  console.log(`eligible MCP surface: ${summary.eligible_mcp_count} providers`);
+  console.log(`tenant auth_bindings: ${summary.tenant_auth_binding_count}`);
+  console.log("");
+  for (const label of ["crm", "communication", "support"]) {
+    console.log(`${label}:`);
+    const rows = summary[label];
+    if (rows.length === 0) {
+      console.log("  (none)");
+      continue;
+    }
+    for (const row of rows) {
+      const ids = row.connection_id_candidates.join(", ") || "(none)";
+      console.log(`  - ${row.provider} → ${ids}`);
+    }
+  }
+  process.exit(0);
+}
 
 if (jsonOut) {
   console.log(JSON.stringify(report, null, 2));

@@ -178,8 +178,9 @@ const report = {
   missing_count: missing.length,
   fields: missingOnly ? missing : fields,
   next_commands: [
+    "node scripts/p0-6-preflight-blockers.mjs",
     "node scripts/p0-6-preflight-scaffold.mjs --apply",
-    "node scripts/p0-6-preflight-hints.mjs",
+    "node scripts/p0-6-preflight-hints.mjs --summary",
     "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
     "node scripts/p0-6-preflight-validate.mjs",
   ],

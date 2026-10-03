@@ -113,8 +113,36 @@ steps.push({
   summary: artifactsReport.summary ?? null,
 });
 
+const preflightBlockersRun = run(
+  "node",
+  [
+    "scripts/p0-6-preflight-blockers.mjs",
+    "--json",
+    "--from-d1-json",
+    "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+  ],
+  { allowFail: true }
+);
+let blockersReport = { ready_for_live_harness: false, operator_actions: [] };
+if (preflightBlockersRun.out) {
+  try {
+    blockersReport = JSON.parse(preflightBlockersRun.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "preflight-blockers",
+  command: "node scripts/p0-6-preflight-blockers.mjs",
+  ok: blockersReport.ready_for_live_harness === true,
+  exit_code: preflightBlockersRun.code,
+  operator_actions: blockersReport.operator_actions ?? [],
+  missing_fields: blockersReport.missing_fields ?? [],
+});
+
 const nextCommands = [
-  "node scripts/p0-6-preflight-hints.mjs",
+  "node scripts/p0-6-preflight-blockers.mjs",
+  "node scripts/p0-6-preflight-hints.mjs --summary",
   "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
   "node scripts/p0-6-preflight-scaffold.mjs --apply",
   "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
@@ -139,6 +167,9 @@ if (!steps.find((s) => s.id === "operator-artifacts")?.ok) {
 }
 if (!preflightReport.populated) {
   blockers.push(`Pre-flight freeze incomplete (${preflightReport.missing_fields?.length ?? "?"} fields)`);
+}
+if (!blockersReport.ready_for_live_harness) {
+  blockers.push("D1 CRM/support/communication connections missing — see p0-6-preflight-blockers.mjs");
 }
 if (!steps.find((s) => s.id === "deploy-readiness")?.ok) {
   blockers.push("Deploy readiness failing — bindings/migrations incomplete");

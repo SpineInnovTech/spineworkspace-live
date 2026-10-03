@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-AUTH]** P0.6 pre-flight blockers aggregate + hints summary mode.
+
+  Single operator report merges preflight validate, D1 connection audit, and compact
+  registry hints (`p0-6-preflight-blockers.mjs`). Hints script gains `--summary`
+  to avoid multi-megabyte JSON when piping. Operator runbook surfaces blockers step.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-preflight-blockers.mjs --json — exit 2 (expected until freeze populated)
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: vendor freeze fields still require One Access; D1 still lacks CRM/support/comm
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-blockers.md
+
 - **[SPINE-OPS · SPINE-AUTH]** D1 freeze-candidates audit + MCP-backed runtime
   revision verify for P0.6 C00.
 
