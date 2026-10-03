@@ -9,8 +9,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
+
+const PIPELINE_URL = () => process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
 
 async function getReviewerId(): Promise<string | null> {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return null;
@@ -24,6 +25,14 @@ async function getReviewerId(): Promise<string | null> {
 }
 
 export async function POST(request: NextRequest) {
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    return NextResponse.json(
+      { error: "Authentication required to review promotions" },
+      { status: 401 }
+    );
+  }
+
   const secret = process.env.PIPELINE_SERVICE_SECRET;
   if (!secret) {
     return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
@@ -37,7 +46,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
+  const tenantId = actor.tenantId;
 
   try {
     const body = (await request.json().catch(() => ({}))) as {
@@ -46,7 +55,7 @@ export async function POST(request: NextRequest) {
       reason?: string;
     };
 
-    const response = await fetch(`${PIPELINE_URL}/v1/memory/promotion/decision`, {
+    const response = await fetch(`${PIPELINE_URL()}/v1/memory/promotion/decision`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secret}`,

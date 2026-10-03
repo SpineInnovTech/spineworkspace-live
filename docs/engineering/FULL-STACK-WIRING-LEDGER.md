@@ -43,7 +43,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | `my-work-workbench.test.tsx` proves live Spine rows map to task/approval/queue/deadline kinds, 403 denial is surfaced, degraded read is unavailable, and empty is honest; `business-context/route.test.ts` proves the BFF path | PROVEN |
 | WB-TASKS | `/workspace/tasks` | List tasks | Task-shaped canonical work | N/A | same mine=true read | same | N/A | same work records | N/A | 401/403 surfaced as denied | N/A | N/A | N/A | N/A | `tasks-from-work.test.ts` + `business-context/route.test.ts` prove the read path; no live rows in this session | PROVEN |
 | WB-QUEUE | `/workspace/queue` | List blocked/waiting/queue work | Canonical work filter | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `queue-notifications-read.test.tsx`, `queue-capability-accept.test.tsx`, and `business-context/route.test.ts` prove read + Accept through BFF capability chain; no live rows in this session | PROVEN |
-| WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
+| WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` → Pipeline `/v1/memory/promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route; reviewer + tenant resolved server-side | N/A | N/A | N/A | N/A | `approvals-workbench.test.tsx` (5 tests) proves live staged candidates render from the pending read, 403 denial surfaces as "Approvals unavailable", empty is honest, Approve posts a governed decision and flips status, and a denied decision keeps the candidate pending; `pending/route.test.ts` (4) + `decision/route.test.ts` (3) prove 401 without identity, server-derived tenant from the signed cookie with client `x-tenant-id` ignored, and upstream denial passthrough. No live Pipeline rows in this session | PROVEN |
 | WB-NOTIFY | `/workspace/notifications` | Read signals | Canonical signals | N/A | `GET /api/spine/business-context` | `/api/v1/spine/signals` | N/A | `spine.signal_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `notifications-workbench.test.tsx` + `queue-notifications-read.test.tsx` prove live Spine signals render, 403 denial is surfaced, and empty state is honest; mark-read remains a no-op client stub | PROVEN |
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` fixture block removed; live MCP inbox rows unproven | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
@@ -60,10 +60,10 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 production surfaces | 10 | 6 | 0 |
+| P0 production surfaces | 11 | 5 | 0 |
 | P0 architecture/governance chain blocks | 7 | 14 | 0 |
 
-`CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB-NOTIFY`, `WB-WORK`, and `WB-ACCOUNT` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-APPROVALS`, `WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until their authorized read paths are bound and proven.
+`CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB-NOTIFY`, `WB-WORK`, `WB-ACCOUNT`, and `WB-APPROVALS` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until their authorized read paths are bound and proven.
 
 ## Vertical slice closed
 
@@ -80,6 +80,8 @@ A second runtime smoke exercised the projection route transport end-to-end: `/wo
 - `pnpm --filter ./apps/web test` — 1248/1248 pass (includes home, my-work, notifications, queue, capability, and twin tests).
 - `pnpm --filter @spineworkspace/web test` — 65 files / 1252 tests pass (adds the Work route not_found/forbidden/ready cases and the Account deep-link page ready/forbidden cases).
 - Runtime route smoke through the Next.js dev server (`http://localhost:3000`) + repo mock gateway (`:8786`): minted `iw_onboarding` cookie; `/workspace/work/tickets` rendered ready ("Tickets" view, authorized entity, continuity memory) and the authority-mismatch path rendered "Access denied" fail-closed; `/workspace/accounts/acme-corp` rendered the ready Account 360 workbench. Log: `/opt/cursor/artifacts/wb-work-route-runtime-smoke.log`.
+- `pnpm --filter @spineworkspace/web test` — 68 files / 1264 tests pass (adds approvals-workbench component tests and memory-promotion BFF route tests).
+- Memory-promotion BFF hardening: tenant is now derived server-side from the signed onboarding cookie; a client-supplied `x-tenant-id` header is ignored on both `/api/memory-promotion/pending` and `/api/memory-promotion/decision` (previously browser-assertable tenant scoping — an R20 violation closed with tests).
 - `pnpm --filter ./apps/web exec vitest run components/views/home-ia-view.test.tsx` — 4/4 pass (live goals/signals/work + 403 denial + unavailable + honest empty).
 - `pnpm --filter ./apps/web exec vitest run components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx components/workbenches/queue-notifications-read.test.tsx` — 8/8 pass.
 - `pnpm --filter ./apps/web exec tsc --noEmit` — clean.
@@ -96,7 +98,7 @@ A second runtime smoke exercised the projection route transport end-to-end: `/wo
 
 ## Next closure order
 
-1. Close `WB-APPROVALS` by proving the memory-promotion pending read and decision path against live staging rows.
+1. Close `WB-INBOX` by proving the spine-network inbox read path (rows, denial, error, empty).
 2. One real provider execution with outcome, reconciliation, and Workbench rehydration, using the now-wired `CAP-WORKBENCH` and `TWIN-ACT` paths.
-3. Close `WB-INBOX`, `WB-COMMS`, `WB-PERSONAL`, `PLAT-SECTION`, and `ADMIN-SECTION` by binding their authorized read APIs and removing remaining hardcoded rows.
+3. Close `WB-COMMS`, `WB-PERSONAL`, `PLAT-SECTION`, and `ADMIN-SECTION` by binding their authorized read APIs and removing remaining hardcoded rows.
 4. Bind a live Spine reader (Hyperdrive) behind the Gateway projection path so `WB-WORK`/`WB-ACCOUNT` ready renders carry live rows instead of mock seeds.
