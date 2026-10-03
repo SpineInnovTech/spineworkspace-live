@@ -8,10 +8,9 @@ cd "$ROOT"
 bash scripts/ensure-pnpm.sh
 pnpm install --frozen-lockfile
 
-# Workspace packages required before apps/web dev or typecheck.
-pnpm --filter @integratewise/contracts build
-pnpm --filter @integratewise/projection-engine build
-pnpm --filter @integratewise/design-system build
-pnpm --filter @integratewise/workbench-config build
+# Packages that publish a build artifact. design-system and workbench-config
+# export TypeScript source and have no build script; pnpm install links them.
+pnpm --filter @spineworkspace/contracts build
+pnpm --filter @spineworkspace/projection-engine build
 
 echo "cloud-agent install complete"

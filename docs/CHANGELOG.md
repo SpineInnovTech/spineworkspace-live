@@ -667,6 +667,47 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-OPS]** Cloud Agent install now builds the current
+  `@spineworkspace/contracts` and `@spineworkspace/projection-engine`
+  packages. The previous filters named `@integratewise/*`, which are not
+  workspace packages, and it also invoked `build` on design-system and
+  workbench-config, which export TypeScript source and have no build script.
+  - Proof: `bash .cursor/cloud-agent-install.sh` — completed
+  - Proof: `pnpm exec wrangler deploy --dry-run -c wrangler.toml --env prod` from `services/gateway` — exit 0, Total Upload 2162.02 KiB, no Worker published
+  - Boundary: production Gateway was not promoted; deployment record remains null
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
+- **[SPINE-OPS]** The MCP Connector isolation check now locks the deployed
+  Spine Workspace identities: test `mcp-connector-test`, prod
+  `spineworkspace-mcp-connector`. It still fails when those names drift, when
+  test and prod are the same worker, when they share a D1, KV, queue, or
+  service target, when a service binding crosses environments, or when they
+  claim the same route. `spineworkspace-mcp-connector-prod` is not the live
+  prod worker; the prod mesh, including Gateway, binds
+  `spineworkspace-mcp-connector`.
+  - Proof: `bash scripts/release/validate-platform-deployment.sh --environment prod --service gateway` — release surface validation passed, including `OK mcp-connector isolation (mcp-connector-test != spineworkspace-mcp-connector)`
+  - Boundary: no Gateway publish. This environment has no Cloudflare credentials, so the null deployment record was left unchanged.
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
+### Added
+
+- **[SPINE-OPS]** Gateway publication is separated from application and core
+  service releases. A build deploys the Gateway only when its source, bundled
+  services, direct packages, wrangler config, binding manifest, or
+  gateway-specific migrations change, and only through an explicit promotion.
+  Equal source/config hashes skip the deploy and leave the published worker,
+  bindings, and routes in place.
+  - Proof: `pnpm run test:gateway-deploy-guard`
+  - Proof: `pnpm run check:deployment-policy`
+  - Boundary: no Gateway was deployed; production promotion stays manual; the
+    prod worker name remains `spineworkspace-gateway`
+  - Trace: SPINE-OPS
+  - Evidence: docs/evidence/2026-10-01/gateway-deploy-boundary.md
+
+### Fixed
+
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git
   checkout as the `node` runtime user with `server certificate verification
   failed. CAfile: none`. Added `ca-certificates` to `.cursor/Dockerfile` so

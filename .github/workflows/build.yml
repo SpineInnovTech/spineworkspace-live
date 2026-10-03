@@ -1,0 +1,40 @@
+name: Build
+
+# Builds and tests affected repository code. This workflow never deploys the
+# Gateway. Gateway publication is deploy-gateway.yml only.
+
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [main, staging]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  build:
+    name: Build and test without deploying Gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Gateway deploy-boundary tests
+        run: node --test scripts/gateway/deployment-guard.test.mjs
+
+      - name: Confirm this workflow does not publish
+        run: node scripts/check-deployment-policy.mjs

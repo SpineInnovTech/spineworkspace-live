@@ -110,6 +110,15 @@ if [[ "$ENVIRONMENT" == "prod" && "$DRY_RUN" != true ]]; then
   fi
 fi
 
+if [[ "$SERVICE" == "gateway" ]]; then
+  guard_output="$(node "$ROOT_DIR/scripts/gateway/deployment-guard.mjs" --environment "$ENVIRONMENT" --root "$ROOT_DIR")"
+  printf '%s\n' "$guard_output"
+  if printf '%s\n' "$guard_output" | grep -qx 'SKIP DEPLOY'; then
+    echo "Gateway deployment skipped. The deployed Gateway version, bindings, and routes stay in place."
+    exit 0
+  fi
+fi
+
 "$ROOT_DIR/scripts/release/validate-platform-deployment.sh" \
   --environment "$ENVIRONMENT" \
   --service "$SERVICE"
@@ -126,11 +135,13 @@ CORE_SERVICES=(
   hermes
   workflow
   mcp-pool
-  gateway
 )
 
-if [[ "$SERVICE" == "core" ]]; then
+if [[ "$SERVICE" == "gateway" ]]; then
+  TARGET_SERVICES=(gateway)
+elif [[ "$SERVICE" == "core" ]]; then
   TARGET_SERVICES=("${CORE_SERVICES[@]}")
+  echo "Core release does not deploy the Gateway. Promote it only with --service gateway."
 else
   TARGET_SERVICES=("$SERVICE")
 fi
@@ -198,6 +209,20 @@ for service in "${TARGET_SERVICES[@]}"; do
   echo "DEPLOY ${service}"
   WRANGLER_LOG_PATH="$WRANGLER_LOG_DIR" pnpm exec wrangler deploy -c "$config" --env "$ENVIRONMENT" --keep-vars
 done
+
+if [[ "$SERVICE" == "gateway" ]]; then
+  source_sha="$(git rev-parse HEAD 2>/dev/null || true)"
+  artifact_id="gateway-${source_sha:0:12}"
+  if [[ -z "$source_sha" ]]; then
+    artifact_id="gateway-local"
+  fi
+  node "$ROOT_DIR/scripts/gateway/deployment-guard.mjs" \
+    --write-record \
+    --environment "$ENVIRONMENT" \
+    --root "$ROOT_DIR" \
+    --sha "$source_sha" \
+    --artifact "$artifact_id"
+fi
 
 # Post-deploy contract gate: the MCP Pool is an internal control plane with no
 # public health route, so its correctness is "are the required service bindings

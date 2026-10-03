@@ -27,6 +27,7 @@
     "fix:dead-code": "knip --fix --fix-type exports,types -F",
     "test:governed-chain": "pnpm exec turbo test --filter=@spineworkspace/capability --filter=@spineworkspace/govern --filter=@spineworkspace/hermes --filter=@spineworkspace/pipeline --filter=@spineworkspace/connector --filter=@spineworkspace/projection-engine --filter=@spineworkspace/mcp-connector",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
+    "test:gateway-deploy-guard": "node --test scripts/gateway/deployment-guard.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "test:e2e": "playwright test",

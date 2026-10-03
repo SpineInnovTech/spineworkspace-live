@@ -1,0 +1,112 @@
+name: Deploy Services
+
+# Deploys one changed non-gateway Worker. workflow_dispatch only.
+# Refuses the Gateway. Promote that worker from deploy-gateway.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target release surface"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - prod
+      service:
+        description: "Non-gateway service"
+        required: true
+        default: pipeline
+        type: choice
+        options:
+          - pipeline
+          - connector
+          - mcp-connector
+          - connector-sync
+          - knowledge
+          - continuity
+          - intelligence
+          - workflow
+      dry_run:
+        description: "Validate with Wrangler but do not publish"
+        required: true
+        default: true
+        type: boolean
+      confirm_production:
+        description: "I confirm this is an approved production release"
+        required: true
+        default: false
+        type: boolean
+      test_release_evidence:
+        description: "Required for prod: successful test release run URL or change record"
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-services-${{ inputs.service }}-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.service }} to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment == 'prod' && 'production' || 'test' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Refuse Gateway publication from this workflow
+        run: |
+          if [ "${{ inputs.service }}" = "gateway" ]; then
+            echo "::error::Deploy Services must not publish the Gateway. Use Deploy Gateway."
+            exit 1
+          fi
+
+      - name: Require evidence before a production release
+        if: ${{ inputs.environment == 'prod' }}
+        env:
+          TEST_RELEASE_EVIDENCE: ${{ inputs.test_release_evidence }}
+        run: |
+          if [ "${{ inputs.confirm_production }}" != "true" ]; then
+            echo "::error::Production releases require confirm_production=true."
+            exit 1
+          fi
+          if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
+            echo "::error::Production releases require successful test release evidence."
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Publish the selected service
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          args=(--environment "${{ inputs.environment }}" --service "${{ inputs.service }}")
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ "${{ inputs.environment }}" = "prod" ]; then
+            args+=(--confirm-production)
+          fi
+          pnpm run release:deploy -- "${args[@]}"

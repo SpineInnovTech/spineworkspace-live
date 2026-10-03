@@ -1,0 +1,24 @@
+{
+  "service": "spineworkspace-gateway",
+  "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it. Only a deliberate Gateway change may produce a new Gateway deployment.",
+  "environments": {
+    "test": {
+      "sourceSha": null,
+      "sourceConfigHash": null,
+      "artifactVersionId": null,
+      "bindingManifestHash": null,
+      "deployedAt": null,
+      "productionRoute": "gateway.test.spineworkspace.com",
+      "routes": ["gateway.test.spineworkspace.com", "auth.test.spineworkspace.com"]
+    },
+    "prod": {
+      "sourceSha": null,
+      "sourceConfigHash": null,
+      "artifactVersionId": null,
+      "bindingManifestHash": null,
+      "deployedAt": null,
+      "productionRoute": "gateway.spineworkspace.com",
+      "routes": ["gateway.spineworkspace.com", "auth.spineworkspace.com"]
+    }
+  }
+}
