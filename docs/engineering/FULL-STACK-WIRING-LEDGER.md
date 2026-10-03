@@ -61,9 +61,21 @@ This ledger is the running closure record. It is not a claim that the product is
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
 | P0 production surfaces | 12 | 4 | 0 |
-| P0 architecture/governance chain blocks | 7 | 14 | 0 |
+| P0 architecture/governance chain blocks | 7 | 15 | 0 |
 
 `CAP-CANON`, `CAP-WORKBENCH`, `TWIN-ACT`, `WB-HOME`, `WB-TASKS`, `WB-QUEUE`, `WB-MYWORK`, `WB-NOTIFY`, `WB-WORK`, `WB-ACCOUNT`, `WB-APPROVALS`, and `WB-INBOX` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The remaining Workbench browser read surfaces (`WB-COMMS`, `WB-PERSONAL`) and the Platform/Admin sections remain `BLOCKED` until their authorized read paths are bound and proven.
+
+## Verdict
+
+**FULL-STACK WIRING NOT YET PROVEN.**
+
+| Layer | Proven | Total | % |
+| --- | ---: | ---: | ---: |
+| P0 production surfaces | 12 | 16 | 75% |
+| P0 architecture/governance chain blocks | 7 | 22 | 32% |
+| Combined P0 rows | 19 | 38 | 50% |
+
+Remaining blockers, in closure order: (1) real provider execution — blocked in this environment by absent provider credentials (Infisical MCP unreachable; no provider-shaped env keys); (2) `WB-COMMS`/`WB-PERSONAL` (partial — notes bound)/`PLAT-SECTION`/`ADMIN-SECTION` authorized reads; (3) live Spine reader (Hyperdrive) behind the Gateway projection path; (4) live Pipeline/MCP-pool rows for `WB-APPROVALS`/`WB-INBOX`; (5) Flow A–D, ingestion, normalization, canonical writers, Core Spine read-back, context assembly, projection engine live executions; (6) Integration Manager live connector rows; (7) Twin act through Govern prepare → Hermes (intelligence act path still bypasses); (8) Workbench task mutations (status controls and task creation do not write).
 
 ## Vertical slice closed
 
