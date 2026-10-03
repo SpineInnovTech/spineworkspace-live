@@ -1,240 +1,104 @@
-"use client"
+"use client";
 
-import { createClient } from "@/lib/supabase/client";
-
-import { useState } from "react"
+import { useState, type ComponentType } from "react";
+import Link from "next/link";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import Link from "next/link"
-import useSWR from "swr"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { shouldRenderView } from "@/lib/projection-state";
+import { ProjectionStateView } from "@/components/projections/projection-state-view";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
-  ArrowRight,
-  TrendingUp,
-  TrendingDown,
-  Users,
-  DollarSign,
-  Target,
-  CheckSquare,
-  AlertTriangle,
-  Lightbulb,
   Activity,
-  Zap,
-  Clock,
-  Calendar,
-  MessageSquare,
-  Mail,
-  Bot,
   BarChart3,
+  Bot,
   Building2,
+  CheckSquare,
+  Clock,
+  DollarSign,
   FolderKanban,
-  Sparkles,
-  Settings,
   GitBranch,
-  Brain,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Area, AreaChart, ResponsiveContainer } from "recharts"
-import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"
+  Settings,
+  Sparkles,
+  Target,
+  Zap,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { CognitiveTwinChat } from "@/components/cognitive-twin-chat";
 
-// Fetchers
-const fetcher = async (table: string, query?: any) => {
-  const supabase = createClient()
-  let q = supabase.from(table).select(query?.select || "*")
-  if (query?.eq) q = q.eq(query.eq[0], query.eq[1])
-  if (query?.limit) q = q.limit(query.limit)
-  if (query?.order) q = q.order(query.order[0], { ascending: query.order[1] === "asc" })
-  const { data } = await q
-  return data
+function EmptySection({ message }: { message: string }) {
+  return <p className="text-sm text-muted-foreground py-4">{message}</p>;
 }
 
-const miniChartData = [{ v: 20 }, { v: 35 }, { v: 28 }, { v: 45 }, { v: 40 }, { v: 55 }, { v: 52 }]
-
-// Live KPI Card
 function LiveKPI({
   label,
   value,
-  change,
-  trend,
   icon: Icon,
   href,
-  loading,
-  showChart,
 }: {
-  label: string
-  value: string
-  change?: number
-  trend?: "up" | "down" | "stable"
-  icon: any
-  href: string
-  loading?: boolean
-  showChart?: boolean
+  label: string;
+  value: string;
+  icon: ComponentType<{ className?: string }>;
+  href: string;
 }) {
-  if (loading) {
-    return <Skeleton className="h-28 w-full rounded-xl" />
-  }
-
   return (
     <Link href={href}>
-      <Card className="h-28 hover:border-primary/50 transition-all cursor-pointer group">
-        <CardContent className="p-4 h-full flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-              <Icon className="h-4 w-4 text-primary" />
-            </div>
-            {showChart && (
-              <div className="w-16 h-8">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={miniChartData}>
-                    <Area
-                      type="monotone"
-                      dataKey="v"
-                      stroke="hsl(var(--primary))"
-                      fill="hsl(var(--primary) / 0.1)"
-                      strokeWidth={1.5}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+      <Card className="hover:border-primary/50 transition-colors h-full">
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Icon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{label}</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold">{value}</span>
-              {change !== undefined && (
-                <span
-                  className={cn(
-                    "text-xs font-medium flex items-center",
-                    trend === "up" ? "text-success" : trend === "down" ? "text-danger" : "text-muted-foreground",
-                  )}
-                >
-                  {trend === "up" ? (
-                    <TrendingUp className="h-3 w-3 mr-0.5" />
-                  ) : trend === "down" ? (
-                    <TrendingDown className="h-3 w-3 mr-0.5" />
-                  ) : null}
-                  {Math.abs(change)}%
-                </span>
-              )}
-            </div>
+            <span className="text-xl font-bold">{value}</span>
           </div>
         </CardContent>
       </Card>
     </Link>
-  )
-}
-
-// Activity Feed Item
-function ActivityItem({ icon: Icon, title, time, type }: { icon: any; title: string; time: string; type: string }) {
-  const colors: Record<string, string> = {
-    task: "text-primary bg-primary/10",
-    deal: "text-success bg-success/10",
-    client: "text-purple-500 bg-purple-500/10",
-    alert: "text-warning bg-warning/10",
-    insight: "text-primary bg-primary/10",
-  }
-
-  return (
-    <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
-      <div className={cn("p-2 rounded-lg shrink-0", colors[type] || colors.insight)}>
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{title}</p>
-        <p className="text-xs text-muted-foreground">{time}</p>
-      </div>
-    </div>
-  )
-}
-
-// Quick Action Button
-function QuickAction({ icon: Icon, label, href }: { icon: any; label: string; href: string }) {
-  return (
-    <Link href={href}>
-      <Button variant="outline" size="sm" className="w-full justify-start gap-2 h-10 bg-transparent">
-        <Icon className="h-4 w-4 text-muted-foreground" />
-        <span className="truncate">{label}</span>
-      </Button>
-    </Link>
-  )
-}
-
-// System Status Indicator
-function SystemStatus({
-  name,
-  status,
-  lastSync,
-}: { name: string; status: "connected" | "syncing" | "error"; lastSync: string }) {
-  const statusColors = {
-    connected: "bg-success",
-    syncing: "bg-warning animate-pulse",
-    error: "bg-danger",
-  }
-
-  return (
-    <div className="flex items-center justify-between py-2">
-      <div className="flex items-center gap-2">
-        <div className={cn("h-2 w-2 rounded-full", statusColors[status])} />
-        <span className="text-sm">{name}</span>
-      </div>
-      <span className="text-xs text-muted-foreground">{lastSync}</span>
-    </div>
-  )
+  );
 }
 
 export function CockpitView() {
-  const [activeTab, setActiveTab] = useState<"overview" | "insights" | "alerts">("overview")
+  const [activeTab, setActiveTab] = useState<"overview" | "insights" | "alerts">("overview");
+  const { data, status } = useHydrateProjection<Record<string, unknown>>("bizops");
+  const isLive = shouldRenderView(status);
 
-  // Live data fetching
-  const { data: clients, isLoading: clientsLoading } = useSWR("clients", () => fetcher("clients"))
-  const { data: deals, isLoading: dealsLoading } = useSWR("deals", () => fetcher("deals"))
-  const { data: tasks, isLoading: tasksLoading } = useSWR("tasks", () =>
-    fetcher("tasks", { eq: ["status", "pending"] }),
-  )
-  const { data: opportunities, isLoading: oppsLoading } = useSWR("opportunities", () => fetcher("opportunities"))
-  const { data: subscriptions } = useSWR("subscriptions", () => fetcher("subscriptions", { eq: ["status", "active"] }))
-  const { data: projects } = useSWR("projects", () => fetcher("projects", { eq: ["status", "active"] }))
-  const { data: insights } = useSWR("daily_insights", () =>
-    fetcher("daily_insights", { limit: 5, order: ["created_at", "desc"] }),
-  )
-
-  const isLoading = clientsLoading || dealsLoading || tasksLoading || oppsLoading
-
-  // Computed metrics
-  const totalClients = clients?.length || 0
-  const activeDeals = deals?.filter((d: any) => d.status === "active")?.length || 0
-  const pendingTasks = tasks?.length || 0
-  const pipelineValue = opportunities?.reduce((sum: number, o: any) => sum + (o.value || 0), 0) || 0
-  const mrr = subscriptions?.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0) || 0
-  const activeProjects = projects?.length || 0
-
-  const formatCurrency = (n: number) => {
-    if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`
-    if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`
-    if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`
-    return `₹${n}`
+  if (!isLive) {
+    return <ProjectionStateView state={status.state} message={status.message} />;
   }
+
+  const metrics = (data?.metrics ?? data?.kpis ?? {}) as Record<string, number | undefined>;
+  const formatCurrency = (n: number) => {
+    if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
+    return `$${n}`;
+  };
+
+  const mrr = Number(metrics.mrr ?? 0);
+  const pipelineValue = Number(metrics.pipeline_value ?? metrics.pipeline ?? 0);
+  const totalClients = Number(metrics.active_clients ?? metrics.clients ?? 0);
+  const activeDeals = Number(metrics.open_deals ?? metrics.deals ?? 0);
+  const pendingTasks = Number(metrics.pending_tasks ?? metrics.tasks ?? 0);
+  const activeProjects = Number(metrics.active_projects ?? metrics.projects ?? 0);
+
+  const focusItems = Array.isArray(data?.focus) ? (data.focus as unknown[]) : [];
+  const pipelineStages = Array.isArray(data?.pipeline_stages) ? (data.pipeline_stages as unknown[]) : [];
+  const activities = Array.isArray(data?.recent_activity) ? (data.recent_activity as unknown[]) : [];
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
-      {/* Header */}
       <div className="space-y-2 pb-6 border-b border-border/50">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground tracking-tight">Nirmal's Cockpit</h1>
+            <h1 className="text-3xl font-bold text-foreground tracking-tight">Operations Cockpit</h1>
             <p className="text-base text-muted-foreground max-w-3xl">
-              Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"},
-              Nirmal. Business OS - Your command center.
+              BizOps overview from authorized Spine projections — metrics show zero until data binds.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Badge variant="outline" className="gap-1.5 py-1">
-              <Activity className="h-3 w-3 text-success dark:text-green-400" />
-              All Systems Live
+              <Activity className="h-3 w-3 text-muted-foreground" />
+              Projection bound
             </Badge>
             <Link href="/admin">
               <Button variant="outline" size="sm" className="gap-2">
@@ -248,26 +112,30 @@ export function CockpitView() {
                 Releases
               </Button>
             </Link>
-            <Button size="sm" className="gap-2">
+            <Button size="sm" className="gap-2" disabled>
               <Bot className="h-4 w-4" />
               AI Assistant
             </Button>
           </div>
         </div>
 
-        {/* Tab Navigation */}
         <div className="flex items-center gap-1 mt-4">
-          {[
-            { id: "overview", label: "Overview" },
-            { id: "insights", label: "AI Insights" },
-            { id: "alerts", label: "Alerts" },
-          ].map((tab) => (
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "insights", label: "AI Insights" },
+              { id: "alerts", label: "Alerts" },
+            ] as const
+          ).map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
-                activeTab === tab.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                activeTab === tab.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               {tab.label}
@@ -276,280 +144,110 @@ export function CockpitView() {
         </div>
       </div>
 
-      <div className="space-y-8">
-        {/* KPI Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
-          <LiveKPI
-            label="MRR"
-            value={formatCurrency(mrr || 540000)}
-            change={12}
-            trend="up"
-            icon={DollarSign}
-            href="/metrics"
-            loading={isLoading}
-            showChart
-          />
-          <LiveKPI
-            label="Pipeline"
-            value={formatCurrency(pipelineValue || 12800000)}
-            change={8}
-            trend="up"
-            icon={Target}
-            href="/pipeline"
-            loading={isLoading}
-            showChart
-          />
-          <LiveKPI
-            label="Active Clients"
-            value={String(totalClients || 10)}
-            change={5}
-            trend="up"
-            icon={Building2}
-            href="/clients"
-            loading={isLoading}
-          />
-          <LiveKPI
-            label="Open Deals"
-            value={String(activeDeals || 4)}
-            icon={BarChart3}
-            href="/deals"
-            loading={isLoading}
-          />
-          <LiveKPI
-            label="Pending Tasks"
-            value={String(pendingTasks || 7)}
-            icon={CheckSquare}
-            href="/tasks"
-            loading={isLoading}
-          />
-          <LiveKPI
-            label="Active Projects"
-            value={String(activeProjects || 3)}
-            icon={FolderKanban}
-            href="/projects"
-            loading={isLoading}
-          />
-        </div>
+      {activeTab === "overview" ? (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <LiveKPI label="MRR" value={formatCurrency(mrr)} icon={DollarSign} href="/metrics" />
+            <LiveKPI label="Pipeline" value={formatCurrency(pipelineValue)} icon={Target} href="/pipeline" />
+            <LiveKPI label="Active Clients" value={String(totalClients)} icon={Building2} href="/clients" />
+            <LiveKPI label="Open Deals" value={String(activeDeals)} icon={BarChart3} href="/deals" />
+            <LiveKPI label="Pending Tasks" value={String(pendingTasks)} icon={CheckSquare} href="/tasks" />
+            <LiveKPI
+              label="Active Projects"
+              value={String(activeProjects)}
+              icon={FolderKanban}
+              href="/projects"
+            />
+          </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Today's Focus */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  Today's Focus
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {insights?.slice(0, 3).map((insight: any, i: number) => (
-                  <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                    <div className="p-2 rounded-lg bg-primary/10 shrink-0">
-                      <Lightbulb className="h-4 w-4 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">
-                        {insight.title || "Focus on converting HealthPlus opportunity"}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {insight.summary || "High priority deal worth ₹1.2Cr in negotiation stage"}
-                      </p>
-                    </div>
-                    <Button variant="ghost" size="sm" className="shrink-0">
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )) || (
-                  <>
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-success/10 shrink-0">
-                        <Target className="h-4 w-4 text-success" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">Follow up with TechCorp India</p>
-                        <p className="text-xs text-muted-foreground mt-1">Contract renewal due in 5 days</p>
-                      </div>
-                      <Button variant="ghost" size="sm" className="shrink-0">
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-warning/10 shrink-0">
-                        <AlertTriangle className="h-4 w-4 text-warning" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">Review MuleSoft project milestone</p>
-                        <p className="text-xs text-muted-foreground mt-1">Phase 2 deliverables pending review</p>
-                      </div>
-                      <Button variant="ghost" size="sm" className="shrink-0">
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-primary/10 shrink-0">
-                        <Users className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">Onboard EduTech Ventures</p>
-                        <p className="text-xs text-muted-foreground mt-1">New client kickoff scheduled for today</p>
-                      </div>
-                      <Button variant="ghost" size="sm" className="shrink-0">
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+          <div className="grid lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    Today&apos;s Focus
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {focusItems.length > 0 ? (
+                    <EmptySection message="Focus items render when the bizops projection supplies a focus array." />
+                  ) : (
+                    <EmptySection message="No focus items from Spine yet. Twin and Work surfaces will populate governed priorities when bound." />
+                  )}
+                </CardContent>
+              </Card>
 
-            {/* System Overview Grid */}
-            <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">Pipeline Stages</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {pipelineStages.length > 0 ? (
+                      <EmptySection message="Stage breakdown renders from projection pipeline_stages." />
+                    ) : (
+                      <EmptySection message="Pipeline stages load from authorized revenue projections." />
+                    )}
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">Team Utilization</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <EmptySection message="Utilization metrics load from operations projections when connected." />
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <CognitiveTwinChat />
+
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center justify-between">
-                    <span>Pipeline Stages</span>
-                    <Link href="/pipeline" className="text-xs text-primary hover:underline">
-                      View all
-                    </Link>
+                    <span>Recent Activity</span>
+                    <Clock className="h-4 w-4 text-muted-foreground" />
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  {[
-                    { stage: "Discovery", count: 2, value: "₹45L" },
-                    { stage: "Qualification", count: 1, value: "₹28L" },
-                    { stage: "Proposal", count: 3, value: "₹72L" },
-                    { stage: "Negotiation", count: 1, value: "₹35L" },
-                  ].map((item) => (
-                    <div key={item.stage} className="flex items-center justify-between py-1.5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-primary" />
-                        <span className="text-sm">{item.stage}</span>
-                        <Badge variant="secondary" className="text-xs">
-                          {item.count}
-                        </Badge>
-                      </div>
-                      <span className="text-sm font-medium">{item.value}</span>
-                    </div>
-                  ))}
+                <CardContent>
+                  {activities.length > 0 ? (
+                    <EmptySection message="Activity feed renders from projection recent_activity." />
+                  ) : (
+                    <EmptySection message="No recent activity in this projection yet." />
+                  )}
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium flex items-center justify-between">
-                    <span>Team Utilization</span>
-                    <Link href="/metrics" className="text-xs text-primary hover:underline">
-                      Details
-                    </Link>
+                  <CardTitle className="text-sm font-medium flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-muted-foreground" />
+                    Connected Systems
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  {[
-                    { team: "Consulting", value: 85 },
-                    { team: "Implementation", value: 92 },
-                    { team: "Support", value: 68 },
-                  ].map((item) => (
-                    <div key={item.team}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-muted-foreground">{item.team}</span>
-                        <span className="font-medium">{item.value}%</span>
-                      </div>
-                      <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={cn(
-                            "h-full rounded-full",
-                            item.value > 80 ? "bg-success/80" : item.value > 60 ? "bg-warning/80" : "bg-danger/80",
-                          )}
-                          style={{ width: `${item.value}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <CardContent>
+                  <EmptySection message="Connector health appears in Platform → Connected Ecosystem when capabilities are bound." />
                 </CardContent>
               </Card>
             </div>
           </div>
-
-          {/* Right Sidebar */}
-          <div className="space-y-6">
-            {/* Cognitive Twin Chat */}
-            <CognitiveTwinChat />
-            
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2">
-                <QuickAction icon={CheckSquare} label="New Task" href="/tasks?new=true" />
-                <QuickAction icon={Target} label="Add Deal" href="/deals?new=true" />
-                <QuickAction icon={Users} label="Add Client" href="/clients?new=true" />
-                <QuickAction icon={Brain} label="IQ Hub" href="/iq-hub" />
-                <QuickAction icon={Calendar} label="Schedule" href="/sessions" />
-                <QuickAction icon={Mail} label="Compose" href="/campaigns?new=true" />
-              </CardContent>
-            </Card>
-
-            {/* Activity Feed */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center justify-between">
-                  <span>Recent Activity</span>
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ScrollArea className="h-64 px-4">
-                  <ActivityItem
-                    icon={CheckSquare}
-                    title="Task completed: Review MuleSoft docs"
-                    time="10 min ago"
-                    type="task"
-                  />
-                  <ActivityItem icon={Target} title="Deal moved to Negotiation" time="25 min ago" type="deal" />
-                  <ActivityItem icon={Users} title="New client: EduTech Ventures" time="1 hour ago" type="client" />
-                  <ActivityItem
-                    icon={Sparkles}
-                    title="AI Insight: Revenue trend up 15%"
-                    time="2 hours ago"
-                    type="insight"
-                  />
-                  <ActivityItem
-                    icon={AlertTriangle}
-                    title="Alert: Invoice overdue - FitServ"
-                    time="3 hours ago"
-                    type="alert"
-                  />
-                  <ActivityItem
-                    icon={MessageSquare}
-                    title="Slack message from TechCorp"
-                    time="4 hours ago"
-                    type="task"
-                  />
-                </ScrollArea>
-              </CardContent>
-            </Card>
-
-            {/* System Status */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-success" />
-                  Connected Systems
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="divide-y divide-border">
-                <SystemStatus name="Supabase" status="connected" lastSync="Live" />
-                <SystemStatus name="Stripe" status="connected" lastSync="2 min ago" />
-                <SystemStatus name="Slack" status="connected" lastSync="5 min ago" />
-                <SystemStatus name="HubSpot" status="syncing" lastSync="Syncing..." />
-                <SystemStatus name="Google Analytics" status="connected" lastSync="15 min ago" />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
+        </>
+      ) : (
+        <Card>
+          <CardContent className="py-12">
+            <EmptySection
+              message={
+                activeTab === "insights"
+                  ? "AI insights load from governed Twin and signal projections."
+                  : "Alerts load from canonical signal and governance queues."
+              }
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
-  )
+  );
 }

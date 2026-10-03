@@ -96,7 +96,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Workbench Salesforce approve HTTP → Govern → Hermes (no Nango proxy) — `workbench-capability-governed-approve.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md`.
 - Twin act HTTP `govern_prepare_hermes` for Salesforce — `twin-act-governed-http.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/twin-act-governed-http.md`.
 - Removed fixture Twin observations from `workspace-twin-panel.tsx` (empty until runtime feed bound).
-- Production fixture removal on Twin signal feed, sales pipeline, marketing leads, sales workbench shell, canvas projection surface, and Command Center — `docs/evidence/2026-10-03/production-fixture-removal-l1.md`; vitest `production-fixture-guard.test.tsx` 5/5; `pnpm run check:governed-wiring-bindings` — OK.
+- Production fixture removal on Twin signal feed, sales pipeline, marketing leads, sales workbench shell, canvas projection surface, Command Center, CS Accounts Hub, and BizOps Cockpit — `docs/evidence/2026-10-03/production-fixture-removal-l1.md`; vitest `production-fixture-guard.test.tsx` 7/7; `pnpm run check:governed-wiring-bindings` — OK.
 - Workbench SF approve projection invalidation: exact KV key set asserted; Nango closure path uses same invalidation helper — `docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md` (updated).
 
 ## Next closure order

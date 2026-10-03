@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** CS Accounts Hub and BizOps Cockpit drop mock rows and Supabase demo KPIs.
+
+  `CSAccountsView` hydrates from `account-success` projections; `CockpitView` gates on `bizops` projection with zero metrics until bound (no MRR/pipeline fallbacks or TechCorp activity feed).
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 7/7 pass
+  Boundary: live bizops/account-success compose unproven; cockpit shell shows ProjectionStateView when empty.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
 - **[SPINE-VERIFY · SPINE-PROJ]** Workbench closure invalidates projection KV keys once with exact key parity on SF approve.
 
   Reconcile no longer deletes the route key separately; Hermes and Nango closure paths both call `projectionCacheKeysForWorkbenchClosure`. Integration test asserts sorted key equality.
