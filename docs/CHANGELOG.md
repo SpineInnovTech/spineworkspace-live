@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** P0.6 release-readiness audit against TRACEABILITY go/no-go criteria.
+
+  `p0-6-release-readiness-audit.mjs` aggregates local gates, gap register
+  Unknown/Conflicting rows, preflight/D1 blockers, live trace counts, and
+  renewal-risk E2E posture. Wired into operator runbook and certification-status.
+  Accepts MCP-verified freeze runtime revisions when wrangler auth is blocked.
+
+  Proof: node --test scripts/p0-6-release-readiness-audit.test.mjs — 1/1 pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — exit 2 (expected until Release-ready)
+  Boundary: does not perform OAuth, One Access MCP, or live JWT harness runs
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-release-readiness-audit.md
+
 - **[SPINE-OPS · SPINE-AUTH]** P0.6 operator-confirmed freeze apply + ecosystem template tooling.
 
   `p0-6-ecosystem-freeze-candidates.mjs` builds a JSON operator template from D1

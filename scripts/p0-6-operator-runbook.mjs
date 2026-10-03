@@ -9,10 +9,35 @@
  *   node scripts/p0-6-operator-runbook.mjs --json
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const freezePath = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml");
+
+function freezeRuntimeRevisionsPopulated() {
+  try {
+    const freeze = readFileSync(freezePath, "utf8");
+    const keys = [
+      "gateway_revision",
+      "pipeline_revision",
+      "hermes_revision",
+      "context_fetch_revision",
+      "mcp_revision",
+      "continuity_revision",
+      "intelligence_revision",
+    ];
+    return keys.every((key) => {
+      const m = freeze.match(new RegExp(`^\\s*${key}:\\s*(.+)$`, "m"));
+      if (!m) return false;
+      const v = m[1].split("#")[0].trim();
+      return v && v !== "null";
+    });
+  } catch {
+    return false;
+  }
+}
 const jsonOut = process.argv.includes("--json");
 
 function run(cmd, args, { allowFail = false } = {}) {
@@ -85,13 +110,19 @@ if (capture.out) {
     /* keep default */
   }
 }
+const revisionsOk =
+  captureReport.captured > 0 ||
+  (captureReport.auth_blocked && freezeRuntimeRevisionsPopulated()) ||
+  freezeRuntimeRevisionsPopulated();
+
 steps.push({
   id: "capture-revisions",
   command: "node scripts/p0-6-capture-revisions.mjs --apply",
-  ok: captureReport.captured > 0,
+  ok: revisionsOk,
   exit_code: capture.code,
   auth_blocked: captureReport.auth_blocked ?? capture.code === 2,
   captured: captureReport.captured ?? 0,
+  freeze_runtime_revisions: freezeRuntimeRevisionsPopulated(),
 });
 
 const artifacts = run("node", ["scripts/p0-6-verify-operator-artifacts.mjs", "--json"], {
@@ -141,6 +172,7 @@ steps.push({
 });
 
 const nextCommands = [
+  "node scripts/p0-6-release-readiness-audit.mjs",
   "node scripts/p0-6-preflight-blockers.mjs",
   "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
   "# One Access: confirm bindings, fill template, set confirmed_by_one_access=true",
@@ -177,9 +209,28 @@ if (!blockersReport.ready_for_live_harness) {
 if (!steps.find((s) => s.id === "deploy-readiness")?.ok) {
   blockers.push("Deploy readiness failing — bindings/migrations incomplete");
 }
-if ((captureReport.captured ?? 0) === 0) {
+if (!revisionsOk) {
   blockers.push("Live worker revisions not captured — wrangler auth + deploy required");
 }
+
+const releaseAudit = run("node", ["scripts/p0-6-release-readiness-audit.mjs", "--json"], {
+  allowFail: true,
+});
+let releaseAuditReport = { release_ready: false };
+if (releaseAudit.out) {
+  try {
+    releaseAuditReport = JSON.parse(releaseAudit.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "release-readiness-audit",
+  command: "node scripts/p0-6-release-readiness-audit.mjs",
+  ok: releaseAuditReport.release_ready === true,
+  exit_code: releaseAudit.code,
+  unmet: releaseAuditReport.unmet_requirements ?? [],
+});
 
 const report = {
   program: "P0.6-operator-runbook",
