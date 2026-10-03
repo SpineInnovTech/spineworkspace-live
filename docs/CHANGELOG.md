@@ -36,7 +36,8 @@ architecture decisions
   Proof: pnpm --filter ./apps/web test — 1231/1231 pass
   Proof: pnpm --filter ./services/gateway test — 365/365 pass
   Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 14/14 pass
-  Boundary: no live authorized browser session executed an actual provider call; the external Govern/Hermes fetches are mocked in unit tests. Live provider outcome, reconciliation, and projection rehydration remain to be demonstrated in a real browser session.
+  Proof: runtime smoke test through Next.js dev server — mint onboarding cookie → POST /api/capability/prepare (201 + execution_plan + approval_required) → POST /api/capability/execute (200 + reconciled outcome)
+  Boundary: the runtime smoke test used local mock Govern/Hermes; no real provider was invoked. Live provider outcome, reconciliation, and projection rehydration remain to be demonstrated against production-like endpoints.
   Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-UI → SPINE-TWIN
   Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
 

@@ -53,8 +53,8 @@ This ledger is the running closure record. It is not a claim that the product is
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
 | CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance/src/execution-chain.test.ts` — 14/14 pass | PROVEN |
-| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/capability/prepare`, `POST /api/capability/execute` | Browser client | N/A | `spine.work_records` queue read | BFF routes proxy intent to Govern/Hermes | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | `apps/web/app/api/capability/prepare/route.test.ts`, `apps/web/app/api/capability/execute/route.test.ts`, queue-workbench integration | PROVEN |
-| TWIN-ACT | Twin act | Execute from Twin | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/twin` approve → local capability routes | Browser client | N/A | Twin proposal intent | `intentFromTwinProposal` → Govern prepare | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | `apps/web/app/api/twin/route.test.ts` governed-chain approve test | PROVEN |
+| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/capability/prepare`, `POST /api/capability/execute` | Browser client | N/A | `spine.work_records` queue read | BFF routes proxy intent to Govern/Hermes | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | Unit tests + runtime smoke test: prepare → execute → reconciled outcome through the Next.js dev server | PROVEN |
+| TWIN-ACT | Twin act | Execute from Twin | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/twin` approve → local capability routes | Browser client | N/A | Twin proposal intent | `intentFromTwinProposal` → Govern prepare | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | Unit tests (governed-chain approve) + uses the same BFF path proven by CAP-WORKBENCH runtime smoke | PROVEN |
 
 ## Counts
 
@@ -69,11 +69,21 @@ This ledger is the running closure record. It is not a claim that the product is
 
 `CAP-WORKBENCH` and `TWIN-ACT` are closed as P0 vertical slices. The Workbench queue Accept action and the Twin approve action now route through the BFF capability routes (`/api/capability/prepare` → Govern → `/api/capability/execute` → Hermes) instead of bypassing to Nango or the ACT worker. Browser-derived actor identity is resolved server-side from the signed onboarding cookie, role/permission denials are enforced by Govern, and the full execution → reconciliation → rehydration loop is preserved.
 
+A runtime smoke test exercised the BFF chain through the actual Next.js dev server: mint onboarding cookie → prepare → execute → reconciled outcome. The provider was mocked locally, so a real provider execution remains the next closure step.
+
 ## Evidence run this session
 
 - `pnpm --filter ./apps/web test` — 1231/1231 pass, including new BFF capability route tests.
+- `pnpm --filter ./apps/web exec tsc --noEmit` — clean.
+- `npx eslint` on all changed files — clean.
+- `pnpm --filter ./apps/web build` — success.
 - `pnpm --filter ./services/gateway test` — 365/365 pass (`services/gateway/src/gateway.test.ts`).
 - `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass.
+- Runtime smoke test through the Next.js dev server (`http://localhost:3000`) with local mock Govern/Hermes:
+  - Minted `iw_onboarding` cookie (Manager role).
+  - `POST /api/capability/prepare` → 201 with `execution_plan` and `approval_required` decision.
+  - `POST /api/capability/execute` → 200 with reconciled outcome.
+  - Log: `/opt/cursor/artifacts/capability-bff-runtime-smoke.log`.
 - `pnpm --filter ./services/conformance test` — execution-chain green; pre-existing `static-canon.test.ts` and `authority.test.ts` failures are unrelated to this wiring slice and are tracked separately.
 
 ## Next closure order

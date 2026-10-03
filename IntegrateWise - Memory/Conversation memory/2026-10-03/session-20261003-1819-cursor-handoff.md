@@ -33,6 +33,11 @@
 - `pnpm --filter ./apps/web build` — success.
 - `pnpm --filter ./services/gateway test` — 365/365 pass.
 - `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass.
+- Runtime smoke test through the Next.js dev server with local mock Govern/Hermes:
+  - Minted `iw_onboarding` cookie (Manager role).
+  - `POST /api/capability/prepare` → 201 with `execution_plan` and `approval_required` decision.
+  - `POST /api/capability/execute` → 200 with reconciled outcome.
+  - Log saved to `/opt/cursor/artifacts/capability-bff-runtime-smoke.log`.
 
 ## Known blockers / remaining work
 
