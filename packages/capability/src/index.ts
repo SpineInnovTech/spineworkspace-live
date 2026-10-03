@@ -34,6 +34,8 @@ export * from "./spine-read-anchor";
 export * from "./outcome-verification";
 export * from "./host-capability-contract";
 export * from "./authority-lineage";
+export * from "./governed-service-dispatch";
+export * from "./twin-governed-capability-actions";
 
 /**
  * Retained for existing capability service binding shape. New code should
