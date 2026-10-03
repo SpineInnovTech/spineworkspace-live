@@ -30,6 +30,7 @@ architecture decisions
 
   Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-governed-dispatch.integration.test.ts — 5/5 pass
   Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts — 4/4 pass
+  Proof: node scripts/check-governed-wiring-bindings.mjs — Hermes PIPELINE declared
   Boundary: queued promotion ≠ canonical Spine write; deployed Hermes must carry live `PIPELINE` binding; ledger surfaces remain BLOCKED.
   Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
   Evidence: docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md

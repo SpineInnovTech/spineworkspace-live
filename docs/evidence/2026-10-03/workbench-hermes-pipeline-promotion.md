@@ -14,18 +14,23 @@ After Workbench governed Salesforce approve, Hermes hands a reconciled outcome t
 - Approve integration asserts promotion envelope continuity chain (`plan_hash`, `crm.account.update`, entity/correlation anchors) and Pipeline-side projection invalidation (`promotionCache.deleted`).
 - `scripts/check-governed-wiring-bindings.mjs` requires Hermes `PIPELINE` + `GOVERN` + `CONNECTOR` in `wrangler.toml`.
 
+## Normalizer gate (Workbench envelope)
+
+`workbench-governed-promotion-normalizer.integration.test.ts` feeds the queued promotion message from a governed approve into `handleExecutionOutcome`. Without Neon, the record is held at `sectorize_write_failed` / `neon_unavailable` — not `promotion_envelope_invalid` — proving structural acceptance of the Workbench hot-path envelope.
+
 ## Proof commands
 
 ```bash
 pnpm --filter ./services/gateway exec vitest run \
   src/workbench-capability-governed-approve.integration.test.ts \
   src/governed-playwright-gateway.integration.test.ts \
-  src/workbench-governed-dispatch.integration.test.ts
+  src/workbench-governed-dispatch.integration.test.ts \
+  src/workbench-governed-promotion-normalizer.integration.test.ts
 
 pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts
 ```
 
-Results (2026-10-03): 5/5 + 4/4 pass.
+Results (2026-10-03): 6/6 + 4/4 pass.
 
 ## Boundary
 
