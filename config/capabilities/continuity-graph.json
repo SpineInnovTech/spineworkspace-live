@@ -4601,23 +4601,6 @@
       ],
       "endpoints": []
     },
-    "vercel": {
-      "ids": [
-        "vercel"
-      ],
-      "hosts": [
-        "claude-code",
-        "claude-desktop",
-        "codex",
-        "cursor",
-        "devin",
-        "opencode",
-        "windsurf"
-      ],
-      "endpoints": [
-        "https://mcp.vercel.com/"
-      ]
-    },
     "omniroute": {
       "ids": [
         "omniroute"

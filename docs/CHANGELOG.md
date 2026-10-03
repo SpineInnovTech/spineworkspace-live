@@ -32,7 +32,7 @@ architecture decisions
   - Proof: `pnpm --filter ./services/gateway exec vitest run src/host-execution.test.ts src/twin-proposal.test.ts` — 16/16 pass
   - Proof: `pnpm --filter ./apps/web exec vitest run lib/workspace/subdomain.test.ts lib/projection-route-loader.test.ts` — 19/19 pass
   - Proof: `pnpm install --no-frozen-lockfile` — lockfile refreshed without `@vercel/analytics` / `services/vercel-mcp`
-  - Boundary: historical docs/archives and Vercel-authored React coding skills retained; no production deploy performed
+  - Boundary: historical docs/archives and Vercel-authored React coding skills retained; GitHub↔Vercel app checks still fire until disconnected in Vercel/GitHub settings; no production deploy performed
   - Trace: SPINE-OPS → SPINE-ECO → SPINE-CAP
 
 ### Fixed
