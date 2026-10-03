@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** Gateway redeploy runbook: live gateway v5 confirmed
+  without `CONTEXT_FETCH` (47 bindings inventoried, 0 secrets at risk —
+  credentials sit behind Secrets Store references). Redeploy stays an
+  operator release action (program-attested tree state, trigger
+  re-verification); this change ships the read-only recon and the exact
+  one-binding delta plus rollback.
+
+  Proof: `GET gateway settings` — 200, 47 bindings, CONTEXT_FETCH absent
+  Proof: `GET gateway versions` — v5 3a6510c3 matches freeze gateway_revision
+  Boundary: no gateway write performed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/gateway-redeploy-runbook.md
+
 - **[SPINE-DOC]** Canon link repair: the repo-wide rename dangled every
   live pointer to the founder canon
   (`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` never existed in git).
