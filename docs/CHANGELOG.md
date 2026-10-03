@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-VERIFY]** Desktop vision-suite smoke against local Work shell.
+
+  Installed Playwright Chromium; ran `tests/visual` desktop project against mock
+  gateway + Next. 21 passed / 5 failed (freshness, action-state, account-360,
+  route-equivalence, causality). Not release-ready.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=desktop — 21 pass / 5 fail
+  Boundary: no vision API review; multi-breakpoint + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-desktop-smoke.md
+
 - **[SPINE-MEM · SPINE-UI · SPINE-TWIN]** Deepen Work Memory continuity + workbench design-qa.
 
   Memory slot shows org/user/work continuity previews, Active Work/entity ids,

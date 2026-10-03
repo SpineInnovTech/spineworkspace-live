@@ -45,7 +45,7 @@
 | 6 | ~~`parseEntryHostname` alias hints ≠ `HOST_TO_PROJECTION`~~ | — | **Closed:** hint = `estateProjectionIdForLabel` |
 | 7 | ~~Governed propose from Work Skills/Agents/Workflows slots~~ | — | **Closed:** BindingSlot + mock invoke `pending_approval` |
 | 8 | ~~L1 depth uneven / Canvas+Memory not first-class~~ | — | **Closed:** inventory 21 rich/nest · Memory continuity previews + Platform/Personal links |
-| 8b | Formal vision gate | Med | Nest + content/TAS/support/leads focus-visible; `tests/visual` still open |
+| 8b | Formal vision gate | Med | Desktop smoke 21/26; 5 DOM/causality fails remain — see `vision-gate-desktop-smoke.md` |
 | 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Readiness documented; **no prod deploy** until instructed |
 | 10 | Founder lock if TARGET primaries (`businessops`/`service`) should replace estate aliases | Contract | Current estate: aliases → `operations` / `support` |
 | 11 | Governed execute after propose | Med | Approve → Hermes remains Govern hard-gate (intentional) |
