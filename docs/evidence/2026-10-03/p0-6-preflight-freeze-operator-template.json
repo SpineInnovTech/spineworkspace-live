@@ -2,7 +2,7 @@
   "schema": "p0-6-preflight-freeze-operator-v1",
   "tenant": "iw-customer-zero",
   "confirmed_by_one_access": true,
-  "confirmed_at": "2026-10-03T11:48:43.413Z",
+  "confirmed_at": "2026-10-03T11:56:37.248Z",
   "confirmed_by": "nirmal@spineworkspace.com",
   "ownership_model": "discover-host-and-managed-only",
   "instructions": [

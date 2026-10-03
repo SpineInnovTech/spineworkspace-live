@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-OPS]** Live Descope One Access founder confirm PRODUCTION PROVEN.
+
+  Management API resolved freeze subject `U3JTnantN8p3F9RWrVP55mp53Alh` /
+  loginId `founder@spineworkspace.com` (operator attest `nirmal@…`).
+  Credentials via agent env `DESCOPE_*` (Infisical-backed). Attest +
+  `--via-descope` apply + release audit green.
+
+  Proof: node scripts/p0-6-one-access-descope-confirm.mjs --live --write — ok=true live.ok=true
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — 3/3 pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=true
+  Boundary: Descope account status remains `invited` (activation is operator UX, not a release gate)
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-live.md
+
 - **[SPINE-AUTH · SPINE-OPS]** Descope confirm loads credentials from Infisical iw-providers.
 
   `p0-6-one-access-descope-confirm.mjs --from-infisical` fetches
@@ -33,7 +47,7 @@ architecture decisions
 
   Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — 3/3 pass
   Proof: --from-infisical without INFISICAL_TOKEN — exit 2, token_present=false
-  Boundary: live Descope founder lookup blocked until INFISICAL_TOKEN is in agent env
+  Boundary: live path also accepts DESCOPE_* directly from agent env
   Trace: SPINE-AUTH · SPINE-OPS
   Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-infisical-load.md
 

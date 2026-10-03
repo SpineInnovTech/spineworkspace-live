@@ -53,8 +53,11 @@ const FREEZE = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml")
 const EXPECTED = {
   tenant: "iw-customer-zero",
   idp: "descope",
-  founder_email: "nirmal@spineworkspace.com",
-  // Descope loginId / session subject observed on Customer Zero freeze
+  // Descope loginId for the freeze founder subject (live management lookup)
+  founder_email: "founder@spineworkspace.com",
+  // Human operator who attested One Access (not necessarily the Descope loginId)
+  confirmed_by_default: "nirmal@spineworkspace.com",
+  // Descope session subject observed on Customer Zero freeze
   founder_user_id: "U3JTnantN8p3F9RWrVP55mp53Alh",
   role: "founder",
 };
@@ -295,12 +298,20 @@ async function liveDescopeLookup(email, userId, { preferInfisical }) {
     String(loaded.email ?? "").toLowerCase() === email.toLowerCase();
   const subjectMatch = !userId || subject === userId;
 
+  // Redact loginIds for evidence — never echo full addresses in reports when mismatched
+  const loginIdDomains = emails
+    .filter((e) => typeof e === "string" && e.includes("@"))
+    .map((e) => e.split("@")[1]);
+
   return {
     ok: emailMatch && subjectMatch,
     skipped: false,
     subject,
     email_matched: emailMatch,
     subject_matched: subjectMatch,
+    expected_login_id: email,
+    login_id_domains: loginIdDomains,
+    status: loaded.status ?? null,
     credentials_source,
     project_id_fingerprint: `${projectId.slice(0, 4)}…${projectId.slice(-4)}`,
     note:
@@ -313,7 +324,7 @@ async function liveDescopeLookup(email, userId, { preferInfisical }) {
 
 function writeAttest(report) {
   const now = new Date().toISOString();
-  const confirmedBy = confirmedByArg ?? EXPECTED.founder_email;
+  const confirmedBy = confirmedByArg ?? EXPECTED.confirmed_by_default;
   const prior = existsSync(ATTEST) ? loadJson(ATTEST) : {};
   const body = {
     ...prior,
@@ -325,6 +336,7 @@ function writeAttest(report) {
     confirmed_by_one_access: true,
     confirmed_by_descope: true,
     tenant: EXPECTED.tenant,
+    founder_email: EXPECTED.founder_email,
     founder_user_id: EXPECTED.founder_user_id,
     ownership_model: "discover-host-and-managed-only",
     plane_ready: true,

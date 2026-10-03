@@ -20,8 +20,9 @@ Gateway already validates Descope session JWTs (`services/gateway/src/descope-au
 # Registry + freeze principal gate (no secrets)
 node scripts/p0-6-one-access-descope-confirm.mjs --write
 
-# Optional live management lookup when DESCOPE_* secrets are present
+# Live management lookup (DESCOPE_* from env or Infisical)
 node scripts/p0-6-one-access-descope-confirm.mjs --live --write
+# or: --from-infisical --write  (requires INFISICAL_TOKEN)
 
 # Apply freeze under Descope One Access
 node scripts/p0-6-preflight-apply.mjs \
@@ -29,9 +30,11 @@ node scripts/p0-6-preflight-apply.mjs \
   --confirm-one-access --via-descope
 ```
 
-Founder principal (Descope subject): `nirmal@spineworkspace.com` / `U3JTnantN8p3F9RWrVP55mp53Alh`.
-
-Evidence: `p0-6-one-access-founder-attest.json` (`idp: descope`, `confirmed_by_descope: true`).
+**Live proven 2026-10-03:** Descope loginId `founder@spineworkspace.com` /
+subject `U3JTnantN8p3F9RWrVP55mp53Alh` (operator attest `confirmed_by`:
+`nirmal@spineworkspace.com`). Evidence:
+`p0-6-one-access-descope-live-confirm.json` +
+`p0-6-one-access-founder-attest.json` (`live.ok=true`).
 
 ## Plane (unchanged Cap-First)
 

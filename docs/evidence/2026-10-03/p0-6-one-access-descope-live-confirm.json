@@ -1,0 +1,60 @@
+{
+  "program": "P0.6-one-access-descope-confirm",
+  "confirmed_at": "2026-10-03T11:56:37.248Z",
+  "idp": "descope",
+  "one_access_authority": "descope",
+  "ok": true,
+  "idp_registry": {
+    "ok": true,
+    "primary_idp": "descope",
+    "customer_zero_authority": true,
+    "note": "Customer Zero primary IdentityAuthority is Descope (One Access)"
+  },
+  "template": {
+    "ok": true,
+    "tenant": "iw-customer-zero",
+    "user": "U3JTnantN8p3F9RWrVP55mp53Alh",
+    "role": "founder",
+    "matches_founder_descope_subject": true,
+    "note": "Freeze template principal matches Descope founder subject"
+  },
+  "freeze": {
+    "ok": true,
+    "tenant": "iw-customer-zero",
+    "user": "U3JTnantN8p3F9RWrVP55mp53Alh",
+    "role": "founder",
+    "note": "Freeze YAML carries Descope founder subject"
+  },
+  "live": {
+    "ok": true,
+    "skipped": false,
+    "subject": "U3JTnantN8p3F9RWrVP55mp53Alh",
+    "email_matched": true,
+    "subject_matched": true,
+    "expected_login_id": "founder@spineworkspace.com",
+    "login_id_domains": [
+      "spineworkspace.com"
+    ],
+    "status": "invited",
+    "credentials_source": {
+      "project_id": "env",
+      "management_key": "env",
+      "base_url": null
+    },
+    "project_id_fingerprint": "P3HJ…JWTW",
+    "note": "Live Descope management resolved founder principal (via Infisical/env)",
+    "issues": []
+  },
+  "workos_path": {
+    "required": false,
+    "note": "WorkOS MCP dashboard is not Customer Zero One Access — Descope is sole CZ IdP"
+  },
+  "next": [
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access --via-descope",
+    "node scripts/p0-6-release-readiness-audit.mjs"
+  ],
+  "written": {
+    "attest": "docs/evidence/2026-10-03/p0-6-one-access-founder-attest.json",
+    "template": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json"
+  }
+}

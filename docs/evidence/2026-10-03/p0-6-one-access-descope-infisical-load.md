@@ -24,19 +24,19 @@ node scripts/p0-6-one-access-descope-confirm.mjs --from-infisical --json
 # ok=false; live.vault.token_present=false (agent env lacked INFISICAL_TOKEN)
 ```
 
-## Pending (blocked on agent secret)
+## Resolution
+
+Agent received `DESCOPE_PROJECT_ID` + `DESCOPE_MANAGEMENT_KEY` (Infisical-sourced)
+directly in env. Live confirm used `--live` (credentials_source=env):
 
 ```bash
-# After INFISICAL_TOKEN is available in the Cloud Agent environment:
-node scripts/p0-6-one-access-descope-confirm.mjs --from-infisical --write --json
+node scripts/p0-6-one-access-descope-confirm.mjs --live --write --json
+# live.ok=true · subject U3JTnantN8p3F9RWrVP55mp53Alh · loginId founder@spineworkspace.com
 ```
 
-Expected: `live.ok=true`, `credentials_source` = infisical, founder subject
-`U3JTnantN8p3F9RWrVP55mp53Alh` / `nirmal@spineworkspace.com` matched;
-attest + operator template stamped. Never log secret values.
+See `p0-6-one-access-descope-live.md`.
 
 ## Boundary
 
 - Does not invent IW-owned Nango connectors.
 - Does not treat WorkOS as Customer Zero One Access.
-- Live Descope management API not exercised until Infisical token is injected.
