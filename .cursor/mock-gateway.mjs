@@ -27,7 +27,7 @@ try {
 const DEFAULT_TWIN_CONTROLS = [
   { id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true },
   { id: "assign-twin", label: "Assign your Twin", visible: true, enabled: true },
-  { id: "approve-twin", label: "Approve Twin's Action", visible: true, enabled: true },
+  { id: "approve-twin-action", label: "Approve Twin's Action", visible: true, enabled: true },
 ];
 
 function agenticFor(projectionId) {
@@ -133,6 +133,32 @@ const VIEW_PROFILES = {
       kind: "table",
       entity: "account",
       description: "Technical escalations",
+    },
+  },
+  "cs-accounts-hub": {
+    projectionId: "account-success",
+    department: "account-success",
+    domain: "ACCOUNT_SUCCESS",
+    view: {
+      id: "cs-accounts-hub",
+      label: "CS Accounts Hub",
+      path: "cs-accounts-hub",
+      kind: "table",
+      entity: "account",
+      description: "CS portfolio hub",
+    },
+  },
+  cockpit: {
+    projectionId: "bizops",
+    department: "bizops",
+    domain: "OPERATIONS",
+    view: {
+      id: "cockpit",
+      label: "Operations Cockpit",
+      path: "cockpit",
+      kind: "dashboard",
+      entity: "company",
+      description: "BizOps executive cockpit",
     },
   },
 };
@@ -316,6 +342,100 @@ function spineRows(pathname, searchParams, authHeader) {
   return null;
 }
 
+/** Matches apps/web `parseAuthorizedProjectionPayload` entity contract. */
+function authorizedEntity(tenantId, partial) {
+  const stamp = new Date().toISOString();
+  const id = partial.id ?? `mock-${partial.entity_type ?? "entity"}-1`;
+  return {
+    id,
+    entity_type: partial.entity_type ?? "account",
+    name: partial.name ?? "Mock entity",
+    status: partial.status ?? "active",
+    metadata: partial.metadata ?? {},
+    source_tool: partial.source_tool ?? "mock-gateway",
+    source_id: partial.source_id ?? id,
+    tenant_id: tenantId,
+    created_at: partial.created_at ?? stamp,
+    updated_at: partial.updated_at ?? stamp,
+    ...partial,
+  };
+}
+
+function mapAuthorizedEntities(tenantId, entityType, rows) {
+  return rows.map((row) =>
+    authorizedEntity(tenantId, {
+      entity_type: entityType,
+      ...row,
+    })
+  );
+}
+
+/** Authorized-shaped entity seeds per projection (mock gateway only — not production truth). */
+function seedEntitiesForProfile(profile, { accountId = null } = {}) {
+  const seedEntityType =
+    profile.selectedView?.entity ||
+    profile.work?.[0]?.entity ||
+    "work_item";
+  const projectionId = profile.projectionId;
+  const tenantId = profile.dimensions?.tenantId ?? "tenant-demo";
+  const seedId = accountId ?? `mock-${projectionId}-1`;
+
+  if (projectionId === "account-success" && seedEntityType === "account") {
+    return {
+      account: mapAuthorizedEntities(tenantId, "account", [
+        {
+          id: seedId,
+          account_id: seedId,
+          account_name: "Customer Zero Renewal Co.",
+          name: "Customer Zero Renewal Co.",
+          segment: "Enterprise",
+          industry: "SaaS",
+          csm: "Demo CSM",
+          arr: 480_000,
+          health_score: 82,
+          status: "healthy",
+          renewal_date: "2026-12-01",
+          last_touch: new Date().toISOString(),
+        },
+      ]),
+    };
+  }
+
+  if (projectionId === "bizops" && profile.selectedView?.id === "cockpit") {
+    return {
+      company: mapAuthorizedEntities(tenantId, "company", [
+        {
+          id: seedId,
+          name: "SpineWorkspace Customer Zero",
+        },
+      ]),
+    };
+  }
+
+  const entities = {
+    [seedEntityType]: mapAuthorizedEntities(tenantId, seedEntityType, [
+      {
+        id: seedId,
+        name: accountId
+          ? `Account ${accountId}`
+          : `${profile.projectionId} focus entity`,
+        metadata: {
+          description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
+        },
+      },
+    ]),
+  };
+  if (accountId && seedEntityType !== "account") {
+    entities.account = mapAuthorizedEntities(tenantId, "account", [
+      {
+        id: accountId,
+        name: `Account ${accountId}`,
+      },
+    ]);
+  }
+  return entities;
+}
+
 function composePayload(profile, { workId = null, accountId = null } = {}) {
   const stamp = new Date().toISOString();
   const provenance = {
@@ -342,54 +462,26 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
   // in twin context without authorized-integration-fixture synthesis.
   // Keep tenant/workspace identical to the profile response — authorityMatches
   // rejects compose envelopes that drift those dimensions.
+  const tenantId = profile.dimensions?.tenantId ?? "tenant-demo";
   const liveEntities = accountId
-    ? [
+    ? mapAuthorizedEntities(tenantId, "account", [
         {
           id: accountId,
-          type: "account",
-          source: "managed:pipedrive-openapi",
-          ownership: "managed",
-          fixture_used: false,
+          name: `Account ${accountId}`,
+          source_tool: "managed:pipedrive-openapi",
+          metadata: { ownership: "managed", fixture_used: false },
         },
-      ]
+      ])
     : [];
   if (profile.dimensions) {
     profile.dimensions.activeWorkId = workId ?? profile.dimensions.activeWorkId;
   }
-  // Local mock seed so Canvas / Memory Work slots have authorized-shaped entities
-  // without claiming live Spine hydrate. Never used as production truth.
+  const entities = seedEntitiesForProfile(profile, { accountId });
   const seedEntityType =
     profile.selectedView?.entity ||
     profile.work?.[0]?.entity ||
     "work_item";
-  const seedId = accountId ?? `mock-${profile.projectionId}-1`;
-  const entities = {
-    [seedEntityType]: [
-      {
-        id: seedId,
-        name: accountId
-          ? `Account ${accountId}`
-          : `${profile.projectionId} focus entity`,
-        entity_type: seedEntityType,
-        status: "active",
-        description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
-      },
-    ],
-  };
-  if (accountId && seedEntityType !== "account") {
-    entities.account = [
-      {
-        id: accountId,
-        name: `Account ${accountId}`,
-        entity_type: "account",
-        status: "active",
-      },
-    ];
-  }
-  const relationships =
-    accountId && seedEntityType !== "account"
-      ? [{ source_id: accountId, target_id: seedId }]
-      : [];
+  const relationships = [];
   return {
     workbench: {
       workspace_id: profile.dimensions.workspaceId,
@@ -404,17 +496,17 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
       memory: [
         {
           id: `org-continuity-${profile.projectionId}`,
-          summary: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
-          plane: "organization",
-          observedAt: stamp,
+          memory_type: "organization",
+          content: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
+          timestamp: stamp,
         },
         {
           id: `work-continuity-${profile.projectionId}`,
-          summary: workId
+          memory_type: "work",
+          content: workId
             ? `Active Work ${workId} is in the agentic sweep for this projection.`
             : `No active Work id — open a View to attach Work continuity.`,
-          plane: "work",
-          observedAt: stamp,
+          timestamp: stamp,
         },
       ],
       knowledge,

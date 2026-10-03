@@ -46,6 +46,7 @@ export function WorkspaceOODABar() {
       <div className="flex flex-1 items-center gap-1.5 overflow-x-auto">
         {controls.map((control) => {
           const meta = CONTROL_META[control.id];
+          if (!meta) return null;
           const Icon = meta.icon;
           return (
             <Button
