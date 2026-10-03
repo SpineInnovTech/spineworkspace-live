@@ -14,6 +14,7 @@
 | `entry-hosts` + web `hosts.ts` derive from estate | Drift closed for reserved + projection labels |
 | Platform/Admin sidebar → doctrine routes | `sidebar-nav.ts` + IA sidebar (Connected Ecosystem, Plan & Usage) |
 | L1 rich for TAS / content / book-of-records | Multi-view L1 + route/runtime registries |
+| Backend compose/authorize (focus) | ADAPTIVE_TO_LEGACY + alias authorize + compose tests |
 | `brandstore` | Work projection via donor-adapters (intentional) |
 
 ## Inventory snapshot
@@ -36,7 +37,7 @@
 | 1 | Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered | High | ProjectionRouteRuntime slots per IA §5 |
 | 2 | ~~Thin/missing L1 views for TAS, content, book-of-records~~ | — | **Closed:** all three rich; brandstore stays donor-adapters |
 | 3 | ~~`apps/platform` Platform children ≠ live routes~~ | — | **Closed:** `sidebar-nav.ts` + section resolvers |
-| 4 | Backend compose/authorize every work projection end-to-end | High | Gateway projection profile + Spine compose per host |
+| 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed for focus:** ADAPTIVE_TO_LEGACY covers content/productengineering/HR/legal/personal/founderops; alias-aware `matchesTrustedDepartment`; compose tests for sales / account-success / content / TAS / book-of-records. Remaining: Canvas/Skills/Agents/Twin-OODA slots + full estate certify |
 | 5 | Web Interface Guidelines + composition patterns on shell + domain views | Med | Guideline pass on `ia-sidebar` + domain workbenches |
 | 6 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Deploy + wildcard verify (IA §8) |
 

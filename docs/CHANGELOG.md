@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-PROJ · SPINE-AUTH]** Close backend compose/authorize for focus Work projections.
+
+  Estate Work ids (`content`, `productengineering`, `humanresources`, `legal`,
+  `personal`, `founderops`) map through `ADAPTIVE_TO_LEGACY_DEPARTMENT`. Gateway
+  department authorize is alias-aware (`matchesTrustedDepartment` +
+  `DOMAIN_DEPARTMENT_ALIASES`). Compose tests lock sales / account-success /
+  content / TAS / book-of-records.
+
+  Proof: pnpm --filter @spineworkspace/projection-engine exec vitest run src/projection-engine.test.ts -t "adaptive department" — 27/27 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 89/89 pass
+  Proof: pnpm --filter ./services/gateway exec tsc --noEmit — clean
+  Boundary: no EXPLICIT content policy gate; Canvas/Skills/Twin-OODA + DNS still open
+  Trace: SPINE-PROJ · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/backend-compose-authorize-focus.md
+
 - **[SPINE-UI · SPINE-PROJ]** Expand L1 views for TAS, content, book-of-records to rich.
 
   Multi-view L1 surfaces + `domain-route-manifest` / view registries. Estate

@@ -4,6 +4,7 @@ import {
   adaptProjectionManifest,
   adaptRegistryProjection,
   createExplicitProjectionPolicyOverlay,
+  matchesTrustedDepartment,
   parseProjectionAuthorityGrant,
   resolveAuthenticatedProjectionContext,
   routeProjectionRequest,
@@ -56,14 +57,17 @@ const env = {} as Env;
 
 function spineReadTracker(): { env: Env; reads: () => number } {
   let count = 0;
+  const empty = { results: [] as unknown[] };
   return {
     env: {
       DB: {
         prepare() {
           count += 1;
           return {
+            all: async () => empty,
+            first: async () => null,
             bind() {
-              return { all: async () => ({ results: [] }), first: async () => null };
+              return { all: async () => empty, first: async () => null };
             },
           };
         },
@@ -136,7 +140,7 @@ describe("Gateway projection profile boundary", () => {
     expect(payload.profile.capabilities).not.toContain("billing.admin");
     expect(
       payload.profile.navigation.platform.every((item: any) =>
-        item.href.startsWith("https://platform.spineworkspace.com/")
+        item.href.startsWith("/platform/")
       )
     ).toBe(true);
   });
@@ -530,4 +534,95 @@ describe("trusted projection authority boundary", () => {
       ).toBeNull();
     }
   );
+});
+
+describe("department authorize aliases", () => {
+  it.each([
+    ["account-success", ["cs"], true],
+    ["cs", ["account-success"], true],
+    ["content", ["marketing"], true],
+    ["marketing", ["content"], true],
+    ["productengineering", ["engineering"], true],
+    ["engineering", ["productengineering"], true],
+    ["founderops", ["founder"], true],
+    ["support", ["service"], true],
+    ["sales", ["marketing"], false],
+    ["content", ["sales"], false],
+    ["book-of-records", ["admin"], false],
+  ] as const)(
+    "matchesTrustedDepartment(%s, %j) → %s",
+    (requested, trusted, expected) => {
+      expect(matchesTrustedDepartment(requested, trusted)).toBe(expected);
+    }
+  );
+});
+
+describe("focus projection compose/authorize", () => {
+  const focus = [
+    ["sales", "sales", "pipeline"],
+    ["account-success", "account-success", "dashboard"],
+    ["account-success", "cs", "dashboard"],
+    ["content", "content", "dashboard"],
+    ["content", "marketing", "dashboard"],
+    ["technical-account-success", "technical-account-success", "dashboard"],
+    ["book-of-records", "book-of-records", "dashboard"],
+  ] as const;
+
+  it.each(focus)(
+    "composes %s when trusted department is %s (view=%s)",
+    async (projectionId, trustedDepartment, viewPath) => {
+      const manifest = getProjection(projectionId);
+      const tracker = spineReadTracker();
+      const response = await routeProjectionRequest(
+        new Request(
+          `https://gateway.spineworkspace.com/api/v1/projections/compose/${trustedDepartment}?view=${viewPath}`
+        ),
+        tracker.env,
+        {
+          ...trusted,
+          hostname: `${projectionId}.spineworkspace.com`,
+          roleIds: manifest.roleRules.length ? [...manifest.roleRules] : [projectionId],
+          departmentIds: [trustedDepartment],
+          entitlements: [`${projectionId}-workbench`],
+          effectiveCapabilities: ["*"],
+        }
+      );
+      const payload = (await response.json()) as Record<string, any>;
+
+      expect(response.status).toBe(200);
+      expect(payload.workbench?.profile?.projectionId ?? payload.profile?.projectionId).toBe(
+        projectionId
+      );
+    }
+  );
+
+  it("rejects compose when trusted department is outside the alias set", async () => {
+    const response = await routeProjectionRequest(
+      new Request(
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/content?view=dashboard"
+      ),
+      spineReadTracker().env,
+      {
+        ...trusted,
+        hostname: "content.spineworkspace.com",
+        roleIds: ["content"],
+        departmentIds: ["sales"],
+        entitlements: ["content-workbench"],
+        effectiveCapabilities: ["*"],
+      }
+    );
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({ error: "DEPARTMENT_NOT_PERMITTED" });
+  });
+
+  it.each([
+    "content",
+    "productengineering",
+    "humanresources",
+    "legal",
+    "personal",
+    "founderops",
+  ] as const)("adapts registry projection %s without explicit policy gate", (projectionId) => {
+    expect(adaptRegistryProjection(projectionId, PROJECTION_REGISTRY)).not.toBeNull();
+  });
 });

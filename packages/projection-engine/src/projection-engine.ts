@@ -687,12 +687,16 @@ function toLegacyProjectionRequest(
 
 const ADAPTIVE_TO_LEGACY_DEPARTMENT: Readonly<Record<string, string>> = {
   founder: "BIZOPS",
+  founderops: "FOUNDER",
   sales: "SALES",
   cs: "CUSTOMER_SUCCESS",
   marketing: "MARKETING",
+  content: "MARKETING",
   finance: "FINANCE",
   operations: "BIZOPS",
+  businessops: "BIZOPS",
   product: "PRODUCT_ENGINEERING",
+  productengineering: "PRODUCT_ENGINEERING",
   engineering: "PRODUCT_ENGINEERING",
   "account-success": "CUSTOMER_SUCCESS",
   "technical-account-success": "SERVICE",
@@ -701,9 +705,13 @@ const ADAPTIVE_TO_LEGACY_DEPARTMENT: Readonly<Record<string, string>> = {
   "knowledge-management": "BIZOPS",
   revops: "REVOPS",
   support: "SERVICE",
+  service: "SERVICE",
   brandstore: "MARKETING",
   "book-of-records": "BIZOPS",
   ops: "BIZOPS",
+  humanresources: "HUMAN_RESOURCES",
+  legal: "LEGAL",
+  personal: "PERSONAL",
 };
 
 export function adaptiveDepartmentToLegacy(department: string): string {
