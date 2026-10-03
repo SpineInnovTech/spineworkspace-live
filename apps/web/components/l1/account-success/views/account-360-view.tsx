@@ -15,7 +15,7 @@
  * the exact browser contract the live path produces.
  */
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
@@ -32,7 +32,7 @@ function injectedProjection(): WorkbenchProjection | null {
 // #region agent log
 function dbg(hypothesisId: string, message: string, data: Record<string, unknown>) {
   try {
-    fetch("/api/__debug_log", {
+    fetch("/api/agent-debug-log", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -41,6 +41,7 @@ function dbg(hypothesisId: string, message: string, data: Record<string, unknown
         message,
         data,
         timestamp: Date.now(),
+        runId: "post-fix",
       }),
     }).catch(() => {});
   } catch {
@@ -51,34 +52,38 @@ function dbg(hypothesisId: string, message: string, data: Record<string, unknown
 
 export function Account360DomainView() {
   const payload = useProjectionPayload();
+  // Keep SSR + first client paint identical, then apply Playwright fixtures
+  // before paint (same contract as /workspace/accounts/:id).
+  const [qaProjection, setQaProjection] = useState<WorkbenchProjection | null>(null);
 
-  const injected = injectedProjection();
-
-  // #region agent log
-  useEffect(() => {
-    const cards = document.querySelectorAll("[data-testid^=kpi-card]").length;
-    dbg("A", "domain-view mounted", {
+  useLayoutEffect(() => {
+    const injected = injectedProjection();
+    // #region agent log
+    dbg("A", "domain-view layout hydrate", {
       hasInjected: !!injected,
       injectedKpis: injected?.kpis?.length ?? 0,
       hasPayload: !!payload,
       qaMode: !!(window as { __WORKBENCH_QA_MODE__?: boolean }).__WORKBENCH_QA_MODE__,
       path: window.location.pathname,
-      kpiCardsInDom: cards,
       viewport: { w: window.innerWidth, h: window.innerHeight },
     });
-  }, [injected, payload]);
-  // #endregion
+    // #endregion
+    if (injected) setQaProjection(injected);
+  }, [payload]);
 
   // #region agent log
-  dbg("C", "domain-view render", {
-    branch: injected ? "injected" : payload ? "payload" : "empty",
-    injectedKpis: injected?.kpis?.length ?? 0,
-    path: typeof window !== "undefined" ? window.location.pathname : "ssr",
-  });
+  useEffect(() => {
+    const cards = document.querySelectorAll("[data-testid^=kpi-card]").length;
+    dbg("C", "domain-view after paint", {
+      branch: qaProjection ? "qa" : payload ? "payload" : "empty",
+      kpiCardsInDom: cards,
+      path: window.location.pathname,
+    });
+  }, [qaProjection, payload]);
   // #endregion
 
-  if (injected) {
-    return <Account360View projection={injected} />;
+  if (qaProjection) {
+    return <Account360View projection={qaProjection} />;
   }
 
   if (!payload) {

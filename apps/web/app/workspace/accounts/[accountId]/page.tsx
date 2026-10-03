@@ -50,7 +50,7 @@ function useAccountProjection(accountId: string): {
     const injected = readInjectedProjection();
     // #region agent log
     try {
-      fetch("/api/__debug_log", {
+      fetch("/api/agent-debug-log", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
