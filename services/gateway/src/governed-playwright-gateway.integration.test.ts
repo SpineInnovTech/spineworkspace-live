@@ -1,0 +1,120 @@
+/**
+ * Invoke + approve through HTTP listener (Playwright proxy target surface).
+ */
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import gateway from "./index";
+
+const { proxy, createNangoClientMock, canonicalWrites } = vi.hoisted(() => ({
+  proxy: vi.fn(),
+  createNangoClientMock: vi.fn(),
+  canonicalWrites: [] as Record<string, unknown>[],
+}));
+
+vi.mock("./lib/nango-client", () => ({
+  createNangoClient: createNangoClientMock,
+}));
+
+vi.mock("./spine-postgres", () => ({
+  createCanonicalSpineWriter: (hyperdrive: unknown) => {
+    if (!hyperdrive) return null;
+    return async (write: Record<string, unknown>) => {
+      canonicalWrites.push(write);
+      return { id: "uuid-mock", canonicalId: write.canonicalId, version: 1, deduplicated: false };
+    };
+  },
+}));
+
+import {
+  GOVERNED_TEST_RSA_JWK,
+  buildGovernedChainServices,
+  buildGovernedGatewayEnv,
+  createGovernedWorkbenchDb,
+  governedActor,
+  mintGovernedGatewayJwt,
+  startGovernedGatewayHttpServer,
+  type GovernedGatewayHttpServer,
+} from "./test/governed-workbench-harness";
+
+let gatewayJwt = "";
+let gatewayServer: GovernedGatewayHttpServer;
+
+beforeAll(async () => {
+  process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
+  gatewayJwt = await mintGovernedGatewayJwt();
+});
+
+describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    canonicalWrites.length = 0;
+    proxy.mockResolvedValue({ id: "nango-should-not-run" });
+    createNangoClientMock.mockReturnValue({ proxy });
+
+    if (gatewayServer) {
+      await gatewayServer.close();
+    }
+
+    const { db } = createGovernedWorkbenchDb();
+    const { provider, govern, hermes } = buildGovernedChainServices();
+    const gatewayEnv = buildGovernedGatewayEnv(db, govern, hermes, {
+      delete: vi.fn(async () => {}),
+    });
+    gatewayServer = await startGovernedGatewayHttpServer(gatewayEnv, gateway.fetch.bind(gateway), {
+      health: true,
+    });
+  });
+
+  it("invokes Salesforce capability and approves through Govern → Hermes (JWT)", async () => {
+    const invokeResponse = await fetch(
+      `${gatewayServer.baseUrl}/api/v1/workbench/capabilities/salesforce.account.update/invoke`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${gatewayJwt}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          input: {
+            source: "work-region-slot",
+            bindingId: "sf-update",
+            projectionId: "account-success",
+            industry: "Renewal",
+          },
+        }),
+      }
+    );
+    const invokeBody = (await invokeResponse.json()) as {
+      status?: string;
+      plan?: { id?: string };
+    };
+    expect(invokeResponse.status).toBe(201);
+    expect(invokeBody.status).toBe("pending_approval");
+    const planId = invokeBody.plan?.id;
+    expect(planId).toMatch(/^wcp_/);
+
+    const approveResponse = await fetch(
+      `${gatewayServer.baseUrl}/api/v1/workbench/capability-plans/${encodeURIComponent(planId!)}/approve`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${gatewayJwt}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ confirmation: "approve" }),
+      }
+    );
+    const approveBody = (await approveResponse.json()) as {
+      status?: string;
+      reconciled?: boolean;
+      verification?: { state?: string };
+    };
+
+    expect(approveResponse.status).toBe(200);
+    expect(approveBody.status).toBe("reconciled");
+    expect(approveBody.reconciled).toBe(true);
+    expect(approveBody.verification?.state).toBe("reconciled");
+    expect(proxy).not.toHaveBeenCalled();
+    expect(governedActor.tenantId).toBe("tenant-a");
+  });
+});

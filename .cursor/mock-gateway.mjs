@@ -30,6 +30,73 @@ const CAPABILITY_PLANS = new Map();
 /** @type {{ capabilityId: string, planId: string, projectionId: string, reconciledAt: string }[]} */
 const RECONCILED_CLOSURES = [];
 
+const GOVERNED_PROXY_BASE = (
+  process.env.IW_GOVERNED_GATEWAY_URL ||
+  process.env.GOVERNED_PLAYWRIGHT_GATEWAY_URL ||
+  ""
+).replace(/\/$/, "");
+const GOVERNED_SALESFORCE_CAPABILITY = "salesforce.account.update";
+
+/** @type {boolean | null} */
+let governedProxyHealthy = null;
+let governedProxyCheckedAt = 0;
+
+async function governedGatewayReachable() {
+  if (!GOVERNED_PROXY_BASE) return false;
+  const now = Date.now();
+  if (governedProxyHealthy !== null && now - governedProxyCheckedAt < 5_000) {
+    return governedProxyHealthy;
+  }
+  try {
+    const response = await fetch(`${GOVERNED_PROXY_BASE}/health`, {
+      signal: AbortSignal.timeout(800),
+    });
+    governedProxyHealthy = response.ok;
+  } catch {
+    governedProxyHealthy = false;
+  }
+  governedProxyCheckedAt = now;
+  return governedProxyHealthy;
+}
+
+async function shouldProxySalesforceWorkbench(capabilityId) {
+  return capabilityId === GOVERNED_SALESFORCE_CAPABILITY && (await governedGatewayReachable());
+}
+
+/**
+ * @param {import("node:http").IncomingMessage} req
+ * @param {import("node:http").ServerResponse} res
+ * @param {string} pathname
+ * @param {string} search
+ * @param {string} bodyText
+ */
+async function forwardWorkbenchToGovernedGateway(req, res, pathname, search, bodyText) {
+  const target = `${GOVERNED_PROXY_BASE}${pathname}${search}`;
+  const headers = {
+    "Content-Type": req.headers["content-type"] ?? "application/json",
+  };
+  if (req.headers.authorization) {
+    headers.Authorization = req.headers.authorization;
+  }
+  const response = await fetch(target, {
+    method: req.method,
+    headers,
+    body: bodyText || undefined,
+    signal: AbortSignal.timeout(30_000),
+  });
+  const text = await response.text();
+  let payload = {};
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = { message: text };
+    }
+  }
+  json(res, response.status, payload);
+  return payload;
+}
+
 const DEFAULT_TWIN_CONTROLS = [
   { id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true },
   { id: "assign-twin", label: "Assign your Twin", visible: true, enabled: true },
@@ -617,6 +684,16 @@ const server = createServer(async (req, res) => {
       /* ignore */
     }
     const capabilityId = decodeURIComponent(invokeMatch[1]);
+    if (await shouldProxySalesforceWorkbench(capabilityId)) {
+      await forwardWorkbenchToGovernedGateway(
+        req,
+        res,
+        url.pathname,
+        url.search,
+        body
+      );
+      return;
+    }
     const planId = `wcp-mock-${Date.now()}`;
     const projectionHint =
       typeof parsed.input === "object" && parsed.input && "projectionId" in parsed.input
@@ -651,8 +728,33 @@ const server = createServer(async (req, res) => {
       json(res, 403, { error: "projection_not_authorized" });
       return;
     }
+    let body = "";
+    for await (const chunk of req) body += chunk;
     const planId = decodeURIComponent(approveMatch[1]);
     const plan = CAPABILITY_PLANS.get(planId);
+    if (!plan && (await governedGatewayReachable())) {
+      const payload = await forwardWorkbenchToGovernedGateway(
+        req,
+        res,
+        url.pathname,
+        url.search,
+        body
+      );
+      if (
+        payload &&
+        (payload.reconciled === true ||
+          payload.status === "reconciled" ||
+          payload.verification?.state === "reconciled")
+      ) {
+        RECONCILED_CLOSURES.push({
+          capabilityId: GOVERNED_SALESFORCE_CAPABILITY,
+          planId,
+          projectionId: "account-success",
+          reconciledAt: new Date().toISOString(),
+        });
+      }
+      return;
+    }
     if (!plan) {
       json(res, 404, { error: "plan_not_found", plan_id: planId });
       return;

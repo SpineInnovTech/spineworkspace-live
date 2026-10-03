@@ -4,6 +4,9 @@
  */
 
 import { createServer, type Server } from "node:http";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { vi } from "vitest";
 import { signJWT } from "../lib/jwt";
 import governRuntime from "../../../govern/src/runtime";
@@ -84,7 +87,27 @@ export function bootstrapGovernedManifestVersion(): string {
   ).manifestVersion;
 }
 
-export function createGovernedApproveDb(proposal: Record<string, string | null>) {
+export function governedActiveWorkContext(): Record<string, string | null> {
+  return {
+    context_id: "account:spine-acme",
+    route: "/workspace/work/account-success/cs-accounts-hub",
+    view_id: "cs-accounts-hub",
+    entity_type: "account",
+    entity_id: "spine-acme",
+    event_id: "evt-governed-e2e",
+    expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+    metadata: JSON.stringify({ entityName: "Acme Corp" }),
+  };
+}
+
+type GovernedProposalRow = Record<string, string | null>;
+
+export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProposalRow } = {}) {
+  const proposals = new Map<string, GovernedProposalRow>();
+  if (options.seedProposal?.id) {
+    proposals.set(String(options.seedProposal.id), options.seedProposal);
+  }
+  const context = governedActiveWorkContext();
   const entities = [
     {
       id: "spine-acme",
@@ -97,6 +120,7 @@ export function createGovernedApproveDb(proposal: Record<string, string | null>)
       data: JSON.stringify({ industry: "Renewal" }),
     },
   ];
+
   const db = {
     prepare: vi.fn((sql: string) => ({
       bind: (...binds: unknown[]) => ({
@@ -116,8 +140,21 @@ export function createGovernedApproveDb(proposal: Record<string, string | null>)
           return { results: [] };
         }),
         first: vi.fn(async () => {
-          if (sql.includes("FROM action_proposals")) return proposal;
+          if (sql.includes("FROM active_work_context")) return context;
+          if (sql.includes("FROM action_proposals")) {
+            const planId = String(binds[0] ?? "");
+            return proposals.get(planId) ?? null;
+          }
           if (sql.includes("FROM tenant_spine_config")) return null;
+          if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {
+            return (
+              entities.find(
+                (e) =>
+                  e.tenant_id === binds[0] &&
+                  (e.source_id === binds[1] || e.id === binds[2])
+              ) || null
+            );
+          }
           if (sql.includes("FROM spine_entities") && sql.includes("source = 'salesforce'")) {
             return (
               entities.find(
@@ -132,13 +169,71 @@ export function createGovernedApproveDb(proposal: Record<string, string | null>)
           if (sql.includes("SELECT id, data FROM spine_entities")) {
             return entities.find((e) => e.tenant_id === binds[0] && e.id === binds[1]) || null;
           }
+          if (sql.includes("SELECT source_id") && sql.includes("FROM spine_entities")) {
+            return (
+              entities.find(
+                (e) =>
+                  e.tenant_id === binds[0] && e.id === binds[1] && e.source === "salesforce"
+              ) || null
+            );
+          }
           return null;
         }),
-        run: vi.fn(async () => ({ meta: { changes: 1 } })),
+        run: vi.fn(async () => {
+          if (sql.includes("INSERT INTO action_proposals")) {
+            const row: GovernedProposalRow = {
+              id: String(binds[0]),
+              action_type: String(binds[2]),
+              status: "pending",
+              parameters: String(binds[3]),
+            };
+            proposals.set(String(binds[0]), row);
+          }
+          if (sql.includes("UPDATE action_proposals")) {
+            const planId = String(binds[binds.length - 1]);
+            const existing = proposals.get(planId);
+            if (existing) {
+              existing.status = "approved";
+            }
+          }
+          if (sql.includes("UPDATE spine_entities SET data = ?")) {
+            const row = entities.find((e) => e.id === binds[2]);
+            if (row) row.data = String(binds[0]);
+          }
+          if (sql.includes("INSERT INTO spine_entities")) {
+            entities.push({
+              id: String(binds[0]),
+              tenant_id: String(binds[1]),
+              entity_type: "execution_evidence",
+              source: "workbench_capability",
+              status: String(binds[6]),
+              data: String(binds[7]),
+              updated_at: String(binds[9]),
+              source_id: governedSalesforceId,
+            });
+          }
+          return { meta: { changes: 1 } };
+        }),
       }),
     })),
   };
-  return { db, entities };
+  return { db, entities, proposals };
+}
+
+export function createGovernedApproveDb(proposal: GovernedProposalRow) {
+  return createGovernedWorkbenchDb({ seedProposal: proposal });
+}
+
+export const GOVERNED_PLAYWRIGHT_GATEWAY_PORT = Number(
+  process.env.GOVERNED_PLAYWRIGHT_GATEWAY_PORT ?? 8789
+);
+
+const HARNESS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+export const GOVERNED_E2E_JWT_PATH = join(HARNESS_ROOT, ".cursor/.governed-e2e-jwt");
+
+export function writeGovernedE2eJwt(jwt: string): void {
+  mkdirSync(dirname(GOVERNED_E2E_JWT_PATH), { recursive: true });
+  writeFileSync(GOVERNED_E2E_JWT_PATH, jwt, "utf8");
 }
 
 export function buildGovernedChainServices() {
@@ -301,19 +396,32 @@ export type GovernedGatewayHttpServer = {
 };
 
 /** Node HTTP listener that forwards to `gateway.fetch` with the canonical app origin. */
+export type GovernedGatewayHttpServerOptions = {
+  /** When set, listen on this port instead of an ephemeral port. */
+  port?: number;
+  /** Respond to GET /health without hitting the Worker. */
+  health?: boolean;
+};
+
 export async function startGovernedGatewayHttpServer(
   env: ReturnType<typeof buildGovernedGatewayEnv>,
   gatewayFetch: (
     request: Request,
     env: unknown,
     ctx: ExecutionContext
-  ) => Response | Promise<Response>
+  ) => Response | Promise<Response>,
+  options: GovernedGatewayHttpServerOptions = {}
 ): Promise<GovernedGatewayHttpServer> {
   let httpServer: Server | undefined;
 
   httpServer = createServer(async (req, res) => {
-    const path = req.url ?? "/";
-    const url = `${GATEWAY_CANONICAL_ORIGIN}${path}`;
+    const path = req.url?.split("?")[0] ?? "/";
+    if (options.health && req.method === "GET" && path === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: true, mode: "governed-playwright-gateway" }));
+      return;
+    }
+    const url = `${GATEWAY_CANONICAL_ORIGIN}${req.url ?? "/"}`;
     const chunks: Buffer[] = [];
     for await (const chunk of req) {
       chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
@@ -341,8 +449,9 @@ export async function startGovernedGatewayHttpServer(
     res.end(responseBody);
   });
 
+  const listenPort = options.port ?? 0;
   await new Promise<void>((resolve) => {
-    httpServer!.listen(0, "127.0.0.1", () => resolve());
+    httpServer!.listen(listenPort, "127.0.0.1", () => resolve());
   });
   const addr = httpServer.address();
   if (!addr || typeof addr === "string") {

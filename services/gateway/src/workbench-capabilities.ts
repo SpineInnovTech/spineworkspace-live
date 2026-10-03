@@ -171,6 +171,19 @@ class CapabilityError extends Error {
 const EmailInput = z.string().trim().email().max(320);
 const NoHeaderBreaks = (value: string) => !/[\r\n]/.test(value);
 
+/** Work-region UI metadata — stripped before capability input schema validation. */
+const WORKBENCH_INVOKE_META_KEYS = new Set(["source", "bindingId", "projectionId"]);
+
+function stripWorkbenchInvokeMeta(input: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!WORKBENCH_INVOKE_META_KEYS.has(key)) {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
+}
+
 const SalesforceAccountUpdateInput = z
   .object({
     name: z.string().trim().min(1).max(255).optional(),
@@ -1624,7 +1637,9 @@ async function preparePlan(
         "This capability is connected through a host-managed plane and is not executable through the governed Nango runtime."
       );
     }
-    const parsedInput = definition.inputSchema.safeParse(inputEnvelope.data.input);
+    const parsedInput = definition.inputSchema.safeParse(
+      stripWorkbenchInvokeMeta(inputEnvelope.data.input)
+    );
     if (!parsedInput.success) {
       throw new CapabilityError(
         400,

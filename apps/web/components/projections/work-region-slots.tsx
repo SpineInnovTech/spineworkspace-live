@@ -73,17 +73,19 @@ function BindingRow({
     setLiveMessage(`Proposing ${binding.label}…`);
     setPlanId(null);
     try {
+      const invokeInput: Record<string, unknown> = {
+        source: "work-region-slot",
+        bindingId: binding.id,
+        ...(projectionId ? { projectionId } : {}),
+      };
+      if (capabilityId === "salesforce.account.update") {
+        invokeInput.industry = "Renewal";
+      }
       const result = await apiFetch<{ status?: string; plan?: { id?: string } }>(
         `/api/v1/workbench/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
         {
           method: "POST",
-          body: {
-            input: {
-              source: "work-region-slot",
-              bindingId: binding.id,
-              ...(projectionId ? { projectionId } : {}),
-            },
-          },
+          body: { input: invokeInput },
         }
       );
       const pending = result.status === "pending_approval";

@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC · SPINE-UI]** Governed Salesforce workbench path in browser via mock→gateway proxy.
+
+  Mock gateway forwards `salesforce.account.update` invoke/approve to a vitest-backed governed listener on `:8789`; Playwright (`PLAYWRIGHT_GOVERNED=1`) proves Skills propose→approve→Memory with real `wcp_*` plans and Govern→Hermes (not Nango). Invoke meta keys (`source`, `bindingId`, `projectionId`) are stripped before capability schema validation.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/governed-playwright-gateway.integration.test.ts src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 5/5 pass
+  Proof: PLAYWRIGHT_GOVERNED=1 pnpm exec playwright test tests/playwright/suites/11-workbench-capability-approve-governed.ui.ts --config tests/playwright/playwright.config.ts — 1/1 pass
+  Boundary: CAP-WORKBENCH ledger row stays BLOCKED until deployed gateway + live session; mock twin Skills path unchanged (2/2).
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-UI → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-governed-playwright-proxy.md
+
 - **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Next.js BFF governed-hop integration (real fetch → harness gateway).
 
   `route.governed-hop.integration.test.ts` sets `IW_GATEWAY_URL` to the shared governed HTTP listener and exercises `POST` with `iw_session` JWT through to Govern→Hermes reconcile; harness server helper extracted for reuse.
