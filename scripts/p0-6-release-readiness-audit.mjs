@@ -203,17 +203,53 @@ const checks = [
       p0_blocking_count: p0BlockingGaps.length,
     },
   },
-  {
-    id: "renewal_risk_loop_e2e",
-    requirement:
-      "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
-    met: false,
-    evidence: {
-      note: "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
-      c14_traces: traces.c14.length,
-      source_plane_ready: sourcePlane.data?.ready === true,
-    },
-  },
+  (() => {
+    const freezeOk = preflight.ok && preflight.data?.populated === true;
+    const planeOk = sourcePlane.data?.ready === true;
+    const tracesOk =
+      traces.c01.length > 0 && traces.c10.length > 0 && traces.c14.length > 0;
+    let c14Propagation = false;
+    let c14GoalChange = false;
+    let c14Path = null;
+    if (traces.c14.length > 0) {
+      try {
+        c14Path = join(evidenceDir, traces.c14[traces.c14.length - 1]);
+        const c14 = JSON.parse(readFileSync(c14Path, "utf8"));
+        const p = c14.propagation ?? {};
+        c14Propagation =
+          p.twin_context_updated_without_synthetic_fixture === true &&
+          p.workbench_projection_refreshed === true &&
+          p.user_return_continuity_verified === true;
+        const r = c14.renewal_risk_scenario ?? {};
+        c14GoalChange =
+          Boolean(r.goal_id_before) &&
+          Boolean(r.goal_id_after) &&
+          r.goal_id_before !== r.goal_id_after;
+      } catch {
+        /* leave false */
+      }
+    }
+    const met = freezeOk && planeOk && tracesOk && c14Propagation && c14GoalChange;
+    return {
+      id: "renewal_risk_loop_e2e",
+      requirement:
+        "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
+      met,
+      evidence: {
+        freeze_populated: freezeOk,
+        source_plane_ready: planeOk,
+        c01_traces: traces.c01.length,
+        c10_traces: traces.c10.length,
+        c14_traces: traces.c14.length,
+        c14_path: c14Path,
+        c14_goal_change: c14GoalChange,
+        c14_propagation: c14Propagation,
+        note: met
+          ? "Freeze + Cap-First plane + C01/C10/C14 traces with goal change and propagation"
+          : "Requires populated freeze, authorized multi-source plane, C01/C10/C14 traces, C14 goal-change + propagation proof",
+      },
+    };
+  })(),
 ];
 
 const g45Audit = runJson("scripts/p0-6-g45-credential-audit.mjs", ["--json"], { allowFail: true });
