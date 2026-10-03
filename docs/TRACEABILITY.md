@@ -66,14 +66,15 @@ Harness: `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-reco
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
 | C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
-| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; live revision proof pending) | — | — |
+| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deploy pending) | — | — |
 | C13 Supermemory | PASS | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix) | Pending live ingest | Pending |
 
-Gap register at this revision (post code-defect sweep @ `cursor/p0-6-runtime-certification`):
+Gap register at this revision (post Vercel removal merge @ `cursor/p0-6-runtime-certification`):
 **~24 Implemented**, **~20 Partial (mostly WIRING/PROJECTION)**, **~4 Conflicting (G46 R18/docs only)**,
-**0 Absent**, **4 Unknown (runtime proof)**. G15 template registry moved to Partial (D1 + gateway wired). See
+**0 Absent**, **4 Unknown (runtime proof — G21/G42/G45/G46)**. G15 template registry moved to Partial (D1 + gateway wired). See
 [`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).
-CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod bindings 22/23 (FOLDER_WATCHER intentionally unbound).
+Vercel hosting removed from product path (merged from `cursor/remove-vercel-6413`); `infrastructure.inspect` routes via `cloudflare-api`.
+CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod gateway bindings **23/23** (`verify-gateway-bindings.mjs` PASS).
 The Customer Zero account loop evidence below remains
 valid historical/demonstrated proof for its scoped journey; it does **not**
 supersede the October 2026 continuity assessment for release certification on

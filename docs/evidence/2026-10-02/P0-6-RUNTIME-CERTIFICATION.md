@@ -70,6 +70,43 @@ C12-architecture-boundaries            KNOWN_FAIL (R18 pre-existing terminology 
 **C12 WIRED:** PASS at P0 regression slice (80 tests) + G44/G45 local bundle.  
 **C12 PRODUCTION PROVEN:** Pending GitHub Actions green + applied migrations at release SHA on deployment estate.
 
+### Post-merge re-verify (2026-10-03 — Vercel removal integrated)
+
+Merged `cursor/remove-vercel-6413` into this branch. Restored prod `FOLDER_WATCHER` binding
+(`folder-watcher-prod`) after merge conflict — gateway binding gate requires 23/23 in all envs.
+
+```text
+node scripts/verify-p0-6-certification.mjs
+LOCAL SUMMARY: 20 pass, 3 known-fail (inventory/pre-existing), 0 fail
+
+node scripts/p0-6-certification-status.mjs
+release_ready: false
+preflight_populated: false
+deploy_readiness.ready_for_deploy_attempt: true
+```
+
+**Boundary:** Vercel GitHub App checks remain until disconnected in org settings (out-of-repo).
+
+### Live Cloudflare account audit (2026-10-03)
+
+Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
+[`p0-6-cloudflare-account-audit.json`](p0-6-cloudflare-account-audit.json).
+
+| Worker | Status | Version |
+| --- | --- | --- |
+| spineworkspace-gateway | deployed | 3a6510c3… (v5) |
+| spineworkspace-pipeline | deployed | 980ecefe… (v2) |
+| spineworkspace-hermes | deployed | e21f7475… (v3) |
+| spineworkspace-context-fetch | **deployed** | fc0714fd… (v1 @ 2026-10-03) |
+| mcp-connector-prod | deployed | dc916af0… (v11) |
+| spineworkspace-continuity | deployed | d5823004… (v2) |
+| spineworkspace-intelligence | deployed | 911e0615… (v2) |
+| folder-watcher-prod | **missing** | deploy before prod gateway routes folder sync |
+
+**Resolved since prior audit:** context-fetch worker now live (G08 wiring unblocked for deploy).
+
+**Remaining deploy blockers:** `folder-watcher-prod`; pre-flight freeze vendor fields; live C01/C10/C14 traces; SUPERMEMORY_API_KEY on continuity for C13 live proof.
+
 ### C11 / G44 / G45 local evidence (2026-10-02)
 
 - `verify-gateway-bindings.mjs` — **PASS** (23/23 required bindings in default, test, prod).

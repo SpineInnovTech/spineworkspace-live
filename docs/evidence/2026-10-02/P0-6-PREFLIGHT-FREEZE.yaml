@@ -2,7 +2,7 @@
 # Do not substitute vendor names until resolved from One Access bindings.
 # Redaction-first: ids only; no secrets or credential values.
 
-release_sha: 51c6e895803e6202295662de86ab1f7d7acfcde3
+release_sha: f77ded16a6e4883ae4286b479e25f8007bf97dc0
 certification_branch: cursor/p0-6-runtime-certification
 certification_started: 2026-10-02
 
@@ -41,7 +41,7 @@ runtime:
   gateway_revision: 3a6510c3-ef14-4098-87c9-7b723cff0ace
   pipeline_revision: 980ecefe-1b7b-43e2-9696-6b7c475e50b4
   hermes_revision: e21f7475-8a5e-4266-8edd-041e72213953
-  context_fetch_revision: null # worker missing — deploy spineworkspace-context-fetch before C01
+  context_fetch_revision: fc0714fd-c6a1-4aae-8bdf-1b740431e835# spineworkspace-context-fetch v1 @ 2026-10-03
   mcp_revision: dc916af0-a9b4-4947-a152-a7b9661ecfce
   continuity_revision: d5823004-bd64-4092-8651-0c3234700f29
   intelligence_revision: 911e0615-debd-46c8-8a0e-bd2871436287

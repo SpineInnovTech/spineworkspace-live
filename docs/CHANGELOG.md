@@ -22,6 +22,19 @@ architecture decisions
 
 ## [Unreleased]
 
+### Changed
+
+- **[SPINE-OPS]** P0.6 live Cloudflare audit refresh after Vercel merge: context-fetch
+  worker confirmed deployed (v1); `folder-watcher-prod` still missing; runtime revisions
+  synced into pre-flight freeze; operator next-steps runbook added.
+
+  Proof: p0-6-cloudflare-account-audit.json — context-fetch fc0714fd… deployed
+  Proof: node scripts/p0-6-capture-revisions.mjs --from-evidence --apply — 7/7 captured
+  Proof: node scripts/verify-p0-6-certification.mjs — 20 pass, 3 known-fail, 0 fail
+  Boundary: pre-flight vendor fields and C01/C10/C14 live traces still operator-owned
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-OPERATOR-NEXT-STEPS.md
+
 ### Added
 
 - **[SPINE-OPS / SPINE-AUTH]** Cloud Agent MCP: Infisical + Descope in

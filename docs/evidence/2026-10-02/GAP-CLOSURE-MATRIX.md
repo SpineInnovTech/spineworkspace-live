@@ -31,8 +31,8 @@
 
 | Gap | Status | Remaining |
 | --- | --- | --- |
-| G08 | WIRING | `CONTEXT_FETCH` declared all envs; live signed fetch needs deploy |
-| G43 | WIRING | Prod 22/23 bindings; `FOLDER_WATCHER` intentionally unbound (no worker) |
+| G08 | WIRING | `CONTEXT_FETCH` declared all envs; **context-fetch deployed** (v1 @ 2026-10-03); live signed fetch proof pending C01 |
+| G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` worker missing** on Cloudflare account |
 | G06 | WIRING | One Access grant facet exists; consumers not fully wired |
 | G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |
 
@@ -60,7 +60,8 @@ G02, G03, G23, G27, G32, G35, G38 — operational population, freshness triggers
 ## Validation run (this commit)
 
 ```text
-Proof: node scripts/verify-gateway-bindings.mjs — CONTEXT_FETCH present default/test/prod; prod 22/23
+Proof: node scripts/verify-gateway-bindings.mjs — CONTEXT_FETCH present default/test/prod; prod **23/23**
+Proof: p0-6-cloudflare-account-audit.json — context-fetch deployed; folder-watcher-prod missing
 Proof: pnpm exec vitest run services/pipeline/src/pipeline.test.ts — 8/8 pass (incl. G37 hash mismatch)
 Proof: pnpm exec vitest run services/mcp-connector/src/lib/oauth-scopes.test.ts — 6/6 pass
 Proof: pnpm verify:p0-6-certification — 6 PASS, 2 KNOWN_FAIL (inventory pre-deploy + R18 pre-existing)
