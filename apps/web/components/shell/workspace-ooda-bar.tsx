@@ -53,6 +53,7 @@ export function WorkspaceOODABar() {
               type="button"
               size="sm"
               variant="outline"
+              aria-label={meta.label}
               className="gap-1.5 text-xs whitespace-nowrap"
               onClick={() => {
                 if (control.id === "ask-twin" || control.id === "assign-twin") {
@@ -60,9 +61,11 @@ export function WorkspaceOODABar() {
                 }
               }}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon aria-hidden="true" className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{meta.label}</span>
-              <span className="sm:hidden">{meta.ooda}</span>
+              <span className="sm:hidden" aria-hidden="true">
+                {meta.ooda}
+              </span>
             </Button>
           );
         })}

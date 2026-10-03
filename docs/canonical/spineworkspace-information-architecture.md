@@ -144,18 +144,17 @@ Implemented by `components/shell/ia-app-shell.tsx` (`IAAppShell`).
 
 ## 5. Work region composition
 
-The Work region renders only Views today. The shell is architected so that
-Canvas, Skills, Agents, Workflows, and Twin-OODA components slot in
-cleanly when they arrive — no placeholder panels are rendered.
+The Work region composes Views plus optional Canvas / Skills / Agents /
+Workflows / Twin-OODA slots. Empty slots are omitted — no placeholder panels.
 
 | Section   | Status      | Implementation path                                                                 |
 | --------- | ----------- | ----------------------------------------------------------------------------------- |
-| Views     | Implemented | `(workspace)/[...view]/page.tsx` → `loadProjectionRoute` → `ProjectionRouteRuntime` |
-| Canvas    | Not yet     | Projection manifest `ViewManifest.canvas` field defined; no renderer                |
-| Skills    | Not yet     | Projection manifest `SkillManifest[]` defined; no UI                                |
-| Agents    | Not yet     | Projection manifest `AgentBinding[]` defined; no UI                                 |
-| Workflows | Not yet     | Projection manifest `WorkflowBinding[]` defined; no UI                              |
-| Twin-OODA | Not yet     | Twin orchestrator service exists; no workbench surface                              |
+| Views     | Implemented | `ProjectionRouteRuntime` → `WorkRegionSlots` → `DomainViewShell`                    |
+| Canvas    | Implemented | Slot when `ViewManifest.canvas` is non-empty or `view.kind === "canvas"`            |
+| Skills    | Implemented | Slot from resolved profile `skills` (descriptor list; governed execute separate)    |
+| Agents    | Implemented | Slot from resolved profile `agents`                                                 |
+| Workflows | Implemented | Slot from resolved profile `workflows`                                              |
+| Twin-OODA | Implemented | Slot from `interactionPolicy.controls` + shell `WorkspaceOODABar` when controls > 0 |
 
 ---
 

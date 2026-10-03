@@ -15,6 +15,7 @@
 | Platform/Admin sidebar → doctrine routes | `sidebar-nav.ts` + IA sidebar (Connected Ecosystem, Plan & Usage) |
 | L1 rich for TAS / content / book-of-records | Multi-view L1 + route/runtime registries |
 | Backend compose/authorize (focus) | ADAPTIVE_TO_LEGACY + alias authorize + compose tests |
+| Work region IA §5 slots | `WorkRegionSlots` + shell `WorkspaceOODABar` |
 | `brandstore` | Work projection via donor-adapters (intentional) |
 
 ## Inventory snapshot
@@ -34,7 +35,7 @@
 
 | # | Gap | Blast | Next seam |
 | --- | --- | --- | --- |
-| 1 | Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered | High | ProjectionRouteRuntime slots per IA §5 |
+| 1 | ~~Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered~~ | — | **Closed:** `WorkRegionSlots` composes non-empty slots; OODA bar mounts when controls > 0. Governed execute still separate |
 | 2 | ~~Thin/missing L1 views for TAS, content, book-of-records~~ | — | **Closed:** all three rich; brandstore stays donor-adapters |
 | 3 | ~~`apps/platform` Platform children ≠ live routes~~ | — | **Closed:** `sidebar-nav.ts` + section resolvers |
 | 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed for focus:** ADAPTIVE_TO_LEGACY covers content/productengineering/HR/legal/personal/founderops; alias-aware `matchesTrustedDepartment`; compose tests for sales / account-success / content / TAS / book-of-records. Remaining: Canvas/Skills/Agents/Twin-OODA slots + full estate certify |

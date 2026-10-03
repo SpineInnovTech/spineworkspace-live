@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ · SPINE-TWIN]** Compose Work region IA §5 slots + shell OODA bar.
+
+  `WorkRegionSlots` surfaces Views plus Canvas / Skills / Agents / Workflows /
+  Twin-OODA only when non-empty. `ProjectionRouteRuntime` renders the slot
+  shell; `IAAppShell` mounts `WorkspaceOODABar` when interaction controls exist.
+  Sidebar logomark gains explicit width/height (CLS).
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx components/projections/projection-route-runtime.test.tsx components/shell/ia-sidebar.test.tsx — 8/8 pass
+  Boundary: slot UIs are descriptor/list surfaces; governed execute path unchanged; design guidelines pass incomplete
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-PROJ · SPINE-AUTH]** Close backend compose/authorize for focus Work projections.
 
   Estate Work ids (`content`, `productengineering`, `humanresources`, `legal`,

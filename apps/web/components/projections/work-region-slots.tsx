@@ -1,0 +1,257 @@
+"use client";
+
+/**
+ * Work region composition (IA §5) — Views plus optional Canvas / Skills /
+ * Agents / Workflows / Twin-OODA slots. Empty slots are omitted (no placeholders).
+ */
+
+import { useMemo, useState } from "react";
+import type {
+  ResolvedBindingDescriptor,
+  ResolvedProjectionProfile,
+  ResolvedWorkView,
+} from "@spineworkspace/workbench-config";
+
+import {
+  DomainViewShell,
+  type AuthorizedProjectionPayload,
+} from "@/components/projections/domain-view-shell";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import type { ActiveContextState } from "@/lib/projection-route-loader";
+import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
+import { getProjectionOrNull } from "@/lib/projection-registry/registry";
+import { cn } from "@/lib/utils";
+
+export type WorkSlotId =
+  | "views"
+  | "canvas"
+  | "skills"
+  | "agents"
+  | "workflows"
+  | "twin-ooda";
+
+type SlotDef = {
+  id: WorkSlotId;
+  label: string;
+};
+
+function BindingSlot({
+  title,
+  bindings,
+}: {
+  title: string;
+  bindings: readonly ResolvedBindingDescriptor[];
+}) {
+  return (
+    <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
+      <h2 className="text-lg font-semibold tracking-tight text-pretty">{title}</h2>
+      <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
+        Declared on this projection and filtered by the resolved authority profile.
+        Execution stays on the governed path.
+      </p>
+      <ul className="divide-y divide-border border-y border-border">
+        {bindings.map((binding) => (
+          <li
+            key={binding.id}
+            className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-foreground">{binding.label}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+                {binding.description}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              {binding.trigger ? (
+                <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
+              ) : null}
+              <span className="rounded bg-muted px-2 py-0.5 font-mono">
+                {binding.execution.kind === "executable_binding" ? "Executable" : "Descriptor"}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TwinOodaSlot({ profile }: { profile: ResolvedProjectionProfile }) {
+  const { controls, twinState } = profile.interactionPolicy;
+  return (
+    <section aria-label="Twin OODA" className="space-y-4 px-6 py-8 sm:px-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight text-pretty">Twin — OODA</h2>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span
+            className={cn(
+              "h-2 w-2 rounded-full",
+              twinState === "material_signal"
+                ? "bg-amber-500 motion-safe:animate-pulse"
+                : "bg-muted-foreground/50"
+            )}
+            aria-hidden="true"
+          />
+          {twinState === "material_signal" ? "Material signal" : "Silent"}
+        </span>
+      </div>
+      <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
+        The Twin observes this Work projection and acts only through these controls.
+        It is contextual — never a sidebar destination.
+      </p>
+      <ul className="flex flex-wrap gap-2">
+        {controls.map((control) => (
+          <li
+            key={control.id}
+            className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium"
+          >
+            {control.label}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CanvasSlot({
+  projectionId,
+  view,
+  blocks,
+}: {
+  projectionId: string;
+  view: ResolvedWorkView;
+  blocks: NonNullable<ReturnType<typeof getProjectionOrNull>>["views"][number]["canvas"];
+}) {
+  const canvasBlocks = blocks ?? [];
+
+  return (
+    <section aria-label="Canvas" className="flex min-h-[360px] flex-col gap-4 px-6 py-8 sm:px-8">
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight text-pretty">Canvas</h2>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
+          Operational canvas for {view.label}. Manifest blocks are listed first; the surface
+          stays empty until Spine entities hydrate nodes.
+        </p>
+      </div>
+      {canvasBlocks.length > 0 ? (
+        <ul className="divide-y divide-border border-y border-border">
+          {canvasBlocks.map((block) => (
+            <li key={block.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <p className="text-sm font-medium">{block.title}</p>
+              <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+                {block.type}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="min-h-[280px] overflow-hidden rounded-md border border-border">
+        <InteractiveCanvasSurface
+          initialNodes={[]}
+          domain={projectionId || "workbench"}
+          title={`${view.label} Canvas`}
+        />
+      </div>
+    </section>
+  );
+}
+
+export function WorkRegionSlots({
+  profile,
+  view,
+  authorizedPayload,
+  activeContext,
+  activeContextState,
+  authorityKey,
+}: {
+  profile: ResolvedProjectionProfile;
+  view: ResolvedWorkView;
+  authorizedPayload: AuthorizedProjectionPayload;
+  activeContext: ActiveContextBundle | null;
+  activeContextState: ActiveContextState;
+  authorityKey: string;
+}) {
+  const registryView = useMemo(() => {
+    const manifest = getProjectionOrNull(profile.projectionId ?? "");
+    return (
+      manifest?.views.find((candidate) => candidate.id === view.id || candidate.path === view.path) ??
+      null
+    );
+  }, [profile.projectionId, view.id, view.path]);
+
+  const slots = useMemo(() => {
+    const available: SlotDef[] = [{ id: "views", label: "Views" }];
+    if ((registryView?.canvas?.length ?? 0) > 0 || view.kind === "canvas") {
+      available.push({ id: "canvas", label: "Canvas" });
+    }
+    if (profile.skills.length > 0) available.push({ id: "skills", label: "Skills" });
+    if (profile.agents.length > 0) available.push({ id: "agents", label: "Agents" });
+    if (profile.workflows.length > 0) available.push({ id: "workflows", label: "Workflows" });
+    if (profile.interactionPolicy.controls.length > 0) {
+      available.push({ id: "twin-ooda", label: "Twin OODA" });
+    }
+    return available;
+  }, [profile, registryView, view.kind]);
+
+  const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
+  const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
+
+  return (
+    <div data-testid="work-region-slots" className="flex h-full min-h-0 flex-col">
+      {slots.length > 1 ? (
+        <nav
+          aria-label="Work region slots"
+          className="flex shrink-0 flex-wrap gap-1 border-b border-border px-4 py-2 sm:px-6"
+        >
+          {slots.map((slot) => (
+            <button
+              key={slot.id}
+              type="button"
+              aria-current={resolvedSlot === slot.id ? "page" : undefined}
+              onClick={() => setActiveSlot(slot.id)}
+              className={cn(
+                "min-h-9 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                resolvedSlot === slot.id
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+              )}
+            >
+              {slot.label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      <div className="min-h-0 flex-1 overflow-auto">
+        {resolvedSlot === "views" ? (
+          <DomainViewShell
+            key={authorityKey}
+            status="ready"
+            requestedViewPath={view.path}
+            view={view}
+            authorizedPayload={authorizedPayload}
+            activeContext={activeContext}
+            activeContextState={activeContextState}
+          />
+        ) : null}
+        {resolvedSlot === "canvas" ? (
+          <CanvasSlot
+            projectionId={profile.projectionId ?? ""}
+            view={view}
+            blocks={registryView?.canvas}
+          />
+        ) : null}
+        {resolvedSlot === "skills" ? (
+          <BindingSlot title="Skills" bindings={profile.skills} />
+        ) : null}
+        {resolvedSlot === "agents" ? (
+          <BindingSlot title="Agents" bindings={profile.agents} />
+        ) : null}
+        {resolvedSlot === "workflows" ? (
+          <BindingSlot title="Workflows" bindings={profile.workflows} />
+        ) : null}
+        {resolvedSlot === "twin-ooda" ? <TwinOodaSlot profile={profile} /> : null}
+      </div>
+    </div>
+  );
+}

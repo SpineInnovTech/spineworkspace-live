@@ -257,7 +257,13 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
     >
       {/* Logo */}
       <div className={cn("flex items-center gap-2.5 px-5 py-5", compact && "justify-center px-2")}>
-        <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="size-7 shrink-0 rounded" />
+        <img
+          src="/spineworkspace-logomark-woven.svg"
+          alt="SpineWorkspace"
+          width={28}
+          height={28}
+          className="size-7 shrink-0 rounded"
+        />
         {!compact && (
           <div>
             <p className="text-[15px] font-bold tracking-tight text-foreground">SpineWorkspace</p>

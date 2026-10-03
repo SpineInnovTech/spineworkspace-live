@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
+
+import { WorkRegionSlots } from "./work-region-slots";
+
+vi.mock("@/components/projections/domain-view-shell", () => ({
+  DomainViewShell: () => <div data-testid="domain-view-shell">Views body</div>,
+}));
+vi.mock("@/components/canvas/interactive-canvas-surface", () => ({
+  InteractiveCanvasSurface: () => <div data-testid="canvas-surface" />,
+}));
+vi.mock("@/lib/projection-registry/registry", () => ({
+  getProjectionOrNull: (id: string) =>
+    id === "sales"
+      ? {
+          id: "sales",
+          views: [
+            {
+              id: "pipeline",
+              path: "pipeline",
+              label: "Pipeline",
+              canvas: [{ id: "board", type: "table", title: "Deal board" }],
+            },
+          ],
+        }
+      : null,
+}));
+
+afterEach(cleanup);
+
+const view: ResolvedWorkView = {
+  id: "pipeline",
+  label: "Pipeline",
+  path: "pipeline",
+  kind: "board",
+  entity: "deal",
+  description: "Pipeline",
+};
+
+function baseProfile(): ResolvedProjectionProfile {
+  return {
+    status: "configured",
+    projectionId: "sales",
+    selectedView: view,
+    dimensions: {
+      tenantId: "t1",
+      workspaceId: "w1",
+      principalId: "p1",
+      hostname: "sales.spineworkspace.com",
+      roleIds: ["sales"],
+      departmentIds: ["sales"],
+      industryId: null,
+      activeEntityId: null,
+      activeWorkId: null,
+      policySnapshotId: "pol-1",
+    },
+    navigation: { common: [], work: [], ecosystem: [], platform: [] },
+    fieldVisibility: [],
+    contextLimits: {
+      maxEntities: 100,
+      maxRelationships: 500,
+      relationshipDepth: 2,
+      maxFields: 50,
+      maxContextBytes: 131_072,
+    },
+    capabilities: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    pipelines: [],
+    interactionPolicy: {
+      twinState: "silent",
+      placement: "contextual",
+      globalSticky: false,
+      controls: [],
+    },
+  };
+}
+
+const payload = {
+  workbench: {
+    entities: {},
+    relationships: [],
+    timeline: [],
+    signals: [],
+    capabilities: [],
+    governance: [],
+    actions: [],
+    twinContext: { recent_proposals: [] },
+  },
+} as any;
+
+describe("WorkRegionSlots", () => {
+  it("omits the slot rail when only Views is available", () => {
+    const profile = baseProfile();
+    profile.projectionId = "content";
+    render(
+      <WorkRegionSlots
+        authorityKey="k1"
+        profile={profile}
+        view={{ ...view, id: "dashboard", path: "dashboard" }}
+        authorizedPayload={payload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    expect(screen.queryByRole("navigation", { name: "Work region slots" })).toBeNull();
+    expect(screen.getByTestId("domain-view-shell")).toBeTruthy();
+  });
+
+  it("shows Canvas / Skills / Twin slots only when non-empty and switches content", async () => {
+    const user = userEvent.setup();
+    const profile = baseProfile();
+    profile.skills = [
+      {
+        id: "forecast",
+        label: "Forecast",
+        description: "Pipeline forecast skill",
+        capabilityRef: "sales.forecast",
+        execution: { kind: "descriptor" },
+      },
+    ];
+    profile.interactionPolicy = {
+      twinState: "silent",
+      placement: "contextual",
+      globalSticky: false,
+      controls: [{ id: "ask-twin", label: "Ask your Twin" }],
+    };
+
+    render(
+      <WorkRegionSlots
+        authorityKey="k1"
+        profile={profile}
+        view={view}
+        authorizedPayload={payload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+
+    expect(screen.getByRole("navigation", { name: "Work region slots" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Skills" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Twin OODA" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Agents" })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Skills" }));
+    expect(screen.getByRole("region", { name: "Skills" })).toBeTruthy();
+    expect(screen.getByText("Forecast")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Twin OODA" }));
+    expect(screen.getByRole("region", { name: "Twin OODA" })).toBeTruthy();
+    expect(screen.getByText("Ask your Twin")).toBeTruthy();
+  });
+});

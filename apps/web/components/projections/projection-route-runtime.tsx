@@ -4,7 +4,7 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
-import { DomainViewShell } from "@/components/projections/domain-view-shell";
+import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ComponentType } from "react";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
@@ -91,10 +91,9 @@ export function ProjectionRouteRuntime({
     return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
   }
   return (
-    <DomainViewShell
-      key={result.authorityKey}
-      status="ready"
-      requestedViewPath={result.view.path}
+    <WorkRegionSlots
+      authorityKey={result.authorityKey}
+      profile={result.profile}
       view={result.view}
       authorizedPayload={result.payload}
       activeContext={result.activeContext}
