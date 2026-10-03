@@ -35,7 +35,7 @@ First-release journey (ADR): **one renewal-risk Work item** entered from an auth
 | **C00** | Environment freeze | **In progress** | PASS | PARTIAL (worker inventory) | — | — |
 | **C01** | Multi-source Business Context (G21) | **Blocked** (pre-flight) | PASS | PARTIAL | — | — |
 | **C02** | Goal/KPI projection truth (P0.1 residual) | **Pending** | PASS | PASS | PARTIAL | — |
-| **C03** | Bounded active context (G08) | **Pending** | PASS | PASS | — | — |
+| **C03** | Bounded active context (G08) | **In progress** | PASS | PASS | PARTIAL (live binding + D1 registry) | — |
 | **C04** | Human/Twin continuity (G43) | **Pending** | PASS | PASS | — | — |
 | **C05** | Governed consequential action | **Pending** | PASS | PASS | — | — |
 | **C06** | Verified external effect (G31/G32) | **Pending** | PASS | PASS | PARTIAL | — |
@@ -132,17 +132,19 @@ Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
 Facts landed after program open; the matrix above stays the program-open
 snapshot. No certification changes dimension here.
 
-- `spineworkspace-context-fetch` v1 deployed
-  (`fc0714fd-c6a1-4aae-8bdf-1b740431e835`) with live bindings DB + MEMORY
-  + SPINE + VECTORIZE; `runtime.context_fetch_revision` recorded in the
-  freeze. Evidence: `../2026-10-03/context-fetch-deploy-v1.md`.
+- `spineworkspace-context-fetch` v2 deployed
+  (`14507084-dc01-40d2-bc92-a31e05b96e62`) with `resolveActiveTenant` in live
+  script; bindings DB + MEMORY + SPINE + VECTORIZE (unchanged from v1).
+  `runtime.context_fetch_revision` updated in freeze. Evidence:
+  `../2026-10-03/context-fetch-deploy-v2.md` (v1 lineage:
+  `../2026-10-03/context-fetch-deploy-v1.md`).
 - Prod D1 holds the 12 context-fetch view tables plus `tenants.tenant_id`
   / `workspaces.workspace_id` keys (24/24 statements verified); worker
   SQL audited column-clean against live schema. Evidence:
   `../2026-10-03/context-fetch-live-deps.md`.
-- Live gateway v5 confirmed without `CONTEXT_FETCH` (47 bindings
-  inventoried); redeploy runbook written, execution operator-held.
-  Evidence: `../2026-10-03/gateway-redeploy-runbook.md`.
+- Live gateway **v6** binds `CONTEXT_FETCH` → `spineworkspace-context-fetch`
+  (48 bindings). Evidence: `../2026-10-03/gateway-context-fetch-binding-v6.md`
+  (runbook: `../2026-10-03/gateway-redeploy-runbook.md`).
 - Customer Zero D1 state: memory governance configured, 12 approved + 3
   staging memories, production workspace present; tenant row, views,
   edge entities missing. Evidence:

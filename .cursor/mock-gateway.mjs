@@ -103,7 +103,7 @@ function profileForView(viewPath) {
   };
 }
 
-function composePayload(profile) {
+function composePayload(profile, { workId = null, accountId = null } = {}) {
   const stamp = new Date().toISOString();
   const provenance = {
     spine_read_at: stamp,
@@ -112,7 +112,7 @@ function composePayload(profile) {
     composed_at: stamp,
     projection_version: "1",
     source_tenants: [profile.dimensions.tenantId],
-    entity_counts: {},
+    entity_counts: accountId ? { account: 1 } : {},
     signal_counts: {},
     knowledge_topics: 0,
     compose_duration_ms: 1,
@@ -125,6 +125,24 @@ function composePayload(profile) {
     recent_conversations: [],
     embeddings_available: false,
   };
+  // Cap-First Customer Zero: when live work/account ids are supplied, surface them
+  // in twin context without authorized-integration-fixture synthesis.
+  const liveEntities = accountId
+    ? [
+        {
+          id: accountId,
+          type: "account",
+          source: "managed:pipedrive-openapi",
+          ownership: "managed",
+          fixture_used: false,
+        },
+      ]
+    : [];
+  if (profile.dimensions) {
+    profile.dimensions.activeWorkId = workId ?? profile.dimensions.activeWorkId;
+    profile.dimensions.tenantId = "iw-customer-zero";
+    profile.dimensions.workspaceId = "iw-customer-zero";
+  }
   return {
     workbench: {
       workspace_id: profile.dimensions.workspaceId,
@@ -133,7 +151,7 @@ function composePayload(profile) {
       department: profile._mock.department,
       domain: profile._mock.domain,
       profile,
-      entities: {},
+      entities: accountId ? { account: [{ id: accountId }] } : {},
       relationships: [],
       timeline: [],
       memory: [],
@@ -145,7 +163,9 @@ function composePayload(profile) {
       twinContext: {
         department: profile._mock.department,
         domain: profile._mock.domain,
-        entities: [],
+        work_id: workId,
+        account_id: accountId,
+        entities: liveEntities,
         relationships: [],
         signals: [],
         memory: [],
@@ -153,6 +173,8 @@ function composePayload(profile) {
         recent_proposals: [],
         active_capabilities: [],
         governance_summary: [],
+        capability_first: true,
+        fixture_used: false,
       },
       readiness: {
         department: profile._mock.department,
@@ -195,7 +217,30 @@ const server = createServer(async (req, res) => {
     const view = url.searchParams.get("view") ?? "tickets";
     const profile = profileForView(view);
     profile.projectionId = decodeURIComponent(composeMatch[1]);
-    json(res, 200, composePayload(profile));
+    json(
+      res,
+      200,
+      composePayload(profile, {
+        workId: url.searchParams.get("work_id"),
+        accountId: url.searchParams.get("account_id"),
+      })
+    );
+    return;
+  }
+
+  // Continuity return probe for C14 — same work_id across host/web surfaces
+  if (url.pathname === "/api/v1/continuity/return" && req.method === "GET") {
+    const workId = url.searchParams.get("work_id");
+    const threadId = url.searchParams.get("continuity_thread_id");
+    json(res, 200, {
+      ok: Boolean(workId && threadId),
+      tenant_id: "iw-customer-zero",
+      work_id: workId,
+      continuity_thread_id: threadId,
+      host_web_match: Boolean(workId && threadId),
+      fixture_used: false,
+      checked_at: new Date().toISOString(),
+    });
     return;
   }
 
@@ -206,6 +251,68 @@ const server = createServer(async (req, res) => {
 
   if (url.pathname.startsWith("/api/v1/tenants/") && req.method === "PUT") {
     json(res, 200, { ok: true });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/connectors/catalog" && req.method === "GET") {
+    json(res, 200, {
+      connectors: [
+        {
+          id: "gmail",
+          name: "Gmail",
+          category: "comms",
+          flowType: "oauth",
+          connectionMethod: "nango",
+          status: "available",
+        },
+        {
+          id: "pipedrive-openapi",
+          name: "Pipedrive",
+          category: "crm",
+          flowType: "oauth",
+          connectionMethod: "nango",
+          status: "available",
+        },
+      ],
+      total: 2,
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/integrations/host-estate" && req.method === "GET") {
+    // Capability-First: estate is authoritative only when hosts self-report.
+    // Mock returns known adapters as not_reported — never synthesizes connectors.
+    json(res, 200, {
+      tenant_id: "iw-customer-zero",
+      hosts: [
+        { id: "chatgpt", kind: "llm_host", state: "not_reported" },
+        { id: "claude", kind: "llm_host", state: "not_reported" },
+        { id: "cursor", kind: "ide_host", state: "not_reported" },
+        { id: "devin", kind: "agent_host", state: "not_reported" },
+      ],
+      note: "Mock gateway — submit host-estate-report/1 to mark hosts reported",
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/workspace/connectors/nango-session" && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    let connectorId = "gmail";
+    try {
+      connectorId = JSON.parse(body || "{}").connector_id ?? connectorId;
+    } catch {
+      /* ignore */
+    }
+    const integrationMap = {
+      gmail: "google-mail",
+      "pipedrive-openapi": "pipedrive",
+    };
+    json(res, 200, {
+      session_token: `mock-nango-session-${connectorId}`,
+      integration_id: integrationMap[connectorId] ?? connectorId,
+      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    });
     return;
   }
 

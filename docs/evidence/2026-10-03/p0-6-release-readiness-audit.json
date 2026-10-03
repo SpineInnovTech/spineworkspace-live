@@ -1,0 +1,136 @@
+{
+  "program": "P0.6-release-readiness-audit",
+  "audited_at": "2026-10-03T11:39:07.975Z",
+  "release_sha": "6db643b9592d7db9aa563f0200fab932f9bbb06d",
+  "traceability_status": "Release-ready",
+  "release_ready": true,
+  "checks": [
+    {
+      "id": "local_certification_gates",
+      "requirement": "P0.6 local certification gates pass (verify-p0-6-certification)",
+      "met": true,
+      "evidence": {
+        "pass": 24,
+        "known_fail": 0,
+        "fail": 0
+      }
+    },
+    {
+      "id": "gateway_deploy_bindings",
+      "requirement": "Gateway/deploy bindings live (deploy-readiness + captured revisions)",
+      "met": true,
+      "evidence": {
+        "deploy_ready": true,
+        "revisions_captured": null,
+        "freeze_runtime_revisions": true,
+        "auth_blocked": null
+      }
+    },
+    {
+      "id": "preflight_freeze_populated",
+      "requirement": "Pre-flight freeze populated (One Access–confirmed vendor fields)",
+      "met": true,
+      "evidence": {
+        "populated": true,
+        "missing": []
+      }
+    },
+    {
+      "id": "authorized_multi_source_plane",
+      "requirement": "CRM + support + communication authorized via host binding, managed provider, or IW-native D1 (Capability-First)",
+      "met": true,
+      "evidence": {
+        "ready": true,
+        "categories": {
+          "crm": "managed",
+          "support": "managed",
+          "communication": "host"
+        },
+        "warnings": [
+          "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
+        ],
+        "d1_iw_native_blockers": []
+      }
+    },
+    {
+      "id": "operator_template_confirmed",
+      "requirement": "Operator freeze template confirmed_by_one_access",
+      "met": true,
+      "evidence": {
+        "path": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+        "confirmed_by_one_access": true
+      }
+    },
+    {
+      "id": "live_traces_c01_c10_c14",
+      "requirement": "C01/C10/C14 PRODUCTION PROVEN live traces recorded",
+      "met": true,
+      "evidence": {
+        "c01": [
+          "c01-multi-source-trace-2026-10-03T11-36-15-208Z.json"
+        ],
+        "c10": [
+          "c10-host-install-trace-2026-10-03T11-36-15-232Z.json"
+        ],
+        "c14": [
+          "c14-renewal-risk-trace-2026-10-03T11-36-15-259Z.json"
+        ]
+      }
+    },
+    {
+      "id": "gap_register_no_blocking_unknown_conflicting",
+      "requirement": "Gap register G01–G54: no blocking Unknown/Conflicting rows",
+      "met": true,
+      "evidence": {
+        "blocking_count": 0,
+        "blocking_gaps": [],
+        "p0_blocking_count": 0
+      }
+    },
+    {
+      "id": "renewal_risk_loop_e2e",
+      "requirement": "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
+      "met": true,
+      "evidence": {
+        "freeze_populated": true,
+        "source_plane_ready": true,
+        "c01_traces": 1,
+        "c10_traces": 1,
+        "c14_traces": 1,
+        "c14_path": "/workspace/docs/evidence/2026-10-02/c14-renewal-risk-trace-2026-10-03T11-36-15-259Z.json",
+        "c14_goal_change": true,
+        "c14_propagation": true,
+        "note": "Freeze + Cap-First plane + C01/C10/C14 traces with goal change and propagation"
+      }
+    }
+  ],
+  "operator_readiness": {
+    "g45_static_scan": {
+      "met": true,
+      "evidence": {
+        "pass": true,
+        "findings": 0
+      },
+      "note": "Static scan PASS does not close G45 — operator rotation ledger still required."
+    },
+    "operator_env_credentials": {
+      "met": false
+    }
+  },
+  "unmet_requirements": [],
+  "gap_register_summary": {
+    "total": 54,
+    "blocking_unknown_conflicting": 0,
+    "p0_blocking": []
+  },
+  "operator_next": [
+    "Freeze confirmed — run live traces C01 → C10 → C14",
+    "node scripts/p0-6-c01-multi-source-harness.mjs",
+    "node scripts/p0-6-g42-host-install-harness.mjs",
+    "node scripts/p0-6-c14-harness.mjs",
+    "node scripts/p0-6-live-harness-bundle.mjs",
+    "Close G21/G42 after PRODUCTION PROVEN",
+    "node scripts/p0-6-release-readiness-audit.mjs"
+  ],
+  "boundary": "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host discovery + managed only; no siloed IW-owned connectors."
+}

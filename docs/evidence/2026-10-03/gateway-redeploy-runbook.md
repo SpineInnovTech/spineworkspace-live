@@ -1,14 +1,25 @@
 # Gateway redeploy runbook (operator step — not executed here)
 
 **Date:** 2026-10-03
-**Status:** Operator-ready, awaiting release authorization
+**Status:** CONTEXT_FETCH binding applied (v6 @ 2026-10-03) — see `gateway-context-fetch-binding-v6.md`
 **Trace:** SPINE-OPS · SPINE-CTX
 **Branch:** `cursor/spine-context-query-6413`
 
 ## Verdict
 
-The live gateway does **not** bind `CONTEXT_FETCH`. Wiring
-`context:fetch` end to end requires a gateway redeploy. That redeploy is
+**Update 2026-10-03:** CONTEXT_FETCH binding is **live** on gateway v6
+(`7d5b163b-0849-4c6b-8a39-65387fa8e11e`). See
+`gateway-context-fetch-binding-v6.md` and `p0-6-live-wiring-audit.md`.
+
+The sections below document the original gap and the procedure used. Full
+wrangler redeploy remains optional; the binding was applied via settings PATCH.
+
+---
+
+## Historical gap (pre-2026-10-03)
+
+The live gateway did **not** bind `CONTEXT_FETCH`. Wiring
+`context:fetch` end to end required a gateway redeploy. That redeploy was
 an operator release action for three reasons:
 
 1. The bundle must be built from a program-attested tree state (P0.6
@@ -19,7 +30,8 @@ an operator release action for three reasons:
 3. Queue consumers, cron triggers, routes, and custom domains must be
    re-verified post-deploy (inventoried below as far as read APIs reach).
 
-No gateway write was attempted from this session.
+Follow-up (2026-10-03): CONTEXT_FETCH added via settings PATCH on v6
+(`7d5b163b-0849-4c6b-8a39-65387fa8e11e`) without full wrangler redeploy.
 
 ## Live state (read-only, via `cloudflare.request`)
 

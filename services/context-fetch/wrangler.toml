@@ -79,3 +79,9 @@ head_sampling_rate = 1
 [env.prod.observability.traces]
 enabled = true
 head_sampling_rate = 1
+
+# Gateway signs context-fetch requests; context-fetch verifies the assertion.
+[[env.prod.secrets_store_secrets]]
+binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"

@@ -165,17 +165,18 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         headers: { "content-type": "application/json", ...traceHeaders("POST") },
         body: JSON.stringify({ connectorId: connector.id }),
       });
-      const payload: { token?: string; error?: string } = await res
+      const payload: { token?: string; session_token?: string; error?: string } = await res
         .json()
         .catch(() => ({}) as { error?: string });
-      if (!res.ok || !payload?.token) {
+      const sessionToken = payload?.token ?? payload?.session_token;
+      if (!res.ok || !sessionToken) {
         onError(payload?.error || `Could not start connecting ${connector.name}.`);
         return false;
       }
       // Nango hosted Connect page — the OAuth round trip happens there; the
       // gateway's public callback completes the install. No secrets here.
       window.open(
-        `${NANGO_CONNECT_URL}?session_token=${encodeURIComponent(payload.token)}`,
+        `${NANGO_CONNECT_URL}?session_token=${encodeURIComponent(sessionToken)}`,
         "nango-connect",
         "width=520,height=680"
       );

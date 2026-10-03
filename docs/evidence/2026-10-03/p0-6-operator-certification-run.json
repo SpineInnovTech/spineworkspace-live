@@ -1,0 +1,332 @@
+{
+  "program": "P0.6-operator-certification-run",
+  "ran_at": "2026-10-03T10:39:27.241Z",
+  "stop_on_blocker": false,
+  "phases": [
+    {
+      "id": "operator-env",
+      "ok": false,
+      "exit_code": 2,
+      "data": {
+        "ready_for_operator_certification": false,
+        "ready_for_live_d1_query": false,
+        "missing_required": [
+          "CLOUDFLARE_API_TOKEN",
+          "INFISICAL_TOKEN"
+        ]
+      },
+      "error_preview": "{\n  \"program\": \"P0.6-operator-env-check\",\n  \"checked_at\": \"2026-10-03T10:38:45.592Z\",\n  \"variables\": [\n    {\n      \"id\": \"cloudflare_api_token\",\n      \"env\": \"CLOUDFLARE_API_TOKEN\",\n      \"phase\": \"live_d1_and_deploy\",\n      \"required_for\": [\n        \"p0-6-d1-freeze-candidates.mjs live query\",\n        \"p0-6-capture-revisions.mjs\",\n        \"wrangler deploy\"\n      ],\n      \"present\": false\n    },\n    {\n      \"id\": \"infisical_token\",\n      \"env\": \"INFISICAL_TOKEN\",\n      \"phase\": \"vault_and_secrets"
+    },
+    {
+      "id": "local-certification",
+      "ok": true,
+      "exit_code": 0,
+      "data": {
+        "release_sha": "7a99f3d323c8c18c154640956c60e154947d28cf",
+        "local_summary": {
+          "pass": 23,
+          "known_fail": 1,
+          "fail": 0
+        },
+        "production_proven_blockers": [
+          "Pre-flight freeze not populated — C01 cannot start",
+          "Customer Zero tenant + authorized CRM/support/communication providers not frozen",
+          "Live trace lineage C05–C08 not yet captured"
+        ]
+      }
+    },
+    {
+      "id": "deploy-readiness",
+      "ok": true,
+      "exit_code": 0,
+      "data": {
+        "ready_for_deploy_attempt": true,
+        "binding_summary": {
+          "pass": 8,
+          "fail": 0
+        }
+      }
+    },
+    {
+      "id": "preflight-validate",
+      "ok": false,
+      "exit_code": 2,
+      "data": {
+        "populated": false,
+        "missing_fields": [
+          "workspace",
+          "user",
+          "role",
+          "host.type",
+          "host.installation_id",
+          "crm.provider",
+          "crm.connection_id",
+          "support.provider",
+          "support.connection_id",
+          "communication.provider",
+          "work.work_id",
+          "goal.objective_id",
+          "goal.goal_id",
+          "goal.kpi_id",
+          "trace_lineage_template.trace_id",
+          "trace_lineage_template.work_id"
+        ]
+      },
+      "error_preview": "{\n  \"freeze_path\": \"docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml\",\n  \"populated\": false,\n  \"required_fields\": 19,\n  \"missing_fields\": [\n    \"workspace\",\n    \"user\",\n    \"role\",\n    \"host.type\",\n    \"host.installation_id\",\n    \"crm.provider\",\n    \"crm.connection_id\",\n    \"support.provider\",\n    \"support.connection_id\",\n    \"communication.provider\",\n    \"work.work_id\",\n    \"goal.objective_id\",\n    \"goal.goal_id\",\n    \"goal.kpi_id\",\n    \"trace_lineage_template.trace_id\",\n    \"trace_lineage_t"
+    },
+    {
+      "id": "preflight-blockers",
+      "ok": false,
+      "exit_code": 2,
+      "data": {
+        "ready_for_live_harness": false,
+        "missing_fields": [
+          "workspace",
+          "user",
+          "role",
+          "host.type",
+          "host.installation_id",
+          "crm.provider",
+          "crm.connection_id",
+          "support.provider",
+          "support.connection_id",
+          "communication.provider",
+          "work.work_id",
+          "goal.objective_id",
+          "goal.goal_id",
+          "goal.kpi_id",
+          "trace_lineage_template.trace_id",
+          "trace_lineage_template.work_id"
+        ],
+        "operator_actions": [
+          {
+            "priority": "P0",
+            "action": "Connect authorized CRM to Customer Zero (D1 tenant_connections or host install)",
+            "eligible_providers": [
+              "apollo",
+              "pipedrive-openapi"
+            ],
+            "registry_hints": [
+              {
+                "provider": "apollo",
+                "connection_id_candidates": [
+                  "ab_746051b3b6ff",
+                  "ab_594a8ba03018",
+                  "ab_4c5690442fca",
+                  "ab_0d4e001509b2",
+                  "ab_d4e1a32ea786"
+                ],
+                "confidence": "registry_hint_only"
+              },
+              {
+                "provider": "pipedrive-openapi",
+                "connection_id_candidates": [
+                  "ab_0a963239dcb5",
+                  "ab_e8ecf178afe7",
+                  "ab_498a08a13cff",
+                  "ab_4da4520c1a3d"
+                ],
+                "confidence": "registry_hint_only"
+              }
+            ],
+            "d1_present": []
+          },
+          {
+            "priority": "P0",
+            "action": "Resolve support.provider + support.connection_id from One Access (not MCP surface)",
+            "registry_hints": [
+              {
+                "provider": "hubspot",
+                "connection_id_candidates": [
+                  "ab_b847ce18d967"
+                ],
+                "profile_state": "ineligible/disabled",
+                "source": "ecosystem-graph.auth_bindings",
+                "confidence": "one_access_required"
+              },
+              {
+                "provider": "linear",
+                "connection_id_candidates": [
+                  "ab_64efd23e4d76"
+                ],
+                "profile_state": "ineligible/disabled",
+                "source": "ecosystem-graph (devtools — not support.ticket.read canonical)",
+                "confidence": "one_access_required",
+                "note": "Linear is disabled on Customer Zero MCP surface; do not use unless One Access authorizes support path"
+              }
+            ],
+            "note": "Customer Zero profile has no eligible support MCP (linear is ineligible/disabled). Resolve support.provider + support.connection_id from One Access — capability registry lists zendesk, intercom, hubspot as connector routes for support.ticket.read."
+          },
+          {
+            "priority": "P0",
+            "action": "Connect authorized communication source and set communication.provider + artifact_id",
+            "eligible_providers": [
+              "gmail",
+              "google-calendar",
+              "google-workspace"
+            ],
+            "registry_hints": [
+              {
+                "provider": "google-workspace",
+                "connection_id_candidates": [
+                  "ab_5783c5b7c3bc",
+                  "ab_0cc91b364428",
+                  "ab_7d724215d02f",
+                  "ab_d95d274f6e07",
+                  "ab_90ef99bc3dfd",
+                  "ab_e9e9f7fd238d",
+                  "ab_e063c478e593",
+                  "ab_fb13cc80f43f",
+                  "ab_a386ea87706b",
+                  "ab_760867a3612a",
+                  "ab_0798a9015c51",
+                  "ab_067d2f6e8888",
+                  "ab_dd74a729146b",
+                  "ab_810c04fed937",
+                  "ab_37f329ed5f54",
+                  "ab_e17acbe0677b",
+                  "ab_b5a26e10dc7c",
+                  "ab_a6d5731e4a4c",
+                  "ab_37089f43420e",
+                  "ab_ee50cede2fb4",
+                  "ab_051f491ca7f5",
+                  "ab_e31e41041199",
+                  "ab_e646cc683847",
+                  "ab_330760644155"
+                ],
+                "confidence": "registry_hint_only"
+              }
+            ],
+            "d1_present": []
+          },
+          {
+            "priority": "P1",
+            "action": "Confirm workspace/user/role in One Access and write to freeze",
+            "observational_candidates": {
+              "workspace": "iw-customer-zero",
+              "user": "U3JTnantN8p3F9RWrVP55mp53Alh"
+            },
+            "requires_one_access_confirmation": true
+          },
+          {
+            "priority": "P1",
+            "action": "Set host.type + host.installation_id from approved host install (G42 / C10)"
+          },
+          {
+            "priority": "P1",
+            "action": "Create renewal-risk Work item and goal/KPI ids before C14 live run"
+          },
+          {
+            "priority": "P2",
+            "action": "Populate trace lineage after first successful C01/C14 live harness run"
+          }
+        ]
+      },
+      "error_preview": "{\n  \"audited_at\": \"2026-10-03T10:38:57.352Z\",\n  \"tenant\": \"iw-customer-zero\",\n  \"freeze_path\": \"docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml\",\n  \"preflight_populated\": false,\n  \"missing_fields\": [\n    \"workspace\",\n    \"user\",\n    \"role\",\n    \"host.type\",\n    \"host.installation_id\",\n    \"crm.provider\",\n    \"crm.connection_id\",\n    \"support.provider\",\n    \"support.connection_id\",\n    \"communication.provider\",\n    \"work.work_id\",\n    \"goal.objective_id\",\n    \"goal.goal_id\",\n    \"goal.kpi_id\""
+    },
+    {
+      "id": "live-harness-bundle",
+      "ok": false,
+      "exit_code": 2,
+      "data": {
+        "ready_for_live_execution": false,
+        "shared_blockers": [
+          "Pre-flight freeze incomplete",
+          "crm.provider not frozen",
+          "support.provider not frozen — resolve from One Access (not eligible MCP)",
+          "communication.provider not frozen",
+          "host.type not frozen",
+          "host.installation_id not frozen — set after live install",
+          "work.work_id not frozen"
+        ],
+        "harnesses": [
+          {
+            "certification": "C01",
+            "gap": "G21",
+            "ready_for_live_execution": false,
+            "blockers": [
+              "Pre-flight freeze incomplete",
+              "crm.provider not frozen",
+              "support.provider not frozen — resolve from One Access (not eligible MCP)",
+              "communication.provider not frozen"
+            ]
+          },
+          {
+            "certification": "C10",
+            "gap": "G42",
+            "ready_for_live_execution": false,
+            "blockers": [
+              "Pre-flight freeze incomplete",
+              "host.type not frozen",
+              "host.installation_id not frozen — set after live install",
+              "work.work_id not frozen"
+            ]
+          },
+          {
+            "certification": "C14",
+            "gap": "renewal-risk",
+            "ready_for_live_execution": false,
+            "blockers": [
+              "Pre-flight freeze incomplete"
+            ]
+          }
+        ]
+      },
+      "error_preview": "{\n  \"program\": \"P0.6-live-harness-bundle\",\n  \"bundled_at\": \"2026-10-03T10:39:08.822Z\",\n  \"operator_env\": {\n    \"program\": \"P0.6-operator-env-check\",\n    \"checked_at\": \"2026-10-03T10:38:57.400Z\",\n    \"variables\": [\n      {\n        \"id\": \"cloudflare_api_token\",\n        \"env\": \"CLOUDFLARE_API_TOKEN\",\n        \"phase\": \"live_d1_and_deploy\",\n        \"required_for\": [\n          \"p0-6-d1-freeze-candidates.mjs live query\",\n          \"p0-6-capture-revisions.mjs\",\n          \"wrangler deploy\"\n        ],\n   "
+    },
+    {
+      "id": "release-readiness-audit",
+      "ok": false,
+      "exit_code": 2,
+      "data": {
+        "release_ready": false,
+        "traceability_status": "In progress",
+        "unmet_requirements": [
+          "preflight_freeze_populated",
+          "d1_crm_support_comm",
+          "operator_template_confirmed",
+          "live_traces_c01_c10_c14",
+          "gap_register_no_blocking_unknown_conflicting",
+          "renewal_risk_loop_e2e"
+        ],
+        "gap_register_summary": {
+          "total": 54,
+          "blocking_unknown_conflicting": 2,
+          "p0_blocking": [
+            "G21",
+            "G42"
+          ]
+        },
+        "operator_readiness": {
+          "g45_static_scan": {
+            "met": true,
+            "evidence": {
+              "pass": true,
+              "findings": 0
+            },
+            "note": "Static scan PASS does not close G45 — operator rotation ledger still required."
+          },
+          "operator_env_credentials": {
+            "met": false
+          }
+        }
+      },
+      "error_preview": "{\n  \"program\": \"P0.6-release-readiness-audit\",\n  \"audited_at\": \"2026-10-03T10:39:27.236Z\",\n  \"release_sha\": \"7a99f3d323c8c18c154640956c60e154947d28cf\",\n  \"traceability_status\": \"In progress\",\n  \"release_ready\": false,\n  \"checks\": [\n    {\n      \"id\": \"local_certification_gates\",\n      \"requirement\": \"P0.6 local certification gates pass (verify-p0-6-certification)\",\n      \"met\": true,\n      \"evidence\": {\n        \"pass\": 23,\n        \"known_fail\": 1,\n        \"fail\": 0\n      }\n    },\n    {\n      \"id\""
+    }
+  ],
+  "release_ready": false,
+  "traceability_status": "In progress",
+  "ready_for_live_execution": false,
+  "operator_next": [
+    "node scripts/p0-6-nango-connect-guide.mjs",
+    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+    "# One Access: confirm bindings → confirmed_by_one_access=true",
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+    "node scripts/p0-6-c01-multi-source-harness.mjs",
+    "node scripts/p0-6-g42-host-install-harness.mjs",
+    "node scripts/p0-6-c14-harness.mjs",
+    "node scripts/p0-6-record-live-trace.mjs --cert C01|C10|C14 --from <filled.json>",
+    "node scripts/p0-6-operator-certification-run.mjs"
+  ],
+  "boundary": "Phased local/aggregate gates only — no JWT mint, no live ingest, no auto freeze writes."
+}

@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseGapRegister } from "./lib/parse-gap-register.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const evidenceDir = join(root, "docs/evidence/2026-10-02");
@@ -35,10 +36,17 @@ function runJson(cmd, args) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
-    return { ok: true, data: JSON.parse(out) };
+    return { ok: true, code: 0, data: JSON.parse(out) };
   } catch (e) {
-    const out = `${e.stdout ?? ""}${e.stderr ?? ""}`.trim();
-    return { ok: false, code: e.status ?? 1, raw: out };
+    const out = `${e.stdout ?? ""}`.trim();
+    if (out.startsWith("{")) {
+      try {
+        return { ok: false, code: e.status ?? 1, data: JSON.parse(out) };
+      } catch {
+        /* fall through */
+      }
+    }
+    return { ok: false, code: e.status ?? 1, raw: `${out}${e.stderr ?? ""}`.trim() };
   }
 }
 
@@ -48,12 +56,24 @@ const deploy = runJson("node", ["scripts/p0-6-deploy-readiness.mjs", "--json"]);
 const capture = runJson("node", ["scripts/p0-6-capture-revisions.mjs", "--json"]);
 const artifacts = runJson("node", ["scripts/p0-6-verify-operator-artifacts.mjs", "--json"]);
 
-const gapBlockers = [
-  { gap: "G21", status: "Unknown", certification: "C01", blocker: "Real multi-source live trace" },
-  { gap: "G42", status: "Unknown", certification: "C10", blocker: "External host install live trace" },
-  { gap: "G45", status: "In progress", certification: "C12", blocker: "Rotation ledger operator sign-off" },
-  { gap: "G46", status: "Conflicting", certification: "C12", blocker: "R18 canon terminology (deferred)" },
+const blockersAgg = runJson("node", [
+  "scripts/p0-6-preflight-blockers.mjs",
+  "--json",
+  "--from-d1-json",
+  "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+]);
+
+const gapStatusById = new Map(parseGapRegister().map((row) => [row.id, row.status]));
+const gapBlockerMeta = [
+  { gap: "G21", certification: "C01", blocker: "Real multi-source live trace" },
+  { gap: "G42", certification: "C10", blocker: "External host install live trace" },
+  { gap: "G45", certification: "C12", blocker: "Rotation ledger operator sign-off" },
+  { gap: "G46", certification: "C12", blocker: "Generator reproducibility debt (non-blocking)" },
 ];
+const gapBlockers = gapBlockerMeta.map((meta) => ({
+  ...meta,
+  status: gapStatusById.get(meta.gap) ?? "Unknown",
+}));
 
 const productionProvenBlockers = [
   ...(preflight.ok && !preflight.data.populated
@@ -92,8 +112,12 @@ const report = {
     c14: listRecordedTraces("c14-renewal-risk-trace-"),
   },
   gap_blockers: gapBlockers,
+  preflight_blockers: blockersAgg.data ?? null,
+  ready_for_live_harness: blockersAgg.data?.ready_for_live_harness ?? false,
   production_proven_blockers: productionProvenBlockers,
   operator_commands: [
+    "node scripts/p0-6-operator-certification-run.mjs",
+    "node scripts/p0-6-release-readiness-audit.mjs",
     "node scripts/p0-6-operator-runbook.mjs",
     "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
     "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
@@ -119,6 +143,7 @@ if (jsonOut) {
     );
   }
   console.log(`preflight_populated: ${report.preflight.populated}`);
+  console.log(`ready_for_live_harness: ${report.ready_for_live_harness}`);
   console.log(`operator_artifacts: ${report.operator_artifacts?.pass ?? "?"} pass`);
   console.log(
     `recorded_traces: C01=${report.recorded_live_traces.c01.length} C10=${report.recorded_live_traces.c10.length} C14=${report.recorded_live_traces.c14.length}`

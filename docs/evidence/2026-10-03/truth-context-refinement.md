@@ -151,5 +151,5 @@ bindings: MEMORY + DB + VECTORIZE + SPINE (no KV)
 No production deploy. `runtime.context_fetch_revision` still unset (worker
 `spineworkspace-context-fetch` not yet deployed; deploy scripts now carry
 the SPINE binding for the first deploy). C00–C14 are not PRODUCTION PROVEN.
-Preflight freeze vendor fields still null. G21/G42 Unknown and G46
-Conflicting rows remain open. No vendor names invented.
+Preflight freeze vendor fields still null. G21/G42 Unknown remain open; G46
+Partial (R18 PASS). No vendor names invented.

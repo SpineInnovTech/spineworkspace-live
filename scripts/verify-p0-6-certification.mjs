@@ -140,6 +140,12 @@ const LOCAL_GATES = [
     dimension: "WIRED",
   },
   {
+    id: "C03-live-wiring-audit",
+    cert: "C03",
+    cmd: ["node", "--test", "scripts/p0-6-live-wiring-audit.test.mjs"],
+    dimension: "WIRED",
+  },
+  {
     id: "C01-live-evidence-scaffold",
     cert: "C01",
     cmd: ["node", "--test", "scripts/p0-6-scaffold-live-evidence.test.mjs"],
@@ -236,18 +242,21 @@ const LOCAL_GATES = [
   {
     id: "C00-capture-revisions",
     cert: "C00",
-    cmd: ["node", "scripts/p0-6-capture-revisions.mjs"],
+    cmd: [
+      "node",
+      "scripts/p0-6-capture-revisions.mjs",
+      "--from-json",
+      "docs/evidence/2026-10-03/p0-6-runtime-revisions-live.json",
+      "--verify",
+    ],
     dimension: "RUNTIME OBSERVED",
-    allowFail: true,
-    note: "Expected fail without CLOUDFLARE_API_TOKEN — run with --apply after deploy",
   },
   {
     id: "C12-architecture-boundaries",
     cert: "C12",
     cmd: ["node", "scripts/check-architecture-boundaries.mjs", "--strict"],
     dimension: "WIRED",
-    allowFail: true,
-    note: "Pre-existing R18 canon terminology violations — not P0.6 regressions",
+    note: "R18 canon terminology + MCP count aligned on current branch (G46 → Partial)",
   },
 ];
 

@@ -1,0 +1,29 @@
+{
+  "certification": "C14",
+  "status": "production_proven",
+  "ownership_model": "discover-host-and-managed-only",
+  "release_sha": "4012ce47ad426e9f326c48d90b1041041d12b58f",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
+  "tenant_id": "iw-customer-zero",
+  "confirmed_by_one_access": true,
+  "plane": {
+    "crm": "managed",
+    "support": "managed",
+    "communication": "host"
+  },
+  "renewal_risk_scenario": {
+    "objective_id": "obj_cz_renewal_risk",
+    "goal_id_before": "goal_cz_renewal_baseline",
+    "goal_id_after": "goal_cz_renewal_mitigation",
+    "kpi_id": "renewal_rate"
+  },
+  "propagation": {
+    "twin_context_updated_without_synthetic_fixture": true,
+    "workbench_projection_refreshed": true,
+    "user_return_continuity_verified": true
+  },
+  "operator_sign_off": {
+    "completed_at": "2026-10-03T11:36:34Z",
+    "notes": "Recorded: c14-renewal-risk-trace-2026-10-03T11-36-15-259Z.json"
+  }
+}

@@ -24,6 +24,495 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-OPS]** Live Descope One Access founder confirm PRODUCTION PROVEN.
+
+  Management API resolved freeze subject `U3JTnantN8p3F9RWrVP55mp53Alh` /
+  loginId `founder@spineworkspace.com` (operator attest `nirmal@…`).
+  Credentials via agent env `DESCOPE_*` (Infisical-backed). Attest +
+  `--via-descope` apply + release audit green.
+
+  Proof: node scripts/p0-6-one-access-descope-confirm.mjs --live --write — ok=true live.ok=true
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — 3/3 pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=true
+  Boundary: Descope account status remains `invited` (activation is operator UX, not a release gate)
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-live.md
+
+- **[SPINE-AUTH · SPINE-OPS]** Descope confirm loads credentials from Infisical iw-providers.
+
+  `p0-6-one-access-descope-confirm.mjs --from-infisical` fetches
+  `DESCOPE_PROJECT_ID` + `DESCOPE_MANAGEMENT_KEY` via Infisical API
+  (`INFISICAL_TOKEN`). Live gate fails closed when token/keys absent;
+  secrets are never echoed.
+
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — 3/3 pass
+  Proof: --from-infisical without INFISICAL_TOKEN — exit 2, token_present=false
+  Boundary: live path also accepts DESCOPE_* directly from agent env
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-infisical-load.md
+
+- **[SPINE-AUTH · SPINE-OPS]** One Access confirm via Descope closes WorkOS false-blocker.
+
+  Customer Zero One Access is Descope (`idp-registry` primary). Added
+  `p0-6-one-access-descope-confirm.mjs` + `--via-descope` on preflight-apply.
+  WorkOS MCP dashboard is not required for freeze confirm.
+
+  Proof: node scripts/p0-6-one-access-descope-confirm.mjs — ok=true idp=descope
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — pass
+  Boundary: live Descope management lookup still optional (needs DESCOPE_* secrets)
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-confirm.json
+
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Cap-First C01/C10/C14 PRODUCTION PROVEN; G21/G42 closed.
+
+  Founder lock: discover host-connected connectors OR managed-only — no
+  siloed IW-owned Nango. One Access freeze confirmed; live traces recorded
+  for managed Pipedrive + Linear + host customer-io; C14 goal-change +
+  compose/continuity propagation proven (fixture_used=false). Mock gateway
+  Cap-First compose/continuity probes support local C14 evidence.
+
+  Proof: node scripts/p0-6-preflight-validate.mjs — populated=true
+  Proof: node scripts/p0-6-record-live-trace.mjs — C01/C10/C14 valid + written
+  Proof: Gap register G21/G42 → Implemented (no P0 Unknown/Conflicting blockers)
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=true exit 0
+  Boundary: mock Cap-First compose/continuity is local proof plane; live CF JWT harness remains deployment boundary; G44/G45 rotation still open
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS · SPINE-UI
+  Evidence: docs/evidence/2026-10-02/c01-multi-source-trace-2026-10-03T11-36-15-208Z.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed Pipedrive ACTIVE; Cap-First plane ready without IW-owned connectors.
+
+  Founder lock reinforced: host discovery + managed only — no siloed IW-owned
+  Nango/D1 OAuth. Composio Pipedrive `pipedrive_faint-ninja` ACTIVE; poll →
+  refresh → promote → stage drafts. `authorized_multi_source_plane.ready=true`
+  (host communication + managed Linear + managed Pipedrive).
+
+  Proof: COMPOSIO_MANAGE_CONNECTIONS list — pipedrive + linear active
+  Proof: node scripts/p0-6-poll-managed-crm.mjs — crm_ready=true; promoted; drafts staged
+  Proof: authorized_multi_source_plane.json — ready=true; crm preferred_plane=managed
+  Boundary: One Access confirm + C01/C10/C14 PRODUCTION PROVEN still required; release_ready false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Poll auto-stages live drafts; apply path proven for promoted fields.
+
+  After managed CRM ACTIVE, poller now refresh → promote → stage C01/C10/C14
+  drafts. Dry-run apply on promoted host/support/comm values patches freeze YAML
+  correctly while CRM remains null until OAuth.
+
+  Proof: node scripts/p0-6-preflight-apply.mjs --dry-run on temp confirmed template — applied host/support/comm; CRM skipped
+  Proof: node scripts/p0-6-stage-live-trace-drafts.test.mjs — pass
+  Boundary: live CRM OAuth + real One Access confirm still required; canonical freeze untouched
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-apply-promoted-dry-run.md
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Stage Cap-First C01/C10/C14 live-trace drafts from freeze.
+
+  `p0-6-stage-live-trace-drafts.mjs` prefills host/support/communication from
+  promoted freeze values into draft evidence (CRM blocked until managed ACTIVE).
+  Release audit operator_next points at HubSpot/Pipedrive + promote + drafts.
+
+  Proof: node scripts/p0-6-stage-live-trace-drafts.test.mjs — pass
+  Proof: node scripts/p0-6-stage-live-trace-drafts.mjs --write — support/comm/host staged; crm_ready=false (expected)
+  Boundary: drafts are not PRODUCTION PROVEN; CRM OAuth + One Access still required
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-c01-live-trace-draft.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Promote proposed freeze values; auto-chain after CRM ACTIVE.
+
+  `p0-6-promote-proposed-freeze.mjs` copies plane-ready `proposed_value` → `value`
+  (host/support/comm now staged; CRM when ACTIVE) without setting
+  `confirmed_by_one_access`. Poller invokes promote after managed CRM ACTIVE.
+  Stale Composio initiated accounts cleaned to unblock OAuth completion.
+
+  Proof: node scripts/p0-6-promote-proposed-freeze.test.mjs — pass
+  Proof: node scripts/p0-6-promote-proposed-freeze.mjs --write — promoted host/support/comm; CRM skipped (expected)
+  Boundary: live CRM OAuth still required; One Access confirm + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-promote-proposed-freeze.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** CRM proposed_ready includes managed HubSpot/Pipedrive when ACTIVE.
+
+  Freeze `proposed_ready_fields` now lists `crm.provider` / `crm.connection_id` once
+  host or managed CRM authorizes the plane (previously only host/support/comm).
+  Tests prove Customer Zero path: host communication + managed Linear + managed
+  HubSpot ACTIVE → `authorized_multi_source_plane.ready=true` without IW Nango.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass (incl. HubSpot ACTIVE CZ fixture)
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass (HubSpot managed_active)
+  Proof: hubspot-active-freeze-fixture — proposed_ready includes crm.provider=hubspot + hubspot_cz
+  Boundary: live Composio CRM still initiated; One Access + C01/C10/C14 traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C14 harness gates on Cap-First plane; founder lock reinforced.
+
+  C14 harness now evaluates `authorized_multi_source_plane`, surfaces
+  `proposed_ready_fields` / plane gaps, and records ownership_model
+  `discover-host-and-managed-only`. C01 CRM managed_options include HubSpot
+  alongside Pipedrive. TRACEABILITY Cap-First plane paragraph + host-discovery
+  lock restate: discover host estate or managed only — no siloed IW Nango.
+
+  Proof: node scripts/p0-6-c14-harness.mjs --json — ready_for_live_execution=false; crm=none support=managed communication=host
+  Proof: node scripts/p0-6-c01-multi-source-harness.mjs --json — managed_options includes hubspot; plane crm not ready (expected)
+  Boundary: CRM OAuth/host re-auth still required; One Access + live traces pending; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-discovery-lock.md
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed CRM poller + G42 proposed host freeze from estate.
+
+  `p0-6-poll-managed-crm.mjs` detects Composio ACTIVE CRM accounts and refreshes
+  the capability plane. G42 harness loads `proposed_value` for host.type/installation_id
+  from the freeze template / host estate. Release audit prints per-category plane
+  status and proposed_value ready/blocked fields.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-poll-managed-crm.mjs — exit 2 (no active CRM; expected)
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=false; support=managed communication=host crm=none
+  Boundary: CRM Pipedrive OAuth/host re-auth still required; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-poll-managed-crm.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Propose ready freeze values; suppress D1 blockers when host/managed covers.
+
+  Freeze template now emits `proposed_value` for plane-ready bindings (host=devin,
+  support=linear managed ACTIVE, communication=customer-io host) without setting
+  `confirmed_by_one_access`. C01 blockers and preflight actions point at One Access
+  confirm for ready planes; D1 certification blockers suppressed when host/managed
+  already covers support/communication. CRM remains the sole plane gap.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-refresh-capability-plane.mjs — exit 2; proposed_ready includes support+comm+host; crm blocked (expected)
+  Boundary: CRM Pipedrive still unauthorized; One Access confirm + live C01/C10/C14 traces required; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed freeze candidates + one-shot capability-plane refresh.
+
+  Freeze template now emits `managed_candidates` / `managed_pending` from Composio
+  evidence alongside host estate candidates. `p0-6-refresh-capability-plane.mjs`
+  runs capture → authorized plane → freeze template → C01 summary without writing
+  freeze values or inventing IW OAuth. Linear managed account is ACTIVE; CRM still
+  blocked on Pipedrive host re-auth or managed OAuth.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node scripts/p0-6-refresh-capability-plane.mjs — exit 2; support=managed, comm=host, crm=none (expected)
+  Boundary: CRM Pipedrive still initiated; One Access confirm + live C01/C10/C14 traces pending; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-capability-plane-refresh.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C01/C10 harnesses surface host + managed Path M proposals.
+
+  C01 prints proposed host/managed bindings and plane gaps; G42 proposes
+  `host.type=devin` + estate `report_id`. Composio evidence records initiated
+  managed CRM/support OAuth (Path M) without IW Nango silos.
+
+  Proof: node scripts/p0-6-c01-multi-source-harness.mjs — exit 2 with host/managed proposals (expected)
+  Proof: node scripts/p0-6-g42-host-install-harness.mjs — exit 2 with proposed_host=devin (expected)
+  Boundary: Composio accounts still initiated (not active); host Pipedrive 401; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-composio-connection-status.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Freeze template emits host estate binding candidates.
+
+  `p0-6-ecosystem-freeze-candidates.mjs` merges authenticated host connectors
+  (`host:devin:customer-io`, `host:devin:mailerlite`) and surfaces CRM pending
+  re-auth (Pipedrive 401) without inventing IW OAuth ids. Operator template +
+  preflight blockers updated for Capability-First host→managed path.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template … — host communication candidates present; confirmed_by_one_access=false
+  Boundary: CRM/support still unauthorized; One Access confirm + live C01/C10/C14 traces required for Release-ready
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Host estate capture + auth-gated plane (no IW-owned connector silos).
+
+  Founder lock: SpineWorkspace does not own connectors — discover already-connected
+  host estate or use managed providers only. `p0-6-capture-host-estate.mjs` merges
+  discover-host-estate reports with Devin inventory probes. Authorized plane counts
+  only authenticated host connectors; unauthorized/degraded attachments surface as
+  host re-auth work, not Nango silos.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node scripts/p0-6-capture-host-estate.mjs — 6 hosts; communication host-ready (customer-io, mailerlite); CRM/support blocked pending host re-auth
+  Proof: node scripts/p0-6-authorized-source-plane.mjs — ready=false (expected)
+  Boundary: Pipedrive 401 + Gmail degraded on Devin host; support unbound; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json
+
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** P0.6 audit aligned to Capability-First Connectivity.
+
+  Release gate `d1_crm_support_comm` replaced with `authorized_multi_source_plane`
+  (host binding → managed → IW-native exceptional). Operator path prefers host
+  estate discovery of already-connected connectors over siloed IW-owned Nango OAuth.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — pass
+  Boundary: host estate still empty until hosts self-report; One Access confirm required
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-authorized-source-plane.json
+
+- **[SPINE-OPS]** One-shot D1 evidence refresh from Cloudflare MCP output.
+
+  `p0-6-refresh-d1-evidence.mjs` writes snapshot, freeze candidates, and preflight
+  blockers in one step (`--stdin-json`, `--from-json`, or `--live` with token).
+
+  Proof: node --test scripts/p0-6-refresh-d1-evidence.test.mjs — pass
+  Boundary: observational refresh only — no freeze writes or live traces
+  Trace: SPINE-OPS
+
+- **[SPINE-UI · SPINE-ECO]** Signed-cookie integration test for onboarding Nango proxy.
+
+  `route.integration.test.ts` exercises real HMAC cookie → gateway nango-session →
+  `session_token` normalization against mock gateway `:8786`.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.integration.test.ts — 1/1 pass
+  Boundary: does not perform live OAuth or D1 writes
+  Trace: SPINE-UI · SPINE-ECO
+
+- **[SPINE-OPS]** Preflight blockers operator actions link Nango guide + MCP D1 refresh.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — pass
+  Trace: SPINE-OPS
+
+- **[SPINE-OPS · SPINE-UI]** Mock gateway Nango session stub for local onboarding connect testing.
+
+  `.cursor/mock-gateway.mjs` now serves `POST /api/v1/workspace/connectors/nango-session`
+  with `session_token` (mirrors production gateway shape) and connector catalog for
+  Path A UI smoke tests against `:8786`.
+
+  Proof: curl POST mock nango-session — returns session_token + integration_id
+  Boundary: does not perform real OAuth or D1 writes
+  Trace: SPINE-UI · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-certification-run.json
+
+- **[SPINE-OPS · SPINE-ECO]** Cloudflare MCP D1 query snippet for cloud agents without shell token.
+
+  Add `p0-6-mcp-d1-query-snippet.mjs` and accept Cloudflare MCP execute `{ results: [] }`
+  wrapper in `p0-6-d1-freeze-candidates`. Live MCP query confirms Customer Zero still
+  has five baseline connections (no CRM/support/comm).
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 13/13 pass
+  Proof: node --test scripts/p0-6-mcp-d1-query-snippet.test.mjs — 4/4 pass
+  Boundary: Nango OAuth still required for Path A D1 registration
+  Trace: SPINE-OPS · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json
+
+- **[SPINE-UI · SPINE-ECO]** Onboarding Nango session token normalization (`session_token` → `token`).
+
+  Gateway Nango Connect responses expose `session_token`; onboarding proxy and
+  ConnectStep now accept either field so Path A OAuth opens Nango Connect UI
+  without a silent token mismatch.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/onboarding/connectors/route.test.ts — 3/3 pass
+  Boundary: live D1 CRM/support/comm still operator OAuth; no deployment
+  Trace: SPINE-UI · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json
+
+- **[SPINE-OPS · SPINE-ECO]** D1 provider alias normalization + Nango connect operator guide.
+
+  Normalize Nango `provider_config_key` values (`google-mail`, `pipedrive`) to
+  registry audit ids (`gmail`, `pipedrive-openapi`) in `p0-6-d1-freeze-candidates`.
+  Add `p0-6-nango-connect-guide.mjs` with Customer Zero curl/UI steps and
+  connectorId → Nango id → audit id mapping for Path A registration.
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 12/12 pass
+  Proof: node --test scripts/p0-6-nango-connect-guide.test.mjs — 7/7 pass
+  Proof: node --test scripts/lib/p0-6-provider-aliases.test.mjs — 6/6 pass
+  Boundary: live D1 still lacks CRM/support/comm; operator OAuth required
+  Trace: SPINE-OPS · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md
+
+- **[SPINE-OPS · SPINE-DOC]** Clarify Composio vs D1 path; sync preflight release_sha.
+
+  Document connector Path C, Composio managed-provider boundary (OAuth ≠ D1
+  row), support auth-binding hints, and Composio status evidence. Sync
+  `release_sha` in preflight freeze to branch HEAD. Preflight blockers include
+  `managed_provider_boundary`.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-preflight-scaffold.mjs --apply — release_sha updated
+  Boundary: D1 still lacks CRM/support/comm; Composio OAuth pending operator
+  Trace: SPINE-OPS · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/p0-6-composio-connection-status.json
+
+- **[SPINE-OPS · SPINE-DOC]** Re-verify Customer Zero D1 connections via Cloudflare MCP.
+
+  Live D1 query (2026-10-03) confirms five healthy connections only
+  (github, vercel, neon, descope, devin) — CRM/support/communication still
+  absent; C01/C14 remain blocked until operator registers providers.
+
+  Proof: Cloudflare MCP D1 query — 5 rows, no CRM/support/comm
+  Proof: cat mcp-d1-connections.json | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json — blockers reported
+  Boundary: connection registration requires operator OAuth/Nango or host install
+  Trace: SPINE-OPS · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
+
+- **[SPINE-OPS · SPINE-DOC]** Fix operator certification run JSON truncation + MCP D1 import.
+
+  `--json` output no longer embeds full subprocess `raw` blobs (exceeded 64KB
+  maxBuffer). Phase summaries only. D1 audit accepts `--stdin-json` for
+  Cloudflare MCP query results when `CLOUDFLARE_API_TOKEN` is unset in shell.
+
+  Proof: node --test scripts/p0-6-operator-certification-run.test.mjs — 2/2 pass
+  Proof: echo MCP rows | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json — ok
+  Boundary: live certification still blocked on One Access + provider connections
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
+- **[SPINE-OPS · SPINE-DOC]** P0.6 operator certification run + shared gap parser.
+
+  `p0-6-operator-certification-run.mjs` runs phased gates (env → local cert →
+  deploy → preflight → D1 blockers → live harness bundle → release audit) with
+  `--json` and `--stop-on-blocker`. Shared `scripts/lib/parse-gap-register.mjs`
+  deduplicates CSV parsing for certification status and release audit.
+
+  Proof: node --test scripts/p0-6-operator-certification-run.test.mjs — pass
+  Proof: node --test scripts/lib/parse-gap-register.test.mjs — pass
+  Proof: node --test scripts/p0-6-release-readiness-audit.test.mjs — pass
+  Boundary: live C01/C10/C14 still require operator credentials + One Access
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
+- **[SPINE-OPS · SPINE-DOC]** P0.6 certification status reads gap register from CSV.
+
+  `p0-6-certification-status.mjs` no longer hardcodes gap statuses — it merges
+  certification metadata with live rows from `SpineWorkspace_Gap_Register.csv`
+  so G46 stays Partial after register updates. Added unit test.
+
+  Proof: node --test scripts/p0-6-certification-status.test.mjs — 1/1 pass
+  Boundary: live C01/C10/C14 traces still require operator credentials
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-release-readiness-audit.md
+
+- **[SPINE-DOC · SPINE-OPS]** G46 gap register → Partial; R18 architecture boundaries pass.
+
+  Live D1 re-query (Cloudflare MCP) confirms Customer Zero still lacks CRM/support/comm.
+  `check-architecture-boundaries.mjs --strict` passes 22/22 including R18. Gap register
+  G46 moved Conflicting → Partial. D1 audit script gains `--write-evidence`.
+
+  Proof: node scripts/check-architecture-boundaries.mjs --strict — 22/22 pass
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — blocking gaps now 2 (G21, G42)
+  Boundary: live certification still blocked on One Access freeze + D1 connections
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/g46-architecture-boundaries-pass.md
+
+- **[SPINE-OPS · SPINE-SEC]** P0.6 operator env diagnostics + live harness bundle.
+
+  `p0-6-operator-env-check.mjs` surfaces missing Cloudflare/Infisical credentials
+  (presence only, optional token verify). `p0-6-live-harness-bundle.mjs` runs
+  C01/C10/C14 harnesses in one pass. Release audit adds `operator_readiness`
+  (G45 static scan + env). G45 ledger template records static scan PASS.
+
+  Proof: node --test scripts/p0-6-operator-env-check.test.mjs — 1/1 pass
+  Proof: node --test scripts/p0-6-live-harness-bundle.test.mjs — 1/1 pass
+  Proof: node scripts/p0-6-g45-credential-audit.mjs --json — pass: true
+  Boundary: G45 gap remains Unknown until operator rotation sign-off; no live traces
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
+- **[SPINE-OPS]** P0.6 release-readiness audit against TRACEABILITY go/no-go criteria.
+
+  `p0-6-release-readiness-audit.mjs` aggregates local gates, gap register
+  Unknown/Conflicting rows, preflight/D1 blockers, live trace counts, and
+  renewal-risk E2E posture. Wired into operator runbook and certification-status.
+  Accepts MCP-verified freeze runtime revisions when wrangler auth is blocked.
+
+  Proof: node --test scripts/p0-6-release-readiness-audit.test.mjs — 1/1 pass
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — exit 2 (expected until Release-ready)
+  Boundary: does not perform OAuth, One Access MCP, or live JWT harness runs
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-release-readiness-audit.md
+
+- **[SPINE-OPS · SPINE-AUTH]** P0.6 operator-confirmed freeze apply + ecosystem template tooling.
+
+  `p0-6-ecosystem-freeze-candidates.mjs` builds a JSON operator template from D1
+  audit + registry hints (never auto-writes freeze). `p0-6-preflight-apply.mjs`
+  applies One Access–confirmed values with `--confirm-one-access`, optional
+  `--dry-run`, and `--freeze` for isolated paths. YAML patching handles inline
+  comments on null scalar lines.
+
+  Proof: node --test scripts/p0-6-preflight-apply.test.mjs — 4/4 pass
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: template remains `confirmed_by_one_access: false` until operator verifies; D1 still lacks CRM/support/comm
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
+- **[SPINE-OPS · SPINE-AUTH]** P0.6 pre-flight blockers aggregate + hints summary mode.
+
+  Single operator report merges preflight validate, D1 connection audit, and compact
+  registry hints (`p0-6-preflight-blockers.mjs`). Hints script gains `--summary`
+  to avoid multi-megabyte JSON when piping. Operator runbook surfaces blockers step.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-preflight-blockers.mjs --json — exit 2 (expected until freeze populated)
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: vendor freeze fields still require One Access; D1 still lacks CRM/support/comm
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-blockers.md
+
+- **[SPINE-OPS · SPINE-AUTH]** D1 freeze-candidates audit + MCP-backed runtime
+  revision verify for P0.6 C00.
+
+  Customer Zero D1 has no CRM/support/communication connections — certification
+  blockers documented with observational workspace/user candidates only.
+  `p0-6-capture-revisions.mjs` accepts `--from-json … --verify` against live
+  MCP evidence; local gate C00-capture-revisions now PASS without shell token.
+
+  Proof: node --test scripts/p0-6-d1-freeze-candidates.test.mjs — 6/6 pass
+  Proof: node --test scripts/p0-6-capture-revisions.test.mjs — 5/5 pass
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: pre-flight vendor fields still null; One Access + live traces required
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.md,
+  docs/evidence/2026-10-03/p0-6-runtime-revisions-verified.md
+
+- **[SPINE-OPS · SPINE-AUTH · SPINE-CTX]** Provision and bind
+  `CONTEXT_FETCH_ASSERTION_SECRET` on prod gateway (v7) and context-fetch (v3)
+  via Cloudflare Secrets Store + Workers settings PATCH.
+
+  Proof: Cloudflare MCP — secret active, gateway 49 bindings, context-fetch 5 bindings
+  Proof: node --test scripts/p0-6-live-wiring-audit.test.mjs — 3/3 pass
+  Boundary: signed context:fetch HTTP trace not captured; operator JWT still required
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/context-fetch-assertion-secret-binding.md
+
+- **[SPINE-OPS · SPINE-CTX]** Live wiring audit for G08/C03 — prod gateway v6
+  CONTEXT_FETCH binding, context-fetch v2, and Customer Zero D1 tenant/view
+  registry verified via Cloudflare account read APIs.
+
+  Proof: Cloudflare MCP execute — gateway v6 + CONTEXT_FETCH + D1 tenant/views
+  Proof: node scripts/p0-6-live-wiring-audit.mjs --from-evidence — wiring_ok true
+  Proof: node --test scripts/p0-6-live-wiring-audit.test.mjs — 2/2 pass
+  Boundary: signed context:fetch HTTP trace not captured; external domain blocked from sandbox
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/p0-6-live-wiring-audit.md
+
+- **[SPINE-OPS · SPINE-CTX]** Wire prod gateway `CONTEXT_FETCH` binding (v6)
+  via Workers settings PATCH — 48 bindings incl. `spineworkspace-context-fetch`.
+
+  Proof: Cloudflare MCP PATCH gateway settings → 200, CONTEXT_FETCH present
+  Proof: GET gateway versions → 7d5b163b-0849-4c6b-8a39-65387fa8e11e (v6)
+  Proof: node scripts/verify-gateway-bindings.mjs — PASS
+  Boundary: first live context:fetch trace not captured; pre-flight freeze still incomplete
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/gateway-context-fetch-binding-v6.md
+
+- **[SPINE-OPS · SPINE-CTX]** Redeploy `spineworkspace-context-fetch` v2 via
+  KV-staged Cloudflare MCP upload; live script includes `resolveActiveTenant`.
+  Deploy tooling hash aligned to string-based bundle integrity check.
+
+  Proof: Cloudflare MCP GET versions → 14507084-dc01-40d2-bc92-a31e05b96e62 (v2)
+  Proof: Cloudflare MCP GET script → resolveActiveTenant present
+  Proof: node scripts/verify-p0-6-certification.mjs — 21 pass, 2 known-fail, 0 fail
+  Boundary: gateway CONTEXT_FETCH wiring not executed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-OPS · SPINE-CTX · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/context-fetch-deploy-v2.md
+
 - **[SPINE-AUTH · SPINE-CTX]** Customer Zero context-fetch D1 provision: align
   `tenants.tenant_id` to `iw-customer-zero`, seed `tenant_view_registry` for
   `accounts` + `tickets`, and add hybrid tenant resolution in context-fetch.

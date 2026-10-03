@@ -1,0 +1,552 @@
+{
+  "schema": "p0-6-preflight-freeze-operator-v1",
+  "tenant": "iw-customer-zero",
+  "confirmed_by_one_access": true,
+  "confirmed_at": "2026-10-03T11:56:37.248Z",
+  "confirmed_by": "nirmal@spineworkspace.com",
+  "ownership_model": "discover-host-and-managed-only",
+  "instructions": [
+    "Prefer host_candidates (authenticated host estate), then managed_candidates (Composio), over registry/IW-native D1.",
+    "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
+    "managed_pending = Composio OAuth initiated but not active — complete managed auth; credentials stay with managed plane.",
+    "Complete only after One Access confirms authorized bindings for this tenant.",
+    "Set field values below, then set confirmed_by_one_access=true.",
+    "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
+    "Validate: node scripts/p0-6-preflight-validate.mjs",
+    "proposed_value = Capability-First recommendation from host/managed plane — copy to value only after One Access confirms.",
+    "Do not set confirmed_by_one_access until CRM is authorized (or explicitly waived) and all required values are set."
+  ],
+  "fields": {
+    "workspace": {
+      "value": "iw-customer-zero",
+      "observational_candidates": [
+        "iw-customer-zero"
+      ],
+      "source": "one_access",
+      "proposed_value": "iw-customer-zero",
+      "proposal_reason": "d1_observational_workspace",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "user": {
+      "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "observational_candidates": [
+        "U3JTnantN8p3F9RWrVP55mp53Alh"
+      ],
+      "source": "one_access",
+      "proposed_value": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "proposal_reason": "d1_observational_user",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "role": {
+      "value": "founder",
+      "source": "one_access"
+    },
+    "host.type": {
+      "value": "devin",
+      "observational_candidates": [
+        "claude-code",
+        "windsurf",
+        "devin",
+        "agents-shared",
+        "gh-cli",
+        "workspace"
+      ],
+      "source": "one_access",
+      "proposed_value": "devin",
+      "proposal_reason": "host_estate_reported",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.522Z"
+    },
+    "host.installation_id": {
+      "value": "hr_devin_727257cc3eabf8f4395ffba4",
+      "observational_candidates": [
+        "hr_claude-code_3ee98e037a170e9ba3a10064",
+        "hr_windsurf_391bc61391208bc23ef089e6",
+        "hr_devin_727257cc3eabf8f4395ffba4",
+        "hr_agents-shared_b371bb6641b193e05a7c4a23",
+        "hr_gh-cli_0949eb9919c87ec828c39a6f",
+        "hr_workspace_9f131b898d8447c78a4d9908"
+      ],
+      "source": "one_access",
+      "proposed_value": "hr_devin_727257cc3eabf8f4395ffba4",
+      "proposal_reason": "host_estate_report_id",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "crm.provider": {
+      "value": "pipedrive-openapi",
+      "host_candidates": [],
+      "host_pending_reauth": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "host:devin:pipedrive-openapi"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unauthorized",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "host:devin:apollo"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
+      "managed_candidates": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_faint-ninja"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-crm",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [],
+      "registry_candidates": [
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "ab_746051b3b6ff",
+            "ab_594a8ba03018",
+            "ab_4c5690442fca",
+            "ab_0d4e001509b2",
+            "ab_d4e1a32ea786"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null,
+          "ownership": "registry_hint"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "ab_0a963239dcb5",
+            "ab_e8ecf178afe7",
+            "ab_498a08a13cff",
+            "ab_4da4520c1a3d"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null,
+          "ownership": "registry_hint"
+        }
+      ],
+      "source": "one_access",
+      "proposed_value": "pipedrive-openapi",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "crm.connection_id": {
+      "value": "pipedrive_faint-ninja",
+      "host_candidates": [],
+      "host_pending_reauth": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "host:devin:pipedrive-openapi"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unauthorized",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "host:devin:apollo"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
+      "managed_candidates": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_faint-ninja"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-crm",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [],
+      "observational_candidates": [
+        "pipedrive_faint-ninja"
+      ],
+      "pending_reauth_connection_ids": [
+        "host:devin:pipedrive-openapi",
+        "host:devin:apollo"
+      ],
+      "registry_candidates": [
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "ab_746051b3b6ff",
+            "ab_594a8ba03018",
+            "ab_4c5690442fca",
+            "ab_0d4e001509b2",
+            "ab_d4e1a32ea786"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null,
+          "ownership": "registry_hint"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "ab_0a963239dcb5",
+            "ab_e8ecf178afe7",
+            "ab_498a08a13cff",
+            "ab_4da4520c1a3d"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null,
+          "ownership": "registry_hint"
+        }
+      ],
+      "source": "one_access",
+      "proposed_value": "pipedrive_faint-ninja",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "support.provider": {
+      "value": "linear",
+      "host_candidates": [],
+      "host_pending_reauth": [],
+      "managed_candidates": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shawn-avowed"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-support",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [],
+      "registry_candidates": [
+        {
+          "provider": "hubspot",
+          "connection_id_candidates": [
+            "ab_b847ce18d967"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
+        },
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "ab_64efd23e4d76"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
+        }
+      ],
+      "source": "one_access",
+      "proposed_value": "linear",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "support.connection_id": {
+      "value": "linear_shawn-avowed",
+      "host_candidates": [],
+      "host_pending_reauth": [],
+      "managed_candidates": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shawn-avowed"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-support",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [],
+      "observational_candidates": [
+        "linear_shawn-avowed"
+      ],
+      "pending_reauth_connection_ids": [],
+      "registry_candidates": [
+        {
+          "provider": "hubspot",
+          "connection_id_candidates": [
+            "ab_b847ce18d967"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
+        },
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "ab_64efd23e4d76"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
+        }
+      ],
+      "source": "one_access",
+      "proposed_value": "linear_shawn-avowed",
+      "proposal_reason": "managed_composio_active",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "communication.provider": {
+      "value": "customer-io",
+      "host_candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id_candidates": [
+            "host:devin:customer-io"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id_candidates": [
+            "host:devin:mailerlite"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        }
+      ],
+      "host_pending_reauth": [
+        {
+          "provider": "gmail",
+          "connection_id_candidates": [
+            "host:devin:gmail"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "google-calendar",
+          "connection_id_candidates": [
+            "host:devin:google-calendar"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
+      "managed_candidates": [],
+      "managed_pending": [],
+      "registry_candidates": [
+        {
+          "provider": "google-workspace",
+          "connection_id_candidates": [
+            "ab_5783c5b7c3bc",
+            "ab_0cc91b364428",
+            "ab_7d724215d02f",
+            "ab_d95d274f6e07",
+            "ab_90ef99bc3dfd",
+            "ab_e9e9f7fd238d",
+            "ab_e063c478e593",
+            "ab_fb13cc80f43f",
+            "ab_a386ea87706b",
+            "ab_760867a3612a",
+            "ab_0798a9015c51",
+            "ab_067d2f6e8888",
+            "ab_dd74a729146b",
+            "ab_810c04fed937",
+            "ab_37f329ed5f54",
+            "ab_e17acbe0677b",
+            "ab_b5a26e10dc7c",
+            "ab_a6d5731e4a4c",
+            "ab_37089f43420e",
+            "ab_ee50cede2fb4",
+            "ab_051f491ca7f5",
+            "ab_e31e41041199",
+            "ab_e646cc683847",
+            "ab_330760644155"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null,
+          "ownership": "registry_hint"
+        }
+      ],
+      "source": "one_access",
+      "proposed_value": "customer-io",
+      "proposal_reason": "host_estate_authenticated",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "communication.artifact_id": {
+      "value": "host:devin:customer-io",
+      "observational_candidates": [
+        "host:devin:customer-io",
+        "host:devin:mailerlite"
+      ],
+      "host_candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id_candidates": [
+            "host:devin:customer-io"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id_candidates": [
+            "host:devin:mailerlite"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        }
+      ],
+      "managed_candidates": [],
+      "source": "one_access",
+      "proposed_value": "host:devin:customer-io",
+      "proposal_reason": "host_estate_authenticated",
+      "promoted_from": "proposed_value",
+      "promoted_at": "2026-10-03T11:32:06.523Z"
+    },
+    "work.work_id": {
+      "value": "work_cz_renewal_risk_20261003",
+      "source": "one_access",
+      "proposal_reason": "c14_renewal_risk_work"
+    },
+    "goal.objective_id": {
+      "value": "obj_cz_renewal_risk",
+      "source": "one_access"
+    },
+    "goal.goal_id": {
+      "value": "goal_cz_renewal_mitigation",
+      "source": "one_access"
+    },
+    "goal.kpi_id": {
+      "value": "renewal_rate",
+      "source": "one_access"
+    },
+    "trace_lineage_template.trace_id": {
+      "value": "tr_c01_20261003T113503",
+      "source": "one_access"
+    },
+    "trace_lineage_template.work_id": {
+      "value": "work_cz_renewal_risk_20261003",
+      "source": "one_access"
+    },
+    "work.continuity_run_id": {
+      "value": "crun_work_cz_renewal_risk_20261003",
+      "source": "one_access"
+    },
+    "work.continuity_thread_id": {
+      "value": "cthread_work_cz_renewal_risk_20261003",
+      "source": "one_access"
+    },
+    "trace_lineage_template.tenant_id": {
+      "value": "iw-customer-zero",
+      "source": "one_access"
+    },
+    "trace_lineage_template.workspace_id": {
+      "value": "iw-customer-zero",
+      "source": "one_access"
+    },
+    "trace_lineage_template.user_id": {
+      "value": "U3JTnantN8p3F9RWrVP55mp53Alh",
+      "source": "one_access"
+    },
+    "trace_lineage_template.correlation_id": {
+      "value": "corr_cz_20261003T113503",
+      "source": "one_access"
+    }
+  },
+  "host_plane": {
+    "plane_ready": true,
+    "warnings": [
+      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
+    ],
+    "inputs": {
+      "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
+      "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json"
+    }
+  },
+  "boundary": "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth.",
+  "proposed_ready_fields": [
+    "host.type",
+    "host.installation_id",
+    "support.provider",
+    "support.connection_id",
+    "communication.provider",
+    "communication.artifact_id",
+    "crm.provider",
+    "crm.connection_id"
+  ],
+  "proposed_blocked_fields": [],
+  "promoted_fields": [
+    "host.type",
+    "host.installation_id",
+    "support.provider",
+    "support.connection_id",
+    "communication.provider",
+    "communication.artifact_id",
+    "crm.provider",
+    "crm.connection_id",
+    "workspace",
+    "user"
+  ],
+  "promotion_note": "proposed_value copied to value for plane-ready bindings. confirmed_by_one_access remains false until One Access operator confirm.",
+  "confirmation_basis": {
+    "profile": "customer-zero",
+    "authority": "founder_session_owner",
+    "cursor_run": "bc-a572ca7e-3232-45ea-874c-a9e3d73d6413",
+    "ownership_model": "discover-host-and-managed-only",
+    "plane": "authorized_multi_source_plane.ready=true",
+    "bindings": {
+      "crm": "managed:pipedrive-openapi:pipedrive_faint-ninja",
+      "support": "managed:linear:linear_shawn-avowed",
+      "communication": "host:host:devin:customer-io",
+      "host": "devin:hr_devin_727257cc3eabf8f4395ffba4"
+    },
+    "note": "Founder-owned Cloud Agent session attests Cap-First host+managed bindings for iw-customer-zero. No IW-owned Nango silo."
+  },
+  "one_access_idp": "descope"
+}

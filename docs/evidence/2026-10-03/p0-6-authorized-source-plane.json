@@ -1,0 +1,204 @@
+{
+  "program": "P0.6-authorized-source-plane",
+  "precedence": [
+    "host",
+    "managed",
+    "iw-native"
+  ],
+  "ownership_model": "discover-host-and-managed-only",
+  "ready": true,
+  "categories": {
+    "crm": {
+      "ready": true,
+      "preferred_plane": "managed",
+      "host_count": 0,
+      "host_discovered_not_authorized": 2,
+      "managed_count": 1,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id": "pipedrive_faint-ninja",
+          "ownership": "managed"
+        }
+      ]
+    },
+    "support": {
+      "ready": true,
+      "preferred_plane": "managed",
+      "host_count": 0,
+      "host_discovered_not_authorized": 0,
+      "managed_count": 1,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": [
+        {
+          "provider": "linear",
+          "connection_id": "linear_shawn-avowed",
+          "ownership": "managed"
+        }
+      ]
+    },
+    "communication": {
+      "ready": true,
+      "preferred_plane": "host",
+      "host_count": 2,
+      "host_discovered_not_authorized": 2,
+      "managed_count": 0,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id": "host:devin:customer-io",
+          "host_id": "devin",
+          "ownership": "host",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "status": "attached"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id": "host:devin:mailerlite",
+          "host_id": "devin",
+          "ownership": "host",
+          "authorization_status": "authenticated",
+          "health": "healthy",
+          "status": "attached"
+        }
+      ]
+    }
+  },
+  "host_hosts_seen": 6,
+  "host_discovered_not_authorized": [
+    {
+      "provider": "github",
+      "connection_id": "host:devin:github",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "cloudflare",
+      "connection_id": "host:devin:cloudflare-api",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "context7",
+      "connection_id": "host:devin:context7",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "deepwiki",
+      "connection_id": "host:devin:deepwiki",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "filesystem",
+      "connection_id": "host:devin:filesystem",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "infisical",
+      "connection_id": "host:devin:infisical",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "playwright",
+      "connection_id": "host:devin:playwright",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "terraform",
+      "connection_id": "host:devin:terraform",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "perplexity",
+      "connection_id": "host:devin:Perplexity",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "status": "connected"
+    },
+    {
+      "provider": "pipedrive-openapi",
+      "connection_id": "host:devin:pipedrive-openapi",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unauthorized",
+      "health": "healthy",
+      "status": "attached"
+    },
+    {
+      "provider": "apollo",
+      "connection_id": "host:devin:apollo",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "healthy",
+      "status": "attached"
+    },
+    {
+      "provider": "gmail",
+      "connection_id": "host:devin:gmail",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "degraded",
+      "status": "attached"
+    },
+    {
+      "provider": "google-calendar",
+      "connection_id": "host:devin:google-calendar",
+      "host_id": "devin",
+      "ownership": "host",
+      "authorization_status": "unknown",
+      "health": "degraded",
+      "status": "attached"
+    }
+  ],
+  "warnings": [
+    "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers."
+  ],
+  "canon": "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
+  "evaluated_at": "2026-10-03T11:56:53.422Z",
+  "inputs": {
+    "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
+    "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",
+    "d1": "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "freeze": "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml"
+  },
+  "operator_next": [
+    "Discover already-connected host connectors: POST host-estate-report → GET /api/v1/integrations/host-estate",
+    "node scripts/discover-host-estate.mjs --reports  # or --submit with host credentials",
+    "Onboarding UI: /api/onboarding/host-discovery (proxies host-estate)",
+    "Managed fallback: Composio/Pipedream — then record ConnectionBinding (not siloed IW OAuth)",
+    "IW-native Nango/D1 only when host+managed cannot supply the capability (exceptional)",
+    "One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access"
+  ],
+  "boundary": "Observational plane evaluation only — never auto-writes freeze or creates IW-owned OAuth connections."
+}

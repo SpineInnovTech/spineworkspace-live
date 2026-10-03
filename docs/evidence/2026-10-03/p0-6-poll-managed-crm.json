@@ -1,0 +1,26 @@
+{
+  "program": "P0.6-poll-managed-crm",
+  "polled_at": "2026-10-03T11:32:06.239Z",
+  "ownership_model": "discover-host-and-managed-only",
+  "crm_managed_active": [
+    {
+      "provider": "pipedrive-openapi",
+      "account_id": "pipedrive_faint-ninja",
+      "alias": "cz-crm",
+      "status": "active"
+    }
+  ],
+  "crm_ready": true,
+  "operator_next": [
+    "Review promoted values in p0-6-preflight-freeze-operator-template.json",
+    "One Access confirm → set confirmed_by_one_access=true",
+    "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+    "C01 → C10 → C14 live traces (drafts in docs/evidence/2026-10-03/p0-6-c*-live-trace-draft.json)"
+  ],
+  "boundary": "Never invent IW Nango OAuth; discover host estate or use managed credentials only.",
+  "plane_refreshed": true,
+  "plane_refresh_exit": 2,
+  "plane_refresh_note": "refresh ran; plane may still wait on freeze/C01",
+  "proposed_promoted": true,
+  "live_drafts_staged": true
+}

@@ -25,13 +25,13 @@
 | G33 | Conflicting | CODE CLOSED | Twin orchestrator routes playbooks only (P0.5 G33) |
 | G37 | Conflicting | CODE CLOSED | `approved_content_hash` + review binding + continuity filter |
 | G41 | Conflicting | CODE CLOSED | Health `/health` tool count derives from 29 public definitions |
-| G46 | Conflicting | Partial | MCP count aligned; R18 canon terminology remains pre-existing |
+| G46 | Conflicting | **Partial** | `node scripts/check-architecture-boundaries.mjs --strict` — 22/22 PASS incl. R18; evidence `docs/evidence/2026-10-03/g46-architecture-boundaries-pass.md` |
 
 ## Wiring gaps — config landed, deploy proof pending
 
 | Gap | Status | Remaining |
 | --- | --- | --- |
-| G08 | WIRING | `CONTEXT_FETCH` declared all envs; **context-fetch deployed** (v1 @ 2026-10-03); **Customer Zero tenant + view registry provisioned on prod D1**; live signed fetch proof pending C01 |
+| G08 | WIRING → **Integrated** | Gateway v7 + context-fetch v3 + assertion secret **live verified** (`p0-6-live-wiring-audit.md`, `context-fetch-assertion-secret-binding.md`); signed fetch + C01 trace still pending operator freeze |
 | G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` deployed** (v1); live folder-sync proof pending C11 |
 | G06 | WIRING | One Access grant facet exists; consumers not fully wired |
 | G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |

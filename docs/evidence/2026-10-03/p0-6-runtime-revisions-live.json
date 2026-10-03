@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-10-03T09:40:00.000Z",
+  "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "source": "cloudflare_mcp_execute",
+  "workers": {
+    "spineworkspace-gateway": {
+      "version_id": "682c90c6-5fc2-477a-9838-0b3a62c1cf4b",
+      "number": 7,
+      "created_on": "2026-10-03T09:31:52.273977Z"
+    },
+    "spineworkspace-pipeline": {
+      "version_id": "980ecefe-1b7b-43e2-9696-6b7c475e50b4",
+      "number": 2,
+      "created_on": "2026-09-30T17:48:17.415106Z"
+    },
+    "spineworkspace-hermes": {
+      "version_id": "e21f7475-8a5e-4266-8edd-041e72213953",
+      "number": 3,
+      "created_on": "2026-09-30T10:38:32.915677Z"
+    },
+    "spineworkspace-context-fetch": {
+      "version_id": "2df2c0f4-bc49-4bf1-bb56-4541997b5ffe",
+      "number": 3,
+      "created_on": "2026-10-03T09:31:53.999552Z"
+    },
+    "mcp-connector-prod": {
+      "version_id": "dc916af0-a9b4-4947-a152-a7b9661ecfce",
+      "number": 11,
+      "created_on": "2026-07-19T15:10:55.35842Z"
+    },
+    "spineworkspace-continuity": {
+      "version_id": "d5823004-bd64-4092-8651-0c3234700f29",
+      "number": 2,
+      "created_on": "2026-09-30T10:42:19.963788Z"
+    },
+    "spineworkspace-intelligence": {
+      "version_id": "911e0615-debd-46c8-8a0e-bd2871436287",
+      "number": 2,
+      "created_on": "2026-09-30T17:49:32.389457Z"
+    }
+  },
+  "boundary": "Live revision ids from Cloudflare Workers Versions API — operator must confirm deploy target matches certification SHA."
+}

@@ -1,0 +1,42 @@
+{
+  "certification": "C01",
+  "gap": "G21",
+  "status": "production_proven",
+  "ownership_model": "discover-host-and-managed-only",
+  "release_sha": "122bd8bdcf83f57e72e762fe570d4b02f109b85b",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
+  "tenant_id": "iw-customer-zero",
+  "confirmed_by_one_access": true,
+  "sources": {
+    "crm": {
+      "provider": "pipedrive-openapi",
+      "connection_id": "pipedrive_faint-ninja",
+      "ownership": "managed",
+      "artifact_ref": "pipedrive:organization:1",
+      "ingested_at": "2026-10-03T11:36:34Z",
+      "blocker": null
+    },
+    "support": {
+      "provider": "linear",
+      "connection_id": "linear_shawn-avowed",
+      "ownership": "managed",
+      "artifact_ref": "linear:issue:INT-5",
+      "ingested_at": "2026-10-03T11:36:34Z"
+    },
+    "communication": {
+      "provider": "customer-io",
+      "artifact_id": "host:devin:customer-io",
+      "ownership": "host",
+      "ingested_at": "2026-10-03T11:36:34Z"
+    }
+  },
+  "provenance": {
+    "fixture_used": false,
+    "authorized_path": "host|managed",
+    "capability_first": true
+  },
+  "operator_sign_off": {
+    "completed_at": "2026-10-03T11:36:34Z",
+    "notes": "Recorded: c01-multi-source-trace-2026-10-03T11-36-15-208Z.json"
+  }
+}

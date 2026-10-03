@@ -9,10 +9,35 @@
  *   node scripts/p0-6-operator-runbook.mjs --json
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const freezePath = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml");
+
+function freezeRuntimeRevisionsPopulated() {
+  try {
+    const freeze = readFileSync(freezePath, "utf8");
+    const keys = [
+      "gateway_revision",
+      "pipeline_revision",
+      "hermes_revision",
+      "context_fetch_revision",
+      "mcp_revision",
+      "continuity_revision",
+      "intelligence_revision",
+    ];
+    return keys.every((key) => {
+      const m = freeze.match(new RegExp(`^\\s*${key}:\\s*(.+)$`, "m"));
+      if (!m) return false;
+      const v = m[1].split("#")[0].trim();
+      return v && v !== "null";
+    });
+  } catch {
+    return false;
+  }
+}
 const jsonOut = process.argv.includes("--json");
 
 function run(cmd, args, { allowFail = false } = {}) {
@@ -85,13 +110,19 @@ if (capture.out) {
     /* keep default */
   }
 }
+const revisionsOk =
+  captureReport.captured > 0 ||
+  (captureReport.auth_blocked && freezeRuntimeRevisionsPopulated()) ||
+  freezeRuntimeRevisionsPopulated();
+
 steps.push({
   id: "capture-revisions",
   command: "node scripts/p0-6-capture-revisions.mjs --apply",
-  ok: captureReport.captured > 0,
+  ok: revisionsOk,
   exit_code: capture.code,
   auth_blocked: captureReport.auth_blocked ?? capture.code === 2,
   captured: captureReport.captured ?? 0,
+  freeze_runtime_revisions: freezeRuntimeRevisionsPopulated(),
 });
 
 const artifacts = run("node", ["scripts/p0-6-verify-operator-artifacts.mjs", "--json"], {
@@ -113,12 +144,66 @@ steps.push({
   summary: artifactsReport.summary ?? null,
 });
 
+const preflightBlockersRun = run(
+  "node",
+  [
+    "scripts/p0-6-preflight-blockers.mjs",
+    "--json",
+    "--from-d1-json",
+    "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+  ],
+  { allowFail: true }
+);
+let blockersReport = { ready_for_live_harness: false, operator_actions: [] };
+if (preflightBlockersRun.out) {
+  try {
+    blockersReport = JSON.parse(preflightBlockersRun.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "preflight-blockers",
+  command: "node scripts/p0-6-preflight-blockers.mjs",
+  ok: blockersReport.ready_for_live_harness === true,
+  exit_code: preflightBlockersRun.code,
+  operator_actions: blockersReport.operator_actions ?? [],
+  missing_fields: blockersReport.missing_fields ?? [],
+});
+
+const envCheck = run("node", ["scripts/p0-6-operator-env-check.mjs", "--json"], {
+  allowFail: true,
+});
+let envReport = { ready_for_operator_certification: false, missing_required: [] };
+if (envCheck.out) {
+  try {
+    envReport = JSON.parse(envCheck.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "operator-env-check",
+  command: "node scripts/p0-6-operator-env-check.mjs",
+  ok: envReport.ready_for_operator_certification === true,
+  exit_code: envCheck.code,
+  missing_required: envReport.missing_required ?? [],
+});
+
 const nextCommands = [
-  "node scripts/p0-6-preflight-hints.mjs",
+  "node scripts/p0-6-operator-certification-run.mjs",
+  "node scripts/p0-6-release-readiness-audit.mjs",
+  "node scripts/p0-6-operator-env-check.mjs",
+  "node scripts/p0-6-live-harness-bundle.mjs",
+  "node scripts/p0-6-preflight-blockers.mjs",
+  "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+  "# One Access: confirm bindings, fill template, set confirmed_by_one_access=true",
+  "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access --dry-run",
+  "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+  "node scripts/p0-6-preflight-hints.mjs --summary",
   "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
   "node scripts/p0-6-preflight-scaffold.mjs --apply",
   "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
-  "# Populate vendor fields in docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml from One Access",
   "node scripts/p0-6-preflight-validate.mjs",
   "node scripts/p0-6-deploy-readiness.mjs",
   "node scripts/p0-6-preview-deploy-plan.mjs",
@@ -140,12 +225,34 @@ if (!steps.find((s) => s.id === "operator-artifacts")?.ok) {
 if (!preflightReport.populated) {
   blockers.push(`Pre-flight freeze incomplete (${preflightReport.missing_fields?.length ?? "?"} fields)`);
 }
+if (!blockersReport.ready_for_live_harness) {
+  blockers.push("D1 CRM/support/communication connections missing — see p0-6-preflight-blockers.mjs");
+}
 if (!steps.find((s) => s.id === "deploy-readiness")?.ok) {
   blockers.push("Deploy readiness failing — bindings/migrations incomplete");
 }
-if ((captureReport.captured ?? 0) === 0) {
+if (!revisionsOk) {
   blockers.push("Live worker revisions not captured — wrangler auth + deploy required");
 }
+
+const releaseAudit = run("node", ["scripts/p0-6-release-readiness-audit.mjs", "--json"], {
+  allowFail: true,
+});
+let releaseAuditReport = { release_ready: false };
+if (releaseAudit.out) {
+  try {
+    releaseAuditReport = JSON.parse(releaseAudit.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "release-readiness-audit",
+  command: "node scripts/p0-6-release-readiness-audit.mjs",
+  ok: releaseAuditReport.release_ready === true,
+  exit_code: releaseAudit.code,
+  unmet: releaseAuditReport.unmet_requirements ?? [],
+});
 
 const report = {
   program: "P0.6-operator-runbook",

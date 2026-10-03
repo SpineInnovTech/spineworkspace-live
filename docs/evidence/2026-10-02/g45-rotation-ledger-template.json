@@ -1,13 +1,16 @@
 {
   "gap": "G45",
   "status": "pending_operator",
-  "release_sha": null,
-  "certification_branch": "cursor/p0-6-runtime-certification",
+  "release_sha": "0cf505ea59202fec798e64c900688ac803a70de7",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
   "incident_ref": null,
   "rotation_completed_at": null,
   "static_scan": {
     "command": "node scripts/p0-6-g45-credential-audit.mjs",
-    "last_result": null,
+    "last_result": "PASS",
+    "last_run_at": "2026-10-03T09:55:00.000Z",
+    "findings_count": 0,
+    "fail_closed_consumers_ok": true,
     "note": "Static scan PASS does not replace rotation verification."
   },
   "rotated_credentials": [
