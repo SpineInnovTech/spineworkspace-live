@@ -43,34 +43,39 @@ export function TacAccountsView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Portfolio
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">Accounts</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Accounts</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Technical accounts with health band and open risk counts.
         </p>
       </header>
       <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
+          name="tac-accounts-search"
+          autoComplete="off"
+          spellCheck={false}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search accounts"
+          placeholder="Search accounts…"
           aria-label="Search accounts"
-          className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
       <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
         {isLoading && accounts.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Loading accounts…</p>
+          <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
+            Loading accounts…
+          </p>
         ) : filtered.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Building2 className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-semibold">No technical accounts in this slice</p>
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+            <Building2 aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-semibold text-pretty">No technical accounts in this slice</p>
           </div>
         ) : (
           <ul className="divide-y divide-border">
             {filtered.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-                <Building2 className="h-4 w-4 shrink-0 text-primary" />
+                <Building2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{a.account_name}</p>
                   <p className="text-xs text-muted-foreground">
@@ -122,24 +127,26 @@ export function TacIntegrationHealthView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Monitoring
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">Integration health</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Integration health</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Accounts ordered by technical health score — unscored stays last.
         </p>
       </header>
       <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
         {isLoading && accounts.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Loading integration health…</p>
+          <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
+            Loading integration health…
+          </p>
         ) : ranked.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Activity className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-semibold">No integration health records</p>
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+            <Activity aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-semibold text-pretty">No integration health records</p>
           </div>
         ) : (
           <ul className="divide-y divide-border">
             {ranked.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-                <Activity className="h-4 w-4 shrink-0 text-primary" />
+                <Activity aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{a.account_name}</p>
                   <p className="text-xs text-muted-foreground">
@@ -194,19 +201,21 @@ export function TacEscalationsView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Escalations
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">Technical escalations</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Technical escalations</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           At-risk accounts and those with open incidents or adoption blockers.
         </p>
       </header>
       <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
         {isLoading && accounts.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Loading escalations…</p>
+          <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
+            Loading escalations…
+          </p>
         ) : escalated.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Siren className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-semibold">No open escalations</p>
-            <p className="text-sm text-muted-foreground">
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+            <Siren aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-semibold text-pretty">No open escalations</p>
+            <p className="text-sm text-muted-foreground text-pretty">
               Empty means no RED band, incidents, or blockers in this slice.
             </p>
           </div>
@@ -214,7 +223,7 @@ export function TacEscalationsView() {
           <ul className="divide-y divide-border">
             {escalated.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-                <TriangleAlert className="h-4 w-4 shrink-0 text-destructive" />
+                <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{a.account_name}</p>
                   <p className="text-xs text-muted-foreground">

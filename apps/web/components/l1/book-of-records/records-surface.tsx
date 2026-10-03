@@ -26,13 +26,16 @@ export function RecordsSurface({
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           {eyebrow}
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">{title}</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{summary}</p>
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">{title}</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">{summary}</p>
       </header>
-      <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card/75 p-6 text-center">
-        <Icon className="h-5 w-5 text-muted-foreground" />
-        <p className="text-sm font-semibold">{emptyTitle}</p>
-        <p className="max-w-md text-sm text-muted-foreground">{emptyBody}</p>
+      <div
+        role="status"
+        className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card/75 p-6 text-center"
+      >
+        <Icon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+        <p className="text-sm font-semibold text-pretty">{emptyTitle}</p>
+        <p className="max-w-md text-sm text-muted-foreground text-pretty">{emptyBody}</p>
       </div>
     </div>
   );

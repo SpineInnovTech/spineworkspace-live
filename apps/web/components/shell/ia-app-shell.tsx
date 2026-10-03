@@ -80,7 +80,12 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             isMobileOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
-          <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setIsMobileOpen(false)}
+          />
           <nav
             aria-label="Workspace mobile"
             className="absolute left-0 top-0 bottom-0 w-60 bg-background"

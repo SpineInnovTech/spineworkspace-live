@@ -63,29 +63,34 @@ export function ContentArticlesView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Library
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">Articles</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Articles</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Content assets as a working library — title, stage, channel, campaign.
         </p>
       </header>
       <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
+          name="content-articles-search"
+          autoComplete="off"
+          spellCheck={false}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search articles"
+          placeholder="Search articles…"
           aria-label="Search articles"
-          className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
       <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
         {isLoading && assets.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Loading articles from Spine…</p>
+          <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
+            Loading articles from Spine…
+          </p>
         ) : filtered.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <FileText className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-semibold">No articles in this slice</p>
-            <p className="text-sm text-muted-foreground">
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+            <FileText aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-semibold text-pretty">No articles in this slice</p>
+            <p className="text-sm text-muted-foreground text-pretty">
               Assets arrive through connected channels — empty is honest.
             </p>
           </div>
@@ -93,7 +98,7 @@ export function ContentArticlesView() {
           <ul className="divide-y divide-border">
             {filtered.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-                <FileText className="h-4 w-4 shrink-0 text-primary" />
+                <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{a.title}</p>
                   <p className="text-xs text-muted-foreground">
@@ -146,19 +151,21 @@ export function ContentCalendarView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Schedule
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground">Content calendar</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Content calendar</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Publish slots from authorized assets — no invented dates.
         </p>
       </header>
       <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
         {isLoading && assets.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">Loading calendar…</p>
+          <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
+            Loading calendar…
+          </p>
         ) : scheduled.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <CalendarDays className="h-5 w-5 text-muted-foreground" />
-            <p className="text-sm font-semibold">No scheduled publish slots</p>
-            <p className="text-sm text-muted-foreground">
+          <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+            <CalendarDays aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-semibold text-pretty">No scheduled publish slots</p>
+            <p className="text-sm text-muted-foreground text-pretty">
               Schedule appears when assets carry a publish time from Spine.
             </p>
           </div>
@@ -166,12 +173,12 @@ export function ContentCalendarView() {
           <ul className="divide-y divide-border">
             {scheduled.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-                <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
+                <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{a.title}</p>
                   <p className="text-xs text-muted-foreground">{a.channel || "Channel not set"}</p>
                 </div>
-                <time className="text-xs font-medium text-foreground">
+                <time className="text-xs font-medium text-foreground" dateTime={a.scheduled_for ?? undefined}>
                   {formatTs(a.scheduled_for)}
                 </time>
               </li>

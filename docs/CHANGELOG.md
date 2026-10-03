@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Apply Web Interface Guidelines on focus L1 + shell.
+
+  Content Articles/Calendar, TAS Accounts/Integration health/Escalations,
+  Book of Records empty surface, and mobile nav overlay: `text-pretty`,
+  search naming/autocomplete/spellcheck, placeholder ellipsis, `focus-visible`,
+  decorative `aria-hidden`, loading `aria-live`, empty `role="status"`,
+  overlay close as labeled button. Design system preserved (no redesign).
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx components/projections/work-region-slots.test.tsx — 6/6 pass
+  Boundary: focus surfaces only; vision gate and full-estate L1 audit still open
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/design-qa-focus-l1.md
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-TWIN]** Compose Work region IA §5 slots + shell OODA bar.
 
   `WorkRegionSlots` surfaces Views plus Canvas / Skills / Agents / Workflows /
