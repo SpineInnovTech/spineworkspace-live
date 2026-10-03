@@ -44,9 +44,14 @@ Host capabilities execute **without** IW-owned `tenant_connections` when ownersh
 
 ## Path M — Managed provider (fallback)
 
-1. Connect via managed provider (Composio/Pipedream) when host cannot supply the capability.
-2. Persist a non-secret **ConnectionBinding** / Path C register — credentials stay with the managed plane.
-3. Do **not** treat managed OAuth alone as D1 `tenant_connections` proof; do **not** force a parallel Nango OAuth to “make D1 green.”
+Use when host cannot supply (e.g. support: Linear/Jira notInstalled on Devin; CRM while Pipedrive host 401).
+
+1. Complete Composio OAuth for required toolkits (credentials stay with managed plane).
+   - CRM fallback: Pipedrive
+   - Support: Linear **or** Zendesk (pick one Customer Zero uses)
+2. Confirm `status=active` via Composio list; refresh `p0-6-composio-connection-status.json`.
+3. `node scripts/p0-6-authorized-source-plane.mjs` — managed plane should count.
+4. Persist a non-secret **ConnectionBinding** — do **not** force parallel IW Nango/D1.
 
 ## Path A — IW-native Nango/D1 (exceptional)
 

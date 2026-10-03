@@ -49,7 +49,7 @@ const frozenHost = {
 };
 
 const liveChecklist = [
-  "C10.1: Complete authorized external host OAuth install (mcp-connector) — record installation_id",
+  "C10.1: Confirm host estate discovery (preferred: Devin host.type + report_id as installation_id) — do not invent IW-owned connector OAuth",
   "C10.2: Verify discovery/consent flow — host sees only entitled semantic capabilities",
   "C10.3: Open same renewal-risk Work from host and web — work_id must match freeze",
   "C10.4: Host-initiated bounded context fetch succeeds (signed CONTEXT_FETCH path)",
@@ -60,18 +60,27 @@ const liveChecklist = [
 
 const blockers = [
   ...(!preflight.populated ? ["Pre-flight freeze incomplete"] : []),
-  ...(!frozenHost.type ? ["host.type not frozen"] : []),
-  ...(!frozenHost.installation_id ? ["host.installation_id not frozen — set after live install"] : []),
+  ...(!frozenHost.type ? ["host.type not frozen — propose host.type=devin from host estate"] : []),
+  ...(!frozenHost.installation_id
+    ? ["host.installation_id not frozen — propose hr_devin_* report_id from p0-6-host-estate-snapshot.json"]
+    : []),
   ...(!frozenHost.work_id ? ["work.work_id not frozen"] : []),
 ];
 
 const report = {
   certification: "C10",
   gap: "G42",
+  ownership_model: "discover-host-and-managed-only",
   preflight,
   frozen_host: frozenHost,
+  proposed_host: {
+    type: "devin",
+    installation_id_hint: "hr_devin_727257cc3eabf8f4395ffba4",
+    source: "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
+    note: "Observational — One Access must confirm before freeze write",
+  },
   mcp_oauth_note:
-    "External OAuth may return private_alpha_only until externalOAuthEnabled — document actual posture in evidence.",
+    "Prefer discovering already-connected host estate over new IW mcp-connector OAuth. External OAuth may return private_alpha_only until externalOAuthEnabled.",
   live_checklist: liveChecklist,
   evidence_template: "docs/evidence/2026-10-02/c10-host-install-trace-template.json",
   evidence_output: "docs/evidence/2026-10-02/c10-host-install-trace-<timestamp>.json",
@@ -85,12 +94,16 @@ if (jsonOut) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   console.log("=== P0.6 C10 host install harness (G42) ===");
+  console.log(`ownership_model: ${report.ownership_model}`);
   console.log(`preflight_populated: ${preflight.populated}`);
   console.log(`ready_for_live_execution: ${report.ready_for_live_execution}`);
   if (blockers.length > 0) {
     console.log("blockers:");
     for (const b of blockers) console.log(`  - ${b}`);
   }
+  console.log(
+    `proposed_host: type=${report.proposed_host.type} installation_id=${report.proposed_host.installation_id_hint}`
+  );
   console.log("");
   console.log("Live checklist:");
   for (const step of liveChecklist) console.log(`  - ${step}`);

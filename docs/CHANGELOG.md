@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C01/C10 harnesses surface host + managed Path M proposals.
+
+  C01 prints proposed host/managed bindings and plane gaps; G42 proposes
+  `host.type=devin` + estate `report_id`. Composio evidence records initiated
+  managed CRM/support OAuth (Path M) without IW Nango silos.
+
+  Proof: node scripts/p0-6-c01-multi-source-harness.mjs — exit 2 with host/managed proposals (expected)
+  Proof: node scripts/p0-6-g42-host-install-harness.mjs — exit 2 with proposed_host=devin (expected)
+  Boundary: Composio accounts still initiated (not active); host Pipedrive 401; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-composio-connection-status.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Freeze template emits host estate binding candidates.
 
   `p0-6-ecosystem-freeze-candidates.mjs` merges authenticated host connectors

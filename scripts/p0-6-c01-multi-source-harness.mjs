@@ -2,23 +2,36 @@
 /**
  * P0.6 C01 / G21 multi-source Business Context harness.
  *
- * Validates pre-flight freeze + local gates, then emits the live operator
- * checklist for real CRM + support + communication ingest (no fixtures).
+ * Validates pre-flight freeze + local gates, surfaces Capability-First
+ * host/managed proposals, then emits the live operator checklist for real
+ * CRM + support + communication ingest (no fixtures, no IW OAuth silos).
  *
  * Usage:
  *   node scripts/p0-6-c01-multi-source-harness.mjs
  *   node scripts/p0-6-c01-multi-source-harness.mjs --json
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildHostFreezeCandidates } from "./lib/p0-6-host-freeze-candidates.mjs";
+import { evaluateAuthorizedSourcePlane } from "./lib/p0-6-authorized-source-plane.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
 
 function run(cmd, args) {
   return execFileSync(cmd, args, { cwd: root, encoding: "utf8" }).trim();
+}
+
+function loadJson(rel) {
+  const abs = join(root, rel);
+  if (!existsSync(abs)) return null;
+  try {
+    return JSON.parse(readFileSync(abs, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 let preflight;
@@ -43,17 +56,52 @@ function readField(path) {
 
 const frozenProviders = {
   crm: readField("crm.provider"),
+  crm_connection_id: readField("crm.connection_id"),
   support: readField("support.provider"),
+  support_connection_id: readField("support.connection_id"),
   communication: readField("communication.provider"),
+  communication_artifact_id: readField("communication.artifact_id"),
   tenant: readField("tenant"),
   work_id: readField("work.work_id"),
   goal_kpi_id: readField("goal.kpi_id"),
 };
 
+const hostEstate = loadJson("docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json");
+const managed = loadJson("docs/evidence/2026-10-03/p0-6-composio-connection-status.json");
+const plane = evaluateAuthorizedSourcePlane({ host: hostEstate, managed });
+const hostFreeze = buildHostFreezeCandidates({ host: hostEstate, managed });
+
+const proposedBindings = {
+  crm: {
+    preferred: "host_reauth_then_freeze",
+    host_authorized: hostFreeze.crm.authorized,
+    host_pending_reauth: hostFreeze.crm.pending,
+    managed_status: managed?.results?.pipedrive?.status ?? null,
+    managed_accounts: managed?.results?.pipedrive?.accounts ?? [],
+  },
+  support: {
+    preferred: "managed_or_host_install",
+    host_authorized: hostFreeze.support.authorized,
+    host_note:
+      "Devin connected_app: github only; jira/linear/slack notInstalled — Path M Composio linear/zendesk",
+    managed_linear: managed?.results?.linear?.status ?? null,
+    managed_zendesk: managed?.results?.zendesk?.status ?? null,
+    managed_accounts: [
+      ...(managed?.results?.linear?.accounts ?? []),
+      ...(managed?.results?.zendesk?.accounts ?? []),
+    ],
+  },
+  communication: {
+    preferred: "host",
+    host_authorized: hostFreeze.communication.authorized,
+    host_pending_reauth: hostFreeze.communication.pending,
+  },
+};
+
 const liveChecklist = [
-  "C01.1: Ingest real CRM artifact via frozen crm.provider + crm.connection_id (authorized host or managed path preferred; IW-native loader exceptional)",
-  "C01.2: Ingest real support artifact via frozen support.provider + support.connection_id (host binding or One Access)",
-  "C01.3: Ingest permitted communication artifact via frozen communication.provider (host/managed preferred)",
+  "C01.1: Ingest real CRM artifact via frozen crm.provider + crm.connection_id (host binding preferred; managed Composio next; IW-native exceptional)",
+  "C01.2: Ingest real support artifact via frozen support.provider + support.connection_id (host install or managed — not IW Nango silo)",
+  "C01.3: Ingest permitted communication artifact via frozen communication.provider (host customer-io/mailerlite ready when confirmed)",
   "C01.4: Verify all three sources resolve to same account_id and goal-linked Business Context chain",
   "C01.5: Confirm provenance + freshness fields on canonical write (no authorized-integration-fixture); resolver source must be host|managed|iw-native",
   "C01.6: Capture trace_id + correlation_id in trace_lineage_template and journey evidence file",
@@ -63,40 +111,92 @@ const liveChecklist = [
 const blockers = [
   ...(!preflight.populated ? ["Pre-flight freeze incomplete"] : []),
   ...(!frozenProviders.crm ? ["crm.provider not frozen"] : []),
-  ...(!frozenProviders.support ? ["support.provider not frozen — resolve from One Access (not eligible MCP)"] : []),
+  ...(!frozenProviders.support
+    ? ["support.provider not frozen — host install Linear/Jira/Zendesk or complete managed Composio OAuth"]
+    : []),
   ...(!frozenProviders.communication ? ["communication.provider not frozen"] : []),
   ...(!frozenProviders.tenant ? ["tenant not frozen"] : []),
 ];
 
+const planeGaps = [];
+if (!plane.categories.crm.ready) {
+  planeGaps.push(
+    "CRM plane not ready — re-auth Pipedrive on Devin host OR complete managed Composio Pipedrive OAuth"
+  );
+}
+if (!plane.categories.support.ready) {
+  planeGaps.push(
+    "Support plane not ready — install Linear/Jira on Devin host OR complete managed Composio Linear/Zendesk OAuth"
+  );
+}
+if (!plane.categories.communication.ready) {
+  planeGaps.push("Communication plane not ready");
+}
+
 const report = {
   certification: "C01",
   gap: "G21",
+  ownership_model: "discover-host-and-managed-only",
   preflight,
   frozen_providers: frozenProviders,
+  authorized_source_plane: {
+    ready: plane.ready,
+    categories: {
+      crm: plane.categories.crm.preferred_plane,
+      support: plane.categories.support.preferred_plane,
+      communication: plane.categories.communication.preferred_plane,
+    },
+    warnings: plane.warnings,
+  },
+  proposed_bindings: proposedBindings,
+  plane_gaps: planeGaps,
   live_checklist: liveChecklist,
   evidence_template: "docs/evidence/2026-10-02/c01-multi-source-trace-template.json",
-  evidence_output:
-    "docs/evidence/2026-10-02/c01-multi-source-trace-<timestamp>.json",
-  record_command:
-    "node scripts/p0-6-record-live-trace.mjs --cert C01 --from <filled.json>",
-  ready_for_live_execution: blockers.length === 0,
+  evidence_output: "docs/evidence/2026-10-02/c01-multi-source-trace-<timestamp>.json",
+  record_command: "node scripts/p0-6-record-live-trace.mjs --cert C01 --from <filled.json>",
+  ready_for_live_execution: blockers.length === 0 && plane.ready,
   blockers,
   capability_first:
-    "Prefer host-connected discovery; managed next; do not create siloed IW-owned OAuth solely for C01.",
+    "Prefer host-connected discovery; managed Composio next; do not create siloed IW-owned Nango OAuth solely for C01.",
+  operator_replay: [
+    "node scripts/p0-6-capture-host-estate.mjs",
+    "Complete host re-auth (Pipedrive) and/or managed Composio OAuth (pipedrive + linear|zendesk)",
+    "node scripts/p0-6-authorized-source-plane.mjs",
+    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+    "One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access",
+    "Execute C01.1–C01.6 live ingest → p0-6-record-live-trace.mjs --cert C01",
+  ],
   boundary:
-    "Deterministic authorized-integration-fixture does not satisfy PRODUCTION PROVEN.",
+    "Deterministic authorized-integration-fixture does not satisfy PRODUCTION PROVEN. Host/managed connection ids in freeze are required.",
 };
 
 if (jsonOut) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   console.log("=== P0.6 C01 multi-source harness (G21) ===");
+  console.log(`ownership_model: ${report.ownership_model}`);
   console.log(`preflight_populated: ${preflight.populated}`);
+  console.log(`source_plane_ready: ${plane.ready}`);
   console.log(`ready_for_live_execution: ${report.ready_for_live_execution}`);
   if (blockers.length > 0) {
     console.log("blockers:");
     for (const b of blockers) console.log(`  - ${b}`);
   }
+  if (planeGaps.length > 0) {
+    console.log("plane_gaps:");
+    for (const g of planeGaps) console.log(`  - ${g}`);
+  }
+  console.log("");
+  console.log("Proposed bindings (unconfirmed):");
+  console.log(
+    `  crm: host_auth=${proposedBindings.crm.host_authorized.length} pending_reauth=${proposedBindings.crm.host_pending_reauth.length} managed=${proposedBindings.crm.managed_status}`
+  );
+  console.log(
+    `  support: host_auth=${proposedBindings.support.host_authorized.length} managed_linear=${proposedBindings.support.managed_linear} managed_zendesk=${proposedBindings.support.managed_zendesk}`
+  );
+  console.log(
+    `  communication: host_auth=${proposedBindings.communication.host_authorized.map((c) => c.provider).join(",") || "(none)"}`
+  );
   console.log("");
   console.log("Live checklist:");
   for (const step of liveChecklist) console.log(`  - ${step}`);
