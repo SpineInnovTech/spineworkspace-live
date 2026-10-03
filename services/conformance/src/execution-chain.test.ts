@@ -224,9 +224,8 @@ async function execute(
 ): Promise<{ status: number; body: Record<string, any> }> {
   const { ctx, settled } = executionContext();
   const plan = prepared.plan;
-  const res = await hermesApp.request(
-    "/execute",
-    {
+  const res = await hermesApp.fetch(
+    new Request("http://hermes.internal/execute", {
       method: "POST",
       headers: { "content-type": "application/json", "x-tenant-id": TENANT },
       body: JSON.stringify({
@@ -242,7 +241,7 @@ async function execute(
         idempotency_key: plan.idempotencyKey,
         normalized_input: plan.normalizedInput,
       }),
-    },
+    }),
     env as never,
     ctx as never
   );
@@ -609,9 +608,8 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
 
     const plan = prepared.body.execution_plan;
     const { ctx, settled } = executionContext();
-    const res = await hermesApp.request(
-      "/execute",
-      {
+    const res = await hermesApp.fetch(
+      new Request("http://hermes.internal/execute", {
         method: "POST",
         headers: { "content-type": "application/json", "x-tenant-id": TENANT },
         body: JSON.stringify({
@@ -627,7 +625,7 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
           idempotency_key: plan.idempotencyKey,
           normalized_input: plan.normalizedInput,
         }),
-      },
+      }),
       chain.hermesEnv as never,
       ctx as never
     );

@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY]** Conformance execution-chain harness matches Govern trusted-service and Hermes fetch API.
+
+  Govern `/v1/capability/prepare` rejected prepare calls without `x-service-secret`; Hermes tests called nonexistent `hermesApp.request`. Harness `actorHeaders()` now sends the service secret; tests use `hermesApp.fetch(Request)`.
+
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 14/14 pass
+  Boundary: in-process only; Workbench approve path still bypasses this chain (CAP-CANON BLOCKED).
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/conformance-execution-chain.md
+
 - **[SPINE-UI · SPINE-PROJ]** Work sidebar syncs routed compose profile on localhost.
 
   On `/workspace/work/tickets` without a subdomain projection hint, SSR already rendered Tickets compose while the client sidebar stayed on “Resolving work views…” or preview Founder work. Added `parseWorkRoutePathname`, a `department-profile-bridge` external store, `WorkRegionSlots` `useLayoutEffect` publish, and DepartmentProvider `useSyncExternalStore` merge; localhost preview is no longer cleared on every effect run.

@@ -377,6 +377,7 @@ export function fetcherFor(
 export function actorHeaders(overrides: Record<string, string> = {}): Record<string, string> {
   return {
     "content-type": "application/json",
+    "x-service-secret": SERVICE_SECRET,
     "x-actor-id": ACTOR,
     "x-actor-type": "human",
     "x-actor-roles": "Member",
