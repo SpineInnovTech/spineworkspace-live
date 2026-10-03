@@ -1,0 +1,114 @@
+/**
+ * Derive InteractiveCanvasSurface nodes from an authorized projection payload.
+ * Never fabricates demo nodes — empty entities yield an empty canvas.
+ */
+
+import type { CanvasNode } from "@/components/canvas/interactive-canvas-surface";
+import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
+
+type EntityLike = {
+  id: string;
+  name?: string;
+  entity_type?: string;
+  status?: string | null;
+  description?: string | null;
+};
+
+function statusFromEntity(status: string | null | undefined): CanvasNode["status"] {
+  if (!status) return "active";
+  const s = status.toLowerCase();
+  if (s.includes("risk") || s.includes("breach") || s.includes("fail")) return "at-risk";
+  if (s.includes("complete") || s.includes("done") || s.includes("resolved")) return "completed";
+  if (s.includes("draft") || s.includes("pending")) return "draft";
+  return "active";
+}
+
+function typeFromEntity(entityType: string | undefined): CanvasNode["type"] {
+  const t = (entityType ?? "").toLowerCase();
+  if (t.includes("signal") || t.includes("insight")) return "insight";
+  if (t.includes("decision") || t.includes("approval")) return "decision";
+  if (t.includes("task") || t.includes("work") || t.includes("ticket")) return "task";
+  if (t.includes("initiative") || t.includes("goal") || t.includes("campaign")) return "initiative";
+  return "entity";
+}
+
+/** Layout entities in a simple grid so the canvas is readable without overlap. */
+export function canvasNodesFromPayload(
+  payload: AuthorizedProjectionPayload | null | undefined,
+  options: { entityHint?: string; limit?: number } = {}
+): CanvasNode[] {
+  if (!payload?.workbench?.entities) return [];
+
+  const limit = options.limit ?? 24;
+  const hint = options.entityHint?.toLowerCase();
+  const buckets = Object.entries(payload.workbench.entities);
+  const preferred = hint
+    ? buckets.filter(([type]) => type.toLowerCase() === hint)
+    : [];
+  const ordered = preferred.length > 0 ? preferred : buckets;
+
+  const flat: EntityLike[] = [];
+  for (const [, records] of ordered) {
+    for (const record of records ?? []) {
+      if (!record || typeof record !== "object") continue;
+      const id = typeof record.id === "string" ? record.id : null;
+      if (!id) continue;
+      flat.push({
+        id,
+        name: typeof record.name === "string" ? record.name : id,
+        entity_type:
+          typeof record.entity_type === "string" ? record.entity_type : undefined,
+        status: typeof record.status === "string" ? record.status : null,
+        description:
+          typeof (record as { description?: unknown }).description === "string"
+            ? ((record as { description: string }).description)
+            : null,
+      });
+      if (flat.length >= limit) break;
+    }
+    if (flat.length >= limit) break;
+  }
+
+  const cols = 3;
+  const xGap = 280;
+  const yGap = 160;
+  const originX = 64;
+  const originY = 64;
+
+  const relationshipTargets = new Map<string, string[]>();
+  for (const rel of payload.workbench.relationships ?? []) {
+    const source =
+      typeof (rel as { source_id?: string }).source_id === "string"
+        ? (rel as { source_id: string }).source_id
+        : typeof (rel as { from?: string }).from === "string"
+          ? (rel as { from: string }).from
+          : null;
+    const target =
+      typeof (rel as { target_id?: string }).target_id === "string"
+        ? (rel as { target_id: string }).target_id
+        : typeof (rel as { to?: string }).to === "string"
+          ? (rel as { to: string }).to
+          : null;
+    if (!source || !target) continue;
+    const list = relationshipTargets.get(source) ?? [];
+    list.push(target);
+    relationshipTargets.set(source, list);
+  }
+
+  return flat.map((entity, index) => {
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    return {
+      id: entity.id,
+      type: typeFromEntity(entity.entity_type),
+      title: entity.name ?? entity.id,
+      description: entity.description ?? entity.entity_type ?? "Authorized Spine entity",
+      x: originX + col * xGap,
+      y: originY + row * yGap,
+      status: statusFromEntity(entity.status),
+      tags: entity.entity_type ? [entity.entity_type] : undefined,
+      entityRef: entity.id,
+      connections: relationshipTargets.get(entity.id),
+    } satisfies CanvasNode;
+  });
+}

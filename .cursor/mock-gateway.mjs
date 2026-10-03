@@ -276,6 +276,40 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
   if (profile.dimensions) {
     profile.dimensions.activeWorkId = workId ?? profile.dimensions.activeWorkId;
   }
+  // Local mock seed so Canvas / Memory Work slots have authorized-shaped entities
+  // without claiming live Spine hydrate. Never used as production truth.
+  const seedEntityType =
+    profile.selectedView?.entity ||
+    profile.work?.[0]?.entity ||
+    "work_item";
+  const seedId = accountId ?? `mock-${profile.projectionId}-1`;
+  const entities = {
+    [seedEntityType]: [
+      {
+        id: seedId,
+        name: accountId
+          ? `Account ${accountId}`
+          : `${profile.projectionId} focus entity`,
+        entity_type: seedEntityType,
+        status: "active",
+        description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
+      },
+    ],
+  };
+  if (accountId && seedEntityType !== "account") {
+    entities.account = [
+      {
+        id: accountId,
+        name: `Account ${accountId}`,
+        entity_type: "account",
+        status: "active",
+      },
+    ];
+  }
+  const relationships =
+    accountId && seedEntityType !== "account"
+      ? [{ source_id: accountId, target_id: seedId }]
+      : [];
   return {
     workbench: {
       workspace_id: profile.dimensions.workspaceId,
@@ -284,8 +318,8 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
       department: profile._mock.department,
       domain: profile._mock.domain,
       profile,
-      entities: accountId ? { account: [{ id: accountId }] } : {},
-      relationships: [],
+      entities,
+      relationships,
       timeline: [],
       memory: [
         {

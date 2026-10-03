@@ -22,6 +22,7 @@ import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-regist
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
 import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
+import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
 import { getProjectionOrNull } from "@/lib/projection-registry/registry";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -194,20 +195,35 @@ function CanvasSlot({
   projectionId,
   view,
   blocks,
+  authorizedPayload,
 }: {
   projectionId: string;
   view: ResolvedWorkView;
   blocks: NonNullable<ReturnType<typeof getProjectionOrNull>>["views"][number]["canvas"];
+  authorizedPayload: AuthorizedProjectionPayload;
 }) {
   const canvasBlocks = blocks ?? [];
+  const initialNodes = useMemo(
+    () =>
+      canvasNodesFromPayload(authorizedPayload, {
+        entityHint: view.entity,
+        limit: 24,
+      }),
+    [authorizedPayload, view.entity]
+  );
 
   return (
     <section aria-label="Canvas" className="flex min-h-[360px] flex-col gap-4 px-6 py-8 sm:px-8">
       <div>
         <h2 className="text-lg font-semibold tracking-tight text-pretty">Canvas</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
-          Operational canvas for {view.label}. Manifest blocks are listed first; the surface
-          stays empty until Spine entities hydrate nodes.
+          Operational canvas for {view.label}. Manifest blocks are listed first; nodes come
+          only from authorized Spine entities (empty until compose hydrates).
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="canvas-node-count">
+          {initialNodes.length === 0
+            ? "No authorized entities on canvas yet"
+            : `${initialNodes.length} authorized entit${initialNodes.length === 1 ? "y" : "ies"}`}
         </p>
       </div>
       {canvasBlocks.length > 0 ? (
@@ -224,7 +240,7 @@ function CanvasSlot({
       ) : null}
       <div className="min-h-[280px] overflow-hidden rounded-md border border-border">
         <InteractiveCanvasSurface
-          initialNodes={[]}
+          initialNodes={initialNodes}
           domain={projectionId || "workbench"}
           title={`${view.label} Canvas`}
         />
@@ -554,6 +570,7 @@ export function WorkRegionSlots({
             projectionId={profile.projectionId ?? ""}
             view={view}
             blocks={registryView?.canvas}
+            authorizedPayload={authorizedPayload}
           />
         ) : null}
         {resolvedSlot === "memory" ? (

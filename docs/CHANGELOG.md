@@ -24,6 +24,40 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Close L1 runtime parity for all Work projections.
+
+  Nest-under-parent registry + VIEW_ALIASES cover every declared Work view id
+  (26/26). Brand Store nests onto content; Account Success wires cs-today /
+  csm-accounts-hub; RevOps territories + engineering runtime gaps closed.
+
+  Proof: node scripts/audit-l1-runtime-parity.mjs — 26/26 fully mapped; 0 missing
+  Proof: pnpm exec vitest run components/projections/work-region-slots.test.tsx components/projections/canvas-nodes-from-payload.test.ts — 14/14 pass
+  Boundary: OpenNext adapter install still pending (gap 9b); no DNS/prod
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/l1-runtime-parity.json
+  Evidence: docs/evidence/2026-10-03/work-region-memory-agentic-hosts.md
+
+- **[SPINE-UI · SPINE-VERIFY]** Multi-breakpoint vision smoke (laptop + tablet).
+
+  Targeted Playwright filter across laptop/tablet. 8 pass / 2 fail
+  (route-equivalence KPI pair mismatch). Not release-ready.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet -g "KPI strip|Account 360|route-equivalence" — 8 pass / 2 fail
+  Boundary: full matrix + vision API + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-multibp-smoke.md
+
+- **[SPINE-OPS · SPINE-UI]** OpenNext/vinext evaluation + Static Assets sync script.
+
+  Keep Next on Cloudflare Workers (not Vercel).
+  `scripts/sync-workbench-static-assets.mjs` copies OpenNext/export output into
+  `services/workbench/public` when present.
+
+  Proof: node scripts/sync-workbench-static-assets.mjs — dry-run exit 0 (no build yet)
+  Boundary: `@opennextjs/cloudflare` not installed; wrangler preview of real UI open
+  Trace: SPINE-OPS → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-opennext-eval.md
+
 - **[SPINE-OPS · SPINE-UI · SPINE-DOC]** Lock Workbench deploy fabric on Cloudflare.
 
   ADR-2026-10-03-01: Workbench = Workers + Static Assets + thin Edge BFF

@@ -184,6 +184,41 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByText("acct-9")).toBeTruthy();
   });
 
+  it("hydrates Canvas nodes from authorized entities (never demo fabrications)", async () => {
+    const user = userEvent.setup();
+    const profile = baseProfile();
+    profile.projectionId = "sales";
+    const entityPayload = {
+      ...payload,
+      workbench: {
+        ...payload.workbench,
+        entities: {
+          opportunity: [
+            {
+              id: "opp-1",
+              name: "Acme renewal",
+              entity_type: "opportunity",
+              status: "open",
+            },
+          ],
+        },
+      },
+    };
+    render(
+      <WorkRegionSlots
+        authorityKey="k-canvas"
+        profile={profile}
+        view={{ ...view, id: "pipeline", path: "pipeline", entity: "opportunity", label: "Pipeline" }}
+        authorizedPayload={entityPayload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Canvas" }));
+    expect(screen.getByTestId("canvas-node-count").textContent).toMatch(/1 authorized/);
+    expect(screen.getByTestId("canvas-surface")).toBeTruthy();
+  });
+
   it("prefers registered L1 domain views over DomainViewShell", () => {
     const profile = baseProfile();
     profile.projectionId = "content";
@@ -257,5 +292,81 @@ describe("WorkRegionSlots", () => {
     await user.click(screen.getByRole("button", { name: "Twin OODA" }));
     expect(screen.getByRole("region", { name: "Twin OODA" })).toBeTruthy();
     expect(screen.getByText("Ask your Twin")).toBeTruthy();
+  });
+
+  it.each([
+    ["sales", "sales.spineworkspace.com"],
+    ["finance", "finance.spineworkspace.com"],
+    ["support", "support.spineworkspace.com"],
+    ["engineering", "productengineering.spineworkspace.com"],
+    ["account-success", "cs.spineworkspace.com"],
+  ] as const)(
+    "Work host %s always mounts Views · Canvas · Memory (not sales-only)",
+    async (projectionId, hostname) => {
+      const user = userEvent.setup();
+      const profile = baseProfile();
+      profile.projectionId = projectionId;
+      profile.dimensions.hostname = hostname;
+      profile.dimensions.activeWorkId = `work-${projectionId}`;
+      render(
+        <WorkRegionSlots
+          authorityKey={`k-${projectionId}`}
+          profile={profile}
+          view={{ ...view, id: "dashboard", path: "dashboard", label: "Dashboard" }}
+          authorizedPayload={payload}
+          activeContext={null}
+          activeContextState="not_requested"
+        />
+      );
+      expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Memory" }));
+      expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
+      expect(screen.getByText("Org memory")).toBeTruthy();
+      expect(screen.getByText("User memory")).toBeTruthy();
+      expect(screen.getByText(`work-${projectionId}`)).toBeTruthy();
+      expect(screen.getByRole("region", { name: "Memory" }).textContent).toContain(
+        projectionId
+      );
+    }
+  );
+
+  it("agentic Skills slot works on non-sales Work hosts when declared", async () => {
+    const user = userEvent.setup();
+    const profile = baseProfile();
+    profile.projectionId = "finance";
+    profile.dimensions.hostname = "finance.spineworkspace.com";
+    profile.skills = [
+      {
+        id: "invoice-review",
+        label: "Invoice review",
+        description: "Governed invoice skill",
+        capabilityRef: "finance.invoice.review",
+        execution: { kind: "descriptor" },
+      },
+    ];
+    render(
+      <WorkRegionSlots
+        authorityKey="k-finance-skills"
+        profile={profile}
+        view={{ ...view, id: "invoices", path: "invoices", label: "Invoices" }}
+        authorizedPayload={payload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Skills" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Skills" }));
+    expect(screen.getByText("Invoice review")).toBeTruthy();
+    apiFetch.mockResolvedValueOnce({ status: "pending_approval" });
+    await user.click(screen.getByRole("button", { name: "Propose execution" }));
+    await waitFor(() => {
+      expect(apiFetch).toHaveBeenCalledWith(
+        "/api/v1/workbench/capabilities/finance.invoice.review/invoke",
+        expect.objectContaining({ method: "POST" })
+      );
+    });
   });
 });

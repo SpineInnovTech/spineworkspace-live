@@ -47,7 +47,7 @@
 | 8 | ~~L1 depth uneven / Canvas+Memory not first-class~~ | — | **Closed:** inventory 21 rich/nest · Memory continuity previews + Platform/Personal links |
 | 8b | Formal vision gate | Med | Desktop DOM/causality five closed (8/8 retest). Multi-bp + vision API + human walkthrough remain — see `vision-gate-desktop-smoke.md` |
 | 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | **Deploy fabric locked:** CF Workers + Static Assets + Edge BFF (`services/workbench`, ADR-2026-10-03-01). Readiness documented; **no prod deploy** until instructed |
-| 9b | Wire `apps/web` Next build → Workbench Static Assets (OpenNext/vinext eval) | Med | Edge BFF scaffolded; asset pipeline pending |
+| 9b | Wire `apps/web` Next build → Workbench Static Assets (OpenNext/vinext eval) | Med | **Eval Proven locally:** OpenNext/vinext preferred; sync script landed; adapter install + wrangler preview still pending |
 | 10 | Founder lock if TARGET primaries (`businessops`/`service`) should replace estate aliases | Contract | Current estate: aliases → `operations` / `support` |
 | 11 | Governed execute after propose | Med | Approve → Hermes remains Govern hard-gate (intentional) |
 | 12 | Brandstore | Low | Stays donor-adapters until founder reclassifies |
