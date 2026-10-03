@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-DOC]** Clarify Composio vs D1 path; sync preflight release_sha.
+
+  Document connector Path C, Composio managed-provider boundary (OAuth ≠ D1
+  row), support auth-binding hints, and Composio status evidence. Sync
+  `release_sha` in preflight freeze to branch HEAD. Preflight blockers include
+  `managed_provider_boundary`.
+
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — 2/2 pass
+  Proof: node scripts/p0-6-preflight-scaffold.mjs --apply — release_sha updated
+  Boundary: D1 still lacks CRM/support/comm; Composio OAuth pending operator
+  Trace: SPINE-OPS · SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/p0-6-composio-connection-status.json
+
 - **[SPINE-OPS · SPINE-DOC]** Re-verify Customer Zero D1 connections via Cloudflare MCP.
 
   Live D1 query (2026-10-03) confirms five healthy connections only
