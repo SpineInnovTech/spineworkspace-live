@@ -3,13 +3,20 @@
 // Knowledge Workbench — organizational knowledge base with semantic search,
 // playbooks, best practices, and source traceability.
 //
-// No knowledge read is bound. The list stays empty until Spine evidence is wired.
+// Read path: MCP pool `memory.read` (scope=org, category=knowledge) — the
+// governed organizational-memory plane. Malformed entries are skipped, never
+// cast. A denied read surfaces as "Access denied", not a fake empty list.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import {
+  useMemorySurface,
+  type MemorySurfaceEntry,
+  MemorySurfaceState,
+} from "@/lib/spine-network/memory-surface";
 import {
   BookOpen,
   Search,
@@ -25,6 +32,14 @@ import {
 
 type KnowledgeCategory = "playbook" | "best-practice" | "runbook" | "policy" | "template";
 
+const KNOWLEDGE_CATEGORIES: KnowledgeCategory[] = [
+  "playbook",
+  "best-practice",
+  "runbook",
+  "policy",
+  "template",
+];
+
 interface KnowledgeArticle {
   id: string;
   title: string;
@@ -35,6 +50,37 @@ interface KnowledgeArticle {
   sourceRef: string;
   linkedEntities: { id: string; name: string; type: string }[];
   twinRelevance?: string;
+}
+
+function toArticle(entry: MemorySurfaceEntry): KnowledgeArticle | null {
+  if (typeof entry.value !== "object" || entry.value === null) return null;
+  const value = entry.value as Record<string, unknown>;
+  if (typeof value.title !== "string" || typeof value.summary !== "string") return null;
+  const category = KNOWLEDGE_CATEGORIES.includes(value.category as KnowledgeCategory)
+    ? (value.category as KnowledgeCategory)
+    : null;
+  if (!category) return null;
+  const linkedEntities = Array.isArray(value.linkedEntities)
+    ? value.linkedEntities.filter(
+        (e): e is { id: string; name: string; type: string } =>
+          typeof e === "object" &&
+          e !== null &&
+          typeof (e as { id?: unknown }).id === "string" &&
+          typeof (e as { name?: unknown }).name === "string" &&
+          typeof (e as { type?: unknown }).type === "string"
+      )
+    : [];
+  return {
+    id: entry.id,
+    title: value.title,
+    category,
+    summary: value.summary,
+    department: typeof value.department === "string" ? value.department : "Unspecified",
+    updatedAt: entry.timestamp,
+    sourceRef: entry.source ?? "org memory",
+    linkedEntities,
+    twinRelevance: typeof value.twinRelevance === "string" ? value.twinRelevance : undefined,
+  };
 }
 
 
@@ -50,11 +96,15 @@ const CATEGORY_META: Record<
   template: { icon: FileText, label: "Template", color: "text-emerald-400" },
 };
 
-const ARTICLES: KnowledgeArticle[] = [];
-
-export function KnowledgeWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function KnowledgeWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | KnowledgeCategory>("all");
+
+  const { items: ARTICLES, denied, unavailable } = useMemorySurface<KnowledgeArticle>(
+    "org",
+    "knowledge",
+    toArticle
+  );
 
   const filtered = ARTICLES.filter((a) => {
     if (filter !== "all" && a.category !== filter) return false;
@@ -122,6 +172,15 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
 
         {/* Articles */}
         <div className="space-y-2">
+          {denied || unavailable ? (
+            <MemorySurfaceState
+              denied={denied}
+              deniedMessage="You are not permitted to read organizational knowledge."
+              unavailableMessage="The knowledge base is temporarily unavailable."
+              label="Knowledge"
+            />
+          ) : (
+            <>
           {filtered.map((article) => {
             const meta = CATEGORY_META[article.category];
             const Icon = meta.icon;
@@ -185,6 +244,8 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
               <GraduationCap className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No articles found</p>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-MEM · SPINE-UI]** Knowledge, favorites, recent work, and personal activity bind the governed memory planes.
+
+  These four personal/knowledge surfaces previously rendered empty local arrays with no read bound. They now read through a shared `useMemorySurface` hook over the MCP pool `memory.read` tool — knowledge at org scope (the organizational-memory plane), and favorites/recent-work/personal-activity at user scope (the personal-context boundary) — with narrowing mappers that skip malformed entries, "Access denied" for 401/403 (distinguished from outages via the `SpineNetworkError` status), and honest empty states. Added `memory-surface-reads.test.tsx` (7 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-PERSONAL` `PROVEN` (13 proven / 3 blocked production surfaces; verdict 81% surfaces, 53% combined).
+
 - **[SPINE-MEM · SPINE-UI]** Notes surface binds the governed personal-memory plane (read + propose).
 
   `/workspace/personal/notes` previously rendered an empty local array with no read bound. It now reads personal notes through the MCP pool `memory.read` tool (scope `user`, category `personal_note`) with a narrowing mapper that skips malformed entries instead of casting, surfaces 401/403 as "Access denied" and transport failures as "Notes unavailable", and saves new notes through the governed `memory.propose` path — the proposal status (pending/approved) is surfaced to the user, so the browser never writes memory directly. Added `notes-workbench.test.tsx` (5 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md`: `WB-PERSONAL` notes surface bound and proven; knowledge/activity/favorites/recent-work remain unbound, so the row stays `BLOCKED` with narrowed scope, and the real-provider blocker is now recorded precisely (no provider credentials in this environment; Infisical MCP unreachable).
