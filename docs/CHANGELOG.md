@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-CTX]** Wire L1 `use-spine-entities` to gateway pipeline entity read; mock Customer Zero tickets.
+
+  Support Workbench ticket queue reads `/api/spine/entities?type=ticket` instead of an empty stub. Mock gateway serves sanitized ticket rows for local E2E.
+
+  Proof: pnpm --filter ./apps/web exec vitest run hooks/use-spine-entities.test.ts — 1/1 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 3/3 pass
+  Boundary: Live D1 ticket partition + governed PATCH outbox unproven; mock gateway only.
+  Trace: SPINE-UI → SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/support-ticket-spine-read-mock.md
+
 - **[SPINE-UI]** Remove Personal Insights and Release Control mock KPI/release rows; gate on projection empty states.
 
   Personal insights and product-engineering releases no longer render fixture revenue, churn, or v2.4.x deploy history. Support projection `tickets` view resolves to SupportWorkbench instead of the service catalog ServicesView.

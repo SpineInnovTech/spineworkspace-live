@@ -38,6 +38,8 @@ test.describe("Work L1 projection hydrate (mock gateway)", () => {
     await page.goto("/workspace/work/tickets");
     await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByRole("heading", { name: "Support" })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Renewal API latency regression")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("SUP-1042")).toBeVisible({ timeout: 25_000 });
   });
 
   test("CS Accounts Hub renders authorized account row (no fixture brands)", async ({ page }) => {
