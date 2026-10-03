@@ -8,8 +8,10 @@
 
 | Script | Purpose |
 | --- | --- |
+| `p0-6-operator-certification-run.mjs` | Phased gates: env → local cert → deploy → preflight → D1 → harness → release audit |
 | `p0-6-operator-env-check.mjs` | Presence checks for `CLOUDFLARE_API_TOKEN`, `INFISICAL_TOKEN`; optional Cloudflare token verify |
 | `p0-6-live-harness-bundle.mjs` | Runs C01/C10/C14 harnesses in one pass; aggregates shared blockers |
+| `p0-6-d1-freeze-candidates.mjs --stdin-json` | Refresh D1 evidence from Cloudflare MCP query output (no shell token) |
 
 ## Extended
 
@@ -23,6 +25,8 @@
 node --test scripts/p0-6-operator-env-check.test.mjs — 1/1 pass
 node --test scripts/p0-6-live-harness-bundle.test.mjs — 1/1 pass
 node --test scripts/p0-6-release-readiness-audit.test.mjs — 1/1 pass
+node --test scripts/p0-6-operator-certification-run.test.mjs — 2/2 pass
+node --test scripts/lib/parse-gap-register.test.mjs — 1/1 pass
 node scripts/p0-6-g45-credential-audit.mjs — PASS (0 findings)
 node scripts/p0-6-release-readiness-audit.mjs — exit 2 (release_ready: false)
 ```

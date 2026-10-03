@@ -10,6 +10,7 @@
  *   node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/.../p0-6-d1-freeze-candidates.json
  *   node scripts/p0-6-d1-freeze-candidates.mjs --json
  *   CLOUDFLARE_API_TOKEN=... node scripts/p0-6-d1-freeze-candidates.mjs --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
+ *   cat mcp-connections.json | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -55,10 +56,17 @@ async function d1QueryLive(sql) {
 
 function loadConnectionsFromJson(path) {
   const abs = path.startsWith("/") ? path : join(root, path);
-  const data = JSON.parse(readFileSync(abs, "utf8"));
+  return parseConnectionsPayload(JSON.parse(readFileSync(abs, "utf8")));
+}
+
+function parseConnectionsPayload(data) {
+  if (Array.isArray(data)) return data;
   if (Array.isArray(data.d1_connections)) return data.d1_connections;
   if (Array.isArray(data.connections)) return data.connections;
-  throw new Error("JSON must contain d1_connections[] or connections[]");
+  if (Array.isArray(data.result?.[0]?.results)) return data.result[0].results;
+  throw new Error(
+    "JSON must be a connection array or contain d1_connections[], connections[], or result[0].results[]"
+  );
 }
 
 function unique(values) {
@@ -155,7 +163,11 @@ function buildReport(connections, source) {
 
 async function main() {
   let report;
-  if (fromJsonPath) {
+  if (process.argv.includes("--stdin-json")) {
+    const input = readFileSync(0, "utf8");
+    const connections = parseConnectionsPayload(JSON.parse(input));
+    report = buildReport(connections, "cloudflare_mcp_execute");
+  } else if (fromJsonPath) {
     const connections = loadConnectionsFromJson(fromJsonPath);
     report = buildReport(connections, "evidence_json");
   } else {

@@ -30,4 +30,21 @@ test("operator certification run reports not release-ready with phased output", 
   assert.ok(report.phases.some((p) => p.id === "local-certification" && p.ok));
   assert.ok(report.phases.some((p) => p.id === "release-readiness-audit"));
   assert.equal(report.ready_for_live_execution, false);
+  assert.ok(report.phases.every((p) => !("raw" in p)), "phases must not embed full raw subprocess output");
+});
+
+test("operator certification run --json output is valid JSON under size budget", () => {
+  let out = "";
+  try {
+    out = execFileSync("node", ["scripts/p0-6-operator-certification-run.mjs", "--json"], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 120_000,
+    });
+  } catch (e) {
+    out = e.stdout ?? "";
+  }
+  assert.ok(out.length > 0 && out.length < 200_000, `unexpected output size: ${out.length}`);
+  const report = JSON.parse(out);
+  assert.equal(report.program, "P0.6-operator-certification-run");
 });

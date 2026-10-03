@@ -17,32 +17,90 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
 const stopOnBlocker = process.argv.includes("--stop-on-blocker");
+const execOpts = {
+  cwd: root,
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "pipe"],
+  maxBuffer: 16 * 1024 * 1024,
+};
+
+function summarizePhaseData(id, data) {
+  if (!data || typeof data !== "object") return data;
+  switch (id) {
+    case "operator-env":
+      return {
+        ready_for_operator_certification: data.ready_for_operator_certification,
+        ready_for_live_d1_query: data.ready_for_live_d1_query,
+        missing_required: data.missing_required,
+      };
+    case "local-certification":
+      return {
+        release_sha: data.release_sha,
+        local_summary: data.local_summary,
+        production_proven_blockers: data.production_proven_blockers,
+      };
+    case "deploy-readiness":
+      return {
+        ready_for_deploy_attempt: data.ready_for_deploy_attempt,
+        binding_summary: data.binding_summary ?? data.summary,
+      };
+    case "preflight-validate":
+      return {
+        populated: data.populated,
+        missing_fields: data.missing_fields,
+      };
+    case "preflight-blockers":
+      return {
+        ready_for_live_harness: data.ready_for_live_harness,
+        missing_fields: data.missing_fields,
+        operator_actions: data.operator_actions,
+        d1_blockers: data.d1_blockers,
+      };
+    case "live-harness-bundle":
+      return {
+        ready_for_live_execution: data.ready_for_live_execution,
+        shared_blockers: data.shared_blockers,
+        harnesses: (data.harnesses ?? []).map((h) => ({
+          certification: h.certification,
+          gap: h.gap,
+          ready_for_live_execution: h.ready_for_live_execution,
+          blockers: h.blockers,
+        })),
+      };
+    case "release-readiness-audit":
+      return {
+        release_ready: data.release_ready,
+        traceability_status: data.traceability_status,
+        unmet_requirements: data.unmet_requirements,
+        gap_register_summary: data.gap_register_summary,
+        operator_readiness: data.operator_readiness,
+      };
+    default:
+      return data;
+  }
+}
 
 function runPhase(id, command, args, { jsonArgs = [], allowFail = false } = {}) {
   const allArgs = jsonOut ? [...args, ...jsonArgs] : args;
   try {
-    const out = execFileSync(command, allArgs, {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }).trim();
+    const out = execFileSync(command, allArgs, execOpts).trim();
     let data = null;
     if (jsonOut && out) {
       try {
-        data = JSON.parse(out);
+        data = summarizePhaseData(id, JSON.parse(out));
       } catch {
-        data = { raw: out };
+        data = { parse_error: true, raw_preview: out.slice(0, 500) };
       }
     }
-    return { id, ok: true, exit_code: 0, data, raw: out };
+    return { id, ok: true, exit_code: 0, data };
   } catch (e) {
     const out = `${e.stdout ?? ""}`.trim();
     let data = null;
     if (jsonOut && out) {
       try {
-        data = JSON.parse(out);
+        data = summarizePhaseData(id, JSON.parse(out));
       } catch {
-        data = { raw: out };
+        data = { parse_error: true, raw_preview: out.slice(0, 500) };
       }
     }
     const phase = {
@@ -50,7 +108,7 @@ function runPhase(id, command, args, { jsonArgs = [], allowFail = false } = {}) 
       ok: false,
       exit_code: e.status ?? 1,
       data,
-      raw: out || `${e.stderr ?? ""}`.trim(),
+      error_preview: out ? out.slice(0, 500) : `${e.stderr ?? ""}`.trim().slice(0, 500),
     };
     if (!allowFail) throw Object.assign(new Error(`phase ${id} failed`), { phase });
     return phase;

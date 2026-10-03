@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-DOC]** Fix operator certification run JSON truncation + MCP D1 import.
+
+  `--json` output no longer embeds full subprocess `raw` blobs (exceeded 64KB
+  maxBuffer). Phase summaries only. D1 audit accepts `--stdin-json` for
+  Cloudflare MCP query results when `CLOUDFLARE_API_TOKEN` is unset in shell.
+
+  Proof: node --test scripts/p0-6-operator-certification-run.test.mjs — 2/2 pass
+  Proof: echo MCP rows | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json — ok
+  Boundary: live certification still blocked on One Access + provider connections
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
 - **[SPINE-OPS · SPINE-DOC]** P0.6 operator certification run + shared gap parser.
 
   `p0-6-operator-certification-run.mjs` runs phased gates (env → local cert →
