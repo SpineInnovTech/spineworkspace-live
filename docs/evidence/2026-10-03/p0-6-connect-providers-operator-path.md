@@ -31,11 +31,9 @@ until connections exist and freeze fields are One Access–confirmed.
 
    **Cloud agent / MCP (no shell token):** run
    `node scripts/p0-6-mcp-d1-query-snippet.mjs`, execute the snippet via
-   Cloudflare MCP `execute`, save output (accepts `{ results: [...] }` wrapper), then:
+   Cloudflare MCP `execute`, then refresh the full evidence chain:
    ```bash
-   node scripts/p0-6-d1-freeze-candidates.mjs \
-     --from-json docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json \
-     --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
+   cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json
    ```
 
 ### Path B — Host-controlled install (G42 / C10)

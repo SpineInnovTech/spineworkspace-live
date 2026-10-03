@@ -184,7 +184,7 @@ const report = {
     "node scripts/p0-6-nango-connect-guide.mjs",
     "node scripts/p0-6-mcp-d1-query-snippet.mjs",
     "node scripts/p0-6-preflight-hints.mjs --summary",
-    "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# After One Access confirm: node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "node scripts/p0-6-preflight-validate.mjs",

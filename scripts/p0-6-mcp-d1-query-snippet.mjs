@@ -48,10 +48,11 @@ const report = {
   mcp_account_id_arg: ACCOUNT_ID,
   mcp_execute_code: mcpExecuteCode,
   refresh_commands: [
-    `# Save MCP execute output to a file, then:`,
-    `node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/YYYY-MM-DD/mcp-d1-connections-snapshot.json --write-evidence docs/evidence/YYYY-MM-DD/p0-6-d1-freeze-candidates.json`,
-    `# Or stdin (MCP wrapper with results[]):`,
-    `cat mcp-output.json | node scripts/p0-6-d1-freeze-candidates.mjs --stdin-json --write-evidence docs/evidence/YYYY-MM-DD/p0-6-d1-freeze-candidates.json`,
+    `cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json`,
+    `# Or from saved file:`,
+    `node scripts/p0-6-refresh-d1-evidence.mjs --from-json docs/evidence/YYYY-MM-DD/mcp-d1-connections-snapshot.json`,
+    `# With CLOUDFLARE_API_TOKEN:`,
+    `CLOUDFLARE_API_TOKEN=... node scripts/p0-6-refresh-d1-evidence.mjs --live`,
   ],
   boundary: "Snippet only — does not call Cloudflare API from this process.",
 };

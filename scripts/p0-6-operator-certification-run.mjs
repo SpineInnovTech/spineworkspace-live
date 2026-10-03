@@ -206,8 +206,8 @@ const report = {
     true,
   operator_next: [
     "node scripts/p0-6-nango-connect-guide.mjs",
-    "node scripts/p0-6-mcp-d1-query-snippet.mjs  # cloud agent: Cloudflare MCP execute → refresh D1 snapshot",
-    "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/mcp-d1-connections-snapshot.json --write-evidence docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "node scripts/p0-6-mcp-d1-query-snippet.mjs  # cloud agent: Cloudflare MCP execute",
+    "cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json  # snapshot + freeze + blockers",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# One Access: confirm bindings → confirmed_by_one_access=true",
     "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",

@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** One-shot D1 evidence refresh from Cloudflare MCP output.
+
+  `p0-6-refresh-d1-evidence.mjs` writes snapshot, freeze candidates, and preflight
+  blockers in one step (`--stdin-json`, `--from-json`, or `--live` with token).
+
+  Proof: node --test scripts/p0-6-refresh-d1-evidence.test.mjs — pass
+  Boundary: observational refresh only — no freeze writes or live traces
+  Trace: SPINE-OPS
+
 - **[SPINE-UI · SPINE-ECO]** Signed-cookie integration test for onboarding Nango proxy.
 
   `route.integration.test.ts` exercises real HMAC cookie → gateway nango-session →
