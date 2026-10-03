@@ -351,6 +351,21 @@ export default {
       const startTime = Date.now();
 
       try {
+        // Dedicated execution-outcome path: Hermes promotion envelopes are
+        // reconciled outcomes, not provider entities — they must never enter
+        // generic entity classification (analyze/classify) or the entity
+        // sectorize writer. Invalid envelopes quarantine; valid ones advance
+        // the Work continuity run with observed effects.
+        if (
+          payload.source_type === "execution_outcome" ||
+          (payload.stage as string) === "normalize"
+        ) {
+          await handleExecutionOutcome(payload, env);
+          await logPipelineStep(env, payload, "completed", Date.now() - startTime);
+          msg.ack();
+          continue;
+        }
+
         const result = await processStage(payload, env);
 
         if (result === null) {
@@ -426,6 +441,121 @@ export default {
     }
   },
 };
+
+/**
+ * Dedicated Hermes execution-outcome path.
+ *
+ * Verified closure: a provider acknowledgement alone never becomes truth. The
+ * envelope must carry its continuity chain (plan hash, execution and
+ * reconciliation ids, tenant match) and at least one observed effect. Valid
+ * outcomes advance the Work continuity run to reconciliation with verification
+ * pending; anything else quarantines for human review. Outcomes never write
+ * generic spine entities.
+ */
+export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Promise<void> {
+  const payload = (msg.payload ?? {}) as Record<string, unknown>;
+  const chain = (payload.chain ?? {}) as Record<string, unknown>;
+  const missing: string[] = [];
+  for (const key of [
+    "correlationId",
+    "tenantId",
+    "workspaceId",
+    "executionId",
+    "reconciliationId",
+  ]) {
+    if (!chain[key]) missing.push(`chain.${key}`);
+  }
+  if (!payload.promotion_id) missing.push("promotion_id");
+  if (!payload.plan_hash) missing.push("plan_hash");
+  if (!chain.workId && !chain.entityId) missing.push("chain.workId|chain.entityId");
+  const observedEffects = Array.isArray(payload.observed_effects) ? payload.observed_effects : [];
+  if (observedEffects.length === 0) missing.push("observed_effects(non-empty)");
+  if (chain.tenantId && chain.tenantId !== msg.tenant_id) missing.push("chain.tenantId(mismatch)");
+
+  if (missing.length > 0) {
+    await writeQuarantine(
+      env,
+      msg,
+      "S6_validate",
+      "promotion_envelope_invalid",
+      `execution outcome refused: missing ${missing.join(", ")}`
+    );
+    return;
+  }
+
+  if (!env.DATABASE_URL) {
+    await writeQuarantine(
+      env,
+      msg,
+      "S8_sectorize",
+      "sectorize_write_failed",
+      "canonical_unconfirmed [neon_unavailable]: execution outcome held, no canonical write attempted"
+    );
+    return;
+  }
+
+  try {
+    const neonSql = (await import("@neondatabase/serverless")).neon(
+      (await resolveDatabaseUrl(env)) as string
+    );
+    const { ContinuityRunCanonicalWriter } = await import("../canonical/work-continuity-writer");
+    const writer = new ContinuityRunCanonicalWriter(neonSql as never);
+    const now = new Date().toISOString();
+    const promotionId = String(payload.promotion_id);
+    const result = await writer.write({
+      run_id: `run-${promotionId}`,
+      tenant_id: msg.tenant_id,
+      work_id: String(chain.workId ?? chain.entityId),
+      current_stage: "reconciliation",
+      status: "in_progress",
+      trace_id: String(chain.correlationId),
+      correlation_id: String(chain.correlationId),
+      intent_source: "hermes-execution-outcome",
+      intent_description: `Promotion ${promotionId} observed ${observedEffects.length} effect(s)`,
+      capability_id: chain.capabilityId ? String(chain.capabilityId) : undefined,
+      approval_id: chain.governanceDecisionId ? String(chain.governanceDecisionId) : undefined,
+      execution_id: String(chain.executionId),
+      execution_route: "hermes",
+      outcome_event_id: promotionId,
+      outcome_observed_at: now,
+      outcome_summary: `plan ${String(payload.plan_hash)} reconciled (${String(
+        payload.reconciliation_state ?? "reconciled"
+      )})`,
+      verification_state: "pending_verification",
+      reconciliation_id: String(chain.reconciliationId),
+      reconciliation_state: "reconciled",
+      reconciled_at: now,
+      stage_history: [
+        { stage: "outcome", entered_at: now, actor: "pipeline", outcome: "observed" },
+        { stage: "reconciliation", entered_at: now, actor: "pipeline", outcome: "recorded" },
+      ],
+      metadata: {
+        promotion_id: promotionId,
+        plan_hash: String(payload.plan_hash),
+        observed_effects: observedEffects,
+      },
+    });
+    if (!result.success) {
+      await writeQuarantine(
+        env,
+        msg,
+        "S8_sectorize",
+        "sectorize_write_failed",
+        `canonical_unconfirmed [continuity_write_failed]: ${result.error ?? "unknown error"}`
+      );
+    }
+  } catch (error) {
+    await writeQuarantine(
+      env,
+      msg,
+      "S8_sectorize",
+      "sectorize_write_failed",
+      `canonical_unconfirmed [continuity_write_error]: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+  }
+}
 
 async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMessage | null> {
   switch (msg.stage) {
@@ -1181,14 +1311,32 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           neon_written: canonicalResult.neon_written,
         });
       } else {
+        // Canonical unconfirmed: the D1 domain write stands as operational
+        // state, but nothing may claim canonical truth for this record. Route
+        // to quarantine (mapping conflicts land here for human review).
         console.error(
-          `[sectorize] Canonical write failed (non-fatal, D1 domain write succeeded):`,
+          `[sectorize] Canonical write failed (D1 domain write succeeded, canonical unconfirmed):`,
           canonicalResult.error
+        );
+        await writeQuarantine(
+          env,
+          msg,
+          "S8_sectorize",
+          "sectorize_write_failed",
+          `canonical_unconfirmed [${canonicalResult.code ?? "write_failed"}]: ${canonicalResult.error ?? "unknown error"}`
         );
       }
     } catch (err: any) {
-      // Canonical write failure is non-fatal — the D1 domain write already succeeded
+      // Canonical write failure is non-fatal — the D1 domain write already succeeded.
+      // Quarantine keeps the unconfirmed record visible instead of silent.
       console.error(`[sectorize] Canonical writer error (non-fatal): ${err.message}`);
+      await writeQuarantine(
+        env,
+        msg,
+        "S8_sectorize",
+        "sectorize_write_failed",
+        `canonical_unconfirmed [writer_error]: ${err.message}`
+      );
     }
   }
 

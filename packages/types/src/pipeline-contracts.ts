@@ -275,7 +275,8 @@ export type QuarantineReasonCode =
   | "sectorize_write_failed" // S8: Spine write failure
   | "duplicate_record" // S3: idempotency check — exact duplicate
   | "stale_record" // S3: idempotency check — older than existing
-  | "mapping_incomplete"; // S5: canonical mapping could not resolve
+  | "mapping_incomplete" // S5: canonical mapping could not resolve
+  | "promotion_envelope_invalid"; // S6: Hermes execution outcome missing chain/effects
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // 6. PIPELINE STAGE METRICS — Observability Thread

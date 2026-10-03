@@ -15,6 +15,7 @@ import {
   createEntityContext,
   type ActiveContextBundle,
   type BusinessContextAlignment,
+  type CanonicalSpineContext,
   type ContextScope,
   type EffectiveCapability,
   type EvidenceContext,
@@ -79,6 +80,8 @@ export interface ContextReadSnapshot {
    * absent, the KPI-only honest partial (chainComplete:false) is preserved.
    */
   objectiveChain?: ResolvedObjectiveChain | null;
+  /** Neon canonical row for this tenant, when the Spine service answered. */
+  canonicalSpine?: CanonicalSpineContext | null;
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -532,6 +535,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           },
           returnState: { ...request.returnState },
           businessContext: deriveBusinessContext(snapshot.selectionFields, snapshot.objectiveChain),
+          ...(snapshot.canonicalSpine ? { canonicalSpine: snapshot.canonicalSpine } : {}),
           expiresAt: ports.expiresAt(now),
         };
 

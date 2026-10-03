@@ -190,4 +190,31 @@ maybeDescribe("promote() — real SQL integration", () => {
     expect(mem).toBeTruthy();
     expect(mem.governance_state).toBe("staging"); // AI-origin — never auto-approves
   });
+
+  it("forces staging for unconfigured tenants — defaults never auto-approve", async () => {
+    await promote({ ...strategicEvent, tenant_id: "t-unknown" }, { CACHE_DB: makeD1(db) });
+    const mem = db
+      .prepare("SELECT governance_state FROM org_memory WHERE lineage_ref='acct-1'")
+      .get() as any;
+    expect(mem).toBeTruthy();
+    expect(mem.governance_state).toBe("staging");
+  });
+
+  it("preserves approved content on repeat — confidence strengthens, text stands", async () => {
+    await promote(strategicEvent, { CACHE_DB: makeD1(db) });
+    const before = db
+      .prepare("SELECT content, governance_state FROM org_memory WHERE lineage_ref='acct-1'")
+      .get() as any;
+    expect(before.governance_state).toBe("approved");
+    await promote(
+      { ...strategicEvent, data: { arr: 120000, status: "active" } },
+      { CACHE_DB: makeD1(db) }
+    );
+    const after = db
+      .prepare("SELECT content, confidence, governance_state FROM org_memory WHERE lineage_ref='acct-1'")
+      .get() as any;
+    expect(after.governance_state).toBe("approved");
+    expect(after.content).toBe(before.content);
+    expect(after.confidence).toBeGreaterThan(0.6);
+  });
 });

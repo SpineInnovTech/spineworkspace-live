@@ -24,6 +24,32 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CTX / SPINE-PROJ / SPINE-MEM / SPINE-VERIFY]** Truth vs context
+  refinement: authority and role labels separate governed truth from task
+  context. `context-fetch` presents a tenant-checked Neon `canonicalSpine`
+  anchor via the `SPINE` service binding with honest uncertainty when
+  unavailable; D1 stays the edge operational assembly and KV is never truth.
+  Pipeline blocks silent canonical writes (mapping-conflict gate, legacy
+  `_unmapped` quarantine, D1 provenance preserved, sectorize quarantine on
+  unconfirmed canonical, work-promotion pending reported, trust score marked
+  advisory-only, derived-KPI lineage stamped). Memory promotion requires
+  explicit tenant governance for auto-approve and preserves approved content
+  on repeat. Semantic entry points default to approved-only with role labels.
+  Hermes execution outcomes take a dedicated verified-closure path (chain +
+  observed-effects gate, continuity-run reconciliation record) instead of
+  generic entity classification or DLQ death on `stage: "normalize"`.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 60/60 pass
+  Proof: `pnpm --filter @spineworkspace/pipeline test` — 232 pass / 136 skipped
+  Proof: `pnpm --filter @spineworkspace/context-contracts test` — 24/24 pass
+  Proof: `pnpm --filter @spineworkspace/spine-schema test` — 172/172 pass
+  Proof: `pnpm --filter @spineworkspace/knowledge test` — 8/8 pass
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — ready_for_deploy_attempt true
+  Proof: `wrangler deploy --env prod --dry-run` (context-fetch) — 4 bindings incl. SPINE, no KV
+  Boundary: no production deploy; C00–C14 are not PRODUCTION PROVEN; mcp-connector 3 + apps/web 8 failures are pre-existing (registry drift, host topology) and identical with/without this change
+  Trace: SPINE-CTX · SPINE-PROJ · SPINE-MEM · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/truth-context-refinement.md
+
 - **[SPINE-CTX / SPINE-PROJ]** `spineworkspace-context-fetch` presents the
   tenant-scoped Spine query. The response is the D1 assembly (`entity_spine`,
   relationships, memory, evidence). The worker no longer publishes that bundle

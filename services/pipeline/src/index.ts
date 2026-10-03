@@ -1578,7 +1578,14 @@ export function buildAcceleratorKpiMetrics(tenantId: string, entities: any[]): C
       direction: "higher_is_better",
       period: "realtime",
       source_system: "pipeline-accelerator",
-      metadata: { by_type: byType },
+      // Derived lineage: computed counts, not source-system facts. The KPI
+      // record carries its derivation so signal evaluation can weigh it.
+      metadata: {
+        by_type: byType,
+        derived: true,
+        derivation: "accelerator entity-count aggregation",
+        computed_from_entity_count: entities.length,
+      },
     },
   ];
 
@@ -2813,6 +2820,9 @@ export default {
       const entities = body?.entities || [];
       const written: string[] = [];
       const failed: Array<{ id: string; error: string }> = [];
+      // D1 edge write succeeded but first-class canonical promotion did not.
+      // These records are operational state, not confirmed canonical truth.
+      const canonicalPending: Array<{ id: string; error: string }> = [];
 
       // Always prefer D1 write for spine data.
       if (env.CACHE_DB && env.CACHE && entities.length) {
@@ -2894,8 +2904,8 @@ export default {
             // resolves a Signal. Promotion REPLACES the generic canonical
             // write for these records: their canonical home is
             // spine.work_records, never the generic spine_entities store.
-            // Promotion failure is non-fatal (logged) — the D1 edge write
-            // above already persisted the record.
+            // Promotion failure is non-fatal for the D1 edge write but the
+            // record is reported as canonical-pending, never canonical.
             let promotedToWork = false;
             try {
               const { getCanonicalType } = await import("./canonical/entity-type-map");
@@ -2909,14 +2919,19 @@ export default {
                 );
                 if (!workResult.success) {
                   console.warn(
-                    `[Pipeline] Work promotion failed for ${rec.id} (non-fatal): ${workResult.error}`
+                    `[Pipeline] Work promotion failed for ${rec.id} (canonical-pending): ${workResult.error}`
                   );
+                  canonicalPending.push({
+                    id: rec.id,
+                    error: workResult.error ?? "work_promotion_failed",
+                  });
                 }
               }
             } catch (workErr: any) {
               console.warn(
-                `[Pipeline] Work ingestion errored for ${rec.id} (non-fatal): ${workErr?.message}`
+                `[Pipeline] Work ingestion errored for ${rec.id} (canonical-pending): ${workErr?.message}`
               );
+              canonicalPending.push({ id: rec.id, error: workErr?.message || String(workErr) });
             }
 
             if (!promotedToWork) {
@@ -2965,6 +2980,7 @@ export default {
             success: false,
             written: written.length,
             failed,
+            ...(canonicalPending.length > 0 ? { canonical_pending: canonicalPending } : {}),
             error: "entity_write_failed",
             message: "One or more entities failed to persist. No success is claimed for them.",
           },
@@ -2972,7 +2988,12 @@ export default {
         );
       }
 
-      return json({ success: true, written: written.length, via: "d1-primary" });
+      return json({
+        success: true,
+        written: written.length,
+        via: "d1-primary",
+        ...(canonicalPending.length > 0 ? { canonical_pending: canonicalPending } : {}),
+      });
     }
 
     // ── Canonical ConnectionBinding routes ──

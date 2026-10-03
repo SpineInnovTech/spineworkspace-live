@@ -68,6 +68,11 @@ try {
         name: "MEMORY",
         class_name: "ContextMemoryDO",
       },
+      {
+        type: "service",
+        name: "SPINE",
+        service: "spineworkspace-spine",
+      },
     ],
     migrations: {
       new_classes: ["ContextMemoryDO"],

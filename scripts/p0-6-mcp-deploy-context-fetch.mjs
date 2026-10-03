@@ -45,7 +45,8 @@ const code = `async () => {
     bindings: [
       { type: 'd1', name: 'DB', id: 'ed1f534a-df1e-4783-8a74-8d6d70d067ff' },
       { type: 'vectorize', name: 'VECTORIZE', index_name: 'integratewise-knowledge' },
-      { type: 'durable_object_namespace', name: 'MEMORY', class_name: 'ContextMemoryDO' }
+      { type: 'durable_object_namespace', name: 'MEMORY', class_name: 'ContextMemoryDO' },
+      { type: 'service', name: 'SPINE', service: 'spineworkspace-spine' }
     ],
     migrations: { new_classes: ['ContextMemoryDO'], tag: 'v1-context-memory-do' },
     observability: {

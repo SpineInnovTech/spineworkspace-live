@@ -10,6 +10,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 import type {
+  CanonicalSpineContext,
   ContextScope,
   EffectiveCapability,
   EvidenceBoundOutput,
@@ -75,6 +76,8 @@ export type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./re
 
 export interface Env {
   DB: D1Database;
+  /** Spine service. Canonical reads go to Neon through it, tenant-scoped. */
+  SPINE?: Fetcher;
   MEMORY?: DurableObjectNamespace<ContextMemoryDO>;
   VECTORIZE?: VectorizeIndex;
   /** Context-only HMAC key; requests fail closed without it. */
@@ -723,6 +726,10 @@ async function loadMemory(
           sourceRefs: stringArray(value.sourceRefs ?? value.source_refs),
           observedAt,
           ...(typeof value.confidence === "number" ? { confidence: value.confidence } : {}),
+          authority: "derived",
+          role: "memory_candidate",
+          governanceState: "staging",
+          writeAuthority: "context-request",
         });
         const parsedGrounding = parseGroundingFromEntry(value);
         if (parsedGrounding.businessContextRef) {
@@ -777,6 +784,10 @@ async function loadMemory(
       sourceRefs: parseJson(row.source_refs_json, []),
       observedAt: row.updated_at,
       ...(row.confidence === null ? {} : { confidence: row.confidence }),
+      authority: "derived",
+      role: "memory_candidate",
+      governanceState: "staging",
+      writeAuthority: "context-request",
     };
     output[key].push(item);
     const parsedContent = parseGroundingFromContent(parseJson(row.content_json ?? "{}", {}));
@@ -1109,6 +1120,72 @@ async function loadValidLastFormedSnapshot(
   return null;
 }
 
+interface CanonicalSpineResult {
+  canonicalSpine: CanonicalSpineContext | null;
+  uncertainty: EntityContextUncertainty | null;
+}
+
+/**
+ * Canonical truth anchor: Neon v_entity360 through the Spine service binding.
+ * The response tenant is checked against the caller tenant; a mismatch is
+ * rejected. D1 stays the operational assembly — it is never presented as the
+ * canonical record. When SPINE is unbound (unit tests), returns nulls so
+ * existing uncertainty assertions stay empty. When bound but unreachable,
+ * returns an honest uncertainty instead of pretending D1 is canonical.
+ */
+async function loadCanonicalSpine(env: Env, plan: ContextPlan): Promise<CanonicalSpineResult> {
+  if (!env.SPINE) return { canonicalSpine: null, uncertainty: null };
+  const sourceRef = `neon:v_entity360:${plan.selectedEntityId}`;
+  const unavailable = (summary: string): CanonicalSpineResult => ({
+    canonicalSpine: null,
+    uncertainty: { code: "canonical_spine_unavailable", summary, sourceRefs: [sourceRef] },
+  });
+  try {
+    const response = await env.SPINE.fetch(
+      `https://spine.internal/api/v1/spine/operational/entity360/${encodeURIComponent(
+        plan.selectedEntityId
+      )}`,
+      { headers: { "x-tenant-id": plan.tenantId, "x-user-id": plan.principalId } }
+    );
+    if (!response.ok) {
+      return unavailable(
+        `Canonical Spine query returned ${response.status} for this tenant; ` +
+          `D1 assembly is operational context, not canonical truth`
+      );
+    }
+    const body = (await response.json()) as { tenant_id?: unknown; data?: unknown };
+    if (typeof body.tenant_id === "string" && body.tenant_id !== plan.tenantId) {
+      return {
+        canonicalSpine: null,
+        uncertainty: {
+          code: "canonical_spine_tenant_mismatch",
+          summary:
+            "Canonical Spine response tenant did not match the caller tenant; response rejected",
+          sourceRefs: [sourceRef],
+        },
+      };
+    }
+    if (!isRecord(body.data)) {
+      return unavailable("Canonical Spine returned no entity record for this tenant");
+    }
+    return {
+      canonicalSpine: {
+        plane: "neon",
+        role: "canonical_fact",
+        tenantId: plan.tenantId,
+        entityId: plan.selectedEntityId,
+        record: body.data as Record<string, JsonValue>,
+        queriedAt: new Date().toISOString(),
+      },
+      uncertainty: null,
+    };
+  } catch (error) {
+    return unavailable(
+      `Canonical Spine query failed: ${error instanceof Error ? error.message : "unknown error"}`
+    );
+  }
+}
+
 export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
   let view: ViewConfiguration | null = null;
   let access: CompiledViewAccess | null = null;
@@ -1160,14 +1237,21 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         selected.entity_spine_id,
         ...relatedRows.map((row) => row.entity_spine_id),
       ];
-      const [externalByEntity, sourceLinksByEntity, unresolved, loadedMemory, aiOutputs] =
-        await Promise.all([
-          loadExternalIdentities(env.DB, plan.tenantId, entityIds),
-          loadSourceLinks(env.DB, plan.tenantId, entityIds),
-          loadUnresolved(env.DB, plan.tenantId, selected.entity_spine_id),
-          loadMemory(env, plan, compiledAccess),
-          loadAiOutputs(env.DB, plan),
-        ]);
+      const [
+        externalByEntity,
+        sourceLinksByEntity,
+        unresolved,
+        loadedMemory,
+        aiOutputs,
+        canonicalResult,
+      ] = await Promise.all([
+        loadExternalIdentities(env.DB, plan.tenantId, entityIds),
+        loadSourceLinks(env.DB, plan.tenantId, entityIds),
+        loadUnresolved(env.DB, plan.tenantId, selected.entity_spine_id),
+        loadMemory(env, plan, compiledAccess),
+        loadAiOutputs(env.DB, plan),
+        loadCanonicalSpine(env, plan),
+      ]);
       let memory = loadedMemory.memory;
       const memoryGroundingSources = loadedMemory.sources;
 
@@ -1250,6 +1334,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
               authority: link.source_layer === "spine" ? "canonical" : "derived",
               ...(link.preview_text ? { summary: link.preview_text } : {}),
               redacted: false,
+              role: "evidence_artifact",
             };
           })
         : [];
@@ -1263,6 +1348,8 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
               ...(link.relevance_confidence === null
                 ? {}
                 : { confidence: link.relevance_confidence }),
+              authority: "derived",
+              role: "context_item",
             })),
             completeness: knowledgeLinks.length ? "partial" : "none",
             missingSources: knowledgeLinks.length ? [] : ["knowledge"],
@@ -1362,12 +1449,26 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
               status: freshnessStatus(item.observedAt, now, view!.freshnessPolicy),
             }))
         : [];
+      const canonicalFreshnessSources: FreshnessSource[] = canonicalResult.canonicalSpine
+        ? [
+            {
+              sourceRef: `neon:v_entity360:${plan.selectedEntityId}`,
+              observedAt: canonicalResult.canonicalSpine.queriedAt,
+              status: freshnessStatus(
+                canonicalResult.canonicalSpine.queriedAt,
+                now,
+                view!.freshnessPolicy
+              ),
+            },
+          ]
+        : [];
       const freshnessSources = [
         ...spineFreshnessSources,
         ...provenanceFreshnessSources,
         ...evidenceFreshnessSources,
         ...knowledgeFreshnessSources,
         ...memoryFreshnessSources,
+        ...canonicalFreshnessSources,
       ].filter(
         (source, index, sources) =>
           sources.findIndex(
@@ -1433,8 +1534,15 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           compiledAccess
         ),
         freshnessSources,
-        uncertainties: [...disclosedUncertainties, ...groundingReassess.uncertainties],
+        uncertainties: [
+          ...disclosedUncertainties,
+          ...groundingReassess.uncertainties,
+          ...(canonicalResult.uncertainty ? [canonicalResult.uncertainty] : []),
+        ],
         objectiveChain,
+        ...(canonicalResult.canonicalSpine
+          ? { canonicalSpine: canonicalResult.canonicalSpine }
+          : {}),
       };
     },
 

@@ -230,3 +230,53 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
     expect(transactionCalls).toEqual([2]);
   });
 });
+
+describe("Truth gate: mapping conflicts and legacy quarantine", () => {
+  it("returns MAPPING_CONFLICT without writing when the mapping reports source_conflict", async () => {
+    const { sql, transactionCalls } = makeNeonSql();
+    const conflictingResolver = {
+      resolve: () => ({
+        has_mapping: true,
+        canonical_type: "Account",
+        canonical_table: "spine_entities",
+        resolved_fields: { name: "Acme Corp" },
+        field_resolutions: [
+          { canonical_field: "name", value: null, state: "source_conflict" },
+        ],
+        record_state: "source_conflict",
+        activation: { mapping_version: { id: "mv-conflict-001", hash: "h1" } },
+        errors: ["salesforce.Name vs hubspot.name disagree"],
+      }),
+    } as any;
+    const writer = new CanonicalSpineWriter(sql, undefined, conflictingResolver);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(false);
+    expect(result.code).toBe("MAPPING_CONFLICT");
+    expect(result.neon_written).toBe(false);
+    expect(result.error).toContain("source_conflict");
+    expect(transactionCalls).toHaveLength(0);
+  });
+
+  it("quarantines unmapped legacy fields under _unmapped instead of spreading them", async () => {
+    const { sql } = makeNeonSql();
+    const seen: string[] = [];
+    const trackingSql = ((strings: TemplateStringsArray, ...values: unknown[]) => {
+      seen.push(JSON.stringify(values));
+      return (sql as any)(strings, ...values);
+    }) as NeonSqlFunction;
+    trackingSql.transaction = (sql as any).transaction;
+    const writer = new CanonicalSpineWriter(trackingSql);
+
+    const result = await writer.write({
+      ...baseRecord,
+      data: { Name: "Acme Corp", Custom_Totally_Unknown__c: "sneaky" },
+    });
+
+    expect(result.success).toBe(true);
+    const joined = seen.join("\n");
+    expect(joined).toContain("_unmapped");
+    expect(joined).toContain("Custom_Totally_Unknown__c");
+  });
+});

@@ -474,6 +474,9 @@ export const SemanticSearchSchema = z.object({
   q: z.string().min(1),
   entity_type: z.string().optional(),
   limit: z.number().min(1).max(50).default(10),
+  // Sensitive entry point: approved org memory by default. Callers that need
+  // ungoverned recall pass approved_only:false explicitly.
+  approved_only: z.boolean().optional().default(true),
 });
 
 export async function semanticSearch(
@@ -497,7 +500,7 @@ export async function semanticSearch(
       type: "hybrid",
       top_k: input.limit,
       entity_type: input.entity_type,
-      approved_only: false,
+      approved_only: input.approved_only,
     }),
   });
 
@@ -512,7 +515,9 @@ export async function semanticSearch(
     tenant_id: input.tenant_id,
     q: input.q,
     count: data.results?.length || 0,
+    approved_only: input.approved_only,
   });
 
-  return data;
+  // Semantic results are task context, never canonical facts.
+  return { ...data, role: "context_item", approved_only: input.approved_only };
 }

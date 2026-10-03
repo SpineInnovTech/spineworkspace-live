@@ -91,12 +91,13 @@ const contextFetchProdBindings =
   /\[\[env\.prod\.d1_databases\]\]/.test(contextFetchToml) &&
   /\[\[env\.prod\.vectorize\]\]/.test(contextFetchToml) &&
   /\[env\.prod\.durable_objects\]/.test(contextFetchToml) &&
+  /\[\[env\.prod\.services\]\]\s*\nbinding = "SPINE"/.test(contextFetchToml) &&
   !/\[\[env\.prod\.kv_namespaces\]\]/.test(contextFetchToml);
 checks.push({
   id: "context-fetch-prod-env",
   status: contextFetchProdBindings ? "PASS" : "FAIL",
   tail: contextFetchProdBindings
-    ? "context-fetch env.prod reads D1 Spine + Vectorize + memory DO (no KV context replica)"
+    ? "context-fetch env.prod reads Neon via SPINE + D1 edge cache + Vectorize + memory DO (no KV context replica)"
     : contextFetchProd
       ? "context-fetch env.prod missing Spine bindings or still declares KV"
       : "context-fetch missing env.prod block",

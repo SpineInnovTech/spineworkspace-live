@@ -1375,3 +1375,84 @@ describe("D1 context authorization boundary", () => {
     }
   });
 });
+
+function mockSpine(body: unknown, status = 200): NonNullable<ContextFetchAdapterEnv["SPINE"]> {
+  return {
+    fetch: async () =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "content-type": "application/json" },
+      }),
+  } as unknown as NonNullable<ContextFetchAdapterEnv["SPINE"]>;
+}
+
+describe("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
+  let db: InstanceType<typeof DatabaseSync>;
+
+  beforeEach(() => {
+    db = setupDatabase();
+  });
+
+  it("presents the tenant-checked Neon record on the bundle", async () => {
+    const spineRecord = { canonical_id: "account-a", name: "Account A", health_score: 82 };
+    const env: ContextFetchAdapterEnv = {
+      DB: makeD1(db),
+      SPINE: mockSpine({ tenant_id: "tenant-a", data: spineRecord }),
+    };
+    const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      identity(),
+      request
+    );
+    expect(bundle.canonicalSpine).toMatchObject({
+      plane: "neon",
+      role: "canonical_fact",
+      tenantId: "tenant-a",
+      entityId: "account-a",
+      record: spineRecord,
+    });
+    expect(bundle.freshness.sources.map((source) => source.sourceRef)).toContain(
+      "neon:v_entity360:account-a"
+    );
+  });
+
+  it("rejects a Spine response for the wrong tenant", async () => {
+    const env: ContextFetchAdapterEnv = {
+      DB: makeD1(db),
+      SPINE: mockSpine({ tenant_id: "tenant-evil", data: { canonical_id: "account-a" } }),
+    };
+    const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      identity(),
+      request
+    );
+    expect(bundle.canonicalSpine).toBeUndefined();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "canonical_spine_tenant_mismatch" })
+    );
+  });
+
+  it("marks canonical unavailable when Spine fails instead of pretending D1 is canonical", async () => {
+    const env: ContextFetchAdapterEnv = {
+      DB: makeD1(db),
+      SPINE: mockSpine({ error: "entity360_not_found" }, 404),
+    };
+    const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      identity(),
+      request
+    );
+    expect(bundle.canonicalSpine).toBeUndefined();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "canonical_spine_unavailable" })
+    );
+    expect(bundle.selection.entityId).toBe("account-a");
+  });
+
+  it("omits the anchor when SPINE is unbound", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), request);
+    expect(bundle.canonicalSpine).toBeUndefined();
+    expect(
+      bundle.uncertainty.items.filter((item) => item.code.startsWith("canonical_spine_"))
+    ).toEqual([]);
+  });
+});
