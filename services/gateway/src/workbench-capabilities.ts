@@ -27,7 +27,6 @@ import {
   resolveGatewayCapability,
   type GatewayCapabilitySurface,
 } from "./canonical-resolution";
-import { createNangoClient, NangoClient } from "./lib/nango-client";
 import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 import { z } from "zod";
@@ -37,6 +36,13 @@ export interface WorkbenchCapabilityEnv {
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   HYPERDRIVE?: HyperdriveLike;
   CACHE?: KVNamespace;
+  /** Govern worker. Approval does not execute when this binding is absent. */
+  GOVERN?: Fetcher;
+  /** Hermes worker. Approval does not execute when this binding is absent. */
+  HERMES?: Fetcher;
+  SERVICE_SECRET?: string | { get(): Promise<string> };
+  /** Workspace stamped on the governed actor. Defaults to the tenant id. */
+  WORKSPACE_ID?: string;
 }
 
 export interface WorkbenchCapabilityActor {
@@ -1717,8 +1723,12 @@ async function approvePlan(
     // grant authority the fabric no longer confirms.
     await requireCanonicalResolution(env.DB, actor, execution.capabilityId, manifest, route);
 
+    // Refuse before the plan leaves `pending`. A missing Govern or Hermes
+    // binding is not permission to call the provider directly.
+    const semanticInput = assertGovernedExecutionReady(env, execution);
+
     // Conditional state transition is the idempotency gate. Only the request
-    // which changes pending → approved may call Nango.
+    // which changes pending → approved may enter the governed chain.
     const approval = await env.DB.prepare(
       `UPDATE action_proposals
             SET status = 'approved'
@@ -1743,8 +1753,8 @@ async function approvePlan(
     const runId = await insertActionRun(env.DB, actor, planId);
     const dispatchedAt = new Date().toISOString();
     try {
-      const nango = createNangoClient(secret);
-      const providerResult = await executeProviderRequest(nango, execution, route);
+      const governed = await runGovernedExecution(env, actor, execution, planId, semanticInput);
+      const providerResult = governed.observed;
       const reference = resultReference(execution.capabilityId, providerResult);
       const completed = await env.DB.prepare(
         `UPDATE action_proposals
@@ -1786,6 +1796,12 @@ async function approvePlan(
         },
         reconciled: closure.reconciled,
         evidence_entity: closure.evidenceEntityId,
+        governed: {
+          execution_plan_id: governed.executionPlanId,
+          governance_decision_id: governed.governanceDecisionId,
+          reconciliation_state: governed.reconciliationState,
+          complete: governed.complete,
+        },
       });
     } catch (error) {
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
@@ -1815,6 +1831,247 @@ async function approvePlan(
   }
 }
 
+interface GovernedExecution {
+  executionPlanId: string;
+  governanceDecisionId: string;
+  reconciliationState: string;
+  complete: boolean;
+  observed: Record<string, unknown>;
+}
+
+function governActorRole(role: string): string {
+  const trimmed = role.trim();
+  if (!trimmed) return "Member";
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+}
+
+function semanticInputForExecution(execution: CapabilityPlanExecution): Record<string, unknown> | null {
+  const semantic = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
+  if (semantic === "crm.account.update") {
+    const match = /\/sobjects\/Account\/([^/?]+)$/.exec(execution.request.endpoint);
+    const accountId = match?.[1] ? decodeURIComponent(match[1]) : "";
+    if (!accountId) return null;
+    return { accountId, fields: execution.request.data };
+  }
+  if (semantic === "email.send") {
+    const to = execution.review.to;
+    const subject = execution.review.subject;
+    const body = execution.review.body;
+    if (!Array.isArray(to) || typeof subject !== "string" || typeof body !== "string") return null;
+    const input: Record<string, unknown> = { to, subject, body };
+    if (Array.isArray(execution.review.cc)) input.cc = execution.review.cc;
+    return input;
+  }
+  if (semantic === "crm.task.create") {
+    const accountId = execution.review.accountId;
+    const subject = execution.review.subject;
+    const dueDate = execution.review.dueDate;
+    if (typeof accountId !== "string" || typeof subject !== "string" || typeof dueDate !== "string") {
+      return null;
+    }
+    const input: Record<string, unknown> = { accountId, subject, dueDate };
+    if (typeof execution.review.body === "string") input.body = execution.review.body;
+    return input;
+  }
+  return null;
+}
+
+/**
+ * Checked before the plan leaves `pending`. Unmapped workbench capabilities
+ * and a missing Govern/Hermes binding both refuse. Neither falls through to Nango.
+ */
+function assertGovernedExecutionReady(
+  env: WorkbenchCapabilityEnv,
+  execution: CapabilityPlanExecution
+): Record<string, unknown> {
+  if (!WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId]) {
+    throw new CapabilityError(
+      409,
+      "capability_not_on_governed_chain",
+      "That capability is not on the governed execution chain."
+    );
+  }
+  const input = semanticInputForExecution(execution);
+  if (!input) {
+    throw new CapabilityError(
+      409,
+      "governed_input_unavailable",
+      "The approved plan cannot be expressed as a governed capability intent."
+    );
+  }
+  if (!env.GOVERN || !env.HERMES) {
+    throw new CapabilityError(
+      503,
+      "governed_execution_unavailable",
+      "Governed execution is not configured for this workspace."
+    );
+  }
+  return input;
+}
+
+async function serviceHeaders(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor
+): Promise<Record<string, string>> {
+  const secret = await readSecret(env.SERVICE_SECRET);
+  if (!secret) {
+    throw new CapabilityError(
+      503,
+      "governed_execution_unavailable",
+      "Governed execution is not configured for this workspace."
+    );
+  }
+  return {
+    "content-type": "application/json",
+    "x-service-secret": secret,
+    "x-actor-id": actor.userId,
+    "x-actor-type": "human",
+    "x-actor-roles": governActorRole(actor.role),
+    "x-actor-permissions": "capability.execute",
+    "x-tenant-id": actor.tenantId,
+    "x-workspace-id": env.WORKSPACE_ID || actor.tenantId,
+  };
+}
+
+async function runGovernedExecution(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  execution: CapabilityPlanExecution,
+  planId: string,
+  input: Record<string, unknown>
+): Promise<GovernedExecution> {
+  const govern = env.GOVERN;
+  const hermes = env.HERMES;
+  if (!govern || !hermes) {
+    throw new CapabilityError(
+      503,
+      "governed_execution_unavailable",
+      "Governed execution is not configured for this workspace."
+    );
+  }
+  const headers = await serviceHeaders(env, actor);
+  const semanticId = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
+  const accountId = typeof input.accountId === "string" ? input.accountId : planId;
+  const fields =
+    input.fields && typeof input.fields === "object" ? (input.fields as Record<string, unknown>) : {};
+  const prepareResponse = await govern.fetch(
+    new Request("https://govern.internal/v1/capability/prepare", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        capability_id: semanticId,
+        input,
+        preferred_provider: execution.provider,
+        origin: "workbench",
+        entity_id: execution.activeContext.entityId,
+        entity_type: execution.activeContext.entityType,
+        idempotency_key: `workbench:${planId}`,
+        expected_effects: [
+          {
+            targetId: accountId,
+            description: `Apply the approved ${semanticId} change`,
+            assertions: fields,
+          },
+        ],
+        evidence: [
+          {
+            id: `ev_${planId}`,
+            kind: "spine_entity",
+            uri: execution.activeContext.entityId
+              ? `spine://${execution.activeContext.entityType || "entity"}/${execution.activeContext.entityId}`
+              : `spine://workbench-plan/${planId}`,
+            capturedAt: execution.preparedAt,
+            summary: "Workbench plan approved for governed execution",
+          },
+        ],
+      }),
+    })
+  );
+  const prepared = (await prepareResponse.json().catch(() => null)) as {
+    success?: boolean;
+    execution_plan?: {
+      id?: string;
+      capabilityId?: string;
+      toolCapabilityId?: string;
+      connectionId?: string;
+      idempotencyKey?: string;
+      normalizedInput?: Record<string, unknown>;
+    };
+    governance_decision?: { id?: string; decision?: string };
+    provenance?: { provider?: string };
+  } | null;
+  if (!prepareResponse.ok || !prepared?.success || !prepared.execution_plan?.id || !prepared.governance_decision?.id) {
+    throw new Error("Governed prepare refused the workbench plan");
+  }
+  if (prepared.provenance?.provider && prepared.provenance.provider !== execution.provider) {
+    throw new Error("Governed prepare selected a different provider than the approved plan");
+  }
+
+  let approvalToken: string | undefined;
+  if (prepared.governance_decision.decision === "approval_required") {
+    const approvalResponse = await govern.fetch(
+      new Request("https://govern.internal/v1/approvals", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          governance_decision_id: prepared.governance_decision.id,
+          execution_plan_id: prepared.execution_plan.id,
+        }),
+      })
+    );
+    const approval = (await approvalResponse.json().catch(() => null)) as {
+      approval_token?: string;
+    } | null;
+    if (!approvalResponse.ok || !approval?.approval_token) {
+      throw new Error("Governed approval was not issued");
+    }
+    approvalToken = approval.approval_token;
+  } else if (prepared.governance_decision.decision !== "allowed") {
+    throw new Error("Governed prepare did not allow execution");
+  }
+
+  const plan = prepared.execution_plan;
+  const executeResponse = await hermes.fetch(
+    new Request("https://hermes.internal/execute", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-tenant-id": actor.tenantId,
+      },
+      body: JSON.stringify({
+        execution_plan_id: plan.id,
+        tenant_id: actor.tenantId,
+        workspace_id: env.WORKSPACE_ID || actor.tenantId,
+        actor_id: actor.userId,
+        governance_decision_id: prepared.governance_decision.id,
+        ...(approvalToken ? { approval_token: approvalToken } : {}),
+        capability_id: plan.capabilityId,
+        tool_capability_id: plan.toolCapabilityId,
+        connection_id: plan.connectionId,
+        idempotency_key: plan.idempotencyKey,
+        normalized_input: plan.normalizedInput,
+      }),
+    })
+  );
+  const executed = (await executeResponse.json().catch(() => null)) as {
+    state?: string;
+    complete?: boolean;
+    reconciliation?: { state?: string };
+    execution_plan_id?: string;
+    governance_decision_id?: string;
+  } | null;
+  if (!executeResponse.ok || executed?.complete !== true) {
+    throw new Error("Hermes did not complete the governed execution");
+  }
+  return {
+    executionPlanId: executed.execution_plan_id || plan.id || "",
+    governanceDecisionId: executed.governance_decision_id || prepared.governance_decision.id,
+    reconciliationState: executed.reconciliation?.state || "unknown",
+    complete: true,
+    observed: {},
+  };
+}
+
 function timingSafeEqual(left: string, right: string): boolean {
   if (left.length !== right.length) return false;
   let mismatch = 0;
@@ -1822,29 +2079,6 @@ function timingSafeEqual(left: string, right: string): boolean {
     mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
   }
   return mismatch === 0;
-}
-
-async function executeProviderRequest(
-  nango: NangoClient,
-  execution: CapabilityPlanExecution,
-  route: ActivatedRuntimeRoute
-): Promise<unknown> {
-  // Execution receives the currently activated route, not a route reconstructed
-  // from a static capability definition or a plan-controlled provider field.
-  // The caller has already verified that this exact route matches the signed
-  // immutable plan.
-  if (route.adapter !== "nango") {
-    throw new Error(
-      "Activated route adapter is not executable by the Workbench capability runtime"
-    );
-  }
-  return nango.proxy(
-    execution.request.method,
-    route.providerConfigKey,
-    route.connectionId,
-    execution.request.endpoint,
-    execution.request.data
-  );
 }
 
 function capabilityErrorResponse(error: unknown): Response {

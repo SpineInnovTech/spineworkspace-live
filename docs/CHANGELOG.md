@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC]** Workbench capability approval executes through Govern and Hermes.
+
+  Approving a mapped plan calls Govern prepare, issues an approval token, and
+  posts the authorized command to Hermes. Slack and other unmapped capabilities
+  are refused. A missing Govern or Hermes binding is refused. The approve route
+  does not call Nango.
+
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/workbench-capabilities.test.ts src/workbench-governed-execution.test.ts — 16/16 pass
+  Boundary: the provider in the governed test is the transport double. The queued promotion was not consumed into a Workbench read. Twin act still uses Govern check then ACT.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Inbox and the Twin panel no longer ship sample customers.
 
   Inbox maps `inbox.list` rows and shows empty or unavailable. Archive, mark-read,

@@ -26,12 +26,12 @@ This ledger is the running closure record. It is not a claim that the product is
 | Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks, queue, and notifications call canonical Work or signals and render empty/denied/unavailable. Communications, personal, platform sections other than Integration Manager, and admin sections render empty. Inbox calls `inbox.list` and renders empty or unavailable. The Twin panel no longer ships sample observations. |
 | Workbench mutations | Local UI state or unwired buttons | BYPASSED / MISSING | BLOCKED | Task status controls do not write. Creating a task is not wired. |
 | Twin | `services/iw-agent-runtime`, intelligence `/v1/twin/act` | BYPASSED | BLOCKED | Propose-only agent exists. The act path does not go through Hermes. |
-| Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | BLOCKED | Resolver and prepare are tested in package/conformance. The Workbench approve path does not call them. |
-| Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | BLOCKED | Server-side prepare exists for trusted callers. Workbench Nango execute and Twin act do not use that decision. |
-| Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Conformance covers the chain in-process. It is not the Workbench hot path. |
-| Execution providers | Connector dispatch; Workbench Nango direct | DUPLICATED | BLOCKED | No live provider outcome was captured. Direct Nango execute is a bypass. |
-| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Two reconciliation implementations. Neither was run against a provider in this session. |
-| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | No Workbench refresh from a Spine write was observed. |
+| Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | BLOCKED | Workbench approve now calls Govern prepare for mapped capabilities. Live provider outcome is still unproven. |
+| Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | BLOCKED | Workbench approve calls prepare and `/v1/approvals` before Hermes. Twin act still uses `/v1/check` only. |
+| Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Workbench approve calls Hermes when the binding exists. The provider in that test is the transport double, not a live provider. |
+| Execution providers | Connector dispatch from Hermes | PARTIAL | BLOCKED | Workbench approve no longer calls Nango. Slack, calendar, and other unmapped capabilities refuse instead of falling through. No live provider outcome was captured. |
+| Provider outcome / reconcile | Hermes reconcile plus Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | The workbench test observed Hermes `reconciled` against the transport double. A live provider read-back was not captured. |
+| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | The workbench test queued a promotion and deleted projection keys. The normalizer did not write those keys back into a Workbench read. |
 
 ## Production surfaces
 
@@ -52,8 +52,8 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | Both routes' first HTML contain Access denied and not permitted | BLOCKED |
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
-| CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance` execution-chain test is in-process, not a Workbench journey | BLOCKED |
-| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango direct | `writeCanonicalEntity` bypass | Gateway resolver, not Govern plan | Not prepare | Not called | Nango | Post-hoc verify | Unproven | Bypass of Hermes | BLOCKED |
+| CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | In-process chain. Provider transport is a double. Normalizer consumer did not run | BLOCKED |
+| CAP-WORKBENCH | Workbench capability approve | Approve action | Invalidation keys from Hermes promotion | Govern actor forwarded by Gateway | `POST /api/v1/workbench/capability-plans/:id/approve` | `assertGovernedExecutionReady` then Govern prepare and Hermes `/execute` | Connector dispatch | Promotion queued, not consumed | Govern plan | prepare + approval token | `executeGoverned` | Transport double | Hermes `reconciled` | Queue + cache delete | `workbench-governed-execution.test.ts` for `salesforce.account.update`. Unmapped capabilities return 409 and do not call Nango. Missing bindings return 503 | BLOCKED |
 | TWIN-ACT | Twin act | Execute from Twin | N/A | Intelligence context | `/v1/twin/act` | Intelligence binding | ACT worker | Unproven | Direct ACT | `/v1/check` only | Not called | ACT | Unproven | Unproven | Bypasses Hermes | BLOCKED |
 
 ## Counts
@@ -68,8 +68,10 @@ No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACC
 
 `WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. `WB-INBOX` no longer contains the sample customer array. It maps `inbox.list` rows and shows unavailable when that read fails. Archive, mark-read, and send stay disabled. The Twin side panel no longer renders sample accounts. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
 
+Workbench approve for `salesforce.account.update` now refuses to call Nango. With Govern and Hermes bound, the approve route runs prepare, an approval token, Hermes execute, Connector dispatch, provider read-back, reconciliation, and projection-key deletion. The provider in that test is the transport double. The row stays `BLOCKED` until a live provider outcome is read back and the queued promotion is consumed into a Workbench refresh.
+
 ## Next closure order
 
 1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows.
-2. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
-3. One real provider execution with outcome, reconciliation, and Workbench rehydration.
+2. Point Twin act at Govern prepare → Hermes → reconcile.
+3. One live provider execution with outcome, reconciliation, and Workbench rehydration. Unmapped workbench capabilities (Slack, Calendar) stay refused until they have a semantic capability.
