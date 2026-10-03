@@ -106,7 +106,8 @@ export function EnhancedIntelligenceOverlay({
           <div className="flex items-center gap-1">
             <button
               onClick={() => setExpanded(!expanded)}
-              className="p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              aria-label={expanded ? "Collapse panel" : "Expand panel"}
+              className="p-1.5 rounded-lg hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
               {expanded ? (
                 <Minimize2 className="w-4 h-4 text-white/60" />
@@ -116,7 +117,8 @@ export function EnhancedIntelligenceOverlay({
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              aria-label="Close panel"
+              className="p-1.5 rounded-lg hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
               <X className="w-4 h-4 text-white/60" />
             </button>

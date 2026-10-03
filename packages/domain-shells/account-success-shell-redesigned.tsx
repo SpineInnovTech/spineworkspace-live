@@ -221,7 +221,8 @@ export function AccountSuccessShellRedesigned() {
             <div className="flex items-center gap-6">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="p-2 hover:bg-muted rounded-lg transition-colors"
+                aria-label="Toggle sidebar"
+                className="p-2 hover:bg-muted rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -247,6 +248,7 @@ export function AccountSuccessShellRedesigned() {
                 <input
                   type="text"
                   placeholder="Search..."
+                  aria-label="Search accounts and data"
                   className="bg-transparent outline-none text-sm placeholder:text-muted-foreground w-40"
                 />
               </div>
@@ -255,7 +257,8 @@ export function AccountSuccessShellRedesigned() {
               {criticalSignals.length > 0 && (
                 <button
                   onClick={() => setIntelligenceOpen(true)}
-                  className="relative px-3 py-2 rounded-lg hover:bg-muted transition-colors"
+                  aria-label="View notifications and critical signals"
+                  className="relative px-3 py-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <Bell className="w-5 h-5" />
                   <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
@@ -265,14 +268,17 @@ export function AccountSuccessShellRedesigned() {
               {/* Intelligence Button */}
               <button
                 onClick={() => setIntelligenceOpen(true)}
-                className="px-4 py-2 rounded-lg bg-primary/10 text-primary font-medium text-sm hover:bg-primary/20 transition-colors flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-primary/10 text-primary font-medium text-sm hover:bg-primary/20 transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <Brain className="w-4 h-4" />
                 Intelligence
               </button>
 
               {/* Actions Menu */}
-              <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+              <button
+                aria-label="Settings"
+                className="p-2 hover:bg-muted rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
                 <Settings className="w-5 h-5 text-muted-foreground" />
               </button>
             </div>
@@ -465,7 +471,11 @@ function IntelligencePanel({ onClose, signals }: any) {
               <Brain className="w-5 h-5 text-primary" />
               <h3 className="font-semibold text-foreground">Intelligence</h3>
             </div>
-            <button onClick={onClose} className="p-1 hover:bg-muted rounded-lg transition-colors">
+            <button
+              onClick={onClose}
+              aria-label="Close panel"
+              className="p-1 hover:bg-muted rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
               ✕
             </button>
           </div>
