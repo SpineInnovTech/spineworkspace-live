@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-AUTH]** P0.6 operator-confirmed freeze apply + ecosystem template tooling.
+
+  `p0-6-ecosystem-freeze-candidates.mjs` builds a JSON operator template from D1
+  audit + registry hints (never auto-writes freeze). `p0-6-preflight-apply.mjs`
+  applies One Access–confirmed values with `--confirm-one-access`, optional
+  `--dry-run`, and `--freeze` for isolated paths. YAML patching handles inline
+  comments on null scalar lines.
+
+  Proof: node --test scripts/p0-6-preflight-apply.test.mjs — 4/4 pass
+  Proof: node scripts/verify-p0-6-certification.mjs — 23 pass / 1 known-fail / 0 fail
+  Boundary: template remains `confirmed_by_one_access: false` until operator verifies; D1 still lacks CRM/support/comm
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
 - **[SPINE-OPS · SPINE-AUTH]** P0.6 pre-flight blockers aggregate + hints summary mode.
 
   Single operator report merges preflight validate, D1 connection audit, and compact

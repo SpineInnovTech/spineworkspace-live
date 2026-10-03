@@ -142,11 +142,14 @@ steps.push({
 
 const nextCommands = [
   "node scripts/p0-6-preflight-blockers.mjs",
+  "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+  "# One Access: confirm bindings, fill template, set confirmed_by_one_access=true",
+  "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access --dry-run",
+  "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
   "node scripts/p0-6-preflight-hints.mjs --summary",
   "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
   "node scripts/p0-6-preflight-scaffold.mjs --apply",
   "node scripts/p0-6-scaffold-live-evidence.mjs --apply",
-  "# Populate vendor fields in docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml from One Access",
   "node scripts/p0-6-preflight-validate.mjs",
   "node scripts/p0-6-deploy-readiness.mjs",
   "node scripts/p0-6-preview-deploy-plan.mjs",

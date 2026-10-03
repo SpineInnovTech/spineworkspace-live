@@ -1,0 +1,209 @@
+{
+  "schema": "p0-6-preflight-freeze-operator-v1",
+  "tenant": "iw-customer-zero",
+  "confirmed_by_one_access": false,
+  "confirmed_at": null,
+  "confirmed_by": null,
+  "instructions": [
+    "Complete only after One Access confirms authorized bindings for this tenant.",
+    "Set field values below, then set confirmed_by_one_access=true.",
+    "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
+    "Validate: node scripts/p0-6-preflight-validate.mjs"
+  ],
+  "fields": {
+    "workspace": {
+      "value": null,
+      "observational_candidates": [
+        "iw-customer-zero"
+      ],
+      "source": "one_access"
+    },
+    "user": {
+      "value": null,
+      "observational_candidates": [
+        "U3JTnantN8p3F9RWrVP55mp53Alh"
+      ],
+      "source": "one_access"
+    },
+    "role": {
+      "value": null,
+      "source": "one_access"
+    },
+    "host.type": {
+      "value": null,
+      "source": "one_access"
+    },
+    "host.installation_id": {
+      "value": null,
+      "source": "one_access"
+    },
+    "crm.provider": {
+      "value": null,
+      "registry_candidates": [
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "ab_746051b3b6ff",
+            "ab_594a8ba03018",
+            "ab_4c5690442fca",
+            "ab_0d4e001509b2",
+            "ab_d4e1a32ea786"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "ab_0a963239dcb5",
+            "ab_e8ecf178afe7",
+            "ab_498a08a13cff",
+            "ab_4da4520c1a3d"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null
+        }
+      ],
+      "source": "one_access"
+    },
+    "crm.connection_id": {
+      "value": null,
+      "registry_candidates": [
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "ab_746051b3b6ff",
+            "ab_594a8ba03018",
+            "ab_4c5690442fca",
+            "ab_0d4e001509b2",
+            "ab_d4e1a32ea786"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "ab_0a963239dcb5",
+            "ab_e8ecf178afe7",
+            "ab_498a08a13cff",
+            "ab_4da4520c1a3d"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null
+        }
+      ],
+      "source": "one_access"
+    },
+    "support.provider": {
+      "value": null,
+      "registry_candidates": [
+        {
+          "provider": "hubspot",
+          "connection_id_candidates": [
+            "ab_b847ce18d967"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled"
+        },
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "ab_64efd23e4d76"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled"
+        }
+      ],
+      "source": "one_access"
+    },
+    "support.connection_id": {
+      "value": null,
+      "registry_candidates": [
+        {
+          "provider": "hubspot",
+          "connection_id_candidates": [
+            "ab_b847ce18d967"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled"
+        },
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "ab_64efd23e4d76"
+          ],
+          "confidence": "one_access_required",
+          "profile_state": "ineligible/disabled"
+        }
+      ],
+      "source": "one_access"
+    },
+    "communication.provider": {
+      "value": null,
+      "registry_candidates": [
+        {
+          "provider": "google-workspace",
+          "connection_id_candidates": [
+            "ab_5783c5b7c3bc",
+            "ab_0cc91b364428",
+            "ab_7d724215d02f",
+            "ab_d95d274f6e07",
+            "ab_90ef99bc3dfd",
+            "ab_e9e9f7fd238d",
+            "ab_e063c478e593",
+            "ab_fb13cc80f43f",
+            "ab_a386ea87706b",
+            "ab_760867a3612a",
+            "ab_0798a9015c51",
+            "ab_067d2f6e8888",
+            "ab_dd74a729146b",
+            "ab_810c04fed937",
+            "ab_37f329ed5f54",
+            "ab_e17acbe0677b",
+            "ab_b5a26e10dc7c",
+            "ab_a6d5731e4a4c",
+            "ab_37089f43420e",
+            "ab_ee50cede2fb4",
+            "ab_051f491ca7f5",
+            "ab_e31e41041199",
+            "ab_e646cc683847",
+            "ab_330760644155"
+          ],
+          "confidence": "registry_hint_only",
+          "profile_state": null
+        }
+      ],
+      "source": "one_access"
+    },
+    "communication.artifact_id": {
+      "value": null,
+      "source": "one_access"
+    },
+    "work.work_id": {
+      "value": null,
+      "source": "live_trace"
+    },
+    "goal.objective_id": {
+      "value": null,
+      "source": "live_trace"
+    },
+    "goal.goal_id": {
+      "value": null,
+      "source": "live_trace"
+    },
+    "goal.kpi_id": {
+      "value": null,
+      "source": "live_trace"
+    },
+    "trace_lineage_template.trace_id": {
+      "value": null,
+      "source": "live_trace"
+    },
+    "trace_lineage_template.work_id": {
+      "value": null,
+      "source": "live_trace"
+    }
+  },
+  "boundary": "Registry candidates are hints only (often host-scoped, status unknown). Do not certify until One Access confirms."
+}
