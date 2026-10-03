@@ -29,7 +29,7 @@ architecture decisions
   The queue keeps blocked, waiting, or queue-typed canonical Work. Notifications
   render canonical signals. Accept and mark-read do not pretend a write.
 
-  Proof: pnpm --filter ./apps/web exec vitest run lib/spine-business-context.test.ts — 1/1 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/spine-business-context.test.ts components/workbenches/queue-notifications-read.test.tsx — 2/2 pass
   Boundary: no authorized session, so live rows were not rendered. Communications and personal fixtures remain.
   Trace: SPINE-UI → SPINE-WORK → SPINE-SIG
   Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
