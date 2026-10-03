@@ -96,6 +96,7 @@ steps.push({
 
 const nextCommands = [
   "node scripts/p0-6-preflight-hints.mjs",
+  "node scripts/p0-6-preflight-field-guide.mjs --missing-only",
   "node scripts/p0-6-preflight-scaffold.mjs --apply",
   "# Populate vendor fields in docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml from One Access",
   "node scripts/p0-6-preflight-validate.mjs",

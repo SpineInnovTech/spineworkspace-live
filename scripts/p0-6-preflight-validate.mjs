@@ -5,13 +5,16 @@
  * Usage:
  *   node scripts/p0-6-preflight-validate.mjs
  *   node scripts/p0-6-preflight-validate.mjs --json
+ *   node scripts/p0-6-preflight-validate.mjs --guide
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
+const showGuide = process.argv.includes("--guide");
 const freezePath = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml");
 
 const REQUIRED_FIELDS = [
@@ -85,9 +88,18 @@ if (jsonOut) {
   if (missing.length > 0) {
     console.log("missing:");
     for (const field of missing) console.log(`  - ${field}`);
+    console.log("");
+    console.log("Field guide: node scripts/p0-6-preflight-field-guide.mjs --missing-only");
   } else {
     console.log("all required fields present");
   }
+}
+
+if (showGuide && missing.length > 0) {
+  execFileSync("node", ["scripts/p0-6-preflight-field-guide.mjs", "--missing-only"], {
+    cwd: root,
+    stdio: "inherit",
+  });
 }
 
 process.exit(report.populated ? 0 : 2);

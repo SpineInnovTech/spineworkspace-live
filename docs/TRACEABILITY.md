@@ -61,7 +61,7 @@ Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**c
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
-Harness: `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
+Harness: `node scripts/p0-6-operator-runbook.mjs` · `node scripts/p0-6-preview-deploy-plan.mjs` · `node scripts/verify-p0-6-certification.mjs` · `node scripts/p0-6-preflight-scaffold.mjs` · `node scripts/p0-6-preflight-hints.mjs` · `node scripts/p0-6-preflight-field-guide.mjs` · `node scripts/p0-6-preflight-validate.mjs` · `node scripts/p0-6-c00-environment-freeze.mjs` · `node scripts/p0-6-capture-revisions.mjs` · `node scripts/p0-6-c01-multi-source-harness.mjs` · `node scripts/p0-6-g42-host-install-harness.mjs` · `node scripts/p0-6-deploy-readiness.mjs` · `node scripts/p0-6-c14-harness.mjs` · `node --test scripts/p0-6-failure-matrix.test.mjs`
 
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |

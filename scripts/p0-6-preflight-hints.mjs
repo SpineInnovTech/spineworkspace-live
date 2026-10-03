@@ -89,15 +89,61 @@ for (const provider of graph.providers ?? []) {
   categoryHints[bucket].push(entry);
 }
 
-const tenantBindings = (graph.auth_bindings ?? []).filter(
-  (b) => b.tenant_id === tenant
+const authBindings =
+  graph.auth_graph?.auth_bindings ?? graph.auth_bindings ?? [];
+const tenantBindings = authBindings.filter((b) => b.tenant_id === tenant);
+
+const SUPPORT_CAPABILITY_PROVIDERS = ["zendesk", "intercom", "hubspot"];
+const ineligibleIds = new Set(
+  (profile?.derived?.mcp_surface?.ineligible ?? []).map((row) => row.integration_id)
 );
+
+function supportHintsFromBindings() {
+  const hints = [];
+  for (const providerId of SUPPORT_CAPABILITY_PROVIDERS) {
+    const bindings = tenantBindings.filter((b) => b.provider === providerId);
+    if (bindings.length === 0) continue;
+    hints.push({
+      provider: providerId,
+      connection_id_candidates: bindings.map((b) => b.auth_binding_id),
+      profile_state: ineligibleIds.has(providerId) ? "ineligible/disabled" : "not_on_eligible_surface",
+      source: "ecosystem-graph.auth_bindings",
+      confidence: "one_access_required",
+    });
+  }
+
+  const linearBindings = tenantBindings.filter((b) => b.provider === "linear");
+  const linearGraph = (graph.providers ?? []).find((p) => p.provider_id === "linear");
+  if (linearBindings.length > 0 || linearGraph) {
+    const routeBindings = [];
+    for (const account of linearGraph?.external_accounts ?? []) {
+      for (const route of account.routes ?? []) {
+        if (route.auth_binding_id) routeBindings.push(route.auth_binding_id);
+      }
+    }
+    hints.push({
+      provider: "linear",
+      connection_id_candidates: [
+        ...new Set([...linearBindings.map((b) => b.auth_binding_id), ...routeBindings]),
+      ],
+      profile_state: ineligibleIds.has("linear") ? "ineligible/disabled" : "observed",
+      source: "ecosystem-graph (devtools — not support.ticket.read canonical)",
+      confidence: "one_access_required",
+      note: "Linear is disabled on Customer Zero MCP surface; do not use unless One Access authorizes support path",
+    });
+  }
+
+  return hints;
+}
+
+const supportMapping = supportHintsFromBindings();
 
 const report = {
   tenant,
   sources: [
     "config/profiles/customer-zero.json",
     "config/capabilities/ecosystem-graph.json",
+    "config/capabilities/ecosystem-graph.json#auth_graph.auth_bindings",
   ],
   eligible_mcp_surface: eligibleSurface,
   category_hints: categoryHints,
@@ -149,7 +195,7 @@ const report = {
         ],
         confidence: "registry_hint_only",
       })),
-    support: [],
+    support: supportMapping,
   },
 };
 
@@ -176,7 +222,17 @@ if (jsonOut) {
     );
   }
   console.log("");
-  console.log("Support: no ecosystem-graph provider — resolve from One Access.");
+  console.log("Support hints (One Access confirmation required — not eligible MCP surface):");
+  if (report.suggested_freeze_mapping.support.length === 0) {
+    console.log("  - (no tenant auth_bindings for zendesk/intercom/hubspot/linear)");
+  }
+  for (const row of report.suggested_freeze_mapping.support) {
+    const state = row.profile_state ? ` [${row.profile_state}]` : "";
+    console.log(
+      `  - ${row.provider}${state} → connection_id candidates: ${row.connection_id_candidates.join(", ") || "(none)"}`
+    );
+    if (row.note) console.log(`      note: ${row.note}`);
+  }
   console.log("");
   console.log("Operator notes:");
   for (const note of report.operator_notes) console.log(`  - ${note}`);

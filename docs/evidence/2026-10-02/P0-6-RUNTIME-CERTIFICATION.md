@@ -183,6 +183,8 @@ node scripts/p0-6-preview-deploy-plan.mjs           # ordered deploy commands (n
 node scripts/p0-6-c00-environment-freeze.mjs        # C00 prod worker inventory
 node scripts/p0-6-deploy-readiness.mjs              # deploy config readiness
 node scripts/p0-6-preflight-hints.mjs             # operator freeze hints
+node scripts/p0-6-preflight-field-guide.mjs       # per-field resolution guide
+node --test scripts/p0-6-preflight-field-guide.test.mjs
 node --test scripts/p0-6-failure-matrix.test.mjs    # failure matrix anchors
 node scripts/verify-continuity-proofs.mjs <tenant>  # live D1 (requires wrangler OAuth)
 ```

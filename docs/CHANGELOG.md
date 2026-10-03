@@ -24,6 +24,18 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 pre-flight field guide + auth_graph binding fix:
+  `p0-6-preflight-field-guide.mjs` maps each required freeze field to One Access /
+  hints / wrangler / live-trace sources; `p0-6-preflight-hints.mjs` reads
+  `auth_graph.auth_bindings` (fixes missing hubspot support candidate); validate
+  script references field guide.
+
+  Proof: `node --test scripts/p0-6-preflight-field-guide.test.mjs` — 3/3 pass
+  Proof: `node scripts/p0-6-preflight-hints.mjs` — hubspot + linear support candidates
+  Boundary: hints are registry-only; operator must confirm One Access before C01
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml
+
 - **[SPINE-OPS]** P0.6 certification gate: preview deploy plan in verify script:
   `verify-p0-6-certification.mjs` adds `C11-preview-deploy-plan`; evidence SHA
   bumped to `6681bafc`; pre-flight freeze `release_sha` synced.
