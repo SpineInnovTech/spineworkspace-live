@@ -21,7 +21,7 @@
 import { describe, expect, it } from "vitest";
 
 import governRuntime from "../../govern/src/runtime";
-import hermesApp from "../../hermes/src/index";
+import { app as hermesApp } from "../../hermes/src/index";
 import connectorApp from "../../connector/src/routes/capability";
 import {
   promoteExecutionOutcome,

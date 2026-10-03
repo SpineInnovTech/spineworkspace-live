@@ -381,6 +381,7 @@ export function actorHeaders(overrides: Record<string, string> = {}): Record<str
     "x-actor-type": "human",
     "x-actor-roles": "Member",
     "x-actor-permissions": "capability.execute",
+    "x-service-secret": SERVICE_SECRET,
     "x-tenant-id": TENANT,
     "x-workspace-id": WORKSPACE,
     ...overrides,
