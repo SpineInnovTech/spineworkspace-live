@@ -37,10 +37,22 @@ architecture decisions
   Evidence: docs/evidence/2026-10-03/l1-runtime-parity.json
   Evidence: docs/evidence/2026-10-03/work-region-memory-agentic-hosts.md
 
+- **[SPINE-UI · SPINE-VERIFY]** Route-equivalence QA hydrate on laptop + tablet.
+
+  Domain `/workspace/work/account-360` activated Playwright fixtures in
+  `useLayoutEffect` (SSR-safe) so gateway error shells no longer stick after
+  hydration mismatch; Account360 domain view mirrors deep-link fixture hydrate;
+  fingerprints wait for `kpi-strip`.
+
+  Proof: BASE_URL=http://127.0.0.1:3000 npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet tests/visual/suites/route-equivalence.ui.ts — 8/8 pass (next start)
+  Boundary: debug instrumentation still present; mock compose envelope for account-360 still invalid; full vision API + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/route-equivalence-laptop-tablet-qa-hydrate.md
+
 - **[SPINE-UI · SPINE-VERIFY]** Multi-breakpoint vision smoke (laptop + tablet).
 
   Targeted Playwright filter across laptop/tablet. 8 pass / 2 fail
-  (route-equivalence KPI pair mismatch). Not release-ready.
+  (route-equivalence KPI pair mismatch). Superseded by QA hydrate fix above.
 
   Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet -g "KPI strip|Account 360|route-equivalence" — 8 pass / 2 fail
   Boundary: full matrix + vision API + human walkthrough open
