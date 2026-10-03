@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-OPS]** Descope confirm loads credentials from Infisical iw-providers.
+
+  `p0-6-one-access-descope-confirm.mjs --from-infisical` fetches
+  `DESCOPE_PROJECT_ID` + `DESCOPE_MANAGEMENT_KEY` via Infisical API
+  (`INFISICAL_TOKEN`). Live gate fails closed when token/keys absent;
+  secrets are never echoed.
+
+  Proof: node --test scripts/p0-6-one-access-descope-confirm.test.mjs — 3/3 pass
+  Proof: --from-infisical without INFISICAL_TOKEN — exit 2, token_present=false
+  Boundary: live Descope founder lookup blocked until INFISICAL_TOKEN is in agent env
+  Trace: SPINE-AUTH · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-one-access-descope-infisical-load.md
+
 - **[SPINE-AUTH · SPINE-OPS]** One Access confirm via Descope closes WorkOS false-blocker.
 
   Customer Zero One Access is Descope (`idp-registry` primary). Added

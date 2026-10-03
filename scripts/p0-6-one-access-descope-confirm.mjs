@@ -7,15 +7,20 @@
  *
  * Modes:
  *   Default — registry + freeze-template principal gate (no secrets required).
- *   --live  — also resolve the founder principal via Descope management API
- *             (DESCOPE_PROJECT_ID + DESCOPE_MANAGEMENT_KEY, or Infisical).
+ *   --live  — resolve founder via Descope management API. Credentials load from
+ *             env DESCOPE_* or Infisical iw-providers (INFISICAL_TOKEN required).
+ *   --from-infisical — force Infisical load of DESCOPE_PROJECT_ID +
+ *             DESCOPE_MANAGEMENT_KEY before live lookup (implies --live).
  *   --write — write/update founder attest evidence + stamp operator template.
  *
  * Usage:
  *   node scripts/p0-6-one-access-descope-confirm.mjs
  *   node scripts/p0-6-one-access-descope-confirm.mjs --json
+ *   node scripts/p0-6-one-access-descope-confirm.mjs --from-infisical --write
  *   node scripts/p0-6-one-access-descope-confirm.mjs --live --write
  *   node scripts/p0-6-one-access-descope-confirm.mjs --write --confirmed-by nirmal@spineworkspace.com
+ *
+ * Never prints secret values — only key names / fingerprints / pass-fail.
  */
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,11 +30,17 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const jsonOut = process.argv.includes("--json");
-const live = process.argv.includes("--live");
+const fromInfisical = process.argv.includes("--from-infisical");
+const live = process.argv.includes("--live") || fromInfisical;
 const write = process.argv.includes("--write");
 const confirmedByIdx = process.argv.indexOf("--confirmed-by");
 const confirmedByArg =
   confirmedByIdx >= 0 ? process.argv[confirmedByIdx + 1] : null;
+
+const INFISICAL_PROJECT =
+  process.env.INFISICAL_PROJECT_ID || "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031";
+const INFISICAL_ENV = process.env.INFISICAL_ENV || "prod";
+const INFISICAL_PATH = process.env.INFISICAL_PATH || "/";
 
 const IDP_REGISTRY = join(root, "config/auth/idp-registry.json");
 const TEMPLATE = join(
@@ -114,18 +125,129 @@ function checkFreezeYaml() {
   };
 }
 
-async function liveDescopeLookup(email, userId) {
-  let projectId = process.env.DESCOPE_PROJECT_ID;
-  let managementKey = process.env.DESCOPE_MANAGEMENT_KEY;
-  let baseUrl = process.env.DESCOPE_BASE_URL;
+async function fetchInfisicalSecret(name) {
+  const token = process.env.INFISICAL_TOKEN || process.env.INFISICAL_ACCESS_TOKEN;
+  if (!token) {
+    return { ok: false, missing_token: true, name };
+  }
+  const url =
+    `https://app.infisical.com/api/v3/secrets/raw/${name}` +
+    `?environment=${encodeURIComponent(INFISICAL_ENV)}` +
+    `&workspaceId=${encodeURIComponent(INFISICAL_PROJECT)}` +
+    `&secretPath=${encodeURIComponent(INFISICAL_PATH)}`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (r.status === 404) return { ok: false, not_found: true, name };
+  if (!r.ok) {
+    return { ok: false, status: r.status, name };
+  }
+  const body = await r.json();
+  const value = body?.secret?.secretValue;
+  if (typeof value !== "string" || !value) {
+    return { ok: false, empty: true, name };
+  }
+  return { ok: true, name, value };
+}
+
+async function resolveDescopeCredentials({ preferInfisical }) {
+  const source = { project_id: null, management_key: null, base_url: null };
+  let projectId = process.env.DESCOPE_PROJECT_ID || null;
+  let managementKey = process.env.DESCOPE_MANAGEMENT_KEY || null;
+  let baseUrl = process.env.DESCOPE_BASE_URL || null;
+  if (projectId) source.project_id = "env";
+  if (managementKey) source.management_key = "env";
+  if (baseUrl) source.base_url = "env";
+
+  const needVault =
+    preferInfisical || !projectId || !managementKey || Boolean(process.env.INFISICAL_TOKEN);
+
+  if (needVault && (!projectId || !managementKey || preferInfisical)) {
+    const tokenPresent = Boolean(
+      process.env.INFISICAL_TOKEN || process.env.INFISICAL_ACCESS_TOKEN
+    );
+    if (!tokenPresent) {
+      return {
+        ok: false,
+        skipped: true,
+        credentials_source: source,
+        note:
+          "Descope keys live in Infisical iw-providers — set INFISICAL_TOKEN to load DESCOPE_PROJECT_ID + DESCOPE_MANAGEMENT_KEY",
+        vault: {
+          project: INFISICAL_PROJECT,
+          env: INFISICAL_ENV,
+          path: INFISICAL_PATH,
+          keys: ["DESCOPE_PROJECT_ID", "DESCOPE_MANAGEMENT_KEY"],
+          token_present: false,
+        },
+      };
+    }
+
+    const proj = await fetchInfisicalSecret("DESCOPE_PROJECT_ID");
+    const key = await fetchInfisicalSecret("DESCOPE_MANAGEMENT_KEY");
+    const base = await fetchInfisicalSecret("DESCOPE_BASE_URL");
+
+    if (proj.ok) {
+      projectId = proj.value;
+      source.project_id = "infisical";
+    }
+    if (key.ok) {
+      managementKey = key.value;
+      source.management_key = "infisical";
+    }
+    if (base.ok) {
+      baseUrl = base.value;
+      source.base_url = "infisical";
+    }
+
+    if (!projectId || !managementKey) {
+      return {
+        ok: false,
+        skipped: false,
+        credentials_source: source,
+        note: "Infisical reachable but DESCOPE_PROJECT_ID / DESCOPE_MANAGEMENT_KEY missing or empty",
+        vault: {
+          project: INFISICAL_PROJECT,
+          env: INFISICAL_ENV,
+          path: INFISICAL_PATH,
+          DESCOPE_PROJECT_ID: proj.ok ? "present" : proj,
+          DESCOPE_MANAGEMENT_KEY: key.ok ? "present" : key,
+          token_present: true,
+        },
+      };
+    }
+  }
 
   if (!projectId || !managementKey) {
     return {
       ok: false,
       skipped: true,
+      credentials_source: source,
       note: "DESCOPE_PROJECT_ID / DESCOPE_MANAGEMENT_KEY not set — registry gate only",
     };
   }
+
+  return {
+    ok: true,
+    skipped: false,
+    projectId,
+    managementKey,
+    baseUrl,
+    credentials_source: source,
+  };
+}
+
+async function liveDescopeLookup(email, userId, { preferInfisical }) {
+  const creds = await resolveDescopeCredentials({ preferInfisical });
+  if (!creds.ok) {
+    return {
+      ok: false,
+      skipped: creds.skipped === true,
+      note: creds.note,
+      credentials_source: creds.credentials_source ?? null,
+      vault: creds.vault ?? null,
+    };
+  }
+
+  const { projectId, managementKey, baseUrl, credentials_source } = creds;
 
   // Resolve SDK from packages/descope-mcp (workspace may not hoist it)
   const sdkPath = join(root, "packages/descope-mcp/node_modules/@descope/node-sdk");
@@ -159,7 +281,9 @@ async function liveDescopeLookup(email, userId) {
       skipped: false,
       note: "Descope management lookup failed",
       issues,
+      credentials_source,
       project_id_set: true,
+      project_id_fingerprint: `${projectId.slice(0, 4)}…${projectId.slice(-4)}`,
     };
   }
 
@@ -177,10 +301,11 @@ async function liveDescopeLookup(email, userId) {
     subject,
     email_matched: emailMatch,
     subject_matched: subjectMatch,
+    credentials_source,
     project_id_fingerprint: `${projectId.slice(0, 4)}…${projectId.slice(-4)}`,
     note:
       emailMatch && subjectMatch
-        ? "Live Descope management resolved founder principal"
+        ? "Live Descope management resolved founder principal (via Infisical/env)"
         : "Live Descope principal mismatch",
     issues,
   };
@@ -238,10 +363,13 @@ let liveResult = {
 };
 
 if (live) {
-  liveResult = await liveDescopeLookup(EXPECTED.founder_email, EXPECTED.founder_user_id);
+  liveResult = await liveDescopeLookup(EXPECTED.founder_email, EXPECTED.founder_user_id, {
+    preferInfisical: fromInfisical,
+  });
 }
 
-const gateOk = idp_registry.ok && template.ok && freeze.ok && (liveResult.skipped || liveResult.ok);
+// When --live / --from-infisical is requested, live lookup must succeed (skip ≠ pass).
+const gateOk = idp_registry.ok && template.ok && freeze.ok && (!live || liveResult.ok);
 
 const report = {
   program: "P0.6-one-access-descope-confirm",
@@ -264,7 +392,8 @@ const report = {
       ]
     : [
         "Ensure freeze template user=Descope founder subject and idp-registry customer_zero primary=descope",
-        "Optional: export DESCOPE_PROJECT_ID + DESCOPE_MANAGEMENT_KEY and re-run with --live",
+        "Set INFISICAL_TOKEN (iw-providers) and re-run: node scripts/p0-6-one-access-descope-confirm.mjs --from-infisical --write",
+        "Or export DESCOPE_PROJECT_ID + DESCOPE_MANAGEMENT_KEY and re-run with --live --write",
       ],
 };
 
