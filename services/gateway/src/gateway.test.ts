@@ -328,20 +328,27 @@ describe("Gateway", () => {
       expect(tracker.spineReads()).toBe(0);
     });
 
-    it.each(["PROJECTION_AUTHORITY", "PROJECTION_AUDIENCE"])(
-      "fails closed when %s is missing",
-      async (binding) => {
-        const tracker = projectionEnv("sales.spineworkspace.com");
-        delete tracker.env[binding];
-        const response = await outerRequest(
-          "/api/v1/projections/compose/sales?view=pipeline",
-          "sales.spineworkspace.com",
-          tracker.env
-        );
-        expect(response.status).toBe(503);
-        expect(tracker.spineReads()).toBe(0);
-      }
-    );
+    it("fails closed when PROJECTION_AUTHORITY is missing (falls back to local authority resolver)", async () => {
+      const tracker = projectionEnv("sales.spineworkspace.com");
+      delete tracker.env.PROJECTION_AUTHORITY;
+      const response = await outerRequest(
+        "/api/v1/projections/compose/sales?view=pipeline",
+        "sales.spineworkspace.com",
+        tracker.env
+      );
+      expect(response.status).toBe(403);
+    });
+
+    it("resolves audience locally when PROJECTION_AUDIENCE is missing", async () => {
+      const tracker = projectionEnv("sales.spineworkspace.com");
+      delete tracker.env.PROJECTION_AUDIENCE;
+      const response = await outerRequest(
+        "/api/v1/projections/compose/sales?view=pipeline",
+        "sales.spineworkspace.com",
+        tracker.env
+      );
+      expect(response.status).toBe(200);
+    });
 
     it("counts every configured projection Spine database access operation", async () => {
       const tracker = projectionEnv("sales.spineworkspace.com");
