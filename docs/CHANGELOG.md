@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Email surface binds the source-filtered inbox read; remaining comms channels carry precise capability-plane blockers.
+
+  `/workspace/communications/email` previously rendered an empty local array. It now reads through the proven MCP pool `inbox.list` tool with the `source: ["email"]` filter and a narrowing mapper (thread history, Twin summary, and attachments stay honestly absent — never fabricated), surfacing 401/403 as "Access denied" and transport failures as "Email unavailable". Added `email-workbench.test.tsx` (4 tests). Chat, calendar, calls, meetings, documents, and the activity feed stay unbound with the blocker recorded in the ledger: the MCP pool contract exposes no read capability for those channels, so they render honest empty states. `WB-COMMS` stays `BLOCKED` with narrowed scope.
+
 - **[SPINE-MEM · SPINE-UI]** Knowledge, favorites, recent work, and personal activity bind the governed memory planes.
 
   These four personal/knowledge surfaces previously rendered empty local arrays with no read bound. They now read through a shared `useMemorySurface` hook over the MCP pool `memory.read` tool — knowledge at org scope (the organizational-memory plane), and favorites/recent-work/personal-activity at user scope (the personal-context boundary) — with narrowing mappers that skip malformed entries, "Access denied" for 401/403 (distinguished from outages via the `SpineNetworkError` status), and honest empty states. Added `memory-surface-reads.test.tsx` (7 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-PERSONAL` `PROVEN` (13 proven / 3 blocked production surfaces; verdict 81% surfaces, 53% combined).
