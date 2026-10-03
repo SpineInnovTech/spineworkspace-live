@@ -1,7 +1,5 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -93,25 +91,27 @@ export function TodayView() {
   const { data: emails } = useEmails("inbox")
   const { data: driveFiles } = useDriveFiles()
   const { data: activities } = useActivities(5)
-  const { data: metrics } = useMetrics()
+  const { data: metricsRaw } = useMetrics()
+  const metrics = Array.isArray(metricsRaw) ? metricsRaw : []
 
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
 
   const kpiCards = useMemo(() => {
-    if (!metrics || metrics.length === 0) {
-      return [
-        { title: "MRR", value: "₹26L", icon: TrendingUp },
-        { title: "Pipeline", value: "₹45L", icon: TrendingUp },
-        { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
-        { title: "Tasks", value: "12", icon: CheckSquare },
-      ]
+    const getMetricValue = (name: string) => {
+      const metric = metrics.find((m: any) => m.metric_name === name)
+      if (!metric) return "—"
+      const value = Number(metric.metric_value)
+      if (metric.metric_unit === "currency") {
+        return `₹${(value / 100000).toFixed(1)}L`
+      }
+      return value.toString()
     }
-    // Calculate from real metrics
+
     return [
-      { title: "MRR", value: "₹26L", icon: TrendingUp },
-      { title: "Pipeline", value: "₹45L", icon: TrendingUp },
-      { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
+      { title: "MRR", value: getMetricValue("mrr"), icon: TrendingUp },
+      { title: "Pipeline", value: getMetricValue("pipeline"), icon: TrendingUp },
+      { title: "Revenue", value: getMetricValue("revenue"), icon: TrendingUp },
       { title: "Tasks", value: String(tasks?.length || 0), icon: CheckSquare },
     ]
   }, [metrics, tasks])
@@ -137,13 +137,10 @@ export function TodayView() {
       .slice(0, 5)
   }, [calendarEvents])
 
-  const toggleTaskComplete = async (taskId: string, currentStatus: string) => {
-    const supabase = createClient()
-    const newStatus = currentStatus === "completed" ? "pending" : "completed"
-    const { error } = await supabase.from("tasks").update({ status: newStatus }).eq("id", taskId)
-    if (!error) {
-      mutateTasks()
-    }
+  const toggleTaskComplete = async (_taskId: string, _currentStatus: string) => {
+    // Governed task mutation flows through the capability invocation API,
+    // not a direct browser database write. Disabled until execution wiring lands.
+    void mutateTasks()
   }
 
   return (

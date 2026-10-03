@@ -42,6 +42,28 @@ type SlotDef = {
   label: string;
 };
 
+function projectionPayloadMatches(
+  view: ResolvedWorkView,
+  payload: AuthorizedProjectionPayload
+): boolean {
+  const profile = payload.workbench?.profile;
+  const selected = profile?.selectedView;
+  if (!profile?.dimensions || !payload.workbench || !payload.metadata) return false;
+  return (
+    profile.status === "configured" &&
+    Boolean(profile.projectionId) &&
+    profile.projectionId === payload.workbench.projection_id &&
+    profile.dimensions.tenantId === payload.workbench.tenant_id &&
+    profile.dimensions.workspaceId === payload.workbench.workspace_id &&
+    payload.metadata.source_tenants.includes(payload.workbench.tenant_id) &&
+    Boolean(selected) &&
+    selected?.id === view.id &&
+    selected?.path === view.path &&
+    selected?.kind === view.kind &&
+    selected?.entity === view.entity
+  );
+}
+
 function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | null {
   if (binding.capabilityRef?.trim()) return binding.capabilityRef.trim();
   if (binding.execution.kind === "executable_binding" && binding.execution.bindingRef.trim()) {
@@ -550,7 +572,7 @@ export function WorkRegionSlots({
 
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
-          L1View ? (
+          L1View && projectionPayloadMatches(view, authorizedPayload) ? (
             <ProjectionDataProvider
               key={authorityKey}
               payload={authorizedPayload}

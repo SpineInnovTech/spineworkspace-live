@@ -259,7 +259,7 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByText("Server Home")).toBeTruthy();
+    expect(await screen.findByText("Home")).toBeTruthy();
     expect(screen.getByText("Server Pipeline")).toBeTruthy();
     // Fixed sidebar: Platform is frozen and never driven by profile items.
     expect(screen.queryByText("Server Governance")).toBeNull();
@@ -325,7 +325,7 @@ describe("server-resolved department profile", () => {
     );
 
     await waitFor(() => expect(screen.getByTestId("resolved").textContent).toBe("true"));
-    expect(screen.getByText("Server Home")).toBeTruthy();
+    expect(screen.getByText("Home")).toBeTruthy();
     expect(getProfile).toHaveBeenCalledWith("");
     expect(getProfile).not.toHaveBeenCalledWith("home");
   });
@@ -345,7 +345,7 @@ describe("server-resolved department profile", () => {
       </DepartmentProvider>
     );
 
-    expect(await screen.findByText("Server Pipeline")).toBeTruthy();
+    expect(await screen.findByText("Sales Pipeline")).toBeTruthy();
     expect(screen.getByText("Server authorized deal")).toBeTruthy();
     expect(screen.queryByText("Server Permitted Skill")).toBeNull();
     expect(screen.queryByText("Server Permitted Agent")).toBeNull();

@@ -60,8 +60,8 @@ export function canvasNodesFromPayload(
           typeof record.entity_type === "string" ? record.entity_type : undefined,
         status: typeof record.status === "string" ? record.status : null,
         description:
-          typeof (record as { description?: unknown }).description === "string"
-            ? ((record as { description: string }).description)
+          typeof (record as unknown as { description?: unknown }).description === "string"
+            ? (record as unknown as { description: string }).description
             : null,
       });
       if (flat.length >= limit) break;
@@ -78,16 +78,16 @@ export function canvasNodesFromPayload(
   const relationshipTargets = new Map<string, string[]>();
   for (const rel of payload.workbench.relationships ?? []) {
     const source =
-      typeof (rel as { source_id?: string }).source_id === "string"
-        ? (rel as { source_id: string }).source_id
-        : typeof (rel as { from?: string }).from === "string"
-          ? (rel as { from: string }).from
+      typeof (rel as unknown as { source_id?: string }).source_id === "string"
+        ? (rel as unknown as { source_id: string }).source_id
+        : typeof (rel as unknown as { from?: string }).from === "string"
+          ? (rel as unknown as { from: string }).from
           : null;
     const target =
-      typeof (rel as { target_id?: string }).target_id === "string"
-        ? (rel as { target_id: string }).target_id
-        : typeof (rel as { to?: string }).to === "string"
-          ? (rel as { to: string }).to
+      typeof (rel as unknown as { target_id?: string }).target_id === "string"
+        ? (rel as unknown as { target_id: string }).target_id
+        : typeof (rel as unknown as { to?: string }).to === "string"
+          ? (rel as unknown as { to: string }).to
           : null;
     if (!source || !target) continue;
     const list = relationshipTargets.get(source) ?? [];

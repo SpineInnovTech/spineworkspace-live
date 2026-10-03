@@ -1,7 +1,5 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -81,8 +79,6 @@ function formatRelativeTime(dateStr: string) {
   return `${diffDays} days ago`
 }
 
-const aiInsights = ["Revenue on track", "Pipeline declining urgent", "DM response down"]
-
 export function HomeView() {
   const { data: tasks, mutate: mutateTasks } = useTasks()
   const { data: calendarEvents } = useCalendarEvents()
@@ -91,20 +87,12 @@ export function HomeView() {
   const { data: activities } = useActivities(5)
   const { data: metricsRaw } = useMetrics()
   const metrics = Array.isArray(metricsRaw) ? metricsRaw : []
+  const { data: projection } = useHydrateProjection<any>("personal")
 
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
 
   const kpiCards = useMemo(() => {
-    if (!metrics || metrics.length === 0) {
-      return [
-        { title: "MRR", value: "₹26L", icon: TrendingUp },
-        { title: "Pipeline", value: "₹45L", icon: TrendingUp },
-        { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
-        { title: "Active Projects", value: "3", icon: TrendingUp },
-      ]
-    }
-
     const getMetricValue = (name: string) => {
       const metric = metrics.find((m: any) => m.metric_name === name)
       if (!metric) return "—"
@@ -123,11 +111,10 @@ export function HomeView() {
     ]
   }, [metrics])
 
-  const toggleTask = async (id: string, currentStatus: string) => {
-    const supabase = createClient()
-    const newStatus = currentStatus === "done" ? "todo" : "done"
-    await supabase.from("tasks").update({ status: newStatus }).eq("id", id)
-    mutateTasks()
+  const toggleTask = async (_id: string, _currentStatus: string) => {
+    // Governed task mutation flows through the capability invocation API,
+    // not a direct browser database write. Disabled until execution wiring lands.
+    void mutateTasks()
   }
 
   const getDaysInMonth = () => {
@@ -176,8 +163,12 @@ export function HomeView() {
             <div className="flex items-center gap-3">
               <div className="w-1 h-16 bg-primary rounded-full" />
               <div>
-                <p className="text-sm text-secondary-foreground/70">Health Score</p>
-                <p className="text-5xl font-bold">8/10</p>
+                <p className="text-sm text-secondary-foreground/70">Workspace Readiness</p>
+                <p className="text-5xl font-bold">
+                  {projection?.summary?.readinessScore != null
+                    ? `${Math.round(projection.summary.readinessScore)}/100`
+                    : "—"}
+                </p>
               </div>
             </div>
             <div className="h-12 w-12 rounded-full border-4 border-primary flex items-center justify-center ml-auto">
@@ -191,14 +182,20 @@ export function HomeView() {
             <CardTitle className="text-base font-semibold">AI Insights</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-              {aiInsights.map((insight, idx) => (
-                <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
-                  {insight}
-                </li>
-              ))}
-            </ul>
+            {projection?.signals && projection.signals.length > 0 ? (
+              <ul className="space-y-2">
+                {projection.signals.slice(0, 5).map((signal: any) => (
+                  <li key={signal.id} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
+                    {signal.title}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No signals surfaced for this projection yet.
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>

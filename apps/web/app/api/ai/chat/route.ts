@@ -65,8 +65,8 @@ Bundle snapshot (authorized projection only):
 ${JSON.stringify(
   {
     selection: bounded.bundle.selection,
-    evidence: bounded.bundle.evidence?.slice(0, 5),
-    knowledge: bounded.bundle.knowledge?.slice(0, 5),
+    evidence: bounded.bundle.evidence?.items?.slice(0, 5),
+    knowledge: bounded.bundle.knowledge?.items?.slice(0, 5),
     capabilities: bounded.bundle.capabilities?.slice(0, 10),
   },
   null,

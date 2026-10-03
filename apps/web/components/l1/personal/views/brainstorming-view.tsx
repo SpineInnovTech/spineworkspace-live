@@ -1,7 +1,5 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { Badge } from "@/components/ui/badge"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Button } from "@/components/ui/button"
@@ -38,32 +36,14 @@ export function BrainstormingView() {
   const [chatInput, setChatInput] = useState("")
 
   useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
-    const supabase = createClient()
-
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
-
-    const [sessionsRes, insightsRes, dailyRes] = await Promise.all([
-      supabase.from("brainstorm_sessions").select("*").order("session_date", { ascending: false }).limit(50),
-      supabase
-        .from("brainstorm_insights")
-        .select("*, brainstorm_sessions(title)")
-        .order("created_at", { ascending: false })
-        .limit(100),
-      supabase.from("daily_insights").select("*").order("insight_date", { ascending: false }).limit(1).single(),
-    ])
-
-    setSessions(sessionsRes.data || [])
-    setInsights(insightsRes.data || [])
-    setDailyInsights(dailyRes.data)
+    // Brainstorm sessions and daily insights are not yet carried by the
+    // personal projection payload. Surface an honest empty state instead of
+    // reading directly from the browser database.
+    setSessions([])
+    setInsights([])
+    setDailyInsights(null)
     setLoading(false)
-  }
+  }, [])
 
   const getInsightIcon = (type: string) => {
     const icons = {

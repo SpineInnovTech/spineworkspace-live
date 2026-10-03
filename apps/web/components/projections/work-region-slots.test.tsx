@@ -103,6 +103,10 @@ function baseProfile(): ResolvedProjectionProfile {
 
 const payload = {
   workbench: {
+    workspace_id: "w1",
+    tenant_id: "t1",
+    projection_id: "sales",
+    profile: baseProfile(),
     entities: {},
     relationships: [],
     timeline: [],
@@ -112,6 +116,7 @@ const payload = {
     actions: [],
     twinContext: { recent_proposals: [] },
   },
+  metadata: { source_tenants: ["t1"] },
 } as any;
 
 describe("WorkRegionSlots", () => {
@@ -222,12 +227,21 @@ describe("WorkRegionSlots", () => {
   it("prefers registered L1 domain views over DomainViewShell", () => {
     const profile = baseProfile();
     profile.projectionId = "content";
+    const articlesView = { ...view, id: "articles", path: "articles", label: "Articles" };
+    const articlesPayload = {
+      ...payload,
+      workbench: {
+        ...payload.workbench,
+        projection_id: "content",
+        profile: { ...profile, selectedView: articlesView },
+      },
+    };
     render(
       <WorkRegionSlots
         authorityKey="k1"
         profile={profile}
-        view={{ ...view, id: "articles", path: "articles", label: "Articles" }}
-        authorizedPayload={payload}
+        view={articlesView}
+        authorizedPayload={articlesPayload}
         activeContext={null}
         activeContextState="not_requested"
       />

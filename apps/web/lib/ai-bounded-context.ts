@@ -12,9 +12,9 @@ function summarizeBundle(bundle: ActiveContextBundle): string {
   const entity = bundle.selection?.entityId
     ? `entity ${bundle.selection.entityType ?? "record"}:${bundle.selection.entityId}`
     : "workspace scope";
-  const evidenceCount = bundle.evidence?.length ?? 0;
+  const evidenceCount = bundle.evidence?.items?.length ?? 0;
   const capabilityCount = bundle.capabilities?.length ?? 0;
-  const knowledgeCount = bundle.knowledge?.length ?? 0;
+  const knowledgeCount = bundle.knowledge?.items?.length ?? 0;
   return [
     `Authorized context (${entity})`,
     `evidence items: ${evidenceCount}`,
