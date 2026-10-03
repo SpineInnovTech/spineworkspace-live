@@ -62,6 +62,7 @@ import {
   usePlatformHealth,
   useTriggerSync,
 } from "@/lib/platform/hooks";
+import { PlatformClientError } from "@/lib/platform/client";
 import { resolvePlatformSection } from "@/lib/platform/section-routes";
 import { SectionLedger } from "@/components/shell/section-ledger";
 
@@ -76,9 +77,17 @@ export default function PlatformDynamicPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
-  const { connectors, mutate: mutateConnectors } = usePlatformConnectors();
+  const {
+    connectors,
+    error: connectorsError,
+    mutate: mutateConnectors,
+  } = usePlatformConnectors();
   const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
   const { triggerSync } = useTriggerSync();
+
+  const connectorsDenied =
+    connectorsError instanceof PlatformClientError &&
+    (connectorsError.status === 401 || connectorsError.status === 403);
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
     if (sectionKey === "integration-manager" || sectionKey === "connected-ecosystem") {
@@ -126,7 +135,9 @@ export default function PlatformDynamicPage() {
   );
 
   const usingLiveConnectors = sectionKey === "integration-manager" && connectors.length > 0;
-  const freshness = healthLoading
+  const freshness = connectorsDenied
+    ? "Access denied — the gateway refused the connector list for this identity."
+    : healthLoading
     ? "Checking whether the gateway is reachable."
     : isGatewayOnline
       ? usingLiveConnectors
@@ -157,7 +168,11 @@ export default function PlatformDynamicPage() {
         status: usingLiveConnectors ? item.status : "Catalog",
         meta: usingLiveConnectors ? item.meta : undefined,
       }))}
-      notice={notice}
+      notice={
+        connectorsDenied
+          ? "You are not permitted to read the connector list for this tenant."
+          : notice
+      }
       onInspect={(row) => {
         setNotice(`Inspection requested for ${row.title}.`);
         const item = filteredItems.find((candidate) => candidate.id === row.id);

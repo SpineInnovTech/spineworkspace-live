@@ -24,6 +24,10 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-ECO]** Platform connector denials surface distinctly; admin blockers recorded precisely.
+
+  `usePlatformConnectors` previously swallowed every failure — including 401/403 — into an empty catalog, so a permission failure rendered as "no connections". The platform client now throws a typed `PlatformClientError` carrying the HTTP status, the hook rethrows denials (SWR surfaces the error) and only genuine outages fall back to the dev-mode empty list, and the Integration Manager page states the refusal in its freshness line and notice. Added `connectors-denial.test.tsx` (3 tests). `ADMIN-SECTION`'s blocker is now recorded precisely: no admin read API exists in the platform — organizations/users/roles/permissions/audit/billing/deployments/api-keys sections need one designed and registered before they can carry live rows.
+
 - **[SPINE-UI · SPINE-ECO]** Email surface binds the source-filtered inbox read; remaining comms channels carry precise capability-plane blockers.
 
   `/workspace/communications/email` previously rendered an empty local array. It now reads through the proven MCP pool `inbox.list` tool with the `source: ["email"]` filter and a narrowing mapper (thread history, Twin summary, and attachments stay honestly absent — never fabricated), surfacing 401/403 as "Access denied" and transport failures as "Email unavailable". Added `email-workbench.test.tsx` (4 tests). Chat, calendar, calls, meetings, documents, and the activity feed stay unbound with the blocker recorded in the ledger: the MCP pool contract exposes no read capability for those channels, so they render honest empty states. `WB-COMMS` stays `BLOCKED` with narrowed scope.
