@@ -22,6 +22,17 @@ SpineWorkspace does **not** own connectors.
 | `authorized_multi_source_plane` | `ready=false`; communication `preferred=host`; CRM/support not ready |
 | Operator action | Re-auth Pipedrive + Gmail **on Devin host** — do not open IW Nango for those providers |
 
+## Freeze path (2026-10-03 follow-up `0bb5cf97`)
+
+Operator template now proposes host bindings without confirming them:
+
+- `communication.provider` / `artifact_id` → `host:devin:customer-io`, `host:devin:mailerlite`
+- `crm.*` → Pipedrive/Apollo under `host_pending_reauth` (not ready)
+- `host.type` / `host.installation_id` → observational candidates include `devin` + `hr_devin_*`
+- `confirmed_by_one_access` remains `false`
+
+C01/C14/G42 harnesses gate on freeze strings only — they do not require D1 once One Access confirms host/managed ids.
+
 ## Unproven
 
 - Live re-probe after Devin host re-auth
