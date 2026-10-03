@@ -205,12 +205,12 @@ const report = {
     phases.find((p) => p.id === "live-harness-bundle")?.data?.ready_for_live_execution ===
     true,
   operator_next: [
-    "node scripts/p0-6-nango-connect-guide.mjs",
-    "node scripts/p0-6-mcp-d1-query-snippet.mjs  # cloud agent: Cloudflare MCP execute",
-    "cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json  # snapshot + freeze + blockers",
+    "node scripts/discover-host-estate.mjs --reports  # preferred: host-connected discovery",
+    "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
-    "# One Access: confirm bindings → confirmed_by_one_access=true",
+    "# One Access: confirm host/managed binding ids → confirmed_by_one_access=true",
     "node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
+    "# IW-native Nango/D1 exceptional only if host+managed cannot supply",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",

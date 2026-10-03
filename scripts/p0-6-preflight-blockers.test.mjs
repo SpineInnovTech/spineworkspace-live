@@ -35,12 +35,13 @@ test("preflight blockers aggregate exits 2 while freeze incomplete", () => {
   assert.ok(report.d1_certification_blockers.length > 0);
   assert.equal(report.ready_for_live_harness, false);
   assert.ok(report.operator_actions.some((a) => a.priority === "P0"));
-  assert.ok(report.managed_provider_boundary?.includes("tenant_connections"));
+  assert.ok(report.capability_first_boundary?.includes("host discovery"));
+  assert.ok(report.authorized_source_plane);
   const crmAction = report.operator_actions.find((a) =>
-    a.action.includes("Connect authorized CRM")
+    a.action.includes("Authorize CRM")
   );
-  assert.ok(crmAction?.path_a?.includes("p0-6-nango-connect-guide"));
-  assert.ok(report.replay.some((step) => step.includes("p0-6-mcp-d1-query-snippet")));
+  assert.ok(crmAction?.path_b_host?.includes("discover-host-estate"));
+  assert.ok(report.replay.some((step) => step.includes("p0-6-authorized-source-plane")));
 });
 
 test("preflight hints --summary --json stays compact", () => {

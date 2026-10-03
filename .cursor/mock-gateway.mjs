@@ -234,6 +234,22 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/api/v1/integrations/host-estate" && req.method === "GET") {
+    // Capability-First: estate is authoritative only when hosts self-report.
+    // Mock returns known adapters as not_reported — never synthesizes connectors.
+    json(res, 200, {
+      tenant_id: "iw-customer-zero",
+      hosts: [
+        { id: "chatgpt", kind: "llm_host", state: "not_reported" },
+        { id: "claude", kind: "llm_host", state: "not_reported" },
+        { id: "cursor", kind: "ide_host", state: "not_reported" },
+        { id: "devin", kind: "agent_host", state: "not_reported" },
+      ],
+      note: "Mock gateway — submit host-estate-report/1 to mark hosts reported",
+    });
+    return;
+  }
+
   if (url.pathname === "/api/v1/workspace/connectors/nango-session" && req.method === "POST") {
     let body = "";
     for await (const chunk of req) body += chunk;

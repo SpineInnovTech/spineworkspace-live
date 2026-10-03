@@ -1,0 +1,160 @@
+{
+  "program": "P0.6-operator-checkpoint",
+  "checked_at": "2026-10-03T10:56:53.638Z",
+  "release_sha": "e10c0ed9b05d35347d0bdd42e4f6a2bfad7ec70c",
+  "release_ready": false,
+  "traceability_status": "In progress",
+  "d1_refresh": null,
+  "operator_env": {
+    "ready_for_operator_certification": false,
+    "missing_required": [
+      "CLOUDFLARE_API_TOKEN",
+      "INFISICAL_TOKEN"
+    ]
+  },
+  "audit_summary": {
+    "checks": [
+      {
+        "id": "local_certification_gates",
+        "requirement": "P0.6 local certification gates pass (verify-p0-6-certification)",
+        "met": true,
+        "evidence": {
+          "pass": 23,
+          "known_fail": 1,
+          "fail": 0
+        }
+      },
+      {
+        "id": "gateway_deploy_bindings",
+        "requirement": "Gateway/deploy bindings live (deploy-readiness + captured revisions)",
+        "met": true,
+        "evidence": {
+          "deploy_ready": true,
+          "revisions_captured": null,
+          "freeze_runtime_revisions": true,
+          "auth_blocked": null
+        }
+      },
+      {
+        "id": "preflight_freeze_populated",
+        "requirement": "Pre-flight freeze populated (One Access–confirmed vendor fields)",
+        "met": false
+      },
+      {
+        "id": "authorized_multi_source_plane",
+        "requirement": "CRM + support + communication authorized via host binding, managed provider, or IW-native D1 (Capability-First)",
+        "met": false,
+        "evidence": {
+          "ready": false,
+          "categories": {
+            "crm": null,
+            "support": null,
+            "communication": null
+          },
+          "warnings": [
+            "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
+            "Support not authorized on any plane — resolve via host binding or One Access",
+            "Communication not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+          ],
+          "d1_iw_native_blockers": [
+            "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)",
+            "No support connection in D1 — One Access mandatory for support.provider + support.connection_id",
+            "No communication connection in D1 for eligible providers (gmail, google-calendar, google-workspace)"
+          ]
+        }
+      },
+      {
+        "id": "operator_template_confirmed",
+        "requirement": "Operator freeze template confirmed_by_one_access",
+        "met": false,
+        "evidence": {
+          "path": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+          "confirmed_by_one_access": false
+        }
+      },
+      {
+        "id": "live_traces_c01_c10_c14",
+        "requirement": "C01/C10/C14 PRODUCTION PROVEN live traces recorded",
+        "met": false,
+        "evidence": {
+          "c01": [],
+          "c10": [],
+          "c14": []
+        }
+      },
+      {
+        "id": "gap_register_no_blocking_unknown_conflicting",
+        "requirement": "Gap register G01–G54: no blocking Unknown/Conflicting rows",
+        "met": false,
+        "evidence": {
+          "blocking_count": 2,
+          "blocking_gaps": [
+            {
+              "id": "G21",
+              "status": "Unknown",
+              "priority": "P0",
+              "requirement": "Real multi-source evidence linked into continuing goal-oriented Business Context"
+            },
+            {
+              "id": "G42",
+              "status": "Unknown",
+              "priority": "P0",
+              "requirement": "External host installation/discovery/consent is certified"
+            }
+          ],
+          "p0_blocking_count": 2
+        }
+      },
+      {
+        "id": "renewal_risk_loop_e2e",
+        "requirement": "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
+        "met": false,
+        "evidence": {
+          "note": "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
+          "c14_traces": 0,
+          "source_plane_ready": false
+        }
+      }
+    ],
+    "gap_register_summary": {
+      "total": 54,
+      "blocking_unknown_conflicting": 2,
+      "p0_blocking": [
+        "G21",
+        "G42"
+      ]
+    },
+    "live_traces": null
+  },
+  "authorized_source_plane": {
+    "ready": false,
+    "categories": {
+      "crm": null,
+      "support": null,
+      "communication": null
+    }
+  },
+  "d1_blockers": [
+    "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)",
+    "No support connection in D1 — One Access mandatory for support.provider + support.connection_id",
+    "No communication connection in D1 for eligible providers (gmail, google-calendar, google-workspace)"
+  ],
+  "crm_ready": false,
+  "ready_for_live_harness": false,
+  "harness_ready": false,
+  "operator_next": [
+    "node scripts/discover-host-estate.mjs --reports  # preferred: discover already-connected host connectors",
+    "node scripts/p0-6-authorized-source-plane.mjs",
+    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+    "# One Access: confirm host/managed binding ids → p0-6-preflight-apply.mjs --confirm-one-access",
+    "# IW-native Nango/D1 only if host+managed cannot supply",
+    "node scripts/p0-6-c01-multi-source-harness.mjs",
+    "node scripts/p0-6-g42-host-install-harness.mjs",
+    "node scripts/p0-6-c14-harness.mjs",
+    "node scripts/p0-6-record-live-trace.mjs --cert C01|C10|C14 --from <filled.json>",
+    "node scripts/p0-6-release-readiness-audit.mjs"
+  ],
+  "capability_first": "Host → Managed → IW-native exceptional. Do not create siloed IW-owned OAuth to satisfy D1.",
+  "composio_boundary": "Composio managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely for D1.",
+  "boundary": "Checkpoint only — no freeze writes, no live ingest, no gap CSV mutation."
+}

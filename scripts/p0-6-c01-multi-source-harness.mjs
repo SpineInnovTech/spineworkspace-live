@@ -51,11 +51,11 @@ const frozenProviders = {
 };
 
 const liveChecklist = [
-  "C01.1: Ingest real CRM artifact via frozen crm.provider + crm.connection_id (authorized loader path)",
-  "C01.2: Ingest real support artifact via frozen support.provider + support.connection_id",
-  "C01.3: Ingest permitted communication artifact via frozen communication.provider",
+  "C01.1: Ingest real CRM artifact via frozen crm.provider + crm.connection_id (authorized host or managed path preferred; IW-native loader exceptional)",
+  "C01.2: Ingest real support artifact via frozen support.provider + support.connection_id (host binding or One Access)",
+  "C01.3: Ingest permitted communication artifact via frozen communication.provider (host/managed preferred)",
   "C01.4: Verify all three sources resolve to same account_id and goal-linked Business Context chain",
-  "C01.5: Confirm provenance + freshness fields on canonical write (no authorized-integration-fixture)",
+  "C01.5: Confirm provenance + freshness fields on canonical write (no authorized-integration-fixture); resolver source must be host|managed|iw-native",
   "C01.6: Capture trace_id + correlation_id in trace_lineage_template and journey evidence file",
   "C02: Re-run KPI projection — goal/KPI reflects persisted tenant objective (not synthetic)",
 ];
@@ -81,6 +81,8 @@ const report = {
     "node scripts/p0-6-record-live-trace.mjs --cert C01 --from <filled.json>",
   ready_for_live_execution: blockers.length === 0,
   blockers,
+  capability_first:
+    "Prefer host-connected discovery; managed next; do not create siloed IW-owned OAuth solely for C01.",
   boundary:
     "Deterministic authorized-integration-fixture does not satisfy PRODUCTION PROVEN.",
 };

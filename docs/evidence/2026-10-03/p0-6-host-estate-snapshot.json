@@ -1,0 +1,14 @@
+{
+  "schema": "p0-6-host-estate-snapshot/1",
+  "queried_at": "2026-10-03T10:55:00.000Z",
+  "source": "awaiting_host_self_report",
+  "tenant": "iw-customer-zero",
+  "note": "Host estate is authoritative only when hosts POST signed host-estate-report/1 envelopes. Empty hosts[] means no verified self-reports yet — do not synthesize connectors from absence.",
+  "hosts": [],
+  "refresh": [
+    "node scripts/discover-host-estate.mjs --reports",
+    "POST /api/v1/integrations/host-report (host credential)",
+    "GET /api/v1/integrations/host-estate → save as this file",
+    "node scripts/p0-6-authorized-source-plane.mjs --host-json docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "program": "P0.6-authorized-source-plane",
+  "precedence": [
+    "host",
+    "managed",
+    "iw-native"
+  ],
+  "ready": false,
+  "categories": {
+    "crm": {
+      "ready": false,
+      "preferred_plane": null,
+      "host_count": 0,
+      "managed_count": 0,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": []
+    },
+    "support": {
+      "ready": false,
+      "preferred_plane": null,
+      "host_count": 0,
+      "managed_count": 0,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": []
+    },
+    "communication": {
+      "ready": false,
+      "preferred_plane": null,
+      "host_count": 0,
+      "managed_count": 0,
+      "iw_native_count": 0,
+      "freeze_confirmed_count": 0,
+      "candidates": []
+    }
+  },
+  "host_hosts_seen": 0,
+  "warnings": [
+    "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
+    "Support not authorized on any plane — resolve via host binding or One Access",
+    "Communication not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+  ],
+  "canon": "SpineWorkspace does not own connectors as primary model. Discover host-connected + managed capabilities; IW-native Nango/D1 is exceptional.",
+  "evaluated_at": "2026-10-03T10:56:42.928Z",
+  "inputs": {
+    "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
+    "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",
+    "d1": "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "freeze": "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml"
+  },
+  "operator_next": [
+    "Discover already-connected host connectors: POST host-estate-report → GET /api/v1/integrations/host-estate",
+    "node scripts/discover-host-estate.mjs --reports  # or --submit with host credentials",
+    "Onboarding UI: /api/onboarding/host-discovery (proxies host-estate)",
+    "Managed fallback: Composio/Pipedream — then record ConnectionBinding (not siloed IW OAuth)",
+    "IW-native Nango/D1 only when host+managed cannot supply the capability (exceptional)",
+    "One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access"
+  ],
+  "boundary": "Observational plane evaluation only — never auto-writes freeze or creates IW-owned OAuth connections."
+}

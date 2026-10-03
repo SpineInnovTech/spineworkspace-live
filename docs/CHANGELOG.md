@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** P0.6 audit aligned to Capability-First Connectivity.
+
+  Release gate `d1_crm_support_comm` replaced with `authorized_multi_source_plane`
+  (host binding → managed → IW-native exceptional). Operator path prefers host
+  estate discovery of already-connected connectors over siloed IW-owned Nango OAuth.
+
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node --test scripts/p0-6-preflight-blockers.test.mjs — pass
+  Boundary: host estate still empty until hosts self-report; One Access confirm required
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-authorized-source-plane.json
+
 - **[SPINE-OPS]** One-shot D1 evidence refresh from Cloudflare MCP output.
 
   `p0-6-refresh-d1-evidence.mjs` writes snapshot, freeze candidates, and preflight

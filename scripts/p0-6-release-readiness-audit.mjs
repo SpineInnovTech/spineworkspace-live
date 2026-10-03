@@ -73,6 +73,11 @@ const blockers = runJson(
   ],
   { allowFail: true }
 );
+const sourcePlane = runJson(
+  "scripts/p0-6-authorized-source-plane.mjs",
+  ["--json"],
+  { allowFail: true }
+);
 const deploy = runJson("scripts/p0-6-deploy-readiness.mjs", ["--json"], { allowFail: true });
 const capture = runJson("scripts/p0-6-capture-revisions.mjs", ["--json"], { allowFail: true });
 
@@ -151,15 +156,22 @@ const checks = [
       : preflight.raw,
   },
   {
-    id: "d1_crm_support_comm",
-    requirement: "Customer Zero D1 has CRM + support + communication connections",
-    met: blockers.ok ? blockers.data?.ready_for_live_harness === true : false,
-    evidence: blockers.ok
+    id: "authorized_multi_source_plane",
+    requirement:
+      "CRM + support + communication authorized via host binding, managed provider, or IW-native D1 (Capability-First)",
+    met: sourcePlane.data?.ready === true,
+    evidence: sourcePlane.data
       ? {
-          d1_blockers: blockers.data.d1_certification_blockers,
-          ready_for_live_harness: blockers.data.ready_for_live_harness,
+          ready: sourcePlane.data.ready,
+          categories: {
+            crm: sourcePlane.data.categories?.crm?.preferred_plane ?? null,
+            support: sourcePlane.data.categories?.support?.preferred_plane ?? null,
+            communication: sourcePlane.data.categories?.communication?.preferred_plane ?? null,
+          },
+          warnings: sourcePlane.data.warnings,
+          d1_iw_native_blockers: blockers.data?.d1_certification_blockers ?? null,
         }
-      : blockers.raw,
+      : sourcePlane.raw,
   },
   {
     id: "operator_template_confirmed",
@@ -197,8 +209,9 @@ const checks = [
       "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
     met: false,
     evidence: {
-      note: "Requires all of: populated freeze, D1 connections, C01/C10/C14 traces, C14 goal-change proof",
+      note: "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
       c14_traces: traces.c14.length,
+      source_plane_ready: sourcePlane.data?.ready === true,
     },
   },
 ];
@@ -244,18 +257,19 @@ const report = {
     p0_blocking: p0BlockingGaps.map((g) => g.id),
   },
   operator_next: [
-    "node scripts/p0-6-operator-env-check.mjs",
+    "node scripts/discover-host-estate.mjs --reports  # preferred: discover already-connected host connectors",
+    "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-preflight-blockers.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
-    "# One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access",
-    "# Connect CRM/support/comm → re-run p0-6-d1-freeze-candidates.mjs with CLOUDFLARE_API_TOKEN",
+    "# One Access confirm host/managed binding ids → p0-6-preflight-apply.mjs --confirm-one-access",
+    "# IW-native Nango/D1 only if host+managed cannot supply (exceptional)",
     "node scripts/p0-6-live-harness-bundle.mjs",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
   ],
   boundary:
-    "This audit aggregates evidence; it does not substitute operator OAuth, One Access MCP, or live JWT harness runs.",
+    "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host → managed → IW-native exceptional.",
 };
 
 if (jsonOut) {

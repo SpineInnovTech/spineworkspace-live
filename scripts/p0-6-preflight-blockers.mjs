@@ -95,12 +95,15 @@ if (
 ) {
   operatorActions.push({
     priority: "P0",
-    action: "Connect authorized CRM to Customer Zero (D1 tenant_connections or host install)",
+    action:
+      "Authorize CRM via host discovery (preferred) or managed binding — IW-native Nango/D1 only if host+managed cannot supply",
     eligible_providers: d1?.candidates?.crm?.eligible_providers ?? ["apollo", "pipedrive-openapi"],
     registry_hints: ecosystemCandidates.crm,
     d1_present: d1?.candidates?.crm?.present_in_d1 ?? [],
-    path_a: "node scripts/p0-6-nango-connect-guide.mjs — onboarding Connect step or curl nango-session",
-    refresh_d1: "node scripts/p0-6-mcp-d1-query-snippet.mjs (Cloudflare MCP when shell token unset)",
+    path_b_host:
+      "node scripts/discover-host-estate.mjs --reports → POST host-report → p0-6-authorized-source-plane.mjs",
+    path_m_managed: "Managed provider OAuth + ConnectionBinding (do not force parallel Nango)",
+    path_a_exceptional: "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
   });
 }
 
@@ -122,7 +125,8 @@ if (
 ) {
   operatorActions.push({
     priority: "P0",
-    action: "Connect authorized communication source and set communication.provider + artifact_id",
+    action:
+      "Authorize communication via host discovery (preferred) or managed binding — set communication.provider + artifact_id after One Access confirm",
     eligible_providers:
       d1?.candidates?.communication?.eligible_providers ?? [
         "gmail",
@@ -131,15 +135,17 @@ if (
       ],
     registry_hints: ecosystemCandidates.communication,
     d1_present: d1?.candidates?.communication?.present_in_d1 ?? [],
-    path_a: "node scripts/p0-6-nango-connect-guide.mjs — connectorId gmail via onboarding Connect step",
-    refresh_d1: "node scripts/p0-6-mcp-d1-query-snippet.mjs (Cloudflare MCP when shell token unset)",
+    path_b_host: "Discover host-connected Gmail/Calendar from host-estate self-report",
+    path_m_managed: "Managed provider OAuth + ConnectionBinding",
+    path_a_exceptional: "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
   });
 }
 
 if (missing.some((f) => f.startsWith("host."))) {
   operatorActions.push({
-    priority: "P1",
-    action: "Set host.type + host.installation_id from approved host install (G42 / C10)",
+    priority: "P0",
+    action:
+      "Discover/install host estate + set host.type + host.installation_id (G42 / C10) — primary Capability-First path",
   });
 }
 
@@ -157,11 +163,10 @@ if (missing.some((f) => f.startsWith("trace_lineage_template."))) {
   });
 }
 
+const sourcePlane = runJson("scripts/p0-6-authorized-source-plane.mjs", ["--json"]);
+
 const readyForLiveHarness =
-  preflight.populated === true &&
-  d1Blockers.length === 0 &&
-  (d1?.candidates?.crm?.certification_blocker === false ||
-    d1?.candidates?.crm?.present_in_d1?.length > 0);
+  preflight.populated === true && sourcePlane?.ready === true;
 
 const report = {
   audited_at: new Date().toISOString(),
@@ -173,18 +178,30 @@ const report = {
   d1_source: d1Source,
   d1_certification_blockers: d1Blockers,
   d1_candidates: d1?.candidates ?? null,
+  authorized_source_plane: {
+    ready: sourcePlane?.ready === true,
+    categories: sourcePlane?.categories
+      ? {
+          crm: sourcePlane.categories.crm?.preferred_plane ?? null,
+          support: sourcePlane.categories.support?.preferred_plane ?? null,
+          communication: sourcePlane.categories.communication?.preferred_plane ?? null,
+        }
+      : null,
+    warnings: sourcePlane?.warnings ?? [],
+  },
   ecosystem_hint_summary: hints.summary ?? null,
   operator_actions: operatorActions.sort((a, b) => a.priority.localeCompare(b.priority)),
   ready_for_live_harness: readyForLiveHarness,
   boundary:
-    "Registry and D1 candidates are observational — operator must confirm One Access before writing freeze vendor fields.",
+    "Host/managed/D1 candidates are observational — operator must confirm One Access before writing freeze vendor fields.",
+  capability_first_boundary:
+    "Prefer host discovery of already-connected connectors; managed next; IW-native Nango/D1 exceptional. Do not create siloed IW-owned OAuth to satisfy D1. See docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md.",
   managed_provider_boundary:
-    "Composio/Pipedream managed-provider OAuth does not populate D1 tenant_connections. After OAuth, complete Nango loader webhook (Path A) or connector POST /internal/capability/connections (Path C), or use host install (Path B for G42). See docs/evidence/2026-10-03/p0-6-connect-providers-operator-path.md.",
+    "Composio/Pipedream managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely to populate D1.",
   replay: [
-    "node scripts/p0-6-nango-connect-guide.mjs",
-    "node scripts/p0-6-mcp-d1-query-snippet.mjs",
+    "node scripts/discover-host-estate.mjs --reports",
+    "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-preflight-hints.mjs --summary",
-    "cat mcp-output.json | node scripts/p0-6-refresh-d1-evidence.mjs --stdin-json",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# After One Access confirm: node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "node scripts/p0-6-preflight-validate.mjs",
@@ -214,4 +231,4 @@ if (jsonOut) {
   console.log(`boundary: ${report.boundary}`);
 }
 
-process.exit(report.preflight_populated && d1Blockers.length === 0 ? 0 : 2);
+process.exit(report.preflight_populated && report.authorized_source_plane.ready ? 0 : 2);
