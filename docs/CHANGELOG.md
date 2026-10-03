@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ · SPINE-DOC]** Inventory L1 views per external Work subdomain + ideology lock.
+
+  Documents every Work host’s L1 view set (13 rich / 3 thin / 6 missing-L1) and
+  locks the direction: Work = clean work state (Views + Canvas + org/user memory
+  + agentic workbench) so operators stop juggling tools and tabs.
+
+  Proof: docs-only change; no runtime behavior affected
+  Boundary: inventory only; no L1 deepen / promote / DNS
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/l1-views-by-external-subdomain.md
+
 - **[SPINE-PROJ · SPINE-CAP · SPINE-UI]** Certify full Work estate compose + governed slot propose.
 
   Gateway compose/authorize covers all Work projections and department aliases
