@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Workbench Salesforce approve can dispatch via Govern prepare and Hermes execute.
+
+  When `GOVERN`, `HERMES`, and `SERVICE_SECRET` are bound on the Gateway worker, `salesforce.account.update` approval uses `workbench-governed-dispatch.ts` instead of direct Nango. Other capabilities unchanged.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts src/workbench-governed-dispatch.integration.test.ts src/workbench-capabilities.test.ts — 18/18 pass
+  Boundary: deployed Gateway bindings and full browser journey unproven; CAP-WORKBENCH ledger row still BLOCKED.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/workbench-governed-salesforce-dispatch.md
+
 - **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY]** Conformance execution-chain harness matches Govern trusted-service and Hermes fetch API.
 
   Govern `/v1/capability/prepare` rejected prepare calls without `x-service-secret`; Hermes tests called nonexistent `hermesApp.request`. Harness `actorHeaders()` now sends the service secret; tests use `hermesApp.fetch(Request)`.

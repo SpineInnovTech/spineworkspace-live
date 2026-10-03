@@ -53,7 +53,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
 | CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance` execution-chain test is in-process, not a Workbench journey | BLOCKED |
-| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango direct | `writeCanonicalEntity` bypass | Gateway resolver, not Govern plan | Not prepare | Not called | Nango | Post-hoc verify | Unproven | Bypass of Hermes | BLOCKED |
+| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango default; `salesforce.account.update` uses Govern→Hermes when `GOVERN`+`HERMES`+`SERVICE_SECRET` bound | `writeCanonicalEntity` bypass | Gateway resolver + optional Govern prepare | Prepare on governed Salesforce path only | Hermes on governed Salesforce path | Nango or Connector | Post-hoc verify | Gateway: `workbench-governed-dispatch.integration.test.ts` + `workbench-capabilities.test.ts` 15/15; deployed bindings unproven | BLOCKED |
 | TWIN-ACT | Twin act | Execute from Twin | N/A | Intelligence context | `/v1/twin/act` | Intelligence binding | ACT worker | Unproven | Direct ACT | `/v1/check` only | Not called | ACT | Unproven | Unproven | Bypasses Hermes | BLOCKED |
 
 ## Counts
@@ -88,6 +88,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass after harness `x-service-secret` + Hermes `fetch` fix (governed chain in-process; not Workbench hot path). Evidence: `docs/evidence/2026-10-03/conformance-execution-chain.md`.
 - Customer Zero local SSR: onboarding cookie + `GET /workspace/work/tickets` (mock gateway :8786) — Tickets compose in HTML; `GET /workspace/work/marketing/dashboard` — forbidden in HTML.
 - Work sidebar bridge: vitest 5/5 + Playwright prod server proof — `docs/evidence/2026-10-03/work-sidebar-bridge.md`.
+- Workbench Salesforce governed approve: `workbench-governed-dispatch.ts` → Govern prepare → Hermes execute when bindings present — integration test in-process (`workbench-governed-dispatch.integration.test.ts`).
 
 ## Next closure order
 

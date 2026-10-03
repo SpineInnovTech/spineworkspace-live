@@ -30,6 +30,12 @@ import {
 import { createNangoClient, NangoClient } from "./lib/nango-client";
 import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
+import {
+  canDispatchViaGovernedChain,
+  deriveWorkspaceId,
+  dispatchViaGovernedChain,
+  GovernedDispatchError,
+} from "./workbench-governed-dispatch";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -37,6 +43,9 @@ export interface WorkbenchCapabilityEnv {
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   HYPERDRIVE?: HyperdriveLike;
   CACHE?: KVNamespace;
+  GOVERN?: Fetcher;
+  HERMES?: Fetcher;
+  SERVICE_SECRET?: string | { get(): Promise<string> };
 }
 
 export interface WorkbenchCapabilityActor {
@@ -1659,15 +1668,28 @@ async function approvePlan(
         "Only the plan preparer or an authorized approver can approve this action."
       );
     }
-    const secret = await readSecret(env.NANGO_SECRET_KEY);
-    if (!secret) {
+    const serviceSecret = await readSecret(env.SERVICE_SECRET);
+    const useGovernedChain = canDispatchViaGovernedChain(
+      env,
+      execution.capabilityId,
+      serviceSecret
+    );
+    const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
+    if (!nangoSecret) {
       throw new CapabilityError(
         503,
         "provider_runtime_unavailable",
         "The connected capability runtime is not configured."
       );
     }
-    if (!timingSafeEqual(storedPlan.signature, await planSignature(secret, execution))) {
+    if (useGovernedChain && !serviceSecret) {
+      throw new CapabilityError(
+        503,
+        "governed_runtime_unavailable",
+        "The governed execution runtime is not configured."
+      );
+    }
+    if (!timingSafeEqual(storedPlan.signature, await planSignature(nangoSecret, execution))) {
       throw new CapabilityError(
         409,
         "plan_integrity_failed",
@@ -1743,8 +1765,37 @@ async function approvePlan(
     const runId = await insertActionRun(env.DB, actor, planId);
     const dispatchedAt = new Date().toISOString();
     try {
-      const nango = createNangoClient(secret);
-      const providerResult = await executeProviderRequest(nango, execution, route);
+      let providerResult: unknown;
+      if (useGovernedChain) {
+        const salesforceAccountRef = await resolveVerificationTarget(
+          env.DB,
+          actor.tenantId,
+          execution,
+          {}
+        );
+        if (!salesforceAccountRef) {
+          throw new CapabilityError(
+            409,
+            "focused_entity_not_backed_by_salesforce",
+            "The focused account does not have a verified Salesforce record for governed execution."
+          );
+        }
+        const semanticId = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
+        if (!semanticId) {
+          throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
+        }
+        providerResult = await dispatchViaGovernedChain(env, {
+          actor,
+          execution,
+          workbenchPlanId: planId,
+          salesforceAccountRef,
+          semanticCapabilityId: semanticId,
+          workspaceId: deriveWorkspaceId(actor),
+        });
+      } else {
+        const nango = createNangoClient(nangoSecret);
+        providerResult = await executeProviderRequest(nango, execution, route);
+      }
       const reference = resultReference(execution.capabilityId, providerResult);
       const completed = await env.DB.prepare(
         `UPDATE action_proposals
@@ -1848,6 +1899,9 @@ async function executeProviderRequest(
 }
 
 function capabilityErrorResponse(error: unknown): Response {
+  if (error instanceof GovernedDispatchError) {
+    return json({ error: error.code, message: error.message }, error.status);
+  }
   if (error instanceof CapabilityError) {
     return json({ error: error.code, message: error.message }, error.status);
   }
