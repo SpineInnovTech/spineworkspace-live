@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-CTX]** Home workbench proves the canonical Business Context read path and tenant/role denials.
+
+  `HomeIAView` already read `/api/spine/business-context` to assemble the daily brief. This change adds a distinct `denied` state so a 403 from the Spine BFF is surfaced as "Access denied" in the header and every section instead of being silently mapped to "Spine unavailable". Failed canonical reads still render "Temporarily unavailable", and honest empty states remain unchanged. Added `apps/web/components/views/home-ia-view.test.tsx` to assert live goals/signals/work render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-HOME` as `PROVEN`.
+
+  Proof: pnpm --filter ./apps/web test — 1248/1248 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/views/home-ia-view.test.tsx — 4/4 pass
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web build — success
+  Boundary: no live authorized browser session with real Spine rows; the BFF read was stubbed in component tests.
+  Trace: SPINE-UI → SPINE-CTX → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-WORK · SPINE-SIG]** My Work and Notifications workbenches prove the canonical Spine read path and tenant/role denials.
 
   `MyWorkWorkbench` now reads owner-scoped canonical work (`/api/spine/business-context?mine=true`), maps `spine.work_records` rows into task/approval/queue/deadline kinds, and surfaces a 403 as a denial message rather than an empty state. `NotificationsWorkbench` already consumed `useSpineBusinessContext` for Spine signals; new component tests prove it surfaces 403 denials and honest empty states. Added `apps/web/components/workbenches/my-work-workbench.test.tsx` and `apps/web/components/workbenches/notifications-workbench.test.tsx` to assert live rows render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-MYWORK` and `WB-NOTIFY` as `PROVEN`.
