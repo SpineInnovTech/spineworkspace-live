@@ -1325,12 +1325,6 @@ async function reconcileWorkbenchOutcome(
     return { evidenceEntityId: null, reconciled: false };
   }
 
-  if (env.CACHE && verified) {
-    await env.CACHE.delete(`projection:${actor.tenantId}:${execution.activeContext.route}`).catch(
-      () => undefined
-    );
-  }
-
   return { evidenceEntityId: evidenceId, reconciled: verified };
 }
 
@@ -1400,6 +1394,16 @@ async function verifyAndReconcileWorkbenchExecution(
     verification,
     `capability-execution:${input.runId}`,
     now
+  );
+
+  await invalidateWorkbenchProjectionCaches(
+    env.CACHE,
+    projectionCacheKeysForWorkbenchClosure(
+      actor,
+      input.execution.activeContext.route,
+      input.execution.capabilityId,
+      input.execution.activeContext.entityId
+    )
   );
 
   const closureStatus = reconciled

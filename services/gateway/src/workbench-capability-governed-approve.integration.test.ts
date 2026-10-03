@@ -40,6 +40,7 @@ import {
 } from "../../conformance/src/lib/chain-harness";
 
 import { __test__, routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
+import { projectionCacheKeysForWorkbenchClosure } from "./workbench-hermes-closure";
 import {
   BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
   activateRuntimeBindings,
@@ -259,6 +260,12 @@ describe("Workbench capability approve (governed hot path)", () => {
     expect(body.verification?.state).toBe("reconciled");
     expect(proxy).not.toHaveBeenCalled();
     expect(provider.dispatches).toHaveLength(1);
-    expect(cacheDeletes.length).toBeGreaterThan(0);
+    const expectedKeys = projectionCacheKeysForWorkbenchClosure(
+      actor,
+      execution.activeContext.route,
+      execution.capabilityId,
+      execution.activeContext.entityId
+    );
+    expect([...cacheDeletes].sort()).toEqual([...expectedKeys].sort());
   });
 });
