@@ -70,7 +70,12 @@ Tried to prove first execution via an ephemeral worker
 Blocked on all invocation paths, all account-level:
 
 - Cron trigger: account at the free-plan limit (5/5 cron triggers) —
-  API 10072, no quota to attach one.
+  API 10072, no quota to attach one. Partial inventory: `integratewise-loader`
+  (`*/5 * * * *`) and `knowledge-prod` (`0 * * * *`) hold 2 of the 5; 24
+  other workers checked hold none. Repo lore (`services/*/wrangler.toml`
+  comments) confirms several services deliberately avoid declaring crons
+  because the legacy-owned quota is full. Reclaiming or migrating
+  schedules is an operator/founder call — untouched here.
 - workers.dev: edge 404/1042 on API-created workers — no public
   ingress to invoke through (same posture as context-fetch itself).
 - Queue consumer: would touch shared queue config — rejected as too
