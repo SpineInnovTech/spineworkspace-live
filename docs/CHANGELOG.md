@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Remove Personal Insights and Release Control mock KPI/release rows; gate on projection empty states.
+
+  Personal insights and product-engineering releases no longer render fixture revenue, churn, or v2.4.x deploy history. Support projection `tickets` view resolves to SupportWorkbench instead of the service catalog ServicesView.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 9/9 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 3/3 pass
+  Boundary: SupportWorkbench ticket rows still use local hook until Spine read bound; live Neon unproven.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
 - **[SPINE-UI · SPINE-PROJ]** Work L1 routes hydrate in browser via mock gateway compose (CS Accounts Hub, BizOps Cockpit).
 
   Mock gateway authorized-entity envelope matches web projection contract; twin control id `approve-twin-action` matches workbench-config. OODA bar skips unknown control ids instead of crashing the workspace shell.
