@@ -1,8 +1,8 @@
 # Session handoff — Capability-First plane (2026-10-03)
 
-## Lock (founder)
+## Lock
 
-SpineWorkspace does **not** own connectors. Discover host-connected estate, else managed (Composio). No siloed IW Nango OAuth.
+SpineWorkspace does **not** own connectors. Host discovery → managed (Composio) → IW-native exceptional.
 
 ## Plane
 
@@ -12,27 +12,19 @@ SpineWorkspace does **not** own connectors. Discover host-connected estate, else
 | Support | managed | linear / linear_shawn-avowed |
 | CRM | none | blocked — Pipedrive host 401 / Composio initiated |
 
-## Shipped
+## Tooling
 
-- managed freeze candidates + refresh pipeline
-- `proposed_value` for ready bindings (never auto-confirms One Access)
-- D1 blockers suppressed when host/managed covers support/comm
-- C01 blockers point at One Access confirm for ready planes
+- `node scripts/p0-6-refresh-capability-plane.mjs`
+- `node scripts/p0-6-poll-managed-crm.mjs` — exit 0 when managed CRM ACTIVE
+- Freeze template `proposed_value` for host/support/comm (not confirmed)
+- Timer subscription polls Composio Pipedrive every 4m
 
 ## Still blocked (release_ready=false)
 
-1. CRM: Devin Pipedrive re-auth **or** Composio Pipedrive OAuth
-2. One Access: copy proposed_value → value + confirmed_by_one_access
-3. C01/C10/C14 PRODUCTION PROVEN + close G21/G42
-
-## Next
-
-```bash
-# after CRM auth:
-node scripts/p0-6-refresh-capability-plane.mjs
-# then One Access confirm + apply + live harnesses
-```
+1. CRM auth (host re-auth or Composio OAuth)
+2. One Access confirm proposed_value → value
+3. C01/C10/C14 PRODUCTION PROVEN → close G21/G42
 
 ## Boundary
 
-No deployment. No IW-owned connector creation. WorkOS MCP has no dashboard account — One Access confirm is operator-side on freeze template.
+No IW Nango silos. No auto One Access confirm.

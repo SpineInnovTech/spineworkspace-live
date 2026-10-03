@@ -257,16 +257,14 @@ const report = {
     p0_blocking: p0BlockingGaps.map((g) => g.id),
   },
   operator_next: [
-    "node scripts/discover-host-estate.mjs --reports  # preferred: discover already-connected host connectors",
-    "node scripts/p0-6-authorized-source-plane.mjs",
-    "node scripts/p0-6-preflight-blockers.mjs",
-    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
-    "# One Access confirm host/managed binding ids → p0-6-preflight-apply.mjs --confirm-one-access",
-    "# IW-native Nango/D1 only if host+managed cannot supply (exceptional)",
-    "node scripts/p0-6-live-harness-bundle.mjs",
+    "CRM unblock: Devin Pipedrive re-auth OR Composio Pipedrive OAuth",
+    "node scripts/p0-6-poll-managed-crm.mjs  # after managed CRM active",
+    "node scripts/p0-6-refresh-capability-plane.mjs",
+    "Copy proposed_value → value in freeze template → One Access confirm → apply",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
+    "node scripts/p0-6-live-harness-bundle.mjs",
   ],
   boundary:
     "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host → managed → IW-native exceptional.",
@@ -283,8 +281,21 @@ if (jsonOut) {
   for (const check of checks) {
     console.log(`${check.met ? "PASS" : "FAIL"}  ${check.id}`);
     if (!check.met) console.log(`       ${check.requirement}`);
+    if (check.id === "authorized_multi_source_plane" && check.evidence?.categories) {
+      const c = check.evidence.categories;
+      console.log(
+        `       categories: crm=${c.crm ?? "none"} support=${c.support ?? "none"} communication=${c.communication ?? "none"}`
+      );
+    }
   }
   console.log("");
+  const proposedReady = operatorTemplate?.proposed_ready_fields ?? [];
+  const proposedBlocked = operatorTemplate?.proposed_blocked_fields ?? [];
+  if (proposedReady.length || proposedBlocked.length) {
+    console.log(
+      `freeze proposed_value: ready=[${proposedReady.join(", ")}] blocked=[${proposedBlocked.join(", ")}]`
+    );
+  }
   console.log(
     `gap register: ${blockingGaps.length} blocking Unknown/Conflicting (P0: ${p0BlockingGaps.map((g) => g.id).join(", ") || "none"})`
   );

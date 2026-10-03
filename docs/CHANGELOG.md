@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed CRM poller + G42 proposed host freeze from estate.
+
+  `p0-6-poll-managed-crm.mjs` detects Composio ACTIVE CRM accounts and refreshes
+  the capability plane. G42 harness loads `proposed_value` for host.type/installation_id
+  from the freeze template / host estate. Release audit prints per-category plane
+  status and proposed_value ready/blocked fields.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-poll-managed-crm.mjs — exit 2 (no active CRM; expected)
+  Proof: node scripts/p0-6-release-readiness-audit.mjs — release_ready=false; support=managed communication=host crm=none
+  Boundary: CRM Pipedrive OAuth/host re-auth still required; One Access + live traces pending
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-poll-managed-crm.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Propose ready freeze values; suppress D1 blockers when host/managed covers.
 
   Freeze template now emits `proposed_value` for plane-ready bindings (host=devin,

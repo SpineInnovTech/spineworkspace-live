@@ -141,6 +141,17 @@
           "alias": "cz-crm",
           "ownership": "managed",
           "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_misura-doke"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
         }
       ],
       "registry_candidates": [
@@ -242,6 +253,17 @@
           "provider": "pipedrive-openapi",
           "connection_id_candidates": [
             "pipedrive_resink-tennis"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_misura-doke"
           ],
           "confidence": "managed_oauth_pending",
           "status": "initiated",

@@ -1,6 +1,6 @@
 {
   "schema": "p0-6-host-estate-snapshot/1",
-  "queried_at": "2026-10-03T11:14:15.897Z",
+  "queried_at": "2026-10-03T11:18:12.918Z",
   "source": "discover-host-estate+devin-inventory",
   "tenant": "iw-customer-zero",
   "hosts": [
@@ -9,7 +9,7 @@
       "kind": "host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_claude-code_3ee98e037a170e9ba3a10064",
       "summary": {
         "connectors": 0,
@@ -27,7 +27,7 @@
       "kind": "host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_windsurf_391bc61391208bc23ef089e6",
       "summary": {
         "connectors": 0,
@@ -45,7 +45,7 @@
       "kind": "agent_host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_devin_727257cc3eabf8f4395ffba4",
       "summary": {
         "connectors": 11,
@@ -263,7 +263,7 @@
       "kind": "host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_agents-shared_b371bb6641b193e05a7c4a23",
       "summary": {
         "connectors": 0,
@@ -281,7 +281,7 @@
       "kind": "host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_gh-cli_0949eb9919c87ec828c39a6f",
       "summary": {
         "connectors": 0,
@@ -304,7 +304,7 @@
       "kind": "host",
       "state": "reported",
       "status": "discovered",
-      "reported_at": "2026-10-03T11:14:15.890Z",
+      "reported_at": "2026-10-03T11:18:12.912Z",
       "report_id": "hr_workspace_9f131b898d8447c78a4d9908",
       "summary": {
         "connectors": 0,

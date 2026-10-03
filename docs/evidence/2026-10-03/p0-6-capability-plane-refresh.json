@@ -1,6 +1,6 @@
 {
   "program": "P0.6-refresh-capability-plane",
-  "refreshed_at": "2026-10-03T11:14:16.060Z",
+  "refreshed_at": "2026-10-03T11:18:13.079Z",
   "ownership_model": "discover-host-and-managed-only",
   "capture": {
     "exit": 0,
@@ -40,7 +40,7 @@
       "crm.connection_id"
     ],
     "crm_host": 0,
-    "crm_managed_pending": 4,
+    "crm_managed_pending": 5,
     "support_managed_active": 1,
     "support_managed_pending": 2,
     "communication_host": 2

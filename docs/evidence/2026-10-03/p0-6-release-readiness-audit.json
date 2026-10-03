@@ -1,0 +1,147 @@
+{
+  "program": "P0.6-release-readiness-audit",
+  "audited_at": "2026-10-03T11:19:03.852Z",
+  "release_sha": "17582a6c890e5c1f798d0c1aefaa4585a62f359a",
+  "traceability_status": "In progress",
+  "release_ready": false,
+  "checks": [
+    {
+      "id": "local_certification_gates",
+      "requirement": "P0.6 local certification gates pass (verify-p0-6-certification)",
+      "met": true,
+      "evidence": {
+        "pass": 23,
+        "known_fail": 1,
+        "fail": 0
+      }
+    },
+    {
+      "id": "gateway_deploy_bindings",
+      "requirement": "Gateway/deploy bindings live (deploy-readiness + captured revisions)",
+      "met": true,
+      "evidence": {
+        "deploy_ready": true,
+        "revisions_captured": null,
+        "freeze_runtime_revisions": true,
+        "auth_blocked": null
+      }
+    },
+    {
+      "id": "preflight_freeze_populated",
+      "requirement": "Pre-flight freeze populated (One Access–confirmed vendor fields)",
+      "met": false
+    },
+    {
+      "id": "authorized_multi_source_plane",
+      "requirement": "CRM + support + communication authorized via host binding, managed provider, or IW-native D1 (Capability-First)",
+      "met": false,
+      "evidence": {
+        "ready": false,
+        "categories": {
+          "crm": null,
+          "support": "managed",
+          "communication": "host"
+        },
+        "warnings": [
+          "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
+          "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
+        ],
+        "d1_iw_native_blockers": [
+          "No CRM connection in D1 for eligible providers (apollo, pipedrive-openapi)"
+        ]
+      }
+    },
+    {
+      "id": "operator_template_confirmed",
+      "requirement": "Operator freeze template confirmed_by_one_access",
+      "met": false,
+      "evidence": {
+        "path": "docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+        "confirmed_by_one_access": false
+      }
+    },
+    {
+      "id": "live_traces_c01_c10_c14",
+      "requirement": "C01/C10/C14 PRODUCTION PROVEN live traces recorded",
+      "met": false,
+      "evidence": {
+        "c01": [],
+        "c10": [],
+        "c14": []
+      }
+    },
+    {
+      "id": "gap_register_no_blocking_unknown_conflicting",
+      "requirement": "Gap register G01–G54: no blocking Unknown/Conflicting rows",
+      "met": false,
+      "evidence": {
+        "blocking_count": 2,
+        "blocking_gaps": [
+          {
+            "id": "G21",
+            "status": "Unknown",
+            "priority": "P0",
+            "requirement": "Real multi-source evidence linked into continuing goal-oriented Business Context"
+          },
+          {
+            "id": "G42",
+            "status": "Unknown",
+            "priority": "P0",
+            "requirement": "External host installation/discovery/consent is certified"
+          }
+        ],
+        "p0_blocking_count": 2
+      }
+    },
+    {
+      "id": "renewal_risk_loop_e2e",
+      "requirement": "Customer Zero renewal-risk loop proven end-to-end (real CRM/support/comm, host+web, goal change)",
+      "met": false,
+      "evidence": {
+        "note": "Requires all of: populated freeze, authorized multi-source plane (host|managed|iw-native), C01/C10/C14 traces, C14 goal-change proof",
+        "c14_traces": 0,
+        "source_plane_ready": false
+      }
+    }
+  ],
+  "operator_readiness": {
+    "g45_static_scan": {
+      "met": true,
+      "evidence": {
+        "pass": true,
+        "findings": 0
+      },
+      "note": "Static scan PASS does not close G45 — operator rotation ledger still required."
+    },
+    "operator_env_credentials": {
+      "met": false
+    }
+  },
+  "unmet_requirements": [
+    "preflight_freeze_populated",
+    "authorized_multi_source_plane",
+    "operator_template_confirmed",
+    "live_traces_c01_c10_c14",
+    "gap_register_no_blocking_unknown_conflicting",
+    "renewal_risk_loop_e2e"
+  ],
+  "gap_register_summary": {
+    "total": 54,
+    "blocking_unknown_conflicting": 2,
+    "p0_blocking": [
+      "G21",
+      "G42"
+    ]
+  },
+  "operator_next": [
+    "CRM unblock: Devin Pipedrive re-auth OR Composio Pipedrive OAuth",
+    "node scripts/p0-6-poll-managed-crm.mjs  # after managed CRM active",
+    "node scripts/p0-6-refresh-capability-plane.mjs",
+    "Copy proposed_value → value in freeze template → One Access confirm → apply",
+    "node scripts/p0-6-c01-multi-source-harness.mjs",
+    "node scripts/p0-6-g42-host-install-harness.mjs",
+    "node scripts/p0-6-c14-harness.mjs",
+    "node scripts/p0-6-live-harness-bundle.mjs"
+  ],
+  "boundary": "This audit aggregates evidence; it does not substitute host estate reports, One Access confirmation, or live JWT harness runs. Capability-First: host → managed → IW-native exceptional."
+}

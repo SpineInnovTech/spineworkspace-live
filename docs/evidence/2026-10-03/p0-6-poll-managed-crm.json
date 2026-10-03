@@ -1,0 +1,13 @@
+{
+  "program": "P0.6-poll-managed-crm",
+  "polled_at": "2026-10-03T11:18:12.760Z",
+  "ownership_model": "discover-host-and-managed-only",
+  "crm_managed_active": [],
+  "crm_ready": false,
+  "operator_next": [
+    "Complete Composio Pipedrive OAuth (or Devin host Pipedrive re-auth)",
+    "COMPOSIO_MANAGE_CONNECTIONS action=list for pipedrive",
+    "Update p0-6-composio-connection-status.json then re-run this script"
+  ],
+  "boundary": "Never invent IW Nango OAuth; managed credentials stay with Composio."
+}
