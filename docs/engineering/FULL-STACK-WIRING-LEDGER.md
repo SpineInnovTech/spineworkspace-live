@@ -11,7 +11,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Block | Code | Classification | Ledger status | Why |
 | --- | --- | --- | --- | --- |
 | One Auth / platform binding | Gateway Descope/JWT in `services/gateway/src/index.ts`; projection context in `services/gateway/src/projections.ts` | PARTIAL | BLOCKED | Authenticated tenant/role propagation is implemented on gateway routes. No signed-in browser session was available here, so user/tenant/role/scope resolution is not runtime-proven. |
-| Integration Manager | Connector + capability registry; Platform UI is `PLATFORM_CONFIGS` | PARTIAL | BLOCKED | Registry and host/managed resolution exist. The Workbench Platform pages still render hardcoded connector rows. |
+| Integration Manager | Connector + capability registry; Platform UI lists gateway connections | PARTIAL | BLOCKED | Registry and host/managed resolution exist. Integration Manager lists gateway connections. Other Platform sections render empty. |
 | Gateway ingress / auth / scope / trace | `services/gateway/src/index.ts` `handler.fetch` | PARTIAL | BLOCKED | Ingress and auth enrichment exist. There is no single TenantGate module. Trace is correlation-id forwarding, not a chain from click to reconciliation. |
 | Loader / Flow A | `services/loader`, `services/pipeline` normalizer → `CanonicalSpineWriter` | PARTIAL | BLOCKED | Structured ingest and the Neon writer exist. Not executed against a live provider in this session. |
 | Flow B evidence | Knowledge queue from normalizer | PARTIAL | BLOCKED | Queue producer exists. Document → evidence → Workbench retrieval was not executed. |
@@ -23,7 +23,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Core Spine | Neon department tables + D1 org memory | PARTIAL | BLOCKED | Stores exist. This session did not read a tenant-scoped row back into the Workbench. |
 | Context assembly | `services/context-fetch` | PARTIAL | BLOCKED | `POST /v1/tenants/:id/context:fetch` is the production assembler. `services/context` is an empty stub and is not the browser path. |
 | Projection engine | `ProjectionEngine` via gateway `routeProjectionRequest` | PARTIAL | BLOCKED | Work routes call it. `services/projection` `assembleProjection` is unused. No authenticated compose of live rows was shown. |
-| Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks now calls canonical Work and renders empty/denied/unavailable. Queue, notifications, communications, personal, platform sections, and admin sections still render fixtures. |
+| Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks, queue, and notifications call canonical Work or signals and render empty/denied/unavailable. Communications, personal, platform sections other than Integration Manager, and admin sections render empty. Inbox calls `inbox.list` and renders empty or unavailable. The Twin panel no longer ships sample observations. |
 | Workbench mutations | Local UI state or unwired buttons | BYPASSED / MISSING | BLOCKED | Task status controls do not write. Creating a task is not wired. |
 | Twin | `services/iw-agent-runtime`, intelligence `/v1/twin/act` | BYPASSED | BLOCKED | Propose-only agent exists. The act path does not go through Hermes. |
 | Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | BLOCKED | Resolver and prepare are tested in package/conformance. The Workbench approve path does not call them. |
@@ -45,7 +45,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-QUEUE | `/workspace/queue` | List blocked/waiting/queue work | Canonical work filter | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | `isQueueWork` unit test; live rows unproven | BLOCKED |
 | WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
 | WB-NOTIFY | `/workspace/notifications` | Read signals | Canonical signals | N/A | `GET /api/spine/business-context` | `/api/v1/spine/signals` | N/A | `spine.signal_records` | N/A | 401/403 surfaced | N/A | N/A | N/A | N/A | Mark-read does not write; live rows unproven | BLOCKED |
-| WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` block remains in file | BLOCKED |
+| WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` → `inbox.list` | MCP pool `/tool/inbox.list` | N/A | Unproven | N/A | Error shown as unavailable | N/A | N/A | N/A | N/A | Fixture array removed. Mapper unit test. Live `inbox.list` was not executed | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; personal-memory read is not bound | BLOCKED |
 | WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | Gateway unit tests exist; this session's live call returned not permitted | BLOCKED |
@@ -66,11 +66,10 @@ No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACC
 
 ## Vertical slice started
 
-`WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+`WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. `WB-INBOX` no longer contains the sample customer array. It maps `inbox.list` rows and shows unavailable when that read fails. Archive, mark-read, and send stay disabled. The Twin side panel no longer renders sample accounts. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
 
 ## Next closure order
 
-1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
-2. Remove fixture arrays from queue, notifications, communications, and personal surfaces, using the same canonical read or an explicit empty/unavailable state.
-3. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
-4. One real provider execution with outcome, reconciliation, and Workbench rehydration.
+1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, WB-INBOX, and WB-WORK can be proven against live Spine rows.
+2. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
+3. One real provider execution with outcome, reconciliation, and Workbench rehydration.

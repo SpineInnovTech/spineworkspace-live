@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Inbox and the Twin panel no longer ship sample customers.
+
+  Inbox maps `inbox.list` rows and shows empty or unavailable. Archive, mark-read,
+  and send stay disabled. The Twin panel shows no observations until a runtime
+  payload exists.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/inbox-list.test.ts components/workbenches/inbox-workbench.test.tsx components/shell/workspace-twin-panel.test.tsx — 8/8 pass
+  Boundary: `inbox.list` was not called against the live MCP pool, so no inbox row was read back.
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
 
   Integration Manager lists gateway connections only. Other Platform sections

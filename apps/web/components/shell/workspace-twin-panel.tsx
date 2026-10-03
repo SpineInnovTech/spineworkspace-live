@@ -40,49 +40,6 @@ interface TwinObservation {
   confidence: number;
 }
 
-const SURFACE_OBSERVATIONS: Record<string, TwinObservation[]> = {
-  home: [
-    {
-      id: "obs-home-1",
-      kind: "signal",
-      label: "Pipeline gap: $380k",
-      detail:
-        "Q3 target at risk — 3 deals need attention. Bravo Industries is the most recoverable.",
-      confidence: 82,
-    },
-    {
-      id: "obs-home-2",
-      kind: "recommendation",
-      label: "Schedule exec review",
-      detail: "Bravo, Delta, and Summit deals need exec alignment before Friday board prep.",
-      confidence: 78,
-    },
-    {
-      id: "obs-home-3",
-      kind: "evidence",
-      label: "CloudMatrix churn pattern",
-      detail: "Usage down 34% matches 3 of last 5 churned accounts at this stage.",
-      confidence: 88,
-    },
-  ],
-  inbox: [
-    {
-      id: "obs-inbox-1",
-      kind: "signal",
-      label: "Acme renewal at risk",
-      detail: "SLA sign-off pending, 8 days since last contact — close to churn threshold.",
-      confidence: 91,
-    },
-    {
-      id: "obs-inbox-2",
-      kind: "recommendation",
-      label: "Draft reply ready",
-      detail: "Twin prepared a reply confirming $480k/yr 3-year structure for Sarah Kimura.",
-      confidence: 91,
-    },
-  ],
-};
-
 const KIND_META: Record<
   TwinObservation["kind"],
   { icon: typeof Activity; label: string; color: string }
@@ -111,8 +68,9 @@ export function WorkspaceTwinPanel({ className }: { className?: string }) {
   if (twin.twinState === "silent") return null;
   if (!twin.active) return null;
 
-  const surface = twin.surface ?? "home";
-  const observations = SURFACE_OBSERVATIONS[surface] ?? SURFACE_OBSERVATIONS.home;
+  // Observations are rendered only when a Twin payload supplies them.
+  // This panel does not keep sample accounts for home or inbox.
+  const observations: TwinObservation[] = [];
 
   return (
     <aside
