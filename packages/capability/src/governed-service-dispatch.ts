@@ -53,13 +53,18 @@ export class GovernedDispatchError extends Error {
 
 export const GOVERNED_SALESFORCE_CAPABILITY_ID = "salesforce.account.update";
 
+/** Workbench/Twin capabilities that must use Govern → Hermes when bindings exist. */
+export const GOVERNED_WORKBENCH_CAPABILITY_IDS: ReadonlySet<string> = new Set([
+  GOVERNED_SALESFORCE_CAPABILITY_ID,
+]);
+
 export function canDispatchViaGovernedChain(
   env: GovernedDispatchBindings,
   capabilityId: string,
   serviceSecret: string
 ): boolean {
   return (
-    capabilityId === GOVERNED_SALESFORCE_CAPABILITY_ID &&
+    GOVERNED_WORKBENCH_CAPABILITY_IDS.has(capabilityId) &&
     Boolean(env.GOVERN && env.HERMES && serviceSecret)
   );
 }

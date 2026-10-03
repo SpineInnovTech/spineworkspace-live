@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-GOV]** Workbench approve role denial at HTTP JWT boundary.
+
+  Member JWT cannot approve another user's governed Salesforce plan (`403 approval_not_authorized`). Governed capability registry exported as `GOVERNED_WORKBENCH_CAPABILITY_IDS` for extending beyond Salesforce-only dispatch.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-role-denial.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts — 2/2 pass
+  Proof: pnpm --filter @spineworkspace/capability exec vitest run src/governed-service-dispatch.test.ts — 5/5 pass
+  Boundary: ledger surfaces remain BLOCKED; Slack not yet on governed chain.
+  Trace: SPINE-AUTH → SPINE-GOV → SPINE-CAP
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-CAP · SPINE-GOV · SPINE-AUTH]** Workbench Nango approve regression + tenant-scoped plan denial.
 
   Non-governed approve used an undefined `nangoSecret` (502 on all Nango-backed approve tests). Governed harness D1 mock now enforces `action_proposals.tenant_id` on reads. HTTP JWT cross-tenant approve returns `404 plan_not_found`; governed invoke→approve HTTP test asserts provider transport dispatch + KV invalidation.
