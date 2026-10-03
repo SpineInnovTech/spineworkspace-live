@@ -48,6 +48,11 @@ header.
 live gateway returned 403 `The server projection profile is not permitted.`
 No session was available, so matching KPI cards on both routes is unproven.
 
+Follow-up: `/workspace/accounts/acme-corp` was stuck on "Loading account…"
+because that copy waited for a client effect that never ran. The deep link
+now compiles on the server. Both routes' first HTML contain "Access denied"
+and "The server projection profile is not permitted."
+
 ## Proof
 
 - workbench-config domain-estate + sidebar-nav: 16/16

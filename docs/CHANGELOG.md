@@ -34,11 +34,12 @@ architecture decisions
   `businessops` and `service` stay aliases of operations and support.
   `brandstore` stays a Work projection and is recorded as founder-internal.
   The Account 360 domain view renders the gateway compose when a payload is
-  present; the deep link compiles that same projection and only focuses the
-  requested account in the header.
+  present. The account deep link compiles that same projection on the server,
+  so a denial or a ready account is in the first HTML response.
 
   Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts src/sidebar-nav.test.ts — 16/16 pass
-  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx lib/account-projection.test.ts components/l1/account-success/views/account-360-view.test.tsx components/projections/work-region-slots.test.tsx — 18/18 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx lib/account-projection.test.ts components/l1/account-success/views/account-360-view.test.tsx components/projections/work-region-slots.test.tsx app/workspace/accounts/\[accountId\]/account-deep-link.test.tsx — 20/20 pass
+  Proof: curl /workspace/accounts/acme-corp and /workspace/work/account-360 — both first HTML responses contain Access denied and not permitted; neither contains Loading account
   Proof: pnpm --filter @spineworkspace/projection-engine exec vitest run src/mappers/workbench-projection-mapper.test.ts — 11/11 pass
   Boundary: live gateway.spineworkspace.com profile returns not permitted without a session, so browser KPI parity is unproven; sidebar section toggles did not hydrate in headless Chrome (labels are in the DOM). No DNS deploy.
   Trace: SPINE-UI → SPINE-PROJ

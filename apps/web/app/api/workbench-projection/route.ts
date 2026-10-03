@@ -15,23 +15,19 @@ import { NextResponse } from "next/server";
  * ?account=<id>     — entity scope for the Account 360 (carried via the view path)
  */
 
-import { focusAccountProjection } from "@/lib/account-projection";
-import { loadProjectionRoute } from "@/lib/projection-route-loader";
-import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
-import type { SharedWorkbench } from "@spineworkspace/projection-engine";
+import { compileAccountWorkbench } from "@/lib/account-workbench";
 
 const ACCOUNT_360_VIEW = "account-360";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const viewPath = url.searchParams.get("view") ?? ACCOUNT_360_VIEW;
-  const accountId = url.searchParams.get("account");
+  const accountId = url.searchParams.get("account") ?? "";
+  if (viewPath !== ACCOUNT_360_VIEW) {
+    return NextResponse.json({ error: "This route compiles the account-360 projection." }, { status: 404 });
+  }
 
-  const result = await loadProjectionRoute({
-    viewPath,
-    requestHeaders: new Headers(await headers()),
-  });
-
+  const result = await compileAccountWorkbench(accountId, new Headers(await headers()));
   if (result.status === "forbidden") {
     return NextResponse.json({ error: result.message }, { status: 403 });
   }
@@ -41,16 +37,5 @@ export async function GET(request: Request) {
   if (result.status !== "ready") {
     return NextResponse.json({ error: result.message }, { status: 502 });
   }
-
-  // Server-side redaction: internal SharedWorkbench → browser-safe DTO.
-  // Same mapper the domain Account 360 view uses, so both routes tell the
-  // same KPI / signal / work story. The account id only selects the header
-  // entity; it does not drop the composed business meaning.
-  const projection = focusAccountProjection(
-    mapToWorkbenchProjection(result.payload.workbench as unknown as SharedWorkbench, {
-      route: { viewId: result.view.id, entityRef: accountId ?? result.view.entity },
-    }),
-    accountId
-  );
-  return NextResponse.json(projection);
+  return NextResponse.json(result.projection);
 }
