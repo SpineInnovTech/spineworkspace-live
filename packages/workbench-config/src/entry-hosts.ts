@@ -10,6 +10,7 @@
 
 import type { ProjectionId } from "./types";
 import {
+  estateProjectionIdForLabel,
   estateProjectionLabels,
   estateReservedLabels,
 } from "./domain-estate";
@@ -111,8 +112,12 @@ function isPreviewHostname(hostname: string): boolean {
   );
 }
 
-function projectionLabel(label: string): ProjectionId | null {
-  return projectionLabels.has(label) ? (label as ProjectionId) : null;
+/**
+ * Resolve a DNS label to the canonical projection id (aliases normalize).
+ * `service` → `support`, `businessops` → `operations`, etc.
+ */
+function projectionHintForLabel(label: string): ProjectionId | null {
+  return estateProjectionIdForLabel(label);
 }
 
 /** True when a label may be used as a non-authoritative tenant slug hint. */
@@ -158,14 +163,16 @@ export function parseEntryHostname(input: string): EntryHost {
 
   if (reservedLabels.has(label)) return entryHost("canonical", hostname);
 
-  const direct = projectionLabel(label);
+  const direct = projectionHintForLabel(label);
   if (direct) return entryHost("projection", hostname, direct);
 
   const separator = label.lastIndexOf(TENANT_SEPARATOR);
   if (separator <= 0) return entryHost("invalid", hostname);
 
   const tenantSlug = label.slice(0, separator);
-  const projection = projectionLabel(label.slice(separator + TENANT_SEPARATOR.length));
+  const projection = projectionHintForLabel(
+    label.slice(separator + TENANT_SEPARATOR.length)
+  );
   if (!projection || !isValidTenantSlugHint(tenantSlug)) {
     return entryHost("invalid", hostname);
   }

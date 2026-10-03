@@ -83,6 +83,30 @@ describe("domain-estate inventory", () => {
     expect(parseEntryHostname("auth.spineworkspace.com").projectionHint).toBeNull();
   });
 
+  it("normalizes work-alias hosts to canonical projectionHint", () => {
+    expect(parseEntryHostname("service.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "support",
+    });
+    expect(parseEntryHostname("businessops.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "operations",
+    });
+    expect(parseEntryHostname("cs.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "account-success",
+    });
+    expect(parseEntryHostname("engineering.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "productengineering",
+    });
+    expect(parseEntryHostname("acme--service.spineworkspace.com")).toMatchObject({
+      kind: "tenant-projection",
+      projectionHint: "support",
+      tenantSlugHint: "acme",
+    });
+  });
+
   it("lists every alias as a work-alias surface", () => {
     expect(WORK_ALIASES.every((a) => a.class === "work-alias")).toBe(true);
   });

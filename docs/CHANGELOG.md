@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-PROJ · SPINE-OPS]** Normalize work-alias entry hostname hints to canonical projection ids.
+
+  `parseEntryHostname` resolves `service`/`businessops`/`cs`/`engineering` (and
+  tenant `--` forms) through `estateProjectionIdForLabel`, matching
+  `HOST_TO_PROJECTION` / proxy hints. Audit gap list refreshed for closed slots,
+  focus design-qa, and remaining DNS/execute/vision gaps.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts — pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/entry-context.test.ts — pass
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — L1 21/0/0/0/1
+  Boundary: founder TARGET primary vs alias taxonomy still open; no DNS deploy
+  Trace: SPINE-PROJ · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-UI · SPINE-PROJ]** Apply Web Interface Guidelines on focus L1 + wire L1 into Work Views.
 
   Content Articles/Calendar, TAS Accounts/Integration health/Escalations,

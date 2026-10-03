@@ -129,15 +129,16 @@ const report = {
   common_control: COMMON_CONTROL_SURFACES.map((s) => s.label),
   internal: INTERNAL_SURFACES.map((s) => s.label),
   gaps_to_100: [
-    "Canvas / Skills / Agents / Workflows / Twin-OODA Work region slots (IA §5 — Not yet)",
     ...(workRows.some((r) => r.status === "stub" || r.status === "missing" || r.status === "thin")
       ? [
           "L1 stub/thin/missing domains need sufficient agentic-era views (see work_projections status)",
         ]
       : []),
-    "Backend Spine projection compose must authorize every work projection end-to-end",
-    "Design QA: Web Interface Guidelines + composition patterns on shell + domain views",
+    "Governed execute from Work Skills/Agents/Workflows slots (slot UI composed; execute path separate)",
+    "Backend Spine projection compose certify beyond focus five (sales / account-success / content / TAS / book-of-records proven)",
+    "Broader L1 Web Interface Guidelines + formal vision gate beyond focus surfaces",
     "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8)",
+    "Founder lock if TARGET primaries (businessops/service) should replace estate aliases — contracts currently alias→operations/support",
   ],
 };
 

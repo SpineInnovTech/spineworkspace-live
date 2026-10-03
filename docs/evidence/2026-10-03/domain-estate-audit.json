@@ -1,6 +1,6 @@
 {
   "program": "domain-estate-audit",
-  "audited_at": "2026-10-03T12:32:59.875Z",
+  "audited_at": "2026-10-03T13:29:26.257Z",
   "sidebar_grammar": [
     "Home",
     "My Work",
@@ -35,7 +35,7 @@
       "projectionId": "technical-account-success",
       "l1_folder": "technical-account-success",
       "source_files": 4,
-      "source_bytes": 29471,
+      "source_bytes": 30009,
       "status": "rich"
     },
     {
@@ -59,7 +59,7 @@
       "projectionId": "content",
       "l1_folder": "content",
       "source_files": 4,
-      "source_bytes": 26403,
+      "source_bytes": 26866,
       "status": "rich"
     },
     {
@@ -187,7 +187,7 @@
       "projectionId": "book-of-records",
       "l1_folder": "book-of-records",
       "source_files": 10,
-      "source_bytes": 17621,
+      "source_bytes": 17725,
       "status": "rich"
     },
     {
@@ -243,10 +243,10 @@
     "blog"
   ],
   "gaps_to_100": [
-    "Canvas / Skills / Agents / Workflows / Twin-OODA Work region slots (IA §5 — Not yet)",
-    "L1 stub domains need sufficient agentic-era views (see work_projections status=stub|missing)",
-    "apps/platform Platform children must match PLATFORM_CHILDREN grammar with live routes",
-    "Backend Spine projection compose must authorize every work projection end-to-end",
-    "Design QA: Web Interface Guidelines + composition patterns on shell + domain views"
+    "Governed execute from Work Skills/Agents/Workflows slots (slot UI composed; execute path separate)",
+    "Backend Spine projection compose certify beyond focus five (sales / account-success / content / TAS / book-of-records proven)",
+    "Broader L1 Web Interface Guidelines + formal vision gate beyond focus surfaces",
+    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8)",
+    "Founder lock if TARGET primaries (businessops/service) should replace estate aliases — contracts currently alias→operations/support"
   ]
 }

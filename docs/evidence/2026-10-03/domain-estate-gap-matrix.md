@@ -16,6 +16,8 @@
 | L1 rich for TAS / content / book-of-records | Multi-view L1 + route/runtime registries |
 | Backend compose/authorize (focus) | ADAPTIVE_TO_LEGACY + alias authorize + compose tests |
 | Work region IA §5 slots | `WorkRegionSlots` + shell `WorkspaceOODABar` |
+| Focus design-qa + L1 wire | Guidelines on content/TAS/BoR/shell; Views prefer `getRuntimeDomainView` |
+| Alias host hint normalize | `parseEntryHostname` → `estateProjectionIdForLabel` (`service`→`support`, …) |
 | `brandstore` | Work projection via donor-adapters (intentional) |
 
 ## Inventory snapshot
@@ -35,12 +37,18 @@
 
 | # | Gap | Blast | Next seam |
 | --- | --- | --- | --- |
-| 1 | ~~Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered~~ | — | **Closed:** `WorkRegionSlots` composes non-empty slots; OODA bar mounts when controls > 0. Governed execute still separate |
+| 1 | ~~Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered~~ | — | **Closed:** slot composition + OODA bar. Governed execute still open |
 | 2 | ~~Thin/missing L1 views for TAS, content, book-of-records~~ | — | **Closed:** all three rich; brandstore stays donor-adapters |
 | 3 | ~~`apps/platform` Platform children ≠ live routes~~ | — | **Closed:** `sidebar-nav.ts` + section resolvers |
-| 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed for focus:** ADAPTIVE_TO_LEGACY covers content/productengineering/HR/legal/personal/founderops; alias-aware `matchesTrustedDepartment`; compose tests for sales / account-success / content / TAS / book-of-records. Remaining: Canvas/Skills/Agents/Twin-OODA slots + full estate certify |
-| 5 | Web Interface Guidelines + composition patterns on shell + domain views | Med | Guideline pass on `ia-sidebar` + domain workbenches |
-| 6 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Deploy + wildcard verify (IA §8) |
+| 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed for focus five.** Remaining: full estate certify |
+| 5 | ~~Focus design-qa + L1 not mounted on Work routes~~ | — | **Closed:** guidelines + L1 preference in `WorkRegionSlots` |
+| 6 | ~~`parseEntryHostname` alias hints ≠ `HOST_TO_PROJECTION`~~ | — | **Closed:** hint = `estateProjectionIdForLabel` |
+| 7 | Governed execute from Work Skills/Agents/Workflows slots | Med | Do not invent paths; wire governed capability execute |
+| 8 | Broader L1 guidelines + formal vision gate | Med | Remaining domains + `tests/visual` |
+| 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Deploy + wildcard verify (IA §8) |
+| 10 | Founder lock if TARGET primaries (`businessops`/`service`) should replace estate aliases | Contract | Current estate: aliases → `operations` / `support` |
+
+**Note:** Earlier audit subagent inventory (thin L1, missing BoR, Plan & Usage absent, Work slots Not yet) is **stale** relative to this branch — re-run `scripts/audit-domain-estate.mjs --write`.
 
 ## Commands
 
