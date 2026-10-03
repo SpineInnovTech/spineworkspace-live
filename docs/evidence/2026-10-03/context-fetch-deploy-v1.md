@@ -63,9 +63,28 @@ GET script settings → 4 bindings (d1, durable_object_namespace, service, vecto
 node scripts/verify-p0-6-certification.mjs → 20 pass, 3 known-fail, 0 fail
 ```
 
+## Addendum — live-invocation probe attempt (same day)
+
+Tried to prove first execution via an ephemeral worker
+(`p06-live-probe-ephemeral`) with a service binding to context-fetch.
+Blocked on all invocation paths, all account-level:
+
+- Cron trigger: account at the free-plan limit (5/5 cron triggers) —
+  API 10072, no quota to attach one.
+- workers.dev: edge 404/1042 on API-created workers — no public
+  ingress to invoke through (same posture as context-fetch itself).
+- Queue consumer: would touch shared queue config — rejected as too
+  invasive for a probe.
+
+The probe worker was deleted immediately (verified gone via 10007) and
+its KV key confirmed absent (10009) — zero residue. First live
+execution therefore still awaits the gateway `CONTEXT_FETCH` wiring
+(operator runbook). No failure of the deployed worker is implied;
+invocation is simply unreachable from outside until then.
+
 ## Boundary
 
 Deploy proves worker existence and bindings only. C00–C14 are not
-PRODUCTION PROVEN. No live Customer Zero trace exists. Gateway routing,
-D1 migration application in prod, and the remaining freeze fields are still
-open.
+PRODUCTION PROVEN. No live Customer Zero trace exists. Gateway routing
+and the remaining freeze fields are still open. (Prod D1 schema has
+since been bootstrapped — see `context-fetch-live-deps.md`.)
