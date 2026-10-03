@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Mock gateway spine reads wire Tasks/Home business-context to canonical envelopes.
+
+  Local Customer Zero: `.cursor/mock-gateway.mjs` exposes `/api/v1/spine/kpis|signals|work`; web `business-context` route forwards session bearer via `bearerFromRequestHeaders`; Playwright proves `/workspace/tasks` renders a canonical work row.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/spine/business-context/route.integration.test.ts — 3/3 pass
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 1/1 pass
+  Boundary: mock gateway rows only; ledger surfaces remain BLOCKED until live Neon + signed session.
+  Trace: SPINE-CTX → SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
 - **[SPINE-VERIFY · SPINE-UI · SPINE-CAP]** Workbench Hermes approve closes on reconciliation and invalidates projection cache keys.
 
   Govern → Hermes Salesforce approve uses Hermes reconciliation for closure verification and deletes route/workspace/entity/capability projection KV keys instead of treating an empty Nango reference as the outcome.

@@ -236,6 +236,86 @@ function profileForView(viewPath, projectionOverride = null) {
   };
 }
 
+/** Canonical-shaped rows for local Customer Zero spine reads (not production truth). */
+const MOCK_SPINE = {
+  tenant_id: "tenant-demo",
+  kpis: [
+    {
+      kpi_id: "kpi-mock-1",
+      metric_name: "Net revenue retention",
+      metric_key: "nrr",
+      domain: "Sales",
+      value: 108,
+      unit: "percent",
+      direction: "higher_is_better",
+      status: "on_track",
+      updated_at: new Date().toISOString(),
+    },
+  ],
+  signals: [
+    {
+      signal_id: "sig-mock-1",
+      signal_type: "renewal_risk",
+      severity: "high",
+      status: "active",
+      domain: "Sales",
+      metadata: { title: "Renewal attention needed" },
+      last_seen_at: new Date().toISOString(),
+    },
+  ],
+  work: [
+    {
+      work_id: "work-mock-task-1",
+      title: "Confirm renewal owner",
+      status: "in_progress",
+      work_type: "task",
+      priority: "urgent",
+      objective: "Owner must be named before the renewal moves.",
+      due_at: "2026-10-03T00:00:00.000Z",
+      owner_id: "principal-demo",
+      next_action: "Ask the account owner.",
+      department: "Sales",
+      updated_at: new Date().toISOString(),
+    },
+    {
+      work_id: "work-mock-queue-1",
+      title: "Waiting on legal review",
+      status: "waiting_approval",
+      work_type: "work",
+      priority: "medium",
+      objective: "Contract redlines pending legal.",
+      owner_id: "principal-demo",
+      department: "Legal",
+      updated_at: new Date().toISOString(),
+    },
+  ],
+};
+
+function spineRows(pathname, searchParams, authHeader) {
+  if (authHeader === "Bearer denied-token") {
+    return { status: 403, body: { error: "projection_not_authorized" } };
+  }
+  const limit = Math.min(Number(searchParams.get("limit") ?? 50) || 50, 100);
+  if (pathname === "/api/v1/spine/kpis") {
+    const data = MOCK_SPINE.kpis.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length } };
+  }
+  if (pathname === "/api/v1/spine/signals") {
+    const data = MOCK_SPINE.signals.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length } };
+  }
+  if (pathname === "/api/v1/spine/work") {
+    const mine = searchParams.get("mine") === "true";
+    let data = MOCK_SPINE.work;
+    if (mine) {
+      data = data.filter((w) => w.owner_id === "principal-demo");
+    }
+    data = data.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length, mine } };
+  }
+  return null;
+}
+
 function composePayload(profile, { workId = null, accountId = null } = {}) {
   const stamp = new Date().toISOString();
   const provenance = {
@@ -500,6 +580,20 @@ const server = createServer(async (req, res) => {
       note: "Mock gateway — submit host-estate-report/1 to mark hosts reported",
     });
     return;
+  }
+
+  if (
+    (url.pathname === "/api/v1/spine/kpis" ||
+      url.pathname === "/api/v1/spine/signals" ||
+      url.pathname === "/api/v1/spine/work") &&
+    req.method === "GET"
+  ) {
+    const authHeader = req.headers.authorization ?? "";
+    const hit = spineRows(url.pathname, url.searchParams, authHeader);
+    if (hit) {
+      json(res, hit.status, hit.body);
+      return;
+    }
   }
 
   if (url.pathname === "/api/v1/workspace/connectors/nango-session" && req.method === "POST") {
