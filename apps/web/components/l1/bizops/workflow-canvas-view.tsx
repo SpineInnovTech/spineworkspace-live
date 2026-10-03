@@ -936,7 +936,7 @@ export function WorkflowCanvas() {
                       prev.map((n) => (n.id === selectedNode ? { ...n, label: e.target.value } : n))
                     )
                   }
-                  className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
@@ -1036,7 +1036,7 @@ export function WorkflowCanvas() {
                     </label>
                     <input
                       defaultValue={selectedNodeData.config.field || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       placeholder="e.g., region"
                     />
                   </div>
@@ -1064,7 +1064,7 @@ export function WorkflowCanvas() {
                     </label>
                     <input
                       defaultValue={selectedNodeData.config.value || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       placeholder="e.g., APAC"
                     />
                   </div>
@@ -1096,7 +1096,7 @@ export function WorkflowCanvas() {
                     </label>
                     <input
                       defaultValue={selectedNodeData.config.subject || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       placeholder="Email subject"
                     />
                   </div>
@@ -1114,7 +1114,7 @@ export function WorkflowCanvas() {
                     </label>
                     <input
                       defaultValue={selectedNodeData.config.channel || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       placeholder="#channel-name"
                     />
                   </div>
@@ -1127,7 +1127,7 @@ export function WorkflowCanvas() {
                     </label>
                     <textarea
                       defaultValue={selectedNodeData.config.message || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20 resize-none h-16"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none h-16"
                       placeholder="Message template..."
                     />
                   </div>
@@ -1159,7 +1159,7 @@ export function WorkflowCanvas() {
                     </label>
                     <textarea
                       defaultValue={selectedNodeData.config.prompt || ""}
-                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20 resize-none h-20"
+                      className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none h-20"
                       placeholder="AI instruction..."
                     />
                   </div>
@@ -1179,7 +1179,7 @@ export function WorkflowCanvas() {
                       <input
                         type="number"
                         defaultValue="5"
-                        className="flex-1 px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
+                        className="flex-1 px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                       <select className="px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                         <option>minutes</option>

@@ -546,6 +546,10 @@ describe("department authorize aliases", () => {
     ["engineering", ["productengineering"], true],
     ["founderops", ["founder"], true],
     ["support", ["service"], true],
+    ["operations", ["businessops"], true],
+    ["campaigns", ["marketing"], true],
+    ["finance", ["finance"], true],
+    ["revops", ["revops"], true],
     ["sales", ["marketing"], false],
     ["content", ["sales"], false],
     ["book-of-records", ["admin"], false],
@@ -557,8 +561,10 @@ describe("department authorize aliases", () => {
   );
 });
 
-describe("focus projection compose/authorize", () => {
-  const focus = [
+describe("estate projection compose/authorize", () => {
+  // Full Work estate certify: canonical label + known department aliases.
+  // Hostname selects projection; department path is the authorize gate only.
+  const estate = [
     ["sales", "sales", "pipeline"],
     ["account-success", "account-success", "dashboard"],
     ["account-success", "cs", "dashboard"],
@@ -566,9 +572,31 @@ describe("focus projection compose/authorize", () => {
     ["content", "marketing", "dashboard"],
     ["technical-account-success", "technical-account-success", "dashboard"],
     ["book-of-records", "book-of-records", "dashboard"],
+    ["marketing", "marketing", "dashboard"],
+    ["marketing", "content", "dashboard"],
+    ["finance", "finance", "dashboard"],
+    ["revops", "revops", "dashboard"],
+    ["support", "support", "dashboard"],
+    ["support", "service", "dashboard"],
+    ["operations", "operations", "dashboard"],
+    ["operations", "businessops", "dashboard"],
+    ["ops", "ops", "dashboard"],
+    ["product", "product", "dashboard"],
+    ["productengineering", "productengineering", "dashboard"],
+    ["productengineering", "engineering", "dashboard"],
+    ["humanresources", "humanresources", "dashboard"],
+    ["legal", "legal", "dashboard"],
+    ["personal", "personal", "dashboard"],
+    ["founder", "founder", "company-overview"],
+    ["founderops", "founderops", "company-overview"],
+    ["founderops", "founder", "company-overview"],
+    ["campaigns", "campaigns", "dashboard"],
+    ["campaigns", "marketing", "dashboard"],
+    ["knowledge-management", "knowledge-management", "dashboard"],
+    ["business-intelligence", "business-intelligence", "dashboard"],
   ] as const;
 
-  it.each(focus)(
+  it.each(estate)(
     "composes %s when trusted department is %s (view=%s)",
     async (projectionId, trustedDepartment, viewPath) => {
       const manifest = getProjection(projectionId);

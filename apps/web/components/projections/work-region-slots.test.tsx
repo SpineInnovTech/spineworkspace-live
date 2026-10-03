@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
 
 import { WorkRegionSlots } from "./work-region-slots";
+
+const apiFetch = vi.fn();
 
 vi.mock("@/components/projections/domain-view-shell", () => ({
   DomainViewShell: () => <div data-testid="domain-view-shell">Views body</div>,
@@ -34,8 +36,21 @@ vi.mock("@/lib/projection-registry/registry", () => ({
         }
       : null,
 }));
+vi.mock("@/lib/api-client", () => ({
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status = 500) {
+      super(message);
+      this.status = status;
+    }
+  },
+  apiFetch: (...args: unknown[]) => apiFetch(...args),
+}));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  apiFetch.mockReset();
+});
 
 const view: ResolvedWorkView = {
   id: "pipeline",
@@ -175,6 +190,16 @@ describe("WorkRegionSlots", () => {
     await user.click(screen.getByRole("button", { name: "Skills" }));
     expect(screen.getByRole("region", { name: "Skills" })).toBeTruthy();
     expect(screen.getByText("Forecast")).toBeTruthy();
+
+    apiFetch.mockResolvedValueOnce({ status: "pending_approval" });
+    await user.click(screen.getByRole("button", { name: "Propose execution" }));
+    await waitFor(() => {
+      expect(apiFetch).toHaveBeenCalledWith(
+        "/api/v1/workbench/capabilities/sales.forecast/invoke",
+        expect.objectContaining({ method: "POST" })
+      );
+      expect(screen.getByText("Forecast proposed — pending approval")).toBeTruthy();
+    });
 
     await user.click(screen.getByRole("button", { name: "Twin OODA" }));
     expect(screen.getByRole("region", { name: "Twin OODA" })).toBeTruthy();

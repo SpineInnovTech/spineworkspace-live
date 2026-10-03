@@ -24,6 +24,23 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-PROJ · SPINE-CAP · SPINE-UI]** Certify full Work estate compose + governed slot propose.
+
+  Gateway compose/authorize covers all Work projections and department aliases
+  (cs, service, businessops, engineering, marketing↔content/campaigns,
+  founder↔founderops). Work Skills/Agents/Workflows bindings with a capability
+  ref Propose via `/api/v1/workbench/capabilities/{id}/invoke` (`pending_approval`,
+  aria-live). L1 marketing/bizops/product-engineering inputs use `focus-visible`.
+  DNS readiness documented without prod deploy.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts — 115/115 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./services/gateway exec tsc --noEmit — clean
+  Boundary: propose ≠ execute/approve; vision gate + DNS cutover still open; founder TARGET vs alias taxonomy open
+  Trace: SPINE-PROJ · SPINE-CAP · SPINE-UI
+  Evidence: docs/evidence/2026-10-03/estate-compose-slot-propose.md
+  Evidence: docs/evidence/2026-10-03/dns-deploy-readiness.md
+
 - **[SPINE-PROJ · SPINE-OPS]** Normalize work-alias entry hostname hints to canonical projection ids.
 
   `parseEntryHostname` resolves `service`/`businessops`/`cs`/`engineering` (and

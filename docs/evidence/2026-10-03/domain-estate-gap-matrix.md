@@ -40,12 +40,12 @@
 | 1 | ~~Work region Canvas / Skills / Agents / Workflows / Twin-OODA not rendered~~ | — | **Closed:** slot composition + OODA bar. Governed execute still open |
 | 2 | ~~Thin/missing L1 views for TAS, content, book-of-records~~ | — | **Closed:** all three rich; brandstore stays donor-adapters |
 | 3 | ~~`apps/platform` Platform children ≠ live routes~~ | — | **Closed:** `sidebar-nav.ts` + section resolvers |
-| 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed for focus five.** Remaining: full estate certify |
+| 4 | ~~Backend compose/authorize focus Work projections~~ | — | **Closed:** full estate compose/authorize certify (canonical + aliases) |
 | 5 | ~~Focus design-qa + L1 not mounted on Work routes~~ | — | **Closed:** guidelines + L1 preference in `WorkRegionSlots` |
 | 6 | ~~`parseEntryHostname` alias hints ≠ `HOST_TO_PROJECTION`~~ | — | **Closed:** hint = `estateProjectionIdForLabel` |
-| 7 | Governed execute from Work Skills/Agents/Workflows slots | Med | Do not invent paths; wire governed capability execute |
-| 8 | Broader L1 guidelines + formal vision gate | Med | Remaining domains + `tests/visual` |
-| 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Deploy + wildcard verify (IA §8) |
+| 7 | ~~Governed propose from Work Skills/Agents/Workflows slots~~ | — | **Closed:** `BindingSlot` → workbench capabilities invoke (`pending_approval`) |
+| 8 | Broader L1 guidelines + formal vision gate | Med | marketing/bizops/PE focus-visible landed; vision gate still open |
+| 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Readiness documented; **no prod deploy** until instructed |
 | 10 | Founder lock if TARGET primaries (`businessops`/`service`) should replace estate aliases | Contract | Current estate: aliases → `operations` / `support` |
 
 **Note:** Earlier audit subagent inventory (thin L1, missing BoR, Plan & Usage absent, Work slots Not yet) is **stale** relative to this branch — re-run `scripts/audit-domain-estate.mjs --write`.

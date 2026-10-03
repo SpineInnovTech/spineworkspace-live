@@ -21,6 +21,7 @@ import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
 import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
 import { getProjectionOrNull } from "@/lib/projection-registry/registry";
+import { ApiError, apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
 export type WorkSlotId =
@@ -36,6 +37,96 @@ type SlotDef = {
   label: string;
 };
 
+function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | null {
+  if (binding.capabilityRef?.trim()) return binding.capabilityRef.trim();
+  if (binding.execution.kind === "executable_binding" && binding.execution.bindingRef.trim()) {
+    return binding.execution.bindingRef.trim();
+  }
+  return null;
+}
+
+function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
+  const capabilityId = capabilityIdForBinding(binding);
+  const [phase, setPhase] = useState<"idle" | "submitting" | "proposed" | "error">("idle");
+  const [liveMessage, setLiveMessage] = useState("");
+
+  async function proposeExecution() {
+    if (!capabilityId || phase === "submitting") return;
+    setPhase("submitting");
+    setLiveMessage(`Proposing ${binding.label}…`);
+    try {
+      const result = await apiFetch<{ status?: string }>(
+        `/api/v1/workbench/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
+        {
+          method: "POST",
+          body: {
+            input: {
+              source: "work-region-slot",
+              bindingId: binding.id,
+            },
+          },
+        }
+      );
+      const pending = result.status === "pending_approval";
+      setPhase("proposed");
+      setLiveMessage(
+        pending
+          ? `${binding.label} proposed — pending approval`
+          : `${binding.label} submitted for governance`
+      );
+    } catch (error) {
+      setPhase("error");
+      setLiveMessage(
+        error instanceof ApiError ? error.message : `Could not propose ${binding.label}`
+      );
+    }
+  }
+
+  return (
+    <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-foreground">{binding.label}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+          {binding.description}
+        </p>
+        {liveMessage ? (
+          <p
+            className={cn(
+              "mt-2 text-xs",
+              phase === "error" ? "text-destructive" : "text-muted-foreground"
+            )}
+            aria-live="polite"
+          >
+            {liveMessage}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        {binding.trigger ? (
+          <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
+        ) : null}
+        <span className="rounded bg-muted px-2 py-0.5 font-mono">
+          {binding.execution.kind === "executable_binding" ? "Executable" : "Descriptor"}
+        </span>
+        {capabilityId ? (
+          <button
+            type="button"
+            onClick={() => void proposeExecution()}
+            disabled={phase === "submitting" || phase === "proposed"}
+            className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+          >
+            {phase === "submitting"
+              ? "Proposing…"
+              : phase === "proposed"
+                ? "Proposed"
+                : "Propose execution"}
+          </button>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
 function BindingSlot({
   title,
   bindings,
@@ -48,29 +139,11 @@ function BindingSlot({
       <h2 className="text-lg font-semibold tracking-tight text-pretty">{title}</h2>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
         Declared on this projection and filtered by the resolved authority profile.
-        Execution stays on the governed path.
+        Propose routes through governed capability invoke — never direct Hermes.
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <li
-            key={binding.id}
-            className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-foreground">{binding.label}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-                {binding.description}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {binding.trigger ? (
-                <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
-              ) : null}
-              <span className="rounded bg-muted px-2 py-0.5 font-mono">
-                {binding.execution.kind === "executable_binding" ? "Executable" : "Descriptor"}
-              </span>
-            </div>
-          </li>
+          <BindingRow key={binding.id} binding={binding} />
         ))}
       </ul>
     </section>

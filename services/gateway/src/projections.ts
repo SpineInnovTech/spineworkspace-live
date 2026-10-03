@@ -507,6 +507,11 @@ const DOMAIN_DEPARTMENT_ALIASES: Record<string, string[]> = {
   humanresources: ["humanresources", "hr", "people"],
   legal: ["legal"],
   personal: ["personal"],
+  finance: ["finance"],
+  revops: ["revops"],
+  sales: ["sales"],
+  "business-intelligence": ["business-intelligence", "bi"],
+  "knowledge-management": ["knowledge-management"],
   "technical-account-success": ["technical-account-success"],
   "book-of-records": ["book-of-records"],
 };
