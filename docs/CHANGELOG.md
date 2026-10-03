@@ -24,6 +24,15 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 certification gate: preview deploy plan in verify script:
+  `verify-p0-6-certification.mjs` adds `C11-preview-deploy-plan`; evidence SHA
+  bumped to `6681bafc`; pre-flight freeze `release_sha` synced.
+
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 17 pass, 3 known-fail, 0 fail
+  Boundary: live C01–C14 traces still operator-blocked
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/g44-local-release-cert.json
+
 - **[SPINE-OPS]** P0.6 preview deploy plan + G44 gate expansion:
   `p0-6-preview-deploy-plan.mjs` prints ordered operator deploy commands (continuity,
   iw-agent-runtime, context-fetch, G15 D1 migration) without deploying;
