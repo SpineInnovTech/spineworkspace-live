@@ -1,3 +1,8 @@
+import {
+  RESERVED_ENTRY_LABELS,
+  ENTRY_PROJECTION_LABELS,
+  estateProjectionIdForLabel,
+} from "@spineworkspace/workbench-config";
 import type { ProjectionId } from "./types";
 
 /**
@@ -12,6 +17,9 @@ import type { ProjectionId } from "./types";
  * resolveProjectionFromHost(apex) is null and the subdomain resolver maps
  * the apex to kind "canonical". Reserved runtime labels (auth, console,
  * …) are product, not corporate.
+ *
+ * Reserved / projection inventories are derived from
+ * `@spineworkspace/workbench-config` domain-estate (founder map).
  */
 
 export const SPINEWORKSPACE_CORPORATE_HOSTS = new Set([
@@ -22,30 +30,12 @@ export const SPINEWORKSPACE_CORPORATE_HOSTS = new Set([
   "api",
 ]);
 
-export const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
-  "www",
-  "app",
-  "api",
-  "auth",
-  "platform",
-  "activation",
-  "console",
-  "admin",
-  "connector",
-  "mcp",
-  "marketplace",
-  "docs",
-  "orgmemory",
-  "changelog",
-  "blog",
-  "localhost",
-  "staging",
-  "dev",
-]);
+/** @deprecated Prefer RESERVED_ENTRY_LABELS from workbench-config — kept for importers */
+export const SPINEWORKSPACE_RESERVED_HOSTS = new Set(RESERVED_ENTRY_LABELS);
 
 export const ALL_RESERVED_HOSTS = new Set([
   ...SPINEWORKSPACE_CORPORATE_HOSTS,
-  ...SPINEWORKSPACE_RESERVED_HOSTS,
+  ...RESERVED_ENTRY_LABELS,
 ]);
 
 export function isReservedHost(subdomain: string): boolean {
@@ -75,44 +65,14 @@ export function isProductHost(hostname: string): boolean {
 
 /**
  * Canonical subdomain → projectionId routing (subdomain = projectionId).
- * Business subdomains are projections over one shared runtime — see
- * docs/canonical/spineworkspace-information-architecture.md.
- * Legacy shorthand (cs, businessops, service, engineering) normalizes to
- * canonical projection IDs.
+ * Built from domain-estate so web host map cannot drift from entry-hosts.
  */
-export const HOST_TO_PROJECTION: Record<string, ProjectionId> = {
-  // Canonical business projections — subdomain name is the projectionId
-  founder: "founder",
-  sales: "sales",
-  marketing: "marketing",
-  finance: "finance",
-  product: "product",
-  "account-success": "account-success",
-  "technical-account-success": "technical-account-success",
-  "business-intelligence": "business-intelligence",
-  campaigns: "campaigns",
-  "knowledge-management": "knowledge-management",
-  revops: "revops",
-  support: "support",
-  brandstore: "brandstore",
-  "book-of-records": "book-of-records",
-  ops: "ops",
-
-  // Additional registered projections (routable, not canon-listed)
-  founderops: "founderops",
-  operations: "operations",
-  productengineering: "productengineering",
-  content: "content",
-  humanresources: "humanresources",
-  legal: "legal",
-  personal: "personal",
-
-  // Normalization aliases
-  cs: "account-success",
-  businessops: "operations",
-  service: "support",
-  engineering: "productengineering",
-};
+export const HOST_TO_PROJECTION: Record<string, ProjectionId> = Object.fromEntries(
+  ENTRY_PROJECTION_LABELS.map((label) => {
+    const id = estateProjectionIdForLabel(label);
+    return [label, (id ?? label) as ProjectionId];
+  })
+) as Record<string, ProjectionId>;
 
 export function resolveProjectionFromHost(hostname: string): ProjectionId | null {
   const parts = hostParts(hostname);

@@ -1,7 +1,7 @@
 # SpineWorkspace Information Architecture
 
 **Status:** Active
-**Last updated:** 2026-09-17
+**Last updated:** 2026-10-03
 
 This document captures the subdomain topology, Common Sidebar structure,
 Work region composition, and the middleware that connects entry hostnames
@@ -167,15 +167,17 @@ Each projection is registered in
 AI model bindings, capability refs, role rules, industry rules, and
 donor sources.
 
-The `HOST_TO_PROJECTION` map in
-`apps/web/lib/projection-registry/hosts.ts` resolves subdomain labels to
-canonical `ProjectionId`s, including alias normalization (e.g., `cs` →
-`account-success`, `founder` → `founderops`, `ops` → `operations`).
+The machine-checkable estate inventory lives in
+`packages/workbench-config/src/domain-estate.ts` (founder multi-subdomain
+map). `entry-hosts.ts` and `apps/web/lib/projection-registry/hosts.ts`
+derive reserved + projection labels from that inventory so the web proxy
+and Gateway cannot drift apart.
 
-The shared hostname grammar lives in
-`packages/workbench-config/src/entry-hosts.ts` (`parseEntryHostname`,
-`ENTRY_PROJECTION_LABELS`, `RESERVED_ENTRY_LABELS`) so the web proxy and
-the Gateway cannot drift apart.
+Alias normalization examples: `cs` → `account-success`,
+`businessops` → `operations`, `service` → `support`,
+`engineering` → `productengineering`.
+
+Audit: `node --experimental-strip-types scripts/audit-domain-estate.mjs`.
 
 ---
 

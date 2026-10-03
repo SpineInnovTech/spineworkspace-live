@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ · SPINE-OPS]** Bind multi-subdomain domain estate inventory.
+
+  Founder map (work / alias / common / internal / corporate) lives in
+  `packages/workbench-config/src/domain-estate.ts`. `entry-hosts` + web
+  `hosts.ts` derive reserved/projection labels from it; fixed sidebar
+  grammar constants match UI-DOCTRINE. Audit script inventories L1 depth.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts — 9/9 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/projection-registry/hosts.test.ts — 11/11 pass
+  Proof: node --experimental-strip-types scripts/audit-domain-estate.mjs --write — inventory written
+  Boundary: Canvas/Skills/Agents/Twin-OODA Work slots + thin L1 domains still open; not 100% yet
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/domain-estate-gap-matrix.md
+
 - **[SPINE-AUTH · SPINE-OPS]** Live Descope One Access founder confirm PRODUCTION PROVEN.
 
   Management API resolved freeze subject `U3JTnantN8p3F9RWrVP55mp53Alh` /

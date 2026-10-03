@@ -104,6 +104,26 @@ export {
 } from "./entry-hosts";
 export type { EntryHost, EntryHostKind } from "./entry-hosts";
 
+/** Multi-subdomain estate inventory (founder map — machine-checkable). */
+export {
+  WORK_PROJECTIONS,
+  WORK_ALIASES,
+  COMMON_CONTROL_SURFACES,
+  INTERNAL_SURFACES as ESTATE_INTERNAL_SURFACES,
+  CORPORATE_SURFACES,
+  ALL_ESTATE_SURFACES,
+  FIXED_SIDEBAR_GRAMMAR,
+  MY_WORK_CHILDREN,
+  COMMUNICATIONS_CHILDREN,
+  PERSONAL_CHILDREN,
+  PLATFORM_CHILDREN,
+  ADMINISTRATION_CHILDREN,
+  estateReservedLabels,
+  estateProjectionLabels,
+  estateProjectionIdForLabel,
+} from "./domain-estate";
+export type { EstateClass, EstateSurface } from "./domain-estate";
+
 import type { RoleConfig, RoleId } from "./types";
 import { roleConfigs } from "./generated/roles";
 
