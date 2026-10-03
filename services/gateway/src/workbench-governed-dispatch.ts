@@ -7,6 +7,7 @@ export {
   dispatchViaGovernedChain,
   GovernedDispatchError,
   GOVERNED_SALESFORCE_CAPABILITY_ID,
+  GOVERNED_WORKBENCH_CAPABILITY_IDS,
   type CapabilityPlanExecutionLike,
   type GovernedDispatchActor,
   type GovernedDispatchBindings,

@@ -17,10 +17,16 @@ import {
   APPROVAL_SIGNING_SECRET,
   ChainDb,
   ProviderTransport,
+  RecordingKv,
+  RecordingQueue,
   SALESFORCE_CONNECTION,
   SERVICE_SECRET,
   executionContext,
 } from "../../../conformance/src/lib/chain-harness";
+import {
+  promoteExecutionOutcome,
+  type PromotionEnv,
+} from "../../../pipeline/src/promotion/execution-outcome";
 import {
   BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
   activateRuntimeBindings,
@@ -293,19 +299,72 @@ export function buildGovernedChainServices() {
       connectorApp.fetch(request, connectorEnv as never, executionContext().ctx as never),
   };
 
+  const promotionQueue = new RecordingQueue();
+  const promotionCache = new RecordingKv();
+  const pipelineEnv = {
+    SERVICE_SECRET,
+    PIPELINE_QUEUE: promotionQueue,
+    CACHE: promotionCache,
+  };
+  const pipeline = {
+    fetch: async (request: Request) => {
+      if (request.headers.get("x-service-secret") !== SERVICE_SECRET) {
+        return Response.json(
+          { error: "Unauthorized. Pipeline is internal-only." },
+          { status: 401 }
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        envelope?: Parameters<typeof promoteExecutionOutcome>[0];
+        projection_invalidation_keys?: string[];
+      };
+      if (!body.envelope) {
+        return Response.json({ error: "envelope required" }, { status: 400 });
+      }
+      const result = await promoteExecutionOutcome(
+        body.envelope,
+        body.projection_invalidation_keys ?? [],
+        pipelineEnv as unknown as PromotionEnv
+      );
+      if (result.status === "refused") {
+        return Response.json(
+          { promoted: false, reason: result.reason, detail: result.detail },
+          { status: result.reason === "pipeline_queue_unavailable" ? 503 : 409 }
+        );
+      }
+      return Response.json(
+        {
+          queued: true,
+          promotion_id: result.promotionId,
+          projections_invalidated: result.invalidated,
+        },
+        { status: 202 }
+      );
+    },
+  };
+
+  const hermesWaitUntil = executionContext();
   const hermesEnv = {
     GOVERN: govern,
     CONNECTOR: connector,
+    PIPELINE: pipeline,
     SERVICE_SECRET,
     APPROVAL_SIGNING_SECRET,
     EXECUTION_META: { get: async () => null, put: async () => {} },
   };
   const hermes = {
     fetch: (request: Request) =>
-      hermesApp.fetch(request, hermesEnv as never, executionContext().ctx as never),
+      hermesApp.fetch(request, hermesEnv as never, hermesWaitUntil.ctx as never),
   };
 
-  return { provider, govern, hermes };
+  return {
+    provider,
+    govern,
+    hermes,
+    pipeline,
+    promotionQueue,
+    settleHermesWaitUntil: () => hermesWaitUntil.settled(),
+  };
 }
 
 export function buildGovernedGatewayEnv(

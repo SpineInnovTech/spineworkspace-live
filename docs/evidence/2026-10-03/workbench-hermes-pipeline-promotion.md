@@ -1,0 +1,32 @@
+# Workbench Hermes → Pipeline promotion (in-process)
+
+**Date:** 2026-10-03  
+**Branch:** `cursor/workbench-route-parity-a59a`  
+**Profile:** Development Environment (local vitest)
+
+## Claim
+
+After Workbench governed Salesforce approve, Hermes hands a reconciled outcome to Pipeline via `POST /v1/promotion/execution-outcome`, which enqueues an `execution_outcome` normalize job — same promotion gate as `services/conformance` EXEC-CHAIN-01.
+
+## What changed
+
+- `services/gateway/src/test/governed-workbench-harness.ts` binds `PIPELINE` on Hermes with a shim around `promoteExecutionOutcome`, uses a shared `executionContext` for `waitUntil`, and exports `settleHermesWaitUntil` + `promotionQueue` for assertions.
+
+## Proof commands
+
+```bash
+pnpm --filter ./services/gateway exec vitest run \
+  src/workbench-capability-governed-approve.integration.test.ts \
+  src/governed-playwright-gateway.integration.test.ts \
+  src/workbench-governed-dispatch.integration.test.ts
+
+pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts
+```
+
+Results (2026-10-03): 5/5 + 4/4 pass.
+
+## Boundary
+
+- Queued promotion is not a completed canonical Spine write (downstream normalizer consumer).
+- Production Hermes Worker must declare a live `PIPELINE` service binding; this evidence is harness-only.
+- Ledger production surfaces remain **BLOCKED** (no signed live session).

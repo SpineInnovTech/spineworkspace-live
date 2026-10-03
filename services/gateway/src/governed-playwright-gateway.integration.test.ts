@@ -41,6 +41,8 @@ let gatewayJwt = "";
 let gatewayServer: GovernedGatewayHttpServer;
 let providerTransport: ReturnType<typeof buildGovernedChainServices>["provider"];
 let cacheDeletes: string[] = [];
+let promotionQueue: ReturnType<typeof buildGovernedChainServices>["promotionQueue"];
+let settleHermesWaitUntil: ReturnType<typeof buildGovernedChainServices>["settleHermesWaitUntil"];
 
 beforeAll(async () => {
   process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
@@ -61,6 +63,8 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     const { db } = createGovernedWorkbenchDb();
     const chain = buildGovernedChainServices();
     providerTransport = chain.provider;
+    promotionQueue = chain.promotionQueue;
+    settleHermesWaitUntil = chain.settleHermesWaitUntil;
     const { govern, hermes } = chain;
     cacheDeletes = [];
     const gatewayEnv = buildGovernedGatewayEnv(db, govern, hermes, {
@@ -127,5 +131,8 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     expect(providerTransport.dispatches).toHaveLength(1);
     expect(cacheDeletes.length).toBeGreaterThan(0);
     expect(cacheDeletes.some((key) => key.includes("salesforce.account.update"))).toBe(true);
+    await settleHermesWaitUntil();
+    expect(promotionQueue.messages).toHaveLength(1);
+    expect((promotionQueue.messages[0] as { stage?: string })?.stage).toBe("normalize");
   });
 });

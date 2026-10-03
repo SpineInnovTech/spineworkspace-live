@@ -30,7 +30,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | BLOCKED | Server-side prepare exists. Workbench Salesforce approve HTTP route calls prepare via `dispatchViaGovernedChain` when bindings present (integration test 2026-10-03). Other capabilities still Nango; Twin partial. |
 | Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Conformance + Workbench SF approve integration reach Hermes in-process. Deployed binding + provider outcome in prod unproven. |
 | Execution providers | Connector dispatch; Workbench Nango direct | DUPLICATED | BLOCKED | In-process `ProviderTransport` dispatch proven on governed SF approve (gateway integration tests). No live Salesforce outcome captured. Direct Nango execute remains a bypass for non-governed capabilities. |
-| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Governed SF approve: Hermes closure + KV invalidation + provider transport dispatch asserted in-process (`governed-playwright-gateway.integration.test.ts`). Live provider reconcile loop unproven. |
+| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Governed SF approve: Hermes closure + KV invalidation + provider transport dispatch asserted in-process (`governed-playwright-gateway.integration.test.ts`). Workbench harness binds Hermes `PIPELINE` → `promoteExecutionOutcome`; approve tests assert `execution_outcome` queued on `PIPELINE_QUEUE` after `waitUntil` drain (2026-10-03). Live provider reconcile loop unproven. |
 | Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | Hermes SF approve: exact KV key set in gateway integration test. Browser: mock gateway approve → compose memory excerpt + `router.refresh()` on Skills slot — Playwright `11-workbench-capability-approve.ui.ts` 1/1 (2026-10-03). Live cache invalidation + Neon/Hyperdrive row refresh unproven. |
 
 ## Production surfaces
@@ -104,6 +104,8 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Governed Salesforce browser path via mock→`:8789` proxy — `docs/evidence/2026-10-03/workbench-governed-playwright-proxy.md`; `governed-playwright-gateway.integration.test.ts` 1/1; Playwright `11-workbench-capability-approve-governed.ui.ts` 1/1.
 - Workbench Nango approve regression fix (`signingSecret` for non-governed path) — `workbench-capabilities.test.ts` 15/15; tenant JWT denial — `workbench-capability-governed-tenant-denial.integration.test.ts` 1/1.
 - Workbench role JWT denial (member cannot approve another preparer's SF plan; viewer forbidden) — `workbench-capability-governed-role-denial.integration.test.ts` 2/2; `GOVERNED_WORKBENCH_CAPABILITY_IDS` registry in `@spineworkspace/capability`; matrix `docs/evidence/2026-10-03/workbench-auth-denial-matrix.md`.
+- Workbench Hermes → Pipeline promotion on governed approve (harness `PIPELINE` binding + `settleHermesWaitUntil`) — gateway vitest 5/5; evidence `docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md`.
+- Governed capability semantic registry guard — `workbench-governed-dispatch.test.ts` maps every `GOVERNED_WORKBENCH_CAPABILITY_IDS` entry to `WORKBENCH_SEMANTIC_CAPABILITY`.
 
 ## Next closure order
 

@@ -62,7 +62,8 @@ describe("Workbench capability approve (governed hot path)", () => {
     });
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes } = buildGovernedChainServices();
+    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+      buildGovernedChainServices();
     const cacheDeletes: string[] = [];
     const cache = {
       delete: vi.fn(async (key: string) => {
@@ -109,6 +110,11 @@ describe("Workbench capability approve (governed hot path)", () => {
       execution.activeContext.entityId
     );
     expect([...cacheDeletes].sort()).toEqual([...expectedKeys].sort());
+    await settleHermesWaitUntil();
+    expect(promotionQueue.messages).toHaveLength(1);
+    expect((promotionQueue.messages[0] as { source_type?: string })?.source_type).toBe(
+      "execution_outcome"
+    );
   });
 
   it("approves governed Salesforce plan when Nango secret is absent (service-secret signing)", async () => {
@@ -117,7 +123,8 @@ describe("Workbench capability approve (governed hot path)", () => {
     );
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes } = buildGovernedChainServices();
+    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+      buildGovernedChainServices();
 
     const response = await routeWorkbenchCapabilityRequest(
       new Request(
@@ -142,6 +149,8 @@ describe("Workbench capability approve (governed hot path)", () => {
     expect(response?.status).toBe(200);
     expect(proxy).not.toHaveBeenCalled();
     expect(provider.dispatches).toHaveLength(1);
+    await settleHermesWaitUntil();
+    expect(promotionQueue.messages).toHaveLength(1);
   });
 
   it("HTTP gateway.fetch approves governed Salesforce plan with JWT auth (BFF target surface)", async () => {
@@ -150,7 +159,8 @@ describe("Workbench capability approve (governed hot path)", () => {
     });
 
     const { db } = createGovernedApproveDb(proposal);
-    const { provider, govern, hermes } = buildGovernedChainServices();
+    const { provider, govern, hermes, promotionQueue, settleHermesWaitUntil } =
+      buildGovernedChainServices();
     const cacheDeletes: string[] = [];
     const cache = {
       delete: vi.fn(async (key: string) => {
@@ -195,5 +205,7 @@ describe("Workbench capability approve (governed hot path)", () => {
       execution.activeContext.entityId
     );
     expect([...cacheDeletes].sort()).toEqual([...expectedKeys].sort());
+    await settleHermesWaitUntil();
+    expect(promotionQueue.messages).toHaveLength(1);
   });
 });

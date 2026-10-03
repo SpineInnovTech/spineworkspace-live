@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-EXEC · SPINE-VERIFY · SPINE-CAP]** Workbench governed approve now exercises Hermes → Pipeline promotion in-process.
+
+  The shared governed workbench harness binds a Pipeline shim on Hermes (`PIPELINE` fetch → `promoteExecutionOutcome`) and drains `waitUntil` tails so promotion queue messages are asserted after approve. Closes the gap between conformance `EXEC-CHAIN-01` and the Workbench hot path without duplicating promotion in Gateway.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-governed-dispatch.integration.test.ts — 5/5 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts — 4/4 pass
+  Boundary: queued promotion ≠ canonical Spine write; deployed Hermes must carry live `PIPELINE` binding; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md
+
 - **[SPINE-AUTH · SPINE-GOV]** Workbench approve role denial at HTTP JWT boundary.
 
   Member JWT cannot approve another user's governed Salesforce plan (`403 approval_not_authorized`); viewer role blocked on approve (`403 forbidden`). Governed capability registry exported as `GOVERNED_WORKBENCH_CAPABILITY_IDS` for extending beyond Salesforce-only dispatch.
