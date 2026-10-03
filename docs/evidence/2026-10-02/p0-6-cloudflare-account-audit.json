@@ -4,7 +4,7 @@
   "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
   "account_name": "IntegrateWise",
   "source": "Cloudflare MCP execute (authenticated session)",
-  "release_sha": "fea7b16589a59b45a2726bff57869868eeb3f8ff",
+  "release_sha": "88f7ca69",
   "required_workers": {
     "spineworkspace-gateway": {
       "status": "deployed",
