@@ -4,7 +4,7 @@
 // Supports markdown editing, entity linkage, tagging, and search.
 // Stored as personal memory entries with entity linkage (not business context).
 //
-// FIXTURE DATA — represents what the personal memory plane would return.
+// No personal-memory read is bound. The list stays empty until that plane is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -24,68 +24,12 @@ interface NoteItem {
   updatedAt: string;
 }
 
-const NOTES: NoteItem[] = [
-  {
-    id: "NOTE-001",
-    title: "Acme renewal strategy",
-    body: "Sarah wants 3-year lock-in at $480k/yr. Need legal to sign off on custom SLA clause by Thursday. Board meeting on the 15th — everything needs to be wrapped before then.",
-    tags: ["renewal", "acme", "legal"],
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-    updatedAt: "9:30 AM",
-  },
-  {
-    id: "NOTE-002",
-    title: "Bravo CFO pushback — options",
-    body: "CFO wants phased rollout or pilot at $60k. Marcus suggests $155k for 12-month to avoid pilot track. Better approach: send CFO Business Case template first before discounting.",
-    tags: ["bravo", "pricing", "cfo"],
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-    updatedAt: "8:55 AM",
-  },
-  {
-    id: "NOTE-003",
-    title: "Meridian Tier 1 — risk assessment",
-    body: "Tier 1 promotion would increase retention probability ~22% based on comparable accounts. Dedicated CSM + 4hr SLA + QBRs. Capacity check needed — do we have CSM bandwidth?",
-    tags: ["meridian", "tier-change", "risk"],
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-    updatedAt: "7:50 AM",
-  },
-  {
-    id: "NOTE-004",
-    title: "Q3 pipeline review prep",
-    body: "$380k gap. Three at-risk: Bravo (CFO pushback), Delta (champion left), Summit (procurement delay). Bravo most recoverable. Delta needs new champion mapping. Summit may need payment terms.",
-    tags: ["pipeline", "q3", "board"],
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-    updatedAt: "Yesterday",
-  },
-  {
-    id: "NOTE-005",
-    title: "Vertex onboarding — SAML issue",
-    body: "Docs reference an API endpoint that returns 403 for their subdomain config. Need engineering to investigate. CTO wants exec update by 5 PM. Priya escalated — this is week 3.",
-    tags: ["vertex", "onboarding", "engineering"],
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-    updatedAt: "Yesterday",
-  },
-  {
-    id: "NOTE-006",
-    title: "Nexus partnership — initial thoughts",
-    body: "David Thornton (CEO) wants strategic partnership. Series B, 400+ employees. Could be co-marketing, joint GTM, or integration. Need partnership intake form. Schedule 30-min call.",
-    tags: ["nexus", "partnership", "executive"],
-    linkedEntities: [{ id: "ACC-288", name: "Nexus Dynamics", type: "Account" }],
-    updatedAt: "Mon",
-  },
-];
+
+
+const NOTES: NoteItem[] = [];
 
 export function NotesWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [selectedId, setSelectedId] = useState<string | null>(NOTES[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({ title: "", body: "" });

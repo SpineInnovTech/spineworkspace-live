@@ -3,7 +3,7 @@
 // Favorites Workbench — pinned and favorite entities in a grid layout.
 // Cross-layer favorites: accounts, deals, reports, contacts, and documents.
 //
-// FIXTURE DATA — represents what the personal memory plane would return.
+// No personal-memory read is bound. The list stays empty until that plane is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -35,80 +35,7 @@ interface FavItem {
   pinnedAt: string;
 }
 
-const FAV_ITEMS: FavItem[] = [
-  {
-    id: "ACC-441",
-    name: "Acme Corp",
-    type: "account",
-    subtitle: "Enterprise · $480k renewal",
-    context: "Active renewal — SLA sign-off pending",
-    linkedEntities: [{ id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" }],
-    pinnedAt: "Today",
-  },
-  {
-    id: "ACC-517",
-    name: "Meridian Financial",
-    type: "account",
-    subtitle: "Tier 2 → Tier 1 candidate",
-    context: "Approval pending for tier promotion",
-    linkedEntities: [{ id: "DEA-644", name: "Expansion $95k", type: "Deal" }],
-    pinnedAt: "Today",
-  },
-  {
-    id: "RPT-221",
-    name: "Q3 Pipeline Report",
-    type: "report",
-    subtitle: "Revenue Operations",
-    context: "$380k gap — board prep Friday",
-    linkedEntities: [],
-    pinnedAt: "Yesterday",
-  },
-  {
-    id: "DEA-882",
-    name: "Enterprise Renewal $480k",
-    type: "deal",
-    subtitle: "Acme Corp · Renewal",
-    context: "3-year lock-in at $480k/yr",
-    linkedEntities: [{ id: "ACC-441", name: "Acme Corp", type: "Account" }],
-    pinnedAt: "Yesterday",
-  },
-  {
-    id: "CON-119",
-    name: "Sarah Kimura",
-    type: "contact",
-    subtitle: "VP Procurement · Acme Corp",
-    context: "Key stakeholder for renewal",
-    linkedEntities: [{ id: "ACC-441", name: "Acme Corp", type: "Account" }],
-    pinnedAt: "2 days ago",
-  },
-  {
-    id: "ACC-288",
-    name: "Nexus Dynamics",
-    type: "account",
-    subtitle: "Strategic partnership candidate",
-    context: "CEO outreach — partnership exploration",
-    linkedEntities: [{ id: "CON-441", name: "David Thornton", type: "Contact" }],
-    pinnedAt: "3 days ago",
-  },
-  {
-    id: "DOC-004",
-    name: "Pinnacle Final Contract",
-    type: "document",
-    subtitle: "Contract · v5 redlines",
-    context: "EU residency + liability cap remaining",
-    linkedEntities: [{ id: "ACC-555", name: "Pinnacle Group", type: "Account" }],
-    pinnedAt: "Last week",
-  },
-  {
-    id: "DEA-903",
-    name: "CloudMatrix Renewal $210k",
-    type: "deal",
-    subtitle: "At risk · 47 days to renewal",
-    context: "Usage down 34% — churn signal",
-    linkedEntities: [{ id: "ACC-309", name: "CloudMatrix Inc", type: "Account" }],
-    pinnedAt: "Last week",
-  },
-];
+
 
 const TYPE_META: Record<FavType, { icon: typeof Star; color: string; bg: string }> = {
   account: { icon: Building2, color: "text-blue-400", bg: "bg-blue-500/10" },
@@ -117,6 +44,8 @@ const TYPE_META: Record<FavType, { icon: typeof Star; color: string; bg: string 
   contact: { icon: Users, color: "text-sky-400", bg: "bg-sky-500/10" },
   document: { icon: FileText, color: "text-violet-400", bg: "bg-violet-500/10" },
 };
+
+const FAV_ITEMS: FavItem[] = [];
 
 export function FavoritesWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");

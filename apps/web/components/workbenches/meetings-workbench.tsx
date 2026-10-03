@@ -39,93 +39,7 @@ interface MeetingRecord {
   sentiment: "positive" | "neutral" | "negative";
 }
 
-const MEETINGS: MeetingRecord[] = [
-  {
-    id: "MTG-001",
-    title: "Acme Corp — Q4 Renewal Alignment",
-    date: "Jul 28, 2026",
-    duration: "45 min",
-    attendeeCount: 3,
-    attendees: [
-      { name: "Sarah Kimura", initials: "SK", role: "VP Procurement · Acme" },
-      { name: "Nirmal Prince", initials: "NP", role: "CEO" },
-      { name: "Marcus Webb", initials: "MW", role: "AE" },
-    ],
-    linkedEntity: { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    summary:
-      "Productive alignment call. Sarah confirmed intent to renew on a 3-year structure. Legal SLA clause needs resolution by Thursday. Both sides aligned on $480k/year pricing.",
-    decisions: [
-      "3-year renewal at $480k/year agreed in principle",
-      "Legal review of SLA clause to complete by Thursday",
-    ],
-    actionItems: [
-      { text: "Send updated SLA clause to Sarah by Thursday", owner: "Nirmal Prince", done: false },
-      { text: "Schedule countersign call for next Tuesday", owner: "Marcus Webb", done: false },
-      { text: "Update deal stage to Verbal Commit", owner: "Marcus Webb", done: true },
-    ],
-    transcriptExcerpt:
-      'Sarah: "We\'re happy with the 3-year structure at $480k. The only blocker is the SLA language from your legal team."\n\nNirmal: "Understood. I\'ll personally escalate that today and have something to you by Thursday."\n\nSarah: "That works. Once we have that, we can move to signature."',
-    sentiment: "positive",
-  },
-  {
-    id: "MTG-002",
-    title: "Q3 Pipeline Review",
-    date: "Jul 28, 2026",
-    duration: "60 min",
-    attendeeCount: 4,
-    attendees: [
-      { name: "Nirmal Prince", initials: "NP", role: "CEO" },
-      { name: "Jordan Lee", initials: "JL", role: "RevOps" },
-      { name: "Marcus Webb", initials: "MW", role: "AE" },
-      { name: "Arun Rivera", initials: "AR", role: "Marketing" },
-    ],
-    linkedEntity: { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-    summary:
-      "Pipeline gap of $380k identified. Bravo Industries most recoverable ($180k). Delta Tech needs champion re-mapping. Summit Group delayed to Q4 confirmed. Marketing to add SaaStr pipeline to bridge gap.",
-    decisions: [
-      "Focus acceleration on Bravo Industries this week",
-      "Accept Summit Group Q4 delay — remove from Q3 forecast",
-      "Marketing to confirm SaaStr ROI estimate by Friday",
-    ],
-    actionItems: [
-      {
-        text: "Prepare CFO Business Case for Bravo Industries",
-        owner: "Nirmal Prince",
-        done: false,
-      },
-      { text: "Map new champion at Delta Tech", owner: "Marcus Webb", done: false },
-      { text: "Update Q3 forecast to reflect Summit Q4 move", owner: "Jordan Lee", done: false },
-    ],
-    transcriptExcerpt:
-      'Jordan: "The $380k gap is real. Bravo is our best shot to close it this quarter."\n\nMarcus: "I think I can move Bravo if we address the CFO\'s pricing concern directly — not with a discount, but with an ROI case."\n\nNirmal: "Let\'s do that. I\'ll help prep the Business Case document this afternoon."',
-    sentiment: "neutral",
-  },
-  {
-    id: "MTG-003",
-    title: "1:1 — Marcus Webb",
-    date: "Jul 30, 2026",
-    duration: "30 min",
-    attendeeCount: 2,
-    attendees: [
-      { name: "Marcus Webb", initials: "MW", role: "AE" },
-      { name: "Nirmal Prince", initials: "NP", role: "CEO" },
-    ],
-    summary:
-      "Marcus is confident on Pinnacle close this week. Bravo remains challenging. Marcus has identified a potential new champion at Delta Tech. Morale is good despite Q3 pressure.",
-    decisions: [
-      "Pinnacle contract to be returned by Thursday",
-      "Marcus to set up call with new Delta champion next week",
-    ],
-    actionItems: [
-      { text: "Countersign Pinnacle contract and return", owner: "Nirmal Prince", done: false },
-      { text: "Intro Marcus to new Delta Tech champion", owner: "Nirmal Prince", done: false },
-      { text: "Share Bravo CFO Business Case doc with Marcus", owner: "Nirmal Prince", done: true },
-    ],
-    transcriptExcerpt:
-      'Marcus: "Pinnacle is done — just waiting on the countersigned contract. Bravo is trickier but I think the Business Case approach will work."\n\nNirmal: "Agreed. Let\'s also make sure we don\'t lose the Delta momentum. Do you have a name for the new champion?"',
-    sentiment: "positive",
-  },
-];
+
 
 const SENTIMENT_META = {
   positive: {
@@ -234,6 +148,8 @@ function MeetingDetail({ meeting, onClose }: { meeting: MeetingRecord; onClose: 
     </aside>
   );
 }
+
+const MEETINGS: MeetingRecord[] = [];
 
 export function MeetingsWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);

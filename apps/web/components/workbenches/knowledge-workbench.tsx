@@ -3,7 +3,7 @@
 // Knowledge Workbench — organizational knowledge base with semantic search,
 // playbooks, best practices, and source traceability.
 //
-// FIXTURE DATA — represents what the Spine knowledge plane would return.
+// No knowledge read is bound. The list stays empty until Spine evidence is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -37,83 +37,7 @@ interface KnowledgeArticle {
   twinRelevance?: string;
 }
 
-const ARTICLES: KnowledgeArticle[] = [
-  {
-    id: "KB-001",
-    title: "Renewal Risk Playbook — CSM Intervention",
-    category: "playbook",
-    summary:
-      "Step-by-step process for identifying and intervening on at-risk renewals. Usage drop thresholds, health score triggers, escalation paths, and exec sponsorship triggers.",
-    department: "Customer Success",
-    updatedAt: "2 days ago",
-    sourceRef: "cs/renewal-playbook-v4",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-    twinRelevance: "Matches current CloudMatrix churn pattern (usage down 34%, health 51)",
-  },
-  {
-    id: "KB-002",
-    title: "CFO Business Case Template — Enterprise SaaS",
-    category: "template",
-    summary:
-      "Financial justification template for CFO-level deal conversations. ROI calculation, TCO comparison, payback period, and phased rollout modeling.",
-    department: "Revenue Operations",
-    updatedAt: "1 week ago",
-    sourceRef: "revops/cfo-business-case-v2",
-    linkedEntities: [{ id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" }],
-    twinRelevance: "Recommended for Bravo Industries CFO pushback scenario",
-  },
-  {
-    id: "KB-003",
-    title: "SAML SSO Troubleshooting Guide",
-    category: "runbook",
-    summary:
-      "Common SAML SSO configuration issues and resolution steps. Subdomain-specific endpoint 403 errors, certificate validation, and IdP configuration verification.",
-    department: "Engineering",
-    updatedAt: "3 days ago",
-    sourceRef: "eng/saml-sso-runbook-v3",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-    twinRelevance: "Direct match for Vertex Systems week 3 onboarding blocker",
-  },
-  {
-    id: "KB-004",
-    title: "Tier Promotion Best Practices — Dedicated CSM Capacity",
-    category: "best-practice",
-    summary:
-      "Guidelines for evaluating CSM bandwidth before promoting accounts to Tier 1. Capacity formulas, QBR scheduling constraints, and SLA commitment thresholds.",
-    department: "Customer Success",
-    updatedAt: "5 days ago",
-    sourceRef: "cs/tier-promotion-bp-v2",
-    linkedEntities: [{ id: "ACC-517", name: "Meridian Financial", type: "Account" }],
-    twinRelevance: "Relevant to Meridian Tier 1 promotion approval pending",
-  },
-  {
-    id: "KB-005",
-    title: "Data Residency Compliance Policy — EU Hosting",
-    category: "policy",
-    summary:
-      "Standard data residency clauses for EU customers. Section 8.3 compliance requirements, hosting confirmation process, and legal sign-off workflow.",
-    department: "Legal",
-    updatedAt: "1 month ago",
-    sourceRef: "legal/eu-data-residency-v1",
-    linkedEntities: [{ id: "ACC-555", name: "Pinnacle Group", type: "Account" }],
-    twinRelevance: "Needed for Pinnacle Group contract redlines Section 8.3",
-  },
-  {
-    id: "KB-006",
-    title: "Partnership Intake Process — Strategic Alliances",
-    category: "playbook",
-    summary:
-      "Qualification criteria and intake workflow for strategic partnership requests. Co-marketing, joint GTM, and integration partnership evaluation framework.",
-    department: "Business Development",
-    updatedAt: "2 weeks ago",
-    sourceRef: "bd/partnership-intake-v1",
-    linkedEntities: [{ id: "ACC-288", name: "Nexus Dynamics", type: "Account" }],
-    twinRelevance: "Matches Nexus Dynamics CEO partnership request",
-  },
-];
+
 
 const CATEGORY_META: Record<
   KnowledgeCategory,
@@ -125,6 +49,8 @@ const CATEGORY_META: Record<
   policy: { icon: Shield, label: "Policy", color: "text-violet-400" },
   template: { icon: FileText, label: "Template", color: "text-emerald-400" },
 };
+
+const ARTICLES: KnowledgeArticle[] = [];
 
 export function KnowledgeWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");

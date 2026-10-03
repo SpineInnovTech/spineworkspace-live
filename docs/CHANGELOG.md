@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Communications and personal surfaces no longer ship fixture records.
+
+  Email, chat, calendar, calls, meetings, documents, notes, knowledge,
+  favorites, recent work, and both activity feeds render empty until a Spine
+  or connector read is bound. They do not invent customers.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/fixture-surfaces-empty.test.tsx — 1/1 pass
+  Boundary: these surfaces are empty, not proven reads. Connector ingest is still unbound.
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI · SPINE-SIG]** Queue and Notifications read Spine instead of fixture customers.
 
   The queue keeps blocked, waiting, or queue-typed canonical Work. Notifications
