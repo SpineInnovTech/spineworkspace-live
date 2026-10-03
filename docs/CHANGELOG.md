@@ -24,6 +24,24 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-PROJ · SPINE-AUTH]** Gateway projection boundary fails closed without service bindings.
+
+  Missing `PROJECTION_AUTHORITY` / `PROJECTION_AUDIENCE` no longer falls through to in-process resolvers unless `PROJECTION_INLINE_RESOLVERS` is set for local dev. Outer Gateway compose returns 503 with zero Spine reads when bindings are absent.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts src/gateway.test.ts — 192/192 pass
+  Boundary: no Worker deploy; live browser compose still unproven.
+  Trace: SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/gateway-projection-fail-closed.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work route server-loader denials and inbox fixture removal.
+
+  `page.test.tsx` covers not-found, forbidden, and ready Work paths. Removed unused `INBOX_ITEMS` production fixture from inbox workbench; list uses `useInboxList` only.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/workspace/work/[...view]/page.test.tsx — 3/3 pass
+  Boundary: live MCP inbox rows and authorized compose unproven.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/gateway-projection-fail-closed.md
+
 - **[SPINE-CTX · SPINE-PROJ]** Context assembly proven in-process; D1 authorization boundary suite green.
 
   `resolveActiveTenant` queried legacy `tenants.id`/`slug` columns absent from shipped migrations (`tenant_id`/`tenant_slug` are canonical). Aligned the resolver and Customer Zero migration `0003`, converted `loadRelated` to indexed D1 placeholders only, and expanded `?N` bindings in the node:sqlite integration harness. Context assembly moves to `PROVEN` in `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
