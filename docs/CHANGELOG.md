@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-VERIFY]** Execution outcomes can be read back by the owning tenant.
+
+  The normalizer writes a reconciled Hermes promotion to `spine.continuity_runs`.
+  `GET /v1/continuity-runs` returns those runs for the tenant header and an
+  empty list for any other tenant. The route requires the pipeline service secret.
+
+  Proof: pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/continuity-run-rehydrate.test.ts src/normalizer/execution-outcome.test.ts — 6/6 pass
+  Boundary: the SQL client in the test records the writer statements. Live Neon was not used. The Workbench does not call this route yet.
+  Trace: SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-TWIN · SPINE-EXEC]** Twin act executes through Govern and Hermes.
 
   `POST /v1/twin/act` with `draft_only: false` prepares a semantic capability,
@@ -31,7 +42,7 @@ architecture decisions
   keys are refused. A member role does not receive a token. The route does not
   call ACT.
 
-  Proof: pnpm --filter @spineworkspace/intelligence exec vitest run src/think/twin-governed-act.test.ts — 4/4 pass
+  Proof: pnpm --filter @spineworkspace/intelligence exec vitest run src/think/twin-governed-act.test.ts — 5/5 pass
   Boundary: the provider is the transport double. Intelligence does not yet bind canonical Govern and Hermes in wrangler, so a deployed Twin act refuses until those bindings exist. No live provider.
   Trace: SPINE-TWIN → SPINE-GOV → SPINE-EXEC
   Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md

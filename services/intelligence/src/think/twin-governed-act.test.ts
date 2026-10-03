@@ -177,6 +177,37 @@ describe("Twin act", () => {
     expect(parts.provider.dispatches).toHaveLength(0);
   });
 
+  it("does not execute a tenant that has no governed connection", async () => {
+    const parts = chain();
+    const response = await cognitiveBrain.fetch(
+      new Request("https://intelligence.internal/v1/twin/act", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-tenant-id": "tenant-b",
+          "x-user-id": "user-b",
+          "x-user-role": "manager",
+          "x-workspace-id": WORKSPACE,
+        },
+        body: JSON.stringify({
+          action_key: "crm.account.update",
+          draft_only: false,
+          parameters: {
+            accountId: ACCOUNT_REF,
+            fields: { Status: "Active" },
+          },
+        }),
+      }),
+      envFor(parts) as never,
+      executionContext().ctx as never
+    );
+    const body = (await response.json()) as { executed?: boolean; reason?: string };
+    expect(response.status).toBe(409);
+    expect(body.reason).toBe("governed_prepare_refused");
+    expect(body.executed).toBe(false);
+    expect(parts.provider.dispatches).toHaveLength(0);
+  });
+
   it("refuses an unmapped Twin action and does not call ACT", async () => {
     const parts = chain();
     const result = await act(
