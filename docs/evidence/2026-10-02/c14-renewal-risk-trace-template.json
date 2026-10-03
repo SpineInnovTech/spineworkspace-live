@@ -1,7 +1,7 @@
 {
   "certification": "C14",
   "status": "pending_live",
-  "release_sha": "dbc4534c515c8d5423aef70ff9ce32d9246c6fd8",
+  "release_sha": "d7cb64deda916289ba752dfdac8b3c51d73b2850",
   "certification_branch": "cursor/p0-6-runtime-certification",
   "tenant_id": null,
   "work_id": null,
