@@ -244,6 +244,29 @@ const checks = [
   },
 ];
 
+const g45Audit = runJson("scripts/p0-6-g45-credential-audit.mjs", ["--json"], { allowFail: true });
+const operatorEnv = runJson("scripts/p0-6-operator-env-check.mjs", ["--json"], { allowFail: true });
+
+const operatorReadiness = {
+  g45_static_scan: {
+    met: g45Audit.ok && g45Audit.data?.pass === true,
+    evidence: g45Audit.ok
+      ? { pass: g45Audit.data.pass, findings: g45Audit.data.findings?.length ?? 0 }
+      : g45Audit.raw,
+    note: "Static scan PASS does not close G45 — operator rotation ledger still required.",
+  },
+  operator_env_credentials: {
+    met: operatorEnv.ok && operatorEnv.data?.ready_for_operator_certification === true,
+    evidence: operatorEnv.ok
+      ? {
+          ready_for_live_d1_query: operatorEnv.data.ready_for_live_d1_query,
+          ready_for_vault: operatorEnv.data.ready_for_vault,
+          missing_required: operatorEnv.data.missing_required,
+        }
+      : operatorEnv.raw,
+  },
+};
+
 const unmet = checks.filter((c) => !c.met);
 const releaseReady = unmet.length === 0;
 
@@ -254,6 +277,7 @@ const report = {
   traceability_status: releaseReady ? "Release-ready" : "In progress",
   release_ready: releaseReady,
   checks,
+  operator_readiness: operatorReadiness,
   unmet_requirements: unmet.map((c) => c.id),
   gap_register_summary: {
     total: gapRows.length,
@@ -261,10 +285,12 @@ const report = {
     p0_blocking: p0BlockingGaps.map((g) => g.id),
   },
   operator_next: [
+    "node scripts/p0-6-operator-env-check.mjs",
     "node scripts/p0-6-preflight-blockers.mjs",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
     "# One Access confirm → p0-6-preflight-apply.mjs --confirm-one-access",
     "# Connect CRM/support/comm → re-run p0-6-d1-freeze-candidates.mjs with CLOUDFLARE_API_TOKEN",
+    "node scripts/p0-6-live-harness-bundle.mjs",
     "node scripts/p0-6-c01-multi-source-harness.mjs",
     "node scripts/p0-6-g42-host-install-harness.mjs",
     "node scripts/p0-6-c14-harness.mjs",
@@ -291,6 +317,9 @@ if (jsonOut) {
   );
   console.log(
     `live traces: C01=${traces.c01.length} C10=${traces.c10.length} C14=${traces.c14.length}`
+  );
+  console.log(
+    `operator readiness: G45 static=${operatorReadiness.g45_static_scan.met ? "PASS" : "FAIL"} env=${operatorReadiness.operator_env_credentials.met ? "ready" : "incomplete"}`
   );
 }
 

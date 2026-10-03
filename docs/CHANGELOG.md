@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-SEC]** P0.6 operator env diagnostics + live harness bundle.
+
+  `p0-6-operator-env-check.mjs` surfaces missing Cloudflare/Infisical credentials
+  (presence only, optional token verify). `p0-6-live-harness-bundle.mjs` runs
+  C01/C10/C14 harnesses in one pass. Release audit adds `operator_readiness`
+  (G45 static scan + env). G45 ledger template records static scan PASS.
+
+  Proof: node --test scripts/p0-6-operator-env-check.test.mjs — 1/1 pass
+  Proof: node --test scripts/p0-6-live-harness-bundle.test.mjs — 1/1 pass
+  Proof: node scripts/p0-6-g45-credential-audit.mjs --json — pass: true
+  Boundary: G45 gap remains Unknown until operator rotation sign-off; no live traces
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-03/p0-6-operator-tooling-bundle.md
+
 - **[SPINE-OPS]** P0.6 release-readiness audit against TRACEABILITY go/no-go criteria.
 
   `p0-6-release-readiness-audit.mjs` aggregates local gates, gap register

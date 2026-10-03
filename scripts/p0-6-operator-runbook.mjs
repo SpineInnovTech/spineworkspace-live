@@ -171,8 +171,29 @@ steps.push({
   missing_fields: blockersReport.missing_fields ?? [],
 });
 
+const envCheck = run("node", ["scripts/p0-6-operator-env-check.mjs", "--json"], {
+  allowFail: true,
+});
+let envReport = { ready_for_operator_certification: false, missing_required: [] };
+if (envCheck.out) {
+  try {
+    envReport = JSON.parse(envCheck.out);
+  } catch {
+    /* keep default */
+  }
+}
+steps.push({
+  id: "operator-env-check",
+  command: "node scripts/p0-6-operator-env-check.mjs",
+  ok: envReport.ready_for_operator_certification === true,
+  exit_code: envCheck.code,
+  missing_required: envReport.missing_required ?? [],
+});
+
 const nextCommands = [
   "node scripts/p0-6-release-readiness-audit.mjs",
+  "node scripts/p0-6-operator-env-check.mjs",
+  "node scripts/p0-6-live-harness-bundle.mjs",
   "node scripts/p0-6-preflight-blockers.mjs",
   "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
   "# One Access: confirm bindings, fill template, set confirmed_by_one_access=true",
