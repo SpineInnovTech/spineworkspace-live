@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { usePathname } from "next/navigation";
 import {
   PLATFORM_NAV_ITEMS,
@@ -11,6 +19,11 @@ import {
   projectionProfileClient,
   type ProjectionProfileClient,
 } from "@/lib/projection-profile-client";
+import {
+  getRoutedDepartmentProfileSnapshot,
+  subscribeRoutedDepartmentProfile,
+} from "@/lib/department-profile-bridge";
+import { parseWorkRoutePathname } from "@/lib/work-route-path";
 
 /** Dev/QA fallback Platform nav — same grammar as IA sidebar SSOT */
 const FALLBACK_PLATFORM_NAV = PLATFORM_NAV_ITEMS.map((item) => ({
@@ -63,17 +76,135 @@ function projectionName(projectionId: string): string {
     .join(" ");
 }
 
+/** Preview / localhost sidebar when no subdomain projection hint is present. */
+function buildLocalPreviewProfile(): ResolvedProjectionProfile {
+  const common: ResolvedProjectionProfile["navigation"]["common"] = [
+    { id: "home", label: "Home", href: "/workspace/home", group: "home" },
+    { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
+    { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
+    { id: "tasks", label: "Tasks", href: "/workspace/tasks", group: "my-work" },
+    { id: "queue", label: "My Queue", href: "/workspace/queue", group: "my-work" },
+    { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
+    {
+      id: "notifications",
+      label: "Notifications",
+      href: "/workspace/notifications",
+      group: "my-work",
+    },
+    { id: "recent-work", label: "Recent Work", href: "/workspace/recent-work", group: "my-work" },
+    { id: "favorites", label: "Favorites", href: "/workspace/favorites", group: "my-work" },
+    {
+      id: "activity-feed",
+      label: "Activity Feed",
+      href: "/workspace/communications/activity",
+      group: "communications",
+    },
+    { id: "email", label: "Email", href: "/workspace/communications/email", group: "communications" },
+    {
+      id: "calendar",
+      label: "Calendar",
+      href: "/workspace/communications/calendar",
+      group: "communications",
+    },
+    {
+      id: "meetings",
+      label: "Meetings",
+      href: "/workspace/communications/meetings",
+      group: "communications",
+    },
+    { id: "chat", label: "Chat", href: "/workspace/communications/chat", group: "communications" },
+    { id: "calls", label: "Calls", href: "/workspace/communications/calls", group: "communications" },
+    {
+      id: "documents-shared",
+      label: "Documents Shared",
+      href: "/workspace/communications/documents",
+      group: "communications",
+    },
+    { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
+    {
+      id: "knowledge-base",
+      label: "Knowledge Base",
+      href: "/workspace/personal/knowledge",
+      group: "personal",
+    },
+    {
+      id: "brainstorming",
+      label: "Brainstorming Sessions",
+      href: "/workspace/personal/brainstorming",
+      group: "personal",
+    },
+    { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
+  ];
+  const workItems: ResolvedWorkView[] = [
+    {
+      id: "founder-workbench",
+      label: "Founder / Executive",
+      path: "founder/dashboard",
+      kind: "dashboard",
+      entity: "account",
+      description: "Executive overview",
+    },
+  ];
+  return {
+    status: "configured",
+    projectionId: "founder",
+    dimensions: {
+      tenantId: "tenant-preview",
+      workspaceId: "workspace-preview",
+      principalId: "principal-preview",
+      hostname: "localhost",
+      roleIds: ["founder"],
+      departmentIds: ["founder"],
+      industryId: "saas",
+      activeEntityId: null,
+      activeWorkId: null,
+      policySnapshotId: "policy-preview",
+    },
+    navigation: { common, work: workItems, ecosystem: [], platform: FALLBACK_PLATFORM_NAV },
+    selectedView: workItems[0],
+    fieldVisibility: [],
+    contextLimits: {
+      maxEntities: 10,
+      maxRelationships: 10,
+      relationshipDepth: 1,
+      maxFields: 20,
+      maxContextBytes: 131072,
+    },
+    capabilities: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    pipelines: [],
+    interactionPolicy: {
+      placement: "contextual",
+      globalSticky: false,
+      twinState: "silent",
+      controls: [],
+    },
+  };
+}
+
 export function DepartmentProvider({
   children,
   departmentSlug,
   profileClient = projectionProfileClient,
 }: DepartmentProviderProps) {
   const pathname = usePathname();
-  const [profile, setProfile] = useState<ResolvedProjectionProfile | null>(null);
+  const [profile, setProfile] = useState<ResolvedProjectionProfile | null>(() =>
+    departmentSlug ? null : buildLocalPreviewProfile()
+  );
+  const routedProfile = useSyncExternalStore(
+    subscribeRoutedDepartmentProfile,
+    getRoutedDepartmentProfileSnapshot,
+    () => null
+  );
+  const activeProfile = routedProfile ?? profile;
 
   useEffect(() => {
     let current = true;
-    setProfile(null);
+    if (departmentSlug) {
+      setProfile(null);
+    }
 
     // Visual-QA mode: the injected WorkbenchProjection carries navigation;
     // synthesize the profile from it so the shell renders its stable
@@ -127,123 +258,55 @@ export function DepartmentProvider({
       };
     }
 
+    const workViewPath = parseWorkRoutePathname(pathname);
+
     if (!departmentSlug) {
-      // No projection hint available (preview/dev mode or common workspace):
-      // provide a default profile with the canonical sidebar structure.
-      if (current) {
-        const common: any[] = [
-          { id: "home", label: "Home", href: "/workspace/home", group: "home" },
-          { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
-          { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
-          { id: "tasks", label: "Tasks", href: "/workspace/tasks", group: "my-work" },
-          { id: "queue", label: "My Queue", href: "/workspace/queue", group: "my-work" },
-          { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
-          { id: "notifications", label: "Notifications", href: "/workspace/notifications", group: "my-work" },
-          { id: "recent-work", label: "Recent Work", href: "/workspace/recent-work", group: "my-work" },
-          { id: "favorites", label: "Favorites", href: "/workspace/favorites", group: "my-work" },
-          { id: "activity-feed", label: "Activity Feed", href: "/workspace/communications/activity", group: "communications" },
-          { id: "email", label: "Email", href: "/workspace/communications/email", group: "communications" },
-          { id: "calendar", label: "Calendar", href: "/workspace/communications/calendar", group: "communications" },
-          { id: "meetings", label: "Meetings", href: "/workspace/communications/meetings", group: "communications" },
-          { id: "chat", label: "Chat", href: "/workspace/communications/chat", group: "communications" },
-          { id: "calls", label: "Calls", href: "/workspace/communications/calls", group: "communications" },
-          { id: "documents-shared", label: "Documents Shared", href: "/workspace/communications/documents", group: "communications" },
-          { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
-          { id: "knowledge-base", label: "Knowledge Base", href: "/workspace/personal/knowledge", group: "personal" },
-          { id: "brainstorming", label: "Brainstorming Sessions", href: "/workspace/personal/brainstorming", group: "personal" },
-          { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
-        ];
-        const platform = FALLBACK_PLATFORM_NAV;
-        const workItems = [
-          { id: "founder-workbench", label: "Founder / Executive", path: "founder/dashboard", kind: "dashboard" as const, entity: "account", description: "Executive overview" },
-        ];
-        setProfile({
-          status: "configured",
-          projectionId: "founder" as any,
-          dimensions: {} as any,
-          navigation: { common, work: workItems, ecosystem: [], platform },
-          selectedView: workItems[0],
-          fieldVisibility: [],
-          contextLimits: {} as any,
-          capabilities: [],
-          skills: [],
-          agents: [],
-          workflows: [],
-          pipelines: [],
-          interactionPolicy: { placement: "contextual", twinState: "silent", controls: [] } as any,
-        });
+      if (workViewPath) {
+        void profileClient
+          .getProfile(workViewPath)
+          .then((selected) => {
+            if (
+              current &&
+              selected.status === "configured" &&
+              selected.selectedView?.path === workViewPath
+            ) {
+              setProfile(selected);
+            }
+          })
+          .catch(() => {
+            if (current) setProfile(buildLocalPreviewProfile());
+          });
+      } else if (current) {
+        setProfile(buildLocalPreviewProfile());
       }
       return () => {
         current = false;
       };
     }
 
-    const requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
-    void profileClient
-      .getProfile("")
-      .then(async (initial) => {
-        if (!current || initial.status !== "configured" || !initial.selectedView) return;
-        const isCommon = initial.navigation.common.some((item) => item.href === pathname);
-        if (isCommon || initial.selectedView.path === requestedView) {
-          setProfile(initial);
-          return;
-        }
-        if (!initial.navigation.work.some((view) => view.path === requestedView)) return;
-        const selected = await profileClient.getProfile(requestedView);
+
+    void (async () => {
+      if (workViewPath) {
+        const selected = await profileClient.getProfile(workViewPath);
         if (
           current &&
           selected.status === "configured" &&
-          selected.selectedView?.path === requestedView
+          selected.selectedView?.path === workViewPath
         ) {
           setProfile(selected);
         }
-      })
+        return;
+      }
+
+      const initial = await profileClient.getProfile("");
+      if (!current || initial.status !== "configured" || !initial.selectedView) return;
+      const isCommon = initial.navigation.common.some((item) => item.href === pathname);
+      if (isCommon) {
+        setProfile(initial);
+      }
+    })()
       .catch(() => {
-        // Gateway unavailable (preview/dev mode): provide a default profile
-        // with the canonical sidebar structure so the sidebar renders.
-        if (current) {
-          const common: any[] = [
-            { id: "home", label: "Home", href: "/workspace/home", group: "home" },
-            { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
-            { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
-            { id: "tasks", label: "Tasks", href: "/workspace/tasks", group: "my-work" },
-            { id: "queue", label: "My Queue", href: "/workspace/queue", group: "my-work" },
-            { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
-            { id: "notifications", label: "Notifications", href: "/workspace/notifications", group: "my-work" },
-            { id: "recent-work", label: "Recent Work", href: "/workspace/recent-work", group: "my-work" },
-            { id: "favorites", label: "Favorites", href: "/workspace/favorites", group: "my-work" },
-            { id: "activity-feed", label: "Activity Feed", href: "/workspace/communications/activity", group: "communications" },
-            { id: "email", label: "Email", href: "/workspace/communications/email", group: "communications" },
-            { id: "calendar", label: "Calendar", href: "/workspace/communications/calendar", group: "communications" },
-            { id: "meetings", label: "Meetings", href: "/workspace/communications/meetings", group: "communications" },
-            { id: "chat", label: "Chat", href: "/workspace/communications/chat", group: "communications" },
-            { id: "calls", label: "Calls", href: "/workspace/communications/calls", group: "communications" },
-            { id: "documents-shared", label: "Documents Shared", href: "/workspace/communications/documents", group: "communications" },
-            { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
-            { id: "knowledge-base", label: "Knowledge Base", href: "/workspace/personal/knowledge", group: "personal" },
-            { id: "brainstorming", label: "Brainstorming Sessions", href: "/workspace/personal/brainstorming", group: "personal" },
-            { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
-          ];
-          const platform = FALLBACK_PLATFORM_NAV;
-          const workItems = [
-            { id: "founder-workbench", label: "Founder / Executive", path: "founder/dashboard", kind: "dashboard" as const, entity: "account", description: "Executive overview" },
-          ];
-          setProfile({
-            status: "configured",
-            projectionId: "founder" as any,
-            dimensions: {} as any,
-            navigation: { common, work: workItems, ecosystem: [], platform },
-            selectedView: workItems[0],
-            fieldVisibility: [],
-            contextLimits: {} as any,
-            capabilities: [],
-            skills: [],
-            agents: [],
-            workflows: [],
-            pipelines: [],
-            interactionPolicy: { placement: "contextual", twinState: "silent", controls: [] } as any,
-          });
-        }
+        if (current) setProfile(buildLocalPreviewProfile());
       });
     return () => {
       current = false;
@@ -252,10 +315,10 @@ export function DepartmentProvider({
 
   const value = useMemo<DepartmentContextValue>(() => {
     if (
-      !profile ||
-      profile.status !== "configured" ||
-      !profile.projectionId ||
-      !profile.selectedView
+      !activeProfile ||
+      activeProfile.status !== "configured" ||
+      !activeProfile.projectionId ||
+      !activeProfile.selectedView
     ) {
       return {
         department: null,
@@ -265,19 +328,21 @@ export function DepartmentProvider({
         isDepartmentResolved: false,
       };
     }
-    const name = projectionName(profile.projectionId);
+    const name = projectionName(activeProfile.projectionId);
     return {
-      department: { slug: profile.projectionId, name, color: "#64748b" },
-      slug: profile.projectionId,
-      workViews: profile.navigation.work.map((view) => ({
+      department: { slug: activeProfile.projectionId, name, color: "#64748b" },
+      slug: activeProfile.projectionId,
+      workViews: activeProfile.navigation.work.map((view) => ({
         ...view,
-        href: `/workspace/work/${profile.projectionId}/${view.path}`,
+        href: activeProfile.projectionId
+          ? `/workspace/work/${activeProfile.projectionId}/${view.path}`
+          : `/workspace/work/${view.path}`,
         icon: "Grid",
       })),
-      profile,
+      profile: activeProfile,
       isDepartmentResolved: true,
     };
-  }, [profile]);
+  }, [activeProfile]);
 
   return <DepartmentContext.Provider value={value}>{children}</DepartmentContext.Provider>;
 }

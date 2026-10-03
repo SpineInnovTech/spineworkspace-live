@@ -24,9 +24,27 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Work sidebar syncs routed compose profile on localhost.
+
+  On `/workspace/work/tickets` without a subdomain projection hint, SSR already rendered Tickets compose while the client sidebar stayed on “Resolving work views…” or preview Founder work. Added `parseWorkRoutePathname`, a `department-profile-bridge` external store, `WorkRegionSlots` `useLayoutEffect` publish, and DepartmentProvider `useSyncExternalStore` merge; localhost preview is no longer cleared on every effect run.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/work-route-path.test.ts components/providers/department-provider-localhost.test.tsx — pass
+  Boundary: Playwright browser proof and live Hyperdrive rows still pending; WB-WORK remains BLOCKED on ledger.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/work-sidebar-bridge.md
+
 - **[SPINE-CTX · SPINE-WORK]** Pipeline canonicalization→continuity acceptance suite recorded.
 
   `canonicalization-to-continuity.test.ts` — 8/8 pass. Normalization and governed Spine writers move to PROVEN in-process on the wiring ledger.
+
+- **[SPINE-CTX · SPINE-PROJ]** Context assembly proven in-process; D1 authorization boundary suite green.
+
+  `resolveActiveTenant` aligned to canonical `tenants.tenant_id`/`tenant_slug`; `loadRelated` uses indexed D1 placeholders only; node:sqlite harness expands `?N` bindings. `pnpm --filter ./services/context-fetch test` — 63/63 pass.
+
+  Proof: pnpm --filter ./services/context-fetch test — 63/63 pass
+  Boundary: prod worker + Neon anchor fetch not verified this session.
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-d1-auth-boundary.md
 
   Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts — 8/8 pass
   Boundary: no live loader/provider ingest; no deploy.

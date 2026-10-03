@@ -235,6 +235,50 @@ describe("server-resolved department profile", () => {
     expect(screen.getByTestId("views").textContent).not.toContain("Deals");
   });
 
+  it("loads the work view profile directly for bare /workspace/work/{view} routes", async () => {
+    navigation.pathname = "/workspace/work/tickets";
+    navigation.view = ["tickets"];
+    const getProfile = vi.fn(async (requestedView: string) =>
+      requestedView === "tickets"
+        ? {
+            ...configuredProfile,
+            projectionId: "support" as const,
+            selectedView: {
+              id: "tickets",
+              label: "Tickets",
+              path: "tickets",
+              kind: "table" as const,
+              entity: "ticket",
+              description: "Support tickets",
+            },
+            navigation: {
+              ...configuredProfile.navigation,
+              work: [
+                {
+                  id: "tickets",
+                  label: "Tickets",
+                  path: "tickets",
+                  kind: "table" as const,
+                  entity: "ticket",
+                  description: "Support tickets",
+                },
+              ],
+            },
+          }
+        : { ...configuredProfile, status: "unconfigured" as const, selectedView: null }
+    );
+
+    render(
+      <DepartmentProvider departmentSlug="support" profileClient={{ getProfile }}>
+        <ContextProbe />
+      </DepartmentProvider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId("resolved").textContent).toBe("true"));
+    expect(getProfile).toHaveBeenCalledWith("tickets");
+    expect(getProfile).not.toHaveBeenCalledWith("");
+  });
+
   it.each(["unconfigured", "forbidden_view", "invalid_view"] as const)(
     "fails closed for a %s server profile",
     async (status) => {

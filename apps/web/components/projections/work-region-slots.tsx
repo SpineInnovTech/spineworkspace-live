@@ -6,7 +6,8 @@
  * Agents / Workflows / Twin-OODA appear when the projection declares them.
  */
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 import Link from "next/link";
 import type {
   ResolvedBindingDescriptor,
@@ -488,6 +489,10 @@ export function WorkRegionSlots({
   activeContextState: ActiveContextState;
   authorityKey: string;
 }) {
+  useLayoutEffect(() => {
+    publishRoutedDepartmentProfile(profile);
+  }, [profile]);
+
   const registryView = useMemo(() => {
     const manifest = getProjectionOrNull(profile.projectionId ?? "");
     return (
