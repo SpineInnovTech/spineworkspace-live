@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-GOV · SPINE-AUTH]** Workbench Nango approve regression + tenant-scoped plan denial.
+
+  Non-governed approve used an undefined `nangoSecret` (502 on all Nango-backed approve tests). Governed harness D1 mock now enforces `action_proposals.tenant_id` on reads. HTTP JWT cross-tenant approve returns `404 plan_not_found`; governed invoke→approve HTTP test asserts provider transport dispatch + KV invalidation.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capabilities.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 21/21 pass
+  Boundary: ledger surfaces remain BLOCKED; no prod deploy.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-AUTH → SPINE-VERIFY
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md (2026-10-03 evidence run)
+
 - **[SPINE-GOV · SPINE-EXEC · SPINE-UI]** Governed Salesforce workbench path in browser via mock→gateway proxy.
 
   Mock gateway forwards `salesforce.account.update` invoke/approve to a vitest-backed governed listener on `:8789`; Playwright (`PLAYWRIGHT_GOVERNED=1`) proves Skills propose→approve→Memory with real `wcp_*` plans and Govern→Hermes (not Nango). Invoke meta keys (`source`, `bindingId`, `projectionId`) are stripped before capability schema validation.

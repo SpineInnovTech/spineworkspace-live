@@ -57,16 +57,18 @@ export function createGatewayTestCtx(): ExecutionContext {
   return { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as ExecutionContext;
 }
 
-export async function mintGovernedGatewayJwt(): Promise<string> {
+export async function mintGovernedGatewayJwt(
+  overrides: { tenantId?: string; userId?: string; role?: string } = {}
+): Promise<string> {
   process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
   return signJWT(
     {
       iss: "https://auth.spineworkspace.com",
       aud: "https://app.spineworkspace.com",
-      sub: ACTOR,
+      sub: overrides.userId ?? ACTOR,
       email: "rep@test.local",
-      tenant_id: governedTenantId,
-      role: "Manager",
+      tenant_id: overrides.tenantId ?? governedTenantId,
+      role: overrides.role ?? "Manager",
       scope: "mcp:tools",
       exp: Math.floor(Date.now() / 1000) + 3600,
     },
@@ -102,10 +104,17 @@ export function governedActiveWorkContext(): Record<string, string | null> {
 
 type GovernedProposalRow = Record<string, string | null>;
 
+function governedProposalForTenant(
+  row: GovernedProposalRow,
+  tenantId: string = governedTenantId
+): GovernedProposalRow {
+  return { tenant_id: tenantId, ...row };
+}
+
 export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProposalRow } = {}) {
   const proposals = new Map<string, GovernedProposalRow>();
   if (options.seedProposal?.id) {
-    proposals.set(String(options.seedProposal.id), options.seedProposal);
+    proposals.set(String(options.seedProposal.id), governedProposalForTenant(options.seedProposal));
   }
   const context = governedActiveWorkContext();
   const entities = [
@@ -143,7 +152,17 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
           if (sql.includes("FROM active_work_context")) return context;
           if (sql.includes("FROM action_proposals")) {
             const planId = String(binds[0] ?? "");
-            return proposals.get(planId) ?? null;
+            const row = proposals.get(planId);
+            if (!row) return null;
+            if (sql.includes("tenant_id") && binds.length >= 2) {
+              const queryTenant = String(binds[1] ?? "");
+              const rowTenant = String(row.tenant_id ?? governedTenantId);
+              if (rowTenant !== queryTenant) return null;
+            }
+            return row;
+          }
+          if (sql.includes("FROM tenant_users")) {
+            return null;
           }
           if (sql.includes("FROM tenant_spine_config")) return null;
           if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {
@@ -181,12 +200,12 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
         }),
         run: vi.fn(async () => {
           if (sql.includes("INSERT INTO action_proposals")) {
-            const row: GovernedProposalRow = {
+            const row: GovernedProposalRow = governedProposalForTenant({
               id: String(binds[0]),
               action_type: String(binds[2]),
               status: "pending",
               parameters: String(binds[3]),
-            };
+            }, String(binds[1] ?? governedTenantId));
             proposals.set(String(binds[0]), row);
           }
           if (sql.includes("UPDATE action_proposals")) {

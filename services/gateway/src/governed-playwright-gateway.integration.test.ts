@@ -31,6 +31,7 @@ import {
   buildGovernedGatewayEnv,
   createGovernedWorkbenchDb,
   governedActor,
+  governedSalesforceId,
   mintGovernedGatewayJwt,
   startGovernedGatewayHttpServer,
   type GovernedGatewayHttpServer,
@@ -38,6 +39,8 @@ import {
 
 let gatewayJwt = "";
 let gatewayServer: GovernedGatewayHttpServer;
+let providerTransport: ReturnType<typeof buildGovernedChainServices>["provider"];
+let cacheDeletes: string[] = [];
 
 beforeAll(async () => {
   process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
@@ -56,9 +59,14 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     }
 
     const { db } = createGovernedWorkbenchDb();
-    const { provider, govern, hermes } = buildGovernedChainServices();
+    const chain = buildGovernedChainServices();
+    providerTransport = chain.provider;
+    const { govern, hermes } = chain;
+    cacheDeletes = [];
     const gatewayEnv = buildGovernedGatewayEnv(db, govern, hermes, {
-      delete: vi.fn(async () => {}),
+      delete: vi.fn(async (key: string) => {
+        cacheDeletes.push(key);
+      }),
     });
     gatewayServer = await startGovernedGatewayHttpServer(gatewayEnv, gateway.fetch.bind(gateway), {
       health: true,
@@ -116,5 +124,8 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     expect(approveBody.verification?.state).toBe("reconciled");
     expect(proxy).not.toHaveBeenCalled();
     expect(governedActor.tenantId).toBe("tenant-a");
+    expect(providerTransport.dispatches).toHaveLength(1);
+    expect(cacheDeletes.length).toBeGreaterThan(0);
+    expect(cacheDeletes.some((key) => key.includes("salesforce.account.update"))).toBe(true);
   });
 });

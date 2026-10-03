@@ -1921,7 +1921,7 @@ async function approvePlan(
           workspaceId: deriveWorkspaceId(actor),
         });
       } else {
-        const nango = createNangoClient(nangoSecret);
+        const nango = createNangoClient(signingSecret);
         providerResult = await executeProviderRequest(nango, execution, route);
       }
       const reference = resultReference(execution.capabilityId, providerResult, {
