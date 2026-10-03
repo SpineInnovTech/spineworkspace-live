@@ -22,7 +22,7 @@ id = "0310bf1de3bd476c9ddcfad6ac2b6902"
 # ─── Vectorize: semantic retrieval over tenant memory/knowledge ───
 [[vectorize]]
 binding = "VECTORIZE"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 # ─── Durable Object: session/user/workspace hot memory ───
 [durable_objects]
@@ -66,7 +66,7 @@ id = "0310bf1de3bd476c9ddcfad6ac2b6902"
 
 [[env.prod.vectorize]]
 binding = "VECTORIZE"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 [env.prod.durable_objects]
 bindings = [

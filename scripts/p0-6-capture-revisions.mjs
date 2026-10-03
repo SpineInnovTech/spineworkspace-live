@@ -19,6 +19,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const freezePath = join(root, "docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml");
 const jsonOut = process.argv.includes("--json");
 const apply = process.argv.includes("--apply");
+const fromEvidence = process.argv.includes("--from-evidence");
+const evidencePath = join(
+  root,
+  "docs/evidence/2026-10-02/p0-6-cloudflare-account-audit.json"
+);
 
 const SERVICE_MAP = [
   { freezeField: "runtime.gateway_revision", worker: "spineworkspace-gateway" },
@@ -30,7 +35,44 @@ const SERVICE_MAP = [
   { freezeField: "runtime.intelligence_revision", worker: "spineworkspace-intelligence" },
 ];
 
-function listLatestVersion(workerName) {
+const accountId =
+  process.env.CLOUDFLARE_ACCOUNT_ID ?? "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+
+async function listLatestVersionApi(workerName) {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${workerName}/versions?per_page=5`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${apiToken}` },
+  });
+  const body = await res.json();
+  if (!body.success) {
+    const msg = body.errors?.map((e) => e.message).join("; ") ?? res.statusText;
+    const missing = /does not exist|10007/i.test(msg);
+    return {
+      ok: false,
+      version_id: null,
+      error: missing ? `worker missing (${workerName})` : msg,
+    };
+  }
+  const items = body.result?.items ?? [];
+  if (!items.length) {
+    return { ok: false, version_id: null, error: "no versions returned" };
+  }
+  const latest = [...items].sort((a, b) => (b.number ?? 0) - (a.number ?? 0))[0];
+  const versionId = latest.id ?? null;
+  if (!versionId) {
+    return { ok: false, version_id: null, error: "version id missing in API response" };
+  }
+  return {
+    ok: true,
+    version_id: String(versionId),
+    created_on: latest.metadata?.created_on ?? null,
+    error: null,
+    source: "cloudflare_api",
+  };
+}
+
+function listLatestVersionWrangler(workerName) {
   try {
     const raw = execFileSync(
       "pnpm",
@@ -75,27 +117,68 @@ function listLatestVersion(workerName) {
   }
 }
 
-function patchYamlField(content, field, value) {
-  const re = new RegExp(`^(${field}:\\s*).*$`, "m");
+function patchYamlField(content, dottedField, value) {
+  const parts = dottedField.split(".");
+  const leafKey = parts[parts.length - 1];
+  const indent = parts.length > 1 ? "  ".repeat(parts.length - 1) : "";
+  const re = new RegExp(`^(${indent}${leafKey}:\\s*)(?:null|[^\\n#]+)(.*)$`, "m");
   if (!re.test(content)) {
-    throw new Error(`field not found in freeze yaml: ${field}`);
+    throw new Error(`field not found in freeze yaml: ${dottedField}`);
   }
-  return content.replace(re, `$1${value}`);
+  const suffix = value === null ? "null" : String(value);
+  return content.replace(re, `$1${suffix}$2`);
+}
+
+function capturesFromEvidence() {
+  const audit = JSON.parse(readFileSync(evidencePath, "utf8"));
+  return SERVICE_MAP.map((svc) => {
+    const row = audit.required_workers?.[svc.worker];
+    const versionId = row?.version_id ?? null;
+    const missing = row?.status === "missing" || !versionId;
+    return {
+      freeze_field: svc.freezeField,
+      worker: svc.worker,
+      ok: !missing,
+      version_id: versionId,
+      error: missing ? row?.error ?? `worker missing (${svc.worker})` : null,
+      source: "evidence_audit",
+    };
+  });
+}
+
+async function listLatestVersion(workerName) {
+  if (apiToken) {
+    const api = await listLatestVersionApi(workerName);
+    if (api.ok) return api;
+    const wrangler = listLatestVersionWrangler(workerName);
+    if (wrangler.ok) return { ...wrangler, source: "wrangler" };
+    return api;
+  }
+  const wrangler = listLatestVersionWrangler(workerName);
+  if (wrangler.ok) return { ...wrangler, source: "wrangler" };
+  return wrangler;
 }
 
 const captures = [];
 let authBlocked = false;
 
-for (const svc of SERVICE_MAP) {
-  const result = listLatestVersion(svc.worker);
-  if (!result.ok && /not authenticated|api token|unauthorized/i.test(result.error ?? "")) {
-    authBlocked = true;
+if (fromEvidence) {
+  captures.push(...capturesFromEvidence());
+} else {
+  for (const svc of SERVICE_MAP) {
+    const result = await listLatestVersion(svc.worker);
+    if (
+      !result.ok &&
+      /not authenticated|api token|unauthorized|login required/i.test(result.error ?? "")
+    ) {
+      authBlocked = true;
+    }
+    captures.push({
+      freeze_field: svc.freezeField,
+      worker: svc.worker,
+      ...result,
+    });
   }
-  captures.push({
-    freeze_field: svc.freezeField,
-    worker: svc.worker,
-    ...result,
-  });
 }
 
 const captured = captures.filter((c) => c.ok);
@@ -105,8 +188,7 @@ let applied = [];
 if (apply && captured.length > 0) {
   let freeze = readFileSync(freezePath, "utf8");
   for (const row of captured) {
-    const yamlKey = row.freeze_field.replace(/^runtime\./, "");
-    freeze = patchYamlField(freeze, `runtime.${yamlKey}`, row.version_id);
+    freeze = patchYamlField(freeze, row.freeze_field, row.version_id);
     applied.push(row.freeze_field);
   }
   writeFileSync(freezePath, freeze, "utf8");
