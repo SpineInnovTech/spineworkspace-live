@@ -96,6 +96,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Workbench Salesforce approve HTTP → Govern → Hermes (no Nango proxy) — `workbench-capability-governed-approve.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md`.
 - Twin act HTTP `govern_prepare_hermes` for Salesforce — `twin-act-governed-http.integration.test.ts` 1/1; evidence `docs/evidence/2026-10-03/twin-act-governed-http.md`.
 - Removed fixture Twin observations from `workspace-twin-panel.tsx` (empty until runtime feed bound).
+- Production fixture removal on Twin signal feed, sales pipeline, marketing leads, and sales workbench shell — `docs/evidence/2026-10-03/production-fixture-removal-l1.md`; vitest `production-fixture-guard.test.tsx` 3/3.
 
 ## Next closure order
 

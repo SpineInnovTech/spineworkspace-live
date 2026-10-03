@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Remove L1 production fixtures (pipeline, leads, Twin signals, sales workbench).
+
+  Hardcoded Acme/demo rows are removed; views render authorized projection data or governed empty states.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 3/3 pass
+  Boundary: live Neon compose unproven; some unused demo views may still contain sample copy.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
 - **[SPINE-TWIN · SPINE-GOV · SPINE-EXEC]** Twin act HTTP uses Govern→Hermes for Salesforce updates.
 
   `POST /v1/twin/act` with `draft_only: false` returns `execution_path: govern_prepare_hermes` and reconciled state when capability bindings are present; legacy ACT worker is not invoked on that path.

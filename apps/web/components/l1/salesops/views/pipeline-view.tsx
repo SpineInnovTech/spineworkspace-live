@@ -9,22 +9,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Filter, Target } from "lucide-react"
 
-// ─── Mock data (dev/preview only) ───────────────────────────────────────────
-
-const MOCK_STAGES = [
-  { name: "Discovery", amount: "$1.2M", count: 24, color: "border-primary" },
-  { name: "Qualified", amount: "$3.4M", count: 18, color: "border-indigo-500" },
-  { name: "Proposal", amount: "$5.1M", count: 12, color: "border-purple-500" },
-  { name: "Negotiation", amount: "$2.8M", count: 5, color: "border-warning" },
-  { name: "Closed Won", amount: "$8.5M", count: 42, color: "border-emerald-500" }
-]
-
-const MOCK_DEALS = [
-  { id: "OPP-4091", name: "GlobalRetail - Q4 Expansion", company: "GlobalRetail", amount: "$450,000", stage: "Proposal", owner: "Sarah J.", probability: "60%", closeDate: "Nov 15" },
-  { id: "OPP-4102", name: "TechFlow Enterprise License", company: "TechFlow", amount: "$120,000", stage: "Negotiation", owner: "Alex K.", probability: "90%", closeDate: "Oct 30" },
-  { id: "OPP-4115", name: "Acme Corp - Initial Rollout", company: "Acme Corp", amount: "$85,000", stage: "Qualified", owner: "Mike T.", probability: "40%", closeDate: "Dec 01" }
-]
-
 const STAGE_COLORS: Record<string, string> = {
   discovery: "border-primary",
   qualified: "border-indigo-500",
@@ -33,6 +17,20 @@ const STAGE_COLORS: Record<string, string> = {
   "closed won": "border-emerald-500",
   "closed-won": "border-emerald-500",
 }
+
+type PipelineStageRow = { name: string; amount: string; count: number; color: string }
+type PipelineDealRow = {
+  id: string
+  name: string
+  company: string
+  amount: string
+  stage: string
+  owner: string
+  probability: string
+  closeDate: string
+}
+
+const EMPTY_PIPELINE = { stages: [] as PipelineStageRow[], deals: [] as PipelineDealRow[] }
 
 // ─── View ───────────────────────────────────────────────────────────────────
 
@@ -46,11 +44,15 @@ export function PipelineView() {
   const isPreview = shouldShowPreview(status)
 
   const { stages, deals } = useMemo(() => {
-    if (!isLive && !isPreview) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
+    if (!isLive) {
+      return EMPTY_PIPELINE
+    }
 
     const entities = ((data?.opportunities ?? data?.deals ?? []) as Array<Record<string, unknown>>)
 
-    if (entities.length === 0) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
+    if (entities.length === 0) {
+      return EMPTY_PIPELINE
+    }
 
     const stageMap = new Map<string, { count: number; totalAmount: number }>()
     for (const entity of entities) {
@@ -79,7 +81,7 @@ export function PipelineView() {
     }))
 
     return { stages: derivedStages, deals: derivedDeals }
-  }, [data, isLive, isPreview])
+  }, [data, isLive])
 
   // Governed states: show state view instead of fabricated data
   if (!isLive && !isPreview) {
@@ -93,8 +95,8 @@ export function PipelineView() {
           <h1 className="text-2xl font-semibold tracking-tight">Sales Pipeline</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Track deal stages, forecast revenue, and manage sales capacity.
-            {isPreview && <span className="ml-2 text-xs text-warning">(preview data)</span>}
             {status.state === "stale" && <span className="ml-2 text-xs text-warning">({status.message})</span>}
+            {status.state === "empty" && <span className="ml-2 text-xs text-muted-foreground">(no opportunities yet)</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -104,6 +106,11 @@ export function PipelineView() {
       </div>
 
       <div className="flex-1 overflow-auto p-6 space-y-6">
+        {stages.length === 0 && deals.length === 0 ? (
+          <Card className="p-8 text-center text-muted-foreground">
+            No pipeline data is available for this projection yet.
+          </Card>
+        ) : null}
         <div className="flex gap-4 overflow-x-auto pb-4">
           {stages.map((stage) => (
             <Card key={stage.name} className={`min-w-[250px] border-t-4 ${stage.color}`}>

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { AlertCircle, TrendingUp, Zap, CheckCircle, Clock } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { useHydrateProjection } from '@/components/core/hydration/use-hydrate-projection'
-import { shouldRenderView, shouldShowPreview } from '@/lib/projection-state'
+import { shouldRenderView } from '@/lib/projection-state'
 import type { AuthorizedSignal } from '@/components/projections/domain-view-shell'
 
 interface Signal {
@@ -28,59 +28,6 @@ interface TwinSignalFeedProps {
   entityType?: string
   maxSignals?: number
 }
-
-// ─── Mock signals (dev/preview only) ────────────────────────────────────────
-
-const MOCK_SIGNALS: Signal[] = [
-  {
-    id: 'mock-1',
-    type: 'risk',
-    title: 'Account at Risk',
-    description: 'Acme Corp has not engaged in 30 days. NPS dropped 15 points.',
-    entityId: 'acc-001',
-    entityType: 'account',
-    confidence: 0.92,
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    read: false,
-    proposalId: 'prop-001',
-  },
-  {
-    id: 'mock-2',
-    type: 'opportunity',
-    title: 'Upsell Opportunity',
-    description: 'Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.',
-    entityId: 'contact-001',
-    entityType: 'contact',
-    confidence: 0.78,
-    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    read: false,
-    proposalId: 'prop-002',
-  },
-  {
-    id: 'mock-3',
-    type: 'action',
-    title: 'Schedule Renewal Call',
-    description: 'Renewal date approaching: 45 days remaining for Acme Corp.',
-    entityId: 'acc-001',
-    entityType: 'account',
-    confidence: 1.0,
-    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
-    read: true,
-    proposalId: 'prop-003',
-  },
-  {
-    id: 'mock-4',
-    type: 'insight',
-    title: 'Similar Pattern Detected',
-    description: 'TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.',
-    entityId: 'acc-002',
-    entityType: 'account',
-    confidence: 0.85,
-    timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    read: true,
-    proposalId: 'prop-004',
-  },
-]
 
 // ─── Signal mapping ─────────────────────────────────────────────────────────
 
@@ -113,26 +60,21 @@ export function TwinSignalFeed({
 }: TwinSignalFeedProps) {
   const { data, status } = useHydrateProjection<{ signals?: AuthorizedSignal[] }>('default')
   const isLive = shouldRenderView(status)
-  const isPreview = shouldShowPreview(status)
 
   const signals = useMemo(() => {
-    if (isLive && data?.signals) {
-      return data.signals
-        .map((s, i) => mapProjectionSignal(s, i))
-        .filter((s) => {
-          if (entityId && s.entityId !== entityId) return false
-          if (entityType && s.entityType !== entityType) return false
-          return true
-        })
-        .slice(0, maxSignals)
+    if (!isLive || !data?.signals) {
+      return []
     }
 
-    if (isPreview) {
-      return MOCK_SIGNALS.slice(0, maxSignals)
-    }
-
-    return []
-  }, [data, isLive, isPreview, entityId, entityType, maxSignals])
+    return data.signals
+      .map((s, i) => mapProjectionSignal(s, i))
+      .filter((s) => {
+        if (entityId && s.entityId !== entityId) return false
+        if (entityType && s.entityType !== entityType) return false
+        return true
+      })
+      .slice(0, maxSignals)
+  }, [data, isLive, entityId, entityType, maxSignals])
 
   const unreadCount = signals.filter((s) => !s.read).length
 
@@ -145,9 +87,6 @@ export function TwinSignalFeed({
           Twin Signals
           {unreadCount > 0 && (
             <Badge className="bg-primary/20 text-primary">{unreadCount}</Badge>
-          )}
-          {isPreview && (
-            <span className="text-xs text-muted-foreground font-normal">(preview)</span>
           )}
         </h3>
       </div>
