@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Workbench BFF ↔ Gateway HTTP governed approve evidence.
+
+  Gateway `fetch` with JWT proves the same HTTP surface the Next BFF targets for Salesforce governed approve; BFF vitest asserts session Bearer forwarding; `apiFetch` surfaces `projection_not_authorized`; Playwright adds Skills propose denial + strict-mode fix for memory rehydration.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 2/2 pass
+  Boundary: Cloud Agent still uses mock gateway :8786; live deploy unproven.
+  Trace: SPINE-GOV → SPINE-AUTH → SPINE-CAP → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-bff-gateway-http-governed-approve.md
+
 - **[SPINE-GOV · SPINE-UI · SPINE-VERIFY]** Workbench Skills propose → approve → compose rehydration (mock-local browser).
 
   Next BFF forwards `/api/v1/workbench/*` to gateway with session Bearer; mock gateway stages capability plans and writes reconciled memory into compose after approve; Work Skills slot exposes Approve after invoke.

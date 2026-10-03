@@ -62,6 +62,33 @@ test.describe("Workbench capability approve rehydration (mock gateway)", () => {
 
     await page.getByRole("button", { name: "Memory" }).click();
     await expect(page.getByRole("region", { name: "Memory" })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Governed capability reconciled:/i)).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText(/Governed capability reconciled:/i).first()).toBeVisible({
+      timeout: 25_000,
+    });
+  });
+
+  test("Skills propose denied when session bearer is rejected", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+
+    await page.goto("/workspace/work/account-success/cs-accounts-hub");
+    await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });
+    await page.getByRole("button", { name: "Skills" }).click();
+    await expect(page.getByRole("region", { name: "Skills" })).toBeVisible({ timeout: 10_000 });
+
+    await page.getByRole("button", { name: "Propose execution" }).first().click();
+    await expect(
+      page.getByText(/Could not propose|projection_not_authorized|Request failed with status 403/i)
+    ).toBeVisible({
+      timeout: 15_000,
+    });
   });
 });

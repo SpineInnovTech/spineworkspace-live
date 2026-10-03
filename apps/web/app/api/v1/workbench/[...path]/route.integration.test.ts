@@ -5,8 +5,10 @@ import { POST } from "./route";
 
 const GATEWAY = "http://127.0.0.1:8786";
 
+let workbenchFetchMock: ReturnType<typeof vi.fn>;
+
 function mockWorkbenchFetch() {
-  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  workbenchFetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input.toString();
     const auth = init?.headers
       ? new Headers(init.headers as HeadersInit).get("authorization")
@@ -37,6 +39,7 @@ function mockWorkbenchFetch() {
       headers: { "content-type": "application/json" },
     });
   });
+  return workbenchFetchMock;
 }
 
 describe("POST /api/v1/workbench/[...path] (gateway forward)", () => {
@@ -63,6 +66,15 @@ describe("POST /api/v1/workbench/[...path] (gateway forward)", () => {
     expect(res.status).toBe(201);
     expect(body.status).toBe("pending_approval");
     expect(body.plan?.id).toBe("wcp-test-plan");
+    expect(workbenchFetchMock).toHaveBeenCalledWith(
+      `${GATEWAY}/api/v1/workbench/capabilities/twin.health-analysis/invoke`,
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({
+          Authorization: "Bearer local-authorized",
+        }),
+      })
+    );
   });
 
   it("forwards approve and propagates gateway 403", async () => {

@@ -35,13 +35,13 @@ export async function apiFetch<T = any>(
   const text = await response.text();
   const payload = text ? safeJson(text) : {};
   if (!response.ok) {
-    throw new ApiError(
-      typeof payload === "object" && payload && "message" in payload
-        ? String((payload as { message?: unknown }).message)
-        : `Request failed with status ${response.status}`,
-      response.status,
-      payload
-    );
+    const record =
+      typeof payload === "object" && payload ? (payload as Record<string, unknown>) : null;
+    const message =
+      (record && typeof record.message === "string" && record.message) ||
+      (record && typeof record.error === "string" && record.error) ||
+      `Request failed with status ${response.status}`;
+    throw new ApiError(message, response.status, payload);
   }
   return payload as T;
 }
