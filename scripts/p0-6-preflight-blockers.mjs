@@ -177,6 +177,8 @@ const report = {
   replay: [
     "node scripts/p0-6-preflight-hints.mjs --summary",
     "node scripts/p0-6-d1-freeze-candidates.mjs --from-json docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
+    "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
+    "# After One Access confirm: node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access",
     "node scripts/p0-6-preflight-validate.mjs",
     "node scripts/p0-6-preflight-blockers.mjs --json",
   ],
