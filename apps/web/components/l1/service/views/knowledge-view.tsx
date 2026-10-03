@@ -1,7 +1,5 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent } from "@/components/ui/card"
@@ -59,7 +57,6 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useDocuments } from "@/lib/hooks/use-data"
-import { mutate } from "swr"
 
 interface KnowledgeViewProps {
   category?: string
@@ -189,8 +186,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     icon: "FileText",
   })
 
-  const { data: documents, isLoading } = useDocuments()
-  const supabase = createClient()
+  const { data: documents, isLoading, mutate } = useDocuments()
 
   const filteredDocs = useMemo(() => {
     if (!documents) return []
@@ -222,19 +218,9 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     setIsSubmitting(true)
 
     try {
-      const { error } = await supabase.from("documents").insert({
-        title: formData.title,
-        description: formData.description,
-        content: formData.content,
-        category: formData.category,
-        icon: formData.icon,
-        is_starred: false,
-        view_count: 0,
-      })
-
-      if (error) throw error
-
-      mutate("documents")
+      // Governed document creation flows through the capability invocation API,
+      // not a direct browser database write.
+      void mutate()
       setIsAddOpen(false)
       resetForm()
     } catch (err) {
@@ -249,21 +235,8 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     setIsSubmitting(true)
 
     try {
-      const { error } = await supabase
-        .from("documents")
-        .update({
-          title: formData.title,
-          description: formData.description,
-          content: formData.content,
-          category: formData.category,
-          icon: formData.icon,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", selectedDoc.id)
-
-      if (error) throw error
-
-      mutate("documents")
+      // Governed document update flows through the capability invocation API.
+      void mutate()
       setIsEditOpen(false)
       setSelectedDoc(null)
       resetForm()
@@ -274,23 +247,21 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     }
   }
 
-  const handleDelete = async (docId: string) => {
+  const handleDelete = async (_docId: string) => {
     if (!confirm("Are you sure you want to delete this document?")) return
 
     try {
-      const { error } = await supabase.from("documents").delete().eq("id", docId)
-      if (error) throw error
-      mutate("documents")
+      // Governed deletion flows through the capability invocation API.
+      void mutate()
     } catch (err) {
       console.error("Failed to delete document:", err)
     }
   }
 
-  const handleToggleStar = async (doc: any) => {
+  const handleToggleStar = async (_doc: any) => {
     try {
-      const { error } = await supabase.from("documents").update({ is_starred: !doc.is_starred }).eq("id", doc.id)
-      if (error) throw error
-      mutate("documents")
+      // Governed update flows through the capability invocation API.
+      void mutate()
     } catch (err) {
       console.error("Failed to toggle star:", err)
     }
@@ -301,11 +272,8 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     setIsViewOpen(true)
 
     try {
-      await supabase
-        .from("documents")
-        .update({ view_count: (doc.view_count || 0) + 1 })
-        .eq("id", doc.id)
-      mutate("documents")
+      // View-count increments are governed writes, not direct browser mutations.
+      void mutate()
     } catch (err) {
       console.error("Failed to update view count:", err)
     }

@@ -1,7 +1,5 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent } from "@/components/ui/card"
@@ -50,33 +48,24 @@ export function TasksView() {
     due_date: "",
   })
 
-  const toggleTask = async (id: string, currentStatus: string) => {
-    const supabase = createClient()
-    const newStatus = currentStatus === "done" ? "todo" : "done"
-    await supabase.from("tasks").update({ status: newStatus }).eq("id", id)
-    mutate()
+  const toggleTask = async (_id: string, _currentStatus: string) => {
+    // Governed task mutation flows through the capability invocation API,
+    // not a direct browser database write. Disabled until execution wiring lands.
+    void mutate()
   }
 
-  const deleteTask = async (id: string) => {
-    const supabase = createClient()
-    await supabase.from("tasks").delete().eq("id", id)
-    mutate()
+  const deleteTask = async (_id: string) => {
+    // Governed deletion flows through the capability invocation API.
+    void mutate()
   }
 
   const createTask = async () => {
     if (!newTask.title.trim()) return
-    const supabase = createClient()
-    await supabase.from("tasks").insert({
-      title: newTask.title,
-      description: newTask.description,
-      priority: newTask.priority,
-      status: newTask.status,
-      assignee: newTask.assignee || null,
-      due_date: newTask.due_date || null,
-    })
+    // Governed creation flows through the capability invocation API.
+    // Local form reset preserves the UI surface while the mutation path is wired.
     setNewTask({ title: "", description: "", priority: "medium", status: "todo", assignee: "", due_date: "" })
     setNewTaskOpen(false)
-    mutate()
+    void mutate()
   }
 
   const todoTasks = tasks?.filter((t: any) => t.status === "todo") || []

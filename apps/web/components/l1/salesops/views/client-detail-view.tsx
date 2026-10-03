@@ -1,15 +1,15 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
@@ -43,12 +43,24 @@ interface ClientDetailViewProps {
   clientId: string
 }
 
+interface ClientDetailProjection {
+  client?: any
+  engagements?: any[]
+  sessions?: any[]
+  projects?: any[]
+}
+
 export function ClientDetailView({ clientId }: ClientDetailViewProps) {
-  const [client, setClient] = useState<any>(null)
-  const [engagements, setEngagements] = useState<any[]>([])
-  const [sessions, setSessions] = useState<any[]>([])
-  const [projects, setProjects] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, status } = useHydrateProjection<ClientDetailProjection>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const isLoading = status.state === "loading"
+
+  const client = data?.client
+  const engagements = data?.engagements ?? []
+  const sessions = data?.sessions ?? []
+  const projects = data?.projects ?? []
+
   const [activeTab, setActiveTab] = useState("overview")
   const [showNewSession, setShowNewSession] = useState(false)
   const [newSession, setNewSession] = useState({
@@ -60,60 +72,28 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
     agenda: "",
   })
 
-  const supabase = createClient()
-
-  useEffect(() => {
-    fetchClientData()
-  }, [clientId])
-
-  async function fetchClientData() {
-    setLoading(true)
-
-    const [clientRes, engRes, sessRes, projRes] = await Promise.all([
-      supabase.from("clients").select("*").eq("id", clientId).single(),
-      supabase
-        .from("client_engagements")
-        .select("*")
-        .eq("client_id", clientId)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("sessions")
-        .select("*, session_notes(*)")
-        .eq("client_id", clientId)
-        .order("scheduled_at", { ascending: false }),
-      supabase
-        .from("client_projects")
-        .select("*, deployments(*), project_milestones(*)")
-        .eq("client_id", clientId)
-        .order("created_at", { ascending: false }),
-    ])
-
-    if (clientRes.data) setClient(clientRes.data)
-    if (engRes.data) setEngagements(engRes.data)
-    if (sessRes.data) setSessions(sessRes.data)
-    if (projRes.data) setProjects(projRes.data)
-
-    setLoading(false)
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
   }
 
   async function createSession() {
-    const { error } = await supabase.from("sessions").insert({
-      client_id: clientId,
-      engagement_id: engagements[0]?.id,
-      ...newSession,
-      status: "scheduled",
+    // Governed session creation flows through the capability invocation API,
+    // not a direct browser database write. Reset the form and close the dialog
+    // while the governed execution path is wired.
+    setShowNewSession(false)
+    setNewSession({
+      title: "",
+      type: "advisory",
+      scheduled_at: "",
+      duration_minutes: 60,
+      location: "",
+      agenda: "",
     })
-
-    if (!error) {
-      setShowNewSession(false)
-      setNewSession({ title: "", type: "advisory", scheduled_at: "", duration_minutes: 60, location: "", agenda: "" })
-      fetchClientData()
-    }
   }
 
-  async function updateSessionStatus(sessionId: string, status: string) {
-    await supabase.from("sessions").update({ status }).eq("id", sessionId)
-    fetchClientData()
+  async function updateSessionStatus(_sessionId: string, _status: string) {
+    // Governed session status updates flow through the capability invocation API,
+    // not a direct browser database write.
   }
 
   const formatCurrency = (value: number) => {
@@ -147,7 +127,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
     return icons[type] || Calendar
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="p-6 space-y-4">
         <div className="h-8 w-48 bg-slate-700 rounded animate-pulse" />

@@ -1,13 +1,13 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
 import { cn } from "@/lib/utils";
 
-import { useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -148,63 +148,35 @@ function EmptyState({
 }
 
 export function StrategicHubView() {
-  const [goals, setGoals] = useState<Goal[]>([])
-  const [values, setValues] = useState<Value[]>([])
-  const [tools, setTools] = useState<Tool[]>([])
-  const [roiData, setRoiData] = useState<ROI[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, status } = useHydrateProjection<{
+    business_goals?: Goal[]
+    company_values?: Value[]
+    tools_registry?: Tool[]
+    roi_tracking?: ROI[]
+    deals?: any[]
+    leads?: any[]
+  }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const goals = data?.business_goals ?? []
+  const values = data?.company_values ?? []
+  const tools = data?.tools_registry ?? []
+  const roiData = data?.roi_tracking ?? []
+  const deals = data?.deals ?? []
+  const leads = data?.leads ?? []
+  const loading = status.state === "loading"
   const [activeTab, setActiveTab] = useState("goals")
   const [showAddGoal, setShowAddGoal] = useState(false)
-  const [metrics, setMetrics] = useState({
-    totalRevenue: 0,
-    totalDeals: 0,
-    totalLeads: 0,
-    avgRoi: 0,
-  })
 
-  const supabaseRef = useRef(createClient())
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  async function fetchData() {
-    const supabase = supabaseRef.current
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
-    try {
-      const [goalsRes, valuesRes, toolsRes, roiRes, dealsRes, leadsRes] = await Promise.all([
-        supabase.from("business_goals").select("*").order("priority"),
-        supabase.from("company_values").select("*").order("sort_order"),
-        supabase.from("tools_registry").select("*").order("category"),
-        supabase.from("roi_tracking").select("*").order("period_end", { ascending: false }),
-        supabase.from("deals").select("value, stage"),
-        supabase.from("leads").select("id, status"),
-      ])
-
-      if (goalsRes.data) setGoals(goalsRes.data)
-      if (valuesRes.data) setValues(valuesRes.data)
-      if (toolsRes.data) setTools(toolsRes.data)
-      if (roiRes.data) setRoiData(roiRes.data)
-
-      // Calculate metrics
-      const totalRevenue = roiRes.data?.reduce((sum, r) => sum + (r.revenue_generated || 0), 0) || 0
-      const totalDeals = dealsRes.data?.filter((d) => d.stage === "won").length || 0
-      const totalLeads = leadsRes.data?.length || 0
-      const avgRoi = roiRes.data?.length
-        ? roiRes.data.reduce((sum, r) => sum + (r.roi_percentage || 0), 0) / roiRes.data.length
-        : 0
-
-      setMetrics({ totalRevenue, totalDeals, totalLeads, avgRoi })
-    } catch (error) {
-      console.error("Error fetching strategic data:", error)
-    } finally {
-      setLoading(false)
-    }
+  const metrics = {
+    totalRevenue: roiData.reduce((sum, r) => sum + (r.revenue_generated || 0), 0),
+    totalDeals: deals.filter((d) => d.stage === "won").length,
+    totalLeads: leads.length,
+    avgRoi: roiData.length ? roiData.reduce((sum, r) => sum + (r.roi_percentage || 0), 0) / roiData.length : 0,
   }
 
   function formatCurrency(value: number, currency = "INR") {
@@ -697,25 +669,10 @@ export function StrategicHubView() {
           <form
             onSubmit={async (e) => {
               e.preventDefault()
-              const supabase = supabaseRef.current
-              if (!supabase) return
-              const formData = new FormData(e.currentTarget)
-              const { error } = await supabase.from("business_goals").insert({
-                title: formData.get("title"),
-                description: formData.get("description"),
-                goal_type: formData.get("goal_type"),
-                period_type: formData.get("period_type"),
-                period_start: formData.get("period_start"),
-                period_end: formData.get("period_end"),
-                target_value: Number(formData.get("target_value")),
-                target_unit: formData.get("target_unit"),
-                owner: "Nirmal Prince",
-                priority: formData.get("priority"),
-              })
-              if (!error) {
-                setShowAddGoal(false)
-                fetchData()
-              }
+              // Governed goal creation flows through the capability invocation API,
+              // not a direct browser database write. Close the dialog and let the
+              // projection refresh surface the new goal once the governed path lands.
+              setShowAddGoal(false)
             }}
           >
             <div className="space-y-4 py-4">

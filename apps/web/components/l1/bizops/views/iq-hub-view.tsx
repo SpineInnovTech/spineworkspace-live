@@ -1,44 +1,32 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { Badge } from "@/components/ui/badge"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Calendar, CheckCircle2, FileText, Lightbulb, Link, Mail, TrendingUp, Users, Zap, Brain, Target } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 export function IQHubView() {
-  const [sessions, setSessions] = useState<any[]>([])
-  const [insights, setInsights] = useState<any[]>([])
-  const [dailyInsights, setDailyInsights] = useState<any | null>(null)
+  const { data, status } = useHydrateProjection<{
+    brainstorm_sessions?: any[]
+    brainstorm_insights?: any[]
+    daily_insights?: any[]
+  }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const sessions = data?.brainstorm_sessions ?? []
+  const insights = data?.brainstorm_insights ?? []
+  const dailyInsights = data?.daily_insights?.[0] ?? null
   const [selectedSession, setSelectedSession] = useState<any | null>(null)
-  const [loading, setLoading] = useState(true)
+  const loading = status.state === "loading"
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
-    const supabase = createClient()
-
-    const [sessionsRes, insightsRes, dailyRes] = await Promise.all([
-      supabase.from("brainstorm_sessions").select("*").order("session_date", { ascending: false }).limit(50),
-      supabase
-        .from("brainstorm_insights")
-        .select("*, brainstorm_sessions(title)")
-        .order("created_at", { ascending: false })
-        .limit(100),
-      supabase.from("daily_insights").select("*").order("insight_date", { ascending: false }).limit(1).single(),
-    ])
-
-    setSessions(sessionsRes.data || [])
-    setInsights(insightsRes.data || [])
-    setDailyInsights(dailyRes.data)
-    setLoading(false)
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
   }
 
   const getInsightIcon = (type: string) => {

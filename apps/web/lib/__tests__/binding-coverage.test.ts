@@ -60,6 +60,8 @@ const BOUND_VIEW_IDS = new Set([
   // Marketing
   "campaigns", "leads", "email", "social", "blog", "website", "forms",
   "attribution", "content",
+  // Content (standalone domain)
+  "articles", "calendar",
   // Product Engineering
   "roadmap", "features", "bugs", "sprints", "releases", "feedback",
   "architecture", "data-flow", "projects", "code-reviews", "deployments",
@@ -91,8 +93,13 @@ const BOUND_VIEW_IDS = new Set([
   "bizops-today", "command-center", "founder-ops",
   "business-intelligence", "human-resources", "legal-compliance",
   "partnerships", "workflows",
+  // Technical Account Success
+  "integration-health", "escalations",
   // Student-Teacher
   "students", "courses", "assignments", "gradebook", "at-risk",
+  // Book of Records
+  "entities", "decisions", "audit-trail", "episodes", "learnings",
+  "reconciliation", "lineage", "snapshots",
   // Leads
   // (leads has minimal views — dashboard only)
 ]);

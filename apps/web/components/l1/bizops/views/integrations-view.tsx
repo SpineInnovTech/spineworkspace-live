@@ -1,9 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -24,8 +24,6 @@ import {
   MessageSquare,
   Hash,
 } from "lucide-react"
-import useSWR from "swr"
-
 const PROVIDERS = [
   {
     id: "slack",
@@ -101,21 +99,17 @@ const PROVIDERS = [
   },
 ]
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("webhooks")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(50)
-
-  if (error) throw error
-  return data
-}
-
 export function IntegrationsView() {
+  const { data, status } = useHydrateProjection<{ webhooks?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const webhooks = data?.webhooks ?? []
+  const isLoading = status.state === "loading"
   const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null)
-  const { data: webhooks, isLoading, mutate } = useSWR("webhooks", fetcher)
+
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : ""
 
@@ -126,7 +120,6 @@ export function IntegrationsView() {
   }
 
   const getProviderStats = (providerId: string) => {
-    if (!webhooks) return { total: 0, recent: 0 }
     const providerWebhooks = webhooks.filter((w) => w.provider === providerId)
     const last24h = providerWebhooks.filter((w) => new Date(w.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000))
     return { total: providerWebhooks.length, recent: last24h.length }
@@ -139,7 +132,7 @@ export function IntegrationsView() {
           <h1 className="text-2xl font-bold text-foreground">Integrations</h1>
           <p className="text-muted-foreground">Connect external services via webhooks</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => mutate()} disabled={isLoading}>
+        <Button variant="outline" size="sm" disabled={isLoading}>
           <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
           Refresh
         </Button>

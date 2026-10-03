@@ -1,11 +1,10 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-
-import { useState, useEffect } from "react"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
+import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -105,25 +104,17 @@ function formatPrice(min: number, max: number, currency: string, model: string):
 }
 
 export function ProductsView() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, status } = useHydrateProjection<{ products?: Product[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const products = data?.products ?? []
+  const loading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [selectedTier, setSelectedTier] = useState<number | null>(null)
 
-  useEffect(() => {
-    async function fetchProducts() {
-      const supabase = createClient()
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("is_active", true)
-        .order("tier", { ascending: true })
-        .order("is_featured", { ascending: false })
-      if (!error && data) setProducts(data)
-      setLoading(false)
-    }
-    fetchProducts()
-  }, [])
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
   const filteredProducts = products.filter((p) => {
     const matchesSearch =

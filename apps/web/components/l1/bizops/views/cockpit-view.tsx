@@ -1,11 +1,10 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import Link from "next/link"
-import useSWR from "swr"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -39,17 +38,6 @@ import {
 import { cn } from "@/lib/utils"
 import { Area, AreaChart, ResponsiveContainer } from "recharts"
 import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"
-
-// Fetchers
-const fetcher = async (table: string, query?: any) => {
-  const supabase = createClient()
-  let q = supabase.from(table).select(query?.select || "*")
-  if (query?.eq) q = q.eq(query.eq[0], query.eq[1])
-  if (query?.limit) q = q.limit(query.limit)
-  if (query?.order) q = q.order(query.order[0], { ascending: query.order[1] === "asc" })
-  const { data } = await q
-  return data
-}
 
 const miniChartData = [{ v: 20 }, { v: 35 }, { v: 28 }, { v: 45 }, { v: 40 }, { v: 55 }, { v: 52 }]
 
@@ -187,30 +175,38 @@ function SystemStatus({
 }
 
 export function CockpitView() {
+  const { data, status } = useHydrateProjection<{
+    clients?: any[]
+    deals?: any[]
+    tasks?: any[]
+    opportunities?: any[]
+    subscriptions?: any[]
+    projects?: any[]
+    daily_insights?: any[]
+  }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const clients = data?.clients ?? []
+  const deals = data?.deals ?? []
+  const tasks = data?.tasks ?? []
+  const opportunities = data?.opportunities ?? []
+  const subscriptions = data?.subscriptions ?? []
+  const projects = data?.projects ?? []
+  const insights = data?.daily_insights ?? []
+  const isLoading = status.state === "loading"
   const [activeTab, setActiveTab] = useState<"overview" | "insights" | "alerts">("overview")
 
-  // Live data fetching
-  const { data: clients, isLoading: clientsLoading } = useSWR("clients", () => fetcher("clients"))
-  const { data: deals, isLoading: dealsLoading } = useSWR("deals", () => fetcher("deals"))
-  const { data: tasks, isLoading: tasksLoading } = useSWR("tasks", () =>
-    fetcher("tasks", { eq: ["status", "pending"] }),
-  )
-  const { data: opportunities, isLoading: oppsLoading } = useSWR("opportunities", () => fetcher("opportunities"))
-  const { data: subscriptions } = useSWR("subscriptions", () => fetcher("subscriptions", { eq: ["status", "active"] }))
-  const { data: projects } = useSWR("projects", () => fetcher("projects", { eq: ["status", "active"] }))
-  const { data: insights } = useSWR("daily_insights", () =>
-    fetcher("daily_insights", { limit: 5, order: ["created_at", "desc"] }),
-  )
-
-  const isLoading = clientsLoading || dealsLoading || tasksLoading || oppsLoading
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
   // Computed metrics
-  const totalClients = clients?.length || 0
-  const activeDeals = deals?.filter((d: any) => d.status === "active")?.length || 0
-  const pendingTasks = tasks?.length || 0
-  const pipelineValue = opportunities?.reduce((sum: number, o: any) => sum + (o.value || 0), 0) || 0
-  const mrr = subscriptions?.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0) || 0
-  const activeProjects = projects?.length || 0
+  const totalClients = clients.length
+  const activeDeals = deals.filter((d: any) => d.status === "active").length
+  const pendingTasks = tasks.length
+  const pipelineValue = opportunities.reduce((sum: number, o: any) => sum + (o.value || 0), 0)
+  const mrr = subscriptions.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0)
+  const activeProjects = projects.length
 
   const formatCurrency = (n: number) => {
     if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`

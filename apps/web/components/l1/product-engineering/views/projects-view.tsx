@@ -1,11 +1,10 @@
 "use client"
 
 import { Github } from 'lucide-react';
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -44,28 +43,21 @@ const typeColors: Record<string, string> = {
   training: "bg-success/10 text-emerald-400",
 }
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("client_projects")
-    .select(`
-      *,
-      clients(id, company),
-      deployments(id, environment, status, deployed_at, version),
-      project_milestones(id, name, status, due_date)
-    `)
-    .order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
-
 export function ProjectsView() {
-  const { data: projects, isLoading } = useSWR("all-projects", fetcher)
+  const { data, status } = useHydrateProjection<{ projects?: any[]; client_projects?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const projects = data?.projects ?? data?.client_projects ?? []
+  const isLoading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [typeFilter, setTypeFilter] = useState<string>("all")
 
-  const filteredProjects = projects?.filter((project: any) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredProjects = projects.filter((project: any) => {
     const matchesSearch =
       !search ||
       project.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -76,10 +68,10 @@ export function ProjectsView() {
   })
 
   const stats = {
-    total: projects?.length || 0,
-    inProgress: projects?.filter((p: any) => p.status === "in_progress").length || 0,
-    deployed: projects?.filter((p: any) => p.status === "deployed" || p.status === "completed").length || 0,
-    totalBudget: projects?.reduce((sum: number, p: any) => sum + (p.budget || 0), 0) || 0,
+    total: projects.length,
+    inProgress: projects.filter((p: any) => p.status === "in_progress").length,
+    deployed: projects.filter((p: any) => p.status === "deployed" || p.status === "completed").length,
+    totalBudget: projects.reduce((sum: number, p: any) => sum + (p.budget || 0), 0),
   }
 
   const formatCurrency = (value: number) => {

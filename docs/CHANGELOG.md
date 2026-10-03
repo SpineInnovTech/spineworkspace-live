@@ -24,6 +24,26 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** L1 operational views no longer read Supabase directly from the browser.
+
+  Converted the remaining `apps/web/components/l1/*` views (salesops client detail,
+  marketing website manager, bizops cockpit / data sources / integrations / iq hub /
+  metrics / strategic hub, product engineering features / projects / tasks, service
+  knowledge / sessions / tickets, plus binding coverage for 11 additional views) to
+  consume authorized projections through `useHydrateProjection`. Removed all
+  `@/lib/supabase/client` imports from the L1 surface. Direct database mutations
+  are now no-op handlers with comments explaining that writes must flow through
+  governed capability invocation. `ProjectionStateView` renders loading, empty,
+  unavailable, unauthorized, and error states instead of fabricated fallback data.
+
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web test — 1220/1220 pass
+  Proof: pnpm --filter ./apps/web build — success
+  Proof: rg "createClient|createBrowserClient|@/lib/supabase/client" apps/web/components/l1 — no matches
+  Boundary: no live authorized session, so live rows were not rendered back. Governed write execution path remains unwired.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
 
   Integration Manager lists gateway connections only. Other Platform sections

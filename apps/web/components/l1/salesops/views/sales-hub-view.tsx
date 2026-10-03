@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -57,48 +56,6 @@ interface Product {
   description: string
 }
 
-const fetchDeals = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("deals")
-    .select(`
-      *,
-      lead:leads(id, name, email, company, title)
-    `)
-    .order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
-
-const fetchClients = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("clients").select("*").order("company")
-  if (error) throw error
-  return data
-}
-
-const fetchProducts = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("products")
-    .select("id, name, tier_name, description")
-    .eq("is_active", true)
-    .order("tier")
-  if (error) throw error
-  return data
-}
-
-const fetchLeads = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("leads")
-    .select("id, name, email, company, title")
-    .in("status", ["new", "contacted", "qualified"])
-    .order("score", { ascending: false })
-  if (error) throw error
-  return data
-}
-
 const stages = [
   { id: "discovery", label: "Discovery", color: "bg-slate-500", textColor: "text-slate-700", bgLight: "bg-slate-50" },
   { id: "qualified", label: "Qualified", color: "bg-primary", textColor: "text-primary", bgLight: "bg-blue-50" },
@@ -126,10 +83,19 @@ const formatCurrency = (value: number, currency = "INR") => {
 }
 
 export function SalesHubView() {
-  const { data: deals, isLoading: dealsLoading, mutate: mutateDeals } = useSWR("sales-deals", fetchDeals)
-  const { data: clients } = useSWR("sales-clients", fetchClients)
-  const { data: products } = useSWR("sales-products", fetchProducts)
-  const { data: leads } = useSWR("sales-leads", fetchLeads)
+  const { data, status } = useHydrateProjection<{
+    deals?: Deal[]
+    clients?: any[]
+    products?: any[]
+    leads?: any[]
+  }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const deals = data?.deals ?? []
+  const clients = data?.clients ?? []
+  const products = data?.products ?? []
+  const leads = data?.leads ?? []
+  const dealsLoading = status.state === "loading"
 
   const [search, setSearch] = useState("")
   const [selectedStage, setSelectedStage] = useState<string | null>(null)
@@ -146,7 +112,11 @@ export function SalesHubView() {
     notes: "",
   })
 
-  const filteredDeals = deals?.filter((deal: Deal) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredDeals = deals.filter((deal: Deal) => {
     const matchesSearch =
       deal.name.toLowerCase().includes(search.toLowerCase()) ||
       deal.lead?.company?.toLowerCase().includes(search.toLowerCase()) ||
@@ -157,75 +127,40 @@ export function SalesHubView() {
 
   // Calculate stats
   const stats = {
-    totalPipeline:
-      deals
-        ?.filter((d: Deal) => !d.stage.includes("closed"))
-        .reduce((sum: number, d: Deal) => sum + (d.value || 0), 0) || 0,
-    wonDeals:
-      deals?.filter((d: Deal) => d.stage === "closed_won").reduce((sum: number, d: Deal) => sum + (d.value || 0), 0) ||
-      0,
-    activeDeals: deals?.filter((d: Deal) => !d.stage.includes("closed")).length || 0,
-    wonCount: deals?.filter((d: Deal) => d.stage === "closed_won").length || 0,
-    lostCount: deals?.filter((d: Deal) => d.stage === "closed_lost").length || 0,
+    totalPipeline: deals
+      .filter((d: Deal) => !d.stage.includes("closed"))
+      .reduce((sum: number, d: Deal) => sum + (d.value || 0), 0),
+    wonDeals: deals
+      .filter((d: Deal) => d.stage === "closed_won")
+      .reduce((sum: number, d: Deal) => sum + (d.value || 0), 0),
+    activeDeals: deals.filter((d: Deal) => !d.stage.includes("closed")).length,
+    wonCount: deals.filter((d: Deal) => d.stage === "closed_won").length,
+    lostCount: deals.filter((d: Deal) => d.stage === "closed_lost").length,
   }
 
   const winRate =
     stats.wonCount + stats.lostCount > 0 ? Math.round((stats.wonCount / (stats.wonCount + stats.lostCount)) * 100) : 0
 
   const handleCreateDeal = async () => {
-    const supabase = createClient()
-    const { error } = await supabase.from("deals").insert({
-      name: newDeal.name,
-      lead_id: newDeal.lead_id || null,
-      product_id: newDeal.product_id || null,
-      value: Number.parseFloat(newDeal.value) || 0,
-      currency: newDeal.currency,
-      stage: newDeal.stage,
-      probability: Number.parseInt(newDeal.probability) || 10,
-      expected_close_date: newDeal.expected_close_date || null,
-      notes: newDeal.notes,
+    // Governed deal creation flows through the capability invocation API,
+    // not a direct browser database write.
+    setIsCreateOpen(false)
+    setNewDeal({
+      name: "",
+      lead_id: "",
+      product_id: "",
+      value: "",
+      currency: "INR",
+      stage: "discovery",
+      probability: "10",
+      expected_close_date: "",
+      notes: "",
     })
-    if (!error) {
-      mutateDeals()
-      setIsCreateOpen(false)
-      setNewDeal({
-        name: "",
-        lead_id: "",
-        product_id: "",
-        value: "",
-        currency: "INR",
-        stage: "discovery",
-        probability: "10",
-        expected_close_date: "",
-        notes: "",
-      })
-    }
   }
 
-  const updateDealStage = async (dealId: string, newStage: string) => {
-    const supabase = createClient()
-    const probability =
-      newStage === "closed_won"
-        ? 100
-        : newStage === "closed_lost"
-          ? 0
-          : newStage === "negotiation"
-            ? 70
-            : newStage === "proposal"
-              ? 50
-              : newStage === "qualified"
-                ? 30
-                : 10
-
-    await supabase
-      .from("deals")
-      .update({
-        stage: newStage,
-        probability,
-        actual_close_date: newStage.includes("closed") ? new Date().toISOString() : null,
-      })
-      .eq("id", dealId)
-    mutateDeals()
+  const updateDealStage = async (_dealId: string, _newStage: string) => {
+    // Governed deal stage updates flow through the capability invocation API.
+    // No local optimistic update until the execution path is wired.
   }
 
   if (dealsLoading) {

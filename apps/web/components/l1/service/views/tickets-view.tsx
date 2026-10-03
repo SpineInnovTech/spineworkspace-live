@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -69,19 +68,20 @@ const tierConfig = [
   },
 ]
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("services").select("*").order("tier").order("name")
-  if (error) throw error
-  return data
-}
-
 export function ServicesView() {
-  const { data: services, isLoading } = useSWR("services", fetcher)
+  const { data, status } = useHydrateProjection<{ services?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const services = data?.services ?? []
+  const isLoading = status.state === "loading"
   const [selectedTier, setSelectedTier] = useState<number | null>(null)
   const [search, setSearch] = useState("")
 
-  const filteredServices = services?.filter((s: any) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredServices = services.filter((s: any) => {
     const matchesSearch =
       s.name.toLowerCase().includes(search.toLowerCase()) || s.description?.toLowerCase().includes(search.toLowerCase())
     const matchesTier = !selectedTier || s.tier === selectedTier

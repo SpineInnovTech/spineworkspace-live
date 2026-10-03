@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -54,27 +53,21 @@ const typeColors: Record<string, string> = {
   kickoff: "bg-success/10 text-emerald-400",
 }
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("sessions")
-    .select(`
-      *,
-      clients(id, company, primary_contact),
-      session_notes(id, type, content, is_completed)
-    `)
-    .order("scheduled_at", { ascending: false })
-  if (error) throw error
-  return data
-}
-
 export function SessionsView() {
-  const { data: sessions, isLoading } = useSWR("all-sessions", fetcher)
+  const { data, status } = useHydrateProjection<{ sessions?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const sessions = data?.sessions ?? []
+  const isLoading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [typeFilter, setTypeFilter] = useState<string>("all")
 
-  const filteredSessions = sessions?.filter((session: any) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredSessions = sessions.filter((session: any) => {
     const matchesSearch =
       !search ||
       session.title?.toLowerCase().includes(search.toLowerCase()) ||
@@ -92,11 +85,11 @@ export function SessionsView() {
   )
 
   const stats = {
-    total: sessions?.length || 0,
-    upcoming: sessions?.filter((s: any) => s.status === "scheduled").length || 0,
-    completed: sessions?.filter((s: any) => s.status === "completed").length || 0,
+    total: sessions.length,
+    upcoming: sessions.filter((s: any) => s.status === "scheduled").length,
+    completed: sessions.filter((s: any) => s.status === "completed").length,
     avgRating:
-      sessions?.filter((s: any) => s.feedback_rating).length > 0
+      sessions.filter((s: any) => s.feedback_rating).length > 0
         ? (
             sessions.filter((s: any) => s.feedback_rating).reduce((sum: number, s: any) => sum + s.feedback_rating, 0) /
             sessions.filter((s: any) => s.feedback_rating).length

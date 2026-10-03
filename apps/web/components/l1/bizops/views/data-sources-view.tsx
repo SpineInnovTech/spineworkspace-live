@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -67,20 +66,17 @@ const dataSourcesConfig: Record<string, { name: string; icon: string; color: str
   },
 }
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("data_source_sync")
-    .select("*")
-    .order("started_at", { ascending: false })
-    .limit(50)
-  if (error) throw error
-  return data
-}
-
 export function DataSourcesView() {
-  const { data: syncLogs, isLoading, mutate } = useSWR("data_source_sync", fetcher)
+  const { data, status } = useHydrateProjection<{ data_source_sync?: any[]; sync_jobs?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const syncLogs = data?.data_source_sync ?? data?.sync_jobs ?? []
+  const isLoading = status.state === "loading"
   const [syncing, setSyncing] = useState<string | null>(null)
+
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
   // Get latest sync for each source
   const latestSyncs = Object.keys(dataSourcesConfig).reduce(
@@ -92,12 +88,12 @@ export function DataSourcesView() {
     {} as Record<string, any>,
   )
 
-  const triggerSync = async (source: string) => {
-    setSyncing(source)
-    // Simulate sync - in production this would call your API
+  const triggerSync = async (_source: string) => {
+    setSyncing(_source)
+    // Data-source sync is a governed capability invocation, not a browser-side DB write.
+    // The UI simulates the trigger surface until the execution path is wired.
     await new Promise((resolve) => setTimeout(resolve, 2000))
     setSyncing(null)
-    mutate()
   }
 
   const getStatusIcon = (status: string) => {

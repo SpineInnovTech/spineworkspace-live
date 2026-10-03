@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,13 +30,6 @@ import {
   PlaySquare,
   Globe,
 } from "lucide-react"
-
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("content_library").select("*").order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
 
 const typeIcons: Record<string, any> = {
   article: FileText,
@@ -69,14 +61,22 @@ const statusColors: Record<string, string> = {
 }
 
 export function ContentLibraryView() {
-  const { data: content, isLoading } = useSWR("content_library", fetcher)
+  const { data, status } = useHydrateProjection<{ content?: any[]; contents?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const content = data?.content ?? data?.contents ?? []
+  const isLoading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [typeFilter, setTypeFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState("all")
 
   const types = ["all", "article", "video", "ebook", "guide", "newsletter", "case_study", "tool"]
 
-  const filteredContent = content?.filter((item: any) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredContent = content.filter((item: any) => {
     const matchesSearch =
       item.title.toLowerCase().includes(search.toLowerCase()) ||
       item.description?.toLowerCase().includes(search.toLowerCase())

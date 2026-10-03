@@ -1,11 +1,10 @@
 "use client"
 
 import { Linkedin } from 'lucide-react';
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -48,13 +47,6 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   archived: { label: "Archived", color: "bg-gray-400" },
 }
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
-
 function formatValue(value: number) {
   if (value >= 10000000) return `${(value / 10000000).toFixed(1)}Cr`
   if (value >= 100000) return `${(value / 100000).toFixed(1)}L`
@@ -63,11 +55,19 @@ function formatValue(value: number) {
 }
 
 export function CampaignsView() {
-  const { data: campaigns, isLoading } = useSWR("campaigns", fetcher)
+  const { data, status } = useHydrateProjection<{ campaigns?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const campaigns = data?.campaigns ?? []
+  const isLoading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string | null>("active")
 
-  const filteredCampaigns = campaigns?.filter((campaign: any) => {
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
+
+  const filteredCampaigns = campaigns.filter((campaign: any) => {
     const matchesSearch = !search || campaign.name?.toLowerCase().includes(search.toLowerCase())
     const matchesStatus = !statusFilter || campaign.status === statusFilter
     return matchesSearch && matchesStatus

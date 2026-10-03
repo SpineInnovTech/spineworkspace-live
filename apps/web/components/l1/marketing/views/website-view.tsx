@@ -1,11 +1,10 @@
 "use client"
 
-import { createBrowserClient } from '@/lib/supabase/client';
-
 import type React from "react"
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-
-import { useState, useEffect, useMemo, useCallback } from "react"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -77,89 +76,53 @@ interface Visitor {
   country: string
 }
 
-interface SyncLog {
-  id: string
-  sync_type: string
-  direction: string
-  status: string
-  records_processed: number
-  records_created: number
-  records_updated: number
-  completed_at: string | null
+interface WebsiteProjection {
+  pages?: Page[]
+  forms?: Form[]
+  visitors?: Visitor[]
 }
 
 export function WebsiteManagerView() {
-  const [pages, setPages] = useState<Page[]>([])
-  const [forms, setForms] = useState<Form[]>([])
-  const [visitors, setVisitors] = useState<Visitor[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, status } = useHydrateProjection<WebsiteProjection>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const isLoading = status.state === "loading"
+
+  const pages = data?.pages ?? []
+  const forms = data?.forms ?? []
+  const visitors = data?.visitors ?? []
+
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState("pages")
   const [isAddPageOpen, setIsAddPageOpen] = useState(false)
   const [syncing, setSyncing] = useState(false)
 
-  const supabase = useMemo(() => createBrowserClient(), [])
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
-  const filteredPages = useMemo(() => {
-    if (!searchQuery) return pages
-    return pages.filter(
-      (p) =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.slug.toLowerCase().includes(searchQuery.toLowerCase()),
-    )
-  }, [pages, searchQuery])
-
-  const fetchData = useCallback(async () => {
-    setLoading(true)
-    try {
-      const [pagesRes, formsRes, visitorsRes] = await Promise.all([
-        supabase.from("website_pages").select("*").order("created_at", { ascending: false }),
-        supabase.from("website_forms").select("*").order("name"),
-        supabase.from("website_visitors").select("*").order("last_visit", { ascending: false }).limit(50),
-      ])
-
-      if (pagesRes.data) setPages(pagesRes.data)
-      if (formsRes.data) setForms(formsRes.data)
-      if (visitorsRes.data) setVisitors(visitorsRes.data)
-    } finally {
-      setLoading(false)
-    }
-  }, [supabase])
-
-  useEffect(() => {
-    fetchData()
-  }, [fetchData])
+  const filteredPages = !searchQuery
+    ? pages
+    : pages.filter(
+        (p) =>
+          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.slug.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
 
   async function triggerHubSpotSync() {
+    // Governed HubSpot sync flows through the capability invocation API,
+    // not a direct browser call. Show transient state while the governed
+    // execution path is wired.
     setSyncing(true)
-    try {
-      const response = await fetch("/api/hubspot/sync", { method: "POST" })
-      if (response.ok) {
-        await fetchData()
-      }
-    } catch (error) {
-      console.error("Sync failed:", error)
-    }
-    setSyncing(false)
+    setTimeout(() => setSyncing(false), 1000)
   }
 
   async function handleAddPage(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const formData = new FormData(e.currentTarget)
-
-    const { error } = await supabase.from("website_pages").insert({
-      title: formData.get("title"),
-      slug: formData.get("slug"),
-      page_type: formData.get("page_type"),
-      status: formData.get("status"),
-      meta_description: formData.get("meta_description"),
-      content: formData.get("content"),
-    })
-
-    if (!error) {
-      setIsAddPageOpen(false)
-      fetchData()
-    }
+    // Governed page creation flows through the capability invocation API,
+    // not a direct browser database write. Close the dialog while the
+    // governed execution path is wired.
+    setIsAddPageOpen(false)
   }
 
   // Calculate stats
@@ -425,6 +388,13 @@ export function WebsiteManagerView() {
                         </td>
                       </tr>
                     ))}
+                    {filteredPages.length === 0 && !isLoading && (
+                      <tr>
+                        <td colSpan={8} className="p-8 text-center text-muted-foreground">
+                          No pages found.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -462,6 +432,9 @@ export function WebsiteManagerView() {
                 </CardContent>
               </Card>
             ))}
+            {forms.length === 0 && !isLoading && (
+              <div className="col-span-full text-center py-12 text-muted-foreground">No forms found.</div>
+            )}
           </div>
         </TabsContent>
 
@@ -512,6 +485,13 @@ export function WebsiteManagerView() {
                         <td className="p-4 text-right">{visitor.total_pageviews}</td>
                       </tr>
                     ))}
+                    {filteredVisitors.length === 0 && !isLoading && (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                          No visitors found.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

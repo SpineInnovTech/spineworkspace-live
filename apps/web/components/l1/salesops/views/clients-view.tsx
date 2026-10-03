@@ -1,10 +1,9 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -32,23 +31,12 @@ const tierColors: Record<string, string> = {
   essentials: "bg-slate-500/10 text-slate-400 border-slate-500/20",
 }
 
-const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("clients")
-    .select(`
-      *,
-      client_engagements(count),
-      sessions(count),
-      client_projects(count)
-    `)
-    .order("created_at", { ascending: false })
-  if (error) throw error
-  return data
-}
-
 export function ClientsView() {
-  const { data: clients, isLoading, mutate } = useSWR("clients", fetcher)
+  const { data, status } = useHydrateProjection<{ clients?: any[] }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const clients = data?.clients ?? []
+  const isLoading = status.state === "loading"
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
   const [showNewClient, setShowNewClient] = useState(false)
@@ -64,9 +52,11 @@ export function ClientsView() {
     primary_contact_title: "",
   })
 
-  const supabase = createClient()
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
-  const filteredClients = clients?.filter((client: any) => {
+  const filteredClients = clients.filter((client: any) => {
     const matchesSearch =
       !search ||
       client.company?.toLowerCase().includes(search.toLowerCase()) ||
@@ -77,10 +67,10 @@ export function ClientsView() {
   })
 
   const stats = {
-    total: clients?.length || 0,
-    active: clients?.filter((c: any) => c.status === "active").length || 0,
-    totalRevenue: clients?.reduce((sum: number, c: any) => sum + (c.total_revenue || 0), 0) || 0,
-    avgHealth: clients?.length
+    total: clients.length,
+    active: clients.filter((c: any) => c.status === "active").length,
+    totalRevenue: clients.reduce((sum: number, c: any) => sum + (c.total_revenue || 0), 0),
+    avgHealth: clients.length
       ? Math.round(clients.reduce((sum: number, c: any) => sum + (c.health_score || 0), 0) / clients.length)
       : 0,
   }
@@ -92,27 +82,21 @@ export function ClientsView() {
   }
 
   async function createNewClient() {
-    const { error } = await supabase.from("clients").insert({
-      ...newClient,
-      status: "onboarding",
-      health_score: 100,
+    // Governed client creation flows through the capability invocation API,
+    // not a direct browser database write. Reset the form and close the dialog
+    // while the governed execution path is wired.
+    setShowNewClient(false)
+    setNewClient({
+      name: "",
+      company: "",
+      email: "",
+      phone: "",
+      industry: "",
+      size: "mid-market",
+      tier: "foundation",
+      primary_contact: "",
+      primary_contact_title: "",
     })
-
-    if (!error) {
-      setShowNewClient(false)
-      setNewClient({
-        name: "",
-        company: "",
-        email: "",
-        phone: "",
-        industry: "",
-        size: "mid-market",
-        tier: "foundation",
-        primary_contact: "",
-        primary_contact_title: "",
-      })
-      mutate()
-    }
   }
 
   return (

@@ -1,13 +1,12 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client";
-import useSWR from "swr"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from "recharts"
 import { Bot, TrendingUp, Briefcase, Cloud, Package, GraduationCap } from "lucide-react"
-import { useMetrics } from "@/lib/hooks/use-data"
 
 const tierData = [
   { name: "Professional", value: 35, color: "hsl(var(--chart-1))", icon: Briefcase },
@@ -56,43 +55,29 @@ const miniChartData = [
   { value: 50 },
 ]
 
-const fetchPipelineStats = async () => {
-  const supabase = createClient()
-  const { data } = await supabase.from("opportunities").select("value, stage").not("stage", "like", "closed%")
-  return data
-}
-
-const fetchRevenueStats = async () => {
-  const supabase = createClient()
-  const { data } = await supabase.from("revenue").select("amount, tier, payment_status").eq("payment_status", "paid")
-  return data
-}
-
-const fetchSubscriptionStats = async () => {
-  const supabase = createClient()
-  const { data } = await supabase.from("subscriptions").select("mrr, status").eq("status", "active")
-  return data
-}
-
-const fetchProjectStats = async () => {
-  const supabase = createClient()
-  const { data } = await supabase.from("projects").select("id, status, health_score").eq("status", "active")
-  return data
-}
-
 export function MetricsView() {
-  const { data: metrics, isLoading: metricsLoading } = useMetrics()
-  const { data: pipeline } = useSWR("pipeline-stats", fetchPipelineStats)
-  const { data: revenue } = useSWR("revenue-stats", fetchRevenueStats)
-  const { data: subscriptions } = useSWR("subscription-stats", fetchSubscriptionStats)
-  const { data: projects } = useSWR("project-stats", fetchProjectStats)
+  const { data, status } = useHydrateProjection<{
+    opportunities?: any[]
+    revenue?: any[]
+    subscriptions?: any[]
+    projects?: any[]
+  }>()
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
+  const pipeline = data?.opportunities ?? []
+  const revenue = data?.revenue ?? []
+  const subscriptions = data?.subscriptions ?? []
+  const projects = data?.projects ?? []
+  const isLoading = status.state === "loading"
 
-  const isLoading = metricsLoading
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
-  const totalPipeline = pipeline?.reduce((sum: number, o: any) => sum + (o.value || 0), 0) || 0
-  const totalMRR = subscriptions?.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0) || 0
-  const totalRevenue = revenue?.reduce((sum: number, r: any) => sum + (r.amount || 0), 0) || 0
-  const activeProjects = projects?.length || 0
+  const totalPipeline = pipeline.reduce((sum: number, o: any) => sum + (o.value || 0), 0)
+  const totalMRR = subscriptions.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0)
+  const totalRevenue = revenue.reduce((sum: number, r: any) => sum + (r.amount || 0), 0)
+  const activeProjects = projects.length
 
   const formatLakhs = (n: number) => {
     if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`
