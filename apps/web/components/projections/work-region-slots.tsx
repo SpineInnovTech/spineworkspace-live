@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Work region composition (IA §5) — Views plus optional Canvas / Skills /
- * Agents / Workflows / Twin-OODA slots. Empty slots are omitted (no placeholders).
+ * Work region composition (IA §5) — Views + Canvas + Memory are always present
+ * so every Work host is a clean work state (stop tool/tab juggling). Skills /
+ * Agents / Workflows / Twin-OODA appear when the projection declares them.
  */
 
 import { useMemo, useState } from "react";
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 export type WorkSlotId =
   | "views"
   | "canvas"
+  | "memory"
   | "skills"
   | "agents"
   | "workflows"
@@ -230,6 +232,59 @@ function CanvasSlot({
   );
 }
 
+function MemorySlot({ projectionId }: { projectionId: string }) {
+  return (
+    <section aria-label="Memory" className="space-y-6 px-6 py-8 sm:px-8">
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight text-pretty">Memory</h2>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
+          Continuity for this Work host — org memory is governed Business Context;
+          user memory stays in the personal boundary and never silently becomes org truth.
+        </p>
+      </div>
+      <ul className="divide-y divide-border border-y border-border">
+        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">Org memory</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+              Staging → triage → governance → publish into org_memory. Read via Platform
+              Memory & Continuity; internal plane at orgmemory.spineworkspace.com.
+            </p>
+          </div>
+          <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+            governed
+          </span>
+        </li>
+        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">User memory</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+              Personal continuity for the signed-in operator — notes, focus, and private
+              context under Personal / personal.spineworkspace.com.
+            </p>
+          </div>
+          <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+            personal
+          </span>
+        </li>
+        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">Work continuity</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
+              Projection <span className="font-mono">{projectionId || "work"}</span> carries
+              active entity, Work, and Twin context so the agentic workbench (Skills · Agents ·
+              Workflows · Twin OODA) can sweep the same governed state.
+            </p>
+          </div>
+          <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+            work
+          </span>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 export function WorkRegionSlots({
   profile,
   view,
@@ -254,10 +309,12 @@ export function WorkRegionSlots({
   }, [profile.projectionId, view.id, view.path]);
 
   const slots = useMemo(() => {
-    const available: SlotDef[] = [{ id: "views", label: "Views" }];
-    if ((registryView?.canvas?.length ?? 0) > 0 || view.kind === "canvas") {
-      available.push({ id: "canvas", label: "Canvas" });
-    }
+    // Views + Canvas + Memory are first-class on every Work host.
+    const available: SlotDef[] = [
+      { id: "views", label: "Views" },
+      { id: "canvas", label: "Canvas" },
+      { id: "memory", label: "Memory" },
+    ];
     if (profile.skills.length > 0) available.push({ id: "skills", label: "Skills" });
     if (profile.agents.length > 0) available.push({ id: "agents", label: "Agents" });
     if (profile.workflows.length > 0) available.push({ id: "workflows", label: "Workflows" });
@@ -265,14 +322,17 @@ export function WorkRegionSlots({
       available.push({ id: "twin-ooda", label: "Twin OODA" });
     }
     return available;
-  }, [profile, registryView, view.kind]);
+  }, [profile]);
 
   const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
   const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
 
   // Prefer registered L1 domain views (Role×Dept×Industry rich surfaces) when
   // present; fall back to DomainViewShell (donor / generic projection body).
-  const L1View = getRuntimeDomainView(profile.projectionId ?? "", view.id);
+  // Resolve by view id first, then path basename (registry path drift).
+  const L1View =
+    getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
+    getRuntimeDomainView(profile.projectionId ?? "", view.path);
 
   return (
     <div data-testid="work-region-slots" className="flex h-full min-h-0 flex-col">
@@ -324,6 +384,9 @@ export function WorkRegionSlots({
             view={view}
             blocks={registryView?.canvas}
           />
+        ) : null}
+        {resolvedSlot === "memory" ? (
+          <MemorySlot projectionId={profile.projectionId ?? ""} />
         ) : null}
         {resolvedSlot === "skills" ? (
           <BindingSlot title="Skills" bindings={profile.skills} />

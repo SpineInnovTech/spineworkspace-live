@@ -215,15 +215,76 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
   humanresources: {
     dashboard: load(() => import("./humanresources/hr-workbench"), "HRWorkbench"),
+    "human-resources": load(
+      () => import("./bizops/views/human-resources-view"),
+      "HumanResourcesView"
+    ),
+    people: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
   },
   legal: {
     dashboard: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
+    "legal-compliance": load(
+      () => import("./bizops/views/legal-compliance-view"),
+      "LegalComplianceView"
+    ),
+    contracts: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
   },
   ops: {
     dashboard: load(() => import("./ops/ops-workbench"), "OpsWorkbench"),
+    systems: load(() => import("./it-admin/it-admin-views"), "SystemsView"),
+    incidents: load(() => import("./it-admin/it-admin-views"), "IncidentsView"),
+    vulnerabilities: load(() => import("./it-admin/it-admin-views"), "VulnerabilitiesView"),
+    certificates: load(() => import("./it-admin/it-admin-views"), "CertificatesView"),
+    licenses: load(() => import("./it-admin/it-admin-views"), "LicensesView"),
+    admin: load(() => import("./it-admin/views/admin-view"), "AdminView"),
+    settings: load(() => import("./it-admin/views/settings-view"), "SettingsView"),
+    "data-flow": load(() => import("./it-admin/views/data-flow-view"), "DataFlowView"),
   },
   founderops: {
     dashboard: load(() => import("./founderops/founderops-workbench"), "FounderOpsWorkbench"),
+    "founder-ops": load(() => import("./bizops/views/founder-ops-view"), "FounderOpsView"),
+    ceo: load(() => import("./bizops/views/ceo-view"), "CEOView"),
+    coo: load(() => import("./bizops/views/coo-view"), "COOView"),
+    "strategy-leadership": load(
+      () => import("./bizops/views/strategy-leadership-view"),
+      "StrategyLeadershipView"
+    ),
+  },
+  "business-intelligence": {
+    dashboard: load(
+      () => import("./bizops/views/business-intelligence-view"),
+      "BusinessIntelligenceView"
+    ),
+    "business-intelligence": load(
+      () => import("./bizops/views/business-intelligence-view"),
+      "BusinessIntelligenceView"
+    ),
+    metrics: load(() => import("./bizops/views/metrics-view"), "MetricsView"),
+    "data-sources": load(() => import("./bizops/views/data-sources-view"), "DataSourcesView"),
+    analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
+  },
+  campaigns: {
+    dashboard: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
+    campaigns: load(() => import("./marketing/views/campaigns-view"), "CampaignsView"),
+    email: load(() => import("./marketing/views/email-view"), "MarketingEmailView"),
+    social: load(() => import("./marketing/views/social-view"), "MarketingSocialView"),
+    forms: load(() => import("./marketing/views/forms-view"), "MarketingFormsView"),
+    attribution: load(
+      () => import("./marketing/views/attribution-view"),
+      "MarketingAttributionView"
+    ),
+    content: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
+  },
+  "knowledge-management": {
+    dashboard: load(
+      () => import("./bizops/views/knowledge-management-view"),
+      "KnowledgeManagementView"
+    ),
+    "knowledge-management": load(
+      () => import("./bizops/views/knowledge-management-view"),
+      "KnowledgeManagementView"
+    ),
+    knowledge: load(() => import("./service/views/knowledge-view"), "KnowledgeView"),
   },
   "technical-account-success": {
     dashboard: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
@@ -286,25 +347,49 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
  * Projection ID → internal domain ID aliases.
  * Maps projection IDs (used in /workspace/work/{projectionId}/{view})
  * to internal domain IDs (used in runtimeDomainViewMap).
+ * Thin/missing Work hosts nest onto parent L1 surfaces (nest-under-parent).
  */
 const PROJECTION_TO_DOMAIN: Record<string, string> = {
   sales: "salesops",
   cs: "account-success",
   "account-success": "account-success",
   operations: "bizops",
+  businessops: "bizops",
   productengineering: "product-engineering",
+  product: "product-engineering",
+  engineering: "product-engineering",
   support: "service",
+  service: "service",
+  founder: "founderops",
+  founderops: "founderops",
+  "business-intelligence": "business-intelligence",
+  campaigns: "campaigns",
+  "knowledge-management": "knowledge-management",
+  humanresources: "humanresources",
+  legal: "legal",
+  ops: "ops",
+  content: "content",
+  marketing: "marketing",
 };
 
-export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
-  // Direct lookup
-  const direct = runtimeDomainViewMap[domainId]?.[viewId];
-  if (direct) return direct;
+function viewKeyCandidates(viewId: string): string[] {
+  const trimmed = viewId.trim().replace(/^\/+|\/+$/g, "");
+  if (!trimmed) return [];
+  const base = trimmed.includes("/") ? trimmed.split("/").pop()! : trimmed;
+  return base === trimmed ? [trimmed] : [trimmed, base];
+}
 
-  // Projection alias lookup
-  const aliasedDomain = PROJECTION_TO_DOMAIN[domainId];
-  if (aliasedDomain) {
-    return runtimeDomainViewMap[aliasedDomain]?.[viewId];
+export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
+  const domains = [domainId, PROJECTION_TO_DOMAIN[domainId]].filter(
+    (value, index, all): value is string => Boolean(value) && all.indexOf(value) === index
+  );
+  const views = viewKeyCandidates(viewId);
+
+  for (const domain of domains) {
+    for (const view of views) {
+      const hit = runtimeDomainViewMap[domain]?.[view];
+      if (hit) return hit;
+    }
   }
 
   return undefined;

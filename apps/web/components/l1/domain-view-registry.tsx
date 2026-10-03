@@ -468,6 +468,16 @@ const humanresourcesViews: DomainViewEntry[] = [
     label: "People Workbench",
     component: load(() => import("./humanresources/hr-workbench"), "HRWorkbench"),
   },
+  {
+    id: "human-resources",
+    label: "People Ops",
+    component: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
+  },
+  {
+    id: "people",
+    label: "Directory",
+    component: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
+  },
 ];
 
 /* ── legal ─────────────────────────────────────────────────────── */
@@ -475,6 +485,16 @@ const legalViews: DomainViewEntry[] = [
   {
     id: "dashboard",
     label: "Legal Workbench",
+    component: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
+  },
+  {
+    id: "legal-compliance",
+    label: "Compliance",
+    component: load(() => import("./bizops/views/legal-compliance-view"), "LegalComplianceView"),
+  },
+  {
+    id: "contracts",
+    label: "Contracts",
     component: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
   },
 ];
@@ -486,6 +506,46 @@ const opsViews: DomainViewEntry[] = [
     label: "Ops Workbench",
     component: load(() => import("./ops/ops-workbench"), "OpsWorkbench"),
   },
+  {
+    id: "systems",
+    label: "Systems",
+    component: load(() => import("./it-admin/it-admin-views"), "SystemsView"),
+  },
+  {
+    id: "incidents",
+    label: "Incidents",
+    component: load(() => import("./it-admin/it-admin-views"), "IncidentsView"),
+  },
+  {
+    id: "vulnerabilities",
+    label: "Vulnerabilities",
+    component: load(() => import("./it-admin/it-admin-views"), "VulnerabilitiesView"),
+  },
+  {
+    id: "certificates",
+    label: "Certificates",
+    component: load(() => import("./it-admin/it-admin-views"), "CertificatesView"),
+  },
+  {
+    id: "licenses",
+    label: "Licenses",
+    component: load(() => import("./it-admin/it-admin-views"), "LicensesView"),
+  },
+  {
+    id: "admin",
+    label: "Admin",
+    component: load(() => import("./it-admin/views/admin-view"), "AdminView"),
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    component: load(() => import("./it-admin/views/settings-view"), "SettingsView"),
+  },
+  {
+    id: "data-flow",
+    label: "Data Flow",
+    component: load(() => import("./it-admin/views/data-flow-view"), "DataFlowView"),
+  },
 ];
 
 /* ── founderops ────────────────────────────────────────────────── */
@@ -494,6 +554,128 @@ const founderopsViews: DomainViewEntry[] = [
     id: "dashboard",
     label: "Founder Overview",
     component: load(() => import("./founderops/founderops-workbench"), "FounderOpsWorkbench"),
+  },
+  {
+    id: "founder-ops",
+    label: "Founder Ops",
+    component: load(() => import("./bizops/views/founder-ops-view"), "FounderOpsView"),
+  },
+  {
+    id: "ceo",
+    label: "CEO",
+    component: load(() => import("./bizops/views/ceo-view"), "CEOView"),
+  },
+  {
+    id: "coo",
+    label: "COO",
+    component: load(() => import("./bizops/views/coo-view"), "COOView"),
+  },
+  {
+    id: "strategy-leadership",
+    label: "Strategy & Leadership",
+    component: load(
+      () => import("./bizops/views/strategy-leadership-view"),
+      "StrategyLeadershipView"
+    ),
+  },
+];
+
+/* ── business-intelligence (nest under BI host) ────────────────── */
+const businessIntelligenceViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Intelligence Overview",
+    component: load(
+      () => import("./bizops/views/business-intelligence-view"),
+      "BusinessIntelligenceView"
+    ),
+  },
+  {
+    id: "business-intelligence",
+    label: "Business Intelligence",
+    component: load(
+      () => import("./bizops/views/business-intelligence-view"),
+      "BusinessIntelligenceView"
+    ),
+  },
+  {
+    id: "metrics",
+    label: "Metrics",
+    component: load(() => import("./bizops/views/metrics-view"), "MetricsView"),
+  },
+  {
+    id: "data-sources",
+    label: "Data Sources",
+    component: load(() => import("./bizops/views/data-sources-view"), "DataSourcesView"),
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    component: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
+  },
+];
+
+/* ── campaigns (nest under marketing L1) ───────────────────────── */
+const campaignsViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Campaigns Overview",
+    component: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
+  },
+  {
+    id: "campaigns",
+    label: "Campaigns",
+    component: load(() => import("./marketing/views/campaigns-view"), "CampaignsView"),
+  },
+  {
+    id: "email",
+    label: "Email Studio",
+    component: load(() => import("./marketing/views/email-view"), "MarketingEmailView"),
+  },
+  {
+    id: "social",
+    label: "Social",
+    component: load(() => import("./marketing/views/social-view"), "MarketingSocialView"),
+  },
+  {
+    id: "forms",
+    label: "Forms",
+    component: load(() => import("./marketing/views/forms-view"), "MarketingFormsView"),
+  },
+  {
+    id: "attribution",
+    label: "Attribution",
+    component: load(() => import("./marketing/views/attribution-view"), "MarketingAttributionView"),
+  },
+  {
+    id: "content",
+    label: "Content Library",
+    component: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
+  },
+];
+
+/* ── knowledge-management ──────────────────────────────────────── */
+const knowledgeManagementViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Knowledge Overview",
+    component: load(
+      () => import("./bizops/views/knowledge-management-view"),
+      "KnowledgeManagementView"
+    ),
+  },
+  {
+    id: "knowledge-management",
+    label: "Knowledge Management",
+    component: load(
+      () => import("./bizops/views/knowledge-management-view"),
+      "KnowledgeManagementView"
+    ),
+  },
+  {
+    id: "knowledge",
+    label: "Knowledge Base",
+    component: load(() => import("./service/views/knowledge-view"), "KnowledgeView"),
   },
 ];
 
@@ -1202,6 +1384,56 @@ export const domainRegistry: Record<string, DomainRegistryEntry> = {
     gradient: "from-[var(--iw-slate)] to-[var(--iw-gold)]",
     spineProjection: "book-of-records",
     views: bookOfRecordsViews,
+  },
+  "business-intelligence": {
+    id: "business-intelligence",
+    label: "Business Intelligence",
+    shortLabel: "BI",
+    description: "Cross-department metrics, trends, and governed insights",
+    accentColor: "var(--iw-forest-mid)",
+    gradient: "from-[var(--iw-forest-mid)] to-[var(--iw-gold)]",
+    spineProjection: "business-intelligence",
+    views: businessIntelligenceViews,
+  },
+  campaigns: {
+    id: "campaigns",
+    label: "Campaigns",
+    shortLabel: "Campaigns",
+    description: "Campaign execution, channels, and attribution in one work state",
+    accentColor: "var(--iw-gold)",
+    gradient: "from-[var(--iw-gold)] to-[var(--iw-gold-light)]",
+    spineProjection: "campaigns",
+    views: campaignsViews,
+  },
+  "knowledge-management": {
+    id: "knowledge-management",
+    label: "Knowledge Management",
+    shortLabel: "Knowledge",
+    description: "Org knowledge, procedures, and governed articles",
+    accentColor: "var(--iw-slate)",
+    gradient: "from-[var(--iw-slate)] to-[var(--iw-forest-mid)]",
+    spineProjection: "knowledge-management",
+    views: knowledgeManagementViews,
+  },
+  founder: {
+    id: "founder",
+    label: "Founder",
+    shortLabel: "Founder",
+    description: "Founder decision queue and leadership work state",
+    accentColor: "var(--iw-gold)",
+    gradient: "from-[var(--iw-gold)] to-[var(--iw-gold-light)]",
+    spineProjection: "founder",
+    views: founderopsViews,
+  },
+  product: {
+    id: "product",
+    label: "Product",
+    shortLabel: "Product",
+    description: "Product roadmap and delivery work state (nests Product Engineering L1)",
+    accentColor: "var(--iw-forest-bright)",
+    gradient: "from-[var(--iw-forest-bright)] to-[var(--iw-forest-mid)]",
+    spineProjection: "product",
+    views: productViews,
   },
 };
 

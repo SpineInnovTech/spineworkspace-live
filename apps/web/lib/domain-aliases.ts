@@ -44,6 +44,17 @@ export const DOMAIN_ALIASES: Record<string, string> = {
   ops: "ops",
   founderops: "founderops",
   "technical-account-success": "technical-account-success",
+  "book-of-records": "book-of-records",
+  // Estate Work hosts nested onto parent L1 (nest-under-parent doctrine)
+  operations: "bizops",
+  founder: "founderops",
+  product: "product-engineering",
+  "business-intelligence": "business-intelligence",
+  campaigns: "campaigns",
+  "knowledge-management": "knowledge-management",
+  brandstore: "brandstore",
+  cs: "account-success",
+  engineering: "product-engineering",
 };
 
 /**
@@ -80,6 +91,11 @@ export const PUBLIC_DOMAINS: Record<string, string> = {
   ops: "ops",
   founderops: "founderops",
   "technical-account-success": "technical-account-success",
+  "book-of-records": "book-of-records",
+  "business-intelligence": "business-intelligence",
+  campaigns: "campaigns",
+  "knowledge-management": "knowledge-management",
+  brandstore: "brandstore",
 };
 
 /**

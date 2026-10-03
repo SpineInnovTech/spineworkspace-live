@@ -115,7 +115,8 @@ const payload = {
 } as any;
 
 describe("WorkRegionSlots", () => {
-  it("omits the slot rail when only Views is available", () => {
+  it("always exposes Views / Canvas / Memory as first-class Work slots", async () => {
+    const user = userEvent.setup();
     const profile = baseProfile();
     profile.projectionId = "content";
     render(
@@ -128,8 +129,16 @@ describe("WorkRegionSlots", () => {
         activeContextState="not_requested"
       />
     );
-    expect(screen.queryByRole("navigation", { name: "Work region slots" })).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Work region slots" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
     expect(screen.getByTestId("domain-view-shell")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Memory" }));
+    expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
+    expect(screen.getByText("Org memory")).toBeTruthy();
+    expect(screen.getByText("User memory")).toBeTruthy();
   });
 
   it("prefers registered L1 domain views over DomainViewShell", () => {
@@ -151,7 +160,7 @@ describe("WorkRegionSlots", () => {
     expect(screen.queryByTestId("domain-view-shell")).toBeNull();
   });
 
-  it("shows Canvas / Skills / Twin slots only when non-empty and switches content", async () => {
+  it("shows agentic slots when declared and switches content", async () => {
     const user = userEvent.setup();
     const profile = baseProfile();
     profile.skills = [
@@ -183,6 +192,7 @@ describe("WorkRegionSlots", () => {
 
     expect(screen.getByRole("navigation", { name: "Work region slots" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Skills" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Twin OODA" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Agents" })).toBeNull();

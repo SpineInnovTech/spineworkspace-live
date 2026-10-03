@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ · SPINE-MEM]** Nest thin/missing Work hosts onto L1; Canvas + Memory first-class.
+
+  HR, Legal, Ops, Founder/FounderOps, Product, BI, Campaigns, and Knowledge
+  Management resolve dedicated L1 view maps (nest-under-parent). WorkRegionSlots
+  always exposes Views · Canvas · Memory so every Work host is a clean work
+  state; agentic slots remain declaration-gated. Ideology inventory refreshed.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/__tests__/binding-coverage.test.ts — 3/3 pass
+  Boundary: Memory slot is continuity grammar not live org_memory browser; brandstore stays donor; no DNS
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/l1-nest-canvas-memory.md
+  Evidence: docs/evidence/2026-10-03/l1-views-by-external-subdomain.md
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-DOC]** Inventory L1 views per external Work subdomain + ideology lock.
 
   Documents every Work host’s L1 view set (13 rich / 3 thin / 6 missing-L1) and
