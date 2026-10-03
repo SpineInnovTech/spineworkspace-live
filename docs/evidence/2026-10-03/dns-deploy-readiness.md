@@ -23,15 +23,38 @@ Source: `packages/workbench-config/src/domain-estate.ts`
 | Internal | `docs`, `orgmemory`, `portfolio`, `changelog`, `blog` | IW-owned surfaces; not Role×Dept Work |
 | Corporate | `www`, `security`, `developers`, `status` | Apex presence |
 
+## Locked deploy fabric (ADR-2026-10-03-01)
+
+Workbench delivery target: **Cloudflare Workers + Static Assets + thin Edge BFF**
+(`services/workbench`). Not Vercel/Netlify as the product host.
+
+```text
+Browser → workbench.spineworkspace.com (Work aliases → same Worker)
+       → Workbench Edge (assets + /bootstrap + /api/*)
+       → Service Binding → Gateway → Govern / Context / Runtime
+```
+
+| Host class | Points at |
+| --- | --- |
+| `workbench` + Work / alias labels | `spineworkspace-workbench` Worker |
+| Common control (`auth`, `platform`, `mcp`, …) | Distinct owning apps/services |
+| Corporate (`www`, …) | Marketing / static Cloudflare sites |
+
+**Constraint:** frontend host must not become a second backend (no Vercel
+Functions/KV/cron/queues as product infrastructure).
+
 ## Prerequisites before DNS cutover
 
 1. Wildcard or explicit records for `*.spineworkspace.com` covering Work + alias labels.
-2. Distinct hosts for common-control surfaces point at the owning app/service
+2. Work + alias labels attach to the Workbench Worker (not per-department apps).
+3. Distinct hosts for common-control surfaces point at the owning app/service
    (`auth`, `platform`, `mcp`, `marketplace`, `admin`, `connector`, `onboarding`).
-3. Gateway `HOST_TO_PROJECTION` / estate labels stay the authority for Work hints;
+4. Gateway `HOST_TO_PROJECTION` / estate labels stay the authority for Work hints;
    hostname never grants entitlements.
-4. Preview verify first; prod deploy only on founder instruction.
-5. Founder lock still open if TARGET primaries (`businessops` / `service`) should
+5. Wire `apps/web` Cloudflare build (OpenNext/vinext or Vite) into Workbench
+   Static Assets; preview verify first.
+6. Prod deploy only on founder instruction.
+7. Founder lock still open if TARGET primaries (`businessops` / `service`) should
    replace aliases rather than remain aliases → `operations` / `support`.
 
 ## Boundary

@@ -24,6 +24,31 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-UI · SPINE-DOC]** Lock Workbench deploy fabric on Cloudflare.
+
+  ADR-2026-10-03-01: Workbench = Workers + Static Assets + thin Edge BFF
+  (`services/workbench`). Browser → Edge → Gateway Service Bindings. Work host
+  aliases share one Worker; frontend must not become a second backend. Next.js
+  stays until OpenNext/vinext (or Vite) assets wire in — Vercel is not the
+  product host.
+
+  Proof: pnpm --filter @spineworkspace/workbench-edge test — 6/6 pass
+  Proof: pnpm --filter @spineworkspace/workbench-edge exec tsc --noEmit — clean
+  Boundary: no DNS/prod deploy; apps/web CF asset pipeline pending (gap 9b)
+  Trace: SPINE-OPS → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-cloudflare-edge-bff.md
+  Evidence: docs/canonical/adr/ADR-2026-10-03-01-workbench-cloudflare-workers-edge-bff.md
+
+- **[SPINE-UI]** Account 360 QA fixture hydrate via useLayoutEffect.
+
+  Playwright `addInitScript` projections apply before paint so deep-link
+  Account 360 leaves "Loading account…" and exposes contract testids.
+
+  Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=desktop -g "KPI strip|freshness indicator|action lifecycle|canonical context update|route-equivalence|same projection" — 8/8 pass
+  Boundary: multi-breakpoint + vision API + human walkthrough still open for release-ready
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/vision-gate-desktop-smoke.md
+
 - **[SPINE-UI · SPINE-VERIFY]** Desktop vision-suite smoke against local Work shell.
 
   Installed Playwright Chromium; ran `tests/visual` desktop project against mock

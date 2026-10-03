@@ -1,0 +1,42 @@
+# Spine Workbench Edge — ADR-2026-10-03-01
+# Browser → this Worker (Static Assets + thin BFF) → Service Binding → Gateway
+#
+# Status: Code present — Edge BFF routes implemented; Static Assets directory
+# is a placeholder until apps/web OpenNext/vinext (or Vite) build output is wired.
+# NO production deploy from this scaffold alone.
+
+name = "spineworkspace-workbench"
+main = "src/index.ts"
+compatibility_date = "2026-07-14"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers Static Assets — placeholder public/ until Next/Vite build attaches.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[observability]
+enabled = true
+
+# Dev / default: optional Gateway binding (workers.dev peer). Uncomment when
+# co-running with local gateway; preview/prod envs bind explicitly.
+# [[services]]
+# binding = "GATEWAY"
+# service = "spineworkspace-gateway"
+
+[env.preview]
+name = "spineworkspace-workbench-preview"
+
+[[env.preview.services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway"
+
+[env.prod]
+name = "spineworkspace-workbench"
+# Custom domains (workbench + Work host aliases) attach only on founder
+# instruction — see docs/evidence/2026-10-03/dns-deploy-readiness.md
+
+[[env.prod.services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway"

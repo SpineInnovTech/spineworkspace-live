@@ -99,6 +99,7 @@ One Access, capability governance, approval, audit, or reconciliation.
 | `apps/platform`                               | Shared platform capability layer (Connected Ecosystem subsection)   | Code present                                                            |
 | `apps/auth` `apps/activation`                 | Auth + activation surfaces                                          | Code present                                                            |
 | `apps/workspace` `apps/marketing` `apps/docs` | Workspace app, marketing site, docs                                 | Code present                                                            |
+| `services/workbench` + `apps/web`             | Workbench Edge BFF + UI (CF Workers Static Assets; ADR-2026-10-03-01). Browser → Edge → Gateway bindings. Not Vercel product host. | Code present — Edge BFF; Static Assets wiring pending |
 
 ---
 
