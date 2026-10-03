@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
+
+  Integration Manager lists gateway connections only. Other Platform sections
+  and every Administration section stay empty until a live source is bound.
+  They do not show fabricated health, tenant ids, or ingestion counts.
+
+  Proof: n/a — UI source no longer contains the HubSpot catalog or tenant_root_9941 rows; render path uses gateway connectors or an empty list
+  Boundary: no live gateway session, so connection rows were not rendered
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+
 - **[SPINE-UI]** Communications and personal surfaces no longer ship fixture records.
 
   Email, chat, calendar, calls, meetings, documents, notes, knowledge,

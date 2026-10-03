@@ -2,585 +2,58 @@
 
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import {
-  Plug,
-  Store,
-  Rocket,
-  Boxes,
-  Cable,
-  Sparkles,
-  Database,
-  Brain,
-  Zap,
-  GitBranch,
-  Landmark,
-  Eye,
-} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-interface PlatformModuleConfig {
-  title: string;
-  category: string;
-  description: string;
-  icon: any;
-  kpis: Array<{ label: string; value: string; delta?: string }>;
-  items: Array<{
-    id: string;
-    title: string;
-    description: string;
-    status: "healthy" | "active" | "warning" | "configured" | "ready";
-    meta?: string;
-    tags?: string[];
-  }>;
-}
+type PlatformSectionCopy = { title: string; description: string };
 
-const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
+const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   "integration-manager": {
     title: "Integration Manager",
-    category: "Integration Engine",
-    description:
-      "Centrally manage connected enterprise SaaS, database bindings, and runtime health.",
-    icon: Plug,
-    kpis: [
-      { label: "Active Integrations", value: "14", delta: "+2 this month" },
-      { label: "Daily Ingestion Events", value: "2.4M", delta: "+18%" },
-      { label: "Sync Health", value: "99.94%", delta: "Nominal" },
-      { label: "Active Webhooks", value: "48", delta: "0 errors" },
-    ],
-    items: [
-      {
-        id: "int-1",
-        title: "HubSpot CRM",
-        description: "Contacts, Companies, Deals, and Activity stream bi-directional sync.",
-        status: "healthy",
-        meta: "Synced 2m ago",
-        tags: ["CRM", "GTM"],
-      },
-      {
-        id: "int-2",
-        title: "Salesforce Cloud",
-        description: "Account hierarchy, pipeline stages, and enterprise contract records.",
-        status: "healthy",
-        meta: "Synced 5m ago",
-        tags: ["CRM", "Enterprise"],
-      },
-      {
-        id: "int-3",
-        title: "GitHub Enterprise",
-        description: "Repositories, Pull Requests, Deployments, and Issue tracking.",
-        status: "healthy",
-        meta: "Realtime Webhook",
-        tags: ["DevOps", "Engineering"],
-      },
-      {
-        id: "int-4",
-        title: "Slack Workspace",
-        description: "Channel telemetry, decisions capture, and operator escalation routing.",
-        status: "active",
-        meta: "Realtime",
-        tags: ["Comms"],
-      },
-      {
-        id: "int-5",
-        title: "Stripe Billing",
-        description: "Subscriptions, Invoices, ARR movements, and payment dispute telemetry.",
-        status: "healthy",
-        meta: "Synced 12m ago",
-        tags: ["Finance", "Billing"],
-      },
-      {
-        id: "int-6",
-        title: "Jira / Linear",
-        description: "Issue tracking, sprint velocity, and engineering roadmap linkage.",
-        status: "healthy",
-        meta: "Synced 4m ago",
-        tags: ["Product"],
-      },
-    ],
+    description: "Connections reported by the gateway. This page does not invent connector health.",
   },
   "connected-ecosystem": {
     title: "Connected Ecosystem",
-    category: "Discovery & Connectors",
-    description:
-      "See what information and actions are available through approved tools — not a connector shop.",
-    icon: Store,
-    kpis: [
-      { label: "Available Connectors", value: "128+", delta: "+6 new" },
-      { label: "Installed in Workspace", value: "14", delta: "Active" },
-      { label: "Community Plugins", value: "42", delta: "Verified" },
-      { label: "Connector SDK Version", value: "v2.2.0", delta: "Latest" },
-    ],
-    items: [
-      {
-        id: "con-1",
-        title: "Snowflake & BigQuery Lakehouse",
-        description:
-          "Federate analytical tables into Spine semantic entities with zero data duplication.",
-        status: "ready",
-        meta: "v2.1.0",
-        tags: ["Data", "SQL"],
-      },
-      {
-        id: "con-2",
-        title: "Zendesk & Intercom Support",
-        description: "Ingest customer tickets, CSAT reviews, and support conversation episodes.",
-        status: "ready",
-        meta: "v3.0.1",
-        tags: ["Service", "Support"],
-      },
-      {
-        id: "con-3",
-        title: "Notion & Coda Workspaces",
-        description: "Sync documentation, internal wikis, and structured project trackers.",
-        status: "ready",
-        meta: "v1.8.4",
-        tags: ["Knowledge"],
-      },
-      {
-        id: "con-4",
-        title: "Google Workspace & Office 365",
-        description:
-          "Calendar availability, meeting transcripts, and collaborative document metadata.",
-        status: "ready",
-        meta: "v2.4.0",
-        tags: ["Comms"],
-      },
-    ],
+    description: "Permitted information and actions from approved tools. No catalog is shown as connection state.",
   },
   "activation-hub": {
     title: "Activation Hub",
-    category: "Ingestion & Pipelines",
-    description: "Monitor data hydration, schema normalization, and live pipeline stage execution.",
-    icon: Rocket,
-    kpis: [
-      { label: "Pipeline Runs", value: "41,200", delta: "Past 24h" },
-      { label: "Median Latency", value: "42ms", delta: "-8ms" },
-      { label: "DLQ Error Count", value: "0", delta: "Clean" },
-      { label: "Schema Compliance", value: "100%", delta: "Verified" },
-    ],
-    items: [
-      {
-        id: "act-1",
-        title: "CRM Delta Hydration",
-        description:
-          "Incremental ETL pulling fresh deal and account mutations from HubSpot/Salesforce.",
-        status: "active",
-        meta: "Running (Batch #8491)",
-        tags: ["ETL", "S1"],
-      },
-      {
-        id: "act-2",
-        title: "Identity & Provenance Normalizer",
-        description: "Canonical field mapping and cryptographic evidence attachment.",
-        status: "healthy",
-        meta: "1,200 ops/sec",
-        tags: ["Pipeline", "S2"],
-      },
-      {
-        id: "act-3",
-        title: "Spine Cache Materializer",
-        description: "Compiles D1 cache partitions for sub-millisecond edge projection reads.",
-        status: "healthy",
-        meta: "D1 Synchronized",
-        tags: ["Edge", "S4"],
-      },
-    ],
+    description: "Activation state is not loaded from a live source on this page.",
   },
   "capability-manager": {
     title: "Capability Manager",
-    category: "Governance & Tools",
-    description: "Configure tool permissions, action schemas, and autonomous policy gates.",
-    icon: Boxes,
-    kpis: [
-      { label: "Registered Capabilities", value: "64", delta: "15 domains" },
-      { label: "Pre-Authorized (Allowed)", value: "38", delta: "Safe queries" },
-      { label: "Approval Required (Gated)", value: "24", delta: "Mutations" },
-      { label: "Blocked Policies", value: "2", delta: "Enforced" },
-    ],
-    items: [
-      {
-        id: "cap-1",
-        title: "twin.deal-discount-proposal",
-        description: "Allows Sales Twin to prepare customer discount proposals above 10%.",
-        status: "configured",
-        meta: "Approval Required",
-        tags: ["Sales", "Gated"],
-      },
-      {
-        id: "cap-2",
-        title: "twin.refund-issuance",
-        description:
-          "Authorizes Hermes to process billing adjustments under tenant financial limits.",
-        status: "configured",
-        meta: "Approval Required",
-        tags: ["Finance", "Gated"],
-      },
-      {
-        id: "cap-3",
-        title: "twin.knowledge-search",
-        description: "Read-only semantic search over authorized tenant documentation.",
-        status: "active",
-        meta: "Allowed (Pre-authorized)",
-        tags: ["Knowledge", "Read"],
-      },
-      {
-        id: "cap-4",
-        title: "twin.incident-escalation",
-        description: "Dispatches P0 engineer alerts to PagerDuty and Slack incident rooms.",
-        status: "active",
-        meta: "Allowed (Pre-authorized)",
-        tags: ["DevOps"],
-      },
-    ],
+    description: "Capability grants are not loaded from Governance on this page.",
   },
   "mcp-pool": {
-    title: "MCP Pool Control Board",
-    category: "Model Context Protocol",
-    description: "Manage Model Context Protocol servers, client routing, and session isolation.",
-    icon: Cable,
-    kpis: [
-      { label: "Active MCP Servers", value: "8", delta: "All healthy" },
-      { label: "Connected Clients", value: "142", delta: "Claude, Cursor, ChatGPT" },
-      { label: "Tool Call Invocations", value: "128,400", delta: "Today" },
-      { label: "Avg Execution Time", value: "84ms", delta: "P95 140ms" },
-    ],
-    items: [
-      {
-        id: "mcp-1",
-        title: "Spine Context Server (mcp-spine-core)",
-        description:
-          "Provides get_context, query_entities, and inspect_relationships to external LLM clients.",
-        status: "healthy",
-        meta: "Stdio / SSE Active",
-        tags: ["Core", "MCP"],
-      },
-      {
-        id: "mcp-2",
-        title: "Hermes Dispatcher (mcp-hermes-exec)",
-        description:
-          "Handles governed execution packages and capability invocation under tenant auth.",
-        status: "healthy",
-        meta: "SSE Gateway",
-        tags: ["Execution", "MCP"],
-      },
-      {
-        id: "mcp-3",
-        title: "Claude Desktop Connector",
-        description: "Zero-token context bridging for local and cloud Claude workspaces.",
-        status: "active",
-        meta: "Connected (Session #9182)",
-        tags: ["Client"],
-      },
-      {
-        id: "mcp-4",
-        title: "Cursor IDE Extension Pool",
-        description: "Developer workspace integration feeding repo architecture and API schemas.",
-        status: "active",
-        meta: "Connected (Session #4810)",
-        tags: ["Client"],
-      },
-    ],
+    title: "MCP Pool",
+    description: "MCP server sessions are not loaded from the pool on this page.",
   },
   "ai-models": {
-    title: "AI Models & Inference Registry",
-    category: "Intelligence & Routing",
-    description:
-      "Configure foundational models, task routing, temperature controls, and rate quotas.",
-    icon: Sparkles,
-    kpis: [
-      { label: "Active Models", value: "7", delta: "Multi-Provider" },
-      { label: "Daily Token Volume", value: "48.2M", delta: "98% cache hit" },
-      { label: "Reasoning Accuracy", value: "99.2%", delta: "Evals Passed" },
-      { label: "Failover Redundancy", value: "100%", delta: "Active" },
-    ],
-    items: [
-      {
-        id: "model-1",
-        title: "Claude 3.5 Sonnet (Anthropic)",
-        description:
-          "Primary reasoning engine for strategic decision drafting, PRDs, and code reviews.",
-        status: "healthy",
-        meta: "Reasoning Tier",
-        tags: ["Anthropic", "Primary"],
-      },
-      {
-        id: "model-2",
-        title: "GPT-4o (OpenAI)",
-        description:
-          "High-throughput operational classification, data normalization, and structured extraction.",
-        status: "healthy",
-        meta: "Extraction Tier",
-        tags: ["OpenAI"],
-      },
-      {
-        id: "model-3",
-        title: "Gemini 1.5 Pro (Google)",
-        description:
-          "Long-context episode analysis, meeting transcript digestion, and video processing.",
-        status: "healthy",
-        meta: "2M Context Window",
-        tags: ["Google"],
-      },
-      {
-        id: "model-4",
-        title: "Llama 3.3 70B (Groq / Cloudflare)",
-        description: "Sub-100ms low latency signal detection and automated triage classification.",
-        status: "active",
-        meta: "Fast Triage Tier",
-        tags: ["Groq", "Fast"],
-      },
-    ],
-  },
-  knowledge: {
-    title: "Knowledge & Semantic Graph",
-    category: "Digital Memory",
-    description:
-      "Explore organizational knowledge schemas, document embeddings, and entity relationships.",
-    icon: Database,
-    kpis: [
-      { label: "Vector Embeddings", value: "1.8M", delta: "1536 dim" },
-      { label: "Indexed Documents", value: "14,200", delta: "+340 this week" },
-      { label: "Retrieval Accuracy", value: "96.8%", delta: "Top-3 MRR" },
-      { label: "Semantic Clusters", value: "84", delta: "Auto-discovered" },
-    ],
-    items: [
-      {
-        id: "know-1",
-        title: "Product Architecture & ADR Graph",
-        description:
-          "Architecture decision records, platform contracts, and technical specifications.",
-        status: "healthy",
-        meta: "Indexed 10m ago",
-        tags: ["Architecture"],
-      },
-      {
-        id: "know-2",
-        title: "GTM & Sales Playbooks",
-        description:
-          "Competitive battlecards, pricing calculators, and objection handling scripts.",
-        status: "healthy",
-        meta: "Indexed 1h ago",
-        tags: ["Sales", "GTM"],
-      },
-      {
-        id: "know-3",
-        title: "Customer Case Studies & QBR Archives",
-        description: "Historical outcomes, customer health benchmarks, and ROI models.",
-        status: "healthy",
-        meta: "Indexed 3h ago",
-        tags: ["CS"],
-      },
-    ],
+    title: "AI Models",
+    description: "Model routing is not loaded from the intelligence plane on this page.",
   },
   "memory-continuity": {
-    title: "Memory & Continuity Engine",
-    category: "Digital Memory",
-    description:
-      "Review business episodes, session continuity traces, and promoted organizational facts.",
-    icon: Brain,
-    kpis: [
-      { label: "Business Episodes", value: "8,420", delta: "Chronological" },
-      { label: "Promoted Facts", value: "1,240", delta: "Canon Truth" },
-      { label: "Active Working Sets", value: "18", delta: "1 per domain" },
-      { label: "Continuity Health", value: "100%", delta: "Zero Drift" },
-    ],
-    items: [
-      {
-        id: "mem-1",
-        title: "Customer Zero Onboarding Trace",
-        description:
-          "Complete record of internal activation decisions, policy approvals, and dogfooding runs.",
-        status: "active",
-        meta: "Episode #8491",
-        tags: ["Dogfooding", "P0"],
-      },
-      {
-        id: "mem-2",
-        title: "Q3 Pricing & Packaging Revision",
-        description: "Captured executive decisions and financial modelling commitments.",
-        status: "healthy",
-        meta: "Promoted Fact",
-        tags: ["Executive"],
-      },
-      {
-        id: "mem-3",
-        title: "Dual-Domain Routing Policy",
-        description:
-          "Boundary definitions for spineworkspace.com corporate brand vs spineworkspace.com runtime.",
-        status: "healthy",
-        meta: "Architectural Rule",
-        tags: ["Canon"],
-      },
-    ],
+    title: "Memory & Continuity",
+    description: "Promoted memory is not loaded from org memory on this page.",
+  },
+  knowledge: {
+    title: "Knowledge",
+    description: "Knowledge records are not loaded from Spine on this page.",
   },
   automation: {
-    title: "Automation & Hermes Engine",
-    category: "Execution Runtime",
-    description: "Manage autonomous OODA loops, signal triggers, and scheduled execution routines.",
-    icon: Zap,
-    kpis: [
-      { label: "Active Routines", value: "32", delta: "All healthy" },
-      { label: "Automated Runs (24h)", value: "18,400", delta: "+12%" },
-      { label: "Human Approvals Gated", value: "48", delta: "100% audited" },
-      { label: "Execution Success", value: "99.98%", delta: "Nominal" },
-    ],
-    items: [
-      {
-        id: "auto-1",
-        title: "At-Risk Account Health Trigger",
-        description:
-          "When CS health score falls below 70, compile root-cause brief and notify CSM.",
-        status: "active",
-        meta: "Signal Triggered",
-        tags: ["CS", "OODA"],
-      },
-      {
-        id: "auto-2",
-        title: "Automated Stale Deal Nudge",
-        description:
-          "Identifies deals with >9 days of buyer silence and drafts personalized follow-up.",
-        status: "active",
-        meta: "Scheduled Daily",
-        tags: ["Sales", "OODA"],
-      },
-      {
-        id: "auto-3",
-        title: "Weekly Financial Burn Reconciliation",
-        description: "Reconciles Stripe receivables against AWS/Cloudflare spend meters.",
-        status: "active",
-        meta: "Scheduled Weekly",
-        tags: ["Finance"],
-      },
-    ],
+    title: "Automation",
+    description: "Automation runs are not loaded from a live source on this page.",
   },
   pipelines: {
-    title: "Pipelines & Normalization Engine",
-    category: "Ingestion & ETL",
-    description:
-      "Inspect multi-stage normalization pipelines, dead-letter queues, and schema transforms.",
-    icon: GitBranch,
-    kpis: [
-      { label: "Pipeline Stages", value: "12", delta: "S1 to S12" },
-      { label: "Normalized Records", value: "12.8M", delta: "Postgres SSOT" },
-      { label: "Dead Letter Queue", value: "0", delta: "Clean" },
-      { label: "Transformation Speed", value: "12ms", delta: "Sub-frame" },
-    ],
-    items: [
-      {
-        id: "pip-1",
-        title: "Stage 1: Ingest & Consent Validation",
-        description: "Validates tenant authorization and payload checksums upon webhook arrival.",
-        status: "healthy",
-        meta: "Stage S1",
-        tags: ["Ingest"],
-      },
-      {
-        id: "pip-2",
-        title: "Stage 2: Canonical Normalizer",
-        description:
-          "Transforms raw third-party JSON into typed Spine Entity schemas with version ratchet.",
-        status: "healthy",
-        meta: "Stage S2",
-        tags: ["Transform"],
-      },
-      {
-        id: "pip-3",
-        title: "Stage 3: Cross-Domain Entity Resolver",
-        description:
-          "De-duplicates account and contact records across HubSpot, Salesforce, and Stripe.",
-        status: "healthy",
-        meta: "Stage S3",
-        tags: ["Resolve"],
-      },
-    ],
+    title: "Pipelines",
+    description: "Pipeline runs are not loaded from a live source on this page.",
   },
   governance: {
-    title: "Governance & Policy Engine",
-    category: "Security & Trust",
-    description:
-      "Enforce immutable authority rules, cryptographic approvals, and compliance policies.",
-    icon: Landmark,
-    kpis: [
-      { label: "Policy Rules Enforced", value: "48", delta: "Zero Bypass" },
-      { label: "HMAC Signed Audits", value: "142,000", delta: "Cryptographic" },
-      { label: "Compliance Posture", value: "SOC2 Type II", delta: "Certified" },
-      { label: "Blocked Violations", value: "0", delta: "100% Safe" },
-    ],
-    items: [
-      {
-        id: "gov-1",
-        title: "Sole-Writer Authority Policy",
-        description:
-          "Ensures only CanonicalSpineWriter can write canonical business truth to Postgres.",
-        status: "active",
-        meta: "Enforced",
-        tags: ["P0", "Security"],
-      },
-      {
-        id: "gov-2",
-        title: "Cryptographic HMAC Approval Gate",
-        description:
-          "All consequential actions require operator signature with SHA-256 HMAC verification.",
-        status: "active",
-        meta: "Enforced",
-        tags: ["HMAC"],
-      },
-      {
-        id: "gov-3",
-        title: "Tenant Data Isolation Boundary",
-        description: "Cryptographic row-level security ensuring zero cross-tenant data leakage.",
-        status: "active",
-        meta: "Enforced",
-        tags: ["Multi-Tenant"],
-      },
-    ],
+    title: "Governance",
+    description: "Governance decisions are not loaded from Govern on this page.",
   },
   observability: {
-    title: "Observability & Telemetry",
-    category: "Monitoring & Health",
-    description:
-      "Monitor real-time system latency, cache hit ratios, error rates, and signal streams.",
-    icon: Eye,
-    kpis: [
-      { label: "Global P95 Latency", value: "68ms", delta: "-4ms" },
-      { label: "D1 Edge Cache Hit", value: "98.4%", delta: "+0.6%" },
-      { label: "Uptime (30d)", value: "99.99%", delta: "Zero Outages" },
-      { label: "Error Budget Remaining", value: "99.8%", delta: "Healthy" },
-    ],
-    items: [
-      {
-        id: "obs-1",
-        title: "Cloudflare Gateway Worker",
-        description: "Global edge routing, host header inspection, and session verification.",
-        status: "healthy",
-        meta: "P50 18ms",
-        tags: ["Edge", "Global"],
-      },
-      {
-        id: "obs-2",
-        title: "Neon PostgreSQL SSOT",
-        description: "Canonical transactional database with automated point-in-time recovery.",
-        status: "healthy",
-        meta: "P50 32ms",
-        tags: ["Database"],
-      },
-      {
-        id: "obs-3",
-        title: "Cloudflare D1 Edge Partitions",
-        description: "Distributed SQLite cache instances replicating tenant state globally.",
-        status: "healthy",
-        meta: "P50 4ms",
-        tags: ["Cache"],
-      },
-      {
-        id: "obs-4",
-        title: "Vectorize Semantic Search Index",
-        description: "High-dimensional vector storage powering Twin contextual grounding.",
-        status: "healthy",
-        meta: "P50 24ms",
-        tags: ["Vector"],
-      },
-    ],
+    title: "Observability",
+    description: "Runtime health is not loaded from a live source on this page.",
   },
 };
 
@@ -596,24 +69,20 @@ export default function PlatformDynamicPage() {
   const params = useParams();
   const { toast } = useToast();
   const sectionKey = resolvePlatformSection(params?.section as string | undefined);
-  const config = PLATFORM_CONFIGS[sectionKey];
+  const config = PLATFORM_COPY[sectionKey] ?? {
+    title: sectionKey,
+    description: "No live source is bound for this section.",
+  };
   const [searchQuery, setSearchQuery] = useState("");
-  const [syncingId, setSyncingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Live Gateway Hooks
-  const {
-    connectors,
-    isLoading: connectorsLoading,
-    mutate: mutateConnectors,
-  } = usePlatformConnectors();
+  const { connectors, mutate: mutateConnectors } = usePlatformConnectors();
   const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
   const { triggerSync } = useTriggerSync();
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
     if (sectionKey === "integration-manager" || sectionKey === "connected-ecosystem") {
       const provider = item.provider || item.title.toLowerCase().split(" ")[0];
-      setSyncingId(item.id);
       try {
         await triggerSync(provider, item.id);
         toast({
@@ -622,35 +91,33 @@ export default function PlatformDynamicPage() {
         });
       } catch {
         toast({
-          title: "Sync Command Dispatched",
-          description: `Queued synchronization task for ${item.title}.`,
+          title: "Sync was not confirmed",
+          description: `${item.title} was not marked synced. The gateway did not confirm the command.`,
         });
-      } finally {
-        setSyncingId(null);
       }
     } else {
       toast({
-        title: "Platform Command Dispatched",
-        description: `Executed inspection & telemetry refresh on ${item.title}.`,
+        title: "Not wired",
+        description: `${item.title} has no governed platform command on this page.`,
       });
     }
   };
 
   // Compute live items combining static catalogue + live connector state
-  const liveItems = (() => {
-    if (sectionKey === "integration-manager" && connectors.length > 0) {
-      return connectors.map((c) => ({
-        id: c.id,
-        title: c.displayName || c.provider,
-        description: `Status: ${c.status} · Auth: ${c.authType} · Records: ${c.recordCount ?? 0}`,
-        status: (c.status === "healthy" || c.status === "connected" ? "healthy" : "active") as any,
-        meta: c.lastSyncAt ? `Synced ${new Date(c.lastSyncAt).toLocaleTimeString()}` : "Active",
-        tags: [c.authType.toUpperCase(), c.provider],
-        provider: c.provider,
-      }));
-    }
-    return config.items;
-  })();
+  const liveItems =
+    sectionKey === "integration-manager"
+      ? connectors.map((c) => ({
+          id: c.id,
+          title: c.displayName || c.provider,
+          description: `Status: ${c.status} · Auth: ${c.authType} · Records: ${c.recordCount ?? 0}`,
+          status: (c.status === "healthy" || c.status === "connected" ? "healthy" : "active") as
+            | "healthy"
+            | "active",
+          meta: c.lastSyncAt ? `Synced ${new Date(c.lastSyncAt).toLocaleTimeString()}` : "Active",
+          tags: [c.authType.toUpperCase(), c.provider],
+          provider: c.provider,
+        }))
+      : [];
 
   const filteredItems = liveItems.filter(
     (item) =>
@@ -664,8 +131,10 @@ export default function PlatformDynamicPage() {
     : isGatewayOnline
       ? usingLiveConnectors
         ? `${connectors.length} connections reported by the gateway.`
-        : "Gateway is reachable. This list is the module catalog until a live source is connected."
-      : "Gateway is not reachable. This list is the module catalog.";
+        : sectionKey === "integration-manager"
+          ? "No connections reported by the gateway."
+          : "No live source is bound for this section."
+      : "Gateway is not reachable. No catalog was substituted.";
 
   return (
     <SectionLedger
