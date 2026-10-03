@@ -65,6 +65,7 @@ function useAccountProjection(accountId: string): {
             viewport: { w: window.innerWidth, h: window.innerHeight },
           },
           timestamp: Date.now(),
+          runId: "post-fix",
         }),
       }).catch(() => {});
     } catch {
@@ -76,7 +77,7 @@ function useAccountProjection(accountId: string): {
       setError(null);
       setLoading(false);
     }
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     const injected = readInjectedProjection();
