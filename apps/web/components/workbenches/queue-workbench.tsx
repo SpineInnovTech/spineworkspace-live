@@ -88,7 +88,12 @@ function mapQueueRow(row: SpineRow): QueueItem | null {
     linkedEntities: [],
     twinContext: nextAction ? { why: "Not available from Spine.", proposedAction: nextAction, confidence: 0 } : undefined as QueueItem["twinContext"],
     raw: row,
-    capabilityId: typeof data.capability_id === "string" ? data.capability_id : undefined,
+    capabilityId:
+      typeof data.capability_id === "string"
+        ? data.capability_id
+        : typeof (data.governance_prepare as Record<string, unknown> | undefined)?.capability_id === "string"
+          ? String((data.governance_prepare as Record<string, unknown>).capability_id)
+          : undefined,
   };
 }
 
