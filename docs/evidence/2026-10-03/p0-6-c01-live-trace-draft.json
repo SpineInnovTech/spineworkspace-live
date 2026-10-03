@@ -1,0 +1,42 @@
+{
+  "certification": "C01",
+  "gap": "G21",
+  "status": "blocked_crm_plane",
+  "ownership_model": "discover-host-and-managed-only",
+  "release_sha": "b5e3997fbec59b50749589f9ce2cd6431d2c954a",
+  "certification_branch": "cursor/p0-6-context-fetch-v2-6413",
+  "tenant_id": "iw-customer-zero",
+  "confirmed_by_one_access": false,
+  "sources": {
+    "crm": {
+      "provider": null,
+      "connection_id": null,
+      "ownership": null,
+      "artifact_ref": null,
+      "ingested_at": null,
+      "blocker": "Complete managed Composio Pipedrive/HubSpot OAuth or Devin host Pipedrive re-auth — do not open IW Nango"
+    },
+    "support": {
+      "provider": "linear",
+      "connection_id": "linear_shawn-avowed",
+      "ownership": "managed",
+      "artifact_ref": null,
+      "ingested_at": null
+    },
+    "communication": {
+      "provider": "customer-io",
+      "artifact_id": "host:devin:customer-io",
+      "ownership": "host",
+      "ingested_at": null
+    }
+  },
+  "provenance": {
+    "fixture_used": false,
+    "authorized_path": "host|managed",
+    "capability_first": true
+  },
+  "operator_sign_off": {
+    "completed_at": null,
+    "notes": "Draft only — PRODUCTION PROVEN requires live ingest + record-live-trace."
+  }
+}

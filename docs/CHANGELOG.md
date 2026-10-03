@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Stage Cap-First C01/C10/C14 live-trace drafts from freeze.
+
+  `p0-6-stage-live-trace-drafts.mjs` prefills host/support/communication from
+  promoted freeze values into draft evidence (CRM blocked until managed ACTIVE).
+  Release audit operator_next points at HubSpot/Pipedrive + promote + drafts.
+
+  Proof: node scripts/p0-6-stage-live-trace-drafts.test.mjs — pass
+  Proof: node scripts/p0-6-stage-live-trace-drafts.mjs --write — support/comm/host staged; crm_ready=false (expected)
+  Boundary: drafts are not PRODUCTION PROVEN; CRM OAuth + One Access still required
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-c01-live-trace-draft.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Promote proposed freeze values; auto-chain after CRM ACTIVE.
 
   `p0-6-promote-proposed-freeze.mjs` copies plane-ready `proposed_value` → `value`
