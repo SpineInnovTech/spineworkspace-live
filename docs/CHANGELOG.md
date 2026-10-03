@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-SEC / SPINE-DOC]** R18 checker restoration: the repo-wide rename
+  had rewritten the retired-brand literal inside the rule itself, so R18
+  flagged the canonical name (186 false positives). Restored the
+  `IntegrateWise`-as-brand patterns with byte verification; all
+  architecture boundaries pass and the P0.6 local gate moves to 21 pass /
+  2 known-fail. No product files touched.
+
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all pass (was 186 R18 hits)
+  Proof: `node scripts/verify-p0-6-certification.mjs` — 21 pass, 2 known-fail, 0 fail
+  Boundary: local gate proof only; G46 dedicated reconciliation still open; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-SEC · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/r18-checker-restoration.md
+
 - **[SPINE-UI / SPINE-PROJ]** Web drift fixes: single-domain host model
   (rename collapsed corporate/product apexes to one string, making the old
   dual-domain tests unsatisfiable — apex is corporate per resolver + IA

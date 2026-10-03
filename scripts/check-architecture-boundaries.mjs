@@ -699,21 +699,21 @@ check("R22", "Provider acknowledgement is not recorded as verified completion", 
 });
 
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
-// ADR-2026-09-28-01: "SpineWorkspace" as a product/platform brand is retired —
-// the single canonical identity is "SpineWorkspace" (compact). "SpineWorkspace"
+// ADR-2026-09-28-01: "IntegrateWise" as a product/platform brand is retired —
+// the single canonical identity is "SpineWorkspace" (compact). "IntegrateWise"
 // remains valid only in legal/entity contexts ("IntegrateWise LLP") and code
 // identifiers (@spineworkspace/*, tenant slugs, URLs). The spaced form
 // "Spine Workspace" is informal prose only — still a violation in scanned
 // surfaces. Archive/outbox/extracted content is historical evidence, exempt.
-const SPINEWORKSPACE_BRAND_PATTERNS = [
-  /SpineWorkspace (?:platform|product|AI|OS|workspace)/i,
-  /SpineWorkspace (?:powers|enables|provides|delivers)/i,
-  /SpineWorkspace is the (?:infrastructure |integration )?platform/i,
-  /the SpineWorkspace platform/i,
+const INTEGRATEWISE_BRAND_PATTERNS = [
+  /IntegrateWise (?:platform|product|AI|OS|workspace)/i,
+  /IntegrateWise (?:powers|enables|provides|delivers)/i,
+  /IntegrateWise is the (?:infrastructure |integration )?platform/i,
+  /the IntegrateWise platform/i,
 ];
 check("R18", "No retired canon terminology in user-facing surfaces", () => {
   const violations = [];
-  // Baseline: files with pre-existing SpineWorkspace-as-brand debt are
+  // Baseline: files with pre-existing IntegrateWise-as-brand debt are
   // recorded so the rule gates NEW prose without requiring a flag-day
   // rewrite. Removing a file from the baseline means it was remediated.
   let baseline = new Set();
@@ -746,7 +746,7 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
           // Legal/entity and meta-canon lines are legitimate.
           if (/LLP|legacy|legal|superseded|ADR-2026-09-28-01/i.test(line)) return;
           violations.push(
-            `${rel}: SpineWorkspace-as-brand phrasing — canonical identity is SpineWorkspace (ADR-2026-09-28-01)`
+            `${rel}: IntegrateWise-as-brand phrasing — canonical identity is SpineWorkspace (ADR-2026-09-28-01)`
           );
           return;
         }
