@@ -57,17 +57,36 @@ const spineRecord = {
 };
 
 function database(rows: Array<typeof spineRecord>) {
+  // Mirrors the engine's own queryDatabase mock: the assembler introspects
+  // via PRAGMA table_info(spine_entities) with .all() directly on prepare().
+  const pragmaColumns = [
+    { name: "id" },
+    { name: "entity_type" },
+    { name: "name" },
+    { name: "status" },
+    { name: "metadata" },
+    { name: "source_tool" },
+    { name: "source_id" },
+    { name: "tenant_id" },
+    { name: "created_at" },
+    { name: "updated_at" },
+  ];
   return {
     prepare(query: string) {
+      const runAll = async () => ({
+        results: query.includes("PRAGMA table_info")
+          ? pragmaColumns
+          : query.includes("FROM spine_entities")
+            ? rows
+            : [],
+      });
       return {
-        bind() {
-          return {
-            all: async () => ({
-              results: query.includes("FROM spine_entities") ? rows : [],
-            }),
-            first: async () => null,
-          };
-        },
+        all: runAll,
+        first: async () => null,
+        bind: () => ({
+          all: runAll,
+          first: async () => null,
+        }),
       };
     },
   };

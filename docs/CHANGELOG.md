@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI / SPINE-PROJ]** Web drift fixes: single-domain host model
+  (rename collapsed corporate/product apexes to one string, making the old
+  dual-domain tests unsatisfiable — apex is corporate per resolver + IA
+  grounding), edge proxy annotate-only per canon IA §7 (rewrite removed),
+  transport mock aligned to the assembler's PRAGMA introspection, loader
+  failure messages surfaced instead of generic copy, Platform test aligned
+  to the frozen sidebar. `discover_capabilities` registry drift analyzed
+  and left for the G46 owner (new registry contract cannot satisfy the old
+  curated expectations without fabrication).
+
+  Proof: `pnpm --filter ./apps/web test` — 44 files / 1185 tests pass (was 8 fail)
+  Boundary: local proof only; apex-corporate decision and discovery reconciliation await owner confirmation; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-UI · SPINE-PROJ · SPINE-ECO
+  Evidence: docs/evidence/2026-10-03/web-drift-fixes.md
+
 - **[SPINE-OPS / SPINE-CTX]** Live dependencies for `spineworkspace-context-fetch`
   v1 verified and bootstrapped: `spineworkspace-spine` and Vectorize index
   exist; prod D1 gained `tenants.tenant_id` + `workspaces.workspace_id` keys

@@ -25,7 +25,6 @@ import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/serve
 
 const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
 const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding", "/login", "/signup"]);
-const ENTRY_PREFIX = "/entry/";
 
 function isGuarded(pathname: string): boolean {
   if (PUBLIC_ROOT_PATHS.has(pathname)) return false;
@@ -57,15 +56,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  // Projection subdomain on root path → rewrite to domain landing page
-  // e.g. sales.spineworkspace.com/ → /entry/sales
-  if (entry.projectionHint && pathname === "/") {
-    const target = request.nextUrl.clone();
-    target.pathname = `${ENTRY_PREFIX}${entry.projectionHint}`;
-    target.search = "";
-    return NextResponse.rewrite(target);
-  }
-
+  // Canon IA §7: annotate only — never redirect, rewrite, or block.
+  // Projection subdomains carry their hint as request headers; the
+  // /entry/* landing pages remain directly addressable.
   if (entry.projectionHint) {
     responseHeaders = new Headers(request.headers);
     for (const header of STRIPPED_ENTRY_HEADERS) responseHeaders.delete(header);

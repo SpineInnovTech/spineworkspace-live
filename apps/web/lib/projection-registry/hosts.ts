@@ -1,9 +1,17 @@
 import type { ProjectionId } from "./types";
 
 /**
- * Dual-Domain Strategy:
- * 1. spineworkspace.com — The Company, Platform Vision & Enterprise Trust
- * 2. spineworkspace.com — The Product, User Runtime & Workbenches
+ * Single-domain strategy (post ADR-2026-09-28-01 rename — the former
+ * corporate/product domain pair collapsed to one apex):
+ * 1. spineworkspace.com apex + corporate labels — The Company, Platform
+ *    Vision & Enterprise Trust
+ * 2. *.spineworkspace.com (other labels) — The Product, User Runtime &
+ *    Workbenches
+ *
+ * The apex is corporate, never a projection surface:
+ * resolveProjectionFromHost(apex) is null and the subdomain resolver maps
+ * the apex to kind "canonical". Reserved runtime labels (auth, console,
+ * …) are product, not corporate.
  */
 
 export const SPINEWORKSPACE_CORPORATE_HOSTS = new Set([
@@ -48,14 +56,21 @@ function hostParts(hostname: string): string[] {
   return hostname.split(":")[0].split(".");
 }
 
+const PRODUCT_APEX = "spineworkspace.com";
+
 export function isCorporateHost(hostname: string): boolean {
   const clean = hostname.split(":")[0].toLowerCase();
-  return clean === "spineworkspace.com" || clean.endsWith(".spineworkspace.com");
+  if (clean === PRODUCT_APEX) return true;
+  if (!clean.endsWith(`.${PRODUCT_APEX}`)) return false;
+  const first = clean.slice(0, -PRODUCT_APEX.length - 1).split(".")[0];
+  return SPINEWORKSPACE_CORPORATE_HOSTS.has(first);
 }
 
 export function isProductHost(hostname: string): boolean {
   const clean = hostname.split(":")[0].toLowerCase();
-  return clean === "spineworkspace.com" || clean.endsWith(".spineworkspace.com");
+  if (clean === PRODUCT_APEX) return false;
+  if (!clean.endsWith(`.${PRODUCT_APEX}`)) return false;
+  return !isCorporateHost(clean);
 }
 
 /**
