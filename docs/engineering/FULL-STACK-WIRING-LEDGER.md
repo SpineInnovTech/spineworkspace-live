@@ -48,7 +48,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Production fixture array removed; list renders MCP hook data or empty | BLOCKED |
 | WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; no connector read bound, so the surface is empty | BLOCKED |
 | WB-PERSONAL | Notes, knowledge, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture records removed; personal-memory read is not bound | BLOCKED |
-| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | SSR runtime: cookie + `GET /workspace/work/tickets` → Tickets/support compose via mock gateway; marketing/dashboard HTML forbidden; `page.test.tsx` 3/3. Client sidebar syncs compose profile via `WorkRegionSlots` → `department-profile-bridge` (vitest + Playwright pending). Live Neon rows unproven. | BLOCKED |
+| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | SSR runtime: cookie + `GET /workspace/work/tickets` → Tickets/support compose via mock gateway; marketing/dashboard HTML forbidden; `page.test.tsx` 3/3. Client sidebar syncs compose profile via bridge (vitest 5/5; Playwright prod :3001 — see evidence). Live Neon rows unproven. | BLOCKED |
 | WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | Both routes' first HTML contain Access denied and not permitted | BLOCKED |
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
@@ -85,13 +85,12 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - `pnpm --filter ./services/gateway exec vitest run src/projections.test.ts src/gateway.test.ts` — 192/192 pass (projection compose + outer fail-closed bindings).
 - `pnpm --filter ./apps/web exec vitest run app/workspace/work/[...view]/page.test.tsx` — 3/3 pass (not-found, forbidden, ready).
 - `pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts` — 8/8 pass.
-- `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass (governed chain in-process; not Workbench hot path).
+- `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass after harness `x-service-secret` + Hermes `fetch` fix (governed chain in-process; not Workbench hot path). Evidence: `docs/evidence/2026-10-03/conformance-execution-chain.md`.
 - Customer Zero local SSR: onboarding cookie + `GET /workspace/work/tickets` (mock gateway :8786) — Tickets compose in HTML; `GET /workspace/work/marketing/dashboard` — forbidden in HTML.
-- Work sidebar bridge: `work-route-path.ts`, `department-profile-bridge.ts`, `WorkRegionSlots` layout-effect publish — vitest localhost + bridge cases (Playwright evidence pending).
+- Work sidebar bridge: vitest 5/5 + Playwright prod server proof — `docs/evidence/2026-10-03/work-sidebar-bridge.md`.
 
 ## Next closure order
 
-1. Playwright proof: `/workspace/work/tickets` sidebar shows **Tickets** (not “Resolving work views…”) with mock gateway env on the browser bundle.
-2. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
-3. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
-4. One real provider execution with outcome, reconciliation, and Workbench rehydration.
+1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
+2. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
+3. One real provider execution with outcome, reconciliation, and Workbench rehydration.
