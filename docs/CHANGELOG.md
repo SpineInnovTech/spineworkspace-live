@@ -31,8 +31,8 @@ architecture decisions
   Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-governed-dispatch.integration.test.ts — 5/5 pass
   Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts — 4/4 pass
   Proof: node scripts/check-governed-wiring-bindings.mjs — Hermes PIPELINE declared
-  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-promotion-normalizer.integration.test.ts — 1/1 pass (envelope accepted by handleExecutionOutcome)
-  Boundary: queued promotion ≠ canonical Spine write; Neon continuity write on Workbench path unproven; ledger surfaces remain BLOCKED.
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-promotion-normalizer.integration.test.ts — 2/2 pass (validation + mocked ContinuityRun write)
+  Boundary: mocked Neon only; live Hyperdrive continuity write on Workbench path unproven; ledger surfaces remain BLOCKED.
   Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
   Evidence: docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md
 

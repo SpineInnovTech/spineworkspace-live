@@ -16,7 +16,10 @@ After Workbench governed Salesforce approve, Hermes hands a reconciled outcome t
 
 ## Normalizer gate (Workbench envelope)
 
-`workbench-governed-promotion-normalizer.integration.test.ts` feeds the queued promotion message from a governed approve into `handleExecutionOutcome`. Without Neon, the record is held at `sectorize_write_failed` / `neon_unavailable` — not `promotion_envelope_invalid` — proving structural acceptance of the Workbench hot-path envelope.
+`workbench-governed-promotion-normalizer.integration.test.ts` feeds the queued promotion message from a governed approve into `handleExecutionOutcome`:
+
+1. Without `DATABASE_URL`: held at `sectorize_write_failed` / `neon_unavailable` (not `promotion_envelope_invalid`).
+2. With mocked Neon + `ContinuityRunCanonicalWriter`: `write()` invoked with `intent_source: hermes-execution-outcome`, plan correlation id, reconciled state — no quarantine.
 
 ## Proof commands
 
@@ -30,7 +33,7 @@ pnpm --filter ./services/gateway exec vitest run \
 pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts
 ```
 
-Results (2026-10-03): 6/6 + 4/4 pass.
+Results (2026-10-03): normalizer bridge 2/2; governed suite 6/6 + dispatch unit 4/4 pass.
 
 ## Boundary
 
