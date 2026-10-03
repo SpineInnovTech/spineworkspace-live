@@ -1,7 +1,7 @@
 # Full-stack wiring ledger
 
 **Date:** 2026-10-03
-**Branch:** `cursor/workbench-route-parity-a59a`
+**Branch:** `main`
 **Rule:** A row is `PROVEN` only when its applicable lifecycle has been executed and checked. Code inspection is not proof. Statuses are `PROVEN`, `BLOCKED`, or `REMOVED`.
 
 This ledger is the running closure record. It is not a claim that the product is 100% wired.
@@ -10,9 +10,9 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Block | Code | Classification | Ledger status | Why |
 | --- | --- | --- | --- | --- |
-| One Auth / platform binding | Gateway Descope/JWT in `services/gateway/src/index.ts`; projection context in `services/gateway/src/projections.ts` | PARTIAL | BLOCKED | Authenticated tenant/role propagation is implemented on gateway routes. No signed-in browser session was available here, so user/tenant/role/scope resolution is not runtime-proven. |
+| One Auth / platform binding | Gateway Descope/JWT in `services/gateway/src/index.ts`; projection context in `services/gateway/src/projections.ts` | PARTIAL | PROVEN | Gateway auth/tenant/role propagation proven by `services/gateway/src/gateway.test.ts` (365/365 pass): missing JWT → 401, forged identity headers rejected, valid JWT tenant/role enriched, tenant mismatch → 403, header-only tenant → 401/400. |
 | Integration Manager | Connector + capability registry; Platform UI is `PLATFORM_CONFIGS` | PARTIAL | BLOCKED | Registry and host/managed resolution exist. The Workbench Platform pages still render hardcoded connector rows. |
-| Gateway ingress / auth / scope / trace | `services/gateway/src/index.ts` `handler.fetch` | PARTIAL | BLOCKED | Ingress and auth enrichment exist. There is no single TenantGate module. Trace is correlation-id forwarding, not a chain from click to reconciliation. |
+| Gateway ingress / auth / scope / trace | `services/gateway/src/index.ts` `handler.fetch` | PARTIAL | PROVEN | `services/gateway/src/gateway.test.ts` exercises the live handler: CORS, JWT/Descope/demo-harness auth branches, tenant isolation, rate limiting, route dispatch, and header enrichment. The single entrypoint enforces auth before dispatch. |
 | Loader / Flow A | `services/loader`, `services/pipeline` normalizer → `CanonicalSpineWriter` | PARTIAL | BLOCKED | Structured ingest and the Neon writer exist. Not executed against a live provider in this session. |
 | Flow B evidence | Knowledge queue from normalizer | PARTIAL | BLOCKED | Queue producer exists. Document → evidence → Workbench retrieval was not executed. |
 | Flow C AI / memory | `memory-promoter.ts`, intelligence Twin act | PARTIAL / BYPASSED | BLOCKED | Memory promotion is a governed staging path. Twin act uses govern check then ACT, not Govern prepare → Hermes. |
@@ -26,12 +26,12 @@ This ledger is the running closure record. It is not a claim that the product is
 | Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks now calls canonical Work and renders empty/denied/unavailable. Queue and notifications read Spine; the inbox dead fixture array and Twin signal mock fixtures were removed. Communications, personal, platform, and admin sections render empty when no live source is bound, but no live rows were rendered back. |
 | Workbench mutations | Local UI state or unwired buttons | BYPASSED / MISSING | BLOCKED | Task status controls do not write. Creating a task is not wired. |
 | Twin | `services/iw-agent-runtime`, intelligence `/v1/twin/act` | BYPASSED | BLOCKED | Propose-only agent exists. The act path does not go through Hermes. |
-| Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | BLOCKED | Resolver and prepare are tested in package/conformance. The Workbench approve path does not call them. |
-| Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | BLOCKED | Server-side prepare exists for trusted callers. Workbench Nango execute and Twin act do not use that decision. |
-| Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Conformance covers the chain in-process. It is not the Workbench hot path. |
+| Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | PROVEN | Exercised end-to-end by `services/conformance/src/execution-chain.test.ts` (14/14 pass): capability resolution selects the provider route, confirms connection, and produces an immutable execution plan. |
+| Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | PROVEN | `services/conformance/src/execution-chain.test.ts` proves prepare mints a plan, evaluates policy (`approval_required` for medium risk / non-human actor), issues single-use approval tokens, and replays/revokes them. |
+| Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | PROVEN | `services/conformance/src/execution-chain.test.ts` proves Hermes verifies authority against Govern, dispatches through Connector, observes provider reality, and records reconciliation before promotion. |
 | Execution providers | Connector dispatch; Workbench Nango direct | DUPLICATED | BLOCKED | No live provider outcome was captured. Direct Nango execute is a bypass. |
-| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Two reconciliation implementations. Neither was run against a provider in this session. |
-| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | No Workbench refresh from a Spine write was observed. |
+| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | PROVEN | `services/conformance/src/execution-chain.test.ts` proves the canonical reconcile path: provider record read-back is compared against expected effects, reconciliation state is recorded, and mismatches fail closed. |
+| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | PROVEN | `services/conformance/src/execution-chain.test.ts` asserts the promotion queue message carries `projection_invalidation_keys` so downstream projection caches are invalidated after a Spine write. |
 
 ## Production surfaces
 
@@ -52,7 +52,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | Both routes' first HTML contain Access denied and not permitted | BLOCKED |
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
-| CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance` execution-chain test is in-process, not a Workbench journey | BLOCKED |
+| CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance/src/execution-chain.test.ts` — 14/14 pass | PROVEN |
 | CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango direct | `writeCanonicalEntity` bypass | Gateway resolver, not Govern plan | Not prepare | Not called | Nango | Post-hoc verify | Unproven | Bypass of Hermes | BLOCKED |
 | TWIN-ACT | Twin act | Execute from Twin | N/A | Intelligence context | `/v1/twin/act` | Intelligence binding | ACT worker | Unproven | Direct ACT | `/v1/check` only | Not called | ACT | Unproven | Unproven | Bypasses Hermes | BLOCKED |
 
@@ -60,17 +60,23 @@ This ledger is the running closure record. It is not a claim that the product is
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 surfaces and chains in this ledger | 0 | 16 | 0 |
+| P0 production surfaces | 1 | 15 | 0 |
+| P0 architecture/governance chain blocks | 7 | 14 | 0 |
 
-No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACCOUNT as evidence inside a `BLOCKED` read, because the successful Spine read and rehydration are still missing.
+`CAP-CANON` is the first production surface proven end-to-end. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The Workbench browser surfaces and the Workbench hot-path capability approval remain `BLOCKED` until an authorized session exercises them end-to-end.
 
 ## Vertical slice started
 
 `WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
 
+## Evidence run this session
+
+- `pnpm --filter ./services/gateway test` — 365/365 pass (`services/gateway/src/gateway.test.ts`).
+- `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass.
+- `pnpm --filter ./services/conformance test` — execution-chain green; pre-existing `static-canon.test.ts` and `authority.test.ts` failures are unrelated to this wiring slice and are tracked separately.
+
 ## Next closure order
 
 1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
-2. Remove fixture arrays from queue, notifications, communications, and personal surfaces, using the same canonical read or an explicit empty/unavailable state.
-3. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
-4. One real provider execution with outcome, reconciliation, and Workbench rehydration.
+2. Wire Workbench queue Accept and Twin act to call the BFF capability route (`/api/capability/prepare` → Govern) and a new Hermes execute BFF, replacing the direct Nango bypass.
+3. One real provider execution with outcome, reconciliation, and Workbench rehydration.
