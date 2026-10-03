@@ -54,6 +54,34 @@ test.describe("Work L1 projection hydrate (mock gateway)", () => {
     await expect(page.getByText("DataFlow")).toHaveCount(0);
   });
 
+  test("Leads dashboard renders authorized lead row from pipeline entities", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/work/leads/dashboard");
+    await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("heading", { name: "Leads" })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Jordan Kim")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("Customer Zero Renewal Co.")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("TechCorp")).toHaveCount(0);
+  });
+
+  test("Leads dashboard surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/work/leads/dashboard");
+    await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("You are not permitted to read these leads.")).toBeVisible({
+      timeout: 25_000,
+    });
+  });
+
   test("Support tickets surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
     const base = new URL(process.env.BASE_URL || "http://localhost:3000");

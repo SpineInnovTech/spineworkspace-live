@@ -33,6 +33,7 @@ describe("mapSpineEntityRow", () => {
     expect(mapped.id).toBe("ticket-cz-001");
     expect(mapped.ticket_number).toBe("SUP-1042");
     expect(mapped.subject).toBe("Renewal API latency regression");
+    expect((mapped as { name?: string }).name).toBe("Renewal API latency regression");
     expect(mapped.status).toBe("OPEN");
     expect(mapped.updated_at).toBe("2026-10-03T08:00:00.000Z");
   });

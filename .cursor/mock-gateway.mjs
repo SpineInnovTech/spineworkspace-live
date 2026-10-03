@@ -711,59 +711,79 @@ const server = createServer(async (req, res) => {
     const limit = Math.min(Number(url.searchParams.get("limit") || "50") || 50, 500);
     const stamp = "2026-10-03T08:00:00.000Z";
 
-    /** Customer Zero support tickets — sanitized, no legacy fixture brands. */
-    const ticketEntities =
-      entityType === "ticket" || entityType === undefined
-        ? [
-            {
-              id: "ticket-cz-001",
-              type: "ticket",
-              name: "Renewal API latency regression",
-              metadata: {
-                ticket_number: "SUP-1042",
-                subject: "Renewal API latency regression",
-                description:
-                  "Customer Zero reports elevated p95 on renewal API endpoints during peak load.",
-                status: "OPEN",
-                priority: "HIGH",
-                severity: "high",
-                account_id: "00000000-0000-4000-8000-0000000000a1",
-                account_name: "Customer Zero Renewal Co.",
-                assigned_to: null,
-                sla_breached: true,
-                sentiment: null,
-                created_at: "2026-10-01T12:00:00.000Z",
-                updated_at: stamp,
-              },
-              updatedAt: stamp,
-            },
-            {
-              id: "ticket-cz-002",
-              type: "ticket",
-              name: "SSO callback mismatch in staging",
-              metadata: {
-                ticket_number: "SUP-1043",
-                subject: "SSO callback mismatch in staging",
-                description: "Descope redirect URI drift blocked internal QA sign-in.",
-                status: "NEW",
-                priority: "URGENT",
-                severity: "medium",
-                account_id: "00000000-0000-4000-8000-0000000000a1",
-                account_name: "Customer Zero Renewal Co.",
-                assigned_to: null,
-                sla_breached: false,
-                sentiment: null,
-                created_at: "2026-10-02T09:30:00.000Z",
-                updated_at: stamp,
-              },
-              updatedAt: stamp,
-            },
-          ]
-        : [];
+    const ticketEntities = [
+      {
+        id: "ticket-cz-001",
+        type: "ticket",
+        name: "Renewal API latency regression",
+        metadata: {
+          ticket_number: "SUP-1042",
+          subject: "Renewal API latency regression",
+          description:
+            "Customer Zero reports elevated p95 on renewal API endpoints during peak load.",
+          status: "OPEN",
+          priority: "HIGH",
+          severity: "high",
+          account_id: "00000000-0000-4000-8000-0000000000a1",
+          account_name: "Customer Zero Renewal Co.",
+          assigned_to: null,
+          sla_breached: true,
+          sentiment: null,
+          created_at: "2026-10-01T12:00:00.000Z",
+          updated_at: stamp,
+        },
+        updatedAt: stamp,
+      },
+      {
+        id: "ticket-cz-002",
+        type: "ticket",
+        name: "SSO callback mismatch in staging",
+        metadata: {
+          ticket_number: "SUP-1043",
+          subject: "SSO callback mismatch in staging",
+          description: "Descope redirect URI drift blocked internal QA sign-in.",
+          status: "NEW",
+          priority: "URGENT",
+          severity: "medium",
+          account_id: "00000000-0000-4000-8000-0000000000a1",
+          account_name: "Customer Zero Renewal Co.",
+          assigned_to: null,
+          sla_breached: false,
+          sentiment: null,
+          created_at: "2026-10-02T09:30:00.000Z",
+          updated_at: stamp,
+        },
+        updatedAt: stamp,
+      },
+    ];
 
-    let entities = ticketEntities;
-    if (entityType && entityType !== "ticket") {
-      entities = [];
+    /** Customer Zero marketing leads — sanitized; no legacy fixture brands. */
+    const leadEntities = [
+      {
+        id: "lead-cz-001",
+        type: "lead",
+        name: "Jordan Kim",
+        metadata: {
+          email: "jordan.kim@customerzero.example",
+          company: "Customer Zero Renewal Co.",
+          source: "inbound",
+          stage: "qualified",
+          score: 78,
+          value: 52000,
+          assignedTo: "principal-demo",
+          createdAt: "2026-09-28T10:00:00.000Z",
+          lastActivity: stamp,
+          activities: [],
+        },
+        updatedAt: stamp,
+      },
+    ];
+
+    let entities = [];
+    if (entityType === "lead") {
+      entities = leadEntities;
+    } else if (entityType === "ticket" || entityType === undefined) {
+      entities = ticketEntities;
     }
     entities = entities.slice(0, limit);
 

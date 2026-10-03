@@ -214,11 +214,13 @@ function LeadMetricStrip({ leads }: { leads: Lead[] }) {
 function LeadsList({
   leads,
   isLoading,
+  loadStatus,
   pendingSync,
   onSelect,
 }: {
   leads: Lead[];
   isLoading: boolean;
+  loadStatus: "loading" | "ready" | "empty" | "denied" | "unavailable";
   pendingSync: number;
   onSelect: (id: string) => void;
 }) {
@@ -330,10 +332,18 @@ function LeadsList({
               <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                 <Users className="h-5 w-5" />
               </span>
-              <p className="text-sm font-semibold text-foreground">No leads match this view</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Try a different stage or clear your search.
+              <p className="text-sm font-semibold text-foreground">
+                {loadStatus === "denied"
+                  ? "You are not permitted to read these leads."
+                  : loadStatus === "unavailable"
+                    ? "Spine leads are unavailable. No leads were invented."
+                    : "No leads match this view"}
               </p>
+              {loadStatus !== "denied" && loadStatus !== "unavailable" && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try a different stage or clear your search.
+                </p>
+              )}
             </div>
           )}
 
@@ -658,7 +668,7 @@ function LeadDetail({
 // ─── Workbench root ─────────────────────────────────────────────────────────
 
 export function LeadsWorkbench() {
-  const { leads, isLoading, error, pendingSync, updateLead, logActivity } = useLeads();
+  const { leads, isLoading, loadStatus, error, pendingSync, updateLead, logActivity } = useLeads();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selected = useMemo(
@@ -666,7 +676,19 @@ export function LeadsWorkbench() {
     [leads, selectedId]
   );
 
-  if (error && leads.length === 0) {
+  if (loadStatus === "denied" && leads.length === 0) {
+    return (
+      <LeadsList
+        leads={[]}
+        isLoading={false}
+        loadStatus="denied"
+        pendingSync={pendingSync}
+        onSelect={() => {}}
+      />
+    );
+  }
+
+  if (loadStatus === "unavailable" && leads.length === 0 && error) {
     return (
       <div className="mx-auto flex min-h-72 w-full max-w-[var(--wb-max-width)] items-center justify-center py-8">
         <div className="max-w-md rounded-2xl border border-border bg-card p-7 text-center shadow-[var(--wb-shadow-card)]">
@@ -693,6 +715,7 @@ export function LeadsWorkbench() {
     <LeadsList
       leads={leads}
       isLoading={isLoading}
+      loadStatus={loadStatus}
       pendingSync={pendingSync}
       onSelect={setSelectedId}
     />

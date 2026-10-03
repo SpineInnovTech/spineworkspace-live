@@ -56,6 +56,9 @@ export function mapSpineEntityRow<T>(row: SpineEntityRow): T {
     id: row.id,
     ...meta,
   };
+  if (row.name && base.name == null) {
+    base.name = row.name;
+  }
   if (row.name && base.subject == null && base.title == null) {
     base.subject = row.name;
   }

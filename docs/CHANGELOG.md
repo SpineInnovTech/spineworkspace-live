@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Leads L1 pipeline entity read + denial parity (mock-local).
+
+  Mock gateway serves `type=lead` rows; Leads Workbench uses `loadStatus` for denied/unavailable; `mapSpineEntityRow` maps envelope `name` for lead records.
+
+  Proof: pnpm --filter ./apps/web exec vitest run hooks/use-spine-entities.test.ts — 3/3 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 6/6 pass
+  Boundary: Live Hyperdrive lead rows unproven.
+  Trace: SPINE-CTX → SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/leads-pipeline-entity-read-mock.md
+
 - **[SPINE-AUTH · SPINE-UI · SPINE-CTX]** Support tickets entity read: session Bearer forward and 403 denied UI parity.
 
   `/api/spine/entities` GET forwards `iw_session` to gateway `pipeline/entities` (not Clerk-only). Mock gateway denies `Bearer denied-token`. Support Workbench surfaces “not permitted” on 403; Playwright suite 10 proves denied + authorized paths.
