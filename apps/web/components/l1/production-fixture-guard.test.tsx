@@ -9,6 +9,8 @@ import { CanvasSurface } from "@/components/projections/canvas-surface";
 import { CommandCenterView } from "@/components/views/command-center-view";
 import { CSAccountsView } from "@/components/l1/account-success/views/cs-accounts-view";
 import { CockpitView } from "@/components/l1/bizops/views/cockpit-view";
+import { InsightsView as PersonalInsightsView } from "@/components/l1/personal/views/insights-view";
+import { ReleaseControlView } from "@/components/l1/product-engineering/views/releases-view";
 
 vi.mock("@/components/core/hydration/use-hydrate-projection", () => ({
   useHydrateProjection: () => ({
@@ -57,6 +59,18 @@ describe("production fixture guard", () => {
     const view = render(<CockpitView />);
     expect(view.container.textContent ?? "").not.toMatch(/TechCorp|Nirmal's Cockpit|540000|12800000/);
     expect(screen.getByText(/No data yet/)).toBeTruthy();
+  });
+
+  it("Personal InsightsView never renders fixture MRR or HubSpot churn copy when projection is empty", () => {
+    const view = render(<PersonalInsightsView />);
+    expect(view.container.textContent ?? "").not.toMatch(/\$124,500|Churn Risk|HubSpot|48/);
+    expect(screen.getByText(/Personal insights|No data yet|empty|unavailable/i)).toBeTruthy();
+  });
+
+  it("ReleaseControlView never renders mock v2.4.1 release rows when projection is empty", () => {
+    const view = render(<ReleaseControlView />);
+    expect(view.container.textContent ?? "").not.toMatch(/v2\.4\.1|Nirmal|staging\.spineworkspace/);
+    expect(screen.getByText(/No data yet|empty|unavailable/i)).toBeTruthy();
   });
 
   it("CanvasSurface never renders demo account card grid when records are empty", () => {
