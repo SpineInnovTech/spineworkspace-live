@@ -22,6 +22,10 @@ import {
 } from "../../conformance/src/lib/chain-harness";
 
 import { dispatchViaGovernedChain } from "./workbench-governed-dispatch";
+import {
+  parseHermesExecutePayload,
+  verificationFromHermesPayload,
+} from "./workbench-hermes-closure";
 
 describe("workbench governed dispatch (in-process)", () => {
   it("prepares, approves, and executes crm.account.update via service bindings", async () => {
@@ -86,5 +90,11 @@ describe("workbench governed dispatch (in-process)", () => {
     expect(result.state).toBe("healthy");
     expect(result.reconciliation).toMatchObject({ state: "reconciled" });
     expect(provider.dispatches).toHaveLength(1);
+
+    const hermesPayload = parseHermesExecutePayload(result);
+    expect(hermesPayload?.reconciliation?.state).toBe("reconciled");
+    expect(
+      verificationFromHermesPayload(hermesPayload!, "2026-10-03T00:00:00.000Z").state
+    ).toBe("reconciled");
   });
 });

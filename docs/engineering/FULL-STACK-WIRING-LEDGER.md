@@ -31,7 +31,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Conformance covers the chain in-process. It is not the Workbench hot path. |
 | Execution providers | Connector dispatch; Workbench Nango direct | DUPLICATED | BLOCKED | No live provider outcome was captured. Direct Nango execute is a bypass. |
 | Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Two reconciliation implementations. Neither was run against a provider in this session. |
-| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | No Workbench refresh from a Spine write was observed. |
+| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | Workbench Hermes approve deletes KV keys for route/workspace/entity/capability (`workbench-hermes-closure.ts`); no browser refresh from a Spine write was observed. |
 
 ## Production surfaces
 
@@ -90,6 +90,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Work sidebar bridge: vitest 5/5 + Playwright prod server proof — `docs/evidence/2026-10-03/work-sidebar-bridge.md`.
 - Workbench Salesforce governed approve: `@spineworkspace/capability` `dispatchViaGovernedChain` → Govern prepare → Hermes when bindings present — gateway integration test in-process.
 - Twin act Salesforce path: `twin-governed-act.ts` + wrangler `CAPABILITY_GOVERN`/`HERMES` — `twin-governed-act.integration.test.ts` 1/1.
+- Workbench Hermes closure + projection KV invalidation — gateway vitest 19/19 (`workbench-hermes-closure.test.ts`).
 
 ## Next closure order
 

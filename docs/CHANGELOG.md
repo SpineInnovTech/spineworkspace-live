@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-VERIFY · SPINE-UI · SPINE-CAP]** Workbench Hermes approve closes on reconciliation and invalidates projection cache keys.
+
+  Govern → Hermes Salesforce approve uses Hermes reconciliation for closure verification and deletes route/workspace/entity/capability projection KV keys instead of treating an empty Nango reference as the outcome.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-hermes-closure.test.ts src/workbench-governed-dispatch.integration.test.ts src/workbench-capabilities.test.ts — 19/19 pass
+  Boundary: browser rehydration unproven; ledger projection rehydration row still BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/workbench-hermes-closure-rehydration.md
+
 - **[SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Twin act can execute Salesforce updates via shared Govern → Hermes dispatch.
 
   `dispatchViaGovernedChain` moved to `@spineworkspace/capability` for Gateway and Intelligence. `/v1/twin/act` (execute mode) routes `salesforce.account.update` through `CAPABILITY_GOVERN` + `HERMES` when bound; other actions keep check → ACT.

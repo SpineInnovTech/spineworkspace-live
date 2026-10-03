@@ -36,6 +36,14 @@ import {
   dispatchViaGovernedChain,
   GovernedDispatchError,
 } from "./workbench-governed-dispatch";
+import {
+  buildHermesWorkbenchReference,
+  invalidateWorkbenchProjectionCaches,
+  parseHermesExecutePayload,
+  projectionCacheKeysForWorkbenchClosure,
+  verificationFromHermesPayload,
+  type HermesExecutePayload,
+} from "./workbench-hermes-closure";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -1075,6 +1083,22 @@ function reporterObservedEffectsFromReference(
       }
       break;
     }
+    case "salesforce.account.update": {
+      const accountId = reference.accountId ?? reference.salesforce_account_id;
+      if (
+        typeof accountId === "string" &&
+        (reference.reconciliation_state === "reconciled" ||
+          reference.reconciliation_state === "promoted")
+      ) {
+        effects.push({
+          kind: "crm_account",
+          operation: "update",
+          target_type: "salesforce_account",
+          target_id: accountId,
+        });
+      }
+      break;
+    }
     default:
       break;
   }
@@ -1385,6 +1409,69 @@ async function verifyAndReconcileWorkbenchExecution(
   return { closureStatus, verification, reconciled, evidenceEntityId };
 }
 
+async function closeWorkbenchHermesExecution(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  input: {
+    planId: string;
+    runId: string;
+    execution: CapabilityPlanExecution;
+    reference: Record<string, unknown>;
+    dispatchedAt: string;
+    hermes: HermesExecutePayload;
+  }
+): Promise<{
+  closureStatus: WorkbenchClosureStatus;
+  verification: OutcomeVerification;
+  reconciled: boolean;
+  evidenceEntityId: string | null;
+}> {
+  const db = env.DB;
+  if (!db) {
+    throw new CapabilityError(503, "capability_service_unavailable", "Database unavailable.");
+  }
+  const now = new Date().toISOString();
+  const outcomeId = await recordExecutionOutcome(db, {
+    tenantId: actor.tenantId,
+    planId: input.planId,
+    runId: input.runId,
+    execution: input.execution,
+    status: "success",
+    reference: { ...input.reference, hermes_execution: input.hermes.execution_id ?? null },
+  });
+
+  const verification = verificationFromHermesPayload(input.hermes, now);
+  await persistOutcomeVerification(db, outcomeId, verification, input.reference, input.execution);
+
+  const { evidenceEntityId, reconciled } = await reconcileWorkbenchOutcome(
+    env,
+    db,
+    actor,
+    input.planId,
+    input.execution,
+    input.reference,
+    verification,
+    `capability-execution:${input.runId}`,
+    now
+  );
+
+  await invalidateWorkbenchProjectionCaches(
+    env.CACHE,
+    projectionCacheKeysForWorkbenchClosure(
+      actor,
+      input.execution.activeContext.route,
+      input.execution.capabilityId,
+      input.execution.activeContext.entityId
+    )
+  );
+
+  const closureStatus = reconciled
+    ? "reconciled"
+    : closureStatusFromVerification(verification);
+
+  return { closureStatus, verification, reconciled, evidenceEntityId };
+}
+
 function canApprove(role: string): boolean {
   return !["viewer", "read_only", "readonly"].includes(role.trim().toLowerCase());
 }
@@ -1393,7 +1480,19 @@ function mayApproveAnotherUsersPlan(role: string): boolean {
   return ["owner", "admin", "manager"].includes(role.trim().toLowerCase());
 }
 
-function resultReference(capabilityId: string, providerResult: unknown): Record<string, unknown> {
+function resultReference(
+  capabilityId: string,
+  providerResult: unknown,
+  options?: { salesforceAccountRef?: string }
+): Record<string, unknown> {
+  const hermesRef = buildHermesWorkbenchReference(
+    capabilityId,
+    providerResult,
+    options?.salesforceAccountRef
+  );
+  if (Object.keys(hermesRef).length > 0) {
+    return hermesRef;
+  }
   const record =
     providerResult && typeof providerResult === "object"
       ? (providerResult as Record<string, unknown>)
@@ -1766,8 +1865,9 @@ async function approvePlan(
     const dispatchedAt = new Date().toISOString();
     try {
       let providerResult: unknown;
+      let salesforceAccountRef: string | undefined;
       if (useGovernedChain) {
-        const salesforceAccountRef = await resolveVerificationTarget(
+        salesforceAccountRef = await resolveVerificationTarget(
           env.DB,
           actor.tenantId,
           execution,
@@ -1797,7 +1897,9 @@ async function approvePlan(
         const nango = createNangoClient(nangoSecret);
         providerResult = await executeProviderRequest(nango, execution, route);
       }
-      const reference = resultReference(execution.capabilityId, providerResult);
+      const reference = resultReference(execution.capabilityId, providerResult, {
+        salesforceAccountRef,
+      });
       const completed = await env.DB.prepare(
         `UPDATE action_proposals
               SET status = 'executed'
@@ -1809,13 +1911,23 @@ async function approvePlan(
         throw new Error("Execution state could not be persisted");
       }
       await completeActionRun(env.DB, runId, "success", reference);
-      const closure = await verifyAndReconcileWorkbenchExecution(env, actor, {
-        planId,
-        runId,
-        execution,
-        reference,
-        dispatchedAt,
-      });
+      const hermesPayload = parseHermesExecutePayload(providerResult);
+      const closure = hermesPayload
+        ? await closeWorkbenchHermesExecution(env, actor, {
+            planId,
+            runId,
+            execution,
+            reference,
+            dispatchedAt,
+            hermes: hermesPayload,
+          })
+        : await verifyAndReconcileWorkbenchExecution(env, actor, {
+            planId,
+            runId,
+            execution,
+            reference,
+            dispatchedAt,
+          });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
