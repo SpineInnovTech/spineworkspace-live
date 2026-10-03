@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-UI · SPINE-VERIFY]** Workbench Skills propose → approve → compose rehydration (mock-local browser).
+
+  Next BFF forwards `/api/v1/workbench/*` to gateway with session Bearer; mock gateway stages capability plans and writes reconciled memory into compose after approve; Work Skills slot exposes Approve after invoke.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 11/11 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 1/1 pass
+  Boundary: Govern→Hermes chain not in browser path; live deploy unproven.
+  Trace: SPINE-GOV → SPINE-CAP → SPINE-UI → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-capability-approve-browser-rehydration.md
+
 - **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Leads L1 pipeline entity read + denial parity (mock-local).
 
   Mock gateway serves `type=lead` rows; Leads Workbench uses `loadStatus` for denied/unavailable; `mapSpineEntityRow` maps envelope `name` for lead records.

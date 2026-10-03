@@ -7,6 +7,11 @@ import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspac
 import { WorkRegionSlots } from "./work-region-slots";
 
 const apiFetch = vi.fn();
+const routerRefresh = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: routerRefresh }),
+}));
 
 vi.mock("@/components/projections/domain-view-shell", () => ({
   DomainViewShell: () => <div data-testid="domain-view-shell">Views body</div>,
@@ -279,7 +284,12 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("region", { name: "Skills" })).toBeTruthy();
     expect(screen.getByText("Forecast")).toBeTruthy();
 
-    apiFetch.mockResolvedValueOnce({ status: "pending_approval" });
+    apiFetch
+      .mockResolvedValueOnce({
+        status: "pending_approval",
+        plan: { id: "wcp-unit-forecast" },
+      })
+      .mockResolvedValueOnce({ status: "reconciled", reconciled: true });
     await user.click(screen.getByRole("button", { name: "Propose execution" }));
     await waitFor(() => {
       expect(apiFetch).toHaveBeenCalledWith(
@@ -287,6 +297,15 @@ describe("WorkRegionSlots", () => {
         expect.objectContaining({ method: "POST" })
       );
       expect(screen.getByText("Forecast proposed — pending approval")).toBeTruthy();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() => {
+      expect(apiFetch).toHaveBeenCalledWith(
+        "/api/v1/workbench/capability-plans/wcp-unit-forecast/approve",
+        expect.objectContaining({ method: "POST" })
+      );
+      expect(screen.getByText(/executed and reconciled/i)).toBeTruthy();
     });
 
     await user.click(screen.getByRole("button", { name: "Twin OODA" }));

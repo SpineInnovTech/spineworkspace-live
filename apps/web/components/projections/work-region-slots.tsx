@@ -7,6 +7,7 @@
  */
 
 import { useLayoutEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 import Link from "next/link";
 import type {
@@ -51,17 +52,28 @@ function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | nu
   return null;
 }
 
-function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
+function BindingRow({
+  binding,
+  projectionId,
+}: {
+  binding: ResolvedBindingDescriptor;
+  projectionId?: string;
+}) {
+  const router = useRouter();
   const capabilityId = capabilityIdForBinding(binding);
-  const [phase, setPhase] = useState<"idle" | "submitting" | "proposed" | "error">("idle");
+  const [phase, setPhase] = useState<
+    "idle" | "submitting" | "proposed" | "approving" | "reconciled" | "error"
+  >("idle");
   const [liveMessage, setLiveMessage] = useState("");
+  const [planId, setPlanId] = useState<string | null>(null);
 
   async function proposeExecution() {
     if (!capabilityId || phase === "submitting") return;
     setPhase("submitting");
     setLiveMessage(`Proposing ${binding.label}…`);
+    setPlanId(null);
     try {
-      const result = await apiFetch<{ status?: string }>(
+      const result = await apiFetch<{ status?: string; plan?: { id?: string } }>(
         `/api/v1/workbench/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
         {
           method: "POST",
@@ -69,11 +81,14 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
             input: {
               source: "work-region-slot",
               bindingId: binding.id,
+              ...(projectionId ? { projectionId } : {}),
             },
           },
         }
       );
       const pending = result.status === "pending_approval";
+      const nextPlanId = result.plan?.id?.trim() || null;
+      setPlanId(nextPlanId);
       setPhase("proposed");
       setLiveMessage(
         pending
@@ -84,6 +99,38 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
       setPhase("error");
       setLiveMessage(
         error instanceof ApiError ? error.message : `Could not propose ${binding.label}`
+      );
+    }
+  }
+
+  async function approveExecution() {
+    if (!planId || phase === "approving") return;
+    setPhase("approving");
+    setLiveMessage(`Approving ${binding.label}…`);
+    try {
+      const result = await apiFetch<{ status?: string; reconciled?: boolean }>(
+        `/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/approve`,
+        {
+          method: "POST",
+          body: { confirmation: "approve" },
+        }
+      );
+      const ok =
+        result.reconciled === true ||
+        result.status === "reconciled" ||
+        result.status === "executed";
+      if (!ok) {
+        setPhase("error");
+        setLiveMessage(`${binding.label} approval did not reconcile`);
+        return;
+      }
+      setPhase("reconciled");
+      setLiveMessage(`${binding.label} executed and reconciled — refreshing projection`);
+      router.refresh();
+    } catch (error) {
+      setPhase("error");
+      setLiveMessage(
+        error instanceof ApiError ? error.message : `Could not approve ${binding.label}`
       );
     }
   }
@@ -112,21 +159,40 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
           <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
         ) : null}
         <span className="rounded bg-muted px-2 py-0.5 font-mono">
-          {binding.execution.kind === "executable_binding" ? "Executable" : "Descriptor"}
+          {binding.execution?.kind === "executable_binding" ? "Executable" : "Descriptor"}
         </span>
         {capabilityId ? (
-          <button
-            type="button"
-            onClick={() => void proposeExecution()}
-            disabled={phase === "submitting" || phase === "proposed"}
-            className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-          >
-            {phase === "submitting"
-              ? "Proposing…"
-              : phase === "proposed"
-                ? "Proposed"
-                : "Propose execution"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => void proposeExecution()}
+              disabled={
+                phase === "submitting" ||
+                phase === "proposed" ||
+                phase === "approving" ||
+                phase === "reconciled"
+              }
+              className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+            >
+              {phase === "submitting"
+                ? "Proposing…"
+                : phase === "proposed" ||
+                    phase === "approving" ||
+                    phase === "reconciled"
+                  ? "Proposed"
+                  : "Propose execution"}
+            </button>
+            {planId && phase === "proposed" ? (
+              <button
+                type="button"
+                data-testid={`approve-plan-${planId}`}
+                onClick={() => void approveExecution()}
+                className="min-h-9 rounded-md bg-primary px-3 text-xs font-medium normal-case tracking-normal text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                Approve
+              </button>
+            ) : null}
+          </>
         ) : null}
       </div>
     </li>
@@ -136,9 +202,11 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
 function BindingSlot({
   title,
   bindings,
+  projectionId,
 }: {
   title: string;
   bindings: readonly ResolvedBindingDescriptor[];
+  projectionId?: string;
 }) {
   return (
     <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
@@ -149,7 +217,7 @@ function BindingSlot({
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <BindingRow key={binding.id} binding={binding} />
+          <BindingRow key={binding.id} binding={binding} projectionId={projectionId} />
         ))}
       </ul>
     </section>
@@ -279,7 +347,9 @@ function continuityFromCompose(memory: unknown[]): ContinuityPreview[] {
         ? record.summary
         : typeof record.title === "string"
           ? record.title
-          : null;
+          : typeof record.content === "string"
+            ? record.content
+            : null;
     if (!summary) return [];
     const id =
       typeof record.id === "string"
@@ -596,7 +666,11 @@ export function WorkRegionSlots({
           />
         ) : null}
         {resolvedSlot === "skills" ? (
-          <BindingSlot title="Skills" bindings={profile.skills} />
+          <BindingSlot
+            title="Skills"
+            bindings={profile.skills}
+            projectionId={profile.projectionId ?? undefined}
+          />
         ) : null}
         {resolvedSlot === "agents" ? (
           <BindingSlot title="Agents" bindings={profile.agents} />

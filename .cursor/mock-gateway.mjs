@@ -24,6 +24,12 @@ try {
   AGENTIC_BY_PROJECTION = {};
 }
 
+/** @type {Map<string, { capabilityId: string, status: string, projectionId?: string, label?: string }>} */
+const CAPABILITY_PLANS = new Map();
+
+/** @type {{ capabilityId: string, planId: string, projectionId: string, reconciledAt: string }[]} */
+const RECONCILED_CLOSURES = [];
+
 const DEFAULT_TWIN_CONTROLS = [
   { id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true },
   { id: "assign-twin", label: "Assign your Twin", visible: true, enabled: true },
@@ -482,6 +488,14 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
     profile.work?.[0]?.entity ||
     "work_item";
   const relationships = [];
+  const reconciliationMemory = RECONCILED_CLOSURES.filter(
+    (entry) => entry.projectionId === profile.projectionId
+  ).map((entry) => ({
+    id: `reconcile-${entry.planId}`,
+    memory_type: "organization",
+    content: `Governed capability reconciled: ${entry.capabilityId} (plan ${entry.planId})`,
+    timestamp: entry.reconciledAt,
+  }));
   return {
     workbench: {
       workspace_id: profile.dimensions.workspaceId,
@@ -508,6 +522,7 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
             : `No active Work id — open a View to attach Work continuity.`,
           timestamp: stamp,
         },
+        ...reconciliationMemory,
       ],
       knowledge,
       signals: [],
@@ -588,6 +603,11 @@ const server = createServer(async (req, res) => {
     /^\/api\/v1\/workbench\/capabilities\/([^/]+)\/invoke$/
   );
   if (invokeMatch && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
     let body = "";
     for await (const chunk of req) body += chunk;
     let parsed = {};
@@ -597,12 +617,61 @@ const server = createServer(async (req, res) => {
       /* ignore */
     }
     const capabilityId = decodeURIComponent(invokeMatch[1]);
-    json(res, 202, {
+    const planId = `wcp-mock-${Date.now()}`;
+    const projectionHint =
+      typeof parsed.input === "object" && parsed.input && "projectionId" in parsed.input
+        ? String(parsed.input.projectionId)
+        : "account-success";
+    CAPABILITY_PLANS.set(planId, {
+      capabilityId,
+      status: "pending_approval",
+      projectionId: projectionHint,
+      label: capabilityId,
+    });
+    json(res, 201, {
       status: "pending_approval",
       capability_id: capabilityId,
-      proposal_id: `mock-proposal-${Date.now()}`,
+      plan: {
+        id: planId,
+        capability_id: capabilityId,
+        status: "pending_approval",
+      },
       input: parsed.input ?? {},
-      message: "Mock gateway — proposal staged for governance approval",
+      message: "Mock gateway — capability plan staged for governance approval",
+    });
+    return;
+  }
+
+  const approveMatch = url.pathname.match(
+    /^\/api\/v1\/workbench\/capability-plans\/([^/]+)\/approve$/
+  );
+  if (approveMatch && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    const planId = decodeURIComponent(approveMatch[1]);
+    const plan = CAPABILITY_PLANS.get(planId);
+    if (!plan) {
+      json(res, 404, { error: "plan_not_found", plan_id: planId });
+      return;
+    }
+    plan.status = "reconciled";
+    const reconciledAt = new Date().toISOString();
+    RECONCILED_CLOSURES.push({
+      capabilityId: plan.capabilityId,
+      planId,
+      projectionId: plan.projectionId ?? "account-success",
+      reconciledAt,
+    });
+    json(res, 200, {
+      status: "reconciled",
+      reconciled: true,
+      plan_id: planId,
+      verification: { state: "reconciled" },
+      projection_invalidation: true,
+      reconciled_at: reconciledAt,
     });
     return;
   }
