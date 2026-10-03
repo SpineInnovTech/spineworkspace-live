@@ -28,7 +28,8 @@ architecture decisions
 
   Hardcoded Acme/demo rows are removed; views render authorized projection data or governed empty states.
 
-  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 4/4 pass
+  Proof: pnpm run check:governed-wiring-bindings — OK
   Boundary: live Neon compose unproven; some unused demo views may still contain sample copy.
   Trace: SPINE-UI
   Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md

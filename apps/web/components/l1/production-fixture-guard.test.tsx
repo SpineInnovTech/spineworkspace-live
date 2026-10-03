@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TwinSignalFeed } from "@/components/workbench/twin-signal-feed";
 import { SalesWorkbench } from "@/components/workbench/sales-workbench";
 import { LeadsView } from "@/components/views/marketing/views/leads-view";
+import { CanvasSurface } from "@/components/projections/canvas-surface";
 
 vi.mock("@/components/core/hydration/use-hydrate-projection", () => ({
   useHydrateProjection: () => ({
@@ -34,6 +35,21 @@ describe("production fixture guard", () => {
   it("LeadsView never renders hardcoded Acme lead rows when projection is empty", () => {
     render(<LeadsView />);
     expect(screen.getByText(/No data yet/)).toBeTruthy();
+    expect(screen.queryByText(/Acme Corp/)).toBeNull();
+  });
+
+  it("CanvasSurface never renders demo account card grid when records are empty", () => {
+    render(
+      <CanvasSurface
+        pageTitle="Company Wiki"
+        breadcrumbs={["Company", "Wiki"]}
+        intro="Intro"
+        subpages={[]}
+        onSelect={() => {}}
+        records={[]}
+      />
+    );
+    expect(screen.getByText(/No entities in this canvas projection yet/)).toBeTruthy();
     expect(screen.queryByText(/Acme Corp/)).toBeNull();
   });
 });
