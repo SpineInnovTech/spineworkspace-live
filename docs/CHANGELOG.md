@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CTX / SPINE-OPS]** Migration-driven context-fetch fixtures:
+  integration tests now build sqlite schema from the shipped `0001`/`0002`
+  migration files (FK enforcement on, as in prod) instead of a hand-written
+  subset, with explicit-column fixture INSERTs. Covers the generic-500 and
+  auth-substrate-503 catastrophic paths. Migration-vs-code drift now fails
+  in tests instead of prod D1.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 61/61 pass
+  Boundary: test infrastructure only; no production behavior changed; C00–C14 not PRODUCTION PROVEN
+  Trace: SPINE-CTX · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/context-fetch-live-deps.md
+
 - **[SPINE-OPS / SPINE-GOV]** Downstream sweep: verified the contract
   changes against projection-engine, gateway, govern, hermes, spine,
   intelligence, workflow, and connector suites. Fixed 1 stale

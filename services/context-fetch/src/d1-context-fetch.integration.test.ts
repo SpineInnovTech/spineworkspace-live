@@ -26,8 +26,15 @@ import contextFetchWorker, {
   createD1ContextFetchPorts,
   type Env as ContextFetchAdapterEnv,
 } from "./index.js";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+
+// Schema under test is the shipped migration set — never a hand-written
+// subset — so migration-vs-code drift fails here instead of in prod D1.
+const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
 function makeD1(
   db: InstanceType<typeof DatabaseSync>,
@@ -270,102 +277,60 @@ function tamperAssertionAuthority(
 
 function setupDatabase(): InstanceType<typeof DatabaseSync> {
   const db = new DatabaseSync(":memory:");
-  db.exec(`
-    CREATE TABLE tenants (tenant_id TEXT PRIMARY KEY, status TEXT NOT NULL);
-    CREATE TABLE tenant_view_registry (
-      tenant_id TEXT NOT NULL,
-      view_id TEXT NOT NULL,
-      view_version INTEGER NOT NULL,
-      accepted_anchor_types_json TEXT NOT NULL,
-      data_contract_json TEXT NOT NULL,
-      projection_query_json TEXT NOT NULL,
-      fetch_plan_json TEXT NOT NULL,
-      field_projection_json TEXT NOT NULL,
-      action_projection_json TEXT NOT NULL,
-      memory_policy_json TEXT NOT NULL,
-      evidence_policy_json TEXT NOT NULL,
-      freshness_policy_json TEXT NOT NULL,
-      status TEXT NOT NULL
-    );
-    CREATE TABLE entity_spine (
-      entity_spine_id TEXT PRIMARY KEY,
-      tenant_id TEXT NOT NULL,
-      canonical_type TEXT NOT NULL,
-      canonical_key TEXT NOT NULL,
-      display_label TEXT NOT NULL,
-      lifecycle_state TEXT,
-      attributes_json TEXT NOT NULL,
-      source_summary_json TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      deleted_at TEXT
-    );
-    CREATE TABLE spine_relationships (
-      relationship_id TEXT PRIMARY KEY,
-      tenant_id TEXT NOT NULL,
-      source_spine_id TEXT NOT NULL,
-      target_spine_id TEXT NOT NULL,
-      relationship_type TEXT NOT NULL,
-      relationship_data_json TEXT NOT NULL,
-      provenance_json TEXT NOT NULL,
-      valid_to TEXT
-    );
-    CREATE TABLE external_identities (
-      tenant_id TEXT NOT NULL, entity_spine_id TEXT NOT NULL, provider TEXT NOT NULL,
-      external_id TEXT NOT NULL, observed_at TEXT NOT NULL, source_priority INTEGER NOT NULL,
-      active INTEGER NOT NULL
-    );
-    CREATE TABLE source_links (
-      source_link_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_spine_id TEXT,
-      source_ref TEXT NOT NULL, source_layer TEXT NOT NULL, preview_text TEXT,
-      relevance_confidence REAL, source_timestamp_ref TEXT, created_at TEXT NOT NULL,
-      expires_at TEXT, is_primary INTEGER NOT NULL
-    );
-    CREATE TABLE entity_context_unresolved_links (
-      tenant_id TEXT NOT NULL, anchor_spine_id TEXT NOT NULL, source_ref TEXT NOT NULL,
-      reason TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL
-    );
-    CREATE TABLE entity_context_uncertainties (
-      tenant_id TEXT NOT NULL, anchor_spine_id TEXT NOT NULL, code TEXT NOT NULL,
-      summary TEXT NOT NULL, source_refs_json TEXT NOT NULL, status TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-    CREATE TABLE memory_entries (
-      memory_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT, user_id TEXT,
-      subject_spine_id TEXT, memory_scope TEXT NOT NULL, memory_kind TEXT NOT NULL DEFAULT 'note',
-      memory_key TEXT NOT NULL DEFAULT '', content_json TEXT NOT NULL DEFAULT '{}',
-      summary TEXT, source_refs_json TEXT NOT NULL, provenance_json TEXT NOT NULL DEFAULT '{}',
-      confidence REAL, write_authority TEXT NOT NULL DEFAULT 'system',
-      approval_id TEXT, status TEXT NOT NULL, vector_collection TEXT, vector_id TEXT,
-      valid_from TEXT NOT NULL DEFAULT (datetime('now')), valid_to TEXT,
-      updated_at TEXT NOT NULL, expires_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE TABLE evidence_bound_ai_outputs (
-      output_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_spine_id TEXT NOT NULL,
-      content TEXT NOT NULL, evidence_ids_json TEXT NOT NULL, uncertainty_json TEXT NOT NULL,
-      status TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT
-    );
-    CREATE TABLE entity360_projection_snapshots (
-      projection_snapshot_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,
-      anchor_spine_id TEXT NOT NULL, projection_json TEXT NOT NULL, formation_json TEXT NOT NULL,
-      freshness_json TEXT NOT NULL, formed_at TEXT NOT NULL, expires_at TEXT NOT NULL
-    );
-    CREATE TABLE view_context_snapshots (
-      context_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT,
-      principal_id TEXT NOT NULL, source_view_id TEXT NOT NULL, target_view_id TEXT,
-      selected_spine_id TEXT, context_bundle_json TEXT NOT NULL,
-      policy_snapshot_json TEXT NOT NULL, freshness_summary_json TEXT NOT NULL,
-      return_state_json TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL
-    );
-    CREATE TABLE context_gateway_assertion_nonces (
-      nonce TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
-      expires_at TEXT NOT NULL, created_at TEXT NOT NULL
-    );
-  `);
-  db.prepare("INSERT INTO tenants VALUES (?, ?)").run("tenant-a", "active");
-  db.prepare(`INSERT INTO tenant_view_registry VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+  for (const file of ["0001_tenant_linked_views.sql", "0002_active_context_operational.sql"]) {
+    db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
+  }
+  db.prepare(
+    `INSERT INTO tenants (tenant_id, tenant_slug, legal_name, status, region, data_residency, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    "tenant-a",
+    "tenant-a",
+    "Tenant A",
+    "active",
+    "auto",
+    "auto",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
+  );
+  db.prepare(
+    `INSERT INTO workspaces (workspace_id, tenant_id, workspace_key, name, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).run(
+    "workspace-a",
+    "tenant-a",
+    "workspace-a",
+    "Workspace A",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
+  );
+  db.prepare(
+    `INSERT INTO workspaces (workspace_id, tenant_id, workspace_key, name, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).run(
+    "workspace-b",
+    "tenant-a",
+    "workspace-b",
+    "Workspace B",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
+  );
+  db.prepare(
+    `INSERT INTO tenant_view_registry
+       (tenant_id, view_id, view_version, package_id, department_key, view_name, ui_pattern,
+        route_template, accepted_anchor_types_json, data_contract_json, projection_query_json,
+        fetch_plan_json, field_projection_json, action_projection_json, memory_policy_json,
+        evidence_policy_json, freshness_policy_json, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
     "tenant-a",
     "accounts",
     1,
+    "test-package",
+    "support",
+    "Accounts",
+    "table",
+    "/accounts",
     JSON.stringify(["account"]),
     JSON.stringify({ allowedRoles: ["member", "admin"] }),
     JSON.stringify({
@@ -393,11 +358,16 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     "{}",
     "{}",
     JSON.stringify({ liveWithinMinutes: 15, recentWithinHours: 24 }),
-    "active"
+    "active",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
   );
 
   const insertEntity = db.prepare(
-    `INSERT INTO entity_spine VALUES (?, ?, 'account', ?, ?, 'active', ?, ?, ?, NULL)`
+    `INSERT INTO entity_spine
+       (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+        lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+     VALUES (?, ?, 'account', ?, ?, 'active', ?, ?, ?, ?, NULL)`
   );
   insertEntity.run(
     "account-a",
@@ -411,6 +381,7 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
       secret: "red",
     }),
     JSON.stringify({ privateScore: 99 }),
+    "2026-08-09T00:00:00.000Z",
     "2026-08-09T00:00:00.000Z"
   );
   insertEntity.run(
@@ -425,6 +396,7 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
       secret: "blue",
     }),
     JSON.stringify({ privateScore: 12 }),
+    "2026-08-09T00:00:00.000Z",
     "2026-08-09T00:00:00.000Z"
   );
   insertEntity.run(
@@ -439,6 +411,7 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
       secret: "green",
     }),
     "{}",
+    "2026-08-09T00:00:00.000Z",
     "2026-08-09T00:00:00.000Z"
   );
 
@@ -446,9 +419,9 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     `INSERT INTO memory_entries (
       memory_id, tenant_id, workspace_id, user_id, subject_spine_id, memory_scope,
       memory_kind, memory_key, content_json, summary, source_refs_json, provenance_json,
-      confidence, write_authority, status, updated_at, expires_at, created_at
+      confidence, write_authority, status, updated_at, expires_at, created_at, valid_from
     ) VALUES (?, 'tenant-a', ?, ?, ?, ?, 'note', ?, '{}', ?, '[]', '{}', 1, 'system', 'active',
-      '2026-08-09T00:00:00.000Z', NULL, '2026-08-09T00:00:00.000Z')`
+      '2026-08-09T00:00:00.000Z', NULL, '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z')`
   );
   insertMemory.run("user-a", null, "principal-a", null, "user", "user-a", "principal-a memory");
   insertMemory.run("user-b", null, "principal-b", null, "user", "user-b", "principal-b memory");
@@ -609,24 +582,31 @@ describe("D1 context authorization boundary", () => {
 
   it("omits unallowlisted record sections and fields for member and admin roles", async () => {
     db.prepare(
-      `INSERT INTO external_identities VALUES
-       ('tenant-a', 'account-a', 'crm', 'external-secret-a',
-        '2026-08-08T00:00:00.000Z', 1, 1),
-       ('tenant-a', 'account-shared', 'crm', 'external-secret-shared',
-        '2026-08-08T00:00:00.000Z', 1, 1)`
+      `INSERT INTO external_identities
+         (external_identity_id, tenant_id, entity_spine_id, provider, object_type,
+          external_id, source_priority, active, observed_at)
+       VALUES
+       ('ext-member', 'tenant-a', 'account-a', 'crm', 'account', 'external-secret-a', 1, 1,
+        '2026-08-08T00:00:00.000Z'),
+       ('ext-shared', 'tenant-a', 'account-shared', 'crm', 'account', 'external-secret-shared', 1, 1,
+        '2026-08-08T00:00:00.000Z')`
     ).run();
     db.prepare(
-      `INSERT INTO entity_context_unresolved_links VALUES
-       ('tenant-a', 'account-a', 'secret:member-link', 'restricted member reason',
+      `INSERT INTO entity_context_unresolved_links
+         (unresolved_link_id, tenant_id, anchor_spine_id, source_ref, reason, status, created_at)
+       VALUES
+       ('unres-member', 'tenant-a', 'account-a', 'secret:member-link', 'restricted member reason',
         'open', '2026-08-09T00:00:00.000Z'),
-       ('tenant-a', 'account-shared', 'secret:admin-link', 'restricted admin reason',
+       ('unres-shared', 'tenant-a', 'account-shared', 'secret:admin-link', 'restricted admin reason',
         'open', '2026-08-09T00:00:00.000Z')`
     ).run();
     db.prepare(
-      `INSERT INTO entity_context_uncertainties VALUES
-       ('tenant-a', 'account-a', 'restricted_member', 'restricted member uncertainty',
+      `INSERT INTO entity_context_uncertainties
+         (uncertainty_id, tenant_id, anchor_spine_id, code, summary, source_refs_json, status, created_at)
+       VALUES
+       ('unc-member', 'tenant-a', 'account-a', 'restricted_member', 'restricted member uncertainty',
         '["secret:member"]', 'open', '2026-08-09T00:00:00.000Z'),
-       ('tenant-a', 'account-shared', 'restricted_admin', 'restricted admin uncertainty',
+       ('unc-shared', 'tenant-a', 'account-shared', 'restricted_admin', 'restricted admin uncertainty',
         '["secret:admin"]', 'open', '2026-08-09T00:00:00.000Z')`
     ).run();
     db.prepare(
@@ -689,12 +669,19 @@ describe("D1 context authorization boundary", () => {
 
   it("enforces relationship types and a frontier budget before graph expansion", async () => {
     const insertEntity = db.prepare(
-      `INSERT INTO entity_spine VALUES (?, 'tenant-a', 'person', ?, ?, 'active', ?, '{}',
-       '2026-08-09T00:00:00.000Z', NULL)`
+      `INSERT INTO entity_spine
+         (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+          lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+       VALUES (?, 'tenant-a', 'person', ?, ?, 'active', ?, '{}',
+        '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
     );
     const insertRelationship = db.prepare(
-      `INSERT INTO spine_relationships VALUES (?, 'tenant-a', 'account-a', ?, ?,
-       '{"relationshipGroup":"people","relationshipClass":"commercial"}', '{}', NULL)`
+      `INSERT INTO spine_relationships
+         (relationship_id, tenant_id, source_spine_id, target_spine_id, relationship_type,
+          relationship_data_json, provenance_json, valid_from, created_at, valid_to)
+       VALUES (?, 'tenant-a', 'account-a', ?, ?,
+        '{"relationshipGroup":"people","relationshipClass":"commercial"}', '{}',
+        '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
     );
     for (let index = 1; index <= 8; index += 1) {
       const entityId = `person-${index}`;
@@ -735,16 +722,25 @@ describe("D1 context authorization boundary", () => {
 
   it("uses source observation time and summarizes evidence, knowledge, and memory freshness", async () => {
     db.prepare(
-      `INSERT INTO source_links VALUES (
+      `INSERT INTO source_links
+         (source_link_id, tenant_id, entity_spine_id, source_ref, source_layer,
+          preview_text, relevance_confidence, source_timestamp_ref, created_at,
+          expires_at, is_primary, source_type, link_reason, linked_by, display_label)
+       VALUES (
         'evidence-old', 'tenant-a', 'account-a', 'crm:account-a', 'knowledge',
         'Historical account evidence', 0.9, '2025-01-01T00:00:00.000Z',
-        '2026-08-09T00:00:00.000Z', NULL, 1
+        '2026-08-09T00:00:00.000Z', NULL, 1, 'test', 'test-evidence', 'test', 'Evidence'
       )`
     ).run();
     db.prepare(
-      `INSERT INTO source_links VALUES (
+      `INSERT INTO source_links
+         (source_link_id, tenant_id, entity_spine_id, source_ref, source_layer,
+          preview_text, relevance_confidence, source_timestamp_ref, created_at,
+          expires_at, is_primary, source_type, link_reason, linked_by, display_label)
+       VALUES (
         'evidence-unknown', 'tenant-a', 'account-a', 'crm:unknown', 'evidence',
-        'Unknown observation time', 0.8, NULL, '2026-08-09T00:00:00.000Z', NULL, 0
+        'Unknown observation time', 0.8, NULL, '2026-08-09T00:00:00.000Z', NULL, 0,
+        'test', 'test-evidence', 'test', 'Evidence'
       )`
     ).run();
     const scopedRequest: AuthorizedContextFetchRequest = {
@@ -782,8 +778,10 @@ describe("D1 context authorization boundary", () => {
   it("summarizes every returned external-identity provenance source", async () => {
     const staleDate = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
     db.prepare(
-      `INSERT INTO external_identities VALUES
-       ('tenant-a', 'account-a', 'crm', 'crm-account-a',
+      `INSERT INTO external_identities
+         (external_identity_id, tenant_id, entity_spine_id, provider, object_type,
+          external_id, observed_at, source_priority, active)
+       VALUES ('ext-stale', 'tenant-a', 'account-a', 'crm', 'account', 'crm-account-a',
         ?, 1, 1)`
     ).run(staleDate);
     const ports = createD1ContextFetchPorts(env);
@@ -804,8 +802,10 @@ describe("D1 context authorization boundary", () => {
 
   it("discloses returned external provenance with an invalid observation time as unknown", async () => {
     db.prepare(
-      `INSERT INTO external_identities VALUES
-       ('tenant-a', 'account-a', 'legacy-crm', 'legacy-account-a',
+      `INSERT INTO external_identities
+         (external_identity_id, tenant_id, entity_spine_id, provider, object_type,
+          external_id, observed_at, source_priority, active)
+       VALUES ('ext-legacy', 'tenant-a', 'account-a', 'legacy-crm', 'account', 'legacy-account-a',
         'not-a-timestamp', 1, 1)`
     ).run();
     const ports = createD1ContextFetchPorts(env);
@@ -990,7 +990,7 @@ describe("D1 context authorization boundary", () => {
   it("returns a generic correlation-bearing 500 without adapter exception text", async () => {
     const correlationId = "correlation-1";
     const failingDb = setupDatabase();
-    failingDb.exec("DROP TABLE tenants");
+    failingDb.exec("DROP TABLE tenant_view_registry");
     const signed = await signedWorkerRequest();
     const headers = new Headers(signed.headers);
     headers.set("x-correlation-id", correlationId);
@@ -1005,6 +1005,25 @@ describe("D1 context authorization boundary", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("x-correlation-id")).toBe(correlationId);
     expect(await response.json()).toEqual({ error: "CONTEXT_FETCH_FAILED", correlationId });
+  });
+
+  it("fails closed with generic 503 when the auth substrate itself is gone", async () => {
+    // tenants is the FK parent of the assertion-nonce table: with FK
+    // enforcement (as in prod D1), dropping it breaks nonce consumption,
+    // which must fail closed without leaking adapter text.
+    const failingDb = setupDatabase();
+    failingDb.exec("DROP TABLE tenants");
+    const signed = await signedWorkerRequest();
+    const response = await contextFetchWorker.fetch(
+      new Request(signed.url, { method: signed.method, headers: signed.headers, body: workerBody }),
+      {
+        DB: makeD1(failingDb),
+        CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+      } as unknown as ContextFetchAdapterEnv
+    );
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "GATEWAY_AUTH_UNAVAILABLE" });
   });
 
   it("isolates real hot-memory objects across sessions, principals, and workspaces", async () => {

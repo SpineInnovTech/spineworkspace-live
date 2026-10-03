@@ -94,11 +94,12 @@ roles, and all FK parents (`tenants.tenant_id`,
 Runtime FK compliance now depends only on provisioned rows (operator
 checklist above), never on missing schema.
 
-Known gap (no action): the integration tests use a hand-written sqlite
-schema subset rather than the migration files, so they cannot catch
-future migration-vs-code drift. A migration-driven test fixture would
-close that; left for later since the live surface is verified directly
-here.
+Known gap, now closed (same day): the integration tests used a
+hand-written sqlite schema subset. `setupDatabase` now executes the
+shipped `0001`/`0002` migration files (with FK enforcement, as in prod
+D1), all fixture INSERTs use explicit column lists, and the suite
+covers both catastrophic paths: missing view registry → generic 500
+with correlation, missing auth substrate → generic 503. 61/61 pass.
 
 ## Boundary
 
