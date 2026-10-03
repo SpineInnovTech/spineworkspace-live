@@ -85,6 +85,14 @@ require the dedicated reconciliation this evidence does not attempt.
 pnpm --filter ./apps/web test
 Test Files  44 passed (44)
 Tests  1185 passed (1185)
+
+pnpm --filter ./apps/web build
+exit 0 — all routes compiled (Proxy middleware live)
+
+pnpm --filter ./apps/web exec tsc --noEmit
+4 errors, all pre-existing in the legacy AI route
+(app/api/ai/chat/route.ts, lib/ai-bounded-context.ts — untouched by
+this branch); zero errors in any file this branch modified
 ```
 
 ## Boundary
