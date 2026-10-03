@@ -17,7 +17,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
 import { Account360View } from "@/components/workbench/account-360";
@@ -29,33 +29,51 @@ declare global {
   }
 }
 
+function readInjectedProjection(): WorkbenchProjection | null {
+  if (typeof window === "undefined") return null;
+  const candidate = window.__WORKBENCH_PROJECTION__;
+  return candidate && typeof candidate === "object" ? candidate : null;
+}
+
 function useAccountProjection(accountId: string): {
   projection: WorkbenchProjection | null;
   loading: boolean;
   error: string | null;
 } {
+  // Keep SSR + first client render identical (loading) to avoid hydration
+  // mismatch; apply Playwright fixtures in useLayoutEffect before paint.
   const [projection, setProjection] = useState<WorkbenchProjection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Fixture / QA mode: the projection is injected by the visual QA harness.
-    if (typeof window !== "undefined" && window.__WORKBENCH_PROJECTION__) {
-      setProjection(window.__WORKBENCH_PROJECTION__);
+  useLayoutEffect(() => {
+    const injected = readInjectedProjection();
+    if (injected) {
+      setProjection(injected);
+      setError(null);
       setLoading(false);
-      // Model the live projection-refresh path: when the canonical state
-      // changes, a refresh event lands a new compiled projection. QA mode
-      // re-reads the injected fixture; live mode re-fetches from the API.
+    }
+  }, []);
+
+  useEffect(() => {
+    const injected = readInjectedProjection();
+    if (injected || window.__WORKBENCH_QA_MODE__) {
+      if (injected) {
+        setProjection(injected);
+        setError(null);
+        setLoading(false);
+      }
       const onRefresh = () => {
-        if (window.__WORKBENCH_PROJECTION__) {
-          setProjection(window.__WORKBENCH_PROJECTION__);
+        const next = readInjectedProjection();
+        if (next) {
+          setProjection(next);
+          setLoading(false);
         }
       };
       window.addEventListener("workbench:projection-refresh", onRefresh);
       return () => window.removeEventListener("workbench:projection-refresh", onRefresh);
     }
 
-    // Live mode: fetch the compiled WorkbenchProjection from the projection API.
     let cancelled = false;
     const load = () =>
       fetch(`/api/workbench-projection?account=${encodeURIComponent(accountId)}`)

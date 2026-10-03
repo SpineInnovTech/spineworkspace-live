@@ -68,6 +68,10 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("./account-success/views/strategic-account-success"),
       "StrategicAccountSuccess"
     ),
+    "account-360": load(
+      () => import("./account-success/views/account-360-view"),
+      "Account360DomainView"
+    ),
   },
   bizops: {
     "strategic-hub": load(() => import("./bizops/views/strategic-hub-view"), "StrategicHubView"),

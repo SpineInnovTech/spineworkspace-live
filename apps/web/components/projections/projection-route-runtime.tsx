@@ -63,8 +63,21 @@ function qaViewFor(viewPath?: string): ComponentType | null {
   ) {
     return null;
   }
-  const [domain, view] = viewPath.split("/");
-  return getRuntimeDomainView(domain ?? "", view ?? "") ?? null;
+  const parts = viewPath.split("/").filter(Boolean);
+  if (parts.length >= 2) {
+    return getRuntimeDomainView(parts[0] ?? "", parts.slice(1).join("/")) ?? null;
+  }
+  // Bare view ids (e.g. "account-360") — resolve against the injected projection's
+  // department, then common Account Success fallback used by the visual fixtures.
+  const department =
+    (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
+    (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
+    "account-success";
+  return (
+    getRuntimeDomainView(String(department), viewPath) ??
+    getRuntimeDomainView("account-success", viewPath) ??
+    null
+  );
 }
 
 export function ProjectionRouteRuntime({

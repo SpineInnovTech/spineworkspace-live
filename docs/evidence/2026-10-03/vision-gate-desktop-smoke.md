@@ -1,4 +1,4 @@
-# Vision gate — desktop smoke (not release-ready)
+# Vision gate — desktop smoke
 
 **Date:** 2026-10-03  
 **Branch:** `cursor/multi-domain-estate-6413`  
@@ -12,27 +12,37 @@ BASE_URL=http://127.0.0.1:3000 \
   npx playwright test --config=tests/visual/playwright.config.ts --project=desktop
 ```
 
-Mock gateway `:8786` + Next `:3000` reused. Chromium headless shell installed this session.
+Mock gateway `:8786` + Next `:3000` reused.
 
-## Result
+## Result (initial smoke)
 
 | Outcome | Count |
 | --- | --- |
 | Passed | 21 |
 | Failed | 5 |
 
-### Failures (honest — not fixed this tranche)
+### Failures closed in follow-up (Account360 QA hydrate)
 
-1. `spine-to-screen.ui.ts` — canonical context update refresh
-2. `route-equivalence.ui.ts` — domain route vs degraded shell
-3. `visual-contract.ui.ts` — account-360 KPI strip / work surface testids
-4. `visual-contract.ui.ts` — `data-testid=freshness-indicator` missing
-5. `visual-contract.ui.ts` — `data-testid=action-state-awaiting_approval` missing
+Root cause: `/workspace/accounts/:id` only read `__WORKBENCH_PROJECTION__` inside
+`useEffect`, so Playwright fixtures could leave the page on "Loading account…".
+Fix: `useLayoutEffect` sync-read + QA-mode refresh listener; register
+`account-360` in domain runtime registry; bare-path `qaViewFor` resolves via
+injected department.
 
-Shell surfaces (home / my-work / queue / approvals) capture path is green on desktop.
-Full release gate still **FAIL** until fixtures + vision review + remaining DOM contracts close.
+Retest (targeted):
+
+```bash
+npx playwright test --config=tests/visual/playwright.config.ts --project=desktop \
+  -g "KPI strip|freshness indicator|action lifecycle|canonical context update|route-equivalence|same projection"
+```
+
+**8/8 passed** (includes the prior five failures + related route-equivalence cases).
+
+Log: `/opt/cursor/artifacts/vision-five-retest.log`
 
 ## Boundary
 
-`--project=desktop` only. No vision API review (`VISION_API_KEY`). No human walkthrough.
-Laptop/tablet/mobile projects not run. Not release-ready.
+`--project=desktop` only. No vision API review (`VISION_API_KEY`). No human
+walkthrough. Laptop/tablet/mobile projects not re-run in the close-out.
+Formal `release-gate.mjs` still needs multi-breakpoint + vision review for
+**release-ready**.
