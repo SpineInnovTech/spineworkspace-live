@@ -12,8 +12,19 @@
 
 ## What this does not prove
 
-- Next.js `POST` handler calling a remote gateway (still separate vitest with mocked global `fetch`).
 - Live Cloudflare Worker deploy, Hyperdrive writes, or browser session against non-mock gateway.
+
+## Next.js BFF extension (same day)
+
+`apps/web/app/api/v1/workbench/[...path]/route.governed-hop.integration.test.ts` points `IW_GATEWAY_URL` at the harness HTTP server and calls the real `POST` handler with `iw_session=<JWT>` (no mocked global `fetch`).
+
+```bash
+pnpm --filter ./apps/web exec vitest run \
+  "app/api/v1/workbench/[...path]/route.integration.test.ts" \
+  "app/api/v1/workbench/[...path]/route.governed-hop.integration.test.ts"
+```
+
+**Result:** 3/3 pass (2 mocked-forward + 1 governed hop).
 
 ## Commands
 

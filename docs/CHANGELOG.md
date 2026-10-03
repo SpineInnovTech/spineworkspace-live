@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Next.js BFF governed-hop integration (real fetch → harness gateway).
+
+  `route.governed-hop.integration.test.ts` sets `IW_GATEWAY_URL` to the shared governed HTTP listener and exercises `POST` with `iw_session` JWT through to Govern→Hermes reconcile; harness server helper extracted for reuse.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts app/api/v1/workbench/\[...path\]/route.governed-hop.integration.test.ts — 3/3 pass
+  Boundary: Playwright still uses mock :8786; no deploy.
+  Trace: SPINE-AUTH → SPINE-GOV → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-bff-tcp-hop.md
+
 - **[SPINE-GOV · SPINE-EXEC]** Governed workbench harness and TCP BFF-hop integration test.
 
   Shared `governed-workbench-harness` deduplicates Govern→Hermes fixtures; `workbench-bff-hop.integration.test.ts` proves HTTP client approve through a Node listener wrapping `gateway.fetch` (canonical origin + JWT), matching the BFF wire shape beyond in-process `gateway.fetch` alone.
