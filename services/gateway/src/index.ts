@@ -167,6 +167,12 @@ export interface Env {
   PROJECTION_AUTHORITY?: Fetcher;
   /** Session/ingress-bound operational hostname audience. */
   PROJECTION_AUDIENCE?: Fetcher;
+  /**
+   * When `"true"`, missing PROJECTION_* service bindings may invoke co-hosted
+   * AuthorityResolver / AudienceResolver entrypoints in-process (local dev only).
+   * Production deployments must leave this unset and bind PROJECTION_* explicitly.
+   */
+  PROJECTION_INLINE_RESOLVERS?: string;
   // Orchestration and infrastructure services
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
@@ -494,9 +500,10 @@ function getTenantId(request: Request): string | undefined {
 }
 
 function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
+  const allowInlineResolvers =
+    env.PROJECTION_INLINE_RESOLVERS === "true" || env.PROJECTION_INLINE_RESOLVERS === "1";
   // Loopback bindings (env.PROJECTION_*) require a service-registry write the
-  // deploy token can't perform; fall back to in-process entrypoint invocation
-  // when they are unbound — identical env surface, same fetch contract.
+  // deploy token can't perform; optional in-process entrypoints when explicitly enabled.
   const entrypointFallback = <T extends WorkerEntrypoint<Env>>(
     cls: new (ctx: ExecutionContext, env: Env) => T
   ): Fetcher =>
@@ -506,6 +513,12 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
         return ep.fetch!(new Request(input, init));
       },
     }) as unknown as Fetcher;
+  const authorityBinding =
+    env.PROJECTION_AUTHORITY ??
+    (allowInlineResolvers ? entrypointFallback(AuthorityResolver) : undefined);
+  const audienceBinding =
+    env.PROJECTION_AUDIENCE ??
+    (allowInlineResolvers ? entrypointFallback(AudienceResolver) : undefined);
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -522,21 +535,13 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
   return {
     authority: {
       resolve: async (identity) => {
-        const value = await resolve(
-          env.PROJECTION_AUTHORITY ?? entrypointFallback(AuthorityResolver),
-          "/resolve",
-          identity
-        );
+        const value = await resolve(authorityBinding, "/resolve", identity);
         return parseProjectionAuthorityGrant(value);
       },
     },
     audience: {
       resolve: async (identity) => {
-        const value = await resolve(
-          env.PROJECTION_AUDIENCE ?? entrypointFallback(AudienceResolver),
-          "/resolve",
-          identity
-        );
+        const value = await resolve(audienceBinding, "/resolve", identity);
         if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
         return { hostname: (value as { hostname: string }).hostname };
       },
