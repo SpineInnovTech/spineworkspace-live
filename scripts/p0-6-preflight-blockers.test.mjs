@@ -35,6 +35,7 @@ test("preflight blockers aggregate exits 2 while freeze incomplete", () => {
   assert.ok(report.d1_certification_blockers.length > 0);
   assert.equal(report.ready_for_live_harness, false);
   assert.ok(report.operator_actions.some((a) => a.priority === "P0"));
+  assert.ok(report.managed_provider_boundary?.includes("tenant_connections"));
 });
 
 test("preflight hints --summary --json stays compact", () => {

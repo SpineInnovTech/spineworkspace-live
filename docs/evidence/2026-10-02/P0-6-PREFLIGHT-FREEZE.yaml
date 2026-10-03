@@ -2,7 +2,7 @@
 # Do not substitute vendor names until resolved from One Access bindings.
 # Redaction-first: ids only; no secrets or credential values.
 
-release_sha: be8f8d9dfc5d9efe52a0df2c879d1e340fabb756
+release_sha: 39ee22b39430233cd55c9d47a64f7bddda8da397
 certification_branch: main
 certification_started: 2026-10-02
 

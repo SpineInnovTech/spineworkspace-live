@@ -41,7 +41,44 @@ until connections exist and freeze fields are One Access–confirmed.
 
 Support provider is **not** on the Customer Zero MCP surface — resolve
 `support.provider` + `support.connection_id` explicitly via One Access
-(Linear/HubSpot disabled on CZ profile per hints).
+(Linear/HubSpot disabled on CZ profile per hints). Registry auth-binding
+hints (2026-10-03): `hubspot → ab_b847ce18d967`, `linear → ab_64efd23e4d76`
+— confirm in One Access before freeze apply; do not auto-write.
+
+### Path C — Connector governed registration (post-OAuth)
+
+After OAuth completes (Nango or host), register the non-secret binding via
+connector internal API (credentials never accepted here):
+
+```http
+POST /internal/capability/connections
+x-tenant-id: iw-customer-zero
+Authorization: Bearer <SERVICE_SECRET>
+
+{
+  "connection_id": "<from One Access>",
+  "workspace_id": "iw-customer-zero",
+  "connector_id": "<connector id>",
+  "connection_type": "<type>",
+  "provider": "apollo|pipedrive-openapi|gmail|...",
+  "granted_scopes": [],
+  "status": "healthy",
+  "owner_actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh"
+}
+```
+
+Provider must match a bindable tool capability in the durable registry or
+registration returns `409 no_bindable_tool_capability`.
+
+### Composio / managed-provider OAuth (does NOT satisfy D1 audit alone)
+
+Composio MCP `COMPOSIO_MANAGE_CONNECTIONS` can initiate Gmail/Pipedrive OAuth,
+but **managed-provider connections are not written to D1 `tenant_connections`**
+unless Path A (Nango webhook) or Path C (connector register) completes afterward.
+Release audit `d1_crm_support_comm` checks D1 only.
+
+Evidence: `docs/evidence/2026-10-03/p0-6-composio-connection-status.json`
+(2026-10-03 — gmail/pipedrive initiated, 0 active in Composio; D1 unchanged).
 
 ## Operator sequence (after connections exist)
 
