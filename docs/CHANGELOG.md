@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-TWIN · SPINE-EXEC]** Twin act executes through Govern and Hermes.
+
+  `POST /v1/twin/act` with `draft_only: false` prepares a semantic capability,
+  requests an approval token, and posts the command to Hermes. Unmapped action
+  keys are refused. A member role does not receive a token. The route does not
+  call ACT.
+
+  Proof: pnpm --filter @spineworkspace/intelligence exec vitest run src/think/twin-governed-act.test.ts — 4/4 pass
+  Boundary: the provider is the transport double. Intelligence does not yet bind canonical Govern and Hermes in wrangler, so a deployed Twin act refuses until those bindings exist. No live provider.
+  Trace: SPINE-TWIN → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-GOV · SPINE-EXEC]** Workbench capability approval executes through Govern and Hermes.
 
   Approving a mapped plan calls Govern prepare, issues an approval token, and
