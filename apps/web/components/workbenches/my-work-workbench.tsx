@@ -171,7 +171,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
     <ProjectionShell
       breadcrumb={["My Work"]}
       title="My Work"
-      description="Everything assigned to you across all functions — the single source of personal work truth."
+      description="The projection entry for this role, department, and industry. Assigned work stays here; domain views open from My Work in the sidebar."
       entity="work_item"
       projection="feed"
       projectionSwitcher={["feed", "table"]}

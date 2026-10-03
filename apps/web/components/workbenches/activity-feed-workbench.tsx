@@ -75,9 +75,9 @@ export function ActivityFeedWorkbench({ destination }: { destination: Projection
 
   return (
     <ProjectionShell
-      breadcrumb={["Communications", "Activity"]}
+      breadcrumb={["Communications", "Activity Feed"]}
       title="Activity Feed"
-      description="Real-time signals from your work, your team, and your connected accounts."
+      description="Operational activity for this workspace: account updates, workflow events, provider changes, task updates, approvals, and agent actions."
       entity="timeline_event"
       projection="feed"
       activeProjection="feed"

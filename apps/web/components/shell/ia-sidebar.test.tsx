@@ -43,9 +43,9 @@ describe("option-1 navigation", () => {
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand Work" }));
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     const icons = ["Home", "Inbox", "Approvals", "Founder overview"].map((name) =>
       screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class")
@@ -61,6 +61,9 @@ describe("option-1 navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand Personal" }));
     expect(screen.getByRole("link", { name: "Knowledge Base" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Brainstorming Sessions" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "My Activity" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "My Work" }).getAttribute("href")).toBe("/workspace/my-work");
+    expect(screen.queryByRole("button", { name: "Expand Work" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand Platform" }));
     expect(screen.getByRole("link", { name: "Connected Ecosystem" }).getAttribute("href")).toBe(
       "/platform/connected-ecosystem"

@@ -151,7 +151,7 @@ export function DepartmentProvider({
           { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
           { id: "knowledge-base", label: "Knowledge Base", href: "/workspace/personal/knowledge", group: "personal" },
           { id: "brainstorming", label: "Brainstorming Sessions", href: "/workspace/personal/brainstorming", group: "personal" },
-          { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
+          { id: "my-activity", label: "My Activity", href: "/workspace/personal/activity", group: "personal" },
         ];
         const platform = FALLBACK_PLATFORM_NAV;
         const workItems = [
@@ -222,7 +222,7 @@ export function DepartmentProvider({
             { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
             { id: "knowledge-base", label: "Knowledge Base", href: "/workspace/personal/knowledge", group: "personal" },
             { id: "brainstorming", label: "Brainstorming Sessions", href: "/workspace/personal/brainstorming", group: "personal" },
-            { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
+            { id: "my-activity", label: "My Activity", href: "/workspace/personal/activity", group: "personal" },
           ];
           const platform = FALLBACK_PLATFORM_NAV;
           const workItems = [

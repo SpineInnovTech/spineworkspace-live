@@ -24,6 +24,20 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** The common sidebar keeps universal work primitives and projects domain views under My Work.
+
+  The Work group holds My Work plus Inbox, Tasks, Queue, Approvals,
+  Notifications, Recent Work, and Favorites. Domain views from the role,
+  department, and industry projection expand under My Work. Activity Feed
+  stays operational. Personal history is My Activity. Platform is grouped
+  into Ecosystem, Spine, and Runtime. Twin is not a sidebar item.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts src/sidebar-nav.test.ts — 16/16 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx — 3/3 pass
+  Boundary: domain view contents are still the existing projection routes. No new domain canvases were added.
+  Trace: SPINE-UI
+  Evidence: docs/canonical/UI-DOCTRINE.md
+
 - **[SPINE-UI · SPINE-PROJ]** Memory & Continuity reads continuity runs for the signed-in tenant.
 
   The page calls `GET /api/v1/spine/continuity-runs`. The gateway drops any

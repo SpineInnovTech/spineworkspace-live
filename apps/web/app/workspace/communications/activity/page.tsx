@@ -6,12 +6,12 @@ export default function ActivityFeedPage() {
   return (
     <ActivityFeedWorkbench
       destination={{
-        label: "Activity",
+        label: "Activity Feed",
         href: "/workspace/communications/activity",
         entity: "timeline_event",
         projection: "feed",
         capability: "work:read",
-        description: "Real-time signals from your work, team, and connected accounts",
+        description: "Operational activity for this workspace",
         syncModes: ["webhook", "connector"],
         sourceSystems: ["spine", "signals"],
       }}

@@ -6,12 +6,12 @@ export default function ActivityLogPage() {
   return (
     <PersonalActivityWorkbench
       destination={{
-        label: "Activity",
+        label: "My Activity",
         href: "/workspace/personal/activity",
         entity: "personal_activity",
         projection: "feed",
         capability: "work:read",
-        description: "Personal operational timeline — work history and decisions",
+        description: "Actions performed by or involving you",
         syncModes: [],
         sourceSystems: ["personal-memory"],
       }}

@@ -72,13 +72,14 @@ ecosystem + one Business Context Spine + one KPI contract + one projection API
 
 > **The SpineWorkspace sidebar is fixed.**
 >
-> Home, My Work, Communications, and Personal are common workspace surfaces
+> Home, Work, Communications, and Personal are common workspace surfaces
 > for every authorized user.
 >
-> Work is the sole dynamic primary area. It is rendered through
+> My Work, inside the Work group, is the projection entry. It expands through
 > `apps/web/components/l1` as an authorized, Spine-derived domain projection
 > resolved by Role × Department × Industry × Workspace Policy and current
-> work/entity context.
+> work/entity context. Inbox, Tasks, Queue, Approvals, Notifications,
+> Recent Work, and Favorites stay universal siblings. They are not domain views.
 >
 > Platform is a shared capability layer supplied by `apps/platform`.
 > Connected Ecosystem is a Platform subsection.
@@ -86,8 +87,10 @@ ecosystem + one Business Context Spine + one KPI contract + one projection API
 > Administration is permission-aware organization and workspace control.
 > Plan & Usage is an Administration subsection.
 >
-> The sidebar does not change its primary structure by domain. Only the Work
-> projection changes.
+> The sidebar does not change its primary structure by domain. Only the
+> views under My Work change. Twin is a contextual action inside a view,
+> not a sidebar item. Goals, KPIs, agents, and the Spine fabric are not
+> universal sidebar entries.
 
 Personal belongs to the user's separate personal-context and continuity
 boundary. It must not silently become Business Context.
@@ -113,7 +116,10 @@ SPINEWORKSPACE
 │
 ├── Home
 │
-├── My Work
+├── Work
+│   ├── My Work
+│   │   └── Domain views from the projection
+│   │       (Role × Department × Industry × context)
 │   ├── Inbox
 │   ├── Tasks
 │   ├── My Queue
@@ -123,7 +129,7 @@ SPINEWORKSPACE
 │   └── Favorites
 │
 ├── Communications
-│   ├── Activity Feed
+│   ├── Activity Feed          operational and domain activity
 │   ├── Email
 │   ├── Calendar
 │   ├── Meetings
@@ -135,48 +141,40 @@ SPINEWORKSPACE
 │   ├── Notes
 │   ├── Knowledge Base
 │   ├── Brainstorming Sessions
-│   └── Activity
-│
-├── Work
-│   └── Dynamic Layer-1 Domain Projection
-│       ├── View 1
-│       ├── View 2
-│       ├── ...
-│       └── View N
+│   └── My Activity            the signed-in person's own history
 │
 ├── Platform
-│   ├── Integration Manager
-│   ├── Connected Ecosystem
-│   │   ├── Available information
-│   │   ├── Available actions
-│   │   ├── Access and permissions
-│   │   ├── Connection health
-│   │   ├── Request access
-│   │   └── Add a tool
-│   ├── Activation Hub
-│   ├── Capability Manager
-│   ├── MCP Pool
-│   ├── AI Models
-│   ├── Knowledge
-│   ├── Memory & Continuity
-│   ├── Automation
-│   ├── Pipelines
-│   ├── Governance
-│   └── Observability
+│   ├── Ecosystem
+│   │   ├── Integration Manager
+│   │   ├── Connected Ecosystem
+│   │   ├── Activation Hub
+│   │   ├── Capability Manager
+│   │   ├── MCP Pool
+│   │   └── AI Models
+│   ├── Spine
+│   │   ├── Knowledge
+│   │   └── Memory & Continuity
+│   └── Runtime
+│       ├── Automation
+│       ├── Pipelines
+│       ├── Governance
+│       └── Observability
 │
 └── Administration
-    ├── Organizations
-    ├── Users
-    ├── Roles
-    ├── Permissions
-    ├── Audit
-    ├── Billing
-    ├── Deployments
-    ├── API Keys
-    ├── Security
-    ├── Admin
-    ├── Paywall
-    └── Plan & Usage
+    ├── Organization
+    │   ├── Organizations
+    │   ├── Users
+    │   ├── Roles
+    │   └── Permissions
+    └── Controls
+        ├── Audit
+        ├── Billing
+        ├── Deployments
+        ├── API Keys
+        ├── Security
+        ├── Admin
+        ├── Paywall
+        └── Plan & Usage
 ```
 
 **Naming note:** use `Connected Ecosystem`, not `Connector Marketplace`, for the
@@ -200,10 +198,10 @@ common control host and the internal administration console.
 | Sidebar area   | Fixed or dynamic? | Primary owner            | What it means                                          |
 | -------------- | ----------------- | ------------------------ | ------------------------------------------------------ |
 | Home           | Fixed             | Shared Workspace         | Cross-domain personal operational context              |
-| My Work        | Fixed             | Shared Workspace         | Personal execution, queue, approvals, continuity       |
-| Communications | Fixed             | Shared Workspace         | Unified communication/work-input surfaces              |
-| Personal       | Fixed             | Personal area            | User-scoped notes, thinking, personal continuity       |
-| Work           | **Dynamic**       | `apps/web/components/l1` | Role/domain/industry/work-specific operating workspace |
+| Work           | Fixed group       | Shared Workspace         | My Work plus the universal work primitives             |
+| My Work        | **Dynamic**       | `apps/web/components/l1` | Role/domain/industry projection for this subdomain     |
+| Communications | Fixed             | Shared Workspace         | Activity Feed is operational activity, not personal history |
+| Personal       | Fixed             | Personal area            | My Activity is the signed-in person's own history      |
 | Platform       | Fixed, role-gated | `apps/platform`          | Shared runtime/control-plane capabilities              |
 | Administration | Fixed, role-gated | Admin platform surface   | Organization, access, billing, security, governance    |
 
@@ -222,8 +220,8 @@ controls, or API keys to do customer work. Platform machinery stays invisible.
 
 ## Work is the adaptive center
 
-Only the Work section changes dynamically. `Work` is not a normal navigation
-category such as "Accounts," "Projects," or "KPIs" — it **is**
+Only the views under My Work change by domain. My Work is not a list of
+Goals, KPIs, or agents. It is the entry to
 `apps/web/components/l1`, the Layer-1 domain-view and projection runtime.
 
 ```
@@ -238,7 +236,7 @@ Effective Workbench projection
 ### The true Work runtime
 
 ```
-User selects Work
+User selects My Work
 → L1 projection route resolver
 → resolve role + department + industry + workspace policy
 → resolve current Work / entity / subdomain context

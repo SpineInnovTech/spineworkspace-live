@@ -70,9 +70,9 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
 
   return (
     <ProjectionShell
-      breadcrumb={["Personal", "Activity"]}
-      title="Activity"
-      description="Personal operational timeline. Work history, AI activity, decisions, and context switches."
+      breadcrumb={["Personal", "My Activity"]}
+      title="My Activity"
+      description="Actions performed by or involving you: history, views, executions, approvals, edits, and Twin interactions."
       entity="personal_activity"
       projection="feed"
       activeProjection="feed"
