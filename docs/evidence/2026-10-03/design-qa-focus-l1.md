@@ -13,6 +13,8 @@
 | TAC Accounts / Integration health / Escalations | `apps/web/components/l1/technical-account-success/tac-views.tsx` | same guidelines pattern |
 | Book of Records empty | `apps/web/components/l1/book-of-records/records-surface.tsx` | `text-pretty`, `role="status"`, icon `aria-hidden` |
 | Mobile nav overlay | `apps/web/components/shell/ia-app-shell.tsx` | overlay is a `<button>` with `aria-label="Close navigation overlay"` |
+| Work Views slot | `apps/web/components/projections/work-region-slots.tsx` | Prefer `getRuntimeDomainView` L1 rich views over `DomainViewShell` when registered |
+| Local mock gateway | `.cursor/mock-gateway.mjs` | Focus view profiles (articles/calendar/accounts/…) + stop compose tenant drift so authorityMatches passes |
 
 ## Proof
 
@@ -21,19 +23,25 @@ pnpm --filter ./apps/web exec vitest run \
   components/shell/ia-sidebar.test.tsx \
   components/shell/ia-app-shell.test.tsx \
   components/projections/work-region-slots.test.tsx
-→ 3 files / 6 tests pass
+→ 3 files / 7 tests pass
 ```
 
-Artifact log: `/opt/cursor/artifacts/design-qa-vitest.log`
+Manual (localhost + mock gateway): content/articles, content/calendar, technical-account-success/accounts render L1 headings, view-local search ellipsis placeholders, and honest empty states.
+
+Artifacts:
+- `/opt/cursor/artifacts/design-qa-vitest.log`
+- `/opt/cursor/artifacts/design-qa-content-articles.webp`
+- `/opt/cursor/artifacts/design-qa-content-calendar.webp`
+- `/opt/cursor/artifacts/design-qa-tac-accounts.webp`
 
 ## Boundary (not proven)
 
 - Full estate L1 audit beyond content / TAS / BoR / shell
-- Visual/vision gate screenshots
+- Formal vision/visual release gate
 - DNS / distinct host deploys
 - Governed execute from Work slots
 - Composition refactor of boolean-prop components (out of scope; preserve system)
 
 ## Trace
 
-`SPINE-UI`
+`SPINE-UI` · `SPINE-PROJ`

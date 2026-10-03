@@ -35,6 +35,72 @@ const VIEW_PROFILES = {
       description: "Sales dashboard",
     },
   },
+  // Focus Work L1 surfaces (content + TAS) for Cloud Agent visual/guidelines QA.
+  articles: {
+    projectionId: "content",
+    department: "content",
+    domain: "REVENUE",
+    view: {
+      id: "articles",
+      label: "Articles",
+      path: "articles",
+      kind: "table",
+      entity: "content_asset",
+      description: "Content articles library",
+    },
+  },
+  calendar: {
+    projectionId: "content",
+    department: "content",
+    domain: "REVENUE",
+    view: {
+      id: "calendar",
+      label: "Content calendar",
+      path: "calendar",
+      kind: "calendar",
+      entity: "content_asset",
+      description: "Content publish calendar",
+    },
+  },
+  accounts: {
+    projectionId: "technical-account-success",
+    department: "technical-account-success",
+    domain: "ACCOUNT_SUCCESS",
+    view: {
+      id: "accounts",
+      label: "Accounts",
+      path: "accounts",
+      kind: "table",
+      entity: "account",
+      description: "Technical account portfolio",
+    },
+  },
+  "integration-health": {
+    projectionId: "technical-account-success",
+    department: "technical-account-success",
+    domain: "ACCOUNT_SUCCESS",
+    view: {
+      id: "integration-health",
+      label: "Integration health",
+      path: "integration-health",
+      kind: "table",
+      entity: "account",
+      description: "Technical integration health",
+    },
+  },
+  escalations: {
+    projectionId: "technical-account-success",
+    department: "technical-account-success",
+    domain: "ACCOUNT_SUCCESS",
+    view: {
+      id: "escalations",
+      label: "Technical escalations",
+      path: "escalations",
+      kind: "table",
+      entity: "account",
+      description: "Technical escalations",
+    },
+  },
 };
 
 function corsHeaders() {
@@ -127,6 +193,8 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
   };
   // Cap-First Customer Zero: when live work/account ids are supplied, surface them
   // in twin context without authorized-integration-fixture synthesis.
+  // Keep tenant/workspace identical to the profile response — authorityMatches
+  // rejects compose envelopes that drift those dimensions.
   const liveEntities = accountId
     ? [
         {
@@ -140,8 +208,6 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
     : [];
   if (profile.dimensions) {
     profile.dimensions.activeWorkId = workId ?? profile.dimensions.activeWorkId;
-    profile.dimensions.tenantId = "iw-customer-zero";
-    profile.dimensions.workspaceId = "iw-customer-zero";
   }
   return {
     workbench: {

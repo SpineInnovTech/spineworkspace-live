@@ -16,6 +16,7 @@ import {
   DomainViewShell,
   type AuthorizedProjectionPayload,
 } from "@/components/projections/domain-view-shell";
+import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
 import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
@@ -196,6 +197,10 @@ export function WorkRegionSlots({
   const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
   const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
 
+  // Prefer registered L1 domain views (Role×Dept×Industry rich surfaces) when
+  // present; fall back to DomainViewShell (donor / generic projection body).
+  const L1View = getRuntimeDomainView(profile.projectionId ?? "", view.id);
+
   return (
     <div data-testid="work-region-slots" className="flex h-full min-h-0 flex-col">
       {slots.length > 1 ? (
@@ -224,15 +229,21 @@ export function WorkRegionSlots({
 
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
-          <DomainViewShell
-            key={authorityKey}
-            status="ready"
-            requestedViewPath={view.path}
-            view={view}
-            authorizedPayload={authorizedPayload}
-            activeContext={activeContext}
-            activeContextState={activeContextState}
-          />
+          L1View ? (
+            <div key={authorityKey} data-testid="l1-domain-view" className="min-h-0">
+              <L1View />
+            </div>
+          ) : (
+            <DomainViewShell
+              key={authorityKey}
+              status="ready"
+              requestedViewPath={view.path}
+              view={view}
+              authorizedPayload={authorizedPayload}
+              activeContext={activeContext}
+              activeContextState={activeContextState}
+            />
+          )
         ) : null}
         {resolvedSlot === "canvas" ? (
           <CanvasSlot

@@ -24,17 +24,20 @@ architecture decisions
 
 ### Changed
 
-- **[SPINE-UI]** Apply Web Interface Guidelines on focus L1 + shell.
+- **[SPINE-UI · SPINE-PROJ]** Apply Web Interface Guidelines on focus L1 + wire L1 into Work Views.
 
   Content Articles/Calendar, TAS Accounts/Integration health/Escalations,
   Book of Records empty surface, and mobile nav overlay: `text-pretty`,
   search naming/autocomplete/spellcheck, placeholder ellipsis, `focus-visible`,
   decorative `aria-hidden`, loading `aria-live`, empty `role="status"`,
-  overlay close as labeled button. Design system preserved (no redesign).
+  overlay close as labeled button. `WorkRegionSlots` prefers registered L1
+  domain views over `DomainViewShell`. Mock gateway gains focus view profiles
+  and stable tenant authority for local compose. Design system preserved.
 
-  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx components/projections/work-region-slots.test.tsx — 6/6 pass
-  Boundary: focus surfaces only; vision gate and full-estate L1 audit still open
-  Trace: SPINE-UI
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx components/projections/work-region-slots.test.tsx — 7/7 pass
+  Proof: manual localhost — content/articles + calendar + TAS accounts render L1 search/empty states
+  Boundary: focus surfaces only; formal vision gate and full-estate L1 audit still open
+  Trace: SPINE-UI · SPINE-PROJ
   Evidence: docs/evidence/2026-10-03/design-qa-focus-l1.md
 
 - **[SPINE-UI · SPINE-PROJ · SPINE-TWIN]** Compose Work region IA §5 slots + shell OODA bar.

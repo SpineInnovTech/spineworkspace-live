@@ -9,6 +9,12 @@ import { WorkRegionSlots } from "./work-region-slots";
 vi.mock("@/components/projections/domain-view-shell", () => ({
   DomainViewShell: () => <div data-testid="domain-view-shell">Views body</div>,
 }));
+vi.mock("@/components/l1/domain-view-runtime-registry", () => ({
+  getRuntimeDomainView: (domainId: string, viewId: string) =>
+    domainId === "content" && viewId === "articles"
+      ? () => <div data-testid="mock-l1-articles">L1 Articles</div>
+      : undefined,
+}));
 vi.mock("@/components/canvas/interactive-canvas-surface", () => ({
   InteractiveCanvasSurface: () => <div data-testid="canvas-surface" />,
 }));
@@ -109,6 +115,25 @@ describe("WorkRegionSlots", () => {
     );
     expect(screen.queryByRole("navigation", { name: "Work region slots" })).toBeNull();
     expect(screen.getByTestId("domain-view-shell")).toBeTruthy();
+  });
+
+  it("prefers registered L1 domain views over DomainViewShell", () => {
+    const profile = baseProfile();
+    profile.projectionId = "content";
+    render(
+      <WorkRegionSlots
+        authorityKey="k1"
+        profile={profile}
+        view={{ ...view, id: "articles", path: "articles", label: "Articles" }}
+        authorizedPayload={payload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    expect(screen.getByTestId("l1-domain-view")).toBeTruthy();
+    expect(screen.getByTestId("mock-l1-articles")).toBeTruthy();
+    expect(screen.getByText("L1 Articles")).toBeTruthy();
+    expect(screen.queryByTestId("domain-view-shell")).toBeNull();
   });
 
   it("shows Canvas / Skills / Twin slots only when non-empty and switches content", async () => {
