@@ -702,6 +702,11 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === "/api/v1/pipeline/entities" && req.method === "GET") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
     const entityType = url.searchParams.get("type") ?? undefined;
     const limit = Math.min(Number(url.searchParams.get("limit") || "50") || 50, 500);
     const stamp = "2026-10-03T08:00:00.000Z";

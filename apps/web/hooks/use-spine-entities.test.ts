@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { mapSpineEntityRow } from "./use-spine-entities";
+import {
+  mapSpineEntityRow,
+  SpineEntitiesFetchError,
+  spineEntityLoadStatus,
+} from "./use-spine-entities";
 import type { SpineEntityRow } from "@/lib/hooks/use-data";
 
 describe("mapSpineEntityRow", () => {
@@ -31,5 +35,17 @@ describe("mapSpineEntityRow", () => {
     expect(mapped.subject).toBe("Renewal API latency regression");
     expect(mapped.status).toBe("OPEN");
     expect(mapped.updated_at).toBe("2026-10-03T08:00:00.000Z");
+  });
+});
+
+describe("spineEntityLoadStatus", () => {
+  it("maps 403 fetch errors to denied", () => {
+    expect(
+      spineEntityLoadStatus(false, new SpineEntitiesFetchError("projection_not_authorized", 403), 0)
+    ).toBe("denied");
+  });
+
+  it("maps other errors to unavailable", () => {
+    expect(spineEntityLoadStatus(false, new Error("network"), 0)).toBe("unavailable");
   });
 });

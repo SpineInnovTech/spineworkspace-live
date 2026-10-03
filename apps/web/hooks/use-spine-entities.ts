@@ -2,11 +2,46 @@
 
 import useSWR from "swr";
 import {
-  apiFetcher,
   spineEntitiesKey,
   type SpineEntitiesResponse,
   type SpineEntityRow,
 } from "@/lib/hooks/use-data";
+import type { SpineLoad } from "@/lib/spine-business-context";
+
+/** Thrown when /api/spine/entities returns 401/403 — distinct from transport failures. */
+export class SpineEntitiesFetchError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = "SpineEntitiesFetchError";
+  }
+}
+
+export async function spineEntitiesFetcher<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (res.status === 401 || res.status === 403) {
+    throw new SpineEntitiesFetchError("projection_not_authorized", res.status);
+  }
+  if (!res.ok) {
+    throw new SpineEntitiesFetchError(`API ${res.status}: ${res.statusText}`, res.status);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function spineEntityLoadStatus(
+  isLoading: boolean,
+  error: unknown,
+  rowCount: number
+): SpineLoad {
+  if (isLoading) return "loading";
+  if (error instanceof SpineEntitiesFetchError && (error.status === 401 || error.status === 403)) {
+    return "denied";
+  }
+  if (error) return "unavailable";
+  return rowCount === 0 ? "empty" : "ready";
+}
 
 export interface UseSpineEntitiesOptions {
   limit?: number;
@@ -45,15 +80,17 @@ export function useSpineEntities<T = Record<string, unknown>>(
   };
   const { data, error, isLoading, mutate } = useSWR<SpineEntitiesResponse>(
     spineEntitiesKey(query),
-    apiFetcher,
+    spineEntitiesFetcher,
     { revalidateOnFocus: false, dedupingInterval: 30_000 }
   );
 
   const mapped = (data?.data ?? []).map((row) => mapSpineEntityRow<T>(row));
+  const loadStatus = spineEntityLoadStatus(isLoading, error, mapped.length);
 
   return {
     data: mapped,
     isLoading,
+    loadStatus,
     error: (error as Error | undefined) ?? null,
     refetch: async () => {
       const next = await mutate();
@@ -84,7 +121,9 @@ export function useSpineEntitiesBatch<T = Record<string, unknown>>(
         entityTypes.map(async (type) => {
           const params = new URLSearchParams({ type, limit: String(limit) });
           if (options?.domain) params.set("search", options.domain);
-          const res = await apiFetcher<SpineEntitiesResponse>(`/api/spine/entities?${params}`);
+          const res = await spineEntitiesFetcher<SpineEntitiesResponse>(
+            `/api/spine/entities?${params}`
+          );
           return [type, res.data.map((row) => mapSpineEntityRow<T>(row))] as const;
         })
       );

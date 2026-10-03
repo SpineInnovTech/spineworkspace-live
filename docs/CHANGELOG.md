@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-CTX]** Support tickets entity read: session Bearer forward and 403 denied UI parity.
+
+  `/api/spine/entities` GET forwards `iw_session` to gateway `pipeline/entities` (not Clerk-only). Mock gateway denies `Bearer denied-token`. Support Workbench surfaces “not permitted” on 403; Playwright suite 10 proves denied + authorized paths.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/spine/entities/route.integration.test.ts hooks/use-spine-entities.test.ts — 5/5 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 4/4 pass
+  Boundary: Live Hyperdrive ticket rows and signed prod session unproven.
+  Trace: SPINE-AUTH → SPINE-CTX → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/support-ticket-entity-denial-parity.md
+
 - **[SPINE-GOV · SPINE-EXEC]** Workbench SF governed approve signs with service secret; Nango not required on hot path.
 
   Governed `salesforce.account.update` plans use `SERVICE_SECRET` for prepare/approve integrity checks. Approve no longer fails when Nango is unbound but Govern/Hermes/service secret are present.

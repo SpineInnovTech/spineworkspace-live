@@ -54,6 +54,24 @@ test.describe("Work L1 projection hydrate (mock gateway)", () => {
     await expect(page.getByText("DataFlow")).toHaveCount(0);
   });
 
+  test("Support tickets surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/work/tickets");
+    await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText("You are not permitted to read these tickets.")).toBeVisible({
+      timeout: 25_000,
+    });
+  });
+
   test("BizOps Cockpit binds projection and renders governed shell", async ({ page }) => {
     await mintOnboarding(page);
     await page.goto("/workspace/work/bizops/cockpit");
