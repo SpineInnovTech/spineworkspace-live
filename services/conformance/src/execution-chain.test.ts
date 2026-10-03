@@ -14,12 +14,14 @@
  *
  * The only simulated boundary is the provider transport itself (the LOADER
  * seam), modelled deterministically by {@link ProviderTransport}. A queued
- * promotion is asserted as queued — it is not claimed to be a completed
- * canonical Spine write, which happens downstream in the normalizer consumer.
+ * promotion is asserted as queued. EXEC-CHAIN-06 proves the queued envelope
+ * passes the normalizer execution-outcome gate (not promotion_envelope_invalid).
+ * Live Neon canonical write remains unproven in this suite.
  */
 
 import { describe, expect, it } from "vitest";
 
+import { handleExecutionOutcome } from "../../pipeline/src/normalizer/index";
 import governRuntime from "../../govern/src/runtime";
 import hermesApp from "../../hermes/src/index";
 import connectorApp from "../../connector/src/routes/capability";
@@ -727,5 +729,67 @@ describe("EXEC-CHAIN-05: the promotion gate refuses unearned envelopes", () => {
       })
     );
     expect(res.status).toBe(401);
+  });
+});
+
+describe("EXEC-CHAIN-06: promotion normalizer gate accepts the governed loop envelope", () => {
+  function quarantineDb(captured: { reason?: string; detail?: string }[]) {
+    return {
+      prepare(_sql: string) {
+        let params: unknown[] = [];
+        const api = {
+          bind(...args: unknown[]) {
+            params = args;
+            return api;
+          },
+          async run() {
+            captured.push({
+              reason: String(params[6] ?? ""),
+              detail: String(params[7] ?? ""),
+            });
+            return { success: true, meta: {} };
+          },
+          async first() {
+            return null;
+          },
+          async all() {
+            return { results: [], success: true, meta: {} };
+          },
+        };
+        return api;
+      },
+    } as unknown as D1Database;
+  }
+
+  it("does not quarantine EXEC-CHAIN-01 promotion as promotion_envelope_invalid", async () => {
+    const chain = buildChain();
+    const prepared = await prepare(chain.governEnv);
+    const approval = await approve(chain.governEnv, {
+      plan: prepared.body.execution_plan,
+      decision: prepared.body.governance_decision,
+      provenance: prepared.body.provenance,
+    });
+    const executed = await execute(
+      chain.hermesEnv,
+      {
+        plan: prepared.body.execution_plan,
+        decision: prepared.body.governance_decision,
+        provenance: prepared.body.provenance,
+      },
+      approval.token
+    );
+    expect(executed.status).toBe(200);
+    expect(chain.queue.messages).toHaveLength(1);
+
+    const promotionMessage = chain.queue.messages[0];
+    const quarantineWrites: { reason?: string; detail?: string }[] = [];
+    await handleExecutionOutcome(promotionMessage as never, {
+      D1: quarantineDb(quarantineWrites),
+    } as never);
+
+    expect(quarantineWrites).toHaveLength(1);
+    expect(quarantineWrites[0].reason).toBe("sectorize_write_failed");
+    expect(quarantineWrites[0].detail).toContain("neon_unavailable");
+    expect(quarantineWrites[0].reason).not.toBe("promotion_envelope_invalid");
   });
 });
