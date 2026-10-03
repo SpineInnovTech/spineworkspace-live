@@ -86,12 +86,19 @@ const contextFetchToml = readFileSync(
 const contextFetchProd = /\[env\.prod\]\s*\nname\s*=\s*"spineworkspace-context-fetch"/.test(
   contextFetchToml
 );
+const contextFetchProdBindings =
+  contextFetchProd &&
+  /\[\[env\.prod\.d1_databases\]\]/.test(contextFetchToml) &&
+  /\[\[env\.prod\.kv_namespaces\]\]/.test(contextFetchToml) &&
+  /\[env\.prod\.durable_objects\]/.test(contextFetchToml);
 checks.push({
   id: "context-fetch-prod-env",
-  status: contextFetchProd ? "PASS" : "FAIL",
-  tail: contextFetchProd
-    ? "context-fetch env.prod declared (C00 deploy gap closed)"
-    : "context-fetch missing env.prod block",
+  status: contextFetchProdBindings ? "PASS" : "FAIL",
+  tail: contextFetchProdBindings
+    ? "context-fetch env.prod name + bindings declared (C00 deploy gap closed)"
+    : contextFetchProd
+      ? "context-fetch env.prod missing bindings (wrangler does not inherit top-level)"
+      : "context-fetch missing env.prod block",
 });
 
 const agentToml = readFileSync(

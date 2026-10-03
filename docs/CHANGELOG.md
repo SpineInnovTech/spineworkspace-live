@@ -24,6 +24,17 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** P0.6 Cloudflare account audit evidence + context-fetch prod binding fix:
+  `p0-6-cloudflare-account-audit.json` records IntegrateWise account worker
+  inventory (context-fetch missing); `context-fetch/wrangler.toml` duplicates
+  D1/KV/Vectorize/DO bindings under `env.prod` so deploy carries gateway bindings.
+
+  Proof: `wrangler deploy --env prod --dry-run` (context-fetch) — 5 bindings listed
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — ready_for_deploy_attempt: true
+  Boundary: live deploy blocked without CLOUDFLARE_API_TOKEN; operator must deploy
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-02/p0-6-cloudflare-account-audit.json
+
 - **[SPINE-OPS]** P0.6 live trace recording contract:
   `p0-6-record-live-trace.mjs` validates operator-filled C01/C10/C14 JSON and
   writes timestamped evidence files; certification-status reports recorded trace counts.

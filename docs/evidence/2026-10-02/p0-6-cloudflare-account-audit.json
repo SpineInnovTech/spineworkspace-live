@@ -1,0 +1,24 @@
+{
+  "program": "P0.6-C00",
+  "captured_at": "2026-10-03T01:48:00Z",
+  "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "account_name": "IntegrateWise",
+  "source": "Cloudflare MCP execute (authenticated session)",
+  "release_sha": "9106b9615421f6fb51ac950fcb5856fb078de6e7",
+  "required_workers": {
+    "spineworkspace-gateway": "deployed",
+    "spineworkspace-pipeline": "deployed",
+    "spineworkspace-hermes": "deployed",
+    "spineworkspace-context-fetch": "missing",
+    "mcp-connector-prod": "deployed",
+    "spineworkspace-continuity": "deployed",
+    "spineworkspace-intelligence": "deployed",
+    "iw-agent-runtime": "deployed"
+  },
+  "deploy_blockers": [
+    "spineworkspace-context-fetch not deployed — gateway CONTEXT_FETCH binding will fail until operator runs: cd services/context-fetch && env -u CLOUDFLARE_API_TOKEN pnpm exec wrangler deploy --config wrangler.toml --env prod",
+    "wrangler CLI requires CLOUDFLARE_API_TOKEN or wrangler login in non-interactive environments",
+    "SUPERMEMORY_API_KEY secret required on spineworkspace-continuity before C13 live proof"
+  ],
+  "config_fix_at_sha": "context-fetch wrangler.toml env.prod bindings duplicated (wrangler non-inheritance)"
+}
