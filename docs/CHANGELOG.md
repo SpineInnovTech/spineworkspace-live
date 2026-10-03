@@ -24,6 +24,22 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-TWIN]** Workbench queue Accept and Twin approve now run through the governed BFF capability chain.
+
+  Added `apps/web/app/api/capability/prepare/route.ts` and `apps/web/app/api/capability/execute/route.ts` as the browser-facing BFF for governed execution. `prepare` resolves the human actor server-side from the signed `iw_onboarding` cookie (with Clerk fallback), derives tenant/role/permissions, and forwards the canonical `CapabilityIntent` to Govern `POST /v1/capability/prepare`. `execute` reads the immutable plan and governance decision from Govern authority endpoints using the service secret, mints a single-use approval token via Govern `/v1/approvals` when the decision is `approval_required`, and posts an `AuthorizedExecutionCommand` to Hermes `/execute`. Both routes fail closed on missing identity, missing service secret, invalid request bodies, `denied`/`blocked` decisions, and approver-role denials.
+
+  `apps/web/components/workbenches/queue-workbench.tsx` now includes a capability intent on each queue item (when the Spine row carries `governance_prepare` or `capability_id`), enables the Accept button only when an intent is present, and calls `prepareCapability` → `executeCapability` on accept. `apps/web/app/api/twin/route.ts` `approve` action builds a canonical intent from the Twin proposal via `intentFromTwinProposal` and routes through the same BFF capability pair instead of bypassing to `/api/v1/cognitive/twin/execute` or Nango.
+
+  Supporting libraries added: `apps/web/lib/capability/actor.ts` (actor resolution and Govern headers), `apps/web/lib/capability/intent.ts` (canonical intent builders for queue rows and Twin proposals), and `apps/web/lib/capability/client.ts` (browser client for the two BFF routes).
+
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web test — 1231/1231 pass
+  Proof: pnpm --filter ./services/gateway test — 365/365 pass
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 14/14 pass
+  Boundary: no live authorized browser session executed an actual provider call; the external Govern/Hermes fetches are mocked in unit tests. Live provider outcome, reconciliation, and projection rehydration remain to be demonstrated in a real browser session.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-UI → SPINE-TWIN
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Inbox and Twin signal feed no longer ship fixture records.
 
   Removed the dead `INBOX_ITEMS` mock array from `inbox-workbench.tsx` and the

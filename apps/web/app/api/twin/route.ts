@@ -13,7 +13,8 @@
  */
 
 import { NextResponse } from "next/server";
-import { gatewayFetch, GatewayError, getTenantId } from "@/lib/gateway/proxy";
+import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
+import { intentFromTwinProposal } from "@/lib/capability/intent";
 
 /**
  * Resolve the Twin context from the authenticated user's session.
@@ -40,8 +41,10 @@ async function getTwinContext(): Promise<{
     !profile.user?.department ||
     !profile.user?.role
   ) {
-    const err = new Error("Missing required projection dimension from One Access");
-    (err as any).status = 502;
+    const err = new Error("Missing required projection dimension from One Access") as Error & {
+      status?: number;
+    };
+    err.status = 502;
     throw err;
   }
 
@@ -64,13 +67,88 @@ interface TwinRequestBody {
   entity?: Record<string, unknown>;
 }
 
+async function callLocalCapabilityRoute(
+  request: Request,
+  path: "/api/capability/prepare" | "/api/capability/execute",
+  body: Record<string, unknown>
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+  const url = new URL(path, request.url);
+  const cookie = request.headers.get("cookie") || "";
+  const response = await fetch(url.toString(), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const data = (await response.json().catch(() => ({
+    error: "Non-JSON response from capability route",
+  }))) as Record<string, unknown>;
+  return { ok: response.ok, status: response.status, data };
+}
+
+async function runGovernedCapability(
+  request: Request,
+  proposal: Record<string, unknown> | undefined
+): Promise<NextResponse> {
+  const intent = intentFromTwinProposal(proposal ?? {});
+  if (!intent) {
+    return NextResponse.json(
+      { error: "twin_proposal_not_executable", detail: "Missing capability intent" },
+      { status: 400 }
+    );
+  }
+
+  const prepared = await callLocalCapabilityRoute(
+    request,
+    "/api/capability/prepare",
+    intent as unknown as Record<string, unknown>
+  );
+  if (!prepared.ok) {
+    return NextResponse.json(
+      {
+        error: prepared.data.error || "capability_prepare_failed",
+        detail: prepared.data,
+      },
+      { status: prepared.status }
+    );
+  }
+
+  const executionPlan = prepared.data.execution_plan as { id?: string } | undefined;
+  const governanceDecision = prepared.data.governance_decision as { id?: string } | undefined;
+  if (!executionPlan?.id || !governanceDecision?.id) {
+    return NextResponse.json(
+      { error: "capability_prepare_incomplete", detail: prepared.data },
+      { status: 502 }
+    );
+  }
+
+  const executed = await callLocalCapabilityRoute(request, "/api/capability/execute", {
+    execution_plan_id: executionPlan.id,
+    governance_decision_id: governanceDecision.id,
+  });
+
+  return NextResponse.json(
+    {
+      success: executed.ok,
+      action: "approve",
+      prepared: prepared.data,
+      executed: executed.data,
+    },
+    { status: executed.status }
+  );
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as TwinRequestBody;
     const { action, context, proposal, entity } = body;
     const prompt = body.prompt || body.query;
     const accountId =
-      body.account_id || (entity?.id as string) || ((entity as any)?.account_id as string);
+      body.account_id ||
+      (entity?.id as string) ||
+      (typeof entity?.account_id === "string" ? entity.account_id : undefined);
     const entityId = body.entity_id || (entity?.id as string);
 
     // Fail closed on direct browser proposal execution
@@ -133,10 +211,16 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: true,
         action: "ask",
-        response: result.response || (result as any).message,
+        response:
+          result.response ||
+          (typeof (result as Record<string, unknown>).message === "string"
+            ? (result as Record<string, unknown>).message
+            : undefined),
         confidence: result.confidence ?? 0.9,
         citations: result.citations ?? [],
-        proposal: (result as any).proposal,
+        proposal: (result as Record<string, unknown>).proposal as
+          | Record<string, unknown>
+          | undefined,
       });
     }
 
@@ -166,22 +250,10 @@ export async function POST(request: Request) {
     }
 
     // 4. APPROVE ACTION (Act -> Mutate & Reconcile)
+    // Twin proposals execute only through the governed capability chain:
+    // prepare -> approve (when required) -> Hermes -> provider -> reconcile.
     if (action === "approve") {
-      const result = await gatewayFetch("/api/v1/cognitive/twin/execute", {
-        method: "POST",
-        body: {
-          proposal: proposal || { id: `prop-${Date.now()}` },
-          tenantId: twinContext.tenantId,
-          userId: twinContext.userId,
-          approvedAt: new Date().toISOString(),
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        action: "approve",
-        result,
-      });
+      return runGovernedCapability(request, proposal);
     }
 
     // 5. SIGNALS
@@ -202,8 +274,13 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
-  } catch (error: any) {
-    if (error?.status === 502) {
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "status" in error &&
+      (error as { status?: number }).status === 502
+    ) {
       return NextResponse.json({ error: "missing_projection_dimension" }, { status: 502 });
     }
 

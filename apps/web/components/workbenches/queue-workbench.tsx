@@ -8,20 +8,20 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { prepareCapability, executeCapability } from "@/lib/capability/client";
+import { intentFromQueueRow } from "@/lib/capability/intent";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import { isQueueWork, useSpineBusinessContext, type SpineRow } from "@/lib/spine-business-context";
 import {
-  Archive,
-  ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
   Clock,
   GripVertical,
   Link2,
-  MoreHorizontal,
   Plus,
   Sparkles,
   Timer,
@@ -50,6 +50,8 @@ interface QueueItem {
     proposedAction: string;
     confidence: number;
   };
+  raw: SpineRow;
+  capabilityId?: string;
 }
 function formatDue(value: unknown): string {
   if (typeof value !== "string" || !value) return "—";
@@ -85,6 +87,8 @@ function mapQueueRow(row: SpineRow): QueueItem | null {
     estimate: "—",
     linkedEntities: [],
     twinContext: nextAction ? { why: "Not available from Spine.", proposedAction: nextAction, confidence: 0 } : undefined as QueueItem["twinContext"],
+    raw: row,
+    capabilityId: typeof data.capability_id === "string" ? data.capability_id : undefined,
   };
 }
 
@@ -119,8 +123,19 @@ const STATUS_META: Record<QueueStatus, { label: string; className: string }> = {
   ready: { label: "Ready", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
 };
 
-function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => void }) {
+function QueueDetailPanel({
+  item,
+  onClose,
+  onAccept,
+  accepting,
+}: {
+  item: QueueItem;
+  onClose: () => void;
+  onAccept: () => void;
+  accepting: boolean;
+}) {
   const priorityMeta = PRIORITY_META[item.priority];
+  const acceptDisabled = accepting || !item.capabilityId;
 
   return (
     <aside className="hidden w-[340px] flex-shrink-0 overflow-y-auto border-l border-border bg-card/70 xl:block">
@@ -193,8 +208,18 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
           </p>
           <p className="mt-1.5 text-sm font-medium">{item.twinContext?.proposedAction ?? "Not available."}</p>
           <div className="mt-3 flex gap-2">
-            <Button size="sm" className="flex-1 gap-1.5" disabled title="Accepting a proposal requires Governance and Hermes.">
-              <Check className="h-3.5 w-3.5" /> Accept
+            <Button
+              size="sm"
+              className="flex-1 gap-1.5"
+              disabled={acceptDisabled}
+              onClick={onAccept}
+            >
+              {accepting ? (
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <Check className="h-3.5 w-3.5" />
+              )}
+              Accept
             </Button>
           </div>
         </div>
@@ -228,15 +253,53 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
   );
 }
 
-export function QueueWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function QueueWorkbench({
+  destination: _destination,
+}: {
+  destination: ProjectionDestination;
+}) {
   const spine = useSpineBusinessContext(true);
   const items = useMemo(() => spine.work.flatMap((row) => {
     const item = mapQueueRow(row);
     return item ? [item] : [];
   }), [spine.work]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const setItems = (_next: QueueItem[] | ((prev: QueueItem[]) => QueueItem[])) => {};
+
+  const handleAccept = async (item: QueueItem) => {
+    const intent = intentFromQueueRow(item.raw);
+    if (!intent) {
+      toast.error("This queue item has no executable capability intent.");
+      return;
+    }
+    setAcceptingId(item.id);
+    try {
+      const prepared = await prepareCapability(intent);
+      if (!prepared.success || !prepared.execution_plan || !prepared.governance_decision) {
+        toast.error(prepared.error || "Capability prepare failed.");
+        return;
+      }
+      const executed = await executeCapability({
+        execution_plan_id: prepared.execution_plan.id,
+        governance_decision_id: prepared.governance_decision.id,
+      });
+      if (executed.error) {
+        toast.error(`Execution failed: ${executed.error}`);
+        return;
+      }
+      if (executed.complete) {
+        toast.success(`Executed ${item.capabilityId} — outcome reconciled.`);
+      } else {
+        toast.warning(`Executed ${item.capabilityId} — outcome not fully reconciled.`);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Accept failed.");
+    } finally {
+      setAcceptingId(null);
+    }
+  };
 
   const moveUp = (id: string) => {
     setItems((prev) => {
@@ -380,7 +443,14 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
           </button>
         </div>
 
-        {selected && <QueueDetailPanel item={selected} onClose={() => setSelectedId(null)} />}
+        {selected && (
+          <QueueDetailPanel
+            item={selected}
+            onClose={() => setSelectedId(null)}
+            onAccept={() => handleAccept(selected)}
+            accepting={acceptingId === selected.id}
+          />
+        )}
       </div>
     </ProjectionShell>
   );

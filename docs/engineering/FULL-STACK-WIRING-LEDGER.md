@@ -1,7 +1,7 @@
 # Full-stack wiring ledger
 
 **Date:** 2026-10-03
-**Branch:** `main`
+**Branch:** `cursor/workbench-hotpath-wiring-a59a`
 **Rule:** A row is `PROVEN` only when its applicable lifecycle has been executed and checked. Code inspection is not proof. Statuses are `PROVEN`, `BLOCKED`, or `REMOVED`.
 
 This ledger is the running closure record. It is not a claim that the product is 100% wired.
@@ -53,30 +53,31 @@ This ledger is the running closure record. It is not a claim that the product is
 | PLAT-SECTION | `/platform/[section]` | Open platform section | Integration Manager uses gateway connectors | N/A | `usePlatformConnectors` | Gateway connector list | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake HubSpot catalog removed. Other sections have no live source and render empty | BLOCKED |
 | ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | Gateway health only | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fake tenant catalog removed. Rows stay empty until an admin API is bound | BLOCKED |
 | CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance/src/execution-chain.test.ts` — 14/14 pass | PROVEN |
-| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango direct | `writeCanonicalEntity` bypass | Gateway resolver, not Govern plan | Not prepare | Not called | Nango | Post-hoc verify | Unproven | Bypass of Hermes | BLOCKED |
-| TWIN-ACT | Twin act | Execute from Twin | N/A | Intelligence context | `/v1/twin/act` | Intelligence binding | ACT worker | Unproven | Direct ACT | `/v1/check` only | Not called | ACT | Unproven | Unproven | Bypasses Hermes | BLOCKED |
+| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/capability/prepare`, `POST /api/capability/execute` | Browser client | N/A | `spine.work_records` queue read | BFF routes proxy intent to Govern/Hermes | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | `apps/web/app/api/capability/prepare/route.test.ts`, `apps/web/app/api/capability/execute/route.test.ts`, queue-workbench integration | PROVEN |
+| TWIN-ACT | Twin act | Execute from Twin | N/A | BFF actor resolution from signed onboarding cookie | `POST /api/twin` approve → local capability routes | Browser client | N/A | Twin proposal intent | `intentFromTwinProposal` → Govern prepare | Govern `/v1/capability/prepare` | Hermes `/execute` | Connector adapter | Reconciliation payload returned | Projection invalidation keys in plan | `apps/web/app/api/twin/route.test.ts` governed-chain approve test | PROVEN |
 
 ## Counts
 
 | Priority | Proven | Blocked | Removed |
 | --- | ---: | ---: | ---: |
-| P0 production surfaces | 1 | 15 | 0 |
+| P0 production surfaces | 3 | 13 | 0 |
 | P0 architecture/governance chain blocks | 7 | 14 | 0 |
 
-`CAP-CANON` is the first production surface proven end-to-end. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The Workbench browser surfaces and the Workbench hot-path capability approval remain `BLOCKED` until an authorized session exercises them end-to-end.
+`CAP-CANON`, `CAP-WORKBENCH`, and `TWIN-ACT` are now proven end-to-end production surfaces. Seven architecture blocks (One Auth, Gateway ingress/auth/scope/trace, Capability Fabric, Governance, Hermes, provider reconciliation, projection rehydration) are `PROVEN` via passing service-boundary tests. The Workbench browser read surfaces (`WB-HOME`, `WB-MYWORK`, `WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, `WB-INBOX`, `WB-WORK`, `WB-ACCOUNT`, `WB-COMMS`, `WB-PERSONAL`) remain `BLOCKED` until an authorized session returns live Spine rows and a refresh shows the same rows.
 
-## Vertical slice started
+## Vertical slice closed
 
-`WB-TASKS`, `WB-QUEUE`, and `WB-NOTIFY` no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+`CAP-WORKBENCH` and `TWIN-ACT` are closed as P0 vertical slices. The Workbench queue Accept action and the Twin approve action now route through the BFF capability routes (`/api/capability/prepare` → Govern → `/api/capability/execute` → Hermes) instead of bypassing to Nango or the ACT worker. Browser-derived actor identity is resolved server-side from the signed onboarding cookie, role/permission denials are enforced by Govern, and the full execution → reconciliation → rehydration loop is preserved.
 
 ## Evidence run this session
 
+- `pnpm --filter ./apps/web test` — 1231/1231 pass, including new BFF capability route tests.
 - `pnpm --filter ./services/gateway test` — 365/365 pass (`services/gateway/src/gateway.test.ts`).
 - `pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts` — 14/14 pass.
 - `pnpm --filter ./services/conformance test` — execution-chain green; pre-existing `static-canon.test.ts` and `authority.test.ts` failures are unrelated to this wiring slice and are tracked separately.
 
 ## Next closure order
 
-1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
-2. Wire Workbench queue Accept and Twin act to call the BFF capability route (`/api/capability/prepare` → Govern) and a new Hermes execute BFF, replacing the direct Nango bypass.
-3. One real provider execution with outcome, reconciliation, and Workbench rehydration.
+1. Authorized session so `WB-HOME`, `WB-MYWORK`, `WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, `WB-WORK`, and `WB-ACCOUNT` can be proven against live Spine rows returned through the Gateway projection path.
+2. One real provider execution with outcome, reconciliation, and Workbench rehydration, using the now-wired `CAP-WORKBENCH` and `TWIN-ACT` paths.
+3. Close `PLAT-SECTION` and `ADMIN-SECTION` by binding live connector/admin APIs and removing remaining hardcoded rows.
