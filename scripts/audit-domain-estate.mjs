@@ -134,11 +134,11 @@ const report = {
           "L1 stub/thin/missing domains need sufficient agentic-era views (see work_projections status)",
         ]
       : []),
-    "Governed execute from Work Skills/Agents/Workflows slots (slot UI composed; execute path separate)",
-    "Backend Spine projection compose certify beyond focus five (sales / account-success / content / TAS / book-of-records proven)",
-    "Broader L1 Web Interface Guidelines + formal vision gate beyond focus surfaces",
-    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8)",
+    "Governed execute after Work slot propose (propose→pending_approval closed; approve/Hermes execute remains Govern hard-gate)",
+    "Formal vision gate (tests/visual) across Work hosts — guidelines focus-visible landed on nest L1 + focus surfaces",
+    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8) — readiness docs only until instructed",
     "Founder lock if TARGET primaries (businessops/service) should replace estate aliases — contracts currently alias→operations/support",
+    "Brandstore remains donor-adapters until founder reclassifies",
   ],
 };
 

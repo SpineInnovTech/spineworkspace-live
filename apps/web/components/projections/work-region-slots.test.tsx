@@ -139,6 +139,12 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
     expect(screen.getByText("Org memory")).toBeTruthy();
     expect(screen.getByText("User memory")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Open Memory & Continuity" }).getAttribute("href")
+    ).toBe("/platform/memory-continuity");
+    expect(screen.getByRole("link", { name: "Open notes" }).getAttribute("href")).toBe(
+      "/workspace/personal/notes"
+    );
   });
 
   it("prefers registered L1 domain views over DomainViewShell", () => {

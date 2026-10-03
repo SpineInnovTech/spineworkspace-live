@@ -594,6 +594,7 @@ describe("estate projection compose/authorize", () => {
     ["campaigns", "marketing", "dashboard"],
     ["knowledge-management", "knowledge-management", "dashboard"],
     ["business-intelligence", "business-intelligence", "dashboard"],
+    ["brandstore", "brandstore", "dashboard"],
   ] as const;
 
   it.each(estate)(

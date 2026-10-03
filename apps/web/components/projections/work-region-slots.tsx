@@ -7,6 +7,7 @@
  */
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type {
   ResolvedBindingDescriptor,
   ResolvedProjectionProfile,
@@ -233,6 +234,9 @@ function CanvasSlot({
 }
 
 function MemorySlot({ projectionId }: { projectionId: string }) {
+  const linkClass =
+    "inline-flex min-h-9 items-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+
   return (
     <section aria-label="Memory" className="space-y-6 px-6 py-8 sm:px-8">
       <div>
@@ -243,31 +247,45 @@ function MemorySlot({ projectionId }: { projectionId: string }) {
         </p>
       </div>
       <ul className="divide-y divide-border border-y border-border">
-        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">Org memory</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-              Staging → triage → governance → publish into org_memory. Read via Platform
-              Memory & Continuity; internal plane at orgmemory.spineworkspace.com.
+              Staging → triage → governance → publish into org_memory. Platform Memory &
+              Continuity is the governed read surface; internal plane at
+              orgmemory.spineworkspace.com.
             </p>
           </div>
-          <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
-            governed
-          </span>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+              governed
+            </span>
+            <Link href="/platform/memory-continuity" className={linkClass}>
+              Open Memory & Continuity
+            </Link>
+          </div>
         </li>
-        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">User memory</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">
-              Personal continuity for the signed-in operator — notes, focus, and private
+              Personal continuity for the signed-in operator — notes, knowledge, and private
               context under Personal / personal.spineworkspace.com.
             </p>
           </div>
-          <span className="shrink-0 rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
-            personal
-          </span>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
+              personal
+            </span>
+            <Link href="/workspace/personal/notes" className={linkClass}>
+              Open notes
+            </Link>
+            <Link href="/workspace/personal/knowledge" className={linkClass}>
+              Open knowledge
+            </Link>
+          </div>
         </li>
-        <li className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">Work continuity</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground text-pretty">

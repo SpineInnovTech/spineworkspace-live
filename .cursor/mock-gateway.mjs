@@ -2,11 +2,45 @@
 /**
  * Lightweight local gateway mock for Cloud Agent development.
  * Mirrors projection profile/compose routes used by apps/web without wrangler.
+ * Agentic Skills/Agents/Workflows are projected from `.cursor/agentic-bindings.json`
+ * (extracted from apps/web projection-registry work manifests).
  */
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.IW_MOCK_GATEWAY_PORT ?? 8786);
 const HOST = process.env.IW_MOCK_GATEWAY_HOST ?? "127.0.0.1";
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** @type {Record<string, { skills?: any[]; agents?: any[]; workflows?: any[] }>} */
+let AGENTIC_BY_PROJECTION = {};
+try {
+  AGENTIC_BY_PROJECTION = JSON.parse(
+    readFileSync(join(HERE, "agentic-bindings.json"), "utf8")
+  );
+} catch {
+  AGENTIC_BY_PROJECTION = {};
+}
+
+const DEFAULT_TWIN_CONTROLS = [
+  { id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true },
+  { id: "assign-twin", label: "Assign your Twin", visible: true, enabled: true },
+  { id: "approve-twin", label: "Approve Twin's Action", visible: true, enabled: true },
+];
+
+function agenticFor(projectionId) {
+  const hit =
+    AGENTIC_BY_PROJECTION[projectionId] ??
+    AGENTIC_BY_PROJECTION[projectionId?.replace(/-/g, "")] ??
+    {};
+  return {
+    skills: hit.skills ?? [],
+    agents: hit.agents ?? [],
+    workflows: hit.workflows ?? [],
+  };
+}
 
 const VIEW_PROFILES = {
   tickets: {
@@ -121,19 +155,40 @@ function json(res, status, body) {
   res.end(payload);
 }
 
-function profileForView(viewPath) {
-  const entry = VIEW_PROFILES[viewPath] ?? VIEW_PROFILES.tickets;
+function profileForView(viewPath, projectionOverride = null) {
+  const entry = VIEW_PROFILES[viewPath] ?? {
+    projectionId: projectionOverride ?? "support",
+    department: projectionOverride ?? "support",
+    domain: "WORK",
+    view: {
+      id: viewPath,
+      label: viewPath,
+      path: viewPath,
+      kind: "dashboard",
+      entity: "account",
+      description: `${viewPath} work view`,
+    },
+  };
+  const projectionId = projectionOverride ?? entry.projectionId;
+  const agentic = agenticFor(projectionId);
   const stamp = new Date().toISOString();
+  const view =
+    projectionOverride && projectionOverride !== entry.projectionId
+      ? {
+          ...entry.view,
+          // Keep requested view path; department/domain follow the compose host.
+        }
+      : entry.view;
   return {
     status: "configured",
-    projectionId: entry.projectionId,
+    projectionId,
     dimensions: {
       tenantId: "tenant-demo",
       workspaceId: "workspace-tenant-demo",
       principalId: "principal-demo",
-      hostname: "localhost",
-      roleIds: ["support-agent"],
-      departmentIds: [entry.department],
+      hostname: `${projectionId}.spineworkspace.com`,
+      roleIds: [projectionId, "support-agent"],
+      departmentIds: [projectionId, entry.department],
       industryId: "saas",
       activeEntityId: null,
       activeWorkId: null,
@@ -141,11 +196,18 @@ function profileForView(viewPath) {
     },
     navigation: {
       common: [],
-      work: [entry.view],
+      work: [view],
       ecosystem: [],
-      platform: [],
+      platform: [
+        {
+          id: "memory-continuity",
+          label: "Memory & Continuity",
+          href: "/platform/memory-continuity",
+          group: "platform",
+        },
+      ],
     },
-    selectedView: entry.view,
+    selectedView: view,
     fieldVisibility: [],
     contextLimits: {
       maxEntities: 10,
@@ -154,18 +216,23 @@ function profileForView(viewPath) {
       maxFields: 20,
       maxContextBytes: 131072,
     },
-    capabilities: [],
-    skills: [],
-    agents: [],
-    workflows: [],
+    capabilities: ["*"],
+    skills: agentic.skills,
+    agents: agentic.agents,
+    workflows: agentic.workflows,
     pipelines: [],
     interactionPolicy: {
       placement: "contextual",
       globalSticky: false,
-      twinState: "silent",
-      controls: [{ id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true }],
+      twinState: agentic.skills.length > 0 ? "silent" : "silent",
+      controls: DEFAULT_TWIN_CONTROLS,
     },
-    _mock: { composedAt: stamp, department: entry.department, domain: entry.domain },
+    _mock: {
+      composedAt: stamp,
+      department: projectionId,
+      domain: entry.domain,
+      agentic_source: "agentic-bindings.json",
+    },
   };
 }
 
@@ -274,15 +341,16 @@ const server = createServer(async (req, res) => {
 
   if (url.pathname === "/api/v1/projections/profile" && req.method === "GET") {
     const view = url.searchParams.get("view") ?? "tickets";
-    json(res, 200, { profile: profileForView(view) });
+    const projectionHint = url.searchParams.get("projection");
+    json(res, 200, { profile: profileForView(view, projectionHint) });
     return;
   }
 
   const composeMatch = url.pathname.match(/^\/api\/v1\/projections\/compose\/([^/]+)$/);
   if (composeMatch && req.method === "GET") {
-    const view = url.searchParams.get("view") ?? "tickets";
-    const profile = profileForView(view);
-    profile.projectionId = decodeURIComponent(composeMatch[1]);
+    const view = url.searchParams.get("view") ?? "dashboard";
+    const projectionId = decodeURIComponent(composeMatch[1]);
+    const profile = profileForView(view, projectionId);
     json(
       res,
       200,
@@ -291,6 +359,30 @@ const server = createServer(async (req, res) => {
         accountId: url.searchParams.get("account_id"),
       })
     );
+    return;
+  }
+
+  // Governed propose path used by WorkRegionSlots BindingSlot (pending_approval).
+  const invokeMatch = url.pathname.match(
+    /^\/api\/v1\/workbench\/capabilities\/([^/]+)\/invoke$/
+  );
+  if (invokeMatch && req.method === "POST") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    let parsed = {};
+    try {
+      parsed = JSON.parse(body || "{}");
+    } catch {
+      /* ignore */
+    }
+    const capabilityId = decodeURIComponent(invokeMatch[1]);
+    json(res, 202, {
+      status: "pending_approval",
+      capability_id: capabilityId,
+      proposal_id: `mock-proposal-${Date.now()}`,
+      input: parsed.input ?? {},
+      message: "Mock gateway — proposal staged for governance approval",
+    });
     return;
   }
 

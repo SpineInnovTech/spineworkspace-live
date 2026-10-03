@@ -1,6 +1,6 @@
 {
   "program": "domain-estate-audit",
-  "audited_at": "2026-10-03T13:29:26.257Z",
+  "audited_at": "2026-10-03T13:43:50.791Z",
   "sidebar_grammar": [
     "Home",
     "My Work",
@@ -51,7 +51,7 @@
       "projectionId": "marketing",
       "l1_folder": "marketing",
       "source_files": 18,
-      "source_bytes": 170565,
+      "source_bytes": 170575,
       "status": "rich"
     },
     {
@@ -91,7 +91,7 @@
       "projectionId": "productengineering",
       "l1_folder": "product-engineering",
       "source_files": 30,
-      "source_bytes": 267942,
+      "source_bytes": 267952,
       "status": "rich"
     },
     {
@@ -99,7 +99,7 @@
       "projectionId": "operations",
       "l1_folder": "bizops",
       "source_files": 39,
-      "source_bytes": 596004,
+      "source_bytes": 596164,
       "status": "rich"
     },
     {
@@ -107,7 +107,7 @@
       "projectionId": "ops",
       "l1_folder": "ops",
       "source_files": 3,
-      "source_bytes": 20960,
+      "source_bytes": 21211,
       "status": "rich"
     },
     {
@@ -115,7 +115,7 @@
       "projectionId": "humanresources",
       "l1_folder": "humanresources",
       "source_files": 3,
-      "source_bytes": 20044,
+      "source_bytes": 20292,
       "status": "rich"
     },
     {
@@ -123,7 +123,7 @@
       "projectionId": "legal",
       "l1_folder": "legal",
       "source_files": 3,
-      "source_bytes": 21421,
+      "source_bytes": 21672,
       "status": "rich"
     },
     {
@@ -139,7 +139,7 @@
       "projectionId": "founder",
       "l1_folder": "founderops",
       "source_files": 3,
-      "source_bytes": 21427,
+      "source_bytes": 21678,
       "status": "rich"
     },
     {
@@ -147,7 +147,7 @@
       "projectionId": "founderops",
       "l1_folder": "founderops",
       "source_files": 3,
-      "source_bytes": 21427,
+      "source_bytes": 21678,
       "status": "rich"
     },
     {
@@ -155,7 +155,7 @@
       "projectionId": "product",
       "l1_folder": "product-engineering",
       "source_files": 30,
-      "source_bytes": 267942,
+      "source_bytes": 267952,
       "status": "rich"
     },
     {
@@ -163,7 +163,7 @@
       "projectionId": "business-intelligence",
       "l1_folder": "bizops",
       "source_files": 39,
-      "source_bytes": 596004,
+      "source_bytes": 596164,
       "status": "rich"
     },
     {
@@ -171,7 +171,7 @@
       "projectionId": "campaigns",
       "l1_folder": "marketing",
       "source_files": 18,
-      "source_bytes": 170565,
+      "source_bytes": 170575,
       "status": "rich"
     },
     {
@@ -179,7 +179,7 @@
       "projectionId": "knowledge-management",
       "l1_folder": "bizops",
       "source_files": 39,
-      "source_bytes": 596004,
+      "source_bytes": 596164,
       "status": "rich"
     },
     {
@@ -243,10 +243,10 @@
     "blog"
   ],
   "gaps_to_100": [
-    "Governed execute from Work Skills/Agents/Workflows slots (slot UI composed; execute path separate)",
-    "Backend Spine projection compose certify beyond focus five (sales / account-success / content / TAS / book-of-records proven)",
-    "Broader L1 Web Interface Guidelines + formal vision gate beyond focus surfaces",
-    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8)",
-    "Founder lock if TARGET primaries (businessops/service) should replace estate aliases — contracts currently alias→operations/support"
+    "Governed execute after Work slot propose (propose→pending_approval closed; approve/Hermes execute remains Govern hard-gate)",
+    "Formal vision gate (tests/visual) across Work hosts — guidelines focus-visible landed on nest L1 + focus surfaces",
+    "DNS / distinct deploys for auth, connector, mcp, marketplace, admin (IA §8) — readiness docs only until instructed",
+    "Founder lock if TARGET primaries (businessops/service) should replace estate aliases — contracts currently alias→operations/support",
+    "Brandstore remains donor-adapters until founder reclassifies"
   ]
 }

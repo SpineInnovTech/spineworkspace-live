@@ -137,7 +137,7 @@ export function FounderOpsWorkbench() {
               <div className="mt-3 flex gap-2">
                 <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Record deliberation…" aria-label="Record deliberation"
                   onKeyDown={(e) => { if (e.key === "Enter" && note.trim()) { logNote(selected.id, note.trim()); setNote(""); } }}
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-background/70 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                 <button type="button" disabled={!note.trim()} onClick={() => { logNote(selected.id, note.trim()); setNote(""); }} className="h-10 shrink-0 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-40">Add</button>
               </div>
             </section>
@@ -187,8 +187,17 @@ export function FounderOpsWorkbench() {
         <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search decisions or goals" aria-label="Search decisions"
-              className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search decisions or goals…"
+              aria-label="Search decisions"
+              name="decisions-search"
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
           </div>
           <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 lg:justify-end">
             {FILTERS.map((item) => (
