@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+### Changed
+
+- **[SPINE-CTX / SPINE-PROJ]** `spineworkspace-context-fetch` presents the
+  tenant-scoped Spine query. The response is the D1 assembly (`entity_spine`,
+  relationships, memory, evidence). The worker no longer publishes that bundle
+  to `CONTEXT_CACHE`, and prod bindings no longer include `VIEW_CACHE` or
+  `CONTEXT_CACHE`. `view_context_snapshots.workspace_id` is the trusted
+  workspace inside the tenant. User, work, and org memory stay `tenant_id`
+  plus their scope predicate.
+
+  Proof: `pnpm --filter @spineworkspace/context-fetch test` — 56/56 pass
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — context-fetch-prod-env PASS
+  Boundary: no production deploy; C00–C14 are not PRODUCTION PROVEN
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-spine-query.md
+
 ### Added
 
 - **[SPINE-OPS / SPINE-AUTH]** Cloud Agent MCP: Infisical + Descope in

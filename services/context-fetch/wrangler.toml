@@ -3,21 +3,12 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# ─── D1: tenant spine cache (source of truth for view contracts + spine graph) ───
+# ─── D1: tenant Spine fabric (view contracts + spine graph). Not a KV replica. ───
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
-
-# ─── KV: view/link contract cache + active context bundle cache ───
-[[kv_namespaces]]
-binding = "VIEW_CACHE"
-id = "b9d11750d16a4029919377f87e268232"
-
-[[kv_namespaces]]
-binding = "CONTEXT_CACHE"
-id = "0310bf1de3bd476c9ddcfad6ac2b6902"
 
 # ─── Vectorize: semantic retrieval over tenant memory/knowledge ───
 [[vectorize]]
@@ -55,14 +46,6 @@ binding = "DB"
 database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
-
-[[env.prod.kv_namespaces]]
-binding = "VIEW_CACHE"
-id = "b9d11750d16a4029919377f87e268232"
-
-[[env.prod.kv_namespaces]]
-binding = "CONTEXT_CACHE"
-id = "0310bf1de3bd476c9ddcfad6ac2b6902"
 
 [[env.prod.vectorize]]
 binding = "VECTORIZE"

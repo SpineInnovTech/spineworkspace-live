@@ -75,8 +75,6 @@ export type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./re
 
 export interface Env {
   DB: D1Database;
-  VIEW_CACHE?: KVNamespace;
-  CONTEXT_CACHE?: KVNamespace;
   MEMORY?: DurableObjectNamespace<ContextMemoryDO>;
   VECTORIZE?: VectorizeIndex;
   /** Context-only HMAC key; requests fail closed without it. */
@@ -1452,10 +1450,11 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
            context_id, tenant_id, workspace_id, principal_id, source_view_id,
            target_view_id, selected_spine_id, context_bundle_json, policy_snapshot_json,
            freshness_summary_json, return_state_json, created_at, expires_at
-         ) VALUES (?1, ?2, NULL, ?3, ?4, NULL, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`
+         ) VALUES (?1, ?2, ?3, ?4, ?5, NULL, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`
         ).bind(
           bundle.contextId,
           bundle.tenantId,
+          bundle.principal.workspaceId ?? null,
           bundle.principal.principalId,
           bundle.projection.viewId ?? bundle.projection.projectionId,
           bundle.selection.entityId,
@@ -1487,23 +1486,6 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         );
       }
       await env.DB.batch(statements);
-      try {
-        await env.CONTEXT_CACHE?.put(
-          `active-context:${bundle.tenantId}:${bundle.principal.principalId}:${bundle.contextId}`,
-          JSON.stringify(bundle),
-          {
-            expirationTtl: Math.max(
-              60,
-              Math.floor((Date.parse(bundle.expiresAt) - Date.now()) / 1000)
-            ),
-          }
-        );
-      } catch (error) {
-        console.error("[context-fetch] cache publication failed", {
-          contextId: bundle.contextId,
-          errorName: error instanceof Error ? error.name : "UnknownError",
-        });
-      }
     },
 
     now: () => new Date(),

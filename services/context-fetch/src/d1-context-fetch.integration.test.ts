@@ -676,6 +676,15 @@ describe("D1 context authorization boundary", () => {
     expect(bundle.formation.unresolvedLinks).toEqual([]);
     expect(bundle.formation.uncertainties).toEqual([]);
     expect(bundle.uncertainty).toEqual({ items: [], unresolvedLinkCount: 0 });
+    expect(bundle.principal.workspaceId).toBe("workspace-a");
+    expect(bundle.selection.fields.displayLabel).toBe("Account A");
+    expect(
+      db.prepare("SELECT tenant_id, workspace_id, selected_spine_id FROM view_context_snapshots").get()
+    ).toEqual({
+      tenant_id: "tenant-a",
+      workspace_id: "workspace-a",
+      selected_spine_id: "account-a",
+    });
   });
 
   it("enforces relationship types and a frontier budget before graph expansion", async () => {
@@ -955,19 +964,26 @@ describe("D1 context authorization boundary", () => {
     ).toEqual({ count: 0 });
   });
 
-  it("keeps committed D1 state when cache publication fails", async () => {
-    const ports = createD1ContextFetchPorts({
-      DB: makeD1(db),
-      CONTEXT_CACHE: {
-        put: vi.fn(async () => {
-          throw new Error("cache unavailable");
-        }),
-      } as unknown as KVNamespace,
-    });
+  it("persists the tenant workspace on the spine snapshot without a cache write", async () => {
+    const ports = createD1ContextFetchPorts({ DB: makeD1(db) });
+    const bundle = {
+      ...formedBundle(),
+      entity360: null,
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+    };
 
-    await expect(ports.persist({ ...formedBundle(), entity360: null })).resolves.toBeUndefined();
-    expect(db.prepare("SELECT COUNT(*) AS count FROM view_context_snapshots").get()).toEqual({
-      count: 1,
+    await expect(ports.persist(bundle)).resolves.toBeUndefined();
+
+    expect(
+      db
+        .prepare(
+          "SELECT tenant_id, workspace_id, principal_id FROM view_context_snapshots WHERE context_id = ?"
+        )
+        .get("context-atomic")
+    ).toEqual({
+      tenant_id: "tenant-a",
+      workspace_id: "workspace-a",
+      principal_id: "principal-a",
     });
   });
 

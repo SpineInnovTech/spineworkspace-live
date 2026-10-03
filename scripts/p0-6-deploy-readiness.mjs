@@ -89,15 +89,16 @@ const contextFetchProd = /\[env\.prod\]\s*\nname\s*=\s*"spineworkspace-context-f
 const contextFetchProdBindings =
   contextFetchProd &&
   /\[\[env\.prod\.d1_databases\]\]/.test(contextFetchToml) &&
-  /\[\[env\.prod\.kv_namespaces\]\]/.test(contextFetchToml) &&
-  /\[env\.prod\.durable_objects\]/.test(contextFetchToml);
+  /\[\[env\.prod\.vectorize\]\]/.test(contextFetchToml) &&
+  /\[env\.prod\.durable_objects\]/.test(contextFetchToml) &&
+  !/\[\[env\.prod\.kv_namespaces\]\]/.test(contextFetchToml);
 checks.push({
   id: "context-fetch-prod-env",
   status: contextFetchProdBindings ? "PASS" : "FAIL",
   tail: contextFetchProdBindings
-    ? "context-fetch env.prod name + bindings declared (C00 deploy gap closed)"
+    ? "context-fetch env.prod reads D1 Spine + Vectorize + memory DO (no KV context replica)"
     : contextFetchProd
-      ? "context-fetch env.prod missing bindings (wrangler does not inherit top-level)"
+      ? "context-fetch env.prod missing Spine bindings or still declares KV"
       : "context-fetch missing env.prod block",
 });
 

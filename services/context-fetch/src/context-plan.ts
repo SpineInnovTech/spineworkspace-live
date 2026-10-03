@@ -496,6 +496,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             sessionId: identity.sessionId,
             roles: [...identity.roles],
             permissions: [...identity.permissions],
+            ...(identity.workspaceId ? { workspaceId: identity.workspaceId } : {}),
           },
           projection: {
             projectionId: request.projection.projectionId,
