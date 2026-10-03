@@ -10,12 +10,46 @@
  *   node scripts/p0-6-certification-status.mjs --json
  */
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const evidenceDir = join(root, "docs/evidence/2026-10-02");
+const gapCsvPath = join(evidenceDir, "SpineWorkspace_Gap_Register.csv");
+
+function parseGapRegister() {
+  const text = readFileSync(gapCsvPath, "utf8");
+  const lines = text.trim().split("\n");
+  const header = lines[0].split(",");
+  const statusIdx = header.indexOf("status");
+  const idIdx = header.indexOf("id");
+
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+        continue;
+      }
+      if (ch === "," && !inQuotes) {
+        cols.push(cur);
+        cur = "";
+        continue;
+      }
+      cur += ch;
+    }
+    cols.push(cur);
+    rows.push({ id: cols[idIdx], status: cols[statusIdx] });
+  }
+  return rows;
+}
 
 function listRecordedTraces(prefix) {
   try {
@@ -62,12 +96,17 @@ const blockersAgg = runJson("node", [
   "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
 ]);
 
-const gapBlockers = [
-  { gap: "G21", status: "Unknown", certification: "C01", blocker: "Real multi-source live trace" },
-  { gap: "G42", status: "Unknown", certification: "C10", blocker: "External host install live trace" },
-  { gap: "G45", status: "In progress", certification: "C12", blocker: "Rotation ledger operator sign-off" },
-  { gap: "G46", status: "Conflicting", certification: "C12", blocker: "R18 canon terminology (deferred)" },
+const gapStatusById = new Map(parseGapRegister().map((row) => [row.id, row.status]));
+const gapBlockerMeta = [
+  { gap: "G21", certification: "C01", blocker: "Real multi-source live trace" },
+  { gap: "G42", certification: "C10", blocker: "External host install live trace" },
+  { gap: "G45", certification: "C12", blocker: "Rotation ledger operator sign-off" },
+  { gap: "G46", certification: "C12", blocker: "Generator reproducibility debt (non-blocking)" },
 ];
+const gapBlockers = gapBlockerMeta.map((meta) => ({
+  ...meta,
+  status: gapStatusById.get(meta.gap) ?? "Unknown",
+}));
 
 const productionProvenBlockers = [
   ...(preflight.ok && !preflight.data.populated

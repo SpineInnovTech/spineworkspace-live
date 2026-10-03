@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-DOC]** P0.6 certification status reads gap register from CSV.
+
+  `p0-6-certification-status.mjs` no longer hardcodes gap statuses — it merges
+  certification metadata with live rows from `SpineWorkspace_Gap_Register.csv`
+  so G46 stays Partial after register updates. Added unit test.
+
+  Proof: node --test scripts/p0-6-certification-status.test.mjs — 1/1 pass
+  Boundary: live C01/C10/C14 traces still require operator credentials
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-03/p0-6-release-readiness-audit.md
+
 - **[SPINE-DOC · SPINE-OPS]** G46 gap register → Partial; R18 architecture boundaries pass.
 
   Live D1 re-query (Cloudflare MCP) confirms Customer Zero still lacks CRM/support/comm.
