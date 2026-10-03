@@ -15,22 +15,7 @@ import {
   GitBranch,
   Landmark,
   Eye,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-  Search,
-  Plus,
-  ArrowUpRight,
-  Shield,
-  Activity,
-  Server,
-  Layers,
-  Code2,
-  Terminal,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
 interface PlatformModuleConfig {
@@ -602,17 +587,19 @@ const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
 import {
   usePlatformConnectors,
   usePlatformHealth,
-  usePlatformDiscovery,
   useTriggerSync,
 } from "@/lib/platform/hooks";
+import { resolvePlatformSection } from "@/lib/platform/section-routes";
+import { SectionLedger } from "@/components/shell/section-ledger";
 
 export default function PlatformDynamicPage() {
   const params = useParams();
   const { toast } = useToast();
-  const sectionKey = (params?.section as string) || "integration-manager";
-  const config = PLATFORM_CONFIGS[sectionKey] || PLATFORM_CONFIGS["integration-manager"];
+  const sectionKey = resolvePlatformSection(params?.section as string | undefined);
+  const config = PLATFORM_CONFIGS[sectionKey];
   const [searchQuery, setSearchQuery] = useState("");
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Live Gateway Hooks
   const {
@@ -621,10 +608,7 @@ export default function PlatformDynamicPage() {
     mutate: mutateConnectors,
   } = usePlatformConnectors();
   const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
-  const { discovery } = usePlatformDiscovery();
   const { triggerSync } = useTriggerSync();
-
-  const IconComponent = config.icon;
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
     if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
@@ -674,146 +658,47 @@ export default function PlatformDynamicPage() {
       item.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const usingLiveConnectors = sectionKey === "integration-manager" && connectors.length > 0;
+  const freshness = healthLoading
+    ? "Checking whether the gateway is reachable."
+    : isGatewayOnline
+      ? usingLiveConnectors
+        ? `${connectors.length} connections reported by the gateway.`
+        : "Gateway is reachable. This list is the module catalog until a live source is connected."
+      : "Gateway is not reachable. This list is the module catalog.";
+
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-              SpineWorkspace platform Foundation
-            </span>
-            <span className="text-[10px] text-muted-foreground">•</span>
-            <span className="text-[10px] text-muted-foreground font-mono">{config.category}</span>
-            <span className="text-[10px] text-muted-foreground">•</span>
-            <Badge
-              variant="outline"
-              className={`text-[10px] px-1.5 py-0 ${
-                isGatewayOnline
-                  ? "text-success dark:text-success border-success/30"
-                  : "text-warning dark:text-warning border-warning/30"
-              }`}
-            >
-              {healthLoading
-                ? "Checking Gateway..."
-                : isGatewayOnline
-                  ? "● Gateway Live"
-                  : "○ Local / Fallback"}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <IconComponent className="h-5 w-5" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{config.title}</h1>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1 max-w-3xl">{config.description}</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs gap-1.5"
-            onClick={async () => {
-              await mutateConnectors();
-              toast({
-                title: "Refreshing Telemetry",
-                description: "Synchronized with Gateway, Spine D1, and Neon SSOT.",
-              });
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Sync State
-          </Button>
-          <Button
-            size="sm"
-            className="text-xs gap-1.5"
-            onClick={() => {
-              toast({
-                title: "Configuration Mode",
-                description: "Opened Platform Capability editor.",
-              });
-            }}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Configure
-          </Button>
-        </div>
-      </div>
-
-      {/* Live KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {config.kpis.map((kpi) => (
-          <Card key={kpi.label} className="p-4 shadow-xs">
-            <p className="text-xs text-muted-foreground">{kpi.label}</p>
-            <p className="text-2xl font-bold text-foreground mt-1">{kpi.value}</p>
-            {kpi.delta && (
-              <p className="text-[11px] font-medium text-success dark:text-success mt-0.5">
-                {kpi.delta}
-              </p>
-            )}
-          </Card>
-        ))}
-      </div>
-
-      {/* Main Items Listing */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-foreground">
-            Active Resources & Services ({filteredItems.length})
-          </h2>
-
-          <div className="relative w-72">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder={`Search ${config.title}...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 w-full rounded-md border bg-background pl-8 pr-3 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredItems.map((item) => (
-            <Card
-              key={item.id}
-              className="flex flex-col justify-between p-4 shadow-xs hover:border-primary/40 transition-colors"
-            >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-foreground leading-snug">
-                    {item.title}
-                  </h3>
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] px-1.5 py-0 capitalize text-success dark:text-success border-success/30"
-                  >
-                    {item.status}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-              </div>
-
-              <div className="pt-3 mt-3 border-t flex items-center justify-between text-xs">
-                {item.meta && (
-                  <span className="text-[11px] text-muted-foreground font-mono">{item.meta}</span>
-                )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs text-primary hover:underline px-2"
-                  onClick={() => handleAction(item)}
-                >
-                  Manage →
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </div>
+    <SectionLedger
+      title={config.title}
+      summary={config.description}
+      freshness={freshness}
+      query={searchQuery}
+      onQuery={setSearchQuery}
+      onRefresh={() => {
+        void mutateConnectors();
+        toast({
+          title: "Refreshed",
+          description: "Asked the gateway for the current connection list.",
+        });
+      }}
+      rows={filteredItems.map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        status: usingLiveConnectors ? item.status : "Catalog",
+        meta: usingLiveConnectors ? item.meta : undefined,
+      }))}
+      notice={notice}
+      onInspect={(row) => {
+        setNotice(`Inspection requested for ${row.title}.`);
+        const item = filteredItems.find((candidate) => candidate.id === row.id);
+        if (item) void handleAction(item);
+      }}
+      empty={
+        searchQuery
+          ? `Nothing in ${config.title} matches that search.`
+          : `${config.title} has no rows yet.`
+      }
+    />
   );
 }

@@ -45,14 +45,14 @@ const commonGroups = [
 /* ─── Platform items (frozen) ────────────────────────────────────── */
 
 const PLATFORM_ITEMS: NavItem[] = [
-  { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", icon: GitMerge },
-  { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", icon: Globe },
-  { id: "activation-hub", label: "Activation Hub", href: "/platform/activation", icon: Zap },
-  { id: "capability-manager", label: "Capability Manager", href: "/platform/capabilities", icon: Layers3 },
-  { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp", icon: Database },
-  { id: "ai-models", label: "AI Models", href: "/platform/models", icon: Radio },
+  { id: "integration-manager", label: "Integration Manager", href: "/platform/integration-manager", icon: GitMerge },
+  { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/connector-marketplace", icon: Globe },
+  { id: "activation-hub", label: "Activation Hub", href: "/platform/activation-hub", icon: Zap },
+  { id: "capability-manager", label: "Capability Manager", href: "/platform/capability-manager", icon: Layers3 },
+  { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp-pool", icon: Database },
+  { id: "ai-models", label: "AI Models", href: "/platform/ai-models", icon: Radio },
   { id: "knowledge", label: "Knowledge", href: "/platform/knowledge", icon: BookOpen },
-  { id: "memory-continuity", label: "Memory & Continuity", href: "/platform/memory", icon: History },
+  { id: "memory-continuity", label: "Memory & Continuity", href: "/platform/memory-continuity", icon: History },
   { id: "automation", label: "Automation", href: "/platform/automation", icon: Workflow },
   { id: "pipelines", label: "Pipelines", href: "/platform/pipelines", icon: GitMerge },
   { id: "governance", label: "Governance", href: "/platform/governance", icon: ShieldCheck },

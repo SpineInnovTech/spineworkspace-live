@@ -98,8 +98,8 @@ export const DOMAIN_WORKBENCHES: readonly DomainWorkbench[] = [
   },
   {
     slug: "finance-revops",
-    label: "Finance & RevOps",
-    hostname: "finance-revops.spineworkspace.com",
+    label: "Finance",
+    hostname: "finance.spineworkspace.com",
     primaryFocus: "Revenue integrity",
     roleKey: "finance",
   },
@@ -145,6 +145,48 @@ export const DOMAIN_WORKBENCHES: readonly DomainWorkbench[] = [
  */
 export const INTERNAL_SURFACES: readonly InternalSurface[] = [
   {
+    slug: "docs",
+    label: "Docs",
+    hostname: "docs.spineworkspace.com",
+    purpose: "Product and operator documentation",
+  },
+  {
+    slug: "brandstore",
+    label: "Brand store",
+    hostname: "brandstore.spineworkspace.com",
+    purpose: "Brand system, assets, and templates",
+  },
+  {
+    slug: "orgmemory",
+    label: "Organizational memory",
+    hostname: "orgmemory.spineworkspace.com",
+    purpose: "Governed organizational memory",
+  },
+  {
+    slug: "portfolio",
+    label: "Portfolio",
+    hostname: "portfolio.spineworkspace.com",
+    purpose: "Portfolio of work and outcomes",
+  },
+  {
+    slug: "changelog",
+    label: "Changelog",
+    hostname: "changelog.spineworkspace.com",
+    purpose: "What changed in the product",
+  },
+  {
+    slug: "blog",
+    label: "Blog",
+    hostname: "blog.spineworkspace.com",
+    purpose: "Public writing",
+  },
+  {
+    slug: "admin",
+    label: "Administration",
+    hostname: "admin.spineworkspace.com",
+    purpose: "Organization, access, and billing control",
+  },
+  {
     slug: "platform",
     label: "Platform Control Plane",
     hostname: "platform.spineworkspace.com",
@@ -169,6 +211,12 @@ export const INTERNAL_SURFACES: readonly InternalSurface[] = [
  */
 export const COMMON_PLATFORM_HOSTS: readonly CommonPlatformHost[] = [
   { hostname: "auth.spineworkspace.com", label: "One Auth Gateway", owner: "system" },
+  { hostname: "onboarding.spineworkspace.com", label: "Onboarding", owner: "system" },
+  { hostname: "activation.spineworkspace.com", label: "Activation", owner: "system" },
+  { hostname: "connector.spineworkspace.com", label: "Connector", owner: "apps/platform" },
+  { hostname: "mcp.spineworkspace.com", label: "MCP Pool", owner: "apps/platform" },
+  { hostname: "marketplace.spineworkspace.com", label: "Marketplace", owner: "apps/platform" },
+  { hostname: "admin.spineworkspace.com", label: "Administration", owner: "apps/web" },
   { hostname: "gateway.spineworkspace.com", label: "API Gateway", owner: "system" },
   {
     hostname: "platform.spineworkspace.com",
