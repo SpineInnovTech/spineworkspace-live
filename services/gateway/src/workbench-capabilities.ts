@@ -912,6 +912,20 @@ async function planSignature(secret: string, value: unknown): Promise<string> {
   return [...new Uint8Array(result)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Governed Salesforce plans sign with SERVICE_SECRET; Nango-backed plans use NANGO_SECRET_KEY. */
+async function resolvePlanSigningSecret(
+  env: WorkbenchCapabilityEnv,
+  capabilityId: string
+): Promise<{ secret: string; useGovernedChain: boolean }> {
+  const serviceSecret = await readSecret(env.SERVICE_SECRET);
+  const useGovernedChain = canDispatchViaGovernedChain(env, capabilityId, serviceSecret);
+  if (useGovernedChain) {
+    return { secret: serviceSecret, useGovernedChain: true };
+  }
+  const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
+  return { secret: nangoSecret, useGovernedChain: false };
+}
+
 async function appendAudit(
   db: D1Database,
   actor: WorkbenchCapabilityActor,
@@ -1576,12 +1590,14 @@ async function preparePlan(
     // A prepared plan must be signed before it reaches an approval surface.
     // Creating an unexecutable unsigned proposal would make the UI lie about
     // its ability to complete the work.
-    const secret = await readSecret(env.NANGO_SECRET_KEY);
+    const { secret, useGovernedChain } = await resolvePlanSigningSecret(env, capabilityId);
     if (!secret) {
       throw new CapabilityError(
         503,
-        "provider_runtime_unavailable",
-        "The connected capability runtime is not configured."
+        useGovernedChain ? "governed_runtime_unavailable" : "provider_runtime_unavailable",
+        useGovernedChain
+          ? "The governed execution trust boundary is not configured."
+          : "The connected capability runtime is not configured."
       );
     }
     const body = await request.json().catch(() => null);
@@ -1771,28 +1787,20 @@ async function approvePlan(
         "Only the plan preparer or an authorized approver can approve this action."
       );
     }
-    const serviceSecret = await readSecret(env.SERVICE_SECRET);
-    const useGovernedChain = canDispatchViaGovernedChain(
+    const { secret: signingSecret, useGovernedChain } = await resolvePlanSigningSecret(
       env,
-      execution.capabilityId,
-      serviceSecret
+      execution.capabilityId
     );
-    const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
-    if (!nangoSecret) {
+    if (!signingSecret) {
       throw new CapabilityError(
         503,
-        "provider_runtime_unavailable",
-        "The connected capability runtime is not configured."
+        useGovernedChain ? "governed_runtime_unavailable" : "provider_runtime_unavailable",
+        useGovernedChain
+          ? "The governed execution trust boundary is not configured."
+          : "The connected capability runtime is not configured."
       );
     }
-    if (useGovernedChain && !serviceSecret) {
-      throw new CapabilityError(
-        503,
-        "governed_runtime_unavailable",
-        "The governed execution runtime is not configured."
-      );
-    }
-    if (!timingSafeEqual(storedPlan.signature, await planSignature(nangoSecret, execution))) {
+    if (!timingSafeEqual(storedPlan.signature, await planSignature(signingSecret, execution))) {
       throw new CapabilityError(
         409,
         "plan_integrity_failed",

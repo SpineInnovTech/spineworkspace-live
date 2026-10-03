@@ -214,7 +214,7 @@ describe("Workbench capability approve (governed hot path)", () => {
       status: "pending",
       parameters: JSON.stringify({
         execution,
-        signature: await __test__.planSignature("nango-secret", execution),
+        signature: await __test__.planSignature(SERVICE_SECRET, execution),
       }),
     };
 
@@ -238,7 +238,6 @@ describe("Workbench capability approve (governed hot path)", () => {
       ),
       {
         DB: db as never,
-        NANGO_SECRET_KEY: "nango-secret",
         SERVICE_SECRET,
         GOVERN: govern as never,
         HERMES: hermes as never,
@@ -267,5 +266,71 @@ describe("Workbench capability approve (governed hot path)", () => {
       execution.activeContext.entityId
     );
     expect([...cacheDeletes].sort()).toEqual([...expectedKeys].sort());
+  });
+
+  it("approves governed Salesforce plan when Nango secret is absent (service-secret signing)", async () => {
+    const preparedAt = new Date().toISOString();
+    const execution = {
+      version: "workbench-capability-plan.v1" as const,
+      capabilityId: "salesforce.account.update",
+      runtimeManifestVersion: bootstrapManifestVersion(),
+      adapter: "nango" as const,
+      provider: "salesforce",
+      providerConfigKey: "salesforce",
+      connectionId: `${tenantId}:salesforce`,
+      activeContext: {
+        contextId: "account:spine-acme",
+        route: "/workspace/work/sales/accounts/spine-acme",
+        viewId: "sales-accounts",
+        entityType: "account",
+        entityId: "spine-acme",
+        eventId: "evt-1",
+      },
+      request: {
+        method: "PATCH" as const,
+        endpoint: `/services/data/v60.0/sobjects/Account/${salesforceId}`,
+        data: { Industry: "Renewal" },
+      },
+      review: { industry: "Renewal" },
+      preparedBy: ACTOR,
+      preparedAt,
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const proposal = {
+      id: "wcp-governed-no-nango",
+      action_type: "workbench.capability.salesforce.account.update",
+      status: "pending",
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature(SERVICE_SECRET, execution),
+      }),
+    };
+
+    const { db } = createApproveDb(proposal);
+    const { provider, govern, hermes } = buildChainServices();
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-governed-no-nango/approve",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
+      {
+        DB: db as never,
+        SERVICE_SECRET,
+        GOVERN: govern as never,
+        HERMES: hermes as never,
+        HYPERDRIVE: hyperdrive as never,
+        CACHE: { delete: vi.fn(async () => {}) } as never,
+      },
+      actor
+    );
+
+    expect(response?.status).toBe(200);
+    expect(proxy).not.toHaveBeenCalled();
+    expect(provider.dispatches).toHaveLength(1);
   });
 });

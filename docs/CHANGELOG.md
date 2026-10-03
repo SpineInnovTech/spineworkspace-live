@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC]** Workbench SF governed approve signs with service secret; Nango not required on hot path.
+
+  Governed `salesforce.account.update` plans use `SERVICE_SECRET` for prepare/approve integrity checks. Approve no longer fails when Nango is unbound but Govern/Hermes/service secret are present.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 2/2 pass
+  Boundary: Non-Salesforce capabilities still Nango-backed; no deployed/browser rehydration proof.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
 - **[SPINE-UI · SPINE-CTX]** Wire L1 `use-spine-entities` to gateway pipeline entity read; mock Customer Zero tickets.
 
   Support Workbench ticket queue reads `/api/spine/entities?type=ticket` instead of an empty stub. Mock gateway serves sanitized ticket rows for local E2E.

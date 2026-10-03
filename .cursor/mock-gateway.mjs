@@ -688,6 +688,19 @@ const server = createServer(async (req, res) => {
     }
   }
 
+  const pipelineEntityPatch = url.pathname.match(/^\/api\/v1\/pipeline\/entity\/([^/]+)$/);
+  if (pipelineEntityPatch && req.method === "PATCH") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    json(res, 200, {
+      ok: true,
+      id: decodeURIComponent(pipelineEntityPatch[1]),
+      patched: true,
+      received: body ? JSON.parse(body) : {},
+    });
+    return;
+  }
+
   if (url.pathname === "/api/v1/pipeline/entities" && req.method === "GET") {
     const entityType = url.searchParams.get("type") ?? undefined;
     const limit = Math.min(Number(url.searchParams.get("limit") || "50") || 50, 500);
