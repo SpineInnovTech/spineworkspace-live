@@ -24,6 +24,18 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-WORK]** Tasks reads canonical Work instead of a fixture list.
+
+  `/workspace/tasks` loads `GET /api/spine/business-context?mine=true` and
+  shows task-shaped Spine work. Empty, denied, and unavailable stay empty.
+  Status controls do not write. The full governed write and rehydration loop
+  is still open. Ledger: `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/tasks-from-work.test.ts — 1/1 pass
+  Boundary: no authorized Spine session, so the live task list was not read back. Queue, communications, and personal surfaces still use fixtures.
+  Trace: SPINE-UI → SPINE-WORK
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Common sidebar is the same on every subdomain, and Account 360
   reads the authorized compose.
 

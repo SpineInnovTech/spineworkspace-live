@@ -1,0 +1,76 @@
+# Full-stack wiring ledger
+
+**Date:** 2026-10-03
+**Branch:** `cursor/workbench-route-parity-a59a`
+**Rule:** A row is `PROVEN` only when its applicable lifecycle has been executed and checked. Code inspection is not proof. Statuses are `PROVEN`, `BLOCKED`, or `REMOVED`.
+
+This ledger is the running closure record. It is not a claim that the product is 100% wired.
+
+## Architecture blocks
+
+| Block | Code | Classification | Ledger status | Why |
+| --- | --- | --- | --- | --- |
+| One Auth / platform binding | Gateway Descope/JWT in `services/gateway/src/index.ts`; projection context in `services/gateway/src/projections.ts` | PARTIAL | BLOCKED | Authenticated tenant/role propagation is implemented on gateway routes. No signed-in browser session was available here, so user/tenant/role/scope resolution is not runtime-proven. |
+| Integration Manager | Connector + capability registry; Platform UI is `PLATFORM_CONFIGS` | PARTIAL | BLOCKED | Registry and host/managed resolution exist. The Workbench Platform pages still render hardcoded connector rows. |
+| Gateway ingress / auth / scope / trace | `services/gateway/src/index.ts` `handler.fetch` | PARTIAL | BLOCKED | Ingress and auth enrichment exist. There is no single TenantGate module. Trace is correlation-id forwarding, not a chain from click to reconciliation. |
+| Loader / Flow A | `services/loader`, `services/pipeline` normalizer → `CanonicalSpineWriter` | PARTIAL | BLOCKED | Structured ingest and the Neon writer exist. Not executed against a live provider in this session. |
+| Flow B evidence | Knowledge queue from normalizer | PARTIAL | BLOCKED | Queue producer exists. Document → evidence → Workbench retrieval was not executed. |
+| Flow C AI / memory | `memory-promoter.ts`, intelligence Twin act | PARTIAL / BYPASSED | BLOCKED | Memory promotion is a governed staging path. Twin act uses govern check then ACT, not Govern prepare → Hermes. |
+| Flow D platform binding | No dedicated flow worker | MISSING | BLOCKED | Identity/tenant/role binding is spread across gateway auth and projection context, not a Flow D runtime. |
+| Ingestion queues | Pipeline queue consumer, DLQ binding in env | PARTIAL | BLOCKED | Retry/replay/quarantine idempotence was not executed. |
+| Normalization | `services/pipeline/src/normalizer` | PARTIAL | BLOCKED | Writer path exists. No live canonicalization proof this session. |
+| Governed Spine writers | `CanonicalSpineWriter.write` | PARTIAL | BLOCKED | Pipeline writer is the canonical path. Gateway `writeCanonicalEntity` is a second writer. |
+| Core Spine | Neon department tables + D1 org memory | PARTIAL | BLOCKED | Stores exist. This session did not read a tenant-scoped row back into the Workbench. |
+| Context assembly | `services/context-fetch` | PARTIAL | BLOCKED | `POST /v1/tenants/:id/context:fetch` is the production assembler. `services/context` is an empty stub and is not the browser path. |
+| Projection engine | `ProjectionEngine` via gateway `routeProjectionRequest` | PARTIAL | BLOCKED | Work routes call it. `services/projection` `assembleProjection` is unused. No authenticated compose of live rows was shown. |
+| Workbench reads | Mixed | PARTIAL | BLOCKED | Home, My Work, Approvals, and Work routes call APIs. Tasks now calls canonical Work and renders empty/denied/unavailable. Queue, notifications, communications, personal, platform sections, and admin sections still render fixtures. |
+| Workbench mutations | Local UI state or unwired buttons | BYPASSED / MISSING | BLOCKED | Task status controls do not write. Creating a task is not wired. |
+| Twin | `services/iw-agent-runtime`, intelligence `/v1/twin/act` | BYPASSED | BLOCKED | Propose-only agent exists. The act path does not go through Hermes. |
+| Capability fabric | `packages/capability` `resolveCapability` / `CapabilityFabric.prepareAction` | IMPLEMENTED | BLOCKED | Resolver and prepare are tested in package/conformance. The Workbench approve path does not call them. |
+| Governance | `services/govern` `POST /v1/capability/prepare` | IMPLEMENTED | BLOCKED | Server-side prepare exists for trusted callers. Workbench Nango execute and Twin act do not use that decision. |
+| Hermes | `services/hermes` `POST /execute` → `executeGoverned` | IMPLEMENTED | BLOCKED | Conformance covers the chain in-process. It is not the Workbench hot path. |
+| Execution providers | Connector dispatch; Workbench Nango direct | DUPLICATED | BLOCKED | No live provider outcome was captured. Direct Nango execute is a bypass. |
+| Provider outcome / reconcile | `packages/capability` `reconcile`; Workbench `verifyAndReconcileWorkbenchExecution` | PARTIAL | BLOCKED | Two reconciliation implementations. Neither was run against a provider in this session. |
+| Projection rehydration | Invalidation keys in `packages/capability/src/return-path.ts` | PARTIAL | BLOCKED | No Workbench refresh from a Spine write was observed. |
+
+## Production surfaces
+
+`N/A` means that stage is not part of the capability. `BLOCKED` means the applicable chain is not proven.
+
+| ID | Surface | UI Action | Projection | Context | API | Gateway | Loader/Flow | Core Spine | Capability | Governance | Hermes | Provider | Reconcile | Rehydrate | Test | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WB-HOME | `/workspace/home` | Open home | Workbench projection | context fetch when session exists | `/api/spine/business-context`, `/api/twin` | Gateway spine reads | N/A | Canonical KPI/signal/work when authorized | N/A | N/A | N/A | N/A | N/A | N/A | Not run with a session | BLOCKED |
+| WB-MYWORK | `/workspace/my-work` | List my work | Personal work feed | N/A | `GET /api/spine/business-context?mine=true` | `/api/v1/spine/work?mine=true` | N/A | `spine.work_records` via spine service | N/A | Authz on spine read | N/A | N/A | N/A | N/A | UI maps rows; live read unproven | BLOCKED |
+| WB-TASKS | `/workspace/tasks` | List tasks | Task-shaped canonical work | N/A | same mine=true read | same | N/A | same work records | N/A | 401/403 surfaced as denied | N/A | N/A | N/A | N/A | `tasks-from-work.test.ts` maps a row and drops approvals | BLOCKED |
+| WB-QUEUE | `/workspace/queue` | List queue | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture `QUEUE_ITEMS` still rendered | BLOCKED |
+| WB-APPROVALS | `/workspace/approvals` | Review promotion | Memory promotion list | N/A | `/api/memory-promotion/pending` | Pipeline memory path | Flow C staging | `org_memory` staging | N/A | Promotion decision route | N/A | N/A | N/A | N/A | Not executed here | BLOCKED |
+| WB-NOTIFY | `/workspace/notifications` | Read notifications | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture `NOTIFICATIONS` | BLOCKED |
+| WB-INBOX | `/workspace/inbox` | Read inbox | Spine network inbox | N/A | `useInboxList` | MCP inbox | N/A | Unproven | N/A | N/A | N/A | N/A | N/A | N/A | Dead `INBOX_ITEMS` block remains in file | BLOCKED |
+| WB-COMMS | Communications email, chat, calendar, calls, meetings, activity, documents | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture arrays | BLOCKED |
+| WB-PERSONAL | Notes, knowledge, brainstorming, activity, favorites, recent work | Open surface | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Fixture arrays | BLOCKED |
+| WB-WORK | `/workspace/work/[...view]` | Open L1 view | `loadProjectionRoute` | Gateway context fetch | `/api/v1/projections/profile` + compose | `routeProjectionRequest` | N/A | Hyperdrive reader when bound | N/A | Projection authz | N/A | N/A | N/A | N/A | Gateway unit tests exist; this session's live call returned not permitted | BLOCKED |
+| WB-ACCOUNT | `/workspace/accounts/:id` and `/workspace/work/account-360` | Open account | `compileAccountWorkbench` / domain view | Same compose | Gateway projection profile | `routeProjectionRequest` | N/A | Not read (denied) | N/A | Unauthenticated deny | N/A | N/A | N/A | N/A | Both routes' first HTML contain Access denied and not permitted | BLOCKED |
+| PLAT-SECTION | `/platform/[section]` | Open platform section | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | `PLATFORM_CONFIGS` hardcoded | BLOCKED |
+| ADMIN-SECTION | `/admin/[section]` | Open admin section | None | N/A | None | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | `ADMIN_CONFIGS` hardcoded | BLOCKED |
+| CAP-CANON | Governed external action | Prepare → approve → execute | Invalidation keys only | Govern actor context | `POST /v1/capability/prepare`, Hermes `/execute` | Trusted service headers | Connector dispatch | Promotion envelope | `resolveCapability` | `evaluate` | `executeGoverned` | Connector adapter | `reconcile` | Keys only | `services/conformance` execution-chain test is in-process, not a Workbench journey | BLOCKED |
+| CAP-WORKBENCH | Workbench capability approve | Approve action | N/A | Gateway resolution only | Workbench capability route | `requireCanonicalResolution` | Nango direct | `writeCanonicalEntity` bypass | Gateway resolver, not Govern plan | Not prepare | Not called | Nango | Post-hoc verify | Unproven | Bypass of Hermes | BLOCKED |
+| TWIN-ACT | Twin act | Execute from Twin | N/A | Intelligence context | `/v1/twin/act` | Intelligence binding | ACT worker | Unproven | Direct ACT | `/v1/check` only | Not called | ACT | Unproven | Unproven | Bypasses Hermes | BLOCKED |
+
+## Counts
+
+| Priority | Proven | Blocked | Removed |
+| --- | ---: | ---: | ---: |
+| P0 surfaces and chains in this ledger | 0 | 16 | 0 |
+
+No row is `PROVEN`. A successful unauthenticated denial is recorded under WB-ACCOUNT as evidence inside a `BLOCKED` read, because the successful Spine read and rehydration are still missing.
+
+## Vertical slice started
+
+`WB-TASKS`: removed the production `TASKS` fixture (Acme, Bravo, and the rest). The page reads `GET /api/spine/business-context?mine=true`, keeps task-shaped canonical work, and renders loading, empty, denied, and unavailable without inventing rows. Status buttons do not write. Creating a task is not wired. The read is not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+
+## Next closure order
+
+1. Authorized session so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK can be proven against live Spine rows.
+2. Remove fixture arrays from queue, notifications, communications, and personal surfaces, using the same canonical read or an explicit empty/unavailable state.
+3. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile, and delete the Nango bypass from the hot path.
+4. One real provider execution with outcome, reconciliation, and Workbench rehydration.
