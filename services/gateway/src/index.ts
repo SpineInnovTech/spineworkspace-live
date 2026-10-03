@@ -39,6 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { provisionExternalWorkspace } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
   routeWorkspaceSpineRequest,
@@ -2362,6 +2363,35 @@ const handler = {
     if (headerTenantId && profileTenantId && headerTenantId !== profileTenantId) {
       return new Response(JSON.stringify({ error: "Tenant mismatch" }), {
         status: 403,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
+
+    if (url.pathname === "/api/v1/onboarding/workspace" && request.method === "POST") {
+      if (!user?.id) {
+        return new Response(JSON.stringify({ error: "authentication_required" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      if (profileTenantId) {
+        return new Response(
+          JSON.stringify({ tenant_id: profileTenantId, created: false, role: profile?.role ?? "member" }),
+          { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
+        );
+      }
+      if (!env.DB) {
+        return new Response(JSON.stringify({ error: "workspace_store_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      const workspace = await provisionExternalWorkspace(env.DB, {
+        userId: user.id,
+        email: user.email || "",
+      });
+      return new Response(JSON.stringify({ tenant_id: workspace.tenantId, created: workspace.created, role: workspace.role }), {
+        status: 201,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
