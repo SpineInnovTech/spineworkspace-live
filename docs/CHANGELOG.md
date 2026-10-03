@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-OPS]** Queue and Notifications spine read/denial parity; governed binding declaration check.
+
+  Extends Playwright suite 09 to Queue (waiting work row) and Notifications (signal row) plus 403 denied UI on both surfaces. Vitest asserts queue/notifications map 403 to denied copy. Adds `scripts/check-governed-wiring-bindings.mjs` for gateway `GOVERN`+`HERMES` and intelligence `CAPABILITY_GOVERN`+`HERMES` wrangler declarations.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/queue-notifications-read.test.tsx — 2/2 pass
+  Proof: node scripts/check-governed-wiring-bindings.mjs — OK
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 9/9 pass
+  Boundary: mock gateway only; SERVICE_SECRET deploy + live Neon session still unproven.
+  Trace: SPINE-UI → SPINE-AUTH → SPINE-EXEC (binding declarations)
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
 - **[SPINE-UI · SPINE-AUTH]** My Work surfaces spine 403 as denied; Playwright covers Home/Tasks/My Work reads and denials.
 
   Fixes My Work clearing `denied` when the business-context handler returns null after 403. Playwright suite 09 extends to Home, My Work, and tenant-denial UI on Tasks/My Work (mock gateway).

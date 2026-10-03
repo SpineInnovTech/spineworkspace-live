@@ -87,4 +87,50 @@ test.describe("Spine business-context → Workbench surfaces", () => {
       timeout: 20_000,
     });
   });
+
+  test("Queue renders blocked/waiting work from canonical spine read", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/queue");
+    await expect(page.getByText("Waiting on legal review")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Notifications renders canonical signal rows", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/notifications");
+    await expect(page.getByText("Renewal attention needed")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Queue surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/queue");
+    await expect(page.getByText("You are not permitted to read this queue.")).toBeVisible({
+      timeout: 20_000,
+    });
+  });
+
+  test("Notifications surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
+    await mintOnboarding(page);
+    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
+    await context.addCookies([
+      {
+        name: "iw_session",
+        value: "denied-token",
+        domain: base.hostname,
+        path: "/",
+      },
+    ]);
+    await page.goto("/workspace/notifications");
+    await expect(page.getByText("You are not permitted to read these notifications.")).toBeVisible({
+      timeout: 20_000,
+    });
+  });
 });
