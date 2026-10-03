@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-CTX]** Customer Zero context-fetch D1 provision: align
+  `tenants.tenant_id` to `iw-customer-zero`, seed `tenant_view_registry` for
+  `accounts` + `tickets`, and add hybrid tenant resolution in context-fetch.
+
+  Proof: Cloudflare D1 API — tenant_id updated; 2 view rows inserted (2026-10-03)
+  Proof: pnpm exec vitest run services/context-fetch/src/resolve-active-tenant.test.ts — 2/2 pass
+  Boundary: prod context-fetch worker redeploy not verified; entity_spine hydration pending C01
+  Trace: SPINE-AUTH · SPINE-CTX · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/customer-zero-context-fetch-provision.json
+
 - **[SPINE-OPS]** Deploy `folder-watcher-prod` and repair wrangler env binding
   inheritance: prod/test `[env.*]` sections now duplicate DO, queue, D1, and
   Vectorize bindings; Vectorize index aligned to live account (`integratewise-knowledge`).

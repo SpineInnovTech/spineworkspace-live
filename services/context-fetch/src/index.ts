@@ -69,6 +69,9 @@ import {
   type TrustedContextIdentity,
 } from "./request-validator.js";
 import { hasCompleteStoredProvenanceFreshness } from "./entity360-gate.js";
+import { resolveActiveTenant } from "./resolve-active-tenant.js";
+
+export { resolveActiveTenant } from "./resolve-active-tenant.js";
 
 export { ContextFetchError, createContextFetchService } from "./context-plan.js";
 export type { ContextFetchPorts, ContextPlan, ContextReadSnapshot } from "./context-plan.js";
@@ -1195,15 +1198,13 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
       if (!identity.permissions.includes("context:read")) {
         throw new ContextFetchError("CONTEXT_FORBIDDEN", 403);
       }
-      const tenant = await env.DB.prepare("SELECT status FROM tenants WHERE tenant_id = ?1")
-        .bind(identity.tenantId)
-        .first<{ status: string }>();
+      const tenant = await resolveActiveTenant(env.DB, identity.tenantId);
       if (!tenant) throw new ContextFetchError("TENANT_NOT_FOUND", 404);
       if (tenant.status !== "active") throw new ContextFetchError("TENANT_UNAVAILABLE", 403);
 
       view = await loadView(
         env.DB,
-        identity.tenantId,
+        tenant.registryTenantId,
         request.projection.viewId ?? request.projection.projectionId
       );
       access = compileViewAccess(view, identity);

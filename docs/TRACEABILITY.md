@@ -57,7 +57,7 @@ Supporting assessment artifacts (same folder):
 **P0 remediation slices** (execute as integrated verticals, not disconnected
 tickets): P0.1 Context (**code/wired closed**) → P0.2 Scoped continuity (**code/wired closed**) → P0.3
 Canonical write integrity (**code/wired closed**) → P0.4 Verified closure (**code/wired closed**) → P0.5 Authority convergence (**code/wired closed**)
-→ **P0.6 Runtime proof (IN PROGRESS — certification program on `cursor/p0-6-runtime-certification`).**
+→ **P0.6 Runtime proof (IN PROGRESS — certification program on `main`).**
 
 P0.6 evidence pack: [`docs/evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md`](evidence/2026-10-02/P0-6-RUNTIME-CERTIFICATION.md)
 Pre-flight freeze: [`docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml`](evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml)
@@ -69,7 +69,7 @@ Harness: `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-reco
 | C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deployed v1) | — | — |
 | C13 Supermemory | PASS | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix) | Pending live ingest | Pending |
 
-Gap register at this revision (post Vercel removal merge @ `cursor/p0-6-runtime-certification`):
+Gap register at this revision (post consolidation on `main`):
 **~24 Implemented**, **~20 Partial (mostly WIRING/PROJECTION)**, **~4 Conflicting (G46 R18/docs only)**,
 **0 Absent**, **4 Unknown (runtime proof — G21/G42/G45/G46)**. G15 template registry moved to Partial (D1 + gateway wired). See
 [`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).

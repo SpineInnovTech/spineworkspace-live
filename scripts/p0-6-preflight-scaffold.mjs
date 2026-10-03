@@ -30,7 +30,7 @@ const releaseSha = execFileSync("git", ["rev-parse", "HEAD"], {
 
 const scaffold = {
   release_sha: releaseSha,
-  certification_branch: "cursor/p0-6-runtime-certification",
+  certification_branch: "main",
   tenant: "iw-customer-zero",
 };
 
