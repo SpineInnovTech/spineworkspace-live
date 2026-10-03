@@ -1,7 +1,7 @@
 # Gateway redeploy runbook (operator step — not executed here)
 
 **Date:** 2026-10-03
-**Status:** Operator-ready, awaiting release authorization
+**Status:** CONTEXT_FETCH binding applied (v6 @ 2026-10-03) — see `gateway-context-fetch-binding-v6.md`
 **Trace:** SPINE-OPS · SPINE-CTX
 **Branch:** `cursor/spine-context-query-6413`
 
@@ -19,7 +19,8 @@ an operator release action for three reasons:
 3. Queue consumers, cron triggers, routes, and custom domains must be
    re-verified post-deploy (inventoried below as far as read APIs reach).
 
-No gateway write was attempted from this session.
+Follow-up (2026-10-03): CONTEXT_FETCH added via settings PATCH on v6
+(`7d5b163b-0849-4c6b-8a39-65387fa8e11e`) without full wrangler redeploy.
 
 ## Live state (read-only, via `cloudflare.request`)
 

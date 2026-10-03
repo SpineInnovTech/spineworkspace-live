@@ -74,7 +74,7 @@ Gap register at this revision (post consolidation on `main`):
 **0 Absent**, **4 Unknown (runtime proof — G21/G42/G45/G46)**. G15 template registry moved to Partial (D1 + gateway wired). See
 [`docs/evidence/2026-10-02/GAP-CLOSURE-MATRIX.md`](evidence/2026-10-02/GAP-CLOSURE-MATRIX.md).
 Vercel hosting removed from product path (merged from `cursor/remove-vercel-6413`); `infrastructure.inspect` routes via `cloudflare-api`.
-CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod gateway bindings **23/23** (`verify-gateway-bindings.mjs` PASS). `spineworkspace-context-fetch` **v2** live (`14507084-dc01-40d2-bc92-a31e05b96e62`, `resolveActiveTenant` verified) — evidence `docs/evidence/2026-10-03/context-fetch-deploy-v2.md`; gateway CONTEXT_FETCH routing still operator-held.
+CONTEXT_FETCH declared all gateway envs; context-fetch `env.prod` added; prod gateway bindings **23/23** (`verify-gateway-bindings.mjs` PASS). `spineworkspace-context-fetch` **v2** live (`14507084-dc01-40d2-bc92-a31e05b96e62`, `resolveActiveTenant` verified) — evidence `docs/evidence/2026-10-03/context-fetch-deploy-v2.md`. Gateway **v6** binds `CONTEXT_FETCH` → context-fetch — evidence `docs/evidence/2026-10-03/gateway-context-fetch-binding-v6.md`. Live C01/C14 traces still blocked on pre-flight vendor fields.
 The Customer Zero account loop evidence below remains
 valid historical/demonstrated proof for its scoped journey; it does **not**
 supersede the October 2026 continuity assessment for release certification on

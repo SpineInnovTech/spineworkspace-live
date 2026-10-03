@@ -31,7 +31,7 @@
 
 | Gap | Status | Remaining |
 | --- | --- | --- |
-| G08 | WIRING | `CONTEXT_FETCH` declared all envs; **context-fetch deployed** (v1 @ 2026-10-03); **Customer Zero tenant + view registry provisioned on prod D1**; live signed fetch proof pending C01 |
+| G08 | WIRING | **Gateway v6 binds CONTEXT_FETCH** → context-fetch v2; tenant + views on prod D1; live signed fetch proof pending C01 |
 | G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` deployed** (v1); live folder-sync proof pending C11 |
 | G06 | WIRING | One Access grant facet exists; consumers not fully wired |
 | G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |

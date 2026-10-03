@@ -2,7 +2,7 @@
 # Do not substitute vendor names until resolved from One Access bindings.
 # Redaction-first: ids only; no secrets or credential values.
 
-release_sha: b75f23a979776dac212a37a41c15fbd6f42ffc96
+release_sha: c6e73d71b55512be47086954ab04a3b358677ef0
 certification_branch: main
 certification_started: 2026-10-02
 
@@ -38,7 +38,7 @@ goal:
   kpi_id: null
 
 runtime:
-  gateway_revision: 3a6510c3-ef14-4098-87c9-7b723cff0ace
+  gateway_revision: 7d5b163b-0849-4c6b-8a39-65387fa8e11e # v6 — CONTEXT_FETCH binding added 2026-10-03
   pipeline_revision: 980ecefe-1b7b-43e2-9696-6b7c475e50b4
   hermes_revision: e21f7475-8a5e-4266-8edd-041e72213953
   context_fetch_revision: 14507084-dc01-40d2-bc92-a31e05b96e62# v2 deployed 2026-10-03 with resolveActiveTenant

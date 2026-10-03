@@ -142,9 +142,9 @@ snapshot. No certification changes dimension here.
   / `workspaces.workspace_id` keys (24/24 statements verified); worker
   SQL audited column-clean against live schema. Evidence:
   `../2026-10-03/context-fetch-live-deps.md`.
-- Live gateway v5 confirmed without `CONTEXT_FETCH` (47 bindings
-  inventoried); redeploy runbook written, execution operator-held.
-  Evidence: `../2026-10-03/gateway-redeploy-runbook.md`.
+- Live gateway **v6** binds `CONTEXT_FETCH` → `spineworkspace-context-fetch`
+  (48 bindings). Evidence: `../2026-10-03/gateway-context-fetch-binding-v6.md`
+  (runbook: `../2026-10-03/gateway-redeploy-runbook.md`).
 - Customer Zero D1 state: memory governance configured, 12 approved + 3
   staging memories, production workspace present; tenant row, views,
   edge entities missing. Evidence:

@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-CTX]** Wire prod gateway `CONTEXT_FETCH` binding (v6)
+  via Workers settings PATCH — 48 bindings incl. `spineworkspace-context-fetch`.
+
+  Proof: Cloudflare MCP PATCH gateway settings → 200, CONTEXT_FETCH present
+  Proof: GET gateway versions → 7d5b163b-0849-4c6b-8a39-65387fa8e11e (v6)
+  Proof: node scripts/verify-gateway-bindings.mjs — PASS
+  Boundary: first live context:fetch trace not captured; pre-flight freeze still incomplete
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-03/gateway-context-fetch-binding-v6.md
+
 - **[SPINE-OPS · SPINE-CTX]** Redeploy `spineworkspace-context-fetch` v2 via
   KV-staged Cloudflare MCP upload; live script includes `resolveActiveTenant`.
   Deploy tooling hash aligned to string-based bundle integrity check.
