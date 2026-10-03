@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  GOVERNED_WORKBENCH_CAPABILITY_IDS,
   canDispatchViaGovernedChain,
   deriveWorkspaceId,
 } from "./workbench-governed-dispatch";

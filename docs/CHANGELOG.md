@@ -26,9 +26,9 @@ architecture decisions
 
 - **[SPINE-AUTH · SPINE-GOV]** Workbench approve role denial at HTTP JWT boundary.
 
-  Member JWT cannot approve another user's governed Salesforce plan (`403 approval_not_authorized`). Governed capability registry exported as `GOVERNED_WORKBENCH_CAPABILITY_IDS` for extending beyond Salesforce-only dispatch.
+  Member JWT cannot approve another user's governed Salesforce plan (`403 approval_not_authorized`); viewer role blocked on approve (`403 forbidden`). Governed capability registry exported as `GOVERNED_WORKBENCH_CAPABILITY_IDS` for extending beyond Salesforce-only dispatch.
 
-  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-role-denial.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts — 2/2 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-role-denial.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts — 3/3 pass
   Proof: pnpm --filter @spineworkspace/capability exec vitest run src/governed-service-dispatch.test.ts — 5/5 pass
   Boundary: ledger surfaces remain BLOCKED; Slack not yet on governed chain.
   Trace: SPINE-AUTH → SPINE-GOV → SPINE-CAP

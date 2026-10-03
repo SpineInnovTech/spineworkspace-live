@@ -25,10 +25,12 @@ import {
 } from "./test/governed-workbench-harness";
 
 let memberJwt = "";
+let viewerJwt = "";
 
 beforeAll(async () => {
   process.env.OAUTH_PRIVATE_KEY = JSON.stringify(GOVERNED_TEST_RSA_JWK);
   memberJwt = await mintGovernedGatewayJwt({ userId: "user-b", role: "member" });
+  viewerJwt = await mintGovernedGatewayJwt({ userId: "user-viewer", role: "viewer" });
 });
 
 describe("Workbench capability role denial (HTTP JWT)", () => {
@@ -65,5 +67,34 @@ describe("Workbench capability role denial (HTTP JWT)", () => {
     const body = (await response.json()) as { error?: string };
     expect(response.status).toBe(403);
     expect(body.error).toBe("approval_not_authorized");
+  });
+
+  it("returns forbidden when viewer role attempts any approve", async () => {
+    const { ...proposal } = await buildGovernedSalesforceProposal("wcp-viewer-deny");
+    const { db } = createGovernedApproveDb(proposal);
+    const { govern, hermes } = buildGovernedChainServices();
+    const env = buildGovernedGatewayEnv(db, govern, hermes, {
+      delete: vi.fn(async () => {}),
+    });
+
+    const response = await gateway.fetch(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-viewer-deny/approve",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${viewerJwt}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
+      env as never,
+      createGatewayTestCtx()
+    );
+
+    const body = (await response.json()) as { error?: string };
+    expect(response.status).toBe(403);
+    expect(body.error).toBe("forbidden");
   });
 });

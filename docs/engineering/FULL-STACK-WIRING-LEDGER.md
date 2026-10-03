@@ -103,7 +103,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Gateway HTTP JWT workbench governed approve + BFF Bearer forward + Skills denial Playwright — `docs/evidence/2026-10-03/workbench-bff-gateway-http-governed-approve.md`; gateway vitest 3/3; Playwright 2/2.
 - Governed Salesforce browser path via mock→`:8789` proxy — `docs/evidence/2026-10-03/workbench-governed-playwright-proxy.md`; `governed-playwright-gateway.integration.test.ts` 1/1; Playwright `11-workbench-capability-approve-governed.ui.ts` 1/1.
 - Workbench Nango approve regression fix (`signingSecret` for non-governed path) — `workbench-capabilities.test.ts` 15/15; tenant JWT denial — `workbench-capability-governed-tenant-denial.integration.test.ts` 1/1.
-- Workbench role JWT denial (member cannot approve another preparer's SF plan) — `workbench-capability-governed-role-denial.integration.test.ts` 1/1; `GOVERNED_WORKBENCH_CAPABILITY_IDS` registry in `@spineworkspace/capability`.
+- Workbench role JWT denial (member cannot approve another preparer's SF plan; viewer forbidden) — `workbench-capability-governed-role-denial.integration.test.ts` 2/2; `GOVERNED_WORKBENCH_CAPABILITY_IDS` registry in `@spineworkspace/capability`; matrix `docs/evidence/2026-10-03/workbench-auth-denial-matrix.md`.
 
 ## Next closure order
 
