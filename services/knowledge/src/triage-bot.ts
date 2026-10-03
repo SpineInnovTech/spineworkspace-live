@@ -24,7 +24,6 @@ interface TriageBotEnv {
   GITHUB_TOKEN?: string;
   OPENAI_API_KEY?: string;
   GOOGLE_API_KEY?: string;
-  VERCEL_TOKEN?: string;
   XAI_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
   OPENCODE_API_KEY?: string;
@@ -186,7 +185,6 @@ async function callWorkersAI(
     githubToken: env.GITHUB_TOKEN,
     openaiApiKey: env.OPENAI_API_KEY,
     googleApiKey: env.GOOGLE_API_KEY,
-    vercelToken: env.VERCEL_TOKEN,
     xaiApiKey: env.XAI_API_KEY,
     openrouterApiKey: env.OPENROUTER_API_KEY,
     opencodeApiKey: env.OPENCODE_API_KEY,

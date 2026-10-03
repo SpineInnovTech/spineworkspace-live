@@ -174,8 +174,8 @@ export const BOOTSTRAP_WORKBENCH_RUNTIME_WIRING: RuntimeWiringConfiguration = Ob
     Object.freeze({
       capabilityId: "infrastructure.inspect",
       adapter: "managed" as const,
-      provider: "vercel",
-      providerConfigKeys: Object.freeze(["vercel"]),
+      provider: "cloudflare-api",
+      providerConfigKeys: Object.freeze(["cloudflare-api"]),
     }),
     Object.freeze({
       capabilityId: "db.branch.manage",

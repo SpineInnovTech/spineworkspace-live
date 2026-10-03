@@ -41,7 +41,6 @@ const logoMap: Record<string, string> = {
   Salesforce: "https://cdn.worldvectorlogo.com/logos/salesforce-2.svg",
   Okta: "https://cdn.worldvectorlogo.com/logos/okta.svg",
   Sentry: "https://cdn.worldvectorlogo.com/logos/sentry.svg",
-  Vercel: "https://cdn.worldvectorlogo.com/logos/vercel.svg",
   Anthropic:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Claude_Logo.svg/1024px-Claude_Logo.svg.png",
   "GitHub Copilot MCP": "https://github.githubassets.com/images/modules/copilot/copilot-icon.svg",

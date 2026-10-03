@@ -6,13 +6,12 @@
  * their connectors into the platform's address space.
  *
  * Hosts can be:
- * - Vercel Marketplace
  * - Custom SpineWorkspace hosts
  * - Enterprise connector registries
  * - Third-party integration platforms
  */
 
-export type HostType = "vercel" | "spineworkspace" | "custom" | "enterprise";
+export type HostType = "spineworkspace" | "custom" | "enterprise";
 
 export interface ConnectorHost {
   id: string;
@@ -51,16 +50,6 @@ export interface HostRegistry {
  * Available host systems - these are the sources of connector projections
  */
 export const CONNECTOR_HOSTS: Record<string, ConnectorHost> = {
-  vercel: {
-    id: "vercel-marketplace",
-    name: "Vercel Marketplace",
-    type: "vercel",
-    endpoint: "https://api.vercel.com/v1",
-    apiVersion: "v1",
-    discoveryUrl: "/integrations",
-    status: "active",
-    projectionUrl: "/api/v1/projections/vercel",
-  },
   spineworkspace: {
     id: "spineworkspace-host",
     name: "SpineWorkspace Platform",

@@ -43,7 +43,7 @@ export function OnboardingWizard() {
     setOpen(false);
     toast({
       title: "Tools saved",
-      description: "Configure secrets in Vercel (Doppler).",
+      description: "Configure secrets in Infisical.",
     });
   };
 

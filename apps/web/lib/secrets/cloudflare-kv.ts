@@ -169,10 +169,9 @@ export const REQUIRED_SECRETS: Record<string, SecretConfig> = {
     required: false,
   },
 
-  // Vercel AI Gateway
   AI_GATEWAY_API_KEY: {
-    name: "Vercel AI Gateway API Key",
-    description: "Vercel AI Gateway for model access",
+    name: "AI Gateway API Key",
+    description: "Cloudflare AI Gateway for model access",
     category: "ai",
     required: false,
   },

@@ -143,8 +143,7 @@ function isPreviewHostname(hostname: string): boolean {
     hostname === "127.0.0.1" ||
     hostname === "[::1]" ||
     hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".vercel.app")
+    hostname.endsWith(".local")
   );
 }
 
@@ -171,7 +170,7 @@ export function isValidTenantSlugHint(value: string): boolean {
  *   app.spineworkspace.com                → canonical (reserved label)
  *   sales.spineworkspace.com              → projection
  *   acme--sales.spineworkspace.com        → tenant-projection
- *   localhost:3000 / *.vercel.app       → preview
+ *   localhost:3000                        → preview
  *   sales.acme.spineworkspace.com         → invalid (deep host)
  *   sales.evil.example                  → invalid (foreign root)
  */

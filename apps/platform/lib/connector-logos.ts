@@ -76,7 +76,6 @@ export const connectorLogos: Record<string, string> = {
   // Additional extended catalog
   workos: "https://cdn.worldvectorlogo.com/logos/workos.svg",
   okta: "https://cdn.worldvectorlogo.com/logos/okta.svg",
-  vercel: "https://cdn.worldvectorlogo.com/logos/vercel.svg",
   datadog: "https://cdn.worldvectorlogo.com/logos/datadog.svg",
   pagerduty: "https://cdn.worldvectorlogo.com/logos/pagerduty.svg",
   postman: "https://cdn.worldvectorlogo.com/logos/postman.svg",

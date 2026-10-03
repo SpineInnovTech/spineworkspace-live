@@ -474,6 +474,19 @@ architecture decisions
 
   Evidence: `docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`
 
+### Removed
+
+- **[SPINE-OPS]** Removed Vercel hosting integrations from the product path:
+  `@vercel/analytics`, `services/vercel-mcp`, Vercel MCP registry entries, webhook
+  handlers, deploy skills, and platform marketplace projections. Infrastructure
+  inspection and deployment context now route through `cloudflare-api` instead of
+  Vercel.
+  - Proof: `pnpm --filter ./services/gateway exec vitest run src/host-execution.test.ts src/twin-proposal.test.ts` — 16/16 pass
+  - Proof: `pnpm --filter ./apps/web exec vitest run lib/workspace/subdomain.test.ts lib/projection-route-loader.test.ts` — 19/19 pass
+  - Proof: `pnpm install --no-frozen-lockfile` — lockfile refreshed without `@vercel/analytics` / `services/vercel-mcp`
+  - Boundary: historical docs/archives and Vercel-authored React coding skills retained; GitHub↔Vercel app checks still fire until disconnected in Vercel/GitHub settings; no production deploy performed
+  - Trace: SPINE-OPS → SPINE-ECO → SPINE-CAP
+
 ### Fixed
 
 - **[SPINE-OPS]** Cloud Agent environment builds failed during workspace git

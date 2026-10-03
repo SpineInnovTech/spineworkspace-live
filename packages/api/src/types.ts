@@ -52,7 +52,6 @@ export type WebhookSource =
   | "razorpay"
   | "stripe"
   | "github"
-  | "vercel"
   | "todoist"
   | "notion"
   | "coda"

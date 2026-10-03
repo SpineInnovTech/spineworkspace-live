@@ -45,12 +45,6 @@ describe("resolveSubdomainFromHost", () => {
     expect(result.projectionHint).toBeNull();
   });
 
-  it("treats vercel.app as preview", () => {
-    const result = resolveSubdomainFromHost("example.vercel.app");
-    expect(result.kind).toBe("preview");
-    expect(result.projectionHint).toBeNull();
-  });
-
   it("rejects foreign roots", () => {
     const result = resolveSubdomainFromHost("sales.example.com");
     expect(result.kind).toBe("invalid");

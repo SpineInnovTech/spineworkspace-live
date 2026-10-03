@@ -20,7 +20,6 @@ export async function GET() {
         "razorpay",
         "stripe",
         "github",
-        "vercel",
         "todoist",
         "notion",
         "ai-relay",

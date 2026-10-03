@@ -1,6 +1,6 @@
 /**
  * Cron Job Handlers
- * These are triggered by scheduled tasks (Vercel Cron, Cloudflare Cron, etc.)
+ * These are triggered by scheduled tasks (Cloudflare Cron, etc.)
  */
 
 import { createGenericHandler } from "../lib/generic-handler";

@@ -44,28 +44,6 @@
       "fingerprintTemplates": ["google:subject:{sub}", "google:email:{email}"]
     },
     {
-      "id": "vercel",
-      "name": "Vercel",
-      "category": "hosting",
-      "aliases": ["vercel", "vercel-mcp"],
-      "accountResolvers": ["env-hint", "secret-ref-correlation"],
-      "fingerprintTemplates": ["vercel:team:{slug}", "vercel:user:{login}"],
-      "identityProbe": {
-        "url": "https://api.vercel.com/v2/user",
-        "orgsUrl": "https://api.vercel.com/v2/teams",
-        "idField": "user.id",
-        "accountField": "user.username",
-        "fingerprint": "vercel:user:{id}",
-        "accountDisplay": "vercel:user:{username}",
-        "orgFingerprint": "vercel:team:{slug}",
-        "orgsField": "teams",
-        "credentialSources": ["oauth-record", "env-ref"]
-      },
-      "knownAccounts": [
-        { "fingerprint": "vercel:team:spine-workspace-2a626284", "account_type": "team", "display_name": "spine-workspace-2a626284", "evidence": "provider_probe 2026-09-20" }
-      ]
-    },
-    {
       "id": "neon",
       "name": "Neon",
       "category": "data",

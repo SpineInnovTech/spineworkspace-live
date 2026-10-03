@@ -92,16 +92,6 @@ const INTEGRATIONS: IntegrationConnection[] = [
     capabilities: ["Web scraping", "Content extraction"],
   },
   {
-    id: "vercel",
-    name: "Vercel",
-    platform: "Vercel",
-    category: "Development",
-    status: "connected",
-    health: 91,
-    lastSync: "20 minutes ago",
-    capabilities: ["Deploy apps", "Manage deployments"],
-  },
-  {
     id: "huggingface",
     name: "Hugging Face",
     platform: "Hugging Face",

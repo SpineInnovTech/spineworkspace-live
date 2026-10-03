@@ -355,7 +355,7 @@ export const DEPARTMENTS: DepartmentDef[] = [
       { name: 'Linear', category: 'Dev', status: 'active' },
       { name: 'Datadog', category: 'Analytics', status: 'active' },
       { name: 'PagerDuty', category: 'Comms', status: 'active' },
-      { name: 'Vercel', category: 'Dev', status: 'connected' },
+      { name: 'Cloudflare', category: 'Dev', status: 'connected' },
       { name: 'Jira', category: 'Dev', status: 'active' },
     ],
     twinCapabilities: [

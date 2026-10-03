@@ -6,7 +6,7 @@
  * registry API) from the DERIVED connected state — never a static wishlist:
  *
  *   host(devin) → github     : repo.read, repo.pr.read
- *   host(devin) → vercel     : infrastructure.inspect
+ *   host(devin) → cloudflare-api : infrastructure.inspect
  *   host(devin) → neon       : db.branch.manage
  *   host(devin) → descope    : identity.user.manage
  *   host(devin) → host-native: connector.discover, action.execute,
@@ -95,9 +95,9 @@ const BINDINGS = [
     scopes: ["repo.read", "repo.pr.read"],
   },
   {
-    id: "cnb_cz_devin_vercel",
+    id: "cnb_cz_devin_cloudflare_api",
     host: "devin",
-    provider: "vercel",
+    provider: "cloudflare-api",
     transport: "host_api",
     scopes: ["infrastructure.inspect"],
   },
@@ -153,7 +153,7 @@ const HOST_TOOLS = [
   hostTool({ id: "tool:host:devin:devin:deployment.drift.verify", capabilityId: "deployment.drift.verify", provider: "devin", operation: "devin.deployment.drift.verify", transport: "mcp", riskClass: "read" }),
   hostTool({ id: "tool:host:devin:github:repo.read", capabilityId: "repo.read", provider: "github", operation: "github.repo.read", transport: "host_api", riskClass: "read" }),
   hostTool({ id: "tool:host:devin:github:repo.pr.read", capabilityId: "repo.pr.read", provider: "github", operation: "github.repo.pr.read", transport: "host_api", riskClass: "read" }),
-  hostTool({ id: "tool:host:devin:vercel:infrastructure.inspect", capabilityId: "infrastructure.inspect", provider: "vercel", operation: "vercel.infrastructure.inspect", transport: "host_api", riskClass: "read" }),
+  hostTool({ id: "tool:host:devin:cloudflare-api:infrastructure.inspect", capabilityId: "infrastructure.inspect", provider: "cloudflare-api", operation: "cloudflare-api.infrastructure.inspect", transport: "host_api", riskClass: "read" }),
   hostTool({ id: "tool:host:devin:neon:db.branch.manage", capabilityId: "db.branch.manage", provider: "neon", operation: "neon.db.branch.manage", transport: "host_api", riskClass: "high" }),
   hostTool({ id: "tool:host:devin:descope:identity.user.manage", capabilityId: "identity.user.manage", provider: "descope", operation: "descope.identity.user.manage", transport: "host_api", riskClass: "high" }),
 ];
@@ -226,7 +226,7 @@ const ROUTES = [
   hostRoute("deployment.drift.verify", "cnb_cz_devin_host", "devin.deployment.drift.verify", "mcp", "read", false),
   hostRoute("repo.read", "cnb_cz_devin_github", "github.repo.read", "host_api", "read", false),
   hostRoute("repo.pr.read", "cnb_cz_devin_github", "github.repo.pr.read", "host_api", "read", false),
-  hostRoute("infrastructure.inspect", "cnb_cz_devin_vercel", "vercel.infrastructure.inspect", "host_api", "read", false),
+  hostRoute("infrastructure.inspect", "cnb_cz_devin_cloudflare_api", "cloudflare-api.infrastructure.inspect", "host_api", "read", false),
   hostRoute("db.branch.manage", "cnb_cz_devin_neon", "neon.db.branch.manage", "host_api", "external_write", true),
   hostRoute("identity.user.manage", "cnb_cz_devin_descope", "descope.identity.user.manage", "host_api", "external_write", true),
 ];

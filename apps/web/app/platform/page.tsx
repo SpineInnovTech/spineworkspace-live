@@ -62,10 +62,6 @@ const CHANNELS = [
     description: "Connect your organizational context to Gemini environments.",
   },
   {
-    name: "Vercel",
-    description: "Deploy Spine Tools as serverless functions on Vercel infrastructure.",
-  },
-  {
     name: "GitHub",
     description: "Integrate Spine context into GitHub Copilot and Actions workflows.",
   },

@@ -261,8 +261,6 @@ service = "spineworkspace-integration-management-mcp-test"
 # service = "spineworkspace-task-management"
 
 # [[services]]
-# binding = "VERCEL_MCP"
-# service = "spineworkspace-vercel-mcp"
 
 # AI binding (routes through AI Gateway in code)
 [ai]
@@ -690,9 +688,6 @@ service = "spineworkspace-provider-management-mcp-prod"
 # [[env.prod.services]] — TASK_MANAGEMENT unbound: spineworkspace-task-management not deployed (only -test deployed)
 # binding = "TASK_MANAGEMENT"
 # service = "spineworkspace-task-management"
-
-# VERCEL_MCP unbound in prod — spineworkspace-vercel-mcp-prod is not declared
-# anywhere (services/vercel-mcp env names are unset). Restore on first deploy.
 
 [[env.prod.services]]
 binding = "FOLDER_WATCHER"

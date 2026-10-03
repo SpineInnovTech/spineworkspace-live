@@ -3629,13 +3629,6 @@
         {
           "route_kind": "mcp_pool",
           "source_kind": "host",
-          "integration_id": "vercel",
-          "tool_binding": "dynamic_discovery",
-          "activation": "instant_when_eligible"
-        },
-        {
-          "route_kind": "mcp_pool",
-          "source_kind": "host",
           "integration_id": "cloudflare-api",
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"

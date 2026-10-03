@@ -73,15 +73,6 @@ const PROVIDERS = [
     events: ["push", "pull_request", "issues", "deployment"],
   },
   {
-    id: "vercel",
-    name: "Vercel",
-    description: "Deployment and project events",
-    icon: Activity,
-    color: "bg-black",
-    signature: "HMAC-SHA1",
-    events: ["deployment.created", "deployment.succeeded", "deployment.error"],
-  },
-  {
     id: "todoist",
     name: "Todoist",
     description: "Task and project updates",

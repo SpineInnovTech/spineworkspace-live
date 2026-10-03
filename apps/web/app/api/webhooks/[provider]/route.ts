@@ -7,7 +7,6 @@ import crypto from "crypto";
 const PROVIDERS = {
   razorpay: { signature: "HMAC-SHA256", header: "x-razorpay-signature" },
   github: { signature: "HMAC-SHA256", header: "x-hub-signature-256" },
-  vercel: { signature: "HMAC-SHA1", header: "x-vercel-signature" },
   hubspot: { signature: "HMAC-SHA256", header: "x-hubspot-signature-v3" },
   todoist: { signature: null, header: null },
   notion: { signature: null, header: null },
@@ -76,8 +75,6 @@ function getEventType(provider: Provider, payload: any): string {
       return (payload.action as string) || "push";
     case "hubspot":
       return (payload.eventType as string) || (payload.subscriptionType as string) || "unknown";
-    case "vercel":
-      return (payload.type as string) || "deployment";
     case "todoist":
       return (payload.event_name as string) || "item:updated";
     case "notion":
@@ -99,8 +96,6 @@ function getEventId(provider: Provider, payload: any): string | null {
       return (payload.delivery as string) || null;
     case "hubspot":
       return (payload.objectId as string) || (payload.correlationId as string) || null;
-    case "vercel":
-      return (payload.id as string) || null;
     case "todoist":
       return (payload.event_data?.id as string) || null;
     case "notion":

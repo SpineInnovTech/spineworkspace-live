@@ -30,7 +30,7 @@ export interface SessionPayload {
 function secret(): string {
   return (
     process.env.AUTH_SHARED_SECRET ??
-    // Deterministic dev fallback — replace via Vercel env for production.
+    // Deterministic dev fallback — replace via platform env for production.
     "iw-dev-shared-secret-do-not-use-in-production"
   );
 }

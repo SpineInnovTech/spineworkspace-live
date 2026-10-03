@@ -197,10 +197,6 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
       "url": "https://mcp.linear.app/mcp",
       "auth": "oauth"
     },
-    "vercel": {
-      "url": "https://mcp.vercel.com",
-      "auth": "oauth"
-    },
     "notion": {
       "url": "https://mcp.notion.com/mcp",
       "auth": "oauth"

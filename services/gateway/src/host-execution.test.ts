@@ -192,8 +192,8 @@ const managedIntegrations = [
     metadata: JSON.stringify({ host: "devin" }),
   },
   {
-    provider_config_key: "vercel",
-    nango_connection_id: "managed:vercel:spine-workspace-2a626284",
+    provider_config_key: "cloudflare-api",
+    nango_connection_id: "managed:cloudflare-api:spineworkspace",
     status: "active",
     metadata: JSON.stringify({ host: "devin" }),
   },
@@ -205,7 +205,7 @@ const managedIntegrations = [
   },
 ];
 
-const connectedPermit = ["github", "vercel", "neon", "descope", "devin"];
+const connectedPermit = ["github", "cloudflare-api", "neon", "descope", "devin"];
 
 function prepareRequest(body: unknown): Request {
   return new Request("https://gw/api/v1/handoff/prepare", {
@@ -236,7 +236,7 @@ describe("Host execution route", () => {
     expect(body.approval_mode).toBe("auto_read");
     expect(body.adapter_target).toBe("host:devin");
     const routes = body.resolved_routes as { provider: string; adapter: string }[];
-    expect(routes.map((r) => r.provider).sort()).toEqual(["github", "vercel"]);
+    expect(routes.map((r) => r.provider).sort()).toEqual(["cloudflare-api", "github"]);
     expect(routes.every((r) => r.adapter === "managed")).toBe(true);
   });
 
@@ -332,7 +332,7 @@ describe("Host execution route", () => {
           entity_type: "work",
           name: "Production Deployment Health",
           status: "in_progress",
-          data: JSON.stringify({ finding: "Verification required", providers: ["github", "vercel"] }),
+          data: JSON.stringify({ finding: "Verification required", providers: ["github", "cloudflare-api"] }),
         },
       ],
     });
@@ -379,7 +379,7 @@ describe("Host execution route", () => {
       work: { id: "ent_work_cz_production_health" },
       resolved_routes: [
         { capabilityId: "repo.read", provider: "github" },
-        { capabilityId: "infrastructure.inspect", provider: "vercel" },
+        { capabilityId: "infrastructure.inspect", provider: "cloudflare-api" },
       ],
     }),
   };
@@ -447,7 +447,7 @@ describe("Host execution route", () => {
     expect(evData.work_id).toBe("ent_work_cz_production_health");
     expect(evData.handoff_id).toBe(executingPackage.package_id);
     expect(evData.host).toBe("devin");
-    expect(evData.providers).toEqual(["github", "vercel"]);
+    expect(evData.providers).toEqual(["github", "cloudflare-api"]);
     expect(ev!.status).toBe("needs_review");
 
     const work = entities.find((e) => e.id === "ent_work_cz_production_health");

@@ -70,8 +70,8 @@ function deriveAction(
   const providers = ((work.data.providers as string[]) || []).map(String);
   const objective = String(work.data.objective || "");
   const hasDeploymentContext =
-    providers.includes("vercel") &&
-    (providers.includes("github") || /main|deployment/i.test(objective + work.name || ""));
+    (providers.includes("cloudflare-api") || providers.includes("github")) &&
+    /main|deployment|production/i.test(objective + (work.name || ""));
   if (hasDeploymentContext) {
     return {
       kind: "deployment.drift.verify",

@@ -273,7 +273,7 @@ export class DbRouter {
 write(
   "packages/integration-manager/src/deploy-router.ts",
   `
-export type DeploymentPlatformType = 'cloudflare' | 'vercel' | 'aws';
+export type DeploymentPlatformType = 'cloudflare' | 'aws';
 
 export class DeployRouter {
   static getTargetSettings(type: DeploymentPlatformType) {

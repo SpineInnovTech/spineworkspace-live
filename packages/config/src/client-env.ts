@@ -7,15 +7,15 @@ import { z } from "zod";
 declare const process: { env: Record<string, string | undefined> };
 
 // ─── Team-shared client environment ──────────────────────────────────────────
-// These NEXT_PUBLIC_* variables are defined ONCE as Vercel team-level Shared
-// Environment Variables and linked to every repo/project that communicates
+// These NEXT_PUBLIC_* variables are defined once as team-level shared
+// environment variables and linked to every repo/project that communicates
 // with the platform (web, marketing, platform, agents, docs).
 //
 // Rules:
 // - Apps NEVER read process.env.NEXT_PUBLIC_* directly for these keys.
 // - All access goes through getClientEnv() / the typed helpers below.
-// - Defaults below mirror the team-shared values so local dev works with zero
-//   setup; Vercel injects the authoritative values at build time.
+// - Defaults below mirror the shared values so local dev works with zero
+//   setup; CI/build injects the authoritative values at build time.
 
 export const SHARED_CLIENT_ENV_KEYS = [
   "NEXT_PUBLIC_API_BASE_URL",

@@ -90,14 +90,10 @@ export const REQUIRED_SECRETS: SecretRef[] = [
   { bindingName: "STRIPE_WEBHOOK_SECRET" },
   { bindingName: "RAZORPAY_WEBHOOK_SECRET" },
   { bindingName: "SLACK_SIGNING_SECRET" },
-  // Deployment / Hosting webhooks
-  { bindingName: "VERCEL_WEBHOOK_SECRET" },
   // Integration management
   { bindingName: "NANGO_SECRET_KEY" },
   { bindingName: "DESCOPE_MANAGEMENT_KEY" },
   { bindingName: "CLERK_SECRET_KEY" },
-  // Internal tooling
-  { bindingName: "VERCEL_TOKEN" },
 ];
 
 export function assertSecretsBound(env: Record<string, unknown>): void {

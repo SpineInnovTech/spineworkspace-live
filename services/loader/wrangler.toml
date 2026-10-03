@@ -43,11 +43,6 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_API_KEY"
 
 [[secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
-
-[[secrets_store_secrets]]
 binding = "XAI_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "XAI_API_KEY"
@@ -115,10 +110,6 @@ secret_name = "OPENAI_API_KEY"
 binding = "GOOGLE_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_API_KEY"
-[[env.production.secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
 [[env.production.secrets_store_secrets]]
 binding = "XAI_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
