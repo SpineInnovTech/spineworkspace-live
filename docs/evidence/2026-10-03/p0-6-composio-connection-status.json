@@ -1,51 +1,79 @@
 {
-  "audited_at": "2026-10-03T11:08:30.000Z",
+  "audited_at": "2026-10-03T11:11:51.199Z",
   "source": "composio_mcp_manage_connections",
   "session_id": "sink",
   "ownership_model": "discover-host-and-managed-only",
   "toolkits_checked": [
     "pipedrive",
-    "gmail",
-    "zendesk",
     "linear",
-    "hubspot",
-    "intercom",
-    "jira"
+    "zendesk"
   ],
   "summary": {
-    "active_connections": 0,
-    "initiated_connections": 7,
+    "active_connections": 1,
+    "initiated_connections": 2,
     "failed_connections": 0
   },
   "results": {
     "pipedrive": {
       "status": "initiated",
-      "accounts": [{ "id": "pipedrive_repp-leady", "alias": "cz-crm", "status": "initiated" }],
-      "role": "managed_crm_fallback",
-      "note": "Host Pipedrive on Devin is attached but 401 — prefer host re-auth; managed Composio is Path M fallback"
-    },
-    "gmail": { "status": "initiated", "accounts": [] },
-    "zendesk": {
-      "status": "initiated",
-      "accounts": [{ "id": "zendesk_ouija-angola", "alias": "cz-support-zendesk", "status": "initiated" }],
-      "role": "managed_support"
+      "accounts": [
+        {
+          "id": "pipedrive_repp-leady",
+          "alias": "cz-crm",
+          "status": "initiated"
+        },
+        {
+          "id": "pipedrive_ruer-scient",
+          "alias": "cz-crm",
+          "status": "initiated"
+        },
+        {
+          "id": "pipedrive_does-gilpy",
+          "alias": "cz-crm",
+          "status": "initiated"
+        }
+      ],
+      "role": "managed_crm_fallback"
     },
     "linear": {
-      "status": "initiated",
-      "accounts": [{ "id": "linear_shawn-avowed", "alias": "cz-support", "status": "initiated" }],
+      "status": "active",
+      "accounts": [
+        {
+          "id": "linear_shawn-avowed",
+          "alias": "cz-support",
+          "status": "active",
+          "is_default": true,
+          "user_info": {
+            "email": "connect@integratewise.co",
+            "name": "IntegrateWise LLP"
+          }
+        },
+        {
+          "id": "linear_shott-lost",
+          "alias": "cz-support",
+          "status": "initiated"
+        }
+      ],
       "role": "managed_support"
     },
-    "hubspot": { "status": "initiated", "accounts": [] },
-    "intercom": { "status": "initiated", "accounts": [] },
-    "jira": { "status": "initiated", "accounts": [] }
+    "zendesk": {
+      "status": "initiated",
+      "accounts": [
+        {
+          "id": "zendesk_ouija-angola",
+          "alias": "cz-support-zendesk",
+          "status": "initializing"
+        }
+      ],
+      "role": "managed_support"
+    }
   },
   "operator_next": [
-    "Complete Composio OAuth for at least one CRM (pipedrive) and one support (linear or zendesk) — credentials stay with managed plane",
-    "Re-list: COMPOSIO_MANAGE_CONNECTIONS action=list — require status=active",
-    "node scripts/p0-6-authorized-source-plane.mjs  # managed plane should count once active",
-    "Prefer host re-auth for Pipedrive/Gmail on Devin when available — do not also create IW Nango silos",
-    "One Access confirm → freeze host: or managed: connection ids"
+    "Support plane: Linear managed ACTIVE (linear_shawn-avowed) — prefer this over Zendesk pending",
+    "CRM still blocked: complete Composio Pipedrive OAuth OR re-auth Pipedrive on Devin host",
+    "node scripts/p0-6-refresh-capability-plane.mjs",
+    "One Access confirm host/managed connection ids into freeze"
   ],
-  "certification_note": "Capability-First Path M: Composio managed OAuth. Zero active accounts until operator completes auth links. Gate is authorized_multi_source_plane (host|managed|iw-native exceptional). Do not force parallel IW Nango/D1.",
-  "boundary": "Auth redirect URLs expire quickly — re-initiate via Composio MCP if needed. Never commit secrets."
+  "certification_note": "Path M: Linear managed active. Pipedrive/Zendesk still initiated. Do not force IW Nango/D1.",
+  "boundary": "Never commit secrets or durable OAuth redirect URLs."
 }

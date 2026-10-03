@@ -1,7 +1,8 @@
 /**
  * Derive proposed (unconfirmed) freeze candidates from host estate /
- * authorized-source-plane evidence. Capability-First: host bindings first;
- * never invent IW-owned OAuth connection ids.
+ * managed provider / authorized-source-plane evidence.
+ * Capability-First: host → managed → IW-native exceptional.
+ * Never invent IW-owned OAuth connection ids.
  */
 
 import {
@@ -10,6 +11,80 @@ import {
   ELIGIBLE_COMM,
   ELIGIBLE_SUPPORT,
 } from "./p0-6-authorized-source-plane.mjs";
+import { normalizeD1Provider } from "./p0-6-provider-aliases.mjs";
+
+function eligibleMatch(provider, eligible) {
+  const p = normalizeD1Provider(provider) || provider;
+  return eligible.has(p) || eligible.has(provider) || [...eligible].some((e) => p?.includes?.(e));
+}
+
+/**
+ * Parse Composio-style managed evidence into active + pending-oauth candidates.
+ * @param {object|null} managed
+ */
+export function buildManagedFreezeCandidates(managed) {
+  const empty = { crm: { active: [], pending: [] }, support: { active: [], pending: [] }, communication: { active: [], pending: [] } };
+  if (!managed || typeof managed !== "object") return empty;
+
+  const buckets = {
+    crm: { active: [], pending: [] },
+    support: { active: [], pending: [] },
+    communication: { active: [], pending: [] },
+  };
+
+  function categoryFor(provider) {
+    if (eligibleMatch(provider, ELIGIBLE_CRM)) return "crm";
+    if (eligibleMatch(provider, ELIGIBLE_SUPPORT)) return "support";
+    if (eligibleMatch(provider, ELIGIBLE_COMM)) return "communication";
+    return null;
+  }
+
+  const results = managed.results && typeof managed.results === "object" ? managed.results : {};
+  for (const [toolkit, row] of Object.entries(results)) {
+    const cat = categoryFor(toolkit);
+    if (!cat) continue;
+    const list = Array.isArray(row?.accounts) ? row.accounts : [];
+    if (list.length === 0) {
+      const toolkitStatus = String(row?.status ?? "").toLowerCase();
+      if (toolkitStatus === "initiated" || toolkitStatus === "initializing") {
+        buckets[cat].pending.push({
+          provider: normalizeD1Provider(toolkit) || toolkit,
+          connection_id_candidates: [],
+          confidence: "managed_oauth_pending",
+          status: toolkitStatus,
+          ownership: "managed",
+          operator_action: "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango",
+        });
+      }
+      continue;
+    }
+    for (const a of list) {
+      const status = String(a.status ?? row.status ?? "").toLowerCase();
+      const entry = {
+        provider: normalizeD1Provider(toolkit) || toolkit,
+        connection_id_candidates: a.id || a.account_id ? [String(a.id ?? a.account_id)] : [],
+        confidence:
+          status === "active" || status === "connected"
+            ? "managed_active"
+            : "managed_oauth_pending",
+        status,
+        alias: a.alias ?? null,
+        ownership: "managed",
+      };
+      if (status === "active" || status === "connected") {
+        buckets[cat].active.push(entry);
+      } else {
+        buckets[cat].pending.push({
+          ...entry,
+          operator_action:
+            "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango",
+        });
+      }
+    }
+  }
+
+  return buckets;
+}
 
 /**
  * @param {{ host?: object, managed?: object, d1?: object }} inputs
@@ -31,7 +106,7 @@ export function buildHostFreezeCandidates(inputs = {}) {
     const cat = plane.categories?.[catName];
     const authorized = (cat?.candidates ?? [])
       .filter((c) => c.ownership === "host")
-      .filter((c) => eligible.has(c.provider) || [...eligible].some((e) => c.provider?.includes?.(e)))
+      .filter((c) => eligibleMatch(c.provider, eligible))
       .map((c) => ({
         provider: c.provider,
         connection_id_candidates: c.connection_id ? [c.connection_id] : [],
@@ -42,10 +117,7 @@ export function buildHostFreezeCandidates(inputs = {}) {
       }));
 
     const pending = (plane.host_discovered_not_authorized ?? [])
-      .filter((c) => {
-        const p = c.provider;
-        return eligible.has(p) || [...eligible].some((e) => p?.includes?.(e));
-      })
+      .filter((c) => eligibleMatch(c.provider, eligible))
       .map((c) => ({
         provider: c.provider,
         connection_id_candidates: c.connection_id ? [c.connection_id] : [],
@@ -63,6 +135,7 @@ export function buildHostFreezeCandidates(inputs = {}) {
   const crm = fromCategory("crm", ELIGIBLE_CRM);
   const support = fromCategory("support", ELIGIBLE_SUPPORT);
   const communication = fromCategory("communication", ELIGIBLE_COMM);
+  const managed = buildManagedFreezeCandidates(inputs.managed);
 
   return {
     schema: "p0-6-host-freeze-candidates/1",
@@ -72,11 +145,19 @@ export function buildHostFreezeCandidates(inputs = {}) {
       type_candidates: [...new Set(hostTypes)],
       installation_id_candidates: [...new Set(installationIds)],
     },
-    crm,
-    support,
-    communication,
+    crm: { ...crm, managed_active: managed.crm.active, managed_pending: managed.crm.pending },
+    support: {
+      ...support,
+      managed_active: managed.support.active,
+      managed_pending: managed.support.pending,
+    },
+    communication: {
+      ...communication,
+      managed_active: managed.communication.active,
+      managed_pending: managed.communication.pending,
+    },
     warnings: plane.warnings ?? [],
     canon:
-      "Propose host binding ids for One Access confirmation. Do not invent IW-owned connection ids.",
+      "Propose host bindings first, then managed (Composio). Do not invent IW-owned connection ids.",
   };
 }

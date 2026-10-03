@@ -19,14 +19,20 @@
       "candidates": []
     },
     "support": {
-      "ready": false,
-      "preferred_plane": null,
+      "ready": true,
+      "preferred_plane": "managed",
       "host_count": 0,
       "host_discovered_not_authorized": 0,
-      "managed_count": 0,
+      "managed_count": 1,
       "iw_native_count": 0,
       "freeze_confirmed_count": 0,
-      "candidates": []
+      "candidates": [
+        {
+          "provider": "linear",
+          "connection_id": "linear_shawn-avowed",
+          "ownership": "managed"
+        }
+      ]
     },
     "communication": {
       "ready": true,
@@ -171,11 +177,10 @@
   ],
   "warnings": [
     "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-    "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
-    "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
+    "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
   ],
   "canon": "SpineWorkspace does not own connectors. Discover already-connected host estate and managed provider bindings; IW-native Nango/D1 is exceptional. Siloed IW OAuth recreates market commodity integrations and is of no strategic use.",
-  "evaluated_at": "2026-10-03T11:09:04.343Z",
+  "evaluated_at": "2026-10-03T11:12:10.621Z",
   "inputs": {
     "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
     "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json",

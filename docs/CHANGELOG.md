@@ -24,6 +24,21 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Managed freeze candidates + one-shot capability-plane refresh.
+
+  Freeze template now emits `managed_candidates` / `managed_pending` from Composio
+  evidence alongside host estate candidates. `p0-6-refresh-capability-plane.mjs`
+  runs capture → authorized plane → freeze template → C01 summary without writing
+  freeze values or inventing IW OAuth. Linear managed account is ACTIVE; CRM still
+  blocked on Pipedrive host re-auth or managed OAuth.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/lib/p0-6-authorized-source-plane.test.mjs — pass
+  Proof: node scripts/p0-6-refresh-capability-plane.mjs — exit 2; support=managed, comm=host, crm=none (expected)
+  Boundary: CRM Pipedrive still initiated; One Access confirm + live C01/C10/C14 traces pending; release_ready=false
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-capability-plane-refresh.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** C01/C10 harnesses surface host + managed Path M proposals.
 
   C01 prints proposed host/managed bindings and plane gaps; G42 proposes

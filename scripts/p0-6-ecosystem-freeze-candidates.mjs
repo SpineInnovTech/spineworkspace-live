@@ -95,24 +95,29 @@ function registryCandidates(rows) {
   }));
 }
 
-function mergeProviderField(registryRows, hostAuthorized, hostPending) {
+function mergeProviderField(registryRows, hostAuthorized, hostPending, managedActive, managedPending) {
   return {
     value: null,
     host_candidates: hostAuthorized,
     host_pending_reauth: hostPending,
+    managed_candidates: managedActive,
+    managed_pending: managedPending,
     registry_candidates: registryCandidates(registryRows),
     source: "one_access",
   };
 }
 
-function connectionIdField(registryRows, hostAuthorized, hostPending) {
+function connectionIdField(registryRows, hostAuthorized, hostPending, managedActive, managedPending) {
   const hostIds = hostAuthorized.flatMap((c) => c.connection_id_candidates ?? []);
+  const managedIds = managedActive.flatMap((c) => c.connection_id_candidates ?? []);
   const pendingIds = hostPending.flatMap((c) => c.connection_id_candidates ?? []);
   return {
     value: null,
     host_candidates: hostAuthorized,
     host_pending_reauth: hostPending,
-    observational_candidates: [...new Set([...hostIds])],
+    managed_candidates: managedActive,
+    managed_pending: managedPending,
+    observational_candidates: [...new Set([...hostIds, ...managedIds])],
     pending_reauth_connection_ids: [...new Set([...pendingIds])],
     registry_candidates: registryCandidates(registryRows),
     source: "one_access",
@@ -127,8 +132,9 @@ const template = {
   confirmed_by: null,
   ownership_model: "discover-host-and-managed-only",
   instructions: [
-    "Prefer host_candidates (authenticated host estate) over registry_candidates or IW-native D1.",
+    "Prefer host_candidates (authenticated host estate), then managed_candidates (Composio), over registry/IW-native D1.",
     "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
+    "managed_pending = Composio OAuth initiated but not active — complete managed auth; credentials stay with managed plane.",
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
@@ -162,35 +168,48 @@ const template = {
     "crm.provider": mergeProviderField(
       hints.summary?.crm,
       hostFreeze.crm.authorized,
-      hostFreeze.crm.pending
+      hostFreeze.crm.pending,
+      hostFreeze.crm.managed_active ?? [],
+      hostFreeze.crm.managed_pending ?? []
     ),
     "crm.connection_id": connectionIdField(
       hints.summary?.crm,
       hostFreeze.crm.authorized,
-      hostFreeze.crm.pending
+      hostFreeze.crm.pending,
+      hostFreeze.crm.managed_active ?? [],
+      hostFreeze.crm.managed_pending ?? []
     ),
     "support.provider": mergeProviderField(
       hints.summary?.support,
       hostFreeze.support.authorized,
-      hostFreeze.support.pending
+      hostFreeze.support.pending,
+      hostFreeze.support.managed_active ?? [],
+      hostFreeze.support.managed_pending ?? []
     ),
     "support.connection_id": connectionIdField(
       hints.summary?.support,
       hostFreeze.support.authorized,
-      hostFreeze.support.pending
+      hostFreeze.support.pending,
+      hostFreeze.support.managed_active ?? [],
+      hostFreeze.support.managed_pending ?? []
     ),
     "communication.provider": mergeProviderField(
       hints.summary?.communication,
       hostFreeze.communication.authorized,
-      hostFreeze.communication.pending
+      hostFreeze.communication.pending,
+      hostFreeze.communication.managed_active ?? [],
+      hostFreeze.communication.managed_pending ?? []
     ),
     "communication.artifact_id": {
       value: null,
-      // Host authenticated connection ids proposed as artifact/source handles for One Access
-      observational_candidates: hostFreeze.communication.authorized.flatMap(
-        (c) => c.connection_id_candidates ?? []
-      ),
+      observational_candidates: [
+        ...hostFreeze.communication.authorized.flatMap((c) => c.connection_id_candidates ?? []),
+        ...(hostFreeze.communication.managed_active ?? []).flatMap(
+          (c) => c.connection_id_candidates ?? []
+        ),
+      ],
       host_candidates: hostFreeze.communication.authorized,
+      managed_candidates: hostFreeze.communication.managed_active ?? [],
       source: "one_access",
     },
     "work.work_id": {
@@ -227,13 +246,18 @@ const template = {
     },
   },
   boundary:
-    "Host candidates are proposed from authenticated host estate only. Registry candidates are hints. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth to fill gaps.",
+    "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth.",
 };
 
 if (writePath) {
   const abs = writePath.startsWith("/") ? writePath : join(root, writePath);
   writeFileSync(abs, `${JSON.stringify(template, null, 2)}\n`, "utf8");
-  console.log(`Wrote ${abs}`);
+  // Keep stdout JSON-clean when --json is set (refresh pipeline parses stdout).
+  if (jsonOut) {
+    console.error(`Wrote ${abs}`);
+  } else {
+    console.log(`Wrote ${abs}`);
+  }
 }
 
 if (jsonOut) {
@@ -256,6 +280,14 @@ if (jsonOut) {
           .map((r) => `${r.provider}(reauth:${r.authorization_status})`)
           .join("; ")
       : null;
+    const managedAuth = meta.managed_candidates?.length
+      ? meta.managed_candidates
+          .map((r) => `${r.provider}[${(r.connection_id_candidates ?? []).join("|")}]`)
+          .join("; ")
+      : null;
+    const managedPending = meta.managed_pending?.length
+      ? meta.managed_pending.map((r) => `${r.provider}(${r.status})`).join("; ")
+      : null;
     const obs = meta.observational_candidates?.length
       ? meta.observational_candidates.join(", ")
       : null;
@@ -269,7 +301,9 @@ if (jsonOut) {
       : null;
     const parts = [
       hostAuth ? `host=${hostAuth}` : null,
-      hostPending ? `pending=${hostPending}` : null,
+      hostPending ? `host_pending=${hostPending}` : null,
+      managedAuth ? `managed=${managedAuth}` : null,
+      managedPending ? `managed_pending=${managedPending}` : null,
       obs ? `obs=${obs}` : null,
       reg ? `registry=${reg}` : null,
     ].filter(Boolean);

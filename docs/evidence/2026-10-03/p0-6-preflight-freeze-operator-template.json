@@ -6,8 +6,9 @@
   "confirmed_by": null,
   "ownership_model": "discover-host-and-managed-only",
   "instructions": [
-    "Prefer host_candidates (authenticated host estate) over registry_candidates or IW-native D1.",
+    "Prefer host_candidates (authenticated host estate), then managed_candidates (Composio), over registry/IW-native D1.",
     "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
+    "managed_pending = Composio OAuth initiated but not active — complete managed auth; credentials stay with managed plane.",
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
@@ -85,6 +86,42 @@
           "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
+      "managed_candidates": [],
+      "managed_pending": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_repp-leady"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_ruer-scient"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_does-gilpy"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        }
+      ],
       "registry_candidates": [
         {
           "provider": "apollo",
@@ -143,6 +180,42 @@
           "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
+      "managed_candidates": [],
+      "managed_pending": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_repp-leady"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_ruer-scient"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "pipedrive_does-gilpy"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-crm",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        }
+      ],
       "observational_candidates": [],
       "pending_reauth_connection_ids": [
         "host:devin:pipedrive-openapi",
@@ -181,6 +254,42 @@
       "value": null,
       "host_candidates": [],
       "host_pending_reauth": [],
+      "managed_candidates": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shawn-avowed"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-support",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shott-lost"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-support",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "zendesk",
+          "connection_id_candidates": [
+            "zendesk_ouija-angola"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initializing",
+          "alias": "cz-support-zendesk",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        }
+      ],
       "registry_candidates": [
         {
           "provider": "hubspot",
@@ -207,7 +316,45 @@
       "value": null,
       "host_candidates": [],
       "host_pending_reauth": [],
-      "observational_candidates": [],
+      "managed_candidates": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shawn-avowed"
+          ],
+          "confidence": "managed_active",
+          "status": "active",
+          "alias": "cz-support",
+          "ownership": "managed"
+        }
+      ],
+      "managed_pending": [
+        {
+          "provider": "linear",
+          "connection_id_candidates": [
+            "linear_shott-lost"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initiated",
+          "alias": "cz-support",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        },
+        {
+          "provider": "zendesk",
+          "connection_id_candidates": [
+            "zendesk_ouija-angola"
+          ],
+          "confidence": "managed_oauth_pending",
+          "status": "initializing",
+          "alias": "cz-support-zendesk",
+          "ownership": "managed",
+          "operator_action": "Complete Composio OAuth — credentials stay with managed plane; do not open IW Nango"
+        }
+      ],
+      "observational_candidates": [
+        "linear_shawn-avowed"
+      ],
       "pending_reauth_connection_ids": [],
       "registry_candidates": [
         {
@@ -281,6 +428,8 @@
           "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
         }
       ],
+      "managed_candidates": [],
+      "managed_pending": [],
       "registry_candidates": [
         {
           "provider": "google-workspace",
@@ -345,6 +494,7 @@
           "ownership": "host"
         }
       ],
+      "managed_candidates": [],
       "source": "one_access"
     },
     "work.work_id": {
@@ -376,13 +526,12 @@
     "plane_ready": false,
     "warnings": [
       "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
-      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
-      "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
+      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)"
     ],
     "inputs": {
       "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
       "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json"
     }
   },
-  "boundary": "Host candidates are proposed from authenticated host estate only. Registry candidates are hints. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth to fill gaps."
+  "boundary": "Host candidates from authenticated host estate; managed candidates from active Composio accounts; managed_pending until OAuth completes. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth."
 }

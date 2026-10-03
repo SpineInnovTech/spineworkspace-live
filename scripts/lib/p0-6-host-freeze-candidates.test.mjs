@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { buildHostFreezeCandidates } from "./p0-6-host-freeze-candidates.mjs";
+import {
+  buildHostFreezeCandidates,
+  buildManagedFreezeCandidates,
+} from "./p0-6-host-freeze-candidates.mjs";
 
 const empty = buildHostFreezeCandidates({});
 assert.equal(empty.plane_ready, false);
@@ -54,5 +57,56 @@ assert.ok(
     fromEstate.crm.pending[0].provider === "pipedrive-openapi"
 );
 assert.match(fromEstate.crm.pending[0].operator_action, /Re-authorize on the host/);
+
+const managed = buildManagedFreezeCandidates({
+  results: {
+    pipedrive: {
+      status: "initiated",
+      accounts: [{ id: "pipedrive_x", alias: "cz-crm", status: "initiated" }],
+    },
+    linear: {
+      status: "active",
+      accounts: [{ id: "linear_y", alias: "cz-support", status: "active" }],
+    },
+  },
+});
+assert.equal(managed.crm.pending.length, 1);
+assert.equal(managed.support.active.length, 1);
+assert.equal(managed.support.active[0].connection_id_candidates[0], "linear_y");
+
+const withManaged = buildHostFreezeCandidates({
+  host: {
+    hosts: [
+      {
+        id: "devin",
+        state: "reported",
+        connectors: [
+          {
+            provider: "customer-io",
+            connection_id: "host:devin:customer-io",
+            status: "attached",
+            authorization_status: "authenticated",
+            health: "healthy",
+          },
+        ],
+      },
+    ],
+  },
+  managed: {
+    results: {
+      pipedrive: {
+        status: "initiated",
+        accounts: [{ id: "pipedrive_x", status: "initiated" }],
+      },
+      linear: {
+        status: "active",
+        accounts: [{ id: "linear_y", status: "active" }],
+      },
+    },
+  },
+});
+assert.equal(withManaged.crm.managed_pending.length, 1);
+assert.equal(withManaged.support.managed_active.length, 1);
+assert.equal(withManaged.communication.authorized.length, 1);
 
 console.log("p0-6-host-freeze-candidates.test.mjs — pass");

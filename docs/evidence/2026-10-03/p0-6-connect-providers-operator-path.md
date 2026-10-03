@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-03  
 **Tenant:** `iw-customer-zero`  
-**Status:** Blocked — host estate discovered (Devin inventory) but CRM unauthorized / Gmail degraded; support missing; One Access not confirmed
+**Status:** Blocked — CRM still unauthorized (Pipedrive host 401 / managed initiated); support=managed (Linear ACTIVE); communication=host (customer-io, mailerlite); One Access not confirmed
 
 ## Product law (locked — founder 2026-10-03)
 
@@ -19,11 +19,14 @@ Precedence: **host discovery → managed → IW-native (exceptional)**.
 
 Attached-but-unauthorized host connectors are evidence for **host re-auth**, not a reason to open parallel IW Nango OAuth.
 
-Evaluate the plane:
+Evaluate / refresh the plane (one-shot):
 
 ```bash
+node scripts/p0-6-refresh-capability-plane.mjs
+# or stepwise:
 node scripts/p0-6-capture-host-estate.mjs
 node scripts/p0-6-authorized-source-plane.mjs
+node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
 ```
 
 ## Path B — Host discovery (preferred)
@@ -47,10 +50,10 @@ Host capabilities execute **without** IW-owned `tenant_connections` when ownersh
 Use when host cannot supply (e.g. support: Linear/Jira notInstalled on Devin; CRM while Pipedrive host 401).
 
 1. Complete Composio OAuth for required toolkits (credentials stay with managed plane).
-   - CRM fallback: Pipedrive
-   - Support: Linear **or** Zendesk (pick one Customer Zero uses)
+   - CRM fallback: Pipedrive (still initiated — complete OAuth)
+   - Support: **Linear ACTIVE** (`linear_shawn-avowed` / alias `cz-support`) — prefer over Zendesk pending
 2. Confirm `status=active` via Composio list; refresh `p0-6-composio-connection-status.json`.
-3. `node scripts/p0-6-authorized-source-plane.mjs` — managed plane should count.
+3. `node scripts/p0-6-refresh-capability-plane.mjs` — managed plane counts when active.
 4. Persist a non-secret **ConnectionBinding** — do **not** force parallel IW Nango/D1.
 
 ## Path A — IW-native Nango/D1 (exceptional)
@@ -65,26 +68,23 @@ D1 audit is **IW-native custody evidence**, not the universal C01 gate.
 
 ## Support provider
 
-Support is often **not** on the Customer Zero MCP surface — resolve
-`support.provider` + `support.connection_id` via host binding or One Access
-(Linear/HubSpot hints are observational only). Do not invent IW-owned support OAuth.
+Support was missing on Devin host (`notInstalled`). Path M resolved Linear via
+Composio — freeze candidates propose `support.provider=linear` +
+`support.connection_id=linear_shawn-avowed` after One Access confirm.
+Do not invent IW-owned support OAuth.
 
 ## Operator sequence
 
 ```bash
-# 1) Discover + capture host estate (preferred — no IW-owned OAuth)
-node scripts/p0-6-capture-host-estate.mjs
-# writes docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json
-# On Devin: re-auth Pipedrive (clear 401) + Gmail (clear connect_failed)
+# 1) One-shot refresh (host capture → plane → freeze template → C01 summary)
+node scripts/p0-6-refresh-capability-plane.mjs
+# Current: support=managed (Linear), communication=host; CRM blocked until Pipedrive auth
 
-# 2) Evaluate planes (authenticated host only counts toward ready)
-node scripts/p0-6-authorized-source-plane.mjs
+# 2) CRM unblock (pick one — never both / never IW Nango silo)
+#    A) On Devin: re-auth Pipedrive (clear 401) → host:devin:pipedrive-openapi
+#    B) Complete Composio Pipedrive OAuth → managed connection id
 
-# 3) Freeze template (host_candidates proposed; values stay null until One Access)
-node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
-# Communication can use host:devin:customer-io | host:devin:mailerlite
-# CRM pending: re-auth Pipedrive on Devin → host:devin:pipedrive-openapi
-# Support: host install or managed — not IW Nango silo
+# 3) One Access confirm freeze values (host + managed candidates already proposed)
 node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access
 node scripts/p0-6-preflight-validate.mjs
 
