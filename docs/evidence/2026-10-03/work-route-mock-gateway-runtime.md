@@ -34,9 +34,19 @@ curl -b /tmp/iw-cookies.txt -o /tmp/work-marketing.html \
 
 **Result:** HTTP 200 shell with forbidden state in HTML (`forbidden` present; marketing dashboard not rendered as authorized compose).
 
+## WB-WORK — L1 hydrate (CS Accounts Hub + BizOps Cockpit)
+
+Mock gateway compose envelopes aligned to `parseAuthorizedProjectionPayload` (authorized entities, memory records, relationships). VIEW_PROFILES: `cs-accounts-hub` → account-success; `cockpit` → bizops.
+
+**SSR (curl):** `/workspace/work/account-success/cs-accounts-hub` → `l1-domain-view`, `Accounts Hub`, `Customer Zero Renewal Co.` (no TechCorp/DataFlow).
+
+**Playwright:** `tests/playwright/suites/10-work-l1-hydrate.ui.ts` — 2/2 pass (2026-10-03, config `tests/playwright/playwright.config.ts`, mock gateway `:8786`).
+
+**Client crash fix:** mock `interactionPolicy.controls` used `approve-twin`; shell expects `approve-twin-action` (`workspace-ooda-bar.tsx`). Wrong id caused Next.js overlay and hidden L1 region in browser.
+
 ## Boundary
 
-Mock compose payload is not live Hyperdrive/Neon Spine data. Proves server loader → gateway URL → profile + compose wiring only.
+Mock compose payload is not live Hyperdrive/Neon Spine data. Proves server loader → gateway URL → profile + compose → L1 hydrate wiring only.
 
 ## Trace
 

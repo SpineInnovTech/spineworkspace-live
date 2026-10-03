@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-PROJ]** Work L1 routes hydrate in browser via mock gateway compose (CS Accounts Hub, BizOps Cockpit).
+
+  Mock gateway authorized-entity envelope matches web projection contract; twin control id `approve-twin-action` matches workbench-config. OODA bar skips unknown control ids instead of crashing the workspace shell.
+
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 2/2 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/09-spine-business-context.ui.ts --project=ui — 9/9 pass
+  Boundary: mock gateway only; live Hyperdrive compose and signed session unproven.
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md
+
 - **[SPINE-UI]** CS Accounts Hub and BizOps Cockpit drop mock rows and Supabase demo KPIs.
 
   `CSAccountsView` hydrates from `account-success` projections; `CockpitView` gates on `bizops` projection with zero metrics until bound (no MRR/pipeline fallbacks or TechCorp activity feed).
