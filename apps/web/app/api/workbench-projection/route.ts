@@ -15,6 +15,7 @@ import { NextResponse } from "next/server";
  * ?account=<id>     — entity scope for the Account 360 (carried via the view path)
  */
 
+import { focusAccountProjection } from "@/lib/account-projection";
 import { loadProjectionRoute } from "@/lib/projection-route-loader";
 import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
@@ -24,6 +25,7 @@ const ACCOUNT_360_VIEW = "account-360";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const viewPath = url.searchParams.get("view") ?? ACCOUNT_360_VIEW;
+  const accountId = url.searchParams.get("account");
 
   const result = await loadProjectionRoute({
     viewPath,
@@ -41,9 +43,14 @@ export async function GET(request: Request) {
   }
 
   // Server-side redaction: internal SharedWorkbench → browser-safe DTO.
-  const projection = mapToWorkbenchProjection(
-    result.payload.workbench as unknown as SharedWorkbench,
-    { route: { viewId: result.view.id, entityRef: result.view.entity } }
+  // Same mapper the domain Account 360 view uses, so both routes tell the
+  // same KPI / signal / work story. The account id only selects the header
+  // entity; it does not drop the composed business meaning.
+  const projection = focusAccountProjection(
+    mapToWorkbenchProjection(result.payload.workbench as unknown as SharedWorkbench, {
+      route: { viewId: result.view.id, entityRef: accountId ?? result.view.entity },
+    }),
+    accountId
   );
   return NextResponse.json(projection);
 }

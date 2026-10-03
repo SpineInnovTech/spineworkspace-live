@@ -24,6 +24,26 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Common sidebar is the same on every subdomain, and Account 360
+  reads the authorized compose.
+
+  Home, My Work, Communications, and Personal render the founder labels
+  (Activity Feed, Documents Shared, Knowledge Base, Brainstorming Sessions)
+  from one nav list, not from whichever subset a profile happens to send.
+  Administration adds Admin and Paywall beside Plan & Usage. External hosts
+  `businessops` and `service` stay aliases of operations and support.
+  `brandstore` stays a Work projection and is recorded as founder-internal.
+  The Account 360 domain view renders the gateway compose when a payload is
+  present; the deep link compiles that same projection and only focuses the
+  requested account in the header.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts src/sidebar-nav.test.ts — 16/16 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx components/shell/ia-app-shell.test.tsx lib/account-projection.test.ts components/l1/account-success/views/account-360-view.test.tsx components/projections/work-region-slots.test.tsx — 18/18 pass
+  Proof: pnpm --filter @spineworkspace/projection-engine exec vitest run src/mappers/workbench-projection-mapper.test.ts — 11/11 pass
+  Boundary: live gateway.spineworkspace.com profile returns not permitted without a session, so browser KPI parity is unproven; sidebar section toggles did not hydrate in headless Chrome (labels are in the DOM). No DNS deploy.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/founder-host-sidebar.md
+
 - **[SPINE-UI · SPINE-PROJ]** Close L1 runtime parity for all Work projections.
 
   Nest-under-parent registry + VIEW_ALIASES cover every declared Work view id

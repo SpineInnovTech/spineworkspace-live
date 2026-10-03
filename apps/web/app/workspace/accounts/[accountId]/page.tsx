@@ -76,9 +76,18 @@ function useAccountProjection(accountId: string): {
 
     let cancelled = false;
     const load = () =>
-      fetch(`/api/workbench-projection?account=${encodeURIComponent(accountId)}`)
+      fetch(
+        `/api/workbench-projection?view=account-360&account=${encodeURIComponent(accountId)}`
+      )
         .then(async (res) => {
-          if (!res.ok) throw new Error(`Projection fetch failed: ${res.status}`);
+          if (!res.ok) {
+            const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+            const message =
+              body && typeof body.error === "string"
+                ? body.error
+                : `Projection fetch failed: ${res.status}`;
+            throw new Error(message);
+          }
           return (await res.json()) as WorkbenchProjection;
         })
         .then((p) => {

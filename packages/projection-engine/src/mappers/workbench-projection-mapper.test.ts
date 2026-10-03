@@ -256,6 +256,23 @@ describe("mapToWorkbenchProjection — internal model → browser DTO", () => {
     expect(productUsage!.message).toContain("not connected");
   });
 
+  it("maps account industry, owner, and renewal window from the entity", () => {
+    const wb = makeWorkbench();
+    wb.entities.account = [
+      {
+        ...wb.entities.account![0],
+        metadata: { industry: "Telecom", owner: "Priya Patel", days_to_renewal: 42 },
+      },
+    ];
+    const p = mapToWorkbenchProjection(wb);
+    expect(p.entities[0]?.displayName).toBe("Acme Corporation");
+    expect(p.entities[0]?.fields).toMatchObject({
+      industry: "Telecom",
+      owner: "Priya Patel",
+      daysToRenewal: 42,
+    });
+  });
+
   it("maps KPIs to KPIViewModel with status and explanation", () => {
     const p = mapToWorkbenchProjection(makeWorkbench());
     expect(p.kpis).toHaveLength(1);

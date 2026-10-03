@@ -202,10 +202,16 @@ function resolveApprovalState(t: SpineEntity): WorkViewModel["approvalState"] {
 
 // ─── Entity mapping ─────────────────────────────────────────────────────────
 
+function readMetaString(meta: Record<string, unknown>, key: string): string | undefined {
+  const value = meta[key];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
 function mapEntities(wb: SharedWorkbench): EntityViewModel[] {
   const out: EntityViewModel[] = [];
   for (const [entityType, list] of Object.entries(wb.entities ?? {})) {
     for (const e of list) {
+      const meta = (e.metadata ?? {}) as Record<string, unknown>;
       out.push({
         entityId: e.id,
         entityType,
@@ -214,6 +220,9 @@ function mapEntities(wb: SharedWorkbench): EntityViewModel[] {
           status: e.status,
           healthScore: e.health_score,
           arr: e.arr,
+          industry: readMetaString(meta, "industry"),
+          owner: readMetaString(meta, "owner") ?? e.assignee,
+          daysToRenewal: meta.days_to_renewal ?? meta.daysToRenewal,
         },
       });
     }

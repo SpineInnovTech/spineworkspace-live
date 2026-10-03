@@ -121,6 +121,10 @@ export {
   estateReservedLabels,
   estateProjectionLabels,
   estateProjectionIdForLabel,
+  FOUNDER_EXTERNAL_HOSTS,
+  FOUNDER_COMMON_HOSTS,
+  FOUNDER_INTERNAL_HOSTS,
+  founderPlaneForLabel,
 } from "./domain-estate";
 export type { EstateClass, EstateSurface } from "./domain-estate";
 
@@ -128,9 +132,10 @@ export type { EstateClass, EstateSurface } from "./domain-estate";
 export {
   PLATFORM_NAV_ITEMS,
   ADMINISTRATION_NAV_ITEMS,
+  COMMON_NAV_ITEMS,
   assertSidebarNavMatchesGrammar,
 } from "./sidebar-nav";
-export type { SidebarNavItem } from "./sidebar-nav";
+export type { SidebarNavItem, CommonNavItem, CommonNavGroup } from "./sidebar-nav";
 
 import type { RoleConfig, RoleId } from "./types";
 import { roleConfigs } from "./generated/roles";

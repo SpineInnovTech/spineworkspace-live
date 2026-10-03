@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { WorkspaceOODABar } from "./workspace-ooda-bar";
 import { openAIWorkbench } from "@/lib/twin-handoff";
+import { COMMON_NAV_ITEMS } from "@spineworkspace/workbench-config";
 
 interface IAAppShellProps {
   children: React.ReactNode;
@@ -125,7 +126,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               {profile && <>
                 <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                 <span aria-current="page" className="truncate font-medium">
-                  {profile.navigation.common.find((item) => item.href === pathname)?.label ?? profile.selectedView?.label ?? department?.name}
+                  {COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ?? profile.navigation.common.find((item) => item.href === pathname)?.label ?? profile.selectedView?.label ?? department?.name}
                 </span>
               </>}
             </nav>

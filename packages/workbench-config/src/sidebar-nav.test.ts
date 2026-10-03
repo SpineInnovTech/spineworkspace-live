@@ -5,6 +5,7 @@ import {
 } from "./domain-estate";
 import {
   ADMINISTRATION_NAV_ITEMS,
+  COMMON_NAV_ITEMS,
   PLATFORM_NAV_ITEMS,
   assertSidebarNavMatchesGrammar,
 } from "./sidebar-nav";
@@ -27,10 +28,13 @@ describe("sidebar-nav", () => {
     ).toBe(false);
   });
 
-  it("ends administration with Plan & Usage — not Admin/Paywall", () => {
+  it("ends administration with Plan & Usage and includes Admin and Paywall", () => {
     expect(ADMINISTRATION_NAV_ITEMS.at(-1)?.label).toBe("Plan & Usage");
-    expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.id === "admin")).toBe(false);
-    expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.id === "paywall")).toBe(false);
+    expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.label === "Admin")).toBe(true);
+    expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.label === "Paywall")).toBe(true);
+    expect(ADMINISTRATION_NAV_ITEMS.find((i) => i.label === "Paywall")?.href).toBe(
+      "/admin/paywall"
+    );
   });
 
   it("maps live apps/platform control-plane paths where they exist", () => {
@@ -41,5 +45,21 @@ describe("sidebar-nav", () => {
     expect(byId["connected-ecosystem"]).toBe("/marketplace");
     expect(byId["mcp-pool"]).toBe("/network/mcp");
     expect(byId["governance"]).toBe("/governance");
+  });
+
+  it("uses the founder common labels on every host", () => {
+    expect(COMMON_NAV_ITEMS.find((item) => item.id === "activity-feed")?.label).toBe(
+      "Activity Feed"
+    );
+    expect(COMMON_NAV_ITEMS.find((item) => item.id === "documents-shared")?.label).toBe(
+      "Documents Shared"
+    );
+    expect(COMMON_NAV_ITEMS.find((item) => item.id === "knowledge-base")?.label).toBe(
+      "Knowledge Base"
+    );
+    expect(COMMON_NAV_ITEMS.find((item) => item.id === "brainstorming")?.label).toBe(
+      "Brainstorming Sessions"
+    );
+    expect(() => assertSidebarNavMatchesGrammar()).not.toThrow();
   });
 });
