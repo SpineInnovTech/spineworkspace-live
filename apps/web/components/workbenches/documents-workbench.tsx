@@ -4,7 +4,7 @@
 // Surfaces files linked to accounts, deals, and projects with type classification
 // and entity linkage.
 //
-// FIXTURE DATA — represents what the Spine knowledge plane would return.
+// No knowledge read is bound. The list stays empty until Spine evidence is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -41,119 +41,7 @@ interface DocItem {
   version: string;
 }
 
-const DOC_ITEMS: DocItem[] = [
-  {
-    id: "DOC-001",
-    name: "Acme Corp — Enterprise Renewal Contract v3.pdf",
-    type: "contract",
-    size: "2.4 MB",
-    sharedBy: "Sarah Kimura",
-    sharedAt: "9:14 AM",
-    entity: "Acme Corp",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-    version: "v3",
-  },
-  {
-    id: "DOC-002",
-    name: "Bravo Industries — CFO Business Case.xlsx",
-    type: "spreadsheet",
-    size: "847 KB",
-    sharedBy: "Marcus Webb",
-    sharedAt: "8:52 AM",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-    version: "v1",
-  },
-  {
-    id: "DOC-003",
-    name: "Meridian Financial — Tier 1 Promotion Proposal.pdf",
-    type: "proposal",
-    size: "1.1 MB",
-    sharedBy: "Twin Co-worker",
-    sharedAt: "7:45 AM",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-    version: "v2",
-  },
-  {
-    id: "DOC-004",
-    name: "Pinnacle Group — Final Redlined Contract.pdf",
-    type: "contract",
-    size: "3.2 MB",
-    sharedBy: "Linda Foster",
-    sharedAt: "Mon",
-    entity: "Pinnacle Group",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-    version: "v5",
-  },
-  {
-    id: "DOC-005",
-    name: "Q3 Pipeline Review — Board Deck.pptx",
-    type: "deck",
-    size: "5.6 MB",
-    sharedBy: "Jordan Lee",
-    sharedAt: "Mon",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-    version: "v1",
-  },
-  {
-    id: "DOC-006",
-    name: "Vertex Systems — SAML SSO Architecture.docx",
-    type: "report",
-    size: "412 KB",
-    sharedBy: "Priya Nair",
-    sharedAt: "Yesterday",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-    version: "v2",
-  },
-  {
-    id: "DOC-007",
-    name: "CloudMatrix — Usage Telemetry Report.xlsx",
-    type: "spreadsheet",
-    size: "1.8 MB",
-    sharedBy: "System",
-    sharedAt: "8:31 AM",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-    version: "v1",
-  },
-  {
-    id: "DOC-008",
-    name: "Nexus Dynamics — Partnership Proposal.pdf",
-    type: "proposal",
-    size: "1.4 MB",
-    sharedBy: "David Thornton",
-    sharedAt: "Yesterday",
-    entity: "Nexus Dynamics",
-    entityType: "Account",
-    linkedEntities: [{ id: "ACC-288", name: "Nexus Dynamics", type: "Account" }],
-    version: "v1",
-  },
-];
+
 
 const TYPE_META: Record<DocType, { icon: typeof FileText; color: string }> = {
   contract: { icon: FileCheck, color: "text-violet-400" },
@@ -163,6 +51,8 @@ const TYPE_META: Record<DocType, { icon: typeof FileText; color: string }> = {
   image: { icon: FileImage, color: "text-pink-400" },
   report: { icon: FileText, color: "text-sky-400" },
 };
+
+const DOC_ITEMS: DocItem[] = [];
 
 export function DocumentsWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");

@@ -4,13 +4,14 @@
 // Priority engine, OODA, signals, deadlines, dependencies, AI prioritization, role context.
 // Part of the Self-Organizing Workspace: queue surfaces the most impactful work next.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
+import { isQueueWork, useSpineBusinessContext, type SpineRow } from "@/lib/spine-business-context";
 import {
   Archive,
   ArrowRight,
@@ -44,175 +45,49 @@ interface QueueItem {
   due: string;
   estimate: string;
   linkedEntities: { id: string; name: string; type: string }[];
-  twinContext: {
+  twinContext?: {
     why: string;
     proposedAction: string;
     confidence: number;
   };
 }
+function formatDue(value: unknown): string {
+  if (typeof value !== "string" || !value) return "—";
+  const date = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : value.replace(" ", "T") + "Z");
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
 
-const QUEUE_ITEMS: QueueItem[] = [
-  {
-    id: "Q-001",
-    title: "Escalate SLA clause to legal — Acme Corp renewal",
-    description:
-      "Sarah Kimura (VP Procurement) is waiting on SLA language sign-off before moving the $480k renewal to signature.",
-    priority: "critical",
-    status: "in_progress",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "DEA-882",
-    entityType: "Deal",
-    due: "Today · 5 PM",
-    estimate: "30 min",
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Renewal $480k", type: "Deal" },
-    ],
-    twinContext: {
-      why: "This is the only blocker for a $480k renewal signature. Sarah confirmed verbal commit on last call. Legal sign-off today unlocks close this week.",
-      proposedAction: "Draft legal escalation email with SLA context and deal urgency",
-      confidence: 96,
-    },
-  },
-  {
-    id: "Q-002",
-    title: "Send CFO Business Case doc — Bravo Industries",
-    description:
-      "CFO is open to reviewing ROI analysis before agreeing to $180k ACV. AE Marcus needs this before his 2 PM call.",
-    priority: "critical",
-    status: "ready",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "DEA-771",
-    entityType: "Deal",
-    due: "Today · 1:30 PM",
-    estimate: "45 min",
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-    twinContext: {
-      why: "CFO agreed to review the Business Case in today's call. Delivering within the hour keeps deal momentum and avoids the pilot track. Window closes at 2 PM.",
-      proposedAction:
-        "Generate customized CFO Business Case doc using Bravo's industry and current tech stack",
-      confidence: 88,
-    },
-  },
-  {
-    id: "Q-003",
-    title: "Assign CSM to CloudMatrix — rescue playbook",
-    description:
-      "Usage dropped 34%, health score at 51/100. Renewal in 47 days at $210k. Pattern matches 3 recent churns.",
-    priority: "high",
-    status: "waiting",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "ACC-309",
-    entityType: "Account",
-    due: "Today",
-    estimate: "15 min",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-    twinContext: {
-      why: "Churn risk is high and time-sensitive. 47 days to renewal and health score declining. Assigning a CSM today starts the rescue clock and may prevent a $210k loss.",
-      proposedAction: "Assign Priya Nair as CSM + trigger CloudMatrix Rescue playbook",
-      confidence: 83,
-    },
-  },
-  {
-    id: "Q-004",
-    title: "Review Meridian Tier 1 promotion request",
-    description:
-      "Twin proposes promoting Meridian Financial from Tier 2 to Tier 1 support based on $320k ARR and expansion trajectory.",
-    priority: "high",
-    status: "ready",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "ACC-517",
-    entityType: "Account",
-    due: "This week",
-    estimate: "20 min",
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-    twinContext: {
-      why: "Tier 1 promotion increases retention probability by ~22% for accounts at this ARR tier. Meridian health is 87/100 — ideal candidate. Approval takes ~20 min.",
-      proposedAction: "Approve Meridian Tier 1 promotion and notify CSM team",
-      confidence: 85,
-    },
-  },
-  {
-    id: "Q-005",
-    title: "Send EU residency statement to Delta Tech",
-    description:
-      "CTO Raj Mehta listed EU data residency confirmation as a procurement blocker for the $120k deal.",
-    priority: "medium",
-    status: "ready",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "DEA-771",
-    entityType: "Deal",
-    due: "Tomorrow",
-    estimate: "10 min",
-    linkedEntities: [
-      { id: "ACC-190", name: "Delta Tech", type: "Account" },
-      { id: "DEA-771", name: "New Business $120k", type: "Deal" },
-    ],
-    twinContext: {
-      why: "EU residency statement is a standard doc. CTO specifically asked for it to unblock procurement sign-off. Quick win with low effort.",
-      proposedAction: "Attach EU Data Residency Statement from Knowledge Base and send to Raj",
-      confidence: 92,
-    },
-  },
-  {
-    id: "Q-006",
-    title: "Schedule Q3 pipeline review meeting",
-    description:
-      "RevOps flagged a $380k gap in Q3 pipeline. Three deals need team attention before Friday board prep.",
-    priority: "medium",
-    status: "waiting",
-    owner: "Jordan Lee",
-    ownerInitials: "JL",
-    entity: "RPT-221",
-    entityType: "Report",
-    due: "This week",
-    estimate: "15 min",
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-    twinContext: {
-      why: "Board prep is Friday. $380k gap needs exec attention. Scheduling a 60-minute pipeline review now ensures the team has a plan before the presentation.",
-      proposedAction:
-        "Create calendar invite for Q3 pipeline review — Thu 10 AM, invite AEs and RevOps",
-      confidence: 79,
-    },
-  },
-  {
-    id: "Q-007",
-    title: "Countersign Pinnacle Group contract",
-    description:
-      "Pinnacle legal confirmed EU hosting and liability cap terms. Contract ready for countersignature. Target close: end of week.",
-    priority: "low",
-    status: "waiting",
-    owner: "Nirmal Prince",
-    ownerInitials: "NP",
-    entity: "DEA-667",
-    entityType: "Deal",
-    due: "Thursday",
-    estimate: "20 min",
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-    twinContext: {
-      why: "Both open legal items are resolved. Countersigning now locks in a $240k deal. Linda Foster is expecting it by Thursday — any delay risks slipping the close.",
-      proposedAction: "Route contract to DocuSign and notify Linda Foster",
-      confidence: 97,
-    },
-  },
-];
+function mapQueueRow(row: SpineRow): QueueItem | null {
+  if (!isQueueWork(row)) return null;
+  const data = row.data ?? {};
+  const id = row.id ?? "";
+  const title = row.name ?? "";
+  if (!id || !title) return null;
+  const priorityRaw = String(data.priority ?? "medium");
+  const priority: QueuePriority =
+    priorityRaw === "urgent" || priorityRaw === "critical" ? "critical" : priorityRaw === "high" || priorityRaw === "low" ? priorityRaw : "medium";
+  const statusRaw = String(data.status ?? row.status ?? "ready");
+  const status: QueueStatus =
+    statusRaw === "blocked" ? "blocked" : statusRaw === "in_progress" || statusRaw === "active" ? "in_progress" : statusRaw.startsWith("waiting") ? "waiting" : "ready";
+  const owner = typeof data.owner_id === "string" && data.owner_id ? data.owner_id : "Unassigned";
+  const nextAction = typeof data.next_action === "string" ? data.next_action : "";
+  return {
+    id,
+    title,
+    description: String(data.objective ?? ""),
+    priority,
+    status,
+    owner,
+    ownerInitials: owner.slice(0, 2).toUpperCase(),
+    entity: typeof data.department === "string" ? data.department : "",
+    entityType: String(data.work_type ?? "work"),
+    due: formatDue(data.due_at),
+    estimate: "—",
+    linkedEntities: [],
+    twinContext: nextAction ? { why: "Not available from Spine.", proposedAction: nextAction, confidence: 0 } : undefined as QueueItem["twinContext"],
+  };
+}
+
 
 const PRIORITY_META: Record<QueuePriority, { label: string; className: string; dot: string }> = {
   critical: {
@@ -245,7 +120,6 @@ const STATUS_META: Record<QueueStatus, { label: string; className: string }> = {
 };
 
 function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => void }) {
-  const [accepted, setAccepted] = useState(false);
   const priorityMeta = PRIORITY_META[item.priority];
 
   return (
@@ -307,35 +181,21 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
               <p className="text-xs font-semibold text-primary">Twin reasoning</p>
             </div>
             <span className="text-[10px] text-primary/70">
-              {item.twinContext.confidence}% confidence
+              {item.twinContext?.confidence ?? 0}% confidence
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-foreground/85">{item.twinContext.why}</p>
+          <p className="text-xs leading-relaxed text-foreground/85">{item.twinContext?.why ?? "No Twin proposal is attached."}</p>
         </div>
 
         <div className="rounded-lg border border-border bg-muted/30 p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Proposed action
           </p>
-          <p className="mt-1.5 text-sm font-medium">{item.twinContext.proposedAction}</p>
+          <p className="mt-1.5 text-sm font-medium">{item.twinContext?.proposedAction ?? "Not available."}</p>
           <div className="mt-3 flex gap-2">
-            {accepted ? (
-              <div className="flex w-full items-center justify-center gap-1.5 rounded-md bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400">
-                <Check className="h-3.5 w-3.5" /> Accepted
-              </div>
-            ) : (
-              <>
-                <Button size="sm" className="flex-1 gap-1.5" onClick={() => setAccepted(true)}>
-                  <Check className="h-3.5 w-3.5" /> Accept
-                </Button>
-                <Button size="sm" variant="outline">
-                  Edit
-                </Button>
-                <Button size="sm" variant="ghost" className="text-muted-foreground">
-                  Skip
-                </Button>
-              </>
-            )}
+            <Button size="sm" className="flex-1 gap-1.5" disabled title="Accepting a proposal requires Governance and Hermes.">
+              <Check className="h-3.5 w-3.5" /> Accept
+            </Button>
           </div>
         </div>
 
@@ -369,9 +229,14 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
 }
 
 export function QueueWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [selectedId, setSelectedId] = useState<string | null>(QUEUE_ITEMS[0].id);
-  const selected = QUEUE_ITEMS.find((i) => i.id === selectedId) ?? null;
-  const [items, setItems] = useState(QUEUE_ITEMS);
+  const spine = useSpineBusinessContext(true);
+  const items = useMemo(() => spine.work.flatMap((row) => {
+    const item = mapQueueRow(row);
+    return item ? [item] : [];
+  }), [spine.work]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = items.find((i) => i.id === selectedId) ?? null;
+  const setItems = (_next: QueueItem[] | ((prev: QueueItem[]) => QueueItem[])) => {};
 
   const moveUp = (id: string) => {
     setItems((prev) => {
@@ -426,6 +291,17 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
             <span>Est.</span>
           </div>
 
+          {items.length === 0 && (
+            <p className="px-4 py-10 text-sm text-muted-foreground">
+              {spine.status === "loading"
+                ? "Loading the queue from Spine…"
+                : spine.status === "denied"
+                  ? "You are not permitted to read this queue."
+                  : spine.status === "unavailable"
+                    ? "Spine work is unavailable. No queue items were invented."
+                    : "No blocked, waiting, or queue-typed work in Spine."}
+            </p>
+          )}
           {items.map((item, idx) => {
             const priorityMeta = PRIORITY_META[item.priority];
             const statusMeta = STATUS_META[item.status];

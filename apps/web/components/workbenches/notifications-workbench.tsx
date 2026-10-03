@@ -4,13 +4,14 @@
 // Connectors, pipelines, agents, skills, workflows, governance, security, platform events.
 // Part of the Self-Organizing Workspace: events flow into Spine, notifications surface them.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
+import { useSpineBusinessContext, type SpineRow } from "@/lib/spine-business-context";
 import {
   Archive,
   Bell,
@@ -41,101 +42,28 @@ interface Notification {
   twinAction?: string;
 }
 
-const NOTIFICATIONS: Notification[] = [
-  {
-    id: "N-001",
+function mapSignal(row: SpineRow): Notification | null {
+  const data = row.data ?? {};
+  const id = row.id ?? "";
+  const title = row.name ?? "";
+  if (!id || !title) return null;
+  const severity = String(data.severity ?? "normal");
+  const priority: NotifPriority = severity === "critical" ? "urgent" : severity === "high" ? "high" : "normal";
+  const updated = typeof row.status === "string" ? row.status : "";
+  return {
+    id,
     kind: "signal",
-    title: "Churn risk: CloudMatrix usage down 34%",
-    body: "API call volume dropped significantly over the last 14 days. Health score is now 51/100. Renewal due in 47 days.",
-    source: "Twin · Health Monitor",
-    timestamp: "8:31 AM",
-    read: false,
-    priority: "urgent",
-    linkedEntity: { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-    twinAction: "Start rescue playbook",
-  },
-  {
-    id: "N-002",
-    kind: "approval",
-    title: "Approval waiting: Meridian Tier 1 promotion",
-    body: "Twin has prepared an approval request for promoting Meridian Financial from Tier 2 to Tier 1 support.",
-    source: "Approvals",
-    timestamp: "7:45 AM",
-    read: false,
-    priority: "high",
-    linkedEntity: { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-    twinAction: "Review approval",
-  },
-  {
-    id: "N-003",
-    kind: "mention",
-    title: "Marcus Webb mentioned you in #deal-bravo",
-    body: '"@nirmal I need pricing guidance before my 2 PM call. CFO is pushing back on the $180k ACV."',
-    source: "Slack · #deal-bravo",
-    timestamp: "8:52 AM",
-    read: false,
-    priority: "high",
-    linkedEntity: { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-    twinAction: "Compose reply",
-  },
-  {
-    id: "N-004",
-    kind: "status_change",
-    title: "Deal stage update: Acme Corp moved to Verbal Commit",
-    body: "Sarah Kimura's call resulted in a verbal commitment for the $480k/year 3-year renewal. SLA clause is the only remaining blocker.",
-    source: "Spine · Deal Tracker",
-    timestamp: "10:45 AM",
-    read: true,
-    priority: "normal",
-    linkedEntity: { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-  },
-  {
-    id: "N-005",
-    kind: "signal",
-    title: "Q3 pipeline gap detected: $380k below target",
-    body: "RevOps analysis identifies three at-risk deals with a combined value of $380k. Board prep is Friday.",
-    source: "Twin · Revenue Intelligence",
-    timestamp: "Yesterday · 3:00 PM",
-    read: true,
-    priority: "high",
-    linkedEntity: { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-    twinAction: "Schedule review meeting",
-  },
-  {
-    id: "N-006",
-    kind: "approval",
-    title: "Contract countersign needed: Pinnacle Group",
-    body: "Both open legal items resolved. Linda Foster expects countersigned contract by Thursday. $240k deal ready to close.",
-    source: "Deal Workflow",
-    timestamp: "Yesterday · 9:00 AM",
-    read: true,
-    priority: "high",
-    linkedEntity: { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    twinAction: "Open contract",
-  },
-  {
-    id: "N-007",
-    kind: "status_change",
-    title: "Onboarding week 3 escalation — Vertex Systems",
-    body: "Priya Nair has escalated the SAML SSO blocker. CTO has asked for executive update.",
-    source: "Customer Success",
-    timestamp: "Yesterday · 2:15 PM",
-    read: true,
-    priority: "high",
-    linkedEntity: { id: "ACC-104", name: "Vertex Systems", type: "Account" },
-    twinAction: "Send CTO update",
-  },
-  {
-    id: "N-008",
-    kind: "system",
-    title: "Weekly performance report ready",
-    body: "Your personalized weekly digest is available. 3 wins, 2 risks, and 5 recommended actions.",
-    source: "Twin · Weekly Digest",
-    timestamp: "Mon · 9:00 AM",
-    read: true,
-    priority: "normal",
-  },
-];
+    title,
+    body: String(data.description ?? ""),
+    source: "Spine signal",
+    timestamp: updated || "—",
+    read: updated === "acknowledged",
+    priority,
+    linkedEntity: typeof data.entity_id === "string"
+      ? { id: data.entity_id, name: data.entity_id, type: String(data.entity_type ?? "entity") }
+      : undefined,
+  };
+}
 
 const KIND_META: Record<NotifKind, { icon: React.ElementType; color: string; label: string }> = {
   signal: { icon: RadioTower, color: "text-amber-400", label: "Signal" },
@@ -152,17 +80,18 @@ const PRIORITY_META: Record<NotifPriority, { className: string }> = {
 };
 
 export function NotificationsWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [items, setItems] = useState(NOTIFICATIONS);
-  const [selectedId, setSelectedId] = useState<string | null>(items[0].id);
+  const spine = useSpineBusinessContext(false);
+  const items = useMemo(() => spine.signals.flatMap((row) => {
+    const note = mapSignal(row);
+    return note ? [note] : [];
+  }), [spine.signals]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = items.find((n) => n.id === selectedId) ?? null;
 
-  const markAllRead = () => setItems((prev) => prev.map((n) => ({ ...n, read: true })));
-  const markRead = (id: string) =>
-    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  const archive = (id: string) => {
-    setItems((prev) => prev.filter((n) => n.id !== id));
-    setSelectedId(null);
-  };
+  // Read state stays on the Spine row. Local mark-read would pretend a write.
+  const markAllRead = () => {};
+  const markRead = (_id: string) => {};
+  const archive = (_id: string) => {};
 
   const unreadCount = items.filter((n) => !n.read).length;
 
@@ -206,17 +135,36 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
             </Button>
           </div>
 
+          {items.length === 0 && (
+            <p className="px-5 py-10 text-sm text-muted-foreground">
+              {spine.status === "loading"
+                ? "Loading signals from Spine…"
+                : spine.status === "denied"
+                  ? "You are not permitted to read these notifications."
+                  : spine.status === "unavailable"
+                    ? "Spine signals are unavailable. No notifications were invented."
+                    : "No signals in Spine."}
+            </p>
+          )}
           {items.map((notif) => {
             const kindMeta = KIND_META[notif.kind];
             const KindIcon = kindMeta.icon;
             const isSelected = selectedId === notif.id;
 
             return (
-              <button
+              <div
                 key={notif.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   setSelectedId(isSelected ? null : notif.id);
                   markRead(notif.id);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelectedId(isSelected ? null : notif.id);
+                  }
                 }}
                 className={cn(
                   "group flex w-full items-start gap-3 border-b border-border px-5 py-4 text-left transition-colors",
@@ -293,7 +241,7 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
                 >
                   <Archive className="h-3.5 w-3.5" />
                 </button>
-              </button>
+              </div>
             );
           })}
         </div>

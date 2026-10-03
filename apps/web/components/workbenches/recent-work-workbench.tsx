@@ -3,7 +3,7 @@
 // Recent Work Workbench — recently viewed and worked-on entities with resume
 // entry points. Organized by recency and context.
 //
-// FIXTURE DATA — represents what the personal memory plane would return.
+// No personal-memory read is bound. The list stays empty until that plane is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -35,91 +35,7 @@ interface RecentItem {
   starred: boolean;
 }
 
-const RECENT_ITEMS: RecentItem[] = [
-  {
-    id: "ACC-441",
-    name: "Acme Corp",
-    type: "account",
-    lastViewed: "2 min ago",
-    context: "Renewal discussion — $480k/yr 3-year structure",
-    resumePoint: "Inbox: Sarah Kimura email",
-    linkedEntities: [
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-      { id: "CON-119", name: "Sarah Kimura", type: "Contact" },
-    ],
-    starred: true,
-  },
-  {
-    id: "DEA-771",
-    name: "Bravo Industries $180k",
-    type: "deal",
-    lastViewed: "15 min ago",
-    context: "CFO pushback on ACV — Business Case approach",
-    resumePoint: "Queue: CFO Business Case item",
-    linkedEntities: [{ id: "ACC-212", name: "Bravo Industries", type: "Account" }],
-    starred: false,
-  },
-  {
-    id: "ACC-309",
-    name: "CloudMatrix Inc",
-    type: "account",
-    lastViewed: "45 min ago",
-    context: "Churn risk signal — usage down 34%",
-    resumePoint: "Inbox: Twin signal item",
-    linkedEntities: [{ id: "DEA-903", name: "Renewal $210k", type: "Deal" }],
-    starred: false,
-  },
-  {
-    id: "ACC-517",
-    name: "Meridian Financial",
-    type: "account",
-    lastViewed: "1 hour ago",
-    context: "Tier 1 promotion approval pending",
-    resumePoint: "Approvals: Tier promotion request",
-    linkedEntities: [{ id: "DEA-644", name: "Expansion $95k", type: "Deal" }],
-    starred: true,
-  },
-  {
-    id: "ACC-104",
-    name: "Vertex Systems",
-    type: "account",
-    lastViewed: "Yesterday",
-    context: "Week 3 SAML SSO onboarding blocker",
-    resumePoint: "Inbox: Priya handoff item",
-    linkedEntities: [],
-    starred: false,
-  },
-  {
-    id: "ACC-555",
-    name: "Pinnacle Group",
-    type: "account",
-    lastViewed: "Yesterday",
-    context: "Contract redlines — EU residency + liability cap",
-    resumePoint: "Documents: Final redlined contract",
-    linkedEntities: [{ id: "DEA-667", name: "$240k New Business", type: "Deal" }],
-    starred: false,
-  },
-  {
-    id: "RPT-221",
-    name: "Q3 Pipeline Report",
-    type: "report",
-    lastViewed: "Yesterday",
-    context: "$380k gap across 3 at-risk deals",
-    resumePoint: "Activity: Pipeline gap signal",
-    linkedEntities: [{ id: "DEA-771", name: "Bravo Industries", type: "Deal" }],
-    starred: true,
-  },
-  {
-    id: "ACC-288",
-    name: "Nexus Dynamics",
-    type: "account",
-    lastViewed: "2 days ago",
-    context: "Strategic partnership request from CEO",
-    resumePoint: "Inbox: David Thornton email",
-    linkedEntities: [{ id: "CON-441", name: "David Thornton", type: "Contact" }],
-    starred: false,
-  },
-];
+
 
 const TYPE_META: Record<EntityType, { icon: typeof Building2; color: string }> = {
   account: { icon: Building2, color: "text-blue-400" },
@@ -128,6 +44,8 @@ const TYPE_META: Record<EntityType, { icon: typeof Building2; color: string }> =
   contact: { icon: Users, color: "text-sky-400" },
   project: { icon: FileText, color: "text-violet-400" },
 };
+
+const RECENT_ITEMS: RecentItem[] = [];
 
 export function RecentWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | EntityType>("all");

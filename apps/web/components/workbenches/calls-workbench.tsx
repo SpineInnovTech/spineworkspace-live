@@ -47,115 +47,7 @@ interface CallRecord {
   topics: string[];
 }
 
-const CALLS: CallRecord[] = [
-  {
-    id: "CALL-001",
-    contact: "Sarah Kimura",
-    contactInitials: "SK",
-    contactRole: "VP Procurement",
-    company: "Acme Corp",
-    direction: "inbound",
-    duration: "18:34",
-    date: "Jul 28 · 10:00 AM",
-    sentiment: "positive",
-    talkRatio: { speaker: 35, listener: 65 },
-    linkedEntity: { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    transcriptExcerpt:
-      'Sarah: "We\'re happy with the 3-year structure at $480k. The only blocker is the SLA language."\n\nNirmal: "I\'ll escalate that today and have something to you by Thursday."\n\nSarah: "Once we have that, we can move to signature."',
-    twinSummary:
-      "Strong positive call. Sarah confirmed verbal commit to 3-year renewal at $480k/year. SLA clause is the only remaining blocker. Move deal to Verbal Commit stage.",
-    nextSteps: [
-      "Escalate SLA clause to legal today",
-      "Schedule countersign call",
-      "Update deal stage",
-    ],
-    topics: ["Pricing", "SLA", "Renewal Timeline", "Legal"],
-  },
-  {
-    id: "CALL-002",
-    contact: "Raj Mehta",
-    contactInitials: "RM",
-    contactRole: "CTO",
-    company: "Delta Tech",
-    direction: "outbound",
-    duration: "42:10",
-    date: "Jul 29 · 2:00 PM",
-    sentiment: "neutral",
-    talkRatio: { speaker: 50, listener: 50 },
-    linkedEntity: { id: "DEA-771", name: "New Business $120k", type: "Deal" },
-    transcriptExcerpt:
-      'Raj: "We need the Kafka connector documented before procurement sign-off."\n\nNirmal: "Understood. I\'ll have our solutions architect send you the integration spec by end of week."\n\nRaj: "That works. The EU residency confirmation is also critical for our DPO."',
-    twinSummary:
-      "Technical requirements confirmed. Raj needs Kafka connector docs, EU residency statement, and SOC 2 report. All achievable this week. Deal is on track if deliverables arrive on time.",
-    nextSteps: [
-      "Send Kafka connector integration spec",
-      "Provide EU data residency statement",
-      "Forward SOC 2 report",
-    ],
-    topics: ["Technical Requirements", "EU Compliance", "SOC 2", "Integration"],
-  },
-  {
-    id: "CALL-003",
-    contact: "Bravo Industries CFO",
-    contactInitials: "BI",
-    contactRole: "CFO",
-    company: "Bravo Industries",
-    direction: "outbound",
-    duration: "22:45",
-    date: "Jul 30 · 11:00 AM",
-    sentiment: "neutral",
-    talkRatio: { speaker: 40, listener: 60 },
-    linkedEntity: { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-    transcriptExcerpt:
-      'CFO: "The $180k number is hard for us to justify to the board right now."\n\nMarcus: "I understand. Can I walk you through the ROI model? Most companies see payback in under 6 months."\n\nCFO: "I\'m open to seeing the numbers."',
-    twinSummary:
-      "CFO is open but skeptical on $180k ACV. ROI conversation started — positive opening. CFO agreed to review the Business Case document. Follow up within 24 hours.",
-    nextSteps: [
-      "Send Business Case document today",
-      "Schedule follow-up call in 2 days",
-      "Loop in AE on next steps",
-    ],
-    topics: ["Pricing", "ROI", "Budget", "Business Case"],
-  },
-  {
-    id: "CALL-004",
-    contact: "Linda Foster",
-    contactInitials: "LF",
-    contactRole: "Procurement",
-    company: "Pinnacle Group",
-    direction: "inbound",
-    duration: "8:20",
-    date: "Mon · 3:30 PM",
-    sentiment: "positive",
-    talkRatio: { speaker: 30, listener: 70 },
-    linkedEntity: { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    transcriptExcerpt:
-      'Linda: "Legal has reviewed and we\'re good on all standard terms. Just need the two open items resolved."\n\nNirmal: "I can confirm EU hosting today. Liability cap at 12 months is acceptable."\n\nLinda: "Perfect. We\'ll have the countersigned contract to you by Thursday."',
-    twinSummary:
-      "Deal very close to signing. Linda confirmed both open items can be resolved quickly. Expect countersigned contract Thursday. Extremely positive signal — close by end of week.",
-    nextSteps: ["Confirm EU hosting in writing", "Countersign and return contract by Thursday"],
-    topics: ["Contract", "Legal", "Closing"],
-  },
-  {
-    id: "CALL-005",
-    contact: "Marcus Webb",
-    contactInitials: "MW",
-    contactRole: "AE",
-    company: "SpineWorkspace",
-    direction: "outbound",
-    duration: "28:00",
-    date: "Jul 30 · 3:00 PM",
-    sentiment: "positive",
-    talkRatio: { speaker: 55, listener: 45 },
-    linkedEntity: { id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" },
-    transcriptExcerpt:
-      'Nirmal: "Let\'s focus on Bravo this week. The CFO responded positively to the ROI approach."\n\nMarcus: "I think we can move it forward if we get the document to them today."\n\nNirmal: "Agreed. Pinnacle is in great shape. Let\'s celebrate that close when it comes."',
-    twinSummary:
-      "Alignment on deal strategy. Marcus is motivated and has clear next steps for both Bravo and Pinnacle. Good coaching session — morale high despite Q3 pressure.",
-    nextSteps: ["Send Bravo Business Case today", "Track Pinnacle countersign status"],
-    topics: ["Deal Strategy", "Pipeline", "Coaching"],
-  },
-];
+
 
 const DIR_META: Record<CallDirection, { icon: React.ElementType; label: string; color: string }> = {
   inbound: { icon: PhoneIncoming, label: "Inbound", color: "text-emerald-400" },
@@ -271,6 +163,8 @@ function CallDetailPanel({ call, onClose }: { call: CallRecord; onClose: () => v
     </aside>
   );
 }
+
+const CALLS: CallRecord[] = [];
 
 export function CallsWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);

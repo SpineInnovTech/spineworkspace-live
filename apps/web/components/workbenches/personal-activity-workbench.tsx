@@ -3,7 +3,7 @@
 // Personal Activity Workbench — personal operational timeline.
 // Work history, AI activity, decisions, context switches, and workspace interactions.
 //
-// FIXTURE DATA — represents what the personal memory plane would return.
+// No personal-memory read is bound. The list stays empty until that plane is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -35,83 +35,7 @@ interface PersonalActivityEntry {
   outcome?: "completed" | "rejected" | "pending";
 }
 
-const ENTRIES: PersonalActivityEntry[] = [
-  {
-    id: "PA-001",
-    type: "view",
-    action: "Viewed Acme Corp renewal inbox item",
-    entity: "Acme Corp",
-    entityType: "Account",
-    timestamp: "9:14 AM",
-    detail: "Read Sarah Kimura email about $480k renewal terms and SLA sign-off.",
-  },
-  {
-    id: "PA-002",
-    type: "ai_action",
-    action: "Twin drafted reply to Sarah Kimura",
-    entity: "Acme Corp",
-    entityType: "Account",
-    timestamp: "9:15 AM",
-    detail: "Twin prepared a reply confirming $480k/yr 3-year structure. 91% confidence.",
-    outcome: "pending",
-  },
-  {
-    id: "PA-003",
-    type: "decision",
-    action: "Approved Bravo Industries queue item",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    timestamp: "8:55 AM",
-    detail: "Directed Marcus to send CFO Business Case template before discounting.",
-    outcome: "completed",
-  },
-  {
-    id: "PA-004",
-    type: "view",
-    action: "Viewed CloudMatrix churn signal",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    timestamp: "8:31 AM",
-    detail: "Reviewed Twin signal — usage down 34%, health 51/100, renewal in 47 days.",
-  },
-  {
-    id: "PA-005",
-    type: "context_switch",
-    action: "Switched from Sales to Customer Success context",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    timestamp: "7:45 AM",
-    detail: "Reviewed Tier 1 promotion proposal. Twin confidence 85%.",
-  },
-  {
-    id: "PA-006",
-    type: "handoff",
-    action: "Received handoff from Priya Nair",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    timestamp: "Yesterday",
-    detail: "Week 3 SAML SSO onboarding blocker. Escalation needed for engineering.",
-  },
-  {
-    id: "PA-007",
-    type: "edit",
-    action: "Updated note: Q3 pipeline review prep",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    timestamp: "Yesterday",
-    detail: "Added notes on 3 at-risk deals and exec review recommendations.",
-  },
-  {
-    id: "PA-008",
-    type: "decision",
-    action: "Rejected proposed discount for Bravo Industries",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    timestamp: "Yesterday",
-    detail: "Directed AE to try CFO Business Case approach before offering $155k discount.",
-    outcome: "rejected",
-  },
-];
+
 
 const TYPE_META: Record<ActivityType, { icon: typeof Eye; label: string; color: string }> = {
   view: { icon: Eye, label: "View", color: "text-blue-400" },
@@ -127,6 +51,8 @@ const OUTCOME_META = {
   rejected: { icon: XCircle, color: "text-red-400", label: "Rejected" },
   pending: { icon: Sparkles, color: "text-amber-400", label: "Pending" },
 };
+
+const ENTRIES: PersonalActivityEntry[] = [];
 
 export function PersonalActivityWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | ActivityType>("all");

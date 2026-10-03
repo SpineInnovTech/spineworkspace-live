@@ -19,6 +19,7 @@ import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
 
+import { focusAccountProjection } from "@/lib/account-projection";
 import { useProjectionPayload } from "@/lib/hooks/use-hydrate-projection";
 import { Account360View } from "@/components/workbench/account-360";
 
@@ -30,6 +31,22 @@ function injectedProjection(): WorkbenchProjection | null {
 
 export function Account360DomainView() {
   const payload = useProjectionPayload();
+
+  // A ready gateway compose is the account story. The injected fixture is only
+  // the visual harness fallback when no authorized payload was supplied.
+  if (payload) {
+    const projection = mapToWorkbenchProjection(payload.workbench as unknown as SharedWorkbench, {
+      route: { entityRef: "account" },
+    });
+    return (
+      <Account360View
+        projection={focusAccountProjection(
+          projection,
+          payload.workbench.profile?.dimensions?.activeEntityId
+        )}
+      />
+    );
+  }
 
   const injected = injectedProjection();
   if (injected) {

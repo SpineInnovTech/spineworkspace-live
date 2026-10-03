@@ -23,6 +23,7 @@ import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
 import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
 import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
+import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { getProjectionOrNull } from "@/lib/projection-registry/registry";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -550,9 +551,16 @@ export function WorkRegionSlots({
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
           L1View ? (
-            <div key={authorityKey} data-testid="l1-domain-view" className="min-h-0">
-              <L1View />
-            </div>
+            <ProjectionDataProvider
+              key={authorityKey}
+              payload={authorizedPayload}
+              projectionId={profile.projectionId}
+              isGatewayConfigured
+            >
+              <div data-testid="l1-domain-view" className="min-h-0">
+                <L1View />
+              </div>
+            </ProjectionDataProvider>
           ) : (
             <DomainViewShell
               key={authorityKey}

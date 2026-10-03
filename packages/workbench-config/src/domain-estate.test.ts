@@ -12,6 +12,10 @@ import {
   estateProjectionIdForLabel,
   estateProjectionLabels,
   estateReservedLabels,
+  FOUNDER_COMMON_HOSTS,
+  FOUNDER_EXTERNAL_HOSTS,
+  FOUNDER_INTERNAL_HOSTS,
+  founderPlaneForLabel,
 } from "./domain-estate";
 
 describe("domain-estate inventory", () => {
@@ -105,6 +109,30 @@ describe("domain-estate inventory", () => {
       projectionHint: "support",
       tenantSlugHint: "acme",
     });
+  });
+
+  it("binds the founder external, common, and internal hosts", () => {
+    for (const label of FOUNDER_EXTERNAL_HOSTS) {
+      expect(founderPlaneForLabel(label)).toBe("external");
+      expect(estateProjectionIdForLabel(label)).toBeTruthy();
+    }
+    for (const label of FOUNDER_COMMON_HOSTS) {
+      expect(founderPlaneForLabel(label)).toBe("common");
+      expect(estateProjectionIdForLabel(label)).toBeNull();
+    }
+    for (const label of FOUNDER_INTERNAL_HOSTS) {
+      if (label === "admin") {
+        expect(founderPlaneForLabel(label)).toBe("common");
+        continue;
+      }
+      expect(founderPlaneForLabel(label)).toBe("internal");
+    }
+    expect(founderPlaneForLabel("brandstore")).toBe("internal");
+    expect(estateProjectionIdForLabel("brandstore")).toBe("brandstore");
+    expect(parseEntryHostname("businessops.spineworkspace.com").projectionHint).toBe(
+      "operations"
+    );
+    expect(parseEntryHostname("service.spineworkspace.com").projectionHint).toBe("support");
   });
 
   it("lists every alias as a work-alias surface", () => {

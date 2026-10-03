@@ -4,7 +4,7 @@
 // Surfaces entity updates, team activity, deal progression, external signals,
 // and governance events as a unified chronological feed.
 //
-// FIXTURE DATA — represents what the Spine timeline would return. No fabricated APIs.
+// No timeline read is bound. The feed stays empty until Spine timeline is wired.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -45,125 +45,7 @@ interface ActivityEntry {
   linkedEntities: { id: string; name: string; type: string }[];
 }
 
-const ACTIVITY_ENTRIES: ActivityEntry[] = [
-  {
-    id: "ACT-001",
-    kind: "signal",
-    actor: "Twin Co-worker",
-    actorInitials: "TW",
-    action: "detected churn risk signal",
-    entity: "CloudMatrix Inc",
-    entityType: "Account",
-    timestamp: "8:31 AM",
-    detail:
-      "Usage telemetry shows 34% drop in API calls over 14 days. Health score dropped 74 → 51.",
-    linkedEntities: [
-      { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
-      { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
-    ],
-  },
-  {
-    id: "ACT-002",
-    kind: "deal_progress",
-    actor: "Marcus Webb",
-    actorInitials: "MW",
-    action: "flagged pricing concern on deal",
-    entity: "Bravo Industries",
-    entityType: "Deal",
-    timestamp: "8:52 AM",
-    detail: "CFO pushback on $180k ACV. Champion requesting phased rollout or pilot pricing.",
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries $180k", type: "Deal" },
-      { id: "ACC-212", name: "Bravo Industries", type: "Account" },
-    ],
-  },
-  {
-    id: "ACT-003",
-    kind: "entity_update",
-    actor: "System",
-    actorInitials: "SY",
-    action: "updated account health score",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    timestamp: "7:45 AM",
-    detail:
-      "Health score increased from 82 to 87. ARR trajectory and expansion signals driving the change.",
-    linkedEntities: [{ id: "ACC-517", name: "Meridian Financial", type: "Account" }],
-  },
-  {
-    id: "ACT-004",
-    kind: "governance",
-    actor: "Twin Co-worker",
-    actorInitials: "TW",
-    action: "submitted approval request",
-    entity: "Meridian Financial",
-    entityType: "Account",
-    timestamp: "7:45 AM",
-    detail:
-      "Proposed Tier 1 promotion based on $580k projected ARR and 3 executive sponsors engaged.",
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-  },
-  {
-    id: "ACT-005",
-    kind: "communication",
-    actor: "Sarah Kimura",
-    actorInitials: "SK",
-    action: "sent email re: renewal",
-    entity: "Acme Corp",
-    entityType: "Account",
-    timestamp: "9:14 AM",
-    detail:
-      "Needs SLA sign-off and multi-year pricing discussion before board meeting on the 15th.",
-    linkedEntities: [
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-      { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
-    ],
-  },
-  {
-    id: "ACT-006",
-    kind: "team",
-    actor: "Priya Nair",
-    actorInitials: "PN",
-    action: "handed off onboarding escalation",
-    entity: "Vertex Systems",
-    entityType: "Account",
-    timestamp: "Yesterday",
-    detail:
-      "Week 3 SAML SSO blocker — IT team needs engineering involvement. CTO wants exec update.",
-    linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
-  },
-  {
-    id: "ACT-007",
-    kind: "deal_progress",
-    actor: "Linda Foster",
-    actorInitials: "LF",
-    action: "sent final redlines for contract",
-    entity: "Pinnacle Group",
-    entityType: "Account",
-    timestamp: "Mon",
-    detail:
-      "Legal accepted standard terms. EU data residency and liability cap remain before signing.",
-    linkedEntities: [
-      { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
-      { id: "DEA-667", name: "$240k New Business", type: "Deal" },
-    ],
-  },
-  {
-    id: "ACT-008",
-    kind: "signal",
-    actor: "Twin Co-worker",
-    actorInitials: "TW",
-    action: "identified pipeline gap",
-    entity: "Q3 Pipeline",
-    entityType: "Report",
-    timestamp: "Mon",
-    detail: "$380k gap between current pipeline and Q3 target across 3 at-risk deals.",
-    linkedEntities: [{ id: "RPT-221", name: "Q3 Pipeline Report", type: "Report" }],
-  },
-];
+
 
 const KIND_META: Record<ActivityKind, { icon: typeof Activity; label: string; color: string }> = {
   entity_update: { icon: RefreshCw, label: "Update", color: "text-blue-400" },
@@ -173,6 +55,8 @@ const KIND_META: Record<ActivityKind, { icon: typeof Activity; label: string; co
   team: { icon: User, label: "Team", color: "text-orange-400" },
   communication: { icon: MessageSquare, label: "Comms", color: "text-sky-400" },
 };
+
+const ACTIVITY_ENTRIES: ActivityEntry[] = [];
 
 export function ActivityFeedWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | ActivityKind>("all");

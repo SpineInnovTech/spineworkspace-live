@@ -53,8 +53,14 @@ describe("option-1 navigation", () => {
     expect(new Set(icons).size).toBe(4);
   });
 
-  it("surfaces Connected Ecosystem and Plan & Usage — not Marketplace/Admin/Paywall", () => {
+  it("shows the same common sidebar labels plus Connected Ecosystem, Admin, and Paywall", () => {
     render(<IASidebar />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Communications" }));
+    expect(screen.getByRole("link", { name: "Activity Feed" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Documents Shared" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Expand Personal" }));
+    expect(screen.getByRole("link", { name: "Knowledge Base" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Brainstorming Sessions" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Expand Platform" }));
     expect(screen.getByRole("link", { name: "Connected Ecosystem" }).getAttribute("href")).toBe(
       "/platform/connected-ecosystem"
@@ -64,7 +70,9 @@ describe("option-1 navigation", () => {
     expect(screen.getByRole("link", { name: "Plan & Usage" }).getAttribute("href")).toBe(
       "/admin/plan-usage"
     );
-    expect(screen.queryByRole("link", { name: "Paywall" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Paywall" }).getAttribute("href")).toBe(
+      "/admin/paywall"
+    );
+    expect(screen.getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/admin");
   });
 });
