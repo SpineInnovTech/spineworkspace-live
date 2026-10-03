@@ -15,7 +15,8 @@ export default defineConfig({
     { name: "ui", testMatch: /.*\.ui\.ts/, use: { browserName: "chromium" } },
   ],
   webServer: {
-    command: "pnpm --filter @spineworkspace/web dev",
+    command:
+      "IW_GATEWAY_URL=http://127.0.0.1:8786 NEXT_PUBLIC_IW_API_URL=http://127.0.0.1:8786 pnpm --filter @spineworkspace/web dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120 * 1000,
