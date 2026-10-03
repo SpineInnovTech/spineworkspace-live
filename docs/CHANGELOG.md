@@ -24,6 +24,17 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** Deploy `folder-watcher-prod` and repair wrangler env binding
+  inheritance: prod/test `[env.*]` sections now duplicate DO, queue, D1, and
+  Vectorize bindings; Vectorize index aligned to live account (`integratewise-knowledge`).
+
+  Proof: Cloudflare MCP deploy — folder-watcher-prod v1 ee258a28… (9001 bytes)
+  Proof: wrangler deploy --config services/folder-watcher/wrangler.toml --env prod --dry-run — 4 bindings
+  Proof: node scripts/p0-6-deploy-readiness.mjs — 8/8 pass
+  Boundary: no live folder-sync trace; pre-flight freeze still unpopulated
+  Trace: SPINE-OPS · SPINE-CAP
+  Evidence: docs/evidence/2026-10-02/p0-6-cloudflare-account-audit.json
+
 - **[SPINE-OPS]** Repo hygiene: all remediation and P0.6 work consolidated on
   `main` (`fea7b165`); superseded draft PRs #276–#278 closed; pre-flight freeze
   and operator evidence aligned to canonical branch/SHA.

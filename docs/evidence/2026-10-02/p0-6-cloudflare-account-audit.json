@@ -1,6 +1,6 @@
 {
   "program": "P0.6-cloudflare-account-audit",
-  "captured_at": "2026-10-03T07:45:00Z",
+  "captured_at": "2026-10-03T08:15:00Z",
   "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
   "account_name": "IntegrateWise",
   "source": "Cloudflare MCP execute (authenticated session)",
@@ -50,21 +50,24 @@
       "freeze_field": "runtime.intelligence_revision"
     },
     "folder-watcher-prod": {
-      "status": "missing",
+      "status": "deployed",
+      "version_id": "ee258a28-4b84-47d0-9992-a0abb76dfa0c",
+      "version_number": 1,
+      "created_on": "2026-10-03T08:15:00Z",
       "freeze_field": null,
-      "note": "Gateway prod FOLDER_WATCHER binding declared; worker not deployed"
+      "note": "Gateway prod FOLDER_WATCHER binding target; deployed via Cloudflare MCP Workers API"
     },
     "iw-agent-runtime": {
       "status": "deployed",
       "note": "not in pre-flight freeze runtime.* — C00 deploy plan only"
     }
   },
-  "missing": ["folder-watcher-prod"],
+  "missing": [],
   "deploy_blockers": [
-    "folder-watcher-prod not deployed — run: pnpm exec wrangler deploy --config services/folder-watcher/wrangler.toml --env prod",
     "SUPERMEMORY_API_KEY secret required on spineworkspace-continuity before C13 live proof"
   ],
   "resolved_since_prior_audit": [
-    "spineworkspace-context-fetch deployed (version 1 @ 2026-10-03T06:13:08Z)"
+    "spineworkspace-context-fetch deployed (version 1 @ 2026-10-03T06:13:08Z)",
+    "folder-watcher-prod deployed (version 1 @ 2026-10-03T08:15:00Z)"
   ]
 }

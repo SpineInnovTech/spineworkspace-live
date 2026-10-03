@@ -66,7 +66,7 @@ Harness: `node scripts/p0-6-certification-status.mjs` · `node scripts/p0-6-reco
 | Certification | DEFINED | WIRED | RUNTIME OBSERVED | PRODUCTION PROVEN |
 | --- | --- | --- | --- | --- |
 | C00–C14 program | In progress | C12 slice PASS (80 P0 regression tests) | Pending Customer Zero | Pending |
-| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deploy pending) | — | — |
+| C11 readiness | PASS | **PASS** (bindings 23/23; deploy-readiness gate PASS; runtime revisions captured 7/7; folder-watcher-prod deployed v1) | — | — |
 | C13 Supermemory | PASS | PASS (grounding mirror + continuity historical-recall API + Twin recall + failure-matrix) | Pending live ingest | Pending |
 
 Gap register at this revision (post Vercel removal merge @ `cursor/p0-6-runtime-certification`):

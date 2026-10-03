@@ -4,13 +4,12 @@
 **Release SHA:** `fea7b16589a59b45a2726bff57869868eeb3f8ff`  
 **Status:** Local gates PASS; **not** release-ready until freeze + live traces complete.
 
-## 1. Deploy missing worker
+## 1. Deploy missing worker — **resolved**
 
-Gateway prod declares `FOLDER_WATCHER` → `folder-watcher-prod`. Worker is **not** on the Cloudflare account.
+`folder-watcher-prod` deployed (version 1 `ee258a28-4b84-47d0-9992-a0abb76dfa0c` @ 2026-10-03). Re-deploy after wrangler.toml changes:
 
 ```bash
 pnpm exec wrangler deploy --config services/folder-watcher/wrangler.toml --env prod
-node scripts/p0-6-capture-revisions.mjs --apply   # requires CLOUDFLARE_API_TOKEN
 ```
 
 ## 2. Populate pre-flight freeze (mandatory before C01)

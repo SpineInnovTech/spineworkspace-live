@@ -1,6 +1,6 @@
 # Gap Closure Matrix — Post P0.5 Code Defect Sweep
 
-**Branch:** `cursor/p0-6-runtime-certification`  
+**Branch:** `main`  
 **Date:** 2026-10-02  
 **Intent:** Close all **code defects** and **Conflicting** register rows so only **wiring**, **projections**, and **runtime proof** remain.
 
@@ -32,7 +32,7 @@
 | Gap | Status | Remaining |
 | --- | --- | --- |
 | G08 | WIRING | `CONTEXT_FETCH` declared all envs; **context-fetch deployed** (v1 @ 2026-10-03); live signed fetch proof pending C01 |
-| G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` worker missing** on Cloudflare account |
+| G43 | WIRING | Code gate **23/23** bindings all envs; **`folder-watcher-prod` deployed** (v1); live folder-sync proof pending C11 |
 | G06 | WIRING | One Access grant facet exists; consumers not fully wired |
 | G34 | CODE CLOSED | `GET /api/v1/handoff/:id/state` + existing outcome route mounted |
 
@@ -61,7 +61,7 @@ G02, G03, G23, G27, G32, G35, G38 — operational population, freshness triggers
 
 ```text
 Proof: node scripts/verify-gateway-bindings.mjs — CONTEXT_FETCH present default/test/prod; prod **23/23**
-Proof: p0-6-cloudflare-account-audit.json — context-fetch deployed; folder-watcher-prod missing
+Proof: p0-6-cloudflare-account-audit.json — context-fetch + folder-watcher-prod deployed
 Proof: pnpm exec vitest run services/pipeline/src/pipeline.test.ts — 8/8 pass (incl. G37 hash mismatch)
 Proof: pnpm exec vitest run services/mcp-connector/src/lib/oauth-scopes.test.ts — 6/6 pass
 Proof: pnpm verify:p0-6-certification — 6 PASS, 2 KNOWN_FAIL (inventory pre-deploy + R18 pre-existing)

@@ -101,11 +101,11 @@ Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
 | mcp-connector-prod | deployed | dc916af0… (v11) |
 | spineworkspace-continuity | deployed | d5823004… (v2) |
 | spineworkspace-intelligence | deployed | 911e0615… (v2) |
-| folder-watcher-prod | **missing** | deploy before prod gateway routes folder sync |
+| folder-watcher-prod | **deployed** (v1) | live folder-sync proof pending C11 |
 
 **Resolved since prior audit:** context-fetch worker now live (G08 wiring unblocked for deploy).
 
-**Remaining deploy blockers:** `folder-watcher-prod`; pre-flight freeze vendor fields; live C01/C10/C14 traces; SUPERMEMORY_API_KEY on continuity for C13 live proof.
+**Remaining deploy blockers:** pre-flight freeze vendor fields; live C01/C10/C14 traces; SUPERMEMORY_API_KEY on continuity for C13 live proof.
 
 ### C11 / G44 / G45 local evidence (2026-10-02)
 

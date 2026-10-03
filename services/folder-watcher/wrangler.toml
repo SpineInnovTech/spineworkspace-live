@@ -1,12 +1,3 @@
-[observability]
-enabled = true
-[observability.logs]
-enabled = true
-invocation_logs = true
-head_sampling_rate = 1
-[observability.traces]
-enabled = true
-head_sampling_rate = 1
 name = "spineworkspace-folder-watcher"
 main = "src/index.ts"
 compatibility_date = "2024-04-05"
@@ -31,11 +22,48 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
+[[routes]]
+pattern = "watcher.dev.spineworkspace.com"
+custom_domain = true
+
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+# Bindings are NOT inherited from top-level — duplicate under each env (C00 deploy gap).
 [env.test]
 name = "folder-watcher-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.durable_objects]
+bindings = [
+  { name = "FOLDER_WATCHER_DO", class_name = "FolderWatcherDO" }
+]
+
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["FolderWatcherDO"]
+
+[[env.test.queues.producers]]
+queue = "pipeline-process-test"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.d1_databases]]
+binding = "SPINE_CACHE_DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.vectorize]]
+binding = "AI_SEARCH"
+index_name = "integratewise-knowledge"
 
 [[env.test.routes]]
 pattern = "watcher.test.spineworkspace.com"
@@ -45,17 +73,32 @@ custom_domain = true
 name = "folder-watcher-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+[env.prod.durable_objects]
+bindings = [
+  { name = "FOLDER_WATCHER_DO", class_name = "FolderWatcherDO" }
+]
+
+[[env.prod.migrations]]
+tag = "v1"
+new_sqlite_classes = ["FolderWatcherDO"]
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.d1_databases]]
+binding = "SPINE_CACHE_DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.vectorize]]
+binding = "AI_SEARCH"
+index_name = "integratewise-knowledge"
+
 [[env.prod.routes]]
 pattern = "watcher.spineworkspace.com"
 custom_domain = true
 
-[[routes]]
-pattern = "watcher.dev.spineworkspace.com"
-custom_domain = true
-
-
-
 [dev]
 port = 8807
 inspector_port = 9267
-
