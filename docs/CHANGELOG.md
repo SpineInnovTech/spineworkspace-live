@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC · SPINE-CAP]** Workbench Salesforce approve uses Govern→Hermes HTTP hot path.
+
+  Integration test proves `routeWorkbenchCapabilityRequest` approve for `salesforce.account.update` calls Govern prepare and Hermes execute (provider transport dispatch) without Nango proxy when bindings and `SERVICE_SECRET` are present; projection cache keys invalidated on closure.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 1/1 pass
+  Boundary: in-process; non-SF capabilities still Nango; no prod deploy or browser rehydration.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-OPS]** Queue and Notifications spine read/denial parity; governed binding declaration check.
 
   Extends Playwright suite 09 to Queue (waiting work row) and Notifications (signal row) plus 403 denied UI on both surfaces. Vitest asserts queue/notifications map 403 to denied copy. Adds `scripts/check-governed-wiring-bindings.mjs` for gateway `GOVERN`+`HERMES` and intelligence `CAPABILITY_GOVERN`+`HERMES` wrangler declarations.
