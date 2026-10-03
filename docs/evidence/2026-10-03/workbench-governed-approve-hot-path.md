@@ -19,7 +19,7 @@ Assertions in test:
 - `POST .../capability-plans/{id}/approve` returns `reconciled: true`, verification `reconciled`.
 - Nango `proxy` mock **not** called.
 - Provider transport (LOADER seam) received one dispatch.
-- Projection `CACHE.delete` invoked (rehydration keys).
+- Projection `CACHE.delete` invoked for **exactly** the keys from `projectionCacheKeysForWorkbenchClosure` (route, workspace, capability, entity) — sorted parity assertion; no duplicate route delete.
 
 Related: `workbench-governed-dispatch.integration.test.ts` (dispatch helper only); `services/conformance` execution-chain 14/14.
 

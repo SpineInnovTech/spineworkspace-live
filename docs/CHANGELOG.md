@@ -24,6 +24,25 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-VERIFY · SPINE-PROJ]** Workbench closure invalidates projection KV keys once with exact key parity on SF approve.
+
+  Reconcile no longer deletes the route key separately; Hermes and Nango closure paths both call `projectionCacheKeysForWorkbenchClosure`. Integration test asserts sorted key equality.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 1/1 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-hermes-closure.test.ts — 3/3 pass
+  Boundary: in-process KV mock only; browser rehydration unproven.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
+- **[SPINE-UI]** Command Center removes Acme/TechCorp fixture modules.
+
+  Heads Up, Decide Queue, Knowledge Hub, and Daily Priorities render governed empty copy until Spine projections bind.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 5/5 pass
+  Boundary: Twin quick actions still POST `/api/twin`; live signal feed unproven.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
 - **[SPINE-UI]** Remove L1 production fixtures (pipeline, leads, Twin signals, sales workbench).
 
   Hardcoded Acme/demo rows are removed; views render authorized projection data or governed empty states.
