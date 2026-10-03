@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 /**
- * Build an operator template for P0.6 pre-flight freeze fields from registry + D1 hints.
+ * Build an operator template for P0.6 pre-flight freeze fields.
+ *
+ * Merges (Capability-First precedence):
+ *   1) Host estate authenticated bindings (preferred)
+ *   2) Registry / ecosystem-graph hints
+ *   3) D1 IW-native observational candidates (exceptional)
  *
  * Does NOT write the freeze — emits a JSON template for One Access confirmation.
+ * Never invents siloed IW OAuth connection ids.
  *
  * Usage:
  *   node scripts/p0-6-ecosystem-freeze-candidates.mjs
@@ -10,20 +16,30 @@
  *   node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildHostFreezeCandidates } from "./lib/p0-6-host-freeze-candidates.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const jsonOut = process.argv.includes("--json");
 const writeIdx = process.argv.indexOf("--write-template");
-const writePath =
-  writeIdx >= 0 ? process.argv[writeIdx + 1] : null;
+const writePath = writeIdx >= 0 ? process.argv[writeIdx + 1] : null;
 const fromD1Idx = process.argv.indexOf("--from-d1-json");
 const fromD1Path =
   fromD1Idx >= 0
     ? process.argv[fromD1Idx + 1]
     : join(root, "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json");
+const hostIdx = process.argv.indexOf("--host-json");
+const hostPath =
+  hostIdx >= 0
+    ? process.argv[hostIdx + 1]
+    : join(root, "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json");
+const managedIdx = process.argv.indexOf("--managed-json");
+const managedPath =
+  managedIdx >= 0
+    ? process.argv[managedIdx + 1]
+    : join(root, "docs/evidence/2026-10-03/p0-6-composio-connection-status.json");
 
 function runJson(script, args) {
   try {
@@ -39,6 +55,16 @@ function runJson(script, args) {
   }
 }
 
+function loadJson(path) {
+  const abs = path.startsWith("/") ? path : join(root, path);
+  if (!existsSync(abs)) return null;
+  try {
+    return JSON.parse(readFileSync(abs, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 const hints = runJson("scripts/p0-6-preflight-hints.mjs", ["--summary", "--json"]);
 let d1 = null;
 try {
@@ -51,13 +77,46 @@ try {
   d1 = null;
 }
 
+const hostEstate = loadJson(hostPath);
+const managed = loadJson(managedPath);
+const hostFreeze = buildHostFreezeCandidates({
+  host: hostEstate,
+  managed,
+  d1: d1 ? { d1_connections: d1.d1_connections ?? [] } : null,
+});
+
 function registryCandidates(rows) {
   return (rows ?? []).map((row) => ({
     provider: row.provider,
     connection_id_candidates: row.connection_id_candidates ?? [],
     confidence: row.confidence ?? "registry_hint_only",
     profile_state: row.profile_state ?? null,
+    ownership: "registry_hint",
   }));
+}
+
+function mergeProviderField(registryRows, hostAuthorized, hostPending) {
+  return {
+    value: null,
+    host_candidates: hostAuthorized,
+    host_pending_reauth: hostPending,
+    registry_candidates: registryCandidates(registryRows),
+    source: "one_access",
+  };
+}
+
+function connectionIdField(registryRows, hostAuthorized, hostPending) {
+  const hostIds = hostAuthorized.flatMap((c) => c.connection_id_candidates ?? []);
+  const pendingIds = hostPending.flatMap((c) => c.connection_id_candidates ?? []);
+  return {
+    value: null,
+    host_candidates: hostAuthorized,
+    host_pending_reauth: hostPending,
+    observational_candidates: [...new Set([...hostIds])],
+    pending_reauth_connection_ids: [...new Set([...pendingIds])],
+    registry_candidates: registryCandidates(registryRows),
+    source: "one_access",
+  };
 }
 
 const template = {
@@ -66,7 +125,10 @@ const template = {
   confirmed_by_one_access: false,
   confirmed_at: null,
   confirmed_by: null,
+  ownership_model: "discover-host-and-managed-only",
   instructions: [
+    "Prefer host_candidates (authenticated host estate) over registry_candidates or IW-native D1.",
+    "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
@@ -89,39 +151,46 @@ const template = {
     },
     "host.type": {
       value: null,
+      observational_candidates: hostFreeze.host.type_candidates,
       source: "one_access",
     },
     "host.installation_id": {
       value: null,
+      observational_candidates: hostFreeze.host.installation_id_candidates,
       source: "one_access",
     },
-    "crm.provider": {
-      value: null,
-      registry_candidates: registryCandidates(hints.summary?.crm),
-      source: "one_access",
-    },
-    "crm.connection_id": {
-      value: null,
-      registry_candidates: registryCandidates(hints.summary?.crm),
-      source: "one_access",
-    },
-    "support.provider": {
-      value: null,
-      registry_candidates: registryCandidates(hints.summary?.support),
-      source: "one_access",
-    },
-    "support.connection_id": {
-      value: null,
-      registry_candidates: registryCandidates(hints.summary?.support),
-      source: "one_access",
-    },
-    "communication.provider": {
-      value: null,
-      registry_candidates: registryCandidates(hints.summary?.communication),
-      source: "one_access",
-    },
+    "crm.provider": mergeProviderField(
+      hints.summary?.crm,
+      hostFreeze.crm.authorized,
+      hostFreeze.crm.pending
+    ),
+    "crm.connection_id": connectionIdField(
+      hints.summary?.crm,
+      hostFreeze.crm.authorized,
+      hostFreeze.crm.pending
+    ),
+    "support.provider": mergeProviderField(
+      hints.summary?.support,
+      hostFreeze.support.authorized,
+      hostFreeze.support.pending
+    ),
+    "support.connection_id": connectionIdField(
+      hints.summary?.support,
+      hostFreeze.support.authorized,
+      hostFreeze.support.pending
+    ),
+    "communication.provider": mergeProviderField(
+      hints.summary?.communication,
+      hostFreeze.communication.authorized,
+      hostFreeze.communication.pending
+    ),
     "communication.artifact_id": {
       value: null,
+      // Host authenticated connection ids proposed as artifact/source handles for One Access
+      observational_candidates: hostFreeze.communication.authorized.flatMap(
+        (c) => c.connection_id_candidates ?? []
+      ),
+      host_candidates: hostFreeze.communication.authorized,
       source: "one_access",
     },
     "work.work_id": {
@@ -149,8 +218,16 @@ const template = {
       source: "live_trace",
     },
   },
+  host_plane: {
+    plane_ready: hostFreeze.plane_ready,
+    warnings: hostFreeze.warnings,
+    inputs: {
+      host: hostPath.replace(root + "/", ""),
+      managed: managedPath.replace(root + "/", ""),
+    },
+  },
   boundary:
-    "Registry candidates are hints only (often host-scoped, status unknown). Do not certify until One Access confirms.",
+    "Host candidates are proposed from authenticated host estate only. Registry candidates are hints. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth to fill gaps.",
 };
 
 if (writePath) {
@@ -164,21 +241,39 @@ if (jsonOut) {
 } else if (!writePath) {
   console.log("=== P0.6 ecosystem freeze candidates (operator template) ===");
   console.log(`tenant: ${template.tenant}`);
+  console.log(`ownership_model: ${template.ownership_model}`);
   console.log(`confirmed_by_one_access: ${template.confirmed_by_one_access}`);
+  console.log(`host_plane_ready: ${hostFreeze.plane_ready}`);
   console.log("");
   for (const [field, meta] of Object.entries(template.fields)) {
-    const cands =
-      meta.observational_candidates?.length
-        ? meta.observational_candidates.join(", ")
-        : meta.registry_candidates?.length
-          ? meta.registry_candidates
-              .map(
-                (r) =>
-                  `${r.provider}[${(r.connection_id_candidates ?? []).join("|") || "no-id"}]`
-              )
-              .join("; ")
-          : "(none)";
-    console.log(`  ${field}: ${cands}`);
+    const hostAuth = meta.host_candidates?.length
+      ? meta.host_candidates
+          .map((r) => `${r.provider}[${(r.connection_id_candidates ?? []).join("|")}]`)
+          .join("; ")
+      : null;
+    const hostPending = meta.host_pending_reauth?.length
+      ? meta.host_pending_reauth
+          .map((r) => `${r.provider}(reauth:${r.authorization_status})`)
+          .join("; ")
+      : null;
+    const obs = meta.observational_candidates?.length
+      ? meta.observational_candidates.join(", ")
+      : null;
+    const reg = meta.registry_candidates?.length
+      ? meta.registry_candidates
+          .map(
+            (r) =>
+              `${r.provider}[${(r.connection_id_candidates ?? []).join("|") || "no-id"}]`
+          )
+          .join("; ")
+      : null;
+    const parts = [
+      hostAuth ? `host=${hostAuth}` : null,
+      hostPending ? `pending=${hostPending}` : null,
+      obs ? `obs=${obs}` : null,
+      reg ? `registry=${reg}` : null,
+    ].filter(Boolean);
+    console.log(`  ${field}: ${parts.join(" | ") || "(none)"}`);
   }
   console.log("");
   console.log(`boundary: ${template.boundary}`);

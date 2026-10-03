@@ -24,6 +24,19 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Freeze template emits host estate binding candidates.
+
+  `p0-6-ecosystem-freeze-candidates.mjs` merges authenticated host connectors
+  (`host:devin:customer-io`, `host:devin:mailerlite`) and surfaces CRM pending
+  re-auth (Pipedrive 401) without inventing IW OAuth ids. Operator template +
+  preflight blockers updated for Capability-First host→managed path.
+
+  Proof: node scripts/lib/p0-6-host-freeze-candidates.test.mjs — pass
+  Proof: node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template … — host communication candidates present; confirmed_by_one_access=false
+  Boundary: CRM/support still unauthorized; One Access confirm + live C01/C10/C14 traces required for Release-ready
+  Trace: SPINE-CAP · SPINE-ECO · SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+
 - **[SPINE-CAP · SPINE-ECO · SPINE-OPS]** Host estate capture + auth-gated plane (no IW-owned connector silos).
 
   Founder lock: SpineWorkspace does not own connectors — discover already-connected

@@ -10,7 +10,7 @@
  *   node scripts/p0-6-preflight-blockers.mjs --from-d1-json docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json
  */
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -101,7 +101,7 @@ if (
     registry_hints: ecosystemCandidates.crm,
     d1_present: d1?.candidates?.crm?.present_in_d1 ?? [],
     path_b_host:
-      "node scripts/discover-host-estate.mjs --reports → POST host-report → p0-6-authorized-source-plane.mjs",
+      "node scripts/p0-6-capture-host-estate.mjs → re-auth Pipedrive on Devin host → p0-6-authorized-source-plane.mjs → p0-6-ecosystem-freeze-candidates.mjs --write-template",
     path_m_managed: "Managed provider OAuth + ConnectionBinding (do not force parallel Nango)",
     path_a_exceptional: "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
   });
@@ -135,7 +135,8 @@ if (
       ],
     registry_hints: ecosystemCandidates.communication,
     d1_present: d1?.candidates?.communication?.present_in_d1 ?? [],
-    path_b_host: "Discover host-connected Gmail/Calendar from host-estate self-report",
+    path_b_host:
+      "Host communication already authenticated (customer-io, mailerlite) — propose via p0-6-ecosystem-freeze-candidates.mjs; re-auth Gmail on Devin only if email-thread C01 requires it",
     path_m_managed: "Managed provider OAuth + ConnectionBinding",
     path_a_exceptional: "node scripts/p0-6-nango-connect-guide.mjs — IW-native exceptional only",
   });
@@ -145,7 +146,7 @@ if (missing.some((f) => f.startsWith("host."))) {
   operatorActions.push({
     priority: "P0",
     action:
-      "Discover/install host estate + set host.type + host.installation_id (G42 / C10) — primary Capability-First path",
+      "Set host.type=devin + host.installation_id from host estate report_id (G42 / C10) after One Access confirm — see freeze template observational_candidates",
   });
 }
 
@@ -199,7 +200,7 @@ const report = {
   managed_provider_boundary:
     "Composio/Pipedream managed OAuth keeps credentials with the managed plane — record ConnectionBinding; do not force parallel Nango solely to populate D1.",
   replay: [
-    "node scripts/discover-host-estate.mjs --reports",
+    "node scripts/p0-6-capture-host-estate.mjs",
     "node scripts/p0-6-authorized-source-plane.mjs",
     "node scripts/p0-6-preflight-hints.mjs --summary",
     "node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json",
@@ -208,6 +209,9 @@ const report = {
     "node scripts/p0-6-preflight-blockers.mjs --json",
   ],
 };
+
+const evidenceOut = join(root, "docs/evidence/2026-10-03/p0-6-preflight-blockers.json");
+writeFileSync(evidenceOut, `${JSON.stringify(report, null, 2)}\n`);
 
 if (jsonOut) {
   console.log(JSON.stringify(report, null, 2));

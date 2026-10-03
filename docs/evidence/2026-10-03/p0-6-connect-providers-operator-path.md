@@ -75,8 +75,11 @@ node scripts/p0-6-capture-host-estate.mjs
 # 2) Evaluate planes (authenticated host only counts toward ready)
 node scripts/p0-6-authorized-source-plane.mjs
 
-# 3) Freeze template + One Access confirm
+# 3) Freeze template (host_candidates proposed; values stay null until One Access)
 node scripts/p0-6-ecosystem-freeze-candidates.mjs --write-template docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json
+# Communication can use host:devin:customer-io | host:devin:mailerlite
+# CRM pending: re-auth Pipedrive on Devin → host:devin:pipedrive-openapi
+# Support: host install or managed — not IW Nango silo
 node scripts/p0-6-preflight-apply.mjs --from docs/evidence/2026-10-03/p0-6-preflight-freeze-operator-template.json --confirm-one-access
 node scripts/p0-6-preflight-validate.mjs
 

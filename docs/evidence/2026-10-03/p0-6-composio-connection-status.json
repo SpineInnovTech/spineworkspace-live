@@ -14,5 +14,5 @@
   },
   "d1_tenant_connections_unchanged": true,
   "d1_evidence": "docs/evidence/2026-10-03/p0-6-d1-freeze-candidates.json",
-  "certification_note": "Composio OAuth alone does not satisfy p0-6-release-readiness-audit d1_crm_support_comm — operator must complete Nango/connector registration into D1."
+  "certification_note": "Capability-First: Composio is the managed plane. Zero active accounts here — do not force parallel IW Nango/D1 to satisfy the audit. Prefer host estate re-auth (Pipedrive/Gmail on Devin) or complete managed OAuth and record ConnectionBinding. Gate is authorized_multi_source_plane (host|managed|iw-native exceptional), not d1_crm_support_comm."
 }

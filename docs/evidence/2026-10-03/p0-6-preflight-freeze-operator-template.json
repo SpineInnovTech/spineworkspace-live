@@ -4,7 +4,10 @@
   "confirmed_by_one_access": false,
   "confirmed_at": null,
   "confirmed_by": null,
+  "ownership_model": "discover-host-and-managed-only",
   "instructions": [
+    "Prefer host_candidates (authenticated host estate) over registry_candidates or IW-native D1.",
+    "host_pending_reauth = discovered on host but unauthorized/degraded — re-auth on the host; do NOT open siloed IW Nango OAuth.",
     "Complete only after One Access confirms authorized bindings for this tenant.",
     "Set field values below, then set confirmed_by_one_access=true.",
     "Apply: node scripts/p0-6-preflight-apply.mjs --from <this-file> --confirm-one-access",
@@ -31,14 +34,57 @@
     },
     "host.type": {
       "value": null,
+      "observational_candidates": [
+        "claude-code",
+        "windsurf",
+        "devin",
+        "agents-shared",
+        "gh-cli",
+        "workspace"
+      ],
       "source": "one_access"
     },
     "host.installation_id": {
       "value": null,
+      "observational_candidates": [
+        "hr_claude-code_3ee98e037a170e9ba3a10064",
+        "hr_windsurf_391bc61391208bc23ef089e6",
+        "hr_devin_727257cc3eabf8f4395ffba4",
+        "hr_agents-shared_b371bb6641b193e05a7c4a23",
+        "hr_gh-cli_0949eb9919c87ec828c39a6f",
+        "hr_workspace_9f131b898d8447c78a4d9908"
+      ],
       "source": "one_access"
     },
     "crm.provider": {
       "value": null,
+      "host_candidates": [],
+      "host_pending_reauth": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "host:devin:pipedrive-openapi"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unauthorized",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "host:devin:apollo"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
       "registry_candidates": [
         {
           "provider": "apollo",
@@ -50,7 +96,8 @@
             "ab_d4e1a32ea786"
           ],
           "confidence": "registry_hint_only",
-          "profile_state": null
+          "profile_state": null,
+          "ownership": "registry_hint"
         },
         {
           "provider": "pipedrive-openapi",
@@ -61,13 +108,46 @@
             "ab_4da4520c1a3d"
           ],
           "confidence": "registry_hint_only",
-          "profile_state": null
+          "profile_state": null,
+          "ownership": "registry_hint"
         }
       ],
       "source": "one_access"
     },
     "crm.connection_id": {
       "value": null,
+      "host_candidates": [],
+      "host_pending_reauth": [
+        {
+          "provider": "pipedrive-openapi",
+          "connection_id_candidates": [
+            "host:devin:pipedrive-openapi"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unauthorized",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "apollo",
+          "connection_id_candidates": [
+            "host:devin:apollo"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "healthy",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
+      "observational_candidates": [],
+      "pending_reauth_connection_ids": [
+        "host:devin:pipedrive-openapi",
+        "host:devin:apollo"
+      ],
       "registry_candidates": [
         {
           "provider": "apollo",
@@ -79,7 +159,8 @@
             "ab_d4e1a32ea786"
           ],
           "confidence": "registry_hint_only",
-          "profile_state": null
+          "profile_state": null,
+          "ownership": "registry_hint"
         },
         {
           "provider": "pipedrive-openapi",
@@ -90,13 +171,16 @@
             "ab_4da4520c1a3d"
           ],
           "confidence": "registry_hint_only",
-          "profile_state": null
+          "profile_state": null,
+          "ownership": "registry_hint"
         }
       ],
       "source": "one_access"
     },
     "support.provider": {
       "value": null,
+      "host_candidates": [],
+      "host_pending_reauth": [],
       "registry_candidates": [
         {
           "provider": "hubspot",
@@ -104,7 +188,8 @@
             "ab_b847ce18d967"
           ],
           "confidence": "one_access_required",
-          "profile_state": "ineligible/disabled"
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
         },
         {
           "provider": "linear",
@@ -112,13 +197,18 @@
             "ab_64efd23e4d76"
           ],
           "confidence": "one_access_required",
-          "profile_state": "ineligible/disabled"
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
         }
       ],
       "source": "one_access"
     },
     "support.connection_id": {
       "value": null,
+      "host_candidates": [],
+      "host_pending_reauth": [],
+      "observational_candidates": [],
+      "pending_reauth_connection_ids": [],
       "registry_candidates": [
         {
           "provider": "hubspot",
@@ -126,7 +216,8 @@
             "ab_b847ce18d967"
           ],
           "confidence": "one_access_required",
-          "profile_state": "ineligible/disabled"
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
         },
         {
           "provider": "linear",
@@ -134,13 +225,62 @@
             "ab_64efd23e4d76"
           ],
           "confidence": "one_access_required",
-          "profile_state": "ineligible/disabled"
+          "profile_state": "ineligible/disabled",
+          "ownership": "registry_hint"
         }
       ],
       "source": "one_access"
     },
     "communication.provider": {
       "value": null,
+      "host_candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id_candidates": [
+            "host:devin:customer-io"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id_candidates": [
+            "host:devin:mailerlite"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        }
+      ],
+      "host_pending_reauth": [
+        {
+          "provider": "gmail",
+          "connection_id_candidates": [
+            "host:devin:gmail"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        },
+        {
+          "provider": "google-calendar",
+          "connection_id_candidates": [
+            "host:devin:google-calendar"
+          ],
+          "confidence": "host_estate_discovered_not_authorized",
+          "authorization_status": "unknown",
+          "health": "degraded",
+          "host_id": "devin",
+          "ownership": "host",
+          "operator_action": "Re-authorize on the host — do not create siloed IW Nango OAuth"
+        }
+      ],
       "registry_candidates": [
         {
           "provider": "google-workspace",
@@ -171,13 +311,40 @@
             "ab_330760644155"
           ],
           "confidence": "registry_hint_only",
-          "profile_state": null
+          "profile_state": null,
+          "ownership": "registry_hint"
         }
       ],
       "source": "one_access"
     },
     "communication.artifact_id": {
       "value": null,
+      "observational_candidates": [
+        "host:devin:customer-io",
+        "host:devin:mailerlite"
+      ],
+      "host_candidates": [
+        {
+          "provider": "customer-io",
+          "connection_id_candidates": [
+            "host:devin:customer-io"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        },
+        {
+          "provider": "mailerlite",
+          "connection_id_candidates": [
+            "host:devin:mailerlite"
+          ],
+          "confidence": "host_estate_authenticated",
+          "authorization_status": "authenticated",
+          "host_id": "devin",
+          "ownership": "host"
+        }
+      ],
       "source": "one_access"
     },
     "work.work_id": {
@@ -205,5 +372,17 @@
       "source": "live_trace"
     }
   },
-  "boundary": "Registry candidates are hints only (often host-scoped, status unknown). Do not certify until One Access confirms."
+  "host_plane": {
+    "plane_ready": false,
+    "warnings": [
+      "Host estate discovered attached connectors that are unauthorized/degraded — re-authorize on the host (owner of the ecosystem connection). Do not create siloed IW-owned OAuth for the same providers.",
+      "CRM not authorized on any plane (host estate / managed / IW-native D1 / freeze)",
+      "Support not authorized on any plane — resolve via host binding or managed provider (not IW-owned silo)"
+    ],
+    "inputs": {
+      "host": "docs/evidence/2026-10-03/p0-6-host-estate-snapshot.json",
+      "managed": "docs/evidence/2026-10-03/p0-6-composio-connection-status.json"
+    }
+  },
+  "boundary": "Host candidates are proposed from authenticated host estate only. Registry candidates are hints. Do not certify until One Access confirms. Do not create siloed IW-owned OAuth to fill gaps."
 }

@@ -40,7 +40,8 @@ test("preflight blockers aggregate exits 2 while freeze incomplete", () => {
   const crmAction = report.operator_actions.find((a) =>
     a.action.includes("Authorize CRM")
   );
-  assert.ok(crmAction?.path_b_host?.includes("discover-host-estate"));
+  assert.ok(crmAction?.path_b_host?.includes("p0-6-capture-host-estate"));
+  assert.ok(report.replay.some((step) => step.includes("p0-6-capture-host-estate")));
   assert.ok(report.replay.some((step) => step.includes("p0-6-authorized-source-plane")));
 });
 
