@@ -45,6 +45,7 @@
 | 6 | ~~`parseEntryHostname` alias hints ≠ `HOST_TO_PROJECTION`~~ | — | **Closed:** hint = `estateProjectionIdForLabel` |
 | 7 | ~~Governed propose from Work Skills/Agents/Workflows slots~~ | — | **Closed:** `BindingSlot` → workbench capabilities invoke (`pending_approval`) |
 | 8 | Broader L1 guidelines + formal vision gate | Med | marketing/bizops/PE focus-visible landed; vision gate still open |
+| 8b | L1 depth uneven vs Work-ideology (clean work state) | Med | Inventory: `l1-views-by-external-subdomain.md` — 13 rich / 3 thin / 6 missing-L1; deepen HR/Legal/Founder + promote BI/campaigns/KM/product/founder L1 or lock nest-under-parent |
 | 9 | DNS / distinct deploys for auth, connector, mcp, marketplace, admin | Med | Readiness documented; **no prod deploy** until instructed |
 | 10 | Founder lock if TARGET primaries (`businessops`/`service`) should replace estate aliases | Contract | Current estate: aliases → `operations` / `support` |
 
