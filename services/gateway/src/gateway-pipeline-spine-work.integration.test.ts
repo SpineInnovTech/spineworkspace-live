@@ -1,6 +1,6 @@
 /**
- * Gateway JWT ingress → PIPELINE service binding → normalized /v1/spine/work.
- * Closes the gap between mock :8786 and in-process Pipeline-only handler tests.
+ * Gateway JWT ingress → PIPELINE binding → normalized /v1/spine/work and signal/canonical.
+ * Closes the gap between mock :8786 and Pipeline-only handler tests.
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -194,5 +194,60 @@ describe("Gateway → Pipeline spine work write (JWT ingress)", () => {
 
     expect(response.status).toBe(403);
     expect(captured).toHaveLength(0);
+  });
+});
+
+describe("Gateway → Pipeline spine signal canonical write (JWT ingress)", () => {
+  const captured: CapturedPipelineRequest[] = [];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sqlCalls.length = 0;
+    captured.length = 0;
+  });
+
+  it("POST /api/v1/pipeline/v1/spine/signal/canonical forwards tenant and hits Signal route", async () => {
+    const pipeline = buildPipelineBinding(captured);
+    const env = buildGatewayEnv(pipeline);
+
+    const response = await gateway.fetch(
+      new Request(
+        "https://app.spineworkspace.com/api/v1/pipeline/v1/spine/signal/canonical",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${gatewayJwt}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            signal: {
+              signal_id: "sig-gateway-pipeline-integration",
+              signal_type: "renewal_attention",
+              domain: "Customer Success",
+              severity: "high",
+              status: "acknowledged",
+              priority: "medium",
+            },
+          }),
+        }
+      ),
+      env as never,
+      createGatewayTestCtx()
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      success?: boolean;
+      signal_id?: string;
+      via?: string;
+    };
+    expect(body.success).toBe(true);
+    expect(body.signal_id).toBeTruthy();
+    expect(body.via).toBe("signal-canonical-writer");
+
+    expect(captured).toHaveLength(1);
+    expect(captured[0]?.pathname).toBe("/api/v1/pipeline/v1/spine/signal/canonical");
+    expect(captured[0]?.tenantId).toBe(governedTenantId);
+    expect(sqlCalls.some((q) => q.includes("spine.signal_records"))).toBe(true);
   });
 });

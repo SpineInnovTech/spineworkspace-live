@@ -121,10 +121,19 @@ if (process.env.DATABASE_URL?.trim()) {
     "run",
     "src/e2e/signal-write-live.integration.test.ts",
   ]);
+  run("gateway-pipeline-work-live", "pnpm", [
+    "--filter",
+    "./services/gateway",
+    "exec",
+    "vitest",
+    "run",
+    "src/gateway-pipeline-spine-work-live.integration.test.ts",
+  ]);
 } else {
   console.log("SKIP pipeline-continuity-live (DATABASE_URL unset)");
   console.log("SKIP pipeline-work-write-live (DATABASE_URL unset)");
   console.log("SKIP pipeline-signal-write-live (DATABASE_URL unset)");
+  console.log("SKIP gateway-pipeline-work-live (DATABASE_URL unset)");
 }
 
 console.log("Customer Zero local proofs: OK (mock gateway; not prod PROVEN)");

@@ -28,7 +28,7 @@ architecture decisions
 
   Proves RS256 session token → enriched `x-tenant-id` → `PIPELINE.fetch` on `/api/v1/pipeline/v1/spine/work`, with tenant header mismatch denied at Gateway before Pipeline runs.
 
-  Proof: vitest `gateway-pipeline-spine-work.integration.test.ts` — 3/3 pass; included in `check:full-stack-wiring-proofs`
+  Proof: vitest `gateway-pipeline-spine-work.integration.test.ts` — 4/4 pass (work + Notifications signal path); optional live readback in `gateway-pipeline-spine-work-live.integration.test.ts` when `DATABASE_URL` set; included in `check:full-stack-wiring-proofs`
   Boundary: mocked Neon SQL only; no deployed Worker or browser readback.
   Trace: SPINE-WORK → SPINE-AUTH
   Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
