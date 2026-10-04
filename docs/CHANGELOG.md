@@ -35,6 +35,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS]** CircleCI test gate + manual dev/test/prod release pipelines land (`.circleci/config.yml`) — the working CI/CD surface while GitHub Actions is unusable on the org (billing lock since 2026-07-22).
+
+  Three pipelines: automatic `ci` gate (hard: deployment policy, frozen pnpm install, build minus the known-red 6; soft: typecheck/lint/tests/architecture/governed-chain — debt tracked inline with promotion path), manual parameterized `deploy-dev-test` (services|gateway|pages × dev|test, `dry_run` default true, deploy-platform.sh's dev restrictions enforced), and `deploy-prod` (branch=main + `confirm_production` + evidence required, manual approval hold, gateway smoke with rollback, pages prod=main branch). Push-triggered publishing is impossible by construction, honoring `scripts/check-deployment-policy.mjs`. Also corrects a projection-engine test fixture type error (`derived_from` array vs string) that kept the build-dependent hard gate red.
+
+  Proof: circleci config validate — is valid; test:deployment-policy + check:deployment-policy — pass; exact scoped build command — 43/43 green; projection-engine build 5/5 + tests 5/5 after fixture fix; release/guard/rollback steps byte-compared against deploy-gateway.yml/deploy-cloudflare.yml
+  Boundary: config only — no CircleCI project env vars set, no pipeline executed on CircleCI yet; release pipelines default dry_run=true; known-red debt (desktop vite pairing, 5 build failures, R13 declaration, capability/mcp-connector tests) stays in the repo, soft-gated until fixed.
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/circleci-config.md
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
 
 - **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.

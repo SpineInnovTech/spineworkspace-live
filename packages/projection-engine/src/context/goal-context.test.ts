@@ -48,7 +48,7 @@ describe("fabrication guard", () => {
       {
         metric_key: "pipeline_value",
         current_value: 400000,
-        provenance: { source: "derived", derived_from: ["entity:deal"] },
+        provenance: { source: "derived", derived_from: "entity:deal" },
       }
     );
 
