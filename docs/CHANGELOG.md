@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-OPS · SPINE-WORK]** Live Neon probe ladder includes Gateway HTTP hop readback.
+
+  When `DATABASE_URL` is set, Customer Zero proof bundle runs TCP hop → gateway listener → Pipeline → `spine.work_records` / `spine.signal_records` readback (BFF parity + real Core Spine).
+
+  Proof: vitest `gateway-pipeline-spine-work-live-http-hop.integration.test.ts` + `gateway-pipeline-spine-signal-live-http-hop.integration.test.ts` (skip when unset); `pnpm run check:customer-zero-local-proofs` wires both
+  Boundary: Cloud Agent without secrets still mock-only; surfaces not PROVEN.
+  Trace: SPINE-WORK → SPINE-SIG → SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/live-neon-full-stack-probes.md
+
 - **[SPINE-SIG · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline signal canonical POST.
 
   TCP client fetch → gateway listener → PIPELINE binding → `spine.signal_records` upsert (mocked Neon), matching Notifications BFF Bearer forwarding on acknowledge.
