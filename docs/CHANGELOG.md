@@ -24,6 +24,14 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.
+
+  Twin/act and proposal execute paths no longer bypass Govern→Hermes; gateway internal execution returns explicit `governed_execution_unavailable` when Hermes dispatch is not wired.
+
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/act/act.test.ts src/govern/proposal.test.ts — 15/15 pass
+  Boundary: deployed Twin path not re-run; conformance chain unchanged on this branch.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-TWIN
+
 - **[SPINE-UI]** Domain projections render the registered views in `apps/web/components/l1`.
 
   My Work and `/workspace/work` open the L1 domain view for the authorized
