@@ -1,4 +1,85 @@
+# ────────────────────────────────────────────────────────────────────────────
+# CircleCI — test gate + manual release pipelines (dev / test / prod)
+#
+# Why CircleCI: GitHub Actions is unusable for this org's private repos
+# (Actions billing lock since 2026-07-22 — every run dies as startup_failure
+# with zero jobs). This config is the working CI/CD surface meanwhile.
+#
+# Pipeline 1 — `ci` (automatic): the test gate, runs on every push/PR.
+#   Hard gates:   deployment policy · frozen install · build (minus the
+#                 known-red 7 — tracked in the build step).
+#   Soft signals: typecheck · lint · unit tests · architecture (R13 debt) ·
+#                 governed chain (capability/mcp-connector debt) — all
+#                 non-blocking until their pre-existing debt is fixed;
+#                 promote to hard when green.
+#
+# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/test/prod.
+#   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
+#   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
+#   Push-triggered publishing is deliberately impossible — the repo's
+#   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
+#   workflows on push; this config honors that rule by construction.
+#   Prod additionally requires: branch main · confirm_production=true ·
+#   test_release_evidence · a manual approval hold (CircleCI `approval` job).
+#
+# Secrets (Project Settings → Environment Variables; source of truth Infisical
+# `iw-providers` / existing GitHub Actions secrets):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+#   VITE_API_BASE_URL, VITE_STREAM_URL, VITE_POSTHOG_KEY, VITE_SENTRY_DSN,
+#   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (Pages builds)
+# ────────────────────────────────────────────────────────────────────────────
+
 version: 2.1
+
+parameters:
+  deploy_component:
+    type: enum
+    enum: ["", "services", "gateway", "pages"]
+    default: ""
+    description: >-
+      Empty = normal test-gate pipeline. services = core Worker release via
+      release:deploy (excludes gateway — use component=gateway), gateway =
+      Gateway promotion (contract-guarded), pages = Cloudflare Pages build+publish.
+  deploy_environment:
+    type: enum
+    enum: ["", "dev", "test", "prod"]
+    default: ""
+    description: >-
+      dev = remote top-level (dev-profile) deploys, supported for
+      gateway/intelligence/pipeline only (core profile dev is local-only per
+      deploy-platform.sh). test = customer-zero. prod = external (guarded).
+  deploy_service:
+    type: string
+    default: "core"
+    description: >-
+      services component: core | pipeline | connector | mcp-connector |
+      connector-sync | knowledge | continuity | intelligence | workflow
+      (gateway must use component=gateway).
+  deploy_pages_target:
+    type: enum
+    enum: ["", "web", "marketing"]
+    default: "web"
+    description: Pages application for component=pages.
+  dry_run:
+    type: boolean
+    default: true
+    description: Validate/build without publishing (GH workflows default true too).
+  confirm_production:
+    type: boolean
+    default: false
+    description: Required true for any prod release (mirrors GH confirm_production).
+  test_release_evidence:
+    type: string
+    default: ""
+    description: Required non-empty for prod — validated preview run URL or change record.
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.11
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
 
 commands:
   setup_pnpm:
@@ -30,37 +111,268 @@ commands:
           paths:
             - ~/.local/share/pnpm/store
 
-executors:
-  node:
-    docker:
-      - image: cimg/node:22.11
-    environment:
-      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
-      TURBO_TELEMETRY_DISABLED: "1"
+  release_guards:
+    description: Mirror the GitHub release-workflow guards (manual-only, prod gates)
+    parameters:
+      component:
+        type: string
+      environment:
+        type: string
+      service:
+        type: string
+      confirm_production:
+        type: string
+      evidence:
+        type: string
+    steps:
+      - run:
+          name: Release guards (manual-only policy · prod confirmation · lane)
+          command: |
+            fail() { echo "ERROR: $*" >&2; exit 1; }
+
+            COMPONENT="<< parameters.component >>"
+            ENVIRONMENT="<< parameters.environment >>"
+            SERVICE="<< parameters.service >>"
+            CONFIRM="<< parameters.confirm_production >>"
+            EVIDENCE="<< parameters.evidence >>"
+
+            [ -n "$COMPONENT" ]  || fail "deploy_component required (services|gateway|pages)"
+            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|test|prod)"
+            case "$ENVIRONMENT" in dev|test|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
+            case "$COMPONENT" in services|gateway|pages) ;; *) fail "invalid deploy_component: $COMPONENT" ;; esac
+
+            # Never publish on push — deployment-policy equivalent (policy script
+            # scopes to .github/workflows; this pipeline honors the same rule:
+            # deploys exist only as manually parameterized pipelines).
+            if [ "$ENVIRONMENT" = "prod" ]; then
+              [ "$CIRCLE_BRANCH" = "main" ] || fail "production releases must run from main (got: ${CIRCLE_BRANCH:-<none>})"
+              [ "$CONFIRM" = "true" ] || fail "confirm_production=true required for production"
+              [ -n "$EVIDENCE" ] || fail "test_release_evidence required for production"
+            fi
+
+            if [ "$COMPONENT" = "services" ]; then
+              [ "$SERVICE" != "gateway" ] || fail "Gateway is a separate trust boundary — use deploy_component=gateway"
+              if [ "$ENVIRONMENT" = "dev" ]; then
+                case "$SERVICE" in
+                  intelligence|pipeline) ;;
+                  *) fail "dev remote deploy for services supports only intelligence|pipeline (got: $SERVICE) — core profile dev is local-only (pnpm dev); gateway uses component=gateway" ;;
+                esac
+              fi
+            fi
+            echo "Release guards passed: component=$COMPONENT environment=$ENVIRONMENT service=$SERVICE"
 
 jobs:
-  deploy-release:
+  gate:
     executor: node
+    resource_class: large
     environment:
-      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
-      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
-      NAMESPACE: "<< pipeline.deploy.namespace >>"
-      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+      TURBO_CONCURRENCY: "1"
     steps:
       - checkout
       - setup_pnpm
       - run:
-          name: Plan release
+          name: Enforce manual deployment policy (hard gate)
           command: |
+            pnpm run test:deployment-policy
+            pnpm run check:deployment-policy
+      - run:
+          name: Typecheck (non-blocking signal)
+          no_output_timeout: 25m
+          command: |
+            pnpm exec turbo typecheck --concurrency=2 || echo "typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)"
+      - run:
+          name: Lint (non-blocking signal)
+          command: |
+            pnpm exec turbo lint || echo "lint failed — non-blocking signal (mirrors typecheck policy)"
+      - run:
+          name: Build all except known-red (hard gate)
+          command: |
+            # Known-red on main as of 2026-10-04 (pre-existing, verified identical
+            # before/after dep-floor activation — docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md):
+            #   desktop            electron-vite@2.3.0 resolves vite@8.0.16 (needs vite6 pairing fix)
+            #   descope-mcp, docs, one-access-auth, service-projection, session-logs
+            #   — separate pre-existing build failures (projection-engine was fixed
+            #     by the goal-context.test.ts fixture type correction in this change)
+            pnpm exec turbo build \
+              --filter='!@spineworkspace/desktop' \
+              --filter='!@spineworkspace/descope-mcp' \
+              --filter='!@spineworkspace/docs' \
+              --filter='!@spineworkspace/one-access-auth' \
+              --filter='!@spineworkspace/service-projection' \
+              --filter='!@spineworkspace/session-logs'
+          environment:
+            VITE_API_BASE_URL: ""
+            VITE_STREAM_URL: ""
+      - run:
+          name: Active-package unit tests (non-blocking signal)
+          command: |
+             pnpm exec turbo test --continue \
+               --filter='!spineworkspace-store-service' \
+               --filter='!spineworkspace-loader-service' \
+               --filter='!@spineworkspace/integration-tests' \
+               || echo "unit tests failed — non-blocking signal (known test-harness debt)"
+      - run:
+          name: Architecture boundaries (non-blocking — R13 debt, promote to hard when fixed)
+          command: |
+            # Known-red on main 2026-10-04: Rule R13 flags SQL-string patterns in
+            # services/gateway/src/test/governed-workbench-harness.ts:221,225
+            # (test harness lacks EDGE_PROJECTION_WRITE declaration). Promote to
+            # hard gate once the declaration/exemption lands.
+            pnpm run check:architecture || echo "architecture failed — non-blocking signal (R13 test-harness debt, see comment)"
+      - run:
+          name: Governed execution chain (non-blocking — capability/mcp-connector debt, promote to hard when fixed)
+          command: |
+            # Known-red on main 2026-10-04: capability spine_read_cache anchor tests
+            # (4) + mcp-connector CAPABILITIES-undefined at discovery-tools.ts:108 (2).
+            # Promote to hard gate once those land.
+            pnpm run test:governed-chain || echo "governed chain failed — non-blocking signal (pre-existing test debt, see comment)"
+
+  release-validate:
+    parameters:
+      component:
+        type: string
+        default: ""
+      environment:
+        type: string
+        default: ""
+      service:
+        type: string
+        default: "core"
+      pages_target:
+        type: string
+        default: "web"
+      dry_run:
+        type: boolean
+        default: true
+      confirm_production:
+        type: boolean
+        default: false
+      evidence:
+        type: string
+        default: ""
+    executor: node
+    steps:
+      - checkout
+      - release_guards:
+          component: << parameters.component >>
+          environment: << parameters.environment >>
+          service: << parameters.service >>
+          confirm_production: << parameters.confirm_production >>
+          evidence: << parameters.evidence >>
+      - setup_pnpm
+      - run:
+          name: Enforce manual deployment policy
+          command: pnpm run test:deployment-policy && pnpm run check:deployment-policy
+      - run:
+          name: Validate the canonical release surface
+          command: |
+            COMPONENT="<< parameters.component >>"
+            ENVIRONMENT="<< parameters.environment >>"
+            SERVICE="<< parameters.service >>"
+            if [ "$COMPONENT" = "pages" ]; then
+              echo "Pages release: policy + install validated (no release:check surface, mirrors deploy-cloudflare.yml)."
+              exit 0
+            fi
+            pnpm run release:check -- --environment "$ENVIRONMENT" --service "$SERVICE"
+      - run:
+          name: Gateway contract tests + deployment-hash guard
+          command: |
+            COMPONENT="<< parameters.component >>"
+            ENVIRONMENT="<< parameters.environment >>"
+            if [ "$COMPONENT" != "gateway" ] || [ "$ENVIRONMENT" = "dev" ]; then
+              echo "Not a guarded Gateway test/prod release — skipping."
+              exit 0
+            fi
+            node --test scripts/gateway/deployment-guard.test.mjs
+            node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT"
+
+  release-smart-validation:
+    type: release
+    plan_name: spineworkspace-release
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+      webhooks:
+        - name: spineworkspace-deploy
+          provider: datadog
+
+  deploy-release:
+    parameters:
+      component:
+        type: string
+        default: ""
+      environment:
+        type: string
+        default: ""
+      service:
+        type: string
+        default: "core"
+      pages_target:
+        type: string
+        default: "web"
+      dry_run:
+        type: boolean
+        default: true
+      confirm_production:
+        type: boolean
+        default: false
+      evidence:
+        type: string
+        default: ""
+    executor: node
+    steps:
+      - checkout
+      - release_guards:
+          component: << parameters.component >>
+          environment: << parameters.environment >>
+          service: << parameters.service >>
+          confirm_production: << parameters.confirm_production >>
+          evidence: << parameters.evidence >>
+      - setup_pnpm
+      - run:
+          name: Export release publish environment
+          command: |
+            {
+              echo "export COMPONENT='<< parameters.component >>'"
+              echo "export ENVIRONMENT='<< parameters.environment >>'"
+              echo "export SERVICE='<< parameters.service >>'"
+              echo "export PAGES_TARGET='<< parameters.pages_target >>'"
+              echo "export DRY_RUN='<< parameters.dry_run >>'"
+            } >> "$BASH_ENV"
+      - run:
+          name: Plan deployment
+          command: |
+            source scripts/circleci/deploy-marker-env.sh
+            rm -f /tmp/cc_release_planned
+            if ! cc_will_publish; then
+              echo "Smart Deployments plan skipped (dry-run or non-publish path)."
+              exit 0
+            fi
+            if [ "${COMPONENT}" = gateway ] && [ "${ENVIRONMENT}" != "dev" ]; then
+              guard_out="$(node scripts/gateway/deployment-guard.mjs --environment "${ENVIRONMENT}" 2>/dev/null || true)"
+              if printf '%s\n' "$guard_out" | grep -qx "SKIP DEPLOY"; then
+                echo "Gateway hash unchanged — no publish; skipping deploy plan."
+                exit 0
+              fi
+            fi
+            target="$(cc_marker_target_version)"
             circleci run release plan spineworkspace-release \
-              --environment-name="${ENVIRONMENT_NAME}" \
-              --namespace="${NAMESPACE}" \
-              --component-name="${COMPONENT_NAME}" \
-              --target-version="${TARGET_VERSION}"
+              --environment-name="${ENVIRONMENT}" \
+              --namespace="spineworkspace" \
+              --component-name="${COMPONENT}" \
+              --target-version="${target}"
             touch /tmp/cc_release_planned
       - run:
           name: Publish selected surface
           command: bash scripts/circleci/publish-surface.sh
+      - run:
+          name: Update deployment status to running
+          command: |
+            if [ ! -f /tmp/cc_release_planned ]; then
+              echo "No planned release — skipping RUNNING update."
+              exit 0
+            fi
+            circleci run release update spineworkspace-release --status=RUNNING
       - run:
           name: Update deployment status to failed
           command: |
@@ -69,31 +381,134 @@ jobs:
             fi
             circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
-  cancel-deploy-release:
-    docker:
-      - image: cimg/base:stable
-    steps:
-      - run:
-          name: Update planned release to CANCELED
-          command: |
-            circleci run release update deploy-release \
-              --status=CANCELED
-  deploy-release-spineworkspace-release-release:
-    type: release
-    plan_name: spineworkspace-release
-    validation:
-      enabled: true
-      auto_rollback_on_failure: true
-
 
 workflows:
-  deploy:
+  ci:
+    when:
+      equal: ["", << pipeline.parameters.deploy_component >>]
     jobs:
-      - deploy-release
-      - deploy-release-spineworkspace-release-release:
+      - gate
+
+  deploy-dev-test-dry:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [true, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - deploy-release:
+          requires:
+            - release-validate
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+
+  deploy-dev-test-live:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [false, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - deploy-release:
+          requires:
+            - release-validate
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - release-smart-validation:
           requires:
             - deploy-release
-      - cancel-deploy-release:
+
+  deploy-prod-dry:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [true, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - prod-hold:
+          type: approval
           requires:
-            - deploy-release:
-              - canceled
+            - release-validate
+      - deploy-release:
+          requires:
+            - prod-hold
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+
+  deploy-prod-live:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [false, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - prod-hold:
+          type: approval
+          requires:
+            - release-validate
+      - deploy-release:
+          requires:
+            - prod-hold
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - release-smart-validation:
+          requires:
+            - deploy-release
