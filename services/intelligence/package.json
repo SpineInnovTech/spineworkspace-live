@@ -13,11 +13,12 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
     "@spineworkspace/capability": "workspace:*",
     "@spineworkspace/lib": "workspace:*",
     "@spineworkspace/types": "workspace:*",
-    "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",
+    "supermemory": "^4.25.4",
     "zod": "^3.24.0"
   },
   "devDependencies": {

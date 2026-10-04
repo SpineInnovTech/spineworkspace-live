@@ -25,6 +25,7 @@ import {
   processAndStoreDocument,
 } from "./embedding";
 import { SearchService, createSearchService, type SearchType } from "./search";
+import { ingestDocumentToSupermemory, searchKnowledgeDocuments } from "./supermemory";
 import iqHubApp from "./iq-hub";
 
 // Spine Fabric Integration
@@ -49,6 +50,8 @@ type Bindings = {
   TASKS_QUEUE?: Queue;
   VECTORIZE_INDEX?: any;
   AI_SEARCH?: any;
+  // Supermemory API key (wrangler secret / .dev.vars only — never a plain var)
+  SUPERMEMORY_API_KEY?: string;
 };
 
 type KnowledgeBindings = Bindings & {
@@ -329,9 +332,18 @@ app.post("/knowledge/search", async (c) => {
       duration_ms: result.processingTimeMs,
     });
 
+    // Additive Supermemory document hits (searchMode documents) — empty array
+    // when unconfigured; existing consumers are unaffected.
+    const supermemoryDocuments = await searchKnowledgeDocuments(
+      c.env.SUPERMEMORY_API_KEY,
+      tenantId,
+      parsed.data.query,
+      parsed.data.top_k
+    );
+
     return c.json({
       success: true,
-      data: result,
+      data: { ...result, supermemory_documents: supermemoryDocuments },
       correlation_id: correlationId,
     });
   } catch (error: any) {
@@ -2033,6 +2045,23 @@ app.post("/v1/knowledge/ingest", async (c) => {
     logWithContext(correlationId, "info", "Embeddings written to Spine Fabric", {
       embedding_count: spineEmbeddings.length,
     });
+
+    // 7. Dual-write to Supermemory (taskType superrag) — best-effort; the
+    // pgvector plane above remains the system of record for this ingest.
+    const supermemoryWrite = ingestDocumentToSupermemory(c.env.SUPERMEMORY_API_KEY, {
+      tenant_id,
+      canonical_id: document.canonical_id,
+      name,
+      content,
+      doc_type,
+      entity_type,
+      entity_id,
+    });
+    try {
+      c.executionCtx?.waitUntil(supermemoryWrite);
+    } catch {
+      await supermemoryWrite;
+    }
 
     return c.json({
       success: true,

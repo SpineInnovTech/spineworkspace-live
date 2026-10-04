@@ -31,12 +31,15 @@ database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
 queue = "integratewise-signals"
 binding = "SIGNAL_QUEUE"
 
-# [[env.production.queues.consumers]] — dual-consumption avoided; consumer
-# restores at cutover. dead_letter_queue = "integratewise-signals-dlq"
+[[env.production.queues.consumers]]
+queue = "integratewise-signals"
+max_batch_size = 10
+max_batch_timeout = 30
+dead_letter_queue = "integratewise-signals-dlq"
 
 [[env.production.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 routes = [
   { pattern = "signals.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]

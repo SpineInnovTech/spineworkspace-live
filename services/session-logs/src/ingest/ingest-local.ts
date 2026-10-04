@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { syncSessionsToSupermemory } from "./supermemory-sync";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -410,6 +411,10 @@ async function ingestAllSessions() {
   for (const [source, count] of Object.entries(bySource)) {
     console.log(`  ${source}: ${count}`);
   }
+
+  // Curated continuity sync (runtime invariant #16) — best-effort, only when
+  // SUPERMEMORY_API_KEY is set; never ships raw transcripts.
+  await syncSessionsToSupermemory(allSessions);
 
   return allSessions;
 }

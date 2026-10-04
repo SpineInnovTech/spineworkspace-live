@@ -6,7 +6,26 @@
  * - Short-term memory (KV) - active context cache (30-60min TTL)
  * - Session memory - current execution context
  * - Episodic memory - action history and outcomes
+ *
+ * Long-term memory is dual-written to Supermemory (tenant-scoped containerTag)
+ * so retrieval gets semantic recall instead of the D1 LIKE fallback. D1 remains
+ * the system of record; Supermemory failures never block memory operations.
  */
+import Supermemory from "supermemory";
+
+const SM_TAG_MAX = 100;
+
+/** Tenant-scoped orchestrator memory scope (agent_id rides in metadata). */
+function buildOrchestratorTag(tenantId: string): string {
+  const sanitize = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const tag = `sw:tenant_${sanitize(tenantId)}:orchestrator`;
+  return tag.length <= SM_TAG_MAX ? tag : tag.slice(0, SM_TAG_MAX);
+}
+
+function createSupermemoryClient(env: any): Supermemory | null {
+  const apiKey = env?.SUPERMEMORY_API_KEY;
+  return apiKey ? new Supermemory({ apiKey }) : null;
+}
 
 export interface MemoryEntry {
   id: string;
@@ -178,7 +197,7 @@ export function createMemoryStore(): MemoryStore {
     async storeLongTermMemory(entry: MemoryEntry, env: any): Promise<void> {
       await env.D1.prepare(
         `
-        INSERT OR REPLACE INTO agent_long_term_memory 
+        INSERT OR REPLACE INTO agent_long_term_memory
         (id, tenant_id, agent_id, type, content, metadata, embedding, created_at, accessed_at, relevance_score)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `
@@ -196,6 +215,31 @@ export function createMemoryStore(): MemoryStore {
           entry.relevance_score ?? 0.5
         )
         .run();
+
+      // Dual-write to Supermemory (POST /v3/documents, taskType memory) —
+      // best-effort; D1 remains the system of record.
+      const sm = createSupermemoryClient(env);
+      if (sm) {
+        try {
+          await sm.add({
+            content: entry.content,
+            containerTag: buildOrchestratorTag(entry.tenant_id),
+            taskType: "memory",
+            customId: `orch-mem-${entry.id}`.slice(0, 255),
+            metadata: {
+              tenant_id: entry.tenant_id,
+              agent_id: entry.agent_id,
+              memory_type: entry.type,
+              ...entry.metadata,
+            },
+          });
+        } catch (err: unknown) {
+          console.warn(
+            "[Supermemory] long-term memory dual-write failed:",
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+      }
     },
 
     async retrieveLongTermMemory(
@@ -204,6 +248,43 @@ export function createMemoryStore(): MemoryStore {
       limit: number,
       env: any
     ): Promise<MemoryEntry[]> {
+      // Semantic recall via Supermemory (POST /v4/search) — best-effort; falls
+      // back to the D1 LIKE scan when unconfigured or failing.
+      const semantic: MemoryEntry[] = [];
+      const sm = createSupermemoryClient(env);
+      if (sm) {
+        try {
+          const response = await sm.search({
+            q: query,
+            containerTag: buildOrchestratorTag(tenant_id),
+            limit,
+            searchMode: "memories",
+            rerank: true,
+          });
+          for (const result of response.results ?? []) {
+            const content = result.memory || result.chunk;
+            if (!content) continue;
+            const metadata = (result.metadata ?? {}) as Record<string, any>;
+            semantic.push({
+              id: result.id || `sm-${semantic.length}`,
+              tenant_id,
+              agent_id: metadata.agent_id || "unknown",
+              type: (metadata.memory_type as MemoryEntry["type"]) || "semantic",
+              content: content.trim(),
+              metadata,
+              created_at: result.updatedAt || new Date().toISOString(),
+              accessed_at: new Date().toISOString(),
+              relevance_score: result.similarity ?? 0.8,
+            });
+          }
+        } catch (err: unknown) {
+          console.warn(
+            "[Supermemory] semantic recall failed, using D1 fallback:",
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+      }
+
       const results = await env.D1.prepare(
         `
         SELECT * FROM agent_long_term_memory
@@ -215,7 +296,7 @@ export function createMemoryStore(): MemoryStore {
         .bind(tenant_id, `%${query}%`, `%${query}%`, limit)
         .all();
 
-      return (results.results || []).map((row: any) => ({
+      const local = (results.results || []).map((row: any) => ({
         id: row.id,
         tenant_id: row.tenant_id,
         agent_id: row.agent_id,
@@ -227,6 +308,13 @@ export function createMemoryStore(): MemoryStore {
         accessed_at: row.accessed_at,
         relevance_score: row.relevance_score,
       }));
+
+      // Semantic hits first; dedupe against D1 rows by content.
+      const seen = new Set(semantic.map((entry) => entry.content));
+      return [...semantic, ...local.filter((entry: MemoryEntry) => !seen.has(entry.content))].slice(
+        0,
+        limit
+      );
     },
 
     async updateMemoryRelevance(entry_id: string, score: number, env: any): Promise<void> {

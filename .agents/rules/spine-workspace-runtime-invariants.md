@@ -1,0 +1,134 @@
+# Spine Workspace Canonical Runtime & Naming Invariants
+
+**Scope:** Workspace-specific to `spineworkspace-live`  
+**Purpose:** Preserve the architectural and namespace decisions already established for Spine Workspace. These are constraints, not suggestions.
+
+---
+
+## RULES
+
+### 1. Canonical Hierarchy
+- **Parent company:** Spine InnovLabs
+- **Product/platform/brand:** Spine Workspace
+- **Human-facing name:** "Spine Workspace"
+- **Compact technical form:** "SpineWorkspace" only where needed
+- **Machine namespace:** `spineworkspace`
+- **GitHub:** `SpineInnovLabs/spineworkspace-live`
+- **Domain:** `spineworkspace.com`
+- **IntegrateWise LLP:** Historic/legal only until formal transition.
+
+### 2. No New IntegrateWise Namespace
+- Do not introduce new:
+  - `integratewise`
+  - `IntegrateWise`
+  - `INTEGRATEWISE`
+  - `@integratewise/*`
+  - `integratewise-*` infrastructure names
+- Existing legacy infrastructure identifiers may remain temporarily only where migration compatibility requires them.
+- New runtime/infrastructure identities must use `spineworkspace-*`.
+
+### 3. Do Not Blindly Rename Live Infrastructure
+- Worker/resource migration must follow:
+  $$\text{discover} \longrightarrow \text{classify dependencies} \longrightarrow \text{create canonical replacement} \longrightarrow \text{migrate/rebind} \longrightarrow \text{verify} \longrightarrow \text{drain legacy} \longrightarrow \text{retire}$$
+- Never use repo-wide `sed`-style replacement against live D1/KV/R2/queues/DO/secrets/tenant identifiers.
+
+### 4. External Systems Remain Source Authority
+- Salesforce/GitHub/Gmail/Stripe/etc. remain authoritative for the records they own.
+- Spine is NOT "truth".
+- Spine = governed operational business context.
+- Supermemory = historical / episodic / continuity context.
+- Twin and Workbench consume both context planes.
+
+### 5. Host Connected Environment Is First-Class
+- Host means ChatGPT, Claude, Devin, Cursor, Kiro, Copilot, etc.
+- Tools/providers are not hosts.
+- Host Connected Environment includes:
+  agents, models, skills, workflows, automations, schedules, tasks, MCP servers, plugins, connected apps, native tools, browser/computer use, sandboxes/runtimes, memory/context surfaces, resources.
+- Do not enumerate/persist every MCP/plugin raw tool unless needed for execution.
+- Persist broad capability classes + provenance/authority/health.
+
+### 6. Host-First Resolution Precedence
+1. Confirmed host-native capability
+2. Spine canonical operational context
+3. Spine Workspace-managed live capability
+4. Spine cache/historical projection
+5. `activation_required`
+6. `unavailable`
+
+### 7. Discovery Is Not Eligibility
+- `platform.host_environment_inventory` = everything discovered in the host estate, including unavailable/unauthorized assets.
+- `spine.connection_binding` = only assets authorized, healthy, and eligible for resolution/execution.
+- Do not turn declared/discovered assets into executable routes without authority/health evidence.
+
+### 8. Capability Registry Is a Projection of Connected Reality
+- Do not seed wishlist capabilities and assume providers exist.
+- Discover host/managed connections first.
+- Derive semantic capabilities from confirmed connected state.
+- Register only confirmed routes.
+- Missing providers should resolve as `activation_required` / `unavailable`.
+
+### 9. Execution Invariant
+$$\text{Capability} \longrightarrow \text{Governance} \longrightarrow \text{Hermes/execution runtime} \longrightarrow \text{provider/host} \longrightarrow \text{outcome event} \longrightarrow \text{observation} \longrightarrow \text{verification/reconciliation} \longrightarrow \text{canonical context update} \longrightarrow \text{projection refresh}$$
+
+### 10. Approval Is Mandatory for Consequential Writes
+- Reads may be allowed by policy.
+- Mutating/high-risk capabilities must remain `approval_required` where policy specifies.
+- Never infer authorization from connectivity alone.
+
+### 11. Work Is the Durable Coordination Unit
+- Meaningful human/Twin/agent/workflow execution should carry `work_id`.
+- Twin does not autonomously own consequential work.
+
+### 12. Worker Migration Safety
+- During namespace migration, migrate leaf/dependency workers before ingress.
+- Reuse existing resource IDs initially.
+- Do not combine worker rename + data migration in one cutover.
+- Do not delete legacy worker until:
+  - No domains/routes
+  - No inbound service bindings
+  - No cron
+  - No queue ownership
+  - No DO dependency
+  - No recent traffic
+
+### 13. Queue/Cron Single-Owner Invariant
+- Never allow legacy and `spineworkspace` workers to consume the same queue or own the same schedule simultaneously.
+- Cutover:
+  $$\text{disable old} \longrightarrow \text{enable new} \longrightarrow \text{send proof event/job} \longrightarrow \text{verify one execution} \longrightarrow \text{observe} \longrightarrow \text{retire old}$$
+
+### 14. Stateful Resource Migration
+- D1/KV/R2/queues/DO migrations are separate Phase-2 work.
+- For D1:
+  $$\text{create} \longrightarrow \text{migrate schema} \longrightarrow \text{copy} \longrightarrow \text{verify counts/checksums} \longrightarrow \text{final delta/quiesce} \longrightarrow \text{swap database\_id} \longrightarrow \text{verify} \longrightarrow \text{retain rollback copy}$$
+- Never rename Terraform state keys or production resource identifiers without state migration/import proof.
+
+### 15. Secrets
+- Never print/extract secret values unless unavoidable.
+- Prefer account Secrets Store references.
+- Remember `secrets_store_secrets` are not necessarily inherited across wrangler envs.
+- Secret-plane changes do not change reviewed source SHA.
+
+### 16. Supermemory
+- Canonical container tag should be `spineworkspace`.
+- Do not ingest raw transcript firehose by default.
+- Prefer curated markdown/session summaries.
+- Supermemory augments continuity/context; it never becomes operational authority.
+
+### 17. Historical Compatibility
+- `iw-*`, `IW_*`, `iw_*` and `iw-customer-zero` are transitional compatibility identifiers.
+- Do not create new usages.
+- Migrate with dual-read/dual-register compatibility where necessary, then remove.
+
+### 18. Repository Identity
+- Canonical repo: `SpineInnovLabs/spineworkspace-live`
+- Local canonical path: `~/Github/spineworkspace-live`
+- Do not restore old `integratewise-live` repo/path references except explicit temporary compatibility shims.
+
+### 19. Evidence Over Assumption
+- Always verify deployed worker bindings, domains, queues, crons, resource IDs, and live behavior before declaring migration complete.
+- Repo configuration alone is not proof of deployed state.
+- Document blockers and partial states honestly.
+
+### 20. Do Not Reinvent Architecture Vocabulary
+- Extend existing canonical contracts/ADRs/gap register.
+- Before adding a new runtime abstraction, check whether an equivalent Spine/One Access/Capability/Governance/Work/Context contract already exists.
