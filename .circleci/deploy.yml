@@ -1,3 +1,5 @@
+# CircleCI Smart Deployments — deploy pipeline (Deploys UI / deploy-pipeline definition).
+# pipeline.deploy.* is set by the Deploys UI; COMPONENT/ENVIRONMENT alias publish-surface.sh.
 version: 2.1
 
 commands:
@@ -39,6 +41,16 @@ executors:
       TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
+  deploy-release-spineworkspace-release-release:
+    type: release
+    plan_name: spineworkspace-release
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+      webhooks:
+        - name: spineworkspace-deploy
+          provider: datadog
+
   deploy-release:
     executor: node
     environment:
@@ -46,8 +58,19 @@ jobs:
       ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
       NAMESPACE: "<< pipeline.deploy.namespace >>"
       TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+      COMPONENT: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT: "<< pipeline.deploy.environment_name >>"
+      DEPLOY_NAMESPACE: "<< pipeline.deploy.namespace >>"
+      SERVICE: "core"
+      PAGES_TARGET: "web"
+      DRY_RUN: "false"
     steps:
       - checkout
+      - run:
+          name: Checkout target version
+          command: |
+            git fetch --depth=1 origin "${TARGET_VERSION}" 2>/dev/null || git fetch origin
+            git checkout "${TARGET_VERSION}"
       - setup_pnpm
       - run:
           name: Plan release
@@ -62,6 +85,9 @@ jobs:
           name: Publish selected surface
           command: bash scripts/circleci/publish-surface.sh
       - run:
+          name: Update deployment status to running
+          command: circleci run release update spineworkspace-release --status=RUNNING
+      - run:
           name: Update deployment status to failed
           command: |
             if [ ! -f /tmp/cc_release_planned ]; then
@@ -69,22 +95,14 @@ jobs:
             fi
             circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
+
   cancel-deploy-release:
     docker:
       - image: cimg/base:stable
     steps:
       - run:
           name: Update planned release to CANCELED
-          command: |
-            circleci run release update deploy-release \
-              --status=CANCELED
-  deploy-release-spineworkspace-release-release:
-    type: release
-    plan_name: spineworkspace-release
-    validation:
-      enabled: true
-      auto_rollback_on_failure: true
-
+          command: circleci run release update spineworkspace-release --status=CANCELED
 
 workflows:
   deploy:
@@ -96,4 +114,4 @@ workflows:
       - cancel-deploy-release:
           requires:
             - deploy-release:
-              - canceled
+                - canceled

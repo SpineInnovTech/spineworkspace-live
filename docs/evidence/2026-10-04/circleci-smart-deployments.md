@@ -49,6 +49,10 @@ Date: 2026-10-04
 | deploy | `1591f0d5-4b23-44ea-85a2-3372646c1e4e` | `.circleci/deploy.yml` |
 | rollback | `b1945a0f-3916-44bc-b7f8-c40beb557d81` | `.circleci/rollback.yml` |
 
+## deploy.yml aligned with guided setup output
+
+Wizard emits `COMPONENT_NAME` / `ENVIRONMENT_NAME` / `NAMESPACE`, validation job `deploy-release-spineworkspace-release-release`, and plan-only markers. Repo merge keeps: checkout at `TARGET_VERSION`, `COMPONENT`/`ENVIRONMENT` aliases for `publish-surface.sh`, RUNNING update, Datadog `spineworkspace-deploy` webhook, cancel on plan `spineworkspace-release` (not job name `deploy-release`).
+
 ## Wizard fix (no deployment jobs found)
 
 CircleCI guided setup scans `.circleci/config.yml` for a **deploy-named job** and literal `circleci run release` steps in YAML (not only in called scripts). Renamed `release-publish` → `deploy-release` and inlined plan/RUNNING/FAILED marker commands.
