@@ -792,6 +792,8 @@ Representative hello-world: mint cookie → open `/workspace/work/tickets` → T
 
 **MCP servers** (`.cursor/mcp.json`): Cloudflare deploy/observability, **Infisical** (secrets vault `iw-providers`), and **Descope** (identity management). Set `INFISICAL_TOKEN` as a Cursor environment secret so the Infisical MCP can resolve `${VAR}` references (e.g. `CLOUDFLARE_API_TOKEN` for prod deploys). Descope MCP uses OAuth on first connect.
 
+**Full-stack wiring live probes:** Mock gateway `:8786` proves Workbench UI contracts only. To run Neon readback tests in `pnpm run check:customer-zero-local-proofs`, set Cursor environment secrets `DATABASE_URL` (Customer Zero dev branch) and optionally `FULL_STACK_WIRING_TENANT_ID` (default `tenant-a`). See `docs/evidence/2026-10-04/live-neon-full-stack-probes.md`.
+
 ---
 
 ## Key files to read first

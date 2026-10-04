@@ -226,13 +226,13 @@ export const VIEW_COMPONENTS: Record<string, Record<string, ComponentType>> = {
     workflows: load(() => import("./bizops/workflows-view"), "WorkflowsView"),
     processes: load(() => import("./bizops/views/operations-center-view"), "OperationsCenterView"),
     logistics: load(() => import("./procurement/views/vendors-view"), "ProcurementVendorsView"),
-    quality: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    quality: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     inventory: load(() => import("./it-admin/views/inventory-view"), "ItAdminInventoryView"),
     workforce: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
     compliance: load(() => import("./bizops/views/legal-compliance-view"), "LegalComplianceView"),
     risk: load(() => import("./account-success/risk-matrix-view"), "RiskMatrixView"),
     facilities: load(() => import("./bizops/views/operations-center-view"), "OperationsCenterView"),
-    sustainability: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    sustainability: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     "vendor-management": load(
       () => import("./procurement/views/vendors-view"),
       "ProcurementVendorsView"
@@ -369,7 +369,7 @@ export const VIEW_COMPONENTS: Record<string, Record<string, ComponentType>> = {
     "data-sources": load(() => import("./bizops/views/data-sources-view"), "DataSourcesView"),
     visualizations: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
     "scheduled-reports": load(() => import("./finance/finance-views"), "FinanceReportsView"),
-    "data-quality": load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    "data-quality": load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
   },
 
@@ -381,15 +381,15 @@ export const VIEW_COMPONENTS: Record<string, Record<string, ComponentType>> = {
     "knowledge-base": load(() => import("./personal/knowledge-hub-view"), "KnowledgeHubView"),
     documents: load(() => import("./bizops/documents-view"), "DocumentsView"),
     search: load(() => import("./personal/knowledge-hub-view"), "KnowledgeHubView"),
-    taxonomies: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
-    governance: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    taxonomies: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
+    governance: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
   },
 
   brandstore: {
     dashboard: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
     assets: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
-    guidelines: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    guidelines: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     templates: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
     "content-library": load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
     "design-system": load(
@@ -417,7 +417,7 @@ export const VIEW_COMPONENTS: Record<string, Record<string, ComponentType>> = {
     ),
     lineage: load(() => import("./product-engineering/views/data-flow-view"), "DataFlowView"),
     snapshots: load(() => import("./bizops/views/data-sources-view"), "DataSourcesView"),
-    reconciliation: load(() => import("./bizops/views/governance-view"), "GovernanceView"),
+    reconciliation: load(() => import("../l1/bizops/views/governance-view"), "GovernanceView"),
     compliance: load(() => import("./finance/views/compliance-view"), "FinanceComplianceView"),
   },
 
@@ -435,7 +435,7 @@ export const VIEW_COMPONENTS: Record<string, Record<string, ComponentType>> = {
     vendors: load(() => import("./it-admin/views/vendors-view"), "ItAdminVendorsView"),
     requests: load(() => import("./it-admin/views/requests-view"), "ItAdminRequestsView"),
     runbooks: load(() => import("./bizops/workflows-view"), "WorkflowsView"),
-    "on-call": load(() => import("./it-admin/views/admin-view"), "AdminView"),
+    "on-call": load(() => import("../l1/it-admin/views/admin-view"), "AdminView"),
     audits: load(() => import("./it-admin/views/audits-view"), "ItAdminAuditsView"),
     "data-flow": load(() => import("./it-admin/views/data-flow-view"), "DataFlowView"),
     analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),

@@ -1,20 +1,11 @@
-"use client";
+import { headers } from "next/headers";
+import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import { loadMyWorkProjection } from "@/lib/projection-route-loader";
 
-import { MyWorkWorkbench } from "@/components/workbenches/my-work-workbench";
-
-export default function MyWorkPage() {
-  return (
-    <MyWorkWorkbench
-      destination={{
-        label: "My Work",
-        href: "/workspace/my-work",
-        entity: "work_item",
-        projection: "feed",
-        capability: "work:read",
-        description: "Everything assigned to you across all functions",
-        syncModes: ["webhook", "connector"],
-        sourceSystems: ["spine", "governance"],
-      }}
-    />
-  );
+export default async function MyWorkPage() {
+  const result = await loadMyWorkProjection({
+    requestHeaders: new Headers(await headers()),
+  });
+  const requestedViewPath = result.status === "ready" ? result.view.path : "";
+  return <ProjectionRouteRuntime result={result} requestedViewPath={requestedViewPath} />;
 }

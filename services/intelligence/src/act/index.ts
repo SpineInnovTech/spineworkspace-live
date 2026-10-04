@@ -288,36 +288,18 @@ app.post("/execute", async (c) => {
         ? JSON.parse(proposal.parameters)
         : proposal.parameters || {};
 
-    if (c.env.CONNECTOR && targetTool && targetTool !== "spine") {
-      try {
-        const connectorRes = await c.env.CONNECTOR.fetch(
-          new Request("http://connector/api/v1/connector/execute", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-tenant-id": tenantId,
-              "x-correlation-id": correlationId,
-            },
-            body: JSON.stringify({
-              provider: targetTool,
-              action: proposal.action_type,
-              parameters: params,
-              entity_id: proposal.entity_id,
-            }),
-          })
-        );
-
-        if (connectorRes.ok) {
-          const connResult = (await connectorRes.json()) as any;
-          executionResult = { ...executionResult, connector_result: connResult };
-        } else {
-          executionResult.connector_error = `Connector returned ${connectorRes.status}`;
-          executionResult.success = false;
-        }
-      } catch (connErr: any) {
-        console.warn(`[Act] Connector execution failed: ${connErr.message}`);
-        executionResult.connector_error = connErr.message;
-      }
+    if (targetTool && targetTool !== "spine") {
+      // Advisory /v1/check is not an execution grant. Provider dispatch is
+      // Hermes, after Govern prepare. ACT must not call the connector.
+      return c.json(
+        {
+          error: "governed_execution_unavailable",
+          message:
+            "External execution runs through Govern prepare and Hermes. ACT does not dispatch the connector.",
+          run_id: runId,
+        },
+        503
+      );
     }
 
     // 4. RE-INGESTION: KT Note §11 - "The result is re-ingested through the pipeline"

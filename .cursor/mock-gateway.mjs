@@ -24,10 +24,83 @@ try {
   AGENTIC_BY_PROJECTION = {};
 }
 
+/** @type {Map<string, { capabilityId: string, status: string, projectionId?: string, label?: string }>} */
+const CAPABILITY_PLANS = new Map();
+
+/** @type {{ capabilityId: string, planId: string, projectionId: string, reconciledAt: string }[]} */
+const RECONCILED_CLOSURES = [];
+
+const GOVERNED_PROXY_BASE = (
+  process.env.IW_GOVERNED_GATEWAY_URL ||
+  process.env.GOVERNED_PLAYWRIGHT_GATEWAY_URL ||
+  ""
+).replace(/\/$/, "");
+const GOVERNED_SALESFORCE_CAPABILITY = "salesforce.account.update";
+
+/** @type {boolean | null} */
+let governedProxyHealthy = null;
+let governedProxyCheckedAt = 0;
+
+async function governedGatewayReachable() {
+  if (!GOVERNED_PROXY_BASE) return false;
+  const now = Date.now();
+  if (governedProxyHealthy !== null && now - governedProxyCheckedAt < 5_000) {
+    return governedProxyHealthy;
+  }
+  try {
+    const response = await fetch(`${GOVERNED_PROXY_BASE}/health`, {
+      signal: AbortSignal.timeout(800),
+    });
+    governedProxyHealthy = response.ok;
+  } catch {
+    governedProxyHealthy = false;
+  }
+  governedProxyCheckedAt = now;
+  return governedProxyHealthy;
+}
+
+async function shouldProxySalesforceWorkbench(capabilityId) {
+  return capabilityId === GOVERNED_SALESFORCE_CAPABILITY && (await governedGatewayReachable());
+}
+
+/**
+ * @param {import("node:http").IncomingMessage} req
+ * @param {import("node:http").ServerResponse} res
+ * @param {string} pathname
+ * @param {string} search
+ * @param {string} bodyText
+ */
+async function forwardWorkbenchToGovernedGateway(req, res, pathname, search, bodyText) {
+  const target = `${GOVERNED_PROXY_BASE}${pathname}${search}`;
+  const headers = {
+    "Content-Type": req.headers["content-type"] ?? "application/json",
+  };
+  if (req.headers.authorization) {
+    headers.Authorization = req.headers.authorization;
+  }
+  const response = await fetch(target, {
+    method: req.method,
+    headers,
+    body: bodyText || undefined,
+    signal: AbortSignal.timeout(30_000),
+  });
+  const text = await response.text();
+  let payload = {};
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = { message: text };
+    }
+  }
+  json(res, response.status, payload);
+  return payload;
+}
+
 const DEFAULT_TWIN_CONTROLS = [
   { id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true },
   { id: "assign-twin", label: "Assign your Twin", visible: true, enabled: true },
-  { id: "approve-twin", label: "Approve Twin's Action", visible: true, enabled: true },
+  { id: "approve-twin-action", label: "Approve Twin's Action", visible: true, enabled: true },
 ];
 
 function agenticFor(projectionId) {
@@ -135,6 +208,32 @@ const VIEW_PROFILES = {
       description: "Technical escalations",
     },
   },
+  "cs-accounts-hub": {
+    projectionId: "account-success",
+    department: "account-success",
+    domain: "ACCOUNT_SUCCESS",
+    view: {
+      id: "cs-accounts-hub",
+      label: "CS Accounts Hub",
+      path: "cs-accounts-hub",
+      kind: "table",
+      entity: "account",
+      description: "CS portfolio hub",
+    },
+  },
+  cockpit: {
+    projectionId: "bizops",
+    department: "bizops",
+    domain: "OPERATIONS",
+    view: {
+      id: "cockpit",
+      label: "Operations Cockpit",
+      path: "cockpit",
+      kind: "dashboard",
+      entity: "company",
+      description: "BizOps executive cockpit",
+    },
+  },
 };
 
 function corsHeaders() {
@@ -236,6 +335,201 @@ function profileForView(viewPath, projectionOverride = null) {
   };
 }
 
+/** Canonical-shaped rows for local Customer Zero spine reads (not production truth). */
+const MOCK_SPINE_SEED = {
+  tenant_id: "tenant-demo",
+  kpis: [
+    {
+      kpi_id: "kpi-mock-1",
+      metric_name: "Net revenue retention",
+      metric_key: "nrr",
+      domain: "Sales",
+      value: 108,
+      unit: "percent",
+      direction: "higher_is_better",
+      status: "on_track",
+      updated_at: new Date().toISOString(),
+    },
+  ],
+  signals: [
+    {
+      signal_id: "sig-mock-1",
+      signal_type: "renewal_risk",
+      severity: "high",
+      status: "active",
+      domain: "Sales",
+      metadata: { title: "Renewal attention needed" },
+      last_seen_at: new Date().toISOString(),
+    },
+  ],
+  work: [
+    {
+      work_id: "work-mock-task-1",
+      title: "Confirm renewal owner",
+      status: "in_progress",
+      work_type: "task",
+      priority: "urgent",
+      objective: "Owner must be named before the renewal moves.",
+      due_at: "2026-10-03T00:00:00.000Z",
+      owner_id: "principal-demo",
+      next_action: "Ask the account owner.",
+      department: "Sales",
+      updated_at: new Date().toISOString(),
+    },
+    {
+      work_id: "work-mock-queue-1",
+      title: "Waiting on legal review",
+      status: "waiting_approval",
+      work_type: "work",
+      priority: "medium",
+      objective: "Contract redlines pending legal.",
+      owner_id: "principal-demo",
+      department: "Legal",
+      updated_at: new Date().toISOString(),
+    },
+  ],
+};
+
+/** Mutable in-memory store — PATCH /api/v1/spine/work/:id updates survive reload reads. */
+const MOCK_SPINE = structuredClone(MOCK_SPINE_SEED);
+
+function patchSpineWork(workId, patchBody, authHeader) {
+  if (authHeader === "Bearer denied-token") {
+    return { status: 403, body: { error: "projection_not_authorized" } };
+  }
+  const item = MOCK_SPINE.work.find((w) => w.work_id === workId);
+  if (!item) {
+    return { status: 404, body: { error: "work_not_found", work_id: workId } };
+  }
+  if (patchBody?.status && typeof patchBody.status === "string") {
+    item.status = patchBody.status;
+    item.updated_at = new Date().toISOString();
+  }
+  return {
+    status: 200,
+    body: { success: true, tenant_id: MOCK_SPINE.tenant_id, work: { ...item } },
+  };
+}
+
+function spineRows(pathname, searchParams, authHeader) {
+  if (authHeader === "Bearer denied-token") {
+    return { status: 403, body: { error: "projection_not_authorized" } };
+  }
+  const limit = Math.min(Number(searchParams.get("limit") ?? 50) || 50, 100);
+  if (pathname === "/api/v1/spine/kpis") {
+    const data = MOCK_SPINE.kpis.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length } };
+  }
+  if (pathname === "/api/v1/spine/signals") {
+    const data = MOCK_SPINE.signals.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length } };
+  }
+  if (pathname === "/api/v1/spine/work") {
+    const mine = searchParams.get("mine") === "true";
+    let data = MOCK_SPINE.work;
+    if (mine) {
+      data = data.filter((w) => w.owner_id === "principal-demo");
+    }
+    data = data.slice(0, limit);
+    return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length, mine } };
+  }
+  return null;
+}
+
+/** Matches apps/web `parseAuthorizedProjectionPayload` entity contract. */
+function authorizedEntity(tenantId, partial) {
+  const stamp = new Date().toISOString();
+  const id = partial.id ?? `mock-${partial.entity_type ?? "entity"}-1`;
+  return {
+    id,
+    entity_type: partial.entity_type ?? "account",
+    name: partial.name ?? "Mock entity",
+    status: partial.status ?? "active",
+    metadata: partial.metadata ?? {},
+    source_tool: partial.source_tool ?? "mock-gateway",
+    source_id: partial.source_id ?? id,
+    tenant_id: tenantId,
+    created_at: partial.created_at ?? stamp,
+    updated_at: partial.updated_at ?? stamp,
+    ...partial,
+  };
+}
+
+function mapAuthorizedEntities(tenantId, entityType, rows) {
+  return rows.map((row) =>
+    authorizedEntity(tenantId, {
+      entity_type: entityType,
+      ...row,
+    })
+  );
+}
+
+/** Authorized-shaped entity seeds per projection (mock gateway only — not production truth). */
+function seedEntitiesForProfile(profile, { accountId = null } = {}) {
+  const seedEntityType =
+    profile.selectedView?.entity ||
+    profile.work?.[0]?.entity ||
+    "work_item";
+  const projectionId = profile.projectionId;
+  const tenantId = profile.dimensions?.tenantId ?? "tenant-demo";
+  const seedId = accountId ?? `mock-${projectionId}-1`;
+
+  if (projectionId === "account-success" && seedEntityType === "account") {
+    return {
+      account: mapAuthorizedEntities(tenantId, "account", [
+        {
+          id: seedId,
+          account_id: seedId,
+          account_name: "Customer Zero Renewal Co.",
+          name: "Customer Zero Renewal Co.",
+          segment: "Enterprise",
+          industry: "SaaS",
+          csm: "Demo CSM",
+          arr: 480_000,
+          health_score: 82,
+          status: "healthy",
+          renewal_date: "2026-12-01",
+          last_touch: new Date().toISOString(),
+        },
+      ]),
+    };
+  }
+
+  if (projectionId === "bizops" && profile.selectedView?.id === "cockpit") {
+    return {
+      company: mapAuthorizedEntities(tenantId, "company", [
+        {
+          id: seedId,
+          name: "SpineWorkspace Customer Zero",
+        },
+      ]),
+    };
+  }
+
+  const entities = {
+    [seedEntityType]: mapAuthorizedEntities(tenantId, seedEntityType, [
+      {
+        id: seedId,
+        name: accountId
+          ? `Account ${accountId}`
+          : `${profile.projectionId} focus entity`,
+        metadata: {
+          description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
+        },
+      },
+    ]),
+  };
+  if (accountId && seedEntityType !== "account") {
+    entities.account = mapAuthorizedEntities(tenantId, "account", [
+      {
+        id: accountId,
+        name: `Account ${accountId}`,
+      },
+    ]);
+  }
+  return entities;
+}
+
 function composePayload(profile, { workId = null, accountId = null } = {}) {
   const stamp = new Date().toISOString();
   const provenance = {
@@ -262,54 +556,34 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
   // in twin context without authorized-integration-fixture synthesis.
   // Keep tenant/workspace identical to the profile response — authorityMatches
   // rejects compose envelopes that drift those dimensions.
+  const tenantId = profile.dimensions?.tenantId ?? "tenant-demo";
   const liveEntities = accountId
-    ? [
+    ? mapAuthorizedEntities(tenantId, "account", [
         {
           id: accountId,
-          type: "account",
-          source: "managed:pipedrive-openapi",
-          ownership: "managed",
-          fixture_used: false,
+          name: `Account ${accountId}`,
+          source_tool: "managed:pipedrive-openapi",
+          metadata: { ownership: "managed", fixture_used: false },
         },
-      ]
+      ])
     : [];
   if (profile.dimensions) {
     profile.dimensions.activeWorkId = workId ?? profile.dimensions.activeWorkId;
   }
-  // Local mock seed so Canvas / Memory Work slots have authorized-shaped entities
-  // without claiming live Spine hydrate. Never used as production truth.
+  const entities = seedEntitiesForProfile(profile, { accountId });
   const seedEntityType =
     profile.selectedView?.entity ||
     profile.work?.[0]?.entity ||
     "work_item";
-  const seedId = accountId ?? `mock-${profile.projectionId}-1`;
-  const entities = {
-    [seedEntityType]: [
-      {
-        id: seedId,
-        name: accountId
-          ? `Account ${accountId}`
-          : `${profile.projectionId} focus entity`,
-        entity_type: seedEntityType,
-        status: "active",
-        description: `Mock-authorized ${seedEntityType} for ${profile.projectionId} Canvas hydration`,
-      },
-    ],
-  };
-  if (accountId && seedEntityType !== "account") {
-    entities.account = [
-      {
-        id: accountId,
-        name: `Account ${accountId}`,
-        entity_type: "account",
-        status: "active",
-      },
-    ];
-  }
-  const relationships =
-    accountId && seedEntityType !== "account"
-      ? [{ source_id: accountId, target_id: seedId }]
-      : [];
+  const relationships = [];
+  const reconciliationMemory = RECONCILED_CLOSURES.filter(
+    (entry) => entry.projectionId === profile.projectionId
+  ).map((entry) => ({
+    id: `reconcile-${entry.planId}`,
+    memory_type: "organization",
+    content: `Governed capability reconciled: ${entry.capabilityId} (plan ${entry.planId})`,
+    timestamp: entry.reconciledAt,
+  }));
   return {
     workbench: {
       workspace_id: profile.dimensions.workspaceId,
@@ -324,18 +598,19 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
       memory: [
         {
           id: `org-continuity-${profile.projectionId}`,
-          summary: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
-          plane: "organization",
-          observedAt: stamp,
+          memory_type: "organization",
+          content: `Governed continuity for ${profile.projectionId}: keep Work + Canvas + Memory on one host.`,
+          timestamp: stamp,
         },
         {
           id: `work-continuity-${profile.projectionId}`,
-          summary: workId
+          memory_type: "work",
+          content: workId
             ? `Active Work ${workId} is in the agentic sweep for this projection.`
             : `No active Work id — open a View to attach Work continuity.`,
-          plane: "work",
-          observedAt: stamp,
+          timestamp: stamp,
         },
+        ...reconciliationMemory,
       ],
       knowledge,
       signals: [],
@@ -416,6 +691,11 @@ const server = createServer(async (req, res) => {
     /^\/api\/v1\/workbench\/capabilities\/([^/]+)\/invoke$/
   );
   if (invokeMatch && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
     let body = "";
     for await (const chunk of req) body += chunk;
     let parsed = {};
@@ -425,12 +705,96 @@ const server = createServer(async (req, res) => {
       /* ignore */
     }
     const capabilityId = decodeURIComponent(invokeMatch[1]);
-    json(res, 202, {
+    if (await shouldProxySalesforceWorkbench(capabilityId)) {
+      await forwardWorkbenchToGovernedGateway(
+        req,
+        res,
+        url.pathname,
+        url.search,
+        body
+      );
+      return;
+    }
+    const planId = `wcp-mock-${Date.now()}`;
+    const projectionHint =
+      typeof parsed.input === "object" && parsed.input && "projectionId" in parsed.input
+        ? String(parsed.input.projectionId)
+        : "account-success";
+    CAPABILITY_PLANS.set(planId, {
+      capabilityId,
+      status: "pending_approval",
+      projectionId: projectionHint,
+      label: capabilityId,
+    });
+    json(res, 201, {
       status: "pending_approval",
       capability_id: capabilityId,
-      proposal_id: `mock-proposal-${Date.now()}`,
+      plan: {
+        id: planId,
+        capability_id: capabilityId,
+        status: "pending_approval",
+      },
       input: parsed.input ?? {},
-      message: "Mock gateway — proposal staged for governance approval",
+      message: "Mock gateway — capability plan staged for governance approval",
+    });
+    return;
+  }
+
+  const approveMatch = url.pathname.match(
+    /^\/api\/v1\/workbench\/capability-plans\/([^/]+)\/approve$/
+  );
+  if (approveMatch && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const planId = decodeURIComponent(approveMatch[1]);
+    const plan = CAPABILITY_PLANS.get(planId);
+    if (!plan && (await governedGatewayReachable())) {
+      const payload = await forwardWorkbenchToGovernedGateway(
+        req,
+        res,
+        url.pathname,
+        url.search,
+        body
+      );
+      if (
+        payload &&
+        (payload.reconciled === true ||
+          payload.status === "reconciled" ||
+          payload.verification?.state === "reconciled")
+      ) {
+        RECONCILED_CLOSURES.push({
+          capabilityId: GOVERNED_SALESFORCE_CAPABILITY,
+          planId,
+          projectionId: "account-success",
+          reconciledAt: new Date().toISOString(),
+        });
+      }
+      return;
+    }
+    if (!plan) {
+      json(res, 404, { error: "plan_not_found", plan_id: planId });
+      return;
+    }
+    plan.status = "reconciled";
+    const reconciledAt = new Date().toISOString();
+    RECONCILED_CLOSURES.push({
+      capabilityId: plan.capabilityId,
+      planId,
+      projectionId: plan.projectionId ?? "account-success",
+      reconciledAt,
+    });
+    json(res, 200, {
+      status: "reconciled",
+      reconciled: true,
+      plan_id: planId,
+      verification: { state: "reconciled" },
+      projection_invalidation: true,
+      reconciled_at: reconciledAt,
     });
     return;
   }
@@ -498,6 +862,239 @@ const server = createServer(async (req, res) => {
         { id: "devin", kind: "agent_host", state: "not_reported" },
       ],
       note: "Mock gateway — submit host-estate-report/1 to mark hosts reported",
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/pipeline/v1/spine/signal/canonical" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const signal = body.signal;
+    if (!signal?.signal_id || !signal?.signal_type || !signal?.severity) {
+      json(res, 400, { error: "signal with signal_id, signal_type and severity required" });
+      return;
+    }
+    const idx = MOCK_SPINE.signals.findIndex((s) => s.signal_id === signal.signal_id);
+    const stamp = new Date().toISOString();
+    const merged = {
+      ...(idx >= 0 ? MOCK_SPINE.signals[idx] : {}),
+      signal_id: signal.signal_id,
+      signal_type: signal.signal_type,
+      severity: signal.severity,
+      domain: signal.domain ?? "Sales",
+      status: signal.status ?? "active",
+      metadata: signal.metadata ?? { title: "Signal" },
+      last_seen_at: stamp,
+    };
+    if (idx >= 0) {
+      MOCK_SPINE.signals[idx] = merged;
+    } else {
+      MOCK_SPINE.signals.push(merged);
+    }
+    json(res, 200, {
+      success: true,
+      signal_id: signal.signal_id,
+      via: "signal-canonical-writer",
+      tenant_id: MOCK_SPINE.tenant_id,
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/pipeline/v1/spine/work" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const work = body.work;
+    if (!work?.work_id || !work?.work_type) {
+      json(res, 400, { error: "work with work_id and work_type required" });
+      return;
+    }
+    const idx = MOCK_SPINE.work.findIndex((w) => w.work_id === work.work_id);
+    const stamp = new Date().toISOString();
+    const merged = {
+      ...(idx >= 0 ? MOCK_SPINE.work[idx] : {}),
+      work_id: work.work_id,
+      title: work.title ?? "Work",
+      objective: work.objective ?? work.title ?? "",
+      work_type: work.work_type,
+      status: work.status ?? "ready",
+      priority: work.priority ?? "medium",
+      owner_id: work.owner_id ?? "principal-demo",
+      department: work.context_contract?.department ?? work.department,
+      updated_at: stamp,
+    };
+    if (idx >= 0) {
+      MOCK_SPINE.work[idx] = merged;
+    } else {
+      MOCK_SPINE.work.push(merged);
+    }
+    json(res, 200, {
+      success: true,
+      work_id: work.work_id,
+      chain_linked: false,
+      tenant_id: MOCK_SPINE.tenant_id,
+    });
+    return;
+  }
+
+  const spineWorkPatch = url.pathname.match(/^\/api\/v1\/spine\/work\/([^/]+)$/);
+  if (spineWorkPatch && req.method === "PATCH") {
+    const authHeader = req.headers.authorization ?? "";
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const hit = patchSpineWork(decodeURIComponent(spineWorkPatch[1]), body, authHeader);
+    json(res, hit.status, hit.body);
+    return;
+  }
+
+  if (
+    (url.pathname === "/api/v1/spine/kpis" ||
+      url.pathname === "/api/v1/spine/signals" ||
+      url.pathname === "/api/v1/spine/work") &&
+    req.method === "GET"
+  ) {
+    const authHeader = req.headers.authorization ?? "";
+    const hit = spineRows(url.pathname, url.searchParams, authHeader);
+    if (hit) {
+      json(res, hit.status, hit.body);
+      return;
+    }
+  }
+
+  const pipelineEntityPatch = url.pathname.match(/^\/api\/v1\/pipeline\/entity\/([^/]+)$/);
+  if (pipelineEntityPatch && req.method === "PATCH") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    json(res, 200, {
+      ok: true,
+      id: decodeURIComponent(pipelineEntityPatch[1]),
+      patched: true,
+      received: body ? JSON.parse(body) : {},
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/pipeline/entities" && req.method === "GET") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    const entityType = url.searchParams.get("type") ?? undefined;
+    const limit = Math.min(Number(url.searchParams.get("limit") || "50") || 50, 500);
+    const stamp = "2026-10-03T08:00:00.000Z";
+
+    const ticketEntities = [
+      {
+        id: "ticket-cz-001",
+        type: "ticket",
+        name: "Renewal API latency regression",
+        metadata: {
+          ticket_number: "SUP-1042",
+          subject: "Renewal API latency regression",
+          description:
+            "Customer Zero reports elevated p95 on renewal API endpoints during peak load.",
+          status: "OPEN",
+          priority: "HIGH",
+          severity: "high",
+          account_id: "00000000-0000-4000-8000-0000000000a1",
+          account_name: "Customer Zero Renewal Co.",
+          assigned_to: null,
+          sla_breached: true,
+          sentiment: null,
+          created_at: "2026-10-01T12:00:00.000Z",
+          updated_at: stamp,
+        },
+        updatedAt: stamp,
+      },
+      {
+        id: "ticket-cz-002",
+        type: "ticket",
+        name: "SSO callback mismatch in staging",
+        metadata: {
+          ticket_number: "SUP-1043",
+          subject: "SSO callback mismatch in staging",
+          description: "Descope redirect URI drift blocked internal QA sign-in.",
+          status: "NEW",
+          priority: "URGENT",
+          severity: "medium",
+          account_id: "00000000-0000-4000-8000-0000000000a1",
+          account_name: "Customer Zero Renewal Co.",
+          assigned_to: null,
+          sla_breached: false,
+          sentiment: null,
+          created_at: "2026-10-02T09:30:00.000Z",
+          updated_at: stamp,
+        },
+        updatedAt: stamp,
+      },
+    ];
+
+    /** Customer Zero marketing leads — sanitized; no legacy fixture brands. */
+    const leadEntities = [
+      {
+        id: "lead-cz-001",
+        type: "lead",
+        name: "Jordan Kim",
+        metadata: {
+          email: "jordan.kim@customerzero.example",
+          company: "Customer Zero Renewal Co.",
+          source: "inbound",
+          stage: "qualified",
+          score: 78,
+          value: 52000,
+          assignedTo: "principal-demo",
+          createdAt: "2026-09-28T10:00:00.000Z",
+          lastActivity: stamp,
+          activities: [],
+        },
+        updatedAt: stamp,
+      },
+    ];
+
+    let entities = [];
+    if (entityType === "lead") {
+      entities = leadEntities;
+    } else if (entityType === "ticket" || entityType === undefined) {
+      entities = ticketEntities;
+    }
+    entities = entities.slice(0, limit);
+
+    json(res, 200, {
+      entities,
+      total: entities.length,
+      creamy: false,
+      limit,
     });
     return;
   }

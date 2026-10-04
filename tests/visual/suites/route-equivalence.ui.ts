@@ -29,8 +29,27 @@ async function injectProjection(page: Page, projection: WorkbenchProjection) {
 }
 
 /** The business-meaning fingerprint of an Account projection render. */
-async function accountFingerprint(page: Page) {
+async function accountFingerprint(page: Page, label: string, state: string) {
   await page.waitForLoadState("networkidle");
+  // networkidle alone can sample pre-hydrate SSR shells; wait for the
+  // WorkbenchProjection KPI strip that both routes must expose.
+  await page.locator("[data-testid=kpi-strip]").waitFor({ state: "attached", timeout: 15_000 });
+  const diagnostics = await page.evaluate(() => {
+    const kpiEls = Array.from(document.querySelectorAll("[data-testid^=kpi-card]"));
+    return {
+      path: location.pathname,
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      qaMode: !!(window as any).__WORKBENCH_QA_MODE__,
+      hasInjected: !!(window as any).__WORKBENCH_PROJECTION__,
+      injectedKpis: (window as any).__WORKBENCH_PROJECTION__?.kpis?.length ?? 0,
+      kpiStrip: !!document.querySelector("[data-testid=kpi-strip]"),
+      l1DomainView: !!document.querySelector("[data-testid=l1-domain-view]"),
+      workRegionSlots: !!document.querySelector("[data-testid=work-region-slots]"),
+      unavailable: !!document.querySelector('[aria-label="Account 360 projection unavailable"]'),
+      loadingText: document.body?.innerText?.slice(0, 200) ?? "",
+      kpiCardCount: kpiEls.length,
+    };
+  });
   const kpiStates = await page
     .locator("[data-testid^=kpi-card]")
     .evaluateAll((els) =>
@@ -54,10 +73,10 @@ test.describe("Route equivalence — same Account, same meaning", () => {
 
       await injectProjection(page, fixture.projection);
       await page.goto(DEEP_LINK);
-      const deepLink = await accountFingerprint(page);
+      const deepLink = await accountFingerprint(page, "deep-link", state);
 
       await page.goto(DOMAIN_ROUTE);
-      const domain = await accountFingerprint(page);
+      const domain = await accountFingerprint(page, "domain", state);
 
       // Same KPI states — every KPI card renders identical status + explanation.
       expect(domain.kpiStates).toEqual(deepLink.kpiStates);
@@ -73,6 +92,7 @@ test.describe("Route equivalence — same Account, same meaning", () => {
     await injectProjection(page, fixture.projection);
     await page.goto(DOMAIN_ROUTE);
     await page.waitForLoadState("networkidle");
+    await page.locator("[data-testid=kpi-strip]").waitFor({ state: "attached", timeout: 15_000 });
 
     await expect(page.locator("[data-testid=signal-linked-work]")).toBeVisible();
     await expect(page.locator("[data-testid=signal-lifecycle]")).toContainText("active");

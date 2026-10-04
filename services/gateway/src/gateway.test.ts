@@ -197,6 +197,43 @@ describe("Gateway", () => {
     globalThis.fetch = originalFetch;
   });
 
+  describe("trusted capability actor", () => {
+    it("derives human identity and role from the verified session, ignoring browser role headers", async () => {
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor", {
+        headers: {
+          authorization: `Bearer ${validToken}`,
+          "x-user-id": "forged-user",
+          "x-user-role": "Admin",
+          "x-actor-roles": "Admin",
+          "x-workspace-id": "forged-workspace",
+        },
+      }), createMockEnv(), createMockCtx());
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toEqual({
+        actor_id: "user-1", actor_type: "human", tenant_id: "t1", workspace_id: "t1", roles: ["member"],
+      });
+    });
+
+    it("rejects an unauthenticated actor request", async () => {
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor"), createMockEnv(), createMockCtx());
+      expect(response.status).toBe(401);
+    });
+
+    it("rejects a host principal at the human capability boundary", async () => {
+      const token = await signJWT({
+        iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+        sub: "host-1", tenant_id: "t1", role: "Host", scope: "mcp:tools",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }, process.env.OAUTH_PRIVATE_KEY);
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor", {
+        headers: { authorization: `Bearer ${token}` },
+      }), createMockEnv(), createMockCtx());
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ error: "human_session_required" });
+    });
+  });
+
   describe("outer adaptive projection boundary", () => {
     function projectionEnv(hostname: string, authorityOverrides: Record<string, unknown> = {}) {
       const projectionId = HOST_TO_PROJECTION[hostname.split(".")[0]] ?? "sales";

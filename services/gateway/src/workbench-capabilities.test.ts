@@ -336,7 +336,7 @@ describe("Workbench Capability Fabric", () => {
     expect(proxy).not.toHaveBeenCalled();
   });
 
-  it("executes a verified, approved plan through its server-owned Nango request", async () => {
+  it("refuses a capability that is not on the governed chain instead of calling Nango", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
       capabilityId: "slack.message.send",
@@ -386,22 +386,10 @@ describe("Workbench Capability Fabric", () => {
     );
     const body = (await response?.json()) as any;
 
-    expect(response?.status).toBe(200);
-    expect(body.status).toBe("verification_pending");
-    expect(body.acknowledged).toBe(true);
-    expect(body.planId).toBe("wcp-1");
-    expect(body.reconciled).toBe(false);
-    expect(body.verification.state).toBe("unverifiable");
-    expect(body.result).toEqual({
-      provider: "slack",
-      channel: "C123",
-      timestamp: "1710000000.0001",
-    });
-    expect(createNangoClientMock).toHaveBeenCalledWith("nango-secret");
-    expect(proxy).toHaveBeenCalledWith("POST", "slack", "tenant-a:slack", "/api/chat.postMessage", {
-      channel: "C123",
-      text: "Renewal approved",
-    });
+    expect(response?.status).toBe(409);
+    expect(body.error).toBe("capability_not_on_governed_chain");
+    expect(createNangoClientMock).not.toHaveBeenCalled();
+    expect(proxy).not.toHaveBeenCalled();
   });
 
   it("records the execution outcome on the shared substrate without marking it verified", async () => {
@@ -453,37 +441,10 @@ describe("Workbench Capability Fabric", () => {
       actor
     );
 
-    expect(response?.status).toBe(200);
+    expect(response?.status).toBe(409);
     const outcomeInsert = calls.find((call) => call.sql.includes("INSERT INTO outcome_events"));
-    expect(outcomeInsert).toBeDefined();
-    const binds = outcomeInsert!.binds;
-    expect(binds[1]).toBe("wcp-outcome"); // package_id = the approved plan
-    expect(binds[2]).toBe("success"); // provider acknowledgement only
-    const evidence = JSON.parse(binds[3] as string) as Record<string, any>;
-    expect(evidence.expected_effect).toMatchObject({
-      capability_id: "slack.message.send",
-      provider: "slack",
-      provider_config_key: "slack",
-      endpoint: "/api/chat.postMessage",
-      entity_id: "spine-acme",
-    });
-    expect(evidence.expected_effect).not.toHaveProperty("data");
-    expect(evidence.result_reference).toEqual({
-      channel: "C123",
-      timestamp: "1710000000.0001",
-    });
-    expect(binds[4]).toBe("workbench_capability");
-    expect(String(binds[5])).toMatch(/^capability-execution:war_/);
-    // verified_at is bound as SQL-literal NULL — ack is not verification.
-    expect(binds).toHaveLength(8);
-    expect(outcomeInsert!.sql).toContain(", NULL)");
-    const verifyUpdate = calls.find((call) => call.sql.includes("UPDATE outcome_events"));
-    expect(verifyUpdate).toBeDefined();
-    expect(verifyUpdate!.binds[0]).toBeNull();
-    const envelope = JSON.parse(verifyUpdate!.binds[1] as string) as {
-      verification?: { state?: string };
-    };
-    expect(envelope.verification?.state).toBe("unverifiable");
+    expect(outcomeInsert).toBeUndefined();
+    expect(proxy).not.toHaveBeenCalled();
   });
 
   it("records a failure outcome when provider execution fails", async () => {
@@ -535,18 +496,12 @@ describe("Workbench Capability Fabric", () => {
       actor
     );
 
-    expect(response?.status).toBe(502);
+    expect(response?.status).toBe(409);
+    const body = (await response?.json()) as { error?: string };
+    expect(body.error).toBe("capability_not_on_governed_chain");
     const outcomeInsert = calls.find((call) => call.sql.includes("INSERT INTO outcome_events"));
-    expect(outcomeInsert).toBeDefined();
-    const binds = outcomeInsert!.binds;
-    expect(binds[1]).toBe("wcp-fail");
-    expect(binds[2]).toBe("failure");
-    const evidence = JSON.parse(binds[3] as string) as Record<string, any>;
-    expect(evidence.error_class).toBe("provider_execution_failed");
-    expect(evidence.result_reference).toBeNull();
-    // The provider response body is never persisted into evidence.
-    expect(binds[3] as string).not.toContain("upstream 500");
-    expect(binds).toHaveLength(8);
+    expect(outcomeInsert).toBeUndefined();
+    expect(proxy).not.toHaveBeenCalled();
   });
 
   it("does not execute a signed plan when its configured connection is no longer active", async () => {
@@ -767,10 +722,9 @@ describe("Workbench Capability Fabric", () => {
       verification?: { state?: string };
     };
 
-    expect(response?.status).toBe(200);
-    expect(body.status).not.toBe("reconciled");
-    expect(body.reconciled).toBe(false);
-    expect(body.verification?.state).not.toBe("reconciled");
+    expect(response?.status).toBe(409);
+    expect((body as { error?: string }).error).toBe("capability_not_on_governed_chain");
+    expect(proxy).not.toHaveBeenCalled();
   });
 
   it("reconciles when provider acknowledgement matches observed Salesforce state", async () => {
@@ -857,11 +811,10 @@ describe("Workbench Capability Fabric", () => {
       verification?: { state?: string };
     };
 
-    expect(response?.status).toBe(200);
-    expect(body.status).toBe("reconciled");
-    expect(body.reconciled).toBe(true);
-    expect(body.verification?.state).toBe("reconciled");
-    expect(canonicalWrites.length).toBeGreaterThan(0);
+    expect(response?.status).toBe(503);
+    expect((body as { error?: string }).error).toBe("governed_execution_unavailable");
+    expect(proxy).not.toHaveBeenCalled();
+    expect(canonicalWrites).toHaveLength(0);
   });
 
   it("stays verification_pending when no observable state exists yet after acknowledgement", async () => {
@@ -947,10 +900,9 @@ describe("Workbench Capability Fabric", () => {
       verification?: { state?: string };
     };
 
-    expect(response?.status).toBe(200);
-    expect(body.status).toBe("verification_pending");
-    expect(body.reconciled).toBe(false);
-    expect(body.verification?.state).toBe("unverifiable");
+    expect(response?.status).toBe(503);
+    expect((body as { error?: string }).error).toBe("governed_execution_unavailable");
+    expect(proxy).not.toHaveBeenCalled();
     expect(canonicalWrites).toHaveLength(0);
   });
 

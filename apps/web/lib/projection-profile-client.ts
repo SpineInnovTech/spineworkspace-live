@@ -1,7 +1,7 @@
 import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 export interface ProjectionProfileClient {
-  getProfile(requestedView: string): Promise<ResolvedProjectionProfile>;
+  getProfile(requestedView: string, projectionId?: string): Promise<ResolvedProjectionProfile>;
 }
 
 function isProfile(value: unknown): value is ResolvedProjectionProfile {
@@ -22,9 +22,10 @@ export function createProjectionProfileClient(
   fetcher: typeof fetch = fetch
 ): ProjectionProfileClient {
   return {
-    async getProfile(requestedView) {
+    async getProfile(requestedView, projectionId) {
       const url = new URL("/api/v1/projections/profile", gatewayUrl);
       if (requestedView) url.searchParams.set("view", requestedView);
+      if (projectionId) url.searchParams.set("projection", projectionId);
 
       const response = await fetcher(url, { credentials: "include" });
       const payload: unknown = await response.json();

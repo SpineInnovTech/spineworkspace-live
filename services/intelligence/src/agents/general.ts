@@ -279,13 +279,17 @@ export class ExecutorAgent extends BaseAgent {
     }
 
     if (auto_approved) {
-      // Step 2a: Auto-execute via ACT service (simulated successful route for now)
       return {
         agentId: this.agentId,
         lineageId: correlationId,
-        output: { status: "executed", reason, action: { ...action, target: mcpTarget } },
-        confidence: 0.99,
-        reasoning: `Action auto-approved by Policy Engine and executed: ${reason}`,
+        output: {
+          status: "not_executed",
+          reason,
+          action: { ...action, target: mcpTarget },
+        },
+        confidence: 1,
+        reasoning:
+          "An advisory policy check does not execute. Provider dispatch stays on Govern prepare and Hermes.",
       };
     }
 

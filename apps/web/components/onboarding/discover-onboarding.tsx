@@ -30,6 +30,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { getHostLogo } from "@/lib/host-logos";
+import { workspaceEntryPath } from "@/lib/auth/session-identity";
 
 interface DiscoveredHost {
   id: string;
@@ -105,20 +106,20 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
 
   const handleContinue = async () => {
     setCompleting(true);
+    const destination = workspaceEntryPath(nextPath);
     try {
-      // 1. Provision tenant membership (enables AuthorityResolver)
-      try {
-        await fetch("/api/onboarding/complete-membership", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: "current",
-            tenantId: "current",
-            role: "admin",
-          }),
-        });
-      } catch {
-        // Best-effort — membership will be auto-provisioned on first projection
+      const started = await fetch(
+        `/api/onboarding/start-workspace?next=${encodeURIComponent(destination)}`,
+        { method: "POST" }
+      );
+      if (started.status === 401) {
+        router.replace(`/login?next=${encodeURIComponent("/onboarding/welcome")}`);
+        return;
+      }
+      const startedBody = (await started.json().catch(() => null)) as { tenantId?: string } | null;
+      if (!started.ok || !startedBody?.tenantId) {
+        setCompleting(false);
+        return;
       }
 
       // 2. Create tenant schema based on discovered hosts
@@ -156,12 +157,13 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
       await fetch("/api/onboarding/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: true }),
+        body: JSON.stringify({ tenantId: startedBody.tenantId, completed: true }),
       });
     } catch {
-      // Best-effort — workspace guard will re-check
+      setCompleting(false);
+      return;
     }
-    router.replace(nextPath || "/workspace/home");
+    router.replace(destination);
   };
 
   if (loading) {

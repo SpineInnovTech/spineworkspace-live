@@ -28,8 +28,22 @@ import {
   type GatewayCapabilitySurface,
 } from "./canonical-resolution";
 import { createNangoClient, NangoClient } from "./lib/nango-client";
-import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
+import { GOVERNED_WORKBENCH_CAPABILITY_IDS, verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
+import {
+  canDispatchViaGovernedChain,
+  deriveWorkspaceId,
+  dispatchViaGovernedChain,
+  GovernedDispatchError,
+} from "./workbench-governed-dispatch";
+import {
+  buildHermesWorkbenchReference,
+  invalidateWorkbenchProjectionCaches,
+  parseHermesExecutePayload,
+  projectionCacheKeysForWorkbenchClosure,
+  verificationFromHermesPayload,
+  type HermesExecutePayload,
+} from "./workbench-hermes-closure";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -37,12 +51,16 @@ export interface WorkbenchCapabilityEnv {
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   HYPERDRIVE?: HyperdriveLike;
   CACHE?: KVNamespace;
+  GOVERN?: Fetcher;
+  HERMES?: Fetcher;
+  SERVICE_SECRET?: string | { get(): Promise<string> };
 }
 
 export interface WorkbenchCapabilityActor {
   tenantId: string;
   userId: string;
   role: string;
+  workspaceId?: string;
 }
 
 interface ActiveWorkbenchContext {
@@ -153,6 +171,19 @@ class CapabilityError extends Error {
 
 const EmailInput = z.string().trim().email().max(320);
 const NoHeaderBreaks = (value: string) => !/[\r\n]/.test(value);
+
+/** Work-region UI metadata — stripped before capability input schema validation. */
+const WORKBENCH_INVOKE_META_KEYS = new Set(["source", "bindingId", "projectionId"]);
+
+function stripWorkbenchInvokeMeta(input: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!WORKBENCH_INVOKE_META_KEYS.has(key)) {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
+}
 
 const SalesforceAccountUpdateInput = z
   .object({
@@ -895,6 +926,20 @@ async function planSignature(secret: string, value: unknown): Promise<string> {
   return [...new Uint8Array(result)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Governed Salesforce plans sign with SERVICE_SECRET; Nango-backed plans use NANGO_SECRET_KEY. */
+async function resolvePlanSigningSecret(
+  env: WorkbenchCapabilityEnv,
+  capabilityId: string
+): Promise<{ secret: string; useGovernedChain: boolean }> {
+  const serviceSecret = await readSecret(env.SERVICE_SECRET);
+  const useGovernedChain = canDispatchViaGovernedChain(env, capabilityId, serviceSecret);
+  if (useGovernedChain) {
+    return { secret: serviceSecret, useGovernedChain: true };
+  }
+  const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
+  return { secret: nangoSecret, useGovernedChain: false };
+}
+
 async function appendAudit(
   db: D1Database,
   actor: WorkbenchCapabilityActor,
@@ -1062,6 +1107,22 @@ function reporterObservedEffectsFromReference(
           operation: "send",
           target_type: "gmail_message",
           target_id: messageId,
+        });
+      }
+      break;
+    }
+    case "salesforce.account.update": {
+      const accountId = reference.accountId ?? reference.salesforce_account_id;
+      if (
+        typeof accountId === "string" &&
+        (reference.reconciliation_state === "reconciled" ||
+          reference.reconciliation_state === "promoted")
+      ) {
+        effects.push({
+          kind: "crm_account",
+          operation: "update",
+          target_type: "salesforce_account",
+          target_id: accountId,
         });
       }
       break;
@@ -1292,12 +1353,6 @@ async function reconcileWorkbenchOutcome(
     return { evidenceEntityId: null, reconciled: false };
   }
 
-  if (env.CACHE && verified) {
-    await env.CACHE.delete(`projection:${actor.tenantId}:${execution.activeContext.route}`).catch(
-      () => undefined
-    );
-  }
-
   return { evidenceEntityId: evidenceId, reconciled: verified };
 }
 
@@ -1369,6 +1424,79 @@ async function verifyAndReconcileWorkbenchExecution(
     now
   );
 
+  await invalidateWorkbenchProjectionCaches(
+    env.CACHE,
+    projectionCacheKeysForWorkbenchClosure(
+      actor,
+      input.execution.activeContext.route,
+      input.execution.capabilityId,
+      input.execution.activeContext.entityId
+    )
+  );
+
+  const closureStatus = reconciled
+    ? "reconciled"
+    : closureStatusFromVerification(verification);
+
+  return { closureStatus, verification, reconciled, evidenceEntityId };
+}
+
+async function closeWorkbenchHermesExecution(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  input: {
+    planId: string;
+    runId: string;
+    execution: CapabilityPlanExecution;
+    reference: Record<string, unknown>;
+    dispatchedAt: string;
+    hermes: HermesExecutePayload;
+  }
+): Promise<{
+  closureStatus: WorkbenchClosureStatus;
+  verification: OutcomeVerification;
+  reconciled: boolean;
+  evidenceEntityId: string | null;
+}> {
+  const db = env.DB;
+  if (!db) {
+    throw new CapabilityError(503, "capability_service_unavailable", "Database unavailable.");
+  }
+  const now = new Date().toISOString();
+  const outcomeId = await recordExecutionOutcome(db, {
+    tenantId: actor.tenantId,
+    planId: input.planId,
+    runId: input.runId,
+    execution: input.execution,
+    status: "success",
+    reference: { ...input.reference, hermes_execution: input.hermes.execution_id ?? null },
+  });
+
+  const verification = verificationFromHermesPayload(input.hermes, now);
+  await persistOutcomeVerification(db, outcomeId, verification, input.reference, input.execution);
+
+  const { evidenceEntityId, reconciled } = await reconcileWorkbenchOutcome(
+    env,
+    db,
+    actor,
+    input.planId,
+    input.execution,
+    input.reference,
+    verification,
+    `capability-execution:${input.runId}`,
+    now
+  );
+
+  await invalidateWorkbenchProjectionCaches(
+    env.CACHE,
+    projectionCacheKeysForWorkbenchClosure(
+      actor,
+      input.execution.activeContext.route,
+      input.execution.capabilityId,
+      input.execution.activeContext.entityId
+    )
+  );
+
   const closureStatus = reconciled
     ? "reconciled"
     : closureStatusFromVerification(verification);
@@ -1384,7 +1512,19 @@ function mayApproveAnotherUsersPlan(role: string): boolean {
   return ["owner", "admin", "manager"].includes(role.trim().toLowerCase());
 }
 
-function resultReference(capabilityId: string, providerResult: unknown): Record<string, unknown> {
+function resultReference(
+  capabilityId: string,
+  providerResult: unknown,
+  options?: { salesforceAccountRef?: string }
+): Record<string, unknown> {
+  const hermesRef = buildHermesWorkbenchReference(
+    capabilityId,
+    providerResult,
+    options?.salesforceAccountRef
+  );
+  if (Object.keys(hermesRef).length > 0) {
+    return hermesRef;
+  }
   const record =
     providerResult && typeof providerResult === "object"
       ? (providerResult as Record<string, unknown>)
@@ -1464,12 +1604,14 @@ async function preparePlan(
     // A prepared plan must be signed before it reaches an approval surface.
     // Creating an unexecutable unsigned proposal would make the UI lie about
     // its ability to complete the work.
-    const secret = await readSecret(env.NANGO_SECRET_KEY);
+    const { secret, useGovernedChain } = await resolvePlanSigningSecret(env, capabilityId);
     if (!secret) {
       throw new CapabilityError(
         503,
-        "provider_runtime_unavailable",
-        "The connected capability runtime is not configured."
+        useGovernedChain ? "governed_runtime_unavailable" : "provider_runtime_unavailable",
+        useGovernedChain
+          ? "The governed execution trust boundary is not configured."
+          : "The connected capability runtime is not configured."
       );
     }
     const body = await request.json().catch(() => null);
@@ -1496,7 +1638,9 @@ async function preparePlan(
         "This capability is connected through a host-managed plane and is not executable through the governed Nango runtime."
       );
     }
-    const parsedInput = definition.inputSchema.safeParse(inputEnvelope.data.input);
+    const parsedInput = definition.inputSchema.safeParse(
+      stripWorkbenchInvokeMeta(inputEnvelope.data.input)
+    );
     if (!parsedInput.success) {
       throw new CapabilityError(
         400,
@@ -1659,15 +1803,20 @@ async function approvePlan(
         "Only the plan preparer or an authorized approver can approve this action."
       );
     }
-    const secret = await readSecret(env.NANGO_SECRET_KEY);
-    if (!secret) {
+    const { secret: signingSecret, useGovernedChain } = await resolvePlanSigningSecret(
+      env,
+      execution.capabilityId
+    );
+    if (!signingSecret) {
       throw new CapabilityError(
         503,
-        "provider_runtime_unavailable",
-        "The connected capability runtime is not configured."
+        useGovernedChain ? "governed_runtime_unavailable" : "provider_runtime_unavailable",
+        useGovernedChain
+          ? "The governed execution trust boundary is not configured."
+          : "The connected capability runtime is not configured."
       );
     }
-    if (!timingSafeEqual(storedPlan.signature, await planSignature(secret, execution))) {
+    if (!timingSafeEqual(storedPlan.signature, await planSignature(signingSecret, execution))) {
       throw new CapabilityError(
         409,
         "plan_integrity_failed",
@@ -1717,8 +1866,17 @@ async function approvePlan(
     // grant authority the fabric no longer confirms.
     await requireCanonicalResolution(env.DB, actor, execution.capabilityId, manifest, route);
 
+    if (!useGovernedChain) {
+      const supported = GOVERNED_WORKBENCH_CAPABILITY_IDS.has(execution.capabilityId);
+      throw new CapabilityError(
+        supported ? 503 : 409,
+        supported ? "governed_execution_unavailable" : "capability_not_on_governed_chain",
+        supported ? "The governed execution route is unavailable." : "That capability is not on the governed execution chain."
+      );
+    }
+
     // Conditional state transition is the idempotency gate. Only the request
-    // which changes pending → approved may call Nango.
+    // which changes pending → approved may enter Govern → Hermes.
     const approval = await env.DB.prepare(
       `UPDATE action_proposals
             SET status = 'approved'
@@ -1743,9 +1901,41 @@ async function approvePlan(
     const runId = await insertActionRun(env.DB, actor, planId);
     const dispatchedAt = new Date().toISOString();
     try {
-      const nango = createNangoClient(secret);
-      const providerResult = await executeProviderRequest(nango, execution, route);
-      const reference = resultReference(execution.capabilityId, providerResult);
+      let providerResult: unknown;
+      let salesforceAccountRef: string | undefined;
+      if (useGovernedChain) {
+        salesforceAccountRef = await resolveVerificationTarget(
+          env.DB,
+          actor.tenantId,
+          execution,
+          {}
+        );
+        if (!salesforceAccountRef) {
+          throw new CapabilityError(
+            409,
+            "focused_entity_not_backed_by_salesforce",
+            "The focused account does not have a verified Salesforce record for governed execution."
+          );
+        }
+        const semanticId = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
+        if (!semanticId) {
+          throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
+        }
+        providerResult = await dispatchViaGovernedChain(env, {
+          actor,
+          execution,
+          correlationId: planId,
+          origin: "workbench",
+          salesforceAccountRef,
+          semanticCapabilityId: semanticId,
+          workspaceId: deriveWorkspaceId(actor),
+        });
+      } else {
+        throw new CapabilityError(503, "governed_execution_unavailable", "The governed execution route is unavailable.");
+      }
+      const reference = resultReference(execution.capabilityId, providerResult, {
+        salesforceAccountRef,
+      });
       const completed = await env.DB.prepare(
         `UPDATE action_proposals
               SET status = 'executed'
@@ -1757,13 +1947,23 @@ async function approvePlan(
         throw new Error("Execution state could not be persisted");
       }
       await completeActionRun(env.DB, runId, "success", reference);
-      const closure = await verifyAndReconcileWorkbenchExecution(env, actor, {
-        planId,
-        runId,
-        execution,
-        reference,
-        dispatchedAt,
-      });
+      const hermesPayload = parseHermesExecutePayload(providerResult);
+      const closure = hermesPayload
+        ? await closeWorkbenchHermesExecution(env, actor, {
+            planId,
+            runId,
+            execution,
+            reference,
+            dispatchedAt,
+            hermes: hermesPayload,
+          })
+        : await verifyAndReconcileWorkbenchExecution(env, actor, {
+            planId,
+            runId,
+            execution,
+            reference,
+            dispatchedAt,
+          });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
@@ -1777,6 +1977,7 @@ async function approvePlan(
         acknowledged: true,
         planId,
         result: { provider: execution.provider, ...reference },
+        governed: hermesPayload ? reference : null,
         verification: {
           state: closure.verification.state,
           expected: closure.verification.expectedCount,
@@ -1848,6 +2049,9 @@ async function executeProviderRequest(
 }
 
 function capabilityErrorResponse(error: unknown): Response {
+  if (error instanceof GovernedDispatchError) {
+    return json({ error: error.code, message: error.message }, error.status);
+  }
   if (error instanceof CapabilityError) {
     return json({ error: error.code, message: error.message }, error.status);
   }

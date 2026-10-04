@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
+import type { TaskUiStatus } from "@/lib/spine-work-status";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
   AlertCircle,
@@ -30,7 +31,7 @@ import {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type TaskStatus = "todo" | "in_progress" | "review" | "blocked" | "done";
+type TaskStatus = TaskUiStatus;
 type TaskPriority = "critical" | "high" | "medium" | "low";
 
 interface TaskItem {
@@ -184,7 +185,7 @@ function TaskRow({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onStatusChange(task.id, task.status === "done" ? "todo" : "done");
+            void onStatusChange(task.id, task.status === "done" ? "todo" : "done");
           }}
           className={cn(
             "flex h-4 w-4 items-center justify-center rounded border transition-colors",
@@ -389,8 +390,7 @@ function TaskDetailPanel({
           <button
             key={s}
             type="button"
-            title="Status is read from Spine. A governed work write is not wired on this surface."
-            onClick={() => onStatusChange(task.id, s)}
+            onClick={() => void onStatusChange(task.id, s)}
             className={cn(
               "flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
               task.status === s
@@ -532,6 +532,10 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
   const [filter, setFilter] = useState<"all" | "mine" | "today" | "blocked">("all");
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [creatingTask, setCreatingTask] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -570,7 +574,7 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadToken]);
 
   const selectedTask = tasks.find((t) => t.id === selectedId) ?? null;
 
@@ -583,10 +587,59 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
     return true;
   });
 
-  // Status buttons stay visible as the current Spine status. They do not
-  // write locally: a task status change is a governed Work write, not a
-  // browser-only success.
-  const changeStatus = (_id: string, _status: TaskStatus) => {};
+  const createTask = async () => {
+    const title = newTaskTitle.trim();
+    if (!title) return;
+    setMutationError(null);
+    setCreatingTask(true);
+    try {
+      const res = await fetch("/api/spine/work", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, status: "todo" }),
+      });
+      if (res.status === 403) {
+        setMutationError("You are not permitted to create tasks.");
+        return;
+      }
+      if (!res.ok) {
+        setMutationError("Spine did not accept the new task.");
+        return;
+      }
+      setNewTaskTitle("");
+      setReloadToken((t) => t + 1);
+    } catch {
+      setMutationError("Task create is unavailable.");
+    } finally {
+      setCreatingTask(false);
+    }
+  };
+
+  const changeStatus = async (id: string, status: TaskStatus) => {
+    setMutationError(null);
+    const previous = tasks;
+    setTasks((curr) => curr.map((t) => (t.id === id ? { ...t, status } : t)));
+    try {
+      const res = await fetch(`/api/spine/work/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.status === 403) {
+        setTasks(previous);
+        setMutationError("You are not permitted to update this task.");
+        return;
+      }
+      if (!res.ok) {
+        setTasks(previous);
+        setMutationError("Spine did not accept the work update.");
+        return;
+      }
+    } catch {
+      setTasks(previous);
+      setMutationError("Spine work update is unavailable.");
+    }
+  };
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All tasks" },
@@ -624,6 +677,11 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
       <div className="-m-6 flex h-[calc(100%+3rem)] overflow-hidden">
         {/* Main content */}
         <div className="flex min-w-0 flex-1 flex-col">
+          {mutationError ? (
+            <p className="border-b border-destructive/30 bg-destructive/5 px-6 py-2 text-xs text-destructive">
+              {mutationError}
+            </p>
+          ) : null}
           {/* Stats + filter bar */}
           <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-3">
             <div className="flex items-center gap-4">
@@ -672,10 +730,27 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
               <Button variant="ghost" size="icon" className="h-7 w-7">
                 <Filter className="h-3.5 w-3.5 text-muted-foreground" />
               </Button>
-              <Button size="sm" className="ml-2 gap-1.5 text-xs">
-                <Plus className="h-3.5 w-3.5" />
-                New task
-              </Button>
+              <div className="ml-2 flex items-center gap-1.5">
+                <input
+                  aria-label="New task title"
+                  className="h-8 w-44 rounded-md border border-border bg-background px-2 text-xs"
+                  placeholder="Task title…"
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void createTask();
+                  }}
+                />
+                <Button
+                  size="sm"
+                  className="gap-1.5 text-xs"
+                  disabled={creatingTask || !newTaskTitle.trim()}
+                  onClick={() => void createTask()}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New task
+                </Button>
+              </div>
             </div>
           </div>
 

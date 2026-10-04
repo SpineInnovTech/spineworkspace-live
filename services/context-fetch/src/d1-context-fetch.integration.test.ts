@@ -36,6 +36,22 @@ const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof impor
 // subset — so migration-vs-code drift fails here instead of in prod D1.
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
+/** D1 uses ?1 indexed placeholders (repeatable); node:sqlite needs positional ? expansion. */
+function sqliteParamsForD1(
+  sql: string,
+  params: import("node:sqlite").SQLInputValue[]
+): { sql: string; params: import("node:sqlite").SQLInputValue[] } {
+  const expanded: import("node:sqlite").SQLInputValue[] = [];
+  const normalized = sql.replace(/\?(\d+)/g, (_, index: string) => {
+    expanded.push(params[Number(index) - 1]);
+    return "?";
+  });
+  if (expanded.length === 0) {
+    return { sql, params };
+  }
+  return { sql: normalized, params: expanded };
+}
+
 function makeD1(
   db: InstanceType<typeof DatabaseSync>,
   options: { failSql?: RegExp } = {}
@@ -49,14 +65,17 @@ function makeD1(
           return statement;
         },
         async first<T>() {
-          return (db.prepare(sql).get(...params) ?? null) as T | null;
+          const { sql: execSql, params: execParams } = sqliteParamsForD1(sql, params);
+          return (db.prepare(execSql).get(...execParams) ?? null) as T | null;
         },
         async all<T>() {
-          return { results: db.prepare(sql).all(...params) as T[], success: true, meta: {} };
+          const { sql: execSql, params: execParams } = sqliteParamsForD1(sql, params);
+          return { results: db.prepare(execSql).all(...execParams) as T[], success: true, meta: {} };
         },
         async run() {
           if (options.failSql?.test(sql)) throw new Error("sensitive adapter write failure");
-          db.prepare(sql).run(...params);
+          const { sql: execSql, params: execParams } = sqliteParamsForD1(sql, params);
+          db.prepare(execSql).run(...execParams);
           return { success: true, meta: {} };
         },
       };

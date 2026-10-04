@@ -61,13 +61,12 @@ describe("domain-estate inventory", () => {
     }
   });
 
-  it("locks the fixed sidebar grammar at seven primaries", () => {
+  it("locks the common sidebar primaries", () => {
     expect(FIXED_SIDEBAR_GRAMMAR).toEqual([
       "Home",
-      "My Work",
+      "Work",
       "Communications",
       "Personal",
-      "Work",
       "Platform",
       "Administration",
     ]);

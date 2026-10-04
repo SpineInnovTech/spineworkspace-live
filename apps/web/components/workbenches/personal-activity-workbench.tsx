@@ -3,13 +3,20 @@
 // Personal Activity Workbench — personal operational timeline.
 // Work history, AI activity, decisions, context switches, and workspace interactions.
 //
-// No personal-memory read is bound. The list stays empty until that plane is wired.
+// Read path: MCP pool `memory.read` (scope=user, category=personal_activity) —
+// the governed personal-memory plane. Malformed entries are skipped, never
+// cast. A denied read surfaces as "Access denied", not a fake empty timeline.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import {
+  useMemorySurface,
+  type MemorySurfaceEntry,
+  MemorySurfaceState,
+} from "@/lib/spine-network/memory-surface";
 import {
   History,
   Sparkles,
@@ -24,6 +31,15 @@ import {
 
 type ActivityType = "view" | "edit" | "decision" | "ai_action" | "context_switch" | "handoff";
 
+const ACTIVITY_TYPES: ActivityType[] = [
+  "view",
+  "edit",
+  "decision",
+  "ai_action",
+  "context_switch",
+  "handoff",
+];
+
 interface PersonalActivityEntry {
   id: string;
   type: ActivityType;
@@ -33,6 +49,30 @@ interface PersonalActivityEntry {
   timestamp: string;
   detail: string;
   outcome?: "completed" | "rejected" | "pending";
+}
+
+function toActivityEntry(entry: MemorySurfaceEntry): PersonalActivityEntry | null {
+  if (typeof entry.value !== "object" || entry.value === null) return null;
+  const value = entry.value as Record<string, unknown>;
+  if (typeof value.action !== "string" || typeof value.detail !== "string") return null;
+  const type = ACTIVITY_TYPES.includes(value.type as ActivityType)
+    ? (value.type as ActivityType)
+    : null;
+  if (!type) return null;
+  const outcome =
+    value.outcome === "completed" || value.outcome === "rejected" || value.outcome === "pending"
+      ? value.outcome
+      : undefined;
+  return {
+    id: entry.id,
+    type,
+    action: value.action,
+    entity: typeof value.entity === "string" ? value.entity : "Unlinked",
+    entityType: typeof value.entityType === "string" ? value.entityType : "",
+    timestamp: entry.timestamp,
+    detail: value.detail,
+    outcome,
+  };
 }
 
 
@@ -52,10 +92,14 @@ const OUTCOME_META = {
   pending: { icon: Sparkles, color: "text-amber-400", label: "Pending" },
 };
 
-const ENTRIES: PersonalActivityEntry[] = [];
-
-export function PersonalActivityWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function PersonalActivityWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | ActivityType>("all");
+
+  const { items: ENTRIES, denied, unavailable } = useMemorySurface<PersonalActivityEntry>(
+    "user",
+    "personal_activity",
+    toActivityEntry
+  );
 
   const filtered = filter === "all" ? ENTRIES : ENTRIES.filter((e) => e.type === filter);
 
@@ -70,9 +114,9 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
 
   return (
     <ProjectionShell
-      breadcrumb={["Personal", "Activity"]}
-      title="Activity"
-      description="Personal operational timeline. Work history, AI activity, decisions, and context switches."
+      breadcrumb={["Personal", "My Activity"]}
+      title="My Activity"
+      description="Actions performed by or involving you: history, views, executions, approvals, edits, and Twin interactions."
       entity="personal_activity"
       projection="feed"
       activeProjection="feed"
@@ -98,6 +142,15 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
         </div>
 
         <div className="space-y-1">
+          {denied || unavailable ? (
+            <MemorySurfaceState
+              denied={denied}
+              deniedMessage="You are not permitted to read personal memory."
+              unavailableMessage="Personal activity is temporarily unavailable."
+              label="Personal activity"
+            />
+          ) : (
+            <>
           {filtered.map((entry) => {
             const meta = TYPE_META[entry.type];
             const Icon = meta.icon;
@@ -150,6 +203,8 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
               <History className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No activity in this category</p>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

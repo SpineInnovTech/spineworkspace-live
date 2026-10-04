@@ -152,6 +152,56 @@ function statusResult(response: Response, subject: string): ProjectionRouteResul
   return null;
 }
 
+/**
+ * My Work is the projection entry. The Gateway profile selects the home view
+ * for the resolved role, department, and industry. This loader then composes
+ * that view through the same path as /workspace/work.
+ */
+export async function loadMyWorkProjection(
+  input: Omit<ProjectionRouteLoaderInput, "viewPath" | "projectionId">
+): Promise<ProjectionRouteResult> {
+  const requestOrigin = configuredGatewayOrigin(input.gatewayOrigin);
+  if (!requestOrigin) {
+    return { status: "error", message: "The server Gateway target is not configured." };
+  }
+  const fetcher = input.fetcher ?? fetch;
+  const headers = gatewayHeaders(input.requestHeaders);
+  const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
+  let profileResponse: Response;
+  try {
+    profileResponse = await fetcher(profileUrl, { headers, cache: "no-store" });
+  } catch {
+    return { status: "error", message: "The server projection profile is unavailable." };
+  }
+  const profileStatus = statusResult(profileResponse, "server projection profile");
+  if (profileStatus) return profileStatus;
+  const profileEnvelope = await jsonBody(profileResponse);
+  const profile = parseResolvedProjectionProfile(
+    isRecord(profileEnvelope) && "profile" in profileEnvelope
+      ? profileEnvelope.profile
+      : profileEnvelope
+  );
+  const view = profile?.selectedView ?? null;
+  if (!profile || profile.status !== "configured" || !profile.projectionId || !view) {
+    // The app host is not a department subdomain. A general user starts work
+    // on the Personal projection until a department host is selected.
+    return loadProjectionRoute({
+      ...input,
+      viewPath: "dashboard",
+      projectionId: "personal",
+      gatewayOrigin: requestOrigin,
+      fetcher,
+    });
+  }
+  return loadProjectionRoute({
+    ...input,
+    viewPath: view.path,
+    projectionId: profile.projectionId,
+    gatewayOrigin: requestOrigin,
+    fetcher,
+  });
+}
+
 export async function loadProjectionRoute({
   viewPath,
   requestHeaders,

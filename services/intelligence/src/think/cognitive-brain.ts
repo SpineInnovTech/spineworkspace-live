@@ -22,6 +22,12 @@ import { secureHeaders } from "hono/secure-headers";
 import { resolveEntityTypeAlias } from "@spineworkspace/types";
 import { Entity360Client } from "./entity360-client";
 import { getActionMetadata } from "./actions";
+import {
+  executeTwinGovernedAct,
+  executeTwinActViaGovernedChain,
+  twinActCanUseHermesChain,
+  type TwinActGovernedBindings,
+} from "./twin-governed-act";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -42,6 +48,10 @@ type Bindings = {
   THINK: Fetcher;
   ACT: Fetcher;
   GOVERN: Fetcher;
+  /** Canonical Govern worker for `/v1/capability/prepare` (distinct from in-process GOVERN check routes). */
+  CANONICAL_GOVERN?: Fetcher;
+  CAPABILITY_GOVERN?: Fetcher;
+  HERMES?: Fetcher;
   KNOWLEDGE: Fetcher;
   CONNECTOR: Fetcher;
   WORKFLOW?: Fetcher;
@@ -1444,71 +1454,68 @@ app.post("/v1/twin/act", async (c) => {
     }
   }
 
-  try {
-    const governReq = new Request("http://govern/v1/check", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": tenantId,
-        "x-user-id": userId,
-        "x-correlation-id": correlationId,
-        "x-service-secret": c.env.GOVERN_SERVICE_SECRET || "",
-      },
-      body: JSON.stringify({
-        action_type: action_key,
-        priority: "medium",
-        parameters: { ...parameters, entity_type, entity_id },
-      }),
-    });
-    const governRes = c.env.GOVERN ? await c.env.GOVERN.fetch(governReq) : null;
-    const governOk = governRes?.ok;
-    const governData = governRes
-      ? ((await governRes.json().catch(() => null)) as { data?: { allowed?: boolean } } | null)
-      : null;
+  const role = c.req.header("x-actor-role") || c.req.header("x-user-role") || "Member";
+  const governedBindings = c.env as Bindings & TwinActGovernedBindings;
+  const serviceSecret = c.env.SERVICE_SECRET || c.env.GOVERN_SERVICE_SECRET || "";
 
-    if (!governOk || !governData?.data?.allowed) {
-      return c.json(
-        {
-          tenant_id: tenantId,
-          executed: false,
-          reason: "govern_check_failed",
-          message: "Action not allowed by policy",
-          link_knowledge_ui: linkKnowledgeUI,
-          generated_at: new Date().toISOString(),
-        },
-        403
-      );
+  try {
+    if (twinActCanUseHermesChain(governedBindings, action_key, serviceSecret)) {
+      const hermesResult = await executeTwinActViaGovernedChain(governedBindings, {
+        tenantId,
+        workspaceId: c.req.header("x-workspace-id") || undefined,
+        userId,
+        role,
+        actionKey: action_key,
+        entityType: entity_type,
+        entityId: entity_id,
+        parameters,
+        correlationId,
+      });
+      const reconciliation = hermesResult.reconciliation as Record<string, unknown> | undefined;
+      return c.json({
+        tenant_id: tenantId,
+        executed: true,
+        execution_path: "govern_prepare_hermes",
+        action_key,
+        entity_type,
+        entity_id,
+        reconciliation_state: reconciliation?.state ?? null,
+        link_knowledge_ui: linkKnowledgeUI,
+        generated_at: new Date().toISOString(),
+      });
     }
 
-    const actReq = new Request("http://act/execute", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": tenantId,
-        "x-user-id": userId,
-        "x-correlation-id": correlationId,
-      },
-      body: JSON.stringify({
-        action: action_key,
-        spine_id: entity_id,
-        params: { ...parameters, entity_type, entity_id },
-      }),
+    const result = await executeTwinGovernedAct({
+      ...c.env,
+      CANONICAL_GOVERN: c.env.CANONICAL_GOVERN ?? c.env.CAPABILITY_GOVERN,
+    }, {
+      tenantId,
+      workspaceId: c.req.header("x-workspace-id") || undefined,
+      userId,
+      role,
+      actionKey: action_key,
+      entityType: entity_type,
+      entityId: entity_id,
+      parameters: parameters && typeof parameters === "object" ? parameters : {},
     });
-    const actRes = c.env.ACT ? await c.env.ACT.fetch(actReq) : null;
-    const actOk = actRes?.ok;
-
     return c.json({
-      tenant_id: tenantId,
-      executed: actOk,
-      action_key,
-      entity_type,
-      entity_id,
-      govern_allowed: true,
+      ...result.body,
+      execution_path: "govern_prepare_hermes",
       link_knowledge_ui: linkKnowledgeUI,
       generated_at: new Date().toISOString(),
-    });
+    }, result.status as 200);
+
   } catch (err: any) {
-    return c.json({ error: err.message }, 500);
+    const status = typeof err?.status === "number" ? err.status : 500;
+    return c.json(
+      {
+        error: err.message,
+        code: err.code ?? "twin_act_failed",
+        tenant_id: tenantId,
+        action_key,
+      },
+      status >= 400 && status < 600 ? status : 500
+    );
   }
 });
 

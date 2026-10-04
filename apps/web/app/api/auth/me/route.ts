@@ -12,6 +12,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
+import { resolveSessionIdentity } from "@/lib/auth/session-identity";
 
 export const runtime = "nodejs";
 
@@ -98,7 +99,11 @@ export async function GET(request: Request) {
         userId: decoded.sub ?? null,
         email: decoded.email ?? null,
         name: decoded.name ?? null,
-        tenantId: "iw-customer-zero",
+        tenantId: resolveSessionIdentity({
+        sub: decoded.sub,
+        email: decoded.email,
+        tenant_id: decoded.tenant_id,
+      }).tenantId,
         roles,
         permissions: [],
         accessibleDomains: resolveAccessibleDomains(roles),
@@ -132,14 +137,16 @@ export async function GET(request: Request) {
       // Resolve accessible domains from roles
       const accessibleDomains = resolveAccessibleDomains(roles);
 
+      const identity = resolveSessionIdentity({ ...claims, roles });
       return NextResponse.json({
         authenticated: true,
         user: {
-          userId: claims.sub ?? null,
-          email: claims.email ?? null,
-          name: claims.name ?? claims.given_name ?? null,
-          tenantId: claims.tenant_id ?? claims.iss ?? null,
-          roles,
+          userId: identity.userId,
+          email: identity.email,
+          name: identity.name,
+          tenantId: identity.tenantId,
+          needsWorkspace: identity.needsWorkspace,
+          roles: identity.roles,
           permissions,
           accessibleDomains,
         },

@@ -24,6 +24,96 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
+
+- **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.
+
+  Twin/act and proposal execute paths no longer bypass Govern→Hermes; gateway internal execution returns explicit `governed_execution_unavailable` when Hermes dispatch is not wired.
+
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/act/act.test.ts src/govern/proposal.test.ts — 15/15 pass
+  Boundary: deployed Twin path not re-run; conformance chain unchanged on this branch.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-TWIN
+
+
+- **[SPINE-CTX]** Context-assembly drift recorded precisely: `services/context-fetch` runs 40/63 green; the 23 failures are all in the shipped-migration-set D1 authorization-boundary suite, failing on "no such column: id" at the first snapshot lookup — a migration-vs-code drift that must be repaired before the Context assembly block can be proven. Recorded as the block's precise blocker in `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
+
+- **[SPINE-CTX · SPINE-WORK · SPINE-VERIFY]** Pipeline canonicalization lifecycle proven in-process; four architecture blocks marked PROVEN.
+
+  The pipeline suite was red in this environment for tooling reasons: `@spineworkspace/spine-schema`'s `dist/` was missing (breaking 5 test files' imports), and the promotion-outbox test harness passed D1-style `?N` indexed placeholders to node:sqlite's positional `run()` binding, which throws "column index out of range". Built the missing package and normalized `?N` → `?` in the test adapter (product SQL unchanged — D1 supports `?N` natively; values bind in ascending order). With the suite green (232 tests), four architecture blocks moved to `PROVEN` in `docs/engineering/FULL-STACK-WIRING-LEDGER.md` with in-process execution evidence: **Normalization** (validate/dedup/version/DLQ + Mapping Plane resolution), **Governed Spine writers** (R8 Neon-required boundary, G-22 outbox atomicity, canonical entity/KPI/signal write), **Ingestion queues** (pending → ready → sent, retry, orphan audit, atomic rollback, DLQ routing), and **Flow C AI/memory** (governed staging → approval → publish with self-approval rejection, provenance enforcement, content-hash verification). Loader/Flow A stays BLOCKED with narrowed scope (pipeline-side ingest proven; `services/loader` has no coverage and no live provider fetch). Verdict: architecture blocks 11/22 (50%), combined 24/38 (63%).
+
+- **[SPINE-UI · SPINE-ECO]** Platform connector denials surface distinctly; admin blockers recorded precisely.
+
+  `usePlatformConnectors` previously swallowed every failure — including 401/403 — into an empty catalog, so a permission failure rendered as "no connections". The platform client now throws a typed `PlatformClientError` carrying the HTTP status, the hook rethrows denials (SWR surfaces the error) and only genuine outages fall back to the dev-mode empty list, and the Integration Manager page states the refusal in its freshness line and notice. Added `connectors-denial.test.tsx` (3 tests). `ADMIN-SECTION`'s blocker is now recorded precisely: no admin read API exists in the platform — organizations/users/roles/permissions/audit/billing/deployments/api-keys sections need one designed and registered before they can carry live rows.
+
+- **[SPINE-UI · SPINE-ECO]** Email surface binds the source-filtered inbox read; remaining comms channels carry precise capability-plane blockers.
+
+  `/workspace/communications/email` previously rendered an empty local array. It now reads through the proven MCP pool `inbox.list` tool with the `source: ["email"]` filter and a narrowing mapper (thread history, Twin summary, and attachments stay honestly absent — never fabricated), surfacing 401/403 as "Access denied" and transport failures as "Email unavailable". Added `email-workbench.test.tsx` (4 tests). Chat, calendar, calls, meetings, documents, and the activity feed stay unbound with the blocker recorded in the ledger: the MCP pool contract exposes no read capability for those channels, so they render honest empty states. `WB-COMMS` stays `BLOCKED` with narrowed scope.
+
+- **[SPINE-MEM · SPINE-UI]** Knowledge, favorites, recent work, and personal activity bind the governed memory planes.
+
+  These four personal/knowledge surfaces previously rendered empty local arrays with no read bound. They now read through a shared `useMemorySurface` hook over the MCP pool `memory.read` tool — knowledge at org scope (the organizational-memory plane), and favorites/recent-work/personal-activity at user scope (the personal-context boundary) — with narrowing mappers that skip malformed entries, "Access denied" for 401/403 (distinguished from outages via the `SpineNetworkError` status), and honest empty states. Added `memory-surface-reads.test.tsx` (7 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-PERSONAL` `PROVEN` (13 proven / 3 blocked production surfaces; verdict 81% surfaces, 53% combined).
+
+- **[SPINE-MEM · SPINE-UI]** Notes surface binds the governed personal-memory plane (read + propose).
+
+  `/workspace/personal/notes` previously rendered an empty local array with no read bound. It now reads personal notes through the MCP pool `memory.read` tool (scope `user`, category `personal_note`) with a narrowing mapper that skips malformed entries instead of casting, surfaces 401/403 as "Access denied" and transport failures as "Notes unavailable", and saves new notes through the governed `memory.propose` path — the proposal status (pending/approved) is surfaced to the user, so the browser never writes memory directly. Added `notes-workbench.test.tsx` (5 tests). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md`: `WB-PERSONAL` notes surface bound and proven; knowledge/activity/favorites/recent-work remain unbound, so the row stays `BLOCKED` with narrowed scope, and the real-provider blocker is now recorded precisely (no provider credentials in this environment; Infisical MCP unreachable).
+
+- **[SPINE-UI · SPINE-ECO]** Inbox surface proves the spine-network read path with distinct denial and outage states.
+
+  `/workspace/inbox` reads through `useInboxList` → `SpineNetworkClient.inboxList` → MCP pool `POST /tool/inbox.list`. The workbench previously swallowed fetch errors into the empty state and mapped rows through `any` casts. `SpineNetworkClient` now throws a typed `SpineNetworkError` carrying the HTTP status, the workbench surfaces 401/403 as "Access denied" and transport failures as "Inbox unavailable" instead of a fake empty inbox, and the row mapper narrows unknown source/urgency values honestly instead of casting. Added `inbox-workbench.test.tsx` (live MCP Pool rows render, 403 denial, transport failure, honest empty). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-INBOX` `PROVEN` (12 proven / 4 blocked production surfaces).
+
+- **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Approvals surface proven end-to-end; memory-promotion tenant scoping is no longer browser-assertable.
+
+  `/workspace/approvals` reads staged organizational-memory candidates through `/api/memory-promotion/pending` and decides through `/api/memory-promotion/decision`. Both BFF routes previously accepted `x-tenant-id` from the browser (or fell back to an env default), making tenant scoping client-assertable — an R20 violation. Both now resolve the actor server-side from the signed onboarding cookie (the same `resolveCapabilityActor` boundary the capability routes use), return 401 without identity, and forward only the server-derived tenant. Added `approvals-workbench.test.tsx` (live staged candidates render, 403 denial surfaces, honest empty, governed Approve posts the decision and flips status, denied decision keeps the candidate pending) and route tests for both BFF endpoints (401 without identity, client tenant header ignored, upstream denial passthrough, server-side reviewer injection). Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-APPROVALS` `PROVEN` (11 proven / 5 blocked production surfaces).
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-VERIFY]** Mock gateway envelopes honor the frozen projection runtime contract; WB-WORK and WB-ACCOUNT proven at runtime.
+
+  The local mock gateway (`.cursor/mock-gateway.mjs`) emitted compose envelopes that violate the frozen runtime contract: seed and live entities lacked `metadata`, `tenant_id`, `created_at`, `updated_at` (live entities also used `type` instead of `entity_type`), and memory records used legacy `summary`/`observedAt` instead of contract `memory_type`/`content`/`timestamp`. The runtime parser correctly rejected the envelope ("The Gateway returned an invalid projection envelope") and the authority check correctly rejected identity drift between profile and compose ("Access denied") — both fail-closed behaviors are the product working as intended; the mock was the defect. After fixing the mock, a runtime smoke through the real Next.js dev server + gateway HTTP transport rendered the ready Tickets projection on `/workspace/work/tickets` and the ready Account 360 workbench on `/workspace/accounts/acme-corp`, with the forbidden authority-mismatch path captured as evidence. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-WORK` and `WB-ACCOUNT` `PROVEN` (10 proven / 6 blocked production surfaces).
+
+- **[SPINE-UI · SPINE-PROJ · SPINE-AUTH]** Work route and Account deep link prove server-resolved projection states and tenant/role denials.
+
+  `/workspace/work/[...view]` resolves its projection through `loadProjectionRoute` on the server and renders the loader's verdict verbatim; `/workspace/accounts/:id` compiles through `compileAccountWorkbench` the same way. This change adds `apps/web/app/workspace/work/[...view]/page.test.tsx` cases proving the forbidden verdict renders "Access denied" and the ready verdict renders the authorized `WorkRegionSlots` region (alongside the existing not_found case), and adds `apps/web/app/workspace/accounts/[accountId]/page.test.tsx` proving the account page awaits the server compile, renders the ready projection, and surfaces forbidden as "Access denied" in the first HTML. Both routes' route wiring is now component-proven; live authorized rows through the Gateway projection path remain the pending closure step. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` `WB-WORK` and `WB-ACCOUNT` test evidence.
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-CTX]** Home workbench proves the canonical Business Context read path and tenant/role denials.
+
+  `HomeIAView` already read `/api/spine/business-context` to assemble the daily brief. This change adds a distinct `denied` state so a 403 from the Spine BFF is surfaced as "Access denied" in the header and every section instead of being silently mapped to "Spine unavailable". Failed canonical reads still render "Temporarily unavailable", and honest empty states remain unchanged. Added `apps/web/components/views/home-ia-view.test.tsx` to assert live goals/signals/work render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-HOME` as `PROVEN`.
+
+  Proof: pnpm --filter ./apps/web test — 1248/1248 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/views/home-ia-view.test.tsx — 4/4 pass
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web build — success
+  Boundary: no live authorized browser session with real Spine rows; the BFF read was stubbed in component tests.
+  Trace: SPINE-UI → SPINE-CTX → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-WORK · SPINE-SIG]** My Work and Notifications workbenches prove the canonical Spine read path and tenant/role denials.
+
+  `MyWorkWorkbench` now reads owner-scoped canonical work (`/api/spine/business-context?mine=true`), maps `spine.work_records` rows into task/approval/queue/deadline kinds, and surfaces a 403 as a denial message rather than an empty state. `NotificationsWorkbench` already consumed `useSpineBusinessContext` for Spine signals; new component tests prove it surfaces 403 denials and honest empty states. Added `apps/web/components/workbenches/my-work-workbench.test.tsx` and `apps/web/components/workbenches/notifications-workbench.test.tsx` to assert live rows render, fixture customer names are absent, 403 returns a permission message, degraded reads return unavailable, and empty reads return an honest empty state. Updated `docs/engineering/FULL-STACK-WIRING-LEDGER.md` to mark `WB-MYWORK` and `WB-NOTIFY` as `PROVEN`.
+
+  Proof: pnpm --filter ./apps/web test — 1244/1244 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx components/workbenches/queue-notifications-read.test.tsx — 8/8 pass
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web exec eslint components/workbenches/my-work-workbench.tsx components/workbenches/my-work-workbench.test.tsx components/workbenches/notifications-workbench.test.tsx — clean
+  Boundary: no live authorized browser session with real Spine rows in this session; the BFF read was stubbed in component tests.
+  Trace: SPINE-UI → SPINE-WORK → SPINE-SIG → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-TWIN]** Workbench queue Accept and Twin approve now run through the governed BFF capability chain.
+
+  Added `apps/web/app/api/capability/prepare/route.ts` and `apps/web/app/api/capability/execute/route.ts` as the browser-facing BFF for governed execution. `prepare` resolves the human actor server-side from the signed `iw_onboarding` cookie (with Clerk fallback), derives tenant/role/permissions, and forwards the canonical `CapabilityIntent` to Govern `POST /v1/capability/prepare`. `execute` reads the immutable plan and governance decision from Govern authority endpoints using the service secret, mints a single-use approval token via Govern `/v1/approvals` when the decision is `approval_required`, and posts an `AuthorizedExecutionCommand` to Hermes `/execute`. Both routes fail closed on missing identity, missing service secret, invalid request bodies, `denied`/`blocked` decisions, and approver-role denials.
+
+  `apps/web/components/workbenches/queue-workbench.tsx` now includes a capability intent on each queue item (when the Spine row carries `governance_prepare` or `capability_id`), enables the Accept button only when an intent is present, and calls `prepareCapability` → `executeCapability` on accept. `apps/web/app/api/twin/route.ts` `approve` action builds a canonical intent from the Twin proposal via `intentFromTwinProposal` and routes through the same BFF capability pair instead of bypassing to `/api/v1/cognitive/twin/execute` or Nango.
+
+  Supporting libraries added: `apps/web/lib/capability/actor.ts` (actor resolution and Govern headers), `apps/web/lib/capability/intent.ts` (canonical intent builders for queue rows and Twin proposals), and `apps/web/lib/capability/client.ts` (browser client for the two BFF routes).
+
+  Proof: pnpm --filter ./apps/web exec tsc --noEmit — clean
+  Proof: pnpm --filter ./apps/web test — 1231/1231 pass
+  Proof: pnpm --filter ./services/gateway test — 365/365 pass
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 14/14 pass
+  Proof: runtime smoke test through Next.js dev server — mint onboarding cookie → POST /api/capability/prepare (201 + execution_plan + approval_required) → POST /api/capability/execute (200 + reconciled outcome)
+  Boundary: the runtime smoke test used local mock Govern/Hermes; no real provider was invoked. Live provider outcome, reconciliation, and projection rehydration remain to be demonstrated against production-like endpoints.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-UI → SPINE-TWIN
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
 - **[SPINE-UI]** Inbox and Twin signal feed no longer ship fixture records.
 
   Removed the dead `INBOX_ITEMS` mock array from `inbox-workbench.tsx` and the
@@ -58,6 +148,647 @@ architecture decisions
   Boundary: no live authorized session, so live rows were not rendered back. Governed write execution path remains unwired.
   Trace: SPINE-UI → SPINE-PROJ
   Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** Domain projections render the registered views in `apps/web/components/l1`.
+
+  My Work and `/workspace/work` open the L1 domain view for the authorized
+  projection. A view that is not in that registry stays unavailable. On the
+  app host, a general user starts on the Personal domain views instead of a
+  founder workbench. An authorized sales pipeline row renders inside the L1
+  pipeline view. Preview deal names stay out of a live empty pipeline.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/providers/department-provider.test.tsx components/projections/work-region-slots.test.tsx components/shell/ia-sidebar.test.tsx lib/projection-route-loader.test.ts — 31/31 pass
+  Boundary: no signed-in browser session. Live Spine rows were not rendered. Some L1 views still read their own data hooks.
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-AUTH]** A general user can sign up into their own workspace.
+
+  Sign-in still recognizes Customer Zero emails. Any other signed-in person
+  without a tenant is not placed in Customer Zero. Onboarding asks the
+  gateway to create that person's workspace, then opens My Work.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/auth/session-identity.test.ts — 5/5 pass
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts — 1/1 pass
+  Boundary: Descope signup was not executed in a browser. A live external session was not used.
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-PROJ]** My Work opens the authorized domain projection.
+
+  `/workspace/my-work` reads the Gateway profile, takes its home view, and
+  composes that view through the same loader as `/workspace/work`. A client
+  tenant header is not forwarded.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/projection-route-loader.test.ts — 5/5 pass
+  Boundary: no signed-in session, so a live compose was not rendered.
+  Trace: SPINE-PROJ → SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** The common sidebar keeps universal work primitives and projects domain views under My Work.
+
+  The Work group holds My Work plus Inbox, Tasks, Queue, Approvals,
+  Notifications, Recent Work, and Favorites. Domain views from the role,
+  department, and industry projection expand under My Work. Activity Feed
+  stays operational. Personal history is My Activity. Platform is grouped
+  into Ecosystem, Spine, and Runtime. Twin is not a sidebar item.
+
+  Proof: pnpm --filter @spineworkspace/workbench-config exec vitest run src/domain-estate.test.ts src/sidebar-nav.test.ts — 16/16 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/shell/ia-sidebar.test.tsx — 3/3 pass
+  Boundary: domain view contents are still the existing projection routes. No new domain canvases were added.
+  Trace: SPINE-UI
+  Evidence: docs/canonical/UI-DOCTRINE.md
+
+- **[SPINE-UI · SPINE-PROJ]** Memory & Continuity reads continuity runs for the signed-in tenant.
+
+  The page calls `GET /api/v1/spine/continuity-runs`. The gateway drops any
+  client tenant and forwards the resolved tenant to the pipeline.
+
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/continuity-run-proxy.test.ts — 2/2 pass
+  Proof: pnpm --filter ./apps/web exec vitest run lib/continuity-runs.test.ts app/platform/\[section\]/continuity-runs.test.tsx — 3/3 pass
+  Boundary: the page test uses a stubbed fetch. Live Neon and a signed-in browser session were not used.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-VERIFY]** Execution outcomes can be read back by the owning tenant.
+
+  The normalizer writes a reconciled Hermes promotion to `spine.continuity_runs`.
+  `GET /v1/continuity-runs` returns those runs for the tenant header and an
+  empty list for any other tenant. The route requires the pipeline service secret.
+
+  Proof: pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/continuity-run-rehydrate.test.ts src/normalizer/execution-outcome.test.ts — 6/6 pass
+  Boundary: the SQL client in the test records the writer statements. Live Neon was not used. The Workbench does not call this route yet.
+  Trace: SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-TWIN · SPINE-EXEC]** Twin act executes through Govern and Hermes.
+
+  `POST /v1/twin/act` with `draft_only: false` prepares a semantic capability,
+  requests an approval token, and posts the command to Hermes. Unmapped action
+  keys are refused. A member role does not receive a token. The route does not
+  call ACT.
+
+  Proof: pnpm --filter @spineworkspace/intelligence exec vitest run src/think/twin-governed-act.test.ts — 5/5 pass
+  Boundary: the provider is the transport double. Intelligence does not yet bind canonical Govern and Hermes in wrangler, so a deployed Twin act refuses until those bindings exist. No live provider.
+  Trace: SPINE-TWIN → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-GOV · SPINE-EXEC]** Workbench capability approval executes through Govern and Hermes.
+
+  Approving a mapped plan calls Govern prepare, issues an approval token, and
+  posts the authorized command to Hermes. Slack and other unmapped capabilities
+  are refused. A missing Govern or Hermes binding is refused. The approve route
+  does not call Nango.
+
+  Proof: pnpm --filter @spineworkspace/gateway exec vitest run src/workbench-capabilities.test.ts src/workbench-governed-execution.test.ts — 16/16 pass
+  Boundary: the provider in the governed test is the transport double. The queued promotion was not consumed into a Workbench read. Twin act still uses Govern check then ACT.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** Inbox and the Twin panel no longer ship sample customers.
+
+  Inbox maps `inbox.list` rows and shows empty or unavailable. Archive, mark-read,
+  and send stay disabled. The Twin panel shows no observations until a runtime
+  payload exists.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/inbox-list.test.ts components/workbenches/inbox-workbench.test.tsx components/shell/workspace-twin-panel.test.tsx — 8/8 pass
+  Boundary: `inbox.list` was not called against the live MCP pool, so no inbox row was read back.
+  Trace: SPINE-UI
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-OPS · SPINE-WORK]** Live Neon probe ladder includes Gateway HTTP hop readback.
+
+  When `DATABASE_URL` is set, Customer Zero proof bundle runs TCP hop → gateway listener → Pipeline → `spine.work_records` / `spine.signal_records` readback (BFF parity + real Core Spine).
+
+  Proof: vitest `gateway-pipeline-spine-work-live-http-hop.integration.test.ts` + `gateway-pipeline-spine-signal-live-http-hop.integration.test.ts` (skip when unset); `pnpm run check:customer-zero-local-proofs` wires both
+  Boundary: Cloud Agent without secrets still mock-only; surfaces not PROVEN.
+  Trace: SPINE-WORK → SPINE-SIG → SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/live-neon-full-stack-probes.md
+
+- **[SPINE-SIG · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline signal canonical POST.
+
+  TCP client fetch → gateway listener → PIPELINE binding → `spine.signal_records` upsert (mocked Neon), matching Notifications BFF Bearer forwarding on acknowledge.
+
+  Proof: vitest `gateway-pipeline-spine-signal-http-hop.integration.test.ts` — 3/3 pass; `node scripts/check-full-stack-wiring-proofs.mjs` — OK
+  Boundary: not deployed Workers; WB-NOTIFY remains BLOCKED (mock only) in ledger.
+  Trace: SPINE-SIG → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
+- **[SPINE-WORK · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline work POST.
+
+  TCP client fetch → gateway listener → PIPELINE binding → canonical work upsert (mocked Neon), matching apps/web BFF Bearer forwarding.
+
+  Proof: vitest `gateway-pipeline-spine-work-http-hop.integration.test.ts` — 3/3 pass
+  Boundary: not deployed Workers; surfaces remain BLOCKED in ledger.
+  Trace: SPINE-WORK → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
+- **[SPINE-WORK · SPINE-AUTH]** Gateway JWT ingress forwards Workbench work POST to Pipeline binding.
+
+  Proves RS256 session token → enriched `x-tenant-id` → `PIPELINE.fetch` on `/api/v1/pipeline/v1/spine/work`, with tenant header mismatch denied at Gateway before Pipeline runs.
+
+  Proof: vitest `gateway-pipeline-spine-work.integration.test.ts` — 4/4 pass (work + Notifications signal path); optional live readback in `gateway-pipeline-spine-work-live.integration.test.ts` when `DATABASE_URL` set; included in `check:full-stack-wiring-proofs`
+  Boundary: mocked Neon SQL only; no deployed Worker or browser readback.
+  Trace: SPINE-WORK → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
+- **[SPINE-WORK · SPINE-EXEC]** Pipeline accepts Gateway-prefixed Workbench BFF paths.
+
+  Gateway forwards `/api/v1/pipeline/v1/spine/*` unchanged; Pipeline now normalizes to `/v1/spine/*` so canonical Work and Signal POST handlers match mock gateway and BFF URLs.
+
+  Proof: vitest `gateway-path-normalize.test.ts` — 3/3; work + signal ingestion handler tests — 8/8 on prefixed paths
+  Boundary: no live deploy or browser readback in this commit.
+  Trace: SPINE-WORK → SPINE-EXEC → SPINE-AUTH (gateway ingress)
+  Evidence: docs/evidence/2026-10-04/pipeline-gateway-path-normalize.md
+
+- **[SPINE-SIG · SPINE-EXEC]** Pipeline handler proof for Notifications signal canonical POST.
+
+  `signal-ingestion-handler.test.ts` drives `POST /v1/spine/signal/canonical` through `pipeline.fetch` and asserts `spine.signal_records` SQL. Customer Zero gate restarts mock `:8786` before Playwright for deterministic seed.
+
+  Proof: vitest `signal-ingestion-handler.test.ts` — 2/2 pass; `pnpm run check:customer-zero-local-proofs` — OK (22 Playwright + in-process)
+  Boundary: mocked Neon; surfaces remain BLOCKED until live readback.
+  Trace: SPINE-SIG → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-04/pipeline-signal-handler-in-process.md
+
+- **[SPINE-WORK · SPINE-EXEC]** Pipeline handler proof for Workbench BFF work POST contract.
+
+  `work-ingestion-handler.test.ts` drives `POST /v1/spine/work` through `pipeline.fetch` (service binding + tenant) and asserts `spine.work_records` SQL. Wired into `check:full-stack-wiring-proofs`.
+
+  Proof: vitest `work-ingestion-handler.test.ts` — 4/4 pass; `node scripts/check-full-stack-wiring-proofs.mjs` — OK
+  Boundary: mocked Neon; no deployed Gateway→Pipeline→Neon browser journey.
+  Trace: SPINE-WORK → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-04/pipeline-spine-work-handler-in-process.md
+
+- **[SPINE-WORK · SPINE-OPS]** Live Neon work write probe + Customer Zero Playwright config fix.
+
+  `work-write-live.integration.test.ts` upserts `spine.work_records` and readbacks status when `DATABASE_URL` is set. `check:customer-zero-local-proofs` uses `tests/playwright/playwright.config.ts` with `--project=ui` so mock gateway env is applied.
+
+  Proof: vitest `work-write-live.integration.test.ts` — 1 skipped (DATABASE_URL unset in CI/VM)
+  Boundary: probe only; does not prove Workbench BFF → deployed Pipeline → Neon in one browser journey.
+  Trace: SPINE-WORK → SPINE-OPS
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md (optional live probes)
+
+- **[SPINE-WORK · SPINE-UI]** Tasks create and Queue accept via Pipeline work upsert (mock).
+
+  BFF `POST /api/spine/work` creates task-shaped work; Tasks workbench **New task** refetches business context. Queue **Accept** PATCHes `in_progress` through the existing canonical work BFF. Playwright 09 covers create POST+reload and queue accept (14/14 on mock :8786).
+
+  Proof: vitest `app/api/spine/work/route.integration.test.ts` (1/1) + `[workId]` (3/3); `node scripts/check-full-stack-wiring-proofs.mjs` — OK; Playwright 09 — 14/14 pass
+  Boundary: mock in-memory only; queue accept is status promote not Govern→Hermes; live Neon unproven.
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-create-queue-accept-mock.md
+
+- **[SPINE-SIG · SPINE-UI]** Notifications acknowledge via Pipeline signal canonical POST (mock).
+
+  BFF `PATCH /api/spine/signals/:id` loads spine signal and POSTs `/api/v1/pipeline/v1/spine/signal/canonical` with `status: acknowledged`; Notifications workbench wires mark-read; Playwright reload proves unread count.
+
+  Proof: vitest signal BFF + canonical builder; Playwright 09 acknowledge test (mock :8786)
+  Boundary: mock in-memory; mark-read is acknowledge not resolve; live Neon unproven.
+  Trace: SPINE-SIG → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/notifications-signal-acknowledge-mock.md
+
+- **[SPINE-WORK · SPINE-UI]** Tasks status write uses Pipeline canonical POST on Customer Zero mock.
+
+  BFF default `IW_WORK_WRITE_MODE=canonical`: read spine.work → POST `/api/v1/pipeline/v1/spine/work` upsert; mock gateway implements the Pipeline contract; legacy `patch` mode retained.
+
+  Proof: vitest `route.integration.test.ts` (3/3) + `spine-work-canonical.test.ts`; Playwright 09 reload after Customer Zero proofs when mock restarted
+  Boundary: mock in-memory only; no live Neon DATABASE_URL readback; governance and invalidation unproven.
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-work-pipeline-mock-write.md
+
+- **[SPINE-WORK · SPINE-UI]** Tasks work status PATCH on Customer Zero mock path.
+
+  `/workspace/tasks` forwards status changes through `PATCH /api/spine/work/:workId` to mock gateway spine work PATCH; Playwright asserts reload readback.
+
+  Proof: vitest `route.integration.test.ts` + `spine-work-status.test.ts` — pass; Playwright 09 status reload — pass (mock :8786)
+  Boundary: not Pipeline POST, not governance, not live Neon; ledger rows stay BLOCKED (mock only).
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-work-status-mock-patch.md
+
+- **[SPINE-MEM · SPINE-VERIFY]** Live continuity write probe with Neon readback when `DATABASE_URL` is set.
+
+  `continuity-write-live.integration.test.ts` asserts `spine.continuity_runs` row after Hermes execution_outcome promotion.
+
+  Proof: vitest `continuity-write-live.integration.test.ts` — 1 skipped (DATABASE_URL unset in CI)
+  Boundary: requires Customer Zero Neon URL; not run in default Cloud Agent VM.
+  Trace: SPINE-EXEC → SPINE-MEM
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** Playwright session cookie helper + Tasks reload rehydration on mock gateway.
+
+  Shared `session-cookies.ts` aligns `iw_session` with Playwright `baseURL`; suite 09 adds reload readback test.
+
+  Proof: Playwright 09 — 10/10 pass
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
+- **[SPINE-AUTH · SPINE-UI]** Credential-scoped business-context reads + stable Playwright 403 denial proofs.
+
+  `/api/spine/business-context` is `force-dynamic`, uses `cache: no-store` on gateway fetches, and sets `Cache-Control: private, no-store` on responses so tenant/session denials cannot be masked by cached 200s. Playwright uses `localhost:3000` consistently for `baseURL` and `iw_session` cookies.
+
+  Proof: Playwright 09 (9/9) including 403 denied UI; vitest `route.integration.test.ts` (3/3)
+  Proof: `node scripts/check-customer-zero-local-proofs.mjs` — OK (17 Playwright + in-process)
+  Boundary: mock gateway only; live signed session unproven.
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
+- **[SPINE-UI · SPINE-PROJ]** Customer Zero local proof bundle (Playwright 09–11 + in-process wiring).
+
+  `pnpm run check:customer-zero-local-proofs` requires web :3000 and mock gateway :8786; optionally runs live continuity when `DATABASE_URL` is set.
+
+  Proof: Playwright 09 (9/9), 10 (6/6), 11 (2/2) on 2026-10-04 Cloud Agent VM
+  Boundary: mock gateway only; ledger surfaces remain BLOCKED until live Neon readback.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
+- **[SPINE-UI · SPINE-DOC]** Enforce no production `const mock*` arrays + wire fixture guard into wiring proofs.
+
+  Domain-views personal insights and product releases re-export L1; `check-no-production-mock-arrays.mjs` fails CI-local gate on new fixture arrays; `check:full-stack-wiring-proofs` runs production-fixture-guard vitest.
+
+  Proof: node scripts/check-no-production-mock-arrays.mjs — OK
+  Proof: pnpm run check:full-stack-wiring-proofs — OK
+  Boundary: ledger surfaces still BLOCKED without live Spine readback.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/governance-admin-fixture-removal.md
+
+- **[SPINE-UI]** Remove mock governance audit and admin user directory from L1 Work views.
+
+  BizOps Governance and IT Admin surfaces no longer render Sarah Kim / TechCorp audit fiction or spineworkspace.com user rows; they show governed empty/projection states until APIs bind.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 12/12 pass
+  Boundary: no live govern audit or directory read; ledger surfaces remain BLOCKED.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/governance-admin-fixture-removal.md
+
+- **[SPINE-EXEC · SPINE-CAP]** Workbench governed harness uses consolidated Pipeline worker HTTP.
+
+  Hermes `PIPELINE` binding in `governed-workbench-harness.ts` now delegates to `pipeline/src/index` fetch (promotion route), not a duplicate `promoteExecutionOutcome` shim. Hermes integration test proves `submitPromotionToPipeline` → Pipeline worker → queue.
+
+  Proof: pnpm run check:full-stack-wiring-proofs — OK
+  Proof: pnpm --filter ./services/hermes exec vitest run test/promotion-pipeline-worker.integration.test.ts — 1/1 pass
+  Boundary: mocked Neon; live DATABASE_URL probe optional in `continuity-write-live.integration.test.ts`.
+  Trace: SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/hermes-pipeline-worker-handoff.md
+
+- **[SPINE-EXEC · SPINE-VERIFY]** Conformance EXEC-CHAIN-06 bridges governed loop promotion to the normalizer gate.
+
+  After EXEC-CHAIN-01 queues a real promotion envelope, EXEC-CHAIN-06 runs `handleExecutionOutcome` and asserts the message is not quarantined as `promotion_envelope_invalid` (held at Neon gate when DATABASE_URL absent).
+
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 15/15 pass
+  Boundary: no live Neon write; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md
+
+- **[SPINE-OPS · SPINE-EXEC]** Aggregated in-process full-stack wiring proof runner.
+
+  `pnpm run check:full-stack-wiring-proofs` runs binding checks, conformance EXEC-CHAIN, pipeline Workbench promotion e2e, and gateway governed Workbench vitest suites.
+
+  Proof: node scripts/check-full-stack-wiring-proofs.mjs — OK
+  Boundary: in-process only; not deployed runtime proof.
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md
+
+- **[SPINE-EXEC · SPINE-VERIFY · SPINE-MEM]** Pipeline queue consumer proves Workbench-shaped Hermes promotion envelopes.
+
+  `promoteExecutionOutcome` enqueues `execution_outcome` messages; the normalizer worker `queue` handler (not a direct gate call) acks and invokes `ContinuityRunCanonicalWriter` when Neon is available (mocked in test). Closes the gap between gateway normalizer-bridge tests and the Pipeline worker entrypoint.
+
+  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/workbench-hermes-promotion-queue.integration.test.ts — 2/2 pass
+  Boundary: mocked Neon; deployed Pipeline + live rehydration unproven; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md
+
+- **[SPINE-EXEC · SPINE-VERIFY · SPINE-CAP]** Workbench governed approve now exercises Hermes → Pipeline promotion in-process.
+
+  The shared governed workbench harness binds a Pipeline shim on Hermes (`PIPELINE` fetch → `promoteExecutionOutcome`) and drains `waitUntil` tails so promotion queue messages are asserted after approve. Closes the gap between conformance `EXEC-CHAIN-01` and the Workbench hot path without duplicating promotion in Gateway.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-governed-dispatch.integration.test.ts — 5/5 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts — 4/4 pass
+  Proof: node scripts/check-governed-wiring-bindings.mjs — Hermes PIPELINE declared
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-promotion-normalizer.integration.test.ts — 2/2 pass (validation + mocked ContinuityRun write)
+  Boundary: mocked Neon only; live Hyperdrive continuity write on Workbench path unproven; ledger surfaces remain BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md
+
+- **[SPINE-AUTH · SPINE-GOV]** Workbench approve role denial at HTTP JWT boundary.
+
+  Member JWT cannot approve another user's governed Salesforce plan (`403 approval_not_authorized`); viewer role blocked on approve (`403 forbidden`). Governed capability registry exported as `GOVERNED_WORKBENCH_CAPABILITY_IDS` for extending beyond Salesforce-only dispatch.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-role-denial.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts — 3/3 pass
+  Proof: pnpm --filter @spineworkspace/capability exec vitest run src/governed-service-dispatch.test.ts — 5/5 pass
+  Boundary: ledger surfaces remain BLOCKED; Slack not yet on governed chain.
+  Trace: SPINE-AUTH → SPINE-GOV → SPINE-CAP
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-CAP · SPINE-GOV · SPINE-AUTH]** Workbench Nango approve regression + tenant-scoped plan denial.
+
+  Non-governed approve used an undefined `nangoSecret` (502 on all Nango-backed approve tests). Governed harness D1 mock now enforces `action_proposals.tenant_id` on reads. HTTP JWT cross-tenant approve returns `404 plan_not_found`; governed invoke→approve HTTP test asserts provider transport dispatch + KV invalidation.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capabilities.test.ts src/governed-playwright-gateway.integration.test.ts src/workbench-capability-governed-tenant-denial.integration.test.ts src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 21/21 pass
+  Boundary: ledger surfaces remain BLOCKED; no prod deploy.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-AUTH → SPINE-VERIFY
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md (2026-10-03 evidence run)
+
+- **[SPINE-GOV · SPINE-EXEC · SPINE-UI]** Governed Salesforce workbench path in browser via mock→gateway proxy.
+
+  Mock gateway forwards `salesforce.account.update` invoke/approve to a vitest-backed governed listener on `:8789`; Playwright (`PLAYWRIGHT_GOVERNED=1`) proves Skills propose→approve→Memory with real `wcp_*` plans and Govern→Hermes (not Nango). Invoke meta keys (`source`, `bindingId`, `projectionId`) are stripped before capability schema validation.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/governed-playwright-gateway.integration.test.ts src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 5/5 pass
+  Proof: PLAYWRIGHT_GOVERNED=1 pnpm exec playwright test tests/playwright/suites/11-workbench-capability-approve-governed.ui.ts --config tests/playwright/playwright.config.ts — 1/1 pass
+  Boundary: CAP-WORKBENCH ledger row stays BLOCKED until deployed gateway + live session; mock twin Skills path unchanged (2/2).
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-UI → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-governed-playwright-proxy.md
+
+- **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Next.js BFF governed-hop integration (real fetch → harness gateway).
+
+  `route.governed-hop.integration.test.ts` sets `IW_GATEWAY_URL` to the shared governed HTTP listener and exercises `POST` with `iw_session` JWT through to Govern→Hermes reconcile; harness server helper extracted for reuse.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts app/api/v1/workbench/\[...path\]/route.governed-hop.integration.test.ts — 3/3 pass
+  Boundary: Playwright still uses mock :8786; no deploy.
+  Trace: SPINE-AUTH → SPINE-GOV → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-bff-tcp-hop.md
+
+- **[SPINE-GOV · SPINE-EXEC]** Governed workbench harness and TCP BFF-hop integration test.
+
+  Shared `governed-workbench-harness` deduplicates Govern→Hermes fixtures; `workbench-bff-hop.integration.test.ts` proves HTTP client approve through a Node listener wrapping `gateway.fetch` (canonical origin + JWT), matching the BFF wire shape beyond in-process `gateway.fetch` alone.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts src/workbench-bff-hop.integration.test.ts — 4/4 pass
+  Boundary: Next.js route handler still uses mocked global fetch in vitest; no deploy.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-bff-tcp-hop.md
+
+- **[SPINE-GOV · SPINE-AUTH · SPINE-UI]** Workbench BFF ↔ Gateway HTTP governed approve evidence.
+
+  Gateway `fetch` with JWT proves the same HTTP surface the Next BFF targets for Salesforce governed approve; BFF vitest asserts session Bearer forwarding; `apiFetch` surfaces `projection_not_authorized`; Playwright adds Skills propose denial + strict-mode fix for memory rehydration.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 3/3 pass
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 2/2 pass
+  Boundary: Cloud Agent still uses mock gateway :8786; live deploy unproven.
+  Trace: SPINE-GOV → SPINE-AUTH → SPINE-CAP → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/workbench-bff-gateway-http-governed-approve.md
+
+- **[SPINE-GOV · SPINE-UI · SPINE-VERIFY]** Workbench Skills propose → approve → compose rehydration (mock-local browser).
+
+  Next BFF forwards `/api/v1/workbench/*` to gateway with session Bearer; mock gateway stages capability plans and writes reconciled memory into compose after approve; Work Skills slot exposes Approve after invoke.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/v1/workbench/\[...path\]/route.integration.test.ts — 2/2 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/projections/work-region-slots.test.tsx — 11/11 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/11-workbench-capability-approve.ui.ts --project=ui — 1/1 pass
+  Boundary: Govern→Hermes chain not in browser path; live deploy unproven.
+  Trace: SPINE-GOV → SPINE-CAP → SPINE-UI → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-capability-approve-browser-rehydration.md
+
+- **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Leads L1 pipeline entity read + denial parity (mock-local).
+
+  Mock gateway serves `type=lead` rows; Leads Workbench uses `loadStatus` for denied/unavailable; `mapSpineEntityRow` maps envelope `name` for lead records.
+
+  Proof: pnpm --filter ./apps/web exec vitest run hooks/use-spine-entities.test.ts — 3/3 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 6/6 pass
+  Boundary: Live Hyperdrive lead rows unproven.
+  Trace: SPINE-CTX → SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/leads-pipeline-entity-read-mock.md
+
+- **[SPINE-AUTH · SPINE-UI · SPINE-CTX]** Support tickets entity read: session Bearer forward and 403 denied UI parity.
+
+  `/api/spine/entities` GET forwards `iw_session` to gateway `pipeline/entities` (not Clerk-only). Mock gateway denies `Bearer denied-token`. Support Workbench surfaces “not permitted” on 403; Playwright suite 10 proves denied + authorized paths.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/spine/entities/route.integration.test.ts hooks/use-spine-entities.test.ts — 5/5 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 4/4 pass
+  Boundary: Live Hyperdrive ticket rows and signed prod session unproven.
+  Trace: SPINE-AUTH → SPINE-CTX → SPINE-UI
+  Evidence: docs/evidence/2026-10-03/support-ticket-entity-denial-parity.md
+
+- **[SPINE-GOV · SPINE-EXEC]** Workbench SF governed approve signs with service secret; Nango not required on hot path.
+
+  Governed `salesforce.account.update` plans use `SERVICE_SECRET` for prepare/approve integrity checks. Approve no longer fails when Nango is unbound but Govern/Hermes/service secret are present.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 2/2 pass
+  Boundary: Non-Salesforce capabilities still Nango-backed; no deployed/browser rehydration proof.
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-CAP
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
+- **[SPINE-UI · SPINE-CTX]** Wire L1 `use-spine-entities` to gateway pipeline entity read; mock Customer Zero tickets.
+
+  Support Workbench ticket queue reads `/api/spine/entities?type=ticket` instead of an empty stub. Mock gateway serves sanitized ticket rows for local E2E.
+
+  Proof: pnpm --filter ./apps/web exec vitest run hooks/use-spine-entities.test.ts — 1/1 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 3/3 pass
+  Boundary: Live D1 ticket partition + governed PATCH outbox unproven; mock gateway only.
+  Trace: SPINE-UI → SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/support-ticket-spine-read-mock.md
+
+- **[SPINE-UI]** Remove Personal Insights and Release Control mock KPI/release rows; gate on projection empty states.
+
+  Personal insights and product-engineering releases no longer render fixture revenue, churn, or v2.4.x deploy history. Support projection `tickets` view resolves to SupportWorkbench instead of the service catalog ServicesView.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 9/9 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 3/3 pass
+  Boundary: SupportWorkbench ticket rows still use local hook until Spine read bound; live Neon unproven.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work L1 routes hydrate in browser via mock gateway compose (CS Accounts Hub, BizOps Cockpit).
+
+  Mock gateway authorized-entity envelope matches web projection contract; twin control id `approve-twin-action` matches workbench-config. OODA bar skips unknown control ids instead of crashing the workspace shell.
+
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/10-work-l1-hydrate.ui.ts --project=ui — 2/2 pass
+  Proof: pnpm exec playwright test -c tests/playwright/playwright.config.ts suites/09-spine-business-context.ui.ts --project=ui — 9/9 pass
+  Boundary: mock gateway only; live Hyperdrive compose and signed session unproven.
+  Trace: SPINE-UI → SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md
+
+- **[SPINE-UI]** CS Accounts Hub and BizOps Cockpit drop mock rows and Supabase demo KPIs.
+
+  `CSAccountsView` hydrates from `account-success` projections; `CockpitView` gates on `bizops` projection with zero metrics until bound (no MRR/pipeline fallbacks or TechCorp activity feed).
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 7/7 pass
+  Boundary: live bizops/account-success compose unproven; cockpit shell shows ProjectionStateView when empty.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
+- **[SPINE-VERIFY · SPINE-PROJ]** Workbench closure invalidates projection KV keys once with exact key parity on SF approve.
+
+  Reconcile no longer deletes the route key separately; Hermes and Nango closure paths both call `projectionCacheKeysForWorkbenchClosure`. Integration test asserts sorted key equality.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 1/1 pass
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-hermes-closure.test.ts — 3/3 pass
+  Boundary: in-process KV mock only; browser rehydration unproven.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
+- **[SPINE-UI]** Command Center removes Acme/TechCorp fixture modules.
+
+  Heads Up, Decide Queue, Knowledge Hub, and Daily Priorities render governed empty copy until Spine projections bind.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 5/5 pass
+  Boundary: Twin quick actions still POST `/api/twin`; live signal feed unproven.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
+- **[SPINE-UI]** Remove L1 production fixtures (pipeline, leads, Twin signals, sales workbench).
+
+  Hardcoded Acme/demo rows are removed; views render authorized projection data or governed empty states.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 4/4 pass
+  Proof: pnpm run check:governed-wiring-bindings — OK
+  Boundary: live Neon compose unproven; some unused demo views may still contain sample copy.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/production-fixture-removal-l1.md
+
+- **[SPINE-TWIN · SPINE-GOV · SPINE-EXEC]** Twin act HTTP uses Govern→Hermes for Salesforce updates.
+
+  `POST /v1/twin/act` with `draft_only: false` returns `execution_path: govern_prepare_hermes` and reconciled state when capability bindings are present; legacy ACT worker is not invoked on that path.
+
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/think/twin-act-governed-http.integration.test.ts — 1/1 pass
+  Boundary: in-process; non-SF actions unchanged; TWIN-ACT ledger row stays BLOCKED.
+  Trace: SPINE-TWIN → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/twin-act-governed-http.md
+
+- **[SPINE-UI]** Remove fixture Twin panel observations (CloudMatrix/Acme demo copy).
+
+  `workspace-twin-panel.tsx` renders empty observations until intelligence runtime feed is bound.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/fixture-surfaces-empty.test.tsx — pass (no fixture names in comms/personal surfaces)
+  Boundary: Twin panel empty state only; live observation stream not wired.
+  Trace: SPINE-UI → SPINE-TWIN
+
+- **[SPINE-GOV · SPINE-EXEC · SPINE-CAP]** Workbench Salesforce approve uses Govern→Hermes HTTP hot path.
+
+  Integration test proves `routeWorkbenchCapabilityRequest` approve for `salesforce.account.update` calls Govern prepare and Hermes execute (provider transport dispatch) without Nango proxy when bindings and `SERVICE_SECRET` are present; projection cache keys invalidated on closure.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-capability-governed-approve.integration.test.ts — 1/1 pass
+  Boundary: in-process; non-SF capabilities still Nango; no prod deploy or browser rehydration.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/workbench-governed-approve-hot-path.md
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-OPS]** Queue and Notifications spine read/denial parity; governed binding declaration check.
+
+  Extends Playwright suite 09 to Queue (waiting work row) and Notifications (signal row) plus 403 denied UI on both surfaces. Vitest asserts queue/notifications map 403 to denied copy. Adds `scripts/check-governed-wiring-bindings.mjs` for gateway `GOVERN`+`HERMES` and intelligence `CAPABILITY_GOVERN`+`HERMES` wrangler declarations.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/workbenches/queue-notifications-read.test.tsx — 2/2 pass
+  Proof: node scripts/check-governed-wiring-bindings.mjs — OK
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 9/9 pass
+  Boundary: mock gateway only; SERVICE_SECRET deploy + live Neon session still unproven.
+  Trace: SPINE-UI → SPINE-AUTH → SPINE-EXEC (binding declarations)
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
+- **[SPINE-UI · SPINE-AUTH]** My Work surfaces spine 403 as denied; Playwright covers Home/Tasks/My Work reads and denials.
+
+  Fixes My Work clearing `denied` when the business-context handler returns null after 403. Playwright suite 09 extends to Home, My Work, and tenant-denial UI on Tasks/My Work (mock gateway).
+
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 5/5 pass
+  Boundary: mock gateway; ledger surfaces remain BLOCKED until live Neon session.
+  Trace: SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
+- **[SPINE-UI · SPINE-CTX · SPINE-AUTH]** Mock gateway spine reads wire Tasks/Home business-context to canonical envelopes.
+
+  Local Customer Zero: `.cursor/mock-gateway.mjs` exposes `/api/v1/spine/kpis|signals|work`; web `business-context` route forwards session bearer via `bearerFromRequestHeaders`; Playwright proves `/workspace/tasks` renders a canonical work row.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/api/spine/business-context/route.integration.test.ts — 3/3 pass
+  Proof: BASE_URL=http://127.0.0.1:3001 npx playwright test suites/09-spine-business-context.ui.ts — 1/1 pass
+  Boundary: mock gateway rows only; ledger surfaces remain BLOCKED until live Neon + signed session.
+  Trace: SPINE-CTX → SPINE-UI → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/spine-business-context-mock-gateway.md
+
+- **[SPINE-VERIFY · SPINE-UI · SPINE-CAP]** Workbench Hermes approve closes on reconciliation and invalidates projection cache keys.
+
+  Govern → Hermes Salesforce approve uses Hermes reconciliation for closure verification and deletes route/workspace/entity/capability projection KV keys instead of treating an empty Nango reference as the outcome.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-hermes-closure.test.ts src/workbench-governed-dispatch.integration.test.ts src/workbench-capabilities.test.ts — 19/19 pass
+  Boundary: browser rehydration unproven; ledger projection rehydration row still BLOCKED.
+  Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/workbench-hermes-closure-rehydration.md
+
+- **[SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Twin act can execute Salesforce updates via shared Govern → Hermes dispatch.
+
+  `dispatchViaGovernedChain` moved to `@spineworkspace/capability` for Gateway and Intelligence. `/v1/twin/act` (execute mode) routes `salesforce.account.update` through `CAPABILITY_GOVERN` + `HERMES` when bound; other actions keep check → ACT.
+
+  Proof: pnpm --filter @spineworkspace/capability exec vitest run src/governed-service-dispatch.test.ts — 5/5 pass
+  Proof: pnpm --filter ./services/intelligence exec vitest run src/think/twin-governed-act.integration.test.ts — 1/1 pass
+  Boundary: deployed Intelligence bindings and full Twin browser journey unproven; TWIN-ACT ledger still BLOCKED.
+  Trace: SPINE-TWIN → SPINE-CAP → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/twin-act-governed-hermes.md
+
+- **[SPINE-CAP · SPINE-GOV · SPINE-EXEC]** Workbench Salesforce approve can dispatch via Govern prepare and Hermes execute.
+
+  When `GOVERN`, `HERMES`, and `SERVICE_SECRET` are bound on the Gateway worker, `salesforce.account.update` approval uses `workbench-governed-dispatch.ts` instead of direct Nango. Other capabilities unchanged.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/workbench-governed-dispatch.test.ts src/workbench-governed-dispatch.integration.test.ts src/workbench-capabilities.test.ts — 18/18 pass
+  Boundary: deployed Gateway bindings and full browser journey unproven; CAP-WORKBENCH ledger row still BLOCKED.
+  Trace: SPINE-CAP → SPINE-GOV → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-03/workbench-governed-salesforce-dispatch.md
+
+- **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY]** Conformance execution-chain harness matches Govern trusted-service and Hermes fetch API.
+
+  Govern `/v1/capability/prepare` rejected prepare calls without `x-service-secret`; Hermes tests called nonexistent `hermesApp.request`. Harness `actorHeaders()` now sends the service secret; tests use `hermesApp.fetch(Request)`.
+
+  Proof: pnpm --filter ./services/conformance exec vitest run src/execution-chain.test.ts — 14/14 pass
+  Boundary: in-process only; Workbench approve path still bypasses this chain (CAP-CANON BLOCKED).
+  Trace: SPINE-GOV → SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/conformance-execution-chain.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work sidebar syncs routed compose profile on localhost.
+
+  On `/workspace/work/tickets` without a subdomain projection hint, SSR already rendered Tickets compose while the client sidebar stayed on “Resolving work views…” or preview Founder work. Added `parseWorkRoutePathname`, a `department-profile-bridge` external store, `WorkRegionSlots` `useLayoutEffect` publish, and DepartmentProvider `useSyncExternalStore` merge; localhost preview is no longer cleared on every effect run.
+
+  Proof: pnpm --filter ./apps/web exec vitest run lib/work-route-path.test.ts components/providers/department-provider-localhost.test.tsx — pass
+  Boundary: Playwright browser proof and live Hyperdrive rows still pending; WB-WORK remains BLOCKED on ledger.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/work-sidebar-bridge.md
+
+- **[SPINE-CTX · SPINE-WORK]** Pipeline canonicalization→continuity acceptance suite recorded.
+
+  `canonicalization-to-continuity.test.ts` — 8/8 pass. Normalization and governed Spine writers move to PROVEN in-process on the wiring ledger.
+
+- **[SPINE-CTX · SPINE-PROJ]** Context assembly proven in-process; D1 authorization boundary suite green.
+
+  `resolveActiveTenant` aligned to canonical `tenants.tenant_id`/`tenant_slug`; `loadRelated` uses indexed D1 placeholders only; node:sqlite harness expands `?N` bindings. `pnpm --filter ./services/context-fetch test` — 63/63 pass.
+
+  Proof: pnpm --filter ./services/context-fetch test — 63/63 pass
+  Boundary: prod worker + Neon anchor fetch not verified this session.
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-d1-auth-boundary.md
+
+  Proof: pnpm --filter ./services/pipeline exec vitest run src/e2e/canonicalization-to-continuity.test.ts — 8/8 pass
+  Boundary: no live loader/provider ingest; no deploy.
+  Trace: SPINE-CTX → SPINE-WORK → SPINE-MEM
+  Evidence: docs/evidence/2026-10-03/pipeline-canonicalization-e2e.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work route SSR runtime via mock gateway (Customer Zero local).
+
+  Onboarding cookie + server render of `/workspace/work/tickets` returns support Tickets compose from mock gateway; marketing dashboard route surfaces forbidden in HTML.
+
+  Proof: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md (curl + HTML markers)
+  Boundary: not live Hyperdrive rows; browser client may remain on “Resolving work views…” without public gateway env.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/work-route-mock-gateway-runtime.md
+
+- **[SPINE-PROJ · SPINE-AUTH]** Gateway projection boundary fails closed without service bindings.
+
+  Missing `PROJECTION_AUTHORITY` / `PROJECTION_AUDIENCE` no longer falls through to in-process resolvers unless `PROJECTION_INLINE_RESOLVERS` is set for local dev. Outer Gateway compose returns 503 with zero Spine reads when bindings are absent.
+
+  Proof: pnpm --filter ./services/gateway exec vitest run src/projections.test.ts src/gateway.test.ts — 192/192 pass
+  Boundary: no Worker deploy; live browser compose still unproven.
+  Trace: SPINE-PROJ → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-03/gateway-projection-fail-closed.md
+
+- **[SPINE-UI · SPINE-PROJ]** Work route server-loader denials and inbox fixture removal.
+
+  `page.test.tsx` covers not-found, forbidden, and ready Work paths. Removed unused `INBOX_ITEMS` production fixture from inbox workbench; list uses `useInboxList` only.
+
+  Proof: pnpm --filter ./apps/web exec vitest run app/workspace/work/[...view]/page.test.tsx — 3/3 pass
+  Boundary: live MCP inbox rows and authorized compose unproven.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/gateway-projection-fail-closed.md
+
+- **[SPINE-CTX · SPINE-PROJ]** Context assembly proven in-process; D1 authorization boundary suite green.
+
+  `resolveActiveTenant` queried legacy `tenants.id`/`slug` columns absent from shipped migrations (`tenant_id`/`tenant_slug` are canonical). Aligned the resolver and Customer Zero migration `0003`, converted `loadRelated` to indexed D1 placeholders only, and expanded `?N` bindings in the node:sqlite integration harness. Context assembly moves to `PROVEN` in `docs/engineering/FULL-STACK-WIRING-LEDGER.md`.
+
+  Proof: pnpm --filter ./services/context-fetch test — 63/63 pass
+  Boundary: prod context-fetch worker not redeployed this session.
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-03/context-fetch-d1-auth-boundary.md
 
 - **[SPINE-UI]** Platform and Administration sections no longer render invented catalogs.
 
@@ -138,10 +869,22 @@ architecture decisions
   Evidence: docs/evidence/2026-10-03/l1-runtime-parity.json
   Evidence: docs/evidence/2026-10-03/work-region-memory-agentic-hosts.md
 
+- **[SPINE-UI · SPINE-VERIFY]** Route-equivalence QA hydrate on laptop + tablet.
+
+  Domain `/workspace/work/account-360` activated Playwright fixtures in
+  `useLayoutEffect` (SSR-safe) so gateway error shells no longer stick after
+  hydration mismatch; Account360 domain view mirrors deep-link fixture hydrate;
+  fingerprints wait for `kpi-strip`.
+
+  Proof: BASE_URL=http://127.0.0.1:3000 npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet tests/visual/suites/route-equivalence.ui.ts — 8/8 pass (next start)
+  Boundary: debug instrumentation still present; mock compose envelope for account-360 still invalid; full vision API + human walkthrough open
+  Trace: SPINE-UI · SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/route-equivalence-laptop-tablet-qa-hydrate.md
+
 - **[SPINE-UI · SPINE-VERIFY]** Multi-breakpoint vision smoke (laptop + tablet).
 
   Targeted Playwright filter across laptop/tablet. 8 pass / 2 fail
-  (route-equivalence KPI pair mismatch). Not release-ready.
+  (route-equivalence KPI pair mismatch). Superseded by QA hydrate fix above.
 
   Proof: npx playwright test --config=tests/visual/playwright.config.ts --project=laptop --project=tablet -g "KPI strip|Account 360|route-equivalence" — 8 pass / 2 fail
   Boundary: full matrix + vision API + human walkthrough open

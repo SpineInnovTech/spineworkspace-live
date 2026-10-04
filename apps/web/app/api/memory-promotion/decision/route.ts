@@ -2,34 +2,32 @@
  * Memory Promotion — reviewer decision (G-41 review surface, write half).
  *
  * BFF proxy to the Pipeline worker's `POST /v1/memory/promotion/decision`.
- * `reviewer_id` is injected server-side from the authenticated Clerk session —
+ * `reviewer_id` is injected server-side from the Gateway-validated session —
  * a client-supplied reviewer is never trusted, because separation of duties
  * (reviewer != requester) is meaningless if the reviewer is self-declared.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 
-const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
 
-async function getReviewerId(): Promise<string | null> {
-  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return null;
-  try {
-    const { auth } = await import("@clerk/nextjs/server");
-    const { userId } = await auth();
-    return userId;
-  } catch {
-    return null;
-  }
-}
+const PIPELINE_URL = () => process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
 
 export async function POST(request: NextRequest) {
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    return NextResponse.json(
+      { error: "Authentication required to review promotions" },
+      { status: 401 }
+    );
+  }
+
   const secret = process.env.PIPELINE_SERVICE_SECRET;
   if (!secret) {
     return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
   }
 
-  const reviewerId = await getReviewerId();
+  const reviewerId = actor.actorId;
   if (!reviewerId) {
     return NextResponse.json(
       { error: "Authentication required to review promotions" },
@@ -37,7 +35,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
+  const tenantId = actor.tenantId;
 
   try {
     const body = (await request.json().catch(() => ({}))) as {
@@ -46,7 +44,7 @@ export async function POST(request: NextRequest) {
       reason?: string;
     };
 
-    const response = await fetch(`${PIPELINE_URL}/v1/memory/promotion/decision`, {
+    const response = await fetch(`${PIPELINE_URL()}/v1/memory/promotion/decision`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secret}`,

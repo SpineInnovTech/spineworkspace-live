@@ -5,17 +5,16 @@
  *
  * Structure (frozen):
  *   Home
- *   My Work (Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work, Favorites)
- *   Communications (Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared)
- *   Personal (Notes, Knowledge Base, Brainstorming Sessions, Activity)
- *   Work — dynamic, based on Role × Department × Industry projections
- *   Platform — Integration Manager, Connected Ecosystem, Activation Hub,
- *              Capability Manager, MCP Pool, AI Models, Knowledge,
- *              Memory & Continuity, Automation, Pipelines, Governance, Observability
- *   Administration — Organizations, Users, Roles, Permissions, Audit,
- *                    Billing, Deployments, API Keys, Security, Plan & Usage
+ *   Home
+ *   Work — My Work expands the role × department × industry projection.
+ *          Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work,
+ *          and Favorites stay universal siblings.
+ *   Communications — Activity Feed is operational activity.
+ *   Personal — My Activity is the signed-in person's own history.
+ *   Platform — Ecosystem, Spine, Runtime. Twin is not a sidebar item.
+ *   Administration — Organization and Controls.
  *
- * Only Work adapts dynamically; everything else is frozen.
+ * The sidebar does not list Goals, KPIs, agents, or the Spine fabric.
  * Spine is a data store, not a biological spine.
  */
 
@@ -32,17 +31,20 @@ import {
 } from "lucide-react";
 import {
   ADMINISTRATION_NAV_ITEMS,
+  ADMINISTRATION_SECTIONS,
   COMMON_NAV_ITEMS,
   PLATFORM_NAV_ITEMS,
+  PLATFORM_SECTIONS,
 } from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
+import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import { cn } from "@/lib/utils";
 
 /* ─── Common groups (frozen) ─────────────────────────────────────── */
 
 const commonGroups = [
   { id: "home", label: null, icon: Home },
-  { id: "my-work", label: "My Work", icon: UserRound },
+  { id: "my-work", label: "Work", icon: BriefcaseBusiness },
   { id: "communications", label: "Communications", icon: MessageCircle },
   { id: "personal", label: "Personal", icon: NotebookPen },
 ] as const;
@@ -292,7 +294,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
             {/* ─── Common groups — same on every subdomain ──── */}
             {commonGroups.map((group) => {
               const items = COMMON_NAV_ITEMS.filter((item) => item.group === group.id);
-              if (items.length === 0) return null;
+              if (items.length === 0 && group.id !== "my-work") return null;
               const links = items.map((item) => (
                 <ProfileLink
                   key={item.id}
@@ -302,50 +304,78 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                   compact={compact}
                 />
               ));
+              const projectionViews = profile
+                ? profile.navigation.work.flatMap((view) => {
+                    const projectionId = profile.projectionId ?? "";
+                    const registered =
+                      getRuntimeDomainView(projectionId, view.id) ??
+                      getRuntimeDomainView(projectionId, view.path);
+                    if (!registered) return [];
+                    const href = profile.projectionId
+                      ? `/workspace/work/${profile.projectionId}/${view.path}`
+                      : `/workspace/work/${view.path}`;
+                    return [{ id: view.id, label: view.label, href }];
+                  })
+                : [];
               return group.label ? (
                 <NavigationSection
                   key={`${group.id}:${pathname}`}
                   label={group.label}
                   icon={group.icon}
                   compact={compact}
-                  active={items.some((item) => item.href === pathname)}
+                  active={
+                    items.some((item) => item.href === pathname) ||
+                    (group.id === "my-work" &&
+                      (pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")))
+                  }
                   initiallyOpen={group.id === "my-work"}
                 >
-                  {links}
+                  {group.id === "my-work" ? (
+                    <>
+                      <ProfileLink
+                        href="/workspace/my-work"
+                        label="My Work"
+                        active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
+                        compact={compact}
+                      />
+                      <div className={cn(!compact && "ml-3 border-l border-sidebar-border pl-2")}>
+                        {profile ? (
+                          projectionViews.length > 0 ? (
+                            projectionViews.map((view) => (
+                              <ProfileLink
+                                key={view.id}
+                                href={view.href}
+                                label={view.label}
+                                active={pathname === view.href}
+                                compact={compact}
+                              />
+                            ))
+                          ) : (
+                            !compact && (
+                              <p className="px-3 py-2 text-xs text-muted-foreground">
+                                No domain views are registered for this projection.
+                              </p>
+                            )
+                          )
+                        ) : (
+                          !compact && (
+                            <p className="px-3 py-2 text-xs text-muted-foreground">
+                              Resolving work views…
+                            </p>
+                          )
+                        )}
+                      </div>
+                      {links}
+                    </>
+                  ) : (
+                    links
+                  )}
                 </NavigationSection>
               ) : (
                 <section key={group.id} aria-label="Home">{links}</section>
               );
             })}
 
-            {/* ─── Work (dynamic, role × department × industry) ── */}
-            <NavigationSection
-              key={`work:${pathname}`}
-              label="Work"
-              icon={BriefcaseBusiness}
-              compact={compact}
-              active={pathname.startsWith("/workspace/work/")}
-              initiallyOpen
-            >
-              {profile ? profile.navigation.work.map((view) => {
-                const href = profile.projectionId
-                  ? `/workspace/work/${profile.projectionId}/${view.path}`
-                  : `/workspace/work/${view.path}`;
-                return (
-                  <ProfileLink
-                    key={view.id}
-                    href={href}
-                    label={view.label}
-                    active={pathname === href}
-                    compact={compact}
-                  />
-                );
-              }) : (
-                !compact && <p className="px-3 py-2 text-xs text-muted-foreground">Resolving work views…</p>
-              )}
-            </NavigationSection>
-
-            {/* ─── Platform (frozen) ──────────────────────────── */}
             <NavigationSection
               key={`platform:${pathname}`}
               label="Platform"
@@ -353,15 +383,19 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               compact={compact}
               active={PLATFORM_ITEMS.some((item) => pathname === item.href)}
             >
-              <SystemSubsection
-                label={null}
-                items={PLATFORM_ITEMS}
-                pathname={pathname}
-                compact={compact}
-              />
+              {PLATFORM_SECTIONS.map((section) => (
+                <SystemSubsection
+                  key={section.id}
+                  label={section.label}
+                  items={PLATFORM_ITEMS.filter((item) =>
+                    (section.itemIds as readonly string[]).includes(item.id)
+                  )}
+                  pathname={pathname}
+                  compact={compact}
+                />
+              ))}
             </NavigationSection>
 
-            {/* ─── Administration (frozen) ─────────────────────── */}
             <NavigationSection
               key={`admin:${pathname}`}
               label="Administration"
@@ -369,12 +403,17 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               compact={compact}
               active={ADMIN_ITEMS.some((item) => pathname === item.href)}
             >
-              <SystemSubsection
-                label={null}
-                items={ADMIN_ITEMS}
-                pathname={pathname}
-                compact={compact}
-              />
+              {ADMINISTRATION_SECTIONS.map((section) => (
+                <SystemSubsection
+                  key={section.id}
+                  label={section.label}
+                  items={ADMIN_ITEMS.filter((item) =>
+                    (section.itemIds as readonly string[]).includes(item.id)
+                  )}
+                  pathname={pathname}
+                  compact={compact}
+                />
+              ))}
             </NavigationSection>
 
           </nav>

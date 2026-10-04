@@ -17,74 +17,30 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  Key,
-  Database,
-  Server,
   Activity,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { shouldRenderView } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 
-const mockUsers = [
-  {
-    id: "1",
-    name: "Nirmal",
-    email: "nirmal@spineworkspace.com",
-    role: "Owner",
-    status: "active",
-    lastActive: "2 min ago",
-    permissions: "Full access",
-  },
-  {
-    id: "2",
-    name: "Sarah Kim",
-    email: "sarah@spineworkspace.com",
-    role: "Admin",
-    status: "active",
-    lastActive: "1 hour ago",
-    permissions: "Full access + user management",
-  },
-  {
-    id: "3",
-    name: "Mike Lee",
-    email: "mike@spineworkspace.com",
-    role: "Manager",
-    status: "active",
-    lastActive: "3 hours ago",
-    permissions: "Data access + limited settings",
-  },
-  {
-    id: "4",
-    name: "Tom Chen",
-    email: "tom@spineworkspace.com",
-    role: "Member",
-    status: "active",
-    lastActive: "5 hours ago",
-    permissions: "Standard access",
-  },
-  {
-    id: "5",
-    name: "Ana Ruiz",
-    email: "ana@spineworkspace.com",
-    role: "Viewer",
-    status: "inactive",
-    lastActive: "2 days ago",
-    permissions: "Read-only access",
-  },
-]
-
-const systemSettings = [
-  { category: "Authentication", items: 3, status: "configured" },
-  { category: "Database", items: 5, status: "healthy" },
-  { category: "Integrations", items: 12, status: "active" },
-  { category: "Security", items: 8, status: "enforced" },
-  { category: "Backups", items: 2, status: "scheduled" },
-]
+type AdminUserRow = {
+  id: string
+  name: string
+  email: string
+  role: string
+  status: string
+  lastActive: string
+  permissions: string
+}
 
 export function AdminView() {
+  const { status } = useHydrateProjection<Record<string, unknown>>("admin")
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState<"users" | "settings" | "system">("users")
 
-  const filteredUsers = mockUsers.filter(
+  const directoryUsers: AdminUserRow[] = []
+
+  const filteredUsers = directoryUsers.filter(
     (user) =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -181,48 +137,58 @@ export function AdminView() {
                 <CardTitle>User Management</CardTitle>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Permissions</TableHead>
-                      <TableHead>Last Active</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{user.name}</div>
-                            <div className="text-sm text-muted-foreground">{user.email}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={cn("border-2", getRoleBadge(user.role))}>
-                            {user.role}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            {getStatusIcon(user.status)}
-                            <span className="capitalize">{user.status}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{user.permissions}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{user.lastActive}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
+                {!shouldRenderView(status) || filteredUsers.length === 0 ? (
+                  <ProjectionStateView
+                    state={shouldRenderView(status) ? "empty" : status.state}
+                    message={
+                      status.message ??
+                      "Workspace members appear when One Access / Descope directory read is bound to this admin surface."
+                    }
+                  />
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>User</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Permissions</TableHead>
+                        <TableHead>Last Active</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.map((user) => (
+                        <TableRow key={user.id}>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium">{user.name}</div>
+                              <div className="text-sm text-muted-foreground">{user.email}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={cn("border-2", getRoleBadge(user.role))}>
+                              {user.role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {getStatusIcon(user.status)}
+                              <span className="capitalize">{user.status}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{user.permissions}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{user.lastActive}</TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="sm">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
 
@@ -263,122 +229,25 @@ export function AdminView() {
         )}
 
         {activeTab === "settings" && (
-          <div className="space-y-8">
-            <div className="grid md:grid-cols-2 gap-6">
-              {systemSettings.map((setting) => (
-                <Card key={setting.category}>
-                  <CardHeader>
-                    <CardTitle className="text-base flex items-center justify-between">
-                      <span>{setting.category}</span>
-                      <Badge variant="outline" className="text-xs">
-                        {setting.items} items
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "border-2",
-                          setting.status === "configured" || setting.status === "healthy" || setting.status === "active"
-                            ? "bg-success/10 text-success dark:text-green-400 border-success/30"
-                            : "bg-warning/10 text-warning dark:text-amber-400 border-warning/30",
-                        )}
-                      >
-                        {setting.status}
-                      </Badge>
-                    </div>
-                    <Button variant="outline" size="sm" className="w-full mt-4">
-                      Configure
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
+          <Card>
+            <CardContent className="pt-6">
+              <ProjectionStateView
+                state={shouldRenderView(status) ? "empty" : status.state}
+                message="System settings cards appear when platform admin APIs are bound — no fixture configuration rows."
+              />
+            </CardContent>
+          </Card>
         )}
 
         {activeTab === "system" && (
-          <div className="space-y-8">
-            <div className="grid md:grid-cols-3 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Database className="h-5 w-5" />
-                    Database
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Healthy</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Connections</span>
-                      <span className="text-sm font-medium">24/100</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Last Backup</span>
-                      <span className="text-sm font-medium">2 hours ago</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Server className="h-5 w-5" />
-                    API Server
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Online</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Uptime</span>
-                      <span className="text-sm font-medium">99.9%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Response Time</span>
-                      <span className="text-sm font-medium">45ms</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Key className="h-5 w-5" />
-                    Security
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">SSL</span>
-                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Valid</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">2FA</span>
-                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Enabled</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Last Audit</span>
-                      <span className="text-sm font-medium">1 week ago</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+          <Card>
+            <CardContent className="pt-6">
+              <ProjectionStateView
+                state={shouldRenderView(status) ? "empty" : status.state}
+                message="System health metrics appear when gateway observability read is bound — no fabricated uptime or connection counts."
+              />
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

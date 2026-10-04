@@ -26,7 +26,11 @@
 
 import { NextResponse } from "next/server";
 
+import { bearerFromRequestHeaders } from "@/lib/session";
+
 export const runtime = "nodejs";
+/** Credential-scoped reads must never hit the Data Cache (403 would become 200). */
+export const dynamic = "force-dynamic";
 
 function gatewayOrigin(): string {
   return (
@@ -46,6 +50,7 @@ async function callSpineTool(
   try {
     const res = await fetch(`${origin}/api/v1/mcp/tools/call`, {
       method: "POST",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
@@ -70,15 +75,16 @@ interface CanonicalReadResult {
 /** Canonical Neon read through the gateway → spine service boundary. */
 async function callSpineRead(
   path: string,
-  sessionToken?: string
+  authorization?: string | null
 ): Promise<CanonicalReadResult> {
   const origin = gatewayOrigin();
   try {
     const res = await fetch(`${origin}${path}`, {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+        ...(authorization ? { Authorization: authorization } : {}),
       },
       signal: AbortSignal.timeout(5000),
     });
@@ -261,11 +267,7 @@ function normalizeWork(row: Record<string, unknown>) {
 }
 
 export async function GET(request: Request) {
-  const cookieHeader = request.headers.get("cookie") ?? "";
-  const sessionToken =
-    cookieHeader.match(/iw_session=([^;]+)/)?.[1] ??
-    cookieHeader.match(/DS=([^;]+)/)?.[1] ??
-    undefined;
+  const authorization = bearerFromRequestHeaders(request.headers);
   const rawDomain = new URL(request.url).searchParams.get("domain")?.trim() || undefined;
   // Unknown projection domains fail closed — they never widen to the
   // tenant-wide projection. Canonical domains are normalized to their
@@ -291,20 +293,35 @@ export async function GET(request: Request) {
   // Canonical Neon reads (kpi/signal/work) + edge reads (goals/evidence)
   const [kpisResult, signalsResult, workResult, goalsResult, evidenceResult] =
     await Promise.all([
-      callSpineRead(`/api/v1/spine/kpis${canonicalParams}`, sessionToken),
-      callSpineRead(`/api/v1/spine/signals${canonicalParams}`, sessionToken),
-      callSpineRead(`/api/v1/spine/work${workParams}`, sessionToken),
+      callSpineRead(`/api/v1/spine/kpis${canonicalParams}`, authorization),
+      callSpineRead(`/api/v1/spine/signals${canonicalParams}`, authorization),
+      callSpineRead(`/api/v1/spine/work${workParams}`, authorization),
       // My Work is a personal surface — org-level edge feeds are not
       // fetched at all (they cannot be owner-scoped server-side).
-      mine ? Promise.resolve(null) : callSpineTool("get_goals", { limit: 10 }, sessionToken),
-      mine ? Promise.resolve(null) : callSpineTool("get_evidence", { limit: 5 }, sessionToken),
+      mine
+        ? Promise.resolve(null)
+        : callSpineTool(
+            "get_goals",
+            { limit: 10 },
+            authorization?.replace(/^Bearer\s+/i, "") ?? undefined
+          ),
+      mine
+        ? Promise.resolve(null)
+        : callSpineTool(
+            "get_evidence",
+            { limit: 5 },
+            authorization?.replace(/^Bearer\s+/i, "") ?? undefined
+          ),
     ]);
 
   // Authorization denials propagate — a scoped read that spine rejected
   // must never silently degrade into an unscoped or empty-but-green render.
   for (const r of [kpisResult, signalsResult, workResult]) {
     if (r.status === 401 || r.status === 403) {
-      return NextResponse.json({ error: "projection_not_authorized" }, { status: r.status });
+      return NextResponse.json(
+        { error: "projection_not_authorized" },
+        { status: r.status, headers: { "Cache-Control": "private, no-store" } }
+      );
     }
   }
 
@@ -347,7 +364,8 @@ export async function GET(request: Request) {
 
   const total = goals.length + kpis.length + signals.length + work.length + evidence.length;
 
-  return NextResponse.json({
+  return NextResponse.json(
+    {
     businessContext: { goals, kpis, signals, work, evidence },
     counts: {
       goals: goals.length,
@@ -371,5 +389,7 @@ export async function GET(request: Request) {
       : total > 0
         ? "Live data from canonical Spine"
         : "No Business Context reported — honest empty state",
-  });
+  },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
 }

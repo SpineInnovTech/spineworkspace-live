@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
+import { bearerFromRequestHeaders } from "@/lib/session";
+
+function gatewayOrigin(): string {
+  return (
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    "http://localhost:8786"
+  );
+}
 
 /**
  * GET /api/spine/entities
@@ -35,7 +44,33 @@ export async function GET(request: NextRequest) {
     //
     // Gateway only accepts limit, entityType (mapped from type), and workspace.
     // date/category/source/offset are NOT forwarded — they are applied below.
-    const data = await gatewayFetch<{
+    const authorization = bearerFromRequestHeaders(request.headers);
+    const gatewayUrl = new URL(`${gatewayOrigin()}/api/v1/pipeline/entities`);
+    gatewayUrl.searchParams.set("limit", String(limit));
+    if (type) gatewayUrl.searchParams.set("type", type);
+    if (search) gatewayUrl.searchParams.set("workspace", search);
+
+    const gatewayRes = await fetch(gatewayUrl.toString(), {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(authorization ? { Authorization: authorization } : {}),
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (gatewayRes.status === 401 || gatewayRes.status === 403) {
+      return NextResponse.json({ error: "projection_not_authorized" }, { status: gatewayRes.status });
+    }
+
+    if (!gatewayRes.ok) {
+      return NextResponse.json(
+        { error: `Gateway error: ${gatewayRes.status}` },
+        { status: gatewayRes.status }
+      );
+    }
+
+    const data = (await gatewayRes.json()) as {
       entities: Array<{
         id: string;
         type: string;
@@ -46,17 +81,9 @@ export async function GET(request: NextRequest) {
         updatedAt: string;
       }>;
       total: number;
-      /** True when this is a partial slice (total > entities.length). */
       creamy: boolean;
       limit: number;
-    }>("/api/v1/pipeline/entities", {
-      method: "GET",
-      query: {
-        limit,
-        type: type || undefined,
-        workspace: search || undefined,
-      },
-    });
+    };
 
     // Client-side filtering for params the Gateway does not support yet.
     let entities = data.entities || [];
@@ -87,19 +114,12 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error fetching entities from Gateway:", error);
-
-    if (error instanceof GatewayError) {
-      return NextResponse.json(
-        { error: `Gateway error: ${error.status}` },
-        { status: error.status }
-      );
-    }
-
     return NextResponse.json({ error: "Failed to fetch entities" }, { status: 500 });
   }
 }
 
 export async function POST(_request: NextRequest) {
+  // POST remains governed-write unavailable — see route.test.ts.
   return NextResponse.json(
     {
       error: "governed_spine_write_unavailable",

@@ -201,6 +201,7 @@ export function EntityProjectionView({ destination }: { destination: ProjectionD
               subpages={CANVAS_PAGES}
               selected={selected}
               onSelect={setSelected}
+              records={records}
             />
           )}
         </>

@@ -100,8 +100,12 @@ function TicketMetricStrip({ tickets }: { tickets: SupportTicketRecord[] }) {
   );
 }
 
-function TicketQueue({ tickets, isLoading, pendingSync, onSelect }: {
-  tickets: SupportTicketRecord[]; isLoading: boolean; pendingSync: number; onSelect: (id: string) => void;
+function TicketQueue({ tickets, isLoading, loadStatus, pendingSync, onSelect }: {
+  tickets: SupportTicketRecord[];
+  isLoading: boolean;
+  loadStatus: "loading" | "ready" | "empty" | "denied" | "unavailable";
+  pendingSync: number;
+  onSelect: (id: string) => void;
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
@@ -172,8 +176,18 @@ function TicketQueue({ tickets, isLoading, pendingSync, onSelect }: {
           {!isLoading && filtered.length === 0 && (
             <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
               <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><LifeBuoy className="h-5 w-5" /></span>
-              <p className="text-sm font-semibold text-foreground">Queue is clear for this view</p>
-              <p className="mt-1 text-sm text-muted-foreground">Try a different status or clear your search. New tickets arrive via connected channels.</p>
+              <p className="text-sm font-semibold text-foreground">
+                {loadStatus === "denied"
+                  ? "You are not permitted to read these tickets."
+                  : loadStatus === "unavailable"
+                    ? "Spine tickets are unavailable. No tickets were invented."
+                    : "Queue is clear for this view"}
+              </p>
+              {loadStatus !== "denied" && loadStatus !== "unavailable" && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try a different status or clear your search. New tickets arrive via connected channels.
+                </p>
+              )}
             </div>
           )}
           {filtered.map((t) => (
@@ -299,7 +313,8 @@ function TicketDetail({ ticket, pendingSync, notes, onBack, onUpdate, onLog }: {
 }
 
 export function SupportWorkbench() {
-  const { tickets, isLoading, pendingSync, updateTicket, logNote, notesFor, refetch } = useSupportTickets();
+  const { tickets, isLoading, loadStatus, pendingSync, updateTicket, logNote, notesFor, refetch } =
+    useSupportTickets();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = tickets.find((t) => t.id === selectedId) ?? null;
 
@@ -309,5 +324,13 @@ export function SupportWorkbench() {
     return <TicketDetail ticket={selected} pendingSync={pendingSync} notes={notesFor(selected.id)}
       onBack={() => setSelectedId(null)} onUpdate={(patch) => updateTicket(selected.id, patch)} onLog={(s) => logNote(selected.id, s)} />;
   }
-  return <TicketQueue tickets={tickets} isLoading={isLoading} pendingSync={pendingSync} onSelect={setSelectedId} />;
+  return (
+    <TicketQueue
+      tickets={tickets}
+      isLoading={isLoading}
+      loadStatus={loadStatus}
+      pendingSync={pendingSync}
+      onSelect={setSelectedId}
+    />
+  );
 }

@@ -6,7 +6,9 @@
  * Agents / Workflows / Twin-OODA appear when the projection declares them.
  */
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 import Link from "next/link";
 import type {
   ResolvedBindingDescriptor,
@@ -14,10 +16,7 @@ import type {
   ResolvedWorkView,
 } from "@spineworkspace/workbench-config";
 
-import {
-  DomainViewShell,
-  type AuthorizedProjectionPayload,
-} from "@/components/projections/domain-view-shell";
+import { type AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
@@ -72,29 +71,45 @@ function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | nu
   return null;
 }
 
-function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
+function BindingRow({
+  binding,
+  projectionId,
+}: {
+  binding: ResolvedBindingDescriptor;
+  projectionId?: string;
+}) {
+  const router = useRouter();
   const capabilityId = capabilityIdForBinding(binding);
-  const [phase, setPhase] = useState<"idle" | "submitting" | "proposed" | "error">("idle");
+  const [phase, setPhase] = useState<
+    "idle" | "submitting" | "proposed" | "approving" | "reconciled" | "error"
+  >("idle");
   const [liveMessage, setLiveMessage] = useState("");
+  const [planId, setPlanId] = useState<string | null>(null);
 
   async function proposeExecution() {
     if (!capabilityId || phase === "submitting") return;
     setPhase("submitting");
     setLiveMessage(`Proposing ${binding.label}…`);
+    setPlanId(null);
     try {
-      const result = await apiFetch<{ status?: string }>(
+      const invokeInput: Record<string, unknown> = {
+        source: "work-region-slot",
+        bindingId: binding.id,
+        ...(projectionId ? { projectionId } : {}),
+      };
+      if (capabilityId === "salesforce.account.update") {
+        invokeInput.industry = "Renewal";
+      }
+      const result = await apiFetch<{ status?: string; plan?: { id?: string } }>(
         `/api/v1/workbench/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
         {
           method: "POST",
-          body: {
-            input: {
-              source: "work-region-slot",
-              bindingId: binding.id,
-            },
-          },
+          body: { input: invokeInput },
         }
       );
       const pending = result.status === "pending_approval";
+      const nextPlanId = result.plan?.id?.trim() || null;
+      setPlanId(nextPlanId);
       setPhase("proposed");
       setLiveMessage(
         pending
@@ -105,6 +120,38 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
       setPhase("error");
       setLiveMessage(
         error instanceof ApiError ? error.message : `Could not propose ${binding.label}`
+      );
+    }
+  }
+
+  async function approveExecution() {
+    if (!planId || phase === "approving") return;
+    setPhase("approving");
+    setLiveMessage(`Approving ${binding.label}…`);
+    try {
+      const result = await apiFetch<{ status?: string; reconciled?: boolean }>(
+        `/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/approve`,
+        {
+          method: "POST",
+          body: { confirmation: "approve" },
+        }
+      );
+      const ok =
+        result.reconciled === true ||
+        result.status === "reconciled" ||
+        result.status === "executed";
+      if (!ok) {
+        setPhase("error");
+        setLiveMessage(`${binding.label} approval did not reconcile`);
+        return;
+      }
+      setPhase("reconciled");
+      setLiveMessage(`${binding.label} executed and reconciled — refreshing projection`);
+      router.refresh();
+    } catch (error) {
+      setPhase("error");
+      setLiveMessage(
+        error instanceof ApiError ? error.message : `Could not approve ${binding.label}`
       );
     }
   }
@@ -133,21 +180,40 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
           <span className="rounded bg-muted px-2 py-0.5 font-mono">{binding.trigger}</span>
         ) : null}
         <span className="rounded bg-muted px-2 py-0.5 font-mono">
-          {binding.execution.kind === "executable_binding" ? "Executable" : "Descriptor"}
+          {binding.execution?.kind === "executable_binding" ? "Executable" : "Descriptor"}
         </span>
         {capabilityId ? (
-          <button
-            type="button"
-            onClick={() => void proposeExecution()}
-            disabled={phase === "submitting" || phase === "proposed"}
-            className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-          >
-            {phase === "submitting"
-              ? "Proposing…"
-              : phase === "proposed"
-                ? "Proposed"
-                : "Propose execution"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => void proposeExecution()}
+              disabled={
+                phase === "submitting" ||
+                phase === "proposed" ||
+                phase === "approving" ||
+                phase === "reconciled"
+              }
+              className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+            >
+              {phase === "submitting"
+                ? "Proposing…"
+                : phase === "proposed" ||
+                    phase === "approving" ||
+                    phase === "reconciled"
+                  ? "Proposed"
+                  : "Propose execution"}
+            </button>
+            {planId && phase === "proposed" ? (
+              <button
+                type="button"
+                data-testid={`approve-plan-${planId}`}
+                onClick={() => void approveExecution()}
+                className="min-h-9 rounded-md bg-primary px-3 text-xs font-medium normal-case tracking-normal text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                Approve
+              </button>
+            ) : null}
+          </>
         ) : null}
       </div>
     </li>
@@ -157,9 +223,11 @@ function BindingRow({ binding }: { binding: ResolvedBindingDescriptor }) {
 function BindingSlot({
   title,
   bindings,
+  projectionId,
 }: {
   title: string;
   bindings: readonly ResolvedBindingDescriptor[];
+  projectionId?: string;
 }) {
   return (
     <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
@@ -170,7 +238,7 @@ function BindingSlot({
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <BindingRow key={binding.id} binding={binding} />
+          <BindingRow key={binding.id} binding={binding} projectionId={projectionId} />
         ))}
       </ul>
     </section>
@@ -300,7 +368,9 @@ function continuityFromCompose(memory: unknown[]): ContinuityPreview[] {
         ? record.summary
         : typeof record.title === "string"
           ? record.title
-          : null;
+          : typeof record.content === "string"
+            ? record.content
+            : null;
     if (!summary) return [];
     const id =
       typeof record.id === "string"
@@ -510,6 +580,10 @@ export function WorkRegionSlots({
   activeContextState: ActiveContextState;
   authorityKey: string;
 }) {
+  useLayoutEffect(() => {
+    publishRoutedDepartmentProfile(profile);
+  }, [profile]);
+
   const registryView = useMemo(() => {
     const manifest = getProjectionOrNull(profile.projectionId ?? "");
     return (
@@ -537,8 +611,7 @@ export function WorkRegionSlots({
   const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
   const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
 
-  // Prefer registered L1 domain views (Role×Dept×Industry rich surfaces) when
-  // present; fall back to DomainViewShell (donor / generic projection body).
+  // Domain projections render the registered view in apps/web/components/l1.
   // Resolve by view id first, then path basename (registry path drift).
   const L1View =
     getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
@@ -572,7 +645,20 @@ export function WorkRegionSlots({
 
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
-          L1View && projectionPayloadMatches(view, authorizedPayload) ? (
+          !projectionPayloadMatches(view, authorizedPayload) ? (
+            <section
+              role="status"
+              aria-label="Authorized projection unavailable"
+              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Authorized projection unavailable
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                The selected route and authorized projection payload do not match.
+              </p>
+            </section>
+          ) : L1View ? (
             <ProjectionDataProvider
               key={authorityKey}
               payload={authorizedPayload}
@@ -584,15 +670,19 @@ export function WorkRegionSlots({
               </div>
             </ProjectionDataProvider>
           ) : (
-            <DomainViewShell
-              key={authorityKey}
-              status="ready"
-              requestedViewPath={view.path}
-              view={view}
-              authorizedPayload={authorizedPayload}
-              activeContext={activeContext}
-              activeContextState={activeContextState}
-            />
+            <section
+              role="status"
+              aria-label="Domain view unavailable"
+              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Domain view unavailable
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {view.label} is not a registered domain view
+                {profile.projectionId ? ` for ${profile.projectionId}` : ""}.
+              </p>
+            </section>
           )
         ) : null}
         {resolvedSlot === "canvas" ? (
@@ -613,7 +703,11 @@ export function WorkRegionSlots({
           />
         ) : null}
         {resolvedSlot === "skills" ? (
-          <BindingSlot title="Skills" bindings={profile.skills} />
+          <BindingSlot
+            title="Skills"
+            bindings={profile.skills}
+            projectionId={profile.projectionId ?? undefined}
+          />
         ) : null}
         {resolvedSlot === "agents" ? (
           <BindingSlot title="Agents" bindings={profile.agents} />

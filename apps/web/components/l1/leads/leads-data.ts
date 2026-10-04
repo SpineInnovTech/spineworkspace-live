@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
 import type { Lead, LeadStage, CRMActivity } from "@/components/l1/bizops/bizops-data";
+import type { SpineLoad } from "@/lib/spine-business-context";
 
 export type { Lead, LeadStage, CRMActivity };
 
@@ -85,6 +86,7 @@ export async function flushOutbox(): Promise<{ synced: number; pending: number }
 export interface UseLeadsResult {
   leads: Lead[];
   isLoading: boolean;
+  loadStatus: SpineLoad;
   error: string | null;
   pendingSync: number;
   updateLead: (leadId: string, patch: Partial<Lead>) => void;
@@ -93,7 +95,7 @@ export interface UseLeadsResult {
 }
 
 export function useLeads(): UseLeadsResult {
-  const { data: remote, isLoading, error, refetch } = useSpineEntities<Lead>("lead");
+  const { data: remote, isLoading, loadStatus, error, refetch } = useSpineEntities<Lead>("lead");
   const [overrides, setOverrides] = useState<Record<string, Partial<Lead>>>(() =>
     readJSON(OVERRIDES_KEY, {})
   );
@@ -184,7 +186,16 @@ export function useLeads(): UseLeadsResult {
     });
   }, [remote, overrides]);
 
-  return { leads, isLoading, error: error ? String(error) : null, pendingSync, updateLead, logActivity, refetch };
+  return {
+    leads,
+    isLoading,
+    loadStatus,
+    error: error ? String(error) : null,
+    pendingSync,
+    updateLead,
+    logActivity,
+    refetch,
+  };
 }
 
 // ─── Stage helpers ──────────────────────────────────────────────────────────
@@ -212,8 +223,10 @@ export function stageBadgeClass(stage: LeadStage): string {
   }
 }
 
-export function initials(name: string): string {
-  return name
+export function initials(name: string | undefined | null): string {
+  const safe = (name ?? "").trim();
+  if (!safe) return "—";
+  return safe
     .split(/\s+/)
     .map((p) => p[0])
     .filter(Boolean)

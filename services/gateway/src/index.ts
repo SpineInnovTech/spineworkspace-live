@@ -38,6 +38,8 @@ import {
   modelSwitchFetch,
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
+import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { findExternalWorkspace, provisionExternalWorkspace } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
   routeWorkspaceSpineRequest,
@@ -167,6 +169,12 @@ export interface Env {
   PROJECTION_AUTHORITY?: Fetcher;
   /** Session/ingress-bound operational hostname audience. */
   PROJECTION_AUDIENCE?: Fetcher;
+  /**
+   * When `"true"`, missing PROJECTION_* service bindings may invoke co-hosted
+   * AuthorityResolver / AudienceResolver entrypoints in-process (local dev only).
+   * Production deployments must leave this unset and bind PROJECTION_* explicitly.
+   */
+  PROJECTION_INLINE_RESOLVERS?: string;
   // Orchestration and infrastructure services
   HERMES?: Fetcher;
   AGENT_REGISTRY?: Fetcher;
@@ -494,9 +502,10 @@ function getTenantId(request: Request): string | undefined {
 }
 
 function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
+  const allowInlineResolvers =
+    env.PROJECTION_INLINE_RESOLVERS === "true" || env.PROJECTION_INLINE_RESOLVERS === "1";
   // Loopback bindings (env.PROJECTION_*) require a service-registry write the
-  // deploy token can't perform; fall back to in-process entrypoint invocation
-  // when they are unbound — identical env surface, same fetch contract.
+  // deploy token can't perform; optional in-process entrypoints when explicitly enabled.
   const entrypointFallback = <T extends WorkerEntrypoint<Env>>(
     cls: new (ctx: ExecutionContext, env: Env) => T
   ): Fetcher =>
@@ -506,6 +515,12 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
         return ep.fetch!(new Request(input, init));
       },
     }) as unknown as Fetcher;
+  const authorityBinding =
+    env.PROJECTION_AUTHORITY ??
+    (allowInlineResolvers ? entrypointFallback(AuthorityResolver) : undefined);
+  const audienceBinding =
+    env.PROJECTION_AUDIENCE ??
+    (allowInlineResolvers ? entrypointFallback(AudienceResolver) : undefined);
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -522,21 +537,13 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
   return {
     authority: {
       resolve: async (identity) => {
-        const value = await resolve(
-          env.PROJECTION_AUTHORITY ?? entrypointFallback(AuthorityResolver),
-          "/resolve",
-          identity
-        );
+        const value = await resolve(authorityBinding, "/resolve", identity);
         return parseProjectionAuthorityGrant(value);
       },
     },
     audience: {
       resolve: async (identity) => {
-        const value = await resolve(
-          env.PROJECTION_AUDIENCE ?? entrypointFallback(AudienceResolver),
-          "/resolve",
-          identity
-        );
+        const value = await resolve(audienceBinding, "/resolve", identity);
         if (!value || typeof (value as Record<string, unknown>).hostname !== "string") return null;
         return { hostname: (value as { hostname: string }).hostname };
       },
@@ -2267,8 +2274,20 @@ const handler = {
           };
         } else {
           profile = await fetchProfileByEmail(user.email, env);
+          if ((!profile || !profile.tenant_id) && env.DB) {
+            const workspace = await findExternalWorkspace(env.DB, user.id);
+            if (workspace) {
+              profile = {
+                tenant_id: workspace.tenantId as any,
+                org_id: null,
+                team_id: null,
+                role: workspace.role,
+              };
+            }
+          }
           if (!profile || !profile.tenant_id) {
-            // Map Descope principal to profile when D1 doesn't have the user yet
+            // Descope tenant binding when D1 does not have the user yet.
+            // An empty binding stays empty. It is not rewritten to Customer Zero.
             profile = {
               tenant_id: (descopePrincipal.tenantId || null) as any,
               org_id: (descopePrincipal.organizationId || null) as any,
@@ -2365,6 +2384,35 @@ const handler = {
       });
     }
 
+    if (url.pathname === "/api/v1/onboarding/workspace" && request.method === "POST") {
+      if (!user?.id) {
+        return new Response(JSON.stringify({ error: "authentication_required" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      if (profileTenantId) {
+        return new Response(
+          JSON.stringify({ tenant_id: profileTenantId, created: false, role: profile?.role ?? "member" }),
+          { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
+        );
+      }
+      if (!env.DB) {
+        return new Response(JSON.stringify({ error: "workspace_store_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      const workspace = await provisionExternalWorkspace(env.DB, {
+        userId: user.id,
+        email: user.email || "",
+      });
+      return new Response(JSON.stringify({ tenant_id: workspace.tenantId, created: workspace.created, role: workspace.role }), {
+        status: 201,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
+
     const tenantId = profileTenantId;
 
     if (!tenantId) {
@@ -2434,6 +2482,25 @@ const handler = {
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+
+    // Execution authority is resolved here from the validated session and live
+    // profile. Browser-authored onboarding values never grant authority.
+    if (url.pathname === "/api/v1/workbench/actor" && request.method === "GET") {
+      if ((profile?.role || "").toLowerCase() === "host") {
+        return new Response(JSON.stringify({ error: "human_session_required" }), {
+          status: 403, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      return new Response(JSON.stringify({
+        actor_id: user.id,
+        actor_type: "human",
+        tenant_id: tenantId,
+        workspace_id: profileTeamId || profileOrgId || tenantId,
+        roles: [profile?.role || "member"],
+      }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
 
     if (url.pathname === "/api/v1/context:fetch") {
       const role = profile?.role || "member";
@@ -2599,6 +2666,7 @@ const handler = {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
+        workspaceId: profileTeamId || profileOrgId || undefined,
       });
       if (capabilityResponse) {
         const corsCapability = new Response(capabilityResponse.body, capabilityResponse);
@@ -2853,6 +2921,15 @@ const handler = {
         workspace,
       });
       const corsResp = new Response(entResp.body, entResp);
+      corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResp.headers.set("Vary", "Origin");
+      return corsResp;
+    }
+
+    if (url.pathname === "/api/v1/spine/continuity-runs" && request.method === "GET") {
+      const runResp = await proxyContinuityRunRead(enrichedRequest, env, tenantId);
+      const corsResp = new Response(runResp.body, runResp);
       corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResp.headers.set("Access-Control-Allow-Credentials", "true");
       corsResp.headers.set("Vary", "Origin");

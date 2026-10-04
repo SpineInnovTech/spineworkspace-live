@@ -18,15 +18,13 @@ import {
   Target,
   Users,
   AlertCircle,
-  TrendingUp,
   CheckCircle2,
-  Clock,
-  BarChart2,
   Bot,
   TableProperties,
   LayoutGrid,
 } from "lucide-react";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
+import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 
 // Brand logos from theSVG.org — review trademark policies before commercial use
 function AppLogo({ slug, name }: { slug: string; name: string }) {
@@ -57,6 +55,8 @@ interface CanvasSurfaceProps {
   subpages: CanvasPage[];
   onSelect: (entity: SelectedEntity) => void;
   selected?: SelectedEntity | null;
+  /** Authorized projection records — never substitute demo customers when empty. */
+  records?: ProjectionRecord[];
 }
 
 const PAGE_ICON = {
@@ -104,73 +104,6 @@ function CalloutBlock({
       <Icon className={cn("w-4 h-4 flex-shrink-0 mt-0.5", s.text)} />
       <p className="text-sm text-foreground/85">{children}</p>
     </div>
-  );
-}
-
-function KpiStrip({
-  tiles,
-}: {
-  tiles: { label: string; value: string; sub?: string; trend?: "up" | "down" | "neutral" }[];
-}) {
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {tiles.map((t) => (
-        <Card key={t.label}>
-          <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground mb-1">{t.label}</p>
-            <p className="text-xl font-bold text-foreground">{t.value}</p>
-            {t.sub && (
-              <p
-                className={cn(
-                  "text-[11px] mt-0.5",
-                  t.trend === "up"
-                    ? "text-green-500 dark:text-green-400"
-                    : t.trend === "down"
-                      ? "text-red-500"
-                      : "text-muted-foreground"
-                )}
-              >
-                {t.sub}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-function BarChartBlock({
-  title,
-  data,
-}: {
-  title: string;
-  data: { label: string; value: number; max: number }[];
-}) {
-  return (
-    <Card>
-      <CardContent className="p-5">
-        <p className="text-sm font-semibold text-foreground mb-4">{title}</p>
-        <div className="space-y-3">
-          {data.map((bar) => (
-            <div key={bar.label} className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground w-24 flex-shrink-0 text-right truncate">
-                {bar.label}
-              </span>
-              <div className="flex-1 bg-muted/40 rounded-full h-3.5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition duration-700"
-                  style={{ width: `${(bar.value / bar.max) * 100}%` }}
-                />
-              </div>
-              <span className="text-xs font-medium text-foreground w-8 text-right">
-                {bar.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -232,33 +165,33 @@ function TwinPanelBlock({ entityTitle }: { entityTitle: string }) {
           proposal_only · agent memory
         </span>
       </div>
-      <div className="p-3 space-y-2.5">
-        <div className="flex gap-2 justify-start">
-          <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Bot className="w-3 h-3 text-primary" />
-          </div>
-          <div className="text-xs bg-muted/60 border border-border/60 rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Based on the current context for <span className="font-medium">{entityTitle}</span>, I
-            can see 3 open tasks, 1 pending approval, and 2 recent signals. What would you like to
-            investigate?
-          </div>
-        </div>
-        <div className="flex gap-2 justify-end">
-          <div className="text-xs bg-primary text-primary-foreground rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Summarize the risks and prepare a brief.
-          </div>
-        </div>
-        <div className="flex gap-2 justify-start">
-          <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Bot className="w-3 h-3 text-primary" />
-          </div>
-          <div className="text-xs bg-muted/60 border border-border/60 rounded-lg px-3 py-2 leading-relaxed max-w-[80%]">
-            Brief ready. Queued in proposals for your approval before it leaves the workspace.
-          </div>
-        </div>
+      <div className="p-4 text-xs text-muted-foreground text-center">
+        Twin context for this canvas loads from the intelligence runtime when bound.
       </div>
     </div>
   );
+}
+
+function tagColorForStatus(status: string): string {
+  const s = status.toLowerCase();
+  if (s.includes("block") || s.includes("risk")) {
+    return "bg-red-500/10 text-red-500 border-red-500/20";
+  }
+  if (s.includes("done") || s.includes("active")) {
+    return "bg-green-500/10 text-green-600 border-green-500/20";
+  }
+  return "bg-primary/10 text-primary border-primary/20";
+}
+
+function recordsToCardItems(records: ProjectionRecord[]) {
+  return records.map((r) => ({
+    id: r.id,
+    title: r.title,
+    subtitle: `${r.type} · ${r.stage}`,
+    tag: r.status,
+    tagColor: tagColorForStatus(r.status),
+    meta: r.updated,
+  }));
 }
 
 // ── Main canvas ───────────────────────────────────────────────────────────────
@@ -277,7 +210,10 @@ export function CanvasSurface({
   subpages,
   onSelect,
   selected,
+  records = [],
 }: CanvasSurfaceProps) {
+  const cardItems = recordsToCardItems(records);
+
   return (
     <div className="mx-auto max-w-3xl">
       {/* Source apps strip */}
@@ -314,107 +250,46 @@ export function CanvasSurface({
         </CalloutBlock>
       </div>
 
-      {/* KPI strip */}
-      <SectionHeading icon={<TrendingUp className="h-4 w-4" />}>KPI Strip</SectionHeading>
-      <KpiStrip
-        tiles={[
-          { label: "ARR", value: "$4.2M", sub: "+18% YoY", trend: "up" },
-          { label: "NRR", value: "118%", sub: "+3pts QoQ", trend: "up" },
-          { label: "Active accounts", value: "142", sub: "stable", trend: "neutral" },
-          { label: "Open decisions", value: "6", sub: "2 overdue", trend: "down" },
-        ]}
-      />
-
-      {/* Bar chart block */}
-      <SectionHeading icon={<BarChart2 className="h-4 w-4" />}>
-        Chart · Pipeline by Stage
-      </SectionHeading>
-      <BarChartBlock
-        title="Deals by stage"
-        data={[
-          { label: "Prospect", value: 17, max: 20 },
-          { label: "Discovery", value: 12, max: 20 },
-          { label: "Proposal", value: 9, max: 20 },
-          { label: "Negotiation", value: 6, max: 20 },
-          { label: "Closed Won", value: 4, max: 20 },
-        ]}
-      />
-
-      {/* Card grid block */}
       <SectionHeading icon={<LayoutGrid className="h-4 w-4" />}>
-        Card Grid · Active Accounts
+        Records · {pageTitle}
       </SectionHeading>
-      <CardGrid
-        onSelect={onSelect}
-        selected={selected}
-        items={[
-          {
-            id: "acct-001",
-            title: "Acme Corp",
-            subtitle: "Enterprise · Renewal risk",
-            tag: "High",
-            tagColor: "bg-red-500/10 text-red-500 border-red-500/20",
-            meta: "Aug 15",
-          },
-          {
-            id: "acct-002",
-            title: "Globex",
-            subtitle: "Growth · Expansion stage",
-            tag: "Active",
-            tagColor: "bg-primary/10 text-primary border-primary/20",
-            meta: "Aug 28",
-          },
-          {
-            id: "acct-003",
-            title: "Initech",
-            subtitle: "Mid-market · Blocked",
-            tag: "Blocked",
-            tagColor: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-            meta: "Sep 10",
-          },
-          {
-            id: "acct-004",
-            title: "Umbrella",
-            subtitle: "Enterprise · Won",
-            tag: "Done",
-            tagColor: "bg-green-500/10 text-green-600 border-green-500/20",
-            meta: "Jul 31",
-          },
-        ]}
-      />
-
-      {/* Embedded table projection */}
-      <SectionHeading icon={<Database className="h-4 w-4" />}>Table · Teams</SectionHeading>
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/40 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <th className="px-4 py-2">Team</th>
-              <th className="px-4 py-2">Lead</th>
-              <th className="px-4 py-2">Members</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { team: "Platform", lead: "A. Rivera", members: "8" },
-              { team: "Customer Success", lead: "J. Chen", members: "6" },
-              { team: "Growth", lead: "M. Osei", members: "5" },
-            ].map((row) => (
-              <tr
-                key={row.team}
-                onClick={() =>
-                  onSelect({ id: `team-${row.team}`, title: `${row.team} team`, type: "team" })
-                }
-                className="cursor-pointer border-b border-border/60 transition-colors last:border-0 hover:bg-muted/40"
-              >
-                <td className="px-4 py-2.5 font-medium">{row.team}</td>
-                <td className="px-4 py-2.5 text-muted-foreground">{row.lead}</td>
-                <td className="px-4 py-2.5 text-muted-foreground">{row.members}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {cardItems.length === 0 ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground">
+          No entities in this canvas projection yet. Records appear when Spine returns authorized
+          data for this view.
+        </Card>
+      ) : (
+        <>
+          <CardGrid onSelect={onSelect} selected={selected} items={cardItems} />
+          <SectionHeading icon={<Database className="h-4 w-4" />}>Table · Records</SectionHeading>
+          <div className="overflow-hidden rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <th className="px-4 py-2">Record</th>
+                  <th className="px-4 py-2">Status</th>
+                  <th className="px-4 py-2">Stage</th>
+                  <th className="px-4 py-2">Owner</th>
+                </tr>
+              </thead>
+              <tbody>
+                {records.map((row) => (
+                  <tr
+                    key={row.id}
+                    onClick={() => onSelect({ id: row.id, title: row.title, type: row.type })}
+                    className="cursor-pointer border-b border-border/60 transition-colors last:border-0 hover:bg-muted/40"
+                  >
+                    <td className="px-4 py-2.5 font-medium">{row.title}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{row.status}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{row.stage}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{row.owner}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {/* Twin panel block */}
       <SectionHeading icon={<Bot className="h-4 w-4" />}>Twin Panel</SectionHeading>

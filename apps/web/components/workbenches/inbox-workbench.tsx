@@ -5,15 +5,16 @@
 // Part of the Self-Organizing Workspace: signals flow into Spine via Flow A/B/C, inbox surfaces them.
 // From tools we extract context and business context, not raw dumps.
 
-import { useState, startTransition } from "react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
+import { mapInboxList, type InboxSource, type InboxUrgency, type MappedInboxItem } from "@/lib/inbox-list";
 import { useInboxList } from "@/lib/spine-network/hooks";
+import { SpineNetworkError } from "@/lib/spine-network/client";
 import {
   Archive,
   ArrowRight,
@@ -40,36 +41,7 @@ import {
   X,
 } from "lucide-react";
 
-// ─── Types ──────────────────────────────────────────────────────────────────
-
-type InboxSource = "email" | "slack" | "signal" | "approval" | "handoff";
-type InboxUrgency = "urgent" | "high" | "normal" | "low";
-
-interface InboxItem {
-  id: string;
-  source: InboxSource;
-  sender: string;
-  senderInitials: string;
-  senderRole: string;
-  entity: string;
-  entityType: "account" | "deal" | "contact";
-  subject: string;
-  preview: string;
-  timestamp: string;
-  read: boolean;
-  starred: boolean;
-  urgency: InboxUrgency;
-  tags: string[];
-  linkedEntities: { id: string; name: string; type: string }[];
-  extractedActions: { text: string; done: boolean }[];
-  fullContent: string;
-  twinContext: {
-    summary: string;
-    draftReply: string;
-    proposedAction: string;
-    confidence: number;
-  };
-}
+type InboxItem = MappedInboxItem;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -81,6 +53,61 @@ const SOURCE_META: Record<InboxSource, { icon: React.ElementType; label: string;
     approval: { icon: CheckCheck, label: "Approval", color: "text-violet-400" },
     handoff: { icon: ArrowRight, label: "Handoff", color: "text-orange-400" },
   };
+
+const INBOX_SOURCES: InboxSource[] = ["email", "slack", "signal", "approval", "handoff"];
+const INBOX_URGENCIES: InboxUrgency[] = ["urgent", "high", "normal", "low"];
+
+/** Narrow an MCP Pool inbox row into the UI shape. Unknown enum values fall
+ * back honestly instead of being cast — a provider drift never renders a
+ * fabricated source or urgency. */
+function toInboxItem(row: {
+  id: string;
+  source: string;
+  sender: string;
+  subject: string;
+  preview: string;
+  timestamp: string;
+  urgency: string;
+  linkedEntities: Array<{ id: string; type: string; name: string }>;
+}): InboxItem {
+  const source = INBOX_SOURCES.includes(row.source as InboxSource)
+    ? (row.source as InboxSource)
+    : "signal";
+  const urgency = INBOX_URGENCIES.includes(row.urgency as InboxUrgency)
+    ? (row.urgency as InboxUrgency)
+    : "normal";
+  const sender = row.sender || "Unknown";
+  const linked = Array.isArray(row.linkedEntities) ? row.linkedEntities : [];
+  return {
+    id: row.id,
+    source,
+    sender,
+    senderInitials: sender
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase(),
+    senderRole: sender,
+    entity: linked[0]?.name || "Unknown",
+    entityType: "account",
+    subject: row.subject,
+    preview: row.preview,
+    timestamp: row.timestamp,
+    read: false,
+    starred: false,
+    urgency,
+    tags: [],
+    linkedEntities: linked,
+    extractedActions: [],
+    fullContent: row.preview,
+    twinContext: {
+      summary: `Item from ${source}`,
+      draftReply: "",
+      proposedAction: "",
+      confidence: 0.75,
+    },
+  };
+}
 
 const URGENCY_META: Record<InboxUrgency, { label: string; className: string }> = {
   urgent: { label: "Urgent", className: "bg-red-500/15 text-red-400 border-red-500/20" },
@@ -173,17 +200,7 @@ function InboxItemRow({
   );
 }
 
-function InboxDetailPanel({
-  item,
-  onClose,
-  onArchive,
-  onMarkRead,
-}: {
-  item: InboxItem;
-  onClose: () => void;
-  onArchive: (id: string) => void;
-  onMarkRead: (id: string) => void;
-}) {
+function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => void }) {
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState(item.twinContext.draftReply);
   const [actionsState, setActionsState] = useState(item.extractedActions);
@@ -240,7 +257,8 @@ function InboxDetailPanel({
           size="sm"
           variant="outline"
           className="gap-1.5 text-xs"
-          onClick={() => onArchive(item.id)}
+          disabled
+          title="Archive is not written until inbox updates go through governance"
         >
           <Archive className="h-3.5 w-3.5" />
           Archive
@@ -249,12 +267,19 @@ function InboxDetailPanel({
           size="sm"
           variant="outline"
           className="gap-1.5 text-xs"
-          onClick={() => onMarkRead(item.id)}
+          disabled
+          title="Mark read is not written until inbox updates go through governance"
         >
           <CheckCheck className="h-3.5 w-3.5" />
           Mark read
         </Button>
-        <Button size="sm" variant="outline" className="gap-1.5 text-xs">
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1.5 text-xs"
+          disabled
+          title="Creating a task from inbox is not bound"
+        >
           <Plus className="h-3.5 w-3.5" />
           Task
         </Button>
@@ -265,46 +290,53 @@ function InboxDetailPanel({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto">
-        {/* Twin strip */}
-        <div className="mx-4 mt-4 rounded-lg border border-primary/25 bg-primary/5 p-3">
-          <div className="flex items-start gap-2">
-            <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-primary/20">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-foreground">Twin</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {item.twinContext.summary}
-              </p>
-              {item.twinContext.proposedAction && (
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                    <ArrowRight className="h-3 w-3" />
-                    {item.twinContext.proposedAction}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {item.twinContext.confidence}% confidence
-                  </span>
-                </div>
-              )}
-              {item.twinContext.draftReply && !twinDraftAccepted && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="mt-2 gap-1.5 text-xs border-primary/25 text-primary hover:bg-primary/10"
-                  onClick={() => {
-                    setReplyText(item.twinContext.draftReply);
-                    setReplyOpen(true);
-                    setTwinDraftAccepted(true);
-                  }}
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Use draft reply
-                </Button>
-              )}
+        {item.twinContext.summary ||
+        item.twinContext.proposedAction ||
+        item.twinContext.draftReply ? (
+          <div className="mx-4 mt-4 rounded-lg border border-primary/25 bg-primary/5 p-3">
+            <div className="flex items-start gap-2">
+              <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded bg-primary/20">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-foreground">Twin</p>
+                {item.twinContext.summary ? (
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    {item.twinContext.summary}
+                  </p>
+                ) : null}
+                {item.twinContext.proposedAction ? (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <ArrowRight className="h-3 w-3" />
+                      {item.twinContext.proposedAction}
+                    </span>
+                    {item.twinContext.confidence > 0 ? (
+                      <span className="text-[10px] text-muted-foreground">
+                        {item.twinContext.confidence}% confidence
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                {item.twinContext.draftReply && !twinDraftAccepted ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2 gap-1.5 text-xs border-primary/25 text-primary hover:bg-primary/10"
+                    onClick={() => {
+                      setReplyText(item.twinContext.draftReply);
+                      setReplyOpen(true);
+                      setTwinDraftAccepted(true);
+                    }}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Use draft reply
+                  </Button>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
+        ) : null}
 
         {/* Message body */}
         <div className="mx-4 mt-3 rounded-lg border border-border bg-background p-4">
@@ -408,7 +440,12 @@ function InboxDetailPanel({
                 >
                   Cancel
                 </Button>
-                <Button size="sm" className="gap-1.5 text-xs">
+                <Button
+                  size="sm"
+                  className="gap-1.5 text-xs"
+                  disabled
+                  title="Sending mail is not bound on this surface"
+                >
                   <Send className="h-3.5 w-3.5" />
                   Send
                 </Button>
@@ -425,52 +462,26 @@ function InboxDetailPanel({
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function InboxWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function InboxWorkbench({
+  destination: _destination,
+}: {
+  destination: ProjectionDestination;
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "unread" | "starred" | "urgent">("all");
   const [search, setSearch] = useState("");
 
-  // Fetch inbox from MCP Pool
-  const status = filter === "unread" ? "unread" : filter === "all" ? "all" : "all";
-  const { data: inboxData, isLoading } = useInboxList(
+  const status = filter === "unread" ? "unread" : "all";
+  const { data: inboxData, isLoading, error, mutate } = useInboxList(
     {
-      status: status as "all" | "unread",
+      status,
       limit: 50,
       offset: 0,
     },
     { revalidate: false }
   );
 
-  // Transform MCP Pool response to InboxItem format (maintain backward compat with UI)
-  const items: InboxItem[] = inboxData.items.map((item: any) => ({
-    id: item.id,
-    source: item.source as InboxSource,
-    sender: item.sender || "Unknown",
-    senderInitials: (item.sender || "U")
-      .split(" ")
-      .map((n: string) => n[0])
-      .join("")
-      .toUpperCase(),
-    senderRole: item.sender || "System",
-    entity: item.linkedEntities?.[0]?.name || "Unknown",
-    entityType: (item.linkedEntities?.[0]?.type?.toLowerCase() as any) || "account",
-    subject: item.subject,
-    preview: item.preview,
-    timestamp: item.timestamp,
-    read: status !== "unread",
-    starred: false,
-    urgency: (item.urgency as InboxUrgency) || "normal",
-    tags: [],
-    linkedEntities: item.linkedEntities || [],
-    extractedActions: [],
-    fullContent: item.preview,
-    twinContext: {
-      summary: `Item from ${item.source}`,
-      draftReply: "",
-      proposedAction: "",
-      confidence: 0.75,
-    },
-  }));
+  const items = mapInboxList(inboxData.items, status);
 
   // Initialize selectedId to first item once data loads
   if (!selectedId && items.length > 0 && !isLoading) {
@@ -494,16 +505,6 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
     );
 
   const unreadCount = items.filter((i) => !i.read).length;
-
-  const archiveItem = (id: string) => {
-    startTransition(() => {
-      setSelectedId(null);
-    });
-  };
-
-  const markRead = (id: string) => {
-    // TODO: Wire to memory.propose for marking read in platform
-  };
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
@@ -575,13 +576,36 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
           <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
             <span className="text-[11px] text-muted-foreground">{filteredItems.length} items</span>
             <div className="flex gap-1">
-              <Button variant="ghost" size="icon" className="h-6 w-6" title="Mark all read">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                disabled
+                title="Mark all read is not written until inbox updates go through governance"
+                aria-label="Mark all read"
+              >
                 <CheckCheck className="h-3.5 w-3.5 text-muted-foreground" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-6 w-6" title="Archive all read">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                disabled
+                title="Archive is not written until inbox updates go through governance"
+                aria-label="Archive read items"
+              >
                 <Archive className="h-3.5 w-3.5 text-muted-foreground" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-6 w-6" title="Refresh">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                title="Refresh"
+                aria-label="Refresh inbox"
+                onClick={() => {
+                  void mutate();
+                }}
+              >
                 <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
               </Button>
             </div>
@@ -590,9 +614,17 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
           {/* List */}
           <div className="flex-1 overflow-y-auto">
             {filteredItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-3 py-16">
+              <div className="flex flex-col items-center justify-center gap-3 py-16" role="status">
                 <Inbox className="h-8 w-8 text-muted-foreground/40" />
-                <p className="text-sm text-muted-foreground">No items match this filter</p>
+                <p className="text-sm text-muted-foreground">
+                  {isLoading
+                    ? "Loading inbox"
+                    : error
+                      ? "Inbox is unavailable"
+                      : items.length === 0
+                        ? "No inbox items"
+                        : "No items match this filter"}
+                </p>
               </div>
             ) : (
               filteredItems.map((item) => (
@@ -602,7 +634,6 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
                   selected={selectedId === item.id}
                   onSelect={() => {
                     setSelectedId(item.id);
-                    markRead(item.id);
                   }}
                 />
               ))
@@ -613,12 +644,7 @@ export function InboxWorkbench({ destination }: { destination: ProjectionDestina
         {/* Right: detail */}
         <div className="min-w-0 flex-1 overflow-hidden">
           {selectedItem ? (
-            <InboxDetailPanel
-              item={selectedItem}
-              onClose={() => setSelectedId(null)}
-              onArchive={archiveItem}
-              onMarkRead={markRead}
-            />
+            <InboxDetailPanel item={selectedItem} onClose={() => setSelectedId(null)} />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3">
               <Inbox className="h-10 w-10 text-muted-foreground/30" />
