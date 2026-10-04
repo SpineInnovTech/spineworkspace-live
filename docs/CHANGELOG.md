@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-UI]** Tasks work status PATCH on Customer Zero mock path.
+
+  `/workspace/tasks` forwards status changes through `PATCH /api/spine/work/:workId` to mock gateway spine work PATCH; Playwright asserts reload readback.
+
+  Proof: vitest `route.integration.test.ts` + `spine-work-status.test.ts` — pass; Playwright 09 status reload — pass (mock :8786)
+  Boundary: not Pipeline POST, not governance, not live Neon; ledger rows stay BLOCKED (mock only).
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-work-status-mock-patch.md
+
 - **[SPINE-MEM · SPINE-VERIFY]** Live continuity write probe with Neon readback when `DATABASE_URL` is set.
 
   `continuity-write-live.integration.test.ts` asserts `spine.continuity_runs` row after Hermes execution_outcome promotion.

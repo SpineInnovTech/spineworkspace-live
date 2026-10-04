@@ -336,7 +336,7 @@ function profileForView(viewPath, projectionOverride = null) {
 }
 
 /** Canonical-shaped rows for local Customer Zero spine reads (not production truth). */
-const MOCK_SPINE = {
+const MOCK_SPINE_SEED = {
   tenant_id: "tenant-demo",
   kpis: [
     {
@@ -389,6 +389,27 @@ const MOCK_SPINE = {
     },
   ],
 };
+
+/** Mutable in-memory store — PATCH /api/v1/spine/work/:id updates survive reload reads. */
+const MOCK_SPINE = structuredClone(MOCK_SPINE_SEED);
+
+function patchSpineWork(workId, patchBody, authHeader) {
+  if (authHeader === "Bearer denied-token") {
+    return { status: 403, body: { error: "projection_not_authorized" } };
+  }
+  const item = MOCK_SPINE.work.find((w) => w.work_id === workId);
+  if (!item) {
+    return { status: 404, body: { error: "work_not_found", work_id: workId } };
+  }
+  if (patchBody?.status && typeof patchBody.status === "string") {
+    item.status = patchBody.status;
+    item.updated_at = new Date().toISOString();
+  }
+  return {
+    status: 200,
+    body: { success: true, tenant_id: MOCK_SPINE.tenant_id, work: { ...item } },
+  };
+}
 
 function spineRows(pathname, searchParams, authHeader) {
   if (authHeader === "Bearer denied-token") {
@@ -842,6 +863,23 @@ const server = createServer(async (req, res) => {
       ],
       note: "Mock gateway — submit host-estate-report/1 to mark hosts reported",
     });
+    return;
+  }
+
+  const spineWorkPatch = url.pathname.match(/^\/api\/v1\/spine\/work\/([^/]+)$/);
+  if (spineWorkPatch && req.method === "PATCH") {
+    const authHeader = req.headers.authorization ?? "";
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const hit = patchSpineWork(decodeURIComponent(spineWorkPatch[1]), body, authHeader);
+    json(res, hit.status, hit.body);
     return;
   }
 

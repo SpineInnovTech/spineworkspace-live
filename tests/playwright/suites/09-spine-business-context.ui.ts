@@ -49,6 +49,27 @@ test.describe("Spine business-context → Workbench surfaces", () => {
     await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
   });
 
+  test("Tasks work status persists after PATCH + reload (mock gateway)", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/tasks");
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+    const row = page.getByRole("row", { name: /Confirm renewal owner/i });
+    const patchDone = page.waitForResponse(
+      (res) =>
+        res.request().method() === "PATCH" &&
+        res.url().includes("/api/spine/work/") &&
+        res.status() === 200
+    );
+    await row.getByRole("button").first().click();
+    await patchDone;
+    await expect(row.getByText("Done")).toBeVisible({ timeout: 10_000 });
+    await page.reload();
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("row", { name: /Confirm renewal owner/i }).getByText("Done")).toBeVisible({
+      timeout: 10_000,
+    });
+  });
+
   test("My Work renders owner-scoped work from mine=true read", async ({ page }) => {
     await mintOnboarding(page);
     await page.goto("/workspace/my-work");
