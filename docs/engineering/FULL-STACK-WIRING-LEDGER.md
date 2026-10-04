@@ -108,11 +108,13 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Pipeline queue consumer + HTTP `/v1/promotion/execution-outcome` on Workbench-shaped Hermes promotion — pipeline e2e 2/2; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
 - Conformance EXEC-CHAIN-06: governed-loop promotion envelope passes normalizer gate (not `promotion_envelope_invalid`) — `execution-chain.test.ts` 15/15; evidence `docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md`.
 - `pnpm run check:full-stack-wiring-proofs` — bindings + no mock-array gate + conformance + pipeline + Hermes→Pipeline worker + web fixture guard (12/12) + gateway governed suites (in-process).
-- Optional live Neon probes (skipped when `DATABASE_URL` unset): `continuity-write-live.integration.test.ts` (`spine.continuity_runs` readback); `work-write-live.integration.test.ts` (`spine.work_records` upsert + status readback). Both run from `pnpm run check:customer-zero-local-proofs` when env is set.
+- Optional live Neon probes (skipped when `DATABASE_URL` unset): `continuity-write-live.integration.test.ts` (`spine.continuity_runs` readback); `work-write-live.integration.test.ts` (`spine.work_records` upsert + status readback); `signal-write-live.integration.test.ts` (`spine.signal_records` acknowledge readback). All run from `pnpm run check:customer-zero-local-proofs` when env is set.
 - Customer Zero bundled gate — `pnpm run check:customer-zero-local-proofs` — Playwright 09–11 (suite 09: 14 tests incl. create, accept, status PATCH, signal acknowledge reload) + in-process proofs (2026-10-04).
 - Pipeline production handler `POST /v1/spine/work` (service binding + tenant) — `work-ingestion-handler.test.ts` 4/4; included in `check:full-stack-wiring-proofs` (2026-10-04).
 - Pipeline production handler `POST /v1/spine/signal/canonical` — `signal-ingestion-handler.test.ts` 2/2 (Notifications BFF contract); same proof bundle (2026-10-04).
 - Customer Zero local gate restarts mock `:8786` before Playwright for deterministic seed (2026-10-04).
+- Pipeline Gateway path normalize — BFF `/api/v1/pipeline/v1/spine/*` → worker `/v1/spine/*` (`gateway-path-normalize.ts`); handler tests include prefixed paths (2026-10-04).
+- Optional live Neon signal probe — `signal-write-live.integration.test.ts` when `DATABASE_URL` set (2026-10-04).
 - Tasks work status PATCH — BFF + mock gateway + Playwright reload — `docs/evidence/2026-10-04/tasks-work-status-mock-patch.md`.
 - Tasks Pipeline canonical POST (mock) — BFF read + `/api/v1/pipeline/v1/spine/work` + Playwright 09 — `docs/evidence/2026-10-04/tasks-work-pipeline-mock-write.md`.
 - Notifications signal acknowledge (mock) — BFF + Pipeline signal canonical + Playwright 09 — `docs/evidence/2026-10-04/notifications-signal-acknowledge-mock.md`.

@@ -51,6 +51,7 @@ run("pipeline-spine-work-canonical-handler", "pnpm", [
   "exec",
   "vitest",
   "run",
+  "src/gateway-path-normalize.test.ts",
   "src/work-ingestion-handler.test.ts",
   "src/signal-ingestion-handler.test.ts",
 ]);

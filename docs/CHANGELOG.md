@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-EXEC]** Pipeline accepts Gateway-prefixed Workbench BFF paths.
+
+  Gateway forwards `/api/v1/pipeline/v1/spine/*` unchanged; Pipeline now normalizes to `/v1/spine/*` so canonical Work and Signal POST handlers match mock gateway and BFF URLs.
+
+  Proof: vitest `gateway-path-normalize.test.ts` — 3/3; work + signal ingestion handler tests — 8/8 on prefixed paths
+  Boundary: no live deploy or browser readback in this commit.
+  Trace: SPINE-WORK → SPINE-EXEC → SPINE-AUTH (gateway ingress)
+  Evidence: docs/evidence/2026-10-04/pipeline-gateway-path-normalize.md
+
 - **[SPINE-SIG · SPINE-EXEC]** Pipeline handler proof for Notifications signal canonical POST.
 
   `signal-ingestion-handler.test.ts` drives `POST /v1/spine/signal/canonical` through `pipeline.fetch` and asserts `spine.signal_records` SQL. Customer Zero gate restarts mock `:8786` before Playwright for deterministic seed.

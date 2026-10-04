@@ -88,6 +88,30 @@ describe("Pipeline handler: canonical Signal write (G-19)", () => {
     expect(sqlCalls.some((q) => q.includes("spine.signal_records"))).toBe(true);
   });
 
+  it("POST /api/v1/pipeline/v1/spine/signal/canonical (Gateway path) hits canonical Signal route", async () => {
+    const req = new Request("http://pipeline/api/v1/pipeline/v1/spine/signal/canonical", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        signal: {
+          signal_id: "sig-gateway-prefix-probe",
+          signal_type: "renewal_attention",
+          domain: "Customer Success",
+          severity: "high",
+          status: "acknowledged",
+        },
+      }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(200);
+    expect(sqlCalls.some((q) => q.includes("spine.signal_records"))).toBe(true);
+  });
+
   it("POST /v1/spine/signal/canonical rejects missing x-tenant-id (tenant boundary guard)", async () => {
     const req = new Request("http://pipeline/v1/spine/signal/canonical", {
       method: "POST",

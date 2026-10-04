@@ -175,6 +175,33 @@ describe("Pipeline handler: Work promotion (G-20)", () => {
     expect(sqlCalls.some((q) => q.includes("spine.work_records"))).toBe(true);
   });
 
+  it("POST /api/v1/pipeline/v1/spine/work (Gateway path) hits canonical Work route", async () => {
+    const req = new Request("http://pipeline/api/v1/pipeline/v1/spine/work", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        work: {
+          work_id: "work-gateway-prefix-probe",
+          work_type: "task",
+          title: "Gateway prefix normalization",
+          objective: "BFF path",
+          owner_id: "user-cs-lead",
+          initiator: "vitest",
+          current_holder: "user-cs-lead",
+          status: "ready",
+        },
+      }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(200);
+    expect(sqlCalls.some((q) => q.includes("spine.work_records"))).toBe(true);
+  });
+
   it("POST /v1/spine/work rejects missing x-tenant-id (tenant boundary guard)", async () => {
     const req = new Request("http://pipeline/v1/spine/work", {
       method: "POST",
