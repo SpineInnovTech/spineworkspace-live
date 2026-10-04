@@ -297,8 +297,8 @@ jobs:
           command: |
             set -euo pipefail
             for env in dev test prod; do
-              echo "Planning spineworkspace-release @ ${env}…"
-              circleci run release plan spineworkspace-release \
+              echo "Planning bootstrap-${env} @ ${env}…"
+              circleci run release plan "bootstrap-${env}" \
                 --environment-name="${env}" \
                 --namespace="spineworkspace" \
                 --component-name="services" \
@@ -420,6 +420,8 @@ workflows:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
+            equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
+        - not:
             equal: ["prod", << pipeline.parameters.deploy_environment >>]
         - equal: [true, << pipeline.parameters.dry_run >>]
     jobs:
@@ -447,6 +449,8 @@ workflows:
       and:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
         - not:
             equal: ["prod", << pipeline.parameters.deploy_environment >>]
         - equal: [false, << pipeline.parameters.dry_run >>]
@@ -478,6 +482,8 @@ workflows:
       and:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
         - equal: ["prod", << pipeline.parameters.deploy_environment >>]
         - equal: [true, << pipeline.parameters.dry_run >>]
     jobs:
@@ -509,6 +515,8 @@ workflows:
       and:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
         - equal: ["prod", << pipeline.parameters.deploy_environment >>]
         - equal: [false, << pipeline.parameters.dry_run >>]
     jobs:
