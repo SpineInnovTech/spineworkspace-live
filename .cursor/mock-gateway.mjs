@@ -866,6 +866,52 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/api/v1/pipeline/v1/spine/signal/canonical" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const signal = body.signal;
+    if (!signal?.signal_id || !signal?.signal_type || !signal?.severity) {
+      json(res, 400, { error: "signal with signal_id, signal_type and severity required" });
+      return;
+    }
+    const idx = MOCK_SPINE.signals.findIndex((s) => s.signal_id === signal.signal_id);
+    const stamp = new Date().toISOString();
+    const merged = {
+      ...(idx >= 0 ? MOCK_SPINE.signals[idx] : {}),
+      signal_id: signal.signal_id,
+      signal_type: signal.signal_type,
+      severity: signal.severity,
+      domain: signal.domain ?? "Sales",
+      status: signal.status ?? "active",
+      metadata: signal.metadata ?? { title: "Signal" },
+      last_seen_at: stamp,
+    };
+    if (idx >= 0) {
+      MOCK_SPINE.signals[idx] = merged;
+    } else {
+      MOCK_SPINE.signals.push(merged);
+    }
+    json(res, 200, {
+      success: true,
+      signal_id: signal.signal_id,
+      via: "signal-canonical-writer",
+      tenant_id: MOCK_SPINE.tenant_id,
+    });
+    return;
+  }
+
   if (url.pathname === "/api/v1/pipeline/v1/spine/work" && req.method === "POST") {
     const authHeader = req.headers.authorization ?? "";
     if (authHeader === "Bearer denied-token") {

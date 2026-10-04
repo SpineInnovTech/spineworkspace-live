@@ -85,8 +85,10 @@ run("web-spine-work-patch-bff", "pnpm", [
   "vitest",
   "run",
   "app/api/spine/work/[workId]/route.integration.test.ts",
+  "app/api/spine/signals/[signalId]/route.integration.test.ts",
   "lib/spine-work-status.test.ts",
   "lib/spine-work-canonical.test.ts",
+  "lib/spine-signal-canonical.test.ts",
 ]);
 
 console.log("Full-stack wiring in-process proofs: OK");

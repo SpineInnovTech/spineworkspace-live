@@ -115,6 +115,26 @@ test.describe("Spine business-context → Workbench surfaces", () => {
     await expect(page.getByText("Renewal attention needed")).toBeVisible({ timeout: 20_000 });
   });
 
+  test("Notifications acknowledge persists after PATCH + reload (mock gateway)", async ({
+    page,
+  }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/notifications");
+    await expect(page.getByText("Renewal attention needed")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("1 unread")).toBeVisible({ timeout: 10_000 });
+    const patchDone = page.waitForResponse(
+      (res) =>
+        res.request().method() === "PATCH" &&
+        res.url().includes("/api/spine/signals/") &&
+        res.status() === 200
+    );
+    await page.getByText("Renewal attention needed").click();
+    await patchDone;
+    await page.reload();
+    await expect(page.getByText("Renewal attention needed")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("0 unread")).toBeVisible({ timeout: 10_000 });
+  });
+
   test("Queue surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
     await setIwSessionCookie(context, "denied-token");

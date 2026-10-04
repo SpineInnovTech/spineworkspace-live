@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-SIG · SPINE-UI]** Notifications acknowledge via Pipeline signal canonical POST (mock).
+
+  BFF `PATCH /api/spine/signals/:id` loads spine signal and POSTs `/api/v1/pipeline/v1/spine/signal/canonical` with `status: acknowledged`; Notifications workbench wires mark-read; Playwright reload proves unread count.
+
+  Proof: vitest signal BFF + canonical builder; Playwright 09 acknowledge test (mock :8786)
+  Boundary: mock in-memory; mark-read is acknowledge not resolve; live Neon unproven.
+  Trace: SPINE-SIG → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/notifications-signal-acknowledge-mock.md
+
 - **[SPINE-WORK · SPINE-UI]** Tasks status write uses Pipeline canonical POST on Customer Zero mock.
 
   BFF default `IW_WORK_WRITE_MODE=canonical`: read spine.work → POST `/api/v1/pipeline/v1/spine/work` upsert; mock gateway implements the Pipeline contract; legacy `patch` mode retained.

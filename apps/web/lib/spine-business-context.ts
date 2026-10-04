@@ -24,10 +24,12 @@ export function useSpineBusinessContext(mine: boolean): {
   status: SpineLoad;
   work: SpineRow[];
   signals: SpineRow[];
+  reload: () => void;
 } {
   const [status, setStatus] = useState<SpineLoad>("loading");
   const [work, setWork] = useState<SpineRow[]>([]);
   const [signals, setSignals] = useState<SpineRow[]>([]);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,9 +67,14 @@ export function useSpineBusinessContext(mine: boolean): {
     return () => {
       cancelled = true;
     };
-  }, [mine]);
+  }, [mine, revision]);
 
-  return { status, work, signals };
+  return {
+    status,
+    work,
+    signals,
+    reload: () => setRevision((r) => r + 1),
+  };
 }
 
 /** Queue is blocked, waiting, or explicitly queue-typed work — not every task. */
