@@ -109,6 +109,51 @@ test.describe("Spine business-context → Workbench surfaces", () => {
     await expect(page.getByText("Waiting on legal review")).toBeVisible({ timeout: 20_000 });
   });
 
+  test("Tasks create persists after POST + reload (mock gateway)", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/tasks");
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+    const title = `Playwright task ${Date.now()}`;
+    await page.getByLabel("New task title").fill(title);
+    const postDone = page.waitForResponse(
+      (res) =>
+        res.request().method() === "POST" &&
+        res.url().includes("/api/spine/work") &&
+        res.status() === 201
+    );
+    await page.getByRole("button", { name: "New task" }).click();
+    await postDone;
+    await expect(page.getByText(title)).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByText(title)).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Queue accept promotes work via PATCH (mock gateway)", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.goto("/workspace/queue");
+    await expect(page.getByText("Waiting on legal review")).toBeVisible({ timeout: 20_000 });
+    await page.getByText("Waiting on legal review").click();
+    const patchDone = page.waitForResponse(
+      (res) =>
+        res.request().method() === "PATCH" &&
+        res.url().includes("/api/spine/work/") &&
+        res.status() === 200
+    );
+    await page.getByRole("button", { name: "Accept" }).click();
+    await patchDone;
+    await page.waitForResponse(
+      (res) =>
+        res.request().method() === "GET" &&
+        res.url().includes("/api/spine/business-context") &&
+        res.status() === 200,
+      { timeout: 15_000 }
+    );
+    await expect(page.locator("main").getByText("Waiting on legal review")).toHaveCount(0, {
+      timeout: 15_000,
+    });
+  });
+
   test("Notifications renders canonical signal rows", async ({ page }) => {
     await mintOnboarding(page);
     await page.goto("/workspace/notifications");

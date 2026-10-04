@@ -12,6 +12,38 @@ export function resolveWorkWriteMode(): WorkWriteMode {
 }
 
 const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+const DEFAULT_OWNER =
+  process.env.CUSTOMER_ZERO_WORK_OWNER_ID || process.env.NEXT_PUBLIC_DEMO_OWNER_ID || "principal-demo";
+
+export async function fetchSpineTenantId(
+  origin: string,
+  authorization: string | null
+): Promise<{ tenantId: string; status: number }> {
+  const url = `${origin}/api/v1/spine/work?limit=1`;
+  const res = await fetch(url, {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(authorization ? { Authorization: authorization } : {}),
+    },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    return { tenantId: DEFAULT_TENANT, status: res.status };
+  }
+  const body = (await res.json()) as { tenant_id?: string };
+  return {
+    tenantId: typeof body.tenant_id === "string" ? body.tenant_id : DEFAULT_TENANT,
+    status: 200,
+  };
+}
+
+export function newWorkId(): string {
+  return `work-${crypto.randomUUID()}`;
+}
+
+export { DEFAULT_OWNER as defaultWorkOwnerId };
 
 export async function fetchSpineWorkRow(
   origin: string,

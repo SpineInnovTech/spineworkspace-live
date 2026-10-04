@@ -84,6 +84,7 @@ run("web-spine-work-patch-bff", "pnpm", [
   "exec",
   "vitest",
   "run",
+  "app/api/spine/work/route.integration.test.ts",
   "app/api/spine/work/[workId]/route.integration.test.ts",
   "app/api/spine/signals/[signalId]/route.integration.test.ts",
   "lib/spine-work-status.test.ts",

@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-UI]** Tasks create and Queue accept via Pipeline work upsert (mock).
+
+  BFF `POST /api/spine/work` creates task-shaped work; Tasks workbench **New task** refetches business context. Queue **Accept** PATCHes `in_progress` through the existing canonical work BFF. Playwright 09 covers create POST+reload and queue accept (14/14 on mock :8786).
+
+  Proof: vitest `app/api/spine/work/route.integration.test.ts` (1/1) + `[workId]` (3/3); `node scripts/check-full-stack-wiring-proofs.mjs` — OK; Playwright 09 — 14/14 pass
+  Boundary: mock in-memory only; queue accept is status promote not Govern→Hermes; live Neon unproven.
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-create-queue-accept-mock.md
+
 - **[SPINE-SIG · SPINE-UI]** Notifications acknowledge via Pipeline signal canonical POST (mock).
 
   BFF `PATCH /api/spine/signals/:id` loads spine signal and POSTs `/api/v1/pipeline/v1/spine/signal/canonical` with `status: acknowledged`; Notifications workbench wires mark-read; Playwright reload proves unread count.

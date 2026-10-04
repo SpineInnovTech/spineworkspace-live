@@ -533,6 +533,9 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
   const [view, setView] = useState<"table" | "board">("table");
   const [filter, setFilter] = useState<"all" | "mine" | "today" | "blocked">("all");
   const [mutationError, setMutationError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [creatingTask, setCreatingTask] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -571,7 +574,7 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadToken]);
 
   const selectedTask = tasks.find((t) => t.id === selectedId) ?? null;
 
@@ -583,6 +586,34 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
     }
     return true;
   });
+
+  const createTask = async () => {
+    const title = newTaskTitle.trim();
+    if (!title) return;
+    setMutationError(null);
+    setCreatingTask(true);
+    try {
+      const res = await fetch("/api/spine/work", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, status: "todo" }),
+      });
+      if (res.status === 403) {
+        setMutationError("You are not permitted to create tasks.");
+        return;
+      }
+      if (!res.ok) {
+        setMutationError("Spine did not accept the new task.");
+        return;
+      }
+      setNewTaskTitle("");
+      setReloadToken((t) => t + 1);
+    } catch {
+      setMutationError("Task create is unavailable.");
+    } finally {
+      setCreatingTask(false);
+    }
+  };
 
   const changeStatus = async (id: string, status: TaskStatus) => {
     setMutationError(null);
@@ -699,10 +730,27 @@ export function TasksWorkbench({ destination }: { destination: ProjectionDestina
               <Button variant="ghost" size="icon" className="h-7 w-7">
                 <Filter className="h-3.5 w-3.5 text-muted-foreground" />
               </Button>
-              <Button size="sm" className="ml-2 gap-1.5 text-xs">
-                <Plus className="h-3.5 w-3.5" />
-                New task
-              </Button>
+              <div className="ml-2 flex items-center gap-1.5">
+                <input
+                  aria-label="New task title"
+                  className="h-8 w-44 rounded-md border border-border bg-background px-2 text-xs"
+                  placeholder="Task title…"
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void createTask();
+                  }}
+                />
+                <Button
+                  size="sm"
+                  className="gap-1.5 text-xs"
+                  disabled={creatingTask || !newTaskTitle.trim()}
+                  onClick={() => void createTask()}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New task
+                </Button>
+              </div>
             </div>
           </div>
 

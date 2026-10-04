@@ -119,7 +119,17 @@ const STATUS_META: Record<QueueStatus, { label: string; className: string }> = {
   ready: { label: "Ready", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
 };
 
-function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => void }) {
+function QueueDetailPanel({
+  item,
+  onClose,
+  onAccept,
+  acceptPending,
+}: {
+  item: QueueItem;
+  onClose: () => void;
+  onAccept: (workId: string) => void;
+  acceptPending: boolean;
+}) {
   const priorityMeta = PRIORITY_META[item.priority];
 
   return (
@@ -193,7 +203,13 @@ function QueueDetailPanel({ item, onClose }: { item: QueueItem; onClose: () => v
           </p>
           <p className="mt-1.5 text-sm font-medium">{item.twinContext?.proposedAction ?? "Not available."}</p>
           <div className="mt-3 flex gap-2">
-            <Button size="sm" className="flex-1 gap-1.5" disabled title="Accepting a proposal requires Governance and Hermes.">
+            <Button
+              size="sm"
+              className="flex-1 gap-1.5"
+              disabled={acceptPending || item.status === "in_progress"}
+              title="Start this queue item (canonical work status → in progress)."
+              onClick={() => onAccept(item.id)}
+            >
               <Check className="h-3.5 w-3.5" /> Accept
             </Button>
           </div>
@@ -236,7 +252,35 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
   }), [spine.work]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = items.find((i) => i.id === selectedId) ?? null;
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [acceptPending, setAcceptPending] = useState(false);
   const setItems = (_next: QueueItem[] | ((prev: QueueItem[]) => QueueItem[])) => {};
+
+  const acceptQueueItem = async (workId: string) => {
+    setMutationError(null);
+    setAcceptPending(true);
+    try {
+      const res = await fetch(`/api/spine/work/${encodeURIComponent(workId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "in_progress" }),
+      });
+      if (res.status === 403) {
+        setMutationError("You are not permitted to update this queue item.");
+        return;
+      }
+      if (!res.ok) {
+        setMutationError("Spine did not accept the queue update.");
+        return;
+      }
+      setSelectedId(null);
+      spine.reload();
+    } catch {
+      setMutationError("Queue accept is unavailable.");
+    } finally {
+      setAcceptPending(false);
+    }
+  };
 
   const moveUp = (id: string) => {
     setItems((prev) => {
@@ -281,6 +325,11 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
     >
       <div className="-m-6 flex h-[calc(100%+3rem)] overflow-hidden">
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          {mutationError ? (
+            <p className="mx-4 mt-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {mutationError}
+            </p>
+          ) : null}
           {/* Column header */}
           <div className="sticky top-0 z-10 grid grid-cols-[32px_1fr_120px_100px_100px_80px] gap-3 border-b border-border bg-card/80 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur">
             <span />
@@ -380,7 +429,14 @@ export function QueueWorkbench({ destination }: { destination: ProjectionDestina
           </button>
         </div>
 
-        {selected && <QueueDetailPanel item={selected} onClose={() => setSelectedId(null)} />}
+        {selected ? (
+          <QueueDetailPanel
+            item={selected}
+            onClose={() => setSelectedId(null)}
+            onAccept={acceptQueueItem}
+            acceptPending={acceptPending}
+          />
+        ) : null}
       </div>
     </ProjectionShell>
   );
