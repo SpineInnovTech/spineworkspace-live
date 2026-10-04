@@ -143,4 +143,50 @@ describe("Pipeline handler: Work promotion (G-20)", () => {
     expect(sqlCalls.some((q) => q.includes("spine_entities"))).toBe(true);
     expect(sqlCalls.some((q) => q.includes("spine.work_records"))).toBe(false);
   });
+
+  it("POST /v1/spine/work upserts first-class spine.work_records (Workbench BFF contract)", async () => {
+    const req = new Request("http://pipeline/v1/spine/work", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        work: {
+          work_id: "work-bff-canonical-post",
+          tenant_id: "ignored-header-wins",
+          work_type: "task",
+          title: "Pipeline POST /v1/spine/work probe",
+          objective: "Prove canonical Work route used by apps/web BFF",
+          owner_id: "user-cs-lead",
+          initiator: "vitest",
+          current_holder: "user-cs-lead",
+          status: "ready",
+        },
+      }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { success?: boolean; work_id?: string };
+    expect(body.success).toBe(true);
+    expect(body.work_id).toBeTruthy();
+    expect(sqlCalls.some((q) => q.includes("spine.work_records"))).toBe(true);
+  });
+
+  it("POST /v1/spine/work rejects missing x-tenant-id (tenant boundary guard)", async () => {
+    const req = new Request("http://pipeline/v1/spine/work", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        work: { work_id: "w1", work_type: "task", title: "t" },
+      }),
+    });
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(401);
+  });
 });

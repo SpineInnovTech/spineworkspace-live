@@ -45,6 +45,15 @@ run("pipeline-workbench-promotion", "pnpm", [
   "src/e2e/workbench-hermes-promotion-queue.integration.test.ts",
 ]);
 
+run("pipeline-spine-work-canonical-handler", "pnpm", [
+  "--filter",
+  "./services/pipeline",
+  "exec",
+  "vitest",
+  "run",
+  "src/work-ingestion-handler.test.ts",
+]);
+
 run("hermes-pipeline-worker-promotion", "pnpm", [
   "--filter",
   "./services/hermes",

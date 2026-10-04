@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-EXEC]** Pipeline handler proof for Workbench BFF work POST contract.
+
+  `work-ingestion-handler.test.ts` drives `POST /v1/spine/work` through `pipeline.fetch` (service binding + tenant) and asserts `spine.work_records` SQL. Wired into `check:full-stack-wiring-proofs`.
+
+  Proof: vitest `work-ingestion-handler.test.ts` — 4/4 pass; `node scripts/check-full-stack-wiring-proofs.mjs` — OK
+  Boundary: mocked Neon; no deployed Gateway→Pipeline→Neon browser journey.
+  Trace: SPINE-WORK → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-04/pipeline-spine-work-handler-in-process.md
+
 - **[SPINE-WORK · SPINE-OPS]** Live Neon work write probe + Customer Zero Playwright config fix.
 
   `work-write-live.integration.test.ts` upserts `spine.work_records` and readbacks status when `DATABASE_URL` is set. `check:customer-zero-local-proofs` uses `tests/playwright/playwright.config.ts` with `--project=ui` so mock gateway env is applied.
