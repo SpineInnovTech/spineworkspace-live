@@ -34,10 +34,11 @@ version: 2.1
 parameters:
   deploy_component:
     type: enum
-    enum: ["", "services", "gateway", "pages"]
+    enum: ["", "bootstrap", "services", "gateway", "pages"]
     default: ""
     description: >-
-      Empty = normal test-gate pipeline. services = core Worker release via
+      Empty = normal test-gate pipeline. bootstrap = one-shot release plans for
+      dev/test/prod (Smart Deployments environment registration). services = core Worker release via
       release:deploy (excludes gateway — use component=gateway), gateway =
       Gateway promotion (contract-guarded), pages = Cloudflare Pages build+publish.
   deploy_environment:
@@ -287,6 +288,23 @@ jobs:
             node --test scripts/gateway/deployment-guard.test.mjs
             node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT"
 
+  bootstrap-deploy-environments:
+    executor: node
+    steps:
+      - checkout
+      - run:
+          name: Plan release markers for dev, test, prod
+          command: |
+            set -euo pipefail
+            for env in dev test prod; do
+              echo "Planning spineworkspace-release @ ${env}…"
+              circleci run release plan spineworkspace-release \
+                --environment-name="${env}" \
+                --namespace="spineworkspace" \
+                --component-name="services" \
+                --target-version="${CIRCLE_SHA1}"
+            done
+
   release-smart-validation:
     type: release
     plan_name: spineworkspace-release
@@ -389,6 +407,12 @@ workflows:
       equal: ["", << pipeline.parameters.deploy_component >>]
     jobs:
       - gate
+
+  bootstrap-environments:
+    when:
+      equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
+    jobs:
+      - bootstrap-deploy-environments
 
   deploy-dev-test-dry:
     when:
