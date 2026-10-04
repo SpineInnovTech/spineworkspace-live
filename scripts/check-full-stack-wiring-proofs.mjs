@@ -52,6 +52,7 @@ run("pipeline-spine-work-canonical-handler", "pnpm", [
   "vitest",
   "run",
   "src/work-ingestion-handler.test.ts",
+  "src/signal-ingestion-handler.test.ts",
 ]);
 
 run("hermes-pipeline-worker-promotion", "pnpm", [

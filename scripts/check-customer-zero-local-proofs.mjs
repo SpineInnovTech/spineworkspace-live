@@ -8,6 +8,22 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function restartMockGateway(gatewayUrl) {
+  const port = new URL(gatewayUrl).port || "8786";
+  spawnSync("bash", ["-c", `lsof -tiTCP:${port} -sTCP:LISTEN | xargs -r kill; sleep 1`], {
+    cwd: root,
+    stdio: "inherit",
+  });
+  const start = spawnSync("bash", [join(root, ".cursor/cloud-agent-start.sh")], {
+    cwd: root,
+    stdio: "inherit",
+  });
+  if (start.status !== 0) {
+    console.error("FAIL customer-zero-local: could not restart mock gateway");
+    process.exit(start.status ?? 1);
+  }
+}
 const gatewayUrl = process.env.IW_GATEWAY_URL ?? "http://127.0.0.1:8786";
 /** Must match playwright.config.ts default host (localhost ≠ 127.0.0.1 for cookies). */
 const webUrl = process.env.BASE_URL ?? "http://localhost:3000";
@@ -40,6 +56,8 @@ if (!probe(`${gatewayUrl}/health`) && !probe(`${gatewayUrl}/api/v1/spine/work`))
   process.exit(1);
 }
 console.log(`OK customer-zero-local: web ${webUrl} + gateway ${gatewayUrl}`);
+restartMockGateway(gatewayUrl);
+console.log("OK customer-zero-local: mock gateway restarted for deterministic Playwright seed");
 
 const playwrightEnv = {
   IW_GATEWAY_URL: gatewayUrl,

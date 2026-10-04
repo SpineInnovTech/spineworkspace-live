@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-SIG · SPINE-EXEC]** Pipeline handler proof for Notifications signal canonical POST.
+
+  `signal-ingestion-handler.test.ts` drives `POST /v1/spine/signal/canonical` through `pipeline.fetch` and asserts `spine.signal_records` SQL. Customer Zero gate restarts mock `:8786` before Playwright for deterministic seed.
+
+  Proof: vitest `signal-ingestion-handler.test.ts` — 2/2 pass; `pnpm run check:customer-zero-local-proofs` — OK (22 Playwright + in-process)
+  Boundary: mocked Neon; surfaces remain BLOCKED until live readback.
+  Trace: SPINE-SIG → SPINE-EXEC
+  Evidence: docs/evidence/2026-10-04/pipeline-signal-handler-in-process.md
+
 - **[SPINE-WORK · SPINE-EXEC]** Pipeline handler proof for Workbench BFF work POST contract.
 
   `work-ingestion-handler.test.ts` drives `POST /v1/spine/work` through `pipeline.fetch` (service binding + tenant) and asserts `spine.work_records` SQL. Wired into `check:full-stack-wiring-proofs`.
