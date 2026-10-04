@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI]** Remove mock governance audit and admin user directory from L1 Work views.
+
+  BizOps Governance and IT Admin surfaces no longer render Sarah Kim / TechCorp audit fiction or spineworkspace.com user rows; they show governed empty/projection states until APIs bind.
+
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 11/11 pass
+  Boundary: no live govern audit or directory read; ledger surfaces remain BLOCKED.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/governance-admin-fixture-removal.md
+
 - **[SPINE-EXEC · SPINE-CAP]** Workbench governed harness uses consolidated Pipeline worker HTTP.
 
   Hermes `PIPELINE` binding in `governed-workbench-harness.ts` now delegates to `pipeline/src/index` fetch (promotion route), not a duplicate `promoteExecutionOutcome` shim. Hermes integration test proves `submitPromotionToPipeline` → Pipeline worker → queue.

@@ -11,6 +11,8 @@ import { CSAccountsView } from "@/components/l1/account-success/views/cs-account
 import { CockpitView } from "@/components/l1/bizops/views/cockpit-view";
 import { InsightsView as PersonalInsightsView } from "@/components/l1/personal/views/insights-view";
 import { ReleaseControlView } from "@/components/l1/product-engineering/views/releases-view";
+import { GovernanceView } from "@/components/l1/bizops/views/governance-view";
+import { AdminView } from "@/components/l1/it-admin/views/admin-view";
 
 vi.mock("@/components/core/hydration/use-hydrate-projection", () => ({
   useHydrateProjection: () => ({
@@ -71,6 +73,18 @@ describe("production fixture guard", () => {
     const view = render(<ReleaseControlView />);
     expect(view.container.textContent ?? "").not.toMatch(/v2\.4\.1|Nirmal|staging\.spineworkspace/);
     expect(screen.getByText(/No data yet|empty|unavailable/i)).toBeTruthy();
+  });
+
+  it("GovernanceView never renders Sarah Kim or TechCorp fixture audit rows when projection is empty", () => {
+    const view = render(<GovernanceView />);
+    expect(view.container.textContent ?? "").not.toMatch(/Sarah Kim|TechCorp|HubSpot Contact|audit-001/);
+    expect(screen.getByText(/No data yet/)).toBeTruthy();
+  });
+
+  it("AdminView never renders Nirmal or spineworkspace fixture user rows when directory is empty", () => {
+    const view = render(<AdminView />);
+    expect(view.container.textContent ?? "").not.toMatch(/Nirmal|sarah@spineworkspace|Mike Lee/);
+    expect(screen.getByText(/Admin Panel|One Access|empty|unavailable|bound/i)).toBeTruthy();
   });
 
   it("CanvasSurface never renders demo account card grid when records are empty", () => {
