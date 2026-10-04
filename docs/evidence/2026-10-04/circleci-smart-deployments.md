@@ -37,8 +37,22 @@ Date: 2026-10-04
 - `bash -n` on `scripts/circleci/*.sh` — clean
 - No deploy-job `--status=SUCCESS` for `spineworkspace-release` when validation enabled (rollback.yml retains SUCCESS on rollback job only)
 
+## CI gate green (main)
+
+- Run `390a47ad-f445-447b-9959-197047da76c1` @ `14533e1e6` — **succeeded** (~8m37s)
+- Job `0f08a816-93c6-4d7e-bf90-ceedafe865e4`: all steps 102–112 green (build hard gate ~5m21s)
+
+## Pipeline definitions registered (CLI)
+
+| Name | ID | Config |
+|------|-----|--------|
+| deploy | `1591f0d5-4b23-44ea-85a2-3372646c1e4e` | `.circleci/deploy.yml` |
+| rollback | `b1945a0f-3916-44bc-b7f8-c40beb557d81` | `.circleci/rollback.yml` |
+
 ## Boundary
 
+- **Deploy + rollback designation** on [Project Deploys settings](https://app.circleci.com/settings/project/gh/SpineInnovLabs/spineworkspace-live/deploys) — select definitions `deploy` / `rollback` (not verified via API yet)
+- **Datadog webhook secret** — org Deploys → Webhook secrets; POST to `https://circleci.com/api/v3/deploy/hooks/{ORG_UUID}/validate` with `Authorization: Bearer CCIVWH_…`
 - Pipeline registration + Deploys UI designation + Datadog webhook secret minting — user/UI steps
 - Release validation unproven until a **live** deploy (`dry_run=false`) with matching Datadog tags
 - Project env vars (Infisical → CircleCI) still required for Cloudflare/Wrangler publishes
