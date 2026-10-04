@@ -15,6 +15,12 @@ Date: 2026-10-04
 - Full setup: official markers + deploy.yml + rollback.yml + Datadog validation + auto-rollback
 - Delivery: fast-track to `main` (one-off CI exception)
 
+## Deploy environments (dev, test, prod)
+
+- Manifest: `.circleci/deploy-environments.json`
+- UI setup: `docs/operations/circleci-deploy-environments.md` (Org → Deploys → Environments, Custom × 3)
+- CLI `circleci deploy environment list` may show placeholders until integrations are created in the UI
+
 ## Marker identity (must match Datadog monitor tags)
 
 | Field | Value |
