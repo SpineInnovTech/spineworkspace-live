@@ -13,6 +13,7 @@ import { InsightsView as PersonalInsightsView } from "@/components/l1/personal/v
 import { ReleaseControlView } from "@/components/l1/product-engineering/views/releases-view";
 import { GovernanceView } from "@/components/l1/bizops/views/governance-view";
 import { AdminView } from "@/components/l1/it-admin/views/admin-view";
+import { GovernanceView as DomainGovernanceView } from "@/components/domain-views/bizops/views/governance-view";
 
 vi.mock("@/components/core/hydration/use-hydrate-projection", () => ({
   useHydrateProjection: () => ({
@@ -78,6 +79,12 @@ describe("production fixture guard", () => {
   it("GovernanceView never renders Sarah Kim or TechCorp fixture audit rows when projection is empty", () => {
     const view = render(<GovernanceView />);
     expect(view.container.textContent ?? "").not.toMatch(/Sarah Kim|TechCorp|HubSpot Contact|audit-001/);
+    expect(screen.getByText(/No data yet/)).toBeTruthy();
+  });
+
+  it("domain-views GovernanceView re-export matches L1 (no fixture audit rows)", () => {
+    const view = render(<DomainGovernanceView />);
+    expect(view.container.textContent ?? "").not.toMatch(/Sarah Kim|TechCorp|audit-001/);
     expect(screen.getByText(/No data yet/)).toBeTruthy();
   });
 

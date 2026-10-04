@@ -28,7 +28,7 @@ architecture decisions
 
   BizOps Governance and IT Admin surfaces no longer render Sarah Kim / TechCorp audit fiction or spineworkspace.com user rows; they show governed empty/projection states until APIs bind.
 
-  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 11/11 pass
+  Proof: pnpm --filter ./apps/web exec vitest run components/l1/production-fixture-guard.test.tsx — 12/12 pass
   Boundary: no live govern audit or directory read; ledger surfaces remain BLOCKED.
   Trace: SPINE-UI
   Evidence: docs/evidence/2026-10-03/governance-admin-fixture-removal.md
