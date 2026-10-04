@@ -66,16 +66,25 @@ jobs:
       - setup_pnpm
       - run:
           name: Plan deployment
-          command: bash scripts/circleci/deploy-markers-plan.sh
+          command: |
+            source scripts/circleci/deploy-marker-env.sh
+            rm -f /tmp/cc_release_planned
+            target="$(cc_marker_target_version)"
+            circleci run release plan spineworkspace-release \
+              --environment-name="${ENVIRONMENT}" \
+              --namespace="${DEPLOY_NAMESPACE}" \
+              --component-name="${COMPONENT}" \
+              --target-version="${target}"
+            touch /tmp/cc_release_planned
       - run:
           name: Publish selected surface
           command: bash scripts/circleci/publish-surface.sh
       - run:
           name: Update deployment status to running
-          command: bash scripts/circleci/deploy-markers-running.sh
+          command: circleci run release update spineworkspace-release --status=RUNNING
       - run:
           name: Update deployment status to failed
-          command: bash scripts/circleci/deploy-markers-failed.sh
+          command: circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
 
   cancel-deploy-release:

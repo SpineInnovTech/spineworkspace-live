@@ -296,7 +296,7 @@ jobs:
         - name: spineworkspace-deploy
           provider: datadog
 
-  release-publish:
+  deploy-release:
     parameters:
       component:
         type: string
@@ -341,16 +341,45 @@ jobs:
             } >> "$BASH_ENV"
       - run:
           name: Plan deployment
-          command: bash scripts/circleci/deploy-markers-plan.sh
+          command: |
+            source scripts/circleci/deploy-marker-env.sh
+            rm -f /tmp/cc_release_planned
+            if ! cc_will_publish; then
+              echo "Smart Deployments plan skipped (dry-run or non-publish path)."
+              exit 0
+            fi
+            if [ "${COMPONENT}" = gateway ] && [ "${ENVIRONMENT}" != "dev" ]; then
+              guard_out="$(node scripts/gateway/deployment-guard.mjs --environment "${ENVIRONMENT}" 2>/dev/null || true)"
+              if printf '%s\n' "$guard_out" | grep -qx "SKIP DEPLOY"; then
+                echo "Gateway hash unchanged — no publish; skipping deploy plan."
+                exit 0
+              fi
+            fi
+            target="$(cc_marker_target_version)"
+            circleci run release plan spineworkspace-release \
+              --environment-name="${ENVIRONMENT}" \
+              --namespace="spineworkspace" \
+              --component-name="${COMPONENT}" \
+              --target-version="${target}"
+            touch /tmp/cc_release_planned
       - run:
           name: Publish selected surface
           command: bash scripts/circleci/publish-surface.sh
       - run:
           name: Update deployment status to running
-          command: bash scripts/circleci/deploy-markers-running.sh
+          command: |
+            if [ ! -f /tmp/cc_release_planned ]; then
+              echo "No planned release — skipping RUNNING update."
+              exit 0
+            fi
+            circleci run release update spineworkspace-release --status=RUNNING
       - run:
           name: Update deployment status to failed
-          command: bash scripts/circleci/deploy-markers-failed.sh
+          command: |
+            if [ ! -f /tmp/cc_release_planned ]; then
+              exit 0
+            fi
+            circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
 
 workflows:
@@ -377,7 +406,7 @@ workflows:
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
-      - release-publish:
+      - deploy-release:
           requires:
             - release-validate
           component: << pipeline.parameters.deploy_component >>
@@ -405,7 +434,7 @@ workflows:
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
-      - release-publish:
+      - deploy-release:
           requires:
             - release-validate
           component: << pipeline.parameters.deploy_component >>
@@ -417,7 +446,7 @@ workflows:
           evidence: << pipeline.parameters.test_release_evidence >>
       - release-smart-validation:
           requires:
-            - release-publish
+            - deploy-release
 
   deploy-prod-dry:
     when:
@@ -439,7 +468,7 @@ workflows:
           type: approval
           requires:
             - release-validate
-      - release-publish:
+      - deploy-release:
           requires:
             - prod-hold
           component: << pipeline.parameters.deploy_component >>
@@ -470,7 +499,7 @@ workflows:
           type: approval
           requires:
             - release-validate
-      - release-publish:
+      - deploy-release:
           requires:
             - prod-hold
           component: << pipeline.parameters.deploy_component >>
@@ -482,4 +511,4 @@ workflows:
           evidence: << pipeline.parameters.test_release_evidence >>
       - release-smart-validation:
           requires:
-            - release-publish
+            - deploy-release
