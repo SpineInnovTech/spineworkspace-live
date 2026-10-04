@@ -361,6 +361,42 @@ first-line imports). Until it is eliminated or rescoped:
 
 ---
 
+## Branching discipline — three lanes, merge up only
+
+The repo has exactly three long-lived branches:
+
+```
+main      ← release (production deploys; PRs only, from staging)
+staging   ← pre-prod integration; PRs only, from dev
+dev       ← integration; PRs only, from feature branches
+feature/* ← short-lived: feat/… fix/… chore/… docs/… refactor/… test/… perf/… build/…
+```
+
+Rules (they apply to every agent working in this repo):
+
+1. **Cut every feature branch from `dev`, never from `main` or `staging`.**
+2. **Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`.**
+   It fails unless: `dev` contains current `origin/main`, there are **zero open
+   PRs**, and there are no unmerged local feature branches (merged leftovers are
+   only warned). Sync with `git checkout dev && git merge main && git push`.
+3. **PRs go up one lane at a time:** `feature → dev`, `dev → staging`,
+   `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`.
+   Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`.
+4. **Close/resolve every open PR and local feature branch before starting new
+   work** — merge each through its proper lane; do not shortcut into `main`.
+5. **Testing gates:** feature→dev needs the affected local suites green;
+   dev→staging needs CI green (when available) + affected suites;
+   staging→main needs `live-verification` (manual workflow) green for
+   journey-relevant changes.
+6. **Delete feature branches after merge.** Keep only `main`, `staging`, `dev`.
+7. Commits on a feature branch follow the commit convention below; merge commits
+   into `staging` and `main` must reference the evidence (test run, PR number).
+
+Bootstrap exception: the branch-setup commits that introduced this policy were
+pushed directly to `main`. Everything after them follows the lanes.
+
+---
+
 ## Commit convention — every commit must prove it
 
 This repo's standard: **a commit message is not a claim, it is evidence.** Every
