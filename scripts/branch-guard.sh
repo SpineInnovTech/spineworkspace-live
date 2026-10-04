@@ -43,7 +43,11 @@ sync_with_main() {
 no_open_prs() {
   command -v gh >/dev/null 2>&1 || { warn "gh CLI not found — skipping open-PR check"; return 0; }
   local open
-  open=$(gh pr list --state open --limit 100 --jq '.[] | "    #\(.number) \(.headRefName) → \(.baseRefName)"' 2>/dev/null || true)
+  if ! open=$(gh pr list --state open --limit 100 --json number,headRefName,baseRefName \
+           --jq '.[] | "    #\(.number) \(.headRefName) → \(.baseRefName)"' 2>/dev/null); then
+    warn "gh pr list failed — open-PR check skipped"
+    return 0
+  fi
   [ -n "$open" ] || { ok "no open PRs"; return 0; }
   fail "open PRs must be merged/closed through their lane before new work:
 $open"
