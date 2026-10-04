@@ -9,9 +9,9 @@
 ```bash
 export IW_GATEWAY_URL=http://127.0.0.1:8786
 export NEXT_PUBLIC_IW_API_URL=http://127.0.0.1:8786
-pnpm exec playwright test tests/playwright/suites/09-spine-business-context.ui.ts --project=chromium
-pnpm exec playwright test tests/playwright/suites/10-work-l1-hydrate.ui.ts --project=chromium
-pnpm exec playwright test tests/playwright/suites/11-workbench-capability-approve.ui.ts --project=chromium
+pnpm exec playwright test -c tests/playwright/playwright.config.ts tests/playwright/suites/09-spine-business-context.ui.ts --project=ui
+pnpm exec playwright test -c tests/playwright/playwright.config.ts tests/playwright/suites/10-work-l1-hydrate.ui.ts --project=ui
+pnpm exec playwright test -c tests/playwright/playwright.config.ts tests/playwright/suites/11-workbench-capability-approve.ui.ts --project=ui
 ```
 
 Or bundled:
@@ -26,10 +26,10 @@ pnpm run check:customer-zero-local-proofs
 
 | Suite | Tests | Result |
 | --- | ---: | --- |
-| `09-spine-business-context.ui.ts` | 10/10 | pass — Tasks, My Work, Home, Queue, Notifications + reload rehydration + 403 denied UI |
+| `09-spine-business-context.ui.ts` | 14/14 | pass — reads, task create, status PATCH, queue accept, signal acknowledge, 403 denied UI |
 | `10-work-l1-hydrate.ui.ts` | 6/6 | pass — tickets, leads, CS accounts, cockpit + 403 denied |
 | `11-workbench-capability-approve.ui.ts` | 2/2 | pass — Skills approve rehydration + bearer denial |
-| `check:customer-zero-local-proofs` (bundled) | 18 Playwright + in-process | pass — 2026-10-04 after localhost cookie + `force-dynamic` business-context fix |
+| `check:customer-zero-local-proofs` (bundled) | 22 Playwright + in-process | pass — uses `tests/playwright/playwright.config.ts` + `--project=ui` (mock gateway webServer) |
 
 ## Boundary
 

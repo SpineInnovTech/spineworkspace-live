@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-OPS]** Live Neon work write probe + Customer Zero Playwright config fix.
+
+  `work-write-live.integration.test.ts` upserts `spine.work_records` and readbacks status when `DATABASE_URL` is set. `check:customer-zero-local-proofs` uses `tests/playwright/playwright.config.ts` with `--project=ui` so mock gateway env is applied.
+
+  Proof: vitest `work-write-live.integration.test.ts` — 1 skipped (DATABASE_URL unset in CI/VM)
+  Boundary: probe only; does not prove Workbench BFF → deployed Pipeline → Neon in one browser journey.
+  Trace: SPINE-WORK → SPINE-OPS
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md (optional live probes)
+
 - **[SPINE-WORK · SPINE-UI]** Tasks create and Queue accept via Pipeline work upsert (mock).
 
   BFF `POST /api/spine/work` creates task-shaped work; Tasks workbench **New task** refetches business context. Queue **Accept** PATCHes `in_progress` through the existing canonical work BFF. Playwright 09 covers create POST+reload and queue accept (14/14 on mock :8786).

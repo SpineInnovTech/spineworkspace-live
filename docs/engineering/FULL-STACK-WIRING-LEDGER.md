@@ -108,7 +108,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Pipeline queue consumer + HTTP `/v1/promotion/execution-outcome` on Workbench-shaped Hermes promotion — pipeline e2e 2/2; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
 - Conformance EXEC-CHAIN-06: governed-loop promotion envelope passes normalizer gate (not `promotion_envelope_invalid`) — `execution-chain.test.ts` 15/15; evidence `docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md`.
 - `pnpm run check:full-stack-wiring-proofs` — bindings + no mock-array gate + conformance + pipeline + Hermes→Pipeline worker + web fixture guard (12/12) + gateway governed suites (in-process).
-- Optional live Neon continuity probe — `DATABASE_URL=… pnpm --filter ./services/pipeline exec vitest run src/e2e/continuity-write-live.integration.test.ts` (write + `spine.continuity_runs` readback when set; skipped in CI when unset).
+- Optional live Neon probes (skipped when `DATABASE_URL` unset): `continuity-write-live.integration.test.ts` (`spine.continuity_runs` readback); `work-write-live.integration.test.ts` (`spine.work_records` upsert + status readback). Both run from `pnpm run check:customer-zero-local-proofs` when env is set.
 - Customer Zero bundled gate — `pnpm run check:customer-zero-local-proofs` — Playwright 09–11 (suite 09: 12 tests incl. work status + signal acknowledge reload) + in-process proofs (2026-10-04).
 - Tasks work status PATCH — BFF + mock gateway + Playwright reload — `docs/evidence/2026-10-04/tasks-work-status-mock-patch.md`.
 - Tasks Pipeline canonical POST (mock) — BFF read + `/api/v1/pipeline/v1/spine/work` + Playwright 09 — `docs/evidence/2026-10-04/tasks-work-pipeline-mock-write.md`.

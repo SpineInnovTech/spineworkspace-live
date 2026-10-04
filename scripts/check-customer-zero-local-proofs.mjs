@@ -49,7 +49,8 @@ const playwrightEnv = {
   CI: "",
 };
 
-const playwrightArgs = ["--project=chromium", "--workers=1"];
+const playwrightConfig = "tests/playwright/playwright.config.ts";
+const playwrightArgs = ["-c", playwrightConfig, "--project=ui", "--workers=1"];
 
 run("playwright-spine-business-context", "pnpm", [
   "exec",
@@ -86,8 +87,17 @@ if (process.env.DATABASE_URL?.trim()) {
     "run",
     "src/e2e/continuity-write-live.integration.test.ts",
   ]);
+  run("pipeline-work-write-live", "pnpm", [
+    "--filter",
+    "./services/pipeline",
+    "exec",
+    "vitest",
+    "run",
+    "src/e2e/work-write-live.integration.test.ts",
+  ]);
 } else {
   console.log("SKIP pipeline-continuity-live (DATABASE_URL unset)");
+  console.log("SKIP pipeline-work-write-live (DATABASE_URL unset)");
 }
 
 console.log("Customer Zero local proofs: OK (mock gateway; not prod PROVEN)");
