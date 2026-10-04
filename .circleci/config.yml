@@ -164,9 +164,9 @@ commands:
 jobs:
   gate:
     executor: node
-    resource_class: xlarge
+    resource_class: large
     environment:
-      TURBO_CONCURRENCY: "2"
+      TURBO_CONCURRENCY: "1"
     steps:
       - checkout
       - setup_pnpm
@@ -177,8 +177,9 @@ jobs:
             pnpm run check:deployment-policy
       - run:
           name: Typecheck (non-blocking signal)
+          no_output_timeout: 25m
           command: |
-            pnpm exec turbo typecheck || echo "typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)"
+            pnpm exec turbo typecheck --concurrency=2 || echo "typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)"
       - run:
           name: Lint (non-blocking signal)
           command: |

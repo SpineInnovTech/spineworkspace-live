@@ -29,7 +29,7 @@ Date: 2026-10-04
 ## Gate failure root cause (run d0e20690)
 
 - Step 107 typecheck **canceled** at ~93% of 8 GiB memory (resource class `large`)
-- Turbo typecheck pulled dependent builds; fix: `resource_class: xlarge` + `TURBO_CONCURRENCY=2` on `gate`
+- Turbo typecheck pulled dependent builds; fix: stay on `large` (xlarge unavailable — run 902c4894 failed at spin-up), `TURBO_CONCURRENCY=1`, typecheck `--concurrency=2`, `no_output_timeout: 25m`
 
 ## Proof
 
