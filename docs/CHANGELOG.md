@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-AUTH]** Gateway JWT ingress forwards Workbench work POST to Pipeline binding.
+
+  Proves RS256 session token → enriched `x-tenant-id` → `PIPELINE.fetch` on `/api/v1/pipeline/v1/spine/work`, with tenant header mismatch denied at Gateway before Pipeline runs.
+
+  Proof: vitest `gateway-pipeline-spine-work.integration.test.ts` — 3/3 pass; included in `check:full-stack-wiring-proofs`
+  Boundary: mocked Neon SQL only; no deployed Worker or browser readback.
+  Trace: SPINE-WORK → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
 - **[SPINE-WORK · SPINE-EXEC]** Pipeline accepts Gateway-prefixed Workbench BFF paths.
 
   Gateway forwards `/api/v1/pipeline/v1/spine/*` unchanged; Pipeline now normalizes to `/v1/spine/*` so canonical Work and Signal POST handlers match mock gateway and BFF URLs.
