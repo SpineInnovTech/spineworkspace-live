@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+### Security
+
+- **[SPINE-SEC]** CVE dependency floors made effective: `fast-uri >=3.1.6`, `http-cache-semantics >=4.3.0` (CVE-2026-75975, CVE-2026-76172, CVE-2026-93748; PR #291).
+
+  PR #291's floors sat in `package.json#pnpm.overrides` but were inert: the lock's hand-added `overrides:` lines were never re-resolved, so pnpm kept installing `fast-uri@3.1.0` / `http-cache-semantics@4.2.0` (both below floor). Re-resolved the two packages so the floors actually bind — manifest untouched, lock-only change.
+
+  Proof: pnpm why fast-uri — ajv@8.18.0 resolves 3.1.6 (baseline 3.1.0); store paths verify fast-uri@3.1.6 + http-cache-semantics@4.3.0; pnpm install --frozen-lockfile — pass; build baseline identical before/after (same 6 pre-existing failures, 42/48 green incl. apps/web)
+  Boundary: floors only, no deploy; full turbo build remains pre-existing red (desktop vite8/electron-vite + 6 packages — identical on PR HEAD before this change).
+  Trace: SPINE-SEC
+  Evidence: docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md
+
 ### Changed
 
 - **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
