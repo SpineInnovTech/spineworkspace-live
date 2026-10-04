@@ -43,6 +43,15 @@ run("pipeline-workbench-promotion", "pnpm", [
   "src/e2e/workbench-hermes-promotion-queue.integration.test.ts",
 ]);
 
+run("hermes-pipeline-worker-promotion", "pnpm", [
+  "--filter",
+  "./services/hermes",
+  "exec",
+  "vitest",
+  "run",
+  "test/promotion-pipeline-worker.integration.test.ts",
+]);
+
 run("gateway-governed-workbench", "pnpm", [
   "--filter",
   "./services/gateway",

@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-EXEC · SPINE-CAP]** Workbench governed harness uses consolidated Pipeline worker HTTP.
+
+  Hermes `PIPELINE` binding in `governed-workbench-harness.ts` now delegates to `pipeline/src/index` fetch (promotion route), not a duplicate `promoteExecutionOutcome` shim. Hermes integration test proves `submitPromotionToPipeline` → Pipeline worker → queue.
+
+  Proof: pnpm run check:full-stack-wiring-proofs — OK
+  Proof: pnpm --filter ./services/hermes exec vitest run test/promotion-pipeline-worker.integration.test.ts — 1/1 pass
+  Boundary: mocked Neon; live DATABASE_URL probe optional in `continuity-write-live.integration.test.ts`.
+  Trace: SPINE-EXEC → SPINE-VERIFY
+  Evidence: docs/evidence/2026-10-03/hermes-pipeline-worker-handoff.md
+
 - **[SPINE-EXEC · SPINE-VERIFY]** Conformance EXEC-CHAIN-06 bridges governed loop promotion to the normalizer gate.
 
   After EXEC-CHAIN-01 queues a real promotion envelope, EXEC-CHAIN-06 runs `handleExecutionOutcome` and asserts the message is not quarantined as `promotion_envelope_invalid` (held at Neon gate when DATABASE_URL absent).
