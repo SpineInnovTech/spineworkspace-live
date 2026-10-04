@@ -83,18 +83,20 @@ executors:
 
 commands:
   setup_pnpm:
-    description: Enable pnpm via corepack (pinned by packageManager) + cached install
+    description: Install pnpm pinned by packageManager via npm (image corepack is key-rotation-broken) + cached install
     steps:
       - run:
-          name: Enable pnpm
+          name: Install pnpm
           command: |
-            if command -v corepack >/dev/null 2>&1; then
-              # cimg images ship root-owned /usr/local/bin/pnpm + pnpx; plain
-              # `corepack enable` dies with EACCES trying to unlink them.
-              sudo corepack enable
-            fi
-            if ! command -v pnpm >/dev/null 2>&1; then
-              npm i -g pnpm@10.4.1
+            # cimg's bundled corepack predates npm's registry key rotation and
+            # dies on signature verification ("Cannot find matching keyid");
+            # its root-owned /usr/local/bin shims also block plain enable
+            # (EACCES on unlink). Skip corepack: install exactly the pin from
+            # package.json#packageManager through npm instead.
+            wanted="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+            if ! pnpm --version 2>/dev/null | grep -qx "${wanted}"; then
+              sudo rm -f /usr/local/bin/pnpm /usr/local/bin/pnpx
+              sudo npm i -g --no-fund --no-audit "pnpm@${wanted}"
             fi
             pnpm --version
       - restore_cache:

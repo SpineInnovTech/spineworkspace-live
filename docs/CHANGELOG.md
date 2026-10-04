@@ -44,11 +44,11 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-04/circleci-config.md
 
-- **[SPINE-OPS]** CircleCI pipelines unblocked (`sudo corepack enable` — EACCES on cimg's root-owned pnpm shims) and deploy markers added to every real publish path in `release-publish`.
+- **[SPINE-OPS]** CircleCI pipelines unblocked (image corepack unusable: EACCES + npm key-rotation signature failure) and deploy markers added to every real publish path in `release-publish`.
 
-  First real runs of the static config red at step 102 "Enable pnpm": `cimg/node:22.11` ships root-owned `/usr/local/bin/pnpm` + `pnpx`, and plain `corepack enable` fails unlinking them — killing the `ci` gate, `release-validate`, and `release-publish` alike (shared `setup_pnpm`). Deploy markers: `record_deploy_marker()` POSTs the CircleCI v1.1 deploy endpoint after each real publish (services dev profile + non-dry env path, gateway after smoke, pages after `wrangler pages deploy`) so Insights shows deployment frequency; the marker is non-fatal and skips without `CIRCLE_TOKEN`.
+  First real runs of the static config red at step 102 "Enable pnpm": `cimg/node:22.11` ships root-owned `/usr/local/bin/pnpm` + `pnpx` (plain `corepack enable` EACCES's unlinking them — fixed first with `sudo`), and its bundled corepack predates npm's registry key rotation, so any corepack fetch dies with `Cannot find matching keyid`. Both failures hit the shared `setup_pnpm` — killing the `ci` gate, `release-validate`, and `release-publish` alike. Final fix: drop corepack from CI and install exactly the `package.json#packageManager` pin via `sudo npm i -g` (the image's pnpm is reused only when its version already matches the pin). Deploy markers: `record_deploy_marker()` POSTs the CircleCI v1.1 deploy endpoint after each real publish (services dev profile + non-dry env path, gateway after smoke, pages after `wrangler pages deploy`) so Insights shows deployment frequency; the marker is non-fatal and skips without `CIRCLE_TOKEN`.
 
-  Proof: circleci config validate — is valid; bash -n on the extracted release-publish script — clean
+  Proof: circleci config validate — is valid; bash -n on the extracted setup_pnpm + release-publish scripts — clean; node -p packageManager pin extraction — 10.4.1
   Boundary: verification pipeline run follows this push (not yet executed at commit time); markers untested end-to-end — the skip-without-token path only; `CIRCLE_TOKEN` not yet a project env var; rollbacks surface as job failure, not as markers.
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-04/circleci-deploy-markers.md
