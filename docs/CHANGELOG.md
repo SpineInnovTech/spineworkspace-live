@@ -2642,6 +2642,26 @@ architecture decisions
     the `AGENTS.md` temporary drift guard rules are unchanged and still
     apply.
   - Evidence: merge commit `198933d9` (PR #215).
+- **[SPINE-VERIFY / SPINE-EXEC]** Host-execution runtime safety
+  closure. Reconciliation no longer treats a missing observed
+  `targetId` as a match for an exact-target plan —
+  `effectsCorrespond()` rejects it and `assertionMismatches()` reports
+  `target_id_missing` (`packages/capability`). `outcome_events`
+  `verified_at` is no longer stamped from host-reported success and
+  `execution_evidence.status` records `host_reported_success` instead
+  of `verified` — verified requires independent source read-back.
+  `handleClaim()` authorizes the claiming actor against the package's
+  designated host executor (`adapter_target`), returning 403
+  `host_executor_mismatch` on mismatch. `reconcileIntoSpine()`
+  failures now emit structured `spine_reconciliation_failed` error
+  logs instead of silently returning null.
+  - Proof: `packages/capability/src/reconciliation.ts` and
+    `services/gateway/src/host-execution.ts` on `main` carry the four
+    fixes.
+  - Boundary: code-level fixes verified against the landed diff; the
+    403 path and read-back semantics not exercised against a live
+    gateway.
+  - Evidence: merge commit `902e8d7f` (PR #231).
 
 ### Added
 
