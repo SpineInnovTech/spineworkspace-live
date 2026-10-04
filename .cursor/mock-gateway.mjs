@@ -866,6 +866,54 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/api/v1/pipeline/v1/spine/work" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const work = body.work;
+    if (!work?.work_id || !work?.work_type) {
+      json(res, 400, { error: "work with work_id and work_type required" });
+      return;
+    }
+    const idx = MOCK_SPINE.work.findIndex((w) => w.work_id === work.work_id);
+    const stamp = new Date().toISOString();
+    const merged = {
+      ...(idx >= 0 ? MOCK_SPINE.work[idx] : {}),
+      work_id: work.work_id,
+      title: work.title ?? "Work",
+      objective: work.objective ?? work.title ?? "",
+      work_type: work.work_type,
+      status: work.status ?? "ready",
+      priority: work.priority ?? "medium",
+      owner_id: work.owner_id ?? "principal-demo",
+      department: work.context_contract?.department ?? work.department,
+      updated_at: stamp,
+    };
+    if (idx >= 0) {
+      MOCK_SPINE.work[idx] = merged;
+    } else {
+      MOCK_SPINE.work.push(merged);
+    }
+    json(res, 200, {
+      success: true,
+      work_id: work.work_id,
+      chain_linked: false,
+      tenant_id: MOCK_SPINE.tenant_id,
+    });
+    return;
+  }
+
   const spineWorkPatch = url.pathname.match(/^\/api\/v1\/spine\/work\/([^/]+)$/);
   if (spineWorkPatch && req.method === "PATCH") {
     const authHeader = req.headers.authorization ?? "";

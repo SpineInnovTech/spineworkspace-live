@@ -1,12 +1,22 @@
 /**
- * PATCH /api/spine/work/:workId — canonical Work status update (Customer Zero / mock gateway).
- * Forwards to gateway `/api/v1/spine/work/:workId`. Production spine service may not
- * implement PATCH yet; failures surface as 502/404 — no browser-only success.
+ * PATCH /api/spine/work/:workId — canonical Work status update.
+ *
+ * Default (`IW_WORK_WRITE_MODE=canonical`): read spine.work → POST Pipeline
+ * `/api/v1/pipeline/v1/spine/work` (upsert). Legacy `patch` mode forwards PATCH
+ * to `/api/v1/spine/work/:id` for older mocks. Failures surface as 4xx/502 —
+ * no browser-only success.
  */
 
 import { NextResponse } from "next/server";
 
+import { buildCanonicalWorkFromSpineRow } from "@/lib/spine-work-canonical";
 import { mapTaskStatusToSpineStatus, type TaskUiStatus } from "@/lib/spine-work-status";
+import {
+  fetchSpineWorkRow,
+  patchSpineWorkLegacy,
+  postCanonicalWorkToPipeline,
+  resolveWorkWriteMode,
+} from "@/lib/spine-work-write";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -53,33 +63,82 @@ export async function PATCH(
   const authorization = bearerFromRequestHeaders(request.headers);
   const spineStatus = mapTaskStatusToSpineStatus(uiStatus as TaskUiStatus);
   const origin = gatewayOrigin();
-  const url = `${origin}/api/v1/spine/work/${encodeURIComponent(workId)}`;
+  const writeMode = resolveWorkWriteMode();
 
   try {
-    const res = await fetch(url, {
-      method: "PATCH",
-      cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        ...(authorization ? { Authorization: authorization } : {}),
-      },
-      body: JSON.stringify({ status: spineStatus }),
-      signal: AbortSignal.timeout(10_000),
-    });
+    if (writeMode === "patch") {
+      const res = await patchSpineWorkLegacy(origin, authorization, workId, spineStatus);
+      const payload = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        return NextResponse.json(payload, { status: 403 });
+      }
+      if (!res.ok) {
+        return NextResponse.json(
+          { error: "gateway_work_update_failed", gateway_status: res.status, ...payload },
+          { status: res.status === 404 ? 404 : 502 }
+        );
+      }
+      return NextResponse.json(
+        {
+          ok: true,
+          work_id: workId,
+          status: spineStatus,
+          ui_status: uiStatus,
+          write_mode: "patch",
+          ...payload,
+        },
+        { headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
 
+    const loaded = await fetchSpineWorkRow(origin, workId, authorization);
+    if (loaded.status === 403) {
+      return NextResponse.json({ error: "projection_not_authorized" }, { status: 403 });
+    }
+    if (!loaded.row) {
+      return NextResponse.json(
+        { error: "work_not_found", work_id: workId, gateway_status: loaded.status },
+        { status: loaded.status === 404 ? 404 : 502 }
+      );
+    }
+
+    const canonical = buildCanonicalWorkFromSpineRow(loaded.row, loaded.tenantId, spineStatus);
+    if (!canonical) {
+      return NextResponse.json({ error: "work_row_invalid", work_id: workId }, { status: 502 });
+    }
+
+    const res = await postCanonicalWorkToPipeline(
+      origin,
+      authorization,
+      loaded.tenantId,
+      canonical
+    );
     const payload = await res.json().catch(() => ({}));
     if (res.status === 403) {
       return NextResponse.json(payload, { status: 403 });
     }
     if (!res.ok) {
       return NextResponse.json(
-        { error: "gateway_work_update_failed", gateway_status: res.status, ...payload },
-        { status: res.status === 404 ? 404 : 502 }
+        {
+          error: "pipeline_work_write_failed",
+          gateway_status: res.status,
+          write_mode: "canonical",
+          ...payload,
+        },
+        { status: res.status === 503 ? 503 : 502 }
       );
     }
 
     return NextResponse.json(
-      { ok: true, work_id: workId, status: spineStatus, ui_status: uiStatus, ...payload },
+      {
+        ok: true,
+        work_id: workId,
+        status: spineStatus,
+        ui_status: uiStatus,
+        write_mode: "canonical",
+        tenant_id: loaded.tenantId,
+        ...payload,
+      },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch {

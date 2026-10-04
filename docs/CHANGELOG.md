@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-UI]** Tasks status write uses Pipeline canonical POST on Customer Zero mock.
+
+  BFF default `IW_WORK_WRITE_MODE=canonical`: read spine.work → POST `/api/v1/pipeline/v1/spine/work` upsert; mock gateway implements the Pipeline contract; legacy `patch` mode retained.
+
+  Proof: vitest `route.integration.test.ts` (3/3) + `spine-work-canonical.test.ts`; Playwright 09 reload after Customer Zero proofs when mock restarted
+  Boundary: mock in-memory only; no live Neon DATABASE_URL readback; governance and invalidation unproven.
+  Trace: SPINE-WORK → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/tasks-work-pipeline-mock-write.md
+
 - **[SPINE-WORK · SPINE-UI]** Tasks work status PATCH on Customer Zero mock path.
 
   `/workspace/tasks` forwards status changes through `PATCH /api/spine/work/:workId` to mock gateway spine work PATCH; Playwright asserts reload readback.

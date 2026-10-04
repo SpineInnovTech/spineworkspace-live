@@ -86,6 +86,7 @@ run("web-spine-work-patch-bff", "pnpm", [
   "run",
   "app/api/spine/work/[workId]/route.integration.test.ts",
   "lib/spine-work-status.test.ts",
+  "lib/spine-work-canonical.test.ts",
 ]);
 
 console.log("Full-stack wiring in-process proofs: OK");
