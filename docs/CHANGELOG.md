@@ -44,6 +44,15 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-04/circleci-config.md
 
+- **[SPINE-OPS]** CircleCI pipelines unblocked (`sudo corepack enable` — EACCES on cimg's root-owned pnpm shims) and deploy markers added to every real publish path in `release-publish`.
+
+  First real runs of the static config red at step 102 "Enable pnpm": `cimg/node:22.11` ships root-owned `/usr/local/bin/pnpm` + `pnpx`, and plain `corepack enable` fails unlinking them — killing the `ci` gate, `release-validate`, and `release-publish` alike (shared `setup_pnpm`). Deploy markers: `record_deploy_marker()` POSTs the CircleCI v1.1 deploy endpoint after each real publish (services dev profile + non-dry env path, gateway after smoke, pages after `wrangler pages deploy`) so Insights shows deployment frequency; the marker is non-fatal and skips without `CIRCLE_TOKEN`.
+
+  Proof: circleci config validate — is valid; bash -n on the extracted release-publish script — clean
+  Boundary: verification pipeline run follows this push (not yet executed at commit time); markers untested end-to-end — the skip-without-token path only; `CIRCLE_TOKEN` not yet a project env var; rollbacks surface as job failure, not as markers.
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/circleci-deploy-markers.md
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
 
 - **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.

@@ -89,7 +89,9 @@ commands:
           name: Enable pnpm
           command: |
             if command -v corepack >/dev/null 2>&1; then
-              corepack enable
+              # cimg images ship root-owned /usr/local/bin/pnpm + pnpx; plain
+              # `corepack enable` dies with EACCES trying to unlink them.
+              sudo corepack enable
             fi
             if ! command -v pnpm >/dev/null 2>&1; then
               npm i -g pnpm@10.4.1
@@ -316,6 +318,24 @@ jobs:
           command: |
             fail() { echo "ERROR: $*" >&2; exit 1; }
 
+            # CircleCI Insights deployment-frequency marker. Never fails the
+            # release: skipped without CIRCLE_TOKEN, curl errors are non-fatal.
+            record_deploy_marker() {
+              local branch="${CIRCLE_BRANCH:-${ENVIRONMENT:-unknown}}"
+              if [ -z "${CIRCLE_TOKEN:-}" ]; then
+                echo "Deploy marker skipped (CIRCLE_TOKEN not set — add it to project env vars to enable Insights markers)."
+                return 0
+              fi
+              if curl -fsS -X POST \
+                -H "Circle-Token: ${CIRCLE_TOKEN}" \
+                "https://circleci.com/api/v1.1/project/github/SpineInnovLabs/spineworkspace-live/deploy?branch=${branch}&revision=${CIRCLE_SHA1}" \
+                >/dev/null; then
+                echo "Deploy marker recorded: branch=${branch} revision=${CIRCLE_SHA1}"
+              else
+                echo "Deploy marker failed (non-fatal)."
+              fi
+            }
+
             COMPONENT="<< parameters.component >>"
             ENVIRONMENT="<< parameters.environment >>"
             SERVICE="<< parameters.service >>"
@@ -328,11 +348,13 @@ jobs:
                 if [ "$ENVIRONMENT" = "dev" ]; then
                   # Remote dev profile: top-level (dev) wrangler config.
                   pnpm run "deploy:$SERVICE:dev"
+                  record_deploy_marker
                 else
                   args=(--environment "$ENVIRONMENT" --service "$SERVICE")
                   if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
                   if [ "$ENVIRONMENT" = "prod" ]; then args+=(--confirm-production); fi
                   pnpm run release:deploy -- "${args[@]}"
+                  if [ "$DRY" != "true" ]; then record_deploy_marker; fi
                 fi
                 ;;
 
@@ -360,6 +382,7 @@ jobs:
                     fi
                     if curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$url"; then
                       echo "Gateway smoke passed for $url"
+                      record_deploy_marker
                     else
                       echo "ERROR: Gateway smoke failed for $url — rolling back." >&2
                       pnpm exec wrangler rollback -c services/gateway/wrangler.toml --env "$ENVIRONMENT" --yes || true
@@ -406,6 +429,7 @@ jobs:
                   --project-name="$project" \
                   --branch="$branch" \
                   --commit-dirty=true
+                record_deploy_marker
                 ;;
 
               *)
