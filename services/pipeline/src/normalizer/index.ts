@@ -86,6 +86,8 @@ export interface Env {
   CACHE?: KVNamespace;
   /** Neon PostgreSQL connection string or Secrets Store binding (canonical Spine SSOT) */
   DATABASE_URL?: string | { get(): Promise<string> };
+  /** Shared secret for internal reads. The Workbench does not call this worker directly. */
+  SERVICE_SECRET?: string | { get(): Promise<string> };
 }
 
 type Stage =
@@ -309,6 +311,7 @@ async function resolveSchemaForTenant(
 }
 
 import { identity } from "./identity-resolution-api";
+import { readContinuityRuns } from "./continuity-run-read";
 
 export default {
   // HTTP handler for status/monitoring + identity resolution API
@@ -323,6 +326,41 @@ export default {
 
     if (url.pathname === "/api/v1/pipeline/status") {
       return new Response(JSON.stringify({ status: "operational", stages: STAGES }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (url.pathname === "/v1/continuity-runs" && request.method === "GET") {
+      const configured = await resolveDatabaseUrl(_env);
+      const presented = request.headers.get("x-service-secret");
+      const expected =
+        typeof _env.SERVICE_SECRET === "string"
+          ? _env.SERVICE_SECRET
+          : _env.SERVICE_SECRET
+            ? await _env.SERVICE_SECRET.get()
+            : undefined;
+      const serviceBinding = Boolean(request.headers.get("cf-worker"));
+      if (!serviceBinding && (!expected || presented !== expected)) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "tenant_required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (!configured) {
+        return new Response(JSON.stringify({ error: "continuity_store_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const runs = await readContinuityRuns(_env, tenantId);
+      return new Response(JSON.stringify({ tenant_id: tenantId, runs }), {
         headers: { "Content-Type": "application/json" },
       });
     }

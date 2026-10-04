@@ -3,13 +3,19 @@
 // Recent Work Workbench — recently viewed and worked-on entities with resume
 // entry points. Organized by recency and context.
 //
-// No personal-memory read is bound. The list stays empty until that plane is wired.
+// Read path: MCP pool `memory.read` (scope=user, category=recent_entity) —
+// the governed personal-memory plane. Malformed entries are skipped, never
+// cast. A denied read surfaces as "Access denied", not a fake empty list.
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import {
+  useMemorySurface,
+  type MemorySurfaceEntry,
+  MemorySurfaceState,
+} from "@/lib/spine-network/memory-surface";
 import {
   Clock,
   ArrowRight,
@@ -24,6 +30,8 @@ import {
 
 type EntityType = "account" | "deal" | "report" | "contact" | "project";
 
+const ENTITY_TYPES: EntityType[] = ["account", "deal", "report", "contact", "project"];
+
 interface RecentItem {
   id: string;
   name: string;
@@ -33,6 +41,34 @@ interface RecentItem {
   resumePoint: string;
   linkedEntities: { id: string; name: string; type: string }[];
   starred: boolean;
+}
+
+function toRecentItem(entry: MemorySurfaceEntry): RecentItem | null {
+  if (typeof entry.value !== "object" || entry.value === null) return null;
+  const value = entry.value as Record<string, unknown>;
+  if (typeof value.name !== "string") return null;
+  const type = ENTITY_TYPES.includes(value.type as EntityType) ? (value.type as EntityType) : null;
+  if (!type) return null;
+  const linkedEntities = Array.isArray(value.linkedEntities)
+    ? value.linkedEntities.filter(
+        (e): e is { id: string; name: string; type: string } =>
+          typeof e === "object" &&
+          e !== null &&
+          typeof (e as { id?: unknown }).id === "string" &&
+          typeof (e as { name?: unknown }).name === "string" &&
+          typeof (e as { type?: unknown }).type === "string"
+      )
+    : [];
+  return {
+    id: entry.id,
+    name: value.name,
+    type,
+    lastViewed: entry.timestamp,
+    context: typeof value.context === "string" ? value.context : "",
+    resumePoint: typeof value.resumePoint === "string" ? value.resumePoint : "Resume",
+    linkedEntities,
+    starred: value.starred === true,
+  };
 }
 
 
@@ -45,10 +81,14 @@ const TYPE_META: Record<EntityType, { icon: typeof Building2; color: string }> =
   project: { icon: FileText, color: "text-violet-400" },
 };
 
-const RECENT_ITEMS: RecentItem[] = [];
-
-export function RecentWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function RecentWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | EntityType>("all");
+
+  const { items: RECENT_ITEMS, denied, unavailable } = useMemorySurface<RecentItem>(
+    "user",
+    "recent_entity",
+    toRecentItem
+  );
 
   const filtered = filter === "all" ? RECENT_ITEMS : RECENT_ITEMS.filter((i) => i.type === filter);
 
@@ -90,6 +130,15 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
         </div>
 
         <div className="space-y-2">
+          {denied || unavailable ? (
+            <MemorySurfaceState
+              denied={denied}
+              deniedMessage="You are not permitted to read personal memory."
+              unavailableMessage="Recent work is temporarily unavailable."
+              label="Recent work"
+            />
+          ) : (
+            <>
           {filtered.map((item) => {
             const meta = TYPE_META[item.type];
             const Icon = meta.icon;
@@ -141,6 +190,8 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
               <Clock className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No recent items in this category</p>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

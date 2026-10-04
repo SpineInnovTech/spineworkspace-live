@@ -4,9 +4,9 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
+import { useLayoutEffect, useState, type ComponentType } from "react";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
-import type { ComponentType } from "react";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 
 function RouteState({
@@ -87,7 +87,20 @@ export function ProjectionRouteRuntime({
   result: ProjectionRouteResult;
   requestedViewPath?: string;
 }) {
-  const QaView = result.status === "ready" ? null : qaViewFor(requestedViewPath);
+  // SSR cannot see Playwright window.__WORKBENCH_* globals. Computing QaView
+  // during the first client render mismatches the server RouteState HTML and
+  // can leave the error shell mounted (empty kpiStates). Activate QA views in
+  // useLayoutEffect so SSR + first paint match, then swap before paint.
+  const [QaView, setQaView] = useState<ComponentType | null>(null);
+
+  useLayoutEffect(() => {
+    if (result.status === "ready") {
+      setQaView(null);
+      return;
+    }
+    const next = qaViewFor(requestedViewPath);
+    setQaView(() => next);
+  }, [result.status, requestedViewPath]);
 
   // Loader messages surface verbatim: each failure mode carries its own
   // honest cause (unknown view vs authority mismatch vs Gateway outage).

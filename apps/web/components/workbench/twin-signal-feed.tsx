@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { AlertCircle, TrendingUp, Zap, CheckCircle, Clock } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { useHydrateProjection } from '@/components/core/hydration/use-hydrate-projection'
-import { shouldRenderView, shouldShowPreview } from '@/lib/projection-state'
+import { shouldRenderView } from '@/lib/projection-state'
 import type { AuthorizedSignal } from '@/components/projections/domain-view-shell'
 
 interface Signal {
@@ -60,21 +60,20 @@ export function TwinSignalFeed({
 }: TwinSignalFeedProps) {
   const { data, status } = useHydrateProjection<{ signals?: AuthorizedSignal[] }>('default')
   const isLive = shouldRenderView(status)
-  const isPreview = shouldShowPreview(status)
 
   const signals = useMemo(() => {
-    if (isLive && data?.signals) {
-      return data.signals
-        .map((s, i) => mapProjectionSignal(s, i))
-        .filter((s) => {
-          if (entityId && s.entityId !== entityId) return false
-          if (entityType && s.entityType !== entityType) return false
-          return true
-        })
-        .slice(0, maxSignals)
+    if (!isLive || !data?.signals) {
+      return []
     }
 
-    return []
+    return data.signals
+      .map((s, i) => mapProjectionSignal(s, i))
+      .filter((s) => {
+        if (entityId && s.entityId !== entityId) return false
+        if (entityType && s.entityType !== entityType) return false
+        return true
+      })
+      .slice(0, maxSignals)
   }, [data, isLive, entityId, entityType, maxSignals])
 
   const unreadCount = signals.filter((s) => !s.read).length
@@ -88,9 +87,6 @@ export function TwinSignalFeed({
           Twin Signals
           {unreadCount > 0 && (
             <Badge className="bg-primary/20 text-primary">{unreadCount}</Badge>
-          )}
-          {isPreview && (
-            <span className="text-xs text-muted-foreground font-normal">(preview)</span>
           )}
         </h3>
       </div>

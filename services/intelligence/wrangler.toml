@@ -168,7 +168,14 @@ service = "spineworkspace-knowledge"
 binding = "PIPELINE"
 service = "spineworkspace-pipeline"
 
-# NOTE: GOVERN binding removed — govern was merged into intelligence in v3.6 (self-reference was misleading)
+# Canonical Govern prepare + Hermes execute for Twin act (distinct from in-process GOVERN check shim).
+[[services]]
+binding = "CAPABILITY_GOVERN"
+service = "spineworkspace-govern"
+
+[[services]]
+binding = "HERMES"
+service = "spineworkspace-hermes"
 
 [[d1_databases]]
 binding = "D1"
@@ -323,6 +330,14 @@ service = "knowledge-test"
 binding = "PIPELINE"
 service = "pipeline-test"
 
+[[env.test.services]]
+binding = "CAPABILITY_GOVERN"
+service = "spineworkspace-govern"
+
+[[env.test.services]]
+binding = "HERMES"
+service = "spineworkspace-hermes"
+
 [[env.test.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-test"
@@ -468,6 +483,14 @@ service = "knowledge-prod"
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "CAPABILITY_GOVERN"
+service = "spineworkspace-govern"
+
+[[env.prod.services]]
+binding = "HERMES"
+service = "spineworkspace-hermes"
 
 [[env.prod.d1_databases]]
 binding = "D1"

@@ -53,6 +53,7 @@ import {
   type PromotionEnv,
   type PromotionEnvelopeInput,
 } from "./promotion/execution-outcome";
+import { normalizeGatewayPipelinePath } from "./gateway-path-normalize";
 
 // Canonical ContinuityRun stage vocabulary (Canon 6.1 §19 — mirrors
 // packages/spine-schema/src/work.ts ContinuityRunStage).
@@ -1595,6 +1596,10 @@ export function buildAcceleratorKpiMetrics(tenantId: string, entities: any[]): C
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const normalizedPath = normalizeGatewayPipelinePath(url.pathname);
+    if (normalizedPath !== url.pathname) {
+      url.pathname = normalizedPath;
+    }
 
     // Health check — public (for monitoring)
     if (url.pathname === "/health") {

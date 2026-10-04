@@ -3,13 +3,19 @@
 // Favorites Workbench — pinned and favorite entities in a grid layout.
 // Cross-layer favorites: accounts, deals, reports, contacts, and documents.
 //
-// No personal-memory read is bound. The list stays empty until that plane is wired.
+// Read path: MCP pool `memory.read` (scope=user, category=favorite) — the
+// governed personal-memory plane. Malformed entries are skipped, never cast.
+// A denied read surfaces as "Access denied", not a fake empty grid.
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import {
+  useMemorySurface,
+  type MemorySurfaceEntry,
+  MemorySurfaceState,
+} from "@/lib/spine-network/memory-surface";
 import {
   Star,
   Building2,
@@ -25,6 +31,8 @@ import {
 
 type FavType = "account" | "deal" | "report" | "contact" | "document";
 
+const FAV_TYPES: FavType[] = ["account", "deal", "report", "contact", "document"];
+
 interface FavItem {
   id: string;
   name: string;
@@ -33,6 +41,33 @@ interface FavItem {
   context: string;
   linkedEntities: { id: string; name: string; type: string }[];
   pinnedAt: string;
+}
+
+function toFavorite(entry: MemorySurfaceEntry): FavItem | null {
+  if (typeof entry.value !== "object" || entry.value === null) return null;
+  const value = entry.value as Record<string, unknown>;
+  if (typeof value.name !== "string") return null;
+  const type = FAV_TYPES.includes(value.type as FavType) ? (value.type as FavType) : null;
+  if (!type) return null;
+  const linkedEntities = Array.isArray(value.linkedEntities)
+    ? value.linkedEntities.filter(
+        (e): e is { id: string; name: string; type: string } =>
+          typeof e === "object" &&
+          e !== null &&
+          typeof (e as { id?: unknown }).id === "string" &&
+          typeof (e as { name?: unknown }).name === "string" &&
+          typeof (e as { type?: unknown }).type === "string"
+      )
+    : [];
+  return {
+    id: entry.id,
+    name: value.name,
+    type,
+    subtitle: typeof value.subtitle === "string" ? value.subtitle : "",
+    context: typeof value.context === "string" ? value.context : "",
+    linkedEntities,
+    pinnedAt: entry.timestamp,
+  };
 }
 
 
@@ -45,12 +80,16 @@ const TYPE_META: Record<FavType, { icon: typeof Star; color: string; bg: string 
   document: { icon: FileText, color: "text-violet-400", bg: "bg-violet-500/10" },
 };
 
-const FAV_ITEMS: FavItem[] = [];
-
-export function FavoritesWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function FavoritesWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | FavType>("all");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+
+  const { items: FAV_ITEMS, denied, unavailable } = useMemorySurface<FavItem>(
+    "user",
+    "favorite",
+    toFavorite
+  );
 
   const filtered = FAV_ITEMS.filter((item) => {
     if (filter !== "all" && item.type !== filter) return false;
@@ -137,6 +176,15 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
           ))}
         </div>
 
+        {denied || unavailable ? (
+          <MemorySurfaceState
+            denied={denied}
+            deniedMessage="You are not permitted to read personal memory."
+            unavailableMessage="Favorites are temporarily unavailable."
+            label="Favorites"
+          />
+        ) : (
+          <>
         {layout === "grid" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {filtered.map((item) => {
@@ -216,6 +264,8 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
             <Star className="h-8 w-8 text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">No favorites found</p>
           </div>
+        )}
+          </>
         )}
       </div>
     </ProjectionShell>

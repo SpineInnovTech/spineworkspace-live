@@ -191,6 +191,10 @@ service = "spineworkspace-folder-watcher"
 binding = "HERMES"
 service = "spineworkspace-hermes"
 
+[[services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
+
 # [[services]]
 # binding = "AGENT_REGISTRY"
 # service = "spineworkspace-agent-registry"

@@ -4,7 +4,10 @@
 // Supports markdown editing, entity linkage, tagging, and search.
 // Stored as personal memory entries with entity linkage (not business context).
 //
-// No personal-memory read is bound. The list stays empty until that plane is wired.
+// Read path: MCP pool `memory.read` (scope=user, category=personal_note).
+// Write path: MCP pool `memory.propose` — every note lands through the
+// governed triage → HITL → approval pipeline; the browser never writes memory
+// directly.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import { useMemoryPropose, useMemoryRead } from "@/lib/spine-network/hooks";
+import { SpineNetworkError } from "@/lib/spine-network/client";
 import { StickyNote, Search, Plus, Link2, Tag, Save, Trash2, Clock } from "lucide-react";
 
 interface NoteItem {
@@ -24,17 +29,65 @@ interface NoteItem {
   updatedAt: string;
 }
 
+interface MemoryEntry {
+  id: string;
+  key: string;
+  value: unknown;
+  category?: string;
+  timestamp: string;
+  source?: string;
+}
 
+/** Narrow a personal-memory entry into the note shape. A malformed value is
+ * skipped rather than cast — provider drift never renders a fabricated note. */
+function toNote(entry: MemoryEntry): NoteItem | null {
+  if (!entry || typeof entry.value !== "object" || entry.value === null) return null;
+  const value = entry.value as Record<string, unknown>;
+  if (typeof value.title !== "string" || typeof value.body !== "string") return null;
+  const tags = Array.isArray(value.tags)
+    ? value.tags.filter((t): t is string => typeof t === "string")
+    : [];
+  const linkedEntities = Array.isArray(value.linkedEntities)
+    ? value.linkedEntities.filter(
+        (e): e is { id: string; name: string; type: string } =>
+          typeof e === "object" &&
+          e !== null &&
+          typeof (e as { id?: unknown }).id === "string" &&
+          typeof (e as { name?: unknown }).name === "string" &&
+          typeof (e as { type?: unknown }).type === "string"
+      )
+    : [];
+  return {
+    id: entry.id,
+    title: value.title,
+    body: value.body,
+    tags,
+    linkedEntities,
+    updatedAt: entry.timestamp,
+  };
+}
 
-const NOTES: NoteItem[] = [];
-
-export function NotesWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function NotesWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({ title: "", body: "" });
+  const [proposalMessage, setProposalMessage] = useState<string | null>(null);
 
-  const filtered = NOTES.filter(
+  const { data: memoryData, error } = useMemoryRead(
+    { scope: "user", category: "personal_note" },
+    { revalidate: false }
+  );
+  const { propose, isLoading: proposing } = useMemoryPropose();
+
+  const notes: NoteItem[] = (memoryData.memory.entries ?? [])
+    .map((entry) => toNote(entry as MemoryEntry))
+    .filter((n): n is NoteItem => n !== null);
+
+  const denied =
+    error instanceof SpineNetworkError && (error.status === 401 || error.status === 403);
+
+  const filtered = notes.filter(
     (n) =>
       search === "" ||
       n.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -42,7 +95,30 @@ export function NotesWorkbench({ destination }: { destination: ProjectionDestina
       n.tags.some((t) => t.includes(search.toLowerCase()))
   );
 
-  const selected = NOTES.find((n) => n.id === selectedId) ?? null;
+  const selected = notes.find((n) => n.id === selectedId) ?? null;
+
+  const saveNote = async () => {
+    if (!draft.title.trim() && !draft.body.trim()) return;
+    setProposalMessage(null);
+    try {
+      const result = await propose({
+        scope: "user",
+        category: "personal_note",
+        data: { title: draft.title, body: draft.body, tags: [] },
+        reasoning: "Personal note captured from the Notes workbench.",
+        confidence: 0.9,
+      });
+      setProposalMessage(
+        result.proposal.status === "approved"
+          ? "Note saved to personal memory."
+          : `Note proposed for personal memory — governance status: ${result.proposal.status}.`
+      );
+      setIsEditing(false);
+      setDraft({ title: "", body: "" });
+    } catch {
+      setProposalMessage("Could not propose the note — the memory plane is unavailable.");
+    }
+  };
 
   return (
     <ProjectionShell
@@ -77,43 +153,67 @@ export function NotesWorkbench({ destination }: { destination: ProjectionDestina
                 setIsEditing(true);
                 setDraft({ title: "", body: "" });
                 setSelectedId(null);
+                setProposalMessage(null);
               }}
             >
               <Plus className="h-3.5 w-3.5" />
               New note
             </Button>
           </div>
+          {proposalMessage && (
+            <div
+              role="status"
+              aria-label="Note proposal result"
+              className="mx-3 mt-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+            >
+              {proposalMessage}
+            </div>
+          )}
           <div className="flex-1 overflow-y-auto">
-            {filtered.map((note) => (
-              <button
-                key={note.id}
-                onClick={() => {
-                  setSelectedId(note.id);
-                  setIsEditing(false);
-                }}
-                className={cn(
-                  "w-full border-b border-border px-3 py-3 text-left transition-colors",
-                  selectedId === note.id ? "bg-accent" : "hover:bg-muted/50"
-                )}
+            {error ? (
+              <div
+                role="status"
+                aria-label={denied ? "Access denied" : "Notes unavailable"}
+                className="m-3 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground"
               >
-                <p className="text-sm font-medium text-foreground truncate">{note.title}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground truncate">{note.body}</p>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  <Clock className="h-2.5 w-2.5 text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground">{note.updatedAt}</span>
-                  {note.tags.slice(0, 2).map((tag) => (
-                    <Badge key={tag} variant="outline" className="px-1 py-0 text-[9px]">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </button>
-            ))}
-            {filtered.length === 0 && (
-              <div className="flex flex-col items-center justify-center gap-3 py-12">
-                <StickyNote className="h-6 w-6 text-muted-foreground/40" />
-                <p className="text-xs text-muted-foreground">No notes found</p>
+                {denied
+                  ? "You are not permitted to read personal memory."
+                  : "Personal notes are temporarily unavailable."}
               </div>
+            ) : (
+              <>
+                {filtered.map((note) => (
+                  <button
+                    key={note.id}
+                    onClick={() => {
+                      setSelectedId(note.id);
+                      setIsEditing(false);
+                    }}
+                    className={cn(
+                      "w-full border-b border-border px-3 py-3 text-left transition-colors",
+                      selectedId === note.id ? "bg-accent" : "hover:bg-muted/50"
+                    )}
+                  >
+                    <p className="text-sm font-medium text-foreground truncate">{note.title}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground truncate">{note.body}</p>
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <Clock className="h-2.5 w-2.5 text-muted-foreground" />
+                      <span className="text-[10px] text-muted-foreground">{note.updatedAt}</span>
+                      {note.tags.slice(0, 2).map((tag) => (
+                        <Badge key={tag} variant="outline" className="px-1 py-0 text-[9px]">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </button>
+                ))}
+                {filtered.length === 0 && (
+                  <div className="flex flex-col items-center justify-center gap-3 py-12">
+                    <StickyNote className="h-6 w-6 text-muted-foreground/40" />
+                    <p className="text-xs text-muted-foreground">No notes found</p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -149,9 +249,14 @@ export function NotesWorkbench({ destination }: { destination: ProjectionDestina
                   >
                     Cancel
                   </Button>
-                  <Button size="sm" className="gap-1.5 text-xs">
+                  <Button
+                    size="sm"
+                    className="gap-1.5 text-xs"
+                    disabled={proposing}
+                    onClick={() => void saveNote()}
+                  >
                     <Save className="h-3.5 w-3.5" />
-                    Save note
+                    {proposing ? "Proposing…" : "Save note"}
                   </Button>
                 </div>
               </div>

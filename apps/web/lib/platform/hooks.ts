@@ -13,6 +13,7 @@ import { useCallback, useState } from "react";
 import useSWR, { mutate as globalMutate } from "swr";
 import {
   SpineWorkspacePlatformClient,
+  PlatformClientError,
   type PlatformConnector,
   type ConnectInitResponse,
 } from "./client";
@@ -41,13 +42,17 @@ function useClient(): SpineWorkspacePlatformClient {
 export function usePlatformConnectors() {
   const client = useClient();
 
-  const { data, isLoading, error, mutate } = useSWR<PlatformConnector[]>(
+  const { data, isLoading, error, mutate } = useSWR<PlatformConnector[], Error>(
     CONNECTORS_KEY,
     async () => {
       try {
         return await client.listConnectors();
-      } catch {
-        // Gateway may be unreachable in local dev — return empty, not an error
+      } catch (err) {
+        // A denial must never render as an empty catalog — surface it. Only
+        // genuine outages fall back to empty (local dev / preview mode).
+        if (err instanceof PlatformClientError && (err.status === 401 || err.status === 403)) {
+          throw err;
+        }
         return [];
       }
     },

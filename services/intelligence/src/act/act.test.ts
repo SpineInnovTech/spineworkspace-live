@@ -183,7 +183,7 @@ describe("Act Service", () => {
       expect(res.status).toBe(403);
     });
 
-    it("should execute when governance allows", async () => {
+    it("refuses connector dispatch when the advisory check allows", async () => {
       const proposal = {
         id: "p-1",
         action_type: "send_email",
@@ -193,6 +193,8 @@ describe("Act Service", () => {
         approval_token: "test-approval-token",
       };
       mockFetch({ action_proposals: [proposal] });
+      const connectorFetch = vi.fn();
+      const runtime = env({ CONNECTOR: { fetch: connectorFetch } });
 
       const res = await app.request(
         "/execute",
@@ -207,13 +209,13 @@ describe("Act Service", () => {
             approval_token: "test-approval-token",
           }),
         },
-        env()
+        runtime
       );
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(503);
       const body = (await res.json()) as any;
-      expect(body.success).toBe(true);
-      expect(body.run_id).toBeDefined();
+      expect(body.error).toBe("governed_execution_unavailable");
+      expect(connectorFetch).not.toHaveBeenCalled();
     });
   });
 

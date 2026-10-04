@@ -71,33 +71,49 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
   // Live Work from the canonical Spine read — owner-scoped (mine=true).
-  // `unavailable` is distinct from empty: a degraded/failed canonical
-  // read must never render as "no work reported".
+  // `unavailable` and `denied` are distinct from empty: auth and degraded
+  // failures must never render as "no work reported".
   const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "denied" | "unavailable">("loading");
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/spine/business-context?mine=true")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: {
-        businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
-        degraded?: boolean;
-        source?: string;
-      } | null) => {
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
+          return { denied: true as const };
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json() as Promise<{
+          businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
+          degraded?: boolean;
+          source?: string;
+        }>;
+      })
+      .then((data) => {
         if (cancelled) return;
-        const bc = data?.businessContext;
-        if (data?.degraded === true || !data) {
-          // Canonical read plane failed/degraded — unavailable, not empty.
-          setUnavailable(true);
+        if (!data) {
+          setLoadState("unavailable");
           setLiveWork([]);
           return;
         }
+        if ("denied" in data) {
+          setLoadState("denied");
+          setLiveWork([]);
+          return;
+        }
+        if (data.degraded === true) {
+          // Canonical read plane failed/degraded — unavailable, not empty.
+          setLoadState("unavailable");
+          setLiveWork([]);
+          return;
+        }
+        const bc = data.businessContext;
         if (Array.isArray(bc?.work)) {
           // Canonical work_records rows — mapped through the route's
           // {id, name, status, data} envelope (data carries work_type,
           // priority, due_at, objective, owner_id, …).
-          setLiveWork(bc.work.map((w: { id?: string; name?: string; status?: string; data?: Record<string, unknown> }) => {
+          const mapped = bc.work.map((w: { id?: string; name?: string; status?: string; data?: Record<string, unknown> }) => {
             const d = w.data ?? {};
             const wt = String(d.work_type ?? "");
             const st = String(d.status ?? w.status ?? "");
@@ -139,15 +155,18 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
               entityType: wt,
               linkedEntities: related.map((id) => ({ id, name: id, type: "entity" })),
             } as WorkItem;
-          }));
+          });
+          setLiveWork(mapped);
+          setLoadState(mapped.length === 0 ? "empty" : "ready");
         } else if (!cancelled) {
           // Successful read, no Work rows — honest empty state.
           setLiveWork([]);
+          setLoadState("empty");
         }
       })
       .catch(() => {
         if (cancelled) return;
-        setUnavailable(true);
+        setLoadState("unavailable");
         setLiveWork([]);
       });
     return () => { cancelled = true; };
@@ -171,7 +190,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
     <ProjectionShell
       breadcrumb={["My Work"]}
       title="My Work"
-      description="Everything assigned to you across all functions — the single source of personal work truth."
+      description="The projection entry for this role, department, and industry. Assigned work stays here; domain views open from My Work in the sidebar."
       entity="work_item"
       projection="feed"
       projectionSwitcher={["feed", "table"]}
@@ -220,19 +239,21 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
           </div>
         </div>
 
-        {/* Work items list */}
+          {/* Work items list */}
         <div className="space-y-2">
-          {/* Global state keys off the complete queue: loading, unavailable,
-              or a genuinely empty queue. A filter miss on a non-empty queue
-              falls through to the category-specific message below. */}
-          {(liveWork === null || unavailable || workItems.length === 0) &&
+          {/* Global state keys off the complete queue: loading, denied,
+              unavailable, or a genuinely empty queue. A filter miss on a
+              non-empty queue falls through to the category-specific message below. */}
+          {(liveWork === null || loadState !== "ready" || workItems.length === 0) &&
             filtered.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 {liveWork === null
                   ? "Loading work…"
-                  : unavailable
-                    ? "Work projection unavailable — the canonical read did not complete."
-                    : "No open work reported."}
+                  : loadState === "denied"
+                    ? "You are not permitted to read these work items."
+                    : loadState === "unavailable"
+                      ? "Work projection unavailable — the canonical read did not complete."
+                      : "No open work reported."}
               </p>
             )}
           {filtered.map((item) => {

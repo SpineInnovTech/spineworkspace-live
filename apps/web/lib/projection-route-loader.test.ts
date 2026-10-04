@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { decideContextActions } from "@/components/context-actions/context-action-slot";
-import { loadProjectionRoute } from "./projection-route-loader";
+import { loadMyWorkProjection, loadProjectionRoute } from "./projection-route-loader";
 import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
 
 function authority(tenantId: string): AuthenticatedProjectionContext {
@@ -209,6 +209,78 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
 }
 
 describe("server projection route loader", () => {
+  it("opens My Work on the profile home view and ignores a client tenant", async () => {
+    const authenticated = authority("tenant-a");
+    const profile = configuredProfile(authenticated);
+    const requests: string[] = [];
+
+    const result = await loadMyWorkProjection({
+      requestHeaders: new Headers({
+        authorization: "Bearer session-token",
+        "x-tenant-id": "tenant-attacker",
+      }),
+      gatewayOrigin: "https://gateway.spineworkspace.com",
+      fetcher: async (input, init) => {
+        const url = String(input);
+        requests.push(url);
+        const headers = new Headers(init?.headers);
+        expect(headers.has("x-tenant-id")).toBe(false);
+        if (url.endsWith("/api/v1/projections/profile")) return Response.json({ profile });
+        if (url.includes("/projections/profile")) return Response.json({ profile });
+        return Response.json(composedPayload(authenticated, profile));
+      },
+    });
+
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected My Work to resolve");
+    expect(result.view.path).toBe("tickets");
+    expect(result.profile.projectionId).toBe("support");
+    expect(requests[0]).toBe("https://gateway.spineworkspace.com/api/v1/projections/profile");
+    expect(requests).toContain(
+      "https://gateway.spineworkspace.com/api/v1/projections/profile?view=tickets&projection=support"
+    );
+    expect(requests).toContain(
+      "https://gateway.spineworkspace.com/api/v1/projections/compose/support?view=tickets&projection=support"
+    );
+  });
+
+  it("starts a general user on the Personal projection when the app host has no department view", async () => {
+    const authenticated = authority("tenant-user-ada");
+    const personalProfile = {
+      ...configuredProfile(authenticated),
+      projectionId: "personal",
+      selectedView: {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "dashboard",
+        kind: "dashboard",
+        entity: "personal_metric",
+        description: "Personal overview",
+      },
+    };
+    const requests: string[] = [];
+    const result = await loadMyWorkProjection({
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      gatewayOrigin: "https://gateway.spineworkspace.com",
+      fetcher: async (input) => {
+        const url = String(input);
+        requests.push(url);
+        if (url.includes("/compose/")) {
+          const composed = composedPayload(authenticated, personalProfile);
+          composed.workbench.projection_id = "personal";
+          return Response.json(composed);
+        }
+        if (url.includes("projection=personal")) {
+          return Response.json({ profile: personalProfile });
+        }
+        return Response.json({ profile: { status: "unconfigured", projectionId: null } });
+      },
+    });
+    expect(requests.some((url) => url.includes("projection=personal"))).toBe(true);
+    expect(result.status).toBe("ready");
+    if (result.status === "ready") expect(result.profile.projectionId).toBe("personal");
+  });
+
   it("uses only the configured Gateway origin and rejects a same-view compose payload from another authority", async () => {
     const profileAuthority = authority("tenant-a");
     const composeAuthority = authority("tenant-b");

@@ -134,12 +134,15 @@ export function estateProjectionIdForLabel(label: string): string | null {
  * Fixed sidebar grammar (UI-DOCTRINE) — primary structure never changes by domain.
  * Only Work children adapt via Role × Department × Industry projection.
  */
+/**
+ * Common primaries. Domain views are not a separate primary: they expand
+ * under My Work inside the Work group.
+ */
 export const FIXED_SIDEBAR_GRAMMAR = [
   "Home",
-  "My Work",
+  "Work",
   "Communications",
   "Personal",
-  "Work",
   "Platform",
   "Administration",
 ] as const;
@@ -168,7 +171,55 @@ export const PERSONAL_CHILDREN = [
   "Notes",
   "Knowledge Base",
   "Brainstorming Sessions",
-  "Activity",
+  "My Activity",
+] as const;
+
+/** Platform subsections. These manage the substrate; they are not Work views. */
+export const PLATFORM_SECTIONS = [
+  {
+    id: "ecosystem",
+    label: "Ecosystem",
+    itemIds: [
+      "integration-manager",
+      "connected-ecosystem",
+      "activation-hub",
+      "capability-manager",
+      "mcp-pool",
+      "ai-models",
+    ],
+  },
+  {
+    id: "spine",
+    label: "Spine",
+    itemIds: ["knowledge", "memory-continuity"],
+  },
+  {
+    id: "runtime",
+    label: "Runtime",
+    itemIds: ["automation", "pipelines", "governance", "observability"],
+  },
+] as const;
+
+export const ADMINISTRATION_SECTIONS = [
+  {
+    id: "organization",
+    label: "Organization",
+    itemIds: ["organizations", "users", "roles", "permissions"],
+  },
+  {
+    id: "controls",
+    label: "Controls",
+    itemIds: [
+      "audit",
+      "billing",
+      "deployments",
+      "api-keys",
+      "security",
+      "admin-console",
+      "paywall",
+      "plan-usage",
+    ],
+  },
 ] as const;
 
 export const PLATFORM_CHILDREN = [

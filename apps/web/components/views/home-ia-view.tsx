@@ -235,7 +235,9 @@ export function HomeIAView() {
     source: "spine" | "empty";
     /** canonical read plane health — drives the connection indicator */
     connected: boolean;
-  }>({ goals: [], signals: [], work: [], source: "empty", connected: false });
+    /** tenant/role denial is distinct from outage or empty */
+    denied: boolean;
+  }>({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
 
   // Raw canonical/edge rows retained for the mounted role dashboard — one
   // fetch serves both the home overview and the dashboard projection.
@@ -258,7 +260,7 @@ export function HomeIAView() {
     // Clear prior-domain state before the new fetch — the old
     // projection must not linger while the next one loads.
     setLoading(true);
-    setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+    setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
     setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
     // Reset the Twin conversation for the new projection — the greeting
     // effect refuses to reseed while messages exist, so a stale prior-
@@ -277,26 +279,40 @@ export function HomeIAView() {
     }
     const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
     fetch(`/api/spine/business-context${qs}`)
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (r.status === 401 || r.status === 403) {
+          return { denied: true as const };
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((data: {
         businessContext?: Record<string, SpineItem[]>;
         source?: string;
         degraded?: boolean;
-      } | null) => {
+      } | { denied: true } | null) => {
         if (cancelled) return;
-        const bc = data?.businessContext;
+        if (!data) {
+          setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
+          return;
+        }
+        if ("denied" in data) {
+          setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: true });
+          return;
+        }
+        const bc = data.businessContext;
         setLiveData({
           goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
           signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
           work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
-          source: data?.source === "spine" ? "spine" : "empty",
-          connected: data?.degraded === false,
+          source: data.source === "spine" ? "spine" : "empty",
+          connected: data.degraded === false,
+          denied: false,
         });
         setRawContext({
           kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
           signals: Array.isArray(bc?.signals) ? bc.signals : [],
           work: Array.isArray(bc?.work) ? bc.work : [],
-          connected: data?.degraded === false,
+          connected: data.degraded === false,
           domain,
         });
       })
@@ -304,7 +320,7 @@ export function HomeIAView() {
         // A failed canonical fetch clears state — never leave the prior
         // domain's records rendered under a new projection.
         if (cancelled) return;
-        setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+        setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
         setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
       })
       .finally(() => {
@@ -390,9 +406,13 @@ export function HomeIAView() {
   const criticalSignals = signals.filter((s) => s.severity === "critical").length;
   const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
-  // A failed canonical read must not render as confirmed-empty — outage
-  // and "nothing reported" are different claims.
-  const sectionUnavailable = (
+  // A failed canonical read must not render as confirmed-empty — outage,
+  // "nothing reported", and tenant/role denial are three different claims.
+  const sectionUnavailable = liveData.denied ? (
+    <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+      Access denied — you are not permitted to read this Business Context.
+    </p>
+  ) : (
     <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
       Temporarily unavailable — the canonical read did not complete.
     </p>
@@ -473,11 +493,13 @@ export function HomeIAView() {
           <p className="text-xs text-muted-foreground mt-0.5">
             {loading
               ? "Loading Business Context…"
-              : liveData.source === "spine"
-                ? `${goals.length} goals · ${criticalSignals} critical signals · ${activeWork} active Work`
-                : liveData.connected
-                  ? "No Business Context reported yet"
-                  : "Spine read unavailable"}
+              : liveData.denied
+                ? "Access denied — you are not permitted to read this Business Context."
+                : liveData.source === "spine"
+                  ? `${goals.length} goals · ${criticalSignals} critical signals · ${activeWork} active Work`
+                  : liveData.connected
+                    ? "No Business Context reported yet"
+                    : "Spine read unavailable"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -485,10 +507,14 @@ export function HomeIAView() {
             <span
               className={cn(
                 "h-2 w-2 rounded-full",
-                liveData.connected ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"
+                liveData.denied
+                  ? "bg-red-500"
+                  : liveData.connected
+                    ? "bg-emerald-500 animate-pulse"
+                    : "bg-muted-foreground"
               )}
             />
-            {liveData.connected ? "Spine connected" : "Spine unavailable"}
+            {liveData.denied ? "Access denied" : liveData.connected ? "Spine connected" : "Spine unavailable"}
           </span>
         </div>
       </header>

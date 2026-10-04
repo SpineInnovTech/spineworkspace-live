@@ -59,4 +59,18 @@ describe("queue and notifications read Spine", () => {
     expect(screen.queryByText(/CloudMatrix/)).toBeNull();
     await waitFor(() => expect(screen.queryByText("Loading signals from Spine…")).toBeNull());
   });
+
+  it("surfaces spine 403 as denied, not unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: "projection_not_authorized" }), { status: 403 }))
+    );
+
+    render(<QueueWorkbench destination={destination} />);
+    expect(await screen.findByText("You are not permitted to read this queue.")).toBeTruthy();
+
+    cleanup();
+    render(<NotificationsWorkbench destination={destination} />);
+    expect(await screen.findByText("You are not permitted to read these notifications.")).toBeTruthy();
+  });
 });

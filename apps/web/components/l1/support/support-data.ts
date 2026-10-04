@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
+import type { SpineLoad } from "@/lib/spine-business-context";
 
 export type TicketStatus = "NEW" | "OPEN" | "PENDING" | "ON_HOLD" | "RESOLVED" | "CLOSED";
 export type TicketPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -125,6 +126,7 @@ export function priorityBadgeClass(priority: TicketPriority): string {
 export interface UseSupportResult {
   tickets: SupportTicketRecord[];
   isLoading: boolean;
+  loadStatus: SpineLoad;
   error: string | null;
   pendingSync: number;
   updateTicket: (ticketId: string, patch: Partial<SupportTicketRecord>) => void;
@@ -134,7 +136,8 @@ export interface UseSupportResult {
 }
 
 export function useSupportTickets(): UseSupportResult {
-  const { data: remote, isLoading, error, refetch } = useSpineEntities<SupportTicketRecord>("ticket");
+  const { data: remote, isLoading, loadStatus, error, refetch } =
+    useSpineEntities<SupportTicketRecord>("ticket");
   const [overrides, setOverrides] = useState<Record<string, Partial<SupportTicketRecord>>>(() => readJSON(OVERRIDES_KEY, {}));
   const [notes, setNotes] = useState<Record<string, TicketNote[]>>(() => readJSON(NOTES_KEY, {}));
   const [pendingSync, setPendingSync] = useState(() => readJSON<TicketMutation[]>(OUTBOX_KEY, []).length);
@@ -175,6 +178,7 @@ export function useSupportTickets(): UseSupportResult {
   return {
     tickets,
     isLoading,
+    loadStatus,
     error: error ? String(error) : null,
     pendingSync,
     updateTicket,

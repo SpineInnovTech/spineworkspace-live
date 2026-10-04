@@ -3,6 +3,10 @@
 // Email Workbench — multi-provider inbox from the Common sidebar.
 // User never leaves Workbench for Gmail/Outlook — reply, forward, CRM-link all happen here.
 // Part of the zero-juggling contract: one Workbench across every authorized system.
+//
+// Read path: MCP pool `inbox.list` with source filter ["email"]. Malformed
+// rows are skipped, never cast. A denied read surfaces as "Access denied",
+// not a fake empty folder.
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +16,8 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
+import { useInboxList } from "@/lib/spine-network/hooks";
+import { SpineNetworkError } from "@/lib/spine-network/client";
 import {
   Archive,
   ChevronDown,
@@ -63,21 +69,50 @@ interface EmailMessage {
   }[];
 }
 
-const EMAILS: EmailMessage[] = [];
+interface InboxPoolRow {
+  id: string;
+  source: string;
+  sender: string;
+  subject: string;
+  preview: string;
+  timestamp: string;
+  urgency: string;
+  linkedEntities: Array<{ id: string; type: string; name: string }>;
+}
 
-// ─── Folder sidebar ───────────────────────────────────────────────────────────
-
-const FOLDERS: { key: EmailFolder; label: string; count?: number }[] = [
-  {
-    key: "inbox",
-    label: "Inbox",
-    count: EMAILS.filter((e) => e.folder === "inbox" && !e.read).length,
-  },
-  { key: "starred", label: "Starred", count: EMAILS.filter((e) => e.starred).length },
-  { key: "sent", label: "Sent" },
-  { key: "archive", label: "Archive" },
-  { key: "spam", label: "Spam" },
-];
+/** Narrow an MCP Pool inbox row into the email shape. Fields the pool does
+ * not provide (thread history, Twin summary, attachments) stay honestly
+ * empty — never fabricated. */
+function toEmail(row: InboxPoolRow): EmailMessage | null {
+  if (!row || typeof row.subject !== "string") return null;
+  const from = row.sender || "Unknown";
+  const linkedEntities = Array.isArray(row.linkedEntities) ? row.linkedEntities : [];
+  return {
+    id: row.id,
+    from,
+    fromInitials: from
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase(),
+    fromRole: from,
+    to: [],
+    subject: row.subject,
+    preview: row.preview ?? "",
+    timestamp: row.timestamp ?? "",
+    date: row.timestamp ?? "",
+    read: false,
+    starred: false,
+    folder: "inbox",
+    hasAttachment: false,
+    body: row.preview ?? "",
+    linkedEntities,
+    sentiment: "neutral",
+    twinSummary: "No Twin summary is available for this message yet.",
+    draftReply: "",
+    thread: [],
+  };
+}
 
 const SENTIMENT_META = {
   positive: {
@@ -338,9 +373,32 @@ function EmailDetail({ email, onClose }: { email: EmailMessage; onClose: () => v
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export function EmailWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function EmailWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [activeFolder, setActiveFolder] = useState<EmailFolder>("inbox");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const { data: inboxData, error } = useInboxList(
+    { status: "all", source: ["email"], limit: 50, offset: 0 },
+    { revalidate: false }
+  );
+
+  const EMAILS: EmailMessage[] = (inboxData.items ?? [])
+    .map((row) => toEmail(row as InboxPoolRow))
+    .filter((e): e is EmailMessage => e !== null);
+
+  const denied = error instanceof SpineNetworkError && (error.status === 401 || error.status === 403);
+
+  const FOLDERS: { key: EmailFolder; label: string; count?: number }[] = [
+    {
+      key: "inbox",
+      label: "Inbox",
+      count: EMAILS.filter((e) => e.folder === "inbox" && !e.read).length,
+    },
+    { key: "starred", label: "Starred", count: EMAILS.filter((e) => e.starred).length },
+    { key: "sent", label: "Sent" },
+    { key: "archive", label: "Archive" },
+    { key: "spam", label: "Spam" },
+  ];
 
   const folderEmails = EMAILS.filter((e) => {
     if (activeFolder === "starred") return e.starred;
@@ -407,7 +465,17 @@ export function EmailWorkbench({ destination }: { destination: ProjectionDestina
             <span className="text-xs text-muted-foreground">{folderEmails.length} threads</span>
           </div>
           <div className="flex-1 overflow-y-auto">
-            {folderEmails.length === 0 ? (
+            {error ? (
+              <div
+                role="status"
+                aria-label={denied ? "Access denied" : "Email unavailable"}
+                className="m-4 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground"
+              >
+                {denied
+                  ? "You are not permitted to read email."
+                  : "Email is temporarily unavailable."}
+              </div>
+            ) : folderEmails.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-16">
                 <Inbox className="h-8 w-8 text-muted-foreground/40" />
                 <p className="text-sm text-muted-foreground">No emails here</p>

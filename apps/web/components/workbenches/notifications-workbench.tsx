@@ -81,16 +81,65 @@ const PRIORITY_META: Record<NotifPriority, { className: string }> = {
 
 export function NotificationsWorkbench({ destination }: { destination: ProjectionDestination }) {
   const spine = useSpineBusinessContext(false);
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [readLocally, setReadLocally] = useState<Record<string, boolean>>({});
   const items = useMemo(() => spine.signals.flatMap((row) => {
     const note = mapSignal(row);
-    return note ? [note] : [];
-  }), [spine.signals]);
+    if (!note) return [];
+    if (readLocally[note.id]) {
+      return [{ ...note, read: true }];
+    }
+    return [note];
+  }), [spine.signals, readLocally]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = items.find((n) => n.id === selectedId) ?? null;
 
-  // Read state stays on the Spine row. Local mark-read would pretend a write.
-  const markAllRead = () => {};
-  const markRead = (_id: string) => {};
+  const acknowledgeSignal = async (id: string) => {
+    setMutationError(null);
+    setReadLocally((prev) => ({ ...prev, [id]: true }));
+    try {
+      const res = await fetch(`/api/spine/signals/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "acknowledge" }),
+      });
+      if (res.status === 403) {
+        setReadLocally((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        setMutationError("You are not permitted to acknowledge this signal.");
+        return;
+      }
+      if (!res.ok) {
+        setReadLocally((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        setMutationError("Spine did not accept the signal update.");
+        return;
+      }
+      spine.reload();
+    } catch {
+      setReadLocally((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setMutationError("Signal acknowledge is unavailable.");
+    }
+  };
+
+  const markAllRead = () => {
+    for (const item of items.filter((n) => !n.read)) {
+      void acknowledgeSignal(item.id);
+    }
+  };
+  const markRead = (id: string) => {
+    void acknowledgeSignal(id);
+  };
   const archive = (_id: string) => {};
 
   const unreadCount = items.filter((n) => !n.read).length;
@@ -120,6 +169,11 @@ export function NotificationsWorkbench({ destination }: { destination: Projectio
         {/* List */}
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           {/* Toolbar */}
+          {mutationError ? (
+            <p className="border-b border-border bg-destructive/10 px-5 py-2 text-xs text-destructive">
+              {mutationError}
+            </p>
+          ) : null}
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card/80 px-5 py-2.5 backdrop-blur">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-muted-foreground" />

@@ -4,28 +4,38 @@
  * BFF proxy to the Pipeline worker's `GET /v1/memory/promotion/pending`.
  * Pipeline is internal-only (cf-worker service binding or SERVICE_SECRET);
  * the browser never talks to it directly — this route forwards the service
- * credential and the resolved tenant, so tenant scoping is enforced upstream.
+ * credential and the server-resolved tenant, so tenant scoping is enforced
+ * upstream. The tenant is derived from the Gateway-validated session;
+ * a client-supplied `x-tenant-id` is never trusted
+ * (R20 — tenant scoping must not be browser-assertable).
  */
 
 import { NextRequest, NextResponse } from "next/server";
 
-const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
+
+const PIPELINE_URL = () => process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
 
 export async function GET(request: NextRequest) {
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    return NextResponse.json(
+      { error: "Authentication required to review promotions" },
+      { status: 401 }
+    );
+  }
+
   const secret = process.env.PIPELINE_SERVICE_SECRET;
   if (!secret) {
     return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
   }
 
-  const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
   try {
-    const response = await fetch(`${PIPELINE_URL}/v1/memory/promotion/pending`, {
+    const response = await fetch(`${PIPELINE_URL()}/v1/memory/promotion/pending`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${secret}`,
-        "x-tenant-id": tenantId,
+        "x-tenant-id": actor.tenantId,
         "Content-Type": "application/json",
       },
       cache: "no-store",

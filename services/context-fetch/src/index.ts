@@ -425,21 +425,33 @@ async function loadRelated(
 ): Promise<RelatedRow[]> {
   if (!plan.scopes.includes("relationships") || plan.relationshipDepth === 0) return [];
   if (!access.relationshipTypes.length) return [];
-  const typePlaceholders = access.relationshipTypes.map(() => "?").join(",");
+  const typeCount = access.relationshipTypes.length;
+  const typePlaceholders = access.relationshipTypes.map((_, index) => `?${3 + index}`).join(",");
+  const depthIdx = 3 + typeCount;
+  const recursiveLimitIdx = depthIdx + 1;
+  const esTenantIdx = recursiveLimitIdx + 1;
   const rowPredicates: string[] = [];
   const rowBindings: unknown[] = [];
+  let rowBindIdx = esTenantIdx + 1;
   if (access.workspaceField) {
     if (!access.workspaceId) return [];
-    rowPredicates.push("json_extract(es.attributes_json, ?) = ?");
+    rowPredicates.push(
+      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
+    );
     rowBindings.push(jsonPath(access.workspaceField), access.workspaceId);
+    rowBindIdx += 2;
   }
   if (
     access.principalField &&
     access.roles.some((role) => access.principalRestrictedRoles.includes(role))
   ) {
-    rowPredicates.push("json_extract(es.attributes_json, ?) = ?");
+    rowPredicates.push(
+      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
+    );
     rowBindings.push(jsonPath(access.principalField), access.principalId);
+    rowBindIdx += 2;
   }
+  const finalLimitIdx = rowBindIdx;
   const result = await db
     .prepare(
       `WITH RECURSIVE reachable(entity_id, traversal_depth, path,
@@ -457,10 +469,10 @@ async function loadRelated(
              ON r.tenant_id = ?2 AND r.valid_to IS NULL
             AND r.relationship_type IN (${typePlaceholders})
             AND (r.source_spine_id = reachable.entity_id OR r.target_spine_id = reachable.entity_id)
-          WHERE reachable.traversal_depth < ?
+          WHERE reachable.traversal_depth < ?${depthIdx}
             AND instr(reachable.path, ',' || CASE WHEN r.source_spine_id = reachable.entity_id
                                                  THEN r.target_spine_id ELSE r.source_spine_id END || ',') = 0
-          LIMIT ?
+          LIMIT ?${recursiveLimitIdx}
        )
        SELECT es.entity_spine_id, es.tenant_id, es.canonical_type, es.canonical_key,
               es.display_label, es.lifecycle_state, es.attributes_json,
@@ -468,12 +480,12 @@ async function loadRelated(
               reachable.relationship_type, reachable.relationship_data_json,
               reachable.relationship_provenance_json, MIN(reachable.traversal_depth) AS traversal_depth
          FROM reachable
-         JOIN entity_spine es ON es.entity_spine_id = reachable.entity_id AND es.tenant_id = ?
+         JOIN entity_spine es ON es.entity_spine_id = reachable.entity_id AND es.tenant_id = ?${esTenantIdx}
         WHERE reachable.traversal_depth > 0 AND es.deleted_at IS NULL
           ${rowPredicates.length ? `AND ${rowPredicates.join(" AND ")}` : ""}
         GROUP BY es.entity_spine_id
         ORDER BY traversal_depth, es.entity_spine_id
-        LIMIT ?`
+        LIMIT ?${finalLimitIdx}`
     )
     .bind(
       plan.selectedEntityId,

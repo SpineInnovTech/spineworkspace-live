@@ -24,6 +24,12 @@
         "label": "Expansion Analysis",
         "capabilityRef": "twin.expansion-analysis",
         "description": "Identify and analyze expansion opportunities"
+      },
+      {
+        "id": "salesforce-account-update",
+        "label": "Update Salesforce account",
+        "capabilityRef": "salesforce.account.update",
+        "description": "Governed Salesforce account update for the focused Spine entity"
       }
     ],
     "agents": [

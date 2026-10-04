@@ -239,6 +239,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
   support: {
     dashboard: load(() => import("./support/support-workbench"), "SupportWorkbench"),
+    tickets: load(() => import("./support/support-workbench"), "SupportWorkbench"),
   },
   content: {
     dashboard: load(() => import("./content/content-workbench"), "ContentWorkbench"),

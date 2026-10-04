@@ -28,6 +28,11 @@ const maybeDescribe = DatabaseSync ? describe : describe.skip;
 function makeD1(db: any): D1Database {
   return {
     prepare(sql: string) {
+      // D1 supports `?N` indexed placeholders; node:sqlite's positional
+      // run(...) binding does not map onto them ("column index out of
+      // range"). The generated upsert binds values in ascending index
+      // order, so normalizing `?N` → `?` preserves semantics 1:1.
+      const normalized = sql.replace(/\?(\d+)/g, "?");
       let params: unknown[] = [];
       const api: any = {
         bind(...args: unknown[]) {
@@ -35,15 +40,15 @@ function makeD1(db: any): D1Database {
           return api;
         },
         async run() {
-          const r = db.prepare(sql).run(...(params as any[]));
+          const r = db.prepare(normalized).run(...(params as any[]));
           return { success: true, meta: { changes: r.changes } };
         },
         async first<T>() {
-          const r = db.prepare(sql).get(...(params as any[]));
+          const r = db.prepare(normalized).get(...(params as any[]));
           return (r ?? null) as T | null;
         },
         async all<T>() {
-          const results = db.prepare(sql).all(...(params as any[])) as T[];
+          const results = db.prepare(normalized).all(...(params as any[])) as T[];
           return { results, success: true, meta: {} };
         },
       };

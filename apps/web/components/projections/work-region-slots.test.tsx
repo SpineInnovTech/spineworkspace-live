@@ -7,6 +7,11 @@ import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspac
 import { WorkRegionSlots } from "./work-region-slots";
 
 const apiFetch = vi.fn();
+const routerRefresh = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: routerRefresh }),
+}));
 
 vi.mock("@/components/projections/domain-view-shell", () => ({
   DomainViewShell: () => <div data-testid="domain-view-shell">Views body</div>,
@@ -119,17 +124,34 @@ const payload = {
   metadata: { source_tenants: ["t1"] },
 } as any;
 
+function payloadFor(profile: ResolvedProjectionProfile, selected: ResolvedWorkView) {
+  const aligned = { ...profile, status: "configured" as const, selectedView: selected };
+  return {
+    ...payload,
+    metadata: { source_tenants: [profile.dimensions.tenantId] },
+    workbench: {
+      ...payload.workbench,
+      tenant_id: profile.dimensions.tenantId,
+      workspace_id: profile.dimensions.workspaceId,
+      projection_id: profile.projectionId,
+      profile: aligned,
+    },
+  };
+}
+
 describe("WorkRegionSlots", () => {
   it("always exposes Views / Canvas / Memory as first-class Work slots", async () => {
     const user = userEvent.setup();
     const profile = baseProfile();
     profile.projectionId = "content";
+    const selected = { ...view, id: "dashboard", path: "dashboard", label: "Dashboard" };
+    profile.selectedView = selected;
     render(
       <WorkRegionSlots
         authorityKey="k1"
         profile={profile}
-        view={{ ...view, id: "dashboard", path: "dashboard" }}
-        authorizedPayload={payload}
+        view={selected}
+        authorizedPayload={payloadFor(profile, selected)}
         activeContext={null}
         activeContextState="not_requested"
       />
@@ -138,7 +160,8 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByTestId("domain-view-shell")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Domain view unavailable" })).toBeTruthy();
+    expect(screen.queryByTestId("domain-view-shell")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Memory" }));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
@@ -227,21 +250,14 @@ describe("WorkRegionSlots", () => {
   it("prefers registered L1 domain views over DomainViewShell", () => {
     const profile = baseProfile();
     profile.projectionId = "content";
-    const articlesView = { ...view, id: "articles", path: "articles", label: "Articles" };
-    const articlesPayload = {
-      ...payload,
-      workbench: {
-        ...payload.workbench,
-        projection_id: "content",
-        profile: { ...profile, selectedView: articlesView },
-      },
-    };
+    const selected = { ...view, id: "articles", path: "articles", label: "Articles" };
+    profile.selectedView = selected;
     render(
       <WorkRegionSlots
         authorityKey="k1"
         profile={profile}
-        view={articlesView}
-        authorizedPayload={articlesPayload}
+        view={selected}
+        authorizedPayload={payloadFor(profile, selected)}
         activeContext={null}
         activeContextState="not_requested"
       />
@@ -293,7 +309,12 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByRole("region", { name: "Skills" })).toBeTruthy();
     expect(screen.getByText("Forecast")).toBeTruthy();
 
-    apiFetch.mockResolvedValueOnce({ status: "pending_approval" });
+    apiFetch
+      .mockResolvedValueOnce({
+        status: "pending_approval",
+        plan: { id: "wcp-unit-forecast" },
+      })
+      .mockResolvedValueOnce({ status: "reconciled", reconciled: true });
     await user.click(screen.getByRole("button", { name: "Propose execution" }));
     await waitFor(() => {
       expect(apiFetch).toHaveBeenCalledWith(
@@ -301,6 +322,15 @@ describe("WorkRegionSlots", () => {
         expect.objectContaining({ method: "POST" })
       );
       expect(screen.getByText("Forecast proposed — pending approval")).toBeTruthy();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() => {
+      expect(apiFetch).toHaveBeenCalledWith(
+        "/api/v1/workbench/capability-plans/wcp-unit-forecast/approve",
+        expect.objectContaining({ method: "POST" })
+      );
+      expect(screen.getByText(/executed and reconciled/i)).toBeTruthy();
     });
 
     await user.click(screen.getByRole("button", { name: "Twin OODA" }));

@@ -377,11 +377,11 @@ export function fetcherFor(
 export function actorHeaders(overrides: Record<string, string> = {}): Record<string, string> {
   return {
     "content-type": "application/json",
+    "x-service-secret": SERVICE_SECRET,
     "x-actor-id": ACTOR,
     "x-actor-type": "human",
     "x-actor-roles": "Member",
     "x-actor-permissions": "capability.execute",
-    "x-service-secret": SERVICE_SECRET,
     "x-tenant-id": TENANT,
     "x-workspace-id": WORKSPACE,
     ...overrides,

@@ -15,6 +15,7 @@
  * the exact browser contract the live path produces.
  */
 
+import { useLayoutEffect, useState } from "react";
 import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import type { WorkbenchProjection } from "@spineworkspace/contracts";
@@ -31,6 +32,14 @@ function injectedProjection(): WorkbenchProjection | null {
 
 export function Account360DomainView() {
   const payload = useProjectionPayload();
+  // Keep SSR + first client paint identical, then apply Playwright fixtures
+  // before paint (same contract as /workspace/accounts/:id).
+  const [qaProjection, setQaProjection] = useState<WorkbenchProjection | null>(null);
+
+  useLayoutEffect(() => {
+    const injected = injectedProjection();
+    if (injected) setQaProjection(injected);
+  }, [payload]);
 
   // A ready gateway compose is the account story. The injected fixture is only
   // the visual harness fallback when no authorized payload was supplied.
@@ -48,9 +57,8 @@ export function Account360DomainView() {
     );
   }
 
-  const injected = injectedProjection();
-  if (injected) {
-    return <Account360View projection={injected} />;
+  if (qaProjection) {
+    return <Account360View projection={qaProjection} />;
   }
 
   if (!payload) {

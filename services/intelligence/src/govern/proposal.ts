@@ -903,41 +903,9 @@ export async function executeExternalAction(
     .bind(target_tool)
     .first();
 
-  if (connection) {
-    // Live connector exists. Execute via BFF or ACT or a fetch mock
-    try {
-      const targetEndpoint = env.ACT ? env.ACT : env.BFF ? env.BFF : null;
-      if (targetEndpoint) {
-        const res = await targetEndpoint.fetch(
-          new Request("https://internal/execute", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ tool: target_tool, action: action_type, params: parameters }),
-          })
-        );
-        if (res && res.ok) {
-          return { status: "completed", result: await res.json() };
-        } else {
-          return {
-            status: "failed",
-            error: `Live connector execution failed: ${res ? res.status : "no response"}`,
-          };
-        }
-      }
-    } catch (err: any) {
-      return { status: "failed", error: err.message };
-    }
-  }
-
-  // No live connector or no endpoint available. Simulate and log.
   return {
-    status: "simulated",
-    result: {
-      tool: target_tool,
-      action: action_type,
-      parameters,
-      message: `Simulated: would execute ${action_type} on ${target_tool}`,
-    },
+    status: "failed",
+    error: "governed_execution_unavailable",
   };
 }
 

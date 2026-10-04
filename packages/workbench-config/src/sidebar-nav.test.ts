@@ -60,6 +60,9 @@ describe("sidebar-nav", () => {
     expect(COMMON_NAV_ITEMS.find((item) => item.id === "brainstorming")?.label).toBe(
       "Brainstorming Sessions"
     );
+    expect(COMMON_NAV_ITEMS.find((item) => item.id === "my-activity")?.label).toBe(
+      "My Activity"
+    );
     expect(() => assertSidebarNavMatchesGrammar()).not.toThrow();
   });
 });

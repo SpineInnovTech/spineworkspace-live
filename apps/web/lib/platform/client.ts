@@ -89,6 +89,21 @@ export interface PlatformApiResponse<T> {
 }
 
 /**
+ * Error thrown when a platform proxy call fails with an HTTP status.
+ * `status` lets hooks distinguish denials (401/403) from outages instead
+ * of parsing the message.
+ */
+export class PlatformClientError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "PlatformClientError";
+    this.status = status;
+  }
+}
+
+/**
  * SpineWorkspacePlatformClient
  *
  * All calls go through the local Next.js proxy (/api/platform/...) so auth
@@ -120,8 +135,11 @@ export class SpineWorkspacePlatformClient {
       headers: this.headers(),
     });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any;
-      throw new Error(err.error || `Platform GET ${path} failed (${res.status})`);
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new PlatformClientError(
+        err.error || `Platform GET ${path} failed (${res.status})`,
+        res.status
+      );
     }
     return res.json();
   }
@@ -133,8 +151,11 @@ export class SpineWorkspacePlatformClient {
       body: JSON.stringify(body),
     });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any;
-      throw new Error(err.error || `Platform POST ${path} failed (${res.status})`);
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new PlatformClientError(
+        err.error || `Platform POST ${path} failed (${res.status})`,
+        res.status
+      );
     }
     return res.json();
   }
@@ -145,8 +166,11 @@ export class SpineWorkspacePlatformClient {
       headers: this.headers(),
     });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as any;
-      throw new Error(err.error || `Platform DELETE ${path} failed (${res.status})`);
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new PlatformClientError(
+        err.error || `Platform DELETE ${path} failed (${res.status})`,
+        res.status
+      );
     }
     return res.json();
   }

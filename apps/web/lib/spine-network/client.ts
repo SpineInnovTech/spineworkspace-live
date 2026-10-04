@@ -270,6 +270,21 @@ export interface NotificationMarkReadResponse {
 }
 
 /**
+ * Error thrown when an MCP Pool tool call fails with an HTTP status.
+ * `status` lets workbenches distinguish denials (401/403) from outages
+ * instead of parsing the message.
+ */
+export class SpineNetworkError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "SpineNetworkError";
+    this.status = status;
+  }
+}
+
+/**
  * SpineNetworkClient - Main client class
  */
 export class SpineNetworkClient {
@@ -315,8 +330,11 @@ export class SpineNetworkClient {
       });
 
       if (!response.ok) {
-        const error = (await response.json().catch(() => ({}))) as any;
-        throw new Error(error.message || `MCP Pool tool failed: ${toolName} (${response.status})`);
+        const error = (await response.json().catch(() => ({}))) as { message?: string };
+        throw new SpineNetworkError(
+          error.message || `MCP Pool tool failed: ${toolName} (${response.status})`,
+          response.status
+        );
       }
 
       return response.json();

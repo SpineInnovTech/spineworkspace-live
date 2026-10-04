@@ -234,7 +234,7 @@ export const COMMON_NAV_ITEMS: readonly CommonNavItem[] = [
     href: "/workspace/personal/brainstorming",
     group: "personal",
   },
-  { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
+  { id: "my-activity", label: "My Activity", href: "/workspace/personal/activity", group: "personal" },
 ] as const;
 
 export function assertSidebarNavMatchesGrammar(): void {
