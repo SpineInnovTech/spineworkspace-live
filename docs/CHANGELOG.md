@@ -53,6 +53,15 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-04/circleci-deploy-markers.md
 
+- **[SPINE-OPS]** CircleCI Smart Deployments: official `circleci run release` markers, Datadog validation, deploy/rollback pipelines.
+
+  Replaced legacy v1.1 `record_deploy_marker()` curl with plan/RUNNING/FAILED lifecycle (`plan_name=spineworkspace-release`, `namespace=spineworkspace`, component/environment from release parameters, `target_version=${CIRCLE_SHA1}`). Added `type: release` job `release-smart-validation` (Datadog webhook `spineworkspace-deploy`, auto-rollback) on live release workflows only (`dry_run=false`). Added `.circleci/deploy.yml` and `.circleci/rollback.yml` for Deploys UI triggers (`pipeline.deploy.*`). Gate OOM fix: `resource_class: xlarge` and `TURBO_CONCURRENCY=2` after run d0e20690 canceled typecheck at ~93% memory.
+
+  Proof: circleci config validate — config.yml, deploy.yml, rollback.yml valid; bash -n scripts/circleci/*.sh — clean; no deploy-job SUCCESS marker when validation enabled for spineworkspace-release
+  Boundary: pipeline registration + Deploys designation + Datadog webhook secret — UI/user; validation unproven until live deploy with matching monitor tags; Cloudflare env vars still unset in CircleCI
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/circleci-smart-deployments.md
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
 
 - **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.

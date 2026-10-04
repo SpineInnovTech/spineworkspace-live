@@ -1,5 +1,7 @@
 # CircleCI — pnpm bootstrap fix (image corepack unusable) + deploy markers
 
+> **Update:** Legacy v1.1 `record_deploy_marker()` curl was superseded by official Smart Deployments (`circleci run release`). See `circleci-smart-deployments.md`.
+
 **Date:** 2026-10-04
 **Trace:** SPINE-OPS
 **Scope:** `.circleci/config.yml` only (build/CI config; no product code, no deploy).

@@ -164,6 +164,9 @@ commands:
 jobs:
   gate:
     executor: node
+    resource_class: xlarge
+    environment:
+      TURBO_CONCURRENCY: "2"
     steps:
       - checkout
       - setup_pnpm
@@ -282,6 +285,16 @@ jobs:
             node --test scripts/gateway/deployment-guard.test.mjs
             node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT"
 
+  release-smart-validation:
+    type: release
+    plan_name: spineworkspace-release
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+      webhooks:
+        - name: spineworkspace-deploy
+          provider: datadog
+
   release-publish:
     parameters:
       component:
@@ -316,128 +329,28 @@ jobs:
           evidence: << parameters.evidence >>
       - setup_pnpm
       - run:
-          name: Publish selected surface
+          name: Export release publish environment
           command: |
-            fail() { echo "ERROR: $*" >&2; exit 1; }
-
-            # CircleCI Insights deployment-frequency marker. Never fails the
-            # release: skipped without CIRCLE_TOKEN, curl errors are non-fatal.
-            record_deploy_marker() {
-              local branch="${CIRCLE_BRANCH:-${ENVIRONMENT:-unknown}}"
-              if [ -z "${CIRCLE_TOKEN:-}" ]; then
-                echo "Deploy marker skipped (CIRCLE_TOKEN not set — add it to project env vars to enable Insights markers)."
-                return 0
-              fi
-              if curl -fsS -X POST \
-                -H "Circle-Token: ${CIRCLE_TOKEN}" \
-                "https://circleci.com/api/v1.1/project/github/SpineInnovLabs/spineworkspace-live/deploy?branch=${branch}&revision=${CIRCLE_SHA1}" \
-                >/dev/null; then
-                echo "Deploy marker recorded: branch=${branch} revision=${CIRCLE_SHA1}"
-              else
-                echo "Deploy marker failed (non-fatal)."
-              fi
-            }
-
-            COMPONENT="<< parameters.component >>"
-            ENVIRONMENT="<< parameters.environment >>"
-            SERVICE="<< parameters.service >>"
-            TARGET="<< parameters.pages_target >>"
-            DRY="<< parameters.dry_run >>"
-
-            case "$COMPONENT" in
-
-              services)
-                if [ "$ENVIRONMENT" = "dev" ]; then
-                  # Remote dev profile: top-level (dev) wrangler config.
-                  pnpm run "deploy:$SERVICE:dev"
-                  record_deploy_marker
-                else
-                  args=(--environment "$ENVIRONMENT" --service "$SERVICE")
-                  if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
-                  if [ "$ENVIRONMENT" = "prod" ]; then args+=(--confirm-production); fi
-                  pnpm run release:deploy -- "${args[@]}"
-                  if [ "$DRY" != "true" ]; then record_deploy_marker; fi
-                fi
-                ;;
-
-              gateway)
-                if [ "$ENVIRONMENT" = "dev" ]; then
-                  pnpm run deploy:gateway:dev
-                else
-                  guard_out="$(node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT")" || fail "gateway deployment guard failed"
-                  printf '%s\n' "$guard_out"
-                  if printf '%s\n' "$guard_out" | grep -qx "SKIP DEPLOY"; then
-                    echo "Gateway source/config hash matches the deployment record — skipping publish."
-                    exit 0
-                  fi
-                  args=(--environment "$ENVIRONMENT" --service gateway)
-                  if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
-                  if [ "$ENVIRONMENT" = "prod" ]; then args+=(--confirm-production); fi
-                  pnpm run release:deploy -- "${args[@]}"
-
-                  # Smoke test; roll back to the previous version if proof fails.
-                  if [ "$DRY" != "true" ]; then
-                    if [ "$ENVIRONMENT" = "prod" ]; then
-                      url="https://gateway.spineworkspace.com/health"
-                    else
-                      url="https://gateway.test.spineworkspace.com/health"
-                    fi
-                    if curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$url"; then
-                      echo "Gateway smoke passed for $url"
-                      record_deploy_marker
-                    else
-                      echo "ERROR: Gateway smoke failed for $url — rolling back." >&2
-                      pnpm exec wrangler rollback -c services/gateway/wrangler.toml --env "$ENVIRONMENT" --yes || true
-                      git checkout -- docs/operations/gateway-deployment-record.json || true
-                      exit 1
-                    fi
-                  fi
-                fi
-                ;;
-
-              pages)
-                # Mirrors deploy-cloudflare.yml: build selected app, then publish
-                # (production publishes only from main; dev/test publish as preview
-                # branches on their environment label).
-                if [ "$TARGET" = "web" ]; then
-                  export NEXT_PUBLIC_API_BASE_URL="${VITE_API_BASE_URL:-}"
-                  export NEXT_PUBLIC_STREAM_URL="${VITE_STREAM_URL:-}"
-                  export NEXT_PUBLIC_POSTHOG_KEY="${VITE_POSTHOG_KEY:-}"
-                  export NEXT_PUBLIC_SENTRY_DSN="${VITE_SENTRY_DSN:-}"
-                  export NEXT_PUBLIC_LANDING_URL="${VITE_LANDING_URL:-}"
-                  export NEXT_PUBLIC_DESCOPE_PROJECT_ID="${VITE_DESCOPE_PROJECT_ID:-}"
-                  pnpm --filter @spineworkspace/web build
-                  project="spineworkspace"
-                  output="apps/web/out"
-                elif [ "$TARGET" = "marketing" ]; then
-                  pnpm --filter @spineworkspace/marketing build
-                  project="spineworkspace-marketing"
-                  output="apps/marketing/out"
-                else
-                  fail "invalid deploy_pages_target: $TARGET (web|marketing)"
-                fi
-
-                if [ "$DRY" = "true" ]; then
-                  echo "dry run — built $TARGET, not publishing."
-                  exit 0
-                fi
-
-                if [ "$ENVIRONMENT" = "prod" ]; then
-                  branch="main"
-                else
-                  branch="$ENVIRONMENT"
-                fi
-                pnpm exec wrangler pages deploy "$output" \
-                  --project-name="$project" \
-                  --branch="$branch" \
-                  --commit-dirty=true
-                record_deploy_marker
-                ;;
-
-              *)
-                fail "invalid deploy_component: $COMPONENT"
-                ;;
-            esac
+            {
+              echo "export COMPONENT='<< parameters.component >>'"
+              echo "export ENVIRONMENT='<< parameters.environment >>'"
+              echo "export SERVICE='<< parameters.service >>'"
+              echo "export PAGES_TARGET='<< parameters.pages_target >>'"
+              echo "export DRY_RUN='<< parameters.dry_run >>'"
+            } >> "$BASH_ENV"
+      - run:
+          name: Plan deployment
+          command: bash scripts/circleci/deploy-markers-plan.sh
+      - run:
+          name: Publish selected surface
+          command: bash scripts/circleci/publish-surface.sh
+      - run:
+          name: Update deployment status to running
+          command: bash scripts/circleci/deploy-markers-running.sh
+      - run:
+          name: Update deployment status to failed
+          command: bash scripts/circleci/deploy-markers-failed.sh
+          when: on_fail
 
 workflows:
   ci:
@@ -446,13 +359,14 @@ workflows:
     jobs:
       - gate
 
-  deploy-dev-test:
+  deploy-dev-test-dry:
     when:
       and:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
             equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [true, << pipeline.parameters.dry_run >>]
     jobs:
       - release-validate:
           component: << pipeline.parameters.deploy_component >>
@@ -473,12 +387,44 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
 
-  deploy-prod:
+  deploy-dev-test-live:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - not:
+            equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [false, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - release-publish:
+          requires:
+            - release-validate
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - release-smart-validation:
+          requires:
+            - release-publish
+
+  deploy-prod-dry:
     when:
       and:
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [true, << pipeline.parameters.dry_run >>]
     jobs:
       - release-validate:
           component: << pipeline.parameters.deploy_component >>
@@ -502,3 +448,37 @@ workflows:
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
+
+  deploy-prod-live:
+    when:
+      and:
+        - not:
+            equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: ["prod", << pipeline.parameters.deploy_environment >>]
+        - equal: [false, << pipeline.parameters.dry_run >>]
+    jobs:
+      - release-validate:
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - prod-hold:
+          type: approval
+          requires:
+            - release-validate
+      - release-publish:
+          requires:
+            - prod-hold
+          component: << pipeline.parameters.deploy_component >>
+          environment: << pipeline.parameters.deploy_environment >>
+          service: << pipeline.parameters.deploy_service >>
+          pages_target: << pipeline.parameters.deploy_pages_target >>
+          dry_run: << pipeline.parameters.dry_run >>
+          confirm_production: << pipeline.parameters.confirm_production >>
+          evidence: << pipeline.parameters.test_release_evidence >>
+      - release-smart-validation:
+          requires:
+            - release-publish
