@@ -121,7 +121,8 @@ commands:
       service:
         type: string
       confirm_production:
-        type: string
+        type: boolean
+        default: false
       evidence:
         type: string
     steps:
