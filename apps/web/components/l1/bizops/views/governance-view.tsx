@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { shouldRenderView } from "@/lib/projection-state";
 import { ProjectionStateView } from "@/components/projections/projection-state-view";
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Shield,
