@@ -336,7 +336,7 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
       expect(env.BFF.fetch).toHaveBeenCalled();
     });
 
-    it("should simulate external writeback and log lineage when connector is not connected", async () => {
+    it("refuses an external writeback that has no Hermes execution", async () => {
       const proposal = createTestProposal({
         action_type: "archive_entity",
         action_target: {
@@ -350,13 +350,8 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
 
       const env = { ...mockEnv, D1: mockD1.db };
 
-      await executeAction(env, proposal);
-
-      // Verify UPDATE statement to complete proposal with simulated suffix
-      expect(mockD1.prepareMock).toHaveBeenCalledWith(
-        expect.stringContaining("UPDATE governance_data")
-      );
-      expect(env.BFF.fetch).toHaveBeenCalled();
+      await expect(executeAction(env, proposal)).rejects.toThrow("governed_execution_unavailable");
+      expect(env.BFF.fetch).not.toHaveBeenCalled();
     });
   });
 });

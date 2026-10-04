@@ -54,21 +54,18 @@ export async function executeApprovedPlan(
   plan: CapabilityExecutionPlan,
   actor: { tenantId: string; userId: string }
 ): Promise<ExecutionResult> {
-  const secret = await readSecret(env.NANGO_SECRET_KEY);
-  if (!secret) {
-    return { success: false, error: "provider_runtime_unavailable" };
-  }
+  void db;
+  void env;
+  void plan;
+  void actor;
+  return {
+    success: false,
+    error: "governed_execution_unavailable",
+  };
 
-  // 1. Execute via provider adapter (Nango)
-  const { createNangoClient } = await import("../lib/nango-client");
-  const nango = createNangoClient(secret);
-  const providerResult = await nango.proxy(
-    plan.request.method as any,
-    plan.providerConfigKey,
-    plan.connectionId,
-    plan.request.endpoint,
-    plan.request.data
-  );
+  /* Provider dispatch is Hermes after Govern prepare. This function used to
+     call Nango directly and write Spine from the gateway. That path is closed.
+  const secret = await readSecret(env.NANGO_SECRET_KEY);
 
   // 2. Map provider result to Spine entity
   const spineEntity = mapProviderResultToSpine(
