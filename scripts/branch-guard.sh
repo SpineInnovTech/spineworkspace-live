@@ -43,10 +43,10 @@ sync_with_main() {
 no_open_prs() {
   command -v gh >/dev/null 2>&1 || { warn "gh CLI not found — skipping open-PR check"; return 0; }
   local open
-  open=$(gh pr list --state open --limit 100 --json number,headRefName,baseRefName 2>/dev/null || echo "[]")
-  [ "$open" = "[]" ] || fail "open PRs must be merged/closed through their lane before new work:
-$(echo "$open" | python3 -c 'import json,sys; [print(f"    #{p[\"number\"]} {p[\"headRefName\"]} → {p[\"baseRefName\"]}") for p in json.load(sys.stdin)]')"
-  ok "no open PRs"
+  open=$(gh pr list --state open --limit 100 --jq '.[] | "    #\(.number) \(.headRefName) → \(.baseRefName)"' 2>/dev/null || true)
+  [ -n "$open" ] || { ok "no open PRs"; return 0; }
+  fail "open PRs must be merged/closed through their lane before new work:
+$open"
 }
 
 no_stale_branches() {
