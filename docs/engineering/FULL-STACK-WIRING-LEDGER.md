@@ -111,8 +111,18 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Optional live Neon continuity probe — `DATABASE_URL=… pnpm --filter ./services/pipeline exec vitest run src/e2e/continuity-write-live.integration.test.ts` (skipped in CI when unset).
 - Governed capability semantic registry guard — `workbench-governed-dispatch.test.ts` maps every `GOVERNED_WORKBENCH_CAPABILITY_IDS` entry to `WORKBENCH_SEMANTIC_CAPABILITY`.
 
+## Customer Zero local proof bundle
+
+When web (`:3000`) and mock gateway (`:8786`) are running:
+
+```bash
+pnpm run check:customer-zero-local-proofs
+```
+
+Runs Playwright suites 09–11 (business-context reads, Work L1 hydrate, capability approve rehydration), in-process `check:full-stack-wiring-proofs`, and optional `continuity-write-live` when `DATABASE_URL` is set. Use `http://localhost:3000` for web probe (cookie host must match Playwright `baseURL`). Evidence: `docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md` (bundled 17/17 Playwright + in-process pass on 2026-10-04).
+
 ## Next closure order
 
-1. Signed `iw_session` + deployed gateway/spine Hyperdrive so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK rows are live Neon — mock path is proven locally only.
+1. Signed `iw_session` + deployed gateway/spine Hyperdrive so WB-HOME, WB-MYWORK, WB-TASKS, and WB-WORK rows are live Neon — mock path is proven locally only (`check:customer-zero-local-proofs`).
 2. Point Workbench capability approve and Twin act at Govern prepare → Hermes → reconcile; SF governed approve no longer requires Nango secret (done in-process). Extend governed capability set beyond Salesforce-only `canDispatchViaGovernedChain`.
 3. One real provider execution with outcome, reconciliation, and Workbench rehydration.

@@ -24,6 +24,25 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-AUTH · SPINE-UI]** Credential-scoped business-context reads + stable Playwright 403 denial proofs.
+
+  `/api/spine/business-context` is `force-dynamic`, uses `cache: no-store` on gateway fetches, and sets `Cache-Control: private, no-store` on responses so tenant/session denials cannot be masked by cached 200s. Playwright uses `localhost:3000` consistently for `baseURL` and `iw_session` cookies.
+
+  Proof: Playwright 09 (9/9) including 403 denied UI; vitest `route.integration.test.ts` (3/3)
+  Proof: `node scripts/check-customer-zero-local-proofs.mjs` — OK (17 Playwright + in-process)
+  Boundary: mock gateway only; live signed session unproven.
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
+- **[SPINE-UI · SPINE-PROJ]** Customer Zero local proof bundle (Playwright 09–11 + in-process wiring).
+
+  `pnpm run check:customer-zero-local-proofs` requires web :3000 and mock gateway :8786; optionally runs live continuity when `DATABASE_URL` is set.
+
+  Proof: Playwright 09 (9/9), 10 (6/6), 11 (2/2) on 2026-10-04 Cloud Agent VM
+  Boundary: mock gateway only; ledger surfaces remain BLOCKED until live Neon readback.
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
 - **[SPINE-UI · SPINE-DOC]** Enforce no production `const mock*` arrays + wire fixture guard into wiring proofs.
 
   Domain-views personal insights and product releases re-export L1; `check-no-production-mock-arrays.mjs` fails CI-local gate on new fixture arrays; `check:full-stack-wiring-proofs` runs production-fixture-guard vitest.
