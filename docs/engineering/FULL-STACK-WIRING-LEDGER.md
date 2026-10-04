@@ -63,7 +63,7 @@ This ledger is the running closure record. It is not a claim that the product is
 | P0 surfaces and chains in this ledger | 0 | 15 | 0 |
 | P0 architecture blocks (ledger table above) | 4 | 18 | 0 |
 
-**Layer percentages (2026-10-03, this branch):**
+**Layer percentages (2026-10-04, this branch):**
 
 | Layer | Proven | Total tracked | % |
 | --- | ---: | ---: | ---: |
@@ -77,7 +77,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 
 ## Vertical slice started
 
-`WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, and Work L1 Support tickets and Leads no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Support tickets read pipeline entities with the same denied/unavailable semantics. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. These reads are not `PROVEN` until an authorized session returns Spine rows and a refresh shows the same rows.
+`WB-TASKS`, `WB-QUEUE`, `WB-NOTIFY`, and Work L1 Support tickets and Leads no longer render fixture customers. Tasks and the queue read owner-scoped canonical Work. Notifications read canonical signals. Support tickets read pipeline entities with the same denied/unavailable semantics. Empty, denied, and unavailable stay empty. Queue accept and notification mark-read do not write. Playwright proves mock-gateway **reload rehydration** for Tasks (`09-spine-business-context.ui.ts` reload test). Rows remain **BLOCKED (mock only)** until a signed session returns live Neon/Hyperdrive rows and reload shows the same data.
 
 ## Evidence run this session
 
@@ -108,7 +108,8 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Pipeline queue consumer + HTTP `/v1/promotion/execution-outcome` on Workbench-shaped Hermes promotion — pipeline e2e 2/2; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
 - Conformance EXEC-CHAIN-06: governed-loop promotion envelope passes normalizer gate (not `promotion_envelope_invalid`) — `execution-chain.test.ts` 15/15; evidence `docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md`.
 - `pnpm run check:full-stack-wiring-proofs` — bindings + no mock-array gate + conformance + pipeline + Hermes→Pipeline worker + web fixture guard (12/12) + gateway governed suites (in-process).
-- Optional live Neon continuity probe — `DATABASE_URL=… pnpm --filter ./services/pipeline exec vitest run src/e2e/continuity-write-live.integration.test.ts` (skipped in CI when unset).
+- Optional live Neon continuity probe — `DATABASE_URL=… pnpm --filter ./services/pipeline exec vitest run src/e2e/continuity-write-live.integration.test.ts` (write + `spine.continuity_runs` readback when set; skipped in CI when unset).
+- Customer Zero bundled gate — `pnpm run check:customer-zero-local-proofs` — Playwright 09–11 (18 tests incl. reload rehydration) + in-process proofs (2026-10-04).
 - Governed capability semantic registry guard — `workbench-governed-dispatch.test.ts` maps every `GOVERNED_WORKBENCH_CAPABILITY_IDS` entry to `WORKBENCH_SEMANTIC_CAPABILITY`.
 
 ## Customer Zero local proof bundle
@@ -119,7 +120,7 @@ When web (`:3000`) and mock gateway (`:8786`) are running:
 pnpm run check:customer-zero-local-proofs
 ```
 
-Runs Playwright suites 09–11 (business-context reads, Work L1 hydrate, capability approve rehydration), in-process `check:full-stack-wiring-proofs`, and optional `continuity-write-live` when `DATABASE_URL` is set. Use `http://localhost:3000` for web probe (cookie host must match Playwright `baseURL`). Evidence: `docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md` (bundled 17/17 Playwright + in-process pass on 2026-10-04).
+Runs Playwright suites 09–11 (business-context reads, Work L1 hydrate, capability approve rehydration), in-process `check:full-stack-wiring-proofs`, and optional `continuity-write-live` when `DATABASE_URL` is set. Use `http://localhost:3000` for web probe (cookie host must match Playwright `baseURL`). Evidence: `docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md` (bundled 18/18 Playwright + in-process pass on 2026-10-04).
 
 ## Next closure order
 

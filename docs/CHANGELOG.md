@@ -24,6 +24,23 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-MEM · SPINE-VERIFY]** Live continuity write probe with Neon readback when `DATABASE_URL` is set.
+
+  `continuity-write-live.integration.test.ts` asserts `spine.continuity_runs` row after Hermes execution_outcome promotion.
+
+  Proof: vitest `continuity-write-live.integration.test.ts` — 1 skipped (DATABASE_URL unset in CI)
+  Boundary: requires Customer Zero Neon URL; not run in default Cloud Agent VM.
+  Trace: SPINE-EXEC → SPINE-MEM
+  Evidence: docs/engineering/FULL-STACK-WIRING-LEDGER.md
+
+- **[SPINE-UI]** Playwright session cookie helper + Tasks reload rehydration on mock gateway.
+
+  Shared `session-cookies.ts` aligns `iw_session` with Playwright `baseURL`; suite 09 adds reload readback test.
+
+  Proof: Playwright 09 — 10/10 pass
+  Trace: SPINE-UI → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-04/customer-zero-local-playwright-proofs.md
+
 - **[SPINE-AUTH · SPINE-UI]** Credential-scoped business-context reads + stable Playwright 403 denial proofs.
 
   `/api/spine/business-context` is `force-dynamic`, uses `cache: no-store` on gateway fetches, and sets `Cache-Control: private, no-store` on responses so tenant/session denials cannot be masked by cached 200s. Playwright uses `localhost:3000` consistently for `baseURL` and `iw_session` cookies.

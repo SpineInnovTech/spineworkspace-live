@@ -3,6 +3,8 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 
+import { setIwSessionCookie } from "./helpers/session-cookies";
+
 const ONBOARDING_BODY = {
   completed: true,
   tenantId: "tenant-demo",
@@ -34,15 +36,7 @@ async function mintOnboarding(page: Page) {
 test.describe("Workbench capability approve rehydration (mock gateway)", () => {
   test("Skills propose → approve → memory shows reconciled closure", async ({ page, context }) => {
     await mintOnboarding(page);
-    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
-    await context.addCookies([
-      {
-        name: "iw_session",
-        value: "customer-zero-local",
-        domain: base.hostname,
-        path: "/",
-      },
-    ]);
+    await setIwSessionCookie(context, "customer-zero-local");
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
     await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });
@@ -69,15 +63,7 @@ test.describe("Workbench capability approve rehydration (mock gateway)", () => {
 
   test("Skills propose denied when session bearer is rejected", async ({ page, context }) => {
     await mintOnboarding(page);
-    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
-    await context.addCookies([
-      {
-        name: "iw_session",
-        value: "denied-token",
-        domain: base.hostname,
-        path: "/",
-      },
-    ]);
+    await setIwSessionCookie(context, "denied-token");
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
     await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });

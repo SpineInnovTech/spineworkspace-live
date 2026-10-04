@@ -4,6 +4,8 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 
+import { setIwSessionCookie } from "./helpers/session-cookies";
+
 const ONBOARDING_BODY = {
   completed: true,
   tenantId: "tenant-demo",
@@ -66,15 +68,7 @@ test.describe("Work L1 projection hydrate (mock gateway)", () => {
 
   test("Leads dashboard surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
-    await context.addCookies([
-      {
-        name: "iw_session",
-        value: "denied-token",
-        domain: base.hostname,
-        path: "/",
-      },
-    ]);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/work/leads/dashboard");
     await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText("You are not permitted to read these leads.")).toBeVisible({
@@ -84,15 +78,7 @@ test.describe("Work L1 projection hydrate (mock gateway)", () => {
 
   test("Support tickets surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
-    await context.addCookies([
-      {
-        name: "iw_session",
-        value: "denied-token",
-        domain: base.hostname,
-        path: "/",
-      },
-    ]);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/work/tickets");
     await expect(page.getByTestId("l1-domain-view")).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText("You are not permitted to read these tickets.")).toBeVisible({

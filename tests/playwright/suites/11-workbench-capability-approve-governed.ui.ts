@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
+import { setIwSessionCookie } from "./helpers/session-cookies";
+
 const governed = process.env.PLAYWRIGHT_GOVERNED === "1";
 
 const ONBOARDING_BODY = {
@@ -56,16 +58,8 @@ test.describe("Workbench Salesforce governed approve (mock→governed proxy)", (
     context,
   }) => {
     await mintOnboarding(page);
-    const base = new URL(process.env.BASE_URL || "http://localhost:3000");
     const sessionJwt = loadGovernedSessionJwt();
-    await context.addCookies([
-      {
-        name: "iw_session",
-        value: sessionJwt,
-        domain: base.hostname,
-        path: "/",
-      },
-    ]);
+    await setIwSessionCookie(context, sessionJwt);
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
     await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });

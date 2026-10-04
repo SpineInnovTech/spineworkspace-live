@@ -4,6 +4,8 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 
+import { setIwSessionCookie } from "./helpers/session-cookies";
+
 const ONBOARDING_BODY = {
   completed: true,
   tenantId: "tenant-demo",
@@ -28,28 +30,22 @@ const ONBOARDING_BODY = {
   },
 };
 
-function appOrigin(): string {
-  return process.env.BASE_URL || "http://localhost:3000";
-}
-
 async function mintOnboarding(page: Page) {
   await page.request.post("/api/onboarding/state", { data: ONBOARDING_BODY });
-}
-
-async function setDeniedSession(context: import("@playwright/test").BrowserContext) {
-  await context.addCookies([
-    {
-      name: "iw_session",
-      value: "denied-token",
-      url: appOrigin(),
-    },
-  ]);
 }
 
 test.describe("Spine business-context → Workbench surfaces", () => {
   test("Tasks renders canonical work row from gateway spine read", async ({ page }) => {
     await mintOnboarding(page);
     await page.goto("/workspace/tasks");
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Tasks rows rehydrate after reload (mock gateway readback)", async ({ page }) => {
+    await mintOnboarding(page);
+    await page.goto("/workspace/tasks");
+    await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
+    await page.reload();
     await expect(page.getByText("Confirm renewal owner")).toBeVisible({ timeout: 20_000 });
   });
 
@@ -70,7 +66,7 @@ test.describe("Spine business-context → Workbench surfaces", () => {
 
   test("Tasks surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    await setDeniedSession(context);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/tasks");
     await expect(page.getByText("You are not permitted to read these tasks.")).toBeVisible({
       timeout: 20_000,
@@ -79,7 +75,7 @@ test.describe("Spine business-context → Workbench surfaces", () => {
 
   test("My Work surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    await setDeniedSession(context);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/my-work");
     await expect(page.getByText("You are not permitted to read this work queue.")).toBeVisible({
       timeout: 20_000,
@@ -100,7 +96,7 @@ test.describe("Spine business-context → Workbench surfaces", () => {
 
   test("Queue surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    await setDeniedSession(context);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/queue");
     await expect(page.getByText("You are not permitted to read this queue.")).toBeVisible({
       timeout: 20_000,
@@ -109,7 +105,7 @@ test.describe("Spine business-context → Workbench surfaces", () => {
 
   test("Notifications surfaces spine 403 as denied (tenant/role)", async ({ page, context }) => {
     await mintOnboarding(page);
-    await setDeniedSession(context);
+    await setIwSessionCookie(context, "denied-token");
     await page.goto("/workspace/notifications");
     await expect(page.getByText("You are not permitted to read these notifications.")).toBeVisible({
       timeout: 20_000,
