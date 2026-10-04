@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseRoleIndex, parseViewRegistry, parseRoleEntityCoverage } from "./parser.js";
 import { banner, valueToTS } from "./generator.js";
+import type { RoleIndexEntry, ViewRegistryEntry, RoleEntityCoverageEntry } from "./types.js";
 
 // TODO: restore the spec fixture under version control — it is the source of truth
 // for role/view/entity coverage. The file lives in the docs wiki at
@@ -16,6 +16,21 @@ const FIXTURE_PATH = resolve(
 const fixtureAvailable = existsSync(FIXTURE_PATH);
 
 describe.skipIf(!fixtureAvailable)("spreadsheet-importer parser", () => {
+  // Dynamically import parser (which loads xlsx) only when the fixture is present.
+  // This prevents a "Cannot find package 'xlsx'" error in CI where the fixture
+  // and the CDN-sourced xlsx tarball may not be available.
+  // `!` assertions are safe here: beforeAll runs before any it() callback.
+  let parseRoleIndex!: () => RoleIndexEntry[];
+  let parseViewRegistry!: () => ViewRegistryEntry[];
+  let parseRoleEntityCoverage!: () => RoleEntityCoverageEntry[];
+
+  beforeAll(async () => {
+    const parser = await import("./parser.js");
+    parseRoleIndex = parser.parseRoleIndex;
+    parseViewRegistry = parser.parseViewRegistry;
+    parseRoleEntityCoverage = parser.parseRoleEntityCoverage;
+  });
+
   it("parses role index from spreadsheet", () => {
     const roles = parseRoleIndex();
     expect(roles.length).toBeGreaterThan(0);

@@ -44,6 +44,24 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/evidence/2026-10-04/circleci-config.md
 
+- **[SPINE-OPS]** CircleCI pipelines unblocked (image corepack unusable: EACCES + npm key-rotation signature failure) and deploy markers added to every real publish path in `release-publish`.
+
+  First real runs of the static config red at step 102 "Enable pnpm": `cimg/node:22.11` ships root-owned `/usr/local/bin/pnpm` + `pnpx` (plain `corepack enable` EACCES's unlinking them — fixed first with `sudo`), and its bundled corepack predates npm's registry key rotation, so any corepack fetch dies with `Cannot find matching keyid`. Both failures hit the shared `setup_pnpm` — killing the `ci` gate, `release-validate`, and `release-publish` alike. Final fix: drop corepack from CI and install exactly the `package.json#packageManager` pin via `sudo npm i -g` (the image's pnpm is reused only when its version already matches the pin). Deploy markers: `record_deploy_marker()` POSTs the CircleCI v1.1 deploy endpoint after each real publish (services dev profile + non-dry env path, gateway after smoke, pages after `wrangler pages deploy`) so Insights shows deployment frequency; the marker is non-fatal and skips without `CIRCLE_TOKEN`.
+
+  Proof: circleci config validate — is valid; bash -n on the extracted setup_pnpm + release-publish scripts — clean; node -p packageManager pin extraction — 10.4.1
+  Boundary: verification pipeline run follows this push (not yet executed at commit time); markers untested end-to-end — the skip-without-token path only; `CIRCLE_TOKEN` not yet a project env var; rollbacks surface as job failure, not as markers.
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/circleci-deploy-markers.md
+
+- **[SPINE-OPS]** CircleCI Smart Deployments: official `circleci run release` markers, Datadog validation, deploy/rollback pipelines.
+
+  Replaced legacy v1.1 `record_deploy_marker()` curl with plan/RUNNING/FAILED lifecycle (`plan_name=spineworkspace-release`, `namespace=spineworkspace`, component/environment from release parameters, `target_version=${CIRCLE_SHA1}`). Added `type: release` job `release-smart-validation` (Datadog webhook `spineworkspace-deploy`, auto-rollback) on live release workflows only (`dry_run=false`). Added `.circleci/deploy.yml` and `.circleci/rollback.yml` for Deploys UI triggers (`pipeline.deploy.*`). Gate OOM fix: `resource_class: xlarge` and `TURBO_CONCURRENCY=2` after run d0e20690 canceled typecheck at ~93% memory.
+
+  Proof: circleci config validate — config.yml, deploy.yml, rollback.yml valid; bash -n scripts/circleci/*.sh — clean; no deploy-job SUCCESS marker when validation enabled for spineworkspace-release
+  Boundary: pipeline registration + Deploys designation + Datadog webhook secret — UI/user; validation unproven until live deploy with matching monitor tags; Cloudflare env vars still unset in CircleCI
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-04/circleci-smart-deployments.md
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-UI · SPINE-TWIN]** Cursor branch integration resolves overlapping Workbench and governed-execution contracts. Capability and memory-review BFF authority now comes from the Gateway-validated session, never from browser-authored onboarding profiles. Preserve explicit workspace bindings and normalize built-in governance roles; retain integrity/revocation checks and refuse direct-provider fallbacks. Ordinary queue Work uses canonical status PATCH, while capability intents use Govern → Hermes. Authorized navigation replaces local Founder fallbacks; debug endpoints/logs are removed. Local and live proof boundaries: `docs/evidence/2026-10-04/cursor-branch-integration.md`.
 
 - **[SPINE-GOV · SPINE-EXEC]** Intelligence act and gateway capability execution refuse ungoverned external writebacks.
