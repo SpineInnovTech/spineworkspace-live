@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-SIG · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline signal canonical POST.
+
+  TCP client fetch → gateway listener → PIPELINE binding → `spine.signal_records` upsert (mocked Neon), matching Notifications BFF Bearer forwarding on acknowledge.
+
+  Proof: vitest `gateway-pipeline-spine-signal-http-hop.integration.test.ts` — 3/3 pass; `node scripts/check-full-stack-wiring-proofs.mjs` — OK
+  Boundary: not deployed Workers; WB-NOTIFY remains BLOCKED (mock only) in ledger.
+  Trace: SPINE-SIG → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
 - **[SPINE-WORK · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline work POST.
 
   TCP client fetch → gateway listener → PIPELINE binding → canonical work upsert (mocked Neon), matching apps/web BFF Bearer forwarding.

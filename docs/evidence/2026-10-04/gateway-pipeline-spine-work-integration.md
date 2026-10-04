@@ -27,4 +27,4 @@ node scripts/check-full-stack-wiring-proofs.mjs
 
 Optional live Neon (when `DATABASE_URL` set): `gateway-pipeline-spine-work-live.integration.test.ts` and `gateway-pipeline-spine-signal-live.integration.test.ts` — Gateway JWT → Pipeline → table readback.
 
-TCP HTTP hop (BFF-shaped client fetch): `gateway-pipeline-spine-work-http-hop.integration.test.ts` — 3/3 pass (2026-10-04).
+TCP HTTP hop (BFF-shaped client fetch): `gateway-pipeline-spine-work-http-hop.integration.test.ts` — 3/3 pass; `gateway-pipeline-spine-signal-http-hop.integration.test.ts` — 3/3 pass (Notifications acknowledge path, 2026-10-04).
