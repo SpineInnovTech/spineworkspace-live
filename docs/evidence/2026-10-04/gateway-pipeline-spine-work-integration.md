@@ -25,4 +25,6 @@ node scripts/check-full-stack-wiring-proofs.mjs
 
 **Result (2026-10-04):** gateway-pipeline-spine-work integration — 4/4 pass (work + signal canonical JWT ingress).
 
-Optional live Neon (when `DATABASE_URL` set): `gateway-pipeline-spine-work-live.integration.test.ts` — Gateway JWT → Pipeline → `spine.work_records` readback.
+Optional live Neon (when `DATABASE_URL` set): `gateway-pipeline-spine-work-live.integration.test.ts` and `gateway-pipeline-spine-signal-live.integration.test.ts` — Gateway JWT → Pipeline → table readback.
+
+TCP HTTP hop (BFF-shaped client fetch): `gateway-pipeline-spine-work-http-hop.integration.test.ts` — 3/3 pass (2026-10-04).

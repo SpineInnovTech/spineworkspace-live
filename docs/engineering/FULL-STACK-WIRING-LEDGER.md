@@ -114,7 +114,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Pipeline production handler `POST /v1/spine/signal/canonical` — `signal-ingestion-handler.test.ts` 2/2 (Notifications BFF contract); same proof bundle (2026-10-04).
 - Customer Zero local gate restarts mock `:8786` before Playwright for deterministic seed (2026-10-04).
 - Pipeline Gateway path normalize — BFF `/api/v1/pipeline/v1/spine/*` → worker `/v1/spine/*` (`gateway-path-normalize.ts`); handler tests include prefixed paths (2026-10-04).
-- Gateway JWT → PIPELINE binding → canonical Work + Signal POST — `gateway-pipeline-spine-work.integration.test.ts` 4/4; optional live Neon readback `gateway-pipeline-spine-work-live.integration.test.ts` when `DATABASE_URL` set; evidence `docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md` (2026-10-04).
+- Gateway JWT → PIPELINE binding → canonical Work + Signal POST — `gateway-pipeline-spine-work.integration.test.ts` 4/4; TCP HTTP hop (BFF parity) `gateway-pipeline-spine-work-http-hop.integration.test.ts` 3/3; optional live Neon readback work + signal when `DATABASE_URL` set; evidence `docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md` (2026-10-04).
 - Optional live Neon signal probe — `signal-write-live.integration.test.ts` when `DATABASE_URL` set (2026-10-04).
 - Tasks work status PATCH — BFF + mock gateway + Playwright reload — `docs/evidence/2026-10-04/tasks-work-status-mock-patch.md`.
 - Tasks Pipeline canonical POST (mock) — BFF read + `/api/v1/pipeline/v1/spine/work` + Playwright 09 — `docs/evidence/2026-10-04/tasks-work-pipeline-mock-write.md`.

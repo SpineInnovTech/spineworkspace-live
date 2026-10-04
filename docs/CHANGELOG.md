@@ -24,6 +24,15 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-WORK · SPINE-AUTH]** Gateway HTTP hop proves BFF-shaped Pipeline work POST.
+
+  TCP client fetch → gateway listener → PIPELINE binding → canonical work upsert (mocked Neon), matching apps/web BFF Bearer forwarding.
+
+  Proof: vitest `gateway-pipeline-spine-work-http-hop.integration.test.ts` — 3/3 pass
+  Boundary: not deployed Workers; surfaces remain BLOCKED in ledger.
+  Trace: SPINE-WORK → SPINE-AUTH
+  Evidence: docs/evidence/2026-10-04/gateway-pipeline-spine-work-integration.md
+
 - **[SPINE-WORK · SPINE-AUTH]** Gateway JWT ingress forwards Workbench work POST to Pipeline binding.
 
   Proves RS256 session token → enriched `x-tenant-id` → `PIPELINE.fetch` on `/api/v1/pipeline/v1/spine/work`, with tenant header mismatch denied at Gateway before Pipeline runs.

@@ -88,6 +88,7 @@ run("gateway-governed-workbench", "pnpm", [
   "src/workbench-capability-governed-role-denial.integration.test.ts",
   "src/workbench-governed-dispatch.test.ts",
   "src/gateway-pipeline-spine-work.integration.test.ts",
+  "src/gateway-pipeline-spine-work-http-hop.integration.test.ts",
 ]);
 
 run("web-spine-work-patch-bff", "pnpm", [
