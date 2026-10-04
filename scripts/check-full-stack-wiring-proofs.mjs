@@ -25,6 +25,8 @@ function run(label, command, args, opts = {}) {
 
 run("governed-wiring-bindings", "node", ["scripts/check-governed-wiring-bindings.mjs"]);
 
+run("no-production-mock-arrays", "node", ["scripts/check-no-production-mock-arrays.mjs"]);
+
 run("conformance-execution-chain", "pnpm", [
   "--filter",
   "./services/conformance",
@@ -50,6 +52,15 @@ run("hermes-pipeline-worker-promotion", "pnpm", [
   "vitest",
   "run",
   "test/promotion-pipeline-worker.integration.test.ts",
+]);
+
+run("web-production-fixture-guard", "pnpm", [
+  "--filter",
+  "./apps/web",
+  "exec",
+  "vitest",
+  "run",
+  "components/l1/production-fixture-guard.test.tsx",
 ]);
 
 run("gateway-governed-workbench", "pnpm", [

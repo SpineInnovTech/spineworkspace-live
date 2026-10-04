@@ -24,6 +24,16 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-UI · SPINE-DOC]** Enforce no production `const mock*` arrays + wire fixture guard into wiring proofs.
+
+  Domain-views personal insights and product releases re-export L1; `check-no-production-mock-arrays.mjs` fails CI-local gate on new fixture arrays; `check:full-stack-wiring-proofs` runs production-fixture-guard vitest.
+
+  Proof: node scripts/check-no-production-mock-arrays.mjs — OK
+  Proof: pnpm run check:full-stack-wiring-proofs — OK
+  Boundary: ledger surfaces still BLOCKED without live Spine readback.
+  Trace: SPINE-UI
+  Evidence: docs/evidence/2026-10-03/governance-admin-fixture-removal.md
+
 - **[SPINE-UI]** Remove mock governance audit and admin user directory from L1 Work views.
 
   BizOps Governance and IT Admin surfaces no longer render Sarah Kim / TechCorp audit fiction or spineworkspace.com user rows; they show governed empty/projection states until APIs bind.

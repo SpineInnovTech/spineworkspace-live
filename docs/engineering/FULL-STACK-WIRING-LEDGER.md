@@ -107,7 +107,7 @@ No production surface row is `PROVEN` on this branch yet. **Context assembly** i
 - Workbench Hermes → Pipeline promotion on governed approve (harness `PIPELINE` binding + `settleHermesWaitUntil`) — gateway vitest 6/6 incl. normalizer gate; evidence `docs/evidence/2026-10-03/workbench-hermes-pipeline-promotion.md`.
 - Pipeline queue consumer + HTTP `/v1/promotion/execution-outcome` on Workbench-shaped Hermes promotion — pipeline e2e 2/2; evidence `docs/evidence/2026-10-03/pipeline-workbench-promotion-queue-consumer.md`.
 - Conformance EXEC-CHAIN-06: governed-loop promotion envelope passes normalizer gate (not `promotion_envelope_invalid`) — `execution-chain.test.ts` 15/15; evidence `docs/evidence/2026-10-03/conformance-exec-chain-normalizer-bridge.md`.
-- `pnpm run check:full-stack-wiring-proofs` — bindings + conformance + pipeline + Hermes→Pipeline worker + gateway governed suites (in-process).
+- `pnpm run check:full-stack-wiring-proofs` — bindings + no mock-array gate + conformance + pipeline + Hermes→Pipeline worker + web fixture guard (12/12) + gateway governed suites (in-process).
 - Optional live Neon continuity probe — `DATABASE_URL=… pnpm --filter ./services/pipeline exec vitest run src/e2e/continuity-write-live.integration.test.ts` (skipped in CI when unset).
 - Governed capability semantic registry guard — `workbench-governed-dispatch.test.ts` maps every `GOVERNED_WORKBENCH_CAPABILITY_IDS` entry to `WORKBENCH_SEMANTIC_CAPABILITY`.
 
