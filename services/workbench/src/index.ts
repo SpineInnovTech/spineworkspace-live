@@ -21,6 +21,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 export function correlationId(request: Request): string {
   return (
+    request.headers.get("x-correlation-id") ??
     request.headers.get("x-request-id") ??
     request.headers.get("cf-ray") ??
     crypto.randomUUID()
@@ -87,6 +88,11 @@ export async function proxyToGateway(
   const target = new URL(url.pathname + url.search, "https://gateway.internal");
   const headers = new Headers(request.headers);
   headers.set("X-Request-Id", requestId);
+  if (request.headers.get("x-correlation-id")) {
+    headers.set("x-correlation-id", request.headers.get("x-correlation-id")!);
+  } else {
+    headers.set("x-correlation-id", requestId);
+  }
   headers.set("X-Forwarded-Host", url.host);
   headers.set("X-Spine-Edge", "workbench");
 
@@ -122,7 +128,7 @@ export async function handleWorkbenchRequest(
           "Access-Control-Allow-Origin": url.origin,
           "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
           "Access-Control-Allow-Headers":
-            "Authorization, Content-Type, X-Request-Id",
+            "Authorization, Content-Type, X-Request-Id, X-Correlation-Id",
           "Access-Control-Max-Age": "86400",
         },
       }),

@@ -132,6 +132,12 @@ export const BOOTSTRAP_WORKBENCH_RUNTIME_WIRING: RuntimeWiringConfiguration = Ob
       providerConfigKeys: Object.freeze(["salesforce"]),
     }),
     Object.freeze({
+      capabilityId: "spine.proof.echo",
+      adapter: "nango" as const,
+      provider: "spine",
+      providerConfigKeys: Object.freeze(["spine-proof", "spine_proof"]),
+    }),
+    Object.freeze({
       capabilityId: "slack.message.send",
       adapter: "nango" as const,
       provider: "slack",

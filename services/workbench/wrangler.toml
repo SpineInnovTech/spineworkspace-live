@@ -1,16 +1,18 @@
 # Spine Workbench Edge — ADR-2026-10-03-01
 # Browser → this Worker (Static Assets + thin BFF) → Service Binding → Gateway
 #
-# Status: Code present — Edge BFF routes implemented; Static Assets directory
-# is a placeholder until apps/web OpenNext/vinext (or Vite) build output is wired.
-# NO production deploy from this scaffold alone.
+# Fortress deploy identities:
+#   dev  (default) → spineworkspace-workbench-dev  → spineworkspace-gateway-dev
+#   test           → spineworkspace-workbench-test → gateway-test
+#   prod           → spineworkspace-workbench       → spineworkspace-gateway
+#
+# Default `wrangler deploy` without --env must never update production.
 
-name = "spineworkspace-workbench"
+name = "spineworkspace-workbench-dev"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat"]
 
-# Workers Static Assets — placeholder public/ until Next/Vite build attaches.
 [assets]
 directory = "./public"
 binding = "ASSETS"
@@ -19,23 +21,35 @@ not_found_handling = "single-page-application"
 [observability]
 enabled = true
 
-# Dev / default: optional Gateway binding (workers.dev peer). Uncomment when
-# co-running with local gateway; preview/prod envs bind explicitly.
-# [[services]]
-# binding = "GATEWAY"
-# service = "spineworkspace-gateway"
+[[services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway-dev"
 
+[env.dev]
+name = "spineworkspace-workbench-dev"
+
+[[env.dev.services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway-dev"
+
+[env.test]
+name = "spineworkspace-workbench-test"
+
+[[env.test.services]]
+binding = "GATEWAY"
+service = "gateway-test"
+
+# Legacy alias used for early live proofs — same Gateway dev binding as [env.dev].
+# Prefer `wrangler deploy --env dev` for new deploys; retire preview after DNS cutover.
 [env.preview]
 name = "spineworkspace-workbench-preview"
 
 [[env.preview.services]]
 binding = "GATEWAY"
-service = "spineworkspace-gateway"
+service = "spineworkspace-gateway-dev"
 
 [env.prod]
 name = "spineworkspace-workbench"
-# Custom domains (workbench + Work host aliases) attach only on founder
-# instruction — see docs/evidence/2026-10-03/dns-deploy-readiness.md
 
 [[env.prod.services]]
 binding = "GATEWAY"

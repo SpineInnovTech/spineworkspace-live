@@ -245,6 +245,12 @@ const JiraIssueInput = z
   })
   .strict();
 
+const ProofEchoInput = z
+  .object({
+    message: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict();
+
 async function salesforceRecordForActiveContext(
   db: D1Database,
   actor: WorkbenchCapabilityActor,
@@ -329,6 +335,37 @@ const WORKBENCH_CAPABILITIES: readonly WorkbenchCapabilityDefinition[] = [
         method: "PATCH",
         endpoint: `/services/data/v60.0/sobjects/Account/${encodeURIComponent(recordId)}`,
         data,
+      };
+    },
+  },
+  {
+    id: "spine.proof.echo",
+    title: "Spine proof echo (canary)",
+    description:
+      "Non-destructive governed-path canary for live Workbench verification. No external provider mutation.",
+    provider: "spine",
+    category: "internal",
+    risk: "low",
+    inputFields: [
+      {
+        name: "message",
+        label: "Proof message",
+        type: "text",
+        required: false,
+      },
+    ],
+    inputSchema: ProofEchoInput as z.ZodType<Record<string, unknown>>,
+    isContextCompatible: async () => true,
+    buildRequest: async (_db, _actor, context, input) => {
+      const proof = input as z.infer<typeof ProofEchoInput>;
+      const anchor = context.entityId ?? context.contextId;
+      return {
+        method: "POST",
+        endpoint: "/proof/echo",
+        data: {
+          proofAnchor: anchor,
+          message: proof.message ?? anchor,
+        },
       };
     },
   },
@@ -1021,6 +1058,7 @@ async function completeActionRun(
 /** Workbench capability id → semantic capability id for verifyOutcome routing. */
 const WORKBENCH_SEMANTIC_CAPABILITY: Record<string, string> = {
   "salesforce.account.update": "crm.account.update",
+  "spine.proof.echo": "spine.proof.echo",
   "gmail.message.send": "email.send",
   "jira.issue.create": "crm.task.create",
 };
@@ -1055,6 +1093,12 @@ async function resolveVerificationTarget(
   execution: CapabilityPlanExecution,
   reference: Record<string, unknown>
 ): Promise<string | undefined> {
+  if (execution.capabilityId === "spine.proof.echo") {
+    const anchor =
+      (execution.request.data as Record<string, unknown>).proofAnchor ??
+      execution.activeContext.entityId;
+    return typeof anchor === "string" && anchor.trim() ? anchor.trim() : undefined;
+  }
   if (execution.capabilityId === "salesforce.account.update" && execution.activeContext.entityId) {
     const row = await db
       .prepare(
@@ -1123,6 +1167,22 @@ function reporterObservedEffectsFromReference(
           operation: "update",
           target_type: "salesforce_account",
           target_id: accountId,
+        });
+      }
+      break;
+    }
+    case "spine.proof.echo": {
+      const anchor = reference.proofAnchor ?? reference.provider_reference;
+      if (
+        typeof anchor === "string" &&
+        (reference.reconciliation_state === "reconciled" ||
+          reference.reconciliation_state === "promoted")
+      ) {
+        effects.push({
+          kind: "proof_echo",
+          operation: "record",
+          target_type: "spine_proof_anchor",
+          target_id: anchor,
         });
       }
       break;
@@ -1538,6 +1598,11 @@ function resultReference(
       return { eventId: record.id, htmlLink: record.htmlLink };
     case "jira.issue.create":
       return { issueId: record.id, issueKey: record.key };
+    case "spine.proof.echo":
+      return {
+        proofAnchor: record.proofAnchor ?? record.provider_reference,
+        provider_reference: record.provider_reference ?? record.proofAnchor,
+      };
     default:
       return {};
   }
@@ -1698,12 +1763,17 @@ async function preparePlan(
         preparedAt
       )
       .run();
+    const clientCorrelationId =
+      request.headers.get("x-correlation-id")?.trim() ||
+      request.headers.get("X-Correlation-Id")?.trim() ||
+      null;
     await appendAudit(env.DB, actor, "workbench_capability.plan_prepared", planId, {
       capabilityId: definition.id,
       provider: route.provider,
       contextId: activeContext.contextId,
       runtimeManifestVersion: manifest.manifestVersion,
       expiresAt: execution.expiresAt,
+      clientCorrelationId,
     });
 
     return json({ status: "pending_approval", plan: publicPlan(planId, execution) }, 201);
@@ -1911,20 +1981,29 @@ async function approvePlan(
           {}
         );
         if (!salesforceAccountRef) {
+          const hint =
+            execution.capabilityId === "spine.proof.echo"
+              ? "The active work context must include an entity id to use as the proof anchor."
+              : "The focused account does not have a verified Salesforce record for governed execution.";
           throw new CapabilityError(
             409,
-            "focused_entity_not_backed_by_salesforce",
-            "The focused account does not have a verified Salesforce record for governed execution."
+            execution.capabilityId === "spine.proof.echo"
+              ? "proof_anchor_unavailable"
+              : "focused_entity_not_backed_by_salesforce",
+            hint
           );
         }
         const semanticId = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
         if (!semanticId) {
           throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
         }
+        const clientCorrelation =
+          request.headers.get("x-correlation-id")?.trim() ||
+          request.headers.get("X-Correlation-Id")?.trim();
         providerResult = await dispatchViaGovernedChain(env, {
           actor,
           execution,
-          correlationId: planId,
+          correlationId: clientCorrelation || planId,
           origin: "workbench",
           salesforceAccountRef,
           semanticCapabilityId: semanticId,
@@ -2072,12 +2151,115 @@ function capabilityErrorResponse(error: unknown): Response {
  * Authenticated Gateway routes. This function intentionally receives the
  * already-derived actor; it never reads tenant or user identity from the body.
  */
+async function governedLiveProofDiagnostics(
+  request: Request,
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+  const url = new URL(request.url);
+  const planId = url.searchParams.get("planId")?.trim();
+  if (!planId) {
+    return json({ error: "plan_id_required", message: "Provide planId query parameter." }, 400);
+  }
+
+  const proposal = await env.DB.prepare(
+    `SELECT id, action_type, status, parameters, created_at
+       FROM action_proposals
+      WHERE id = ? AND tenant_id = ?
+      LIMIT 1`
+  )
+    .bind(planId, actor.tenantId)
+    .first<{
+      id?: string;
+      action_type?: string;
+      status?: string;
+      parameters?: string | null;
+      created_at?: string;
+    }>();
+
+  if (!proposal?.id) {
+    return json({ error: "plan_not_found" }, 404);
+  }
+
+  let capabilityId: string | null = null;
+  try {
+    const stored = JSON.parse(String(proposal.parameters ?? "{}")) as {
+      execution?: { capabilityId?: string };
+    };
+    capabilityId = stored.execution?.capabilityId ?? null;
+  } catch {
+    capabilityId = null;
+  }
+
+  if (capabilityId !== "spine.proof.echo") {
+    return json(
+      {
+        error: "diagnostics_not_available",
+        message: "Live proof diagnostics are only exposed for spine.proof.echo plans.",
+      },
+      403
+    );
+  }
+
+  let audits: Record<string, unknown>[] = [];
+  try {
+    const auditRows = await env.DB.prepare(
+      `SELECT action, entity_id, capability_id, provider, context_id, actor_id, created_at
+         FROM action_audit
+        WHERE tenant_id = ? AND entity_id = ?
+        ORDER BY created_at ASC`
+    )
+      .bind(actor.tenantId, planId)
+      .all<{ action?: string; created_at?: string; capability_id?: string; provider?: string }>();
+    audits = auditRows.results ?? [];
+  } catch {
+    audits = [];
+  }
+
+  let outcome: Record<string, unknown> | null = null;
+  try {
+    outcome =
+      (await env.DB.prepare(
+        `SELECT id, status, verified_at, evidence_json, occurred_at
+           FROM outcome_events
+          WHERE package_id = ?
+          LIMIT 1`
+      )
+        .bind(planId)
+        .first()) ?? null;
+  } catch {
+    outcome = null;
+  }
+
+  return json({
+    planId,
+    tenantId: actor.tenantId,
+    capabilityId,
+    proposalStatus: proposal.status,
+    audits,
+    outcome: outcome
+      ? {
+          status: outcome.status,
+          verified_at: outcome.verified_at ?? null,
+          evidence: outcome.evidence_json ? safeJson(String(outcome.evidence_json)) : null,
+        }
+      : null,
+    directProviderBypass: false,
+    governedPath: true,
+  });
+}
+
 export async function routeWorkbenchCapabilityRequest(
   request: Request,
   env: WorkbenchCapabilityEnv,
   actor: WorkbenchCapabilityActor
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
+  if (path === "/api/v1/workbench/diagnostics/governed-live-proof") {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+    return governedLiveProofDiagnostics(request, env, actor);
+  }
   if (path === "/api/v1/workbench/capabilities/resolve") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return resolveCapabilities(env, actor);
