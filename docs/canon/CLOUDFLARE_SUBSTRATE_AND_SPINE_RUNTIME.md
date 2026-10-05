@@ -26,7 +26,7 @@ apps / domain
 
 Not: business logic calling Cloudflare SDKs directly everywhere.
 
-Introduce (or extend) adapter interfaces in `@spineworkspace/contracts` or service ports, e.g. `EventLog`, `ObjectStore`, `StateCoordinator`, `WorkflowEngine`, `ExecutionSandbox`, `BrowserExecutor`, `VectorIndex`, `ModelGateway` — with Cloudflare-backed implementations (`CloudflareR2ObjectStore`, `DurableObjectCoordinator`, `CloudflareWorkflowEngine`, …).
+Ports live in **`@spineworkspace/contracts/infrastructure`** (`WorkflowEngine`, `ModelGateway`, `ObjectStore`, `VectorIndex`, `EventLog`, `SqlStore`, …). Cloudflare bindings live in **`@spineworkspace/cloudflare-adapters`** (`createWorkflowEngineFromStep`, `createCloudflareModelGateway`, …). Domain agents and BFF code import ports only; **Rule R20** in `scripts/check-architecture-boundaries.mjs` enforces this in CI strict mode.
 
 ---
 

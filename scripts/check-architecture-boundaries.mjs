@@ -824,6 +824,54 @@ check("R20", "P0.5: mounted AI routes must not bypass authority chain", () => {
   return violations;
 });
 
+// Rule 23: Cloudflare substrate imports confined to adapters and workflow entrypoints (expand scan roots over time)
+check("R23", "Spine domain layers must not import Cloudflare worker bindings directly", () => {
+  const violations = [];
+  const forbidden = [
+    /from\s+["']cloudflare:workers["']/,
+    /from\s+["']@cloudflare\/workers-types["']/,
+    /import\s+type\s+\{[^}]*\bD1Database\b/,
+    /import\s+type\s+\{[^}]*\bR2Bucket\b/,
+    /import\s+type\s+\{[^}]*\bKVNamespace\b/,
+    /import\s+type\s+\{[^}]*\bDurableObjectNamespace\b/,
+    /import\s+type\s+\{[^}]*\bWorkflowStep\b/,
+  ];
+
+  function allowedSubstratePath(rel) {
+    if (rel.startsWith("packages/cloudflare-adapters/")) return true;
+    if (rel.includes("/adapters/cloudflare/")) return true;
+    if (/\/workflows\/[^/]+\.ts$/.test(rel)) return true;
+    if (rel.endsWith("/agents/bulk-swarm.ts")) return true;
+    if (rel.includes("/wrangler.toml")) return true;
+    return false;
+  }
+
+  const scanRoots = [
+    join(ROOT, "packages/contracts/src"),
+    join(ROOT, "apps/web/lib"),
+    join(ROOT, "apps/web/app/api"),
+    join(ROOT, "services/intelligence/src/agents"),
+    join(ROOT, "services/intelligence/src/lib"),
+    join(ROOT, "services/gateway/src/internal"),
+  ];
+
+  for (const root of scanRoots) {
+    scan(root, /\.(ts|tsx|mts)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (allowedSubstratePath(rel)) return;
+      if (rel.includes("/node_modules/")) return;
+      const content = readFileSync(file, "utf-8");
+      for (const pattern of forbidden) {
+        if (pattern.test(content)) {
+          violations.push(`${rel}: forbidden Cloudflare substrate import (${pattern})`);
+          break;
+        }
+      }
+    });
+  }
+  return violations;
+});
+
 // Summary
 console.log("\n" + "═".repeat(60));
 const strict = process.argv.includes("--strict");

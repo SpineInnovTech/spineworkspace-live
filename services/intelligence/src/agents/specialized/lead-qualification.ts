@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 
@@ -30,11 +30,11 @@ Tiers:
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const rawPayload = task.context.payload;
 
     // Step 1: AI Evaluation
-    const evaluation = await step.do(`evaluate-lead-${task.taskId}`, async (): Promise<any> => {
+    const evaluation = await workflow.runStep(`evaluate-lead-${task.taskId}`, async (): Promise<any> => {
       const result = await this.think(
         [
           {

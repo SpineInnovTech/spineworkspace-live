@@ -4,7 +4,7 @@
  * External execution must enter Govern prepare and Hermes; this entry refuses
  * execution so it cannot bypass governance or directly publish provider state.
  */
-import type { D1Database } from "@cloudflare/workers-types";
+import type { SqlStore } from "@spineworkspace/contracts/infrastructure";
 import type { Env } from "../index";
 
 export interface ExecutionResult {
@@ -39,7 +39,7 @@ export interface CapabilityExecutionPlan {
  * Returns the Spine entity ID/type for projection refresh and signal emission.
  */
 export async function executeApprovedPlan(
-  db: D1Database,
+  db: SqlStore,
   env: Env,
   plan: CapabilityExecutionPlan,
   actor: { tenantId: string; userId: string }

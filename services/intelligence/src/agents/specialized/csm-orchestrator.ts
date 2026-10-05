@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 
@@ -28,10 +28,10 @@ Analyze the customer health data and output a structured JSON briefing:
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const rawContext = task.context.health_data || task.context.account || [];
 
-    const briefing = await step.do(
+    const briefing = await workflow.runStep(
       `generate-csm-briefing-${task.taskId}`,
       async (): Promise<any> => {
         const result = await this.think(

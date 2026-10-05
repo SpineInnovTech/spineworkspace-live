@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 
@@ -11,7 +11,7 @@ export class DataCleanerAgent extends BaseAgent {
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const records = task.context.records as any[];
     if (!records)
       return {
@@ -21,7 +21,7 @@ export class DataCleanerAgent extends BaseAgent {
         reasoning: "Missing records",
       };
 
-    const cleaned = await step.do(`clean-${task.taskId}`, async () => {
+    const cleaned = await workflow.runStep(`clean-${task.taskId}`, async () => {
       // Simulate calling an LLM or using a rule-engine to clean data
       return records.map((r) => ({
         ...r,
@@ -48,7 +48,7 @@ export class EntityResolverAgent extends BaseAgent {
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const cleanedData = task.context.cleanedData as any[];
     if (!cleanedData)
       return {
@@ -58,7 +58,7 @@ export class EntityResolverAgent extends BaseAgent {
         reasoning: "Missing cleaned data",
       };
 
-    const resolved = await step.do(`resolve-${task.taskId}`, async () => {
+    const resolved = await workflow.runStep(`resolve-${task.taskId}`, async () => {
       // Simulate entity resolution logic (e.g., matching by email or external ID)
       return cleanedData.map((r) => ({
         ...r,

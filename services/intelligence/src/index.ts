@@ -181,10 +181,10 @@ export default {
     // TEST: AI Search RAG query
     if (url.pathname === "/v1/test/rag" && request.method === "POST") {
       try {
-        const { routeAI } = await import("./lib/ai-router");
+        const { routeAIWithEnv } = await import("./lib/ai-router");
         const body = (await request.json()) as { question: string; tier?: string };
 
-        const response = await routeAI(
+        const response = await routeAIWithEnv(
           {
             prompt: body.question,
             systemPrompt:
@@ -1821,8 +1821,8 @@ async function handleMorningBriefTrigger(env: Env): Promise<void> {
     const taskCount = tasksResult?.count || 0;
 
     // Generate brief using AI Router
-    const { routeAI, AIPrompts } = await import("./lib/ai-router");
-    const brief = await routeAI(AIPrompts.morningBrief(signalCount, taskCount), env);
+    const { routeAIWithEnv, AIPrompts } = await import("./lib/ai-router");
+    const brief = await routeAIWithEnv(AIPrompts.morningBrief(signalCount, taskCount), env);
 
     console.log("[Intelligence MorningBrief] Generated:", brief.content);
     console.log(
