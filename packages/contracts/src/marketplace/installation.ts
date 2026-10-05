@@ -1,5 +1,8 @@
 export type InstallationChannel =
   | "chatgpt"
+  | "claude"
+  | "perplexity"
+  | "cloud"
   | "github"
   | "notion"
   | "coda"

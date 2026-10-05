@@ -146,6 +146,10 @@ function setupReviewDb(): any {
       VALUES ('mem-1', 't1', 'Renewal risk', 'risk', 'content', 'staging',
         'agent:triage-bot', '2026-09-16T00:00:00Z', '2026-09-16T00:00:00Z');
     INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state,
+      requested_by, created_at, updated_at, approved_by, approved_at, lineage_ref)
+      VALUES ('mem-approved', 't1', 'Governed fact', 'context', 'approved-content', 'approved',
+        'user-a', '2026-09-10T00:00:00Z', '2026-09-16T00:00:00Z', 'user-b', '2026-09-16T01:00:00Z', 'ent-9');
+    INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state,
       requested_by, created_at, updated_at)
       VALUES ('mem-2', 't1', 'User-proposed fact', 'context', 'content', 'staging',
         'user-a', '2026-09-16T00:00:00Z', '2026-09-16T00:00:00Z');
@@ -181,6 +185,22 @@ maybeDescribe("promotion review — separation of duties (G-41)", () => {
     const m = body.data.find((r: any) => r.id === "mem-2");
     expect(m.requested_by).toBe("user-a");
     expect(m.request_source).toBeDefined();
+  });
+
+  it("approved list returns governed org memory for Orient", async () => {
+    const res = await pipeline.fetch(reviewRequest("/v1/memory/promotion/approved", "t1"), env, ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.data.some((r: any) => r.id === "mem-approved")).toBe(true);
+    expect(body.data.every((r: any) => r.id !== "mem-2")).toBe(true);
+    const filtered = await pipeline.fetch(
+      reviewRequest("/v1/memory/promotion/approved?entity_id=ent-9", "t1"),
+      env,
+      ctx
+    );
+    const filteredBody = (await filtered.json()) as any;
+    expect(filteredBody.data).toHaveLength(1);
+    expect(filteredBody.data[0].id).toBe("mem-approved");
   });
 
   it("rejects self-approval — reviewer == requested_by → 403", async () => {

@@ -66,7 +66,7 @@ CircleCI guided setup scans `.circleci/config.yml` for a **deploy-named job** an
 ## Boundary
 
 - **Deploy + rollback designation** on [Project Deploys settings](https://app.circleci.com/settings/project/gh/SpineInnovLabs/spineworkspace-live/deploys) — select definitions `deploy` / `rollback` (not verified via API yet)
-- **Datadog webhook secret** — org Deploys → Webhook secrets; POST to `https://circleci.com/api/v3/deploy/hooks/{ORG_UUID}/validate` with `Authorization: Bearer CCIVWH_…`
+- **Datadog webhook** — UI: [Integrations → Webhooks](https://app.datadoghq.com/integrations/webhook) (EU: `app.datadoghq.eu/...`). Or run `scripts/circleci/setup-datadog-validation-webhook.sh` with `DD_API_KEY` + `DD_APP_KEY` from Infisical. CircleCI ingest URL: `https://circleci.com/api/v3/deploy/hooks/56de6307-ac6e-4364-af3e-95d1f0eaab00/validate`. **Do not** use `settings/organization/gh/SpineInnovLabs/...` if that 404s — this org uses CircleCI standalone slug; open [Deploys hub](https://app.circleci.com/deploys) and pick the org, or Project → Settings → Deploys for webhook secrets.
 - Pipeline registration + Deploys UI designation + Datadog webhook secret minting — user/UI steps
 - Release validation unproven until a **live** deploy (`dry_run=false`) with matching Datadog tags
 - Project env vars (Infisical → CircleCI) still required for Cloudflare/Wrangler publishes

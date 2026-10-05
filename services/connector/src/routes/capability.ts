@@ -222,6 +222,25 @@ app.post("/internal/capability/connections", async (c) => {
     );
   }
 
+  const existingHealthy = await c.env.EDGE_DB.prepare(
+    `SELECT id, status FROM tenant_connections
+      WHERE tenant_id = ? AND lower(provider) = lower(?) AND connection_type = ?
+      ORDER BY updated_at DESC LIMIT 1`
+  )
+    .bind(tenantId, body.provider, body.connection_type)
+    .first<{ id: string; status: string }>();
+  if (existingHealthy && existingHealthy.status === "healthy") {
+    return c.json(
+      {
+        error: "connection_ecosystem_reuse",
+        connection_id: existingHealthy.id,
+        message:
+          "A healthy connection already exists for this provider. Bind capabilities to the existing connection via continuity / ADK — do not register a duplicate.",
+      },
+      409
+    );
+  }
+
   const now = new Date().toISOString();
   await c.env.EDGE_DB.prepare(
     `INSERT INTO tenant_connections

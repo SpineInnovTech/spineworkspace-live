@@ -51,14 +51,16 @@ it conflicts with a binding canonical contract or ADR:
    the authority chain.
 3. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
    missing-context flow, and the development-agent flow.
-4. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
+4. [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md) — how the Spine
+   grows with the user; anchors for AI proposals, HITL, workflows, and reconciliation.
+5. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
    profiles, environment matrix, and One Access claims.
-5. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
+6. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
    every service/package: owner, boundary, dependencies, profile access, status.
-6. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
+7. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
    product ships (Plugin Marketplace), where it runs (on top of
    host-controlled environments), and the repo ownership split.
-7. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+8. Then repository-local READMEs, ADRs, contracts, and tests for the area you
    are changing.
 
 Then the mandatory behavioral contract:

@@ -1,157 +1,20 @@
 /**
- * Domain Route Manifest — server-safe list of domain + view ids.
+ * Domain Route Manifest — server-safe domain + view ids for App Router.
  *
- * Used by App Router pages (generateStaticParams / validation) which cannot
- * read values from the "use client" domain-view-registry module.
- * Keep in sync with domain-view-registry.tsx.
+ * **Filesystem SSOT:** `apps/web/components/domain-views/<domain>/views/*.tsx`
+ * (see `domain-views/domain-views-ssot.ts`, `scripts/sync-domain-views-ssot.mjs`).
+ *
+ * Domains with a `views/` tree use that inventory as the base route list.
+ * Legacy domains (workbench-only layouts) keep explicit routes below until
+ * migrated into `views/`.
  */
 
-export const domainRouteManifest: Record<string, string[]> = {
-  "account-success": [
-    "dashboard",
-    "cs-today",
-    "cs-accounts-hub",
-    "cs-account-detail",
-    "cs-contacts",
-    "cs-meetings",
-    "intelligence-center",
-    "accounts",
-    "account-master",
-    "account-health",
-    "at-risk",
-    "contacts",
-    "account-team",
-    "people-team",
-    "renewals",
-    "success-plans",
-    "risk-matrix",
-    "risk-register",
-    "engagement-log",
-    "meetings",
-    "initiatives",
-    "strategic-objectives",
-    "stakeholder-outcomes",
-    "business-context",
-    "projects",
-    "tasks",
-    "task-manager",
-    "documents",
-    "capabilities",
-    "platform-health",
-    "value-streams",
-    "insights",
-    "company-growth",
-    "strategic-account-success",
-    "calendar",
-  ],
-  bizops: [
-    "dashboard",
-    "bizops-today",
-    "command-center",
-    "operations-center",
-    "strategic-hub",
-    "strategy-leadership",
-    "sales-hub",
-    "founder-ops",
-    "ceo",
-    "coo",
-    "cio-cto",
-    "business-intelligence",
-    "human-resources",
-    "legal-compliance",
-    "knowledge-management",
-    "partnerships",
-    "crm",
-    "accounts",
-    "clients",
-    "tasks",
-    "calendar",
-    "documents",
-    "workflows",
-    "integrations",
-    "metrics",
-    "analytics",
-    "governance",
-    "cockpit",
-    "data-sources",
-    "iq-hub"
-  ],
-  finance: [
-    "dashboard",
-    "revenue",
-    "expenses",
-    "invoices",
-    "invoice-approvals",
-    "reports",
-    "forecasting",
-    "budget",
-  ],
-  "it-admin": ["dashboard", "systems", "incidents", "vulnerabilities", "certificates", "licenses", "admin", "settings", "data-flow"],
+import { DOMAIN_VIEWS_SSOT } from "@/components/domain-views/domain-views-ssot";
+
+/** Domains not yet on the l1/<domain>/views filesystem layout. */
+const LEGACY_DOMAIN_ROUTES: Record<string, string[]> = {
   leads: ["dashboard"],
-  marketing: [
-    "dashboard",
-    "campaigns",
-    "leads",
-    "email",
-    "social",
-    "blog",
-    "website",
-    "forms",
-    "attribution",
-    "analytics",
-    "content"
-  ],
-  personal: [
-    "dashboard",
-    "home",
-    "today",
-    "founder-today",
-    "founder-projects",
-    "founder-decisions",
-    "knowledge",
-    "bookmarks",
-    "focus",
-    "wealth",
-    "wellness",
-    "learning",
-    "relationships",
-    "whats-new",
-    "brainstorming",
-    "profile",
-    "insights"
-  ],
-  procurement: ["dashboard", "vendors", "orders", "contracts", "renewals", "spend", "savings", "spend-insights"],
-  "product-engineering": [
-    "dashboard",
-    "roadmap",
-    "features",
-    "bugs",
-    "sprints",
-    "tasks",
-    "releases",
-    "incidents",
-    "feedback",
-    "analytics",
-    "architecture",
-    "data-flow",
-    "projects"
-  ],
-  revops: [
-    "dashboard",
-    "pipeline",
-    "forecast",
-    "quota",
-    "cohorts",
-    "team",
-    "metrics",
-    "analytics",
-    "pending-review",
-    "decision-log",
-  ],
-  salesops: ["dashboard", "pipeline", "deals", "contacts", "activities", "sequences", "analytics", "sales-hub", "clients", "client-detail"],
-  service: ["dashboard", "tickets", "customers", "knowledge", "csat", "sla", "analytics", "sessions"],
-  "student-teacher": ["dashboard", "students", "courses", "assignments", "gradebook", "at-risk"],
-  support: ["dashboard"],
+  support: ["dashboard", "tickets"],
   content: ["dashboard", "articles", "calendar"],
   humanresources: ["dashboard", "human-resources", "people"],
   legal: ["dashboard", "legal-compliance", "contracts"],
@@ -176,35 +39,12 @@ export const domainRouteManifest: Record<string, string[]> = {
     "sprints",
     "tasks",
     "releases",
+    "incidents",
     "feedback",
     "analytics",
-    "architecture",
-    "data-flow",
-    "projects",
   ],
-  "business-intelligence": [
-    "dashboard",
-    "business-intelligence",
-    "metrics",
-    "data-sources",
-    "analytics",
-  ],
-  campaigns: [
-    "dashboard",
-    "campaigns",
-    "email",
-    "social",
-    "forms",
-    "attribution",
-    "content",
-  ],
-  "knowledge-management": ["dashboard", "knowledge-management", "knowledge"],
-  "technical-account-success": [
-    "dashboard",
-    "accounts",
-    "integration-health",
-    "escalations",
-  ],
+  "student-teacher": ["dashboard", "students", "courses", "assignments", "gradebook", "at-risk"],
+  "technical-account-success": ["dashboard", "accounts", "integration-health", "escalations"],
   "book-of-records": [
     "dashboard",
     "projects",
@@ -218,6 +58,101 @@ export const domainRouteManifest: Record<string, string[]> = {
     "snapshots",
     "compliance",
   ],
+  "business-intelligence": ["dashboard", "business-intelligence", "metrics", "data-sources", "analytics"],
+  campaigns: ["dashboard", "campaigns", "email", "social", "forms", "attribution", "content"],
+  "knowledge-management": ["dashboard", "knowledge-management", "knowledge"],
+  /** Projection nest — maps to content L1 in runtime registry */
+  brandstore: ["dashboard", "assets", "guidelines", "templates", "content-library", "design-system", "media", "campaigns", "reviews"],
+};
+
+/** Route ids declared in registry/manifest but implemented outside views/ (root L1 files). */
+const SSOT_DOMAIN_ROUTE_SUPPLEMENT: Record<string, string[]> = {
+  "account-success": [
+    "dashboard",
+    "accounts",
+    "contacts",
+    "renewals",
+    "risk-matrix",
+    "meetings",
+    "projects",
+    "tasks",
+    "documents",
+    "calendar",
+    "strategic-account-success",
+  ],
+  bizops: [
+    "dashboard",
+    "command-center",
+    "strategic-hub",
+    "sales-hub",
+    "crm",
+    "accounts",
+    "clients",
+    "tasks",
+    "calendar",
+    "documents",
+    "workflows",
+    "integrations",
+    "metrics",
+    "analytics",
+    "governance",
+    "cockpit",
+    "data-sources",
+    "iq-hub",
+  ],
+  personal: [
+    "dashboard",
+    "founder-today",
+    "founder-projects",
+    "founder-decisions",
+    "knowledge",
+    "bookmarks",
+    "focus",
+    "wealth",
+    "wellness",
+    "learning",
+    "relationships",
+    "whats-new",
+  ],
+  marketing: ["dashboard", "analytics", "content"],
+  "product-engineering": ["bugs", "sprints", "incidents", "feedback"],
+  revops: ["dashboard", "forecast", "quota", "cohorts", "team", "metrics", "analytics"],
+  salesops: ["dashboard", "sequences", "analytics", "sales-hub", "clients", "client-detail", "activities", "deals", "contacts", "pipeline"],
+  service: ["dashboard", "csat", "sla", "analytics"],
+  finance: ["dashboard", "reports", "budget"],
+  procurement: ["dashboard", "orders", "savings", "spend-insights"],
+  "it-admin": ["dashboard", "systems", "incidents", "vulnerabilities", "certificates", "licenses"],
+};
+
+function mergeUnique(...lists: (readonly string[] | string[])[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const list of lists) {
+    for (const id of list) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+function routesFromViewsSsot(domain: string, viewIds: readonly string[]): string[] {
+  const base = viewIds.includes("dashboard") ? [...viewIds] : ["dashboard", ...viewIds];
+  const supplement = SSOT_DOMAIN_ROUTE_SUPPLEMENT[domain] ?? [];
+  return mergeUnique(base, supplement);
+}
+
+const ssotRoutes = Object.fromEntries(
+  Object.entries(DOMAIN_VIEWS_SSOT).map(([domain, views]) => [
+    domain,
+    routesFromViewsSsot(domain, views),
+  ])
+);
+
+export const domainRouteManifest: Record<string, string[]> = {
+  ...ssotRoutes,
+  ...LEGACY_DOMAIN_ROUTES,
 };
 
 export const domainRouteIds = Object.keys(domainRouteManifest);

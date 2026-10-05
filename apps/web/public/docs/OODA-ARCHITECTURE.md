@@ -1,5 +1,7 @@
 # OODA Loop Architecture Guide
 
+> **Canon map:** How OODA nests inside the truth → memory → next-truth compounding loop is defined in `docs/canon/SPINE_COMPOUNDING_ASSET.md` (agent reading pack). Runtime acceptance steps: `docs/engineering/SPINE_ACCEPTANCE_LOOP.md`.
+
 ## Overview
 
 the SpineWorkspace platform operates as a continuous **OODA loop** (Observe, Orient, Decide, Act) that enables human-centered AI collaboration. This is not a new layer, but the operational rhythm that runs through all six platform layers.

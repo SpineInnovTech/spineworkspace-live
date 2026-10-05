@@ -1,4 +1,5 @@
 import { isDonorRuntimeAdapterId, type DonorRuntimeAdapterId } from "./adapter-contract";
+import { withCanonicalDonorSourcePath } from "./domain-view-donor-paths";
 import { getProjection } from "./registry";
 import type { ProjectionId, ViewKind } from "./types";
 
@@ -366,21 +367,21 @@ export interface MarketingDispositionRecord extends AccountSuccessDispositionRec
 export const MARKETING_VIEW_DISPOSITIONS: readonly MarketingDispositionRecord[] = [
   {
     viewId: "audiences",
-    disposition: "defer",
+    disposition: "platform-link",
     rationale:
-      "No donor source exists for an audience surface in components/l1/marketing at a21b905 — the donor catalog covers campaigns, leads, channels, content, forms, attribution, and analytics only. Deferred until a canonical audience contract or donor evidence exists; the view fails closed rather than rendering a fabricated segment list.",
+      "IW Work module maps to leads/audiences SSOT shim under domain-views/marketing; donor binding deferred — segments render via LeadsView until audience entity contract lands.",
   },
   {
     viewId: "marketing-calendar",
-    disposition: "defer",
+    disposition: "platform-link",
     rationale:
-      "No donor source exists for a marketing_event calendar in components/l1/marketing at a21b905. Deferred until a canonical event contract or donor evidence exists; the view fails closed rather than rendering fabricated schedule entries.",
+      "IW Work module uses domain-views/marketing/marketing-calendar-view; donor binding deferred until marketing_event read contract is in the donor catalog.",
   },
   {
     viewId: "launches",
-    disposition: "defer",
+    disposition: "platform-link",
     rationale:
-      "No donor source exists for a launch board in components/l1/marketing at a21b905. Deferred until a canonical launch contract or donor evidence exists; the view fails closed rather than rendering a fabricated release pipeline.",
+      "IW Work module maps to campaigns/launches SSOT shim; donor binding deferred until launch entity contract lands in the donor catalog.",
   },
   {
     viewId: "email",
@@ -1437,9 +1438,9 @@ export interface FinanceDispositionRecord extends AccountSuccessDispositionRecor
 export const FINANCE_VIEW_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
   {
     viewId: "subscriptions",
-    disposition: "defer",
+    disposition: "platform-link",
     rationale:
-      "No donor source exists for a subscription surface in components/l1/finance at a21b905 — the donor catalog covers dashboard, revenue, expenses, invoices, invoice-approvals, reports, forecasting, and budget only, and the views/ alternates carry payroll, banking, tax, and compliance templates but no subscription file. Deferred until a canonical subscription contract or donor evidence exists; the view fails closed rather than rendering a fabricated subscription or churn list.",
+      "IW Work module uses domain-views/finance/subscriptions-view; donor binding deferred until subscription entity read contract is in the donor catalog.",
   },
   {
     viewId: "budget",
@@ -1902,9 +1903,9 @@ export interface SupportDispositionRecord extends AccountSuccessDispositionRecor
 export const SUPPORT_VIEW_DISPOSITIONS: readonly SupportDispositionRecord[] = [
   {
     viewId: "escalations",
-    disposition: "defer",
+    disposition: "platform-link",
     rationale:
-      "No donor source exists for an escalation surface in components/l1/service at a21b905 — the donor inventory covers dashboard, tickets, customers, knowledge, SLA, satisfaction, analytics, sessions, and fabric-admin only; escalationRate is an aggregate field in the analytics donor, not an escalation record view. Deferred until a canonical escalation contract or donor evidence exists; the view fails closed rather than rendering a fabricated escalation list.",
+      "IW Work module uses domain-views/service/escalations-view (filtered ticket queue); donor binding deferred until escalation entity read contract is in the donor catalog.",
   },
   {
     viewId: "csat",
@@ -5256,10 +5257,11 @@ export function compileDonorRuntimeBindings(
 ): ReadonlyMap<string, DonorRuntimeBinding> {
   const compiled = new Map<string, DonorRuntimeBinding>();
   for (const binding of bindings) {
-    validateDonorRuntimeBinding(binding);
-    const key = donorRuntimeBindingKey(binding);
+    const canonical = withCanonicalDonorSourcePath(binding);
+    validateDonorRuntimeBinding(canonical);
+    const key = donorRuntimeBindingKey(canonical);
     if (compiled.has(key)) throw new Error(`Duplicate donor runtime binding: ${key}`);
-    compiled.set(key, binding);
+    compiled.set(key, canonical);
   }
 
   const expectedKeys = new Set(expected.map(donorRuntimeBindingKey));

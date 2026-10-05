@@ -16,52 +16,30 @@ const donor = (
   mode: DonorSource["mode"] = "direct"
 ): DonorSource => ({ donorId, repo, sourcePath, mode });
 
+const DV = "components/domain-views";
+
 const IW = {
   accountSuccess: donor(
     "iw-spine-network-mcp",
     "spineworkspace/iw-spine-network-mcp",
-    "components/l1/account-success"
+    `${DV}/account-success`
   ),
-  bizops: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/bizops"
-  ),
-  finance: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/finance"
-  ),
-  itAdmin: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/it-admin"
-  ),
+  bizops: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/bizops`),
+  finance: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/finance`),
+  itAdmin: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/it-admin`),
   marketing: donor(
     "iw-spine-network-mcp",
     "spineworkspace/iw-spine-network-mcp",
-    "components/l1/marketing"
+    `${DV}/marketing`
   ),
   productEngineering: donor(
     "iw-spine-network-mcp",
     "spineworkspace/iw-spine-network-mcp",
-    "components/l1/product-engineering"
+    `${DV}/product-engineering`
   ),
-  revops: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/revops"
-  ),
-  salesops: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/salesops"
-  ),
-  service: donor(
-    "iw-spine-network-mcp",
-    "spineworkspace/iw-spine-network-mcp",
-    "components/l1/service"
-  ),
+  revops: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/revops`),
+  salesops: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/sales`),
+  service: donor("iw-spine-network-mcp", "spineworkspace/iw-spine-network-mcp", `${DV}/service`),
 } as const;
 
 const ACCOUNT_APP = donor(

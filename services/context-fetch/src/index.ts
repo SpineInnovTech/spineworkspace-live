@@ -27,6 +27,10 @@ import {
   verifyContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
 } from "@spineworkspace/context-contracts";
+import {
+  approvedOrgMemoryToMemoryItems,
+  fetchApprovedOrgMemoryFromPipeline,
+} from "./pipeline-approved-memory.js";
 import type {
   Entity360FormationAssessment,
   Entity360FormationInput,
@@ -81,6 +85,8 @@ export interface Env {
   DB: D1Database;
   /** Spine service. Canonical reads go to Neon through it, tenant-scoped. */
   SPINE?: Fetcher;
+  /** Pipeline CACHE_DB: governed org_memory (approved/staging promotion queue). */
+  PIPELINE?: Fetcher;
   MEMORY?: DurableObjectNamespace<ContextMemoryDO>;
   VECTORIZE?: VectorizeIndex;
   /** Context-only HMAC key; requests fail closed without it. */
@@ -691,6 +697,16 @@ interface LoadedMemory {
   sources: Map<string, MemoryGroundingSource>;
 }
 
+function memoryItemGovernance(approvalId: string | null | undefined): Pick<
+  MemoryItem,
+  "role" | "governanceState"
+> {
+  if (approvalId) {
+    return { role: "approved_memory", governanceState: "approved" };
+  }
+  return { role: "memory_candidate", governanceState: "staging" };
+}
+
 async function loadMemory(
   env: Env,
   plan: ContextPlan,
@@ -761,7 +777,7 @@ async function loadMemory(
     }
   }
   const rows = await env.DB.prepare(
-    `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence, content_json
+    `SELECT memory_id, memory_scope, summary, source_refs_json, updated_at, confidence, content_json, approval_id
          FROM memory_entries
         WHERE tenant_id = ?1 AND status = 'active'
           AND (expires_at IS NULL OR expires_at > datetime('now'))
@@ -782,6 +798,7 @@ async function loadMemory(
       updated_at: string;
       confidence: number | null;
       content_json: string | null;
+      approval_id: string | null;
     }>();
   const keyByScope: Record<string, keyof MemoryScopes> = {
     session: "session",
@@ -793,15 +810,15 @@ async function loadMemory(
   for (const row of rows.results) {
     const key = keyByScope[row.memory_scope];
     if (!key) continue;
+    const governance = memoryItemGovernance(row.approval_id);
     const item: MemoryItem = {
       memoryId: row.memory_id,
       summary: row.summary ?? "",
       sourceRefs: parseJson(row.source_refs_json, []),
       observedAt: row.updated_at,
       ...(row.confidence === null ? {} : { confidence: row.confidence }),
-      authority: "derived",
-      role: "memory_candidate",
-      governanceState: "staging",
+      authority: governance.role === "approved_memory" ? "canonical" : "derived",
+      ...governance,
       writeAuthority: "context-request",
     };
     output[key].push(item);
@@ -813,6 +830,19 @@ async function loadMemory(
       origin: "d1",
     });
   }
+
+  const approvedRows = await fetchApprovedOrgMemoryFromPipeline(env.PIPELINE, plan.tenantId, {
+    entitySpineId: plan.selectedEntityId,
+    limit: 80,
+  });
+  const approvedItems = approvedOrgMemoryToMemoryItems(approvedRows);
+  const seenOrg = new Set(output.organization.map((m) => m.memoryId));
+  for (const item of approvedItems) {
+    if (seenOrg.has(item.memoryId)) continue;
+    seenOrg.add(item.memoryId);
+    output.organization.push(item);
+  }
+
   return { memory: output, sources };
 }
 

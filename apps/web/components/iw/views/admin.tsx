@@ -598,6 +598,64 @@ function SecurityView() {
   )
 }
 
+function AdminHubView() {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Admin"
+        description="Workspace administration hub — organizations, access, billing, and platform controls."
+      />
+      <CardGrid columns={3}>
+        <EntityCard title="Organizations" description="Tenants and org provisioning" meta="4 orgs" />
+        <EntityCard title="Users & roles" description="Members, RBAC, permissions" meta="271 users" />
+        <EntityCard title="Billing & paywall" description="Plans, entitlements, spend" meta="Enterprise" />
+      </CardGrid>
+    </div>
+  )
+}
+
+function PaywallView() {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Paywall"
+        description="Entitlements, plan limits, and upgrade paths for this workspace."
+      />
+      <StatRow>
+        <Stat label="Current plan" value="Enterprise" hint="Customer Zero" />
+        <Stat label="Seats" value="24 / 50" hint="CS workspace" />
+        <Stat label="Connector cap" value="Unlimited" hint="Policy-backed" />
+        <Stat label="Twin actions" value="128 / day" hint="rolling 24h" />
+      </StatRow>
+      <DataTable
+        caption="Feature gates"
+        columns={[
+          { key: 'feature', label: 'Feature' },
+          { key: 'status', label: 'Status' },
+          { key: 'limit', label: 'Limit' },
+        ]}
+        rows={[
+          {
+            feature: 'Domain Work modules',
+            status: <StatusBadge tone="positive">Included</StatusBadge>,
+            limit: 'All SSOT views',
+          },
+          {
+            feature: 'MCP Pool',
+            status: <StatusBadge tone="positive">Included</StatusBadge>,
+            limit: 'Org-wide',
+          },
+          {
+            feature: 'Advanced governance',
+            status: <StatusBadge tone="positive">Included</StatusBadge>,
+            limit: 'HITL + audit',
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
 export const ADMIN_VIEWS = {
   organizations: OrganizationsView,
   users: UsersView,
@@ -608,4 +666,6 @@ export const ADMIN_VIEWS = {
   deployments: DeploymentsView,
   'api-keys': ApiKeysView,
   security: SecurityView,
+  admin: AdminHubView,
+  paywall: PaywallView,
 }

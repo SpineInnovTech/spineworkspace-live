@@ -16,6 +16,10 @@ migrations_dir = "migrations"
 binding = "SPINE"
 service = "spineworkspace-spine"
 
+[[services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
 # ─── Vectorize: semantic retrieval over tenant memory/knowledge ───
 [[vectorize]]
 binding = "VECTORIZE"
@@ -60,6 +64,10 @@ index_name = "integratewise-knowledge"
 [[env.prod.services]]
 binding = "SPINE"
 service = "spineworkspace-spine"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
 
 [env.prod.durable_objects]
 bindings = [

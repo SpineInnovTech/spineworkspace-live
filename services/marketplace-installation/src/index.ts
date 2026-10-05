@@ -27,7 +27,15 @@ import { z } from "zod";
 // Types
 // ---------------------------------------------------------------------------
 
-type InstallationChannel = "chatgpt" | "github" | "notion" | "coda" | "mcp-directory";
+type InstallationChannel =
+  | "chatgpt"
+  | "claude"
+  | "perplexity"
+  | "cloud"
+  | "github"
+  | "notion"
+  | "coda"
+  | "mcp-directory";
 
 type InstallationStatus =
   | "initiated"
@@ -82,6 +90,9 @@ interface D1InstallationRow {
 
 const VALID_CHANNELS: InstallationChannel[] = [
   "chatgpt",
+  "claude",
+  "perplexity",
+  "cloud",
   "github",
   "notion",
   "coda",
@@ -331,6 +342,7 @@ app.post("/api/v1/marketplace/installations", async (c) => {
 
     return c.json(
       {
+        installationId,
         installationAttemptId,
         nextStep: "identity_required" as const,
         continueUrl: returnUrl,
