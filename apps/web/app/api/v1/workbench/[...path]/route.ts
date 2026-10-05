@@ -28,6 +28,8 @@ async function forwardToGateway(request: NextRequest, context: RouteContext) {
   };
   const tenant = request.headers.get("x-tenant-id");
   if (tenant) headers["x-tenant-id"] = tenant;
+  const correlationId = request.headers.get("x-correlation-id");
+  if (correlationId) headers["x-correlation-id"] = correlationId;
 
   let body: string | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {

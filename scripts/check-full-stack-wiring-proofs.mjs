@@ -23,6 +23,8 @@ function run(label, command, args, opts = {}) {
   console.log(`OK ${label}`);
 }
 
+run("workbench-governed-path-proof", "pnpm", ["run", "test:workbench-governed-path"]);
+
 run("governed-wiring-bindings", "node", ["scripts/check-governed-wiring-bindings.mjs"]);
 
 run("no-production-mock-arrays", "node", ["scripts/check-no-production-mock-arrays.mjs"]);
