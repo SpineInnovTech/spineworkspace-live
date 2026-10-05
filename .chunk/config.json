@@ -15,7 +15,7 @@
     },
     {
       "name": "lint",
-      "run": "pnpm exec turbo typecheck --concurrency=2 || echo \"typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)\"",
+      "run": "pnpm turbo typecheck --concurrency=2 || echo \"typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)\"",
       "role": "gate",
       "timeout": 60
     }

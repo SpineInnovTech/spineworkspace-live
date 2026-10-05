@@ -50,7 +50,7 @@ See `docs/engineering/SPINE_ACCEPTANCE_LOOP.md`. In order:
 | Item | Owner |
 | ---- | ----- |
 | CircleCI project env vars (Cloudflare, Pages build) | Infisical → CircleCI |
-| Datadog validation webhook + monitors (`spineworkspace-deploy`) | Infisical + Datadog + Deploys UI |
+| Datadog validation webhook (`spineworkspace-deploy`) — **ingest live**; monitors + deploy-window E2E | Datadog monitors + live `dry_run=false` release (`docs/evidence/2026-10-05/circleci-datadog-validation-live.md`) |
 | Deploy components `gateway`, `pages`; remove `<nil>` rows | CircleCI Deploys UI |
 | `MARKETPLACE_INSTALLATION` service binding on Gateway in each profile | Wrangler / release deploy |
 | Warm tenant pool for plugin click → instant workspace | Platform ops + gateway |
