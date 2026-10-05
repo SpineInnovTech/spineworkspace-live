@@ -840,6 +840,7 @@ check("R23", "Spine domain layers must not import Cloudflare worker bindings dir
   function allowedSubstratePath(rel) {
     if (rel.startsWith("packages/cloudflare-adapters/")) return true;
     if (rel.includes("/adapters/cloudflare/")) return true;
+    if (rel.includes("/runtime/cloudflare/")) return true;
     if (/\/workflows\/[^/]+\.ts$/.test(rel)) return true;
     if (rel.endsWith("/agents/bulk-swarm.ts")) return true;
     if (rel.includes("/wrangler.toml")) return true;

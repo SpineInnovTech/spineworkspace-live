@@ -181,10 +181,11 @@ export default {
     // TEST: AI Search RAG query
     if (url.pathname === "/v1/test/rag" && request.method === "POST") {
       try {
-        const { routeAIWithEnv } = await import("./lib/ai-router");
+        const { routeAI } = await import("./lib/ai-router");
+        const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
         const body = (await request.json()) as { question: string; tier?: string };
 
-        const response = await routeAIWithEnv(
+        const response = await routeAI(
           {
             prompt: body.question,
             systemPrompt:
@@ -193,7 +194,7 @@ export default {
             tier: (body.tier as any) || "fast",
             maxTokens: 500,
           },
-          env as any
+          createModelGatewayFromEnv(env as any)
         );
 
         return new Response(JSON.stringify({ success: true, data: response }), {
@@ -1821,8 +1822,12 @@ async function handleMorningBriefTrigger(env: Env): Promise<void> {
     const taskCount = tasksResult?.count || 0;
 
     // Generate brief using AI Router
-    const { routeAIWithEnv, AIPrompts } = await import("./lib/ai-router");
-    const brief = await routeAIWithEnv(AIPrompts.morningBrief(signalCount, taskCount), env);
+    const { routeAI, AIPrompts } = await import("./lib/ai-router");
+    const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
+    const brief = await routeAI(
+      AIPrompts.morningBrief(signalCount, taskCount),
+      createModelGatewayFromEnv(env as any)
+    );
 
     console.log("[Intelligence MorningBrief] Generated:", brief.content);
     console.log(

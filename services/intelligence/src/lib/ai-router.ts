@@ -1,13 +1,8 @@
 /**
- * Spine-facing AI routing — uses ModelGateway port; Cloudflare details live in adapters.
+ * Spine-facing AI routing — ModelRequest → ModelGateway → ModelResponse only.
  */
 
 import type { ModelGateway, ModelRequest, ModelResponse, ModelTier } from "@spineworkspace/contracts/infrastructure";
-import {
-  createCloudflareModelGateway,
-  type AiSearchBinding,
-  type CloudflareAiBinding,
-} from "@spineworkspace/cloudflare-adapters";
 
 export type AIRequest = ModelRequest & {
   /** @deprecated use useRetrieval */
@@ -15,24 +10,6 @@ export type AIRequest = ModelRequest & {
 };
 
 export type AIResponse = ModelResponse;
-
-export interface IntelligenceModelEnv {
-  AI: CloudflareAiBinding;
-  OPENROUTER_API_KEY: string;
-  AI_GATEWAY_ID?: string;
-  AI_GATEWAY_ACCOUNT_ID?: string;
-  AI_SEARCH?: AiSearchBinding;
-}
-
-export function createModelGatewayFromEnv(env: IntelligenceModelEnv): ModelGateway {
-  return createCloudflareModelGateway({
-    ai: env.AI,
-    openRouterApiKey: env.OPENROUTER_API_KEY,
-    aiGatewayId: env.AI_GATEWAY_ID,
-    aiGatewayAccountId: env.AI_GATEWAY_ACCOUNT_ID,
-    aiSearch: env.AI_SEARCH,
-  });
-}
 
 function toModelRequest(request: AIRequest): ModelRequest {
   const { useRAG, ...rest } = request;
@@ -44,10 +21,6 @@ function toModelRequest(request: AIRequest): ModelRequest {
 
 export async function routeAI(request: AIRequest, gateway: ModelGateway): Promise<AIResponse> {
   return gateway.generate(toModelRequest(request));
-}
-
-export async function routeAIWithEnv(request: AIRequest, env: IntelligenceModelEnv): Promise<AIResponse> {
-  return routeAI(request, createModelGatewayFromEnv(env));
 }
 
 export const AIPrompts = {

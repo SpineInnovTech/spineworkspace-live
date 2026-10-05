@@ -93,8 +93,16 @@ async function callOpenRouter(
     { role: "user" as const, content: prompt },
   ];
 
-  const gatewayId = config.aiGatewayId || "iw-cognition";
-  const accountId = config.aiGatewayAccountId || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+  const gatewayId = config.aiGatewayId?.trim();
+  const accountId = config.aiGatewayAccountId?.trim();
+  if (!gatewayId || !accountId) {
+    throw new Error(
+      "AI Gateway routing requires aiGatewayId and aiGatewayAccountId (no embedded infrastructure defaults)"
+    );
+  }
+  if (!config.openRouterApiKey?.trim()) {
+    throw new Error("OpenRouter route requires openRouterApiKey");
+  }
   const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
 
   const response = await fetch(`${gatewayUrl}/chat/completions`, {
