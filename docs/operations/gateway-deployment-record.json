@@ -1,15 +1,18 @@
 {
   "service": "spineworkspace-gateway",
-  "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it. Only a deliberate Gateway change may produce a new Gateway deployment.",
+  "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it.",
   "environments": {
     "test": {
-      "sourceSha": null,
-      "sourceConfigHash": null,
-      "artifactVersionId": null,
-      "bindingManifestHash": null,
-      "deployedAt": null,
+      "sourceSha": "a93ce068f530f221d8d179389656ad5d7b3b529b",
+      "sourceConfigHash": "35828321c02ae18b3dfeee4d45f61c782990b2f773a6ef91dab663bdda6835c2",
+      "artifactVersionId": "gateway-a93ce068f530",
+      "bindingManifestHash": "d139811ee12d8eedc76e34ceb11de16fb78a1ee71eac3360a2cfc9ff0cfa1acf",
+      "deployedAt": "2026-10-05T16:54:59.243Z",
       "productionRoute": "gateway.test.spineworkspace.com",
-      "routes": ["gateway.test.spineworkspace.com", "auth.test.spineworkspace.com"]
+      "routes": [
+        "gateway.test.spineworkspace.com",
+        "auth.test.spineworkspace.com"
+      ]
     },
     "prod": {
       "sourceSha": null,
@@ -18,7 +21,10 @@
       "bindingManifestHash": null,
       "deployedAt": null,
       "productionRoute": "gateway.spineworkspace.com",
-      "routes": ["gateway.spineworkspace.com", "auth.spineworkspace.com"]
+      "routes": [
+        "gateway.spineworkspace.com",
+        "auth.spineworkspace.com"
+      ]
     }
   }
 }
