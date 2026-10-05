@@ -5,7 +5,7 @@ set -euo pipefail
 
 DD_SITE="${DD_SITE:-datadoghq.com}"
 ORG_UUID="${CIRCLECI_ORG_UUID:-56de6307-ac6e-4364-af3e-95d1f0eaab00}"
-WEBHOOK_NAME="${DATADOG_WEBHOOK_NAME:-circleci-validation}"
+WEBHOOK_NAME="${DATADOG_WEBHOOK_NAME:-spineworkspace-deploy}"
 VALIDATE_URL="https://circleci.com/api/v3/deploy/hooks/${ORG_UUID}/validate"
 
 if [[ -z "${DD_API_KEY:-}" || -z "${DD_APP_KEY:-}" ]]; then

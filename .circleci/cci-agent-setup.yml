@@ -1,0 +1,38 @@
+version: 2.1
+
+# Chunk agent environment setup — Node 22 + pnpm toolchain bootstrap.
+# Workflow name and job name must both be cci-agent-setup (Chunk sidecar requirement).
+
+jobs:
+  cci-agent-setup:
+    docker:
+      - image: cimg/node:22.11
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - checkout
+      - run:
+          name: Install pnpm (pinned from package.json#packageManager)
+          command: |
+            wanted="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+            if ! pnpm --version 2>/dev/null | grep -qx "${wanted}"; then
+              sudo rm -f /usr/local/bin/pnpm /usr/local/bin/pnpx
+              sudo npm i -g --no-fund --no-audit "pnpm@${wanted}"
+            fi
+            pnpm --version
+      - run:
+          name: Install dependencies (frozen lockfile)
+          command: pnpm install --frozen-lockfile
+      - run:
+          name: Verify toolchain
+          command: |
+            node --version
+            npm --version
+            pnpm --version
+            command -v rsync && rsync --version | head -1 || echo "rsync: not in image"
+
+workflows:
+  cci-agent-setup:
+    jobs:
+      - cci-agent-setup
