@@ -152,7 +152,7 @@ for service in "${TARGET_SERVICES[@]}"; do
     continue
   fi
 
-  if ! rg -q '^main\s*=\s*"' "$config"; then
+  if ! grep -Eq '^main[[:space:]]*=[[:space:]]*"' "$config"; then
     echo "FAIL  ${service}: missing Worker entry point"
     failed=1
     continue
@@ -250,16 +250,16 @@ env_binding_targets() {
 
 # The MCP Connector isolation is an explicit Platform Lock invariant, so it
 # remains checked even for a single-service validation of another Worker.
-# Canonical deployed identities (wrangler [env.test] / [env.prod]):
+# Canonical deployed identities (wrangler [env.test] / [env.prod] + inventory):
 #   test = mcp-connector-test
-#   prod = spineworkspace-mcp-connector
-# spineworkspace-mcp-connector-prod is not the live prod worker. Gateway and
-# the prod mesh bind spineworkspace-mcp-connector. The check still requires
+#   prod = mcp-connector-prod
+# Legacy spineworkspace-mcp-connector remains in inventory/gateway mesh bindings
+# but is not the wrangler [env.prod] deploy target. The check still requires
 # distinct workers, distinct binding targets, distinct routes, and no
 # cross-environment service binding.
 MCP_CONFIG="services/mcp-connector/wrangler.toml"
 MCP_TEST_WORKER="mcp-connector-test"
-MCP_PROD_WORKER="spineworkspace-mcp-connector"
+MCP_PROD_WORKER="mcp-connector-prod"
 if [[ -f "$MCP_CONFIG" ]]; then
   test_name="$(environment_worker_name "$MCP_CONFIG" test)"
   prod_name="$(environment_worker_name "$MCP_CONFIG" prod)"
@@ -348,7 +348,7 @@ for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   [[ -f "$config" ]] || continue
 
-  placeholders="$(rg -n '^\s*(database_id|id)\s*=\s*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config" || true)"
+  placeholders="$(grep -nE '^[[:space:]]*(database_id|id)[[:space:]]*=[[:space:]]*(""|"YOUR_.*"|"<.*>"|"CHANGE_ME"|"TODO.*")' "$config" || true)"
   if [[ -n "$placeholders" ]]; then
     echo "FAIL  ${service}: placeholder or empty binding ID:"
     echo "$placeholders" | sed 's/^/        /'
