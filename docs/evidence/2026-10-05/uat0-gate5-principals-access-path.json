@@ -1,0 +1,86 @@
+{
+  "program": "UAT-0",
+  "gate": 5,
+  "title": "Principals and identity->workspace->Work access path",
+  "captured_at": "2026-10-05T22:00:00+05:30",
+  "repo_sha": "f3ae8f16cc9ae8a2d2ed1be8cb308fd5e4da2bd0",
+  "machine_id": "a4d844ca-e500-4a24-a4ff-d4925129fdc4",
+  "cf_account": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "runtime": { "worker": "gateway-test", "version_id": "abecdb56-737d-44c6-8a48-2025e4cce216", "descope_project_fingerprint": "P3HJ…JWTW", "descope_management_key": "bound (secrets_store, value not read)", "customer_zero_domain_var": "unset (defaults to spineworkspace.com)", "cf_access_team_domain": "unbound", "demo_auth_secret": "unbound" },
+  "method": "read-only: D1 SELECT + EXPLAIN (non-executing) on test D1 a57dcbee and prod cache D1 ed1f534a; gateway-test settings (names only) + bundle literal scan; repo read; Descope evidence reused from 2026-10-03",
+  "writes": "none",
+  "freeze_created": false,
+  "gate_status": {
+    "gate1": "UNPINNED",
+    "gate2": "VERIFIED",
+    "gate3": "PARTIAL",
+    "gate4": "BLOCKED (workspace_id CONFLICT, PR #314)",
+    "gate5": "PARTIAL"
+  },
+  "principals": [
+    { "uat_role": "founder_owner", "actor_id": "U3JTnantN8p3F9RWrVP55mp53Alh", "email": "founder@spineworkspace.com", "tenant_id": "iw-customer-zero", "d1_role": "owner", "d1_status": "active", "identity_class": "descope_user", "runtime_role": "owner (email list)", "runtime_workspace_id": "team-iw-customer-zero", "descope_status": "invited (2026-10-03)", "status": { "actor_id": "VERIFIED", "tenant_id": "VERIFIED", "role": "VERIFIED", "descope_status": "PARTIAL", "workspace_id": "BLOCKED", "live_actor_probe": "BLOCKED" } },
+    { "uat_role": "account_success", "actor_id": null, "status": "MISSING", "note": "no tenant_users row with account_success/csm/manager role" },
+    { "uat_role": "admin_operator", "actor_id": null, "status": "MISSING", "note": "only candidates are stale cert operator and a host key" },
+    { "uat_role": "stale_cert_operator", "actor_id": "user-cz-cert-operator", "email_masked": "cz-***@integratewise.ai", "d1_role": "admin", "d1_status": "active", "metadata_purpose": "cz-account-loop-cert", "metadata_expires": "2026-09-17", "last_seen_at": "2026-09-16T09:35:21+05:30", "identity_class": "legacy_gateway_jwt", "status": "BLOCKED", "note": "expired; legacy JWT branch unreachable while Descope is configured on gateway-test; recommend owner deactivation (not done)" },
+    { "uat_role": "host_key", "actor_id": "K3JxIbbzqBaFZVBjDLG05AIuSEto", "email": "", "d1_role": "admin", "runtime_role": "host", "runtime_workspace_id": "org-iw-customer-zero", "status": "PARTIAL", "note": "D1 role admin vs runtime host drift; not a human operator" },
+    { "uat_role": "approver", "actor_id": null, "status": "MISSING", "note": "CZ profile yields only owner/admin; web grants proposal:approve to owner/admin -> no separation of duties" },
+    { "uat_role": "founder_email_no_row", "email": "nirmal@spineworkspace.com", "status": "MISSING", "note": "in CUSTOMER_ZERO_FOUNDER_EMAILS; would be JIT-inserted as owner on first sign-in" }
+  ],
+  "prod_cache_cross_ref": {
+    "d1": "ed1f534a-df1e-4783-8a74-8d6d70d067ff",
+    "cz_tenant_users": [
+      { "id": "usr-nirmal", "role": "owner" },
+      { "id": "user-connect-cz", "role": "owner" },
+      { "id": "U3JTnantN8p3F9RWrVP55mp53Alh", "role": "owner" },
+      { "id": "demo-user-001", "role": "admin" },
+      { "id": "U3K07CWupNcB64ONo9mS1zkIvFtj", "role": "admin", "note": "proof user auto-admitted by CZ email domain" },
+      { "id": "K3K2VMGIUzbuCUYojHubKwPlcChi", "role": "admin", "note": "host key persisted as admin" }
+    ]
+  },
+  "live_schema_checks": {
+    "test_d1": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+    "tenant_users_email_unique": true,
+    "explain": {
+      "provision_tenants_insert": "OK",
+      "provision_tenant_spine_config_insert": "FAIL: table tenant_spine_config has no column named schema_version",
+      "provision_tenant_users_insert": "OK",
+      "workspace_profile_select": "FAIL: no such column: connected_connectors",
+      "cz_jit_tenants_insert": "OK"
+    },
+    "post_check": { "tenants": 4, "tenant_users": 6, "explain_only_rows": 0 },
+    "entity_spine_rows": 0,
+    "cz_workspaces_rows": 0,
+    "cz_tenant_spine_config_rows": 0
+  },
+  "deployed_bundle_literals": {
+    "schema_version, subscription_tier": 2,
+    "INSERT OR IGNORE INTO tenant_spine_config": 1,
+    "INSERT OR IGNORE INTO workspaces": 0,
+    "ensureCustomerZeroMembership": 6,
+    "UPDATE tenant_users SET id": 1,
+    "team-iw-customer-zero": 1,
+    "user-cf-": 1,
+    "/api/v1/onboarding/workspace": 1
+  },
+  "access_path": {
+    "new_user": ["signup (Descope)", "/auth/callback", "web POST /api/auth/session (iw_session)", "resolvePostAuthReturnTo -> gateway /api/v1/auth/me [B2 broken]", "proxy guard -> /onboarding/welcome", "start-workspace -> gateway POST /api/v1/onboarding/workspace", "provisionExternalWorkspace [B1 broken; no workspaces row B5]", "onboarding cookie completed", "workbench/actor workspace_id=tenant_id", "Work profile [B3 broken]"],
+    "existing_user": ["login", "session cookie", "post-auth routing accidental (B2)", "proxy guard requires browser-local onboarding cookie [B4] -> may bounce to onboarding", "gateway profile via email lookup [B6]", "actor workspace_id=tenant_id (!= workspaces.id for legacy tenants)"],
+    "customer_zero": ["email domain -> tenant iw-customer-zero (S4)", "ensureCustomerZeroMembership write-on-every-request, id re-key (S1,S2)", "role from hard-coded founder list (S3)", "workspace_id hard-coded team-/org-iw-customer-zero (S3, Gate 4 CONFLICT)"]
+  },
+  "cz_special_cases": ["S1 ensureCustomerZeroMembership write-on-read + id re-key", "S2 host keys collide on email='' row, persisted as admin", "S3 hard-coded org/team/role in resolveCustomerZeroProfile", "S4 email-domain tenant in mapDescopePrincipal before tenants claim", "S5 CF Access literal spineworkspace.com + user-cf- id scheme", "S6 web duplicates CZ domain rule", "S7 external-workspace skips iw-customer-zero", "S8 dual code path; only generic reads D1 membership"],
+  "blockers": {
+    "B1": "provisionExternalWorkspace tenant_spine_config insert fails on test D1 schema -> orphan tenant, no membership",
+    "B2": "gateway /api/v1/auth/me legacy-JWT only + response shape mismatch with web",
+    "B3": "getWorkspaceProfile selects missing columns on test D1",
+    "B4": "onboarding-complete is browser cookie, not server state",
+    "B5": "no workspaces row created by Descope-era provisioning; actor workspace_id composed",
+    "B6": "tenant_users.email globally UNIQUE + email-keyed profile lookup",
+    "B7": "CZ workspace_id CONFLICT; account_success/approver MISSING; founder Descope invited; no live probe",
+    "B8": "entity_spine empty"
+  },
+  "next": {
+    "gate6_expected": "MISSING (entity_spine=0; workspace_id undecided)",
+    "decisions": ["canonical workspace model", "name CZ account_success + approver principals in Descope with explicit roles", "deactivate user-cz-cert-operator"],
+    "fix_prs": ["B1/B3 schema alignment", "B2 auth/me Descope", "B4 server-derived onboarding state", "B5 workspaces row at provisioning", "replace ensureCustomerZeroMembership write-on-read"]
+  }
+}
