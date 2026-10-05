@@ -5,7 +5,7 @@ set -euo pipefail
 
 DD_SITE="${DD_SITE:-datadoghq.com}"
 ORG_UUID="${CIRCLECI_ORG_UUID:-56de6307-ac6e-4364-af3e-95d1f0eaab00}"
-WEBHOOK_NAME="${DATADOG_WEBHOOK_NAME:-circleci-validation}"
+WEBHOOK_NAME="${DATADOG_WEBHOOK_NAME:-spineworkspace-deploy}"
 VALIDATE_URL="https://circleci.com/api/v3/deploy/hooks/${ORG_UUID}/validate"
 
 if [[ -z "${DD_API_KEY:-}" || -z "${DD_APP_KEY:-}" ]]; then
@@ -42,8 +42,24 @@ body="$(jq -nc \
      custom_headers: ({Authorization: $auth} | tostring)
    }')"
 
-response="$(curl -sS -w "\n%{http_code}" -X POST \
-  "https://api.${DD_SITE}/api/v1/integration/webhooks/configuration/webhooks" \
+# GET → PUT if exists, POST if 404
+get_response="$(curl -sS -w "\n%{http_code}" \
+  "https://api.${DD_SITE}/api/v1/integration/webhooks/configuration/webhooks/${WEBHOOK_NAME}" \
+  -H "DD-API-KEY: ${DD_API_KEY}" \
+  -H "DD-APPLICATION-KEY: ${DD_APP_KEY}")"
+get_code="$(printf '%s' "$get_response" | tail -n1)"
+
+if [[ "$get_code" == "200" ]]; then
+  echo "Webhook '${WEBHOOK_NAME}' exists — updating via PUT."
+  METHOD="PUT"
+  ENDPOINT="https://api.${DD_SITE}/api/v1/integration/webhooks/configuration/webhooks/${WEBHOOK_NAME}"
+else
+  echo "Webhook '${WEBHOOK_NAME}' not found (GET ${get_code}) — creating via POST."
+  METHOD="POST"
+  ENDPOINT="https://api.${DD_SITE}/api/v1/integration/webhooks/configuration/webhooks"
+fi
+
+response="$(curl -sS -w "\n%{http_code}" -X "${METHOD}" "${ENDPOINT}" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
   -H "Content-Type: application/json" \
