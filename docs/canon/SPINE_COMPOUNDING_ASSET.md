@@ -2,7 +2,7 @@
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`  
 **Answers:** _"How does the Spine grow with the user, and what must every suggestion, action, and workflow be grounded in?"_  
-**Companion:** `RUNTIME_FLOWS.md`, `01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md` (L1–L8), `09-CAPABILITY-FABRIC-AND-ADK.md`, layer detail in `apps/web/public/docs/OODA-ARCHITECTURE.md`.
+**Companion:** `CLOUDFLARE_SUBSTRATE_AND_SPINE_RUNTIME.md`, `RUNTIME_FLOWS.md`, `01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md` (L1–L8), `09-CAPABILITY-FABRIC-AND-ADK.md`, layer detail in `apps/web/public/docs/OODA-ARCHITECTURE.md`.
 
 ---
 

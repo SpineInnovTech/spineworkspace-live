@@ -133,3 +133,6 @@ export * from "./marketplace/installation";
 export * from "./spine/compounding-loop";
 export * from "./spine/truth-shape";
 export * from "./spine/mcp-continuity-affinity";
+
+// Infrastructure ports (substrate adapters — no Cloudflare imports in this package)
+export * from "./infrastructure";

@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from "cloudflare:workers";
+import { createWorkflowEngineFromStep } from "@spineworkspace/cloudflare-adapters";
 import { IntelligenceEnv } from "../agents/types";
 import { TriageAgent } from "../agents/specialized/triage";
 
@@ -17,6 +18,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
 
     // Step 2: Execute Cognitive Evaluation durably
     const evaluationResult: any = await step.do("execute-triage", async () => {
+      const workflow = createWorkflowEngineFromStep(step);
       const res = await triageAgent.execute(
         {
           taskId,
@@ -29,7 +31,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             correlationId: taskId,
           },
         },
-        step
+        workflow
       );
       return res as any; // Cast to bypass Serializable strictness
     });

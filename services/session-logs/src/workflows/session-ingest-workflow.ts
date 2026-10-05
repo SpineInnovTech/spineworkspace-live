@@ -5,9 +5,9 @@
  * retries, backoff, and crash recovery are handled by the platform, not code.
  *
  * Steps:
- *   1. persist-raw      -> raw JSONL into R2
- *   2. index-d1         -> session + message rows into D1
- *   3. embed            -> Workers AI embedding -> Vectorize upsert
+ *   1. persist-raw      -> raw JSONL into R2 (ObjectStore port)
+ *   2. index-d1         -> session + message rows into D1 (SqlStore port)
+ *   3. embed            -> Workers AI embedding -> Vectorize upsert (VectorIndex port)
  *   4. cache            -> KV index keys
  *   5. memory-update    -> SessionMemoryDO hot window + coordinator watermark
  *
@@ -17,130 +17,37 @@
 
 import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from "cloudflare:workers";
 import type { Env } from "../types";
-import { sessionEmbedText, embedText } from "../memory/embed";
+import { sessionEmbedText } from "../memory/embed";
+import {
+  embedSessionVector,
+  indexSessionD1,
+  persistRawSession,
+  sessionIngestR2Key,
+} from "../ingest/session-ingest-pipeline";
+import { createSessionIngestPorts } from "../runtime/cloudflare/session-ingest-ports";
+import type { SessionIngestParams } from "../ingest/session-ingest-types";
 
-export interface SessionIngestParams {
-  session_id: string;
-  source: string;
-  batch_id?: string;
-  metadata: {
-    title: string;
-    datetime: string;
-    timestamp: number;
-    date: string;
-    message_count: number;
-    participants: string[];
-    duration_seconds: number | null;
-    original_path: string;
-    tags: string[];
-    summary: string;
-    metadata: Record<string, unknown>;
-  };
-  messages: Array<{
-    role: string;
-    content: string;
-    reasoning_content?: string;
-    tool_calls?: unknown[];
-    message_id?: string;
-    timestamp?: string;
-  }>;
-  raw_content?: string;
-}
+export type { SessionIngestParams };
 
 export class SessionIngestWorkflow extends WorkflowEntrypoint<Env, SessionIngestParams> {
   async run(event: WorkflowEvent<SessionIngestParams>, step: WorkflowStep) {
     const p = event.payload;
-    const r2Key = `sessions/${p.source}/${p.metadata.date.slice(0, 4)}/${p.metadata.date.slice(5, 7)}/${p.metadata.date.slice(8, 10)}/${p.session_id}.jsonl`;
+    const ports = createSessionIngestPorts(this.env);
+    const r2Key = sessionIngestR2Key(p);
 
-    await step.do("persist-raw", async () => {
-      const body = p.raw_content ?? p.messages.map((m) => JSON.stringify(m)).join("\n");
-      await this.env.SESSION_LOGS_R2.put(r2Key, body, {
-        httpMetadata: { contentType: "application/x-ndjson" },
-        customMetadata: { session_id: p.session_id, source: p.source },
-      });
-      return r2Key;
-    });
+    await step.do("persist-raw", () => persistRawSession(ports, p, r2Key));
 
-    await step.do("index-d1", async () => {
-      const now = new Date().toISOString();
-      const m = p.metadata;
-      await this.env.SESSION_LOGS_DB.prepare(
-        `INSERT OR REPLACE INTO session_registry
-         (id, source, date, datetime, timestamp, title, message_count, participants_json,
-          duration_seconds, path, original_path, tags_json, summary, metadata_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-        .bind(
-          p.session_id,
-          p.source,
-          m.date,
-          m.datetime,
-          m.timestamp,
-          m.title,
-          m.message_count,
-          JSON.stringify(m.participants),
-          m.duration_seconds,
-          r2Key,
-          m.original_path,
-          JSON.stringify(m.tags),
-          m.summary || null,
-          JSON.stringify(m.metadata),
-          now,
-          now
-        )
-        .run();
-
-      const stmt = this.env.SESSION_LOGS_DB.prepare(
-        `INSERT OR REPLACE INTO session_messages
-         (id, session_id, role, content, reasoning_content, tool_calls_json, message_id, timestamp, sequence, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      );
-      const batch = p.messages.map((msg, i) =>
-        stmt.bind(
-          `${p.session_id}-${i}`,
-          p.session_id,
-          msg.role,
-          msg.content,
-          msg.reasoning_content ?? null,
-          msg.tool_calls ? JSON.stringify(msg.tool_calls) : null,
-          msg.message_id ?? null,
-          msg.timestamp ?? m.datetime,
-          i,
-          now
-        )
-      );
-      for (let i = 0; i < batch.length; i += 50) {
-        await this.env.SESSION_LOGS_DB.batch(batch.slice(i, i + 50));
-      }
-    });
+    await step.do("index-d1", () => indexSessionD1(ports, p, r2Key));
 
     const embedded = await step.do("embed", async () => {
-      try {
-        const firstUser = p.messages.find((m) => m.role === "user")?.content;
-        const vec = await embedText(
-          this.env,
-          sessionEmbedText({
-            title: p.metadata.title,
-            summary: p.metadata.summary,
-            firstMessage: firstUser,
-            source: p.source,
-          })
-        );
-        await this.env.SESSION_MEMORY_INDEX.upsert([
-          {
-            id: p.session_id,
-            values: vec,
-            metadata: {
-              source: p.source,
-              date: p.metadata.date,
-              title: p.metadata.title.slice(0, 200),
-            },
-          },
-        ]);
-        return true;
-      } catch {
-        return false; // embedding failure never blocks ingest
-      }
+      const firstUser = p.messages.find((m) => m.role === "user")?.content;
+      const embedInput = sessionEmbedText({
+        title: p.metadata.title,
+        summary: p.metadata.summary,
+        firstMessage: firstUser,
+        source: p.source,
+      });
+      return embedSessionVector(ports, p, embedInput);
     });
 
     await step.do("cache", async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateSpinePlatformCapabilities } from "./platform-stack.js";
+import { validateSpinePlatformCapabilities } from "./platform-stack";
 
 describe("Cloudflare Native Platform Architecture Stack", () => {
   it("validates a complete holistic Spine environment", () => {

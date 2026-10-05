@@ -207,9 +207,9 @@ function pickViewExport(module: Record<string, unknown>): ComponentType {
   return named as ComponentType;
 }
 
-const loadSsot = (importPath: string) =>
+const loadSsot = (loader: () => Promise<Record<string, unknown>>) =>
   dynamic(
-    () => import(/* webpackMode: "lazy" */ importPath).then((m) => ({ default: pickViewExport(m) })),
+    () => loader().then((m) => ({ default: pickViewExport(m) })),
     { ssr: false }
   );
 
@@ -222,7 +222,7 @@ for (const [domain, ids] of Object.entries(ssot).sort(([a], [b]) => a.localeComp
   for (const viewId of ids) {
     const importPath = domainViewsImportPath(domain, viewId);
     loaderLines.push(
-      `    ${JSON.stringify(viewId)}: loadSsot(${JSON.stringify(importPath)}),`
+      `    ${JSON.stringify(viewId)}: loadSsot(() => import(${JSON.stringify(importPath)})),`
     );
   }
   loaderLines.push("  },");

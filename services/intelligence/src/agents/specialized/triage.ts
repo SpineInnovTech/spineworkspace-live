@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 
@@ -44,11 +44,11 @@ You are built entirely in TypeScript. You are the sole cognitive arbiter before 
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const rawPayload = task.objective; // The incoming data payload
 
     // Step 1: Execute Cognitive Evaluation
-    const evaluation = await step.do(
+    const evaluation = await workflow.runStep(
       `triage-cognitive-review-${task.taskId}`,
       async (): Promise<any> => {
         const result = await this.think(

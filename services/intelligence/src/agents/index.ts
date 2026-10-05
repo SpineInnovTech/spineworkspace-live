@@ -7,6 +7,7 @@ import { LeadQualificationAgent } from "./specialized/lead-qualification";
 import { CsmOrchestratorAgent } from "./specialized/csm-orchestrator";
 import { TwinOrchestratorAgent } from "./specialized/twin-orchestrator";
 import { TriageAgent } from "./specialized/triage";
+import { createImmediateWorkflowEngine } from "../runtime/immediate-workflow-engine";
 
 // Re-export workflow for wrangler binding
 export { BulkCleanupSwarmWorkflow };
@@ -160,12 +161,8 @@ app.post("/delegate", async (c) => {
 
   const agent = agentFactory(c.env);
 
-  // Note: For synchronous delegation, we mock the workflow step.
-  const stepMock = {
-    do: async (_name: string, fn: () => Promise<any>) => fn(),
-  } as any;
-
-  const result = await agent.execute(body, stepMock);
+  const workflow = createImmediateWorkflowEngine();
+  const result = await agent.execute(body, workflow);
 
   return c.json({
     success: true,

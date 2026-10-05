@@ -55,6 +55,11 @@
       "import": "./dist/tenant-mcp-pool.mjs",
       "require": "./dist/tenant-mcp-pool.js",
       "types": "./dist/tenant-mcp-pool.d.ts"
+    },
+    "./infrastructure": {
+      "import": "./dist/infrastructure/index.mjs",
+      "require": "./dist/infrastructure/index.js",
+      "types": "./dist/infrastructure/index.d.ts"
     }
   },
   "scripts": {

@@ -8,6 +8,7 @@ Does **not** supersede `ADR-2026-09-04-18` (Cloudflare-native Spine stack);
 this ADR narrows the **Workbench frontend delivery** plane to the same fabric.
 
 **Related:** `ADR-2026-09-04-18` (holistic Cloudflare-native platform),
+`docs/canon/CLOUDFLARE_SUBSTRATE_AND_SPINE_RUNTIME.md` (substrate vs Spine layers),
 Vercel product-path removal (TRACEABILITY 2026-10-02), domain estate Work hosts.
 
 ---

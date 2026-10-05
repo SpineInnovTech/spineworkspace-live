@@ -12,13 +12,13 @@ import type {
   DerivedFieldDefinition,
   KPIDefinition,
   GoalDefinition,
-} from "./merge-fields.js";
+} from "./merge-fields";
 import {
   DERIVED_FIELD_REGISTRY,
   KPI_REGISTRY,
   calculateDerivedFields,
   calculateKPIContributions,
-} from "./merge-fields.js";
+} from "./merge-fields";
 
 /**
  * Enriched entity with full semantic context.

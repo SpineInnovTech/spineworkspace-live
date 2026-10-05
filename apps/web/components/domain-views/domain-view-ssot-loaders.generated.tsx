@@ -15,9 +15,9 @@ function pickViewExport(module: Record<string, unknown>): ComponentType {
   return named as ComponentType;
 }
 
-const loadSsot = (importPath: string) =>
+const loadSsot = (loader: () => Promise<Record<string, unknown>>) =>
   dynamic(
-    () => import(/* webpackMode: "lazy" */ importPath).then((m) => ({ default: pickViewExport(m) })),
+    () => loader().then((m) => ({ default: pickViewExport(m) })),
     { ssr: false }
   );
 

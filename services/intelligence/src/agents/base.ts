@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { AIProvider } from "@spineworkspace/lib";
 import { AgentMessage, AgentTask, AgentResult, IntelligenceEnv } from "./types";
 
@@ -85,5 +85,5 @@ export abstract class BaseAgent {
     return result.content;
   }
 
-  abstract execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult>;
+  abstract execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult>;
 }

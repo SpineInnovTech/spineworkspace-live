@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/tenant-mcp-pool.ts"],
+  entry: ["src/index.ts", "src/tenant-mcp-pool.ts", "src/infrastructure/index.ts"],
   format: ["esm", "cjs"],
   dts: true,
   splitting: false,

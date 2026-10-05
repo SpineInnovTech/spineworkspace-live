@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "./base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "./types";
 
@@ -30,7 +30,7 @@ Respond with a JSON array of agent assignments:
     );
   }
 
-  async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, _workflow: WorkflowEngine): Promise<AgentResult> {
     const response = await this.think(
       [
         {
@@ -83,8 +83,8 @@ Structure your findings clearly with key insights highlighted.`
     );
   }
 
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
-    const knowledgeResults = await step.do(
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
+    const knowledgeResults = await workflow.runStep(
       `research-knowledge-${task.taskId}`,
       async (): Promise<any> => {
         if (!this.env.KNOWLEDGE) return { error: "KNOWLEDGE binding missing" };
@@ -97,7 +97,7 @@ Structure your findings clearly with key insights highlighted.`
       }
     );
 
-    const spineResults = await step.do(`research-spine-${task.taskId}`, async (): Promise<any> => {
+    const spineResults = await workflow.runStep(`research-spine-${task.taskId}`, async (): Promise<any> => {
       if (task.context.entityId && this.env.D1) {
         const result = await this.env.D1.prepare("SELECT * FROM entity360_cache WHERE spine_id = ?")
           .bind(task.context.entityId)
@@ -134,7 +134,7 @@ export class AnalystAgent extends BaseAgent {
       `You are the Analyst Agent for SpineWorkspace. Your role is to analyze quantitative and qualitative data, calculate health scores, identify patterns, and provide data-driven recommendations.`
     );
   }
-  async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, _workflow: WorkflowEngine): Promise<AgentResult> {
     const analysis = await this.think(
       [
         {
@@ -161,7 +161,7 @@ export class WriterAgent extends BaseAgent {
       `You are the Writer Agent for SpineWorkspace. Your role is to create professional emails, summaries, playbooks, and messages.`
     );
   }
-  async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, _workflow: WorkflowEngine): Promise<AgentResult> {
     const content = await this.think(
       [
         {
@@ -188,7 +188,7 @@ export class PlannerAgent extends BaseAgent {
       `You are the Planner Agent for SpineWorkspace. Your role is to create actionable step-by-step plans and workflows.`
     );
   }
-  async execute(task: AgentTask, _step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, _workflow: WorkflowEngine): Promise<AgentResult> {
     const plan = await this.think(
       [
         {
@@ -215,7 +215,7 @@ export class ExecutorAgent extends BaseAgent {
       `You are the Executor Agent for SpineWorkspace. Translate plans into API calls and CRM updates. ALWAYS log actions.`
     );
   }
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const action = task.context.action as {
       type: string;
       target: string;
@@ -237,7 +237,7 @@ export class ExecutorAgent extends BaseAgent {
     const correlationId = task.lineageId || crypto.randomUUID();
 
     // Step 1: Policy Engine Evaluation (/v1/check)
-    const policyCheck = await step.do(`policy-check-${task.taskId}`, async (): Promise<any> => {
+    const policyCheck = await workflow.runStep(`policy-check-${task.taskId}`, async (): Promise<any> => {
       if (!this.env.GOVERN) return { error: "GOVERN missing" };
       const checkRes = await this.env.GOVERN.fetch(`http://internal/v1/check`, {
         method: "POST",
@@ -294,7 +294,7 @@ export class ExecutorAgent extends BaseAgent {
     }
 
     // Step 2b: Create Proposal for HITL Approval (/v1/proposals)
-    const proposalResult = await step.do(
+    const proposalResult = await workflow.runStep(
       `create-proposal-${task.taskId}`,
       async (): Promise<any> => {
         const response = await this.env.GOVERN!.fetch(`http://internal/v1/proposals`, {

@@ -1,7 +1,7 @@
 # Interpreting GitHub PR checks (SpineWorkspace)
 
 **Trace:** SPINE-OPS  
-**Canonical hosting:** Application **Pages** and Workers deploy via **Cloudflare** (see release scripts and CircleCI `deploy_component=pages|gateway|services`). **Netlify** projects in GitHub status (integratewise*, rococo-*, etc.) are **legacy marketing / dev-stage** hooks — failing Netlify “Header rules / Pages changed” checks do **not** block Cloudflare production paths unless you still publish that surface on Netlify.
+**Canonical hosting:** **Cloudflare Pages** (frontend) + **Workers / Durable Objects** (compute) — see [`cloudflare-platform-strategy.md`](./cloudflare-platform-strategy.md). CircleCI `deploy_component=pages|gateway|services` → `publish-surface.sh`. **Netlify** (integratewise*, rococo-*) = **legacy marketing / dev-stage** only. **Vercel** is not a deploy target for this repo.
 
 | Check family | Meaning for this repo |
 |--------------|------------------------|
