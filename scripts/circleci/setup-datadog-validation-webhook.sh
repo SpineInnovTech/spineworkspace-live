@@ -72,7 +72,8 @@ unset CCI_SECRET body
 
 if [[ "$http_code" =~ ^2 ]]; then
   echo "Datadog webhook created/updated (HTTP ${http_code})."
-  echo "${payload}" | jq . 2>/dev/null || echo "${payload}"
+  echo "${payload}" | jq 'if .custom_headers then .custom_headers = "[redacted]" else . end' 2>/dev/null \
+    || echo "[response redacted — contains webhook auth]"
 else
   echo "Datadog API failed (HTTP ${http_code})." >&2
   echo "${payload}" >&2
