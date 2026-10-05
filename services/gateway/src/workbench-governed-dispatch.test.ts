@@ -17,8 +17,9 @@ describe("workbench-governed-dispatch helpers", () => {
     expect(deriveWorkspaceId({ tenantId: "tenant-a", workspaceId: "wsp_revenue", userId: "u", role: "member" })).toBe("wsp_revenue");
   });
 
-  it("registers Salesforce on the governed workbench capability set", () => {
+  it("registers governed workbench capabilities", () => {
     expect(GOVERNED_WORKBENCH_CAPABILITY_IDS.has("salesforce.account.update")).toBe(true);
+    expect(GOVERNED_WORKBENCH_CAPABILITY_IDS.has("spine.proof.echo")).toBe(true);
     expect(GOVERNED_WORKBENCH_CAPABILITY_IDS.has("slack.message.send")).toBe(false);
   });
 
@@ -29,16 +30,18 @@ describe("workbench-governed-dispatch helpers", () => {
     }
   });
 
-  it("enables governed dispatch only for Salesforce updates with bindings", () => {
+  it("enables governed dispatch for governed capabilities when bindings exist", () => {
     const govern = { fetch: async () => new Response() };
     const hermes = { fetch: async () => new Response() };
-    expect(
-      canDispatchViaGovernedChain(
-        { GOVERN: govern, HERMES: hermes, SERVICE_SECRET: "sec" },
-        "salesforce.account.update",
-        "sec"
-      )
-    ).toBe(true);
+    for (const capabilityId of ["salesforce.account.update", "spine.proof.echo"] as const) {
+      expect(
+        canDispatchViaGovernedChain(
+          { GOVERN: govern, HERMES: hermes, SERVICE_SECRET: "sec" },
+          capabilityId,
+          "sec"
+        )
+      ).toBe(true);
+    }
     expect(
       canDispatchViaGovernedChain(
         { GOVERN: govern, HERMES: hermes, SERVICE_SECRET: "sec" },

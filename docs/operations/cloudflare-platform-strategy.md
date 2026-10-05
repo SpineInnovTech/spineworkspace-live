@@ -34,6 +34,7 @@ Pages build env (`NEXT_PUBLIC_*`, Cloudflare token) via Infisical `iw-providers`
 - [ ] CircleCI components: `services`, `gateway`, `pages` registered  
 - [ ] Datadog validate webhook live (`docs/evidence/2026-10-05/circleci-datadog-validation-live.md`)  
 - [ ] Detach noisy Vercel Git integrations for this repo  
-- [ ] Workbench Worker preview deploy path for `services/workbench`  
+- [x] Workbench Worker envs: `dev` → `spineworkspace-workbench-dev` (GATEWAY → `spineworkspace-gateway-dev`); `preview` legacy alias; `prod` → `spineworkspace-workbench`
+- [ ] Deploy `spineworkspace-gateway-dev` + `spineworkspace-workbench-dev` before first live governed proof  
 - [ ] AI Gateway pilot on Gateway model router  
 - [ ] Adapter ports documented in contracts (no raw CF SDK in domain code)

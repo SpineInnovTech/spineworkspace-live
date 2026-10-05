@@ -29,6 +29,13 @@ import {
 } from "@spineworkspace/connectors";
 import { stampSpineReadAnchors } from "@spineworkspace/capability";
 
+/** In-isolate store for spine.proof.echo canary records (no external side effect). */
+const spineProofEchoRecords = new Map<string, Record<string, unknown>>();
+
+function spineProofRecordKey(tenantId: string, anchor: string): string {
+  return `${tenantId}:${anchor}`;
+}
+
 // ───────────────────────────────────────────────────────────────────────
 // Types
 // ───────────────────────────────────────────────────────────────────────
@@ -662,6 +669,39 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     return c.json({ error: "Connection not healthy" }, 409);
   }
 
+  const body = await c.req.json().catch(() => ({}));
+  const input = (body as { input?: Record<string, unknown> }).input || {};
+
+  if (connectionRow.provider === "spine" && operation === "proof.echo") {
+    const anchor = String(input.proofAnchor ?? "").trim();
+    const message = String(input.message ?? "").trim();
+    if (!anchor || !message) {
+      return c.json({ error: "invalid_proof_echo_input" }, 400);
+    }
+    const echoedAt = new Date().toISOString();
+    const record = {
+      proofAnchor: anchor,
+      message,
+      echoedAt,
+      provider_reference: anchor,
+      tenant_id: connectionRow.tenant_id,
+      connection_id: connectionId,
+    };
+    spineProofEchoRecords.set(
+      spineProofRecordKey(connectionRow.tenant_id, anchor),
+      record
+    );
+    return c.json({
+      correlationId,
+      acknowledged: true,
+      provider_reference: anchor,
+      id: anchor,
+      proofAnchor: anchor,
+      message,
+      echoedAt,
+    });
+  }
+
   // Look up the tool capability from the canonical registry
   // We need the tool capability id based on provider + connection_type
   const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
@@ -686,10 +726,6 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
       409
     );
   }
-
-  // Parse operation input from request body
-  const body = await c.req.json().catch(() => ({}));
-  const input = body.input || {};
 
   // Dispatch to connector for real provider execution
   // The connector has provider-specific bindings (Nango, GitHub, etc.)
@@ -792,6 +828,23 @@ app.get("/internal/connections/:connectionId/records/:recordRef", async (c) => {
   }
 
   const db = c.env.EDGE_DB as any;
+  const callerTenant = c.req.header("x-tenant-id");
+  const connectionRow = (await (
+    callerTenant
+      ? db
+          .prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+          .bind(connectionId, callerTenant)
+      : db.prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ?`).bind(connectionId)
+  ).first()) as { provider?: string; tenant_id?: string } | null;
+
+  if (connectionRow?.provider === "spine") {
+    const tenantId = connectionRow.tenant_id ?? callerTenant ?? "";
+    const stored = spineProofEchoRecords.get(spineProofRecordKey(tenantId, recordRef));
+    if (!stored) {
+      return c.json({ error: "Record not found" }, 404);
+    }
+    return c.json(stored);
+  }
 
   // Try to fetch records from the appropriate domain partition
   // The record reference format is typically: <provider>/<entity_type>/<id>

@@ -51,6 +51,10 @@ export function buildHermesWorkbenchReference(
     ref.accountId = salesforceAccountRef;
     ref.salesforce_account_id = salesforceAccountRef;
   }
+  if (capabilityId === "spine.proof.echo" && salesforceAccountRef) {
+    ref.proofAnchor = salesforceAccountRef;
+    ref.provider_reference = salesforceAccountRef;
+  }
   return ref;
 }
 

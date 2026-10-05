@@ -58,10 +58,13 @@ export class GovernedDispatchError extends Error {
 }
 
 export const GOVERNED_SALESFORCE_CAPABILITY_ID = "salesforce.account.update";
+export const GOVERNED_PROOF_CAPABILITY_ID = "spine.proof.echo";
+export const GOVERNED_PROOF_SEMANTIC_ID = "spine.proof.echo";
 
 /** Workbench/Twin capabilities that must use Govern → Hermes when bindings exist. */
 export const GOVERNED_WORKBENCH_CAPABILITY_IDS: ReadonlySet<string> = new Set([
   GOVERNED_SALESFORCE_CAPABILITY_ID,
+  GOVERNED_PROOF_CAPABILITY_ID,
 ]);
 
 export function canDispatchViaGovernedChain(
@@ -125,12 +128,36 @@ function buildPrepareBody(input: GovernedDispatchRequest): Record<string, unknow
   const fields = input.execution.request.data;
   const origin = input.origin ?? "workbench";
   const idempotencyPrefix = origin === "twin" ? "twin" : "wb";
+  const anchor = input.salesforceAccountRef;
+
+  if (input.execution.capabilityId === GOVERNED_PROOF_CAPABILITY_ID) {
+    const message = String(
+      (fields as Record<string, unknown>).message ?? input.correlationId
+    );
+    return {
+      capability_id: input.semanticCapabilityId,
+      input: { proofAnchor: anchor, message },
+      expected_effects: [
+        {
+          targetId: anchor,
+          description: "Spine proof echo recorded at the proof anchor",
+          assertions: { message },
+        },
+      ],
+      origin,
+      entity_id: input.execution.activeContext.entityId,
+      entity_type: input.execution.activeContext.entityType,
+      idempotency_key: `${idempotencyPrefix}:${input.correlationId}`,
+      correlation_id: input.correlationId,
+    };
+  }
+
   return {
     capability_id: input.semanticCapabilityId,
-    input: { accountId: input.salesforceAccountRef, fields },
+    input: { accountId: anchor, fields },
     expected_effects: [
       {
-        targetId: input.salesforceAccountRef,
+        targetId: anchor,
         description: "The Salesforce account record reflects the approved field updates",
         assertions: fields,
       },

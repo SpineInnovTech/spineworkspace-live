@@ -36,6 +36,19 @@ export const SALESFORCE_CONNECTION = {
   last_checked_at: null,
 };
 
+export const SPINE_PROOF_CONNECTION = {
+  id: "con_spine_proof_acme",
+  tenant_id: TENANT,
+  workspace_id: WORKSPACE,
+  connector_id: "cnr_spine_proof",
+  connection_type: "spine_proof",
+  provider: "spine",
+  granted_scopes: JSON.stringify([]),
+  status: "healthy",
+  owner_actor_id: null,
+  last_checked_at: null,
+};
+
 // ── ChainDb ─────────────────────────────────────────────────────────────────
 // One logical edge database shared by Govern (authority store + connection
 // lookup + policy snapshots) and Connector (connection verification). This
@@ -297,6 +310,29 @@ export class ProviderTransport {
       }
 
       const input = body.input ?? {};
+      const operationName = body.operation ?? decodedKey;
+
+      if (operationName === "proof.echo") {
+        const anchor = String(input.proofAnchor ?? input.accountId ?? decodedKey);
+        const message = String(input.message ?? "");
+        const echoedAt = new Date().toISOString();
+        if (this.mode === "apply") {
+          this.records.set(anchor, {
+            proofAnchor: anchor,
+            message,
+            echoedAt,
+            provider_reference: anchor,
+          });
+        }
+        return Response.json({
+          id: anchor,
+          provider_reference: anchor,
+          proofAnchor: anchor,
+          message,
+          echoedAt,
+        });
+      }
+
       const accountId = String(input.accountId ?? decodedKey);
       if (this.mode === "apply") {
         const existing = this.records.get(accountId) ?? { Id: accountId };

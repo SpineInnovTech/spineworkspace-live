@@ -1,4 +1,5 @@
-name = "spineworkspace-gateway"
+# Default `wrangler deploy` (no --env) targets DEV only — not production.
+name = "spineworkspace-gateway-dev"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
@@ -94,8 +95,13 @@ secret_name = "OAUTH_HS256_SECRET"
 
 
 # ═══════════════════════════════════════════════
-# DEFAULT = DEV (no flags needed for wrangler deploy)
+# DEV (default — `wrangler deploy` or `wrangler deploy --env dev`)
+# Worker: spineworkspace-gateway-dev
+# Prod is only reachable via `wrangler deploy --env prod`.
 # ═══════════════════════════════════════════════
+
+[env.dev]
+name = "spineworkspace-gateway-dev"
 
 [vars]
 ENVIRONMENT = "dev"
@@ -220,12 +226,12 @@ service = "spineworkspace-context-fetch"
 # must read the same tenant store this Gateway writes.
 [[services]]
 binding = "PROJECTION_AUTHORITY"
-service = "spineworkspace-gateway"
+service = "spineworkspace-gateway-dev"
 entrypoint = "AuthorityResolver"
 
 [[services]]
 binding = "PROJECTION_AUDIENCE"
-service = "spineworkspace-gateway"
+service = "spineworkspace-gateway-dev"
 entrypoint = "AudienceResolver"
 
 # [[services]]

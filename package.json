@@ -30,6 +30,7 @@
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "test:infrastructure-substrate": "node --test scripts/check-infrastructure-substrate-boundaries.test.mjs",
     "test:workbench-governed-path": "pnpm --filter @spineworkspace/gateway exec vitest run src/workbench-governed-path.proof.integration.test.ts && pnpm --filter @spineworkspace/web exec vitest run app/api/v1/workbench/workbench-governed-path.proof.integration.test.ts",
+    "verify:workbench-governed-live": "node scripts/verify-workbench-governed-live.mjs",
     "test:gateway-deploy-guard": "node --test scripts/gateway/deployment-guard.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
