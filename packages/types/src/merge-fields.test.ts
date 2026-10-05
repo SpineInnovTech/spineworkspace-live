@@ -8,8 +8,8 @@ import {
   detectFieldGrowth,
   growHydrateAdjust,
   getFieldRole,
-} from "./merge-fields.js";
-import type { ResolvedAdaptiveSchema } from "./adaptive-schema.js";
+} from "./merge-fields";
+import type { ResolvedAdaptiveSchema } from "./adaptive-schema";
 
 function fakeSchema(fieldsByEntity: Record<string, string[]>): ResolvedAdaptiveSchema {
   return {

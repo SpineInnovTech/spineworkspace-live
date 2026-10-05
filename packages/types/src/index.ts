@@ -1,23 +1,23 @@
-export * from "./spine.js";
-export * from "./spine_contracts.js";
-export * from "./webhooks.js";
-export * from "./common.js";
-// `projection-layers.js` removed 2026-08-31 — a dead parallel projection/Twin
+export * from "./spine";
+export * from "./spine_contracts";
+export * from "./webhooks";
+export * from "./common";
+// `projection-layers` removed 2026-08-31 — a dead parallel projection/Twin
 // model with zero importers. It squatted on `WorkbenchType` with a departmental
 // meaning and defined `TwinWorkbench`, a term superseded by AI Workbench
 // (ADR-2026-08-31-01). The live equivalents are `@spineworkspace/workbench-config`
 // and `@spineworkspace/projection-engine`.
-export * from "./customer-zero.js";
-export * from "./platform-owner.js";
-export * from "./pipeline-contracts.js";
-export * from "./adaptive-schema.js";
-export * from "./schema.js";
-export * from "./schema-accessor.js";
-export * from "./success-schema.js";
-export * from "./entity360.js";
-export * from "./merge-fields.js";
-export * from "./spine-fabric.js";
-export * from "./business-context-enricher.js";
+export * from "./customer-zero";
+export * from "./platform-owner";
+export * from "./pipeline-contracts";
+export * from "./adaptive-schema";
+export * from "./schema";
+export * from "./schema-accessor";
+export * from "./success-schema";
+export * from "./entity360";
+export * from "./merge-fields";
+export * from "./spine-fabric";
+export * from "./business-context-enricher";
 
 // Explicit public entry points for the maturity-gated Entity 360 boundary.
 export type {
@@ -28,26 +28,26 @@ export type {
   Entity360Projection,
   EntityContext,
   LiveEntity,
-} from "./entity360.js";
-export * from "./unified-connector-registry.js";
-export * from "./schema-updater.js";
-export * from "./sync-entitlements.js";
-export * from "./bff-transform.js";
-export * from "./billing.js";
-export * from "./wiring-constants.js";
-export * from "./workspace-updater.js";
-export * from "./uuid.js";
-export * from "./api-contracts.js";
+} from "./entity360";
+export * from "./unified-connector-registry";
+export * from "./schema-updater";
+export * from "./sync-entitlements";
+export * from "./bff-transform";
+export * from "./billing";
+export * from "./wiring-constants";
+export * from "./workspace-updater";
+export * from "./uuid";
+export * from "./api-contracts";
 
-export type { PipelineQueueMessage } from "./pipeline-contracts.js";
-export { getFlowTypeDescription } from "./flow-classifier.js";
-export * from "./route-profile.js";
-export * from "./signal-analyzer.js";
-export * from "./morning-context.js";
-export * from "./handoff.js";
-export * from "./proposal.js";
-export * from "./playbook.js";
-export * from "./task.js";
-export * from "./workbench-intelligence.js";
-export * from "./platform-stack.js";
-export * from "./host-connector-projection.js";
+export type { PipelineQueueMessage } from "./pipeline-contracts";
+export { getFlowTypeDescription } from "./flow-classifier";
+export * from "./route-profile";
+export * from "./signal-analyzer";
+export * from "./morning-context";
+export * from "./handoff";
+export * from "./proposal";
+export * from "./playbook";
+export * from "./task";
+export * from "./workbench-intelligence";
+export * from "./platform-stack";
+export * from "./host-connector-projection";
