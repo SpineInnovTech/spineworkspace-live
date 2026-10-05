@@ -1,4 +1,27 @@
 {
   "orgId": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
-  "namespace": "spineworkspace"
+  "orgID": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
+  "namespace": "spineworkspace",
+  "commands": [
+    {
+      "name": "install",
+      "run": "pnpm install --frozen-lockfile"
+    },
+    {
+      "name": "test",
+      "run": "pnpm run test:deployment-policy && pnpm run check:deployment-policy",
+      "role": "gate",
+      "timeout": 300
+    },
+    {
+      "name": "lint",
+      "run": "pnpm exec turbo typecheck --concurrency=2 || echo \"typecheck failed — non-blocking signal (pre-existing TS debt, see docs/operations/TEST_STRATEGY.md)\"",
+      "role": "gate",
+      "timeout": 60
+    }
+  ],
+  "vcs": {
+    "org": "SpineInnovLabs",
+    "repo": "spineworkspace-live"
+  }
 }

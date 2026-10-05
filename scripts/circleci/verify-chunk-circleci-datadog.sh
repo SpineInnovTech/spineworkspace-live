@@ -11,7 +11,7 @@ hdr()  { echo; echo "=== $* ==="; }
 
 hdr "1. Chunk config"
 if [[ -f ".chunk/config.json" ]]; then
-  ORG_ID="$(jq -r '.orgId // empty' .chunk/config.json 2>/dev/null || true)"
+  ORG_ID="$(jq -r '.orgId // .orgID // empty' .chunk/config.json 2>/dev/null || true)"
   NS="$(jq -r '.namespace // empty' .chunk/config.json 2>/dev/null || true)"
   if [[ "$ORG_ID" == "56de6307-ac6e-4364-af3e-95d1f0eaab00" ]]; then
     ok ".chunk/config.json orgId correct"

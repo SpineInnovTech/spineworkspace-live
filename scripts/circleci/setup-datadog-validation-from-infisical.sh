@@ -18,9 +18,10 @@ eval "$(infisical export \
   --env="${INFISICAL_ENV}" \
   --format=dotenv 2>/dev/null)"
 
-# Support both naming conventions
+# Support both naming conventions (export so child setup script inherits them)
 export DD_API_KEY="${DD_API_KEY:-${DATADOG_API_KEY:-}}"
 export DD_APP_KEY="${DD_APP_KEY:-${DATADOG_APP_KEY:-}}"
+export CIRCLECI_VALIDATION_WEBHOOK_SECRET="${CIRCLECI_VALIDATION_WEBHOOK_SECRET:-}"
 
 MISSING=()
 [[ -z "${DD_API_KEY:-}"                           ]] && MISSING+=("DATADOG_API_KEY / DD_API_KEY")
