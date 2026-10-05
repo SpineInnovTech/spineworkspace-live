@@ -6,20 +6,66 @@ import {
 } from "./governed-capability-flow";
 
 describe("isGovernedWorkbenchClosureComplete", () => {
-  it("accepts explicit reconciled flag", () => {
-    expect(isGovernedWorkbenchClosureComplete({ reconciled: true })).toBe(true);
+  it("status=executed → false (execution ≠ verified effect)", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        status: "executed",
+        acknowledged: true,
+      })
+    ).toBe(false);
   });
 
-  it("accepts hermes governed complete without top-level reconciled", () => {
+  it("acknowledged=true alone → false", () => {
+    expect(isGovernedWorkbenchClosureComplete({ acknowledged: true })).toBe(false);
+  });
+
+  it("governed.complete=true with pending reconciliation → false", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         acknowledged: true,
-        governed: { complete: true, reconciliation_state: "reconciled" },
+        governed: { complete: true, reconciliation_state: "verification_pending" },
+      })
+    ).toBe(false);
+  });
+
+  it("verification_pending → false", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        acknowledged: true,
+        status: "verification_pending",
+        verification: { state: "verification_pending" },
+      })
+    ).toBe(false);
+  });
+
+  it("divergent → false", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        acknowledged: true,
+        status: "divergent",
+        verification: { state: "reconciliation_failed" },
+      })
+    ).toBe(false);
+  });
+
+  it("reconciled → true", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        status: "reconciled",
+        reconciled: true,
       })
     ).toBe(true);
   });
 
-  it("accepts verified_at with acknowledged", () => {
+  it("promoted → true", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        verification: { state: "promoted", verified_at: "2026-10-05T00:00:00.000Z" },
+      })
+    ).toBe(true);
+  });
+
+  it("verified_at + reconciled verification → true", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         acknowledged: true,
@@ -28,7 +74,25 @@ describe("isGovernedWorkbenchClosureComplete", () => {
     ).toBe(true);
   });
 
-  it("rejects acknowledged-only provider ack", () => {
+  it("Hermes reconciliation_state reconciled → true (complete is informational only)", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        acknowledged: true,
+        governed: { complete: true, reconciliation_state: "reconciled" },
+      })
+    ).toBe(true);
+  });
+
+  it("Hermes complete alone without reconciled/promoted state → false", () => {
+    expect(
+      isGovernedWorkbenchClosureComplete({
+        acknowledged: true,
+        governed: { complete: true, reconciliation_state: "provider_acknowledged" },
+      })
+    ).toBe(false);
+  });
+
+  it("rejects acknowledged-only provider ack without verified_at", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         acknowledged: true,

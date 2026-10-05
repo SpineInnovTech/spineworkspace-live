@@ -49,23 +49,27 @@ export type WorkbenchClosurePhase =
   | "reconciled"
   | "error";
 
-/** True when Govern → Hermes closure is presentable (not falsely "complete"). */
+/**
+ * True when Govern → Hermes closure reached a verified/reconciled effect.
+ * Execution alone (e.g. status `executed`) is never sufficient — acknowledged ≠ reconciled.
+ */
 export function isGovernedWorkbenchClosureComplete(
   body: WorkbenchApproveResponse | null | undefined
 ): boolean {
   if (!body) return false;
   if (body.reconciled === true) return true;
-  if (body.status === "reconciled" || body.status === "executed") return true;
-  const gov = body.governed;
-  if (gov?.complete === true) return true;
-  if (gov?.reconciliation_state === "reconciled" || gov?.reconciliation_state === "promoted") {
+  if (body.status === "reconciled") return true;
+
+  const reconciliationState = body.governed?.reconciliation_state;
+  if (reconciliationState === "reconciled" || reconciliationState === "promoted") {
     return true;
   }
+
   const vState = body.verification?.state;
-  if (vState === "reconciled" || vState === "promoted") return true;
-  if (body.acknowledged === true && Boolean(body.verification?.verified_at ?? body.verification?.verifiedAt)) {
+  if (vState === "reconciled" || vState === "promoted") {
     return true;
   }
+
   return false;
 }
 
