@@ -16,6 +16,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
+import { resolvePostAuthReturnTo } from "@/lib/auth/post-auth-destination";
 
 export const dynamic = "force-dynamic";
 
@@ -38,10 +39,6 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
   }
 }
 
-function safeReturnTo(value: string | undefined | null): string {
-  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
-  return "/";
-}
 
 /**
  * Validate the credential. Descope session JWTs are verified against the
@@ -99,10 +96,13 @@ export async function POST(request: NextRequest) {
     ? Math.min(Math.max(validated.expiresAt - nowSeconds, 0), MAX_COOKIE_AGE_SECONDS)
     : DEFAULT_COOKIE_AGE_SECONDS;
 
+  const bearer = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
+  const returnTo = await resolvePostAuthReturnTo(bearer, body.returnTo);
+
   const response = NextResponse.json({
     authenticated: true,
     userId: validated.userId,
-    returnTo: safeReturnTo(body.returnTo),
+    returnTo,
   });
   response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
     httpOnly: true,

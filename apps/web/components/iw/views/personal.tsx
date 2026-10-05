@@ -501,7 +501,9 @@ function MyFilesView() {
 
 export const PERSONAL_VIEWS = {
   notes: NotesView,
+  'knowledge-base': DraftsView,
   'drafts': DraftsView,
   brainstorming: BrainstormingView,
+  'personal-activity': PersonalActivityView,
   'my-files': MyFilesView,
 }

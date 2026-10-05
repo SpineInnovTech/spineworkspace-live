@@ -6,7 +6,17 @@ Manifest: [`.circleci/deploy-environments.json`](../../.circleci/deploy-environm
 
 ## 1. Create environment integrations (org)
 
-CircleCI does not expose a public API to create these; use the UI.
+**Agent path (preferred):** from a linked checkout with Write-scoped `circleci` auth:
+
+```bash
+bash scripts/circleci/trigger-bootstrap-environments.sh main
+# wait for green, then:
+bash scripts/circleci/verify-deploy-environments.sh
+```
+
+That fires `deploy_component=bootstrap`, which runs `circleci run release plan` for **dev**, **test**, and **prod** (registers environments; no publish).
+
+**UI path:** if bootstrap is unavailable:
 
 1. Open [Org → Deploys → Environments](https://app.circleci.com/deploys/environments).
 2. For each row below, choose **Create Environment Integration**:

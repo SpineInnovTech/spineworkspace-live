@@ -6,7 +6,7 @@
 // Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
 
 import type { RouteProfile } from "@spineworkspace/types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Sparkles,
   Bot,
@@ -29,14 +29,19 @@ import {
   getAgentsForDomain,
   getAgentById,
   evaluateAgentActivationState,
-  executeAgentTaskMock,
+  executeAgentTask,
   type AgentDefinition,
   type AgentExecutionResult,
 } from "@/lib/agents/agent-registry";
+import { fetchAgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
+import { isAgentPermittedForWorkSurface } from "@/lib/agents/domain-work-agent-binding";
+import { ROUTE_PROFILES } from "@/lib/agents/agent-runtime-inventory";
+import { openAIWorkbench } from "@/lib/twin-handoff";
 
 interface AgentActivationDrawerProps {
   domain: string;
   domainTitle: string;
+  viewId?: string;
   focusedEntityId?: string;
   focusedEntityType?: string;
   onContextAction?: (
@@ -48,18 +53,18 @@ interface AgentActivationDrawerProps {
 export function AgentActivationDrawer({
   domain,
   domainTitle,
+  viewId = "dashboard",
   focusedEntityId,
   focusedEntityType,
   onContextAction,
 }: AgentActivationDrawerProps) {
   const { primaryDomainTwin, systemAgents, specializedSubagents } = getAgentsForDomain(domain);
 
-  // Available agent fleet for this domain
   const availableAgents: AgentDefinition[] = [
     ...(primaryDomainTwin ? [primaryDomainTwin] : []),
     ...systemAgents,
     ...specializedSubagents,
-  ];
+  ].filter((agent) => isAgentPermittedForWorkSurface(domain, viewId, agent.id));
 
   const [selectedAgentId, setSelectedAgentId] = useState<string>(
     primaryDomainTwin ? primaryDomainTwin.id : "spine-twin"
@@ -76,30 +81,39 @@ export function AgentActivationDrawer({
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [executionResult, setExecutionResult] = useState<AgentExecutionResult | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [continuitySnapshot, setContinuitySnapshot] = useState({
+    totalMemories: 0,
+    signalsAvailable: 0,
+    creamyComplete: false,
+    degraded: true,
+    source: "unavailable" as const,
+  });
 
   const currentAgent = getAgentById(selectedAgentId) || primaryDomainTwin || availableAgents[0];
 
-  // Mock continuity state
-  const continuitySnapshot = {
-    totalMemories: 18,
-    signalsAvailable: 4,
-    creamyComplete: true,
-  };
+  useEffect(() => {
+    void fetchAgentContinuitySnapshot(domain).then(setContinuitySnapshot);
+  }, [domain]);
 
-  const activationState = evaluateAgentActivationState(currentAgent, continuitySnapshot);
+  const activationState = currentAgent
+    ? evaluateAgentActivationState(currentAgent, continuitySnapshot)
+    : { isActivated: false, reasons: ["No agent selected."], badgeText: "Unavailable" };
 
   const handleExecute = async () => {
-    if (!prompt.trim()) return;
+    if (!currentAgent || !prompt.trim()) return;
 
     setIsExecuting(true);
     setActionNotice(null);
     setExecutionResult(null);
 
     try {
-      const result = await executeAgentTaskMock({
+      const { result, availability } = await executeAgentTask({
         agentId: currentAgent.id,
-        tenantId: "tenant_current",
+        tenantId: "session",
         domain,
+        domainId: domain,
+        viewId,
         prompt,
         entityId: selectedEntityId,
         entityType: focusedEntityType || domain,
@@ -108,26 +122,125 @@ export function AgentActivationDrawer({
         dryRun,
       });
       setExecutionResult(result);
+      const output = result.output as {
+        workCreateError?: string;
+        durableRegistration?: { ok: boolean; status: number };
+        memoryCandidateId?: string;
+        memoryStageError?: string;
+        participation?: { workId?: string | null; durableObjects?: { participationId?: string } };
+      };
+      if (!availability.available && !dryRun) {
+        setActionError(availability.reasons.join(" "));
+      } else if (output?.workCreateError && !dryRun) {
+        setActionError(`Canonical Work required: ${output.workCreateError}`);
+      } else if (output?.durableRegistration && !output.durableRegistration.ok && !dryRun) {
+        setActionError(
+          `TenantBrain registration unavailable (${output.durableRegistration.status}) — Work may still exist.`
+        );
+      } else if (output?.memoryStageError && !dryRun) {
+        setActionError(`Memory candidate staging failed: ${output.memoryStageError}`);
+      } else if (output?.memoryCandidateId) {
+        setActionNotice(
+          `Memory candidate ${output.memoryCandidateId} queued for governance review (not approved memory).`
+        );
+      }
     } catch (err) {
       console.error("Agent execution failed:", err);
+      setActionError("Agent dispatch failed — no success state recorded.");
     } finally {
       setIsExecuting(false);
     }
   };
 
-  const handleActionClick = (
+  const handleActionClick = async (
     actionType: "store_in_spine" | "ask_twin" | "assign_twin" | "approve_action"
   ) => {
-    if (onContextAction) {
-      onContextAction(actionType, executionResult?.proposal);
+    setActionNotice(null);
+    setActionError(null);
+    const proposal = executionResult?.proposal;
+    const prepareBody = (proposal?.recommendedAction.payload as { prepareBody?: Record<string, unknown> })
+      ?.prepareBody;
+
+    if (actionType === "ask_twin") {
+      openAIWorkbench({ domain, viewId, entityId: selectedEntityId, proposalId: proposal?.id });
+      onContextAction?.(actionType, proposal);
+      setActionNotice("Twin workbench opened with current Work context (interpretation until verified).");
+      return;
     }
-    const actionLabels: Record<string, string> = {
-      store_in_spine: "Output stored in Fortress Spine successfully.",
-      ask_twin: "Twin context updated with active reasoning chain.",
-      assign_twin: "Task assigned to Governed Co-Worker with approval token.",
-      approve_action: "Twin proposal approved and execution token minted.",
-    };
-    setActionNotice(actionLabels[actionType] || "Action triggered successfully.");
+
+    if (actionType === "approve_action") {
+      if (!prepareBody) {
+        setActionError("No persisted handoff package — approval cannot be recorded.");
+        return;
+      }
+      const res = await fetch("/api/handoff/prepare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(prepareBody),
+      });
+      if (!res.ok) {
+        setActionError(`Approval handoff failed (${res.status}) — execution not authorized.`);
+        return;
+      }
+      onContextAction?.(actionType, proposal);
+      setActionNotice("Handoff package submitted for exact-version human approval.");
+      return;
+    }
+
+    if (actionType === "store_in_spine") {
+      const summary =
+        proposal?.summary ??
+        executionResult?.reasoningChain?.find((s) => s.phase === "Orient")?.details ??
+        prompt;
+      if (!summary?.trim()) {
+        setActionError("Nothing to stage — run an agent or add a prompt first.");
+        return;
+      }
+      const output = executionResult?.output as {
+        runOutcome?: "succeeded" | "partial" | "failed";
+        participation?: {
+          workId?: string | null;
+          correlationId?: string;
+          durableObjects?: { participationId?: string };
+        };
+      };
+      const res = await fetch("/api/memory-promotion/stage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: proposal?.title ?? `${currentAgent?.name ?? "Agent"} insight`,
+          content: summary,
+          agent_catalog_id: currentAgent?.id,
+          work_id: output?.participation?.workId ?? undefined,
+          participation_id: output?.participation?.durableObjects?.participationId,
+          correlation_id: output?.participation?.correlationId,
+          outcome_status: output?.runOutcome ?? "partial",
+          category: proposal ? "agent_proposal" : "agent_interpretation",
+        }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        setActionError(err?.error ?? `Staging failed (${res.status}).`);
+        return;
+      }
+      const staged = (await res.json()) as { memory_id?: string };
+      onContextAction?.(actionType, { memoryId: staged.memory_id, proposal });
+      setActionNotice(
+        staged.memory_id
+          ? `Candidate ${staged.memory_id} staged for promotion review — not organizational truth yet.`
+          : "Candidate staged for promotion review."
+      );
+      return;
+    }
+
+    if (actionType === "assign_twin") {
+      if (!proposal?.id) {
+        setActionError("No durable proposal id — assign aborted.");
+        return;
+      }
+      onContextAction?.(actionType, proposal);
+      setActionNotice("Assignment recorded against proposal id (awaiting approval before execution).");
+    }
   };
 
   return (
@@ -153,10 +266,10 @@ export function AgentActivationDrawer({
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
-              <Database className="size-3 text-primary" /> 18 Memories
+              <Database className="size-3 text-primary" /> {continuitySnapshot.totalMemories} context rows
             </span>
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
-              <Zap className="size-3 text-amber-500" /> 4 Signals
+              <Zap className="size-3 text-amber-500" /> {continuitySnapshot.signalsAvailable} signals
             </span>
             <span className="flex items-center gap-1 rounded bg-secondary/80 px-2 py-1">
               <Shield className="size-3 text-emerald-500" /> Zero-Trust
@@ -273,7 +386,7 @@ export function AgentActivationDrawer({
                 onChange={(e) => setDryRun(e.target.checked)}
                 className="size-3.5 rounded border-border text-primary focus:ring-primary"
               />
-              <span>Dry Run (Simulation)</span>
+              <span>Dry run (no dispatch)</span>
             </label>
           </div>
         </div>
@@ -315,13 +428,11 @@ export function AgentActivationDrawer({
               onChange={(e) => setSelectedProfile(e.target.value as RouteProfile)}
               className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
             >
-              <option value="fast-interactive">Fast Interactive (low latency)</option>
-              <option value="reasoning-standard">Reasoning Standard (balanced)</option>
-              <option value="reasoning-deep">Reasoning Deep (chain-of-thought)</option>
-              <option value="engineering-standard">Engineering Standard (code)</option>
-              <option value="mcp-tool-use">MCP Tool Use (tool chains)</option>
-              <option value="sentinel-economy">Sentinel Economy (background)</option>
-              <option value="research-cited">Research Cited (multi-source)</option>
+              {ROUTE_PROFILES.map((profile) => (
+                <option key={profile} value={profile}>
+                  {profile}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -365,6 +476,13 @@ export function AgentActivationDrawer({
       </div>
 
       {/* Action Notice Alert */}
+      {actionError && (
+        <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {actionNotice && (
         <div className="flex items-center gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400">
           <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
@@ -384,12 +502,42 @@ export function AgentActivationDrawer({
                 Execution Output & OODA Reasoning Chain
               </h4>
             </div>
-            <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted-foreground">
               <span>Latency: {executionResult.latencyMs}ms</span>
               <span>Tokens: {executionResult.tokensUsed}</span>
               <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-500">
                 {executionResult.status}
               </span>
+              {(() => {
+                const out = executionResult.output as {
+                  participation?: {
+                    workId?: string | null;
+                    durableObjects?: { participationId?: string; tenantBrainInstanceKey?: string };
+                  };
+                  memoryCandidateId?: string;
+                };
+                const workId = out?.participation?.workId;
+                const partId = out?.participation?.durableObjects?.participationId;
+                return (
+                  <>
+                    {workId ? (
+                      <span className="rounded bg-secondary px-2 py-0.5" title="Canonical Work id">
+                        work: {workId}
+                      </span>
+                    ) : null}
+                    {partId ? (
+                      <span className="rounded bg-secondary px-2 py-0.5" title="TenantBrain participation">
+                        do: {partId.slice(0, 12)}…
+                      </span>
+                    ) : null}
+                    {out?.memoryCandidateId ? (
+                      <span className="rounded bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400">
+                        mem: {out.memoryCandidateId.slice(0, 8)}…
+                      </span>
+                    ) : null}
+                  </>
+                );
+              })()}
             </div>
           </div>
 

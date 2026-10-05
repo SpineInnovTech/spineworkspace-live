@@ -128,3 +128,8 @@ export * from "./workspace-discovery";
 
 // Marketplace installation contracts
 export * from "./marketplace/installation";
+
+// Spine compounding loop (context → propose → HITL → execute → reconcile)
+export * from "./spine/compounding-loop";
+export * from "./spine/truth-shape";
+export * from "./spine/mcp-continuity-affinity";

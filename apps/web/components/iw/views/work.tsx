@@ -64,6 +64,7 @@ import { getProjectionInventory } from '@/components/iw/config/platform-inventor
 import { useRoleProjection } from '@/components/iw/state/role-context'
 import { domainRouteManifest } from '@/components/l1/domain-route-manifest'
 import { cn } from '@/lib/utils'
+import { UnifiedDepartmentWork } from '@/components/iw/views/unified-department-work'
 
 function Icon({ name, className }: { name: string; className?: string }) {
   const maybeIcon = (Icons as Record<string, unknown>)[name]
@@ -991,11 +992,6 @@ export function ProjectedWorkbench({
 export const WORK_VIEWS = Object.fromEntries(
   DEPARTMENT_WORKBENCHES.map((workbench) => [
     workbench.viewId,
-    () => (
-      <ProjectedWorkbench
-        departmentId={workbench.departmentId}
-        viewLabel={workbench.label}
-      />
-    ),
+    () => <UnifiedDepartmentWork departmentId={workbench.departmentId} />,
   ]),
 ) as Record<string, () => React.JSX.Element>

@@ -702,7 +702,7 @@ export const FRONTEND_BACKEND_TABLE_MAP: FrontendTableContract[] = [
   },
   {
     navId: "work-view-template",
-    navLabel: "Work View 1..N (Role × Industry × Department)",
+    navLabel: "Work domain view modules (domain-views/<domain>/views/*)",
     surfaceType: "view",
     primaryTable: "spine_projection_views",
     supportingTables: [

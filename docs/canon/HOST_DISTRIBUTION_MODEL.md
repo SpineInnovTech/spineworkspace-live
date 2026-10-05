@@ -23,6 +23,21 @@ Plugin published in Plugin Marketplace
   → the workspace surfaces on top of the host environment
 ```
 
+### User journeys (target)
+
+| Person | Entry | Backend | UI landing |
+| ------ | ----- | ------- | ---------- |
+| **New external user** | Plugin / marketplace install on a host | Warm or on-demand tenant + `MarketplaceInstallation` state machine (`services/marketplace-installation`) + Gateway workspace provision | `/onboarding/welcome` until ready, then `/workspace` on the host shell |
+| **Returning customer** | Host auth (One Access session) | Session resolves tenant; skip provisioning | `/workspace` (or deep `next` link) |
+
+BFF entrypoints (browser never sends `tenantSlug` / `tenantId`):
+
+- `POST /api/auth/session` → `resolvePostAuthReturnTo` (workspace vs onboarding)
+- `POST /api/onboarding/start-workspace` / `provision-tenant` → Gateway `POST /api/v1/onboarding/workspace`
+- `POST /api/marketplace/installations` or `activate` with `channel` → Gateway installation state machine
+
+Installation channels in contract: `chatgpt`, `claude`, `perplexity`, `cloud`, plus connector directories (`github`, `notion`, `coda`, `mcp-directory`).
+
 The product is not distributed as a standalone external agent stack. It runs
 **on top of the host-controlled environment** — deployed for ChatGPT, for
 Claude, for Perplexity, or other authorized hosts. Each host deployment is

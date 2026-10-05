@@ -129,3 +129,9 @@ Runtime events → Triage (only writer to shared memory staging, L1–L3)
 Personal memory and AI continuity never silently become organizational
 memory. Degraded context is reported as degraded — never as empty, and never
 as authoritative.
+
+**Compounding asset (truth → memory → next truth):** approved memory re-enters
+**Orient** in the OODA rhythm and influences the next proposals and truth
+records — it does not replace canonical state by itself. Full loop:
+[`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md). Acceptance checklist:
+[`../engineering/SPINE_ACCEPTANCE_LOOP.md`](../engineering/SPINE_ACCEPTANCE_LOOP.md).

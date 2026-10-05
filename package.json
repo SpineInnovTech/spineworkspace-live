@@ -22,6 +22,7 @@
     "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
     "verify:total-end-state": "node --test scripts/verify-total-end-state-contract.test.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
+    "sync:domain-views": "node scripts/sync-domain-views-ssot.mjs",
     "check:architecture": "node scripts/check-architecture-boundaries.mjs --strict",
     "check:dead-code": "knip",
     "fix:dead-code": "knip --fix --fix-type exports,types -F",

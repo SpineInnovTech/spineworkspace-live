@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * Domain View Registry — single source of truth for route-based domain views.
+ * Domain View Registry — labels, sections, and dynamic imports for L1 domains.
  *
- * Maps every domain workspace (apps/web/src/components/l1/domains/<domain>)
- * to its dashboard + named views so the App Router can serve them at
- * /domains/[domain]/[view] instead of component-switching shells.
+ * **Filesystem SSOT for view inventory:** `apps/web/components/l1/<domain>/views/*.tsx`
+ * (see `domain-views/domain-views-ssot.ts`, sync via `scripts/sync-domain-views-ssot.mjs`).
+ * **Route ids:** `domain-route-manifest.ts` (merges views/ SSOT + legacy supplements).
+ * **Runtime resolution:** `domain-view-runtime-registry.tsx` for Workbench projections.
  *
- * All views remain projections of the Spine SSOT via useHydrateProjection.
+ * All views remain projections of Spine truth via useHydrateProjection — not tool dumps.
  */
 
 import type { ComponentType } from "react";
@@ -44,17 +45,17 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "cs-today",
     label: "CS Today",
-    component: load(() => import("./account-success/views/cs-today-view"), "CSTodayView"),
+    component: load(() => import("@/components/domain-views/account-success/views/cs-today-view"), "CSTodayView"),
   },
   {
     id: "csm-accounts-hub",
     label: "CSM Accounts Hub",
-    component: load(() => import("./account-success/views/csm-accounts-hub"), "CSMAccountsHub"),
+    component: load(() => import("@/components/domain-views/account-success/views/csm-accounts-hub"), "CSMAccountsHub"),
   },
   {
     id: "intelligence-center",
     label: "Intelligence Center",
-    component: load(() => import("./account-success/views/intelligence-center"), "IntelligenceCenter"),
+    component: load(() => import("@/components/domain-views/account-success/views/intelligence-center"), "IntelligenceCenter"),
   },
   {
     id: "accounts",
@@ -64,17 +65,17 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "account-master",
     label: "Account Master",
-    component: load(() => import("./account-success/views/account-master-view"), "AccountMasterView"),
+    component: load(() => import("@/components/domain-views/account-success/views/account-master-view"), "AccountMasterView"),
   },
   {
     id: "account-health",
     label: "Account Health",
-    component: load(() => import("./account-success/views/account-health-view"), "AccountHealthView"),
+    component: load(() => import("@/components/domain-views/account-success/views/account-health-view"), "AccountHealthView"),
   },
   {
     id: "at-risk",
     label: "At Risk",
-    component: load(() => import("./account-success/views/at-risk-view"), "CSAtRiskView"),
+    component: load(() => import("@/components/domain-views/account-success/views/at-risk-view"), "CSAtRiskView"),
   },
   {
     id: "contacts",
@@ -84,12 +85,12 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "account-team",
     label: "Account Team",
-    component: load(() => import("./account-success/views/account-team-view"), "AccountTeamView"),
+    component: load(() => import("@/components/domain-views/account-success/views/account-team-view"), "AccountTeamView"),
   },
   {
     id: "people-team",
     label: "People Team",
-    component: load(() => import("./account-success/views/people-team-view"), "PeopleTeamView"),
+    component: load(() => import("@/components/domain-views/account-success/views/people-team-view"), "PeopleTeamView"),
   },
   {
     id: "renewals",
@@ -99,7 +100,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "success-plans",
     label: "Success Plans",
-    component: load(() => import("./account-success/views/success-plans-view"), "SuccessPlansView"),
+    component: load(() => import("@/components/domain-views/account-success/views/success-plans-view"), "SuccessPlansView"),
   },
   {
     id: "risk-matrix",
@@ -109,12 +110,12 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "risk-register",
     label: "Risk Register",
-    component: load(() => import("./account-success/views/risk-register-view"), "RiskRegisterView"),
+    component: load(() => import("@/components/domain-views/account-success/views/risk-register-view"), "RiskRegisterView"),
   },
   {
     id: "engagement-log",
     label: "Engagement Log",
-    component: load(() => import("./account-success/views/engagement-log-view"), "EngagementLogView"),
+    component: load(() => import("@/components/domain-views/account-success/views/engagement-log-view"), "EngagementLogView"),
   },
   {
     id: "meetings",
@@ -124,13 +125,13 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "initiatives",
     label: "Initiatives",
-    component: load(() => import("./account-success/views/initiatives-view"), "InitiativesView"),
+    component: load(() => import("@/components/domain-views/account-success/views/initiatives-view"), "InitiativesView"),
   },
   {
     id: "strategic-objectives",
     label: "Strategic Objectives",
     component: load(
-      () => import("./account-success/views/strategic-objectives-view"),
+      () => import("@/components/domain-views/account-success/views/strategic-objectives-view"),
       "StrategicObjectivesView"
     ),
   },
@@ -138,14 +139,14 @@ const accountSuccessViews: DomainViewEntry[] = [
     id: "stakeholder-outcomes",
     label: "Stakeholder Outcomes",
     component: load(
-      () => import("./account-success/views/stakeholder-outcomes-view"),
+      () => import("@/components/domain-views/account-success/views/stakeholder-outcomes-view"),
       "StakeholderOutcomesView"
     ),
   },
   {
     id: "business-context",
     label: "Business Context",
-    component: load(() => import("./account-success/views/business-context-view"), "BusinessContextView"),
+    component: load(() => import("@/components/domain-views/account-success/views/business-context-view"), "BusinessContextView"),
   },
   {
     id: "projects",
@@ -160,7 +161,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "task-manager",
     label: "Task Manager",
-    component: load(() => import("./account-success/views/task-manager-view"), "TaskManagerView"),
+    component: load(() => import("@/components/domain-views/account-success/views/task-manager-view"), "TaskManagerView"),
   },
   {
     id: "documents",
@@ -170,33 +171,33 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "capabilities",
     label: "Capabilities",
-    component: load(() => import("./account-success/views/capabilities-view"), "CapabilitiesView"),
+    component: load(() => import("@/components/domain-views/account-success/views/capabilities-view"), "CapabilitiesView"),
   },
   {
     id: "platform-health",
     label: "Platform Health",
-    component: load(() => import("./account-success/views/platform-health-view"), "PlatformHealthView"),
+    component: load(() => import("@/components/domain-views/account-success/views/platform-health-view"), "PlatformHealthView"),
   },
   {
     id: "value-streams",
     label: "Value Streams",
-    component: load(() => import("./account-success/views/value-streams-view"), "ValueStreamsView"),
+    component: load(() => import("@/components/domain-views/account-success/views/value-streams-view"), "ValueStreamsView"),
   },
   {
     id: "insights",
     label: "Insights",
-    component: load(() => import("./account-success/views/insights-view"), "InsightsView"),
+    component: load(() => import("@/components/domain-views/account-success/views/insights-view"), "InsightsView"),
   },
   {
     id: "company-growth",
     label: "Company Growth",
-    component: load(() => import("./account-success/views/company-growth-view"), "CompanyGrowthView"),
+    component: load(() => import("@/components/domain-views/account-success/views/company-growth-view"), "CompanyGrowthView"),
   },
   {
     id: "strategic-account-success",
     label: "Strategic Account Success",
     component: load(
-      () => import("./account-success/views/strategic-account-success"),
+      () => import("@/components/domain-views/account-success/views/strategic-account-success"),
       "StrategicAccountSuccess"
     ),
   },
@@ -217,7 +218,7 @@ const bizopsViews: DomainViewEntry[] = [
   {
     id: "bizops-today",
     label: "BizOps Today",
-    component: load(() => import("./bizops/views/bizops-today-view"), "BizOpsTodayView"),
+    component: load(() => import("@/components/domain-views/bizops/views/bizops-today-view"), "BizOpsTodayView"),
   },
   {
     id: "command-center",
@@ -227,7 +228,7 @@ const bizopsViews: DomainViewEntry[] = [
   {
     id: "operations-center",
     label: "Operations Center",
-    component: load(() => import("./bizops/views/operations-center-view"), "OperationsCenterView"),
+    component: load(() => import("@/components/domain-views/bizops/views/operations-center-view"), "OperationsCenterView"),
   },
   {
     id: "strategic-hub",
@@ -238,7 +239,7 @@ const bizopsViews: DomainViewEntry[] = [
     id: "strategy-leadership",
     label: "Strategy & Leadership",
     component: load(
-      () => import("./bizops/views/strategy-leadership-view"),
+      () => import("@/components/domain-views/bizops/views/strategy-leadership-view"),
       "StrategyLeadershipView"
     ),
   },
@@ -250,53 +251,53 @@ const bizopsViews: DomainViewEntry[] = [
   {
     id: "founder-ops",
     label: "Founder Ops",
-    component: load(() => import("./bizops/views/founder-ops-view"), "FounderOpsView"),
+    component: load(() => import("@/components/domain-views/bizops/views/founder-ops-view"), "FounderOpsView"),
   },
   {
     id: "ceo",
     label: "CEO",
-    component: load(() => import("./bizops/views/ceo-view"), "CEOView"),
+    component: load(() => import("@/components/domain-views/bizops/views/ceo-view"), "CEOView"),
   },
   {
     id: "coo",
     label: "COO",
-    component: load(() => import("./bizops/views/coo-view"), "COOView"),
+    component: load(() => import("@/components/domain-views/bizops/views/coo-view"), "COOView"),
   },
   {
     id: "cio-cto",
     label: "CIO / CTO",
-    component: load(() => import("./bizops/views/cio-cto-view"), "CIOCTOView"),
+    component: load(() => import("@/components/domain-views/bizops/views/cio-cto-view"), "CIOCTOView"),
   },
   {
     id: "business-intelligence",
     label: "Business Intelligence",
     component: load(
-      () => import("./bizops/views/business-intelligence-view"),
+      () => import("@/components/domain-views/bizops/views/business-intelligence-view"),
       "BusinessIntelligenceView"
     ),
   },
   {
     id: "human-resources",
     label: "Human Resources",
-    component: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
+    component: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
   },
   {
     id: "legal-compliance",
     label: "Legal Compliance",
-    component: load(() => import("./bizops/views/legal-compliance-view"), "LegalComplianceView"),
+    component: load(() => import("@/components/domain-views/bizops/views/legal-compliance-view"), "LegalComplianceView"),
   },
   {
     id: "knowledge-management",
     label: "Knowledge Management",
     component: load(
-      () => import("./bizops/views/knowledge-management-view"),
+      () => import("@/components/domain-views/bizops/views/knowledge-management-view"),
       "KnowledgeManagementView"
     ),
   },
   {
     id: "partnerships",
     label: "Partnerships",
-    component: load(() => import("./bizops/views/partnerships-view"), "PartnershipsView"),
+    component: load(() => import("@/components/domain-views/bizops/views/partnerships-view"), "PartnershipsView"),
   },
   { id: "crm", label: "CRM", component: load(() => import("./bizops/crm-view"), "CRMView") },
   {
@@ -471,12 +472,12 @@ const humanresourcesViews: DomainViewEntry[] = [
   {
     id: "human-resources",
     label: "People Ops",
-    component: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
+    component: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
   },
   {
     id: "people",
     label: "Directory",
-    component: load(() => import("./bizops/views/human-resources-view"), "HumanResourcesView"),
+    component: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
   },
 ];
 
@@ -490,7 +491,7 @@ const legalViews: DomainViewEntry[] = [
   {
     id: "legal-compliance",
     label: "Compliance",
-    component: load(() => import("./bizops/views/legal-compliance-view"), "LegalComplianceView"),
+    component: load(() => import("@/components/domain-views/bizops/views/legal-compliance-view"), "LegalComplianceView"),
   },
   {
     id: "contracts",
@@ -534,17 +535,17 @@ const opsViews: DomainViewEntry[] = [
   {
     id: "admin",
     label: "Admin",
-    component: load(() => import("./it-admin/views/admin-view"), "AdminView"),
+    component: load(() => import("@/components/domain-views/it-admin/views/admin-view"), "AdminView"),
   },
   {
     id: "settings",
     label: "Settings",
-    component: load(() => import("./it-admin/views/settings-view"), "SettingsView"),
+    component: load(() => import("@/components/domain-views/it-admin/views/settings-view"), "SettingsView"),
   },
   {
     id: "data-flow",
     label: "Data Flow",
-    component: load(() => import("./it-admin/views/data-flow-view"), "DataFlowView"),
+    component: load(() => import("@/components/domain-views/it-admin/views/data-flow-view"), "DataFlowView"),
   },
 ];
 
@@ -558,23 +559,23 @@ const founderopsViews: DomainViewEntry[] = [
   {
     id: "founder-ops",
     label: "Founder Ops",
-    component: load(() => import("./bizops/views/founder-ops-view"), "FounderOpsView"),
+    component: load(() => import("@/components/domain-views/bizops/views/founder-ops-view"), "FounderOpsView"),
   },
   {
     id: "ceo",
     label: "CEO",
-    component: load(() => import("./bizops/views/ceo-view"), "CEOView"),
+    component: load(() => import("@/components/domain-views/bizops/views/ceo-view"), "CEOView"),
   },
   {
     id: "coo",
     label: "COO",
-    component: load(() => import("./bizops/views/coo-view"), "COOView"),
+    component: load(() => import("@/components/domain-views/bizops/views/coo-view"), "COOView"),
   },
   {
     id: "strategy-leadership",
     label: "Strategy & Leadership",
     component: load(
-      () => import("./bizops/views/strategy-leadership-view"),
+      () => import("@/components/domain-views/bizops/views/strategy-leadership-view"),
       "StrategyLeadershipView"
     ),
   },
@@ -586,7 +587,7 @@ const businessIntelligenceViews: DomainViewEntry[] = [
     id: "dashboard",
     label: "Intelligence Overview",
     component: load(
-      () => import("./bizops/views/business-intelligence-view"),
+      () => import("@/components/domain-views/bizops/views/business-intelligence-view"),
       "BusinessIntelligenceView"
     ),
   },
@@ -594,19 +595,19 @@ const businessIntelligenceViews: DomainViewEntry[] = [
     id: "business-intelligence",
     label: "Business Intelligence",
     component: load(
-      () => import("./bizops/views/business-intelligence-view"),
+      () => import("@/components/domain-views/bizops/views/business-intelligence-view"),
       "BusinessIntelligenceView"
     ),
   },
   {
     id: "metrics",
     label: "Metrics",
-    component: load(() => import("./bizops/views/metrics-view"), "MetricsView"),
+    component: load(() => import("@/components/domain-views/bizops/views/metrics-view"), "MetricsView"),
   },
   {
     id: "data-sources",
     label: "Data Sources",
-    component: load(() => import("./bizops/views/data-sources-view"), "DataSourcesView"),
+    component: load(() => import("@/components/domain-views/bizops/views/data-sources-view"), "DataSourcesView"),
   },
   {
     id: "analytics",
@@ -625,32 +626,32 @@ const campaignsViews: DomainViewEntry[] = [
   {
     id: "campaigns",
     label: "Campaigns",
-    component: load(() => import("./marketing/views/campaigns-view"), "CampaignsView"),
+    component: load(() => import("@/components/domain-views/marketing/views/campaigns-view"), "CampaignsView"),
   },
   {
     id: "email",
     label: "Email Studio",
-    component: load(() => import("./marketing/views/email-view"), "MarketingEmailView"),
+    component: load(() => import("@/components/domain-views/marketing/views/email-view"), "MarketingEmailView"),
   },
   {
     id: "social",
     label: "Social",
-    component: load(() => import("./marketing/views/social-view"), "MarketingSocialView"),
+    component: load(() => import("@/components/domain-views/marketing/views/social-view"), "MarketingSocialView"),
   },
   {
     id: "forms",
     label: "Forms",
-    component: load(() => import("./marketing/views/forms-view"), "MarketingFormsView"),
+    component: load(() => import("@/components/domain-views/marketing/views/forms-view"), "MarketingFormsView"),
   },
   {
     id: "attribution",
     label: "Attribution",
-    component: load(() => import("./marketing/views/attribution-view"), "MarketingAttributionView"),
+    component: load(() => import("@/components/domain-views/marketing/views/attribution-view"), "MarketingAttributionView"),
   },
   {
     id: "content",
     label: "Content Library",
-    component: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
+    component: load(() => import("@/components/domain-views/marketing/views/content-view"), "ContentLibraryView"),
   },
 ];
 
@@ -660,7 +661,7 @@ const knowledgeManagementViews: DomainViewEntry[] = [
     id: "dashboard",
     label: "Knowledge Overview",
     component: load(
-      () => import("./bizops/views/knowledge-management-view"),
+      () => import("@/components/domain-views/bizops/views/knowledge-management-view"),
       "KnowledgeManagementView"
     ),
   },
@@ -668,14 +669,14 @@ const knowledgeManagementViews: DomainViewEntry[] = [
     id: "knowledge-management",
     label: "Knowledge Management",
     component: load(
-      () => import("./bizops/views/knowledge-management-view"),
+      () => import("@/components/domain-views/bizops/views/knowledge-management-view"),
       "KnowledgeManagementView"
     ),
   },
   {
     id: "knowledge",
     label: "Knowledge Base",
-    component: load(() => import("./service/views/knowledge-view"), "KnowledgeView"),
+    component: load(() => import("@/components/domain-views/service/views/knowledge-view"), "KnowledgeView"),
   },
 ];
 
