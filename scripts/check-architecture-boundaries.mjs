@@ -854,6 +854,7 @@ check("R23", "Spine domain layers must not import Cloudflare worker bindings dir
     join(ROOT, "services/intelligence/src/agents"),
     join(ROOT, "services/intelligence/src/lib"),
     join(ROOT, "services/gateway/src/internal"),
+    join(ROOT, "services/session-logs/src/ingest"),
   ];
 
   for (const root of scanRoots) {

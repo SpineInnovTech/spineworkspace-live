@@ -3104,6 +3104,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20240620.0
         version: 4.20260702.1
+      '@spineworkspace/cloudflare-adapters':
+        specifier: workspace:*
+        version: link:../../packages/cloudflare-adapters
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       supermemory:
         specifier: ^4.25.4
         version: 4.25.4
