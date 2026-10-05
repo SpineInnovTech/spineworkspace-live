@@ -49,7 +49,7 @@ See `docs/engineering/SPINE_ACCEPTANCE_LOOP.md`. In order:
 
 | Item | Owner |
 | ---- | ----- |
-| Cloudflare-first Pages + Workers (canon) | `docs/operations/cloudflare-platform-strategy.md` |
+| Cloudflare substrate × Spine runtime (canon) | `docs/canon/CLOUDFLARE_SUBSTRATE_AND_SPINE_RUNTIME.md` |
 | CircleCI project env vars (Cloudflare, Pages build) | Infisical → CircleCI |
 | Datadog validation webhook (`spineworkspace-deploy`) — **ingest live**; monitors + deploy-window E2E | Datadog monitors + live `dry_run=false` release (`docs/evidence/2026-10-05/circleci-datadog-validation-live.md`) |
 | Deploy components `gateway`, `pages`; remove `<nil>` rows | CircleCI Deploys UI |
