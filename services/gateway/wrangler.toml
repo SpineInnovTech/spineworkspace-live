@@ -446,6 +446,11 @@ service = "twin-orchestrator-test"
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
+# BLOCKED (test-lane isolation): CONTEXT_FETCH still targets the prod worker
+# spineworkspace-context-fetch because services/context-fetch/wrangler.toml has
+# no [env.test] and worker-inventory has no context-fetch-test. Do not invent a
+# Cloudflare worker here; add wrangler [env.test] + deploy a test worker first,
+# then retarget this binding.
 [[env.test.services]]
 binding = "CONTEXT_FETCH"
 service = "spineworkspace-context-fetch"
