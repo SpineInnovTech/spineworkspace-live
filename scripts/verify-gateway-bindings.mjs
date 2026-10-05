@@ -31,6 +31,19 @@ const SRC = join(root, "services", "gateway", "src");
 // Add to this list only with a source comment; keep empty if none.
 const OVERRIDE_AS_VAR = [];
 
+// Test-lane workers not yet provisioned (2026-10-05). Comment-only in
+// services/gateway/wrangler.toml [env.test] — do not bind prod twins.
+// See docs/evidence/2026-10-05/uat0-gateway-test-bindings-trim.md.
+const TEST_ENV_ALLOWED_MISSING = new Set([
+  "ADMIN",
+  "BFF",
+  "BILLING",
+  "FOLDER_WATCHER",
+  "MARKETPLACE_INSTALLATION",
+  "MCP_POOL",
+  "TENANTS",
+]);
+
 // Route-table targets that are handled INSIDE the gateway (not service bindings).
 // index.ts ROUTES prefixes map to these internal handlers (verified: handled locally).
 const EXCLUDED_TARGETS = [/^INTERNAL_/, /^SELF$/, /^STATIC$/, /^DIRECT$/];
@@ -151,12 +164,21 @@ if (reqNames.length === 0) {
 const rows = [];
 for (const env of envs) {
   const decl = declared[env];
-  const missing = reqNames.filter((n) => !(n in decl));
+  const missing = reqNames.filter((n) => {
+    if (n in decl) return false;
+    if (env === "test" && TEST_ENV_ALLOWED_MISSING.has(n)) return false;
+    return true;
+  });
+  const allowedMissing =
+    env === "test"
+      ? reqNames.filter((n) => !(n in decl) && TEST_ENV_ALLOWED_MISSING.has(n))
+      : [];
   rows.push({
     env,
     declared: Object.keys(decl).length,
     requiredCovered: reqNames.length - missing.length,
     missing,
+    allowedMissing,
   });
 }
 
@@ -167,7 +189,7 @@ stdout.write(
 );
 for (const r of rows) {
   stdout.write(
-    `[env]  ${r.env.padEnd(7)} services-declared=${String(r.declared).padStart(2)}  required-covered=${r.requiredCovered}/${reqNames.length}${r.missing.length ? `  missing: ${r.missing.join(", ")}` : ""}\n`
+    `[env]  ${r.env.padEnd(7)} services-declared=${String(r.declared).padStart(2)}  required-covered=${r.requiredCovered}/${reqNames.length}${r.missing.length ? `  missing: ${r.missing.join(", ")}` : ""}${r.allowedMissing?.length ? `  allowed-missing(test): ${r.allowedMissing.join(", ")}` : ""}\n`
   );
 }
 const declaredUnion = new Set(Object.values(declared).flatMap((o) => Object.keys(o)));
