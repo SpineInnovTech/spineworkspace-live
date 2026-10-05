@@ -59,7 +59,7 @@ import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import { verifyDemoHarnessToken } from "./demo-harness-auth";
-import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
+import { resolveDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import {
@@ -3663,87 +3663,4 @@ async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
 }
 
 // ─── DESCOPE SESSION VALIDATION ────────────────────────────────────────────────
-
-/**
- * Resolve a Descope-validated principal from a bearer session token.
- * Returns null if Descope is not configured or validation fails.
- *
- * Order of precedence in the auth boundary:
- *  1. Cloudflare Zero Trust (Cf-Access-Jwt-Assertion)
- *  2. Descope session (Bearer token validated via Descope SDK)
- *  3. Legacy gateway JWT (fallback for existing users / local dev)
- */
-async function resolveDescopePrincipal(
-  bearerToken: string,
-  env: Env
-): Promise<VerifiedPrincipal | null> {
-  const projectId = env.DESCOPE_PROJECT_ID;
-  if (!projectId) return null;
-  const managementKey =
-    typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
-      ? await env.DESCOPE_MANAGEMENT_KEY.get()
-      : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
-        ? env.DESCOPE_MANAGEMENT_KEY
-        : undefined;
-  if (!managementKey) return null;
-
-  try {
-    // Dynamic import to avoid hard dependency in environments where node-sdk is unavailable.
-    const { default: createDescopeClient } = await import("@descope/node-sdk");
-    const client = createDescopeClient({ projectId, managementKey });
-
-    try {
-      const result = await client.validateSession(bearerToken);
-      if (result && result.token) {
-        const token = result.token;
-
-        // Descope session JWTs carry `tenants` as an object map:
-        // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to
-        // the tenant-id list the mapper contract expects.
-        const rawTenants = (token as unknown as Record<string, unknown>).tenants;
-        const tenants = Array.isArray(rawTenants)
-          ? rawTenants
-          : rawTenants && typeof rawTenants === "object"
-            ? Object.keys(rawTenants)
-            : [];
-
-        const principal: DescopePrincipal = {
-          userId: token.sub || "",
-          email: (token as any).email || "",
-          name: (token as any).name || (token as any).nickname || "",
-          roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
-          tenants,
-        };
-        return mapDescopePrincipal(principal, { surface: "spineworkspace-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
-      }
-    } catch {
-      // Not a user session — fall through to the host access-key path.
-    }
-
-    // Host Identity Federation (canon 26): an opaque non-JWT token may be a
-    // Descope access key (iw-host-<host>). Exchange it for a session JWT;
-    // the key id becomes the machine principal, dct carries the tenant, and
-    // the principal is tagged "host" so RBAC grants report-only writes.
-    if (!bearerToken.includes(".")) {
-      // node-sdk returns { jwt, token } — token is the already-decoded claims.
-      const exchanged = await (client as any).exchangeAccessKey?.(bearerToken);
-      const claims = exchanged?.token;
-      if (claims) {
-        const principal: DescopePrincipal = {
-          userId: claims.sub || "",
-          name: claims.name || "host",
-          roles: ["host"],
-          tenants: claims.dct ? [{ id: claims.dct }] : claims.tenants,
-          // Minted at key creation (customClaims) — the immutable adapter
-          // identity the credential may act as. Absent claim = no adapter.
-          hostAdapter: claims.host_adapter || undefined,
-        };
-        return mapDescopePrincipal(principal, { surface: "spineworkspace-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
-      }
-    }
-    return null;
-  } catch (err) {
-    console.error("[Gateway] Descope session validation failed:", err);
-    return null;
-  }
-}
+// resolveDescopePrincipal lives in ./descope-auth (shared with /api/v1/auth/me).
