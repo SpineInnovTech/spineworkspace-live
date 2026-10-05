@@ -343,11 +343,11 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 # Signs context-fetch requests for the test lane (pairs with context-fetch-test).
-# Same Secrets Store secret name as prod — operator must keep value provisioned.
+# Isolated TEST secret — must NOT share value with prod CONTEXT_FETCH_ASSERTION_SECRET.
 [[env.test.secrets_store_secrets]]
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
 
 # AI binding
 [env.test.ai]
@@ -373,9 +373,10 @@ service = "connector-test"
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-[[env.test.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -389,9 +390,10 @@ service = "integratewise-spine-test"
 # binding = "SPINE"
 # service = "spineworkspace-spine-test"
 
-[[env.test.services]]
-binding = "BFF"
-service = "workflow-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "BFF"
+# service = "workflow-test"
 
 [[env.test.services]]
 binding = "WEBHOOK_INGRESS"
@@ -402,33 +404,40 @@ service = "webhook-ingress-test"
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-[[env.test.services]]
-binding = "ADMIN"
-service = "spineworkspace-admin-staging"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "ADMIN"
+# service = "spineworkspace-admin-staging"
 
-[[env.test.services]]
-binding = "BILLING"
-service = "spineworkspace-billing-staging"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "BILLING"
+# service = "spineworkspace-billing-staging"
 
-[[env.test.services]]
-binding = "TENANTS"
-service = "spineworkspace-tenants-staging"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "TENANTS"
+# service = "spineworkspace-tenants-staging"
 
-[[env.test.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-test"
 
-[[env.test.services]]
-binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "MCP_POOL"
+# service = "spineworkspace-mcp-pool-test"
 
-[[env.test.services]]
-binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "MARKETPLACE_INSTALLATION"
+# service = "spineworkspace-marketplace-installation-test"
 
-[[env.test.services]]
-binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "INTEGRATION_MANAGEMENT_MCP"
+# service = "spineworkspace-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
