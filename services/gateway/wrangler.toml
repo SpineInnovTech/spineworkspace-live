@@ -389,9 +389,10 @@ service = "integratewise-spine-test"
 # binding = "SPINE"
 # service = "spineworkspace-spine-test"
 
-[[env.test.services]]
-binding = "BFF"
-service = "workflow-test"
+# Missing live worker (2026-10-05) — restore when workflow-test is provisioned
+# [[env.test.services]]
+# binding = "BFF"
+# service = "workflow-test"
 
 [[env.test.services]]
 binding = "WEBHOOK_INGRESS"
@@ -402,33 +403,42 @@ service = "webhook-ingress-test"
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-[[env.test.services]]
-binding = "ADMIN"
-service = "spineworkspace-admin-staging"
+# Missing live worker (2026-10-05) — spineworkspace-admin-staging / integratewise-admin-staging absent
+# Do not bind prod spineworkspace-admin (breaks test isolation). Restore when staging exists.
+# [[env.test.services]]
+# binding = "ADMIN"
+# service = "spineworkspace-admin-staging"
 
-[[env.test.services]]
-binding = "BILLING"
-service = "spineworkspace-billing-staging"
+# Missing live worker (2026-10-05) — *-billing-staging absent; do not bind prod billing
+# [[env.test.services]]
+# binding = "BILLING"
+# service = "spineworkspace-billing-staging"
 
-[[env.test.services]]
-binding = "TENANTS"
-service = "spineworkspace-tenants-staging"
+# Missing live worker (2026-10-05) — *-tenants-staging / spineworkspace-tenants-test absent
+# [[env.test.services]]
+# binding = "TENANTS"
+# service = "spineworkspace-tenants-staging"
 
-[[env.test.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-test"
+# Missing live worker (2026-10-05) — folder-watcher-test absent (only folder-watcher-prod live)
+# [[env.test.services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-test"
 
-[[env.test.services]]
-binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-test"
+# Missing live worker (2026-10-05) — spineworkspace/integratewise mcp-pool-test absent (prod only)
+# [[env.test.services]]
+# binding = "MCP_POOL"
+# service = "spineworkspace-mcp-pool-test"
 
-[[env.test.services]]
-binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-test"
+# Missing live worker (2026-10-05) — marketplace-installation-test absent (prod only)
+# [[env.test.services]]
+# binding = "MARKETPLACE_INSTALLATION"
+# service = "spineworkspace-marketplace-installation-test"
 
+# Live inventory name (2026-10-05): integratewise-integration-management-mcp-test
+# (spineworkspace-*-test twin does not exist)
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
+service = "integratewise-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
