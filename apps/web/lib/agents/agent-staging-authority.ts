@@ -91,7 +91,22 @@ export async function verifyParticipationForSession(input: {
     return { ok: false, error: "foreign_participation_rejected", status: 403 };
   }
 
+  const recordActorId = record.participation?.actorId?.trim();
+  if (recordActorId && recordActorId !== input.userId.trim()) {
+    return { ok: false, error: "participation_actor_mismatch", status: 403 };
+  }
+
   const workId = record.participation?.workId ?? null;
+  if (workId) {
+    const work = await verifyWorkIdForTenant({
+      bearer: input.bearer,
+      tenantId: input.tenantId,
+      workId,
+    });
+    if (!work.ok) {
+      return { ok: false, error: work.error, status: work.status };
+    }
+  }
   if (input.expectedWorkId && workId && input.expectedWorkId !== workId) {
     return { ok: false, error: "participation_work_mismatch", status: 403 };
   }
@@ -147,7 +162,21 @@ export function deriveAgentRunOutcome(input: {
     return "partial";
   }
   if (input.proposalPresent) {
-    return "succeeded";
+    // Proposal/handoff preparation only — not a verified provider execution outcome.
+    return "partial";
   }
   return "partial";
+}
+
+/** Manual staging must not treat browser-supplied outcome labels as verified run evidence. */
+export function resolveStagingOutcomeStatus(input: {
+  clientAsserted?: AgentRunOutcomeStatus | undefined;
+  derived?: AgentRunOutcomeStatus | null;
+}): {
+  outcomeStatus: AgentRunOutcomeStatus;
+  userAssertedOutcome: AgentRunOutcomeStatus | null;
+} {
+  const userAssertedOutcome = input.clientAsserted ?? null;
+  const outcomeStatus = input.derived ?? "partial";
+  return { outcomeStatus, userAssertedOutcome };
 }

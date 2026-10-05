@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { bearer } = vi.hoisted(() => ({ bearer: vi.fn() }));
+const { bearer, verifyWork } = vi.hoisted(() => ({
+  bearer: vi.fn(),
+  verifyWork: vi.fn(async () => ({ ok: true, tenantId: "tnt_test" })),
+}));
 
 vi.mock("@/lib/session", () => ({ bearerFromRequestHeaders: bearer }));
 vi.mock("@/lib/trace", () => ({ getCorrelationId: () => "corr-agent-test" }));
@@ -22,7 +25,7 @@ vi.mock("@/lib/agents/agent-staging-authority", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/agents/agent-staging-authority")>();
   return {
     ...actual,
-    verifyWorkIdForTenant: vi.fn(async () => ({ ok: true, tenantId: "tnt_test" })),
+    verifyWorkIdForTenant: verifyWork,
   };
 });
 vi.mock("@/lib/agents/agent-durable-gateway", () => ({
@@ -44,6 +47,7 @@ vi.mock("@/lib/agents/agent-durable-gateway", () => ({
 
 import { POST } from "./route";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
+import { registerAgentParticipationInBrain } from "@/lib/agents/agent-durable-gateway";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -62,6 +66,7 @@ describe("POST /api/agents/execute", () => {
   beforeEach(() => {
     bearer.mockReturnValue("Bearer tok");
     fetchMock.mockReset();
+    verifyWork.mockClear();
   });
 
   it("requires authentication", async () => {
@@ -130,5 +135,30 @@ describe("POST /api/agents/execute", () => {
     expect(res.status).toBe(503);
     const body = await res.json();
     expect(body.error).toBe("canonical_work_required");
+  });
+
+  it("authorizes work before TenantBrain registration", async () => {
+    verifyWork.mockResolvedValueOnce({ ok: false, error: "foreign_work_rejected", status: 403 });
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes("/api/spine/business-context")) {
+        return new Response(JSON.stringify({ goals: [{}], signals: [], degraded: false }), {
+          status: 200,
+        });
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const res = await post({
+      agentId: "triage-bot",
+      prompt: "Classify",
+      dryRun: false,
+      domainId: "bizops",
+      viewId: "dashboard",
+      tenantId: "tnt",
+      workId: "work-foreign",
+    });
+    expect(res.status).toBe(403);
+    expect(verifyWork).toHaveBeenCalled();
+    expect(registerAgentParticipationInBrain).not.toHaveBeenCalled();
   });
 });

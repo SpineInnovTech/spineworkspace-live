@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stageAgentMemoryCandidate } from "@/lib/agents/agent-memory-candidate-stage";
 import {
   assertNoForeignEvidenceRefs,
+  resolveStagingOutcomeStatus,
   verifyParticipationForSession,
   verifyWorkIdForTenant,
 } from "@/lib/agents/agent-staging-authority";
@@ -95,6 +96,11 @@ export async function POST(request: NextRequest) {
 
   const audience = resolvedAgentId ? ("personal_ai" as const) : ("human" as const);
 
+  const { outcomeStatus, userAssertedOutcome } = resolveStagingOutcomeStatus({
+    clientAsserted: body.outcome_status,
+    derived: null,
+  });
+
   const staged = await stageAgentMemoryCandidate({
     tenantId: actor.tenantId,
     topic: body.topic,
@@ -105,7 +111,7 @@ export async function POST(request: NextRequest) {
     requestedBy,
     requestReason:
       "Work-surface output staged for governance review — not organizational truth or approved memory.",
-    outcomeStatus: body.outcome_status ?? "partial",
+    outcomeStatus,
     audience,
     participationId: body.participation_id?.trim() || null,
     evidenceRefs: resolvedWorkId ? [`work:${resolvedWorkId}`] : [],
@@ -114,6 +120,9 @@ export async function POST(request: NextRequest) {
       correlation_id: correlationId,
       staged_by: actor.actorId,
       workspace_id: actor.workspaceId,
+      ...(userAssertedOutcome
+        ? { user_asserted_outcome_status: userAssertedOutcome, outcome_verified: false }
+        : { outcome_verified: false }),
     },
   });
 

@@ -8,7 +8,7 @@ Prerequisite: deployed Gateway → `iw-agent-runtime` binding, Pipeline canonica
 
 | Boundary | Implementation |
 |----------|----------------|
-| Failed/partial runs | `deriveAgentRunOutcome` + staging metadata `outcome_status`, `audience: ai` |
+| Failed/partial runs | `deriveAgentRunOutcome` (proposal-only ⇒ **partial**, not verified success) + staging metadata `outcome_status`, `audience: ai` |
 | No client evidence refs | `assertNoForeignEvidenceRefs` on manual stage |
 | Foreign Work | `verifyWorkIdForTenant` (session spine list + tenant match) |
 | Foreign participation | `verifyParticipationForSession` (TenantBrain payload + tenant brain key) |

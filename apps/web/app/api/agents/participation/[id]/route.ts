@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { fetchAgentParticipationFromBrain } from "@/lib/agents/agent-durable-gateway";
+import { verifyParticipationForSession } from "@/lib/agents/agent-staging-authority";
 import { resolveSessionPrincipal } from "@/lib/gateway/session-principal";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
@@ -28,6 +29,18 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const principal = await resolveSessionPrincipal(bearer, correlationId);
   if (!principal) {
     return NextResponse.json({ error: "principal_unresolved" }, { status: 401 });
+  }
+
+  const authorized = await verifyParticipationForSession({
+    bearer,
+    tenantId: principal.tenantId,
+    userId: principal.userId,
+    correlationId,
+    participationId: id.trim(),
+  });
+
+  if (!authorized.ok) {
+    return NextResponse.json({ error: authorized.error }, { status: authorized.status });
   }
 
   const loaded = await fetchAgentParticipationFromBrain({
