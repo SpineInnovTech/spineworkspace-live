@@ -2,6 +2,21 @@
   "orgId": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
   "orgID": "56de6307-ac6e-4364-af3e-95d1f0eaab00",
   "namespace": "spineworkspace",
+  "environment": {
+    "stack": "typescript",
+    "image": "cimg/node",
+    "image_version": "22.11",
+    "setup": [
+      {
+        "name": "system",
+        "command": "curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs --no-install-recommends && sudo rm -rf /var/lib/apt/lists/* && sudo npm install -g pnpm@10.4.1"
+      },
+      {
+        "name": "install",
+        "command": "pnpm install"
+      }
+    ]
+  },
   "commands": [
     {
       "name": "install",
