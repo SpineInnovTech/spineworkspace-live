@@ -324,6 +324,115 @@ else
   failed=1
 fi
 
+# --- Context-fetch / Gateway CONTEXT_FETCH isolation ------------------------
+# Platform rule: gateway-test must not bind the prod context-fetch worker.
+# context-fetch [env.test] must be a distinct *-test worker with disjoint
+# binding targets from [env.prod] (D1 / Spine / Pipeline / service mesh).
+CF_CONFIG="services/context-fetch/wrangler.toml"
+CF_PROD_WORKER="spineworkspace-context-fetch"
+CF_TEST_WORKER="context-fetch-test"
+GW_CONFIG="services/gateway/wrangler.toml"
+if [[ -f "$CF_CONFIG" ]]; then
+  cf_failed=0
+  cf_test_name="$(environment_worker_name "$CF_CONFIG" test)"
+  cf_prod_name="$(environment_worker_name "$CF_CONFIG" prod)"
+  if [[ -z "$cf_test_name" ]]; then
+    echo "FAIL  context-fetch isolation: missing [env.test] Worker name"
+    cf_failed=1
+  elif [[ "$cf_test_name" != *-test ]]; then
+    echo "FAIL  context-fetch isolation: test Worker must end in -test (found ${cf_test_name})"
+    cf_failed=1
+  elif [[ "$cf_test_name" != "$CF_TEST_WORKER" ]]; then
+    echo "FAIL  context-fetch isolation: expected test ${CF_TEST_WORKER} (found ${cf_test_name})"
+    cf_failed=1
+  fi
+  if [[ -n "$cf_prod_name" && "$cf_prod_name" != "$CF_PROD_WORKER" ]]; then
+    echo "FAIL  context-fetch isolation: expected prod ${CF_PROD_WORKER} (found ${cf_prod_name})"
+    cf_failed=1
+  fi
+  if [[ -n "$cf_test_name" && -n "$cf_prod_name" && "$cf_test_name" == "$cf_prod_name" ]]; then
+    echo "FAIL  context-fetch isolation: test worker and prod worker are the same"
+    cf_failed=1
+  fi
+
+  cf_shared="$(comm -12 \
+    <(env_binding_targets "$CF_CONFIG" test) \
+    <(env_binding_targets "$CF_CONFIG" prod))"
+  if [[ -n "$cf_shared" ]]; then
+    echo "FAIL  context-fetch isolation: test and prod share binding targets:"
+    echo "$cf_shared" | sed 's/^/        /'
+    cf_failed=1
+  fi
+
+  cf_test_services="$(env_binding_targets "$CF_CONFIG" test | awk -F= '$1=="service" { print $2 }')"
+  if printf '%s\n' "$cf_test_services" | grep -qx "$CF_PROD_WORKER"; then
+    echo "FAIL  context-fetch isolation: test binds the prod worker ${CF_PROD_WORKER}"
+    cf_failed=1
+  fi
+  # Reject obvious prod Spine/Pipeline names on the test worker.
+  if printf '%s\n' "$cf_test_services" | grep -Eqx 'spineworkspace-spine|spineworkspace-pipeline'; then
+    echo "FAIL  context-fetch isolation: test service binding targets a prod Spine/Pipeline worker:"
+    printf '%s\n' "$cf_test_services" | grep -Ex 'spineworkspace-spine|spineworkspace-pipeline' | sed 's/^/        /'
+    cf_failed=1
+  fi
+
+  if [[ "$cf_failed" -ne 0 ]]; then
+    failed=1
+  else
+    echo "OK    context-fetch isolation (${CF_TEST_WORKER} != ${CF_PROD_WORKER})"
+  fi
+else
+  echo "FAIL  context-fetch: missing ${CF_CONFIG}"
+  failed=1
+fi
+
+if [[ -f "$GW_CONFIG" ]]; then
+  gw_cf_failed=0
+  # Extract CONTEXT_FETCH service target from each env by scanning binding pairs.
+  gw_test_context_fetch="$(awk '
+    /^\[\[env\.test\.services\]\]/ { in_svc=1; binding=""; next }
+    /^\[\[/ { in_svc=0 }
+    in_svc && $1=="binding" { gsub(/"/, "", $3); binding=$3 }
+    in_svc && $1=="service" && binding=="CONTEXT_FETCH" { gsub(/"/, "", $3); print $3; exit }
+  ' "$GW_CONFIG")"
+  gw_prod_context_fetch="$(awk '
+    /^\[\[env\.prod\.services\]\]/ { in_svc=1; binding=""; next }
+    /^\[\[/ { in_svc=0 }
+    in_svc && $1=="binding" { gsub(/"/, "", $3); binding=$3 }
+    in_svc && $1=="service" && binding=="CONTEXT_FETCH" { gsub(/"/, "", $3); print $3; exit }
+  ' "$GW_CONFIG")"
+
+  if [[ -z "$gw_test_context_fetch" ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: test binding missing"
+    gw_cf_failed=1
+  elif [[ "$gw_test_context_fetch" == "$CF_PROD_WORKER" ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: test still binds prod worker ${CF_PROD_WORKER}"
+    gw_cf_failed=1
+  elif [[ "$gw_test_context_fetch" != *-test ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: test target must end in -test (found ${gw_test_context_fetch})"
+    gw_cf_failed=1
+  elif [[ "$gw_test_context_fetch" != "$CF_TEST_WORKER" ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: expected ${CF_TEST_WORKER} (found ${gw_test_context_fetch})"
+    gw_cf_failed=1
+  fi
+
+  if [[ -n "$gw_prod_context_fetch" && "$gw_prod_context_fetch" != "$CF_PROD_WORKER" ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: prod expected ${CF_PROD_WORKER} (found ${gw_prod_context_fetch})"
+    gw_cf_failed=1
+  fi
+
+  if [[ -n "$gw_test_context_fetch" && -n "$gw_prod_context_fetch" && "$gw_test_context_fetch" == "$gw_prod_context_fetch" ]]; then
+    echo "FAIL  gateway CONTEXT_FETCH isolation: test and prod share the same target ${gw_test_context_fetch}"
+    gw_cf_failed=1
+  fi
+
+  if [[ "$gw_cf_failed" -ne 0 ]]; then
+    failed=1
+  else
+    echo "OK    gateway CONTEXT_FETCH isolation (test ${gw_test_context_fetch} != prod ${gw_prod_context_fetch})"
+  fi
+fi
+
 for service in "${TARGET_SERVICES[@]}"; do
   config="services/${service}/wrangler.toml"
   [[ -f "$config" ]] || continue
