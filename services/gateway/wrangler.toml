@@ -342,6 +342,13 @@ binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
+# Signs context-fetch requests for the test lane (pairs with context-fetch-test).
+# Same Secrets Store secret name as prod — operator must keep value provisioned.
+[[env.test.secrets_store_secrets]]
+binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+
 # AI binding
 [env.test.ai]
 binding = "AI"
@@ -446,14 +453,12 @@ service = "twin-orchestrator-test"
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
-# BLOCKED (test-lane isolation): CONTEXT_FETCH still targets the prod worker
-# spineworkspace-context-fetch because services/context-fetch/wrangler.toml has
-# no [env.test] and worker-inventory has no context-fetch-test. Do not invent a
-# Cloudflare worker here; add wrangler [env.test] + deploy a test worker first,
-# then retarget this binding.
+# CONTEXT_FETCH → context-fetch-test (isolated test worker; see
+# services/context-fetch/wrangler.toml [env.test]). Must NOT target the prod
+# worker spineworkspace-context-fetch.
 [[env.test.services]]
 binding = "CONTEXT_FETCH"
-service = "spineworkspace-context-fetch"
+service = "context-fetch-test"
 
 [[env.test.services]]
 binding = "PROJECTION_AUTHORITY"
