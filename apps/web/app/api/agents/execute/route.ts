@@ -113,6 +113,15 @@ export async function POST(request: NextRequest) {
   }
 
   const start = Date.now();
+
+  let principal: Awaited<ReturnType<typeof resolveSessionPrincipal>> = null;
+  if (!body.dryRun) {
+    principal = await resolveSessionPrincipal(bearer, correlationId);
+    if (!principal) {
+      return NextResponse.json({ error: "principal_unresolved" }, { status: 401 });
+    }
+  }
+
   let workId = body.workId ?? null;
   let workCreateError: string | null = null;
 
@@ -152,6 +161,20 @@ export async function POST(request: NextRequest) {
       },
       { status: workCreateError === "projection_not_authorized" ? 403 : 503 }
     );
+  }
+
+  if (!body.dryRun && workId && principal) {
+    const workAuth = await verifyWorkIdForTenant({
+      bearer,
+      tenantId: principal.tenantId,
+      workId,
+    });
+    if (!workAuth.ok) {
+      return NextResponse.json(
+        { error: workAuth.error, availability },
+        { status: workAuth.status }
+      );
+    }
   }
 
   const binding = resolveDomainWorkAgentBinding(domain ?? "general", viewId);
@@ -271,7 +294,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const principal = await resolveSessionPrincipal(bearer, correlationId);
   const actorId = principal?.userId ?? body.tenantId;
 
   const participation: AgentParticipationRecord = {
@@ -363,22 +385,13 @@ export async function POST(request: NextRequest) {
   let runOutcomeStatus = runOutcome;
 
   if (!body.dryRun && workId && principal) {
-    const workAuth = await verifyWorkIdForTenant({
-      bearer,
-      tenantId: principal.tenantId,
-      workId,
-    });
-
     const shouldStageLearning =
-      workAuth.ok &&
-      (Boolean(proposal) ||
-        Boolean(prepareError) ||
-        durableRegistration?.ok === false ||
-        body.prompt.trim().length > 0);
+      Boolean(proposal) ||
+      Boolean(prepareError) ||
+      durableRegistration?.ok === false ||
+      body.prompt.trim().length > 0;
 
-    if (!workAuth.ok) {
-      memoryStageError = workAuth.error;
-    } else if (shouldStageLearning) {
+    if (shouldStageLearning) {
       const participationId = participation.durableObjects?.participationId ?? correlationId;
       const summaryBody = [
         proposal?.summary,
