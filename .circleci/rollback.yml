@@ -29,7 +29,7 @@ commands:
 executors:
   node:
     docker:
-      - image: cimg/node:22.11
+      - image: cimg/node:22.19
     environment:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       TURBO_TELEMETRY_DISABLED: "1"
