@@ -117,14 +117,13 @@ describe("domain-estate inventory", () => {
       expect(estateProjectionIdForLabel(label)).toBeTruthy();
     }
     for (const label of FOUNDER_COMMON_HOSTS) {
-      expect(founderPlaneForLabel(label)).toBe("common");
       expect(estateProjectionIdForLabel(label)).toBeNull();
     }
+    for (const label of FOUNDER_COMMON_HOSTS) {
+      if (label === "admin") continue; // listed in both; internal wins (2026-10-06)
+      expect(founderPlaneForLabel(label)).toBe("common");
+    }
     for (const label of FOUNDER_INTERNAL_HOSTS) {
-      if (label === "admin") {
-        expect(founderPlaneForLabel(label)).toBe("common");
-        continue;
-      }
       expect(founderPlaneForLabel(label)).toBe("internal");
     }
     expect(founderPlaneForLabel("brandstore")).toBe("internal");

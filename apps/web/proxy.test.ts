@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
+import { DOMAIN_MAP } from "@spineworkspace/workbench-config";
+
 import { proxy } from "./proxy";
 
 const sharedHosts = [
@@ -52,5 +54,58 @@ describe("SpineWorkspace edge topology", () => {
 
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
     expect(response.headers.get("x-middleware-request-x-projection-id")).toBe("sales");
+  });
+
+  describe("canonical domain map (every host)", () => {
+    const req = (h: string) => `x-middleware-request-${h}`;
+
+    it.each(DOMAIN_MAP.filter((e) => e.class === "work").map((e) => [e.host, e.projectionId]))(
+      "work host %s → projection hint %s + domain annotation",
+      async (host, projectionId) => {
+        const response = await proxy(requestFor(`${host}.spineworkspace.com`));
+        expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+        expect(response.headers.get(req("x-iw-projection-hint"))).toBe(projectionId);
+        expect(response.headers.get(req("x-spine-domain"))).toBe(projectionId);
+        expect(response.headers.get(req("x-spine-domain-class"))).toBe("work");
+      }
+    );
+
+    it.each(DOMAIN_MAP.filter((e) => e.class === "common").map((e) => [e.host]))(
+      "common host %s → no projection hint, class common",
+      async (host) => {
+        const response = await proxy(requestFor(`${host}.spineworkspace.com`));
+        expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+        expect(response.headers.get(req("x-iw-projection-hint"))).toBeNull();
+        expect(response.headers.get(req("x-spine-domain"))).toBeNull();
+        expect(response.headers.get(req("x-spine-domain-class"))).toBe("common");
+      }
+    );
+
+    it.each(DOMAIN_MAP.filter((e) => e.class === "internal").map((e) => [e.host, e.projectionId]))(
+      "internal host %s → class internal (the Gateway gates it to internal-company tenants)",
+      async (host, projectionId) => {
+        const response = await proxy(requestFor(`${host}.spineworkspace.com`));
+        expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+        expect(response.headers.get(req("x-spine-domain-class"))).toBe("internal");
+        expect(response.headers.get(req("x-spine-domain"))).toBe(projectionId ?? host);
+      }
+    );
+
+    it("strips client-supplied domain annotations", async () => {
+      const response = await proxy(
+        new NextRequest("https://app.spineworkspace.com/", {
+          headers: { host: "app.spineworkspace.com", "x-spine-domain": "legal", "x-spine-domain-class": "work" },
+        })
+      );
+      expect(response.headers.get(req("x-spine-domain"))).toBeNull();
+      expect(response.headers.get(req("x-spine-domain-class"))).toBeNull();
+    });
+
+    it("aliases hint the canonical projection (hr, bizops, product-engineering, cs)", async () => {
+      for (const [host, id] of [["hr", "humanresources"], ["bizops", "operations"], ["product-engineering", "productengineering"], ["cs", "account-success"]]) {
+        const response = await proxy(requestFor(`${host}.spineworkspace.com`));
+        expect(response.headers.get(req("x-iw-projection-hint")), host).toBe(id);
+      }
+    });
   });
 });

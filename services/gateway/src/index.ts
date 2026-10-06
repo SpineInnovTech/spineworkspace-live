@@ -91,7 +91,7 @@ import {
   resolveWorkbenchState,
   routeManualWorkRequest,
 } from "./universal-entry";
-import { requestedDomainFromRequest, roleGrantFor } from "./domain-grants";
+import { isInternalCompanyTenant, requestedDomainFromRequest, roleGrantFor } from "./domain-grants";
 import {
   applyCorsHeaders,
   corsPreflight,
@@ -226,6 +226,12 @@ export interface Env {
   DEMO_AUTH_SECRET?: string;
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
+  /**
+   * Comma-separated tenant ids of the internal company (IW). Only these may
+   * ever be served internal-only domains (brandstore, orgmemory, docs, admin…).
+   * Unset ⇒ internal-only domains are denied for every tenant.
+   */
+  INTERNAL_COMPANY_TENANT_IDS?: string;
   /** Workers AI binding (edge inference). */
   AI?: Ai;
   AI_GATEWAY_ID?: string;
@@ -2523,6 +2529,7 @@ const handler = {
           role: entryTenantId ? profile?.role || "member" : null,
           // A subdomain/header/param only *requests* a projection (product topology).
           requestedDomain: requestedDomainFromRequest(request),
+          internalCompany: isInternalCompanyTenant(env, entryTenantId),
         },
         async (activeTenant) => {
           const evidence = await getActivatedWorkbenchRuntimeEvidence(env.DB, activeTenant);

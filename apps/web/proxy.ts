@@ -7,6 +7,11 @@ import {
   parseEntryHostname,
 } from "./lib/entry-context";
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
+import {
+  DOMAIN_CLASS_HEADER,
+  DOMAIN_REQUEST_HEADER,
+  resolveRequestedDomain,
+} from "@spineworkspace/workbench-config";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
@@ -58,15 +63,26 @@ export async function proxy(request: NextRequest) {
 
   // Canon IA §7: annotate only — never redirect, rewrite, or block.
   // Projection subdomains carry their hint as request headers; the
-  // /entry/* landing pages remain directly addressable.
-  if (entry.projectionHint) {
+  // /entry/* landing pages remain directly addressable. Every mapped host
+  // (work / common / internal — DOMAIN_MAP) is annotated with the requested
+  // domain and its class. Annotations are requests, never authority: the
+  // Gateway (One Access) decides, and internal hosts never resolve for
+  // customer tenants. Client-supplied copies are always stripped.
+  const requested = resolveRequestedDomain({ host });
+  const entryHeaders = [...STRIPPED_ENTRY_HEADERS, DOMAIN_REQUEST_HEADER, DOMAIN_CLASS_HEADER];
+  const spoofed = entryHeaders.some((header) => request.headers.has(header));
+  if (entry.projectionHint || requested.domainClass || spoofed) {
     responseHeaders = new Headers(request.headers);
-    for (const header of STRIPPED_ENTRY_HEADERS) responseHeaders.delete(header);
-    responseHeaders.set("x-projection-id", entry.projectionHint);
-    responseHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
+    for (const header of entryHeaders) responseHeaders.delete(header);
+    if (entry.projectionHint) {
+      responseHeaders.set("x-projection-id", entry.projectionHint);
+      responseHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
+    }
     if (entry.tenantSlugHint) {
       responseHeaders.set(TENANT_SLUG_HINT_HEADER, entry.tenantSlugHint);
     }
+    if (requested.domain) responseHeaders.set(DOMAIN_REQUEST_HEADER, requested.domain);
+    if (requested.domainClass) responseHeaders.set(DOMAIN_CLASS_HEADER, requested.domainClass);
   }
 
   /* --- Phase B: session + onboarding guards --- */

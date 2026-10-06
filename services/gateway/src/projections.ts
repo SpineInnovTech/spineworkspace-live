@@ -8,7 +8,7 @@
 
 import { nextActionsFor, resolveWorkbenchState, type EntryDb, type WorkbenchState } from "./universal-entry";
 import { internalErrorResponse } from "./lib/safe-error";
-import { requestedDomainFromRequest } from "./domain-grants";
+import { isInternalCompanyTenant, requestedDomainFromRequest } from "./domain-grants";
 import {
   ProjectionCompositionError,
   ProjectionEngine,
@@ -654,10 +654,16 @@ export async function routeProjectionRequest(
     param: url.searchParams.get("projection"),
     host: authenticated.hostname,
   });
-  if (requestedDomain.domain !== null && !matchesTrustedDepartment(requestedDomain.domain, authenticated.departmentIds)) {
+  if (requestedDomain.domain !== null) {
     // Deny without leaking context: no profile, dimensions, workbench state or
-    // hint whether the domain exists.
-    return domainNotPermitted();
+    // hint whether the domain exists. Internal-company domains never resolve
+    // for customer tenants, whatever their grants say.
+    if (requestedDomain.internalOnly && !isInternalCompanyTenant(env, authenticated.tenantId)) {
+      return domainNotPermitted();
+    }
+    if (!matchesTrustedDepartment(requestedDomain.domain, authenticated.departmentIds)) {
+      return domainNotPermitted();
+    }
   }
   const explicitProjection = requestedDomain.source === "host" ? undefined : requestedDomain.domain ?? undefined;
   const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);

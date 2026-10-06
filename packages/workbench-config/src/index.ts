@@ -128,8 +128,17 @@ export {
   FOUNDER_COMMON_HOSTS,
   FOUNDER_INTERNAL_HOSTS,
   founderPlaneForLabel,
+  DOMAIN_MAP,
+  domainMapEntry,
+  internalOnlyProjectionIds,
 } from "./domain-estate";
-export type { EstateClass, EstateSurface } from "./domain-estate";
+export type {
+  EstateClass,
+  EstateSurface,
+  DomainMapClass,
+  DomainMapEntry,
+  DomainAudience,
+} from "./domain-estate";
 
 /** Canonical stable shell (Home · My Work · Communications · Personal · Work · Platform · Administration). */
 export {
@@ -252,6 +261,7 @@ export {
 
 export {
   DOMAIN_REQUEST_HEADER,
+  DOMAIN_CLASS_HEADER,
   DOMAIN_REQUEST_PARAM,
   DOMAIN_CLASSES,
   domainClassOf,

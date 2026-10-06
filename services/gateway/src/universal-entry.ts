@@ -17,6 +17,7 @@
 import {
   workbenchShellManifest,
   workbenchShellModuleIds,
+  internalOnlyProjectionIds,
   type RequestedDomain,
 } from "@spineworkspace/workbench-config";
 import { allowedDomainsForRole } from "./domain-grants";
@@ -610,21 +611,33 @@ export interface EntryInput {
   role: string | null;
   /** Requested domain (host/header/param). A request only — never authority. */
   requestedDomain?: RequestedDomain | null;
+  /** Active tenant is an internal-company tenant (configured, never inferred). */
+  internalCompany?: boolean;
 }
 
 /**
  * Domain fields on the entry response. `allowed_domains` comes from One Access
  * membership/role alone; the requested domain never widens it.
  */
-export function entryDomainFields(input: Pick<EntryInput, "activeTenantId" | "role" | "requestedDomain">) {
-  const allowed = input.activeTenantId ? allowedDomainsForRole(input.role) : [];
+export function entryDomainFields(
+  input: Pick<EntryInput, "activeTenantId" | "role" | "requestedDomain" | "internalCompany">
+) {
+  const internalCompany = Boolean(input.activeTenantId && input.internalCompany);
+  const allowed = input.activeTenantId
+    ? allowedDomainsForRole(input.role).filter((id) => internalCompany || !INTERNAL_ONLY.has(id))
+    : [];
   const requested = input.requestedDomain?.domain ?? null;
+  const internalOnly = Boolean(input.requestedDomain?.internalOnly);
   return {
     requested_domain: requested,
-    requested_domain_permitted: requested === null ? null : allowed.includes(requested),
+    requested_domain_class: input.requestedDomain?.domainClass ?? null,
+    requested_domain_permitted:
+      requested === null ? null : allowed.includes(requested) && (!internalOnly || internalCompany),
     allowed_domains: allowed,
   };
 }
+
+const INTERNAL_ONLY: ReadonlySet<string> = new Set(internalOnlyProjectionIds());
 
 export type ActivationLoader = (
   tenantId: string
