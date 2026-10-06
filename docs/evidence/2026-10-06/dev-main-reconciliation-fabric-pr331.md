@@ -53,3 +53,11 @@ git push origin feat/platform-config-yaml
 ## PR #331 note
 
 `feat/platform-config-yaml` was cut from `main@58e3cb394` for UAT alignment. After `dev` reconciliation, merge `dev` into the feature branch before merging PR #331.
+
+## Executed (2026-10-06)
+
+| Action | Result |
+| --- | --- |
+| `git merge origin/main` on `dev` | Auto-merge (marketing middleware, lockfile); pushed `origin/dev` → `1d4af962e` |
+| `git merge origin/dev` on `feat/platform-config-yaml` | Auto-merge (proof-echo, governed-capability-flow, CircleCI); pushed with Fabric commit `d311879b6` |
+| Post-merge `pnpm run fabric:check` | PASS |
