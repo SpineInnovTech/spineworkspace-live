@@ -83,6 +83,14 @@ import {
 import { handleWorkspaceDiscovery } from "./platform-discovery";
 import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
 import {
+  buildEntryDecision,
+  contextEmptyStateResponse,
+  ensureBaseWorkbench,
+  nextActionsFor,
+  resolveWorkbenchState,
+  routeManualWorkRequest,
+} from "./universal-entry";
+import {
   applyCorsHeaders,
   corsPreflight,
   parseAllowedOrigins,
@@ -2425,6 +2433,11 @@ const handler = {
         const existingWorkspaceId = env.DB
           ? await findTenantPrimaryWorkspaceId(env.DB, profileTenantId).catch(() => null)
           : null;
+        // Universal entry: every non-CZ workspace has a Base Workbench
+        // (idempotent backfill for tenants provisioned before it existed).
+        if (env.DB && existingWorkspaceId && profileTenantId !== CUSTOMER_ZERO_TENANT_ID) {
+          await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
+        }
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
@@ -2454,12 +2467,15 @@ const handler = {
           headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
         });
       }
+      const baseWorkbench = await ensureBaseWorkbench(env.DB, workspace.tenantId, workspace.workspaceId);
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
           workspace_id: workspace.workspaceId,
           created: workspace.created,
           role: workspace.role,
+          base_workbench_provisioned: baseWorkbench.provisioned,
+          workbench_state: workspace.created ? "new_workspace" : undefined,
         }),
         {
           status: workspace.created ? 201 : 200,
@@ -2482,6 +2498,47 @@ const handler = {
       }
       return resolvedWorkspaceId;
     };
+
+    // Universal entry decision (onboard | resume). Answered before the
+    // no-tenant rejection: having no membership is a valid state.
+    if (url.pathname === "/api/v1/entry" && request.method === "GET") {
+      if (!user?.id) {
+        return new Response(JSON.stringify({ error: "authentication_required" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      const entryTenantId = tenantId || null;
+      const entry = await buildEntryDecision(
+        env.DB,
+        {
+          principalId: user.id,
+          email: user.email || "",
+          identityKind: resolvedHostAdapter ? "host" : "human",
+          hostAdapter: resolvedHostAdapter ?? null,
+          activeTenantId: entryTenantId,
+          activeWorkspaceId: entryTenantId ? await resolveWorkspaceScope() : null,
+          role: entryTenantId ? profile?.role || "member" : null,
+        },
+        async (activeTenant) => {
+          const evidence = await getActivatedWorkbenchRuntimeEvidence(env.DB, activeTenant);
+          return {
+            activated: Boolean(evidence.manifest),
+            manifest_version: (evidence.manifest as { manifestVersion?: string } | null)?.manifestVersion ?? null,
+          };
+        }
+      );
+      return new Response(JSON.stringify(entry), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Credentials": "true",
+          Vary: "Origin",
+        },
+      });
+    }
 
     if (!tenantId) {
       if (!profile || (profile as any).role === undefined) {
@@ -2571,6 +2628,21 @@ const handler = {
       });
     }
 
+    // Manual Work (no connector required): GET = My Work, POST = create.
+    if (url.pathname === "/api/v1/work" || url.pathname === "/api/v1/work/") {
+      const workResponse = await routeManualWorkRequest(enrichedRequest, env.DB, {
+        tenantId,
+        principalId: user.id,
+        role: profile?.role || "member",
+        workspaceId: await resolveWorkspaceScope(),
+      });
+      const corsWork = new Response(workResponse.body, workResponse);
+      corsWork.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsWork.headers.set("Access-Control-Allow-Credentials", "true");
+      corsWork.headers.set("Vary", "Origin");
+      return corsWork;
+    }
+
     if (url.pathname === "/api/v1/context:fetch") {
       const role = profile?.role || "member";
       const contextWorkspaceId = await resolveWorkspaceScope();
@@ -2591,7 +2663,12 @@ const handler = {
         },
         contextAssertionSecret
       );
-      const corsResponse = new Response(contextResponse.body, contextResponse);
+      // No data is a valid state: "view not provisioned" / "nothing to assemble
+      // for this selection" become 200 + explicit state. Denials stay 403.
+      const contextResult = await contextEmptyStateResponse(contextResponse, async () =>
+        (await resolveWorkbenchState(env.DB, tenantId)).state
+      );
+      const corsResponse = new Response(contextResult.body, contextResult);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
       corsResponse.headers.set("Vary", "Origin");
@@ -2988,7 +3065,18 @@ const handler = {
         entityType,
         workspace,
       });
-      const corsResp = new Response(entResp.body, entResp);
+      let entBody: BodyInit | null = entResp.body;
+      if (entResp.status === 200) {
+        // No data is a valid state: an empty dashboard says which state it is in.
+        const parsed = (await entResp.clone().json().catch(() => null)) as
+          | { entities?: unknown[] }
+          | null;
+        if (parsed && Array.isArray(parsed.entities) && parsed.entities.length === 0) {
+          const { state } = await resolveWorkbenchState(env.DB, tenantId);
+          entBody = JSON.stringify({ ...parsed, workbench_state: state, next_actions: nextActionsFor(state) });
+        }
+      }
+      const corsResp = new Response(entBody, entResp);
       corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResp.headers.set("Access-Control-Allow-Credentials", "true");
       corsResp.headers.set("Vary", "Origin");

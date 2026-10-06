@@ -102,6 +102,10 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
       workspace_id: "ws-tenant-demo-uat-acme",
       created: true,
       role: "owner",
+      // This fixture has no tenant_view_registry: Base Workbench provisioning
+      // is best effort and never blocks onboarding.
+      base_workbench_provisioned: false,
+      workbench_state: "new_workspace",
     });
 
     const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);

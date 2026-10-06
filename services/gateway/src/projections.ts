@@ -6,6 +6,7 @@
  * ProjectionEngine remains the sole SharedWorkbench/profile composer.
  */
 
+import { nextActionsFor, resolveWorkbenchState, type EntryDb, type WorkbenchState } from "./universal-entry";
 import {
   ProjectionCompositionError,
   ProjectionEngine,
@@ -653,7 +654,14 @@ export async function routeProjectionRequest(
   try {
     if (path === "/profile" || path === "/profile/") {
       const profile = engine.resolveProfile(projectionRequest, authority);
-      return json({ profile }, profile.status === "unconfigured" ? 404 : 200);
+      const { state } = await resolveWorkbenchState(
+        (env as { DB?: EntryDb }).DB,
+        authenticated.tenantId
+      );
+      return json(
+        { profile, ...workbenchStateFields(state, profile.emptyState?.nextActions) },
+        profile.status === "unconfigured" ? 404 : 200
+      );
     }
 
     if (path === "/morning-context" || path === "/morning-context/") {
@@ -680,7 +688,17 @@ export async function routeProjectionRequest(
         return json({ error: "DEPARTMENT_NOT_PERMITTED" }, 403);
       }
       const result = await engine.compose(projectionRequest, authority);
-      return json(result);
+      const { state } = await resolveWorkbenchState(
+        (env as { DB?: EntryDb }).DB,
+        authenticated.tenantId
+      );
+      const emptyState = (result as { workbench?: { profile?: { emptyState?: { nextActions?: string[] } } } })
+        .workbench?.profile?.emptyState;
+      return json({
+        ...result,
+        ...workbenchStateFields(state, emptyState?.nextActions),
+        ...(emptyState ? { empty_state: emptyState } : {}),
+      });
     }
 
     if (path === "/governance/board" || path === "/governance/board/") {
@@ -857,6 +875,14 @@ export function matchesTrustedDepartment(
     }
     return false;
   });
+}
+
+/** Universal entry: explicit Workbench state on every projection response. */
+function workbenchStateFields(state: WorkbenchState | null, extraActions?: readonly string[]) {
+  return {
+    workbench_state: state,
+    next_actions: [...new Set([...(extraActions ?? []), ...nextActionsFor(state)])],
+  };
 }
 
 function json(data: unknown, status = 200): Response {

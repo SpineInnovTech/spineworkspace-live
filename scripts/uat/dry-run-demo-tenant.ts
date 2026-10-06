@@ -5,6 +5,13 @@
  *   UAT_BEARER=<descope session jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com
  *   DEMO_AUTH_SECRET=... pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url http://localhost:8799
  *   pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com --no-auth
+ *   UAT_BEARER=<fresh user jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url … --persona new
+ *
+ * Personas: `demo` (default) — the seeded demo owner must RESUME into the
+ * Northwind Work. `new` — any fresh authorized user: entry ⇒ onboard/resume,
+ * own tenant, and every Work surface is 200 + an explicit empty state (never
+ * 403 forbidden_view / 404); creates the first manual Work and assembles
+ * context on it. Isolation steps (Customer Zero, demo tenant) stay 403.
  *
  * Auth (first match): $UAT_BEARER (e.g. a Descope test-user session token) →
  * a dev-only demo-harness token signed with $DEMO_AUTH_SECRET for principal
@@ -20,6 +27,8 @@ const opt = (name: string) => {
   return i >= 0 ? argv[i + 1] : argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
 };
 const gatewayUrl = opt("gateway-url");
+const persona = (opt("persona") ?? "demo") as "demo" | "new";
+if (persona !== "demo" && persona !== "new") throw new Error("--persona must be demo or new");
 if (!gatewayUrl) throw new Error("--gateway-url required");
 const host = new URL(gatewayUrl).hostname;
 if (host === "gateway.spineworkspace.com" || host === "auth.spineworkspace.com" || /spineworkspace-gateway/.test(host)) {
@@ -97,6 +106,7 @@ const demoIds = (list: unknown): string[] =>
   JSON.stringify(list ?? null).match(/demo-uat-acme-[a-z0-9-]+/g)?.filter((v, i, a) => a.indexOf(v) === i) ?? [];
 
 async function main() {
+  if (persona === "new") return mainNewPersona();
   {
     const p = "/api/v1/auth/me";
     const r = await call("GET", p);
@@ -106,6 +116,16 @@ async function main() {
         : authMode === "demo-harness" && r.status === 401
           ? ["BLOCKED", "auth/me accepts Descope or legacy gateway JWT only; demo-harness token is not an auth/me credential (by design)", r.json]
           : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/entry";
+    const r = await call("GET", p);
+    record("1b. entry decision resumes into Northwind", "GET", p, r.status, () =>
+      r.status === 200 && r.json?.decision === "resume" && r.json?.active_tenant === DEMO.tenantId &&
+      r.json?.continuity?.active_entity_id === DEMO.atRiskAccount
+        ? ["PASS", `decision=resume workbench_state=${r.json.workbench_state} active_entity=${r.json.continuity.active_entity_id}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
     );
   }
   {
@@ -210,7 +230,147 @@ async function main() {
       r.status === 403 ? ["PASS", "Tenant mismatch → 403"] : ["FAIL", `unexpected ${r.status}`, r.json]
     );
   }
-  console.log(JSON.stringify({ gateway: gatewayUrl, auth_mode: authMode, tenant_id: DEMO.tenantId, ran_at: new Date().toISOString(), steps }, null, 2));
+  console.log(JSON.stringify({ gateway: gatewayUrl, persona, auth_mode: authMode, tenant_id: DEMO.tenantId, ran_at: new Date().toISOString(), steps }, null, 2));
+}
+
+const EMPTY_STATES = new Set(["new_workspace", "awaiting_source", "unpopulated", "partially_populated"]);
+
+/** Fresh-user persona: no data is a valid state, not an error. */
+async function mainNewPersona() {
+  let tenantId: string | null = null;
+  let workspaceId: string | null = null;
+  {
+    const p = "/api/v1/entry";
+    const r = await call("GET", p);
+    record("N1. entry decision (onboard | resume)", "GET", p, r.status, () =>
+      r.status === 200 && (r.json?.decision === "onboard" || r.json?.decision === "resume")
+        ? ["PASS", `decision=${r.json.decision} memberships=${r.json.memberships?.length ?? 0} workbench_state=${r.json.workbench_state}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+    if (r.json?.decision === "onboard") {
+      const q = "/api/v1/projections/profile?view=accounts&projection=account-success";
+      const d = await call("GET", q);
+      const leak = JSON.stringify(d.json ?? "").match(/tenant-|iw-customer-zero|demo-uat/);
+      record("N1b. non-member is denied without leaking", "GET", q, d.status, () =>
+        (d.status === 400 || d.status === 403) && !leak
+          ? ["PASS", `denied ${d.status} ${JSON.stringify(d.json)}`]
+          : ["FAIL", `unexpected ${d.status}`, d.json]
+      );
+    }
+  }
+  {
+    const p = "/api/v1/onboarding/workspace";
+    const r = await call("POST", p, {});
+    tenantId = r.json?.tenant_id ?? null;
+    workspaceId = r.json?.workspace_id ?? null;
+    record("N2. onboarding → own tenant + workspace", "POST", p, r.status, () =>
+      (r.status === 200 || r.status === 201) && tenantId && tenantId !== DEMO.tenantId && tenantId !== "iw-customer-zero" && workspaceId
+        ? ["PASS", `tenant_id=${tenantId} workspace_id=${workspaceId} created=${r.json.created} base_workbench=${r.json.base_workbench_provisioned ?? "(existing)"}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/entry";
+    const r = await call("GET", p);
+    record("N3. entry ⇒ resume with explicit Workbench state + Base Workbench", "GET", p, r.status, () =>
+      r.status === 200 && r.json?.decision === "resume" && r.json?.active_tenant === tenantId &&
+      EMPTY_STATES.has(r.json?.workbench_state) && r.json?.base_workbench?.provisioned === true
+        ? ["PASS", `workbench_state=${r.json.workbench_state} role=${r.json.role} connections=${r.json.connections_count} modules=${r.json.base_workbench.modules.length}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/workbench/actor";
+    const r = await call("GET", p);
+    record("N4. workbench actor carries own workspace", "GET", p, r.status, () =>
+      r.status === 200 && r.json?.tenant_id === tenantId && r.json?.workspace_id === workspaceId
+        ? ["PASS", `workspace_id=${r.json.workspace_id} roles=${JSON.stringify(r.json.roles)}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/projections/profile?view=accounts&projection=account-success";
+    const r = await call("GET", p);
+    record("N5. Work projection profile = 200 valid empty state", "GET", p, r.status, () =>
+      r.status === 200 && r.json?.profile?.status === "configured" && EMPTY_STATES.has(r.json?.workbench_state)
+        ? ["PASS", `status=configured empty_state=${r.json.profile.emptyState?.state ?? "none"} workbench_state=${r.json.workbench_state}`]
+        : ["FAIL", `unexpected ${r.status}`, { status: r.json?.profile?.status, error: r.json?.error }]
+    );
+  }
+  {
+    const p = "/api/v1/projections/compose/account-success?view=accounts&projection=account-success";
+    const r = await call("GET", p);
+    const ids = demoIds(r.json);
+    record("N6. Work list compose = 200, no foreign data", "GET", p, r.status, () =>
+      r.status === 200 && ids.length === 0 && EMPTY_STATES.has(r.json?.workbench_state)
+        ? ["PASS", `workbench_state=${r.json.workbench_state} demo_ids=0`]
+        : ["FAIL", `unexpected ${r.status}; demo ids=${ids.length}`, typeof r.json === "object" ? { error: r.json?.error, workbench_state: r.json?.workbench_state } : r.json]
+    );
+  }
+  const ctxBody = (viewId: string, entityId: string, entityType: string, scopes: string[]) => ({
+    projection: { projectionId: viewId === "my-work" ? "base" : "account-success", viewId },
+    selection: { entityId, entityType },
+    requestedScopes: scopes,
+    relationshipDepth: 1,
+    returnState: { route: `/workspace/${viewId}`, projectionId: viewId, selectionId: entityId, ownerId: entityId },
+  });
+  {
+    const p = "/api/v1/context:fetch";
+    const r = await call("POST", p, ctxBody("accounts", "no-such-entity", "account", ["entity", "evidence"]));
+    record("N7. Context Assembly with no data = 200 empty state", "POST", p, r.status, () =>
+      r.status === 200 && r.json?.empty === true && r.json?.state
+        ? ["PASS", `state=${r.json.state} reason=${r.json.reason}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  let workId: string | null = null;
+  {
+    const p = "/api/v1/work";
+    const stamp = new Date().toISOString().slice(0, 16);
+    const r = await call("POST", p, { title: `UAT first Work ${stamp}`, objective: "Prove manual Work before any connector", due_date: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), note: "Created by the Seeded UAT new-persona walk." });
+    workId = r.json?.work?.id ?? null;
+    record("N8. create first Work manually (no connector)", "POST", p, r.status, () =>
+      r.status === 201 && workId
+        ? ["PASS", `work_id=${workId} note_linked=${r.json.note_linked} continuity_set=${r.json.continuity_set}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/work";
+    const r = await call("GET", p);
+    record("N9. My Work lists the new Work", "GET", p, r.status, () =>
+      r.status === 200 && workId && (r.json?.items ?? []).some((i: any) => i.id === workId)
+        ? ["PASS", `${r.json.items.length} item(s); workbench_state=${r.json.workbench_state}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/context:fetch";
+    const r = await call("POST", p, ctxBody("my-work", workId ?? "missing", "work", ["entity", "evidence"]));
+    const text = JSON.stringify(r.json ?? "");
+    record("N10. Context Assembly anchored on the new Work (Base Workbench my-work view)", "POST", p, r.status, () =>
+      r.status === 200 && r.json?.contextId && workId && text.includes(workId)
+        ? ["PASS", `contextId=${r.json.contextId} anchored on ${workId}`]
+        : r.status === 200
+          ? ["FAIL", `200 but not anchored (empty=${r.json?.empty} reason=${r.json?.reason})`, r.json]
+          : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  {
+    const p = "/api/v1/pipeline/entities?limit=5";
+    const r = await call("GET", p);
+    record("N11. Dashboard = 200, own data only", "GET", p, r.status, () =>
+      r.status === 200 && demoIds(r.json).length === 0
+        ? ["PASS", `entities=${r.json?.entities?.length ?? 0} workbench_state=${r.json?.workbench_state ?? "(populated)"}`]
+        : ["FAIL", `unexpected ${r.status}`, r.json]
+    );
+  }
+  for (const [label, other] of [["N12. Isolation: cannot claim Customer Zero", "iw-customer-zero"], ["N13. Isolation: cannot claim the demo tenant", DEMO.tenantId]] as const) {
+    const p = "/api/v1/workbench/actor";
+    const r = await call("GET", p, undefined, { "x-tenant-id": other });
+    record(label, "GET", p, r.status, () => (r.status === 403 ? ["PASS", "Tenant mismatch → 403"] : ["FAIL", `unexpected ${r.status}`, r.json]));
+  }
+  console.log(JSON.stringify({ gateway: gatewayUrl, persona, auth_mode: authMode, tenant_id: tenantId, workspace_id: workspaceId, ran_at: new Date().toISOString(), steps }, null, 2));
 }
 
 main().catch((err) => {
