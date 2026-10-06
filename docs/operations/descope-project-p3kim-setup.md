@@ -99,3 +99,20 @@ logs **every existing user out** and their Descope user ids change unless users 
 session migration). Steps: migrate users (or accept re-signup + D1 `tenant_users` re-link by email), add prod domains to
 trusted domains, set prod Google OAuth + outbound apps, update `DESCOPE_MANAGEMENT_KEY` in the Secrets Store, re-mint
 prod host keys into Infisical prod `DESCOPE_HOST_KEY_*`, update capability metadata + docs, then deploy.
+
+## Live verification (2026-10-06 ~08:23 IST)
+
+`gateway-test` version `886d8b05-3877-49f0-b63b-6a6cb0cd043f` (branch `uat/p3kim-live-walk` = this PR + #320) with
+`DESCOPE_PROJECT_ID=P3KIm…` and Secrets Store `DESCOPE_MANAGEMENT_KEY_TEST`:
+
+- Descope test-user sessions (email OTP, project P3KIm) verify at the gateway. `owner@demo-uat-acme.example` completed the
+  Seeded UAT walk **10/10 PASS** (auth/me → onboarding → actor → profile → projection → Work compose with 9 demo entities →
+  Context Assembly with Northwind + relationships → dashboard → CZ isolation 403).
+- A fresh test user self-provisions an isolated empty tenant, and CZ isolation returns 403.
+- With the new `verifyJWT` project binding, tokens from any other Descope project are rejected (unit-tested).
+- **Deploy prerequisite discovered:** gateway-test must pair with `context-fetch-test` on Secrets Store
+  `CONTEXT_FETCH_ASSERTION_SECRET_TEST`. `main` still names the shared secret, so a gateway-test deploy from `main` breaks
+  Context Assembly (401 `GATEWAY_ASSERTION_INVALID`). That fix is in #320.
+- **Tenant model:** Descope tenants are *not* used for human users. SpineWorkspace tenants live in D1 (`tenant_users`, keyed
+  by Descope `sub`, with an email lookup in auth/me). The only Descope tenant is `iw-customer-zero`, which carries the host access keys.
+  Seeded or migrated D1 users must have `tenant_users.id` equal to their Descope user id (see #320 ops SQL 0003).

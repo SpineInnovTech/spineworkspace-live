@@ -168,3 +168,43 @@ To unblock, one of these is needed:
 2. Or a Descope session JWT for a test user in that project, handed over via `UAT_BEARER`.
 
 **Note:** `P3HJ…` is also the **prod** identity project. Descope test users created there live in the prod project, though they are flagged as test users and can be bulk-deleted. A separate Descope project for the test lane is worth considering.
+
+## Addendum 2 — LIVE walk on gateway-test with Descope project P3KIm (2026-10-06 ~08:23 IST): owner 10/10 PASS
+
+The test lane now trusts the new Descope project `P3KImUawqbaEhUX8Ihoep2ojGTNt` (PR #321). Sessions came from
+Descope test users through `POST /v1/mgmt/tests/generate/otp` and then `/v1/auth/otp/verify/email` (box only; no token printed or stored).
+`gateway-test` runs the combined branch `uat/p3kim-live-walk` (`930a75401`: #321 + #320), version
+**`886d8b05-3877-49f0-b63b-6a6cb0cd043f`**. `context-fetch-test` is unchanged at `8b3cf339`.
+
+### Two live-only defects found and fixed (TEST lane)
+1. **Mismatched context-assertion secret (401 `GATEWAY_ASSERTION_INVALID`, steps 7–8).** The live `context-fetch-test`
+   (Gate 2 provisioning, branch `evidence/uat0-gate2-worker-reclaim-provision`, not merged) binds Secrets Store
+   `CONTEXT_FETCH_ASSERTION_SECRET_TEST`, but `main`'s gateway `[env.test]` still names `CONTEXT_FETCH_ASSERTION_SECRET`.
+   So every gateway-test deploy from main signs with a different key. This branch now names `_TEST` in both
+   `services/gateway/wrangler.toml` and `services/context-fetch/wrangler.toml` `[env.test]` (prod is unchanged).
+2. **The demo owner principal didn't match Descope (503 `PROJECTION_AUTHORITY_UNAVAILABLE`, steps 5–6).** auth/me resolves the
+   tenant by email, but `AuthorityResolver` keys membership on `tenant_users.id = sub`. With the seeded placeholder
+   `demo-uat-acme` it fell into auto-provision, whose insert fails on test D1 (blocker 5). Fixed with
+   `services/context-fetch/ops/test-d1/0003_bind_demo_owner_descope_principal.sql`, which rebinds the owner to Descope user
+   `U3KIod3JhSNoudyQxZmyTESVJwRJ`, scoped to `tenant-demo-uat-acme` (38 rows written). Customer Zero counts before and after were identical
+   (tenant_users 3, spine_entities 872, entity_spine 0, decide_data 2, active_work_context 1).
+   Tenant and workspace ids are unchanged. **Re-seeding must keep this binding**: re-apply 0003 after `seed-demo-tenant.ts`.
+
+### Live step table (gateway-test 886d8b05)
+| Step | owner@demo-uat-acme.example (`U3KIod3J…`) | newuser+20261006024150@demo-uat-acme.example (`U3KIocxx…`) |
+| --- | --- | --- |
+| 1. auth/me | PASS 200, `tenant-demo-uat-acme` | 200, own tenant `tenant-u3kiocxxi047xojcdvpmxwjtmve9` (expected: not the demo tenant) |
+| 2. onboarding | PASS 200, existing tenant, `created=false` | 201 on the first call (`created=true`), then 200 `created=false`. Clean self-serve tenant |
+| 3. workbench actor | PASS 200, `ws-tenant-demo-uat-acme`, roles [owner] | 200, own workspace, roles [owner] |
+| 4. Work profile | PASS 200, department account-success, role owner | 200, default "Executive Leadership", domain personal |
+| 5. projection profile | PASS 200, configured; activeEntityId `demo-uat-acme-acct-northwind` | 200 `forbidden_view` (no account-success view registered: empty Work) |
+| 6. Work list compose | PASS 200, **9 demo entities** | 403 `PROJECTION_FORBIDDEN_VIEW`, 0 demo ids |
+| 7. Context Assembly (entity+evidence) | PASS 200, **Northwind Logistics (DEMO)** anchor + seeded evidence | 404 `PROJECTION_NOT_FOUND` |
+| 8. Context relationships | PASS 200, contact-cfo + ticket-sla-breach | 404 `PROJECTION_NOT_FOUND` |
+| 9. Dashboard entities | PASS 200, 5 demo entities | 200, 0 entities (`creamy=false`) |
+| 10. CZ isolation (`x-tenant-id: iw-customer-zero`) | PASS 403 | PASS 403 |
+
+The script asserts demo-tenant values, so the new user's steps 1–9 print `FAIL` in raw output. For a fresh user they are the
+**expected empty-state result**: no demo or CZ data leaks, and the user gets their own tenant. Machine-readable results: `seeded-uat-demo-tenant.json` →
+`live_descope_p3kim`. Earlier blocker 1 (no session) is resolved. Blocker 2 (live compose source) is resolved for
+this tenant: the deployed compose returned the D1 demo rows.
