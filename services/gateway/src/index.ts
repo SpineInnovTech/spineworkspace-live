@@ -45,6 +45,7 @@ import {
   provisionExternalWorkspace,
 } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
+import { internalErrorResponse } from "./lib/safe-error";
 import {
   routeWorkspaceSpineRequest,
   getConnectorCatalog,
@@ -2736,17 +2737,9 @@ const handler = {
         corsResp.headers.set("Vary", "Origin");
         return corsResp;
       } catch (err: any) {
-        console.error("[Gateway] Failed to handle connectors nango-session request:", err);
-        return new Response(
-          JSON.stringify({ error: "Internal Server Error", message: err.message }),
-          {
-            status: 500,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          }
-        );
+        return internalErrorResponse("gateway.connectors.nango-session", err, request, {
+          headers: { "Access-Control-Allow-Origin": corsOrigin },
+        });
       }
     }
 
@@ -2785,17 +2778,9 @@ const handler = {
         corsResp.headers.set("Vary", "Origin");
         return corsResp;
       } catch (err: any) {
-        console.error("[Gateway] Failed to handle connectors disconnect request:", err);
-        return new Response(
-          JSON.stringify({ error: "Internal Server Error", message: err.message }),
-          {
-            status: 500,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          }
-        );
+        return internalErrorResponse("gateway.connectors.disconnect", err, request, {
+          headers: { "Access-Control-Allow-Origin": corsOrigin },
+        });
       }
     }
 
@@ -3499,21 +3484,14 @@ export default {
 
       return secureResponse;
     } catch (err: any) {
-      console.error("[Gateway Fatal Fetch Error]:", err);
-      return new Response(
-        JSON.stringify({
-          error: "Gateway Internal Error",
-          message: err?.message || String(err),
-          stack: err?.stack,
-        }),
-        {
-          status: 500,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-        }
-      );
+      // Never echo exception messages, stacks or file paths to clients.
+      // The full error is logged server-side under the correlation id.
+      const failure = internalErrorResponse("gateway.fatal", err, request, {
+        error: "Gateway Internal Error",
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+      failure.headers.set("X-Content-Type-Options", "nosniff");
+      return failure;
     }
   },
 };

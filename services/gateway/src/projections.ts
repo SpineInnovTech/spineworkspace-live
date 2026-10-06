@@ -7,6 +7,7 @@
  */
 
 import { nextActionsFor, resolveWorkbenchState, type EntryDb, type WorkbenchState } from "./universal-entry";
+import { internalErrorResponse } from "./lib/safe-error";
 import {
   ProjectionCompositionError,
   ProjectionEngine,
@@ -717,8 +718,9 @@ export async function routeProjectionRequest(
     if (error instanceof ProjectionCompositionError) {
       return projectionCompositionErrorResponse(error);
     }
-    console.error(`[projections] Engine error on ${path}:`, error);
-    return json({ error: "Projection failed", detail: String(error) }, 500);
+    return internalErrorResponse(`gateway.projections${path}`, error, request, {
+      error: "Projection failed",
+    });
   }
 }
 
