@@ -205,7 +205,16 @@ export async function resolveDescopePrincipal(
           userId: claims.sub || "",
           name: claims.name || "host",
           roles: ["host"],
-          tenants: claims.dct ? [{ id: claims.dct }] : claims.tenants,
+          // Exchanged access-key JWTs carry `tenants` as an object map
+          // ({ "<tenantId>": {...} }) and no `dct` unless a tenant is selected —
+          // normalize like the user-session path, else hosts resolve tenantless.
+          tenants: claims.dct
+            ? [{ id: claims.dct }]
+            : Array.isArray(claims.tenants)
+              ? claims.tenants
+              : claims.tenants && typeof claims.tenants === "object"
+                ? Object.keys(claims.tenants)
+                : [],
           // Minted at key creation (customClaims) — the immutable adapter
           // identity the credential may act as. Absent claim = no adapter.
           hostAdapter: claims.host_adapter || undefined,
