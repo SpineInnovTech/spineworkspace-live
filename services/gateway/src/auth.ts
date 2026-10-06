@@ -10,6 +10,7 @@
  */
 
 import { signJWT, verifyJWT } from "./lib/jwt";
+import { internalErrorResponse } from "./lib/safe-error";
 
 // Auth issuer/audience — canonical defaults for the SpineWorkspace deployment;
 // every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
@@ -69,8 +70,7 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
 
     return json({ error: "Unknown auth endpoint" }, 404);
   } catch (err: any) {
-    console.error("[routeAuthRequest Error]:", err);
-    return json({ error: err?.message || String(err), stack: err?.stack }, 500);
+    return internalErrorResponse("gateway.auth", err, request, { error: "Authentication error" });
   }
 }
 

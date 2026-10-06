@@ -346,11 +346,12 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 # Signs context-fetch requests for the test lane (pairs with context-fetch-test).
-# Same Secrets Store secret name as prod — operator must keep value provisioned.
+# Isolated TEST secret (matches live context-fetch-test 8b3cf339, Gate 2) —
+# must NOT share value with prod CONTEXT_FETCH_ASSERTION_SECRET.
 [[env.test.secrets_store_secrets]]
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
 
 # AI binding
 [env.test.ai]
