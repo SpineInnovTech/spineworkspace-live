@@ -307,3 +307,46 @@ Release SHA              UNPINNED
 | Gate PRs #312–#319 disposition | — | **UNCHANGED** (no greenwash) |
 
 **Certification candidate SHA:** `58e3cb394ffadf61edf019dc60e26367375fd5e2` — sole ancestry anchor for the next operator proof cycle (runtime ledger, Descope TEST, personas, C03, browser) before any UAT-0 freeze.
+
+### Combined GitHub status disposition — `58e3cb394` (2026-10-06)
+
+| Check class | Representative contexts | Disposition | Release relevance |
+| --- | --- | --- | --- |
+| Vercel (many) | `integratewise-live*`, `spineworkspace`, `marketing`, `web`, … | **LEGACY / NON-RELEASE** — Hobby/private-org deploy blocked, account blocked, or author lacks project access | Not the Cloudflare TEST certification path |
+| Netlify (integratewise*, rococo-*) | Header/pages/redirect rules | **LEGACY / NON-RELEASE** — stale Netlify projects on private repo | Not the Cloudflare TEST certification path |
+| GitBook | `spineworkspace.gitbook.io` | **SUCCESS** | Docs preview only |
+| `ci/circleci: gate` | Workflow `8be8e799…`, job `bd1c11b3…` | **PRE-EXISTING CI DEBT** (see below) | Monorepo build gate; **not introduced by PR #330** |
+
+**CircleCI `gate` failure (classified):**
+
+- **Failed step:** `Build all except known-red (hard gate)` (step 109).
+- **Root cause:** `@spineworkspace/capability` build — `src/catalog.ts(264,7): error TS2322: Type '"record"' is not assignable to type 'EffectOperation'`.
+- **Repro on `58e3cb394` locally:** same failure (`pnpm exec turbo build` with gate filters).
+- **PR #330 scope:** marketing middleware + evidence only; **`@spineworkspace/marketing` build passes** on this SHA (CircleCI reached marketing build step; failure was capability).
+- **Verdict:** Red combined status on `main` is **real for CircleCI gate** but **orthogonal to UAT-0 Cloudflare runtime certification** until org policy equates “green main” with freeze. Track capability TS fix separately; do **not** treat Vercel red as release blockers.
+
+**Certification posture (unchanged):**
+
+```text
+CODE BASELINE              58e3cb394 (merged)
+URL ESTATE                 code-correct on main
+CERT BRANCH                evidence-only delta over main
+CIRCLECI GATE              pre-existing capability build (documented)
+VERCEL/NETLIFY             legacy — non-release for CF UAT
+CF WORKER VERSION READ     BLOCKED (Workers Scripts API — no access)
+RUNTIME LEDGER             empty
+UAT-0                      UNPINNED
+Gates #312–#319            unchanged
+```
+
+### Operator attempt — Cloudflare versions (2026-10-06, certification branch)
+
+| Worker | `wrangler versions list` | Status |
+| --- | --- | --- |
+| `gateway-test` | No access to the specified resource | **BLOCKED** |
+| `spineworkspace-web-test` | same | **BLOCKED** |
+| `context-fetch-test` | same | **BLOCKED** |
+| `pipeline-test` | same | **BLOCKED** |
+| `spineworkspace-hermes-test` | same | **BLOCKED** |
+
+Account id in error: `a1bbbb12a32cdbb68dd170b09fe8b5f3`. Need token/credentials with **Workers Scripts Read** (and deploy for align-to-`58e3cb394`) before ledger population or SHA match proof.
