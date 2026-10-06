@@ -167,6 +167,52 @@ export async function signJWT(
   return `${signingData}.${signatureB64}`;
 }
 
+export interface VerifyJWTOptions {
+  /** Trusted Descope project (env DESCOPE_PROJECT_ID). Descope-issued tokens
+   *  from any other project — or when unset — are rejected. */
+  descopeProjectId?: string;
+}
+
+/**
+ * Project id from a Descope issuer: `https://api.descope.com/v1/apps/<P>` or
+ * `…/v1/apps/agentic/<P>/<server>`. Returns "" for anything else.
+ */
+export function descopeIssuerProjectId(iss: string): string {
+  try {
+    const u = new URL(iss);
+    if (u.hostname !== "descope.com" && !u.hostname.endsWith(".descope.com")) return "";
+    const parts = u.pathname.split("/").filter(Boolean); // v1, apps, [agentic], P, ...
+    const i = parts.indexOf("apps");
+    if (i < 0) return "";
+    const next = parts[i + 1] === "agentic" ? parts[i + 2] : parts[i + 1];
+    return next || "";
+  } catch {
+    return "";
+  }
+}
+
+const descopeJwksCache = new Map<string, { at: number; keys: JsonWebKey[] }>();
+const DESCOPE_JWKS_TTL_MS = 10 * 60 * 1000;
+
+/** Fetch the configured project's JWKS (cached per isolate) and pick the key by kid. */
+async function descopeJwkForKid(projectId: string, kid?: string): Promise<JsonWebKey | null> {
+  let entry = descopeJwksCache.get(projectId);
+  if (!entry || Date.now() - entry.at > DESCOPE_JWKS_TTL_MS) {
+    try {
+      const res = await fetch(`https://api.descope.com/${encodeURIComponent(projectId)}/.well-known/jwks.json`);
+      if (!res.ok) return null;
+      const jwks = (await res.json()) as { keys?: JsonWebKey[] };
+      entry = { at: Date.now(), keys: jwks.keys || [] };
+      descopeJwksCache.set(projectId, entry);
+    } catch {
+      return null;
+    }
+  }
+  const keys = entry.keys;
+  if (kid) return keys.find((k) => (k as { kid?: string }).kid === kid) || null;
+  return keys.length === 1 ? keys[0] : null;
+}
+
 /**
  * Verify a JWT token signature and return the verified payload if valid
  */
@@ -175,7 +221,8 @@ export async function verifyJWT(
   expectedIssuer: string = "https://auth.spineworkspace.com",
   expectedAudience: string = "https://mcp.spineworkspace.com",
   publicJwkOverride?: JsonWebKey,
-  hs256SecretInput?: string | { get(): Promise<string> }
+  hs256SecretInput?: string | { get(): Promise<string> },
+  options: VerifyJWTOptions = {}
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {
     const parts = token.split(".");
@@ -239,24 +286,22 @@ export async function verifyJWT(
     // Fetch Descope's public key when issuer is Descope
     let verificationKey = publicJwkOverride || PUBLIC_JWK;
     if (payload.iss && payload.iss.includes("descope")) {
-      // Use hardcoded Descope key first (avoids network fetch latency)
-      verificationKey = DESCOPE_PUBLIC_JWK;
-      // Then try to fetch fresh key from JWKS endpoint
-      try {
-        const projectId = payload.iss.split("/apps/")[1]?.split("/")[0];
-        if (projectId) {
-          const jwksUrl = `https://api.descope.com/${projectId}/.well-known/jwks.json`;
-          const jwksResponse = await fetch(jwksUrl);
-          if (jwksResponse.ok) {
-            const jwks = await jwksResponse.json() as { keys: JsonWebKey[] };
-            if (jwks.keys?.length > 0) {
-              verificationKey = jwks.keys[0];
-            }
-          }
-        }
-      } catch {
-        // Keep using hardcoded key
+      // Descope-issued tokens are trusted ONLY for the deployment's configured
+      // project (env DESCOPE_PROJECT_ID). Previously the JWKS project was taken
+      // from the token's own `iss`, so a JWT minted by ANY Descope project
+      // (including an attacker's, or the retired P3HJ… project) verified here.
+      const trustedProject = (options.descopeProjectId || "").trim();
+      if (!trustedProject) {
+        return { valid: false, error: "Descope-issued token but no trusted DESCOPE_PROJECT_ID configured" };
       }
+      if (descopeIssuerProjectId(payload.iss) !== trustedProject) {
+        return { valid: false, error: "Descope issuer is not the configured project" };
+      }
+      const jwk = await descopeJwkForKid(trustedProject, header.kid);
+      if (!jwk) {
+        return { valid: false, error: "Descope signing key not found for configured project" };
+      }
+      verificationKey = jwk;
     }
 
     const cryptoKey = await crypto.subtle.importKey(

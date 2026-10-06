@@ -332,11 +332,11 @@ service = "pipeline-test"
 
 [[env.test.services]]
 binding = "CAPABILITY_GOVERN"
-service = "spineworkspace-govern"
+service = "govern-test"
 
 [[env.test.services]]
 binding = "HERMES"
-service = "spineworkspace-hermes"
+service = "spineworkspace-hermes-test"
 
 [[env.test.d1_databases]]
 binding = "D1"

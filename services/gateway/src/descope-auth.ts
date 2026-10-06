@@ -128,3 +128,107 @@ export function classifyTenantFromDescope(email?: string, customerZeroDomain?: s
   // Tenant must come from a trusted Descope tenant binding, not from email.
   return { tenantId: "", roles: [] };
 }
+
+export interface DescopeSessionEnv {
+  DESCOPE_PROJECT_ID?: string;
+  DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  CUSTOMER_ZERO_DOMAIN?: string;
+}
+
+/**
+ * Resolve a Descope-validated principal from a bearer session token.
+ * Returns null if Descope is not configured or validation fails.
+ *
+ * Shared by the gateway auth boundary and `/api/v1/auth/me` so Descope
+ * sessions are accepted wherever the deployment has Descope configured.
+ */
+export async function resolveDescopePrincipal(
+  bearerToken: string,
+  env: DescopeSessionEnv
+): Promise<VerifiedPrincipal | null> {
+  const projectId = env.DESCOPE_PROJECT_ID;
+  if (!projectId) return null;
+  const managementKey =
+    typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
+      ? await env.DESCOPE_MANAGEMENT_KEY.get()
+      : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
+        ? env.DESCOPE_MANAGEMENT_KEY
+        : undefined;
+  if (!managementKey) return null;
+
+  try {
+    // Dynamic import to avoid hard dependency in environments where node-sdk is unavailable.
+    const { default: createDescopeClient } = await import("@descope/node-sdk");
+    const client = createDescopeClient({ projectId, managementKey });
+
+    try {
+      const result = await client.validateSession(bearerToken);
+      if (result && result.token) {
+        const token = result.token;
+
+        // Descope session JWTs carry `tenants` as an object map:
+        // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to
+        // the tenant-id list the mapper contract expects.
+        const rawTenants = (token as unknown as Record<string, unknown>).tenants;
+        const tenants = Array.isArray(rawTenants)
+          ? rawTenants
+          : rawTenants && typeof rawTenants === "object"
+            ? Object.keys(rawTenants)
+            : [];
+
+        const principal: DescopePrincipal = {
+          userId: token.sub || "",
+          email: (token as any).email || "",
+          name: (token as any).name || (token as any).nickname || "",
+          roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
+          tenants,
+        };
+        return mapDescopePrincipal(principal, {
+          surface: "spineworkspace-web",
+          customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN,
+        });
+      }
+    } catch {
+      // Not a user session — fall through to the host access-key path.
+    }
+
+    // Host Identity Federation (canon 26): an opaque non-JWT token may be a
+    // Descope access key (iw-host-<host>). Exchange it for a session JWT;
+    // the key id becomes the machine principal, dct carries the tenant, and
+    // the principal is tagged "host" so RBAC grants report-only writes.
+    if (!bearerToken.includes(".")) {
+      // node-sdk returns { jwt, token } — token is the already-decoded claims.
+      const exchanged = await (client as any).exchangeAccessKey?.(bearerToken);
+      const claims = exchanged?.token;
+      if (claims) {
+        const principal: DescopePrincipal = {
+          userId: claims.sub || "",
+          name: claims.name || "host",
+          roles: ["host"],
+          // Exchanged access-key JWTs carry `tenants` as an object map
+          // ({ "<tenantId>": {...} }) and no `dct` unless a tenant is selected —
+          // normalize like the user-session path, else hosts resolve tenantless.
+          tenants: claims.dct
+            ? [{ id: claims.dct }]
+            : Array.isArray(claims.tenants)
+              ? claims.tenants
+              : claims.tenants && typeof claims.tenants === "object"
+                ? Object.keys(claims.tenants)
+                : [],
+          // Minted at key creation (customClaims) — the immutable adapter
+          // identity the credential may act as. Absent claim = no adapter.
+          hostAdapter: claims.host_adapter || undefined,
+        };
+        return mapDescopePrincipal(principal, {
+          surface: "spineworkspace-web",
+          customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN,
+        });
+      }
+    }
+    return null;
+  } catch (err) {
+    console.error("[Gateway] Descope session validation failed:", err);
+    return null;
+  }
+}
+

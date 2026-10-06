@@ -1,21 +1,21 @@
 "use client";
 
 /**
- * IA Sidebar — canonical SpineWorkspace navigation.
+ * IA Sidebar — renders the canonical stable shell (`WORKBENCH_SHELL` from
+ * `@spineworkspace/workbench-config`, product topology 2026-10-06):
  *
- * Structure (frozen):
  *   Home
- *   Home
- *   Work — My Work expands the role × department × industry projection.
- *          Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work,
- *          and Favorites stay universal siblings.
- *   Communications — Activity Feed is operational activity.
- *   Personal — My Activity is the signed-in person's own history.
- *   Platform — Ecosystem, Spine, Runtime. Twin is not a sidebar item.
- *   Administration — Organization and Controls.
+ *   My Work         Inbox · Tasks · My Queue · Approvals · Notifications · Recent Work · Favorites
+ *   Communications  Activity Feed · Email · Calendar · Meetings · Chat · Calls · Shared Documents
+ *   Personal        Notes · Knowledge Base · Brainstorming Sessions · Activity
+ *   Work            adaptive: Base Work + domain package (profile.workMenu, composed
+ *                   by the projection resolver) — only views this client can render
+ *   Platform        Ecosystem · Spine · Runtime
+ *   Administration  Organization · Controls
  *
+ * Every group except Work is identical on every domain host. Items marked
+ * `planned` render as inactive entries, never as links to an error.
  * The sidebar does not list Goals, KPIs, agents, or the Spine fabric.
- * Spine is a data store, not a biological spine.
  */
 
 import Link from "next/link";
@@ -30,28 +30,37 @@ import {
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 import {
-  ADMINISTRATION_NAV_ITEMS,
-  ADMINISTRATION_SECTIONS,
-  COMMON_NAV_ITEMS,
-  PLATFORM_NAV_ITEMS,
-  PLATFORM_SECTIONS,
+  WORKBENCH_SHELL,
+  composeWorkMenu,
+  type ResolvedProjectionProfile,
+  type ShellGroup,
+  type ShellGroupId,
+  type ShellItem,
 } from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import { cn } from "@/lib/utils";
 
-/* ─── Common groups (frozen) ─────────────────────────────────────── */
+/* ─── Shell groups (SSOT: WORKBENCH_SHELL) ───────────────────────── */
 
-const commonGroups = [
-  { id: "home", label: null, icon: Home },
-  { id: "my-work", label: "Work", icon: BriefcaseBusiness },
-  { id: "communications", label: "Communications", icon: MessageCircle },
-  { id: "personal", label: "Personal", icon: NotebookPen },
-] as const;
+const GROUP_ICONS: Record<ShellGroupId, LucideIcon> = {
+  home: Home,
+  "my-work": UserRound,
+  communications: MessageCircle,
+  personal: NotebookPen,
+  work: BriefcaseBusiness,
+  platform: Network,
+  administration: Settings,
+};
+
+const SHELL_GROUP = Object.fromEntries(WORKBENCH_SHELL.map((group) => [group.id, group])) as Record<
+  ShellGroupId,
+  ShellGroup
+>;
 
 const PLATFORM_ICONS: Record<string, LucideIcon> = {
   "integration-manager": GitMerge,
-  "connected-ecosystem": Globe,
+  "connector-marketplace": Globe,
   "activation-hub": Zap,
   "capability-manager": Layers3,
   "mcp-pool": Database,
@@ -75,32 +84,29 @@ const ADMIN_ICONS: Record<string, LucideIcon> = {
   "api-keys": Key,
   security: Lock,
   "admin-console": Settings,
-  paywall: CreditCard,
-  "plan-usage": CircleDollarSign,
+  paywall: CircleDollarSign,
 };
 
-/* ─── Platform / Administration (frozen — SSOT in workbench-config) ─ */
+function toNavItem(item: ShellItem, icons?: Record<string, LucideIcon>): NavItem {
+  return {
+    id: item.id,
+    label: item.label,
+    href: item.href,
+    planned: item.status === "planned",
+    icon: icons?.[item.id] ?? (icons ? Settings : undefined),
+  };
+}
 
-const PLATFORM_ITEMS: NavItem[] = PLATFORM_NAV_ITEMS.map((item) => ({
-  id: item.id,
-  label: item.label,
-  href: item.href,
-  icon: PLATFORM_ICONS[item.id] ?? Settings,
-}));
-
-const ADMIN_ITEMS: NavItem[] = ADMINISTRATION_NAV_ITEMS.map((item) => ({
-  id: item.id,
-  label: item.label,
-  href: item.href,
-  icon: ADMIN_ICONS[item.id] ?? Settings,
-}));
+const PLATFORM_ITEMS: NavItem[] = SHELL_GROUP.platform.items.map((item) => toNavItem(item, PLATFORM_ICONS));
+const ADMIN_ITEMS: NavItem[] = SHELL_GROUP.administration.items.map((item) => toNavItem(item, ADMIN_ICONS));
+const BASE_WORK_NAV: NavItem[] = SHELL_GROUP.work.items.map((item) => toNavItem(item));
 
 /* ─── Destination icons ──────────────────────────────────────────── */
 
 const destinationIcons: Record<string, LucideIcon> = {
   home: Home, "my-work": UserRound, inbox: Inbox, tasks: CheckSquare2,
   queue: ListTodo, approvals: ShieldCheck, notifications: Bell,
-  "recent-work": History, favorites: Star, activity: Activity,
+  "recent-work": History, favorites: Star, activity: Activity, "all-work": BriefcaseBusiness,
   email: Mail, calendar: CalendarDays, meetings: UsersRound, chat: MessageCircle,
   calls: Phone, documents: FileText, notes: NotebookPen, knowledge: BookOpen,
   brainstorming: Layers3, dashboard: FileText, goals: Target, reports: Activity,
@@ -126,7 +132,46 @@ type NavItem = {
   group?: string;
   icon?: LucideIcon;
   external?: boolean;
+  /** Not built yet: rendered inactive (valid empty state), never a dead link. */
+  planned?: boolean;
+  /** Badge for inactive items ("Planned" | "Connect"). */
+  inactiveBadge?: string;
 };
+
+/**
+ * Work group items: Base Work + the composed domain package. The resolver's
+ * `workMenu` is authoritative for what is permitted; this client only
+ * downgrades package items it cannot render to "planned" and drops
+ * unrenderable non-package projection views (previous behaviour).
+ */
+export function workNavItems(profile: ResolvedProjectionProfile | null | undefined): NavItem[] {
+  if (!profile) return BASE_WORK_NAV;
+  const projectionId = profile.projectionId ?? "";
+  const menu =
+    profile.workMenu ??
+    composeWorkMenu({
+      domain: profile.projectionId,
+      roleIds: profile.dimensions?.roleIds ?? [],
+      departmentIds: profile.dimensions?.departmentIds ?? [],
+      permittedViews: profile.navigation.work,
+    });
+  const renders = (viewId: string | undefined, href: string) => {
+    const path = href.split("/").filter(Boolean).at(-1) ?? "";
+    return Boolean(
+      (viewId && getRuntimeDomainView(projectionId, viewId)) || getRuntimeDomainView(projectionId, path)
+    );
+  };
+  return menu.items.flatMap((item): NavItem[] => {
+    const base = { id: item.id, label: item.label, href: item.href };
+    if (item.source === "base") return [base];
+    if (item.status === "planned") return [{ ...base, planned: true, inactiveBadge: "Planned" }];
+    if (!renders(item.viewId, item.href)) {
+      return item.source === "projection" ? [] : [{ ...base, planned: true, inactiveBadge: "Planned" }];
+    }
+    if (item.status === "needs_connector") return [{ ...base, planned: true, inactiveBadge: "Connect" }];
+    return [base];
+  });
+}
 
 function ProfileLink({
   href,
@@ -135,6 +180,8 @@ function ProfileLink({
   compact,
   icon: IconProp,
   external = false,
+  planned = false,
+  inactiveBadge = "Planned",
 }: {
   href: string;
   label: string;
@@ -142,9 +189,38 @@ function ProfileLink({
   compact: boolean;
   icon?: LucideIcon;
   external?: boolean;
+  planned?: boolean;
+  inactiveBadge?: string;
 }) {
   const destination = href.split("/").filter(Boolean).at(-1) ?? "";
   const Icon = IconProp ?? destinationIcons[destination] ?? (external ? Settings : FileText);
+  if (planned) {
+    return (
+      <span
+        aria-disabled="true"
+        data-status="planned"
+        title={
+          compact
+            ? `${label} (${inactiveBadge.toLowerCase()})`
+            : inactiveBadge === "Connect"
+              ? "Connect a source to enable this view"
+              : "Planned — not available yet"
+        }
+        className={cn(
+          "flex min-h-10 cursor-default items-center gap-3 rounded-md px-3 py-2 text-[13px] text-muted-foreground/70",
+          compact && "justify-center px-2"
+        )}
+      >
+        <Icon aria-hidden="true" className="h-4 w-4 flex-shrink-0" />
+        {!compact && (
+          <>
+            <span className="truncate">{label}</span>
+            <span className="ml-auto text-[10px] uppercase tracking-wide">{inactiveBadge}</span>
+          </>
+        )}
+      </span>
+    );
+  }
   return (
     <Link
       href={href}
@@ -239,6 +315,7 @@ function SystemSubsection({
           active={pathname === item.href}
           compact={compact}
           external={item.external ?? false}
+          planned={item.planned ?? false}
         />
       ))}
     </div>
@@ -249,7 +326,7 @@ function SystemSubsection({
 
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
-  const { department, profile } = useDepartment();
+  const { department, profile, profileState } = useDepartment();
 
   return (
     <div
@@ -290,132 +367,109 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
         )}
 
         <nav aria-label="Workspace sections" className="space-y-3">
+          {WORKBENCH_SHELL.map((group) => {
+            if (group.id === "home") {
+              return (
+                <section key={group.id} aria-label="Home">
+                  {group.items.map((item) => (
+                    <ProfileLink
+                      key={item.id}
+                      href={item.href}
+                      label={item.label}
+                      active={pathname === item.href}
+                      compact={compact}
+                      planned={item.status === "planned"}
+                    />
+                  ))}
+                </section>
+              );
+            }
 
-            {/* ─── Common groups — same on every subdomain ──── */}
-            {commonGroups.map((group) => {
-              const items = COMMON_NAV_ITEMS.filter((item) => item.group === group.id);
-              if (items.length === 0 && group.id !== "my-work") return null;
-              const links = items.map((item) => (
-                <ProfileLink
-                  key={item.id}
-                  href={item.href}
-                  label={item.label}
-                  active={pathname === item.href}
+            if (group.id === "work") {
+              // Adaptive group: Base Work is always present (universal entry);
+              // the domain package (resolver-composed workMenu) follows it.
+              const workItems = workNavItems(profile);
+              return (
+                <NavigationSection
+                  key={`work:${pathname}`}
+                  label={group.label}
+                  icon={GROUP_ICONS.work}
                   compact={compact}
-                />
-              ));
-              const projectionViews = profile
-                ? profile.navigation.work.flatMap((view) => {
-                    const projectionId = profile.projectionId ?? "";
-                    const registered =
-                      getRuntimeDomainView(projectionId, view.id) ??
-                      getRuntimeDomainView(projectionId, view.path);
-                    if (!registered) return [];
-                    const href = profile.projectionId
-                      ? `/workspace/work/${profile.projectionId}/${view.path}`
-                      : `/workspace/work/${view.path}`;
-                    return [{ id: view.id, label: view.label, href }];
-                  })
-                : [];
-              return group.label ? (
+                  active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
+                  initiallyOpen
+                >
+                  {workItems.map((item) => (
+                    <ProfileLink
+                      key={item.id}
+                      href={item.href}
+                      label={item.label}
+                      active={pathname === item.href}
+                      compact={compact}
+                      planned={item.planned ?? false}
+                      inactiveBadge={item.inactiveBadge}
+                    />
+                  ))}
+                  {!profile && !compact && (
+                    <p
+                      className="px-3 py-2 text-xs text-muted-foreground"
+                      role={profileState === "denied" ? "status" : undefined}
+                    >
+                      {profileState === "denied"
+                        ? "This domain isn't granted to your account — domain work views are not available here."
+                        : profileState === "unavailable"
+                          ? "Domain work views are unavailable right now."
+                          : "Resolving work views…"}
+                    </p>
+                  )}
+                </NavigationSection>
+              );
+            }
+
+            if (group.sections) {
+              const items = group.id === "platform" ? PLATFORM_ITEMS : ADMIN_ITEMS;
+              return (
                 <NavigationSection
                   key={`${group.id}:${pathname}`}
                   label={group.label}
-                  icon={group.icon}
+                  icon={GROUP_ICONS[group.id]}
                   compact={compact}
-                  active={
-                    items.some((item) => item.href === pathname) ||
-                    (group.id === "my-work" &&
-                      (pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")))
-                  }
-                  initiallyOpen={group.id === "my-work"}
+                  active={items.some((item) => pathname === item.href)}
                 >
-                  {group.id === "my-work" ? (
-                    <>
-                      <ProfileLink
-                        href="/workspace/my-work"
-                        label="My Work"
-                        active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
-                        compact={compact}
-                      />
-                      <div className={cn(!compact && "ml-3 border-l border-sidebar-border pl-2")}>
-                        {profile ? (
-                          projectionViews.length > 0 ? (
-                            projectionViews.map((view) => (
-                              <ProfileLink
-                                key={view.id}
-                                href={view.href}
-                                label={view.label}
-                                active={pathname === view.href}
-                                compact={compact}
-                              />
-                            ))
-                          ) : (
-                            !compact && (
-                              <p className="px-3 py-2 text-xs text-muted-foreground">
-                                No domain views are registered for this projection.
-                              </p>
-                            )
-                          )
-                        ) : (
-                          !compact && (
-                            <p className="px-3 py-2 text-xs text-muted-foreground">
-                              Resolving work views…
-                            </p>
-                          )
-                        )}
-                      </div>
-                      {links}
-                    </>
-                  ) : (
-                    links
-                  )}
+                  {group.sections.map((section) => (
+                    <SystemSubsection
+                      key={section.id}
+                      label={section.label}
+                      items={items.filter((item) => section.itemIds.includes(item.id))}
+                      pathname={pathname}
+                      compact={compact}
+                    />
+                  ))}
                 </NavigationSection>
-              ) : (
-                <section key={group.id} aria-label="Home">{links}</section>
               );
-            })}
+            }
 
-            <NavigationSection
-              key={`platform:${pathname}`}
-              label="Platform"
-              icon={Network}
-              compact={compact}
-              active={PLATFORM_ITEMS.some((item) => pathname === item.href)}
-            >
-              {PLATFORM_SECTIONS.map((section) => (
-                <SystemSubsection
-                  key={section.id}
-                  label={section.label}
-                  items={PLATFORM_ITEMS.filter((item) =>
-                    (section.itemIds as readonly string[]).includes(item.id)
-                  )}
-                  pathname={pathname}
-                  compact={compact}
-                />
-              ))}
-            </NavigationSection>
-
-            <NavigationSection
-              key={`admin:${pathname}`}
-              label="Administration"
-              icon={Settings}
-              compact={compact}
-              active={ADMIN_ITEMS.some((item) => pathname === item.href)}
-            >
-              {ADMINISTRATION_SECTIONS.map((section) => (
-                <SystemSubsection
-                  key={section.id}
-                  label={section.label}
-                  items={ADMIN_ITEMS.filter((item) =>
-                    (section.itemIds as readonly string[]).includes(item.id)
-                  )}
-                  pathname={pathname}
-                  compact={compact}
-                />
-              ))}
-            </NavigationSection>
-
+            return (
+              <NavigationSection
+                key={`${group.id}:${pathname}`}
+                label={group.label}
+                icon={GROUP_ICONS[group.id]}
+                compact={compact}
+                active={group.items.some((item) => item.href === pathname)}
+                initiallyOpen={group.id === "my-work"}
+              >
+                {group.items.map((item) => (
+                  <ProfileLink
+                    key={item.id}
+                    href={item.href}
+                    label={item.label}
+                    active={pathname === item.href}
+                    compact={compact}
+                    planned={item.status === "planned"}
+                  />
+                ))}
+              </NavigationSection>
+            );
+          })}
           </nav>
       </div>
 

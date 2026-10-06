@@ -27,6 +27,7 @@ const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => 
 }));
 
 import gateway from "./index";
+import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";
 
 let validToken: string;
 let tokenNoTenant: string;
@@ -235,6 +236,7 @@ describe("Gateway", () => {
   });
 
   describe("outer adaptive projection boundary", () => {
+    const INTERNAL_ONLY_PROJECTIONS = new Set(internalOnlyProjectionIds());
     function projectionEnv(hostname: string, authorityOverrides: Record<string, unknown> = {}) {
       const projectionId = HOST_TO_PROJECTION[hostname.split(".")[0]] ?? "sales";
       const manifest = getProjection(projectionId);
@@ -335,6 +337,12 @@ describe("Gateway", () => {
           hostname,
           env
         );
+        if (INTERNAL_ONLY_PROJECTIONS.has(projectionId)) {
+          // Internal-company host: never resolves for a customer tenant (no INTERNAL_COMPANY_TENANT_IDS).
+          expect(response.status).toBe(403);
+          await expect(response.json()).resolves.toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+          return;
+        }
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toMatchObject({
           profile: { status: "configured", projectionId },
@@ -344,7 +352,7 @@ describe("Gateway", () => {
 
     it.each([
       ["malformed host", "bad..spineworkspace.com", {}, 404],
-      ["unknown host", "unknown.spineworkspace.com", {}, 404],
+      ["unknown host (request for an unknown domain)", "unknown.spineworkspace.com", {}, 403],
       ["malformed nested authority", "sales.spineworkspace.com", { fieldPolicy: {} }, 503],
       ["authority identity override", "sales.spineworkspace.com", { tenantId: "attacker" }, 503],
       [
@@ -408,7 +416,7 @@ describe("Gateway", () => {
         "unknown.spineworkspace.com",
         tracker.env
       );
-      expect(response.status).toBe(404);
+      expect(response.status).toBe(403);
       expect(tracker.spineReads()).toBe(0);
     });
   });

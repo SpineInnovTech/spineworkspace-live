@@ -70,6 +70,10 @@ export const WORK_ALIASES: readonly EstateSurface[] = [
   { label: "businessops", class: "work-alias", projectionId: "operations", title: "BusinessOps → Operations" },
   { label: "service", class: "work-alias", projectionId: "support", title: "Service → Support" },
   { label: "engineering", class: "work-alias", projectionId: "productengineering", title: "Engineering → Product Engineering" },
+  // Domain map 2026-10-06: short department names accepted as requests.
+  { label: "product-engineering", class: "work-alias", projectionId: "productengineering", title: "Product-Engineering → Product Engineering" },
+  { label: "hr", class: "work-alias", projectionId: "humanresources", title: "HR → Human Resources" },
+  { label: "bizops", class: "work-alias", projectionId: "operations", title: "BizOps → Operations" },
 ] as const;
 
 /** Common control-plane / One Access / marketplace entrypoints (never Work projections) */
@@ -81,7 +85,6 @@ export const COMMON_CONTROL_SURFACES: readonly EstateSurface[] = [
   { label: "platform", class: "common-control", title: "Platform" },
   { label: "mcp", class: "common-control", title: "MCP Gateway" },
   { label: "marketplace", class: "common-control", title: "Marketplace" },
-  { label: "admin", class: "common-control", title: "Admin" },
   { label: "app", class: "common-control", title: "App (canonical shell entry)" },
   { label: "api", class: "common-control", title: "API" },
   { label: "console", class: "common-control", title: "Console" },
@@ -95,6 +98,9 @@ export const INTERNAL_SURFACES: readonly EstateSurface[] = [
   { label: "portfolio", class: "internal", title: "Portfolio" },
   { label: "changelog", class: "internal", title: "Changelog" },
   { label: "blog", class: "internal", title: "Blog" },
+  // Domain map 2026-10-06: admin.<root> is an internal-company surface on the
+  // common shell. The shell's Administration group stays for every tenant.
+  { label: "admin", class: "internal", title: "Admin (internal company)" },
 ] as const;
 
 /** Corporate / trust labels on the apex (company presence, not product Work) */
@@ -131,18 +137,20 @@ export function estateProjectionIdForLabel(label: string): string | null {
 }
 
 /**
- * Fixed sidebar grammar (UI-DOCTRINE) — primary structure never changes by domain.
- * Only Work children adapt via Role × Department × Industry projection.
- */
-/**
- * Common primaries. Domain views are not a separate primary: they expand
- * under My Work inside the Work group.
+ * Fixed sidebar grammar — the stable shell for every domain (product
+ * topology, 2026-10-06). Primary structure never changes by domain; only the
+ * Work group adapts (Base Work + domain package + role/department + industry
+ * + connectors + tenant config + active Work). Canonical typed shell:
+ * `workbench-shell.ts`.
+ *
+ * Supersedes the 2026-10-03 grammar in which My Work was nested under Work.
  */
 export const FIXED_SIDEBAR_GRAMMAR = [
   "Home",
-  "Work",
+  "My Work",
   "Communications",
   "Personal",
+  "Work",
   "Platform",
   "Administration",
 ] as const;
@@ -164,14 +172,14 @@ export const COMMUNICATIONS_CHILDREN = [
   "Meetings",
   "Chat",
   "Calls",
-  "Documents Shared",
+  "Shared Documents",
 ] as const;
 
 export const PERSONAL_CHILDREN = [
   "Notes",
   "Knowledge Base",
   "Brainstorming Sessions",
-  "My Activity",
+  "Activity",
 ] as const;
 
 /** Platform subsections. These manage the substrate; they are not Work views. */
@@ -181,7 +189,7 @@ export const PLATFORM_SECTIONS = [
     label: "Ecosystem",
     itemIds: [
       "integration-manager",
-      "connected-ecosystem",
+      "connector-marketplace",
       "activation-hub",
       "capability-manager",
       "mcp-pool",
@@ -217,14 +225,13 @@ export const ADMINISTRATION_SECTIONS = [
       "security",
       "admin-console",
       "paywall",
-      "plan-usage",
     ],
   },
 ] as const;
 
 export const PLATFORM_CHILDREN = [
   "Integration Manager",
-  "Connected Ecosystem",
+  "Connector Marketplace",
   "Activation Hub",
   "Capability Manager",
   "MCP Pool",
@@ -249,16 +256,16 @@ export const ADMINISTRATION_CHILDREN = [
   "Security",
   "Admin",
   "Paywall",
-  "Plan & Usage",
 ] as const;
 
 /**
- * Founder hostname map (2026-10-03). Typos in the brief are normalized:
- * `suppport` → support, `Ops` → ops, `blog..` → blog.
+ * Founder hostname map (2026-10-03, reconfirmed 2026-10-06). Typos in the
+ * brief are normalized: `suppport` → support, `Ops` → ops, `blog..` → blog.
  * `businessops` and `service` stay aliases of operations and support.
- * `brandstore` is founder-internal and still routes as a Work projection
- * so the donor brand surface keeps its host.
- * `admin` is the common control host (listed again under internal).
+ * `brandstore` is internal-only and still routes as a Work projection so the
+ * donor brand surface keeps its host (gated to internal-company tenants).
+ * `admin` is listed under both common and internal: it is an internal-company
+ * surface on the common shell (DOMAIN_MAP class "internal").
  */
 export const FOUNDER_EXTERNAL_HOSTS = [
   "account-success",
@@ -303,10 +310,86 @@ export function founderPlaneForLabel(
   label: string
 ): "external" | "common" | "internal" | "other" {
   if ((FOUNDER_EXTERNAL_HOSTS as readonly string[]).includes(label)) return "external";
-  if ((FOUNDER_INTERNAL_HOSTS as readonly string[]).includes(label) && label !== "admin") {
-    return "internal";
-  }
-  if ((FOUNDER_COMMON_HOSTS as readonly string[]).includes(label)) return "common";
+  // Internal wins over common (admin is listed in both).
   if ((FOUNDER_INTERNAL_HOSTS as readonly string[]).includes(label)) return "internal";
+  if ((FOUNDER_COMMON_HOSTS as readonly string[]).includes(label)) return "common";
   return "other";
+}
+
+// ── Canonical domain map (product topology, 2026-10-06) ─────────────────────
+
+export type DomainMapClass = "work" | "common" | "internal";
+
+/** Who may ever be served a projection for the host. One Access still decides within it. */
+export type DomainAudience = "customer" | "internal-company";
+
+export interface DomainMapEntry {
+  /** First DNS label: `<host>.spineworkspace.com`. */
+  host: string;
+  class: DomainMapClass;
+  /** Canonical projection id the host requests, or null for non-projection surfaces. */
+  projectionId: string | null;
+  /** One Access department family a grant must contain (alias-aware at the Gateway). */
+  departmentId: string | null;
+  /** Host is an alias of another surface (activation → onboarding). */
+  aliasOf?: string;
+  audience: DomainAudience;
+  /** Also a surface of the common shell (admin). */
+  onCommonShell?: boolean;
+}
+
+function workEntry(host: string, projectionId: string, departmentId = projectionId): DomainMapEntry {
+  return { host, class: "work", projectionId, departmentId, audience: "customer" };
+}
+
+/**
+ * THE canonical SpineWorkspace domain map. Every `<host>.spineworkspace.com`
+ * the product serves. A host only REQUESTS a projection; One Access decides.
+ * Internal hosts never resolve for customer tenants.
+ */
+export const DOMAIN_MAP: readonly DomainMapEntry[] = [
+  // Work (external + internal tenants): projections of one product.
+  workEntry("account-success", "account-success"),
+  workEntry("technical-account-success", "technical-account-success"),
+  workEntry("businessops", "operations"), // dept family businessops/bizops/operations/ops
+  workEntry("finance", "finance"),
+  workEntry("sales", "sales"),
+  workEntry("marketing", "marketing"),
+  workEntry("content", "content"),
+  workEntry("service", "support"), // dept family service/support
+  workEntry("productengineering", "productengineering"), // product-engineering/engineering/product
+  workEntry("personal", "personal"),
+  workEntry("humanresources", "humanresources"), // hr
+  workEntry("legal", "legal"),
+  workEntry("support", "support"),
+  workEntry("founderops", "founderops", "founder"), // dept family founder/founderops
+  workEntry("ops", "ops"),
+  // Common product surfaces (every tenant; no Work projection).
+  { host: "auth", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  { host: "onboarding", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  { host: "activation", class: "common", projectionId: null, departmentId: null, audience: "customer", aliasOf: "onboarding" },
+  { host: "connector", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  { host: "platform", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  { host: "mcp", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  { host: "marketplace", class: "common", projectionId: null, departmentId: null, audience: "customer" },
+  // Internal company only.
+  { host: "docs", class: "internal", projectionId: null, departmentId: null, audience: "internal-company" },
+  { host: "brandstore", class: "internal", projectionId: "brandstore", departmentId: "brandstore", audience: "internal-company" },
+  { host: "orgmemory", class: "internal", projectionId: "orgmemory", departmentId: "orgmemory", audience: "internal-company" },
+  { host: "portfolio", class: "internal", projectionId: null, departmentId: null, audience: "internal-company" },
+  { host: "changelog", class: "internal", projectionId: null, departmentId: null, audience: "internal-company" },
+  { host: "blog", class: "internal", projectionId: null, departmentId: null, audience: "internal-company" },
+  { host: "admin", class: "internal", projectionId: null, departmentId: null, audience: "internal-company", onCommonShell: true },
+] as const;
+
+export function domainMapEntry(host: string): DomainMapEntry | null {
+  const label = host.trim().toLowerCase();
+  return DOMAIN_MAP.find((entry) => entry.host === label) ?? null;
+}
+
+/** Projection ids served only to internal-company tenants (brandstore, orgmemory). */
+export function internalOnlyProjectionIds(): readonly string[] {
+  return DOMAIN_MAP.filter((e) => e.audience === "internal-company" && e.projectionId).map(
+    (e) => e.projectionId as string
+  );
 }

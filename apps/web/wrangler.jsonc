@@ -1,0 +1,65 @@
+// apps/web on Cloudflare Workers via OpenNext (@opennextjs/cloudflare).
+//
+// TEST LANE ONLY. The only deployable environment is `env.test`
+// (worker `spineworkspace-web-test`). There is intentionally NO prod web
+// worker here — prod web hosting stays out of scope until approved.
+//
+// Build + deploy:  pnpm --filter <web> deploy:cf:test
+//   (NEXT_PUBLIC_* are inlined at build time, so the build script exports the
+//   same values as env.test.vars below.)
+// Secrets (never committed): IW_ONBOARDING_SECRET via
+//   wrangler secret put IW_ONBOARDING_SECRET --env test
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spineworkspace-web-local",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "env": {
+    "test": {
+      "name": "spineworkspace-web-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      // Worker Custom Domains: <host>.test.spineworkspace.com for the 15 work
+      // hosts + web-served common hosts. auth/mcp/gateway(.test) are owned by
+      // other workers and are NOT listed. Internal hosts are never routed here.
+      "routes": [
+        { "pattern": "account-success.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "technical-account-success.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "businessops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "finance.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "sales.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketing.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "content.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "service.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "productengineering.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "personal.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "humanresources.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "legal.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "support.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "founderops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "ops.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "onboarding.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "activation.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "platform.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketplace.test.spineworkspace.com", "custom_domain": true },
+        { "pattern": "connector.test.spineworkspace.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "test",
+        "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+      }
+    }
+  }
+}

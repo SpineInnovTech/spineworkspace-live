@@ -306,6 +306,16 @@ describe("ProjectionProfileResolver", () => {
       maxContextBytes: 262_144,
     });
     expect(profile.capabilities).toEqual(["sales.pipeline.read", "sales.pipeline.write"]);
+    // Work menu = Base Work + Sales package, limited to views authorized above.
+    expect(profile.workMenu?.packages).toEqual(["base", "sales"]);
+    expect(profile.workMenu?.items[0]).toMatchObject({ id: "all-work", source: "base" });
+    expect(profile.workMenu?.items.find((item) => item.id === "pipeline")).toMatchObject({
+      status: "available",
+      href: "/workspace/work/sales/pipeline",
+    });
+    expect(profile.workMenu?.items.find((item) => item.id === "territory")?.status).toBe("planned");
+    // Unauthorized / absent views are never added by the package.
+    expect(profile.workMenu?.items.some((item) => item.viewId === "deal-room")).toBe(false);
     expect(profile.skills.map((binding) => binding.id)).toEqual(["deal-analysis"]);
     expect(profile.agents.map((binding) => binding.id)).toEqual(["sales-twin"]);
     expect(profile.workflows.map((binding) => binding.id)).toEqual(["pipeline-review"]);

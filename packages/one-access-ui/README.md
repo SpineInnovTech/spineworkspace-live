@@ -7,4 +7,4 @@ Superseded by **`@spineworkspace/design-system`** (SpineWorkspace Design Languag
 - Tokens → `@spineworkspace/design-system/styles.css`
 
 Do not extend this package. Migrate consumers to `@spineworkspace/design-system`.
-Contract: `apps/web/public/docs/designs/SPINE_DESIGN_LANGUAGE_V1.md`
+Contract: `docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md`

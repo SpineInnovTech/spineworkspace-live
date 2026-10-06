@@ -160,7 +160,7 @@ run_dry_run() {
   fi
 
   cat "$output_file"
-  if rg -q 'WARNING' "$output_file"; then
+  if grep -q 'WARNING' "$output_file"; then
     return 2
   fi
 }

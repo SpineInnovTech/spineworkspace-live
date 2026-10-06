@@ -296,16 +296,19 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Plan release markers for dev, test, prod
+          name: Plan release markers for env × component matrix
           command: |
             set -euo pipefail
+            # Registers Smart Deploy environments and components (plan only; no publish).
             for env in dev test prod; do
-              echo "Planning bootstrap-${env} @ ${env}…"
-              circleci run release plan "bootstrap-${env}" \
-                --environment-name="${env}" \
-                --namespace="spineworkspace" \
-                --component-name="services" \
-                --target-version="${CIRCLE_SHA1}"
+              for component in services gateway pages; do
+                echo "Planning bootstrap-${component}-${env} @ ${env}…"
+                circleci run release plan "bootstrap-${component}-${env}" \
+                  --environment-name="${env}" \
+                  --namespace="spineworkspace" \
+                  --component-name="${component}" \
+                  --target-version="${CIRCLE_SHA1}"
+              done
             done
 
   release-smart-validation:

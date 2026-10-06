@@ -47,6 +47,7 @@ export type {
   InteractionControl,
   ResolvedInteractionPolicy,
   ResolvedProjectionProfileStatus,
+  ResolvedProjectionEmptyState,
   ResolvedProjectionProfile,
 } from "./types";
 
@@ -127,8 +128,62 @@ export {
   FOUNDER_COMMON_HOSTS,
   FOUNDER_INTERNAL_HOSTS,
   founderPlaneForLabel,
+  DOMAIN_MAP,
+  domainMapEntry,
+  internalOnlyProjectionIds,
 } from "./domain-estate";
-export type { EstateClass, EstateSurface } from "./domain-estate";
+export type {
+  EstateClass,
+  EstateSurface,
+  DomainMapClass,
+  DomainMapEntry,
+  DomainAudience,
+} from "./domain-estate";
+
+/** Canonical stable shell (Home · My Work · Communications · Personal · Work · Platform · Administration). */
+export {
+  WORKBENCH_SHELL,
+  WORKBENCH_SHELL_VERSION,
+  BASE_WORK_ITEMS,
+  getShellGroup,
+  resolveWorkbenchShell,
+  workbenchShellManifest,
+  workbenchShellModuleIds,
+  assertWorkbenchShellIntegrity,
+} from "./workbench-shell";
+export type {
+  ShellGroup,
+  ShellGroupId,
+  ShellItem,
+  ShellItemStatus,
+  ShellSection,
+  WorkbenchShellManifest,
+} from "./workbench-shell";
+
+/** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
+export {
+  WORK_PACKAGES_VERSION,
+  WORK_PACKAGES,
+  BASE_WORK_PACKAGE,
+  ACCOUNT_SUCCESS_PACKAGE,
+  SALES_PACKAGE,
+  RELOCATED_WORK_ITEMS,
+  getWorkPackage,
+  relocationFor,
+  composeWorkMenu,
+  connectorCategoriesFor,
+} from "./work-packages";
+export type {
+  WorkPackage,
+  WorkPackageItem,
+  RelocatedWorkItem,
+  RelocationTarget,
+  WorkTenantConfig,
+  ComposeWorkMenuInput,
+  WorkMenuItem,
+  WorkMenuItemStatus,
+  ResolvedWorkMenu,
+} from "./work-packages";
 
 /** Fixed Platform / Administration sidebar destinations (shell + control-plane). */
 export {
@@ -203,3 +258,19 @@ export {
   type DomainLandingDefinition,
   type DomainFeature,
 } from "./domain-catalog";
+
+export {
+  DOMAIN_REQUEST_HEADER,
+  DOMAIN_CLASS_HEADER,
+  DOMAIN_REQUEST_PARAM,
+  DOMAIN_CLASSES,
+  domainClassOf,
+  domainLabelFromHost,
+  normalizeDomainToken,
+  resolveRequestedDomain,
+  canonicalDomainIds,
+  type DomainClass,
+  type DomainRequestSource,
+  type RequestedDomain,
+  type DomainRequestInput,
+} from "./domain-resolution";
