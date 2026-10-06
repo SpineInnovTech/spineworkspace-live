@@ -45,22 +45,27 @@ it conflicts with a binding canonical contract or ADR:
 
 ## Required reading order
 
-1. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
+1. [`../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) —
+   constitutional product rule (SpineWorkspace / Spine InnovLabs).
+2. [`../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) —
+   **full ASCII map** — YAML boot-first, flows A–D, linking, human entry, execution loop (mandatory).
+3. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
    canonical diagram labels (**Context**, not "operational truth") for decks and agents.
-2. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
+4. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
    the authority chain.
-3. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
+5. [`STEP-BY-STEP-OPERATING-MAP.md`](STEP-BY-STEP-OPERATING-MAP.md) — numbered steps 1–12 + wire snapshot.
+6. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
    missing-context flow, and the development-agent flow.
-4. [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md) — how the Spine
+7. [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md) — how the Spine
    grows with the user; anchors for AI proposals, HITL, workflows, and reconciliation.
-5. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
+8. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
    profiles, environment matrix, and One Access claims.
-6. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
+9. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
    every service/package: owner, boundary, dependencies, profile access, status.
-7. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
+10. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
    product ships (Plugin Marketplace), where it runs (on top of
    host-controlled environments), and the repo ownership split.
-8. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+11. Then repository-local READMEs, ADRs, contracts, and tests for the area you
    are changing.
 
 Then the mandatory behavioral contract:

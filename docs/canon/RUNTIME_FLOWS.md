@@ -2,8 +2,9 @@
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
 **Answers:** _"How does SpineWorkspace actually work, end to end?"_
-**Companion:** `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` (full
-operating model), `docs/canonical/adr/` (accepted decisions).
+**Companion:** `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` (mandatory full map),
+`docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` (full operating model),
+`docs/canonical/adr/` (accepted decisions).
 
 ---
 
@@ -135,3 +136,23 @@ as authoritative.
 records — it does not replace canonical state by itself. Full loop:
 [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md). Acceptance checklist:
 [`../engineering/SPINE_ACCEPTANCE_LOOP.md`](../engineering/SPINE_ACCEPTANCE_LOOP.md).
+
+## 6. Four flows, YAML fabric, and truth–context linking
+
+The primary loop above is correct but **too coarse** for ingestion and
+configuration. Use the dedicated map for:
+
+- **Bootstrap + Discovery YAML** (`config/environments`, `config/fabric/**`,
+  compiler → `env_config_sha` / `host_discovery_sha` → `EffectiveConfig`)
+- **Flow A** structured canonical writes vs **Flow B** unstructured
+  blobs/chunks vs **Flow C** brainstorming → triage → promotion
+- **Flow D** binding before payload
+- **Linking layer** (`source_links`, `evidence_refs`, bridge keys → context
+  projection)
+
+See [`FOUR-FLOWS-LINKING-AND-YAML-MAP.md`](FOUR-FLOWS-LINKING-AND-YAML-MAP.md) and the
+step-by-step narrative [`STEP-BY-STEP-OPERATING-MAP.md`](STEP-BY-STEP-OPERATING-MAP.md)
+(compounding loop, external entry strip, steps 1–12, wire-status snapshot).
+Doctrine: [`CONFIGURATION-FABRIC-DOCTRINE.md`](CONFIGURATION-FABRIC-DOCTRINE.md),
+contract: [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md),
+placement/boot: [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md).

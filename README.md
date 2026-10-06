@@ -341,9 +341,11 @@ Folder names are implementation structure, not architectural authority. The cano
 The current canonical source is:
 
 1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — current product and architecture canon.
-2. `docs/canonical/adr/` — explicit architectural decisions and supersession records.
-3. [`ROADMAP.md`](ROADMAP.md) — implementation roadmap and exit criteria.
-4. Applicable frozen architecture and contract documents under `docs/`.
+2. [`docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) — mandatory full ASCII map (flows A–D, YAML/EffectiveConfig boot, linking, entry, execution).
+3. [`docs/canon/README.md`](docs/canon/README.md) — operating pack (step-by-step companions to `07`).
+4. `docs/canonical/adr/` — explicit architectural decisions and supersession records (`ADR-2026-10-06-03` adopts mandatory `07` read order).
+5. [`ROADMAP.md`](ROADMAP.md) — implementation roadmap and exit criteria.
+6. Applicable frozen architecture and contract documents under `docs/`.
 
 `PRODUCT_FRAMING_LOCK.md` is retained as lineage and is **superseded** by the current canon. It must not be used to redefine the product model.
 

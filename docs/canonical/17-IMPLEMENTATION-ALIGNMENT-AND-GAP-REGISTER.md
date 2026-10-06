@@ -334,6 +334,10 @@ start at `ADR-001` (`apps/docs/internal/adr/decision-register.md` 001–014, and
 precedence, and date-namespaced ADR IDs that cannot collide with either legacy sequence. The two
 competing canonical documents are stamped superseded.
 
+**Further addressed (2026-10-06):** `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` is the
+mandatory full architecture map (`ADR-2026-10-06-03`); operating pack companions point to it;
+legacy slot `07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md` is a supersession pointer only.
+
 **Remaining:** merging the two legacy ADR sequences into this tree, and consolidating the three
 documentation roots. Both are disruptive moves that deserve their own change.
 
@@ -1182,3 +1186,23 @@ legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
 in gateway (pre-existing); `mcp.spineworkspace.com` well-known intercepted by
 account Access edge (`integratewise.cloudflareaccess.com` — unrenamable team
 domain); DO state fresh on new workers (namespaced, cannot share).
+
+---
+
+## G-22 · EffectiveConfig not loaded at Worker boot — **OPEN (architecture adopted; runtime partial)**
+
+**Canon (target):** Platform boot compiles YAML manifests → **EffectiveConfiguration**
+(`env_config_sha`, `host_discovery_sha`); Gateway / Workbench edge and ingress routers read
+EffectiveConfig **before** tenant routing and projection binding (`07-FULL-ARCHITECTURE` §2;
+`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER`; `ADR-2026-10-06-01`, `ADR-2026-10-06-03`).
+
+**Evidence (survey):** Compiler exists (`packages/config-fabric`, `scripts/fabric-compile.ts`);
+fabric alignment audit found **no** `services/**` Worker loading EffectiveConfig at boot yet.
+Work surfaces and lenses still partially TS-hardcoded; shadow compile paths may exist without
+being the runtime authority.
+
+**Risk:** Drift between documented boot order and Wrangler/env-only workers; Flow D/A/B/C policy
+not uniformly enforceable from compiled fabric.
+
+**Action (P1):** First runtime consumer at Gateway or Workbench edge BFF; prove with deploy
+evidence + update `07` §16 / `STEP-BY-STEP` §12 when closed. Do not weaken canon to match stubs.

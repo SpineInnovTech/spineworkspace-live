@@ -31,14 +31,23 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
-## Release control view — `f23c7fd1` (2 October 2026)
+## Release control view — `58e3cb394` (6 October 2026)
 
 **Current go/no-go posture for continuity + goal progression:** **not
 release-ready** at pinned revision
-[`f23c7fd1`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/f23c7fd1fd038bb0ee09966d704bf816140b7d38).
+[`58e3cb394`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/58e3cb394ffadf61edf019dc60e26367375fd5e2)
+(`origin/main` per master plan).
 
 Authoritative release-control document:
-[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md)
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md)
+
+**Historical assessment pin (2 October 2026):**
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md) —
+**Historical**; G01–G54 counts at `f23c7fd1` are lineage only.
+
+**Canonical implementation gaps (separate register):** G-01–G-22 in
+[`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
+(assessment G22 ≠ canonical G-22).
 
 Supporting assessment artifacts (same folder):
 
