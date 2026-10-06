@@ -85,6 +85,14 @@ export async function proxy(request: NextRequest) {
     if (requested.domainClass) responseHeaders.set(DOMAIN_CLASS_HEADER, requested.domainClass);
   }
 
+  // Mirror the (non-authoritative) annotation on the response so the host →
+  // domain/class tagging is observable at the edge. Never authority.
+  const tag = <T extends NextResponse>(response: T): T => {
+    if (requested.domain) response.headers.set(DOMAIN_REQUEST_HEADER, requested.domain);
+    if (requested.domainClass) response.headers.set(DOMAIN_CLASS_HEADER, requested.domainClass);
+    return response;
+  };
+
   /* --- Phase B: session + onboarding guards --- */
   if (isGuarded(pathname)) {
     // Session gate: when the identity authority is configured, guarded
@@ -102,7 +110,7 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
-      return NextResponse.redirect(url);
+      return tag(NextResponse.redirect(url));
     }
 
     // Onboarding gate: required for workspace routes when identity is configured.
@@ -115,15 +123,15 @@ export async function proxy(request: NextRequest) {
         const url = request.nextUrl.clone();
         url.pathname = "/onboarding";
         url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
-        return NextResponse.redirect(url);
+        return tag(NextResponse.redirect(url));
       }
     }
   }
 
   if (responseHeaders) {
-    return NextResponse.next({ request: { headers: responseHeaders } });
+    return tag(NextResponse.next({ request: { headers: responseHeaders } }));
   }
-  return NextResponse.next();
+  return tag(NextResponse.next());
 }
 
 export const config = {
