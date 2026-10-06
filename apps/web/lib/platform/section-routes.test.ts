@@ -5,13 +5,14 @@ describe("resolvePlatformSection", () => {
   it("resolves legacy and canonical aliases to doctrine ids", () => {
     expect(resolvePlatformSection("connectors")).toBe("integration-manager");
     expect(resolvePlatformSection("integrations")).toBe("integration-manager");
-    expect(resolvePlatformSection("marketplace")).toBe("connected-ecosystem");
+    expect(resolvePlatformSection("marketplace")).toBe("connector-marketplace");
     expect(resolvePlatformSection("connector-marketplace")).toBe(
-      "connected-ecosystem"
+      "connector-marketplace"
     );
-    expect(resolvePlatformSection("ecosystem")).toBe("connected-ecosystem");
+    expect(resolvePlatformSection("ecosystem")).toBe("connector-marketplace");
+    // Legacy slug keeps resolving after the rename.
     expect(resolvePlatformSection("connected-ecosystem")).toBe(
-      "connected-ecosystem"
+      "connector-marketplace"
     );
     expect(resolvePlatformSection("activation")).toBe("activation-hub");
     expect(resolvePlatformSection("capabilities")).toBe("capability-manager");
@@ -24,9 +25,9 @@ describe("resolvePlatformSection", () => {
     expect(resolvePlatformSection("observability")).toBe("observability");
   });
 
-  it("keeps connected-ecosystem — never connector-marketplace — as canonical", () => {
-    expect(PLATFORM_SECTIONS).toContain("connected-ecosystem");
-    expect(PLATFORM_SECTIONS).not.toContain("connector-marketplace");
+  it("uses connector-marketplace as canonical (product topology 2026-10-06)", () => {
+    expect(PLATFORM_SECTIONS).toContain("connector-marketplace");
+    expect(PLATFORM_SECTIONS).not.toContain("connected-ecosystem");
   });
 
   it("accepts already-canonical section ids", () => {

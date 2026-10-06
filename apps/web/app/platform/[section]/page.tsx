@@ -12,8 +12,8 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     title: "Integration Manager",
     description: "Connections reported by the gateway. This page does not invent connector health.",
   },
-  "connected-ecosystem": {
-    title: "Connected Ecosystem",
+  "connector-marketplace": {
+    title: "Connector Marketplace",
     description: "Permitted information and actions from approved tools. No catalog is shown as connection state.",
   },
   "activation-hub": {
@@ -126,7 +126,7 @@ export default function PlatformDynamicPage() {
     (connectorsError.status === 401 || connectorsError.status === 403);
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
-    if (sectionKey === "integration-manager" || sectionKey === "connected-ecosystem") {
+    if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
       const provider = item.provider || item.title.toLowerCase().split(" ")[0];
       try {
         await triggerSync(provider, item.id);

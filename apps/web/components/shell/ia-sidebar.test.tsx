@@ -43,9 +43,9 @@ describe("option-1 navigation", () => {
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse Work" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Expand Work" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     const icons = ["Home", "Inbox", "Approvals", "Founder overview"].map((name) =>
       screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class")
@@ -53,29 +53,64 @@ describe("option-1 navigation", () => {
     expect(new Set(icons).size).toBe(4);
   });
 
-  it("shows the same common sidebar labels plus Connected Ecosystem, Admin, and Paywall", () => {
+  it("renders the canonical shell groups in product order", () => {
+    render(<IASidebar />);
+    const headings = screen
+      .getAllByRole("button")
+      .map((b) => b.getAttribute("aria-label") ?? "")
+      .filter((label) => /^(Expand|Collapse) /.test(label))
+      .map((label) => label.replace(/^(Expand|Collapse) /, ""));
+    expect(headings).toEqual([
+      "My Work",
+      "Communications",
+      "Personal",
+      "Work",
+      "Platform",
+      "Administration",
+    ]);
+  });
+
+  it("shows the product-topology labels on every host", () => {
     render(<IASidebar />);
     fireEvent.click(screen.getByRole("button", { name: "Expand Communications" }));
     expect(screen.getByRole("link", { name: "Activity Feed" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Documents Shared" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Shared Documents" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Expand Personal" }));
     expect(screen.getByRole("link", { name: "Knowledge Base" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Brainstorming Sessions" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "My Activity" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "My Work" }).getAttribute("href")).toBe("/workspace/my-work");
-    expect(screen.queryByRole("button", { name: "Expand Work" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Activity" }).getAttribute("href")).toBe(
+      "/workspace/personal/activity"
+    );
     fireEvent.click(screen.getByRole("button", { name: "Expand Platform" }));
-    expect(screen.getByRole("link", { name: "Connected Ecosystem" }).getAttribute("href")).toBe(
-      "/platform/connected-ecosystem"
+    expect(screen.getByRole("link", { name: "Connector Marketplace" }).getAttribute("href")).toBe(
+      "/platform/connector-marketplace"
     );
-    expect(screen.queryByRole("link", { name: "Connector Marketplace" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Connected Ecosystem" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand Administration" }));
-    expect(screen.getByRole("link", { name: "Plan & Usage" }).getAttribute("href")).toBe(
-      "/admin/plan-usage"
-    );
     expect(screen.getByRole("link", { name: "Paywall" }).getAttribute("href")).toBe(
       "/admin/paywall"
     );
     expect(screen.getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/admin");
+    expect(screen.queryByRole("link", { name: "Plan & Usage" })).toBeNull();
+  });
+
+  it("Work shows Base Work first, then the projection's registered views", () => {
+    render(<IASidebar />);
+    expect(screen.getByRole("link", { name: "All Work" }).getAttribute("href")).toBe(
+      "/workspace/my-work"
+    );
+    const work = screen.getByRole("region", { name: "Work" });
+    const names = Array.from(work.querySelectorAll("a")).map((a) => a.textContent);
+    expect(names[0]).toBe("All Work");
+    expect(names).toContain("Founder overview");
+  });
+
+  it("a new user (no projection yet) still gets the full shell with Base Work", () => {
+    state.resolved = false;
+    render(<IASidebar />);
+    expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
+    expect(screen.getByText("Resolving work views…")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Expand Platform" })).toBeTruthy();
   });
 });

@@ -1,14 +1,15 @@
 /**
  * Platform section slugs.
  *
- * Canonical ids match UI-DOCTRINE / `PLATFORM_CHILDREN` (Connected Ecosystem,
- * not Connector Marketplace). Legacy path aliases stay so old bookmarks and
- * generated nav hrefs continue to resolve.
+ * Canonical ids match the canonical shell (`WORKBENCH_SHELL` /
+ * `PLATFORM_CHILDREN`, product topology 2026-10-06): Connector Marketplace.
+ * Legacy path aliases (connected-ecosystem, ecosystem, marketplace) stay so
+ * old bookmarks and generated nav hrefs continue to resolve.
  */
 
 export const PLATFORM_SECTIONS = [
   "integration-manager",
-  "connected-ecosystem",
+  "connector-marketplace",
   "activation-hub",
   "capability-manager",
   "mcp-pool",
@@ -27,10 +28,10 @@ const ALIASES: Record<string, PlatformSectionId> = {
   connectors: "integration-manager",
   integrations: "integration-manager",
   "integration-manager": "integration-manager",
-  ecosystem: "connected-ecosystem",
-  "connected-ecosystem": "connected-ecosystem",
-  marketplace: "connected-ecosystem",
-  "connector-marketplace": "connected-ecosystem",
+  ecosystem: "connector-marketplace",
+  "connected-ecosystem": "connector-marketplace",
+  marketplace: "connector-marketplace",
+  "connector-marketplace": "connector-marketplace",
   activation: "activation-hub",
   "activation-hub": "activation-hub",
   capabilities: "capability-manager",
