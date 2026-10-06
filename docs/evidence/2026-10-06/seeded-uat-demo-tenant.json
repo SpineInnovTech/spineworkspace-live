@@ -411,5 +411,33 @@
       }
     ],
     "note": "Intermediate local run: provisioning + workspace-scope fixes applied; schema-drift fixes (profile department, spine_entities payload, context-fetch read-path SQL 0002) not yet applied. 500 causes from dev log: 4 'no such column: department'; 7/8 'no such column: formation_json'; 9 'no such column: payload'."
+  },
+  "live_descope_test_user_attempt": {
+    "attempted_at_ist": "2026-10-06T07:50+05:30",
+    "result": "BLOCKED",
+    "descope_users_created": [],
+    "gateway_test_descope_project_id": "P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+    "same_project_id_in_envs": [
+      "dev",
+      "test",
+      "prod"
+    ],
+    "keychain_descope_project_id": "P3FsuxiG33B1n0G6601XP9bn75Yp",
+    "keychain_service_names": [
+      "IntegrateWise-DESCOPE_PROJECT_ID",
+      "IntegrateWise-DESCOPE_MANAGEMENT_KEY"
+    ],
+    "probe": {
+      "call": "GET /v1/mgmt/user?loginid=<nonexistent> (read-only)",
+      "P3HJyxnAdfub8F7R5kDaaYWyJWTW": "401 E111005 Management key does not match project",
+      "P3FsuxiG33B1n0G6601XP9bn75Yp": "400 E011001 (key valid for this project)"
+    },
+    "live_steps": "unchanged: all BLOCKED 401 (no session)",
+    "gateway_test_version": "069a4872-1e7c-4088-ae8b-dc12130021f6",
+    "redeploys": [],
+    "needs": [
+      "Descope management key for P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+      "or a Descope test-user session JWT via UAT_BEARER"
+    ]
   }
 }

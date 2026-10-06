@@ -150,3 +150,21 @@ Tests: `external-workspace.test.ts` (node:sqlite on live test-D1 DDL, 4), `demo-
 7. **CZ hard-codes remain** (`ensureCustomerZeroMembership` writes on read, email-domain lookup,
    `team-iw-customer-zero`) — intentionally untouched pending Gate 4.
 8. Known drift: `gateway-test` SPINE binding → `integratewise-spine-test` (same D1).
+
+## Addendum — live walk with a Descope test user (2026-10-06 ~07:50 IST): BLOCKED at step 1
+
+The user approved creating a Descope **test user** with the keychain `DESCOPE_MANAGEMENT_KEY`. The preflight project check stopped it, and **no Descope user was created**:
+
+| Check | Result |
+| --- | --- |
+| Descope project trusted by `gateway-test` (`services/gateway/wrangler.toml` `[env.test] DESCOPE_PROJECT_ID`) | `P3HJyxnAdfub8F7R5kDaaYWyJWTW`. **The same id is set for `[env.dev]`, `[env.test]` and `[env.prod]`** (one shared project). |
+| Keychain items | `IntegrateWise-DESCOPE_PROJECT_ID` = `P3FsuxiG33B1n0G6601XP9bn75Yp` (the legacy IntegrateWise project, referenced only in archived docs and `infrastructure/secrets/registry.yaml`). `scripts/load-keychain.sh` looks for `SpineWorkspace-*` names, which don't exist in the keychain. |
+| Read-only probe `GET /v1/mgmt/user?loginid=<nonexistent>` with the keychain key | Against `P3HJ…`: **401 E111005 "Management key does not match project"**. Against `P3Fsux…`: 400 (key valid there). |
+
+Result: the only available management key belongs to a different Descope project, so the live walk was not run. Live steps 1–10 stay **BLOCKED (401, no session)**. `gateway-test` is unchanged at `069a4872-1e7c-4088-ae8b-dc12130021f6`; nothing was redeployed and no D1 writes were made.
+
+To unblock, one of these is needed:
+1. A management key for `P3HJyxnAdfub8F7R5kDaaYWyJWTW`. It exists in the Cloudflare Secrets Store as `DESCOPE_MANAGEMENT_KEY` but can't be read back from there; generate one in the Descope console and add it to the keychain, e.g. as `SpineWorkspace-DESCOPE_MANAGEMENT_KEY`.
+2. Or a Descope session JWT for a test user in that project, handed over via `UAT_BEARER`.
+
+**Note:** `P3HJ…` is also the **prod** identity project. Descope test users created there live in the prod project, though they are flagged as test users and can be bulk-deleted. A separate Descope project for the test lane is worth considering.
