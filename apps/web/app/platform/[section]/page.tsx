@@ -70,7 +70,6 @@ import { SectionLedger } from "@/components/shell/section-ledger";
 import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
 import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
 import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
-import { ActivationHubPanel } from "@/components/platform/activation-hub-panel";
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { Button } from "@/components/ui/button";
@@ -237,8 +236,11 @@ export default function PlatformDynamicPage() {
   if (sectionKey === "activation-hub") {
     return (
       <div className="p-6">
-        <PlatformSectionHeader {...config} />
-        <ActivationHubPanel />
+        <PlatformSectionHeader
+          title="Connected Ecosystem"
+          description="Activation readiness lives here after you lock into Work — not as a separate sidebar item."
+        />
+        <ConnectedEcosystemView />
       </div>
     );
   }

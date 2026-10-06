@@ -1,10 +1,11 @@
 /**
- * Account 360 — the reference WorkbenchProjection-driven surface.
+ * Account 360 — WorkbenchProjection synthesis surface (maturation-gated).
  *
- * This component renders ONLY from a canonical WorkbenchProjection. It does not
- * make component-specific API calls or read raw tables. The projection is
- * compiled server-side (or loaded from a fixture in QA mode) and consumed as a
- * coherent screen.
+ * Engineering reference for the browser projection contract — not the default
+ * day-1 Work entry. Render a full story only when
+ * `context.entitySynthesis.storyReady` is true; otherwise show blockers/coverage
+ * (ADR-2026-10-06-02). This component renders ONLY from WorkbenchProjection; it
+ * does not make component-specific API calls or read raw tables.
  *
  * Page anatomy (standard Workbench grammar):
  *   Context header → KPI/pulse strip → Main surface (signals/work/evidence)
@@ -26,6 +27,8 @@ import type {
   ActionViewModel,
   ApprovalCard,
   ActionLifecycleState,
+  EntitySynthesisReadiness,
+  DomainCoverage,
 } from "@spineworkspace/contracts";
 import {
   AlertTriangle,
@@ -118,9 +121,150 @@ const freshnessTone: Record<string, string> = {
   unknown: "text-muted-foreground",
 };
 
+// ─── Maturation gate (ADR-2026-10-06-02) ─────────────────────────────────────
+
+function coverageSummary(coverage: DomainCoverage[]): {
+  gaps: DomainCoverage[];
+  conflicts: DomainCoverage[];
+} {
+  const gaps = coverage.filter((c) => c.coverage !== "met");
+  const conflicts = coverage.filter((c) => c.coverage === "unresolved");
+  return { gaps, conflicts };
+}
+
+export function EntitySynthesisReadinessPanel({
+  synthesis,
+  freshness,
+  coverage,
+  accountName,
+}: {
+  synthesis: EntitySynthesisReadiness;
+  freshness: WorkbenchProjection["context"]["freshness"];
+  coverage: DomainCoverage[];
+  accountName?: string;
+}) {
+  const { gaps, conflicts } = coverageSummary(coverage);
+  const pct =
+    synthesis.bindingCoverage != null
+      ? Math.round(synthesis.bindingCoverage * 100)
+      : gaps.length === 0
+        ? 100
+        : Math.max(
+            0,
+            Math.round(
+              ((coverage.length - gaps.length) / Math.max(coverage.length, 1)) * 100
+            )
+          );
+
+  return (
+    <div
+      role="region"
+      aria-label="Account story building context"
+      data-testid="entity-synthesis-readiness"
+      className="h-full overflow-y-auto p-6 max-w-3xl mx-auto space-y-6"
+    >
+      <header className="border-b border-border pb-4">
+        <h1 className="text-xl font-semibold">Building context</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          {accountName
+            ? `The synthesized account story for ${accountName} is not ready yet.`
+            : "The synthesized account story is not ready yet."}
+          Connect sources and resolve gaps before treating this view as a complete 360.
+        </p>
+        <p className="text-xs text-muted-foreground mt-2">
+          Stage: <span className="font-medium text-foreground">{synthesis.stage}</span>
+          {" · "}
+          Freshness:{" "}
+          <span className={`font-medium ${freshnessTone[freshness] ?? ""}`}>
+            {freshnessLabel[freshness] ?? freshness}
+          </span>
+        </p>
+      </header>
+
+      <div className="rounded-xl border border-border bg-card p-4">
+        <p className="text-sm font-medium">Account story readiness</p>
+        <p className="text-2xl font-semibold mt-1" data-testid="binding-coverage-pct">
+          {pct}%
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {synthesis.storyReady
+            ? "Ready for synthesis"
+            : "Partial — operational views (CS Today, lists, My Work) remain the day-1 entry."}
+        </p>
+      </div>
+
+      {synthesis.blockers.length > 0 && (
+        <section>
+          <h2 className="text-sm font-semibold mb-2">What is missing</h2>
+          <ul className="space-y-2">
+            {synthesis.blockers.map((b) => (
+              <li
+                key={b.code}
+                className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm"
+              >
+                <p className="font-medium">{b.message}</p>
+                {b.remediationHref ? (
+                  <a href={b.remediationHref} className="text-xs text-primary hover:underline mt-1 inline-block">
+                    Remediate
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {coverage.length > 0 && (
+        <section>
+          <h2 className="text-sm font-semibold mb-2">Coverage by domain</h2>
+          <ul className="space-y-1.5 text-sm">
+            {coverage.map((row) => (
+              <li
+                key={row.domain}
+                className="flex justify-between gap-4 rounded-md border border-border/60 px-2 py-1.5"
+              >
+                <span>{row.domain}</span>
+                <span className="text-muted-foreground capitalize">{row.coverage.replaceAll("_", " ")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {conflicts.length > 0 && (
+        <section data-testid="synthesis-conflicts">
+          <h2 className="text-sm font-semibold mb-2">Unresolved conflicts</h2>
+          <p className="text-xs text-muted-foreground mb-2">
+            {conflicts.length} domain(s) need reconciliation before a trusted synthesis.
+          </p>
+        </section>
+      )}
+
+      {gaps.length > 0 && synthesis.blockers.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          {gaps.length} coverage gap(s) — connect or refresh sources in Platform → Connected Ecosystem.
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function Account360View({ projection }: { projection: WorkbenchProjection }) {
+  const synthesis = projection.context.entitySynthesis;
+  if (synthesis && !synthesis.storyReady) {
+    const account = projection.entities.find((e) => e.entityType === "account");
+    return (
+      <EntitySynthesisReadinessPanel
+        synthesis={synthesis}
+        freshness={projection.context.freshness}
+        coverage={projection.context.coverage}
+        accountName={account?.displayName}
+      />
+    );
+  }
+
   const account = projection.entities.find((e) => e.entityType === "account");
   const pendingApprovals = projection.approvals.filter((a) => a.status === "pending");
 

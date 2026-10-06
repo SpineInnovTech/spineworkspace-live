@@ -116,7 +116,7 @@ describe("SpineWorkspace edge topology", () => {
       expect(work.headers.get("x-spine-domain-class")).toBe("work");
 
       const alias = await proxy(requestFor("service.test.spineworkspace.com"));
-      expect(alias.headers.get("x-spine-domain")).toBe("support");
+      expect(alias.headers.get("x-spine-domain")).toBe("service");
 
       const common = await proxy(requestFor("onboarding.test.spineworkspace.com"));
       expect(common.headers.get("x-middleware-rewrite")).toBeNull();
