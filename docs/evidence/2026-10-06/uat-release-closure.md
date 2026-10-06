@@ -284,3 +284,13 @@ Release SHA              UNPINNED
 | Cloudflare `wrangler versions list` (TEST workers) | **BLOCKED** — API token lacks Workers Scripts read on account `a1bbbb12…` |
 | Descope `--verify` for P3KIm + `owner@demo-uat-acme.example` | **BLOCKED** — `.envrc.local` management key returns `401 E111004` for P3KIm; need **`DESCOPE_MANAGEMENT_KEY_TEST`** (Infisical / operator vault), not legacy P3HJ key |
 | Persona / C03 / browser walks | **NOT RUN** — blocked on above |
+
+### URL estate — marketing vs Workbench hostname collision (2026-10-06)
+
+| Change | Status |
+| --- | --- |
+| Removed `sales.*` (and other work-domain) → `/solutions/*` rewrites from `apps/marketing/middleware.ts` | **VERIFIED** (code + `middleware.test.ts`) |
+| Public solutions canonical at `spineworkspace.com/solutions/*` only | **VERIFIED** (existing routes; middleware no longer hijacks work hosts) |
+| Apex `/login`, `/signup` → `302` to `auth.spineworkspace.com` | **VERIFIED** (`middleware.test.ts`) |
+| Work projection labels on marketing worker → `404` (misroute guard) | **VERIFIED** |
+| Deploy / DNS: work subdomains must target Workbench worker, not marketing | **NOT VERIFIED** (operator) |
