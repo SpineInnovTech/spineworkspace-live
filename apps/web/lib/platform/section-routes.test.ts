@@ -10,6 +10,9 @@ describe("resolvePlatformSection", () => {
       "connector-marketplace"
     );
     expect(resolvePlatformSection("ecosystem")).toBe("connector-marketplace");
+    // Platform Health moved under Observability (product topology).
+    expect(resolvePlatformSection("platform-health")).toBe("observability");
+    expect(resolvePlatformSection("health")).toBe("observability");
     // Legacy slug keeps resolving after the rename.
     expect(resolvePlatformSection("connected-ecosystem")).toBe(
       "connector-marketplace"

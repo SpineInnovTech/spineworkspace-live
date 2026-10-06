@@ -1,5 +1,7 @@
 import {
   boundProjectionContextLimits,
+  composeWorkMenu,
+  connectorCategoriesFor,
   createEmptyProjectionProfile,
   resolveCommonNavigation,
   resolveEcosystemNavigation,
@@ -123,6 +125,20 @@ export class ProjectionProfileResolver {
       workflows: resolveBindings(manifest.workflows, authority),
       pipelines: resolveBindings(manifest.pipelines ?? [], authority),
       interactionPolicy: resolveInteractionPolicy(authority),
+      // Work = Base Work + this domain's package, limited to the views
+      // authorized above (never widened), + connector availability.
+      workMenu: composeWorkMenu({
+        domain: host.projectionId,
+        roleIds: request.roleIds,
+        departmentIds: request.departmentIds,
+        permittedViews: work.map((view) => ({ id: view.id, label: view.label, path: view.path })),
+        connectorCategories: authority.oneAccess
+          ? connectorCategoriesFor(
+              authority.oneAccess.confirmedConnections.map((connection) => connection.providerConfigKey)
+            )
+          : undefined,
+        tenantConfig: null,
+      }),
     };
   }
 }

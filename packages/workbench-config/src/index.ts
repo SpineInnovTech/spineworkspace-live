@@ -151,6 +151,31 @@ export type {
   WorkbenchShellManifest,
 } from "./workbench-shell";
 
+/** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
+export {
+  WORK_PACKAGES_VERSION,
+  WORK_PACKAGES,
+  BASE_WORK_PACKAGE,
+  ACCOUNT_SUCCESS_PACKAGE,
+  SALES_PACKAGE,
+  RELOCATED_WORK_ITEMS,
+  getWorkPackage,
+  relocationFor,
+  composeWorkMenu,
+  connectorCategoriesFor,
+} from "./work-packages";
+export type {
+  WorkPackage,
+  WorkPackageItem,
+  RelocatedWorkItem,
+  RelocationTarget,
+  WorkTenantConfig,
+  ComposeWorkMenuInput,
+  WorkMenuItem,
+  WorkMenuItemStatus,
+  ResolvedWorkMenu,
+} from "./work-packages";
+
 /** Fixed Platform / Administration sidebar destinations (shell + control-plane). */
 export {
   PLATFORM_NAV_ITEMS,

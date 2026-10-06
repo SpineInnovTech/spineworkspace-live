@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { relocationFor } from "@spineworkspace/workbench-config";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
 import { HomeIAView } from "@/components/views/home-ia-view";
 import { projectionHomeViewPath, resolveProjectionLabel } from "@/lib/projection-registry/registry";
@@ -37,6 +38,14 @@ export default async function WorkViewPage({
   const requestedProjection = resolveProjectionLabel(segments[0]);
   const qualified = requestedProjection !== null && segments.length > 1;
   const viewPath = qualified ? segments.slice(1).join("/") : segments.join("/");
+
+  // Items that moved out of domain Work (Capabilities, Platform Health, Task
+  // Manager, Tasks Cards, People Team, Product Client/Views, API Portfolio,
+  // Intelligence Center) redirect to their new home in the topology.
+  const relocated = relocationFor(qualified ? requestedProjection : null, viewPath);
+  if (relocated) {
+    redirect(relocated.to.href);
+  }
 
   const result = await loadRoute({
     viewPath,
