@@ -2,7 +2,8 @@
 
 **Status:** BINDING (architecture) — implementation is incremental  
 **ADR:** `docs/canonical/adr/ADR-2026-10-06-01-configuration-fabric-declarative-manifests.md`  
-**Supersedes:** Nothing yet; coexists with legacy env/Wrangler/JSON registries during migration.
+**Doctrine:** `docs/canon/CONFIGURATION-FABRIC-DOCTRINE.md` (Bootstrap vs Discovery fabrics, dual SHA, authority boundaries)
+**Supersedes:** Softer discovery-as-config interpretations; coexists with legacy env/Wrangler/JSON registries during migration.
 
 ---
 
@@ -45,10 +46,11 @@ Cross-references use typed refs, not free paths:
 
 ```yaml
 policyRef: governance/crm-write
-manifestRef: connectors/salesforce
 routeRef: models/business-reasoning
 workflowRef: workflows/renewal-risk-followup
 ```
+
+Bootstrap cross-refs use platform kinds (`Policy/…`, `Service/…`). **Do not** bind semantic capabilities to vendor connectors in Bootstrap Fabric — connector/MCP/tool bindings are Discovery Fabric + Spine activation (see doctrine).
 
 ---
 

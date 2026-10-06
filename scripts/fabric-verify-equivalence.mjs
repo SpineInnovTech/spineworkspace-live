@@ -1,19 +1,23 @@
 #!/usr/bin/env node
-/**
- * F2 gate (planned): diff Fabric output vs legacy Wrangler / client-env / capability index.
- * Proof: docs/canon/CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md (first milestone).
- */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const effective = join(process.cwd(), ".fabric", "effective-config", "effective-config.json");
+const reportPath = join(process.cwd(), ".fabric", "effective-config", "equivalence-report.json");
 
-if (!existsSync(effective)) {
-  console.error("fabric:verify-equivalence — missing .fabric/effective-config (run pnpm fabric:compile first)");
+if (!existsSync(reportPath)) {
+  console.error("fabric:verify-equivalence — missing equivalence-report.json (run pnpm fabric:compile first)");
   process.exit(1);
 }
 
-console.warn(
-  "fabric:verify-equivalence — stub: equivalence checks not implemented (F2). Compile artifact exists."
-);
-process.exit(0);
+const report = JSON.parse(readFileSync(reportPath, "utf8"));
+if (report.result !== "PASS") {
+  console.error("fabric:verify-equivalence — FAIL");
+  for (const c of report.comparisons ?? []) {
+    if (!c.equal) {
+      console.error(`  ${c.key}: compiled=${c.compiled} authority=${c.runtimeAuthority}`);
+    }
+  }
+  process.exit(1);
+}
+
+console.log(`fabric:verify-equivalence — PASS (${report.environment})`);

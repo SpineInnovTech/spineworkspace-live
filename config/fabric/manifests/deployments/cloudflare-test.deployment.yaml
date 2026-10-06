@@ -1,0 +1,12 @@
+apiVersion: spineworkspace.io/v1
+kind: Deployment
+metadata:
+  id: cloudflare-test
+  version: 1.0.0
+  owner: platform
+spec:
+  provider: cloudflare
+  wranglerEnv: test
+  workers:
+    gateway: gateway-test
+    web: spineworkspace-web-test
