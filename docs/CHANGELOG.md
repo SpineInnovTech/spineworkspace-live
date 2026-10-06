@@ -33,6 +33,15 @@ architecture decisions
   Trace: SPINE-DOC · SPINE-CAP
   Evidence: docs/evidence/2026-10-06/config-fabric-f0-f2-proof.md
 
+- **[SPINE-ECO · SPINE-DOC]** Discovery Fabric D1: manifest-driven orchestrator (`runDiscoveryAgent`), generic `HostDiscoveryAdapter`, semantic map normalization, PROPOSED on-disk proposals with `host_discovery_sha`.
+
+  Real `host.cursor` path uses registry `adapterRef` + YAML `inspection` file probes (no host engine branches). Stops before consent, activation, Govern, or Hermes.
+
+  Proof: `pnpm --filter @spineworkspace/discovery-fabric typecheck` — clean; vitest 7/7; `pnpm run fabric:check` — validate 9 manifests, equivalence PASS
+  Boundary: no runtime authority flip; no live developer-machine Cursor inspection in CI.
+  Trace: SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-06/discovery-fabric-d1-orchestrator.md
+
 ### Security
 
 - **[SPINE-SEC]** CVE dependency floors made effective: `fast-uri >=3.1.6`, `http-cache-semantics >=4.3.0` (CVE-2026-75975, CVE-2026-76172, CVE-2026-93748; PR #291).

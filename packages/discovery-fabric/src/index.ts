@@ -52,3 +52,18 @@ export {
 } from "./validate-discovery.ts";
 
 export { snapshotToHostProfileCandidate } from "./snapshot-to-candidate.ts";
+
+export { loadHostManifestById, findHostManifestRoot } from "./load-host-manifest.ts";
+export { loadSemanticMap, normalizeImplementation, type SemanticMapDocument } from "./semantic-normalize.ts";
+export {
+  createDefaultAdapterRegistry,
+  resolveDiscoveryAdapter,
+} from "./adapter-registry.ts";
+export { genericV1DiscoveryAdapter } from "./adapters/generic-v1-adapter.ts";
+export { runDiscoveryAgent, type RunDiscoveryAgentInput, type RunDiscoveryAgentResult } from "./discovery-agent.ts";
+export {
+  proposeHostProfileCandidate,
+  loadLatestProposedCandidate,
+  type ProposedCandidateRecord,
+  type ProposeCandidateResult,
+} from "./propose-candidate.ts";
