@@ -13,7 +13,6 @@ export {
   type CapabilityParityRow,
 } from "./capability-parity.ts";
 export { validateManifests } from "./validate-manifests.ts";
-export { compileEffectiveConfig, type EffectiveConfigBundle } from "./compile-effective-config.ts";
 export { loadGatewayWebRuntimeAuthority } from "./runtime-authority.ts";
 export {
   verifyGatewayWebEquivalence,

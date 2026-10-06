@@ -6,7 +6,7 @@ import {
   resolvePlatformConfiguration,
   toDeploymentEnvVars,
   type ResolvedPlatformConfiguration,
-} from "@spineworkspace/config";
+} from "@spineworkspace/config/platform-config";
 
 import { canonicalJsonString } from "./canonical-json.ts";
 import { COMPILER_VERSION, DEPLOYMENT_BY_SPINE_ENV } from "./constants.ts";

@@ -4,8 +4,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { compileEffectiveConfig } from "@spineworkspace/config-fabric/compile";
 import {
-  compileEffectiveConfig,
   verifyBootstrapCapabilityParity,
   verifyGatewayWebEquivalence,
 } from "@spineworkspace/config-fabric";

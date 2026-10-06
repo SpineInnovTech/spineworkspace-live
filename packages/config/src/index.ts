@@ -45,13 +45,5 @@ export function isFeatureEnabled(_flag: string): boolean {
   return false;
 }
 
-// Platform YAML slice (F1 bootstrap — full compiler: packages/config-fabric)
-export {
-  deepMerge,
-  findPlatformConfigRoot,
-  resolvePlatformConfiguration,
-  toDeploymentEnvVars,
-  type PlatformConfigDocument,
-  type ResolvePlatformConfigurationInput,
-  type ResolvedPlatformConfiguration,
-} from "./platform-config.ts";
+// Platform YAML / compiler slice: import `@spineworkspace/config/platform-config`
+// (Node-only — not re-exported here to avoid Next.js client bundles pulling fs/path).

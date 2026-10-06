@@ -190,6 +190,9 @@ jobs:
           name: Proof echo effect contract (hard gate)
           command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts
       - run:
+          name: Configuration Fabric bootstrap F0/F2 (hard gate)
+          command: pnpm run fabric:check
+      - run:
           name: Build all except known-red (hard gate)
           command: |
             # Known-red on main as of 2026-10-04 (pre-existing, verified identical
