@@ -256,4 +256,31 @@ Priority order:
 ### Branch / durability
 
 - Evidence branch: `remediation/uat-release-closure` (cut from synced `dev` after `main` @ `4b6bbc788`).
-- This document must land on that branch before release evidence is treated as durable in git.
+- Local commit: `d87bd10f1` — **not on GitHub yet** (push → PR to `dev` after operator proofs appended, or push early for doc durability only).
+- Remote `main` verified: `4b6bbc7885c3c8fb029758c6d1665ad6e47efbe9` (PR #329 merged).
+
+### Phase disposition (locked)
+
+```text
+Architecture work        CLOSED for this phase
+Feature expansion        STOPPED
+Certification closure    ACTIVE
+UAT-0 freeze             NOT READY
+Release SHA              UNPINNED
+```
+
+**Do not** merge gate PRs #312–#319 to “clean the queue” while they accurately record BLOCKED / PARTIAL / MISSING.
+
+**Do not** pin `4b6bbc788` until TEST runtime is proven to be that build **and** persona + C03 + browser proofs rerun on it.
+
+### Certification checkpoint (freeze gate)
+
+> All TEST runtimes identified, same release SHA confirmed, persona walks rerun, C03 live-proven, runtime ledger complete.
+
+### Operator attempt log (2026-10-06 follow-up)
+
+| Step | Result |
+| --- | --- |
+| Cloudflare `wrangler versions list` (TEST workers) | **BLOCKED** — API token lacks Workers Scripts read on account `a1bbbb12…` |
+| Descope `--verify` for P3KIm + `owner@demo-uat-acme.example` | **BLOCKED** — `.envrc.local` management key returns `401 E111004` for P3KIm; need **`DESCOPE_MANAGEMENT_KEY_TEST`** (Infisical / operator vault), not legacy P3HJ key |
+| Persona / C03 / browser walks | **NOT RUN** — blocked on above |
