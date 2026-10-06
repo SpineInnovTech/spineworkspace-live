@@ -93,6 +93,11 @@ reconciliation.
   Phase 0, F0–F8, equivalence migration, first milestone, release identity.
 - [`CONFIGURATION-FABRIC-ALIGNMENT.md`](CONFIGURATION-FABRIC-ALIGNMENT.md) —
   repo audit vs Fabric phases.
+- [`FABRIC-STORAGE-COMPLETION-MATRIX.md`](FABRIC-STORAGE-COMPLETION-MATRIX.md) —
+  **whole-platform** fabric + storage program map (parallel workstreams A–K;
+  completion rubric; Discovery is not the sole roadmap).
+- [`FABRIC-STORAGE-CODE-ALIGNMENT.md`](FABRIC-STORAGE-CODE-ALIGNMENT.md) —
+  code anchors, wiring gaps, storage bindings; refresh via `pnpm run fabric:alignment-audit`.
 - [`DISCOVERY-FABRIC-D0.md`](DISCOVERY-FABRIC-D0.md) — Discovery Fabric D0
   contracts (installation-scoped candidates, adapter interface, `host_discovery_sha`;
   stops at PROPOSED).
