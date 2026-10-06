@@ -7,12 +7,14 @@ import { IASidebar } from "./ia-sidebar";
 const state = vi.hoisted(() => ({
   pathname: "/workspace/work/founder/dashboard",
   resolved: true,
+  profileState: undefined as undefined | "loading" | "ready" | "denied" | "unavailable",
 }));
 vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({
     department: { slug: "founder", name: "Founder", color: "#0176d3" },
     isDepartmentResolved: state.resolved,
+    profileState: state.profileState,
     profile: state.resolved ? {
       projectionId: "founder",
       navigation: {
@@ -29,7 +31,7 @@ vi.mock("@/components/providers/department-provider", () => ({
   }),
 }));
 
-afterEach(() => { cleanup(); state.resolved = true; });
+afterEach(() => { cleanup(); state.resolved = true; state.profileState = undefined; });
 
 describe("option-1 navigation", () => {
   it("keeps authorized destinations named and the current page identifiable when compact", () => {
@@ -112,5 +114,23 @@ describe("option-1 navigation", () => {
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByText("Resolving work views…")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Expand Platform" })).toBeTruthy();
+  });
+
+  it("a denied domain host says the domain isn't granted instead of resolving forever", () => {
+    state.resolved = false;
+    state.profileState = "denied";
+    render(<IASidebar />);
+    expect(screen.getByText(/This domain isn't granted to your account/)).toBeTruthy();
+    expect(screen.queryByText("Resolving work views…")).toBeNull();
+    // Base Work stays reachable on a denied host.
+    expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
+  });
+
+  it("an unavailable profile is not presented as still resolving", () => {
+    state.resolved = false;
+    state.profileState = "unavailable";
+    render(<IASidebar />);
+    expect(screen.getByText("Domain work views are unavailable right now.")).toBeTruthy();
+    expect(screen.queryByText("Resolving work views…")).toBeNull();
   });
 });
