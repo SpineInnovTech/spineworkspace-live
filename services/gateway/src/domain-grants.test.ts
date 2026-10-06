@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { ALL_DEPARTMENTS, allowedDomainsForRole, requestedDomainFromRequest, roleGrantFor } from "./domain-grants";
+import {
+  ALL_DEPARTMENTS,
+  allowedDomainsForRole,
+  isInternalCompanyTenant,
+  requestedDomainFromRequest,
+  roleGrantFor,
+} from "./domain-grants";
 
 describe("One Access role → domain grants", () => {
   it("keeps membership-v1 semantics (owner/admin = listed departments, member = account-success + personal)", () => {
@@ -45,5 +51,15 @@ describe("requestedDomainFromRequest", () => {
     ).toBe("finance");
     expect(requestedDomainFromRequest(new Request(u, { headers: { Origin: "not a url" } })).domain).toBeNull();
     expect(requestedDomainFromRequest(new Request(u)).domain).toBeNull();
+  });
+});
+
+describe("isInternalCompanyTenant", () => {
+  it("is configured only, never inferred", () => {
+    expect(isInternalCompanyTenant({}, "iw-customer-zero")).toBe(false);
+    expect(isInternalCompanyTenant(undefined, "t")).toBe(false);
+    expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: " a , b " }, "b")).toBe(true);
+    expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: "a,b" }, "ab")).toBe(false);
+    expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: "a" }, null)).toBe(false);
   });
 });

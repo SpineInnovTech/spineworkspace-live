@@ -413,6 +413,23 @@ describe("entry domain fields (product topology: a domain is a request, One Acce
   it("entryDomainFields is pure over role + request", () => {
     expect(
       entryDomainFields({ activeTenantId: "t", role: "member", requestedDomain: resolveRequestedDomain({ param: "sales" }) })
-    ).toEqual({ requested_domain: "sales", requested_domain_permitted: false, allowed_domains: ["account-success", "personal"] });
+    ).toEqual({
+      requested_domain: "sales",
+      requested_domain_class: "work",
+      requested_domain_permitted: false,
+      allowed_domains: ["account-success", "personal"],
+    });
+  });
+
+  it("internal-only domains are never permitted for customer tenants", () => {
+    const brandstore = resolveRequestedDomain({ param: "brandstore" });
+    expect(entryDomainFields({ activeTenantId: "t", role: "owner", requestedDomain: brandstore })).toMatchObject({
+      requested_domain: "brandstore",
+      requested_domain_class: "internal",
+      requested_domain_permitted: false,
+    });
+    const owner = entryDomainFields({ activeTenantId: "t", role: "owner" });
+    expect(owner.allowed_domains).not.toContain("brandstore");
+    expect(owner.allowed_domains).not.toContain("orgmemory");
   });
 });

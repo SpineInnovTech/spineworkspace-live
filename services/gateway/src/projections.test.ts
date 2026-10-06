@@ -12,6 +12,7 @@ import {
   type ProjectionPolicyOverlay,
 } from "./projections";
 import { EXPLICIT_VIEW_POLICY_REFERENCES } from "./projection-view-policy";
+import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";
 import type { Env } from "./index";
 import {
   HOST_TO_PROJECTION,
@@ -54,6 +55,13 @@ const trusted: AuthenticatedProjectionContext = {
 };
 
 const env = {} as Env;
+/** Internal-only domains (brandstore, orgmemory) resolve only for configured internal-company tenants. */
+const INTERNAL_ONLY = new Set(internalOnlyProjectionIds());
+function envFor(projectionId: string, base: Env = env): Env {
+  return INTERNAL_ONLY.has(projectionId)
+    ? ({ ...base, INTERNAL_COMPANY_TENANT_IDS: "tenant-real" } as Env)
+    : base;
+}
 
 function spineReadTracker(): { env: Env; reads: () => number } {
   let count = 0;
@@ -87,7 +95,7 @@ describe("Gateway projection profile boundary", () => {
         new Request(
           `https://gateway.spineworkspace.com/api/v1/projections/profile?view=${view.path}`
         ),
-        env,
+        envFor(projectionId),
         {
           ...trusted,
           hostname: `${subdomain}.spineworkspace.com`,
@@ -183,14 +191,21 @@ describe("Gateway projection profile boundary", () => {
       env,
       { ...trusted, hostname: "unknown.spineworkspace.com" }
     );
-    const payload = (await response.json()) as Record<string, any>;
 
+    // Unknown spineworkspace host = request for an unknown domain ⇒ bare 403.
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+  });
+
+  it("an unconfigured non-spineworkspace audience host still fails closed as unconfigured", async () => {
+    const response = await routeProjectionRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/projections/profile?view=dashboard"),
+      env,
+      { ...trusted, hostname: "localhost" }
+    );
+    const payload = (await response.json()) as Record<string, any>;
     expect(response.status).toBe(404);
-    expect(payload.profile).toMatchObject({
-      status: "unconfigured",
-      projectionId: null,
-      selectedView: null,
-    });
+    expect(payload.profile).toMatchObject({ status: "unconfigured", projectionId: null, selectedView: null });
   });
 
   it("rejects unknown-host composition before any Spine read", async () => {
@@ -203,7 +218,7 @@ describe("Gateway projection profile boundary", () => {
       { ...trusted, hostname: "unknown.spineworkspace.com" }
     );
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(403);
     expect(tracker.reads()).toBe(0);
   });
 
@@ -245,7 +260,7 @@ describe("Gateway projection profile boundary", () => {
       { ...trusted, hostname: "unknown.spineworkspace.com" }
     );
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(403);
     expect(tracker.reads()).toBe(0);
   });
 
@@ -606,7 +621,7 @@ describe("estate projection compose/authorize", () => {
         new Request(
           `https://gateway.spineworkspace.com/api/v1/projections/compose/${trustedDepartment}?view=${viewPath}`
         ),
-        tracker.env,
+        envFor(projectionId, tracker.env),
         {
           ...trusted,
           hostname: `${projectionId}.spineworkspace.com`,
@@ -750,5 +765,58 @@ describe("domain resolution = projection request (One Access decides)", () => {
       owner
     );
     await expectDenied(response);
+  });
+});
+
+describe("internal-company domains never resolve for customer tenants", () => {
+  const customer: AuthenticatedProjectionContext = {
+    ...trusted,
+    hostname: "app.spineworkspace.com",
+    roleIds: ["owner"],
+    // Even an (erroneous) grant for the internal domain must not open it.
+    departmentIds: ["account-success", "brandstore", "orgmemory"],
+    entitlements: ["brandstore-workbench", "orgmemory-workbench"],
+    effectiveCapabilities: ["*"],
+  };
+  const url = (q: string) => `https://gateway.spineworkspace.com/api/v1/projections/profile?view=dashboard&${q}`;
+
+  it.each(["projection=brandstore", "projection=orgmemory", "domain=docs", "domain=admin", "domain=blog", "domain=portfolio", "domain=changelog"])(
+    "customer tenant + %s ⇒ bare 403",
+    async (q) => {
+      const tracker = spineReadTracker();
+      const response = await routeProjectionRequest(new Request(url(q)), tracker.env, customer);
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+      expect(tracker.reads()).toBe(0);
+    }
+  );
+
+  it("customer tenant on the brandstore host ⇒ 403", async () => {
+    const response = await routeProjectionRequest(new Request(url("")), env, {
+      ...customer,
+      hostname: "brandstore.spineworkspace.com",
+    });
+    expect(response.status).toBe(403);
+  });
+
+  it("a configured internal-company tenant with the grant resolves brandstore (One Access still decides)", async () => {
+    const internal = { ...env, INTERNAL_COMPANY_TENANT_IDS: "other-tenant, tenant-real" } as Env;
+    const ok = await routeProjectionRequest(new Request(url("projection=brandstore")), internal, customer);
+    expect(ok.status).toBe(200);
+    const noGrant = await routeProjectionRequest(new Request(url("projection=brandstore")), internal, {
+      ...customer,
+      departmentIds: ["account-success"],
+    });
+    expect(noGrant.status).toBe(403);
+  });
+
+  it("common surfaces requested as a projection are denied; on the host they request nothing", async () => {
+    const denied = await routeProjectionRequest(new Request(url("domain=auth")), env, customer);
+    expect(denied.status).toBe(403);
+    const hostOnly = await routeProjectionRequest(new Request(url("")), env, {
+      ...customer,
+      hostname: "onboarding.spineworkspace.com",
+    });
+    expect(hostOnly.status).not.toBe(403);
   });
 });

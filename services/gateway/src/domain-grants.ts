@@ -80,3 +80,19 @@ export function requestedDomainFromRequest(
     host: options.host ?? hostnameOf(request.headers.get("Origin")),
   });
 }
+
+/**
+ * Internal-company tenants (IW's own). Configured, never inferred from a host,
+ * a request header or a tenant name. Unset ⇒ no tenant is internal.
+ */
+export function isInternalCompanyTenant(
+  env: { INTERNAL_COMPANY_TENANT_IDS?: string } | null | undefined,
+  tenantId: string | null | undefined
+): boolean {
+  if (!tenantId) return false;
+  const configured = (env?.INTERNAL_COMPANY_TENANT_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  return configured.includes(tenantId);
+}

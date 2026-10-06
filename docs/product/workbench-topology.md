@@ -4,7 +4,7 @@
 > authority. One Access decides.
 
 Companion to [Universal entry model](./universal-entry-model.md). Status: A (shell, #323), B (Work packages, #324) and C
-(domain resolution) are implemented. Open items are listed in §6.
+(domain resolution) are implemented. Open items are listed in §5. The domain map (2026-10-06) is in §3.
 
 ## 1. Stable shell (PR A)
 
@@ -25,7 +25,7 @@ and the integrity check is `assertWorkbenchShellIntegrity()`.
 Consumers:
 
 - **Web sidebar.** `apps/web/components/shell/ia-sidebar.tsx` renders `WORKBENCH_SHELL` directly. Work is Base Work plus the
-  composed domain package (§3).
+  composed domain package (§2).
 - **Gateway.** `services/gateway/src/universal-entry.ts` uses `workbenchShellManifest()` for the Base Workbench marker
   (`workspaces.settings.base_workbench`, `base-workbench.v2`) and for `GET /api/v1/entry` → `base_workbench.groups`. A
   flat `modules` list (`<group>.<item>`) is kept for older clients.
@@ -42,7 +42,7 @@ Changes from the 2026-10-03 grammar (UI-DOCTRINE):
   *evidence* API (`/api/v1/workbench/connected-ecosystem`) is unchanged.
 - "Plan & Usage" is dropped from the Administration nav. `/admin/plan-usage` and the `/admin/paywall` alias still resolve.
 
-## 3. Work = projection packages (PR B)
+## 2. Work = projection packages (PR B)
 
 Source: `packages/workbench-config/src/work-packages.ts` (`work-packages.v1`).
 
@@ -88,19 +88,24 @@ The home domain keeps its own view: for example `/workspace/work/technical-accou
 `strategic-account-success` (in `DOMAIN_VIEWS_SSOT["account-success"]`, not in the product list) is left out of the
 package and still reachable by URL. To be decided.
 
-## 4. Domain resolution = projection request (PR C)
+## 3. Domain resolution = projection request (PR C)
 
-### Domain classes (`DOMAIN_CLASSES` in `packages/workbench-config/src/domain-resolution.ts`)
+### Canonical domain map (`DOMAIN_MAP` in `packages/workbench-config/src/domain-estate.ts`)
 
-| Class | Labels (`<label>.spineworkspace.com`) | Nature |
+All hosts are `<host>.spineworkspace.com`. Typos in the brief are normalized: `suppport` → support, `Ops` → ops,
+`blog..` → blog. `DOMAIN_CLASSES` in `domain-resolution.ts` is derived from this map.
+
+| Class | Host → projection (department family) | Audience |
 | --- | --- | --- |
-| Work domains | account-success, technical-account-success, businessops, finance, sales, marketing, content, service, productengineering, personal, humanresources, legal, support, founderops, ops | **Projections** of one product, not separate products |
-| Common product surfaces | auth (One Access), onboarding, activation, connector, platform, mcp, marketplace, admin | Shared control plane; request no Work domain |
-| Internal company | orgmemory, brandstore, portfolio | IW-owned |
-| Public | www, blog, docs, changelog | Unauthenticated presence |
+| **work** (external + internal tenants) | account-success → account-success (cs) · technical-account-success → technical-account-success · businessops → **operations** (businessops/bizops/operations/ops) · finance · sales · marketing · content · service → **support** (service/support) · productengineering → productengineering (product-engineering/engineering/product) · personal · humanresources → humanresources (hr) · legal · support · founderops → founderops (dept family **founder**/founderops) · ops | customer: One Access decides |
+| **common** | auth (One Access) · onboarding · activation (alias of onboarding) · connector · platform · mcp · marketplace | customer; requests no Work projection |
+| **internal** | docs · brandstore (projection) · orgmemory (projection) · portfolio · changelog · blog · admin (internal-company surface on the common shell; the shell's Administration group stays for every tenant) | **internal-company only** |
 
-Aliases collapse to canonical ids: `cs` → account-success, `businessops` → operations, `service` → support, and
-`engineering` → productengineering.
+Projection ids are unchanged; renaming them would be a big-bang change. The founder's short names are accepted as
+**aliases** for requests and hosts: `hr` → humanresources, `bizops` → operations, `product-engineering` →
+productengineering, plus the existing `cs` → account-success and `engineering` → productengineering. Infrastructure and
+corporate labels (app, api, console, gateway, www, security, developers, status, staging, dev) are known but request no
+domain.
 
 ### The One Access rule
 
@@ -109,7 +114,14 @@ Aliases collapse to canonical ids: `cs` → account-success, `businessops` → o
 
 - **Resolution.** `resolveRequestedDomain({param, header, host})` takes the first match in this order: `?projection=` or
   `?domain=`, then `x-spine-domain` (or the web proxy's `x-iw-projection-hint`), then the session audience host (projection
-  routes) or the `Origin` host (entry). Product-surface, public and non-spineworkspace hosts request no Work domain.
+  routes) or the `Origin` host (entry). Common, infrastructure and non-spineworkspace hosts request no Work domain. An
+  **unknown** `*.spineworkspace.com` host is a request for an unknown domain and is denied. The test lane
+  (`<host>.test.spineworkspace.com`) and the tenant form (`acme--<host>`) resolve like the bare host.
+- **Web proxy.** Every mapped host is annotated with `x-spine-domain` and `x-spine-domain-class`, and work hosts also get
+  `x-iw-projection-hint`. Client-supplied copies are stripped. These are annotations, never authority.
+- **Internal-company rule.** Internal domains (`internalOnly`) never resolve for customer tenants, whatever the grants
+  say. Only tenants listed in the Gateway's `INTERNAL_COMPANY_TENANT_IDS` (unset on every lane today) can be served them,
+  and One Access must still grant the domain.
 - **Decision.** The requested domain goes into projection compilation only. Access is decided by One Access grants
   (`services/gateway/src/domain-grants.ts`, `membership-v1`: owner/admin get the listed departments; member gets
   account-success + personal) and is matched with `matchesTrustedDepartment` (alias-aware).
@@ -117,7 +129,8 @@ Aliases collapse to canonical ids: `cs` → account-success, `businessops` → o
   no-store` and nothing else. There is no profile, dimensions, workbench state, next actions or echo of the domain, and the
   denial happens before any Spine read. An unknown explicit domain gets the same 403, so domain existence is not revealed.
   The web client raises `ProjectionDomainDeniedError` and the shell falls back to Base Work.
-- **Entry.** `GET /api/v1/entry` adds `requested_domain`, `requested_domain_permitted` and `allowed_domains`. The entry
+- **Entry.** `GET /api/v1/entry` adds `requested_domain`, `requested_domain_class`, `requested_domain_permitted` and
+  `allowed_domains` (canonical and de-duplicated, never including internal-only domains for customer tenants). The entry
   still answers (onboard/resume) with the principal's own state, because it never contains another domain's context.
 
 ### The cross-domain Work rule
@@ -126,7 +139,7 @@ Work is **cross-domain**: one `work_id`, one evidence graph (`entity_spine` / Co
 (`active_work_context`). Domains only change the *view*. The same Work item opened from `sales.` or `account-success.`
 resolves to the same id and evidence, shown through that domain's package, and only if One Access grants that domain.
 
-## 5. Gap table (main `60caaca0f` → target)
+## 4. Gap table (main `60caaca0f` → target)
 
 | Area | Current (main `60caaca0f`) | Target | PR |
 | --- | --- | --- | --- |
@@ -141,7 +154,7 @@ resolves to the same id and evidence, shown through that domain's package, and o
 | Domain grants | Hard-coded in `services/gateway/src/index.ts` (`roleGrants`): owner/admin = 24 departments (excludes `technical-account-success`, `brandstore`), member = account-success + personal | Unchanged here; flagged (owner = "all domains" regardless of tenant config) | — |
 | Cross-domain Work | One `work_id` in `entity_spine` / `active_work_context`; Context Assembly anchors on it from any view | Same; domain views only change the lens | doc |
 
-## 6. Open items
+## 5. Open items
 
 - Dead parallel shells: `components/iw/config/nav.ts` and `lib/ia-navigation.ts`. `profile.navigation.common` is still
   generated from the spreadsheet (`generated/navigation.ts`). The sidebar no longer reads it.
