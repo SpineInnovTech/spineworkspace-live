@@ -1189,20 +1189,24 @@ domain); DO state fresh on new workers (namespaced, cannot share).
 
 ---
 
-## G-22 · EffectiveConfig not loaded at Worker boot — **OPEN (architecture adopted; runtime partial)**
+## G-22 · EffectiveConfig not loaded at Worker boot — **Partial (shadow loaded; compiled authority gated)**
 
 **Canon (target):** Platform boot compiles YAML manifests → **EffectiveConfiguration**
 (`env_config_sha`, `host_discovery_sha`); Gateway / Workbench edge and ingress routers read
 EffectiveConfig **before** tenant routing and projection binding (`07-FULL-ARCHITECTURE` §2;
 `CONFIGURATION-PLACEMENT-AND-BOOT-ORDER`; `ADR-2026-10-06-01`, `ADR-2026-10-06-03`).
 
-**Evidence (survey):** Compiler exists (`packages/config-fabric`, `scripts/fabric-compile.ts`);
-fabric alignment audit found **no** `services/**` Worker loading EffectiveConfig at boot yet.
-Work surfaces and lenses still partially TS-hardcoded; shadow compile paths may exist without
-being the runtime authority.
+**Runtime (2026-10-06):** Gateway loads and verifies bundle at boot (`effective-config-boot.ts`);
+default **shadow** (`EFFECTIVE_CONFIG_AUTHORITY=legacy`). **Fail-closed** when
+`EFFECTIVE_CONFIG_AUTHORITY=compiled` and pin/bundle missing or mismatched. F2 narrow slice:
+Descope project id from bundle when compiled. Lens index in compile output +
+`config/fabric/lenses/*.yaml`.
 
-**Risk:** Drift between documented boot order and Wrangler/env-only workers; Flow D/A/B/C policy
-not uniformly enforceable from compiled fabric.
+**Evidence:** `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`,
+`runtime-alignment-session-order.md`. Test deploy pin + UAT freeze unchanged until F2 green on test.
 
-**Action (P1):** First runtime consumer at Gateway or Workbench edge BFF; prove with deploy
-evidence + update `07` §16 / `STEP-BY-STEP` §12 when closed. Do not weaken canon to match stubs.
+**Remaining:** Workbench edge consume-only binding; full route authority from bundle; test deploy asset wiring.
+
+**Risk:** Drift between documented boot order and Wrangler/env-only workers until compiled flag enabled per env.
+
+**Action (P1):** Prove test deploy SHA pin + update `07` §16 when fail-closed path is live on test.

@@ -11,7 +11,9 @@ import {
 import { canonicalJsonString } from "./canonical-json.ts";
 import { COMPILER_VERSION, DEPLOYMENT_BY_SPINE_ENV } from "./constants.ts";
 import { loadDiscoveryManifestFiles } from "./load-discovery-manifests.ts";
+import { lensIndexFromManifests, loadLensManifestFiles } from "./load-lens-manifests.ts";
 import { loadManifestFiles } from "./load-manifests.ts";
+import type { LensIndexEntry } from "./load-effective-config.ts";
 import { validateManifests } from "./validate-manifests.ts";
 
 export type CompileEffectiveConfigInput = {
@@ -27,6 +29,7 @@ export type EffectiveConfigBundle = {
   bootstrap: ResolvedPlatformConfiguration["bootstrap"];
   manifests: ReturnType<typeof validateManifests>;
   discoveryManifestCount: number;
+  lenses: Record<string, LensIndexEntry>;
   provenance: {
     codeSha?: string;
     envConfigSha: string;
@@ -69,6 +72,9 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
   });
 
   const deploymentVars = toDeploymentEnvVars(resolved);
+
+  const lensLoaded = loadLensManifestFiles(configRoot);
+  const lenses = lensIndexFromManifests(lensLoaded);
 
   const discoveryLoaded = loadDiscoveryManifestFiles(configRoot);
   // Full discovery validation lands with HostProfile schema; empty tree is valid.
@@ -115,6 +121,7 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     bootstrap: resolved.bootstrap,
     manifests,
     discoveryManifestCount: discoveryLoaded.length,
+    lenses,
     provenance: {
       codeSha: input.codeSha ?? gitSha(),
       envConfigSha,

@@ -19,3 +19,17 @@ export {
   type EquivalenceComparison,
   type EquivalenceReport,
 } from "./equivalence.ts";
+export {
+  parseEffectiveConfigJson,
+  verifyPinnedSha,
+  type ParsedEffectiveConfigBundle,
+  type PersistedEffectiveConfig,
+  type LensIndexEntry,
+} from "./load-effective-config.ts";
+export { loadLensManifestFiles, lensIndexFromManifests } from "./load-lens-manifests.ts";
+export { compiledDescopeProjectId, compiledGatewayPublicUrl } from "./compiled-slice.ts";
+export {
+  compileEffectiveConfig,
+  type EffectiveConfigBundle,
+  type CompileEffectiveConfigInput,
+} from "./compile-effective-config.ts";

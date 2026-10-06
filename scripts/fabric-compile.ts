@@ -37,6 +37,22 @@ function main(): void {
         deploymentVars: bundle.deploymentVars,
         layers: bundle.layers,
         bootstrap: bundle.bootstrap,
+        lenses: bundle.lenses,
+      },
+      null,
+      2
+    )
+  );
+  writeFileSync(
+    join(OUT_DIR, "bundle.json"),
+    JSON.stringify(
+      {
+        effective: bundle.effective,
+        deploymentVars: bundle.deploymentVars,
+        layers: bundle.layers,
+        bootstrap: bundle.bootstrap,
+        lenses: bundle.lenses,
+        provenance: bundle.provenance,
       },
       null,
       2

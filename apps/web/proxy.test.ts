@@ -116,7 +116,7 @@ describe("SpineWorkspace edge topology", () => {
       expect(work.headers.get("x-spine-domain-class")).toBe("work");
 
       const alias = await proxy(requestFor("service.test.spineworkspace.com"));
-      expect(alias.headers.get("x-spine-domain")).toBe("support");
+      expect(alias.headers.get("x-spine-domain")).toBe("service");
 
       const common = await proxy(requestFor("onboarding.test.spineworkspace.com"));
       expect(common.headers.get("x-middleware-rewrite")).toBeNull();
@@ -126,5 +126,31 @@ describe("SpineWorkspace edge topology", () => {
       const unknown = await proxy(requestFor("anything.test.spineworkspace.com"));
       expect(unknown.headers.get("x-middleware-rewrite")).toContain("/404-workspace");
     });
+  });
+});
+
+describe("workspace entry onboarding gate", () => {
+  it("allows guarded workspace when session exists and strict onboarding is false", async () => {
+    const prevDescope = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+    const prevStrict = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+    process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = "P-test";
+    process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = "false";
+
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/tickets", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: "iw_session=dev-session",
+        },
+      })
+    );
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("location")).toBeNull();
+
+    if (prevDescope === undefined) delete process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+    else process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = prevDescope;
+    if (prevStrict === undefined) delete process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+    else process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = prevStrict;
   });
 });

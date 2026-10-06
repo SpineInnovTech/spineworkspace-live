@@ -106,6 +106,12 @@ import {
   resolveCorsOrigin,
   withAllowlistedCors,
 } from "./cors-policy";
+import {
+  ensureEffectiveConfigBoot,
+  effectiveConfigBootBlocksTraffic,
+  getEffectiveConfigBootState,
+} from "./effective-config-boot";
+import { buildSessionContext } from "./session-context";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -223,6 +229,13 @@ export interface Env {
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
   /** Descope project id for server-side session validation. */
   DESCOPE_PROJECT_ID?: string;
+  /** JSON bundle from fabric:compile (bundle.json) — shadow/compiled boot (G-22). */
+  EFFECTIVE_CONFIG_JSON?: string;
+  EFFECTIVE_CONFIG_KV?: KVNamespace;
+  ENV_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_SHA?: string;
+  /** `compiled` = fail closed on missing/invalid pin; default `legacy` = shadow only. */
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
   /** Descope management key for server-side session validation. */
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
@@ -1387,6 +1400,19 @@ const handler = {
     }
     if (path === "/api/v1/descope/health" && request.method === "GET") {
       return descopeCallbackHealth(env);
+    }
+    if (path === "/api/v1/platform/effective-config/health" && request.method === "GET") {
+      const boot = await ensureEffectiveConfigBoot(env);
+      return new Response(
+        JSON.stringify({
+          status: boot.status,
+          authority: boot.authority,
+          environment: boot.bundle?.provenance.environment ?? null,
+          envConfigSha: boot.bundle?.provenance.envConfigSha ?? null,
+          mismatch: boot.mismatch ?? null,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     // ── CORS ───────────────────────────────────���──────────────────────────
@@ -2687,6 +2713,12 @@ const handler = {
 
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
     if (url.pathname.startsWith("/api/v1/integrations")) {
+      buildSessionContext({
+        principal: null,
+        hostAdapter: resolvedHostAdapter,
+        effectiveConfig:
+          getEffectiveConfigBootState() ?? { status: "unconfigured", authority: "legacy" },
+      });
       const intResp = await routeIntegrationRequest(enrichedRequest, env, {
         userId: user.id,
         tenantId,
@@ -3469,9 +3501,47 @@ export class AudienceResolver extends WorkerEntrypoint<Env> {
   }
 }
 
+function isEffectiveConfigExemptPath(path: string): boolean {
+  return (
+    path === "/api/v1/descope/health" ||
+    path === "/api/v1/platform/effective-config/health" ||
+    path === "/health"
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
+      const url = new URL(request.url);
+      const boot = await ensureEffectiveConfigBoot(env);
+      if (
+        effectiveConfigBootBlocksTraffic(boot) &&
+        !isEffectiveConfigExemptPath(url.pathname)
+      ) {
+        console.error(
+          JSON.stringify({
+            event: "effective_config_boot_blocked",
+            status: boot.status,
+            mismatch: boot.mismatch,
+          })
+        );
+        return new Response(
+          JSON.stringify({
+            error: "effective_config_unavailable",
+            status: boot.status,
+          }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (boot.status === "mismatch" && boot.authority === "legacy") {
+        console.warn(
+          JSON.stringify({
+            event: "effective_config_shadow_mismatch",
+            mismatch: boot.mismatch,
+          })
+        );
+      }
+
       const response = await handler.fetch(request, env, ctx);
 
       // SECURITY FIX (L3): Inject standard security headers

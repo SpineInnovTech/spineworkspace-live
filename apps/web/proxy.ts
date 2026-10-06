@@ -31,6 +31,14 @@ import {
 const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
 const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding", "/login", "/signup"]);
 
+/** When false, authenticated users reach workspace without onboarding cookie (dev/test default). */
+function workEntryStrictOnboarding(): boolean {
+  const explicit = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+  if (explicit === "true") return true;
+  if (explicit === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
+
 function isGuarded(pathname: string): boolean {
   if (PUBLIC_ROOT_PATHS.has(pathname)) return false;
   if (
@@ -117,7 +125,7 @@ export async function proxy(request: NextRequest) {
     // In preview mode (no Descope), skip — the workspace is accessible for
     // visual verification and development. The onboarding flow works without
     // Descope but the HMAC-signed cookie requires completing the full flow.
-    if (identityConfigured) {
+    if (identityConfigured && workEntryStrictOnboarding()) {
       const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
       if (!state || !state.completed) {
         const url = request.nextUrl.clone();
