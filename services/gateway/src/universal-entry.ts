@@ -14,7 +14,12 @@
  * active_work_context, tenant_integrations). Customer Zero is never written.
  */
 
-import { workbenchShellManifest, workbenchShellModuleIds } from "@spineworkspace/workbench-config";
+import {
+  workbenchShellManifest,
+  workbenchShellModuleIds,
+  type RequestedDomain,
+} from "@spineworkspace/workbench-config";
+import { allowedDomainsForRole } from "./domain-grants";
 
 import { CUSTOMER_ZERO_TENANT_ID } from "./external-workspace";
 
@@ -603,6 +608,22 @@ export interface EntryInput {
   activeTenantId: string | null;
   activeWorkspaceId: string | null;
   role: string | null;
+  /** Requested domain (host/header/param). A request only — never authority. */
+  requestedDomain?: RequestedDomain | null;
+}
+
+/**
+ * Domain fields on the entry response. `allowed_domains` comes from One Access
+ * membership/role alone; the requested domain never widens it.
+ */
+export function entryDomainFields(input: Pick<EntryInput, "activeTenantId" | "role" | "requestedDomain">) {
+  const allowed = input.activeTenantId ? allowedDomainsForRole(input.role) : [];
+  const requested = input.requestedDomain?.domain ?? null;
+  return {
+    requested_domain: requested,
+    requested_domain_permitted: requested === null ? null : allowed.includes(requested),
+    allowed_domains: allowed,
+  };
 }
 
 export type ActivationLoader = (
@@ -654,6 +675,7 @@ export async function buildEntryDecision(
       active_tenant: null,
       active_workspace: null,
       role: null,
+      ...entryDomainFields(input),
       connections_count: 0,
       activation_state: null,
       decision: "onboard" as const,
@@ -706,6 +728,7 @@ export async function buildEntryDecision(
     active_tenant: tenantId,
     active_workspace: input.activeWorkspaceId,
     role: input.role,
+    ...entryDomainFields(input),
     connections_count: counts?.connections ?? 0,
     activation_state: activation,
     decision: "resume" as const,

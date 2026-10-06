@@ -4,6 +4,7 @@ import {
   BASE_WORKBENCH_MODULES,
   BASE_WORKBENCH_VERSION,
   buildEntryDecision,
+  entryDomainFields,
   computeWorkbenchState,
   contextEmptyStateResponse,
   ensureBaseWorkbench,
@@ -11,6 +12,7 @@ import {
   routeManualWorkRequest,
   type EntryDb,
 } from "./universal-entry";
+import { resolveRequestedDomain } from "@spineworkspace/workbench-config";
 
 /**
  * Universal entry model, Phase 1. DDL mirrors `sqlite_master` on the TEST-lane
@@ -355,5 +357,62 @@ describe("Entry decision", () => {
 
   it("workbench state helper tolerates a missing store", async () => {
     expect(await resolveWorkbenchState(undefined, "t")).toEqual({ state: null, counts: null });
+  });
+});
+
+describe("entry domain fields (product topology: a domain is a request, One Access decides)", () => {
+  const base = {
+    principalId: "U-1",
+    email: "",
+    identityKind: "human" as const,
+    hostAdapter: null,
+    activeWorkspaceId: null,
+  };
+
+  it("reports the requested domain and the role's allowed domains", async () => {
+    const entry = await buildEntryDecision(undefined, {
+      ...base,
+      activeTenantId: "tenant-x",
+      role: "owner",
+      requestedDomain: resolveRequestedDomain({ header: "account-success" }),
+    });
+    expect(entry.requested_domain).toBe("account-success");
+    expect(entry.requested_domain_permitted).toBe(true);
+    expect(entry.allowed_domains).toContain("account-success");
+  });
+
+  it("an ungranted domain is reported as not permitted and never added to allowed_domains", async () => {
+    const entry = await buildEntryDecision(undefined, {
+      ...base,
+      activeTenantId: "tenant-x",
+      role: "owner",
+      requestedDomain: resolveRequestedDomain({ param: "technical-account-success" }),
+    });
+    expect(entry.requested_domain).toBe("technical-account-success");
+    expect(entry.requested_domain_permitted).toBe(false);
+    expect(entry.allowed_domains).not.toContain("technical-account-success");
+  });
+
+  it("members get only their grants; no tenant ⇒ no domains", async () => {
+    const member = await buildEntryDecision(undefined, { ...base, activeTenantId: "tenant-x", role: "member" });
+    expect(member.allowed_domains).toEqual(["account-success", "personal"]);
+    expect(member.requested_domain).toBeNull();
+    expect(member.requested_domain_permitted).toBeNull();
+
+    const fresh = await buildEntryDecision(undefined, {
+      ...base,
+      activeTenantId: null,
+      role: null,
+      requestedDomain: resolveRequestedDomain({ header: "sales" }),
+    });
+    expect(fresh.decision).toBe("onboard");
+    expect(fresh.allowed_domains).toEqual([]);
+    expect(fresh.requested_domain_permitted).toBe(false);
+  });
+
+  it("entryDomainFields is pure over role + request", () => {
+    expect(
+      entryDomainFields({ activeTenantId: "t", role: "member", requestedDomain: resolveRequestedDomain({ param: "sales" }) })
+    ).toEqual({ requested_domain: "sales", requested_domain_permitted: false, allowed_domains: ["account-success", "personal"] });
   });
 });

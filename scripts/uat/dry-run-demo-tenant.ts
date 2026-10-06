@@ -188,6 +188,27 @@ async function main() {
     );
   }
   {
+    // Domain = projection request; One Access decides. The owner's grants omit technical-account-success.
+    const p = `/api/v1/projections/profile?view=dashboard&projection=technical-account-success`;
+    const r = await call("GET", p);
+    const keys = r.json && typeof r.json === "object" ? Object.keys(r.json) : [];
+    record("5c. Ungranted domain ⇒ 403 with no context", "GET", p, r.status, () =>
+      r.status === 403 && r.json?.error === "DOMAIN_NOT_PERMITTED" && keys.length === 1
+        ? ["PASS", "403 DOMAIN_NOT_PERMITTED, body keys=[error]"]
+        : ["FAIL", `unexpected ${r.status}`, { keys }]
+    );
+  }
+  {
+    const p = "/api/v1/entry";
+    const r = await call("GET", p, undefined, { "x-spine-domain": projection });
+    record("5d. Entry reports requested_domain + allowed_domains", "GET", p, r.status, () =>
+      r.status === 200 && r.json?.requested_domain === projection && r.json?.requested_domain_permitted === true &&
+      Array.isArray(r.json?.allowed_domains) && r.json.allowed_domains.includes(projection)
+        ? ["PASS", `requested_domain=${r.json.requested_domain} allowed_domains=${r.json.allowed_domains.length}`, { allowed_domains: r.json.allowed_domains }]
+        : ["FAIL", `unexpected ${r.status}`, { requested_domain: r.json?.requested_domain, allowed_domains: r.json?.allowed_domains }]
+    );
+  }
+  {
     const p = `/api/v1/projections/compose/${projection}?view=${view}&projection=${projection}`;
     const r = await call("GET", p);
     const ids = demoIds(r.json?.workbench?.entities);

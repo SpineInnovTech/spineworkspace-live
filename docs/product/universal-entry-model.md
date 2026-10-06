@@ -66,7 +66,7 @@ backfill on the existing-tenant onboarding path. It writes:
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/v1/entry` | Entry decision: `{identity, memberships[], active_tenant, active_workspace, role, connections_count, activation_state, decision: onboard\|resume, workbench_state, base_workbench, continuity, next_actions}`. Answered **before** the no-tenant rejection, because having no membership is a valid state. |
+| `GET /api/v1/entry` | Entry decision: `{identity, memberships[], active_tenant, active_workspace, role, connections_count, activation_state, decision: onboard\|resume, workbench_state, base_workbench, continuity, next_actions, requested_domain, requested_domain_permitted, allowed_domains}`. Answered **before** the no-tenant rejection, because having no membership is a valid state. `requested_domain` comes from `?domain=` / `x-spine-domain` / the Origin host and is a request only. `allowed_domains` comes from One Access grants alone (see [Workbench topology §4](./workbench-topology.md#4-domain-resolution--projection-request-pr-c)). |
 | `POST /api/v1/onboarding/workspace` | Creates the tenant, workspace, owner and Base Workbench; returns `base_workbench_provisioned` and `workbench_state`. |
 | `GET /api/v1/projections/profile` | An authorized view whose context requirement (active entity or Work) is unmet → `status: configured` + `profile.emptyState {state: awaiting_context, requirement, nextActions}`, plus top-level `workbench_state` and `next_actions`. |
 | `GET /api/v1/projections/compose/:dept` | Same `workbench_state`, `next_actions` and `empty_state` fields; 200 for empty workspaces. |

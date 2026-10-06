@@ -641,6 +641,17 @@ describe("estate projection compose/authorize", () => {
       }
     );
     expect(response.status).toBe(403);
+    // The content host is a domain request; One Access grants only sales.
+    await expect(response.json()).resolves.toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+  });
+
+  it("still rejects a compose path outside the grants when no domain is requested", async () => {
+    const response = await routeProjectionRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/projections/compose/content?view=dashboard"),
+      spineReadTracker().env,
+      { ...trusted, hostname: "app.spineworkspace.com", departmentIds: ["sales"] }
+    );
+    expect(response.status).toBe(403);
     await expect(response.json()).resolves.toEqual({ error: "DEPARTMENT_NOT_PERMITTED" });
   });
 
@@ -653,5 +664,91 @@ describe("estate projection compose/authorize", () => {
     "founderops",
   ] as const)("adapts registry projection %s without explicit policy gate", (projectionId) => {
     expect(adaptRegistryProjection(projectionId, PROJECTION_REGISTRY)).not.toBeNull();
+  });
+});
+
+describe("domain resolution = projection request (One Access decides)", () => {
+  const owner: AuthenticatedProjectionContext = {
+    ...trusted,
+    hostname: "app.spineworkspace.com",
+    roleIds: ["owner"],
+    departmentIds: ["account-success", "sales", "personal"],
+    entitlements: ["account-success-workbench", "sales-workbench", "personal-workbench"],
+    effectiveCapabilities: ["*"],
+  };
+  const profileUrl = (query: string) => `https://gateway.spineworkspace.com/api/v1/projections/profile?${query}`;
+  const CONTEXT_KEYS = ["profile", "dimensions", "workbench_state", "next_actions", "workbench", "empty_state"];
+
+  async function expectDenied(response: Response) {
+    expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body).toEqual({ error: "DOMAIN_NOT_PERMITTED" });
+    for (const key of CONTEXT_KEYS) expect(body).not.toHaveProperty(key);
+  }
+
+  it("a granted domain resolves with the composed Work menu", async () => {
+    const response = await routeProjectionRequest(
+      new Request(profileUrl("view=dashboard&projection=account-success")),
+      spineReadTracker().env,
+      owner
+    );
+    const payload = (await response.json()) as Record<string, any>;
+    expect(response.status).toBe(200);
+    expect(payload.profile.projectionId).toBe("account-success");
+    expect(payload.profile.workMenu.packages).toContain("account-success");
+  });
+
+  it("an alias of a granted domain resolves (cs → account-success)", async () => {
+    const response = await routeProjectionRequest(
+      new Request(profileUrl("view=dashboard&projection=cs")),
+      spineReadTracker().env,
+      owner
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it.each([
+    ["projection param", profileUrl("view=dashboard&projection=technical-account-success"), {}],
+    ["domain param", profileUrl("view=dashboard&domain=legal"), {}],
+    ["x-spine-domain header", profileUrl("view=dashboard"), { "x-spine-domain": "finance" }],
+    ["web host hint", profileUrl("view=dashboard"), { "x-iw-projection-hint": "humanresources" }],
+    ["unknown domain (existence is not revealed)", profileUrl("view=dashboard&projection=nonexistent-domain"), {}],
+  ])("denies an ungranted domain via %s with a bare 403", async (_label, url, headers) => {
+    const tracker = spineReadTracker();
+    const response = await routeProjectionRequest(new Request(url, { headers }), tracker.env, owner);
+    await expectDenied(response);
+    expect(tracker.reads()).toBe(0);
+  });
+
+  it("denies a host-requested domain the session lacks (subdomain never grants authority)", async () => {
+    const response = await routeProjectionRequest(
+      new Request(profileUrl("view=dashboard")),
+      spineReadTracker().env,
+      { ...owner, hostname: "technical-account-success.spineworkspace.com" }
+    );
+    await expectDenied(response);
+  });
+
+  it("denies every projection path, not only /profile", async () => {
+    for (const path of ["/compose/account-success", "/morning-context", "/inbox", "/entity360/acct-1", "/governance/board"]) {
+      const response = await routeProjectionRequest(
+        new Request(`https://gateway.spineworkspace.com/api/v1/projections${path}?view=dashboard&projection=legal`),
+        spineReadTracker().env,
+        owner
+      );
+      await expectDenied(response);
+    }
+  });
+
+  it("a requested domain cannot widen grants: role/department claims in the request are ignored", async () => {
+    const response = await routeProjectionRequest(
+      new Request(profileUrl("view=dashboard&projection=legal&departmentIds=legal&roleIds=owner"), {
+        headers: { "x-user-role": "owner", "x-department-ids": "legal" },
+      }),
+      spineReadTracker().env,
+      owner
+    );
+    await expectDenied(response);
   });
 });
