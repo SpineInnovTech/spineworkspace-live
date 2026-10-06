@@ -98,6 +98,7 @@ import {
   ensureCredentialedCors,
   parseAllowedOrigins,
   resolveCorsOrigin,
+  withAllowlistedCors,
 } from "./cors-policy";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
@@ -2166,17 +2167,11 @@ const handler = {
         request.method === "PATCH" ||
         request.method === "OPTIONS");
 
-    // CORS preflight for public auth routes — respond immediately
+    // CORS preflight for public auth routes — respond immediately. Only an
+    // exact allowlisted origin (per lane, ALLOWED_ORIGINS) is reflected; a
+    // foreign origin gets no ACAO and no credentials.
     if (isAuthApiPath && request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": requestOrigin || "*",
-          "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
-          "Access-Control-Max-Age": "86400",
-        },
-      });
+      return corsPreflight(request, allowedOrigins, { credentials: true });
     }
 
     if (isPublicAuthRoute) {
@@ -2184,10 +2179,7 @@ const handler = {
       for (const [prefix, target] of ROUTES) {
         if (url.pathname.startsWith(prefix)) {
           const response = await routeRequest(request, env, target);
-          const corsResponse = new Response(response.body, response);
-          corsResponse.headers.set("Access-Control-Allow-Origin", requestOrigin || corsOrigin);
-          corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
-          return corsResponse;
+          return withAllowlistedCors(response, request, allowedOrigins);
         }
       }
     }
@@ -3129,23 +3121,19 @@ const handler = {
         // Add CORS headers to response. ACAC must be present on the ACTUAL response
         // (not just preflight) because the web clients send credentials:"include";
         // ACAO must be the specific origin (never "*") when credentials are allowed.
-        const corsResponse = new Response(response.body, response);
-        corsResponse.headers.set("Access-Control-Allow-Origin", requestOrigin || corsOrigin);
-        corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
-        corsResponse.headers.set("Vary", "Origin");
-        return corsResponse;
+        // Only an exact allowlisted origin is reflected (never the raw Origin).
+        return withAllowlistedCors(response, request, allowedOrigins);
       }
     }
 
-    return new Response(JSON.stringify({ error: "Not found" }), {
-      status: 404,
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": requestOrigin || corsOrigin,
-        "Access-Control-Allow-Credentials": "true",
-        Vary: "Origin",
-      },
-    });
+    return withAllowlistedCors(
+      new Response(JSON.stringify({ error: "Not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      }),
+      request,
+      allowedOrigins
+    );
   },
 };
 
