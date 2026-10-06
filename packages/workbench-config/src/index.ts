@@ -131,6 +131,26 @@ export {
 } from "./domain-estate";
 export type { EstateClass, EstateSurface } from "./domain-estate";
 
+/** Canonical stable shell (Home · My Work · Communications · Personal · Work · Platform · Administration). */
+export {
+  WORKBENCH_SHELL,
+  WORKBENCH_SHELL_VERSION,
+  BASE_WORK_ITEMS,
+  getShellGroup,
+  resolveWorkbenchShell,
+  workbenchShellManifest,
+  workbenchShellModuleIds,
+  assertWorkbenchShellIntegrity,
+} from "./workbench-shell";
+export type {
+  ShellGroup,
+  ShellGroupId,
+  ShellItem,
+  ShellItemStatus,
+  ShellSection,
+  WorkbenchShellManifest,
+} from "./workbench-shell";
+
 /** Fixed Platform / Administration sidebar destinations (shell + control-plane). */
 export {
   PLATFORM_NAV_ITEMS,

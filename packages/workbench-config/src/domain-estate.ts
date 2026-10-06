@@ -131,18 +131,20 @@ export function estateProjectionIdForLabel(label: string): string | null {
 }
 
 /**
- * Fixed sidebar grammar (UI-DOCTRINE) — primary structure never changes by domain.
- * Only Work children adapt via Role × Department × Industry projection.
- */
-/**
- * Common primaries. Domain views are not a separate primary: they expand
- * under My Work inside the Work group.
+ * Fixed sidebar grammar — the stable shell for every domain (product
+ * topology, 2026-10-06). Primary structure never changes by domain; only the
+ * Work group adapts (Base Work + domain package + role/department + industry
+ * + connectors + tenant config + active Work). Canonical typed shell:
+ * `workbench-shell.ts`.
+ *
+ * Supersedes the 2026-10-03 grammar in which My Work was nested under Work.
  */
 export const FIXED_SIDEBAR_GRAMMAR = [
   "Home",
-  "Work",
+  "My Work",
   "Communications",
   "Personal",
+  "Work",
   "Platform",
   "Administration",
 ] as const;
@@ -164,14 +166,14 @@ export const COMMUNICATIONS_CHILDREN = [
   "Meetings",
   "Chat",
   "Calls",
-  "Documents Shared",
+  "Shared Documents",
 ] as const;
 
 export const PERSONAL_CHILDREN = [
   "Notes",
   "Knowledge Base",
   "Brainstorming Sessions",
-  "My Activity",
+  "Activity",
 ] as const;
 
 /** Platform subsections. These manage the substrate; they are not Work views. */
@@ -181,7 +183,7 @@ export const PLATFORM_SECTIONS = [
     label: "Ecosystem",
     itemIds: [
       "integration-manager",
-      "connected-ecosystem",
+      "connector-marketplace",
       "activation-hub",
       "capability-manager",
       "mcp-pool",
@@ -217,14 +219,13 @@ export const ADMINISTRATION_SECTIONS = [
       "security",
       "admin-console",
       "paywall",
-      "plan-usage",
     ],
   },
 ] as const;
 
 export const PLATFORM_CHILDREN = [
   "Integration Manager",
-  "Connected Ecosystem",
+  "Connector Marketplace",
   "Activation Hub",
   "Capability Manager",
   "MCP Pool",
@@ -249,7 +250,6 @@ export const ADMINISTRATION_CHILDREN = [
   "Security",
   "Admin",
   "Paywall",
-  "Plan & Usage",
 ] as const;
 
 /**

@@ -14,6 +14,8 @@
  * active_work_context, tenant_integrations). Customer Zero is never written.
  */
 
+import { workbenchShellManifest, workbenchShellModuleIds } from "@spineworkspace/workbench-config";
+
 import { CUSTOMER_ZERO_TENANT_ID } from "./external-workspace";
 
 export interface EntryStatement {
@@ -128,21 +130,39 @@ export async function resolveWorkbenchState(
 
 // ── Base Workbench ───────────────────────────────────────────────────────────
 
-export const BASE_WORKBENCH_VERSION = "base-workbench.v1";
-/** Present for every workspace, even with zero integrations. */
-export const BASE_WORKBENCH_MODULES = [
-  "home",
-  "my-work",
-  "tasks",
-  "approvals",
-  "notifications",
-  "recent-work",
-  "notes",
-  "knowledge",
-  "connections",
-  "twin",
-  "settings",
-] as const;
+/**
+ * v2 (2026-10-06): the Base Workbench is the canonical grouped shell from
+ * `@spineworkspace/workbench-config` (Home · My Work · Communications ·
+ * Personal · Work · Platform · Administration) with Work showing Base Work.
+ * v1 was a flat list of 11 module ids.
+ */
+export const BASE_WORKBENCH_VERSION = "base-workbench.v2";
+/** Present for every workspace, even with zero integrations: `<group>.<item>` ids from the canonical shell. */
+export const BASE_WORKBENCH_MODULES: readonly string[] = workbenchShellModuleIds();
+
+/** Base Workbench descriptor returned by `GET /api/v1/entry` (grouped shell + legacy flat modules). */
+export function baseWorkbenchDescriptor(provisioned: boolean) {
+  const shell = workbenchShellManifest();
+  return {
+    version: BASE_WORKBENCH_VERSION,
+    shell_version: shell.version,
+    groups: shell.groups,
+    modules: [...BASE_WORKBENCH_MODULES],
+    provisioned,
+  };
+}
+
+/** Compact marker persisted on `workspaces.settings.base_workbench`. */
+export function baseWorkbenchMarker(now: string) {
+  const shell = workbenchShellManifest();
+  return {
+    version: BASE_WORKBENCH_VERSION,
+    shell_version: shell.version,
+    groups: shell.groups.map((group) => ({ id: group.id, items: group.items.map((item) => item.id) })),
+    modules: [...BASE_WORKBENCH_MODULES],
+    provisioned_at: now,
+  };
+}
 
 /** View-registry contract for the Base Workbench "My Work" view (Work anchors). */
 export const BASE_MY_WORK_VIEW = {
@@ -237,16 +257,20 @@ export async function ensureBaseWorkbench(
     try {
       await db
         .prepare(
+          // Write the marker once, and upgrade an older marker (v1 flat
+          // modules) in place, keeping its original provisioned_at.
           `UPDATE workspaces
-              SET settings = json_set(coalesce(settings, '{}'), '$.base_workbench', json(?))
+              SET settings = json_set(
+                    coalesce(settings, '{}'),
+                    '$.base_workbench', json(?),
+                    '$.base_workbench.provisioned_at',
+                    coalesce(json_extract(coalesce(settings, '{}'), '$.base_workbench.provisioned_at'), ?)
+                  )
             WHERE id = ? AND tenant_id = ?
-              AND json_extract(coalesce(settings, '{}'), '$.base_workbench') IS NULL`
+              AND (json_extract(coalesce(settings, '{}'), '$.base_workbench') IS NULL
+                   OR coalesce(json_extract(coalesce(settings, '{}'), '$.base_workbench.version'), '') <> ?)`
         )
-        .bind(
-          JSON.stringify({ version: BASE_WORKBENCH_VERSION, modules: BASE_WORKBENCH_MODULES, provisioned_at: now }),
-          workspaceId,
-          tenantId
-        )
+        .bind(JSON.stringify(baseWorkbenchMarker(now)), now, workspaceId, tenantId, BASE_WORKBENCH_VERSION)
         .run();
     } catch {
       // settings column shape differs on this store — registry row is what matters
@@ -634,7 +658,7 @@ export async function buildEntryDecision(
       activation_state: null,
       decision: "onboard" as const,
       workbench_state: null,
-      base_workbench: { version: BASE_WORKBENCH_VERSION, modules: BASE_WORKBENCH_MODULES, provisioned: false },
+      base_workbench: baseWorkbenchDescriptor(false),
       continuity: null,
       next_actions: ["onboard"],
       onboard: { method: "POST", path: "/api/v1/onboarding/workspace" },
@@ -686,7 +710,7 @@ export async function buildEntryDecision(
     activation_state: activation,
     decision: "resume" as const,
     workbench_state: state,
-    base_workbench: { version: BASE_WORKBENCH_VERSION, modules: BASE_WORKBENCH_MODULES, provisioned: baseProvisioned },
+    base_workbench: baseWorkbenchDescriptor(baseProvisioned),
     continuity,
     next_actions: nextActionsFor(state),
   };

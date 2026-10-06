@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import {
   BASE_WORKBENCH_MODULES,
+  BASE_WORKBENCH_VERSION,
   buildEntryDecision,
   computeWorkbenchState,
   contextEmptyStateResponse,
@@ -156,7 +157,42 @@ describe("Base Workbench provisioning", () => {
     const rows = raw.prepare("SELECT view_id, package_id, accepted_anchor_types_json FROM tenant_view_registry WHERE tenant_id = ?").all(NEW.tenantId);
     expect(rows).toEqual([{ view_id: "my-work", package_id: "base-workbench", accepted_anchor_types_json: '["work","task"]' }]);
     const ws = raw.prepare("SELECT settings FROM workspaces WHERE id = ?").get(NEW.workspaceId) as { settings: string };
-    expect(JSON.parse(ws.settings).base_workbench.modules).toEqual([...BASE_WORKBENCH_MODULES]);
+    const marker = JSON.parse(ws.settings).base_workbench;
+    expect(marker.version).toBe(BASE_WORKBENCH_VERSION);
+    expect(marker.modules).toEqual([...BASE_WORKBENCH_MODULES]);
+    expect(marker.groups.map((g: { id: string }) => g.id)).toEqual([
+      "home",
+      "my-work",
+      "communications",
+      "personal",
+      "work",
+      "platform",
+      "administration",
+    ]);
+    expect(marker.groups.find((g: { id: string }) => g.id === "work").items).toEqual(["all-work"]);
+    expect(marker.provisioned_at).toBe(NOW);
+  });
+
+  it("upgrades a v1 flat-module marker to the grouped shell, keeping provisioned_at", async () => {
+    const { raw, db } = d1();
+    seedNewWorkspace(raw);
+    raw
+      .prepare("UPDATE workspaces SET settings = ? WHERE id = ?")
+      .run(
+        JSON.stringify({
+          keep: true,
+          base_workbench: { version: "base-workbench.v1", modules: ["home", "twin"], provisioned_at: "2026-10-01T00:00:00.000Z" },
+        }),
+        NEW.workspaceId
+      );
+    await ensureBaseWorkbench(db, NEW.tenantId, NEW.workspaceId, NOW);
+    const settings = JSON.parse(
+      (raw.prepare("SELECT settings FROM workspaces WHERE id = ?").get(NEW.workspaceId) as { settings: string }).settings
+    );
+    expect(settings.keep).toBe(true);
+    expect(settings.base_workbench.version).toBe(BASE_WORKBENCH_VERSION);
+    expect(settings.base_workbench.groups).toHaveLength(7);
+    expect(settings.base_workbench.provisioned_at).toBe("2026-10-01T00:00:00.000Z");
   });
 
   it("never writes Customer Zero", async () => {
@@ -286,6 +322,21 @@ describe("Entry decision", () => {
       memberships: [{ tenant_id: NEW.tenantId, role: "owner", status: "active", matched_by: "principal" }],
     });
     expect(entry.base_workbench.provisioned).toBe(true);
+    // Grouped canonical shell: Work shows Base Work for a brand-new workspace.
+    expect(entry.base_workbench.version).toBe(BASE_WORKBENCH_VERSION);
+    expect(entry.base_workbench.groups.map((g) => g.label)).toEqual([
+      "Home",
+      "My Work",
+      "Communications",
+      "Personal",
+      "Work",
+      "Platform",
+      "Administration",
+    ]);
+    const work = entry.base_workbench.groups.find((g) => g.id === "work");
+    expect(work?.adaptive).toBe(true);
+    expect(work?.items.map((i) => i.id)).toEqual(["all-work"]);
+    expect(entry.base_workbench.modules).toEqual([...BASE_WORKBENCH_MODULES]);
   });
 
   it("demo owner resumes into Northwind (continuity)", async () => {

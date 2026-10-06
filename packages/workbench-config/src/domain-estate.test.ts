@@ -64,9 +64,10 @@ describe("domain-estate inventory", () => {
   it("locks the common sidebar primaries", () => {
     expect(FIXED_SIDEBAR_GRAMMAR).toEqual([
       "Home",
-      "Work",
+      "My Work",
       "Communications",
       "Personal",
+      "Work",
       "Platform",
       "Administration",
     ]);

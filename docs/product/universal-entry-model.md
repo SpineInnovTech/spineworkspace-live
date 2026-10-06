@@ -49,14 +49,18 @@ Entities are D1 `spine_entities` rows whose type is not `work`. Work is `spine_e
 
 ## Base Workbench
 
-Present for every workspace, even with zero integrations: **Home, My Work, Tasks, Approvals, Notifications, Recent Work,
-Notes, Knowledge, Connections, Twin, Settings** (`BASE_WORKBENCH_MODULES`).
+Present for every workspace, even with zero integrations: the **canonical stable shell** — Home · My Work ·
+Communications · Personal · Work · Platform · Administration — with Work showing **Base Work** (`All Work`, the
+`my-work` view). Defined once in `packages/workbench-config/src/workbench-shell.ts` (`WORKBENCH_SHELL`) and consumed by
+the web sidebar and the Gateway (`base-workbench.v2`; v1 was a flat list of 11 modules). See
+[Workbench topology](./workbench-topology.md) for the shell, Work packages, domain classes and the One Access rule.
 
 Phase 1 provisioning (`ensureBaseWorkbench`, idempotent, never Customer Zero) runs on onboarding (create) and as a
 backfill on the existing-tenant onboarding path. It writes:
 - the `tenant_view_registry` **`my-work`** contract (anchors `work`/`task`, roles owner/admin/member, row policy
   `workspace_and_principal`), so Context Assembly works on manually created Work;
-- `workspaces.settings.base_workbench = {version, modules, provisioned_at}`.
+- `workspaces.settings.base_workbench = {version, shell_version, groups, modules, provisioned_at}` (a v1 marker is
+  upgraded in place, keeping its original `provisioned_at`).
 
 ## API surface (Phase 1)
 

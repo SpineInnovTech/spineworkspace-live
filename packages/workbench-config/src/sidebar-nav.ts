@@ -32,9 +32,9 @@ export const PLATFORM_NAV_ITEMS: readonly SidebarNavItem[] = [
     controlPlanePath: "/connectors",
   },
   {
-    id: "connected-ecosystem",
-    label: "Connected Ecosystem",
-    href: "/platform/connected-ecosystem",
+    id: "connector-marketplace",
+    label: "Connector Marketplace",
+    href: "/platform/connector-marketplace",
     controlPlanePath: "/marketplace",
   },
   {
@@ -167,12 +167,6 @@ export const ADMINISTRATION_NAV_ITEMS: readonly SidebarNavItem[] = [
     href: "/admin/paywall",
     controlPlanePath: "/settings",
   },
-  {
-    id: "plan-usage",
-    label: "Plan & Usage",
-    href: "/admin/plan-usage",
-    controlPlanePath: "/settings",
-  },
 ] as const;
 
 export type CommonNavGroup = "home" | "my-work" | "communications" | "personal";
@@ -217,7 +211,7 @@ export const COMMON_NAV_ITEMS: readonly CommonNavItem[] = [
   { id: "calls", label: "Calls", href: "/workspace/communications/calls", group: "communications" },
   {
     id: "documents-shared",
-    label: "Documents Shared",
+    label: "Shared Documents",
     href: "/workspace/communications/documents",
     group: "communications",
   },
@@ -234,7 +228,7 @@ export const COMMON_NAV_ITEMS: readonly CommonNavItem[] = [
     href: "/workspace/personal/brainstorming",
     group: "personal",
   },
-  { id: "my-activity", label: "My Activity", href: "/workspace/personal/activity", group: "personal" },
+  { id: "my-activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
 ] as const;
 
 export function assertSidebarNavMatchesGrammar(): void {
