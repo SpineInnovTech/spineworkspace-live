@@ -41,3 +41,32 @@ export function corsPreflight(
   response.headers.set("Access-Control-Max-Age", "86400");
   return response;
 }
+
+/**
+ * Normalize credentialed CORS on a finished response.
+ *
+ * Browser clients call the Gateway with `credentials: "include"`; the
+ * preflight already advertises `Access-Control-Allow-Credentials: true`, but
+ * many route handlers set only `Access-Control-Allow-Origin`, so the actual
+ * response was rejected by the browser. This adds the credentials flag (and
+ * `Vary: Origin`) ONLY when the response echoes the exact request Origin AND
+ * that origin is explicitly allowlisted — it never admits a new origin, and
+ * wildcard (`*`) responses are left untouched.
+ */
+export function ensureCredentialedCors(
+  response: Response,
+  request: Request,
+  allowedOrigins: readonly string[]
+): Response {
+  const allowOrigin = response.headers.get("Access-Control-Allow-Origin");
+  if (!allowOrigin || allowOrigin === "*") return response;
+  const requestOrigin = request.headers.get("Origin")?.trim().replace(/\/$/, "") ?? "";
+  if (!requestOrigin || allowOrigin !== requestOrigin) return response;
+  if (!allowedOrigins.includes(requestOrigin)) return response;
+  response.headers.set("Access-Control-Allow-Credentials", "true");
+  const vary = response.headers.get("Vary");
+  if (!vary || !/(^|,)\s*origin\s*(,|$)/i.test(vary)) {
+    response.headers.set("Vary", vary ? `${vary}, Origin` : "Origin");
+  }
+  return response;
+}

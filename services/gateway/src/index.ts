@@ -95,6 +95,7 @@ import { isInternalCompanyTenant, requestedDomainFromRequest, roleGrantFor } fro
 import {
   applyCorsHeaders,
   corsPreflight,
+  ensureCredentialedCors,
   parseAllowedOrigins,
   resolveCorsOrigin,
 } from "./cors-policy";
@@ -3481,7 +3482,13 @@ export default {
       secureResponse.headers.set("X-Frame-Options", "DENY");
       secureResponse.headers.set("X-XSS-Protection", "1; mode=block");
 
-      return secureResponse;
+      // Credentialed browser calls: echo-allowlisted origins also carry
+      // Access-Control-Allow-Credentials (never widens the origin policy).
+      return ensureCredentialedCors(
+        secureResponse,
+        request,
+        parseAllowedOrigins(env.ALLOWED_ORIGINS)
+      );
     } catch (err: any) {
       // Never echo exception messages, stacks or file paths to clients.
       // The full error is logged server-side under the correlation id.
