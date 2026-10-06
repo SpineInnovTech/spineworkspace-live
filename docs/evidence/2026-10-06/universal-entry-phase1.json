@@ -1,0 +1,455 @@
+{
+  "gateway": "https://gateway.test.spineworkspace.com",
+  "descope_project": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+  "context_fetch_test_version": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+  "runs": {
+    "owner": {
+      "login_id": "owner@demo-uat-acme.example",
+      "descope_user_id": "U3KIod3JhSNoudyQxZmyTESVJwRJ",
+      "persona": "demo",
+      "tenant_id": "tenant-demo-uat-acme",
+      "ran_at": "2026-10-06T03:12:35.613Z",
+      "gateway_test_version": "37e72d3e-2380-4279-b7e2-d98cf55e22ad",
+      "steps": [
+        {
+          "step": "1. auth/me resolves tenant",
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "tenant_id=tenant-demo-uat-acme"
+        },
+        {
+          "step": "1b. entry decision resumes into Northwind",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "decision=resume workbench_state=partially_populated active_entity=demo-uat-acme-acct-northwind"
+        },
+        {
+          "step": "2. onboarding provisions / returns own tenant",
+          "method": "POST",
+          "path": "/api/v1/onboarding/workspace",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "tenant_id=tenant-demo-uat-acme created=false workspace_id=ws-tenant-demo-uat-acme"
+        },
+        {
+          "step": "3. workbench actor carries provisioned workspace",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workspace_id=ws-tenant-demo-uat-acme roles=[\"owner\"]"
+        },
+        {
+          "step": "4. Work profile (tenant_spine_config + workspaces)",
+          "method": "GET",
+          "path": "/api/v1/workspace/profile",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workspace=ws-tenant-demo-uat-acme department=account-success role=owner"
+        },
+        {
+          "step": "5. Work projection profile resolves (Work list entry)",
+          "method": "GET",
+          "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "status=configured workspaceId=ws-tenant-demo-uat-acme activeEntityId=demo-uat-acme-acct-northwind"
+        },
+        {
+          "step": "6. Work list compose shows seeded entities",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "9 demo entities in composed Work view"
+        },
+        {
+          "step": "7. Context Assembly (Work page call: entity+evidence)",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "anchor entity assembled from entity_spine with seeded evidence"
+        },
+        {
+          "step": "8. Context Assembly relationships (ticket + contact)",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "related demo entities: demo-uat-acme-contact-cfo, demo-uat-acme-ticket-sla-breach"
+        },
+        {
+          "step": "9. Dashboard creamy entities (D1 spine_entities)",
+          "method": "GET",
+          "path": "/api/v1/pipeline/entities?limit=5",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "5 demo entities"
+        },
+        {
+          "step": "10. Isolation: demo session cannot claim Customer Zero",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        }
+      ]
+    },
+    "newuser": {
+      "login_id": "newuser+20261006024150@demo-uat-acme.example",
+      "descope_user_id": "U3KIocxxi047XoJcDvPmxwJTmVE9",
+      "persona": "new",
+      "tenant_id": "tenant-u3kiocxxi047xojcdvpmxwjtmve9",
+      "ran_at": "2026-10-06T03:13:06.330Z",
+      "gateway_test_version": "37e72d3e-2380-4279-b7e2-d98cf55e22ad",
+      "steps": [
+        {
+          "step": "N1. entry decision (onboard | resume)",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "decision=resume memberships=1 workbench_state=unpopulated"
+        },
+        {
+          "step": "N2. onboarding \u2192 own tenant + workspace",
+          "method": "POST",
+          "path": "/api/v1/onboarding/workspace",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "tenant_id=tenant-u3kiocxxi047xojcdvpmxwjtmve9 workspace_id=ws-tenant-u3kiocxxi047xojcdvpmxwjtmve9 created=false base_workbench=(existing)"
+        },
+        {
+          "step": "N3. entry \u21d2 resume with explicit Workbench state + Base Workbench",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=unpopulated role=owner connections=0 modules=11"
+        },
+        {
+          "step": "N4. workbench actor carries own workspace",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workspace_id=ws-tenant-u3kiocxxi047xojcdvpmxwjtmve9 roles=[\"owner\"]"
+        },
+        {
+          "step": "N5. Work projection profile = 200 valid empty state",
+          "method": "GET",
+          "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "status=configured empty_state=awaiting_context workbench_state=unpopulated"
+        },
+        {
+          "step": "N6. Work list compose = 200, no foreign data",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=unpopulated demo_ids=0"
+        },
+        {
+          "step": "N7. Context Assembly with no data = 200 empty state",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "state=unpopulated reason=view_not_provisioned"
+        },
+        {
+          "step": "N8. create first Work manually (no connector)",
+          "method": "POST",
+          "path": "/api/v1/work",
+          "http": 201,
+          "verdict": "PASS",
+          "reason": "work_id=work-bc9904c9-2069-4ec5-8ae8-41116731dd42 note_linked=true continuity_set=true"
+        },
+        {
+          "step": "N9. My Work lists the new Work",
+          "method": "GET",
+          "path": "/api/v1/work",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "2 item(s); workbench_state=unpopulated"
+        },
+        {
+          "step": "N10. Context Assembly anchored on the new Work (Base Workbench my-work view)",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "contextId=9452c6be-7ccf-46c8-9722-56698319e718 anchored on work-bc9904c9-2069-4ec5-8ae8-41116731dd42"
+        },
+        {
+          "step": "N11. Dashboard = 200, own data only",
+          "method": "GET",
+          "path": "/api/v1/pipeline/entities?limit=5",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "entities=2 workbench_state=(populated)"
+        },
+        {
+          "step": "N12. Isolation: cannot claim Customer Zero",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        },
+        {
+          "step": "N13. Isolation: cannot claim the demo tenant",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        }
+      ]
+    },
+    "fresh_first_run": {
+      "login_id": "fresh+20261006030935@demo-uat-acme.example",
+      "descope_user_id": "U3KIryJfmYYkJ4Hg8J87cJvH64ZV",
+      "persona": "new",
+      "tenant_id": "tenant-u3kiryjfmyykj4hg8j87cjvh64zv",
+      "ran_at": "2026-10-06T03:11:14.586Z",
+      "gateway_test_version": "e239d047-bd80-4704-b32e-6523c67e0431",
+      "steps": [
+        {
+          "step": "N1. entry decision (onboard | resume)",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "decision=onboard memberships=0 workbench_state=null"
+        },
+        {
+          "step": "N1b. non-member is denied without leaking",
+          "method": "GET",
+          "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+          "http": 400,
+          "verdict": "PASS",
+          "reason": "denied 400 {\"error\":\"No tenant context\"}"
+        },
+        {
+          "step": "N2. onboarding \u2192 own tenant + workspace",
+          "method": "POST",
+          "path": "/api/v1/onboarding/workspace",
+          "http": 201,
+          "verdict": "PASS",
+          "reason": "tenant_id=tenant-u3kiryjfmyykj4hg8j87cjvh64zv workspace_id=ws-tenant-u3kiryjfmyykj4hg8j87cjvh64zv created=true base_workbench=true"
+        },
+        {
+          "step": "N3. entry \u21d2 resume with explicit Workbench state + Base Workbench",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=new_workspace role=owner connections=0 modules=11"
+        },
+        {
+          "step": "N4. workbench actor carries own workspace",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workspace_id=ws-tenant-u3kiryjfmyykj4hg8j87cjvh64zv roles=[\"owner\"]"
+        },
+        {
+          "step": "N5. Work projection profile = 200 valid empty state",
+          "method": "GET",
+          "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "status=configured empty_state=awaiting_context workbench_state=new_workspace"
+        },
+        {
+          "step": "N6. Work list compose = 200, no foreign data",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=new_workspace demo_ids=0"
+        },
+        {
+          "step": "N7. Context Assembly with no data = 200 empty state",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "state=new_workspace reason=view_not_provisioned"
+        },
+        {
+          "step": "N8. create first Work manually (no connector)",
+          "method": "POST",
+          "path": "/api/v1/work",
+          "http": 201,
+          "verdict": "PASS",
+          "reason": "work_id=work-95962cac-22a8-4770-bc89-a690ef329d33 note_linked=true continuity_set=true"
+        },
+        {
+          "step": "N9. My Work lists the new Work",
+          "method": "GET",
+          "path": "/api/v1/work",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "1 item(s); workbench_state=unpopulated"
+        },
+        {
+          "step": "N10. Context Assembly anchored on the new Work (Base Workbench my-work view)",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "contextId=9e9deab4-110e-4f07-80d0-61f5eb8a4594 anchored on work-95962cac-22a8-4770-bc89-a690ef329d33"
+        },
+        {
+          "step": "N11. Dashboard = 200, own data only",
+          "method": "GET",
+          "path": "/api/v1/pipeline/entities?limit=5",
+          "http": 500,
+          "verdict": "FAIL",
+          "reason": "unexpected 500"
+        },
+        {
+          "step": "N12. Isolation: cannot claim Customer Zero",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        },
+        {
+          "step": "N13. Isolation: cannot claim the demo tenant",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        }
+      ]
+    },
+    "fresh": {
+      "login_id": "fresh+20261006030935@demo-uat-acme.example",
+      "descope_user_id": "U3KIryJfmYYkJ4Hg8J87cJvH64ZV",
+      "persona": "new",
+      "tenant_id": "tenant-u3kiryjfmyykj4hg8j87cjvh64zv",
+      "ran_at": "2026-10-06T03:13:36.712Z",
+      "gateway_test_version": "37e72d3e-2380-4279-b7e2-d98cf55e22ad",
+      "steps": [
+        {
+          "step": "N1. entry decision (onboard | resume)",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "decision=resume memberships=1 workbench_state=unpopulated"
+        },
+        {
+          "step": "N2. onboarding \u2192 own tenant + workspace",
+          "method": "POST",
+          "path": "/api/v1/onboarding/workspace",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "tenant_id=tenant-u3kiryjfmyykj4hg8j87cjvh64zv workspace_id=ws-tenant-u3kiryjfmyykj4hg8j87cjvh64zv created=false base_workbench=(existing)"
+        },
+        {
+          "step": "N3. entry \u21d2 resume with explicit Workbench state + Base Workbench",
+          "method": "GET",
+          "path": "/api/v1/entry",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=unpopulated role=owner connections=0 modules=11"
+        },
+        {
+          "step": "N4. workbench actor carries own workspace",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workspace_id=ws-tenant-u3kiryjfmyykj4hg8j87cjvh64zv roles=[\"owner\"]"
+        },
+        {
+          "step": "N5. Work projection profile = 200 valid empty state",
+          "method": "GET",
+          "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "status=configured empty_state=awaiting_context workbench_state=unpopulated"
+        },
+        {
+          "step": "N6. Work list compose = 200, no foreign data",
+          "method": "GET",
+          "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "workbench_state=unpopulated demo_ids=0"
+        },
+        {
+          "step": "N7. Context Assembly with no data = 200 empty state",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "state=unpopulated reason=view_not_provisioned"
+        },
+        {
+          "step": "N8. create first Work manually (no connector)",
+          "method": "POST",
+          "path": "/api/v1/work",
+          "http": 201,
+          "verdict": "PASS",
+          "reason": "work_id=work-4c7c3296-d8eb-4bad-994f-ee43a5a6a1bb note_linked=true continuity_set=true"
+        },
+        {
+          "step": "N9. My Work lists the new Work",
+          "method": "GET",
+          "path": "/api/v1/work",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "2 item(s); workbench_state=unpopulated"
+        },
+        {
+          "step": "N10. Context Assembly anchored on the new Work (Base Workbench my-work view)",
+          "method": "POST",
+          "path": "/api/v1/context:fetch",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "contextId=d663c4d0-024c-438e-af3d-7749a0d59492 anchored on work-4c7c3296-d8eb-4bad-994f-ee43a5a6a1bb"
+        },
+        {
+          "step": "N11. Dashboard = 200, own data only",
+          "method": "GET",
+          "path": "/api/v1/pipeline/entities?limit=5",
+          "http": 200,
+          "verdict": "PASS",
+          "reason": "entities=2 workbench_state=(populated)"
+        },
+        {
+          "step": "N12. Isolation: cannot claim Customer Zero",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        },
+        {
+          "step": "N13. Isolation: cannot claim the demo tenant",
+          "method": "GET",
+          "path": "/api/v1/workbench/actor",
+          "http": 403,
+          "verdict": "PASS",
+          "reason": "Tenant mismatch \u2192 403"
+        }
+      ]
+    }
+  }
+}
