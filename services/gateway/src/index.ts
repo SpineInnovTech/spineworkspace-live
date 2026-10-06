@@ -3065,12 +3065,17 @@ const handler = {
         entityType,
         workspace,
       });
-      let entBody: BodyInit | null = entResp.body;
+      // Read the body exactly once (Workers: a teed/clone-read body is
+      // "disturbed" for the original) and rebuild the response.
+      let entBody: string = await entResp.text();
       if (entResp.status === 200) {
         // No data is a valid state: an empty dashboard says which state it is in.
-        const parsed = (await entResp.clone().json().catch(() => null)) as
-          | { entities?: unknown[] }
-          | null;
+        let parsed: { entities?: unknown[] } | null = null;
+        try {
+          parsed = JSON.parse(entBody) as { entities?: unknown[] };
+        } catch {
+          parsed = null;
+        }
         if (parsed && Array.isArray(parsed.entities) && parsed.entities.length === 0) {
           const { state } = await resolveWorkbenchState(env.DB, tenantId);
           entBody = JSON.stringify({ ...parsed, workbench_state: state, next_actions: nextActionsFor(state) });

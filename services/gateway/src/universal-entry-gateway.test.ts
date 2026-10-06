@@ -143,6 +143,10 @@ describe("universal entry through the Gateway (fresh user)", () => {
     expect(profileBody.workbench_state).toBe("new_workspace");
     expect(profileBody.next_actions).toContain("create_work");
 
+    const dash = await gateway.fetch(call("/api/v1/pipeline/entities?limit=5", bearer), e, ctx);
+    expect(dash.status).toBe(200);
+    expect(await dash.json()).toMatchObject({ entities: [], workbench_state: "new_workspace" });
+
     const myWork0 = (await (await gateway.fetch(call("/api/v1/work", bearer), e, ctx)).json()) as any;
     expect(myWork0).toMatchObject({ items: [], workbench_state: "new_workspace", empty: true });
 

@@ -288,15 +288,18 @@ export async function contextEmptyStateResponse(
   resolveState: () => Promise<WorkbenchState | null>
 ): Promise<Response> {
   if (upstream.status !== 404) return upstream;
+  // Read once and rebuild: in Workers a clone-read body disturbs the original.
+  const text = await upstream.text();
+  const passThrough = () => new Response(text, { status: upstream.status, headers: upstream.headers });
   let body: unknown;
   try {
-    body = await upstream.clone().json();
+    body = JSON.parse(text);
   } catch {
-    return upstream;
+    return passThrough();
   }
   const code = body && typeof body === "object" ? (body as { error?: unknown }).error : undefined;
   const reason = typeof code === "string" ? CONTEXT_EMPTY_CODES[code] : undefined;
-  if (!reason) return upstream;
+  if (!reason) return passThrough();
   const state = (await resolveState().catch(() => null)) ?? "unpopulated";
   return new Response(
     JSON.stringify({
