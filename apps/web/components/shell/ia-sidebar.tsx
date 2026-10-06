@@ -326,7 +326,7 @@ function SystemSubsection({
 
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
-  const { department, profile } = useDepartment();
+  const { department, profile, profileState } = useDepartment();
 
   return (
     <div
@@ -410,7 +410,16 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                     />
                   ))}
                   {!profile && !compact && (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">Resolving work views…</p>
+                    <p
+                      className="px-3 py-2 text-xs text-muted-foreground"
+                      role={profileState === "denied" ? "status" : undefined}
+                    >
+                      {profileState === "denied"
+                        ? "This domain isn't granted to your account — domain work views are not available here."
+                        : profileState === "unavailable"
+                          ? "Domain work views are unavailable right now."
+                          : "Resolving work views…"}
+                    </p>
                   )}
                 </NavigationSection>
               );
