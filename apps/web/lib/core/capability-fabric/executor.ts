@@ -5,7 +5,7 @@
  * It does NOT import @spineworkspace/capability and does NOT pass through
  * Governance, approval tokens, planHash integrity or Hermes.
  *
- * Canonical routing evidence: apps/web/public/docs/architecture/CAPABILITY_ROUTING_EVIDENCE.md
+ * Canonical routing evidence: docs/web-legacy/architecture/CAPABILITY_ROUTING_EVIDENCE.md
  * Do not wire this into any governed path. Canonical chain:
  *   Intent → Capability Catalog → Fabric → Governance → Hermes → Provider.
  */
