@@ -39,7 +39,11 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { findExternalWorkspace, provisionExternalWorkspace } from "./external-workspace";
+import {
+  findExternalWorkspace,
+  findTenantPrimaryWorkspaceId,
+  provisionExternalWorkspace,
+} from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import {
   routeWorkspaceSpineRequest,
@@ -2228,14 +2232,35 @@ const handler = {
 
       if (demoClaims) {
         user = { id: demoClaims.sub, email: demoClaims.email };
-        await ensureCustomerZeroMembership(env, user.email, user.id);
-        const cz = resolveCustomerZeroProfile(user.email);
-        profile = {
-          tenant_id: cz.tenant_id as any,
-          org_id: cz.org_id as any,
-          team_id: cz.team_id as any,
-          role: cz.role,
-        };
+        if (isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN })) {
+          await ensureCustomerZeroMembership(env, user.email, user.id);
+          const cz = resolveCustomerZeroProfile(user.email);
+          profile = {
+            tenant_id: cz.tenant_id as any,
+            org_id: cz.org_id as any,
+            team_id: cz.team_id as any,
+            role: cz.role,
+          };
+        } else {
+          // A non-Customer-Zero demo identity resolves exactly like any other
+          // external user: its own tenant membership, or no tenant yet (so
+          // onboarding provisions one). It is never mapped onto Customer Zero.
+          profile = await fetchProfileByEmail(user.email, env);
+          if ((!profile || !profile.tenant_id) && env.DB) {
+            const workspace = await findExternalWorkspace(env.DB, user.id);
+            if (workspace) {
+              profile = {
+                tenant_id: workspace.tenantId as any,
+                org_id: null,
+                team_id: null,
+                role: workspace.role,
+              };
+            }
+          }
+          if (!profile || !profile.tenant_id) {
+            profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+          }
+        }
       } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
         // 1. Descope — canonical identity authority (frozen architecture)
         const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
@@ -2395,8 +2420,18 @@ const handler = {
         });
       }
       if (profileTenantId) {
+        // Existing tenant: surface its primary workspace too (null for Customer Zero,
+        // whose canonical workspace_id is still an open Gate 4 decision).
+        const existingWorkspaceId = env.DB
+          ? await findTenantPrimaryWorkspaceId(env.DB, profileTenantId).catch(() => null)
+          : null;
         return new Response(
-          JSON.stringify({ tenant_id: profileTenantId, created: false, role: profile?.role ?? "member" }),
+          JSON.stringify({
+            tenant_id: profileTenantId,
+            workspace_id: existingWorkspaceId,
+            created: false,
+            role: profile?.role ?? "member",
+          }),
           { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
         );
       }
@@ -2406,17 +2441,47 @@ const handler = {
           headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
         });
       }
-      const workspace = await provisionExternalWorkspace(env.DB, {
-        userId: user.id,
-        email: user.email || "",
-      });
-      return new Response(JSON.stringify({ tenant_id: workspace.tenantId, created: workspace.created, role: workspace.role }), {
-        status: 201,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      let workspace: Awaited<ReturnType<typeof provisionExternalWorkspace>>;
+      try {
+        workspace = await provisionExternalWorkspace(env.DB, {
+          userId: user.id,
+          email: user.email || "",
+        });
+      } catch (err) {
+        console.error("[onboarding] workspace provisioning failed:", err);
+        return new Response(JSON.stringify({ error: "workspace_provisioning_failed", retryable: false }), {
+          status: 409,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          tenant_id: workspace.tenantId,
+          workspace_id: workspace.workspaceId,
+          created: workspace.created,
+          role: workspace.role,
+        }),
+        {
+          status: workspace.created ? 201 : 200,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        }
+      );
     }
 
     const tenantId = profileTenantId;
+
+    // Workspace scope for actor / context / projection claims. Customer Zero
+    // keeps its profile team/org ids (Gate 4 decision pending; nothing new is
+    // invented here). Any other tenant uses its provisioned `workspaces` row.
+    let resolvedWorkspaceId: string | null | undefined;
+    const resolveWorkspaceScope = async (): Promise<string | null> => {
+      if (resolvedWorkspaceId !== undefined) return resolvedWorkspaceId;
+      resolvedWorkspaceId = profileTeamId || profileOrgId || null;
+      if (!resolvedWorkspaceId && tenantId && env.DB) {
+        resolvedWorkspaceId = await findTenantPrimaryWorkspaceId(env.DB, tenantId);
+      }
+      return resolvedWorkspaceId;
+    };
 
     if (!tenantId) {
       if (!profile || (profile as any).role === undefined) {
@@ -2494,11 +2559,12 @@ const handler = {
           status: 403, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
         });
       }
+      const actorWorkspaceId = await resolveWorkspaceScope();
       return new Response(JSON.stringify({
         actor_id: user.id,
         actor_type: "human",
         tenant_id: tenantId,
-        workspace_id: profileTeamId || profileOrgId || tenantId,
+        workspace_id: actorWorkspaceId || tenantId,
         roles: [profile?.role || "member"],
       }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
@@ -2507,6 +2573,7 @@ const handler = {
 
     if (url.pathname === "/api/v1/context:fetch") {
       const role = profile?.role || "member";
+      const contextWorkspaceId = await resolveWorkspaceScope();
       const contextAssertionSecret =
         typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
           ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
@@ -2518,9 +2585,7 @@ const handler = {
           tenantId,
           principalId: user.id,
           sessionId: `one-access:${user.id}`,
-          ...(profileTeamId || profileOrgId
-            ? { workspaceId: profileTeamId || profileOrgId || undefined }
-            : {}),
+          ...(contextWorkspaceId ? { workspaceId: contextWorkspaceId } : {}),
           roles: [role],
           permissions: deriveContextPermissions(role),
         },
@@ -2947,7 +3012,7 @@ const handler = {
           const resolution = await resolveAuthenticatedProjectionContext(
             {
               tenantId,
-              workspaceId: profileTeamId || profileOrgId || tenantId,
+              workspaceId: (await resolveWorkspaceScope()) || tenantId,
               principalId: user.id,
             },
             requestOrigin,
