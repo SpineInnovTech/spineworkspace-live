@@ -1,0 +1,15 @@
+env:
+  name: production
+  deploy: ""
+  lane: primary
+
+features:
+  productionWrites: true
+  demoAuth: false
+
+identity:
+  descope:
+    # Public Descope project id — set in deployment overlay or generated at deploy time
+    projectId: ""
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY_PROD
