@@ -265,6 +265,12 @@ dedicated pass, not opportunistic. **Status: Pending.**
    contract and a consumer must land atomically or in dependency-first order
    (frozen rule in `AGENTS.md` — consumer never lands before its contract).
 
+8. **G-22 EffectiveConfig Worker boot (canonical)** — shadow load + compiled
+   fail-closed on `feat/runtime-alignment-g22` (`1c8387f5f`); register status
+   **Partial (shadow loaded)**. **Demonstrated locally** via `pnpm fabric:check`
+   and gateway/web vitest; **test deploy pin not proven**.
+   Evidence: `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`.
+
 ## Boundary — changelog ≠ observability
 
 Git history records intent and implementation proof. Runtime systems
