@@ -599,8 +599,22 @@ export type ResolvedProjectionProfileStatus =
   | "shared_surface"
   | "unconfigured";
 
+/**
+ * Universal entry model: "no data is a valid state, not an error". When the
+ * principal is authorized for the requested view but the view's context
+ * requirement (an active entity / active Work) is not yet satisfied — e.g. a
+ * brand-new workspace — the profile stays `configured` and carries this
+ * explicit empty state instead of `forbidden_view`.
+ */
+export interface ResolvedProjectionEmptyState {
+  state: "awaiting_context";
+  requirement: "active_entity" | "active_work";
+  nextActions: string[];
+}
+
 export interface ResolvedProjectionProfile {
   status: ResolvedProjectionProfileStatus;
+  emptyState?: ResolvedProjectionEmptyState;
   projectionId: ProjectionId | null;
   sharedOwner?: SharedHostDefinition["owner"];
   dimensions: ProjectionDimensions;

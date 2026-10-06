@@ -47,6 +47,7 @@ export type {
   InteractionControl,
   ResolvedInteractionPolicy,
   ResolvedProjectionProfileStatus,
+  ResolvedProjectionEmptyState,
   ResolvedProjectionProfile,
 } from "./types";
 
