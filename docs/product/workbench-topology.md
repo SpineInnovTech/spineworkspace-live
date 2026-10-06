@@ -3,8 +3,8 @@
 > One stable shell on every domain. **Work is adaptive.** A subdomain **requests** a projection; it never grants
 > authority. One Access decides.
 
-Companion to [Universal entry model](./universal-entry-model.md). Status: in progress. This file grows with each
-topology PR: A covers the shell, B the Work packages, C domain resolution.
+Companion to [Universal entry model](./universal-entry-model.md). Status: A (shell, #323), B (Work packages, #324) and C
+(domain resolution) are implemented. Open items are listed in §6.
 
 ## 1. Stable shell (PR A)
 
@@ -88,7 +88,45 @@ The home domain keeps its own view: for example `/workspace/work/technical-accou
 `strategic-account-success` (in `DOMAIN_VIEWS_SSOT["account-success"]`, not in the product list) is left out of the
 package and still reachable by URL. To be decided.
 
-## 2. Gap table (main `60caaca0f` → target)
+## 4. Domain resolution = projection request (PR C)
+
+### Domain classes (`DOMAIN_CLASSES` in `packages/workbench-config/src/domain-resolution.ts`)
+
+| Class | Labels (`<label>.spineworkspace.com`) | Nature |
+| --- | --- | --- |
+| Work domains | account-success, technical-account-success, businessops, finance, sales, marketing, content, service, productengineering, personal, humanresources, legal, support, founderops, ops | **Projections** of one product, not separate products |
+| Common product surfaces | auth (One Access), onboarding, activation, connector, platform, mcp, marketplace, admin | Shared control plane; request no Work domain |
+| Internal company | orgmemory, brandstore, portfolio | IW-owned |
+| Public | www, blog, docs, changelog | Unauthenticated presence |
+
+Aliases collapse to canonical ids: `cs` → account-success, `businessops` → operations, `service` → support, and
+`engineering` → productengineering.
+
+### The One Access rule
+
+> A subdomain **never grants authority**; it only **requests** a projection.
+> Projection key = tenant × user × workspace × role × department × **domain** × industry × connections × policy × active Work.
+
+- **Resolution.** `resolveRequestedDomain({param, header, host})` takes the first match in this order: `?projection=` or
+  `?domain=`, then `x-spine-domain` (or the web proxy's `x-iw-projection-hint`), then the session audience host (projection
+  routes) or the `Origin` host (entry). Product-surface, public and non-spineworkspace hosts request no Work domain.
+- **Decision.** The requested domain goes into projection compilation only. Access is decided by One Access grants
+  (`services/gateway/src/domain-grants.ts`, `membership-v1`: owner/admin get the listed departments; member gets
+  account-success + personal) and is matched with `matchesTrustedDepartment` (alias-aware).
+- **Denial.** Every `/api/v1/projections/*` path returns **`403 {"error":"DOMAIN_NOT_PERMITTED"}`** with `Cache-Control:
+  no-store` and nothing else. There is no profile, dimensions, workbench state, next actions or echo of the domain, and the
+  denial happens before any Spine read. An unknown explicit domain gets the same 403, so domain existence is not revealed.
+  The web client raises `ProjectionDomainDeniedError` and the shell falls back to Base Work.
+- **Entry.** `GET /api/v1/entry` adds `requested_domain`, `requested_domain_permitted` and `allowed_domains`. The entry
+  still answers (onboard/resume) with the principal's own state, because it never contains another domain's context.
+
+### The cross-domain Work rule
+
+Work is **cross-domain**: one `work_id`, one evidence graph (`entity_spine` / Context Assembly) and one continuity lineage
+(`active_work_context`). Domains only change the *view*. The same Work item opened from `sales.` or `account-success.`
+resolves to the same id and evidence, shown through that domain's package, and only if One Access grants that domain.
+
+## 5. Gap table (main `60caaca0f` → target)
 
 | Area | Current (main `60caaca0f`) | Target | PR |
 | --- | --- | --- | --- |
@@ -102,3 +140,16 @@ package and still reachable by URL. To be decided.
 | Domain resolution | Web `proxy.ts` sets `x-iw-projection-hint` from host. Gateway `/projections/profile?projection=<any>` is resolved without a domain gate: an unauthorized domain returns **200 `forbidden_view` with `dimensions` + `workbench_state`**. `/compose/<dept>` already returns 403 `DEPARTMENT_NOT_PERMITTED`. | Domain from host/subdomain (+ explicit header/param for tests) feeds projection compilation only. One Access membership/role decides. Unauthorized ⇒ 403, no context. Entry exposes `requested_domain`, `allowed_domains`. | C |
 | Domain grants | Hard-coded in `services/gateway/src/index.ts` (`roleGrants`): owner/admin = 24 departments (excludes `technical-account-success`, `brandstore`), member = account-success + personal | Unchanged here; flagged (owner = "all domains" regardless of tenant config) | — |
 | Cross-domain Work | One `work_id` in `entity_spine` / `active_work_context`; Context Assembly anchors on it from any view | Same; domain views only change the lens | doc |
+
+## 6. Open items
+
+- Dead parallel shells: `components/iw/config/nav.ts` and `lib/ia-navigation.ts`. `profile.navigation.common` is still
+  generated from the spreadsheet (`generated/navigation.ts`). The sidebar no longer reads it.
+- The grants are hard-coded (`domain-grants.ts`): owner/admin get *all listed* departments regardless of tenant config, and
+  `technical-account-success` / `brandstore` are in no role's grant.
+- `tenantConfig` in `composeWorkMenu` has no source yet (it is `null`).
+- `strategic-account-success` is not placed in any package.
+- `navigation.work` omits views whose context requirement is unmet, so those package items show as *Planned* until
+  context exists.
+- The Gateway CORS allow-list does not include `x-spine-domain`. The browser uses `?projection=`, and the header is for
+  server and test callers.

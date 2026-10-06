@@ -91,6 +91,7 @@ import {
   resolveWorkbenchState,
   routeManualWorkRequest,
 } from "./universal-entry";
+import { requestedDomainFromRequest, roleGrantFor } from "./domain-grants";
 import {
   applyCorsHeaders,
   corsPreflight,
@@ -2520,6 +2521,8 @@ const handler = {
           activeTenantId: entryTenantId,
           activeWorkspaceId: entryTenantId ? await resolveWorkspaceScope() : null,
           role: entryTenantId ? profile?.role || "member" : null,
+          // A subdomain/header/param only *requests* a projection (product topology).
+          requestedDomain: requestedDomainFromRequest(request),
         },
         async (activeTenant) => {
           const evidence = await getActivatedWorkbenchRuntimeEvidence(env.DB, activeTenant);
@@ -3348,20 +3351,9 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       const hostCapabilities = boundary.hostCapabilities;
       const managedCapabilities = boundary.managedCapabilities;
 
-      // Role-based department and permission resolution
-      const ALL_DEPARTMENTS = [
-        "account-success", "sales", "founder", "founderops", "operations",
-        "businessops", "bizops", "ops", "finance", "revops", "marketing",
-        "content", "campaigns", "engineering", "productengineering", "product",
-        "support", "service", "legal", "humanresources", "personal",
-        "business-intelligence", "book-of-records", "knowledge-management",
-      ];
-      const roleGrants: Record<string, { departments: string[]; permissions: string[] }> = {
-        owner: { departments: ALL_DEPARTMENTS, permissions: ["work:read", "work:write", "spine:store:propose", "twin:ask", "twin:assign", "proposal:approve", "platform:governance:read"] },
-        admin: { departments: ALL_DEPARTMENTS, permissions: ["work:read", "work:write", "spine:store:propose", "twin:ask", "twin:assign", "proposal:approve", "platform:governance:read"] },
-        member: { departments: ["account-success", "personal"], permissions: ["work:read"] },
-      };
-      const roleGrant = roleGrants[resolvedRole] ?? roleGrants.member;
+      // Role-based department and permission resolution (One Access grants;
+      // shared with the entry response's allowed_domains).
+      const roleGrant = roleGrantFor(resolvedRole);
 
       const effectiveCapabilities = [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"];
       const industryId =

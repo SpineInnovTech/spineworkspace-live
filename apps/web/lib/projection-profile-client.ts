@@ -1,5 +1,17 @@
 import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
+/**
+ * The Gateway denied the requested domain (One Access lacks it). The response
+ * carries no context by design; callers fall back to the shell + Base Work.
+ */
+export class ProjectionDomainDeniedError extends Error {
+  readonly code = "DOMAIN_NOT_PERMITTED";
+  constructor() {
+    super("Requested domain is not permitted");
+    this.name = "ProjectionDomainDeniedError";
+  }
+}
+
 export interface ProjectionProfileClient {
   getProfile(requestedView: string, projectionId?: string): Promise<ResolvedProjectionProfile>;
 }
@@ -29,6 +41,14 @@ export function createProjectionProfileClient(
 
       const response = await fetcher(url, { credentials: "include" });
       const payload: unknown = await response.json();
+      if (
+        response.status === 403 &&
+        payload &&
+        typeof payload === "object" &&
+        (payload as { error?: unknown }).error === "DOMAIN_NOT_PERMITTED"
+      ) {
+        throw new ProjectionDomainDeniedError();
+      }
       const profile =
         payload && typeof payload === "object" && "profile" in payload
           ? (payload as { profile: unknown }).profile

@@ -8,6 +8,7 @@
 
 import { nextActionsFor, resolveWorkbenchState, type EntryDb, type WorkbenchState } from "./universal-entry";
 import { internalErrorResponse } from "./lib/safe-error";
+import { requestedDomainFromRequest } from "./domain-grants";
 import {
   ProjectionCompositionError,
   ProjectionEngine,
@@ -646,8 +647,19 @@ export async function routeProjectionRequest(
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/projections", "");
   const requestedViewPath = url.searchParams.get("view") ?? "";
-  // Explicit projection ID from query parameter (passed by web app)
-  const explicitProjection = url.searchParams.get("projection") ?? undefined;
+  // Domain = projection REQUEST (product topology): `?projection=` / `?domain=`
+  // > `x-spine-domain` (or web host hint) > the session's audience host. The
+  // request feeds projection compilation only; One Access grants decide.
+  const requestedDomain = requestedDomainFromRequest(request, {
+    param: url.searchParams.get("projection"),
+    host: authenticated.hostname,
+  });
+  if (requestedDomain.domain !== null && !matchesTrustedDepartment(requestedDomain.domain, authenticated.departmentIds)) {
+    // Deny without leaking context: no profile, dimensions, workbench state or
+    // hint whether the domain exists.
+    return domainNotPermitted();
+  }
+  const explicitProjection = requestedDomain.source === "host" ? undefined : requestedDomain.domain ?? undefined;
   const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);
   const authority = toProfileAuthority(authenticated);
   const engine = getEngine(env);
@@ -876,6 +888,18 @@ export function matchesTrustedDepartment(
       if (trustedSet.has(alias)) return true;
     }
     return false;
+  });
+}
+
+/** Unauthorized domain: a bare 403 that never echoes the domain or any projection context. */
+export function domainNotPermitted(): Response {
+  return new Response(JSON.stringify({ error: "DOMAIN_NOT_PERMITTED" }), {
+    status: 403,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    },
   });
 }
 

@@ -249,3 +249,18 @@ export {
   type DomainLandingDefinition,
   type DomainFeature,
 } from "./domain-catalog";
+
+export {
+  DOMAIN_REQUEST_HEADER,
+  DOMAIN_REQUEST_PARAM,
+  DOMAIN_CLASSES,
+  domainClassOf,
+  domainLabelFromHost,
+  normalizeDomainToken,
+  resolveRequestedDomain,
+  canonicalDomainIds,
+  type DomainClass,
+  type DomainRequestSource,
+  type RequestedDomain,
+  type DomainRequestInput,
+} from "./domain-resolution";
