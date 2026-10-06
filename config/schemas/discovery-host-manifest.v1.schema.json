@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spineworkspace.io/schemas/discovery-host-manifest.v1.json",
+  "title": "HostManifest",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": { "const": "spineworkspace.io/v1" },
+    "kind": { "const": "HostManifest" },
+    "metadata": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^host\\.[a-z0-9][a-z0-9.-]*$" },
+        "version": { "type": "string" },
+        "owner": { "enum": ["platform", "tenant", "marketplace"] }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "required": ["hostRef", "adapterRef", "discoveryContractVersion", "supportedSurfaces"],
+      "properties": {
+        "hostRef": { "type": "string" },
+        "adapterRef": { "type": "string" },
+        "discoveryContractVersion": { "type": "string" },
+        "supportedSurfaces": {
+          "type": "array",
+          "items": {
+            "enum": ["host", "tools", "mcp", "plugins", "skills", "agents", "models", "workflows"]
+          }
+        }
+      }
+    }
+  }
+}
