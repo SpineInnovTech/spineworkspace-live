@@ -24,6 +24,16 @@ export const LEGACY_ENTRY_ROOT_DOMAIN = "spineworkspace.com";
 export const ENTRY_ROOT_DOMAINS = [ENTRY_ROOT_DOMAIN, LEGACY_ENTRY_ROOT_DOMAIN] as const;
 
 /**
+ * Test-lane environment segment: `<label>.test.spineworkspace.com` is the test
+ * twin of `<label>.spineworkspace.com`. It is the ONLY permitted deep host and
+ * carries `lane: "test"` so consumers (Gateway CORS) can refuse it outside the
+ * test lane.
+ */
+export const ENTRY_TEST_LANE_LABEL = "test";
+
+export type EntryLane = "prod" | "test";
+
+/**
  * Canonical projection labels permitted as a first-level entry hostname.
  *
  * Derived from `domain-estate.ts` (founder multi-subdomain inventory).
@@ -68,15 +78,18 @@ export interface EntryHost {
   projectionHint: ProjectionId | null;
   /** Non-authoritative tenant slug request. Never a tenant identity. */
   tenantSlugHint: string | null;
+  /** Deploy lane implied by the host (`<label>.test.<root>` → "test"). */
+  lane: EntryLane;
 }
 
 function entryHost(
   kind: EntryHostKind,
   hostname: string | null,
   projectionHint: ProjectionId | null = null,
-  tenantSlugHint: string | null = null
+  tenantSlugHint: string | null = null,
+  lane: EntryLane = "prod"
 ): EntryHost {
-  return { kind, hostname, projectionHint, tenantSlugHint };
+  return { kind, hostname, projectionHint, tenantSlugHint, lane };
 }
 
 /**
@@ -139,6 +152,7 @@ export function isValidTenantSlugHint(value: string): boolean {
  *   app.spineworkspace.com                → canonical (reserved label)
  *   sales.spineworkspace.com              → projection
  *   acme--sales.spineworkspace.com        → tenant-projection
+ *   sales.test.spineworkspace.com         → projection (lane "test")
  *   localhost:3000                        → preview
  *   sales.acme.spineworkspace.com         → invalid (deep host)
  *   sales.evil.example                  → invalid (foreign root)
@@ -155,16 +169,23 @@ export function parseEntryHostname(input: string): EntryHost {
   if (!root) return entryHost("invalid", hostname);
   if (hostname === root) return entryHost("canonical", hostname);
 
-  // Exactly one application label may precede the root domain.
-  const label = hostname.slice(0, -(root.length + 1));
+  // Exactly one application label may precede the root domain — or the
+  // test-lane segment (`<label>.test.<root>`), which is the only deep host.
+  let label = hostname.slice(0, -(root.length + 1));
+  let lane: EntryLane = "prod";
+  const laneSuffix = `.${ENTRY_TEST_LANE_LABEL}`;
+  if (label.endsWith(laneSuffix)) {
+    label = label.slice(0, -laneSuffix.length);
+    lane = "test";
+  }
   if (!label || label.includes(".") || !DNS_LABEL.test(label)) {
     return entryHost("invalid", hostname);
   }
 
-  if (reservedLabels.has(label)) return entryHost("canonical", hostname);
+  if (reservedLabels.has(label)) return entryHost("canonical", hostname, null, null, lane);
 
   const direct = projectionHintForLabel(label);
-  if (direct) return entryHost("projection", hostname, direct);
+  if (direct) return entryHost("projection", hostname, direct, null, lane);
 
   const separator = label.lastIndexOf(TENANT_SEPARATOR);
   if (separator <= 0) return entryHost("invalid", hostname);
@@ -177,16 +198,21 @@ export function parseEntryHostname(input: string): EntryHost {
     return entryHost("invalid", hostname);
   }
 
-  return entryHost("tenant-projection", hostname, projection, tenantSlug);
+  return entryHost("tenant-projection", hostname, projection, tenantSlug, lane);
 }
 
 /**
  * True when the hostname is a syntactically valid Workbench projection entry
  * host. Used by the Gateway to admit dynamic departmental CORS origins.
  *
- * Syntactic validity only — it grants no authority.
+ * Syntactic validity only — it grants no authority. Test-lane hosts
+ * (`<label>.test.<root>`) are admitted only when `allowTestLane` is set.
  */
-export function isProjectionEntryHostname(hostname: string): boolean {
-  const kind = parseEntryHostname(hostname).kind;
-  return kind === "projection" || kind === "tenant-projection";
+export function isProjectionEntryHostname(
+  hostname: string,
+  options: { allowTestLane?: boolean } = {}
+): boolean {
+  const entry = parseEntryHostname(hostname);
+  if (entry.lane === "test" && !options.allowTestLane) return false;
+  return entry.kind === "projection" || entry.kind === "tenant-projection";
 }

@@ -107,5 +107,24 @@ describe("SpineWorkspace edge topology", () => {
         expect(response.headers.get(req("x-iw-projection-hint")), host).toBe(id);
       }
     });
+
+    it("tags test-lane hosts (<host>.test.spineworkspace.com) and mirrors the tag on the response", async () => {
+      const work = await proxy(requestFor("account-success.test.spineworkspace.com"));
+      expect(work.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(work.headers.get(req("x-spine-domain"))).toBe("account-success");
+      expect(work.headers.get("x-spine-domain")).toBe("account-success");
+      expect(work.headers.get("x-spine-domain-class")).toBe("work");
+
+      const alias = await proxy(requestFor("service.test.spineworkspace.com"));
+      expect(alias.headers.get("x-spine-domain")).toBe("support");
+
+      const common = await proxy(requestFor("onboarding.test.spineworkspace.com"));
+      expect(common.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(common.headers.get("x-spine-domain")).toBeNull();
+      expect(common.headers.get("x-spine-domain-class")).toBe("common");
+
+      const unknown = await proxy(requestFor("anything.test.spineworkspace.com"));
+      expect(unknown.headers.get("x-middleware-rewrite")).toContain("/404-workspace");
+    });
   });
 });

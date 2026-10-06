@@ -1,7 +1,7 @@
 // @spineworkspace/design-system — SpineWorkspace Design Language v1
 // One visual system. Multiple product surfaces. One interaction grammar.
 // Layers: Foundation / Core / Spine / Twin / Platform
-// Contract: apps/web/public/docs/designs/SPINE_DESIGN_LANGUAGE_V1.md
+// Contract: docs/web-legacy/designs/SPINE_DESIGN_LANGUAGE_V1.md
 
 // ===== Foundation =====
 export { iwTokens } from "./foundation/tokens";

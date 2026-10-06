@@ -1,3 +1,4 @@
+import { isProjectionEntryHostname } from "@spineworkspace/workbench-config";
 import { describe, expect, it } from "vitest";
 import { parseEntryHostname } from "./entry-context";
 
@@ -39,5 +40,35 @@ describe("parseEntryHostname", () => {
     expect(parseEntryHostname("sales.example.com").kind).toBe("invalid");
     expect(parseEntryHostname("sales.acme.spineworkspace.com").kind).toBe("invalid");
     expect(parseEntryHostname("anything.spineworkspace.com").kind).toBe("invalid");
+  });
+
+  it("parses the test lane (<label>.test.spineworkspace.com) as the only deep host", () => {
+    expect(parseEntryHostname("account-success.test.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "account-success",
+      lane: "test",
+    });
+    expect(parseEntryHostname("businessops.test.spineworkspace.com")).toMatchObject({
+      kind: "projection",
+      projectionHint: "operations",
+      lane: "test",
+    });
+    expect(parseEntryHostname("onboarding.test.spineworkspace.com")).toMatchObject({
+      kind: "canonical",
+      projectionHint: null,
+      lane: "test",
+    });
+    expect(parseEntryHostname("sales.spineworkspace.com").lane).toBe("prod");
+    expect(parseEntryHostname("test.spineworkspace.com").kind).toBe("invalid");
+    expect(parseEntryHostname("sales.acme.test.spineworkspace.com").kind).toBe("invalid");
+    expect(parseEntryHostname("anything.test.spineworkspace.com").kind).toBe("invalid");
+  });
+
+  it("keeps test-lane hosts out of the projection CORS grammar unless opted in", () => {
+    expect(isProjectionEntryHostname("sales.test.spineworkspace.com")).toBe(false);
+    expect(
+      isProjectionEntryHostname("sales.test.spineworkspace.com", { allowTestLane: true })
+    ).toBe(true);
+    expect(isProjectionEntryHostname("sales.spineworkspace.com")).toBe(true);
   });
 });
