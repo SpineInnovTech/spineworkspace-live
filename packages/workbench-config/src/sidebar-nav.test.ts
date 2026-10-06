@@ -36,14 +36,23 @@ describe("sidebar-nav", () => {
     );
   });
 
-  it("maps live apps/platform control-plane paths where they exist", () => {
+  it("maps control-plane paths only for control_plane surfaces", () => {
     const byId = Object.fromEntries(
       PLATFORM_NAV_ITEMS.map((i) => [i.id, i.controlPlanePath])
     );
-    expect(byId["integration-manager"]).toBe("/connectors");
-    expect(byId["connector-marketplace"]).toBe("/marketplace");
-    expect(byId["mcp-pool"]).toBe("/network/mcp");
+    expect(byId["integration-manager"]).toBeNull();
+    expect(byId["connector-marketplace"]).toBeNull();
+    expect(byId["mcp-pool"]).toBeNull();
+    expect(byId["activation-hub"]).toBeNull();
     expect(byId["governance"]).toBe("/governance");
+    expect(byId["ai-models"]).toBe("/agents");
+  });
+
+  it("declares embedded vs planned platform surfaces", () => {
+    const activation = PLATFORM_NAV_ITEMS.find((i) => i.id === "activation-hub");
+    expect(activation?.surface.mode).toBe("embedded");
+    const automation = PLATFORM_NAV_ITEMS.find((i) => i.id === "automation");
+    expect(automation?.surface.mode).toBe("planned");
   });
 
   it("uses the founder common labels on every host", () => {

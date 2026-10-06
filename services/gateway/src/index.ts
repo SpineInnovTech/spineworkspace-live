@@ -72,6 +72,7 @@ import {
   routeWorkbenchCapabilityRequest,
 } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
@@ -2846,6 +2847,17 @@ const handler = {
         corsEcosystem.headers.set("Access-Control-Allow-Credentials", "true");
         corsEcosystem.headers.set("Vary", "Origin");
         return corsEcosystem;
+      }
+    }
+
+    if (url.pathname === "/api/v1/workbench/mcp-pool") {
+      const mcpPoolResponse = await routeWorkbenchMcpPoolRequest(enrichedRequest, env);
+      if (mcpPoolResponse) {
+        const corsMcp = new Response(mcpPoolResponse.body, mcpPoolResponse);
+        corsMcp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsMcp.headers.set("Access-Control-Allow-Credentials", "true");
+        corsMcp.headers.set("Vary", "Origin");
+        return corsMcp;
       }
     }
 

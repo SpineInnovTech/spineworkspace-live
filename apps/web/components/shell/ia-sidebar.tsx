@@ -40,6 +40,7 @@ import {
 import { useDepartment } from "@/components/providers/department-provider";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import { cn } from "@/lib/utils";
+import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
 
 /* ─── Shell groups (SSOT: WORKBENCH_SHELL) ───────────────────────── */
 
@@ -97,7 +98,22 @@ function toNavItem(item: ShellItem, icons?: Record<string, LucideIcon>): NavItem
   };
 }
 
-const PLATFORM_ITEMS: NavItem[] = SHELL_GROUP.platform.items.map((item) => toNavItem(item, PLATFORM_ICONS));
+function toPlatformNavItem(item: ShellItem): NavItem {
+  const surface = item.surface;
+  if (!surface) return toNavItem(item, PLATFORM_ICONS);
+  const resolved = resolvePlatformSurface(surface);
+  return {
+    id: item.id,
+    label: item.label,
+    href: resolved.href,
+    planned: resolved.planned,
+    external: resolved.external,
+    inactiveBadge: resolved.inactiveBadge,
+    icon: PLATFORM_ICONS[item.id] ?? Settings,
+  };
+}
+
+const PLATFORM_ITEMS: NavItem[] = SHELL_GROUP.platform.items.map((item) => toPlatformNavItem(item));
 const ADMIN_ITEMS: NavItem[] = SHELL_GROUP.administration.items.map((item) => toNavItem(item, ADMIN_ICONS));
 const BASE_WORK_NAV: NavItem[] = SHELL_GROUP.work.items.map((item) => toNavItem(item));
 

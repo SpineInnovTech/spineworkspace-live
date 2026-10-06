@@ -24,6 +24,13 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-ECO · SPINE-UI · SPINE-CAP]** Platform Activation Wiring P1: shared `@spineworkspace/contracts` platform evidence types, Gateway `GET /api/v1/workbench/mcp-pool`, workbench-config surface bindings, and Workbench Platform pages wired to authenticated BFFs (ecosystem, activation readiness, capability plans, MCP pool read-only). Connected Ecosystem no longer fabricates authority from host-discovery; control-plane nav opens via env origin.
+
+  Proof: `pnpm --filter @spineworkspace/workbench-config test` — 89/89 pass; gateway vitest `workbench-mcp-pool` + `connected-ecosystem` — 6/6 pass; `apps/web` `resolve-platform-nav.test.ts` — 4/4 pass
+  Boundary: no prod deploy; pool Worker binding and `NEXT_PUBLIC_PLATFORM_ORIGIN` required for full runtime proof.
+  Trace: SPINE-ECO · SPINE-UI · SPINE-CAP · SPINE-GOV
+  Evidence: docs/evidence/2026-10-06/platform-activation-wiring-p1.md
+
 - **[SPINE-DOC]** Configuration Fabric F0/F2 bootstrap: `@spineworkspace/config-fabric`, Bootstrap manifests, dual SHA provenance (`envConfigSha` / `hostDiscoverySha`), gateway+web equivalence gate, locked two-fabric doctrine.
 
   Shadow compile only — Wrangler/Next remain runtime authority; no UAT `config_sha` pin. Bootstrap capabilities are semantic + policy only (no hardcoded connectors); Discovery Fabric path reserved under `config/fabric/discovery/`.

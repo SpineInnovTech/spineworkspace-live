@@ -191,6 +191,7 @@ export {
   ADMINISTRATION_NAV_ITEMS,
   COMMON_NAV_ITEMS,
   assertSidebarNavMatchesGrammar,
+  PLATFORM_SURFACE_BY_ID,
 } from "./sidebar-nav";
 export type { SidebarNavItem, CommonNavItem, CommonNavGroup } from "./sidebar-nav";
 
