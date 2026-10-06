@@ -64,7 +64,8 @@ docs/canonical/
   04-AI-WORKBENCH-TWIN-AGENTS-AND-AI-MEMORY.md
   05-WORK-CONTINUITY-AND-HANDOFF.md
   06-IDENTITY-CONFIG-INTEGRATION-DISCOVERY-ACTIVATION.md
-  07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md
+  07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md          ✅ written (ingestion, four flows, YAML, linking, entry, loop)
+  07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md      ✅ supersession pointer → 07-FULL-ARCHITECTURE (ADR-2026-10-06-03)
   08-PROJECTION-UI-AND-CONTEXT-COMPOSITION.md
   09-CAPABILITY-FABRIC-AND-ADK.md
   10-GOVERNANCE-AUTHORITY-AND-APPROVAL.md
@@ -79,7 +80,7 @@ docs/canonical/
   19-PRIMITIVE-BOUNDARIES.md                         ✅ written
   20-AWS-ARCHITECTURE-MAPPING.md                     ✅ written
   contracts/
-  adr/                                              ✅ 3 records
+  adr/                                              ✅ includes ADR-2026-10-06-03 (mandatory 07 map)
   archive/
 ```
 

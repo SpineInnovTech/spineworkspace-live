@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+### Changed
+
+- **[SPINE-DOC]** Mandatory full architecture map (`07`), read-order wiring, release pin `58e3cb394`, and session runtime order in STEP-BY-STEP (Auth → Host → Discovery → Config apply → Spine → Projection).
+
+  Single constitutional ASCII map + companions; assessment `f23c7fd1` release view marked Historical; TRACEABILITY and P0.6 preflight `release_sha` aligned to `58e3cb394`; master plan + wiring appendix in evidence.
+
+  Proof: node scripts/check-commit-proof.mjs HEAD — pending at commit time
+  Boundary: docs-only; no runtime or deploy; canonical G-22 implementation remains on `feat/platform-config-yaml`.
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-06/architecture-map-constitutional-alignment.md
+
 ### Security
 
 - **[SPINE-SEC]** CVE dependency floors made effective: `fast-uri >=3.1.6`, `http-cache-semantics >=4.3.0` (CVE-2026-75975, CVE-2026-76172, CVE-2026-93748; PR #291).

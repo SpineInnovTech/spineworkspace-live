@@ -34,15 +34,18 @@ and in code identifiers.
 Before proposing or implementing anything that touches product behavior,
 schemas, projections, connectors, memory, governance, or execution:
 
-1. `docs/canon/README.md` — the agent-ready operating pack index
-2. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
-3. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
-4. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
-5. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
-6. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
-7. `docs/canonical/` — 00 canon, 01 operating model, 18 glossary, ADRs, 17 gap register
-8. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
-9. Repository-local README, contracts, and tests for the area being changed
+1. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovLabs)
+2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
+3. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
+4. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
+5. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
+6. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
+7. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
+8. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
+9. `docs/canonical/` — 01 operating model, 18 glossary, ADRs (`ADR-2026-10-06-03` adopts `07`), 17 gap register
+10. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
+11. Repository-local README, contracts, and tests for the area being changed
+12. Public marketing copy: `docs/marketing/README.md` and `apps/marketing/lib/marketing-positioning.ts` before editing `apps/marketing`
 
 ### Source-of-truth order
 
