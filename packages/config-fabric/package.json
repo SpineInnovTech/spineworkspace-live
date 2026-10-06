@@ -15,6 +15,12 @@
       "types": "./src/compile-effective-config.ts",
       "require": "./src/compile-effective-config.ts",
       "default": "./src/compile-effective-config.ts"
+    },
+    "./canonical-json": {
+      "import": "./src/canonical-json.ts",
+      "types": "./src/canonical-json.ts",
+      "require": "./src/canonical-json.ts",
+      "default": "./src/canonical-json.ts"
     }
   },
   "scripts": {

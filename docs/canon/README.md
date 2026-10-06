@@ -93,6 +93,9 @@ reconciliation.
   Phase 0, F0–F8, equivalence migration, first milestone, release identity.
 - [`CONFIGURATION-FABRIC-ALIGNMENT.md`](CONFIGURATION-FABRIC-ALIGNMENT.md) —
   repo audit vs Fabric phases.
+- [`DISCOVERY-FABRIC-D0.md`](DISCOVERY-FABRIC-D0.md) — Discovery Fabric D0
+  contracts (installation-scoped candidates, adapter interface, `host_discovery_sha`;
+  stops at PROPOSED).
 - [`01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md`](01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md)
   — canon-adjacent contract: Spine Core vs Memory Fabric vs Agent Home vs
   Fortress ownership, L1–L8 memory planes.
