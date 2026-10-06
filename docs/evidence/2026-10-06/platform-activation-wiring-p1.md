@@ -20,11 +20,20 @@ pnpm --filter @spineworkspace/gateway exec vitest run src/workbench-mcp-pool.tes
 pnpm --filter @spineworkspace/web exec vitest run lib/platform/resolve-platform-nav.test.ts — 4/4 pass
 ```
 
+## Merge
+
+- **PR:** https://github.com/SpineInnovLabs/spineworkspace-live/pull/336 (merged to `dev`)
+- **Merge commit:** `27e0e3ba4f36f8b52e846d6391bbe094136d7050`
+
 ## Boundary
 
 - No production deploy; MCP pool binding must exist in target Worker for live pool evidence.
 - Control-plane sections require `NEXT_PUBLIC_PLATFORM_ORIGIN` (or `NEXT_PUBLIC_PLATFORM_URL`) in the browser env.
-- Browser visual QA not run in this evidence pass.
+- Browser visual QA not run in this evidence pass (IronBee DevTools MCP unavailable in agent session).
+
+## Local dev follow-up
+
+Mock gateway (`:8786`) now stubs `auth/me`, `workbench/connected-ecosystem`, `workbench/mcp-pool`, `host-estate`, and `pipeline/entities` for Platform panel smoke tests with `IW_GATEWAY_URL=http://127.0.0.1:8786`.
 
 ## Acceptance checklist
 
