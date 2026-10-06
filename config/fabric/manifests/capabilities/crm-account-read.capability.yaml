@@ -1,0 +1,9 @@
+apiVersion: spineworkspace.io/v1
+kind: Capability
+metadata:
+  id: crm.account.read
+  version: 1.0.0
+  owner: platform
+spec:
+  # Semantic contract only — provider/connector bindings come from Discovery Fabric + Spine activation.
+  policyRef: governance/crm-read

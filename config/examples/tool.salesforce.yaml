@@ -1,0 +1,26 @@
+apiVersion: spineworkspace.io/v1
+kind: Tool
+
+metadata:
+  id: salesforce
+  version: 1.0.0
+  owner: platform
+
+spec:
+  name: Salesforce
+  category: crm
+  provider: salesforce
+  capabilities:
+    - crm.account.read
+    - crm.contact.read
+    - crm.task.create
+  connector:
+    manifestRef: connectors/salesforce
+  auth:
+    type: oauth2
+    clientSecret:
+      secretRef: SALESFORCE_CLIENT_SECRET
+  governance:
+    policyRef: governance/crm-write
+  runtime:
+    adapter: connector

@@ -1,0 +1,28 @@
+apiVersion: spineworkspace.io/v1
+kind: Workflow
+
+metadata:
+  id: renewal-risk-followup
+  version: 1.0.0
+  owner: platform
+
+spec:
+  trigger:
+    signal: account.renewal_risk
+  steps:
+    - id: assemble-context
+      capability: context.assemble
+    - id: analyze
+      skill: renewal-risk-analysis
+    - id: draft
+      agent: account-success-twin
+      capability: communication.propose
+    - id: approval
+      type: approval
+      policyRef: governance/customer-communication
+    - id: execute
+      capability: communication.send
+    - id: verify
+      capability: provider.observe
+    - id: reconcile
+      capability: outcome.reconcile

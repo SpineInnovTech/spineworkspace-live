@@ -24,6 +24,10 @@
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
     "sync:domain-views": "node scripts/sync-domain-views-ssot.mjs",
     "check:architecture": "node scripts/check-architecture-boundaries.mjs --strict",
+    "fabric:validate": "tsx scripts/fabric-validate.ts",
+    "fabric:compile": "tsx scripts/fabric-compile.ts",
+    "fabric:verify-equivalence": "node scripts/fabric-verify-equivalence.mjs",
+    "fabric:check": "pnpm fabric:validate && SPINE_ENV=test pnpm fabric:compile && SPINE_ENV=test pnpm fabric:verify-equivalence && pnpm --filter @spineworkspace/config-fabric test",
     "check:dead-code": "knip",
     "fix:dead-code": "knip --fix --fix-type exports,types -F",
     "test:governed-chain": "pnpm exec turbo test --filter=@spineworkspace/capability --filter=@spineworkspace/govern --filter=@spineworkspace/hermes --filter=@spineworkspace/pipeline --filter=@spineworkspace/connector --filter=@spineworkspace/projection-engine --filter=@spineworkspace/mcp-connector",
@@ -79,6 +83,7 @@
     "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs"
   },
   "devDependencies": {
+    "@spineworkspace/config-fabric": "workspace:*",
     "@axe-core/playwright": "4.13.0",
     "@cloudflare/workers-types": "^4.20260317.1",
     "@eslint/js": "^9.0.0",

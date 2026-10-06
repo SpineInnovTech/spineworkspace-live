@@ -1,0 +1,4 @@
+deployment:
+  id: cloudflare-uat
+  provider: cloudflare
+  wranglerEnv: uat

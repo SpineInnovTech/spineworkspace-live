@@ -96,6 +96,9 @@ docs/archive/
 .direnv/
 .envrc.local
 
+# Configuration Fabric compile output (F1 bootstrap)
+.fabric/
+
 # Agent/Local Tool Caches
 .mimosa/
 .v2c/

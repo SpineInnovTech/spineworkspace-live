@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-DOC]** Configuration Fabric F0/F2 bootstrap: `@spineworkspace/config-fabric`, Bootstrap manifests, dual SHA provenance (`envConfigSha` / `hostDiscoverySha`), gateway+web equivalence gate, locked two-fabric doctrine.
+
+  Shadow compile only — Wrangler/Next remain runtime authority; no UAT `config_sha` pin. Bootstrap capabilities are semantic + policy only (no hardcoded connectors); Discovery Fabric path reserved under `config/fabric/discovery/`.
+
+  Proof: `pnpm run fabric:check` — validate 9 manifests, equivalence PASS (test), capability parity PASS, vitest 13/13
+  Boundary: dev↔main merge on remote may follow in a separate commit; Discovery Agent / HostProfile validation not implemented.
+  Trace: SPINE-DOC · SPINE-CAP
+  Evidence: docs/evidence/2026-10-06/config-fabric-f0-f2-proof.md
+
 ### Security
 
 - **[SPINE-SEC]** CVE dependency floors made effective: `fast-uri >=3.1.6`, `http-cache-semantics >=4.3.0` (CVE-2026-75975, CVE-2026-76172, CVE-2026-93748; PR #291).

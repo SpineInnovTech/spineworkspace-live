@@ -86,6 +86,13 @@ reconciliation.
 
 ## Other files in this directory
 
+- [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md) —
+  declarative manifests, Configuration Compiler pipeline, kind registry, migration
+  discipline (ADR-2026-10-06-01).
+- [`CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md`](CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md) —
+  Phase 0, F0–F8, equivalence migration, first milestone, release identity.
+- [`CONFIGURATION-FABRIC-ALIGNMENT.md`](CONFIGURATION-FABRIC-ALIGNMENT.md) —
+  repo audit vs Fabric phases.
 - [`01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md`](01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md)
   — canon-adjacent contract: Spine Core vs Memory Fabric vs Agent Home vs
   Fortress ownership, L1–L8 memory planes.

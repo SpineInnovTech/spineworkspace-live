@@ -1,0 +1,134 @@
+import { createHash } from "node:crypto";
+import { execSync } from "node:child_process";
+
+import {
+  findPlatformConfigRoot,
+  resolvePlatformConfiguration,
+  toDeploymentEnvVars,
+  type ResolvedPlatformConfiguration,
+} from "@spineworkspace/config/platform-config";
+
+import { canonicalJsonString } from "./canonical-json.ts";
+import { COMPILER_VERSION, DEPLOYMENT_BY_SPINE_ENV } from "./constants.ts";
+import { loadDiscoveryManifestFiles } from "./load-discovery-manifests.ts";
+import { loadManifestFiles } from "./load-manifests.ts";
+import { validateManifests } from "./validate-manifests.ts";
+
+export type CompileEffectiveConfigInput = {
+  spineEnv?: string;
+  configRoot?: string;
+  codeSha?: string;
+};
+
+export type EffectiveConfigBundle = {
+  effective: ResolvedPlatformConfiguration["effective"];
+  deploymentVars: Record<string, string>;
+  layers: string[];
+  bootstrap: ResolvedPlatformConfiguration["bootstrap"];
+  manifests: ReturnType<typeof validateManifests>;
+  discoveryManifestCount: number;
+  provenance: {
+    codeSha?: string;
+    envConfigSha: string;
+    hostDiscoverySha: string;
+    /** Combined identity for EffectiveConfig (bootstrap + discovery slices). */
+    effectiveConfigSha: string;
+    /** @deprecated use effectiveConfigSha */
+    configSha: string;
+    compilerVersion: string;
+    environment: string;
+    layers: string[];
+    sourceDefinitions: Array<{ kind: string; id: string; version?: string }>;
+  };
+};
+
+function sha256Hex(payload: unknown): string {
+  return createHash("sha256").update(canonicalJsonString(payload)).digest("hex");
+}
+
+function gitSha(): string | undefined {
+  try {
+    return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
+export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}): EffectiveConfigBundle {
+  const spineEnv = input.spineEnv ?? process.env.SPINE_ENV ?? "test";
+  const configRoot = input.configRoot ?? findPlatformConfigRoot();
+  const deployment = DEPLOYMENT_BY_SPINE_ENV[spineEnv];
+
+  const loaded = loadManifestFiles(configRoot);
+  const manifests = validateManifests(loaded);
+
+  const resolved = resolvePlatformConfiguration({
+    configRoot,
+    spineEnv,
+    deployment,
+  });
+
+  const deploymentVars = toDeploymentEnvVars(resolved);
+
+  const discoveryLoaded = loadDiscoveryManifestFiles(configRoot);
+  // Full discovery validation lands with HostProfile schema; empty tree is valid.
+  const discoveryPayload = discoveryLoaded.map((d) => ({
+    relativePath: d.relativePath,
+    raw: d.raw,
+  }));
+
+  const envConfigSha = sha256Hex({
+    compilerVersion: COMPILER_VERSION,
+    fabric: "bootstrap",
+    environment: spineEnv,
+    deployment,
+    effective: resolved.effective,
+    deploymentVars,
+    manifestIds: manifests.map((m) => ({
+      kind: m.kind,
+      id: m.metadata.id,
+      version: m.metadata.version,
+    })),
+  });
+
+  const hostDiscoverySha = sha256Hex({
+    compilerVersion: COMPILER_VERSION,
+    fabric: "discovery",
+    manifests: discoveryPayload,
+  });
+
+  const effectiveConfigSha = sha256Hex({
+    compilerVersion: COMPILER_VERSION,
+    envConfigSha,
+    hostDiscoverySha,
+  });
+
+  const provenanceLayers = [
+    ...resolved.layers,
+    ...manifests.map((m) => `config/fabric/manifests:${m.kind}/${m.metadata.id}`),
+  ];
+
+  return {
+    effective: resolved.effective,
+    deploymentVars,
+    layers: resolved.layers,
+    bootstrap: resolved.bootstrap,
+    manifests,
+    discoveryManifestCount: discoveryLoaded.length,
+    provenance: {
+      codeSha: input.codeSha ?? gitSha(),
+      envConfigSha,
+      hostDiscoverySha,
+      effectiveConfigSha,
+      configSha: effectiveConfigSha,
+      compilerVersion: COMPILER_VERSION,
+      environment: spineEnv,
+      layers: provenanceLayers,
+      sourceDefinitions: manifests.map((m) => ({
+        kind: m.kind,
+        id: m.metadata.id,
+        version: m.metadata.version,
+      })),
+    },
+  };
+}

@@ -1,0 +1,29 @@
+apiVersion: spineworkspace.io/v1
+kind: Host
+
+metadata:
+  id: cursor
+  version: 1.0.0
+  owner: platform
+
+spec:
+  class: ide
+  identity:
+    adapter: descope-host-key
+    hostAdapter: cursor
+  surfaces:
+    - coding
+    - repository
+    - chat
+  capabilities:
+    requested:
+      - repository.read
+      - repository.write
+      - terminal.execute
+      - mcp.invoke
+  context:
+    protocol: spine-context
+  routing:
+    gatewayRef: services/gateway
+  authority:
+    policyRef: governance/host-default
