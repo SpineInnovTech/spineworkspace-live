@@ -63,7 +63,6 @@ describe("canonical workbench shell", () => {
     expect(labels("platform")).toEqual([
       "Integration Manager",
       "Connector Marketplace",
-      "Activation Hub",
       "Capability Manager",
       "MCP Pool",
       "AI Models",

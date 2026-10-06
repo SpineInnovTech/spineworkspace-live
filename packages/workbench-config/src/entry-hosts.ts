@@ -127,7 +127,7 @@ function isPreviewHostname(hostname: string): boolean {
 
 /**
  * Resolve a DNS label to the canonical projection id (aliases normalize).
- * `service` → `support`, `businessops` → `operations`, etc.
+ * `businessops` → `operations`, `cs` → `account-success`, etc.
  */
 function projectionHintForLabel(label: string): ProjectionId | null {
   return estateProjectionIdForLabel(label);

@@ -40,7 +40,7 @@ describe("domain-estate inventory", () => {
   it("resolves aliases to canonical projection ids", () => {
     expect(estateProjectionIdForLabel("cs")).toBe("account-success");
     expect(estateProjectionIdForLabel("businessops")).toBe("operations");
-    expect(estateProjectionIdForLabel("service")).toBe("support");
+    expect(estateProjectionIdForLabel("service")).toBe("service");
     expect(estateProjectionIdForLabel("engineering")).toBe("productengineering");
   });
 
@@ -90,7 +90,7 @@ describe("domain-estate inventory", () => {
   it("normalizes work-alias hosts to canonical projectionHint", () => {
     expect(parseEntryHostname("service.spineworkspace.com")).toMatchObject({
       kind: "projection",
-      projectionHint: "support",
+      projectionHint: "service",
     });
     expect(parseEntryHostname("businessops.spineworkspace.com")).toMatchObject({
       kind: "projection",
@@ -106,7 +106,7 @@ describe("domain-estate inventory", () => {
     });
     expect(parseEntryHostname("acme--service.spineworkspace.com")).toMatchObject({
       kind: "tenant-projection",
-      projectionHint: "support",
+      projectionHint: "service",
       tenantSlugHint: "acme",
     });
   });
@@ -131,7 +131,7 @@ describe("domain-estate inventory", () => {
     expect(parseEntryHostname("businessops.spineworkspace.com").projectionHint).toBe(
       "operations"
     );
-    expect(parseEntryHostname("service.spineworkspace.com").projectionHint).toBe("support");
+    expect(parseEntryHostname("service.spineworkspace.com").projectionHint).toBe("service");
   });
 
   it("lists every alias as a work-alias surface", () => {
