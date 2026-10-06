@@ -4,6 +4,7 @@
  */
 
 import type { Env } from "./index";
+import { internalErrorResponse } from "./lib/safe-error";
 
 function json(data: any, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -107,7 +108,9 @@ export async function handlePluginInstall(request: Request, env: Env): Promise<R
     });
   } catch (error: any) {
     console.error("[Plugin Install] Error:", error);
-    return json({ error: "Failed to install plugin", message: error.message }, 500);
+    return internalErrorResponse("gateway.ai-plugin", error, request, {
+      error: "Failed to install plugin",
+    });
   }
 }
 
@@ -173,7 +176,9 @@ export async function handleConnectorInstall(request: Request, env: Env): Promis
     });
   } catch (error: any) {
     console.error("[Connector Install] Error:", error);
-    return json({ error: "Failed to initiate connector install", message: error.message }, 500);
+    return internalErrorResponse("gateway.ai-plugin", error, request, {
+      error: "Failed to initiate connector install",
+    });
   }
 }
 
@@ -266,7 +271,9 @@ export async function handleSessionBridge(request: Request, env: Env): Promise<R
     });
   } catch (error: any) {
     console.error("[Session Bridge] Error:", error);
-    return json({ error: "Failed to bridge session", message: error.message }, 500);
+    return internalErrorResponse("gateway.ai-plugin", error, request, {
+      error: "Failed to bridge session",
+    });
   }
 }
 
@@ -329,7 +336,9 @@ export async function handleToolRegistration(request: Request, env: Env): Promis
     });
   } catch (error: any) {
     console.error("[Tool Registration] Error:", error);
-    return json({ error: "Failed to register tools", message: error.message }, 500);
+    return internalErrorResponse("gateway.ai-plugin", error, request, {
+      error: "Failed to register tools",
+    });
   }
 }
 
