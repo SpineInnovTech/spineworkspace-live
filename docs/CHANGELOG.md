@@ -46,6 +46,13 @@ architecture decisions
 
 ### Changed
 
+- **[SPINE-CAP · SPINE-VERIFY · SPINE-OPS]** Proof echo receipt uses the canonical `create` effect instead of unsupported `record`, removing the TS2322 hard-build blocker without widening the effect contract. Add readback/discovery regression coverage and a hard CircleCI gate for that affected suite.
+
+  Proof: actual-source isolated runtime checks fail before and pass after; patch applies and whitespace checks pass. Full CircleCI build and affected Vitest pending at commit time.
+  Boundary: no deployment or UAT success claimed by this commit.
+  Trace: SPINE-CAP → SPINE-VERIFY → SPINE-OPS
+  Evidence: docs/evidence/2026-10-05/proof-echo-ci-uat.md
+
 - **[SPINE-OPS]** CircleCI test gate + manual dev/test/prod release pipelines land (`.circleci/config.yml`) — the working CI/CD surface while GitHub Actions is unusable on the org (billing lock since 2026-07-22).
 
   Three pipelines: automatic `ci` gate (hard: deployment policy, frozen pnpm install, build minus the known-red 6; soft: typecheck/lint/tests/architecture/governed-chain — debt tracked inline with promotion path), manual parameterized `deploy-dev-test` (services|gateway|pages × dev|test, `dry_run` default true, deploy-platform.sh's dev restrictions enforced), and `deploy-prod` (branch=main + `confirm_production` + evidence required, manual approval hold, gateway smoke with rollback, pages prod=main branch). Push-triggered publishing is impossible by construction, honoring `scripts/check-deployment-policy.mjs`. Also corrects a projection-engine test fixture type error (`derived_from` array vs string) that kept the build-dependent hard gate red.

@@ -28,33 +28,31 @@ export function AgentRuntimeWiringPanel({
   const [state, setState] = React.useState<BrainState | null>(null);
   const [note, setNote] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const res = await fetch("/api/agents/brain/state", { cache: "no-store" });
-        if (cancelled) return;
-        if (res.status === 401) {
-          setNote("Sign in to load TenantBrain continuity (executions + approvals).");
-          return;
-        }
-        if (!res.ok) {
-          setNote(`TenantBrain unavailable (${res.status}) — DO binding may be offline in this env.`);
-          return;
-        }
-        const body = (await res.json()) as { state?: BrainState };
-        setState(body.state ?? null);
-        setNote(null);
-      } catch {
-        if (!cancelled) {
-          setNote("Could not reach agent runtime BFF.");
-        }
+  const loadBrainState = React.useCallback(async () => {
+    try {
+      const res = await fetch("/api/agents/brain/state", { cache: "no-store" });
+      if (res.status === 401) {
+        setNote("Sign in to load TenantBrain continuity (executions + approvals).");
+        return;
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [domainId, viewId]);
+      if (!res.ok) {
+        setNote(`TenantBrain unavailable (${res.status}) — DO binding may be offline in this env.`);
+        return;
+      }
+      const body = (await res.json()) as { state?: BrainState };
+      setState(body.state ?? null);
+      setNote(null);
+    } catch {
+      setNote("Could not reach agent runtime BFF.");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void loadBrainState();
+    const onRefresh = () => void loadBrainState();
+    window.addEventListener("iw:work-projection-refresh", onRefresh);
+    return () => window.removeEventListener("iw:work-projection-refresh", onRefresh);
+  }, [domainId, viewId, loadBrainState]);
 
   const executions = state?.active_executions ?? [];
   const approvals = state?.pending_approvals ?? [];

@@ -24,7 +24,15 @@ import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas
 import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { getProjectionOrNull } from "@/lib/projection-registry/registry";
-import { ApiError, apiFetch } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-client";
+import {
+  approveWorkbenchCapabilityPlan,
+  invokeInputForCapability,
+  isGovernedWorkbenchClosureComplete,
+  proposeWorkbenchCapability,
+  refreshWorkProjectionSurface,
+  type WorkbenchApproveResponse,
+} from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
 
 export type WorkSlotId =
@@ -81,32 +89,25 @@ function BindingRow({
   const router = useRouter();
   const capabilityId = capabilityIdForBinding(binding);
   const [phase, setPhase] = useState<
-    "idle" | "submitting" | "proposed" | "approving" | "reconciled" | "error"
+    "idle" | "submitting" | "proposed" | "approving" | "acknowledged" | "reconciled" | "error"
   >("idle");
   const [liveMessage, setLiveMessage] = useState("");
   const [planId, setPlanId] = useState<string | null>(null);
+  const [closure, setClosure] = useState<WorkbenchApproveResponse | null>(null);
 
   async function proposeExecution() {
     if (!capabilityId || phase === "submitting") return;
     setPhase("submitting");
     setLiveMessage(`Proposing ${binding.label}…`);
     setPlanId(null);
+    setClosure(null);
     try {
-      const invokeInput: Record<string, unknown> = {
+      const invokeInput = invokeInputForCapability(capabilityId, {
         source: "work-region-slot",
         bindingId: binding.id,
         ...(projectionId ? { projectionId } : {}),
-      };
-      if (capabilityId === "salesforce.account.update") {
-        invokeInput.industry = "Renewal";
-      }
-      const result = await apiFetch<{ status?: string; plan?: { id?: string } }>(
-        `/api/v1/workbench/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
-        {
-          method: "POST",
-          body: { input: invokeInput },
-        }
-      );
+      });
+      const result = await proposeWorkbenchCapability(capabilityId, invokeInput);
       const pending = result.status === "pending_approval";
       const nextPlanId = result.plan?.id?.trim() || null;
       setPlanId(nextPlanId);
@@ -129,25 +130,28 @@ function BindingRow({
     setPhase("approving");
     setLiveMessage(`Approving ${binding.label}…`);
     try {
-      const result = await apiFetch<{ status?: string; reconciled?: boolean }>(
-        `/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/approve`,
-        {
-          method: "POST",
-          body: { confirmation: "approve" },
-        }
-      );
-      const ok =
-        result.reconciled === true ||
-        result.status === "reconciled" ||
-        result.status === "executed";
-      if (!ok) {
+      const result = await approveWorkbenchCapabilityPlan(planId);
+      setClosure(result);
+      if (result.acknowledged === true && !isGovernedWorkbenchClosureComplete(result)) {
+        setPhase("acknowledged");
+        setLiveMessage(
+          `${binding.label} acknowledged — verification pending (not marked complete)`
+        );
+        return;
+      }
+      if (!isGovernedWorkbenchClosureComplete(result)) {
         setPhase("error");
-        setLiveMessage(`${binding.label} approval did not reconcile`);
+        setLiveMessage(`${binding.label} approval did not reach reconciled closure`);
         return;
       }
       setPhase("reconciled");
-      setLiveMessage(`${binding.label} executed and reconciled — refreshing projection`);
-      router.refresh();
+      const verifiedAt = result.verification?.verified_at ?? result.verification?.verifiedAt;
+      setLiveMessage(
+        verifiedAt
+          ? `${binding.label} reconciled at ${verifiedAt} — refreshing projection`
+          : `${binding.label} executed and reconciled — refreshing projection`
+      );
+      refreshWorkProjectionSurface(router);
     } catch (error) {
       setPhase("error");
       setLiveMessage(
@@ -172,6 +176,14 @@ function BindingRow({
             aria-live="polite"
           >
             {liveMessage}
+          </p>
+        ) : null}
+        {closure?.verification?.state ? (
+          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            verification:{closure.verification.state}
+            {closure.governed?.reconciliation_state
+              ? ` · hermes:${closure.governed.reconciliation_state}`
+              : ""}
           </p>
         ) : null}
       </div>

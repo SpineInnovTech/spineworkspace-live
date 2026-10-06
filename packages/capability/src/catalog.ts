@@ -261,7 +261,7 @@ const toolCapabilities: ToolCapability[] = [
     },
     effectSignature: {
       kind: "proof_echo",
-      operation: "record",
+      operation: "create",
       targetType: "spine_proof_anchor",
     },
     riskClass: "low",
