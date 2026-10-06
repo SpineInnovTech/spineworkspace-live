@@ -294,3 +294,16 @@ Release SHA              UNPINNED
 | Apex `/login`, `/signup` → `302` to `auth.spineworkspace.com` | **VERIFIED** (`middleware.test.ts`) |
 | Work projection labels on marketing worker → `404` (misroute guard) | **VERIFIED** |
 | Deploy / DNS: work subdomains must target Workbench worker, not marketing | **NOT VERIFIED** (operator) |
+
+### Main merge — closure + URL estate (2026-10-06)
+
+| Field | Value | Status |
+| --- | --- | --- |
+| PR | #330 `remediation/uat-release-closure` → `main` | **MERGED** |
+| `origin/main` merge SHA | `58e3cb394ffadf61edf019dc60e26367375fd5e2` | **VERIFIED** (post-merge `git pull --ff-only`) |
+| Prior `main` | `4b6bbc7885c3c8fb029758c6d1665ad6e47efbe9` | superseded for certification ancestry |
+| Certification branch | `remediation/uat-certification` (from merged `main`) | **ACTIVE** |
+| UAT-0 pin | — | **UNPINNED** (unchanged) |
+| Gate PRs #312–#319 disposition | — | **UNCHANGED** (no greenwash) |
+
+**Certification candidate SHA:** `58e3cb394ffadf61edf019dc60e26367375fd5e2` — sole ancestry anchor for the next operator proof cycle (runtime ledger, Descope TEST, personas, C03, browser) before any UAT-0 freeze.
