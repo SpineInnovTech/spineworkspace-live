@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   ALL_DEPARTMENTS,
+  CREDENTIAL_FIELD_IDS,
   allowedDomainsForRole,
+  fieldPolicyForRole,
   isInternalCompanyTenant,
   requestedDomainFromRequest,
   roleGrantFor,
@@ -61,5 +63,28 @@ describe("isInternalCompanyTenant", () => {
     expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: " a , b " }, "b")).toBe(true);
     expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: "a,b" }, "ab")).toBe(false);
     expect(isInternalCompanyTenant({ INTERNAL_COMPANY_TENANT_IDS: "a" }, null)).toBe(false);
+  });
+});
+
+describe("membership-v1 field policy", () => {
+  it("allows canonical entity fields for every role, never department ids", () => {
+    for (const role of ["owner", "admin", "member", "guest", null]) {
+      const policy = fieldPolicyForRole(role);
+      expect(policy.allowedFieldIds).toEqual(["*"]);
+      for (const dept of ALL_DEPARTMENTS) expect(policy.allowedFieldIds).not.toContain(dept);
+    }
+  });
+
+  it("always redacts credential-shaped fields", () => {
+    const policy = fieldPolicyForRole("owner");
+    for (const id of ["password", "access_token", "refresh_token", "api_key", "client_secret", "private_key"]) {
+      expect(policy.deniedFieldIds).toContain(id);
+    }
+    expect(policy.deniedFieldIds).toEqual([...CREDENTIAL_FIELD_IDS]);
+  });
+
+  it("returns copies, so callers cannot widen the shared policy", () => {
+    fieldPolicyForRole("member").deniedFieldIds.length = 0;
+    expect(fieldPolicyForRole("member").deniedFieldIds.length).toBe(CREDENTIAL_FIELD_IDS.length);
   });
 });

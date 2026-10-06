@@ -281,6 +281,25 @@ const JIT_ORG_ROLE: Record<string, string> = {
 };
 const JIT_DEFAULT_ROLE = "role-viewer";
 
+/**
+ * A tenant that was never registered in the canonical plane
+ * (platform.tenants) has no canonical KPI/Signal/Work records by
+ * construction — every canonical row FKs to platform.tenants. Such a
+ * request is an honest empty projection, not an outage: JIT membership
+ * would violate the FK and surface as a 500 ("read unavailable") for a
+ * brand-new workspace. Nothing is provisioned and nothing is read.
+ */
+async function canonicalTenantRegistered(sql: NeonSql, tenantId: string): Promise<boolean> {
+  const rows = (await sql`
+    SELECT id FROM platform.tenants WHERE id = ${tenantId} LIMIT 1
+  `) as { id?: string }[];
+  return rows.length > 0;
+}
+
+function unregisteredTenantProjection(tenantId: string) {
+  return { data: [], tenant_id: tenantId, count: 0, canonical_tenant: "unregistered" as const };
+}
+
 async function ensureCanonicalMembership(
   sql: NeonSql,
   tenantId: string,
@@ -618,6 +637,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      if (resolveDomainParam(c.req.query("domain")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      if (!(await canonicalTenantRegistered(sql, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,
@@ -689,6 +714,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      if (resolveDepartmentParam(c.req.query("department")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_department" }, 400);
+      }
+      if (!(await canonicalTenantRegistered(sql, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,
@@ -788,6 +819,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      if (resolveDomainParam(c.req.query("domain")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      if (!(await canonicalTenantRegistered(sql, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,

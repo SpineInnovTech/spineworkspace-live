@@ -28,7 +28,7 @@ import {
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
-import { createHyperdriveSpineEntityReader } from "./spine-postgres";
+import { createHyperdriveKpiRecordReader, createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
   type ExplicitViewPolicyReference,
@@ -629,7 +629,12 @@ function getEngine(env: Env): ProjectionEngine {
   // Inject the pooled Spine reader (Hyperdrive → Neon over TCP) so the shared
   // projection-engine package stays free of any DB driver dependency.
   const engineEnv = env.HYPERDRIVE
-    ? { ...env, SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE) }
+    ? {
+        ...env,
+        SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE),
+        // Canonical KPI observations (spine.kpi_records) for Business Context.
+        getCanonicalKpiRecords: createHyperdriveKpiRecordReader(env.HYPERDRIVE),
+      }
     : env;
   return new ProjectionEngine(engineEnv, projectionManifestSource);
 }

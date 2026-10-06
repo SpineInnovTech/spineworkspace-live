@@ -50,6 +50,35 @@ export function roleGrantFor(role: string | null | undefined): RoleGrant {
   return { departments: [...grant.departments], permissions: [...grant.permissions] };
 }
 
+/**
+ * Entity field ids no projection may carry, at any nesting depth (the
+ * projection data policy matches a denied id against every path leaf).
+ */
+export const CREDENTIAL_FIELD_IDS: readonly string[] = [
+  "password", "password_hash", "secret", "client_secret", "api_key", "apikey",
+  "access_token", "refresh_token", "id_token", "session_token", "token",
+  "private_key", "credentials",
+];
+
+export interface MembershipFieldPolicy {
+  allowedFieldIds: string[];
+  deniedFieldIds: string[];
+}
+
+/**
+ * Field-level projection policy for a membership-v1 grant.
+ *
+ * Field ids are entity field paths (name, status, metadata.health_score…),
+ * never department ids. Row scope is already bounded by tenant and the
+ * role's department grant, so every membership role sees the canonical
+ * record fields; credential-shaped fields are always redacted. (Passing
+ * department ids here redacted every entity down to {id, entity_type},
+ * which the web projection contract correctly rejects.)
+ */
+export function fieldPolicyForRole(_role: string | null | undefined): MembershipFieldPolicy {
+  return { allowedFieldIds: ["*"], deniedFieldIds: [...CREDENTIAL_FIELD_IDS] };
+}
+
 /** Canonical domain ids a role may project into (aliases collapsed). */
 export function allowedDomainsForRole(role: string | null | undefined): string[] {
   return canonicalDomainIds(roleGrantFor(role).departments);

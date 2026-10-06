@@ -386,13 +386,12 @@ service = "connector-sync-test"
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
+# SPINE → spineworkspace-spine-test (services/spine [env.test]): the canonical
+# KPI/Signal/Work readers over the Neon TEST plane. Replaces the legacy
+# integratewise-spine-test worker, which has no /api/v1/spine/kpis|signals|work.
 [[env.test.services]]
 binding = "SPINE"
-service = "integratewise-spine-test"
-
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "SPINE"
-# service = "spineworkspace-spine-test"
+service = "spineworkspace-spine-test"
 
 # Missing live worker (2026-10-05) — restore when workflow-test is provisioned
 # [[env.test.services]]
