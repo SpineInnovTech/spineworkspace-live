@@ -25,7 +25,7 @@ and the integrity check is `assertWorkbenchShellIntegrity()`.
 Consumers:
 
 - **Web sidebar.** `apps/web/components/shell/ia-sidebar.tsx` renders `WORKBENCH_SHELL` directly. Work is Base Work plus the
-  projection's registered views.
+  composed domain package (§3).
 - **Gateway.** `services/gateway/src/universal-entry.ts` uses `workbenchShellManifest()` for the Base Workbench marker
   (`workspaces.settings.base_workbench`, `base-workbench.v2`) and for `GET /api/v1/entry` → `base_workbench.groups`. A
   flat `modules` list (`<group>.<item>`) is kept for older clients.
@@ -41,6 +41,52 @@ Changes from the 2026-10-03 grammar (UI-DOCTRINE):
   `connected-ecosystem`, `ecosystem` and `marketplace` slugs still resolve. The Gateway's Connected Ecosystem
   *evidence* API (`/api/v1/workbench/connected-ecosystem`) is unchanged.
 - "Plan & Usage" is dropped from the Administration nav. `/admin/plan-usage` and the `/admin/paywall` alias still resolve.
+
+## 3. Work = projection packages (PR B)
+
+Source: `packages/workbench-config/src/work-packages.ts` (`work-packages.v1`).
+
+```
+Work menu = Base Work
+          + domain package           (getWorkPackage(domain); cs → account-success)
+          ∩ role / department        (package item roles/departments)
+          ∩ permitted projection views (resolver: manifest overlay + One Access entitlements)
+          + connector availability   (items needing a connector category → needs_connector)
+          + tenant config            (hidden / extra items; source not wired yet → null)
+          + active Work              (Context Assembly anchors on work_id; unchanged)
+```
+
+`composeWorkMenu()` runs inside `ProjectionProfileResolver` and returns `profile.workMenu`
+(`{version, domain, packages, items[{id,label,href,status,source,viewId}]}`). It **never widens**: a package item whose view
+is not permitted is omitted. Status is `available`, `planned` (not built yet, rendered inactive), or `needs_connector`
+(rendered inactive with a "Connect" badge). The web sidebar uses `workMenu` and falls back to composing locally against
+older gateways. Package items this client can't render show as planned. Non-package views it can't render are dropped.
+
+| Package | Items |
+| --- | --- |
+| `base` | All Work |
+| `account-success` | Account 360, Account Health, Account Master, Account Team, At Risk, Business Context, CS Account Detail, CS Accounts, CS Contacts, CS Decision Log *(planned)*, CS Meetings, CS Today, CSM Accounts Hub, Engagement Log, Initiatives, Insights, Risk Register, Stakeholder Outcomes, Strategic Objectives, Success Plans, Value Streams, Company Growth *(owner/admin, Work/Founder)* |
+| `sales` *(skeleton)* | Sales Today, Pipeline†, Accounts, Contacts, Opportunities†, Deals†, Forecast†, Meetings, Activities, Territory, Account Plans, Stakeholders, Risks, Business Context. Unbuilt items are planned. † needs a `crm` connector. |
+
+Domains without a package (all others today) show their permitted projection views minus relocated items.
+
+### Relocated items (`RELOCATED_WORK_ITEMS`)
+
+| Item | New home | Old route behaviour |
+| --- | --- | --- |
+| Capabilities | Platform → Capability Manager | `/workspace/work/<d>/capabilities` → `/platform/capability-manager` |
+| Platform Health | Platform → Observability | → `/platform/observability`; `/platform/platform-health` and `/platform/health` resolve to Observability |
+| Task Manager | My Work → Tasks | → `/workspace/tasks` |
+| Tasks Cards | a view of Tasks | → `/workspace/tasks?view=board` |
+| People Team | Human Resources domain | → `/workspace/work/humanresources` |
+| Product Client / Product Views | Product & Engineering domain | → `/workspace/work/productengineering` |
+| API Portfolio | domain-dependent (technical-account-success Work) | → `/workspace/work/technical-account-success/api-portfolio` |
+| Intelligence Center | AI/Insights projection | → `/workspace/work/account-success/insights` |
+
+The home domain keeps its own view: for example `/workspace/work/technical-account-success/api-portfolio` does not redirect.
+
+`strategic-account-success` (in `DOMAIN_VIEWS_SSOT["account-success"]`, not in the product list) is left out of the
+package and still reachable by URL. To be decided.
 
 ## 2. Gap table (main `60caaca0f` → target)
 

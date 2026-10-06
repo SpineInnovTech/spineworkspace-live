@@ -47,6 +47,9 @@ const ALIASES: Record<string, PlatformSectionId> = {
   pipelines: "pipelines",
   governance: "governance",
   observability: "observability",
+  // Platform Health moved out of domain Work into Platform → Observability.
+  "platform-health": "observability",
+  health: "observability",
 };
 
 export function resolvePlatformSection(slug: string | undefined | null): PlatformSectionId {

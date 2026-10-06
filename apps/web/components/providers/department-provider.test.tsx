@@ -334,7 +334,9 @@ describe("server-resolved department profile", () => {
     );
 
     expect(await screen.findByRole("link", { name: "Home" })).toBeTruthy();
-    expect(screen.getByText("Server Pipeline")).toBeTruthy();
+    // Work = Base Work + the sales package: the package owns the label (product topology).
+    expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
     // Fixed sidebar: Platform is frozen and never driven by profile items.
     expect(screen.queryByText("Server Governance")).toBeNull();
     expect(screen.getByText("Platform")).toBeTruthy();

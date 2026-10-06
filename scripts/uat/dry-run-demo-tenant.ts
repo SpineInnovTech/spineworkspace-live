@@ -173,6 +173,21 @@ async function main() {
     );
   }
   {
+    // Work = Base Work + the Account Success package; relocated items live elsewhere.
+    const p = `/api/v1/projections/profile?view=${view}&projection=${projection}`;
+    const r = await call("GET", p);
+    const menu = r.json?.profile?.workMenu;
+    const labels: string[] = (menu?.items ?? []).map((i: { label: string }) => i.label);
+    const ids: string[] = (menu?.items ?? []).map((i: { id: string }) => i.id);
+    const relocated = ["capabilities", "platform-health", "task-manager", "tasks-cards", "people-team", "intelligence-center"];
+    record("5b. Work menu = Base Work + account-success package", "GET", p, r.status, () =>
+      r.status === 200 && menu?.packages?.includes("account-success") && labels.includes("All Work") &&
+      labels.includes("CS Today") && labels.includes("Account 360") && !relocated.some((id) => ids.includes(id))
+        ? ["PASS", `packages=${menu.packages.join(",")} items=${ids.length}`, { packages: menu.packages, items: ids }]
+        : ["FAIL", `unexpected ${r.status}`, { packages: menu?.packages, items: ids }]
+    );
+  }
+  {
     const p = `/api/v1/projections/compose/${projection}?view=${view}&projection=${projection}`;
     const r = await call("GET", p);
     const ids = demoIds(r.json?.workbench?.entities);

@@ -8,7 +8,8 @@
  *   My Work         Inbox · Tasks · My Queue · Approvals · Notifications · Recent Work · Favorites
  *   Communications  Activity Feed · Email · Calendar · Meetings · Chat · Calls · Shared Documents
  *   Personal        Notes · Knowledge Base · Brainstorming Sessions · Activity
- *   Work            adaptive: Base Work + the projection's registered views
+ *   Work            adaptive: Base Work + domain package (profile.workMenu, composed
+ *                   by the projection resolver) — only views this client can render
  *   Platform        Ecosystem · Spine · Runtime
  *   Administration  Organization · Controls
  *
@@ -30,6 +31,8 @@ import {
 } from "lucide-react";
 import {
   WORKBENCH_SHELL,
+  composeWorkMenu,
+  type ResolvedProjectionProfile,
   type ShellGroup,
   type ShellGroupId,
   type ShellItem,
@@ -131,7 +134,44 @@ type NavItem = {
   external?: boolean;
   /** Not built yet: rendered inactive (valid empty state), never a dead link. */
   planned?: boolean;
+  /** Badge for inactive items ("Planned" | "Connect"). */
+  inactiveBadge?: string;
 };
+
+/**
+ * Work group items: Base Work + the composed domain package. The resolver's
+ * `workMenu` is authoritative for what is permitted; this client only
+ * downgrades package items it cannot render to "planned" and drops
+ * unrenderable non-package projection views (previous behaviour).
+ */
+export function workNavItems(profile: ResolvedProjectionProfile | null | undefined): NavItem[] {
+  if (!profile) return BASE_WORK_NAV;
+  const projectionId = profile.projectionId ?? "";
+  const menu =
+    profile.workMenu ??
+    composeWorkMenu({
+      domain: profile.projectionId,
+      roleIds: profile.dimensions?.roleIds ?? [],
+      departmentIds: profile.dimensions?.departmentIds ?? [],
+      permittedViews: profile.navigation.work,
+    });
+  const renders = (viewId: string | undefined, href: string) => {
+    const path = href.split("/").filter(Boolean).at(-1) ?? "";
+    return Boolean(
+      (viewId && getRuntimeDomainView(projectionId, viewId)) || getRuntimeDomainView(projectionId, path)
+    );
+  };
+  return menu.items.flatMap((item): NavItem[] => {
+    const base = { id: item.id, label: item.label, href: item.href };
+    if (item.source === "base") return [base];
+    if (item.status === "planned") return [{ ...base, planned: true, inactiveBadge: "Planned" }];
+    if (!renders(item.viewId, item.href)) {
+      return item.source === "projection" ? [] : [{ ...base, planned: true, inactiveBadge: "Planned" }];
+    }
+    if (item.status === "needs_connector") return [{ ...base, planned: true, inactiveBadge: "Connect" }];
+    return [base];
+  });
+}
 
 function ProfileLink({
   href,
@@ -141,6 +181,7 @@ function ProfileLink({
   icon: IconProp,
   external = false,
   planned = false,
+  inactiveBadge = "Planned",
 }: {
   href: string;
   label: string;
@@ -149,6 +190,7 @@ function ProfileLink({
   icon?: LucideIcon;
   external?: boolean;
   planned?: boolean;
+  inactiveBadge?: string;
 }) {
   const destination = href.split("/").filter(Boolean).at(-1) ?? "";
   const Icon = IconProp ?? destinationIcons[destination] ?? (external ? Settings : FileText);
@@ -157,7 +199,13 @@ function ProfileLink({
       <span
         aria-disabled="true"
         data-status="planned"
-        title={compact ? `${label} (planned)` : "Planned — not available yet"}
+        title={
+          compact
+            ? `${label} (${inactiveBadge.toLowerCase()})`
+            : inactiveBadge === "Connect"
+              ? "Connect a source to enable this view"
+              : "Planned — not available yet"
+        }
         className={cn(
           "flex min-h-10 cursor-default items-center gap-3 rounded-md px-3 py-2 text-[13px] text-muted-foreground/70",
           compact && "justify-center px-2"
@@ -167,7 +215,7 @@ function ProfileLink({
         {!compact && (
           <>
             <span className="truncate">{label}</span>
-            <span className="ml-auto text-[10px] uppercase tracking-wide">Planned</span>
+            <span className="ml-auto text-[10px] uppercase tracking-wide">{inactiveBadge}</span>
           </>
         )}
       </span>
@@ -339,21 +387,8 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
 
             if (group.id === "work") {
               // Adaptive group: Base Work is always present (universal entry);
-              // the projection's registered views follow it.
-              const projectionViews: NavItem[] = profile
-                ? profile.navigation.work.flatMap((view) => {
-                    const projectionId = profile.projectionId ?? "";
-                    const registered =
-                      getRuntimeDomainView(projectionId, view.id) ??
-                      getRuntimeDomainView(projectionId, view.path);
-                    if (!registered) return [];
-                    const href = profile.projectionId
-                      ? `/workspace/work/${profile.projectionId}/${view.path}`
-                      : `/workspace/work/${view.path}`;
-                    return [{ id: view.id, label: view.label, href }];
-                  })
-                : [];
-              const workItems = [...BASE_WORK_NAV, ...projectionViews];
+              // the domain package (resolver-composed workMenu) follows it.
+              const workItems = workNavItems(profile);
               return (
                 <NavigationSection
                   key={`work:${pathname}`}
@@ -371,6 +406,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                       active={pathname === item.href}
                       compact={compact}
                       planned={item.planned ?? false}
+                      inactiveBadge={item.inactiveBadge}
                     />
                   ))}
                   {!profile && !compact && (

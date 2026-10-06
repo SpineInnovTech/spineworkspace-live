@@ -633,4 +633,9 @@ export interface ResolvedProjectionProfile {
   workflows: ResolvedBindingDescriptor[];
   pipelines: ResolvedBindingDescriptor[];
   interactionPolicy: ResolvedInteractionPolicy;
+  /**
+   * Composed Work group (Base Work + domain package − relocated − hidden),
+   * see `work-packages.ts`. Always present on resolver output.
+   */
+  workMenu?: import("./work-packages").ResolvedWorkMenu;
 }
