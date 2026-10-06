@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { canonicalJsonString } from "@spineworkspace/config-fabric";
+import { canonicalJsonString } from "@spineworkspace/config-fabric/canonical-json";
 
 import { FINGERPRINT_ALGORITHM } from "./constants.ts";
 import type { InstallationFingerprintInput } from "./schemas/host-installation.ts";

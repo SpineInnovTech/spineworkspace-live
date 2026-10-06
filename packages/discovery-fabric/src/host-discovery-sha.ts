@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { canonicalJsonString } from "@spineworkspace/config-fabric";
+import { canonicalJsonString } from "@spineworkspace/config-fabric/canonical-json";
 
 import type { HostProfileCandidate } from "./schemas/host-profile-candidate.ts";
 

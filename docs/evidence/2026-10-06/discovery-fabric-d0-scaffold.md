@@ -11,10 +11,18 @@
 ## Proof
 
 ```bash
+pnpm install --frozen-lockfile
+pnpm --filter @spineworkspace/discovery-fabric typecheck
 pnpm --filter @spineworkspace/discovery-fabric test
+pnpm run fabric:check
+pnpm exec turbo build  # CI gate filters: excludes desktop, descope-mcp, docs, one-access-auth, service-projection, session-logs
 ```
 
-Result: 6/6 pass (local).
+Result (local): frozen lockfile ok; discovery typecheck + 6/6 tests; fabric:check pass; turbo build 44/44 (gate filter set).
+
+### Lockfile delta note
+
+`pnpm-lock.yaml` adds `packages/discovery-fabric` (`workspace:*` → `config-fabric`, `zod`, `vitest@^4.1.9`). Remaining line churn is pnpm re-normalizing existing `vitest@3.2.7` importer hashes (optional `esbuild` peer dropped from lock identity strings) — no new root dependency versions introduced for Vite/Vitest beyond the new package’s devDependency.
 
 ## Scope
 

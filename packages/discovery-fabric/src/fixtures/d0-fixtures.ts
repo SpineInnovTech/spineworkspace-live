@@ -1,5 +1,4 @@
-import { DISCOVERY_CONTRACT_VERSION } from "../constants.ts";
-import type { HostProfileCandidate } from "../schemas/host-profile-candidate.ts";
+import { DISCOVERY_CONTRACT_VERSION, FINGERPRINT_ALGORITHM, TOOL_CLASSIFICATION } from "../constants.ts";
 
 export const fixtureHostManifest = {
   apiVersion: "spineworkspace.io/v1",
@@ -27,7 +26,7 @@ export const fixtureSnapshotV1 = {
     installation: {
       installationId: "inst_fixture_01",
       hostManifestRef: "host.cursor",
-      fingerprint: { algorithm: "sha256", value: fingerprint },
+      fingerprint: { algorithm: FINGERPRINT_ALGORITHM, value: fingerprint },
     },
     provenance: {
       discoverySessionId: "ds_fixture_001",
@@ -47,21 +46,21 @@ export const fixtureSnapshotV1 = {
         implementationKind: "tool",
         implementationName: "github.create_pull_request",
         semanticCapabilityId: "repository.pr.create",
-        classification: "mapped",
+        classification: TOOL_CLASSIFICATION.MAPPED,
         routable: false,
       },
       {
         implementationId: "unknown-local-cli",
         implementationKind: "tool",
         implementationName: "unknown-local-cli",
-        classification: "unclassified",
+        classification: TOOL_CLASSIFICATION.UNCLASSIFIED,
         routable: false,
       },
     ],
   },
 };
 
-export const fixtureCandidateV1: HostProfileCandidate = {
+export const fixtureCandidateV1 = {
   apiVersion: "spineworkspace.io/v1",
   kind: "HostProfileCandidate",
   metadata: {
