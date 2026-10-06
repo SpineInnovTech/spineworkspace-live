@@ -91,7 +91,12 @@ import {
   resolveWorkbenchState,
   routeManualWorkRequest,
 } from "./universal-entry";
-import { isInternalCompanyTenant, requestedDomainFromRequest, roleGrantFor } from "./domain-grants";
+import {
+  fieldPolicyForRole,
+  isInternalCompanyTenant,
+  requestedDomainFromRequest,
+  roleGrantFor,
+} from "./domain-grants";
 import {
   applyCorsHeaders,
   corsPreflight,
@@ -3365,10 +3370,7 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         permissions: roleGrant.permissions,
         entitlements: roleGrant.departments.flatMap((id) => [`${id}-workbench`, `${id}-governance`]),
         effectiveCapabilities,
-        fieldPolicy: {
-          allowedFieldIds: roleGrant.departments,
-          deniedFieldIds: [],
-        },
+        fieldPolicy: fieldPolicyForRole(resolvedRole),
         contextLimits: {
           maxEntities: 100,
           maxRelationships: 500,

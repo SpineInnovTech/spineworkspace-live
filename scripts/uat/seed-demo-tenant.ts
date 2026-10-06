@@ -51,7 +51,7 @@ export const DEMO = {
   prefix: "demo-uat-",
 } as const;
 
-const FIXTURE = { is_demo: true, source: "uat_seed", fixture: "seeded-uat-demo-tenant.v1" };
+export const FIXTURE = { is_demo: true, source: "uat_seed", fixture: "seeded-uat-demo-tenant.v1" };
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(`--${name}`);
@@ -68,9 +68,9 @@ const opts: D1Options = { oauth: flag("oauth") };
 const now = new Date();
 const iso = (d: Date) => d.toISOString();
 const days = (n: number) => new Date(now.getTime() + n * 86_400_000);
-const id = (suffix: string) => `${DEMO.prefix}acme-${suffix}`;
+export const id = (suffix: string) => `${DEMO.prefix}acme-${suffix}`;
 
-interface Account {
+export interface Account {
   key: string;
   name: string;
   health: number;
@@ -79,26 +79,26 @@ interface Account {
   renewalInDays: number;
   stage: string;
 }
-const ACCOUNTS: Account[] = [
+export const ACCOUNTS: Account[] = [
   { key: "northwind", name: "Northwind Logistics (DEMO)", health: 38, risk: "high", arr: 184000, renewalInDays: 21, stage: "at_risk" },
   { key: "globex", name: "Globex Retail (DEMO)", health: 64, risk: "medium", arr: 92000, renewalInDays: 55, stage: "watch" },
   { key: "initech", name: "Initech Health (DEMO)", health: 86, risk: "low", arr: 128000, renewalInDays: 140, stage: "healthy" },
 ];
-const AT_RISK = ACCOUNTS[0];
-const acctId = (a: Account) => id(`acct-${a.key}`);
-const renewalId = (a: Account) => id(`renewal-${a.key}`);
+export const AT_RISK = ACCOUNTS[0];
+export const acctId = (a: Account) => id(`acct-${a.key}`);
+export const renewalId = (a: Account) => id(`renewal-${a.key}`);
 
-const SIGNALS = [
+export const SIGNALS = [
   { key: "usage-drop", account: AT_RISK, name: "Weekly active usage down 41% (DEMO)", severity: "high", kind: "usage_decline", value: -41 },
   { key: "champion-left", account: AT_RISK, name: "Executive champion left the account (DEMO)", severity: "high", kind: "champion_change", value: 1 },
   { key: "nps-dip", account: ACCOUNTS[1], name: "NPS dropped from 42 to 18 (DEMO)", severity: "medium", kind: "sentiment", value: 18 },
 ];
-const TICKET = { id: id("ticket-sla-breach"), name: "P1 escalation: shipment API timeouts, SLA breached twice (DEMO)", account: AT_RISK };
-const CONTACT = { id: id("contact-cfo"), name: "Dana Ortiz, VP Operations (DEMO)", account: AT_RISK };
-const GOAL = { id: id("goal-grr"), name: "Hold gross revenue retention at 92%+ this half (DEMO)" };
-const KPI = { id: id("kpi-grr"), name: "Gross revenue retention (DEMO)", target: 92, current: 87.5, unit: "%" };
-const WORK = { id: id("work-renewal-save"), name: "Renewal save plan: Northwind Logistics (DEMO)" };
-const TASK = { id: id("task-exec-call"), name: "Book exec sponsor call with Northwind before renewal (DEMO)" };
+export const TICKET = { id: id("ticket-sla-breach"), name: "P1 escalation: shipment API timeouts, SLA breached twice (DEMO)", account: AT_RISK };
+export const CONTACT = { id: id("contact-cfo"), name: "Dana Ortiz, VP Operations (DEMO)", account: AT_RISK };
+export const GOAL = { id: id("goal-grr"), name: "Hold gross revenue retention at 92%+ this half (DEMO)" };
+export const KPI = { id: id("kpi-grr"), name: "Gross revenue retention (DEMO)", target: 92, current: 87.5, unit: "%" };
+export const WORK = { id: id("work-renewal-save"), name: "Renewal save plan: Northwind Logistics (DEMO)" };
+export const TASK = { id: id("task-exec-call"), name: "Book exec sponsor call with Northwind before renewal (DEMO)" };
 
 // ── SQL generation ───────────────────────────────────────────────────────────
 const L = sqlLiteral;
