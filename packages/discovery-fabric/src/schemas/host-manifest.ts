@@ -18,6 +18,24 @@ export const hostManifestSpecSchema = z
     supportedSurfaces: z
       .array(z.enum(["host", "tools", "mcp", "plugins", "skills", "agents", "models", "workflows"]))
       .min(1),
+    /** Manifest-driven inspection profile — adapters read this, not host vendor branches. */
+    inspection: z
+      .object({
+        installationRootSignal: z.string().min(1).default("installationRoot"),
+        fileProbes: z
+          .array(
+            z
+              .object({
+                id: z.string().min(1),
+                relativePath: z.string().min(1),
+                surface: z.enum(["tools", "mcp", "plugins", "skills", "agents", "models", "workflows"]),
+              })
+              .strict(),
+          )
+          .default([]),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

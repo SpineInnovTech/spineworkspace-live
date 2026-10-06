@@ -6,6 +6,9 @@ export type HostDiscoveryAdapterContext = {
   installation: HostInstallation;
   hostManifest: HostManifest;
   discoverySessionId: string;
+  configRoot: string;
+  /** Installation-scoped signals (e.g. filesystem root) — not principal identity. */
+  installationSignals: Record<string, string>;
 };
 
 export type HostDiscoverySurfaceSlice = Pick<
