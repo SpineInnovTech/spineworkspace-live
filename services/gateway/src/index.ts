@@ -1517,7 +1517,8 @@ const handler = {
           expectedIssuer,
           expectedAudience,
           oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET
+          env.OAUTH_HS256_SECRET,
+          { descopeProjectId: env.DESCOPE_PROJECT_ID }
         );
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
@@ -2033,7 +2034,8 @@ const handler = {
         "https://auth.spineworkspace.com",
         "https://app.spineworkspace.com",
         oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET
+          env.OAUTH_HS256_SECRET,
+          { descopeProjectId: env.DESCOPE_PROJECT_ID }
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2305,7 +2307,8 @@ const handler = {
           "https://auth.spineworkspace.com",
           "https://app.spineworkspace.com",
           oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET
+          env.OAUTH_HS256_SECRET,
+          { descopeProjectId: env.DESCOPE_PROJECT_ID }
         );
 
         if (!result.valid || !result.payload) {

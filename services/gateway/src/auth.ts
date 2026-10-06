@@ -322,7 +322,8 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
     authIssuer(env),
     authAudience(env),
     undefined,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { descopeProjectId: env.DESCOPE_PROJECT_ID }
   );
 
   if (!result.valid || !result.payload) {

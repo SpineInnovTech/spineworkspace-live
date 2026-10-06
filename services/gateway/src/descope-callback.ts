@@ -59,7 +59,9 @@ export async function descopeCallback(req: Request, env: Env): Promise<Response>
       return jsonResponse({ error: "Unauthorized" }, 401);
     }
 
-    const jwt = await verifyJWT(token);
+    const jwt = await verifyJWT(token, undefined, undefined, undefined, undefined, {
+      descopeProjectId: env.DESCOPE_PROJECT_ID,
+    });
     if (!jwt.valid || !jwt.payload) {
       return jsonResponse({ error: "Invalid token" }, 401);
     }
