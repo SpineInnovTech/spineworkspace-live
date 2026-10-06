@@ -1,8 +1,21 @@
 # Discovery Fabric D0 — contract scaffold
 
 **Date:** 2026-10-06  
-**Branch:** `feat/discovery-fabric-d0`  
+**Branch:** `feat/discovery-fabric-d0` (merged via PR #333)  
 **Base:** `dev` @ `0c6584e78e6c0169c9dc88494280fd2c6855d24c`
+
+## Discovery Fabric D0 baseline (`dev`)
+
+| Field | Value |
+| --- | --- |
+| **Status** | **Frozen** — D0 contracts on `dev` |
+| **`dev` merge commit** | `a2e475a6f473bf596a99c4c83ef0de8e310d01b3` |
+| **PR** | [#333](https://github.com/SpineInnovLabs/spineworkspace-live/pull/333) merged 2026-10-06 |
+| **Feature head** | `7c89b0bc85a10684f4466eba9d66e4a597378594` |
+| **Required CI** | `ci/circleci: gate` **success** on `7c89b0bc8` |
+| **Next work** | D1 Discovery Agent orchestrator from this `dev` SHA; stop before consent/activation |
+
+D1 branches MUST cut from `dev` at or after this SHA.
 
 ## Acceptance
 
