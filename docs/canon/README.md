@@ -24,6 +24,11 @@ glossary). Nothing here redefines canon; where this pack and canon disagree,
 canon wins and the disagreement is a defect in this pack — file it, do not
 "fix" canon by editing these files.
 
+**Evidence vs operational canon:** `docs/canon/` states what contributors **should**
+use (normative operating rules, including [`DEVELOPER-ENTRY-POINTS.md`](DEVELOPER-ENTRY-POINTS.md)).
+`docs/evidence/` records what was **assessed or proven at a date** — assessments can age
+without silently changing repository law.
+
 ## Founder Platform Write-up use
 
 Read
@@ -94,6 +99,9 @@ reconciliation.
 - [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md) —
   monorepo roots vs `config/` / `configs/` / `infrastructure/config`, `apps/` ↔
   services, DNS/path/gateway route layers, and runtime flow alignment.
+- [`DEVELOPER-ENTRY-POINTS.md`](DEVELOPER-ENTRY-POINTS.md) —
+  thin hook surface for routine changes (config, projections, capabilities, govern);
+  pairs with gap **G-23** and architecture discipline evidence (2026-10-07).
 - [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md) —
   declarative manifests, Configuration Compiler pipeline, kind registry, migration
   discipline (ADR-2026-10-06-01).

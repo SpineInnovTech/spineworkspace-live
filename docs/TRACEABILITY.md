@@ -278,11 +278,25 @@ Evidence: `docs/evidence/2026-10-07/platform-url-bindings-p1.md`. Status: **Prov
 
 | ID | Requirement | Status | Acceptance |
 | --- | --- | --- | --- |
-| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **In progress** | Manifest `config/infrastructure-config-inventory.json`; `check:infrastructure-config-fabric` in `fabric:check`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
+| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **In progress** | Manifest + reference graph (`graph:infrastructure-config`); layout canon `REPO-LAYOUT-CONFIG-MAP.md`; commit `b73c90b2d`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
 | **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod |
 | **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only | **Blocked** | Vercel/Netlify required checks removed; evidence in ops runbook |
 
 Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
+
+## Engineering quality program (architecture → daily dev)
+
+**Intent:** Move from “architecturally impressive” to **measurable complexity reduction** (see
+`docs/evidence/2026-10-07/architecture-discipline-external-assessment.md`). Percentile claims are
+**not** release criteria; these rows are.
+
+| ID | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| **G-23** | Documented developer entry points; PRs hook blessed APIs | **In progress** | `docs/canon/DEVELOPER-ENTRY-POINTS.md`; gap register G-23 |
+| **QUAL-URL** | Governed product URL literals trend down | **Pending** | `check:governed-url-literals` + P2-B strict on prod |
+| **QUAL-DUP** | `infrastructure/config` authority shrinks | **In progress** | URL-P2-A inventory; parity baselines shrink over time |
+| **QUAL-EXEC** | No new govern bypass paths | **Integrated** | Govern → Hermes boundary (see G-22 era audits); extend on new routes |
+| **QUAL-ONBOARD** | “First safe PR” path documented | **In progress** | Entry points + `docs/canon/README.md` reading order |
 
 ## Boundary — changelog ≠ observability
 

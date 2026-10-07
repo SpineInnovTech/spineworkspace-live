@@ -24,6 +24,13 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-DOC]** Developer entry points map + external architecture discipline assessment (G-23); TRACEABILITY engineering quality program rows.
+
+  Proof: docs-only; `Proof: n/a — evidence and operational map, no runtime change`
+  Boundary: percentile rankings are judgment, not CI gates; unified `getEffectiveConfig()` facade still open.
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/architecture-discipline-external-assessment.md, docs/canon/DEVELOPER-ENTRY-POINTS.md
+
 - **[SPINE-OPS]** Decommission Vercel/Netlify repo bindings; document monorepo hygiene with **CircleCI Smart Deployments markers** as the sole release trace (`spineworkspace-release` × component × environment).
 
   Proof: `pnpm run test:external-hosting` — 2/2 pass; `pnpm run check:external-hosting` — pass

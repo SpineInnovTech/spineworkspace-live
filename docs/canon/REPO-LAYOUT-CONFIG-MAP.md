@@ -168,3 +168,4 @@ Evidence-based; not deployment certification.
 3. Do not expand inventory to all of `infrastructure/` without an explicit decision.
 4. Do not create `apps/*/config/defaults.yaml` unless adopted with compile merge proof.
 5. Link boot/compile questions to [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) only.
+6. For “where do I wire this feature?” use [`DEVELOPER-ENTRY-POINTS.md`](DEVELOPER-ENTRY-POINTS.md) — not this layout map.
