@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED — 2026-09-15
 **Authority:** [Founder Canon 2026-08-31](../FOUNDER-CANON-2026-08-31.md) §5.3 ("Logical truth before physical storage"), §17 (state-plane separation)
-**Related:** [ADR-2026-09-08-02](./ADR-2026-09-08-02-ai-continuity-grounding-and-store.md), [ADR-2026-08-31-02](./ADR-2026-08-31-02-three-continuity-scopes.md), [ADR-2026-09-06-03](./ADR-2026-09-06-03-spine-is-the-context-authority.md)
+**Related:** [ADR-2026-09-08-02](./ADR-2026-09-08-02-ai-continuity-grounding-and-store.md), [ADR-2026-08-31-02](./ADR-2026-08-31-02-three-continuity-scopes.md), [ADR-2026-09-06-03](./ADR-2026-09-06-03-spine-is-the-context-authority.md), [ADR-2026-10-07-01](./ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md) (three planes; store contracts — separate from tenant CRM choice)
 **Gap addressed:** P0 — the repository lacked a versioned record-to-store map. This ADR records current placement and the invariants any future placement must preserve.
 
 ## Context

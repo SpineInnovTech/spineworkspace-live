@@ -80,7 +80,7 @@ docs/canonical/
   19-PRIMITIVE-BOUNDARIES.md                         ✅ written
   20-AWS-ARCHITECTURE-MAPPING.md                     ✅ written
   contracts/
-  adr/                                              ✅ includes ADR-2026-10-06-03 (mandatory 07 map)
+  adr/                                              ✅ includes ADR-2026-10-06-03 (mandatory 07 map), ADR-2026-10-07-01 (three adapter planes)
   archive/
 ```
 
