@@ -57,6 +57,13 @@ architecture decisions
   Trace: SPINE-CTX · SPINE-OPS
   Evidence: docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (G-24)
 
+- **[SPINE-OPS · SPINE-DOC]** G-24 wire transport parity probe: live vitest compares `canonicalTenantRegisteredQuery` on Neon HTTP vs `pg` wire (`G24_WIRE_DATABASE_URL`) on the same branch; `check:g24-wire-parity` skips without secrets.
+
+  Proof: `pnpm --filter @spineworkspace/spine exec vitest run` — 35 pass + 1 skipped (wire parity without env); `pnpm --filter @spineworkspace/spine exec tsc --noEmit` — clean; `pnpm run check:g24-wire-parity` — SKIP without env
+  Boundary: no Supabase/non-Neon host yet; G-24 remains PARTIAL; no Worker runtime switch to wire.
+  Trace: G-24 · SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/g24-wire-transport-parity.md
+
 ### Fixed
 
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Config runtime binding closure (#343 P0/P1): static compiled URL env reads (no `process.env[name]` in client graphs); `platform_url` → `PLATFORM_ORIGIN` / `NEXT_PUBLIC_PLATFORM_*` separate from `WEB_APP_URL`; strict deployment env completeness tests for test/uat/prod.

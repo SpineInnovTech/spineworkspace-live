@@ -3239,6 +3239,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260702.1
+      '@types/pg':
+        specifier: ^8.11.10
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.0
+        version: 8.23.0
       typescript:
         specifier: ^5.5.0
         version: 5.9.3
@@ -9482,9 +9488,6 @@ packages:
 
   '@types/pg@8.11.6':
     resolution: {integrity: sha512-/2WmmBXHLsfRqzfHW7BNZ8SbYzE8OSk7i3WjFYvfgRHj7S1xj+16Je5fUKv3lVdVzk/zn9TXOqf+avFCFIE0yQ==}
-
-  '@types/pg@8.18.0':
-    resolution: {integrity: sha512-gT+oueVQkqnj6ajGJXblFR4iavIXWsGAFCk3dP4Kki5+a9R4NMt0JARdk6s8cUKcfUoqP5dAtDSLU8xYUTFV+Q==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -21770,7 +21773,7 @@ snapshots:
   '@neondatabase/serverless@1.0.2':
     dependencies:
       '@types/node': 22.20.2
-      '@types/pg': 8.18.0
+      '@types/pg': 8.23.1
 
   '@neondatabase/serverless@1.1.0': {}
 
@@ -25313,14 +25316,8 @@ snapshots:
   '@types/pg@8.11.6':
     dependencies:
       '@types/node': 22.20.2
-      pg-protocol: 1.13.0
-      pg-types: 4.1.0
-
-  '@types/pg@8.18.0':
-    dependencies:
-      '@types/node': 22.20.2
       pg-protocol: 1.16.0
-      pg-types: 2.2.0
+      pg-types: 4.1.0
 
   '@types/pg@8.23.1':
     dependencies:
