@@ -58,6 +58,18 @@ Tenant scoping (R20) is mandatory on every query path.
 
 ---
 
+## 3b. Infrastructure stores vs provider systems (do not conflate)
+
+| Concern | Plane | Use | Do not use |
+| --- | --- | --- | --- |
+| Where platform persists relational/cache/blob state | **1 — Infrastructure** | `RelationalStoreAdapter`, `CacheStoreAdapter`, `BlobStoreAdapter` (`@spineworkspace/adapters`) | Customer Supabase/Azure “as the Spine” without ADR + ingest contract |
+| Which CRM/ERP/work app a tenant connected | **2 — Source** | `CapabilityIntent`, mapping plane (`tenant_id` + `provider`), connector sync | `if (tenant === X) use HubSpot` in Workbench |
+| Account, Work, KPI, Signal | **3 — Canonical** | `@spineworkspace/spine-schema`, projections, gateway context | Provider object names in L1/L2 |
+
+Canon: [ADR-2026-10-07-01](../canonical/adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md) · gap **G-24**.
+
+---
+
 ## 4. Capabilities and execution
 
 | Task | Use | Location | Do not use |

@@ -1,5 +1,4 @@
-export interface RedisAdapter {
-  get(key: string): Promise<string | null>;
-  set(key: string, value: string, ttlSeconds?: number): Promise<void>;
-  del(key: string): Promise<void>;
-}
+import type { CacheStoreAdapter } from "./store-contracts";
+
+/** Redis-class cache — implements {@link CacheStoreAdapter}. */
+export interface RedisAdapter extends CacheStoreAdapter {}

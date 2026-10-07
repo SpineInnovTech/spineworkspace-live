@@ -1,4 +1,4 @@
-export interface NeonAdapter {
-  query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]>;
-  transaction<T>(fn: (client: NeonAdapter) => Promise<T>): Promise<T>;
-}
+import type { RelationalStoreAdapter } from "./store-contracts";
+
+/** Neon serverless Postgres binding — implements {@link RelationalStoreAdapter}. */
+export interface NeonAdapter extends RelationalStoreAdapter {}

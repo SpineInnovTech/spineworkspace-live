@@ -1240,3 +1240,24 @@ reference graph improve **ownership clarity**, not yet **API simplicity**.
 Facades are **not** created for elegance; add them when use-site evidence shows contributors repeatedly traversing internal architecture.
 
 **Status:** **OPEN** — Phase 1 shipped; discoverability ≠ API simplicity.
+
+---
+
+## G-24 · Relational store portability (plane 1) — **OPEN**
+
+**Problem:** Physical Spine placement is ADR-governed and logically provider-neutral, but
+`@spineworkspace/adapters` was shaped around Neon-branded types. Supabase Postgres, Azure PG,
+RDS, and Cockroach are not proven interchangeable implementations.
+
+**Target:** Plane 3 and services depend on `RelationalStoreAdapter` / `CacheStoreAdapter` /
+`BlobStoreAdapter` (`packages/adapters/src/store-contracts.ts`); deployments bind provider
+implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md).
+
+**Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
+`RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
+
+**Remaining:** Second Postgres-compatible adapter + shared contract test suite; optional
+architecture boundary forbidding plane 3 imports of `packages/adapters/neon`; Hyperdrive binding
+documented per deployment shape — not “customer DB replaces Spine logical authority.”
+
+**Status:** **OPEN**

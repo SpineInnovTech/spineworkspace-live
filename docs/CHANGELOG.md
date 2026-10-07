@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-DOC · SPINE-OPS]** ADR-2026-10-07-01 three adapter planes (infrastructure / source / canonical) + plane-1 store contracts in `@spineworkspace/adapters`; G-24 tracks relational portability proof.
+
+  Proof: `pnpm --filter @spineworkspace/adapters test` — 3/3 pass; `pnpm --filter @spineworkspace/adapters exec tsc --noEmit` — clean
+  Boundary: no Supabase/Cockroach/Azure adapters yet; plane 2 unchanged (`packages/capability`, mapping plane).
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/canonical/adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md
+
 ### Fixed
 
 - **[SPINE-OPS]** G-23 alignment scanner root-anchors `apps`/`services`/`packages` walks under the supplied repo root; Wrangler URL validator uses `deployment.wranglerEnv` from the resolved deployment overlay (`cloudflare-prod` → `prod` matching `[env.prod]`).
