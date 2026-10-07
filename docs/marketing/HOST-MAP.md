@@ -14,7 +14,9 @@
 - InnovLabs solution / lens CTAs may link directly to `https://{lens}.spineworkspace.com`.
 - Apex footer → `https://spineinnovlabs.spineworkspace.com`.
 
-Implementation: `config/public-sites.yaml` (SSOT) → `apps/marketing/lib/public-site-urls.ts` → `workspace-lenses.ts`. InnovLabs marketing repo mirrors `config.yaml` (see `spineinnovlabs - marketing`).
+Implementation: `config/public-sites.yaml` (SSOT) defines `environments`, `flags`, and `url_rules` (if/then/else). Resolved at build/runtime by `apps/marketing/lib/resolve-public-site-urls.ts` → `public-site-urls.ts` → `workspace-lenses.ts`. InnovLabs marketing repo mirrors `config.yaml`.
+
+**InnovLabs link target (prod):** `url_rules.spine_innovlabs_site` uses `public_url` until `CANONICAL_REDIRECTS_ENABLED` (or `SPINE_INNOVLABS_CANONICAL_LIVE`) is truthy, then `canonical_url` (`spineinnovlabs.com`).
 
 ## Outside this map (ops + workbench)
 

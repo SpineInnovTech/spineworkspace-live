@@ -16,9 +16,27 @@ export type PublicSitesEnvironment = {
   };
 };
 
+export type UrlRuleCondition = {
+  env?: string | string[];
+  innovlabs_canonical_live?: boolean;
+};
+
+export type UrlRuleStep =
+  | { if: UrlRuleCondition; then?: string; then_ref?: string }
+  | { else?: string; else_ref?: string };
+
+export type UrlRulesMap = Record<string, UrlRuleStep[]>;
+
+export type FlagSpec = {
+  default?: boolean;
+  from_env?: Record<string, string[]>;
+};
+
 export type PublicSitesConfig = {
   version: number;
+  flags?: Record<string, FlagSpec>;
   environments: Record<string, PublicSitesEnvironment>;
+  url_rules?: UrlRulesMap;
   navigation?: {
     innovlabs_product_cta?: string;
     workspace_footer_parent?: string;
