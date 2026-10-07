@@ -24,6 +24,20 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS]** Decommission Vercel/Netlify repo bindings; document monorepo hygiene with **CircleCI Smart Deployments markers** as the sole release trace (`spineworkspace-release` × component × environment).
+
+  Proof: `pnpm run test:external-hosting` — 2/2 pass; `pnpm run check:external-hosting` — pass
+  Boundary: Vercel/Netlify GitHub Apps must be revoked in org/repo settings for PR checks to stop; marker SUCCESS path depends on live `dry_run=false` + Datadog validation (see circleci-smart-deployments evidence).
+  Trace: SPINE-OPS
+  Evidence: docs/operations/DECOMMISSION_VERCEL_NETLIFY.md, docs/operations/MONOREPO_DEPLOYMENT_HYGIENE.md
+
+- **[SPINE-UI · SPINE-OPS]** Public marketing URL SSOT: `config/public-sites.yaml` drives `apps/marketing` cross-links (InnovLabs ↔ Workspace apex); HOST-MAP updated.
+
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 35/35 pass
+  Boundary: InnovLabs marketing repo `config.yaml` mirrored manually until shared package; spineinnovlabs.com cutover still Worker-flag gated.
+  Trace: SPINE-UI · SPINE-OPS
+  Evidence: docs/marketing/HOST-MAP.md
+
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Runtime alignment G-22 shadow boot, session order, and lens fabric: Gateway EffectiveConfig loader (shadow + compiled fail-closed), web My Work entry without strict onboarding in dev/test, lens YAML index in compile output, estate service projection id, marketing lens doors merge.
 
   Proof: `pnpm fabric:check` — PASS; `pnpm --filter @spineworkspace/gateway exec vitest run src/effective-config-boot.test.ts src/session-context.test.ts src/ingest-flow-order.test.ts` — 6/6 pass; `apps/web` `proxy.test.ts` — 49/49 pass

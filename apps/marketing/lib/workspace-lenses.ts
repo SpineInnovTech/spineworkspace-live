@@ -1,5 +1,21 @@
 import { estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
 
+import {
+  AUTH_ORIGIN,
+  SPINE_INNOVLABS_CANONICAL_URL,
+  SPINE_INNOVLABS_SITE,
+  SPINE_WORKSPACE_APEX,
+  SPINE_WORKSPACE_APP,
+} from "./public-site-urls";
+
+export {
+  AUTH_ORIGIN,
+  SPINE_INNOVLABS_CANONICAL_URL,
+  SPINE_INNOVLABS_SITE,
+  SPINE_WORKSPACE_APEX,
+  SPINE_WORKSPACE_APP,
+};
+
 /** Public lens doors on `*.spineworkspace.com` — sign-in entry only, not separate products. */
 export type WorkspaceLens = {
   /** First DNS label (stable host). */
@@ -169,14 +185,6 @@ export function lensOrigin(hostLabel: string): string {
   return `https://${hostLabel}.spineworkspace.com`;
 }
 
-export const AUTH_ORIGIN = "https://auth.spineworkspace.com";
-
-/** Spine Workspace product landing (not the parent company site). */
-export const SPINE_WORKSPACE_APEX = "https://spineworkspace.com";
-
-/** Authenticated workspace shell after sign-in. */
-export const SPINE_WORKSPACE_APP = "https://app.spineworkspace.com";
-
 /** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
 export function lensAuthReturnUrl(hostLabel: string): string {
   const lens = byHostLabel.get(hostLabel);
@@ -195,5 +203,3 @@ export function lensSignUpUrl(hostLabel: string): string {
   return `${AUTH_ORIGIN}/signup?return=${returnTo}`;
 }
 
-/** Parent company marketing site — product catalog and company pages live here. */
-export const SPINE_INNOVLABS_SITE = "https://spineinnovlabs.spineworkspace.com";

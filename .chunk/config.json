@@ -24,7 +24,7 @@
     },
     {
       "name": "test",
-      "run": "pnpm run test:deployment-policy && pnpm run check:deployment-policy",
+      "run": "pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting",
       "role": "gate",
       "timeout": 300
     },

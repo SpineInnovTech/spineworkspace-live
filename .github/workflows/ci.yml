@@ -55,6 +55,8 @@ jobs:
         run: |
           pnpm run test:deployment-policy
           pnpm run check:deployment-policy
+          pnpm run test:external-hosting
+          pnpm run check:external-hosting
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

@@ -14,7 +14,7 @@
 - InnovLabs solution / lens CTAs may link directly to `https://{lens}.spineworkspace.com`.
 - Apex footer → `https://spineinnovlabs.spineworkspace.com`.
 
-Implementation: `apps/marketing/lib/workspace-lenses.ts` (`SPINE_INNOVLABS_SITE`, `SPINE_WORKSPACE_APEX`, `SPINE_WORKSPACE_APP`).
+Implementation: `config/public-sites.yaml` (SSOT) → `apps/marketing/lib/public-site-urls.ts` → `workspace-lenses.ts`. InnovLabs marketing repo mirrors `config.yaml` (see `spineinnovlabs - marketing`).
 
 ## Outside this map (ops + workbench)
 

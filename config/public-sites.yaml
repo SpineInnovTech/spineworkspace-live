@@ -1,0 +1,47 @@
+# Cross-host public marketing URLs (SSOT for apps/marketing ↔ InnovLabs marketing).
+# InnovLabs repo mirrors this file as config.yaml until repos share a package.
+# Trace: SPINE-OPS · SPINE-UI
+
+version: 1
+
+environments:
+  prod:
+    spine_innovlabs:
+      # Current production host (Worker custom domain)
+      public_url: https://spineinnovlabs.spineworkspace.com
+      # Target apex after DNS cutover + CANONICAL_REDIRECTS_ENABLED on InnovLabs Worker
+      canonical_url: https://spineinnovlabs.com
+      legacy_redirect_hosts:
+        - spineinnovlabs.spineworkspace.com
+        - www.spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+  test:
+    spine_innovlabs:
+      public_url: https://spineinnovlabs.spineworkspace.com
+      canonical_url: https://spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+  dev:
+    spine_innovlabs:
+      public_url: https://spineinnovlabs-marketing-dev.workers.dev
+      canonical_url: https://spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+navigation:
+  # InnovLabs product entry leaves parent host for product apex
+  innovlabs_product_cta: spine_workspace.apex
+  # Apex marketing footer returns to parent company site
+  workspace_footer_parent: spine_innovlabs.public_url
