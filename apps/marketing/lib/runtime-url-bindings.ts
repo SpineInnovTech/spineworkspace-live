@@ -3,9 +3,10 @@
  * Do not read YAML or node:fs here. Set at build/deploy via toDeploymentEnvVars().
  */
 
+import { compiledUrlBinding } from "@spineworkspace/config/runtime-url-binding";
+
 function binding(name: string, fallback: string): string {
-  const value = process.env[name];
-  return value && value.trim().length > 0 ? value.trim() : fallback;
+  return compiledUrlBinding(name, fallback);
 }
 
 /** One Access / auth host (https://auth…). */

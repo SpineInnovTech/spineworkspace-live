@@ -3,9 +3,10 @@
  * Do not import YAML or node:fs here.
  */
 
+import { compiledUrlBinding } from "@spineworkspace/config/runtime-url-binding";
+
 function binding(name: string, fallback: string): string {
-  const value = process.env[name];
-  return value && value.trim().length > 0 ? value.trim() : fallback;
+  return compiledUrlBinding(name, fallback);
 }
 
 export const WORKSPACE_DOMAIN = binding("SPINE_WORKSPACE_DOMAIN", "spineworkspace.com");

@@ -50,6 +50,13 @@ architecture decisions
   Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
   Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
 
+- **[SPINE-OPS]** P2 prep: `compiledUrlBinding` + `SPINE_URL_BINDINGS_STRICT`; traceability rows URL-P2-A/B/C; P2 plan evidence.
+
+  Proof: `pnpm --filter @spineworkspace/config test` — includes runtime-url-binding; marketing/platform tests unchanged with strict off
+  Boundary: strict flag not yet set on Cloudflare prod deploys; `infrastructure/config/*` migration pending (URL-P2-A).
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md
+
 - **[SPINE-UI · SPINE-OPS]** Public marketing URL SSOT: `config/public-sites.yaml` drives `apps/marketing` cross-links (InnovLabs ↔ Workspace apex); HOST-MAP updated.
 
   Proof: `pnpm --filter @spineworkspace/marketing test` — 35/35 pass

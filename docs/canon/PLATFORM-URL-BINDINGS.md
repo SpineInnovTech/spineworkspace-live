@@ -47,6 +47,17 @@ UI environment pickers should read `bindings.environmentPicker` from compiled Ef
 
 Unknown keys in `url_rules` `if:` conditions **fail compile** (typo-safe); declare every flag under `flags:`.
 
+## Strict runtime bindings (production)
+
+Marketing and platform read URLs through `@spineworkspace/config/runtime-url-binding` (`compiledUrlBinding`).
+
+| Mode | `SPINE_URL_BINDINGS_STRICT` | Behavior |
+| --- | --- | --- |
+| Local / vitest | unset | Bootstrap fallbacks (e.g. `https://gateway.spineworkspace.com`) when env vars missing |
+| Production deploy | `1` | Missing compiled keys **throw at module init** — no silent alternate authority |
+
+Set strict mode only when `toDeploymentEnvVars()` output is injected at build/deploy. P2 deploy wiring: see `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
+
 ## Related
 
 - [`docs/marketing/HOST-MAP.md`](../marketing/HOST-MAP.md) — public marketing hosts  

@@ -271,6 +271,19 @@ dedicated pass, not opportunistic. **Status: Pending.**
    and gateway/web vitest; **test deploy pin not proven**.
    Evidence: `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`.
 
+## Platform URL SSOT — P1 closed / P2 register
+
+P1 (PR #342): compiler → EffectiveConfig → Wrangler + runtime consumers + CI gates.
+Evidence: `docs/evidence/2026-10-07/platform-url-bindings-p1.md`. Status: **Proven locally** pending merge + ops cleanup.
+
+| ID | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **Pending** | Inventory + no orphan deployment URL YAML; fabric gate or doc exemption list |
+| **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod |
+| **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only | **Blocked** | Vercel/Netlify required checks removed; evidence in ops runbook |
+
+Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
+
 ## Boundary — changelog ≠ observability
 
 Git history records intent and implementation proof. Runtime systems
