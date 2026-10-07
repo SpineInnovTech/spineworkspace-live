@@ -67,6 +67,7 @@ export function resolvePublicSiteUrls(
     activeEnv,
     flags,
     "public-sites.yaml url_rules",
+    doc.flags,
   );
 
   return {

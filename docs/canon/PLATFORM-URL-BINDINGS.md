@@ -39,6 +39,12 @@ const envVars = toDeploymentEnvVars(resolved);
 
 UI environment pickers should read `bindings.environmentPicker` from compiled EffectiveConfig (or call `resolvePlatformConfiguration` in dev tools only).
 
+## Edge / Next.js marketing
+
+`apps/marketing/middleware.ts` (Edge) must **not** import YAML loaders. It consumes `lib/runtime-url-bindings.ts` (`AUTH_ORIGIN`, `WEB_APP_URL`, …) populated at build/deploy from `toDeploymentEnvVars()`. YAML SSOT tests run in Node vitest only (`edge-import-boundary.test.ts` guards the graph).
+
+Unknown keys in `url_rules` `if:` conditions **fail compile** (typo-safe); declare every flag under `flags:`.
+
 ## Related
 
 - [`docs/marketing/HOST-MAP.md`](../marketing/HOST-MAP.md) — public marketing hosts  

@@ -69,6 +69,7 @@ export function resolvePlatformBindings(
     spineEnv,
     flags,
     "platform-bindings.yaml url_rules",
+    bindingsDoc.flags,
   );
 
   const picker = bindingsDoc.environment_picker ?? [];
@@ -123,6 +124,16 @@ export function bindingsToDeploymentEnvVars(
     vars.WEB_APP_URL = web;
     vars.NEXT_PUBLIC_WEB_URL = web;
   }
-  vars.SPINE_PUBLIC_SITES_ENV = bindings.pickerForEnv?.public_sites_env ?? process.env.SPINE_PUBLIC_SITES_ENV ?? "prod";
+  vars.SPINE_PUBLIC_SITES_ENV =
+    bindings.pickerForEnv?.public_sites_env ?? process.env.SPINE_PUBLIC_SITES_ENV ?? "prod";
+
+  const ps = bindings.publicSites;
+  vars.SPINE_WORKSPACE_APEX = ps.spine_workspace_apex;
+  vars.NEXT_PUBLIC_SPINE_WORKSPACE_APEX = ps.spine_workspace_apex;
+  vars.SPINE_INNOVLABS_SITE = ps.spine_innovlabs_site;
+  vars.NEXT_PUBLIC_SPINE_INNOVLABS_SITE = ps.spine_innovlabs_site;
+  vars.SPINE_INNOVLABS_CANONICAL_URL = ps.spine_innovlabs_canonical_url;
+  vars.NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL = ps.spine_innovlabs_canonical_url;
+
   return vars;
 }

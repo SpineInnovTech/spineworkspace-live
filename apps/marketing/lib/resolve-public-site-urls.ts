@@ -58,13 +58,19 @@ function conditionMatches(
   condition: UrlRuleCondition,
   activeEnv: string,
   flags: Record<string, boolean>,
+  knownFlagNames: ReadonlySet<string>,
+  configLabel: string,
 ): boolean {
   if (!envMatches(condition.env, activeEnv)) return false;
-  if (
-    condition.innovlabs_canonical_live !== undefined &&
-    flags.innovlabs_canonical_live !== condition.innovlabs_canonical_live
-  ) {
-    return false;
+  for (const [key, expected] of Object.entries(condition)) {
+    if (key === "env") continue;
+    if (!knownFlagNames.has(key)) {
+      throw new Error(`${configLabel}: unknown condition key "${key}"`);
+    }
+    if (typeof expected !== "boolean") {
+      throw new Error(`${configLabel}: condition.${key} must be a boolean`);
+    }
+    if (flags[key] !== expected) return false;
   }
   return true;
 }
@@ -91,6 +97,7 @@ export function resolveUrlRule(
   activeEnv: string,
   flags: Record<string, boolean>,
 ): string {
+  const knownFlagNames = new Set(Object.keys(config.flags ?? {}));
   const steps = config.url_rules?.[ruleName];
   if (!steps?.length) {
     throw new Error(`public-sites.yaml: missing url_rules.${ruleName}`);
@@ -98,7 +105,7 @@ export function resolveUrlRule(
 
   for (const step of steps) {
     if ("if" in step) {
-      if (conditionMatches(step.if, activeEnv, flags)) {
+      if (conditionMatches(step.if, activeEnv, flags, knownFlagNames, "public-sites.yaml url_rules")) {
         const value = resolveStepValue(step, config, activeEnv);
         if (value) return value;
       }

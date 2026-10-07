@@ -31,6 +31,12 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/operations/DECOMMISSION_VERCEL_NETLIFY.md, docs/operations/MONOREPO_DEPLOYMENT_HYGIENE.md
 
+- **[SPINE-UI · SPINE-OPS]** Marketing Edge boundary: middleware uses `runtime-url-bindings` (env-only); YAML SSOT stays Node/compiler; `edge-import-boundary.test.ts` guards import graph.
+
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 43/43 pass
+  Boundary: marketing build must inject `AUTH_ORIGIN` / `WEB_APP_URL` from `toDeploymentEnvVars()` at deploy.
+  Trace: SPINE-UI · SPINE-OPS
+
 - **[SPINE-OPS · SPINE-AUTH]** Platform URL bindings: `config/platform-bindings.yaml` (environment picker, if/then `url_rules`, deployment env map) merged in `resolvePlatformConfiguration`; docs/canon/PLATFORM-URL-BINDINGS.md.
 
   Proof: `pnpm --filter @spineworkspace/config test` — 7/7 pass

@@ -66,15 +66,21 @@ function conditionMatches(
   condition: UrlRuleCondition,
   activeEnv: string,
   flags: Record<string, boolean>,
+  knownFlagNames: ReadonlySet<string>,
+  configLabel: string,
 ): boolean {
   if (!envMatches(condition.env, activeEnv)) return false;
   for (const [key, expected] of Object.entries(condition)) {
     if (key === "env") continue;
-    if (typeof expected === "boolean") {
-      if (flags[key] !== expected) return false;
-      continue;
+    if (!knownFlagNames.has(key)) {
+      throw new Error(
+        `${configLabel}: unknown condition key "${key}" (declare it under flags: or fix typo)`,
+      );
     }
-    // Unknown non-boolean condition keys are ignored (forward-compatible).
+    if (typeof expected !== "boolean") {
+      throw new Error(`${configLabel}: condition.${key} must be a boolean`);
+    }
+    if (flags[key] !== expected) return false;
   }
   return true;
 }
@@ -98,6 +104,7 @@ export function resolveUrlRule(
   activeEnv: string,
   flags: Record<string, boolean>,
   configLabel = "url_rules",
+  knownFlagNames: ReadonlySet<string> = new Set(Object.keys(flags)),
 ): string {
   const steps = rules?.[ruleName];
   if (!steps?.length) {
@@ -106,7 +113,7 @@ export function resolveUrlRule(
 
   for (const step of steps) {
     if ("if" in step) {
-      if (conditionMatches(step.if, activeEnv, flags)) {
+      if (conditionMatches(step.if, activeEnv, flags, knownFlagNames, configLabel)) {
         const value = resolveStepValue(step, root, activeEnv);
         if (value) return value;
       }
@@ -125,11 +132,21 @@ export function resolveAllUrlRules(
   activeEnv: string,
   flags: Record<string, boolean>,
   configLabel = "url_rules",
+  flagSpecs?: Record<string, FlagSpec>,
 ): Record<string, string> {
   if (!rules) return {};
+  const knownFlagNames = new Set(Object.keys(flagSpecs ?? flags));
   const out: Record<string, string> = {};
   for (const name of Object.keys(rules)) {
-    out[name] = resolveUrlRule(name, rules, root, activeEnv, flags, configLabel);
+    out[name] = resolveUrlRule(
+      name,
+      rules,
+      root,
+      activeEnv,
+      flags,
+      configLabel,
+      knownFlagNames,
+    );
   }
   return out;
 }

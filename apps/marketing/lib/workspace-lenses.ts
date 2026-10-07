@@ -6,7 +6,7 @@ import {
   SPINE_INNOVLABS_SITE,
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
-} from "./public-site-urls";
+} from "./runtime-url-bindings";
 
 export {
   AUTH_ORIGIN,
