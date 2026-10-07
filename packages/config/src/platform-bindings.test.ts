@@ -5,6 +5,8 @@ import { findPlatformConfigRoot, resolvePlatformConfiguration, toDeploymentEnvVa
 describe("platform-bindings.yaml", () => {
   it("resolves prod gateway and MCP URLs from host templates", () => {
     const resolved = resolvePlatformConfiguration({ spineEnv: "prod", deployment: "cloudflare-prod" });
+    const deployment = resolved.effective.deployment as { wranglerEnv?: string };
+    expect(deployment.wranglerEnv).toBe("prod");
     const bindings = resolved.effective.bindings as { resolved: Record<string, string> };
     expect(bindings.resolved.gateway_url).toBe("https://gateway.spineworkspace.com");
     expect(bindings.resolved.mcp_url).toBe("https://mcp.spineworkspace.com");

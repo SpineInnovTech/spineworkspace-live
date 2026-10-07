@@ -51,8 +51,9 @@ export async function checkDeveloperEntryPointsAlignment(root) {
   /** @type {string[]} */
   const violations = [];
 
+  const repoRoot = path.resolve(root);
   for (const { dir, skipDirNames, skipPathPrefixes = [] } of RUNTIME_SCAN_ROOTS) {
-    await walkRuntime(root, dir, dir, skipDirNames, skipPathPrefixes, violations);
+    await walkRuntime(repoRoot, path.join(repoRoot, dir), dir, skipDirNames, skipPathPrefixes, violations);
   }
 
   await walkScripts(root, violations);
@@ -97,7 +98,7 @@ async function walkRuntime(root, absDir, relPrefix, skipDirNames, skipPathPrefix
 
 /** @param {string} root @param {string[]} violations */
 async function walkScripts(root, violations) {
-  const scriptsDir = path.join(root, "scripts");
+  const scriptsDir = path.join(path.resolve(root), "scripts");
 
   async function walk(absDir, relPrefix) {
     const entries = await readdir(absDir, { withFileTypes: true });

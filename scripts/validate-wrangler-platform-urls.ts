@@ -1,6 +1,6 @@
 /**
  * Ensures gateway Wrangler custom domains match platform-bindings.yaml for test/prod.
- * Wrangler remains a generated/deploy artifact; this gate catches host drift before release.
+ * Wrangler env name is taken from deployment overlay `deployment.wranglerEnv` (not hard-coded).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,20 +10,24 @@ import { resolvePlatformConfiguration } from "@spineworkspace/config/platform-co
 const ROOT = process.cwd();
 const GATEWAY_WRANGLER = join(ROOT, "services/gateway/wrangler.toml");
 
-type WranglerEnvCheck = {
+type DeploymentCheck = {
   id: string;
   spineEnv: string;
   deployment: string;
-  wranglerEnv: string;
 };
 
-const CHECKS: WranglerEnvCheck[] = [
-  { id: "gateway-test-hosts", spineEnv: "test", deployment: "cloudflare-test", wranglerEnv: "test" },
-  { id: "gateway-prod-hosts", spineEnv: "prod", deployment: "cloudflare-prod", wranglerEnv: "prod" },
+const DEPLOYMENT_CHECKS: DeploymentCheck[] = [
+  { id: "gateway-test-hosts", spineEnv: "test", deployment: "cloudflare-test" },
+  { id: "gateway-prod-hosts", spineEnv: "prod", deployment: "cloudflare-prod" },
 ];
 
 function hostFromUrl(url: string): string {
   return new URL(url).hostname;
+}
+
+function wranglerEnvSectionExists(wranglerSource: string, wranglerEnv: string): boolean {
+  const marker = new RegExp(`^\\[env\\.${wranglerEnv}\\]\\s*$`, "m");
+  return marker.test(wranglerSource);
 }
 
 function routeHostsForWranglerEnv(wranglerSource: string, wranglerEnv: string): Set<string> {
@@ -36,26 +40,48 @@ function routeHostsForWranglerEnv(wranglerSource: string, wranglerEnv: string): 
   if (!routesBlock) return new Set();
 
   const hosts = new Set<string>();
-  for (const match of routesBlock[1].matchAll(/pattern\s*=\s*"([^"]+)"/g)) {
-    hosts.add(match[1]);
+  for (const routeMatch of routesBlock[1].matchAll(/pattern\s*=\s*"([^"]+)"/g)) {
+    hosts.add(routeMatch[1]);
   }
   return hosts;
+}
+
+function wranglerEnvFromResolved(resolved: ReturnType<typeof resolvePlatformConfiguration>): string {
+  const deployment = resolved.effective.deployment;
+  if (!deployment || typeof deployment !== "object" || Array.isArray(deployment)) {
+    throw new Error("resolved effective config missing deployment object");
+  }
+  const wranglerEnv = (deployment as { wranglerEnv?: unknown }).wranglerEnv;
+  if (typeof wranglerEnv !== "string" || wranglerEnv.length === 0) {
+    throw new Error("deployment overlay missing deployment.wranglerEnv");
+  }
+  return wranglerEnv;
 }
 
 function main(): void {
   const wranglerSource = readFileSync(GATEWAY_WRANGLER, "utf8");
   let failed = 0;
 
-  for (const check of CHECKS) {
+  for (const check of DEPLOYMENT_CHECKS) {
     const resolved = resolvePlatformConfiguration({
       spineEnv: check.spineEnv,
       deployment: check.deployment,
       configRoot: ROOT,
     });
+    const wranglerEnv = wranglerEnvFromResolved(resolved);
+
+    if (!wranglerEnvSectionExists(wranglerSource, wranglerEnv)) {
+      console.error(
+        `FAIL ${check.id}: deployment ${check.deployment} declares wranglerEnv=${wranglerEnv} but services/gateway/wrangler.toml has no [env.${wranglerEnv}]`,
+      );
+      failed += 1;
+      continue;
+    }
+
     const bindings = resolved.effective.bindings as { resolved: Record<string, string> };
     const gatewayHost = hostFromUrl(bindings.resolved.gateway_url);
     const authHost = hostFromUrl(bindings.resolved.auth_url);
-    const routeHosts = routeHostsForWranglerEnv(wranglerSource, check.wranglerEnv);
+    const routeHosts = routeHostsForWranglerEnv(wranglerSource, wranglerEnv);
 
     const missing: string[] = [];
     if (!routeHosts.has(gatewayHost)) missing.push(`gateway ${gatewayHost}`);
@@ -63,11 +89,11 @@ function main(): void {
 
     if (missing.length > 0) {
       console.error(
-        `FAIL ${check.id}: [env.${check.wranglerEnv}] routes missing ${missing.join(", ")} (have: ${[...routeHosts].join(", ")})`
+        `FAIL ${check.id}: [env.${wranglerEnv}] routes missing ${missing.join(", ")} (have: ${[...routeHosts].join(", ")})`,
       );
       failed += 1;
     } else {
-      console.log(`OK ${check.id}: ${gatewayHost}, ${authHost}`);
+      console.log(`OK ${check.id}: [env.${wranglerEnv}] ${gatewayHost}, ${authHost}`);
     }
   }
 

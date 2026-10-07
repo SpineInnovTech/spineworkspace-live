@@ -77,6 +77,15 @@ ADK YAML may require regex extract when strict YAML parse fails (embedded pseudo
 
 **Runtime alignment (G-23 phase 2):** `pnpm run check:developer-entry-points-alignment` — blocks `infrastructure/config` string references in `apps/`, `services/`, `packages/` (seed/inventory scripts allowlisted).
 
+### G-23 gate trustworthiness (follow-up)
+
+| Issue | Fix |
+| --- | --- |
+| Scanner walked `services`/`packages`/`apps` relative to CWD, not `root` | `walkRuntime` uses `path.join(repoRoot, dir)`; unit test asserts violation inside an isolated fixture tree |
+| `validate-wrangler-platform-urls` hard-coded `prod` while overlay had `production` | Overlay `wranglerEnv: prod`; validator reads `resolved.effective.deployment.wranglerEnv` and requires matching `[env.<name>]` in gateway `wrangler.toml` |
+
+Proof: `pnpm run test:developer-entry-points-alignment` — 6/6; `pnpm run check:wrangler-platform-urls` — OK; `pnpm run fabric:check` — OK.
+
 ## Canon
 
 Binding layout + registry map: `docs/canon/REPO-LAYOUT-CONFIG-MAP.md` (three-tree law, apps matrix, invariants, transitional §9). Boot/compile only: `docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`.

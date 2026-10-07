@@ -22,11 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS]** G-23 alignment scanner root-anchors `apps`/`services`/`packages` walks under the supplied repo root; Wrangler URL validator uses `deployment.wranglerEnv` from the resolved deployment overlay (`cloudflare-prod` → `prod` matching `[env.prod]`).
+
+  Proof: `pnpm run test:developer-entry-points-alignment` — 6/6; `pnpm run check:developer-entry-points-alignment` — OK; `pnpm run check:wrangler-platform-urls` — OK; `pnpm run fabric:check` — OK; `pnpm --filter @spineworkspace/config test` — 11/11
+  Boundary: remaining #343 review P0/P1 items (NEXT_PUBLIC, strict bindings, CI install order, etc.) not in this commit; no seed or `configs/` gate expansion.
+  Trace: G-23 · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+
 ### Added
 
 - **[SPINE-OPS · SPINE-DOC]** Codebase alignment: `check:developer-entry-points-alignment` enforces no runtime `infrastructure/config` authority in apps/services/packages; wired into `fabric:check`; seed scripts documented as transitional.
 
-  Proof: `pnpm run test:developer-entry-points-alignment` — 5/5; `pnpm run check:developer-entry-points-alignment` — OK
+  Proof: `pnpm run test:developer-entry-points-alignment` — 6/6; `pnpm run check:developer-entry-points-alignment` — OK
   Boundary: seeds still read legacy YAML; G-23 phases 3–5 open; not semantic registry migration.
   Trace: G-23 · SPINE-OPS
   Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
