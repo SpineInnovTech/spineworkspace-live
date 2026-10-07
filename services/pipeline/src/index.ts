@@ -2133,6 +2133,43 @@ export default {
       });
     }
 
+    if (url.pathname === "/v1/memory/promotion/approved" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!env.CACHE_DB) {
+        return json({ error: "D1 binding (CACHE_DB) unavailable" }, { status: 503 });
+      }
+      const entityId = url.searchParams.get("entity_id");
+      const limitRaw = Number(url.searchParams.get("limit") || "100");
+      const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
+      const rows = entityId
+        ? await env.CACHE_DB.prepare(
+            `SELECT id, topic, category, content, confidence, lineage_ref, metadata,
+                    approved_by, approved_at, updated_at
+               FROM org_memory
+              WHERE tenant_id = ? AND governance_state = 'approved' AND lineage_ref = ?
+              ORDER BY COALESCE(approved_at, updated_at) DESC
+              LIMIT ?`
+          )
+            .bind(tenantId, entityId, limit)
+            .all()
+        : await env.CACHE_DB.prepare(
+            `SELECT id, topic, category, content, confidence, lineage_ref, metadata,
+                    approved_by, approved_at, updated_at
+               FROM org_memory
+              WHERE tenant_id = ? AND governance_state = 'approved'
+              ORDER BY COALESCE(approved_at, updated_at) DESC
+              LIMIT ?`
+          )
+            .bind(tenantId, limit)
+            .all();
+      const approved = rows.results || [];
+      return json({
+        success: true,
+        data: approved,
+        count: approved.length,
+      });
+    }
+
     if (url.pathname === "/v1/memory/promotion/decision" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!env.CACHE_DB) {

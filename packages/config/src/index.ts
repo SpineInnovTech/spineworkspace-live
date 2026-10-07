@@ -44,3 +44,6 @@ export function getFeatureFlags(): FeatureFlags {
 export function isFeatureEnabled(_flag: string): boolean {
   return false;
 }
+
+// Platform YAML / compiler slice: import `@spineworkspace/config/platform-config`
+// (Node-only — not re-exported here to avoid Next.js client bundles pulling fs/path).

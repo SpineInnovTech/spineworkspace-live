@@ -1,0 +1,26 @@
+# Example HostManifest — adapter binding is registry-driven (not engine hard-coding).
+apiVersion: spineworkspace.io/v1
+kind: HostManifest
+metadata:
+  id: host.cursor
+  version: 0.1.0
+  owner: platform
+spec:
+  hostRef: host.cursor
+  adapterRef: discovery-adapters/generic-v1
+  discoveryContractVersion: discovery-0.1.0
+  inspection:
+    installationRootSignal: installationRoot
+    fileProbes:
+      - id: cursor-mcp-config
+        relativePath: .cursor/mcp.json
+        surface: mcp
+  supportedSurfaces:
+    - host
+    - tools
+    - mcp
+    - plugins
+    - skills
+    - agents
+    - models
+    - workflows

@@ -1,0 +1,31 @@
+apiVersion: spineworkspace.io/v1
+kind: Agent
+
+metadata:
+  id: account-success-twin
+  version: 1.0.0
+  owner: platform
+
+spec:
+  role: domain-agent
+  scope:
+    domain: account-success
+  context:
+    assembler: default-business-context
+    memory:
+      - twin
+      - organizational
+  skills:
+    - renewal-risk-analysis
+    - stakeholder-followup
+  capabilities:
+    - context.read
+    - work.read
+    - work.propose
+    - communication.propose
+  model:
+    routeRef: models/business-reasoning
+  governance:
+    policyRef: governance/twin-default
+  execution:
+    authority: proposal-only

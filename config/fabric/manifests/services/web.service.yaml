@@ -1,0 +1,9 @@
+apiVersion: spineworkspace.io/v1
+kind: Service
+metadata:
+  id: web
+  version: 1.0.0
+  owner: platform
+spec:
+  hostTemplate: app.${env.deploy}.${domain.root}
+  bindingName: WEB

@@ -80,104 +80,14 @@ export function useSpineReadiness(): {
   }
 }
 
-export interface ConnectedEcosystemIntegration {
-  provider: string
-  activatedCapabilityIds?: string[]
-  [key: string]: unknown
-}
+export type {
+  ConnectedEcosystemEstate,
+  ConnectedEcosystemIntegrationEvidence as ConnectedEcosystemIntegration,
+  ConnectedEcosystemWorkContext,
+  ConnectedEcosystemResponse as ConnectedEcosystemData,
+} from "@spineworkspace/contracts";
 
-export interface EcosystemEstateRoute {
-  routeId: string
-  host: string
-  accessSurface: string
-  serverId: string
-  classification: string
-  routeStatus: string
-}
-
-export interface EcosystemEstateAccount {
-  fingerprint: string | null
-  displayName?: string
-  accountType?: string
-  confidence?: number
-  ecosystemState?: string
-  routes: EcosystemEstateRoute[]
-}
-
-export interface EcosystemEstateProvider {
-  id: string
-  name: string
-  category?: string
-  declared: boolean
-  accounts: EcosystemEstateAccount[]
-}
-
-export interface EcosystemEstateBinding {
-  id: string
-  provider: string
-  principalId: string
-  externalAccountId?: string
-  authType: string
-  credentialOwner: string
-  status: string
-  hosts: string[]
-  routeCount: number
-}
-
-export interface ConnectedEcosystemEstate {
-  generatedAt: string
-  authoritySet: Record<string, unknown>[]
-  principals: string[]
-  bindingsByStatus: Record<string, number>
-  routesByStatus: Record<string, number>
-  providers: EcosystemEstateProvider[]
-  bindings: EcosystemEstateBinding[]
-}
-
-export interface ConnectedEcosystemWorkContext {
-  state: 'active' | 'none' | string
-  contextId?: string
-  route?: string
-  viewId?: string
-  entity?: { id?: string; type?: string }
-}
-
-export interface ConnectedEcosystemData {
-  integrations: ConnectedEcosystemIntegration[]
-  routes?: unknown[]
-  activeWorkContext?: ConnectedEcosystemWorkContext
-  estate?: ConnectedEcosystemEstate
-}
-
-const ecosystemFetcher = async (url: string): Promise<ConnectedEcosystemData> => {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`connected_ecosystem_${res.status}`)
-  const data = (await res.json()) as ConnectedEcosystemData
-  return data && typeof data === 'object' && !Array.isArray(data)
-    ? data
-    : { integrations: [] }
-}
-
-export function useConnectedEcosystem(): {
-  data: ConnectedEcosystemData
-  loading: boolean
-  error: Error | null
-  refetch: () => void
-} {
-  const { data, error, isLoading, mutate } = useSWR<ConnectedEcosystemData>(
-    '/api/workbench/connected-ecosystem',
-    ecosystemFetcher,
-    { revalidateOnFocus: false, shouldRetryOnError: false },
-  )
-  return {
-    data: data ?? { integrations: [] },
-    loading: isLoading,
-    error: (error as Error | undefined) ?? null,
-    refetch: () => {
-      void mutate()
-    },
-  }
-}
+export { useConnectedEcosystem } from "@/lib/platform/connected-ecosystem-client";
 
 export function useHydrateProjection<T = unknown>(
   _domain: string

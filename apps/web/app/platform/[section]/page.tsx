@@ -12,21 +12,22 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     title: "Integration Manager",
     description: "Connections reported by the gateway. This page does not invent connector health.",
   },
-  "connected-ecosystem": {
-    title: "Connected Ecosystem",
-    description: "Permitted information and actions from approved tools. No catalog is shown as connection state.",
+  "connector-marketplace": {
+    title: "Connector Marketplace",
+    description:
+      "Connected ecosystem evidence — discovered, authorized, and executable states are not synthesized in the browser.",
   },
   "activation-hub": {
     title: "Activation Hub",
-    description: "Activation state is not loaded from a live source on this page.",
+    description: "Workspace activation stages from persisted Gateway evidence (/api/activation/readiness).",
   },
   "capability-manager": {
     title: "Capability Manager",
-    description: "Capability grants are not loaded from Governance on this page.",
+    description: "Authorized semantic capability routes from connected-ecosystem evidence; plans use Govern.",
   },
   "mcp-pool": {
     title: "MCP Pool",
-    description: "MCP server sessions are not loaded from the pool on this page.",
+    description: "Read-only MCP pool bindings via Gateway workbench/mcp-pool — no browser tool execution.",
   },
   "ai-models": {
     title: "AI Models",
@@ -66,6 +67,22 @@ import {
 import { PlatformClientError } from "@/lib/platform/client";
 import { resolvePlatformSection } from "@/lib/platform/section-routes";
 import { SectionLedger } from "@/components/shell/section-ledger";
+import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
+import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
+import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
+import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
+import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
+import { Button } from "@/components/ui/button";
+import { ExternalLink } from "lucide-react";
+
+function PlatformSectionHeader({ title, description }: PlatformSectionCopy) {
+  return (
+    <header className="mb-6 space-y-1">
+      <h1 className="text-xl font-semibold">{title}</h1>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </header>
+  );
+}
 
 export default function PlatformDynamicPage() {
   const params = useParams();
@@ -126,7 +143,7 @@ export default function PlatformDynamicPage() {
     (connectorsError.status === 401 || connectorsError.status === 403);
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
-    if (sectionKey === "integration-manager" || sectionKey === "connected-ecosystem") {
+    if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
       const provider = item.provider || item.title.toLowerCase().split(" ")[0];
       try {
         await triggerSync(provider, item.id);
@@ -204,6 +221,80 @@ export default function PlatformDynamicPage() {
               ? "No connections reported by the gateway."
               : "No live source is bound for this section."
           : "Gateway is not reachable. No catalog was substituted.";
+
+  const surface = PLATFORM_SURFACE_BY_ID[sectionKey];
+
+  if (sectionKey === "connector-marketplace") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <ConnectedEcosystemView />
+      </div>
+    );
+  }
+
+  if (sectionKey === "activation-hub") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader
+          title="Connected Ecosystem"
+          description="Activation readiness lives here after you lock into Work — not as a separate sidebar item."
+        />
+        <ConnectedEcosystemView />
+      </div>
+    );
+  }
+
+  if (sectionKey === "capability-manager") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <CapabilityManagerPanel />
+      </div>
+    );
+  }
+
+  if (sectionKey === "mcp-pool") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <McpPoolPanel />
+      </div>
+    );
+  }
+
+  if (surface?.mode === "planned") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <p className="text-sm text-muted-foreground">
+          {surface.reason ?? "This surface is planned and has no Workbench BFF in this release."}
+        </p>
+      </div>
+    );
+  }
+
+  if (surface?.mode === "control_plane") {
+    const controlUrl = getControlPlaneUrl(surface.controlPlanePath);
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        {controlUrl ? (
+          <Button asChild variant="default">
+            <a href={controlUrl} target="_blank" rel="noopener noreferrer">
+              Open in control plane
+              <ExternalLink className="ml-2 h-4 w-4" aria-hidden />
+            </a>
+          </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Control plane origin is not configured. Set NEXT_PUBLIC_PLATFORM_ORIGIN for this
+            environment.
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <SectionLedger

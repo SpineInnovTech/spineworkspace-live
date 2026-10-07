@@ -27,6 +27,9 @@ export * from "./events";
 // Capability contracts
 export * from "./capabilities";
 
+// Platform evidence + shell bindings
+export * from "./platform";
+
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
 
@@ -128,3 +131,11 @@ export * from "./workspace-discovery";
 
 // Marketplace installation contracts
 export * from "./marketplace/installation";
+
+// Spine compounding loop (context → propose → HITL → execute → reconcile)
+export * from "./spine/compounding-loop";
+export * from "./spine/truth-shape";
+export * from "./spine/mcp-continuity-affinity";
+
+// Infrastructure ports (substrate adapters — no Cloudflare imports in this package)
+export * from "./infrastructure";

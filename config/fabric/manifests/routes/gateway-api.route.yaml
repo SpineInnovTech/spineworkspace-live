@@ -1,0 +1,10 @@
+apiVersion: spineworkspace.io/v1
+kind: Route
+metadata:
+  id: gateway-api
+  version: 1.0.0
+  owner: platform
+spec:
+  pattern: gateway.${env.deploy}.${domain.root}
+  serviceRef: Service/gateway
+  hostTemplate: gateway.${env.deploy}.${domain.root}

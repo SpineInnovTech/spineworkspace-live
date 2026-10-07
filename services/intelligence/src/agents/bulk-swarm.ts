@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint, WorkflowEvent, WorkflowStep } from "cloudflare:workers";
+import { createWorkflowEngineFromStep } from "@spineworkspace/cloudflare-adapters";
 import { BulkLoadTask, BulkLoadResult, IntelligenceEnv } from "./types";
 import { getAgentFactory } from "./factory";
 
@@ -15,6 +16,7 @@ export class BulkCleanupSwarmWorkflow extends WorkflowEntrypoint<IntelligenceEnv
 
     const cleaner = cleanerFactory(this.env);
     const resolver = resolverFactory(this.env);
+    const workflow = createWorkflowEngineFromStep(step);
 
     const CHUNK_SIZE = 5;
     let processedCount = 0;
@@ -36,7 +38,7 @@ export class BulkCleanupSwarmWorkflow extends WorkflowEntrypoint<IntelligenceEnv
               context: { records: chunk, sourceType: task.sourceType },
               priority: "medium",
             },
-            step
+            workflow
           );
 
           const resolveRes = await resolver.execute(
@@ -48,7 +50,7 @@ export class BulkCleanupSwarmWorkflow extends WorkflowEntrypoint<IntelligenceEnv
               context: { cleanedData: cleanRes.output },
               priority: "medium",
             },
-            step
+            workflow
           );
 
           return {

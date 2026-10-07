@@ -345,6 +345,8 @@ describe("canonical read routes — projection authorization", () => {
   // a newly provisioned/identity-rebound member (assignment + recompute
   // fire), empty simulates an unchanged existing member (no recompute).
   let jitProvisioned: boolean = false;
+  // platform.tenants registration — the canonical plane FK root.
+  let tenantRows: Record<string, unknown>[] = [{ id: "t1" }];
 
   const app = new Hono();
   mountNeonWorkbenchRoutes(app);
@@ -363,6 +365,7 @@ describe("canonical read routes — projection authorization", () => {
     coverageRows = [];
     dataRows = [];
     jitProvisioned = false;
+    tenantRows = [{ id: "t1" }];
     vi.stubGlobal("fetch", async (_input: unknown, init: RequestInit) => {
       const { query, params } = JSON.parse(String(init.body));
       captured.push({ query, params });
@@ -392,6 +395,7 @@ describe("canonical read routes — projection authorization", () => {
         // membership — echo the submitted org_role_id (params[3]) so the
         // handler proceeds to assignment + recompute.
         return emit(jitProvisioned ? [{ id: "tu-new", org_role_id: params[3] }] : []);
+      if (/SELECT id FROM platform\.tenants WHERE/.test(query)) return emit(tenantRows);
       if (/SELECT id FROM platform\.tenant_users/.test(query)) return emit(memberRows);
       if (/tenant_business_domains/.test(query)) return emit(coverageRows);
       if (/user_domain_access|domain_role_access/.test(query)) return emit(grantRows);
@@ -407,6 +411,44 @@ describe("canonical read routes — projection authorization", () => {
     const p = q.params.find((v) => typeof v === "string" && /^\{/.test(v as string));
     return p ? JSON.parse((p as string).replace("{", "[").replace("}", "]")) : [];
   };
+
+  describe("tenant not registered in the canonical plane", () => {
+    for (const path of ["/api/v1/spine/kpis", "/api/v1/spine/signals", "/api/v1/spine/work"]) {
+      it(`${path} returns an honest empty projection without provisioning`, async () => {
+        tenantRows = [];
+        jitProvisioned = true;
+        const res = await app.request(path, { headers: hdrs("user-1", "new@example.com", "owner") }, env);
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as { data: unknown[]; count: number; canonical_tenant?: string };
+        expect(body).toMatchObject({ data: [], count: 0, canonical_tenant: "unregistered" });
+        // No JIT membership write and no data read for an unregistered tenant.
+        expect(captured.some((q) => /INSERT INTO platform\.tenant_users/.test(q.query))).toBe(false);
+        expect(captured).toHaveLength(1);
+      });
+    }
+
+    it("still fails closed on unknown domains before the registration check (400)", async () => {
+      tenantRows = [];
+      const res = await app.request("/api/v1/spine/signals?domain=bogus", { headers: hdrs() }, env);
+      expect(res.status).toBe(400);
+      expect(captured).toHaveLength(0);
+    });
+
+    it("still fails closed on unknown departments before the registration check (400)", async () => {
+      tenantRows = [];
+      const res = await app.request("/api/v1/spine/work?department=nope", { headers: hdrs() }, env);
+      expect(res.status).toBe(400);
+      expect(captured).toHaveLength(0);
+    });
+
+    it("a registered tenant still resolves membership and grants", async () => {
+      grantRows = [{ business_domain_id: "domain-revenue" }];
+      const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+      expect(res.status).toBe(200);
+      expect(captured[0].query).toMatch(/FROM platform\.tenants WHERE/);
+      expect(captured.some((q) => /domain_role_access/.test(q.query))).toBe(true);
+    });
+  });
 
   it("rejects requests without an actor identity (401)", async () => {
     const res = await app.request(

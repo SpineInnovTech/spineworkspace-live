@@ -141,6 +141,22 @@ const semanticCapabilities: SemanticCapability[] = [
     },
   },
   {
+    id: "spine.proof.echo",
+    domain: "internal",
+    name: "Spine proof echo",
+    description:
+      "Non-destructive governed-path canary. Records an echo at a proof anchor through Govern → Hermes with no external provider side effect.",
+    inputSchema: {
+      type: "object",
+      required: ["proofAnchor", "message"],
+      additionalProperties: false,
+      properties: {
+        proofAnchor: { type: "string", minLength: 1 },
+        message: { type: "string", minLength: 1, maxLength: 500 },
+      },
+    },
+  },
+  {
     id: "finance.refund.issue",
     domain: "finance",
     name: "Issue refund",
@@ -218,6 +234,39 @@ const toolCapabilities: ToolCapability[] = [
     riskClass: "read",
     reversibility: "reversible",
     scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
+    enabled: true,
+  },
+  {
+    id: "spine.proof.echo@1",
+    capabilityId: "spine.proof.echo",
+    provider: "spine",
+    version: "1",
+    connectionType: "spine_proof",
+    operation: "proof.echo",
+    inputSchema: {
+      type: "object",
+      required: ["proofAnchor", "message"],
+      additionalProperties: false,
+      properties: {
+        proofAnchor: { type: "string", minLength: 1 },
+        message: { type: "string", minLength: 1, maxLength: 500 },
+      },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        provider_reference: { type: "string" },
+        echoedAt: { type: "string", format: "date-time" },
+      },
+    },
+    effectSignature: {
+      kind: "proof_echo",
+      operation: "create",
+      targetType: "spine_proof_anchor",
+    },
+    riskClass: "low",
+    reversibility: "reversible",
+    scopes: [],
     enabled: true,
   },
   {

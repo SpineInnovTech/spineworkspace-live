@@ -153,10 +153,16 @@ export class PlatformClient {
     return this.request("GET", `/workbench/capabilities`);
   }
 
-  async executeCapabilityPlan(planId: string, params?: any) {
-    return this.request("POST", `/workbench/capability-plans/${planId}/execute`, {
-      params: params || {},
+  /** Governed Workbench path: human approval then Govern → Hermes (not direct execute). */
+  async approveCapabilityPlan(planId: string) {
+    return this.request("POST", `/workbench/capability-plans/${planId}/approve`, {
+      confirmation: "approve",
     });
+  }
+
+  /** @deprecated Use approveCapabilityPlan — Gateway has no ungoverned execute route. */
+  async executeCapabilityPlan(planId: string, params?: any) {
+    return this.approveCapabilityPlan(planId);
   }
 
   // === Intelligence & Cognitive ===

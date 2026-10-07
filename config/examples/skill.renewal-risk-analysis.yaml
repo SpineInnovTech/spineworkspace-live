@@ -1,0 +1,26 @@
+apiVersion: spineworkspace.io/v1
+kind: Skill
+
+metadata:
+  id: renewal-risk-analysis
+  version: 1.0.0
+  owner: platform
+
+spec:
+  description: Analyze an account for renewal risk.
+  inputSchemaRef: schemas/renewal-risk-input.json
+  outputSchemaRef: schemas/renewal-risk-output.json
+  requires:
+    context:
+      - account
+      - contacts
+      - engagement
+      - support
+      - goals
+      - kpis
+  capabilities:
+    - account.read
+    - signals.read
+  execution:
+    type: reasoning
+    modelRouteRef: models/business-reasoning

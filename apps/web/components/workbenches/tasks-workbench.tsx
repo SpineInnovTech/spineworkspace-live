@@ -526,11 +526,18 @@ function TaskDetailPanel({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export function TasksWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function TasksWorkbench({
+  destination,
+  initialView = "table",
+}: {
+  destination: ProjectionDestination;
+  /** Tasks Cards is a view of Tasks (board), not separate navigation. */
+  initialView?: "table" | "board";
+}) {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "denied" | "unavailable">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [view, setView] = useState<"table" | "board">("table");
+  const [view, setView] = useState<"table" | "board">(initialView);
   const [filter, setFilter] = useState<"all" | "mine" | "today" | "blocked">("all");
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);

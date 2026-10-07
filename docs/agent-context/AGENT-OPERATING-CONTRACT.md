@@ -3,6 +3,7 @@
 **Status:** ACCEPTED — binding on every AI agent, coding assistant and tool host working in this
 repository (MiMo, Claude, GPT, local agents, CI agents).
 **Authority:** downstream of `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`,
+`docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` (mandatory architecture map),
 `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the ADRs under `docs/canonical/adr/`.
 
 ## 1. Why this exists
@@ -18,13 +19,17 @@ Before proposing or implementing anything that touches product behavior, schemas
 connectors, memory, governance or execution:
 
 1. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — constitutional canon.
-2. `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` — the integrated operating model.
-3. `docs/canonical/18-CANONICAL-GLOSSARY.md` — vocabulary. Use these terms with exactly these
+2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — mandatory full ASCII map
+   (YAML boot-first, flows A–D, truth–context linking, human entry, execution loop; subordinate to `00`).
+3. `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` — the integrated operating model.
+4. `docs/canon/README.md` — operating pack index (`STEP-BY-STEP-OPERATING-MAP`, placement, four-flow map).
+5. `docs/canonical/18-CANONICAL-GLOSSARY.md` — vocabulary. Use these terms with exactly these
    meanings; never reintroduce retired terms.
-4. Relevant ADRs under `docs/canonical/adr/` — accepted decisions with their rationale.
-5. `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` — what the code currently
+6. Relevant ADRs under `docs/canonical/adr/` — accepted decisions with their rationale
+   (including `ADR-2026-10-06-03` for mandatory `07` read order).
+7. `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` — what the code currently
    does and does not do (evidence-only).
-6. `docs/canonical/README.md` — document classes and source precedence.
+8. `docs/canonical/README.md` — document classes and source precedence.
 
 ## 3. Behavioral rules
 

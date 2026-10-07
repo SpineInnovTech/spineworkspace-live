@@ -131,7 +131,7 @@ export const PLATFORM_APPS: InventoryApp[] = [
   {
     name: "l1-domain-surface-library",
     location: "components/l1/",
-    purpose: "Ported donor L1 domain surfaces used by routed View 1..N workbench lenses.",
+    purpose: "Ported donor L1 domain surfaces — domain-views/<domain>/views/* modules (View 1..N inventory).",
     status: "keep",
   },
 ];

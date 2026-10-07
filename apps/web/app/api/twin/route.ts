@@ -15,6 +15,12 @@
 import { NextResponse } from "next/server";
 import { gatewayFetch, GatewayError } from "@/lib/gateway/proxy";
 import { intentFromTwinProposal } from "@/lib/capability/intent";
+import {
+  assertSpineAnchoredTwinAction,
+  enrichTwinPayloadContext,
+  extractSpineAnchors,
+} from "@/lib/spine/compounding-context";
+import { fetchTwinOrientContext, orientMemoryFromBundle } from "@/lib/ai-bounded-context";
 
 /**
  * Resolve the Twin context from the authenticated user's session.
@@ -65,6 +71,14 @@ interface TwinRequestBody {
   context?: Record<string, unknown>;
   proposal?: Record<string, unknown>;
   entity?: Record<string, unknown>;
+}
+
+async function resolveTwinOrient(request: Request, anchor: ReturnType<typeof extractSpineAnchors>, queryHint?: string) {
+  const orientResult = await fetchTwinOrientContext(request.headers, anchor, queryHint);
+  if (orientResult.status !== "available") {
+    return undefined;
+  }
+  return orientMemoryFromBundle(orientResult.bundle);
 }
 
 async function callLocalCapabilityRoute(
@@ -163,6 +177,7 @@ export async function POST(request: Request) {
     }
 
     const twinContext = await getTwinContext();
+    const spineAnchor = extractSpineAnchors(twinContext.tenantId, body);
 
     // 1. STORE IN SPINE (Observe -> Store)
     if (action === "store") {
@@ -186,6 +201,11 @@ export async function POST(request: Request) {
 
     // 2. ASK TWIN / ANALYZE (Orient -> Reason)
     if (action === "ask" || action === "analyze") {
+      const anchorGate = assertSpineAnchoredTwinAction(action, spineAnchor);
+      if (!anchorGate.ok) {
+        return NextResponse.json({ error: anchorGate.error }, { status: 400 });
+      }
+      const orient = await resolveTwinOrient(request, spineAnchor, prompt);
       const result = await gatewayFetch<{
         response?: string;
         confidence?: number;
@@ -198,13 +218,17 @@ export async function POST(request: Request) {
           ...(entity ? { entity } : {}),
           ...(accountId ? { account_id: accountId } : {}),
           ...(entityId ? { entity_id: entityId } : {}),
-          context: {
-            ...(context || {}),
-            tenantId: twinContext.tenantId,
-            userId: twinContext.userId,
-            department: twinContext.department,
-            role: twinContext.role,
-          },
+          context: enrichTwinPayloadContext(
+            {
+              ...(context || {}),
+              tenantId: twinContext.tenantId,
+              userId: twinContext.userId,
+              department: twinContext.department,
+              role: twinContext.role,
+            },
+            spineAnchor,
+            orient
+          ),
         },
       });
 
@@ -226,6 +250,11 @@ export async function POST(request: Request) {
 
     // 3. ASSIGN TWIN (Decide -> Plan)
     if (action === "assign") {
+      const anchorGate = assertSpineAnchoredTwinAction("assign", spineAnchor);
+      if (!anchorGate.ok) {
+        return NextResponse.json({ error: anchorGate.error }, { status: 400 });
+      }
+      const orient = await resolveTwinOrient(request, spineAnchor, prompt);
       const result = await gatewayFetch<{
         planId?: string;
         tasks?: Array<{ id: string; title: string; status: string }>;
@@ -234,11 +263,15 @@ export async function POST(request: Request) {
         method: "POST",
         body: {
           objective: prompt,
-          context: {
-            tenantId: twinContext.tenantId,
-            userId: twinContext.userId,
-            department: twinContext.department,
-          },
+          context: enrichTwinPayloadContext(
+            {
+              tenantId: twinContext.tenantId,
+              userId: twinContext.userId,
+              department: twinContext.department,
+            },
+            spineAnchor,
+            orient
+          ),
         },
       });
 

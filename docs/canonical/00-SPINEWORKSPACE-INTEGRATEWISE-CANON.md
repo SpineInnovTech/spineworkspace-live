@@ -259,7 +259,7 @@ Everything in the Aug 1 freeze not listed above is **retained** as the implement
 
 ## 8. Related documents
 
+- [`07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) — **mandatory** full ASCII map: YAML boot-first, four definitive flows, truth–context linking, human entry, execution loop (consolidates operating pack; subordinate to this `00` file; adopted by [`adr/ADR-2026-10-06-03-mandatory-full-architecture-map.md`](adr/ADR-2026-10-06-03-mandatory-full-architecture-map.md))
 - [`README.md`](README.md) — the CANON / ALIGNMENT doctrine and source precedence
-- [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — nine planes mapped to real code
-- [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — where the repository does not yet match this document
+- [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — evidence-only gap register (includes **G-22** EffectiveConfig boot)
 - [`adr/`](adr/) — the decisions that produced this document

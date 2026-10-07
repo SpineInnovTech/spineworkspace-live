@@ -216,7 +216,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   'business-operations': {
     coverage: 'native',
     domains: ['bizops'],
-    note: 'Business Operations maps directly onto the reusable business-operations L1 domain.',
+    note: 'Business Operations maps directly onto the bizops domain-views package (components/domain-views/bizops/views/*).',
   },
   technology: {
     coverage: 'composed',
@@ -226,9 +226,9 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   },
   hr: {
     coverage: 'composed',
-    domains: ['bizops', 'personal'],
+    domains: ['humanresources', 'bizops'],
     note:
-      'Human Resources currently composes people operations and user-scoped continuity until a dedicated people L1 domain lands.',
+      'Human Resources uses the dedicated humanresources route as the primary lens; bizops people modules retain composed coverage where needed.',
   },
   finance: {
     coverage: 'native',
@@ -237,9 +237,9 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   },
   legal: {
     coverage: 'composed',
-    domains: ['procurement', 'bizops'],
+    domains: ['legal', 'procurement', 'bizops'],
     note:
-      'Legal projects from contract-heavy procurement and cross-functional governance workflows in operations.',
+      'Legal uses the dedicated legal route first; procurement and bizops compliance modules retain contract and governance coverage.',
   },
   personal: {
     coverage: 'native',

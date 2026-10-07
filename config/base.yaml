@@ -1,0 +1,27 @@
+platform:
+  name: spineworkspace
+
+domain:
+  root: spineworkspace.com
+  protocol: https
+
+runtime:
+  provider: cloudflare
+
+services:
+  gateway:
+    hostTemplate: gateway.${env.deploy}.${domain.root}
+  contextFetch:
+    hostTemplate: context-fetch.${env.deploy}.${domain.root}
+  spine:
+    hostTemplate: spine.${env.deploy}.${domain.root}
+  pipeline:
+    hostTemplate: pipeline.${env.deploy}.${domain.root}
+  hermes:
+    hostTemplate: hermes.${env.deploy}.${domain.root}
+  intelligence:
+    hostTemplate: intelligence.${env.deploy}.${domain.root}
+  mcp:
+    hostTemplate: mcp.${env.deploy}.${domain.root}
+  web:
+    hostTemplate: app.${env.deploy}.${domain.root}

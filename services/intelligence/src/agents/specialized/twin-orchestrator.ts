@@ -1,4 +1,4 @@
-import { WorkflowStep } from "cloudflare:workers";
+import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
 import { Playbook, PlaybookSchema, PLAYBOOK_JSON_SCHEMA } from "@spineworkspace/types";
@@ -31,14 +31,14 @@ Your reasoning is strictly grounded in our foundational doctrines and the struct
    * Upgraded execute() method for Twin 2.0 Pro.
    * Programmatically retrieves the unified Morning Context, runs LLM synthesis, and compiles Playbooks.
    */
-  async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+  async execute(task: AgentTask, workflow: WorkflowEngine): Promise<AgentResult> {
     const correlationId = task.taskId;
     const tenantId = task.tenantId;
     const userId = task.userId;
     const sessionId = task.sessionId;
 
     // Step 1: Programmatically gather live context via the MorningContextBuilder edge layer
-    const morningContext = await step.do(
+    const morningContext = await workflow.runStep(
       `gather-live-morning-context-${correlationId}`,
       async () => {
         const builder = new MorningContextBuilder(this.env);
@@ -68,7 +68,7 @@ Your reasoning is strictly grounded in our foundational doctrines and the struct
     );
 
     // Step 2: Run LLM Reasoning and Playbook synthesis grounded in this live context
-    const cognitivePayload = await step.do(
+    const cognitivePayload = await workflow.runStep(
       `twin-cognitive-synthesis-${correlationId}`,
       async (): Promise<{
         briefing: string;
@@ -179,7 +179,7 @@ Provide your output as a clean, structured JSON object with two top-level keys:
 
     // Step 3: Route playbooks to D1 / Queue if compiled and approved
     if (playbook) {
-      await step.do(`route-playbook-to-outbox-${correlationId}`, async () => {
+      await workflow.runStep(`route-playbook-to-outbox-${correlationId}`, async () => {
         if (this.env.OPS_DLQ_QUEUE) {
           await this.env.OPS_DLQ_QUEUE.send({
             type: "playbook_pending_execution",

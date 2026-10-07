@@ -119,7 +119,16 @@ export interface AgentExecutionResult {
   executionId: string;
   agentId: string;
   agentName: string;
-  status: "completed" | "proposal_generated" | "requires_human_approval" | "rejected";
+  status:
+    | "completed"
+    | "proposal_generated"
+    | "requires_human_approval"
+    | "rejected"
+    | "dry_run"
+    | "context_only"
+    | "partial"
+    | "failed"
+    | "blocked";
   observations: AgentObservation[];
   reasoningChain: AgentReasoningStep[];
   proposal?: AgentProposal;
@@ -185,7 +194,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
     role: "Cognitive Partner & OODA Engine",
     category: "core",
     description:
-      "Context-bound reasoning partner. Assembles Active Context from focused records, evaluates continuity state, and generates high-confidence action proposals.",
+      "User-facing Twin (Hermes Agent runtime). Assembles permitted context, runs OODA, and prepares governed proposals — not the Hermes Cognition orchestrator.",
     systemPrompt:
       "You are the SpineWorkspace Silent Twin. You observe entity context silently and propose optimal operational decisions when asked or when high-severity signals emerge.",
     status: "active",
@@ -1185,8 +1194,28 @@ export function getAgentsForDomain(domain: string): {
   specializedSubagents: AgentDefinition[];
 } {
   const normalizedDomain = domain.toLowerCase().trim();
+  const aliasMap: Record<string, string> = {
+    bizops: "operations",
+    businessops: "operations",
+    salesops: "sales",
+    "product-engineering": "engineering",
+    "it-admin": "ops",
+    service: "support",
+    "customer-success": "cs",
+    "account-success": "account-success",
+    humanresources: "operations",
+    legal: "operations",
+    procurement: "operations",
+    personal: "founder",
+    founderops: "founder",
+  };
+  const resolved = aliasMap[normalizedDomain] ?? normalizedDomain;
   const primaryDomainTwin = DOMAIN_SPECIALIZED_AGENTS.find(
-    (agent) => agent.domain === normalizedDomain || agent.id === `${normalizedDomain}-twin`
+    (agent) =>
+      agent.domain === resolved ||
+      agent.domain === normalizedDomain ||
+      agent.id === `${resolved}-twin` ||
+      agent.id === `${normalizedDomain}-twin`
   );
 
   return {
@@ -1235,8 +1264,10 @@ export function evaluateAgentActivationState(
   };
 }
 
+export { executeAgentTask } from "@/lib/agents/agent-execution-service";
+
 /**
- * Deterministic client/server simulation of agent execution following the OODA loop
+ * Deterministic simulation for unit tests only — not used by Work UI.
  */
 export async function executeAgentTaskMock(
   request: AgentExecutionRequest

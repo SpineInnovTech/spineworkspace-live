@@ -1,4 +1,5 @@
-name = "spineworkspace-gateway"
+# Default `wrangler deploy` (no --env) targets DEV only — not production.
+name = "spineworkspace-gateway-dev"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
@@ -94,8 +95,13 @@ secret_name = "OAUTH_HS256_SECRET"
 
 
 # ═══════════════════════════════════════════════
-# DEFAULT = DEV (no flags needed for wrangler deploy)
+# DEV (default — `wrangler deploy` or `wrangler deploy --env dev`)
+# Worker: spineworkspace-gateway-dev
+# Prod is only reachable via `wrangler deploy --env prod`.
 # ═══════════════════════════════════════════════
+
+[env.dev]
+name = "spineworkspace-gateway-dev"
 
 [vars]
 ENVIRONMENT = "dev"
@@ -220,12 +226,12 @@ service = "spineworkspace-context-fetch"
 # must read the same tenant store this Gateway writes.
 [[services]]
 binding = "PROJECTION_AUTHORITY"
-service = "spineworkspace-gateway"
+service = "spineworkspace-gateway-dev"
 entrypoint = "AuthorityResolver"
 
 [[services]]
 binding = "PROJECTION_AUDIENCE"
-service = "spineworkspace-gateway"
+service = "spineworkspace-gateway-dev"
 entrypoint = "AudienceResolver"
 
 # [[services]]
@@ -320,14 +326,18 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
-ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
-DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+# Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
+ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com"
+# TEST lane moved to Descope project P3KImUawqbaEhUX8Ihoep2ojGTNt (2026-10-06); dev/prod stay on P3HJyxnAdfub8F7R5kDaaYWyJWTW
+# until the prod cutover is approved — see docs/operations/descope-project-p3kim-setup.md.
+DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # --- Descope (session validation) ---
+# Test-only secret: the shared DESCOPE_MANAGEMENT_KEY belongs to the prod/dev project.
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY"
+secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
 # Private assertion shared with mcp-connector — authenticates the
 # gateway-forwarded actor headers (host tools facade, continuity bridge).
@@ -335,6 +345,14 @@ secret_name = "DESCOPE_MANAGEMENT_KEY"
 binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+
+# Signs context-fetch requests for the test lane (pairs with context-fetch-test).
+# Isolated TEST secret (matches live context-fetch-test 8b3cf339, Gate 2) —
+# must NOT share value with prod CONTEXT_FETCH_ASSERTION_SECRET.
+[[env.test.secrets_store_secrets]]
+binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
 
 # AI binding
 [env.test.ai]
@@ -368,17 +386,17 @@ service = "connector-sync-test"
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
+# SPINE → spineworkspace-spine-test (services/spine [env.test]): the canonical
+# KPI/Signal/Work readers over the Neon TEST plane. Replaces the legacy
+# integratewise-spine-test worker, which has no /api/v1/spine/kpis|signals|work.
 [[env.test.services]]
 binding = "SPINE"
-service = "integratewise-spine-test"
+service = "spineworkspace-spine-test"
 
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "SPINE"
-# service = "spineworkspace-spine-test"
-
-[[env.test.services]]
-binding = "BFF"
-service = "workflow-test"
+# Missing live worker (2026-10-05) — restore when workflow-test is provisioned
+# [[env.test.services]]
+# binding = "BFF"
+# service = "workflow-test"
 
 [[env.test.services]]
 binding = "WEBHOOK_INGRESS"
@@ -389,33 +407,42 @@ service = "webhook-ingress-test"
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api-test"
 
-[[env.test.services]]
-binding = "ADMIN"
-service = "spineworkspace-admin-staging"
+# Missing live worker (2026-10-05) — spineworkspace-admin-staging / integratewise-admin-staging absent
+# Do not bind prod spineworkspace-admin (breaks test isolation). Restore when staging exists.
+# [[env.test.services]]
+# binding = "ADMIN"
+# service = "spineworkspace-admin-staging"
 
-[[env.test.services]]
-binding = "BILLING"
-service = "spineworkspace-billing-staging"
+# Missing live worker (2026-10-05) — *-billing-staging absent; do not bind prod billing
+# [[env.test.services]]
+# binding = "BILLING"
+# service = "spineworkspace-billing-staging"
 
-[[env.test.services]]
-binding = "TENANTS"
-service = "spineworkspace-tenants-staging"
+# Missing live worker (2026-10-05) — *-tenants-staging / spineworkspace-tenants-test absent
+# [[env.test.services]]
+# binding = "TENANTS"
+# service = "spineworkspace-tenants-staging"
 
-[[env.test.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-test"
+# Missing live worker (2026-10-05) — folder-watcher-test absent (only folder-watcher-prod live)
+# [[env.test.services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-test"
 
-[[env.test.services]]
-binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-test"
+# Missing live worker (2026-10-05) — spineworkspace/integratewise mcp-pool-test absent (prod only)
+# [[env.test.services]]
+# binding = "MCP_POOL"
+# service = "spineworkspace-mcp-pool-test"
 
-[[env.test.services]]
-binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-test"
+# Missing live worker (2026-10-05) — marketplace-installation-test absent (prod only)
+# [[env.test.services]]
+# binding = "MARKETPLACE_INSTALLATION"
+# service = "spineworkspace-marketplace-installation-test"
 
+# Live inventory name (2026-10-05): integratewise-integration-management-mcp-test
+# (spineworkspace-*-test twin does not exist)
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
+service = "integratewise-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
@@ -440,9 +467,12 @@ service = "twin-orchestrator-test"
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
 # [[env.test.services]] removed — target slated for deletion
+# CONTEXT_FETCH → context-fetch-test (isolated test worker; see
+# services/context-fetch/wrangler.toml [env.test]). Must NOT target the prod
+# worker spineworkspace-context-fetch.
 [[env.test.services]]
 binding = "CONTEXT_FETCH"
-service = "spineworkspace-context-fetch"
+service = "context-fetch-test"
 
 [[env.test.services]]
 binding = "PROJECTION_AUTHORITY"

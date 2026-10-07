@@ -1832,6 +1832,14 @@ export async function dispatchBridgeTool(
   actor: ContinuityBridgeActor,
   log: Log
 ): Promise<unknown> {
+  const { recordMcpToolAffinity } = await import("./mcp-affinity-store.js");
+  await recordMcpToolAffinity(
+    (env as { MCP_IDEMPOTENCY?: KVNamespace }).MCP_IDEMPOTENCY,
+    actor.tenant_id,
+    actor.user_id,
+    name
+  );
+
   switch (name) {
     case "get_my_continuity": {
       const active = env.DB

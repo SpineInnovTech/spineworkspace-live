@@ -1,0 +1,635 @@
+{
+  "evidence": "seeded-uat-demo-tenant",
+  "date": "2026-10-06",
+  "lane": "test",
+  "repo": "SpineInnovLabs/spineworkspace-live",
+  "branch": "feat/seeded-uat-demo-tenant",
+  "base_main_sha": "a93ce068f",
+  "code_sha_deployed": "6ce02bd6e",
+  "not_in_scope": [
+    "UAT-0 freeze (not started)",
+    "Customer Zero canonical workspace_id (Gate 4 A/B/C on hold; none invented)",
+    "prod D1 / prod workers (untouched)"
+  ],
+  "d1": {
+    "name": "integratewise-spine-test",
+    "id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+    "has_d1_migrations_table": false,
+    "hand_applied": [
+      "services/context-fetch/ops/test-d1/0001_read_path_align.sql",
+      "services/context-fetch/ops/test-d1/0002_read_path_align_snapshots.sql"
+    ]
+  },
+  "demo_tenant": {
+    "tenant_id": "tenant-demo-uat-acme",
+    "workspace_id": "ws-tenant-demo-uat-acme",
+    "principal_id": "demo-uat-acme",
+    "email": "owner@demo-uat-acme.example",
+    "label": "Acme Robotics \u2014 DEMO (Seeded UAT fixture)",
+    "markers": {
+      "id_prefix": "demo-uat-acme-",
+      "metadata": {
+        "is_demo": true,
+        "source": "uat_seed"
+      },
+      "source": "uat_seed"
+    }
+  },
+  "seed_runs": [
+    {
+      "run": "seed (function provisioning)",
+      "created": true
+    },
+    {
+      "run": "seed again",
+      "created": false,
+      "note": "idempotent, counts unchanged"
+    },
+    {
+      "run": "--reset",
+      "counts_after": "all 0"
+    },
+    {
+      "run": "seed (function provisioning)",
+      "created": true
+    },
+    {
+      "run": "--reset",
+      "counts_after": {
+        "tenants": 0,
+        "tenant_users": 0,
+        "workspaces": 0,
+        "tenant_spine_config": 0,
+        "spine_entities": 0,
+        "spine_entity_links": 0,
+        "entity_spine": 0,
+        "spine_relationships": 0,
+        "source_links": 0,
+        "tenant_view_registry": 0,
+        "active_work_context": 0,
+        "decide_data": 0
+      }
+    },
+    {
+      "run": "seed --provision=gateway (local gateway worker, real POST /api/v1/onboarding/workspace, remote test D1)",
+      "provision": {
+        "mode": "gateway",
+        "status": 201,
+        "tenant_id": "tenant-demo-uat-acme",
+        "workspace_id": "ws-tenant-demo-uat-acme",
+        "created": true,
+        "role": "owner"
+      }
+    }
+  ],
+  "row_counts_final": {
+    "tenants": 1,
+    "tenant_users": 1,
+    "workspaces": 1,
+    "tenant_spine_config": 1,
+    "spine_entities": 15,
+    "spine_entity_links": 12,
+    "entity_spine": 13,
+    "spine_relationships": 2,
+    "source_links": 3,
+    "tenant_view_registry": 2,
+    "active_work_context": 1,
+    "decide_data": 2
+  },
+  "customer_zero_fingerprint": {
+    "unchanged_every_run": true,
+    "counts": {
+      "tenant_users": 3,
+      "spine_entities": 872,
+      "entity_spine": 0,
+      "tenant_view_registry": 2,
+      "active_work_context": 1,
+      "workspaces": 0,
+      "tenant_spine_config": 0
+    }
+  },
+  "prod_guard": "seed with --env prod refused (exit non-zero, no wrangler call)",
+  "workers": {
+    "gateway-test": {
+      "version_id": "069a4872-1e7c-4088-ae8b-dc12130021f6",
+      "deployed_utc": "2026-10-06T01:54:44Z",
+      "previous": "18a48093-735e-4b22-844f-a2153c235397",
+      "redeployed_by_this_pr": true,
+      "deploy_record": {
+        "sourceSha": "6ce02bd6eb010b6e0e53c826bbe07d44b1b51637",
+        "artifactVersionId": "gateway-6ce02bd6eb01",
+        "sourceConfigHash": "7c4348f502b35b52001015930b143d9d3f75b476a5cac39d24c7341e55a9c844",
+        "bindingManifestHash": "d139811ee12d8eedc76e34ceb11de16fb78a1ee71eac3360a2cfc9ff0cfa1acf",
+        "deployedAt": "2026-10-06T01:54:52.962Z",
+        "note": "deploy-platform.sh rewrote docs/operations/gateway-deployment-record.json and also truncated its 'invariant' text; that file is intentionally NOT committed here."
+      }
+    },
+    "context-fetch-test": {
+      "version_id": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+      "redeployed_by_this_pr": false
+    },
+    "spineworkspace-spine-test": {
+      "version_id": "7536b0af-e6fc-4654-ac8c-8b037c44009e",
+      "redeployed_by_this_pr": false
+    },
+    "integratewise-spine-test": {
+      "version_id": "5892b2a9-7a5c-4e38-8428-030e61948cf3",
+      "redeployed_by_this_pr": false
+    },
+    "connector-sync-test": {
+      "version_id": "0ca72b81-52b9-4213-9a9b-9b9a01426d00",
+      "redeployed_by_this_pr": false
+    },
+    "pipeline-test": {
+      "version_id": "d496684f-c217-4a88-973f-d94b0c7b83bc",
+      "redeployed_by_this_pr": false
+    },
+    "mcp-connector-test": {
+      "version_id": "ee9a097a-6254-446b-829b-3da6d615d918",
+      "redeployed_by_this_pr": false
+    }
+  },
+  "dry_run_live_gateway_test": {
+    "gateway": "https://gateway.test.spineworkspace.com",
+    "auth_mode": "none",
+    "ran_at_utc": "2026-10-06T01:55:02.773Z",
+    "steps": [
+      {
+        "step": "1. auth/me resolves tenant",
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "2. onboarding provisions / returns own tenant",
+        "method": "POST",
+        "path": "/api/v1/onboarding/workspace",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "3. workbench actor carries provisioned workspace",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "4. Work profile (tenant_spine_config + workspaces)",
+        "method": "GET",
+        "path": "/api/v1/workspace/profile",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "5. Work projection profile resolves (Work list entry)",
+        "method": "GET",
+        "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "6. Work list compose shows seeded entities",
+        "method": "GET",
+        "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "7. Context Assembly (Work page call: entity+evidence)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "8. Context Assembly relationships (ticket + contact)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "9. Dashboard creamy entities (D1 spine_entities)",
+        "method": "GET",
+        "path": "/api/v1/pipeline/entities?limit=5",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      },
+      {
+        "step": "10. Isolation: demo session cannot claim Customer Zero",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "no session token available on this lane (needs Descope test user or sanctioned test token)"
+      }
+    ],
+    "note": "No Descope test session and no DEMO_AUTH_SECRET on gateway-test: every authenticated step BLOCKED at 401 (fail-closed, as expected)."
+  },
+  "dry_run_local_after_fixes": {
+    "gateway": "http://localhost:8799 (wrangler dev of this branch: gateway + context-fetch, local throwaway secrets, D1 binding remote=true \u2192 test D1 a57dcbee)",
+    "auth_mode": "demo-harness",
+    "ran_at_utc": "2026-10-06T01:54:16.653Z",
+    "steps": [
+      {
+        "step": "1. auth/me resolves tenant",
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "auth/me accepts Descope or legacy gateway JWT only; demo-harness token is not an auth/me credential (by design)"
+      },
+      {
+        "step": "2. onboarding provisions / returns own tenant",
+        "method": "POST",
+        "path": "/api/v1/onboarding/workspace",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "tenant_id=tenant-demo-uat-acme created=false workspace_id=ws-tenant-demo-uat-acme"
+      },
+      {
+        "step": "3. workbench actor carries provisioned workspace",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "workspace_id=ws-tenant-demo-uat-acme roles=[\"owner\"]"
+      },
+      {
+        "step": "4. Work profile (tenant_spine_config + workspaces)",
+        "method": "GET",
+        "path": "/api/v1/workspace/profile",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "workspace=ws-tenant-demo-uat-acme department=account-success role=owner"
+      },
+      {
+        "step": "5. Work projection profile resolves (Work list entry)",
+        "method": "GET",
+        "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "status=configured workspaceId=ws-tenant-demo-uat-acme activeEntityId=demo-uat-acme-acct-northwind"
+      },
+      {
+        "step": "6. Work list compose shows seeded entities",
+        "method": "GET",
+        "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "9 demo entities in composed Work view"
+      },
+      {
+        "step": "7. Context Assembly (Work page call: entity+evidence)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "anchor entity assembled from entity_spine with seeded evidence"
+      },
+      {
+        "step": "8. Context Assembly relationships (ticket + contact)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "related demo entities: demo-uat-acme-contact-cfo, demo-uat-acme-ticket-sla-breach"
+      },
+      {
+        "step": "9. Dashboard creamy entities (D1 spine_entities)",
+        "method": "GET",
+        "path": "/api/v1/pipeline/entities?limit=5",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "5 demo entities"
+      },
+      {
+        "step": "10. Isolation: demo session cannot claim Customer Zero",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 403,
+        "verdict": "PASS",
+        "reason": "Tenant mismatch \u2192 403"
+      }
+    ],
+    "caveat": "Local workers, NOT the deployed gateway-test. Compose read spine_entities via the D1 fallback (no PIPELINE/Hyperdrive bindings locally); live compose goes PIPELINE \u2192 Neon first."
+  },
+  "dry_run_local_intermediate": {
+    "auth_mode": "demo-harness",
+    "ran_at_utc": "2026-10-06T01:49:28.649Z",
+    "steps": [
+      {
+        "step": "1. auth/me resolves tenant",
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "http": 401,
+        "verdict": "BLOCKED",
+        "reason": "auth/me accepts Descope or legacy gateway JWT only; demo-harness token is not an auth/me credential (by design)"
+      },
+      {
+        "step": "2. onboarding provisions / returns own tenant",
+        "method": "POST",
+        "path": "/api/v1/onboarding/workspace",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "tenant_id=tenant-demo-uat-acme created=false workspace_id=(not returned on existing-tenant path)"
+      },
+      {
+        "step": "3. workbench actor carries provisioned workspace",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "workspace_id=ws-tenant-demo-uat-acme roles=[\"owner\"]"
+      },
+      {
+        "step": "4. Work profile (tenant_spine_config + workspaces)",
+        "method": "GET",
+        "path": "/api/v1/workspace/profile",
+        "http": 500,
+        "verdict": "FAIL",
+        "reason": "unexpected 500"
+      },
+      {
+        "step": "5. Work projection profile resolves (Work list entry)",
+        "method": "GET",
+        "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "status=configured workspaceId=ws-tenant-demo-uat-acme activeEntityId=demo-uat-acme-acct-northwind"
+      },
+      {
+        "step": "6. Work list compose shows seeded entities",
+        "method": "GET",
+        "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+        "http": 200,
+        "verdict": "PASS",
+        "reason": "9 demo entities in composed Work view"
+      },
+      {
+        "step": "7. Context Assembly (Work page call: entity+evidence)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 500,
+        "verdict": "FAIL",
+        "reason": "unexpected 500"
+      },
+      {
+        "step": "8. Context Assembly relationships (ticket + contact)",
+        "method": "POST",
+        "path": "/api/v1/context:fetch",
+        "http": 500,
+        "verdict": "FAIL",
+        "reason": "unexpected 500"
+      },
+      {
+        "step": "9. Dashboard creamy entities (D1 spine_entities)",
+        "method": "GET",
+        "path": "/api/v1/pipeline/entities?limit=5",
+        "http": 500,
+        "verdict": "FAIL",
+        "reason": "unexpected 500"
+      },
+      {
+        "step": "10. Isolation: demo session cannot claim Customer Zero",
+        "method": "GET",
+        "path": "/api/v1/workbench/actor",
+        "http": 403,
+        "verdict": "PASS",
+        "reason": "Tenant mismatch \u2192 403"
+      }
+    ],
+    "note": "Intermediate local run: provisioning + workspace-scope fixes applied; schema-drift fixes (profile department, spine_entities payload, context-fetch read-path SQL 0002) not yet applied. 500 causes from dev log: 4 'no such column: department'; 7/8 'no such column: formation_json'; 9 'no such column: payload'."
+  },
+  "live_descope_test_user_attempt": {
+    "attempted_at_ist": "2026-10-06T07:50+05:30",
+    "result": "BLOCKED",
+    "descope_users_created": [],
+    "gateway_test_descope_project_id": "P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+    "same_project_id_in_envs": [
+      "dev",
+      "test",
+      "prod"
+    ],
+    "keychain_descope_project_id": "P3FsuxiG33B1n0G6601XP9bn75Yp",
+    "keychain_service_names": [
+      "IntegrateWise-DESCOPE_PROJECT_ID",
+      "IntegrateWise-DESCOPE_MANAGEMENT_KEY"
+    ],
+    "probe": {
+      "call": "GET /v1/mgmt/user?loginid=<nonexistent> (read-only)",
+      "P3HJyxnAdfub8F7R5kDaaYWyJWTW": "401 E111005 Management key does not match project",
+      "P3FsuxiG33B1n0G6601XP9bn75Yp": "400 E011001 (key valid for this project)"
+    },
+    "live_steps": "unchanged: all BLOCKED 401 (no session)",
+    "gateway_test_version": "069a4872-1e7c-4088-ae8b-dc12130021f6",
+    "redeploys": [],
+    "needs": [
+      "Descope management key for P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+      "or a Descope test-user session JWT via UAT_BEARER"
+    ]
+  },
+  "live_descope_p3kim": {
+    "gateway": "https://gateway.test.spineworkspace.com",
+    "gateway_test_version": "886d8b05-3877-49f0-b63b-6a6cb0cd043f",
+    "descope_project": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+    "runs": {
+      "owner": {
+        "login_id": "owner@demo-uat-acme.example",
+        "descope_user_id": "U3KIod3JhSNoudyQxZmyTESVJwRJ",
+        "ran_at": "2026-10-06T02:53:08.679Z",
+        "steps": [
+          {
+            "step": "1. auth/me resolves tenant",
+            "method": "GET",
+            "path": "/api/v1/auth/me",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "tenant_id=tenant-demo-uat-acme"
+          },
+          {
+            "step": "2. onboarding provisions / returns own tenant",
+            "method": "POST",
+            "path": "/api/v1/onboarding/workspace",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "tenant_id=tenant-demo-uat-acme created=false workspace_id=ws-tenant-demo-uat-acme"
+          },
+          {
+            "step": "3. workbench actor carries provisioned workspace",
+            "method": "GET",
+            "path": "/api/v1/workbench/actor",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "workspace_id=ws-tenant-demo-uat-acme roles=[\"owner\"]"
+          },
+          {
+            "step": "4. Work profile (tenant_spine_config + workspaces)",
+            "method": "GET",
+            "path": "/api/v1/workspace/profile",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "workspace=ws-tenant-demo-uat-acme department=account-success role=owner"
+          },
+          {
+            "step": "5. Work projection profile resolves (Work list entry)",
+            "method": "GET",
+            "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "status=configured workspaceId=ws-tenant-demo-uat-acme activeEntityId=demo-uat-acme-acct-northwind"
+          },
+          {
+            "step": "6. Work list compose shows seeded entities",
+            "method": "GET",
+            "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "9 demo entities in composed Work view"
+          },
+          {
+            "step": "7. Context Assembly (Work page call: entity+evidence)",
+            "method": "POST",
+            "path": "/api/v1/context:fetch",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "anchor entity assembled from entity_spine with seeded evidence"
+          },
+          {
+            "step": "8. Context Assembly relationships (ticket + contact)",
+            "method": "POST",
+            "path": "/api/v1/context:fetch",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "related demo entities: demo-uat-acme-contact-cfo, demo-uat-acme-ticket-sla-breach"
+          },
+          {
+            "step": "9. Dashboard creamy entities (D1 spine_entities)",
+            "method": "GET",
+            "path": "/api/v1/pipeline/entities?limit=5",
+            "http": 200,
+            "verdict": "PASS",
+            "reason": "5 demo entities"
+          },
+          {
+            "step": "10. Isolation: demo session cannot claim Customer Zero",
+            "method": "GET",
+            "path": "/api/v1/workbench/actor",
+            "http": 403,
+            "verdict": "PASS",
+            "reason": "Tenant mismatch \u2192 403"
+          }
+        ]
+      },
+      "newuser": {
+        "login_id": "newuser+20261006024150@demo-uat-acme.example",
+        "descope_user_id": "U3KIocxxi047XoJcDvPmxwJTmVE9",
+        "ran_at": "2026-10-06T02:53:23.518Z",
+        "steps": [
+          {
+            "step": "1. auth/me resolves tenant",
+            "method": "GET",
+            "path": "/api/v1/auth/me",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "2. onboarding provisions / returns own tenant",
+            "method": "POST",
+            "path": "/api/v1/onboarding/workspace",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "3. workbench actor carries provisioned workspace",
+            "method": "GET",
+            "path": "/api/v1/workbench/actor",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "4. Work profile (tenant_spine_config + workspaces)",
+            "method": "GET",
+            "path": "/api/v1/workspace/profile",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "5. Work projection profile resolves (Work list entry)",
+            "method": "GET",
+            "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "6. Work list compose shows seeded entities",
+            "method": "GET",
+            "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+            "http": 403,
+            "verdict": "FAIL",
+            "reason": "unexpected 403; demo ids=0"
+          },
+          {
+            "step": "7. Context Assembly (Work page call: entity+evidence)",
+            "method": "POST",
+            "path": "/api/v1/context:fetch",
+            "http": 404,
+            "verdict": "FAIL",
+            "reason": "unexpected 404"
+          },
+          {
+            "step": "8. Context Assembly relationships (ticket + contact)",
+            "method": "POST",
+            "path": "/api/v1/context:fetch",
+            "http": 404,
+            "verdict": "FAIL",
+            "reason": "unexpected 404"
+          },
+          {
+            "step": "9. Dashboard creamy entities (D1 spine_entities)",
+            "method": "GET",
+            "path": "/api/v1/pipeline/entities?limit=5",
+            "http": 200,
+            "verdict": "FAIL",
+            "reason": "unexpected 200"
+          },
+          {
+            "step": "10. Isolation: demo session cannot claim Customer Zero",
+            "method": "GET",
+            "path": "/api/v1/workbench/actor",
+            "http": 403,
+            "verdict": "PASS",
+            "reason": "Tenant mismatch \u2192 403"
+          }
+        ]
+      }
+    },
+    "combined_branch": "uat/p3kim-live-walk",
+    "combined_sha": "930a75401",
+    "context_fetch_test_version": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+    "fixes": [
+      "gateway+context-fetch [env.test] CONTEXT_FETCH_ASSERTION_SECRET -> secret_name CONTEXT_FETCH_ASSERTION_SECRET_TEST (matches live context-fetch-test)",
+      "test-d1 ops 0003: tenant-demo-uat-acme owner principal demo-uat-acme -> U3KIod3JhSNoudyQxZmyTESVJwRJ (38 rows written, CZ counts unchanged)"
+    ],
+    "summary": {
+      "owner": "10/10 PASS",
+      "newuser": "own empty tenant tenant-u3kiocxxi047xojcdvpmxwjtmve9; no demo/CZ leakage; CZ isolation 403 PASS"
+    }
+  }
+}

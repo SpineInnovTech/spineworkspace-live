@@ -32,12 +32,23 @@ database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.test]
 name = "spineworkspace-spine-test"
+# Same trusted-header model as prod: these routes authorize on
+# gateway-injected x-tenant-id/x-user-id, so test traffic must arrive only
+# through the gateway-test SPINE service binding, never workers.dev.
+workers_dev = false
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+# Canonical Neon TEST plane — the same isolated pool gateway-test binds
+# (Hyperdrive integratewise-neon-test → iw-evolutional-memory cz-test branch).
+# Never the prod pool.
+[[env.test.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "0a275ba61e2647efa1a47fd23dc96a35"
 
 [env.prod]
 # Gateway's prod SPINE service binding targets `spineworkspace-spine-prod`

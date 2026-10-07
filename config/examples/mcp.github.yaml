@@ -1,0 +1,20 @@
+apiVersion: spineworkspace.io/v1
+kind: MCPServer
+
+metadata:
+  id: github
+  version: 1.0.0
+  owner: platform
+
+spec:
+  transport: stdio
+  tools:
+    discovery: dynamic
+  capabilityMappings:
+    create_issue: github.issue.create
+    read_file: github.repo.read
+    create_pr: github.pr.create
+  governance:
+    policyRef: governance/developer-tools
+  runtime:
+    pool: default

@@ -90,6 +90,18 @@ export class TenantBrainDO extends DurableObject<Env> {
         expires_at TEXT
       )
     `);
+
+    this.state.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS agent_participation_runs (
+        id TEXT PRIMARY KEY,
+        work_id TEXT,
+        agent_catalog_id TEXT,
+        runtime_actor_id TEXT,
+        correlation_id TEXT,
+        payload_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    `);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -136,6 +148,55 @@ export class TenantBrainDO extends DurableObject<Env> {
         active_executions: executions,
         pending_approvals: approvals,
         updated_at: tenantRow.updated_at,
+      });
+    }
+
+    // Endpoint: POST /participation (Agent Work assignment — durable run record)
+    if (path.endsWith("/participation") && request.method === "POST") {
+      const body = (await request.json()) as {
+        participation?: Record<string, unknown>;
+        durable_objects?: Record<string, unknown>;
+      };
+      const participation = body.participation ?? {};
+      const id =
+        (typeof participation.correlationId === "string" && participation.correlationId) ||
+        crypto.randomUUID();
+      const now = new Date().toISOString();
+      const payload = JSON.stringify({
+        participation,
+        durable_objects: body.durable_objects ?? {},
+      });
+
+      this.state.storage.sql.exec(
+        "INSERT INTO agent_participation_runs (id, work_id, agent_catalog_id, runtime_actor_id, correlation_id, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        id,
+        (participation.workId as string) || "",
+        (participation.agentCatalogId as string) || "",
+        (participation.runtimeActorId as string) || "",
+        (participation.correlationId as string) || id,
+        payload,
+        now
+      );
+
+      return Response.json({ success: true, id, created_at: now });
+    }
+
+    // Endpoint: GET /participation/:id
+    if (path.includes("/participation/") && request.method === "GET") {
+      const runId = path.split("/participation/")[1]?.split("/")[0];
+      if (!runId) {
+        return Response.json({ error: "participation_id_required" }, { status: 400 });
+      }
+      const row = this.state.storage.sql
+        .exec("SELECT * FROM agent_participation_runs WHERE id = ? OR correlation_id = ?", runId, runId)
+        .one() as { payload_json?: string; created_at?: string; id?: string } | null;
+      if (!row?.payload_json) {
+        return Response.json({ error: "not_found" }, { status: 404 });
+      }
+      return Response.json({
+        id: row.id,
+        created_at: row.created_at,
+        ...JSON.parse(row.payload_json),
       });
     }
 

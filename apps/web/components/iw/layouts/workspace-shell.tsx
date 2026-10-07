@@ -1,11 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import {
   BrainCog,
   ChevronsUpDown,
-  Eye,
   LogOut,
   Search,
   Settings,
@@ -44,13 +42,19 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { NAV_SECTIONS, type NavItem } from '@/components/iw/config/nav'
+import { buildIwNavSections, type NavItem } from '@/components/iw/config/nav'
 import { HomeView } from '@/components/iw/views/home'
 import { MY_WORK_VIEWS } from '@/components/iw/views/my-work'
 import { COMMUNICATIONS_VIEWS } from '@/components/iw/views/communications'
 import { PERSONAL_VIEWS } from '@/components/iw/views/personal'
 import { WORKSPACE_PRIMITIVE_VIEWS } from '@/components/iw/views/workspace-primitives'
-import { ProjectedWorkbench, WORK_VIEWS } from '@/components/iw/views/work'
+import { DomainWorkSidebarView } from '@/components/iw/views/domain-work-sidebar-view'
+import {
+  buildWorkSidebarNavItems,
+  defaultWorkNavItemId,
+  parseWorkNavItemId,
+  resolveUnifiedWorkSurface,
+} from '@/components/iw/config/work-surface-index'
 import { PLATFORM_VIEWS } from '@/components/iw/views/platform'
 import { ADMIN_VIEWS } from '@/components/iw/views/admin'
 import { EntityWorkspace } from '@/components/iw/dialogs/entity-workspace'
@@ -61,167 +65,14 @@ import { Toaster } from '@/components/ui/sonner'
 import { TwinProvider } from "@/components/iw/twin/twin-context-provider"
 
 import { useAuth } from '@/lib/auth-context'
-import {
-  DEPARTMENT_L1_BRIDGES,
-  DEPARTMENT_WORKBENCHES,
-  getWorkbenchViewId,
-  type IndustryId,
-} from '@/components/iw/config/workbench-catalog'
-import { domainRouteManifest } from '@/components/l1/domain-route-manifest'
-import { getRuntimeDomainView } from '@/components/l1/domain-view-runtime-registry'
-import type { RoleProjection } from '@/components/iw/state/role-context'
-
 const STATIC_VIEWS: Record<string, () => React.JSX.Element> = {
   home: HomeView,
   ...WORKSPACE_PRIMITIVE_VIEWS,
   ...MY_WORK_VIEWS,
   ...COMMUNICATIONS_VIEWS,
   ...PERSONAL_VIEWS,
-  ...WORK_VIEWS,
   ...PLATFORM_VIEWS,
   ...ADMIN_VIEWS,
-}
-
-const INDUSTRY_DOMAIN_PRIORITIES: Partial<Record<IndustryId, string[]>> = {
-  SAAS_TECH: ['revops', 'salesops', 'account-success', 'product-engineering', 'it-admin'],
-  PROFESSIONAL_SERVICES: ['bizops', 'service', 'finance', 'revops'],
-  HEALTHCARE: ['service', 'account-success', 'it-admin', 'bizops'],
-  EDUCATION: ['service', 'personal', 'marketing', 'bizops'],
-  MANUFACTURING: ['bizops', 'procurement', 'service', 'finance'],
-  AUTOMOTIVE: ['service', 'procurement', 'bizops', 'revops'],
-  RETAIL_COMMERCE: ['marketing', 'salesops', 'revops', 'service', 'finance'],
-  FINANCIAL_SERVICES: ['finance', 'revops', 'service', 'it-admin'],
-  LOGISTICS: ['bizops', 'service', 'procurement', 'it-admin'],
-  MEDIA: ['marketing', 'revops', 'salesops', 'product-engineering'],
-  PUBLIC_SECTOR: ['service', 'bizops', 'it-admin', 'finance'],
-}
-
-type RoutedDomainView = {
-  id: string
-  label: string
-  domainId: string
-  domainLabel: string
-  domainShortLabel: string
-  viewId: string
-}
-
-const DOMAIN_METADATA: Record<string, { label: string; shortLabel: string }> = {
-  'account-success': { label: 'Account Success', shortLabel: 'CS' },
-  bizops: { label: 'Business Operations', shortLabel: 'BizOps' },
-  finance: { label: 'Finance', shortLabel: 'Finance' },
-  'it-admin': { label: 'IT Administration', shortLabel: 'IT' },
-  leads: { label: 'Leads', shortLabel: 'Leads' },
-  marketing: { label: 'Marketing', shortLabel: 'Mkt' },
-  personal: { label: 'Personal Workspace', shortLabel: 'Personal' },
-  procurement: { label: 'Procurement', shortLabel: 'Procure' },
-  'product-engineering': { label: 'Product Engineering', shortLabel: 'Product' },
-  revops: { label: 'Revenue Operations', shortLabel: 'RevOps' },
-  salesops: { label: 'Sales Operations', shortLabel: 'SalesOps' },
-  service: { label: 'Service', shortLabel: 'Service' },
-}
-
-const VIEW_LABEL_OVERRIDES: Record<string, string> = {
-  csat: 'CSAT',
-  sla: 'SLA Dashboard',
-  crm: 'CRM',
-  'cs-today': 'CS Today',
-  'csm-accounts-hub': 'CSM Accounts Hub',
-  'intelligence-center': 'Intelligence Center',
-  'account-master': 'Account Master',
-  'account-health': 'Account Health',
-  'at-risk': 'At Risk',
-  'account-team': 'Account Team',
-  'people-team': 'People Team',
-  'success-plans': 'Success Plans',
-  'risk-register': 'Risk Register',
-  'engagement-log': 'Engagement Log',
-  'strategic-objectives': 'Strategic Objectives',
-  'stakeholder-outcomes': 'Stakeholder Outcomes',
-  'business-context': 'Business Context',
-  'task-manager': 'Task Manager',
-  'platform-health': 'Platform Health',
-  'value-streams': 'Value Streams',
-  'company-growth': 'Company Growth',
-  'strategic-account-success': 'Strategic Account Success',
-  'bizops-today': 'BizOps Today',
-  'operations-center': 'Operations Center',
-  'strategy-leadership': 'Strategy & Leadership',
-  'founder-ops': 'Founder Ops',
-  ceo: 'CEO',
-  coo: 'COO',
-  'cio-cto': 'CIO / CTO',
-  'business-intelligence': 'Business Intelligence',
-  'human-resources': 'Human Resources',
-  'legal-compliance': 'Legal Compliance',
-  'knowledge-management': 'Knowledge Management',
-}
-
-function toViewLabel(viewId: string) {
-  const overridden = VIEW_LABEL_OVERRIDES[viewId]
-  if (overridden) return overridden
-  return viewId
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
-}
-
-function getIndustryOrderedDomains(domains: string[], industry: IndustryId) {
-  const priorities = INDUSTRY_DOMAIN_PRIORITIES[industry] ?? []
-  return [...domains].sort((left, right) => {
-    const leftIndex = priorities.indexOf(left)
-    const rightIndex = priorities.indexOf(right)
-    if (leftIndex === -1 && rightIndex === -1) return left.localeCompare(right)
-    if (leftIndex === -1) return 1
-    if (rightIndex === -1) return -1
-    return leftIndex - rightIndex
-  })
-}
-
-function buildRoutedDomainViews(projection: RoleProjection): RoutedDomainView[] {
-  const bridge = DEPARTMENT_L1_BRIDGES[projection.department]
-  const orderedDomains = getIndustryOrderedDomains(bridge.domains, projection.industry)
-
-  let viewOrder = 2
-  const mappedViews: RoutedDomainView[] = []
-
-  for (const domainId of orderedDomains) {
-    const domainMeta = DOMAIN_METADATA[domainId]
-    const views = domainRouteManifest[domainId] ?? []
-    if (!domainMeta || views.length === 0) continue
-
-    for (const viewId of views) {
-      mappedViews.push({
-        id: `work-domain:${domainId}:${viewId}`,
-        label: `View ${viewOrder} · ${toViewLabel(viewId)}`,
-        domainId,
-        domainLabel: domainMeta.label,
-        domainShortLabel: domainMeta.shortLabel,
-        viewId,
-      })
-      viewOrder += 1
-    }
-  }
-
-  return mappedViews
-}
-
-function RoutedDomainSurface({
-  departmentId,
-  domainId,
-  viewId,
-  viewLabel,
-}: {
-  departmentId: RoleProjection['department']
-  domainId: string
-  viewId: string
-  viewLabel: string
-}) {
-  const DomainViewComponent = getRuntimeDomainView(domainId, viewId)
-  if (!DomainViewComponent) {
-    return <ProjectedWorkbench departmentId={departmentId} viewLabel={viewLabel} />
-  }
-
-  return <DomainViewComponent />
 }
 
 export function WorkspaceShell() {
@@ -239,7 +90,6 @@ export function WorkspaceShell() {
 }
 
 function WorkspaceShellContent() {
-  const router = useRouter()
   const { projection } = useRoleProjection()
   const { user, signOut } = useAuth()
   const {
@@ -256,27 +106,35 @@ function WorkspaceShellContent() {
   const [activeView, setActiveView] = useState('home')
   const [twinOpen, setTwinOpen] = useState(false)
 
-  const routedDomainViews = useMemo(
-    () => (projection ? buildRoutedDomainViews(projection) : []),
+  const workSurface = useMemo(
+    () =>
+      projection
+        ? resolveUnifiedWorkSurface(projection.department, projection.industry)
+        : null,
     [projection],
   )
 
-  const dynamicWorkViews = useMemo<Record<string, () => React.JSX.Element>>(() => {
+  const dynamicWorkViews = useMemo(() => {
     if (!projection) return {}
+    const items = buildWorkSidebarNavItems(projection.department, projection.industry)
     return Object.fromEntries(
-      routedDomainViews.map((routedView) => [
-        routedView.id,
-        () => (
-          <RoutedDomainSurface
-            departmentId={projection.department}
-            domainId={routedView.domainId}
-            viewId={routedView.viewId}
-            viewLabel={`${routedView.domainLabel} · ${toViewLabel(routedView.viewId)}`}
-          />
-        ),
-      ]),
-    )
-  }, [projection, routedDomainViews])
+      items.map((item) => {
+        const parsed = parseWorkNavItemId(item.id)
+        if (!parsed) return [item.id, HomeView]
+        return [
+          item.id,
+          () => (
+            <DomainWorkSidebarView
+              domainId={parsed.domainId}
+              viewId={parsed.viewId}
+              departmentId={projection.department}
+              surfaceMode={workSurface?.mode}
+            />
+          ),
+        ]
+      }),
+    ) as Record<string, () => React.JSX.Element>
+  }, [projection, workSurface?.mode])
 
   const viewRegistry = useMemo(
     () => ({ ...STATIC_VIEWS, ...dynamicWorkViews }),
@@ -284,30 +142,10 @@ function WorkspaceShellContent() {
   )
 
   const navigation = useMemo(() => {
-    if (!projection) return NAV_SECTIONS
-    const activeWorkbench = DEPARTMENT_WORKBENCHES.find(
-      (workbench) => workbench.departmentId === projection.department,
-    )
-    if (!activeWorkbench) return NAV_SECTIONS
-
-    const workItems: NavItem[] = [
-      {
-        id: activeWorkbench.viewId,
-        label: 'View 1 · Routed Workbench',
-        icon: activeWorkbench.icon,
-      },
-      ...routedDomainViews.map((routedView) => ({
-        id: routedView.id,
-        label: routedView.label,
-        icon: Eye,
-        badge: routedView.domainShortLabel,
-      })),
-    ]
-
-    return NAV_SECTIONS.map((section) =>
-      section.id === 'work' ? { ...section, items: workItems } : section,
-    )
-  }, [projection, routedDomainViews])
+    if (!projection) return buildIwNavSections([])
+    const workItems = buildWorkSidebarNavItems(projection.department, projection.industry)
+    return buildIwNavSections(workItems)
+  }, [projection])
 
   const ActiveView = viewRegistry[activeView] ?? HomeView
   const activeNav = useMemo(() => {
@@ -357,8 +195,9 @@ function WorkspaceShellContent() {
 
   useEffect(() => {
     if (!projection) return
-    const projectedWorkbenchView = getWorkbenchViewId(projection.department)
-    setActiveView((currentView) => (currentView === 'home' ? projectedWorkbenchView : currentView))
+    const defaultWork = defaultWorkNavItemId(projection.department, projection.industry)
+    if (!defaultWork) return
+    setActiveView((currentView) => (currentView === 'home' ? defaultWork : currentView))
   }, [projection])
 
   useEffect(() => {
@@ -367,7 +206,8 @@ function WorkspaceShellContent() {
       setActiveView('home')
       return
     }
-    setActiveView(getWorkbenchViewId(projection.department))
+    const fallback = defaultWorkNavItemId(projection.department, projection.industry)
+    setActiveView(fallback ?? 'home')
   }, [activeView, projection, viewRegistry])
 
   useEffect(() => {
@@ -428,14 +268,7 @@ function WorkspaceShellContent() {
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton
                         isActive={activeView === item.id}
-                        onClick={() => {
-                          if (item.id.startsWith('work-domain:')) {
-                            const [, domainId, viewId] = item.id.split(':')
-                            router.push(`/domains/${domainId}/${viewId}`)
-                          } else {
-                            setActiveView(item.id)
-                          }
-                        }}
+                        onClick={() => setActiveView(item.id)}
                         tooltip={item.label}
                       >
                         <item.icon aria-hidden="true" />

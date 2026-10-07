@@ -334,6 +334,10 @@ start at `ADR-001` (`apps/docs/internal/adr/decision-register.md` 001–014, and
 precedence, and date-namespaced ADR IDs that cannot collide with either legacy sequence. The two
 competing canonical documents are stamped superseded.
 
+**Further addressed (2026-10-06):** `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` is the
+mandatory full architecture map (`ADR-2026-10-06-03`); operating pack companions point to it;
+legacy slot `07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md` is a supersession pointer only.
+
 **Remaining:** merging the two legacy ADR sequences into this tree, and consolidating the three
 documentation roots. Both are disruptive moves that deserve their own change.
 
@@ -1182,3 +1186,27 @@ legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
 in gateway (pre-existing); `mcp.spineworkspace.com` well-known intercepted by
 account Access edge (`integratewise.cloudflareaccess.com` — unrenamable team
 domain); DO state fresh on new workers (namespaced, cannot share).
+
+---
+
+## G-22 · EffectiveConfig not loaded at Worker boot — **Partial (shadow loaded; compiled authority gated)**
+
+**Canon (target):** Platform boot compiles YAML manifests → **EffectiveConfiguration**
+(`env_config_sha`, `host_discovery_sha`); Gateway / Workbench edge and ingress routers read
+EffectiveConfig **before** tenant routing and projection binding (`07-FULL-ARCHITECTURE` §2;
+`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER`; `ADR-2026-10-06-01`, `ADR-2026-10-06-03`).
+
+**Runtime (2026-10-06):** Gateway loads and verifies bundle at boot (`effective-config-boot.ts`);
+default **shadow** (`EFFECTIVE_CONFIG_AUTHORITY=legacy`). **Fail-closed** when
+`EFFECTIVE_CONFIG_AUTHORITY=compiled` and pin/bundle missing or mismatched. F2 narrow slice:
+Descope project id from bundle when compiled. Lens index in compile output +
+`config/fabric/lenses/*.yaml`.
+
+**Evidence:** `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`,
+`runtime-alignment-session-order.md`. Test deploy pin + UAT freeze unchanged until F2 green on test.
+
+**Remaining:** Workbench edge consume-only binding; full route authority from bundle; test deploy asset wiring.
+
+**Risk:** Drift between documented boot order and Wrangler/env-only workers until compiled flag enabled per env.
+
+**Action (P1):** Prove test deploy SHA pin + update `07` §16 when fail-closed path is live on test.

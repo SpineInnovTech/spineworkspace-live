@@ -46,3 +46,23 @@
 - **G3 → closed-as-measured** (was: "gateway default-env bindings all commented out"): now precisely quantified — default env 0/21, 3 bindings declared in no env, 12 dead declarations, 16 prod targets absent at Cloudflare, and the live dev gateway **proven 503-degraded at runtime**. Gate `verify:gateway-bindings` is committed and RED-with-diagnostics (same honest-gate pattern as G4).
 - **Remaining (capability work, owner decisions):** (a) un-comment default-env `[[services]]` or introduce a proper `[env.dev]` (local dev can then proxy); (b) add `CONTEXT_FETCH`/`PROJECTION_AUTHORITY`/`PROJECTION_AUDIENCE` bindings or delete those routes; (c) prune the 12 never-dispatched declarations; (d) reconcile prod binding names with actually-deployed workers; (e) re-verify at runtime after any change.
 - **Next-cycle order unchanged:** G5 (intelligence→govern unbound) → G9 (spine trusts `x-tenant-id`) → G6 (wire OODA buttons) → G15 → G8/G12.
+
+## Test-lane (`[env.test]`) live omissions (2026-10-05)
+
+`release:check` / `deploy:gateway:test` require every **active** `[[env.test.services]]` target to exist live.
+As of 2026-10-05 the following code-required bindings are **commented** in `services/gateway/wrangler.toml` `[env.test]` because the workers are not provisioned (do **not** retarget to prod twins):
+
+- `BFF` → `workflow-test`
+- `ADMIN` → `spineworkspace-admin-staging`
+- `BILLING` → `spineworkspace-billing-staging`
+- `TENANTS` → `spineworkspace-tenants-staging`
+- `FOLDER_WATCHER` → `folder-watcher-test`
+- `MCP_POOL` → `spineworkspace-mcp-pool-test`
+- `MARKETPLACE_INSTALLATION` → `spineworkspace-marketplace-installation-test`
+
+Kept / retargeted to live inventory:
+
+- `CONNECTOR_SYNC` → `connector-sync-test` (provisioned 2026-10-05)
+- `INTEGRATION_MANAGEMENT_MCP` → `integratewise-integration-management-mcp-test`
+
+See `docs/evidence/2026-10-05/uat0-gateway-test-bindings-trim.md`.

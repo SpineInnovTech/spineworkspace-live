@@ -16,6 +16,10 @@ migrations_dir = "migrations"
 binding = "SPINE"
 service = "spineworkspace-spine"
 
+[[services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
 # ─── Vectorize: semantic retrieval over tenant memory/knowledge ───
 [[vectorize]]
 binding = "VECTORIZE"
@@ -41,6 +45,67 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 1
 
+# ─── Test / Customer Zero deploy target (gateway-test binds CONTEXT_FETCH → this) ───
+# Bindings are NOT inherited from top-level or env.prod — must be explicit.
+# Isolation invariant: test must not share D1 / Spine / Pipeline / Vectorize with prod.
+[env.test]
+name = "context-fetch-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+migrations_dir = "migrations"
+
+# Canonical Spine path for test — matches services/spine/wrangler.toml [env.test]
+# and mcp-pool test SPINE target. Inventory snapshot may still list the legacy
+# integratewise-spine-test; deploy of spine --env=test publishes this name.
+[[env.test.services]]
+binding = "SPINE"
+service = "spineworkspace-spine-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+# Test Vectorize index already used by knowledge-test (not prod integratewise-knowledge).
+[[env.test.vectorize]]
+binding = "VECTORIZE"
+index_name = "spineworkspace-knowledge"
+
+# DO memory is worker-scoped: context-fetch-test gets an isolated MEMORY namespace.
+[env.test.durable_objects]
+bindings = [
+  { name = "MEMORY", class_name = "ContextMemoryDO" }
+]
+
+[[env.test.migrations]]
+tag = "v1-context-memory-do"
+new_sqlite_classes = ["ContextMemoryDO"]
+
+[env.test.observability]
+enabled = true
+[env.test.observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+[env.test.observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+# Assertion secret: same Secrets Store + secret name pattern as gateway test
+# DESCOPE / GATEWAY_CONNECTOR_AUTH (store shared, binding declared per worker).
+# Operator must ensure the secret is provisioned before first live test deploy;
+# wrangler binding alone does not create the secret value.
+[[env.test.secrets_store_secrets]]
+binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
+
 # ─── Production deploy target (gateway binds CONTEXT_FETCH → this name) ───
 # Bindings are NOT inherited from top-level — duplicate under env.prod (C00 deploy gap).
 [env.prod]
@@ -60,6 +125,10 @@ index_name = "integratewise-knowledge"
 [[env.prod.services]]
 binding = "SPINE"
 service = "spineworkspace-spine"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
 
 [env.prod.durable_objects]
 bindings = [

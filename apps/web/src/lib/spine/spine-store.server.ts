@@ -120,24 +120,50 @@ export const spineStore = {
     install: AppInstall;
     onboardingTriggered: boolean;
   }> {
-    const result = await gatewayFetch<{ install: AppInstall; connection: SpineConnection | null }>(
-      "/api/v1/marketplace/installations",
-      {
+    let app: MarketplaceApp | null = null;
+    try {
+      app = await gatewayFetch<MarketplaceApp>(`/api/v1/marketplace/apps/${input.appId}`);
+    } catch {
+      app = null;
+    }
+    if (!app) {
+      throw new Error(`Marketplace app not found: ${input.appId}`);
+    }
+
+    let connection: SpineConnection | null = null;
+    if (app.connector_id) {
+      connection = await gatewayFetch<SpineConnection>("/api/v1/spine/connections", {
         method: "POST",
-        body: JSON.stringify({
-          tenant_id: input.tenantSlug,
-          marketplace_app_id: input.appId,
-          connection_config: {},
-          connection_display_name: input.appId,
-          installed_by: input.actorId,
-        }),
-      }
-    );
+        body: JSON.stringify(
+          withTenant(
+            {
+              connector_id: app.connector_id,
+              display_name: app.name,
+              config: {},
+              metadata: { marketplace_app_id: input.appId, installed_by: input.actorId },
+            },
+            input.tenantSlug
+          )
+        ),
+      });
+    }
+    const now = new Date().toISOString();
+    const install: AppInstall = {
+      id: `install-${input.appId}`,
+      tenant_id: input.tenantSlug,
+      marketplace_app_id: input.appId,
+      connection_id: connection?.id,
+      status: connection ? "installed" : "pending",
+      config: {},
+      installed_by: input.actorId,
+      created_at: now,
+      updated_at: now,
+    };
 
     return {
       appId: input.appId,
-      install: result.install,
-      onboardingTriggered: true,
+      install,
+      onboardingTriggered: app.onboarding_trigger !== false,
     };
   },
 

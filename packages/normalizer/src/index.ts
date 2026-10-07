@@ -601,6 +601,12 @@ async function stageNA2_SSOTBinder(
 
   const sourceId = data.source_id || data.id;
   data.canonical_id = `${ctx.source}:${ctx.entity_type}:${sourceId}`;
+  // SSOT marker: truth is entity/relationship/work state — not a full tool extract.
+  data._truth_shape =
+    data._truth_shape ??
+    (Array.isArray(data.relationships) && data.relationships.length > 0
+      ? "relationship"
+      : "entity");
 
   return data;
 }

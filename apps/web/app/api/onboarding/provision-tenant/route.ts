@@ -1,103 +1,57 @@
 /**
- * Tenant Provisioning API — creates tenant config in gateway on first auth.
+ * Tenant spine provisioning — session-scoped only.
  *
  * POST /api/onboarding/provision-tenant
  *
- * Called during onboarding to provision the tenant in the gateway's
- * tenant_spine_config table. This enables the projection pipeline.
- *
- * Flow:
- *   Descope auth → onboarding → POST /api/onboarding/provision-tenant
- *   → gateway creates tenant_spine_config
- *   → projection pipeline activates
+ * Prefer POST /api/onboarding/start-workspace for new external users.
+ * This route forwards to Gateway `POST /api/v1/onboarding/workspace`, which
+ * creates tenant + tenant_spine_config from the authenticated principal —
+ * never from a client-supplied tenantId.
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { gatewayOrigin } from "@/lib/marketplace/gateway-bff";
 
 export const runtime = "nodejs";
 
-interface ProvisionRequest {
-  tenantId: string;
-  domains: string[];
-  activeCtx?: string;
-  orgType?: string;
-}
-
 export async function POST(request: NextRequest) {
-  try {
-    const body = (await request.json()) as ProvisionRequest;
+  const bearer = bearerFromRequestHeaders(request.headers);
+  if (!bearer) {
+    return NextResponse.json({ error: "authentication_required" }, { status: 401 });
+  }
 
-    if (!body.tenantId) {
-      return NextResponse.json(
-        { error: "tenantId is required" },
-        { status: 400 }
-      );
-    }
+  const next = workspaceEntryPath(request.nextUrl.searchParams.get("next"));
 
-    const gatewayUrl =
-      process.env.IW_GATEWAY_URL ??
-      process.env.GATEWAY_URL ??
-      process.env.NEXT_PUBLIC_IW_API_URL ??
-      "https://gateway.spineworkspace.com";
+  const response = await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
+    method: "POST",
+    headers: {
+      Authorization: bearer,
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+    signal: AbortSignal.timeout(12_000),
+  });
 
-    // Call the gateway's tenant provisioning endpoint
-    // The gateway's /api/v1/tenants/provision creates tenant_spine_config
-    const provisionUrl = `${gatewayUrl}/api/v1/tenants/provision`;
+  const body = (await response.json().catch(() => null)) as {
+    tenant_id?: string;
+    created?: boolean;
+    error?: string;
+  } | null;
 
-    try {
-      const res = await fetch(provisionUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Use the service token for provisioning
-          Authorization: `Bearer ${process.env.MCP_TUNNEL_TOKEN ?? ""}`,
-        },
-        body: JSON.stringify({
-          tenant_id: body.tenantId,
-          domains: body.domains ?? ["SALES"],
-          active_ctx: body.activeCtx ?? "CTX_SALES",
-          org_type: body.orgType ?? "saas",
-          schema_version: "1",
-          connected_connectors: [],
-        }),
-      });
-
-      if (!res.ok) {
-        const errorText = await res.text().catch(() => "unknown");
-        // If the gateway doesn't have this endpoint, try the direct DB approach
-        return NextResponse.json({
-          ok: false,
-          error: `Gateway provisioning failed: ${res.status}`,
-          detail: errorText,
-          fallback: "Tenant will be auto-provisioned on first projection request",
-        });
-      }
-
-      const data = await res.json();
-      return NextResponse.json({
-        ok: true,
-        tenant: data,
-        message: `Tenant ${body.tenantId} provisioned in gateway`,
-      });
-    } catch (fetchError) {
-      // Gateway not reachable — this is expected in local dev
-      // The tenant will be auto-provisioned when the gateway is available
-      return NextResponse.json({
-        ok: true,
-        skipped: true,
-        message: `Gateway not reachable for provisioning. Tenant ${body.tenantId} will be auto-provisioned on first projection request.`,
-        tenantId: body.tenantId,
-        domains: body.domains ?? ["SALES"],
-      });
-    }
-  } catch (error) {
+  if (!response.ok || !body?.tenant_id) {
     return NextResponse.json(
-      {
-        ok: false,
-        error: "Provisioning failed",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
+      { ok: false, error: body?.error || "workspace_not_started", next },
+      { status: response.status || 502 }
     );
   }
+
+  return NextResponse.json({
+    ok: true,
+    tenantId: body.tenant_id,
+    created: body.created ?? response.status === 201,
+    message: `Tenant ${body.tenant_id} provisioned in gateway`,
+    next,
+  });
 }

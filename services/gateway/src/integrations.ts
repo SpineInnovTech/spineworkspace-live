@@ -38,6 +38,10 @@ import {
   type ValidatedHostEstateReport,
 } from "@spineworkspace/types";
 import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
+import {
+  allowsFreshConnectorAuthorize,
+  findReusableConnectorEcosystem,
+} from "./connector-ecosystem-reuse";
 
 function hasPermission(userPermissions: string[], required: string): boolean {
   return userPermissions.some((perm) => {
@@ -230,6 +234,28 @@ async function handleRegisterMcpServer(
   ).run();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
+  const existing = await env.DB.prepare(
+    `SELECT id, status FROM tenant_mcp_servers WHERE tenant_id = ? AND server_url = ? LIMIT 1`
+  )
+    .bind(auth.tenantId, parsed.toString())
+    .first<{ id: string; status: string }>();
+
+  if (existing && existing.status !== "revoked") {
+    return json(
+      {
+        reuse: true,
+        id: existing.id,
+        name,
+        url: parsed.toString(),
+        status: existing.status,
+        resolution_path: "mcp_pool",
+        message:
+          "MCP server already registered for this tenant. Use the existing MCP pool binding — do not re-register.",
+      },
+      200
+    );
+  }
+
   await env.DB.prepare(
     `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
      VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
@@ -608,6 +634,33 @@ async function handleAuthorize(
 ): Promise<Response> {
   const connectionId = nangoConnectionId(auth.tenantId, provider);
 
+  let body: any = {};
+  try {
+    body = await request.json();
+  } catch {
+    /* empty body ok */
+  }
+
+  const forceReconnect = body.force_reconnect === true;
+
+  // Reuse the tenant's existing connector ecosystem — no parallel OAuth (canon §6).
+  const reusable = await findReusableConnectorEcosystem(env.DB, auth.tenantId, provider, {
+    ownerActorId: auth.userId,
+  });
+  if (reusable && !forceReconnect && !allowsFreshConnectorAuthorize(reusable.status)) {
+    return json({
+      reuse: true,
+      connection_id: reusable.connectionRef,
+      provider: reusable.provider,
+      status: reusable.status,
+      origin: reusable.origin,
+      resolution_path: reusable.resolutionPath,
+      message:
+        "Connector already active for this tenant. Resolve tools through continuity and the " +
+        "orchestrator (ADK / MCP pool). Re-authorize only after revoke or with force_reconnect.",
+    });
+  }
+
   // A managed/host-owned connection must not be silently replaced by a Nango
   // authorize attempt — the connection lives in the managed layer. Revoke the
   // projection upstream first, or let the report update it.
@@ -632,11 +685,14 @@ async function handleAuthorize(
     }
   }
 
-  let body: any = {};
-  try {
-    body = await request.json();
-  } catch {
-    /* empty body ok */
+  if (forceReconnect && !hasPermission(resolvePermissions(auth.role), "connector:update")) {
+    return json(
+      {
+        error: "force_reconnect_forbidden",
+        message: "force_reconnect requires connector:update permission.",
+      },
+      403
+    );
   }
 
   const authUrl = nango.getAuthorizationUrl(provider, connectionId, body.extra_params);

@@ -1,0 +1,11 @@
+apiVersion: spineworkspace.io/v1
+kind: Policy
+metadata:
+  id: host-default
+  version: 1.0.0
+  owner: platform
+spec:
+  capability: host.capability.invoke
+  grants:
+    owner: allow
+    admin: allow

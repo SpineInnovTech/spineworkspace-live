@@ -1099,6 +1099,63 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/api/v1/auth/me" && req.method === "GET") {
+    json(res, 200, {
+      tenant: { id: "tenant-demo", name: "Customer Zero Demo" },
+      user: { id: "user-demo", email: "demo@test.local", name: "Demo User" },
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/workbench/connected-ecosystem" && req.method === "GET") {
+    const stamp = new Date().toISOString();
+    json(res, 200, {
+      version: "connected-ecosystem-evidence.v1",
+      generatedAt: stamp,
+      activation: { source: "bootstrap", configVersion: "mock", routeCount: 1 },
+      routes: [
+        {
+          capabilityId: "crm.account.read",
+          provider: "demo",
+          contribution: "read",
+          capabilities: ["crm.account.read"],
+          path: ["host", "gateway"],
+          health: { state: "active", source: "tenant_integration_registry" },
+        },
+      ],
+      integrations: [
+        {
+          provider: "slack",
+          activatedCapabilityIds: ["messaging.send"],
+          health: "active",
+        },
+      ],
+      activeWorkContext: { state: "none" },
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/workbench/mcp-pool" && req.method === "GET") {
+    json(res, 200, {
+      version: "workbench-mcp-pool-evidence.v1",
+      generatedAt: new Date().toISOString(),
+      poolHealthy: true,
+      services: [{ id: "iw-spine", name: "Spine MCP", healthy: true }],
+      capabilities: [{ capability: "spine.entity.get", serviceId: "iw-spine" }],
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/integrations/host-estate" && req.method === "GET") {
+    json(res, 200, { hosts: [] });
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/v1/pipeline/entities") && req.method === "GET") {
+    json(res, 200, { entities: [], total: 0 });
+    return;
+  }
+
   if (url.pathname === "/api/v1/workspace/connectors/nango-session" && req.method === "POST") {
     let body = "";
     for await (const chunk of req) body += chunk;

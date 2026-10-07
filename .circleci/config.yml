@@ -77,7 +77,7 @@ parameters:
 executors:
   node:
     docker:
-      - image: cimg/node:22.11
+      - image: cimg/node:22.19
     environment:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       TURBO_TELEMETRY_DISABLED: "1"
@@ -187,6 +187,12 @@ jobs:
           command: |
             pnpm exec turbo lint || echo "lint failed — non-blocking signal (mirrors typecheck policy)"
       - run:
+          name: Proof echo effect contract (hard gate)
+          command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts
+      - run:
+          name: Configuration Fabric bootstrap F0/F2 (hard gate)
+          command: pnpm run fabric:check
+      - run:
           name: Build all except known-red (hard gate)
           command: |
             # Known-red on main as of 2026-10-04 (pre-existing, verified identical
@@ -293,16 +299,19 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Plan release markers for dev, test, prod
+          name: Plan release markers for env × component matrix
           command: |
             set -euo pipefail
+            # Registers Smart Deploy environments and components (plan only; no publish).
             for env in dev test prod; do
-              echo "Planning bootstrap-${env} @ ${env}…"
-              circleci run release plan "bootstrap-${env}" \
-                --environment-name="${env}" \
-                --namespace="spineworkspace" \
-                --component-name="services" \
-                --target-version="${CIRCLE_SHA1}"
+              for component in services gateway pages; do
+                echo "Planning bootstrap-${component}-${env} @ ${env}…"
+                circleci run release plan "bootstrap-${component}-${env}" \
+                  --environment-name="${env}" \
+                  --namespace="spineworkspace" \
+                  --component-name="${component}" \
+                  --target-version="${CIRCLE_SHA1}"
+              done
             done
 
   release-smart-validation:
