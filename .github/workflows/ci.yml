@@ -59,6 +59,8 @@ jobs:
           pnpm run check:external-hosting
           pnpm run test:governed-url-literals
           pnpm run check:governed-url-literals
+          pnpm run test:infrastructure-config-fabric
+          pnpm run check:infrastructure-config-fabric
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

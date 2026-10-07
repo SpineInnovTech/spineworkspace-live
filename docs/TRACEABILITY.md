@@ -278,7 +278,7 @@ Evidence: `docs/evidence/2026-10-07/platform-url-bindings-p1.md`. Status: **Prov
 
 | ID | Requirement | Status | Acceptance |
 | --- | --- | --- | --- |
-| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **Pending** | Inventory + no orphan deployment URL YAML; fabric gate or doc exemption list |
+| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **In progress** | Manifest `config/infrastructure-config-inventory.json`; `check:infrastructure-config-fabric` in `fabric:check`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
 | **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod |
 | **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only | **Blocked** | Vercel/Netlify required checks removed; evidence in ops runbook |
 

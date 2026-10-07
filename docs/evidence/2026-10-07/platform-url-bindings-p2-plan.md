@@ -27,7 +27,7 @@ Reach **9.5+** configuration architecture quality by eliminating remaining confi
 - `pnpm run fabric:check` includes inventory or gate for `infrastructure/config` drift (new script or extend existing).
 - Evidence artifact with file-by-file disposition (migrated / deprecated / exempt).
 
-**Status:** Pending
+**Status:** In progress — inventory + gate landed on `feat/url-p2-a-infrastructure-config-fabric`; migration not started
 
 ### P2-B — Production strict compiled bindings
 

@@ -50,6 +50,13 @@ architecture decisions
   Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
   Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
 
+- **[SPINE-OPS · SPINE-DOC]** URL-P2-A inventory: classify five `infrastructure/config` YAML files; `check:infrastructure-config-fabric` + CSV inventory generator.
+
+  Proof: `pnpm run test:infrastructure-config-fabric` — 4/4; `pnpm run check:infrastructure-config-fabric` — OK; `pnpm run inventory:infrastructure-config` — 5 rows
+  Boundary: no YAML migration; seed scripts still read `connectors/catalog.yaml`.
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+
 - **[SPINE-OPS]** P2 prep: `compiledUrlBinding` + `SPINE_URL_BINDINGS_STRICT`; traceability rows URL-P2-A/B/C; P2 plan evidence.
 
   Proof: `pnpm --filter @spineworkspace/config test` — includes runtime-url-binding; marketing/platform tests unchanged with strict off
