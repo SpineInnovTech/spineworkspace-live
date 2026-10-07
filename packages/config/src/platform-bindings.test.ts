@@ -19,6 +19,10 @@ describe("platform-bindings.yaml", () => {
     expect(vars.GATEWAY_URL).toMatch(/^https:\/\/gateway\.test\.spineworkspace\.com/);
     expect(vars.MCP_GATEWAY_URL).toMatch(/^https:\/\/mcp\.test\.spineworkspace\.com/);
     expect(vars.AGENT_GATEWAY_URL).toBe(vars.MCP_GATEWAY_URL);
+    expect(vars.PLATFORM_ORIGIN).toMatch(/^https:\/\/platform\.test\.spineworkspace\.com/);
+    expect(vars.WEB_APP_URL).toMatch(/^https:\/\/app\.test\.spineworkspace\.com/);
+    expect(vars.PLATFORM_ORIGIN).not.toBe(vars.WEB_APP_URL);
+    expect(vars.NEXT_PUBLIC_PLATFORM_ORIGIN).toBe(vars.PLATFORM_ORIGIN);
   });
 
   it("uses localhost gateway when SPINE_LOCAL_DEV is set for local env", () => {

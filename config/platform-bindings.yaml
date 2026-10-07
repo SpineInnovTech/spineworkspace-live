@@ -64,6 +64,9 @@ url_rules:
       then_ref: url_literals.local.web
     - else_ref: services.web.url
 
+  platform_url:
+    - else_ref: services.platform.url
+
   auth_url:
     - if: { env: [local, dev], local_dev_ports: true }
       then_ref: url_literals.local.auth
@@ -99,6 +102,7 @@ deployment_env_map:
   gateway_url: GATEWAY_URL
   platform_api_url: PLATFORM_API_BASE_URL
   web_url: WEB_APP_URL
+  platform_url: PLATFORM_ORIGIN
   auth_url: AUTH_ORIGIN
   mcp_url: MCP_GATEWAY_URL
   agent_gateway_url: AGENT_GATEWAY_URL

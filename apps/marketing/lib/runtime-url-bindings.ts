@@ -3,9 +3,12 @@
  * Do not read YAML or node:fs here. Set at build/deploy via toDeploymentEnvVars().
  */
 
-import { compiledUrlBinding } from "@spineworkspace/config/runtime-url-binding";
+import {
+  compiledUrlBinding,
+  type CompiledUrlBindingKey,
+} from "@spineworkspace/config/runtime-url-binding";
 
-function binding(name: string, fallback: string): string {
+function binding(name: CompiledUrlBindingKey, fallback: string): string {
   return compiledUrlBinding(name, fallback);
 }
 
