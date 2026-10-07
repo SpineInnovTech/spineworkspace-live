@@ -1,0 +1,22 @@
+env:
+  name: test
+  deploy: test
+  lane: primary
+
+data:
+  spineDatabase: spineworkspace-spine-test
+  vectorIndex: spineworkspace-knowledge-test
+
+features:
+  productionWrites: false
+  demoAuth: false
+
+identity:
+  descope:
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY_TEST
+
+context:
+  assertionSecret:
+    secretRef: CONTEXT_FETCH_ASSERTION_SECRET_TEST

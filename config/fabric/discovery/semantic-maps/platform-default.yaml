@@ -1,0 +1,4 @@
+# Semantic normalization map — implementation id → platform capability (not vendor routing in code).
+mappings:
+  mcp.github: repository.read
+  github.create_pull_request: repository.pr.create

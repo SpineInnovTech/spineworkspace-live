@@ -23,10 +23,11 @@ import {
   StatRow,
   StatusBadge,
 } from '@/components/iw/primitives'
-import {
-  useConnectedEcosystem,
-  type EcosystemEstateProvider,
-} from '@/components/l2/spine/spine-client'
+import { useConnectedEcosystem } from '@/lib/platform/connected-ecosystem-client'
+import { EcosystemActivationBench } from '@/components/platform/ecosystem-activation-bench'
+import type { ConnectedEcosystemEstate } from '@spineworkspace/contracts'
+
+type EcosystemEstateProvider = ConnectedEcosystemEstate['providers'][number]
 
 type Tone = 'positive' | 'neutral' | 'warning' | 'negative'
 
@@ -131,8 +132,6 @@ export function ConnectedEcosystemView() {
   const estate = ecosystem.data?.estate
   const work = ecosystem.data?.activeWorkContext
 
-  const tenantLabel = process.env.NEXT_PUBLIC_TENANT_ID || 'iw-customer-zero'
-
   const authorityNames = useMemo(
     () =>
       (estate?.authoritySet ?? [])
@@ -145,6 +144,11 @@ export function ConnectedEcosystemView() {
         .filter((v): v is string => Boolean(v)),
     [estate],
   )
+
+  const tenantLabel =
+    authorityNames.length > 0
+      ? 'Session-scoped workspace'
+      : 'Tenant resolved by Gateway session'
 
   const hostSet = useMemo(
     () =>
@@ -272,6 +276,8 @@ export function ConnectedEcosystemView() {
           </CardContent>
         </Card>
       ) : null}
+
+      <EcosystemActivationBench workContext={work} />
 
       <StatRow>
         <Stat

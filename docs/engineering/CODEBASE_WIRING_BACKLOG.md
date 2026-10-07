@@ -42,7 +42,7 @@ See `docs/engineering/SPINE_ACCEPTANCE_LOOP.md`. In order:
 1. One real-tenant **11-step acceptance cycle** (single Work item, full correlation trace).
 2. **`memory_candidates` / 084** promotion queue — **agent execute + Work drawer stage BFF wired in repo** (`agent-memory-candidate-stage.ts`, `POST /api/memory-promotion/stage`); live Neon 084 + full path proof still env-dependent.
 3. Remove Intelligence **direct-MCP bypass** (gap register `17-`).
-4. UI: **proposal → HITL → outcome → next truth** on Work/entity surfaces.
+4. UI: **proposal → HITL → outcome → next truth** on Work/entity surfaces — **Work projection Skills slot closed in code** (`governed-capability-flow.ts`, `work-region-slots.tsx`: invoke/approve, verified reconciliation only, projection refresh). **Partial:** same loop on all Work/entity surfaces (Twin panels, entity 360, non-Skills bindings).
 5. Context compiler: **`approved_memory`** in every Twin/workflow Orient bundle — **code path wired**; live proof still requires deploy + 11-step trace.
 
 ## Still wiring / infra (not code-only)

@@ -14,7 +14,7 @@
  * Design: honest states. Never celebrate when nothing was found.
  */
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,7 +98,9 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
       }
     }
 
-    runDiscovery();
+    startTransition(() => {
+      void runDiscovery();
+    });
     return () => {
       cancelled = true;
     };

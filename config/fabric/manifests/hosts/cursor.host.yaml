@@ -1,0 +1,9 @@
+apiVersion: spineworkspace.io/v1
+kind: Host
+metadata:
+  id: cursor
+  version: 1.0.0
+  owner: platform
+spec:
+  hostType: ide
+  policyRef: governance/host-default

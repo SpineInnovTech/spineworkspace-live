@@ -43,7 +43,7 @@ describe("resolveUnifiedWorkSurface", () => {
     expect(pickMinimalDomainViewId("personal")).toBe("home");
   });
 
-  it("lists account-success Work tabs from domain-views SSOT modules first", () => {
+  it("lists every account-success module in the flat inventory (file order ≠ menu order)", () => {
     const ssot = DOMAIN_VIEWS_SSOT["account-success"];
     expect(listDomainViewModuleIds("account-success")).toEqual(ssot);
     const surface = resolveUnifiedWorkSurface("customer-success", "SAAS_TECH");
@@ -54,10 +54,11 @@ describe("resolveUnifiedWorkSurface", () => {
     for (const viewId of ssot) {
       expect(moduleKeys, viewId).toContain(viewId);
     }
-    expect(moduleKeys.indexOf("account-360")).toBeLessThan(moduleKeys.indexOf("cs-today"));
+    // SSOT module list order is not product entry order — day-1 entry is CS Today.
+    expect(pickMinimalDomainViewId("account-success")).toBe("cs-today");
   });
 
-  it("builds account-success Work sidebar labels from domain-views modules", () => {
+  it("builds legacy flat Work sidebar labels from domain-views modules (not composeWorkMenu)", () => {
     const items = buildWorkSidebarNavItems("customer-success", "SAAS_TECH");
     expect(items).toHaveLength(DOMAIN_VIEWS_SSOT["account-success"].length);
     expect(items.map((i) => i.label)).toContain("Account 360");

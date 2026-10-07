@@ -19,7 +19,7 @@ describe("parseEntryHostname", () => {
   it("normalizes work-alias hosts to canonical projectionHint", () => {
     expect(parseEntryHostname("service.spineworkspace.com")).toMatchObject({
       kind: "projection",
-      projectionHint: "support",
+      projectionHint: "service",
       tenantSlugHint: null,
     });
     expect(parseEntryHostname("businessops.spineworkspace.com")).toMatchObject({

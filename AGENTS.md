@@ -34,15 +34,18 @@ and in code identifiers.
 Before proposing or implementing anything that touches product behavior,
 schemas, projections, connectors, memory, governance, or execution:
 
-1. `docs/canon/README.md` — the agent-ready operating pack index
-2. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
-3. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
-4. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
-5. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
-6. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
-7. `docs/canonical/` — 00 canon, 01 operating model, 18 glossary, ADRs, 17 gap register
-8. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
-9. Repository-local README, contracts, and tests for the area being changed
+1. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovLabs)
+2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
+3. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
+4. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
+5. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
+6. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
+7. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
+8. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
+9. `docs/canonical/` — 01 operating model, 18 glossary, ADRs (`ADR-2026-10-06-03` adopts `07`), 17 gap register
+10. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
+11. Repository-local README, contracts, and tests for the area being changed
+12. Public marketing copy: `docs/marketing/README.md` and `apps/marketing/lib/marketing-positioning.ts` before editing `apps/marketing`
 
 ### Source-of-truth order
 
@@ -376,14 +379,20 @@ Rules (they apply to every agent working in this repo):
 
 1. **Cut every feature branch from `dev`, never from `main` or `staging`.**
 2. **Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`.**
-   It fails unless: `dev` contains current `origin/main`, there are **zero open
-   PRs**, and there are no unmerged local feature branches (merged leftovers are
-   only warned). Sync with `git checkout dev && git merge main && git push`.
+   It fails unless: `dev` contains current `origin/main`, **`dev` has no
+   promotion debt to `main`** (or a `dev→staging` / `staging→main` PR is already
+   open), there are **zero open PRs**, and there are no unmerged local feature
+   branches (merged leftovers are only warned). Sync with
+   `git checkout dev && git merge main && git push`.
 3. **PRs go up one lane at a time:** `feature → dev`, `dev → staging`,
    `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`.
    Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`.
 4. **Close/resolve every open PR and local feature branch before starting new
    work** — merge each through its proper lane; do not shortcut into `main`.
+   **No parallel integration fixes:** if an integration train (feature → `dev`)
+   is not yet promoted to `main`, do **not** create another feature branch to
+   resolve conflicts or fix integration drift — finish **`dev → staging → main`**
+   for that train first (`branch-guard.sh` enforces promotion debt).
 5. **Testing gates:** feature→dev needs the affected local suites green;
    dev→staging needs CI green (when available) + affected suites;
    staging→main needs `live-verification` (manual workflow) green for

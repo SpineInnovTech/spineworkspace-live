@@ -26,7 +26,7 @@ describe("canonical domain map (2026-10-06)", () => {
 
   it("maps subdomains to projection + department ids", () => {
     expect(domainMapEntry("businessops")).toMatchObject({ projectionId: "operations", departmentId: "operations" });
-    expect(domainMapEntry("service")).toMatchObject({ projectionId: "support", departmentId: "support" });
+    expect(domainMapEntry("service")).toMatchObject({ projectionId: "service", departmentId: "service" });
     expect(domainMapEntry("productengineering")).toMatchObject({ projectionId: "productengineering" });
     expect(domainMapEntry("humanresources")).toMatchObject({ projectionId: "humanresources" });
     expect(domainMapEntry("founderops")).toMatchObject({ projectionId: "founderops", departmentId: "founder" });

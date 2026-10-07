@@ -27,6 +27,9 @@ export * from "./events";
 // Capability contracts
 export * from "./capabilities";
 
+// Platform evidence + shell bindings
+export * from "./platform";
+
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
 

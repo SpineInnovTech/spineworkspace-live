@@ -2,10 +2,11 @@
  * Fixed sidebar Platform + Administration destinations.
  *
  * Labels are SSOT in `domain-estate.ts` (UI-DOCTRINE). Shell hrefs land in
- * `apps/web` so every Work host keeps one composition. Control-plane paths
- * name the owning `apps/platform` route when a live surface exists.
+ * `apps/web` so every Work host keeps one composition. Platform `surface`
+ * declares ownership; apps/web resolves control-plane origin and BFF health.
  */
 
+import type { PlatformSurfaceBinding } from "@spineworkspace/contracts";
 import {
   ADMINISTRATION_CHILDREN,
   COMMUNICATIONS_CHILDREN,
@@ -13,90 +14,75 @@ import {
   PERSONAL_CHILDREN,
   PLATFORM_CHILDREN,
 } from "./domain-estate";
+import { PLATFORM_SURFACE_BY_ID } from "./platform-surfaces";
+
+function controlPlanePathFromSurface(surface: PlatformSurfaceBinding): string | null {
+  return surface.mode === "control_plane" ? surface.controlPlanePath : null;
+}
 
 export type SidebarNavItem = {
   id: string;
   label: string;
-  /** Same-origin path in the common shell (`apps/web`) */
+  /** Same-origin path in the common shell (`apps/web`) when embedded */
   href: string;
-  /** Path on platform.spineworkspace.com / apps/platform when wired */
+  surface: PlatformSurfaceBinding;
+  /** Legacy alias for tests and admin items */
   controlPlanePath: string | null;
 };
 
+function platformItem(
+  id: string,
+  label: string,
+  href: string,
+  surface: PlatformSurfaceBinding
+): SidebarNavItem {
+  return {
+    id,
+    label,
+    href,
+    surface,
+    controlPlanePath: controlPlanePathFromSurface(surface),
+  };
+}
+
 /** Platform children — order matches PLATFORM_CHILDREN / UI-DOCTRINE */
 export const PLATFORM_NAV_ITEMS: readonly SidebarNavItem[] = [
-  {
-    id: "integration-manager",
-    label: "Integration Manager",
-    href: "/platform/integration-manager",
-    controlPlanePath: "/connectors",
-  },
-  {
-    id: "connector-marketplace",
-    label: "Connector Marketplace",
-    href: "/platform/connector-marketplace",
-    controlPlanePath: "/marketplace",
-  },
-  {
-    id: "activation-hub",
-    label: "Activation Hub",
-    href: "/platform/activation-hub",
-    controlPlanePath: "/onboarding",
-  },
-  {
-    id: "capability-manager",
-    label: "Capability Manager",
-    href: "/platform/capability-manager",
-    controlPlanePath: "/admin/capabilities",
-  },
-  {
-    id: "mcp-pool",
-    label: "MCP Pool",
-    href: "/platform/mcp-pool",
-    controlPlanePath: "/network/mcp",
-  },
-  {
-    id: "ai-models",
-    label: "AI Models",
-    href: "/platform/ai-models",
-    controlPlanePath: "/agents",
-  },
-  {
-    id: "knowledge",
-    label: "Knowledge",
-    href: "/platform/knowledge",
-    controlPlanePath: "/admin/brain",
-  },
-  {
-    id: "memory-continuity",
-    label: "Memory & Continuity",
-    href: "/platform/memory-continuity",
-    controlPlanePath: null,
-  },
-  {
-    id: "automation",
-    label: "Automation",
-    href: "/platform/automation",
-    controlPlanePath: null,
-  },
-  {
-    id: "pipelines",
-    label: "Pipelines",
-    href: "/platform/pipelines",
-    controlPlanePath: null,
-  },
-  {
-    id: "governance",
-    label: "Governance",
-    href: "/platform/governance",
-    controlPlanePath: "/governance",
-  },
-  {
-    id: "observability",
-    label: "Observability",
-    href: "/platform/observability",
-    controlPlanePath: "/environment",
-  },
+  platformItem(
+    "integration-manager",
+    "Integration Manager",
+    "/platform/integration-manager",
+    PLATFORM_SURFACE_BY_ID["integration-manager"]
+  ),
+  platformItem(
+    "connector-marketplace",
+    "Connector Marketplace",
+    "/platform/connector-marketplace",
+    PLATFORM_SURFACE_BY_ID["connector-marketplace"]
+  ),
+  platformItem(
+    "capability-manager",
+    "Capability Manager",
+    "/platform/capability-manager",
+    PLATFORM_SURFACE_BY_ID["capability-manager"]
+  ),
+  platformItem("mcp-pool", "MCP Pool", "/platform/mcp-pool", PLATFORM_SURFACE_BY_ID["mcp-pool"]),
+  platformItem("ai-models", "AI Models", "/platform/ai-models", PLATFORM_SURFACE_BY_ID["ai-models"]),
+  platformItem("knowledge", "Knowledge", "/platform/knowledge", PLATFORM_SURFACE_BY_ID.knowledge),
+  platformItem(
+    "memory-continuity",
+    "Memory & Continuity",
+    "/platform/memory-continuity",
+    PLATFORM_SURFACE_BY_ID["memory-continuity"]
+  ),
+  platformItem("automation", "Automation", "/platform/automation", PLATFORM_SURFACE_BY_ID.automation),
+  platformItem("pipelines", "Pipelines", "/platform/pipelines", PLATFORM_SURFACE_BY_ID.pipelines),
+  platformItem("governance", "Governance", "/platform/governance", PLATFORM_SURFACE_BY_ID.governance),
+  platformItem(
+    "observability",
+    "Observability",
+    "/platform/observability",
+    PLATFORM_SURFACE_BY_ID.observability
+  ),
 ] as const;
 
 /** Administration children — order matches ADMINISTRATION_CHILDREN */
@@ -105,66 +91,83 @@ export const ADMINISTRATION_NAV_ITEMS: readonly SidebarNavItem[] = [
     id: "organizations",
     label: "Organizations",
     href: "/admin/organizations",
+    surface: { mode: "control_plane", controlPlanePath: "/tenants" },
     controlPlanePath: "/tenants",
   },
   {
     id: "users",
     label: "Users",
     href: "/admin/users",
+    surface: { mode: "control_plane", controlPlanePath: "/admin/tenants" },
     controlPlanePath: "/admin/tenants",
   },
   {
     id: "roles",
     label: "Roles",
     href: "/admin/roles",
+    surface: { mode: "planned", reason: "Roles admin is not bound to the control plane in this release." },
     controlPlanePath: null,
   },
   {
     id: "permissions",
     label: "Permissions",
     href: "/admin/permissions",
+    surface: {
+      mode: "planned",
+      reason: "Permissions admin is not bound to the control plane in this release.",
+    },
     controlPlanePath: null,
   },
   {
     id: "audit",
     label: "Audit",
     href: "/admin/audit",
+    surface: { mode: "planned", reason: "Audit log is not bound to the control plane in this release." },
     controlPlanePath: null,
   },
   {
     id: "billing",
     label: "Billing",
     href: "/admin/billing",
+    surface: { mode: "planned", reason: "Billing is not bound to the control plane in this release." },
     controlPlanePath: null,
   },
   {
     id: "deployments",
     label: "Deployments",
     href: "/admin/deployments",
+    surface: {
+      mode: "planned",
+      reason: "Deployments are not bound to the control plane in this release.",
+    },
     controlPlanePath: null,
   },
   {
     id: "api-keys",
     label: "API Keys",
     href: "/admin/api-keys",
+    surface: { mode: "planned", reason: "API keys are not bound to the control plane in this release." },
     controlPlanePath: null,
   },
   {
     id: "security",
     label: "Security",
     href: "/admin/security",
+    surface: { mode: "planned", reason: "Security settings are not bound in this release." },
     controlPlanePath: null,
   },
   {
     id: "admin-console",
     label: "Admin",
     href: "/admin",
+    surface: { mode: "planned", reason: "Admin console defers to Administration subsections." },
     controlPlanePath: null,
   },
   {
     id: "paywall",
     label: "Paywall",
     href: "/admin/paywall",
+    surface: { mode: "control_plane", controlPlanePath: "/settings" },
     controlPlanePath: "/settings",
   },
 ] as const;
@@ -261,3 +264,5 @@ export function assertSidebarNavMatchesGrammar(): void {
     throw new Error("COMMON_NAV_ITEMS Personal labels drift from PERSONAL_CHILDREN");
   }
 }
+
+export { PLATFORM_SURFACE_BY_ID };

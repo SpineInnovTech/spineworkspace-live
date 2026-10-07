@@ -309,6 +309,12 @@ export class SpineNetworkClient {
    * Internal fetch helper - routes all requests through the MCP Pool
    */
   private async callTool<TReq, TRes>(toolName: string, request: TReq): Promise<TRes> {
+    if (typeof window !== "undefined") {
+      throw new SpineNetworkError(
+        "Direct browser MCP /tool/ execution is disabled. Use Gateway workbench capability plans or a session BFF.",
+        403
+      );
+    }
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "x-tenant-id": this.tenantId,

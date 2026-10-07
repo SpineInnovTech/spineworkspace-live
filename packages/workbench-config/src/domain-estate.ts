@@ -37,6 +37,7 @@ export const WORK_PROJECTIONS: readonly EstateSurface[] = [
   { label: "sales", class: "work-projection", projectionId: "sales", title: "Sales" },
   { label: "marketing", class: "work-projection", projectionId: "marketing", title: "Marketing" },
   { label: "content", class: "work-projection", projectionId: "content", title: "Content" },
+  { label: "service", class: "work-projection", projectionId: "service", title: "Services" },
   { label: "finance", class: "work-projection", projectionId: "finance", title: "Finance" },
   { label: "revops", class: "work-projection", projectionId: "revops", title: "RevOps" },
   { label: "support", class: "work-projection", projectionId: "support", title: "Support" },
@@ -68,7 +69,6 @@ export const WORK_PROJECTIONS: readonly EstateSurface[] = [
 export const WORK_ALIASES: readonly EstateSurface[] = [
   { label: "cs", class: "work-alias", projectionId: "account-success", title: "CS → Account Success" },
   { label: "businessops", class: "work-alias", projectionId: "operations", title: "BusinessOps → Operations" },
-  { label: "service", class: "work-alias", projectionId: "support", title: "Service → Support" },
   { label: "engineering", class: "work-alias", projectionId: "productengineering", title: "Engineering → Product Engineering" },
   // Domain map 2026-10-06: short department names accepted as requests.
   { label: "product-engineering", class: "work-alias", projectionId: "productengineering", title: "Product-Engineering → Product Engineering" },
@@ -190,7 +190,6 @@ export const PLATFORM_SECTIONS = [
     itemIds: [
       "integration-manager",
       "connector-marketplace",
-      "activation-hub",
       "capability-manager",
       "mcp-pool",
       "ai-models",
@@ -229,10 +228,16 @@ export const ADMINISTRATION_SECTIONS = [
   },
 ] as const;
 
+/**
+ * Activation Hub is not a sidebar child — it is embedded in Connected Ecosystem
+ * once the user has an active Work context (bench lock-in), like IDE setup that
+ * stays inside settings rather than a top-level nav item on login.
+ */
+export const ACTIVATION_HUB_SURFACE_ID = "activation-hub" as const;
+
 export const PLATFORM_CHILDREN = [
   "Integration Manager",
   "Connector Marketplace",
-  "Activation Hub",
   "Capability Manager",
   "MCP Pool",
   "AI Models",
@@ -261,7 +266,7 @@ export const ADMINISTRATION_CHILDREN = [
 /**
  * Founder hostname map (2026-10-03, reconfirmed 2026-10-06). Typos in the
  * brief are normalized: `suppport` → support, `Ops` → ops, `blog..` → blog.
- * `businessops` and `service` stay aliases of operations and support.
+ * `businessops` stays an alias of operations; `service` is its own Work projection.
  * `brandstore` is internal-only and still routes as a Work projection so the
  * donor brand surface keeps its host (gated to internal-company tenants).
  * `admin` is listed under both common and internal: it is an internal-company
@@ -356,7 +361,7 @@ export const DOMAIN_MAP: readonly DomainMapEntry[] = [
   workEntry("sales", "sales"),
   workEntry("marketing", "marketing"),
   workEntry("content", "content"),
-  workEntry("service", "support"), // dept family service/support
+  workEntry("service", "service"),
   workEntry("productengineering", "productengineering"), // product-engineering/engineering/product
   workEntry("personal", "personal"),
   workEntry("humanresources", "humanresources"), // hr

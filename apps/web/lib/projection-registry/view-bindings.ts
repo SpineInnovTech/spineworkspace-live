@@ -1949,12 +1949,9 @@ export const SUPPORT_CAPABILITY_DISPOSITIONS: readonly SupportDispositionRecord[
 }));
 
 /**
- * The 'service' projection is a legacy manifest shadowed by the 'support'
- * projection: HOST_TO_PROJECTION resolves service.* hosts to 'support', so
- * the service manifest is never the live render target. All of its views —
- * canonical and donor-catalog-appended — are deferred rather than bound a
- * second time under a parallel service.* identity; their canonical surfaces
- * are covered by the support.* bindings above.
+ * The 'service' projection (Services lens / service.spineworkspace.com) is
+ * distinct from 'support'. Views here stay deferred until service.* donor
+ * bindings are wired; support.* remains the ticket/SLA-heavy surface.
  */
 export interface ServiceDispositionRecord extends AccountSuccessDispositionRecord {}
 
@@ -1971,7 +1968,7 @@ export const SERVICE_VIEW_DISPOSITIONS: readonly ServiceDispositionRecord[] = [
   viewId,
   disposition: "defer" as const,
   rationale:
-    "Legacy projection shadowed by the 'support' projection — HOST_TO_PROJECTION resolves service.* hosts to support, so the service manifest is never the live render target. Deferred rather than creating parallel service.* bindings duplicating the same domain; canonical surfaces live under the support.* bindings.",
+    "Service projection views deferred until service.* donor bindings ship; support.* covers the support lens separately.",
 }));
 
 export const SERVICE_CAPABILITY_DISPOSITIONS: readonly ServiceDispositionRecord[] = [

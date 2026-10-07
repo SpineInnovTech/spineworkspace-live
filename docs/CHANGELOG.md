@@ -22,6 +22,51 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Runtime alignment G-22 shadow boot, session order, and lens fabric: Gateway EffectiveConfig loader (shadow + compiled fail-closed), web My Work entry without strict onboarding in dev/test, lens YAML index in compile output, estate service projection id, marketing lens doors merge.
+
+  Proof: `pnpm fabric:check` — PASS; `pnpm --filter @spineworkspace/gateway exec vitest run src/effective-config-boot.test.ts src/session-context.test.ts src/ingest-flow-order.test.ts` — 6/6 pass; `apps/web` `proxy.test.ts` — 49/49 pass
+  Boundary: test deploy bundle asset wiring not performed; gateway full suite 2 pre-existing failures unchanged.
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI · SPINE-DOC
+  Evidence: docs/evidence/2026-10-06/runtime-alignment-*.md
+
+- **[SPINE-ECO · SPINE-UI · SPINE-CAP]** Platform Activation Wiring P1: shared `@spineworkspace/contracts` platform evidence types, Gateway `GET /api/v1/workbench/mcp-pool`, workbench-config surface bindings, and Workbench Platform pages wired to authenticated BFFs (ecosystem, activation readiness, capability plans, MCP pool read-only). Connected Ecosystem no longer fabricates authority from host-discovery; control-plane nav opens via env origin.
+
+  Proof: `pnpm --filter @spineworkspace/workbench-config test` — 89/89 pass; gateway vitest `workbench-mcp-pool` + `connected-ecosystem` — 6/6 pass; `apps/web` `resolve-platform-nav.test.ts` — 4/4 pass
+  Boundary: no prod deploy; pool Worker binding and `NEXT_PUBLIC_PLATFORM_ORIGIN` required for full runtime proof.
+  Trace: SPINE-ECO · SPINE-UI · SPINE-CAP · SPINE-GOV
+  Evidence: docs/evidence/2026-10-06/platform-activation-wiring-p1.md
+
+- **[SPINE-DOC]** Configuration Fabric F0/F2 bootstrap: `@spineworkspace/config-fabric`, Bootstrap manifests, dual SHA provenance (`envConfigSha` / `hostDiscoverySha`), gateway+web equivalence gate, locked two-fabric doctrine.
+
+  Shadow compile only — Wrangler/Next remain runtime authority; no UAT `config_sha` pin. Bootstrap capabilities are semantic + policy only (no hardcoded connectors); Discovery Fabric path reserved under `config/fabric/discovery/`.
+
+  Proof: `pnpm run fabric:check` — validate 9 manifests, equivalence PASS (test), capability parity PASS, vitest 13/13
+  Boundary: dev↔main merge on remote may follow in a separate commit; Discovery Agent / HostProfile validation not implemented.
+  Trace: SPINE-DOC · SPINE-CAP
+  Evidence: docs/evidence/2026-10-06/config-fabric-f0-f2-proof.md
+
+- **[SPINE-ECO · SPINE-DOC]** Discovery Fabric D1: manifest-driven orchestrator (`runDiscoveryAgent`), generic `HostDiscoveryAdapter`, semantic map normalization, PROPOSED on-disk proposals with `host_discovery_sha`.
+
+  Real `host.cursor` path uses registry `adapterRef` + YAML `inspection` file probes (no host engine branches). Stops before consent, activation, Govern, or Hermes.
+
+  Proof: `pnpm --filter @spineworkspace/discovery-fabric typecheck` — clean; vitest 7/7; `pnpm run fabric:check` — validate 9 manifests, equivalence PASS
+  Boundary: no runtime authority flip; no live developer-machine Cursor inspection in CI.
+  Trace: SPINE-ECO · SPINE-CAP
+  Evidence: docs/evidence/2026-10-06/discovery-fabric-d1-orchestrator.md
+
+### Changed
+
+- **[SPINE-DOC]** Mandatory full architecture map (`07`), read-order wiring, release pin `58e3cb394`, and session runtime order in STEP-BY-STEP (Auth → Host → Discovery → Config apply → Spine → Projection).
+
+  Single constitutional ASCII map + companions; assessment `f23c7fd1` release view marked Historical; TRACEABILITY and P0.6 preflight `release_sha` aligned to `58e3cb394`; master plan + wiring appendix in evidence.
+
+  Proof: node scripts/check-commit-proof.mjs HEAD — valid on feat/docs-mandatory-07-map merge
+  Boundary: docs-only; no runtime or deploy; canonical G-22 implementation remains on `feat/platform-config-yaml`.
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-06/architecture-map-constitutional-alignment.md
+
 ### Security
 
 - **[SPINE-SEC]** CVE dependency floors made effective: `fast-uri >=3.1.6`, `http-cache-semantics >=4.3.0` (CVE-2026-75975, CVE-2026-76172, CVE-2026-93748; PR #291).
@@ -34,6 +79,13 @@ architecture decisions
   Evidence: docs/evidence/2026-10-04/dep-floors-fast-uri-hcs.md
 
 ### Changed
+
+- **[SPINE-CAP · SPINE-VERIFY · SPINE-OPS]** Proof echo receipt uses the canonical `create` effect instead of unsupported `record`, removing the TS2322 hard-build blocker without widening the effect contract. Add readback/discovery regression coverage and a hard CircleCI gate for that affected suite.
+
+  Proof: actual-source isolated runtime checks fail before and pass after; patch applies and whitespace checks pass. Full CircleCI build and affected Vitest pending at commit time.
+  Boundary: no deployment or UAT success claimed by this commit.
+  Trace: SPINE-CAP → SPINE-VERIFY → SPINE-OPS
+  Evidence: docs/evidence/2026-10-05/proof-echo-ci-uat.md
 
 - **[SPINE-OPS]** CircleCI test gate + manual dev/test/prod release pipelines land (`.circleci/config.yml`) — the working CI/CD surface while GitHub Actions is unusable on the org (billing lock since 2026-07-22).
 

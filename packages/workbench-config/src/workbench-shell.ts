@@ -21,6 +21,7 @@
  * render as a valid inactive/empty state — never an error or a dead link.
  */
 
+import type { PlatformSurfaceBinding } from "@spineworkspace/contracts";
 import {
   ADMINISTRATION_SECTIONS,
   FIXED_SIDEBAR_GRAMMAR,
@@ -55,6 +56,8 @@ export interface ShellItem {
   status: ShellItemStatus;
   /** Owning control-plane path (apps/platform) when one exists. */
   controlPlanePath?: string | null;
+  /** Declarative Platform surface; apps/web resolves runtime href. */
+  surface?: PlatformSurfaceBinding;
 }
 
 export interface ShellSection {
@@ -104,8 +107,9 @@ export const WORKBENCH_SHELL: readonly ShellGroup[] = [
       id: item.id,
       label: item.label,
       href: item.href,
-      status: "available" as const,
+      status: item.surface.mode === "planned" ? ("planned" as const) : ("available" as const),
       controlPlanePath: item.controlPlanePath,
+      surface: item.surface,
     })),
     sections: PLATFORM_SECTIONS.map((s) => ({ id: s.id, label: s.label, itemIds: [...s.itemIds] })),
   },

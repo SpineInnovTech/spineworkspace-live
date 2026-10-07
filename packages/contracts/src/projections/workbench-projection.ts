@@ -91,12 +91,36 @@ export interface DomainCoverage {
   message?: string;
 }
 
+/**
+ * When an entity lens (e.g. Account 360) may present a full synthesized story.
+ * See ADR-2026-10-06-02 and docs/canonical/ENTITY-360-SYNTHESIS-MATURATION.md.
+ */
+export type EntityMaturationStage = "visibility" | "diagnosis" | "synthesis";
+
+export interface EntitySynthesisBlocker {
+  code: string;
+  message: string;
+  /** Same-origin remediation (connect, activate, open work item). */
+  remediationHref?: string;
+}
+
+export interface EntitySynthesisReadiness {
+  /** When false, UI must not render a complete Entity 360 narrative. */
+  storyReady: boolean;
+  stage: EntityMaturationStage;
+  /** Optional 0..1 rollup of expected bindings/coverage for this entity lens. */
+  bindingCoverage?: number;
+  blockers: EntitySynthesisBlocker[];
+}
+
 export interface WorkbenchContext {
   bundleId: string;
   generatedAt: string;
   contentHash: string;
   freshness: ContextFreshness;
   coverage: DomainCoverage[];
+  /** Present on entity/account synthesis routes; omitted on list/today lenses. */
+  entitySynthesis?: EntitySynthesisReadiness;
 }
 
 // ─── View models ───────────────────────────────────────────────────────────

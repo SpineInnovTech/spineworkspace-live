@@ -7,6 +7,7 @@ import {
   ADMINISTRATION_NAV_ITEMS,
   COMMON_NAV_ITEMS,
   PLATFORM_NAV_ITEMS,
+  PLATFORM_SURFACE_BY_ID,
   assertSidebarNavMatchesGrammar,
 } from "./sidebar-nav";
 
@@ -36,14 +37,22 @@ describe("sidebar-nav", () => {
     );
   });
 
-  it("maps live apps/platform control-plane paths where they exist", () => {
+  it("maps control-plane paths only for control_plane surfaces", () => {
     const byId = Object.fromEntries(
       PLATFORM_NAV_ITEMS.map((i) => [i.id, i.controlPlanePath])
     );
-    expect(byId["integration-manager"]).toBe("/connectors");
-    expect(byId["connector-marketplace"]).toBe("/marketplace");
-    expect(byId["mcp-pool"]).toBe("/network/mcp");
+    expect(byId["integration-manager"]).toBeNull();
+    expect(byId["connector-marketplace"]).toBeNull();
+    expect(byId["mcp-pool"]).toBeNull();
+    expect(PLATFORM_NAV_ITEMS.some((i) => i.id === "activation-hub")).toBe(false);
     expect(byId["governance"]).toBe("/governance");
+    expect(byId["ai-models"]).toBe("/agents");
+  });
+
+  it("declares embedded vs planned platform surfaces", () => {
+    expect(PLATFORM_SURFACE_BY_ID["activation-hub"].mode).toBe("embedded");
+    const automation = PLATFORM_NAV_ITEMS.find((i) => i.id === "automation");
+    expect(automation?.surface.mode).toBe("planned");
   });
 
   it("uses the founder common labels on every host", () => {

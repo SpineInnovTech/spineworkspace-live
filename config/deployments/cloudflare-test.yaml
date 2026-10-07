@@ -1,0 +1,11 @@
+deployment:
+  id: cloudflare-test
+  provider: cloudflare
+  wranglerEnv: test
+
+workers:
+  gateway: gateway-test
+  web: spineworkspace-web-test
+  contextFetch: context-fetch-test
+  pipeline: pipeline-test
+  hermes: spineworkspace-hermes-test
