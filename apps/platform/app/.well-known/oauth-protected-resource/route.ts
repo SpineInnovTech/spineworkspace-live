@@ -13,18 +13,19 @@
  *   "AI and MCP consumers use the public OAuth-protected MCP boundary."
  */
 
+import { GATEWAY_ORIGIN, PLATFORM_ORIGIN } from "@/lib/runtime-url-bindings";
 import { NextResponse } from "next/server";
 
 // The response is stable — cache for 5 minutes at the edge, 1 hour at clients.
 export const revalidate = 300;
 
-const GATEWAY_ORIGIN = process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT
+const gatewayOrigin = process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT).origin
-  : "https://gateway.spineworkspace.com";
+  : GATEWAY_ORIGIN;
 
-const PLATFORM_ORIGIN = process.env.NEXT_PUBLIC_SPINE_ENDPOINT
+const platformOrigin = process.env.NEXT_PUBLIC_SPINE_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_SPINE_ENDPOINT).origin
-  : "https://platform.spineworkspace.com";
+  : PLATFORM_ORIGIN;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -49,8 +50,8 @@ export async function GET() {
    */
   return NextResponse.json(
     {
-      resource: PLATFORM_ORIGIN,
-      authorization_servers: [GATEWAY_ORIGIN],
+      resource: platformOrigin,
+      authorization_servers: [gatewayOrigin],
       bearer_methods_supported: ["header"],
       scopes_supported: ["read", "write", "admin", "webhook", "mcp"],
       resource_documentation: "https://docs.spineworkspace.com/api/mcp",

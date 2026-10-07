@@ -1,0 +1,109 @@
+# Platform URL bindings + environment picker (SSOT for gateway, workers, MCP/agent, web, auth).
+# Compiled with config/base.yaml → environments → deployments via packages/config/platform-config.
+# Same if/then/else model as config/public-sites.yaml.
+# Trace: SPINE-OPS · SPINE-AUTH
+
+version: 1
+
+environment_picker:
+  - spine_env: local
+    label: Local
+    deployment: local
+    public_sites_env: dev
+    note: Mock gateway :8786, web :3000 — set SPINE_LOCAL_DEV=true
+  - spine_env: dev
+    label: Development
+    deployment: local
+    public_sites_env: dev
+  - spine_env: test
+    label: Test
+    deployment: cloudflare-test
+    public_sites_env: test
+  - spine_env: uat
+    label: UAT
+    deployment: cloudflare-uat
+    public_sites_env: test
+  - spine_env: staging
+    label: Staging
+    deployment: cloudflare-uat
+    public_sites_env: test
+  - spine_env: prod
+    label: Production
+    deployment: cloudflare-prod
+    public_sites_env: prod
+
+flags:
+  local_dev_ports:
+    default: false
+    from_env:
+      SPINE_LOCAL_DEV: ["true", "1", "yes"]
+      IW_LOCAL_DEV: ["true", "1", "yes"]
+
+# Fixed localhost overrides when local_dev_ports is true (see .cursor/cloud-agent-start.sh).
+url_literals:
+  local:
+    gateway: http://localhost:8786
+    web: http://localhost:3000
+    auth: http://localhost:3000
+    context_fetch: http://localhost:8786
+    mcp: https://mcp.spineworkspace.com
+
+url_rules:
+  gateway_url:
+    - if: { env: local, local_dev_ports: true }
+      then_ref: url_literals.local.gateway
+    - if: { env: dev, local_dev_ports: true }
+      then_ref: url_literals.local.gateway
+    - else_ref: services.gateway.url
+
+  platform_api_url:
+    - else_ref: services.gateway.url
+
+  web_url:
+    - if: { env: [local, dev], local_dev_ports: true }
+      then_ref: url_literals.local.web
+    - else_ref: services.web.url
+
+  auth_url:
+    - if: { env: [local, dev], local_dev_ports: true }
+      then_ref: url_literals.local.auth
+    - else_ref: service.routes.authHostUrl
+
+  spine_url:
+    - else_ref: services.spine.url
+
+  pipeline_url:
+    - else_ref: services.pipeline.url
+
+  hermes_url:
+    - else_ref: services.hermes.url
+
+  intelligence_url:
+    - else_ref: services.intelligence.url
+
+  context_fetch_url:
+    - if: { env: [local, dev], local_dev_ports: true }
+      then_ref: url_literals.local.context_fetch
+    - else_ref: services.contextFetch.url
+
+  mcp_url:
+    - if: { env: [local, dev], local_dev_ports: true }
+      then_ref: url_literals.local.mcp
+    - else_ref: services.mcp.url
+
+  # Public agent / capability gateway (MCP plane — not OmniRoute model gateway).
+  agent_gateway_url:
+    - else_ref: services.mcp.url
+
+deployment_env_map:
+  gateway_url: GATEWAY_URL
+  platform_api_url: PLATFORM_API_BASE_URL
+  web_url: WEB_APP_URL
+  auth_url: AUTH_ORIGIN
+  mcp_url: MCP_GATEWAY_URL
+  agent_gateway_url: AGENT_GATEWAY_URL
+  spine_url: SPINE_SERVICE_URL
+  pipeline_url: PIPELINE_SERVICE_URL
+  hermes_url: HERMES_SERVICE_URL
+  intelligence_url: INTELLIGENCE_SERVICE_URL
+  context_fetch_url: CONTEXT_FETCH_URL

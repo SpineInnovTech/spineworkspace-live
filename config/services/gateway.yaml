@@ -1,6 +1,5 @@
 service:
   id: gateway
   bindingName: GATEWAY
-
-routes:
-  authHostTemplate: auth.${env.deploy}.${domain.root}
+  routes:
+    authHostTemplate: auth.${env.deploy}.${domain.root}

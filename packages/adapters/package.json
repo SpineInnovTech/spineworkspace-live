@@ -47,6 +47,10 @@
     "./status": {
       "types": "./src/status.ts",
       "import": "./src/status.ts"
+    },
+    "./store-contracts": {
+      "types": "./src/store-contracts.ts",
+      "import": "./src/store-contracts.ts"
     }
   }
 }

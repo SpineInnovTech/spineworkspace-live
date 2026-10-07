@@ -1210,3 +1210,54 @@ Descope project id from bundle when compiled. Lens index in compile output +
 **Risk:** Drift between documented boot order and Wrangler/env-only workers until compiled flag enabled per env.
 
 **Action (P1):** Prove test deploy SHA pin + update `07` §16 when fail-closed path is live on test.
+
+---
+
+## G-23 · Contributor entry-point surface vs architecture vocabulary — **OPEN**
+
+**Problem:** The repo’s **constitutional** architecture (Spine, fabric, govern → Hermes closure, memory
+planes, capability registry) is strong but **conceptually wide**. Without a thin, enforced developer
+surface, sophistication becomes onboarding tax.
+
+**Target:** Many concepts internally; **few documented entry points** for routine feature work
+(configuration, projections, capabilities, governance, context reads). See
+[`docs/canon/DEVELOPER-ENTRY-POINTS.md`](../canon/DEVELOPER-ENTRY-POINTS.md).
+
+**Evidence of direction (2026-10-07):** External assessment captured in
+`docs/evidence/2026-10-07/architecture-discipline-external-assessment.md`; P2-A layout canon +
+reference graph improve **ownership clarity**, not yet **API simplicity**.
+
+**Progression (do not close G-23 after Phase 1 alone):**
+
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| 1 | Blessed entry-point map (`DEVELOPER-ENTRY-POINTS.md`) | **Done** (2026-10-07) |
+| 2 | Usage / drift metrics (QUAL-* in TRACEABILITY); runtime infra-config bypass gate | **In progress** (`check:developer-entry-points-alignment`) |
+| 3 | Repeated deep-import / bypass analysis from code | **Open** |
+| 4 | Facades only where evidence demands (`getBusinessContext`, `getWork`, …) | **Open** |
+| 5 | Prove lower PR blast radius + onboarding path | **Open** |
+
+Facades are **not** created for elegance; add them when use-site evidence shows contributors repeatedly traversing internal architecture.
+
+**Status:** **OPEN** — Phase 1 shipped; discoverability ≠ API simplicity.
+
+---
+
+## G-24 · Relational store portability (plane 1) — **OPEN**
+
+**Problem:** Physical Spine placement is ADR-governed and logically provider-neutral, but
+`@spineworkspace/adapters` was shaped around Neon-branded types. Supabase Postgres, Azure PG,
+RDS, and Cockroach are not proven interchangeable implementations.
+
+**Target:** Plane 3 and services depend on `RelationalStoreAdapter` / `CacheStoreAdapter` /
+`BlobStoreAdapter` (`packages/adapters/src/store-contracts.ts`); deployments bind provider
+implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md).
+
+**Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
+`RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
+
+**Remaining:** Second Postgres-compatible adapter + shared contract test suite; optional
+architecture boundary forbidding plane 3 imports of `packages/adapters/neon`; Hyperdrive binding
+documented per deployment shape — not “customer DB replaces Spine logical authority.”
+
+**Status:** **OPEN**

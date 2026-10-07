@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+/**
+ * Transitional seed only (URL-P2-A). Reads classified legacy YAML; runtime SSOT is
+ * `config/capabilities/capability-registry.json` + connector D1. Do not import this
+ * path from apps/services/packages — enforced by `check-developer-entry-points-alignment`.
+ */
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { parse } from "yaml";

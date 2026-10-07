@@ -10,6 +10,8 @@
 
 import { getClientEnv } from "@spineworkspace/config";
 
+import { GATEWAY_ORIGIN } from "./runtime-url-bindings";
+
 /* ============================================================================
  * Profile Types & Routing
  * ========================================================================== */
@@ -155,7 +157,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
   // API base URL from shared config (falls back to local gateway in dev)
   const apiBaseUrl =
     shared.NEXT_PUBLIC_API_BASE_URL ||
-    (deploymentEnv === "production" ? "https://api.spineworkspace.com" : "http://localhost:8786");
+    (deploymentEnv === "production" ? GATEWAY_ORIGIN : "http://localhost:8786");
 
   // Shared identity values reused across every profile
   const workspaceId = shared.NEXT_PUBLIC_WORKSPACE_ID;
