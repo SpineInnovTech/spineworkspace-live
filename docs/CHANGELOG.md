@@ -31,6 +31,13 @@ architecture decisions
   Trace: SPINE-OPS
   Evidence: docs/operations/DECOMMISSION_VERCEL_NETLIFY.md, docs/operations/MONOREPO_DEPLOYMENT_HYGIENE.md
 
+- **[SPINE-OPS · SPINE-AUTH]** Platform URL bindings: `config/platform-bindings.yaml` (environment picker, if/then `url_rules`, deployment env map) merged in `resolvePlatformConfiguration`; docs/canon/PLATFORM-URL-BINDINGS.md.
+
+  Proof: `pnpm --filter @spineworkspace/config test` — 7/7 pass
+  Boundary: UI env pickers not yet wired to EffectiveConfig; infra/Wrangler still separate from YAML literals.
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/canon/PLATFORM-URL-BINDINGS.md
+
 - **[SPINE-UI · SPINE-OPS]** Public marketing URL SSOT: `config/public-sites.yaml` drives `apps/marketing` cross-links (InnovLabs ↔ Workspace apex); HOST-MAP updated.
 
   Proof: `pnpm --filter @spineworkspace/marketing test` — 35/35 pass

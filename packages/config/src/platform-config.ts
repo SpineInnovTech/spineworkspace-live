@@ -4,6 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import { parse as parseYaml } from "yaml";
 
+import {
+  bindingsToDeploymentEnvVars,
+  loadPlatformBindingsDocument,
+  resolvePlatformBindings,
+} from "./platform-bindings.ts";
+
 export type PlatformConfigDocument = Record<string, unknown>;
 
 export type ResolvePlatformConfigurationInput = {
@@ -106,6 +112,11 @@ export function renderHostTemplate(template: string, ctx: TemplateContext): stri
 export function serviceUrl(protocol: string, host: string): string {
   const normalized = protocol.endsWith(":") ? protocol.slice(0, -1) : protocol;
   return `${normalized}://${host}`;
+}
+
+/** Materialize `services.*.url` and gateway `service.routes` auth hosts from templates. */
+export function materializeServiceHostsOnly(config: PlatformConfigDocument): PlatformConfigDocument {
+  return materializeServiceHosts(config);
 }
 
 function materializeServiceHosts(config: PlatformConfigDocument): PlatformConfigDocument {
@@ -219,9 +230,31 @@ export function resolvePlatformConfiguration(
 
   effective = materializeServiceHosts(effective);
 
+  const gatewayPath = join(configRoot, "config", "services", "gateway.yaml");
+  if (existsSync(gatewayPath)) {
+    effective = deepMerge(effective, loadYamlFile(gatewayPath));
+    effective = materializeServiceHosts(effective);
+  }
+
+  const bindingsDoc = loadPlatformBindingsDocument(configRoot);
+  const ruleRoot = deepMerge(effective, { url_literals: bindingsDoc.url_literals ?? {} });
+  const bindings = resolvePlatformBindings(configRoot, ruleRoot, spineEnv);
+
+  effective = {
+    ...effective,
+    bindings: {
+      environmentPicker: bindings.environmentPicker,
+      flags: bindings.flags,
+      resolved: bindings.resolved,
+      publicSites: bindings.publicSites,
+      activeSpineEnv: spineEnv,
+      pickerEntry: bindings.pickerForEnv,
+    },
+  };
+
   return {
     effective,
-    layers,
+    layers: [...layers, "config/platform-bindings.yaml", "config/public-sites.yaml"],
     bootstrap: {
       spineEnv,
       spineConfigPath: input.spineConfigPath,
@@ -236,18 +269,42 @@ export function toDeploymentEnvVars(
   resolved: ResolvedPlatformConfiguration
 ): Record<string, string> {
   const { effective } = resolved;
+  const bindingsSlice = effective.bindings as
+    | {
+        resolved: Record<string, string>;
+        publicSites: { activeEnv: string };
+        environmentPicker: unknown[];
+      }
+    | undefined;
+
   const services = effective.services as Record<string, { url?: string }> | undefined;
-  const gatewayUrl = services?.gateway?.url;
+  const gatewayUrl = bindingsSlice?.resolved?.gateway_url ?? services?.gateway?.url;
   const descopeProjectId = (effective.identity as { descope?: { projectId?: string } })?.descope
     ?.projectId;
 
   const vars: Record<string, string> = {};
-  if (gatewayUrl) {
+
+  if (bindingsSlice?.resolved) {
+    const doc = loadPlatformBindingsDocument(findPlatformConfigRoot());
+    Object.assign(
+      vars,
+      bindingsToDeploymentEnvVars(
+        {
+          environmentPicker: (bindingsSlice.environmentPicker ?? []) as import("./platform-bindings.ts").EnvironmentPickerEntry[],
+          flags: (bindingsSlice as { flags?: Record<string, boolean> }).flags ?? {},
+          resolved: bindingsSlice.resolved,
+          publicSites: bindingsSlice.publicSites as import("./public-sites-bridge.ts").PublicSitesBindings,
+        },
+        doc.deployment_env_map,
+      ),
+    );
+  } else if (gatewayUrl) {
     vars.GATEWAY_URL = gatewayUrl;
     vars.IW_GATEWAY_URL = gatewayUrl;
     vars.NEXT_PUBLIC_GATEWAY_URL = gatewayUrl;
     vars.PLATFORM_API_BASE_URL = gatewayUrl;
   }
+
   if (descopeProjectId) {
     vars.DESCOPE_PROJECT_ID = descopeProjectId;
     vars.NEXT_PUBLIC_DESCOPE_PROJECT_ID = descopeProjectId;
