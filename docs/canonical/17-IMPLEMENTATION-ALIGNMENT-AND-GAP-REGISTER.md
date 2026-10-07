@@ -1256,8 +1256,12 @@ implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-pla
 **Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
 `RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
 
-**Remaining:** Second Postgres-compatible adapter + shared contract test suite; optional
-architecture boundary forbidding plane 3 imports of `packages/adapters/neon`; Hyperdrive binding
-documented per deployment shape — not “customer DB replaces Spine logical authority.”
+**Remaining:** Wire product services to store factories (not raw `neon()` imports); optional
+architecture boundary forbidding plane 3 imports of `packages/adapters/neon`; live second-host
+proof (Supabase/Cockroach/RDS) beyond contract doubles; Hyperdrive binding documented per
+deployment shape — not “customer DB replaces Spine logical authority.”
 
-**Status:** **OPEN**
+**Evidence (2026-10-07, G-24 slice):** `createNeonRelationalStore`, `createPgRelationalStore` /
+`createPgPoolRelationalStore`; `runRelationalStoreContractSuite` behavioral tests (Neon + pg).
+
+**Status:** **PARTIAL**
