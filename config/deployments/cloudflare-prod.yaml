@@ -1,4 +1,4 @@
 deployment:
   id: cloudflare-prod
   provider: cloudflare
-  wranglerEnv: production
+  wranglerEnv: prod

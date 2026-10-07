@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** Transitional seed (URL-P2-A) — see seed-connector-catalog.ts header; SSOT is capability-registry + D1. */
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { parse } from "yaml";

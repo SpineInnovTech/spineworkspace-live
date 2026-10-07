@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-10-07T04:43:26.288Z",
+  "manifest": "config/infrastructure-config-inventory.json",
+  "entries": [
+    {
+      "path": "infrastructure/config/mcp/tools-registry.yaml",
+      "kind": "mcp-tools-registry",
+      "owner": "SPINE-ECO",
+      "layer": "infrastructure/config",
+      "disposition": "DEDUPLICATE",
+      "existing_ssot": "config/capabilities/mcp-global.json; config/capabilities/capability-registry.json",
+      "runtime_consumer": "docs-only (planned MCP gateway projection); overlaps mcp-global.json tool surface",
+      "target_path": "config/capabilities/mcp-global.json",
+      "target_fabric_kind": "capabilities",
+      "contains_urls": true,
+      "contains_secrets": false,
+      "contains_capabilities": true,
+      "spineworkspace_url_literals": 4,
+      "direct_references": [
+        "infrastructure/README.md",
+        "scripts/check-infrastructure-config-fabric.test.mjs"
+      ],
+      "indirect_consumers_unknown": false
+    },
+    {
+      "path": "infrastructure/config/connectors/catalog.yaml",
+      "kind": "connector-catalog",
+      "owner": "SPINE-ECO",
+      "layer": "infrastructure/config",
+      "disposition": "DEDUPLICATE",
+      "existing_ssot": "services/connector D1 catalog (runtime); config/capabilities/capability-registry.json (semantic)",
+      "runtime_consumer": "scripts/seed-connector-catalog*.ts; scripts/seed-marketplace-apps.ts; scripts/seed-d1-connector-catalog.ts",
+      "target_path": "config/capabilities/capability-registry.json",
+      "target_fabric_kind": "capabilities",
+      "contains_urls": true,
+      "contains_secrets": true,
+      "contains_capabilities": true,
+      "spineworkspace_url_literals": 11,
+      "direct_references": [
+        "infrastructure/README.md",
+        "scripts/seed-connector-catalog-d1.ts",
+        "scripts/seed-connector-catalog.ts",
+        "scripts/seed-d1-connector-catalog.ts",
+        "scripts/seed-marketplace-apps.ts"
+      ],
+      "indirect_consumers_unknown": false
+    },
+    {
+      "path": "infrastructure/config/models.yaml",
+      "kind": "model-router-aliases",
+      "owner": "SPINE-TWIN",
+      "layer": "infrastructure/config",
+      "disposition": "DEDUPLICATE",
+      "existing_ssot": "OmniRoute / intelligence model router (code); future config/fabric model plane",
+      "runtime_consumer": "none (documented in PHASE-1 inventory; no runtime loader)",
+      "target_path": "config/services/intelligence.yaml",
+      "target_fabric_kind": "services",
+      "contains_urls": true,
+      "contains_secrets": false,
+      "contains_capabilities": false,
+      "spineworkspace_url_literals": 0,
+      "direct_references": [],
+      "indirect_consumers_unknown": true
+    },
+    {
+      "path": "infrastructure/config/adk/manifest.yaml",
+      "kind": "adk-capability-manifest",
+      "owner": "SPINE-ECO",
+      "layer": "infrastructure/config",
+      "disposition": "DEDUPLICATE",
+      "existing_ssot": "config/capabilities/capability-registry.json; packages/capability",
+      "runtime_consumer": "docs-only; ADK discovery narrative overlaps tools-registry + capability registry",
+      "target_path": "config/capabilities/capability-registry.json",
+      "target_fabric_kind": "capabilities",
+      "contains_urls": true,
+      "contains_secrets": false,
+      "contains_capabilities": true,
+      "spineworkspace_url_literals": 1,
+      "direct_references": [
+        "infrastructure/README.md"
+      ],
+      "indirect_consumers_unknown": false
+    },
+    {
+      "path": "infrastructure/config/spine-network/manifest.yaml",
+      "kind": "marketplace-distribution-manifest",
+      "owner": "SPINE-OPS",
+      "layer": "infrastructure/config",
+      "disposition": "EXEMPT",
+      "existing_ssot": "marketplace/apps/iw-spine-network.json; config/platform-bindings.yaml (auth/gateway hosts)",
+      "runtime_consumer": "scripts/release/package-iw-spine-network.sh (parallel marketplace/apps JSON); packaging metadata",
+      "target_path": "",
+      "target_fabric_kind": "",
+      "contains_urls": true,
+      "contains_secrets": true,
+      "contains_capabilities": true,
+      "spineworkspace_url_literals": 34,
+      "direct_references": [
+        "infrastructure/README.md"
+      ],
+      "indirect_consumers_unknown": false
+    }
+  ]
+}

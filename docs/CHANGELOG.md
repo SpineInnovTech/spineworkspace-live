@@ -22,7 +22,77 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS]** G-23 alignment scanner root-anchors `apps`/`services`/`packages` walks under the supplied repo root; Wrangler URL validator uses `deployment.wranglerEnv` from the resolved deployment overlay (`cloudflare-prod` → `prod` matching `[env.prod]`).
+
+  Proof: `pnpm run test:developer-entry-points-alignment` — 6/6; `pnpm run check:developer-entry-points-alignment` — OK; `pnpm run check:wrangler-platform-urls` — OK; `pnpm run fabric:check` — OK; `pnpm --filter @spineworkspace/config test` — 11/11
+  Boundary: remaining #343 review P0/P1 items (NEXT_PUBLIC, strict bindings, CI install order, etc.) not in this commit; no seed or `configs/` gate expansion.
+  Trace: G-23 · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+
 ### Added
+
+- **[SPINE-OPS · SPINE-DOC]** Codebase alignment: `check:developer-entry-points-alignment` enforces no runtime `infrastructure/config` authority in apps/services/packages; wired into `fabric:check`; seed scripts documented as transitional.
+
+  Proof: `pnpm run test:developer-entry-points-alignment` — 6/6; `pnpm run check:developer-entry-points-alignment` — OK
+  Boundary: seeds still read legacy YAML; G-23 phases 3–5 open; not semantic registry migration.
+  Trace: G-23 · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+
+- **[SPINE-DOC]** Developer entry points map + external architecture discipline assessment (G-23); TRACEABILITY engineering quality program rows.
+
+  Proof: docs-only; `Proof: n/a — evidence and operational map, no runtime change`
+  Boundary: percentile rankings are judgment, not CI gates; unified `getEffectiveConfig()` facade still open.
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/architecture-discipline-external-assessment.md, docs/canon/DEVELOPER-ENTRY-POINTS.md
+
+- **[SPINE-OPS]** Decommission Vercel/Netlify repo bindings; document monorepo hygiene with **CircleCI Smart Deployments markers** as the sole release trace (`spineworkspace-release` × component × environment).
+
+  Proof: `pnpm run test:external-hosting` — 2/2 pass; `pnpm run check:external-hosting` — pass
+  Boundary: Vercel/Netlify GitHub Apps must be revoked in org/repo settings for PR checks to stop; marker SUCCESS path depends on live `dry_run=false` + Datadog validation (see circleci-smart-deployments evidence).
+  Trace: SPINE-OPS
+  Evidence: docs/operations/DECOMMISSION_VERCEL_NETLIFY.md, docs/operations/MONOREPO_DEPLOYMENT_HYGIENE.md
+
+- **[SPINE-UI · SPINE-OPS]** Marketing Edge boundary: middleware uses `runtime-url-bindings` (env-only); YAML SSOT stays Node/compiler; `edge-import-boundary.test.ts` guards import graph.
+
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 43/43 pass
+  Boundary: marketing build must inject `AUTH_ORIGIN` / `WEB_APP_URL` from `toDeploymentEnvVars()` at deploy.
+  Trace: SPINE-UI · SPINE-OPS
+
+- **[SPINE-OPS · SPINE-AUTH]** Platform URL bindings: `config/platform-bindings.yaml` (environment picker, if/then `url_rules`, deployment env map) merged in `resolvePlatformConfiguration`; docs/canon/PLATFORM-URL-BINDINGS.md.
+
+  Proof: `pnpm --filter @spineworkspace/config test` — 8/8 pass
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/canon/PLATFORM-URL-BINDINGS.md
+
+- **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** P1 platform URL convergence: governed-url + wrangler/platform-bindings CI gates; Platform `/environment` picker; marketing resolver via `@spineworkspace/config`; platform `runtime-url-bindings`.
+
+  Proof: `pnpm run check:governed-url-literals` — OK; `pnpm run test:governed-url-literals` — 2/2; `pnpm run check:wrangler-platform-urls` — OK; `pnpm --filter @spineworkspace/marketing test` — 43/43; `pnpm --filter @spineworkspace/platform typecheck` — clean
+  Boundary: Vercel required checks in GitHub settings until org revokes app; `apps/platform/lib/data.ts` demo copy unchanged.
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
+  Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
+
+- **[SPINE-DOC · SPINE-OPS]** P2-A layout canon + reference graph: expand `REPO-LAYOUT-CONFIG-MAP.md` (three-tree law, apps/registry matrices, invariants, transitional §9); slim `CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md` to compile/boot only; consumer reference graph + identifier parity gates (`graph:infrastructure-config`).
+
+  Proof: `pnpm run test:infrastructure-config-fabric` — 4/4; `pnpm run check:infrastructure-config-fabric` — OK; `pnpm run graph:infrastructure-config` — wrote reference graph JSON
+  Boundary: ADK `max_parity_gaps: 31` documents 31/38 legacy tool ids still missing from capability-registry text (baseline correction, not parity fix); gateway EffectiveConfig remains shadow/optional compiled—not fleet-wide enforcement.
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md, docs/evidence/2026-10-07/infrastructure-config-reference-graph.json
+
+- **[SPINE-OPS]** P2 prep: `compiledUrlBinding` + `SPINE_URL_BINDINGS_STRICT`; traceability rows URL-P2-A/B/C; P2 plan evidence.
+
+  Proof: `pnpm --filter @spineworkspace/config test` — includes runtime-url-binding; marketing/platform tests unchanged with strict off
+  Boundary: strict flag not yet set on Cloudflare prod deploys; `infrastructure/config/*` migration pending (URL-P2-A).
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md
+
+- **[SPINE-UI · SPINE-OPS]** Public marketing URL SSOT: `config/public-sites.yaml` drives `apps/marketing` cross-links (InnovLabs ↔ Workspace apex); HOST-MAP updated.
+
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 35/35 pass
+  Boundary: InnovLabs marketing repo `config.yaml` mirrored manually until shared package; spineinnovlabs.com cutover still Worker-flag gated.
+  Trace: SPINE-UI · SPINE-OPS
+  Evidence: docs/marketing/HOST-MAP.md
 
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Runtime alignment G-22 shadow boot, session order, and lens fabric: Gateway EffectiveConfig loader (shadow + compiled fail-closed), web My Work entry without strict onboarding in dev/test, lens YAML index in compile output, estate service projection id, marketing lens doors merge.
 
