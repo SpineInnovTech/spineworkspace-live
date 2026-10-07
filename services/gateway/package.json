@@ -18,6 +18,7 @@
     "@descope/node-sdk": "^2.12.1",
     "@spineworkspace/adk": "workspace:*",
     "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/config-fabric": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/connector-contracts": "workspace:*",
     "@spineworkspace/connector-utils": "workspace:*",

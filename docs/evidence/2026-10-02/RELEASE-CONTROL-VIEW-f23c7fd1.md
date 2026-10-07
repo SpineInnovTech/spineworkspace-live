@@ -1,5 +1,7 @@
 # Release Control View — `f23c7fd1` (2 October 2026)
 
+**Status: Historical** — assessment baseline only. **Current release-control pin:** [`RELEASE-CONTROL-VIEW-58e3cb394.md`](./RELEASE-CONTROL-VIEW-58e3cb394.md) (`58e3cb394`).
+
 **Pinned revision:** [`f23c7fd1`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/f23c7fd1fd038bb0ee09966d704bf816140b7d38) — PR #273, 1 October 2026  
 **Assessment source:** `SpineWorkspace_Current_State_Assessment.md`, `SpineWorkspace_Gap_Register.csv` (54 rows, G01–G54)  
 **Posture:** Customer Zero / Controlled Beta — **not release-ready** for certified continuity + goal progression

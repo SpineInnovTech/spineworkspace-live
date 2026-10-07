@@ -1,0 +1,258 @@
+.ws-site {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0a0f14;
+  color: #e8eef4;
+  font-family: var(--font-ab-text, system-ui, sans-serif);
+}
+
+.ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ws-logo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ws-lens-badge {
+  font-size: 0.875rem;
+  color: #9fb3c8;
+}
+
+.ws-header-link {
+  color: #9fb3c8;
+  text-decoration: none;
+}
+
+.ws-header-link:hover {
+  color: #e8eef4;
+}
+
+.ws-main {
+  flex: 1;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+  width: 100%;
+}
+
+.ws-category {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7d95ad;
+  margin: 0 0 0.75rem;
+}
+
+.ws-headline {
+  font-family: var(--font-ab-display, Georgia, serif);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.2;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.ws-headline-accent {
+  display: block;
+  margin-top: 0.25rem;
+  color: #b8d4f0;
+}
+
+.ws-support {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: #c5d3e0;
+  margin: 0 0 1rem;
+}
+
+.ws-confidence {
+  font-size: 0.9375rem;
+  color: #8fa8c4;
+  margin: 0 0 1.5rem;
+}
+
+.ws-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.ws-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.ws-btn-primary {
+  background: #2d6cdf;
+  color: #fff;
+}
+
+.ws-btn-primary:hover {
+  background: #3a7af0;
+}
+
+.ws-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e8eef4;
+}
+
+.ws-btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.ws-problem,
+.ws-proof {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 0 0.75rem;
+}
+
+.ws-proof {
+  color: #9fb3c8;
+  margin-bottom: 2rem;
+}
+
+.ws-lenses-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.ws-lens-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.ws-lens-link {
+  color: #7eb8ff;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.ws-lens-link:hover {
+  text-decoration: underline;
+}
+
+.ws-section {
+  margin-bottom: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ws-section-title {
+  font-size: 1.125rem;
+  margin: 0 0 0.75rem;
+}
+
+.ws-section-body {
+  line-height: 1.55;
+  color: #c5d3e0;
+  margin: 0 0 1rem;
+}
+
+.ws-progress {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #b8c9d9;
+  line-height: 1.6;
+}
+
+.ws-close {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 2rem;
+}
+
+.ws-trust {
+  font-size: 0.875rem;
+  color: #8fa8c4;
+  margin-bottom: 2rem;
+}
+
+.ws-footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.875rem;
+  color: #8fa8c4;
+  text-align: center;
+}
+
+.ws-footer a {
+  color: #7eb8ff;
+  text-decoration: none;
+}
+
+.ws-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Lens door */
+.ws-door-main {
+  max-width: 36rem;
+}
+
+.ws-door-meta {
+  font-size: 0.8125rem;
+  color: #7d95ad;
+  margin: 0 0 0.5rem;
+}
+
+.ws-door-headline {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+}
+
+.ws-forgot {
+  margin: -0.5rem 0 2rem;
+  font-size: 0.875rem;
+}
+
+.ws-forgot a {
+  color: #9fb3c8;
+  text-decoration: none;
+}
+
+.ws-work-line {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid #2d6cdf;
+  font-size: 1.0625rem;
+  font-style: normal;
+  color: #e8eef4;
+}
+
+.ws-example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #9fb3c8;
+  margin: 0 0 1rem;
+}
+
+.ws-example-label {
+  color: #b8c9d9;
+}
+
+.ws-small-print {
+  margin-top: 2rem;
+  font-size: 0.8125rem;
+  color: #7d95ad;
+  line-height: 1.5;
+}

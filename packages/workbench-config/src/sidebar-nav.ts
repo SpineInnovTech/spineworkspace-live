@@ -60,12 +60,6 @@ export const PLATFORM_NAV_ITEMS: readonly SidebarNavItem[] = [
     PLATFORM_SURFACE_BY_ID["connector-marketplace"]
   ),
   platformItem(
-    "activation-hub",
-    "Activation Hub",
-    "/platform/activation-hub",
-    PLATFORM_SURFACE_BY_ID["activation-hub"]
-  ),
-  platformItem(
     "capability-manager",
     "Capability Manager",
     "/platform/capability-manager",

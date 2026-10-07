@@ -1,5 +1,10 @@
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
+import {
+  DOMAIN_REQUEST_HEADER,
+  estateProjectionIdForLabel,
+  type ResolvedProjectionProfile,
+  type ResolvedWorkView,
+} from "@spineworkspace/workbench-config";
 
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import {
@@ -8,6 +13,7 @@ import {
   parseAuthorizedProjectionPayload,
   parseResolvedProjectionProfile,
 } from "@/lib/projection-runtime-contract";
+import { PROJECTION_HINT_HEADER } from "@/lib/entry-context";
 import { getCorrelationId } from "@/lib/trace";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
@@ -32,6 +38,8 @@ export interface ProjectionRouteLoaderInput {
   requestHeaders: Headers;
   gatewayOrigin?: string;
   fetcher?: typeof fetch;
+  /** Lens door `?projection=` or entry host hint — non-authoritative; Gateway decides grants. */
+  projectionHint?: string | null;
   /**
    * Projection asserted by a /workspace/work/{projectionId}/{viewPath} route.
    * The projection is authority-bound, never path-selected — a mismatch
@@ -92,6 +100,21 @@ function selectedViewMatches(left: ResolvedWorkView | null, right: ResolvedWorkV
     left.kind === right.kind &&
     left.entity === right.entity
   );
+}
+
+function resolveLensProjectionHint(
+  requestHeaders: Headers,
+  explicitHint?: string | null
+): string | null {
+  const raw =
+    explicitHint?.trim() ||
+    requestHeaders.get("x-projection-query") ||
+    requestHeaders.get(PROJECTION_HINT_HEADER) ||
+    requestHeaders.get("x-projection-id") ||
+    requestHeaders.get(DOMAIN_REQUEST_HEADER);
+  if (!raw) return null;
+  const normalized = raw.trim().toLowerCase().replaceAll("_", "-");
+  return estateProjectionIdForLabel(normalized) ?? normalized;
 }
 
 function authorityMatches(
@@ -165,6 +188,16 @@ export async function loadMyWorkProjection(
     return { status: "error", message: "The server Gateway target is not configured." };
   }
   const fetcher = input.fetcher ?? fetch;
+  const lensProjection = resolveLensProjectionHint(input.requestHeaders, input.projectionHint);
+  if (lensProjection) {
+    return loadProjectionRoute({
+      ...input,
+      viewPath: "dashboard",
+      projectionId: lensProjection,
+      gatewayOrigin: requestOrigin,
+      fetcher,
+    });
+  }
   const headers = gatewayHeaders(input.requestHeaders);
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   let profileResponse: Response;

@@ -281,6 +281,44 @@ describe("server projection route loader", () => {
     if (result.status === "ready") expect(result.profile.projectionId).toBe("personal");
   });
 
+  it("honors a lens projection hint (?projection=) before the default app-host profile", async () => {
+    const authenticated = authority("tenant-user-ada");
+    const serviceProfile = {
+      ...configuredProfile(authenticated),
+      projectionId: "service",
+      selectedView: {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "dashboard",
+        kind: "dashboard",
+        entity: "service_metric",
+        description: "Services overview",
+      },
+    };
+    const requests: string[] = [];
+    const result = await loadMyWorkProjection({
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      projectionHint: "service",
+      gatewayOrigin: "https://gateway.spineworkspace.com",
+      fetcher: async (input) => {
+        const url = String(input);
+        requests.push(url);
+        if (url.includes("/compose/service")) {
+          const composed = composedPayload(authenticated, serviceProfile);
+          composed.workbench.projection_id = "service";
+          return Response.json(composed);
+        }
+        if (url.includes("projection=service")) {
+          return Response.json({ profile: serviceProfile });
+        }
+        return Response.json({ profile: configuredProfile(authenticated) });
+      },
+    });
+    expect(requests.some((url) => url.includes("projection=service"))).toBe(true);
+    expect(result.status).toBe("ready");
+    if (result.status === "ready") expect(result.profile.projectionId).toBe("service");
+  });
+
   it("uses only the configured Gateway origin and rejects a same-view compose payload from another authority", async () => {
     const profileAuthority = authority("tenant-a");
     const composeAuthority = authority("tenant-b");

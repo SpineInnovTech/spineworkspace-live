@@ -1057,6 +1057,17 @@ h2 em {
 .route-page {
   min-height: calc(100vh - 72px);
 }
+.marketing-claim-banner {
+  width: min(1160px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.route-proof-secondary {
+  padding-top: 0;
+}
 .route-hero {
   width: min(1160px, calc(100% - 48px));
   min-height: 650px;

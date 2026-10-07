@@ -24,6 +24,13 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Runtime alignment G-22 shadow boot, session order, and lens fabric: Gateway EffectiveConfig loader (shadow + compiled fail-closed), web My Work entry without strict onboarding in dev/test, lens YAML index in compile output, estate service projection id, marketing lens doors merge.
+
+  Proof: `pnpm fabric:check` — PASS; `pnpm --filter @spineworkspace/gateway exec vitest run src/effective-config-boot.test.ts src/session-context.test.ts src/ingest-flow-order.test.ts` — 6/6 pass; `apps/web` `proxy.test.ts` — 49/49 pass
+  Boundary: test deploy bundle asset wiring not performed; gateway full suite 2 pre-existing failures unchanged.
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI · SPINE-DOC
+  Evidence: docs/evidence/2026-10-06/runtime-alignment-*.md
+
 - **[SPINE-ECO · SPINE-UI · SPINE-CAP]** Platform Activation Wiring P1: shared `@spineworkspace/contracts` platform evidence types, Gateway `GET /api/v1/workbench/mcp-pool`, workbench-config surface bindings, and Workbench Platform pages wired to authenticated BFFs (ecosystem, activation readiness, capability plans, MCP pool read-only). Connected Ecosystem no longer fabricates authority from host-discovery; control-plane nav opens via env origin.
 
   Proof: `pnpm --filter @spineworkspace/workbench-config test` — 89/89 pass; gateway vitest `workbench-mcp-pool` + `connected-ecosystem` — 6/6 pass; `apps/web` `resolve-platform-nav.test.ts` — 4/4 pass
@@ -48,6 +55,17 @@ architecture decisions
   Boundary: no runtime authority flip; no live developer-machine Cursor inspection in CI.
   Trace: SPINE-ECO · SPINE-CAP
   Evidence: docs/evidence/2026-10-06/discovery-fabric-d1-orchestrator.md
+
+### Changed
+
+- **[SPINE-DOC]** Mandatory full architecture map (`07`), read-order wiring, release pin `58e3cb394`, and session runtime order in STEP-BY-STEP (Auth → Host → Discovery → Config apply → Spine → Projection).
+
+  Single constitutional ASCII map + companions; assessment `f23c7fd1` release view marked Historical; TRACEABILITY and P0.6 preflight `release_sha` aligned to `58e3cb394`; master plan + wiring appendix in evidence.
+
+  Proof: node scripts/check-commit-proof.mjs HEAD — valid on feat/docs-mandatory-07-map merge
+  Boundary: docs-only; no runtime or deploy; canonical G-22 implementation remains on `feat/platform-config-yaml`.
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-06/architecture-map-constitutional-alignment.md
 
 ### Security
 

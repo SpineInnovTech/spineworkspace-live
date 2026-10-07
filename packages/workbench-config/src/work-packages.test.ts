@@ -71,6 +71,9 @@ describe("composeWorkMenu", () => {
       status: "available",
       href: "/workspace/work/account-success/cs-today",
     });
+    const packageOrder = menu.items.filter((i) => i.source === "package").map((i) => i.id);
+    expect(packageOrder[0]).toBe("cs-today");
+    expect(packageOrder.indexOf("account-360")).toBeGreaterThan(packageOrder.indexOf("cs-today"));
     expect(menu.items.find((i) => i.id === "cs-decision-log")?.status).toBe("planned");
   });
 

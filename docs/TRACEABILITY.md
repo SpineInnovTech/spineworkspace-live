@@ -31,14 +31,23 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
-## Release control view — `f23c7fd1` (2 October 2026)
+## Release control view — `58e3cb394` (6 October 2026)
 
 **Current go/no-go posture for continuity + goal progression:** **not
 release-ready** at pinned revision
-[`f23c7fd1`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/f23c7fd1fd038bb0ee09966d704bf816140b7d38).
+[`58e3cb394`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/58e3cb394ffadf61edf019dc60e26367375fd5e2)
+(`origin/main` per master plan).
 
 Authoritative release-control document:
-[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md)
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md)
+
+**Historical assessment pin (2 October 2026):**
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md) —
+**Historical**; G01–G54 counts at `f23c7fd1` are lineage only.
+
+**Canonical implementation gaps (separate register):** G-01–G-22 in
+[`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
+(assessment G22 ≠ canonical G-22).
 
 Supporting assessment artifacts (same folder):
 
@@ -255,6 +264,12 @@ dedicated pass, not opportunistic. **Status: Pending.**
    debt, not a current runtime defect. Future commits affecting both a type
    contract and a consumer must land atomically or in dependency-first order
    (frozen rule in `AGENTS.md` — consumer never lands before its contract).
+
+8. **G-22 EffectiveConfig Worker boot (canonical)** — shadow load + compiled
+   fail-closed on `feat/runtime-alignment-g22` (`1c8387f5f`); register status
+   **Partial (shadow loaded)**. **Demonstrated locally** via `pnpm fabric:check`
+   and gateway/web vitest; **test deploy pin not proven**.
+   Evidence: `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`.
 
 ## Boundary — changelog ≠ observability
 

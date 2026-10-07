@@ -6,7 +6,7 @@
     "dev": "next dev -p 5001 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 5001",
-    "test": "vitest run middleware.test.ts",
+    "test": "vitest run middleware.test.ts lib/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

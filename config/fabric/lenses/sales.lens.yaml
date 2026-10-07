@@ -1,0 +1,10 @@
+apiVersion: spineworkspace.io/v1
+kind: Lens
+metadata:
+  id: sales
+  version: 0.1.0
+spec:
+  label: sales
+  projectionId: sales
+  hostTemplate: sales.spineworkspace.com
+  descopeFlowRef: lens-sales

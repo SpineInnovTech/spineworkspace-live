@@ -3,6 +3,8 @@
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
 **Answers:** _"After SpineWorkspace, what exists, how does it work together,
 and what does each part own?"_
+**Mandatory architecture map:** [`../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md)
+(YAML / EffectiveConfig boot-first, flows A–D, linking, entry, execution — read after `00`).
 **Companion:** root [`ECOSYSTEM.md`](../../ECOSYSTEM.md) (repo registry,
 four-plane infrastructure, Write Law, Language Law — propagated to every repo).
 

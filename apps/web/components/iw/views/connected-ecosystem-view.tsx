@@ -24,6 +24,7 @@ import {
   StatusBadge,
 } from '@/components/iw/primitives'
 import { useConnectedEcosystem } from '@/lib/platform/connected-ecosystem-client'
+import { EcosystemActivationBench } from '@/components/platform/ecosystem-activation-bench'
 import type { ConnectedEcosystemEstate } from '@spineworkspace/contracts'
 
 type EcosystemEstateProvider = ConnectedEcosystemEstate['providers'][number]
@@ -275,6 +276,8 @@ export function ConnectedEcosystemView() {
           </CardContent>
         </Card>
       ) : null}
+
+      <EcosystemActivationBench workContext={work} />
 
       <StatRow>
         <Stat
