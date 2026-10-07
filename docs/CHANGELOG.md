@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-DOC · SPINE-OPS]** G-24 slice: Neon + node-pg relational store factories on `RelationalStoreAdapter`; shared `runRelationalStoreContractSuite` behavioral tests in `@spineworkspace/adapters`.
+
+  Proof: `pnpm --filter @spineworkspace/adapters test` — contract + structural tests pass
+  Boundary: services still call `@neondatabase/serverless` directly; no live RDS/Cockroach proof.
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/canonical/adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md
+
 ### Fixed
 
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Config runtime binding closure (#343 P0/P1): static compiled URL env reads (no `process.env[name]` in client graphs); `platform_url` → `PLATFORM_ORIGIN` / `NEXT_PUBLIC_PLATFORM_*` separate from `WEB_APP_URL`; strict deployment env completeness tests for test/uat/prod.
