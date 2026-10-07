@@ -292,7 +292,7 @@ Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
 
 | ID | Requirement | Status | Acceptance |
 | --- | --- | --- | --- |
-| **G-23** | Documented developer entry points; PRs hook blessed APIs | **In progress** | `docs/canon/DEVELOPER-ENTRY-POINTS.md`; gap register G-23 |
+| **G-23** | Documented developer entry points; PRs hook blessed APIs | **In progress** | `DEVELOPER-ENTRY-POINTS.md`; `check:developer-entry-points-alignment` blocks runtime `infrastructure/config` refs |
 | **QUAL-URL** | Governed product URL literals trend down | **Pending** | `check:governed-url-literals` + P2-B strict on prod |
 | **QUAL-DUP** | `infrastructure/config` authority shrinks | **In progress** | URL-P2-A inventory; parity baselines shrink over time |
 | **QUAL-EXEC** | No new govern bypass paths | **Integrated** | Govern → Hermes boundary (see G-22 era audits); extend on new routes |

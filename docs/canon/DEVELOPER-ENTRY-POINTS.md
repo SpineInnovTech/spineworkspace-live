@@ -111,8 +111,9 @@ Single-function `getBusinessContext()` / `getWork()` **facades are not yet unifi
 1. Did you use an entry point above (or extend one with docs + tests)?
 2. Did you avoid new authority in `infrastructure/config/` or `configs/`?
 3. For URLs: run `check:governed-url-literals` / `fabric:check` when touching bindings.
-4. For execution: does the path pass govern + Hermes?
-5. For UI: is the surface an authorized projection?
+4. Never reference `infrastructure/config/` from `apps/`, `services/`, or `packages/` — CI: `pnpm run check:developer-entry-points-alignment`.
+5. For execution: does the path pass govern + Hermes?
+6. For UI: is the surface an authorized projection?
 
 ---
 

@@ -24,6 +24,13 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-OPS · SPINE-DOC]** Codebase alignment: `check:developer-entry-points-alignment` enforces no runtime `infrastructure/config` authority in apps/services/packages; wired into `fabric:check`; seed scripts documented as transitional.
+
+  Proof: `pnpm run test:developer-entry-points-alignment` — 5/5; `pnpm run check:developer-entry-points-alignment` — OK
+  Boundary: seeds still read legacy YAML; G-23 phases 3–5 open; not semantic registry migration.
+  Trace: G-23 · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+
 - **[SPINE-DOC]** Developer entry points map + external architecture discipline assessment (G-23); TRACEABILITY engineering quality program rows.
 
   Proof: docs-only; `Proof: n/a — evidence and operational map, no runtime change`

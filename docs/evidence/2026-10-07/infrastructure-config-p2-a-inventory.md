@@ -75,6 +75,8 @@ ADK YAML may require regex extract when strict YAML parse fails (embedded pseudo
 
 `pnpm run test:infrastructure-config-fabric` — gate unit tests.
 
+**Runtime alignment (G-23 phase 2):** `pnpm run check:developer-entry-points-alignment` — blocks `infrastructure/config` string references in `apps/`, `services/`, `packages/` (seed/inventory scripts allowlisted).
+
 ## Canon
 
 Binding layout + registry map: `docs/canon/REPO-LAYOUT-CONFIG-MAP.md` (three-tree law, apps matrix, invariants, transitional §9). Boot/compile only: `docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`.

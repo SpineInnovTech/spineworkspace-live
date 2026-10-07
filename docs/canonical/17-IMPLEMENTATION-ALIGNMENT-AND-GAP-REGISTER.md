@@ -1232,7 +1232,7 @@ reference graph improve **ownership clarity**, not yet **API simplicity**.
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Blessed entry-point map (`DEVELOPER-ENTRY-POINTS.md`) | **Done** (2026-10-07) |
-| 2 | Usage / drift metrics (QUAL-* in TRACEABILITY) | **Open** |
+| 2 | Usage / drift metrics (QUAL-* in TRACEABILITY); runtime infra-config bypass gate | **In progress** (`check:developer-entry-points-alignment`) |
 | 3 | Repeated deep-import / bypass analysis from code | **Open** |
 | 4 | Facades only where evidence demands (`getBusinessContext`, `getWork`, …) | **Open** |
 | 5 | Prove lower PR blast radius + onboarding path | **Open** |
