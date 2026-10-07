@@ -31,6 +31,20 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
+## TEST lane go-live — tiered gaps (7 October 2026)
+
+Structured E2E gap analysis for Cloudflare **`[env.test]`** (`gateway.test.spineworkspace.com`,
+`spineworkspace-workbench-test`, test D1 / Neon pool) — **not** Customer Zero, **not** staging/production
+release certification.
+
+| Tier | Intent | Go/no-go @ analysis SHA `8da950e1f` |
+| --- | --- | --- |
+| T1 API / UAT | Dry-run + seeded demo tenant on gateway-test | **No-go** — re-verify live + revision pin + F2 test pin |
+| T2 Workbench E2E | Signed session + live Neon readback on test | **No-go** — 0/15 ledger surfaces PROVEN |
+| T3 P0.6 C14 | Renewal-risk loop with real providers | **No-go** — Tier 2 + preflight freeze open |
+
+Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md)
+
 ## Release control view — `58e3cb394` (6 October 2026)
 
 **Current go/no-go posture for continuity + goal progression:** **not

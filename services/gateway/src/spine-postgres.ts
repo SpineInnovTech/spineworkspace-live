@@ -1,6 +1,9 @@
 /**
  * Spine Postgres access over Cloudflare Hyperdrive.
  *
+ * CANONICAL_SPINE_WRITER — governed Neon writes for spine_entities / spine_timeline
+ * (R13 file-level declaration; see scripts/check-architecture-boundaries.mjs).
+ *
  * Hyperdrive pools connections to the Neon Business Context Spine and exposes
  * a TCP Postgres connection string; it cannot be used with the Neon HTTP
  * driver, so this module uses node-postgres (`pg`, nodejs_compat).

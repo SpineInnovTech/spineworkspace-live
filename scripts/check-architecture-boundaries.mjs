@@ -35,6 +35,8 @@
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join, relative } from "path";
 
+import { collectR13ViolationsForFile } from "./lib/architecture-r13-scan.mjs";
+
 const ROOT = join(import.meta.dirname, "..");
 const FAILURES = [];
 
@@ -428,29 +430,10 @@ check("R12", "Only the Capability Fabric defines the governance decision outcome
 // statement so the declaration is mechanically auditable.
 check("R13", "Canonical Spine SQL writes are confined to governed writers or declared edge projections", () => {
   const violations = [];
-  const allowedPrefixes = ["services/pipeline/", "services/spine/", "sql-migrations/"];
-  const pattern =
-    /(INSERT\s+(?:OR\s+\w+\s+)?INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO|UPSERT\s+INTO|UPSERT)\s+(spine_entities|spine_relationships|spine_timeline|spine_entity_resolution)/i;
-  // A module may instead declare itself a governed canonical writer at file
-  // level (CANONICAL_SPINE_WRITER) — reserved for the Neon write contract
-  // implementation; misuse is a review-visible lie, not a bypass.
-  const EDGE_MARKER = "EDGE_PROJECTION_WRITE";
-  const WRITER_MARKER = "CANONICAL_SPINE_WRITER";
   for (const root of ["services", "packages", "apps"]) {
     scan(join(ROOT, root), /\.(ts|tsx)$/, (file) => {
       const rel = relative(ROOT, file);
-      if (allowedPrefixes.some((p) => rel.startsWith(p))) return;
-      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
-      const lines = readFileSync(file, "utf-8").split("\n");
-      if (lines.slice(0, 120).some((l) => l.includes(WRITER_MARKER))) return;
-      lines.forEach((line, index) => {
-        if (!pattern.test(line)) return;
-        const window = lines.slice(Math.max(0, index - 2), index + 2).join("\n");
-        if (window.includes(EDGE_MARKER)) return;
-        violations.push(
-          `${rel}:${index + 1}: canonical Spine SQL write outside governed writers without EDGE_PROJECTION_WRITE declaration: ${line.trim().slice(0, 90)}`
-        );
-      });
+      violations.push(...collectR13ViolationsForFile(rel, readFileSync(file, "utf-8")));
     });
   }
   return violations;
