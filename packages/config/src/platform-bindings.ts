@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { parse } from "yaml";
 
 import {
+  DERIVED_DEPLOYMENT_ENV_KEYS,
+  type CompiledUrlBindingKey,
+} from "./compiled-url-binding-keys.ts";
+import {
   resolveAllUrlRules,
   resolveFlags,
   type FlagSpec,
@@ -109,6 +113,7 @@ export function bindingsToDeploymentEnvVars(
   if (mcp) {
     vars.MCP_GATEWAY_URL = mcp;
     vars.IW_MCP_URL = mcp;
+    vars.NEXT_PUBLIC_MCP_GATEWAY_URL = mcp;
   }
   const agent = bindings.resolved.agent_gateway_url;
   if (agent) {
@@ -124,6 +129,12 @@ export function bindingsToDeploymentEnvVars(
     vars.WEB_APP_URL = web;
     vars.NEXT_PUBLIC_WEB_URL = web;
   }
+  const platform = bindings.resolved.platform_url;
+  if (platform) {
+    vars.PLATFORM_ORIGIN = platform;
+    vars.NEXT_PUBLIC_PLATFORM_URL = platform;
+    vars.NEXT_PUBLIC_PLATFORM_ORIGIN = platform;
+  }
   vars.SPINE_PUBLIC_SITES_ENV =
     bindings.pickerForEnv?.public_sites_env ?? process.env.SPINE_PUBLIC_SITES_ENV ?? "prod";
 
@@ -137,3 +148,16 @@ export function bindingsToDeploymentEnvVars(
 
   return vars;
 }
+
+/** Env keys required for strict compiled URL boot (compiler output alone). */
+export function listStrictDeploymentEnvKeys(
+  deploymentEnvMap: Record<string, string> = {},
+): string[] {
+  const keys = new Set<string>(Object.values(deploymentEnvMap));
+  for (const derived of DERIVED_DEPLOYMENT_ENV_KEYS) {
+    keys.add(derived);
+  }
+  return [...keys].sort();
+}
+
+export type { CompiledUrlBindingKey };

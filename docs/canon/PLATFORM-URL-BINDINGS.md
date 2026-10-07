@@ -11,7 +11,7 @@
 2. **`flags`** — booleans from defaults + env vars (`SPINE_LOCAL_DEV`, `CANONICAL_REDIRECTS_ENABLED`, …).
 3. **`url_literals`** — fixed URLs (e.g. localhost ports).
 4. **`url_rules`** — ordered if/then/else; `then_ref` / `else_ref` point into the merged config (`services.gateway.url`, …).
-5. **`deployment_env_map`** — maps rule names to `GATEWAY_URL`, `MCP_GATEWAY_URL`, `AGENT_GATEWAY_URL`, etc.
+5. **`deployment_env_map`** — maps rule names to `GATEWAY_URL`, `WEB_APP_URL`, `PLATFORM_ORIGIN`, `MCP_GATEWAY_URL`, `AGENT_GATEWAY_URL`, etc.
 
 ## Precedence
 
@@ -49,7 +49,7 @@ Unknown keys in `url_rules` `if:` conditions **fail compile** (typo-safe); decla
 
 ## Strict runtime bindings (production)
 
-Marketing and platform read URLs through `@spineworkspace/config/runtime-url-binding` (`compiledUrlBinding`).
+Marketing and platform read URLs through `@spineworkspace/config/runtime-url-binding` (`compiledUrlBinding` with **static** `process.env.<KEY>` reads only — no dynamic `process.env[name]` in client graphs).
 
 | Mode | `SPINE_URL_BINDINGS_STRICT` | Behavior |
 | --- | --- | --- |

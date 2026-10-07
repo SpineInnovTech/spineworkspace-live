@@ -25,3 +25,5 @@ services:
     hostTemplate: mcp.${env.deploy}.${domain.root}
   web:
     hostTemplate: app.${env.deploy}.${domain.root}
+  platform:
+    hostTemplate: platform.${env.deploy}.${domain.root}
