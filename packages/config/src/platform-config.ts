@@ -31,7 +31,19 @@ export type ResolvedPlatformConfiguration = {
   bootstrap: { spineEnv?: string; spineConfigPath?: string; deployment?: string; service?: string };
 };
 
-const packageDir = dirname(fileURLToPath(import.meta.url));
+function resolvePackageConfigRoot(): string | null {
+  try {
+    const url = import.meta.url;
+    if (!url) return null;
+    const fromPackage = resolve(dirname(fileURLToPath(url)), "../../..");
+    if (existsSync(join(fromPackage, "config", "base.yaml"))) {
+      return fromPackage;
+    }
+  } catch {
+    // Workers bundle may not expose import.meta.url at module init — skip package-relative fallback.
+  }
+  return null;
+}
 
 export function findPlatformConfigRoot(startDir = process.cwd()): string {
   let dir = resolve(startDir);
@@ -43,9 +55,8 @@ export function findPlatformConfigRoot(startDir = process.cwd()): string {
     if (parent === dir) break;
     dir = parent;
   }
-  // Monorepo package may resolve from packages/config/dist or src
-  const fromPackage = resolve(packageDir, "../../..");
-  if (existsSync(join(fromPackage, "config", "base.yaml"))) {
+  const fromPackage = resolvePackageConfigRoot();
+  if (fromPackage) {
     return fromPackage;
   }
   throw new Error(
