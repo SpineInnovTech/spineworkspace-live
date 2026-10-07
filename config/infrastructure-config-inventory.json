@@ -16,7 +16,11 @@
       "target_fabric_kind": "capabilities",
       "url_governance": "baseline",
       "max_spineworkspace_url_literals": 4,
-      "reason": "Legacy MCP tool catalog duplicates frozen MCP registry; mcp_endpoint must come from platform-bindings after merge."
+      "parity_mode": "identifier_subset",
+      "parity_extract": "mcp-tools-registry",
+      "parity_ssot_path": "config/capabilities/mcp-global.json",
+      "max_parity_gaps": 17,
+      "reason": "Transitional classified metadata; DEDUPLICATE into mcp-global.json. Identifier overlap gate only—not semantic tool parity."
     },
     {
       "path": "infrastructure/config/connectors/catalog.yaml",
@@ -32,7 +36,11 @@
       "target_fabric_kind": "capabilities",
       "url_governance": "baseline",
       "max_spineworkspace_url_literals": 74,
-      "reason": "Seed-time connector manifest; oauth/webhook URLs must be derived from platform-bindings or connector service config, not parallel YAML."
+      "parity_mode": "identifier_subset",
+      "parity_extract": "connector-catalog",
+      "parity_ssot_path": "config/capabilities/capability-registry.json",
+      "max_parity_gaps": 48,
+      "reason": "Transitional seed input; runtime SSOT is connector D1 + capability registry. Connector id overlap gate only—not semantic capability parity."
     },
     {
       "path": "infrastructure/config/models.yaml",
@@ -64,7 +72,14 @@
       "target_fabric_kind": "capabilities",
       "url_governance": "baseline",
       "max_spineworkspace_url_literals": 1,
-      "reason": "External app capability resolver manifest; consolidate with capability-first registry before runtime load."
+      "parity_mode": "identifier_subset",
+      "parity_extract": "adk-capability-manifest",
+      "parity_ssot_path": "config/capabilities/capability-registry.json",
+      "max_parity_gaps": 31,
+      "parity_baseline_measured_at": "2026-10-07",
+      "parity_legacy_id_count": 38,
+      "parity_missing_in_ssot": 31,
+      "reason": "Transitional ADK narrative manifest; DEDUPLICATE into capability-registry.json. max_parity_gaps=31 is a frozen baseline (31 of 38 extracted tool ids missing from SSOT text)—not resolved parity; see docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md § ADK parity baseline."
     },
     {
       "path": "infrastructure/config/spine-network/manifest.yaml",

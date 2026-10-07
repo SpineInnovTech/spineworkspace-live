@@ -13,11 +13,10 @@ import {
   listInfrastructureConfigYaml,
   validateManifestEntry,
 } from "./lib/infrastructure-config-inventory-lib.mjs";
+import { checkIdentifierParity } from "./lib/infrastructure-config-parity-lib.mjs";
+import { findPathReferences } from "./lib/infrastructure-config-reference-graph-lib.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-const REFERENCE_SCAN_DIRS = ["apps", "packages", "services", "scripts"];
-const REFERENCE_GLOB_SKIP = ["/node_modules/", "/.next/", "/dist/", "/docs/"];
 
 export async function checkInfrastructureConfigFabric(root = repositoryRoot) {
   /** @type {string[]} */
@@ -79,45 +78,11 @@ export async function checkInfrastructureConfigFabric(root = repositoryRoot) {
         );
       }
     }
+
+    violations.push(...(await checkIdentifierParity(entry, source, root)));
   }
 
   return violations;
-}
-
-async function findPathReferences(root, relativePath) {
-  const { readdir } = await import("node:fs/promises");
-  const hits = [];
-  const needle = relativePath;
-
-  async function walk(dir, prefix) {
-    const entries = await readdir(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (REFERENCE_GLOB_SKIP.some((skip) => rel.includes(skip))) continue;
-      if (entry.isDirectory()) {
-        if (entry.name === "node_modules" || entry.name === ".git") continue;
-        await walk(full, rel);
-      } else if (entry.isFile() && /\.(ts|tsx|mjs|js|sh|json)$/.test(entry.name)) {
-        if (rel === relativePath) continue;
-        const text = await readFile(full, "utf8");
-        if (text.includes(needle)) {
-          hits.push(rel);
-        }
-      }
-    }
-  }
-
-  for (const top of REFERENCE_SCAN_DIRS) {
-    const dir = path.join(root, top);
-    try {
-      await walk(dir, top);
-    } catch {
-      // missing dir ok
-    }
-  }
-
-  return hits;
 }
 
 async function main() {

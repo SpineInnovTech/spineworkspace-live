@@ -27,6 +27,7 @@
     "check:wrangler-platform-urls": "tsx scripts/validate-wrangler-platform-urls.ts",
     "check:infrastructure-config-fabric": "node scripts/check-infrastructure-config-fabric.mjs",
     "inventory:infrastructure-config": "node scripts/infrastructure-config-inventory.mjs",
+    "graph:infrastructure-config": "node scripts/infrastructure-config-reference-graph.mjs",
     "sync:domain-views": "node scripts/sync-domain-views-ssot.mjs",
     "check:architecture": "node scripts/check-architecture-boundaries.mjs --strict",
     "fabric:validate": "tsx scripts/fabric-validate.ts",

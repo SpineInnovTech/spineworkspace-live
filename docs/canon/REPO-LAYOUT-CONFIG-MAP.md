@@ -1,198 +1,170 @@
-# Monorepo layout, configuration placement, routes, and flows
+# Repository layout, registry authority, and classification map
 
-**Status:** BINDING (placement + routing map for agents)
-**Companions:** [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md), [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md), [`PLATFORM-URL-BINDINGS.md`](PLATFORM-URL-BINDINGS.md), [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md)
-**URL-P2-A inventory:** `config/infrastructure-config-inventory.json` — evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md`
+**Status:** BINDING (repo tree + SSOT boundaries for agents)
+**Companions:** [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) (compile + boot only), [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md), [`CONFIGURATION-FABRIC-LEGACY-MAP.md`](CONFIGURATION-FABRIC-LEGACY-MAP.md), [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md), [`PLATFORM-URL-BINDINGS.md`](PLATFORM-URL-BINDINGS.md)
+**Inventory authority:** `config/infrastructure-config-inventory.json` (no second manifest)
+**Evidence:** `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md`, `infrastructure-config-reference-graph.json`
 
-This document answers: **where things live in git**, **which tree is SSOT for config**, **how hostnames and paths become authorized Work**, and **how that lines up with product flows**. It does not replace canon in `docs/canonical/07-*`; it maps the repo to those flows.
-
----
-
-## 1. Three runtime boundaries
-
-| Tree | Role |
-| --- | --- |
-| **`apps/`** | Deployable experiences (Next.js, Wrangler workers). Render **authorized projections** only. |
-| **`packages/`** | Shared contracts and loaders (`config`, `config-fabric`, `workbench-config`, `capability`, …). |
-| **`services/`** | Cloudflare Workers and backends: **gateway** (API + auth routing), spine, pipeline, govern, hermes, connector, … |
-
-**Human Workbench delivery unit:** `apps/web` UI + **`services/workbench`** edge BFF (static assets + thin BFF → **gateway** service bindings). Do not treat a separate “workspace app” as a second workbench unless an ADR revives `apps/workspace` (currently no tracked package).
-
----
-
-## 2. Root directory → config relationship
-
-| Path | Layer | EffectiveConfig / SSOT |
-| --- | --- | --- |
-| **`config/`** | Product definitions | **Yes** — bootstrap YAML, fabric manifests, capabilities, URL bindings |
-| **`configs/`** | Tooling templates (turbo, tsconfig, wrangler templates) | **No** — not compiled into EffectiveConfig |
-| **`infrastructure/config/`** | Legacy second YAML tree | **Gated only** — classify in `infrastructure-config-inventory.json`; no new files without inventory row |
-| **`infrastructure/`** (else) | Ops README, secrets layout | Infra-local |
-| **`infra/`**, **`deploy/`** | Cloud/deploy scripts | EXEMPT unless explicitly inventoried |
-| **`marketplace/`** | Distribution JSON (`marketplace/apps/*`) | Pairs with packaging manifest (EXEMPT `spine-network/manifest.yaml`) |
-| **`mcp/`**, **`mcp-export/`** | MCP implementation / export | Registry SSOT = **`config/capabilities/`**, not infra YAML |
-| **`packages/connectors/`** | IW-native adapter code | Execution adapters — not registry SSOT |
-| **`contracts/`**, **`migrations/`**, **`sql-migrations/`** | Schema and cross-system contracts | Data plane, not platform config |
-| **`scripts/`**, **`tools/`**, **`tests/`** | Gates, seeds, QA | May read legacy YAML for seeds — not runtime authority |
-
-### Config compile path (platform boot)
+This document answers:
 
 ```text
-config/base.yaml
-  → config/environments/<SPINE_ENV>.yaml
-  → config/deployments/<deployment>.yaml
-  → config/services/*.yaml
-  → config/platform-bindings.yaml + config/public-sites.yaml
-  → config/fabric/manifests/** + config/fabric/discovery/** + config/fabric/lenses/**
-        │
-        ▼
-packages/config (resolvePlatformConfiguration)
-packages/config-fabric (compileEffectiveConfig)
-        │
-        ▼
-.fabric/effective-config + env_config_sha + deployment env vars
-        │
-        ▼
-services/gateway (shadow / boot consumer) · apps/marketing · apps/platform (URL bindings)
+what does each top-level repo tree mean
+→ which layer owns it
+→ runtime vs config vs tooling vs packaging
+→ which app/service consumes what
+→ what is authoritative vs transitional legacy
 ```
 
-Legacy registry JSON (`config/capabilities/mcp-global.json`, `capability-registry.json`) remains authoritative until fabric F3 parity CI flips — see [`CONFIGURATION-FABRIC-LEGACY-MAP.md`](CONFIGURATION-FABRIC-LEGACY-MAP.md).
+`config/` is the authority for **product definitions** used to produce compiled runtime contracts—not for live business truth (tenant state, grants, bindings, health, source-system facts keep their runtime authorities).
 
 ---
 
-## 3. `apps/` map (experience → config → backend)
+## 1. Three-tree law
 
-| App directory | Package | Primary surface | Config / navigation source | Backend / BFF |
-| --- | --- | --- | --- | --- |
-| **web** | `@spineworkspace/web` | Human Workbench, L1 projections, fixed sidebar | `workbench-config`; gateway origin from env / bindings | `services/gateway`, `services/workbench` |
-| **platform** | `@spineworkspace/platform` | Platform capability UI, env picker | `@spineworkspace/config` (`platform-bindings`, `compiledUrlBinding`) | Gateway |
-| **platform-console** | `@spineworkspace/platform-console` | Platform ops console | Same family as platform | Gateway / admin APIs |
-| **one-access** | `@spineworkspace/one-access` | Sign-in, workspace resolution | One Access + Descope env; hosts from bindings (target) | Gateway, identity |
-| **one-access-console** | `@spineworkspace/one-access-console` | Access administration | Same | Tenants / One Access |
-| **auth** | `@spineworkspace/one-access-auth` | Auth-facing app | Identity plane | One Access |
-| **activation** | `@spineworkspace/one-access-activation` | Activation / onboarding | Flow + gateway | Gateway |
-| **connector** | `@spineworkspace/one-access-connector` | Connector **UX** | Must converge on capability registry + connector service — **not** `infrastructure/config/connectors/catalog.yaml` at runtime | `services/connector` |
-| **marketing** | `@spineworkspace/marketing` | Public marketing, lens doors on apex | `public-sites.yaml` + `runtime-url-bindings`; lens labels ↔ `workbench-config` | Compiled URL SSOT |
-| **docs** | `@spineworkspace/docs` | Docs site | Content / app-local | Low fabric coupling |
-| **portfolio** | `@spineworkspace/portfolio` | Internal portfolio | App-local | — |
-| **mcp-servers** | `spine-mcp-gateway` | MCP gateway worker | **`mcp-global.json`** (target); not `tools-registry.yaml` | `services/mcp-pool`, gateway |
-| **desktop** / **mobile** | `@spineworkspace/desktop`, `mobile` | Client shells | Future: same EffectiveConfig slice as web | Gateway |
+| Tree | Responsibility |
+| --- | --- |
+| **`config/`** | Product/platform **definitions** that feed the Configuration Compiler and produce **EffectiveConfig** (and generated deploy outputs). |
+| **`configs/`** | Monorepo **tooling** templates (Turbo, tsconfig, Wrangler templates, symlinks). **Not** EffectiveConfig input; tooling may read it during builds. |
+| **`infrastructure/config/`** | **Transitional classified infrastructure metadata** (seed inputs, documentation, packaging descriptors). **Never an independent platform SSOT.** Must not grow as a competing definition authority. |
 
-One Access apps share the **`one-access-*`** package prefix; map them under **Platform capability / One Access**, not as unrelated leaf apps.
+**Migration rule:** any move from `infrastructure/config/` requires a named authoritative target, identified consumers, explicit disposition (`MIGRATE` \| `DEDUPLICATE` \| `EXEMPT` \| `DEPRECATE`), and **equivalence evidence** for fields consumers actually rely on—not identifier subset alone.
 
 ---
 
-## 4. Route mapping — four layers (do not conflate)
+## 2. Runtime boundaries (experience · contracts · backend)
 
-Routing is **not** one file. Agents must keep these layers separate:
+| Tree | Layer |
+| --- | --- |
+| **`apps/`** | Experience — deployable UIs and edge workers; render **authorized projections** only. |
+| **`packages/`** | Contracts — loaders (`config`, `config-fabric`, `workbench-config`, `capability`, …). |
+| **`services/`** | Runtime — Workers and backends (gateway, spine, connector, govern, hermes, …). |
 
-| Layer | What it maps | Authority | Primary source |
+**Human Workbench delivery unit:** `apps/web` + **`services/workbench`** (edge BFF → **gateway**). Do not introduce `apps/workspace` as a second product host without an ADR (no tracked `package.json` today).
+
+---
+
+## 3. Root-directory ownership matrix
+
+| Path | Layer | Runtime / compile | Notes |
 | --- | --- | --- | --- |
-| **A. Platform URLs** | Origins for gateway, auth, web, MCP, marketing | **Compile SSOT** | `config/platform-bindings.yaml`, `config/public-sites.yaml` → `toDeploymentEnvVars()` |
-| **B. DNS estate** | `<host>.spineworkspace.com` → projection **request** + domain class | **Hint only** — Gateway + One Access decide grants | `packages/workbench-config` → `DOMAIN_MAP` (`domain-estate.ts`) |
-| **C. HTTP paths (web)** | `/workspace/...`, `/inbox`, `/platform`, session guard | App edge (`apps/web/proxy.ts`) | Path prefixes + headers from layer B |
-| **D. Gateway API** | Projection profile, compose, context fetch | **Authority** for what Work may render | `services/gateway` — e.g. `/api/v1/projections/profile`, `compose/{id}`, `/api/v1/context:fetch` |
-
-**Fabric target (incremental):** `config/fabric/manifests/routes/*.yaml` (`kind: Route`) documents host templates such as `gateway.${env.deploy}.${domain.root}` — compiler output should eventually drive layer A; today Wrangler + bindings are co-equal until equivalence is proven.
-
-### Layer B — `DOMAIN_MAP` classes
-
-```text
-work     → host requests a Work projection id (sales, finance, account-success, …)
-common   → auth, onboarding, activation, connector, platform, mcp, marketplace (no projection id)
-internal → docs, brandstore, orgmemory, portfolio, … (internal-company audience only)
-```
-
-Rules (canon):
-
-- A host **requests** a projection; it does not **grant** one.
-- Internal hosts never resolve for customer tenants.
-- `activation` is an alias of `onboarding` in the map.
-
-### Layer C — web entry proxy (hints, not decisions)
-
-`apps/web/proxy.ts`:
-
-1. **Phase A:** Parse hostname → set `x-projection-id`, `DOMAIN_REQUEST_HEADER`, `DOMAIN_CLASS_HEADER` (strip spoofed client copies).
-2. **Phase B:** Guard `/workspace`, `/inbox`, `/app`, `/platform` when identity is configured; onboarding is not a hard gate before My Work in dev/test unless `IW_WORK_ENTRY_STRICT_ONBOARDING=true`.
-
-Marketing lens doors (`apps/marketing` + `workspace-lenses.ts`) use the same **host labels** as `DOMAIN_MAP` for sign-in entry; after auth, **web + gateway** own projection authority.
-
-### Layer D — projection route loader (web → gateway)
-
-`apps/web/lib/projection-route-loader.ts`:
-
-```text
-Browser request (path + hint headers)
-  → configured gateway origin (IW_GATEWAY_URL / NEXT_PUBLIC_IW_API_URL)
-  → GET /api/v1/projections/profile   (who may see what)
-  → GET /api/v1/projections/compose/{projectionId}   (authorized payload)
-  → optional POST /api/v1/context:fetch   (active context bundle)
-  → L1 DomainViewShell renders AuthorizedProjectionPayload only
-```
-
-Path routes such as `/workspace/work/{projectionId}/{viewPath}` bind **projection id in the URL** to the resolved profile; a mismatch is **forbidden**, not a soft hint.
+| **`config/`** | Definition | **Compiler input → EffectiveConfig** | SSOT for platform YAML, fabric manifests, URL bindings, capability JSON |
+| **`configs/`** | Tooling | **Excluded** from EffectiveConfig | See `configs/README.md` |
+| **`infrastructure/config/`** | Transitional metadata | **Inventory-gated**; seeds/packaging only | `check:infrastructure-config-fabric` |
+| **`infrastructure/`** (else) | Ops | Infra-local | README lineage; not product SSOT |
+| **`infra/`**, **`deploy/`** | Delivery | Scripts / cloud shape | EXEMPT unless separately inventoried |
+| **`marketplace/`** | Packaging | Install/distribution JSON | Pairs with EXEMPT spine-network manifest |
+| **`mcp/`**, **`mcp-export/`** | Implementation | MCP code/export | Registry SSOT = `config/capabilities/` |
+| **`packages/connectors/`** | Adapters | IW-native execution | Not registry SSOT |
+| **`contracts/`**, **`migrations/`**, **`sql-migrations/`** | Data / contracts | Schema | Not platform config |
+| **`scripts/`**, **`tools/`**, **`tests/`** | Gates / QA | May read legacy YAML for seeds | Not runtime authority |
+| **`docs/`** | Canon + evidence | — | Binding placement in `docs/canon/` |
 
 ---
 
-## 5. End-to-end request flow (person → Work)
+## 4. Applications matrix
 
-Aligns with [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) §1 and [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) §2.
+| App | Package | Surface | Config consumption (today → target) | Backend |
+| --- | --- | --- | --- | --- |
+| **web** | `@spineworkspace/web` | Human Workbench, L1, fixed sidebar | `workbench-config` + env gateway URLs → **EffectiveConfig slice** | `services/gateway`, `services/workbench` |
+| **platform** | `@spineworkspace/platform` | Platform UI, env picker | `@spineworkspace/config` resolver + `compiledUrlBinding` → compiled bindings | Gateway |
+| **platform-console** | `@spineworkspace/platform-console` | Platform ops | Same family | Gateway / admin |
+| **one-access** | `@spineworkspace/one-access` | Sign-in, workspace resolution | Descope + env (heavy) → bindings / EffectiveConfig | Gateway, identity |
+| **one-access-console** | `@spineworkspace/one-access-console` | Access admin | Same | Tenants |
+| **auth** | `@spineworkspace/one-access-auth` | Auth-facing | Identity plane | One Access |
+| **activation** | `@spineworkspace/one-access-activation` | Activation | Flow + gateway | Gateway |
+| **connector** | `@spineworkspace/one-access-connector` | Connector **UX only** | Registry via services — **not** infra `catalog.yaml` at runtime | `services/connector` |
+| **marketing** | `@spineworkspace/marketing` | Public + lens doors | `public-sites` / `runtime-url-bindings` | Compiled URL SSOT |
+| **docs** | `@spineworkspace/docs` | Docs site | App-local | Low fabric coupling |
+| **portfolio** | `@spineworkspace/portfolio` | Internal portfolio | App-local | — |
+| **mcp-servers** | `spine-mcp-gateway` | MCP worker deploy | **`mcp-global.json`**; not `tools-registry.yaml` | `services/mcp-pool`, gateway |
+| **desktop** / **mobile** | `@spineworkspace/desktop`, `mobile` | Client shells | Future: web-equivalent slice | Gateway |
 
-```text
-PLATFORM (already happened at deploy)
-  Git config/ → compile EffectiveConfig → Workers start with deployment vars
-
-SESSION (per person)
-  Lens door or marketing host (layer B hint)
-    → Descope sign-in (apps/one-access*, apps/auth)
-    → One Access: tenant, workspace, role, profile claims
-    → apps/web proxy annotates hints (layer C)
-    → Gateway /api/v1/projections/* (layer D) — authority
-    → My Work / L1 projection renders
-
-MISSING CONTEXT (parallel product loop)
-  Work needs source → capability / connector / MCP discovery
-    → Marketplace or host binding → govern → normalize → Spine
-    → projection refresh → Work continues
-
-EXTERNAL ACTION
-  CapabilityIntent → resolver → govern → Hermes → source → reconcile → Spine
-```
-
-**Config’s role in the flow:** YAML defines **what hosts and services exist** and **URL rules** at boot; it does **not** replace One Access grants or gateway projection composition at request time.
+Apps **never** own MCP or semantic capability registry SSOT.
 
 ---
 
-## 6. Registry duplication (URL-P2-A)
+## 5. Registry authority table
 
-| Legacy file | Disposition | SSOT to converge on |
-| --- | --- | --- |
-| `infrastructure/config/mcp/tools-registry.yaml` | DEDUPLICATE | `config/capabilities/mcp-global.json` |
-| `infrastructure/config/connectors/catalog.yaml` | DEDUPLICATE | `config/capabilities/capability-registry.json` (+ D1 via seeds today) |
-| `infrastructure/config/models.yaml` | DEDUPLICATE | `config/services/intelligence.yaml` / model-routing |
-| `infrastructure/config/adk/manifest.yaml` | DEDUPLICATE | capability registry |
-| `infrastructure/config/spine-network/manifest.yaml` | EXEMPT | `marketplace/apps/*` packaging |
-
-Do not add runtime loaders for infra YAML without an inventory row and equivalence tests.
-
----
-
-## 7. Agent checklist (mapping a new path)
-
-1. **Layer:** experience (`apps/`) | runtime (`services/`) | definition (`config/`) | tooling (`configs/`) | infra-local.
-2. **Disposition** (if under `infrastructure/config/`): MIGRATE | DEDUPLICATE | EXEMPT | DEPRECATE — update `config/infrastructure-config-inventory.json`.
-3. **SSOT:** one `existing_ssot` path; grep consumers in `apps`, `services`, `packages`, `scripts`.
-4. **Routes:** if it exposes a URL, say which layer (A–D) and whether it is hint or authority.
-5. **Proof:** extend `fabric:check` or domain tests — do not move YAML until equivalence exists.
+| Concern | Authoritative source | Transitional / duplicate | Disposition (P2-A) |
+| --- | --- | --- | --- |
+| MCP server registry | `config/capabilities/mcp-global.json` | `infrastructure/config/mcp/tools-registry.yaml` | DEDUPLICATE |
+| Semantic capabilities | `config/capabilities/capability-registry.json` + `packages/capability` | connectors catalog, ADK manifest | DEDUPLICATE |
+| Connector runtime catalog | `services/connector` (D1) | `infrastructure/config/connectors/catalog.yaml` (seeds) | DEDUPLICATE |
+| Platform URLs | `config/platform-bindings.yaml`, `config/public-sites.yaml` | Literals in infra YAML / wrangler | Governed via URL gates |
+| Model routing | `config/model-routing.toml`, intelligence service | `infrastructure/config/models.yaml` | DEDUPLICATE |
+| Marketplace package | `marketplace/apps/*.json` | `infrastructure/config/spine-network/manifest.yaml` | EXEMPT (packaging) |
+| Workbench nav / projections | `packages/workbench-config` (generated) | Fabric `Projection` / `Workbench` kinds (target) | F3 / importer blocked |
 
 ---
 
-## 8. Related evidence
+## 6. Classification contract (infrastructure/config)
 
-| Topic | Path |
+Each row in `config/infrastructure-config-inventory.json` must be explainable with:
+
+| Field | Meaning |
 | --- | --- |
-| URL bindings P1/P2 | `docs/evidence/2026-10-07/platform-url-bindings-p1.md`, `platform-url-bindings-p2-plan.md` |
-| P2-A inventory | `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
-| Host map (marketing) | `docs/marketing/HOST-MAP.md` |
-| Full architecture ASCII | `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` |
+| **Layer** | Always `infrastructure/config` for this inventory |
+| **Disposition** | `MIGRATE` \| `DEDUPLICATE` \| `EXEMPT` \| `DEPRECATE` |
+| **SSOT** | `existing_ssot` — where authority already lives |
+| **Consumers** | `runtime_consumer` + `direct_references` from reference graph |
+| **Contains** | URLs, secrets, capabilities (flags + baselines) |
+| **Target** | `target_path` + `target_fabric_kind` for `MIGRATE` |
+| **Parity** | `parity_mode: identifier_subset` where enabled — **not** full semantic equivalence; `max_parity_gaps` is a **regression ceiling** (passing gate ≠ gaps resolved; see evidence ADK §) |
+
+**Tooling:** `pnpm run inventory:infrastructure-config` (CSV), `pnpm run graph:infrastructure-config` (JSON graph), `pnpm run check:infrastructure-config-fabric` (CI gate).
+
+---
+
+## 7. Route mapping (four layers)
+
+Do not conflate host/URL configuration with projection authority.
+
+| Layer | Maps | Authority | Source |
+| --- | --- | --- | --- |
+| **A** | Platform origins (gateway, auth, MCP, marketing) | Compile SSOT | `platform-bindings.yaml` → deploy vars |
+| **B** | `<host>.spineworkspace.com` → projection **request** | Hint only | `workbench-config` `DOMAIN_MAP` |
+| **C** | Web paths `/workspace`, `/inbox`, `/platform` | Edge guard + headers | `apps/web/proxy.ts` |
+| **D** | `/api/v1/projections/*`, `context:fetch` | **Authority** | `services/gateway`; loader in `projection-route-loader.ts` |
+
+Person path: lens/host hint (B) → Descope → One Access → web proxy (C) → gateway (D) → My Work. See [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md).
+
+---
+
+## 8. Hard invariants
+
+1. **`apps/`** do not own registry SSOT.
+2. **`services/`** consume **compiled** configuration slices (target); env-first is transitional.
+3. **`configs/`** never feeds EffectiveConfig.
+4. **`infrastructure/config/`** cannot gain new YAML without an inventory row; cannot become platform SSOT.
+5. **Product spineworkspace URLs** in classified files are baseline-governed; runtime URLs come from compiled bindings (P2-B).
+6. **Discovery** proposes bindings; it does not silently change active grants or the pinned deployment contract.
+7. **One definition authority per concern**; no authority transfer without consumer parity proof.
+
+---
+
+## 9. Known transitional state (2026-10-07)
+
+Evidence-based; not deployment certification.
+
+| Item | State | Notes |
+| --- | --- | --- |
+| Gateway EffectiveConfig boot | **Shadow / optional compiled** | `effective-config-boot.ts`: `legacy` default; `compiled` fails closed on missing bundle |
+| Other Workers | **Env-first** | EffectiveConfig boot not proven fleet-wide |
+| `apps/web` | **Partial** | `workbench-config` + env; not full EffectiveConfig-driven |
+| `apps/marketing` / `platform` | **Resolver path** | `resolvePlatformConfiguration` / `compiledUrlBinding`; target = EffectiveConfig slice |
+| One Access apps | **Env-heavy** | Host templates from bindings (target) |
+| MCP endpoints | **Partly Wrangler-bound** | Converge on `mcp-global.json` + bindings |
+| Connector seeds | **Legacy YAML** | `seed-connector-catalog*.ts` still read `catalog.yaml` |
+| Identifier parity gates | **Baseline locked** | Subset overlap only; shrink `max_parity_gaps` as SSOT absorbs legacy |
+
+**Milestones (separate tracks):** P2-A inventory + graph + equivalence · P2-B compiled URL consumption · F3 registry→fabric parity · per-consumer deployed fail-closed gates.
+
+---
+
+## 10. Agent checklist
+
+1. Classify new `infrastructure/config/**/*.yaml` in the inventory manifest.
+2. Run reference graph; treat dynamic references as **unknown**, not unused.
+3. Do not expand inventory to all of `infrastructure/` without an explicit decision.
+4. Do not create `apps/*/config/defaults.yaml` unless adopted with compile merge proof.
+5. Link boot/compile questions to [`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) only.

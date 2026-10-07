@@ -50,14 +50,12 @@ architecture decisions
   Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
   Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
 
-- **[SPINE-DOC]** Canon map: `docs/canon/REPO-LAYOUT-CONFIG-MAP.md` — monorepo layout, config SSOT, four route layers, flows; linked from placement doc + canon README.
-  Proof: docs-only change; no runtime behavior affected
-- **[SPINE-OPS · SPINE-DOC]** URL-P2-A inventory: classify five `infrastructure/config` YAML files; `check:infrastructure-config-fabric` + CSV inventory generator.
+- **[SPINE-DOC · SPINE-OPS]** P2-A layout canon + reference graph: expand `REPO-LAYOUT-CONFIG-MAP.md` (three-tree law, apps/registry matrices, invariants, transitional §9); slim `CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md` to compile/boot only; consumer reference graph + identifier parity gates (`graph:infrastructure-config`).
 
-  Proof: `pnpm run test:infrastructure-config-fabric` — 4/4; `pnpm run check:infrastructure-config-fabric` — OK; `pnpm run inventory:infrastructure-config` — 5 rows
-  Boundary: no YAML migration; seed scripts still read `connectors/catalog.yaml`.
-  Trace: SPINE-OPS · SPINE-DOC
-  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md
+  Proof: `pnpm run test:infrastructure-config-fabric` — 4/4; `pnpm run check:infrastructure-config-fabric` — OK; `pnpm run graph:infrastructure-config` — wrote reference graph JSON
+  Boundary: ADK `max_parity_gaps: 31` documents 31/38 legacy tool ids still missing from capability-registry text (baseline correction, not parity fix); gateway EffectiveConfig remains shadow/optional compiled—not fleet-wide enforcement.
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md, docs/evidence/2026-10-07/infrastructure-config-reference-graph.json
 
 - **[SPINE-OPS]** P2 prep: `compiledUrlBinding` + `SPINE_URL_BINDINGS_STRICT`; traceability rows URL-P2-A/B/C; P2 plan evidence.
 
