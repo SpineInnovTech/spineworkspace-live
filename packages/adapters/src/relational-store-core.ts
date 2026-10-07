@@ -24,6 +24,10 @@ export function createRelationalStoreAdapter(executor: RelationalSqlExecutor): R
     async query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]> {
       return executor.executeQuery<T>(sql, params);
     },
+    /**
+     * When the executor is not transactional, runs `fn` without BEGIN/COMMIT —
+     * see {@link RelationalTransactionSemantics} `passthrough` on the binding.
+     */
     async transaction<T>(fn: (client: RelationalStoreAdapter) => Promise<T>): Promise<T> {
       if (!isTransactional(executor)) {
         return fn(adapter);
