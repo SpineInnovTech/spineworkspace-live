@@ -37,7 +37,9 @@ const urls = (resolved.effective.bindings as { resolved: Record<string, string> 
 const envVars = toDeploymentEnvVars(resolved);
 ```
 
-UI environment pickers should read `bindings.environmentPicker` from compiled EffectiveConfig (or call `resolvePlatformConfiguration` in dev tools only).
+UI environment pickers should read `bindings.environmentPicker` from compiled EffectiveConfig (or call `resolvePlatformConfiguration` in dev tools only). Platform console: `apps/platform/lib/server/platform-url-bindings.ts` + `PlatformEnvironmentPicker` on `/environment`.
+
+**CI gates:** `pnpm run check:governed-url-literals` (Edge marketing surfaces), `pnpm run check:wrangler-platform-urls` (gateway custom domains vs bindings for test/prod). Both run inside `pnpm run fabric:check`.
 
 ## Edge / Next.js marketing
 

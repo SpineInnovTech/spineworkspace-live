@@ -1,5 +1,6 @@
 "use client";
 
+import { workLensHostname } from "@/lib/runtime-url-bindings";
 import { useState } from "react";
 import {
   Sparkles,
@@ -158,7 +159,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Founder Twin",
     role: "Executive Strategy & Runway",
     category: "domain-twin",
-    domain: "founder.spineworkspace.com",
+    domain: workLensHostname("founder"),
     description: "Synthesizes cross-company health: burn rate, runway modeling, and board updates.",
     icon: Crown,
     status: "active",
@@ -171,7 +172,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Sales Twin",
     role: "Revenue Pipeline & Deal Velocity",
     category: "domain-twin",
-    domain: "sales.spineworkspace.com",
+    domain: workLensHostname("sales"),
     description:
       "Analyzes pipeline progression, calculates deal slippage risks, and validates MEDDPICC.",
     icon: TrendingUp,
@@ -185,7 +186,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "CS Twin",
     role: "Customer Success & Retention",
     category: "domain-twin",
-    domain: "cs.spineworkspace.com",
+    domain: workLensHostname("cs"),
     description:
       "Monitors customer health scores, usage telemetry, and proactively flags accounts at risk.",
     icon: HeartHandshake,
@@ -199,7 +200,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Marketing Twin",
     role: "Attribution & Growth",
     category: "domain-twin",
-    domain: "marketing.spineworkspace.com",
+    domain: workLensHostname("marketing"),
     description:
       "Evaluates multi-touch attribution, ad spend efficiency, and content conversion performance.",
     icon: Megaphone,
@@ -213,7 +214,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Finance Twin",
     role: "Treasury & Revenue Recognition",
     category: "domain-twin",
-    domain: "finance.spineworkspace.com",
+    domain: workLensHostname("finance"),
     description:
       "Reconciles Stripe, NetSuite, and bank transactions, and flags budget expense variances.",
     icon: BadgeDollarSign,
@@ -227,7 +228,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Operations Twin",
     role: "Process Efficiency & SLA",
     category: "domain-twin",
-    domain: "operations.spineworkspace.com",
+    domain: workLensHostname("operations"),
     description:
       "Identifies workflow bottlenecks, measures cross-functional SLA adherence, and drafts SOPs.",
     icon: Workflow,
@@ -241,7 +242,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Product Twin",
     role: "Product Analytics & Feedback",
     category: "domain-twin",
-    domain: "product.spineworkspace.com",
+    domain: workLensHostname("product"),
     description:
       "Clusters customer feature requests, tracks telemetry, and drafts PRDs from Spine evidence.",
     icon: Layers,
@@ -255,7 +256,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Engineering Twin",
     role: "SDLC & DevOps Health",
     category: "domain-twin",
-    domain: "engineering.spineworkspace.com",
+    domain: workLensHostname("engineering"),
     description: "Monitors DORA metrics, PR review velocity, dependency alerts, and error budgets.",
     icon: Code,
     status: "active",
@@ -268,7 +269,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Account Success Twin",
     role: "Expansion & Executive Alignment",
     category: "domain-twin",
-    domain: "account-success.spineworkspace.com",
+    domain: workLensHostname("account-success"),
     description:
       "Maps white space opportunities, monitors contract milestones, and tracks stakeholder relationships.",
     icon: Briefcase,
@@ -282,7 +283,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Technical Account Success Twin",
     role: "Solutions Architecture & SLA",
     category: "domain-twin",
-    domain: "technical-account-success.spineworkspace.com",
+    domain: workLensHostname("technical-account-success"),
     description: "Analyzes API rate limits, connector error rates, and webhook delivery latencies.",
     icon: Server,
     status: "active",
@@ -295,7 +296,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Business Intelligence Twin",
     role: "Data Insights & Anomaly Detection",
     category: "domain-twin",
-    domain: "business-intelligence.spineworkspace.com",
+    domain: workLensHostname("business-intelligence"),
     description:
       "Detects metric drift across data warehouses and generates optimized BigQuery SQL.",
     icon: PieChart,
@@ -309,7 +310,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Campaigns Twin",
     role: "Omnichannel Lifecycle",
     category: "domain-twin",
-    domain: "campaigns.spineworkspace.com",
+    domain: workLensHostname("campaigns"),
     description:
       "Monitors email deliverability and A/B test significance across lifecycle sequences.",
     icon: Send,
@@ -323,7 +324,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Knowledge Management Twin",
     role: "Enterprise Search & RAG",
     category: "domain-twin",
-    domain: "knowledge-management.spineworkspace.com",
+    domain: workLensHostname("knowledge-management"),
     description:
       "Audits documentation coverage, flags obsolete articles, and computes RAG embeddings.",
     icon: BookOpen,
@@ -337,7 +338,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "RevOps Twin",
     role: "Lead-to-Cash & CPQ Governance",
     category: "domain-twin",
-    domain: "revops.spineworkspace.com",
+    domain: workLensHostname("revops"),
     description: "Audits lead routing, CPQ pricing consistency, and sales rep quota attainment.",
     icon: BarChart3,
     status: "active",
@@ -350,7 +351,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Support Twin",
     role: "Ticket Triage & Customer Happiness",
     category: "domain-twin",
-    domain: "support.spineworkspace.com",
+    domain: workLensHostname("support"),
     description:
       "Classifies tickets, calculates SLA breach probabilities, and suggests resolution macros.",
     icon: LifeBuoy,
@@ -364,7 +365,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "BrandStore Twin",
     role: "Asset Compliance & Design Governance",
     category: "domain-twin",
-    domain: "brandstore.spineworkspace.com",
+    domain: workLensHostname("brandstore"),
     description: "Enforces brand guidelines, logo usage compliance, and typography standards.",
     icon: Palette,
     status: "active",
@@ -378,7 +379,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Book of Records Twin",
     role: "Immutable Audit & Compliance Proof",
     category: "domain-twin",
-    domain: "book-of-records.spineworkspace.com",
+    domain: workLensHostname("book-of-records"),
     description:
       "Maintains cryptographically verified audit trails and SOX/SOC2 compliance reports.",
     icon: ShieldCheck,
@@ -392,7 +393,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     name: "Cloud Ops Twin",
     role: "Infrastructure & Resource Rightsizing",
     category: "domain-twin",
-    domain: "ops.spineworkspace.com",
+    domain: workLensHostname("ops"),
     description: "Monitors compute consumption, flags cost anomalies, and suggests rightsizing.",
     icon: Cpu,
     status: "active",

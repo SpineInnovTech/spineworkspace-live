@@ -37,3 +37,12 @@ export const SPINE_INNOVLABS_CANONICAL_URL = binding(
   "SPINE_INNOVLABS_CANONICAL_URL",
   binding("NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL", "https://spineinnovlabs.com"),
 );
+
+const WORKSPACE_DOMAIN = binding("SPINE_WORKSPACE_DOMAIN", "spineworkspace.com");
+
+/** Dedicated work host on the workspace domain (e.g. activation, onboarding). */
+export function subdomainWorkspaceUrl(subdomain: string): string {
+  const label = subdomain.trim().toLowerCase();
+  const protocol = binding("SPINE_WORKSPACE_PROTOCOL", "https");
+  return `${protocol}://${label}.${WORKSPACE_DOMAIN}`;
+}

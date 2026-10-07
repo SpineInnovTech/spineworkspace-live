@@ -1,3 +1,5 @@
+import { PLATFORM_ORIGIN } from "./runtime-url-bindings";
+
 /**
  * Host Projections System
  *
@@ -54,7 +56,7 @@ export const CONNECTOR_HOSTS: Record<string, ConnectorHost> = {
     id: "spineworkspace-host",
     name: "SpineWorkspace Platform",
     type: "spineworkspace",
-    endpoint: "https://platform.spineworkspace.com/api",
+    endpoint: `${PLATFORM_ORIGIN.replace(/\/$/, "")}/api`,
     apiVersion: "v2",
     discoveryUrl: "/connectors/discovery",
     status: "active",

@@ -39,10 +39,16 @@ architecture decisions
 
 - **[SPINE-OPS · SPINE-AUTH]** Platform URL bindings: `config/platform-bindings.yaml` (environment picker, if/then `url_rules`, deployment env map) merged in `resolvePlatformConfiguration`; docs/canon/PLATFORM-URL-BINDINGS.md.
 
-  Proof: `pnpm --filter @spineworkspace/config test` — 7/7 pass
-  Boundary: UI env pickers not yet wired to EffectiveConfig; infra/Wrangler still separate from YAML literals.
+  Proof: `pnpm --filter @spineworkspace/config test` — 8/8 pass
   Trace: SPINE-OPS · SPINE-AUTH
   Evidence: docs/canon/PLATFORM-URL-BINDINGS.md
+
+- **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** P1 platform URL convergence: governed-url + wrangler/platform-bindings CI gates; Platform `/environment` picker; marketing resolver via `@spineworkspace/config`; platform `runtime-url-bindings`.
+
+  Proof: `pnpm run check:governed-url-literals` — OK; `pnpm run test:governed-url-literals` — 2/2; `pnpm run check:wrangler-platform-urls` — OK; `pnpm --filter @spineworkspace/marketing test` — 43/43; `pnpm --filter @spineworkspace/platform typecheck` — clean
+  Boundary: Vercel required checks in GitHub settings until org revokes app; `apps/platform/lib/data.ts` demo copy unchanged.
+  Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
+  Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
 
 - **[SPINE-UI · SPINE-OPS]** Public marketing URL SSOT: `config/public-sites.yaml` drives `apps/marketing` cross-links (InnovLabs ↔ Workspace apex); HOST-MAP updated.
 
