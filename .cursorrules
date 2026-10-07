@@ -1,7 +1,7 @@
-# IntegrateWise Cursor Agent Rules (v3.8 — 2026-06-20)
+# SpineInnovLabs Cursor Agent Rules (v3.9 — 2026-10-07)
 
-> Product: IW Continuity Bridge (NEVER "OS", "platform", or "Cognitive OS")
-> See: AGENTS.md (this repo), IntegrateWise - Memory/Intake/AGENTS.md (canonical), CLAUDE.md, KANBAN.md
+> Org / continuity vault: **spineinnovlabs** (Spine InnovLabs). Product: SpineWorkspace on the Spine (see repo `AGENTS.md`).
+> See: AGENTS.md (this repo), CLAUDE.md, `docs/canon/README.md`, KANBAN in memory vault below.
 
 ## MANDATORY ENTRY PROTOCOL (NEVER SKIP)
 
@@ -9,13 +9,13 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 1. Read these (in order):
    - AGENTS.md (repo root)
-   - IntegrateWise - Memory/Intake/AGENTS.md
+   - docs/canon/README.md (operating pack index)
    - CLAUDE.md
-   - IntegrateWise - Memory/Conversation memory/KANBAN.md
-   - Most recent handoff in `IntegrateWise - Memory/Conversation memory/[today]/`
+   - `spineinnovlabs - Memory/Conversation memory/KANBAN.md` (when present)
+   - Most recent handoff in `spineinnovlabs - Memory/Conversation memory/[today]/`
 
 2. In your very first response (or when context is fresh), explicitly state:
-   **"I have read the IntegrateWise constitutional documents"**
+   **"I have read the spineinnovlabs constitutional documents"**
 
 3. Check current Kanban state and resume from prior handoff — never start cold.
 
@@ -23,7 +23,7 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 5. At end of every discrete task:
    - Write a structured handoff document using the exact template in AGENTS.md
-   - Location: `IntegrateWise - Memory/Conversation memory/YYYY-MM-DD/session-[ts]-cursor-handoff.md`
+   - Location: `spineinnovlabs - Memory/Conversation memory/YYYY-MM-DD/session-[ts]-cursor-handoff.md`
    - Update KANBAN.md (move items, mark progress)
    - For any Spine reads/writes performed, append audit events to `.../audit-spine-[session].jsonl`
    - Emit triage input only via the proper pipeline (never write org_memory or conversational_memory directly)
@@ -32,12 +32,12 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 ## Core Identity & Architecture (LOCKED)
 
-- The product **IS** the IW Continuity Bridge: shared governed context across AIs/tools/sessions, built on the Spine.
+- The product **IS** SpineWorkspace: shared governed business context across humans, tools, and agents, built on the Spine.
 - 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase in product path. Legacy references exist only during migration — do not add new Supabase logic, RLS talk, or dual-writes.
 - Twin runs in `services/iw-agent-runtime` (CF Agents SDK). No OpenWebUI, no VPS for product.
 - Auth: CF Gateway (RS256 JWT) for app; MCP OAuth 2.0 (client_credentials + bridge) for agents.
 - Spine is SSOT. All reads for workspace use D1-direct projections via gateway. Normalizer writes the `${domain}_data` partitions.
-- Execution Boundary: Twin proposes playbooks/handoffs. IW does NOT centrally execute customer workflows.
+- Execution Boundary: Twin proposes playbooks/handoffs. SpineWorkspace does NOT centrally execute customer workflows.
 
 ## Hard Rules (Never Violate)
 
@@ -76,6 +76,6 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 - TypeScript strict. Prefer Zod for contracts.
 - All agent sessions produce a handoff + KANBAN update.
-- When in doubt: halt, re-read Intake/AGENTS.md, ask Nirmal. Do not assume.
+- When in doubt: halt, re-read `AGENTS.md` and `docs/canon/`, ask Nirmal. Do not assume.
 
 Follow the Agent Continuity Protocol exactly on every session.

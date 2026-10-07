@@ -163,6 +163,6 @@ Proof: `pnpm run fabric:alignment-audit` on `dev` @ `b4f66ffdd`.
 | `skills/workbench-l1-pattern/SKILL.md` | L1 views use Spine projections; no mocks in product path |
 | `docs/web-legacy/ip/HERMES_CONTINUITY_CONSTITUTION.md` (repo) | Conversation ≠ operational truth; Govern → Hermes for execution |
 | `docs/canon/01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md` | L1–L8 memory vs Spine; triage promotion |
-| `IntegrateWise - Memory/AGENTS.md` (vault) | No direct `org_memory` writes from agents |
+| `spineinnovlabs - Memory/` (vault) | No direct `org_memory` writes from agents |
 
 **ADR follow-up (same session):** `ADR-2026-10-06-02-entity-360-synthesis-maturation.md`, `ENTITY-360-SYNTHESIS-MATURATION.md`, `EntitySynthesisReadiness` on `WorkbenchContext`.
