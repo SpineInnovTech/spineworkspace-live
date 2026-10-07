@@ -16,6 +16,12 @@
       "require": "./src/platform-config.ts",
       "default": "./src/platform-config.ts"
     },
+    "./runtime-url-binding": {
+      "types": "./src/runtime-url-binding.ts",
+      "import": "./src/runtime-url-binding.ts",
+      "require": "./src/runtime-url-binding.ts",
+      "default": "./src/runtime-url-binding.ts"
+    },
     "./*": {
       "import": "./src/*.ts",
       "types": "./src/*.ts"

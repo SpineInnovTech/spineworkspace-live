@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels } from "@spineworkspace/workbench-config";
 
+import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
   AUTH_ORIGIN,
   LENS_HOST_LABELS,
@@ -75,10 +76,10 @@ export function middleware(request: NextRequest) {
   }
 
   const dedicatedHostRedirects: Record<string, string> = {
-    activation: "https://activation.spineworkspace.com",
+    activation: subdomainWorkspaceUrl("activation"),
     auth: AUTH_ORIGIN,
     app: SPINE_WORKSPACE_APP,
-    onboarding: "https://onboarding.spineworkspace.com",
+    onboarding: subdomainWorkspaceUrl("onboarding"),
   };
 
   const dedicatedOrigin = dedicatedHostRedirects[subdomain];

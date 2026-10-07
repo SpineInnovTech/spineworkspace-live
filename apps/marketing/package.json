@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@spineworkspace/config": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",
     "class-variance-authority": "^0.7.1",

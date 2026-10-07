@@ -1,5 +1,6 @@
 "use client";
 
+import { mcpPoolUrl } from "@/lib/runtime-url-bindings";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -444,7 +445,7 @@ function ExtendedCard({
 
 function PublishPanel({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const mcpUrl = "https://mcp.spineworkspace.com/pool";
+  const mcpUrl = mcpPoolUrl();
   const managedCount = extendedCatalog.filter((c) => c.managed).length;
   const mcpCount = extendedCatalog.filter((c) => c.spineNative).length;
 

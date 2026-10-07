@@ -91,9 +91,11 @@ The repository is a **pnpm/Turborepo** monorepo (`SpineInnovLabs/spineworkspace-
 
 | Path | Purpose |
 | --- | --- |
-| **`config/`** | **Product/platform YAML** — environments, deployments, fabric manifests, examples (`config/base.yaml` is the bootstrap anchor) |
+| **`config/`** | **Product/platform YAML** — environments, deployments, fabric manifests, examples (`config/base.yaml` is the bootstrap anchor); **`config/platform-bindings.yaml`** + **`config/public-sites.yaml`** for if/then URL rules |
 | **`configs/`** | **Tooling monorepo layout** — templates, `turbo.json` / `tsconfig` mirrors, Wrangler templates — **not** runtime EffectiveConfig source |
 | **`config/capabilities/`**, **`config/profiles/`** | Legacy MCP/registry JSON — migrate into fabric kinds per `CONFIGURATION-FABRIC-CONTRACT.md` |
+
+**Repository tree classification** (apps matrix, registry SSOT, three-tree law, route layers): [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md). This file covers **compile and boot only**.
 
 ### Placement by configuration type
 
@@ -217,18 +219,21 @@ Operational path: identity/tenant scope → gateway → loader/normalizer → sp
 
 ---
 
-## 8. Audit snapshot (do not claim “config-first runtime” until closed)
+## 8. Audit snapshot (dated observations — not deployed proof)
+
+**As of 2026-10-07.** Separate **shadow**, **enforced**, **deployed**, and **unknown** when citing runtime behavior.
 
 | Check | Status (repo evidence) |
 | --- | --- |
-| Compiler + tests | **Yes** — `packages/config-fabric`, `scripts/fabric-compile.ts`, vitest |
-| Platform YAML merge | **Yes** — `packages/config/src/platform-config.ts` (`config/base.yaml` root) |
-| `services/**` load EffectiveConfig at boot | **No** — fabric alignment audit: shadow compile; **0** Worker consumers |
-| Apps load fabric at boot | **Partial** — `apps/platform/lib/env.ts` uses `@spineworkspace/config`; web/marketing largely env + TS (`workbench-config`, `workspace-lenses`) |
-| `config/` vs `configs/` | **Split** — product YAML in `config/`; tooling templates in `configs/` |
+| Compiler + tests | **Proven locally** — `packages/config-fabric`, `scripts/fabric-compile.ts`, vitest |
+| Platform YAML merge | **Proven locally** — `packages/config/src/platform-config.ts` (`config/base.yaml` root) |
+| Gateway EffectiveConfig boot | **Shadow / optional compiled** — `services/gateway/src/effective-config-boot.ts`; `EFFECTIVE_CONFIG_AUTHORITY=compiled` fails closed without bundle; default `legacy` does not block |
+| Other `services/**` EffectiveConfig at boot | **Unknown / env-first** — no fleet-wide fail-closed proof |
+| Apps vs EffectiveConfig | **Partial** — platform/marketing use `@spineworkspace/config` resolver; web uses `workbench-config` + env (see [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md) §9) |
+| `config/` vs `configs/` vs `infrastructure/config/` | **Documented** — three-tree law in layout map; P2-A gates on infra tree |
 | Release identity includes `config_sha` | **Target** — `CONFIGURATION-FABRIC-IMPLEMENTATION-PLAN.md` |
 
-**P1 convergence (frozen):** one service (recommend **gateway** or **workbench** edge) loads compiled EffectiveConfig with equivalence proof vs legacy env — see `FABRIC-STORAGE-CODE-ALIGNMENT.md`.
+**P1 convergence (frozen):** gateway (or workbench edge) as first **deployed** compiled-authority consumer with equivalence vs legacy env — see `FABRIC-STORAGE-CODE-ALIGNMENT.md`.
 
 ---
 

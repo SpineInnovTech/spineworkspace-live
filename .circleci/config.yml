@@ -177,6 +177,8 @@ jobs:
           command: |
             pnpm run test:deployment-policy
             pnpm run check:deployment-policy
+            pnpm run test:external-hosting
+            pnpm run check:external-hosting
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -270,7 +272,7 @@ jobs:
       - setup_pnpm
       - run:
           name: Enforce manual deployment policy
-          command: pnpm run test:deployment-policy && pnpm run check:deployment-policy
+          command: pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
       - run:
           name: Validate the canonical release surface
           command: |

@@ -1,5 +1,6 @@
 "use client";
 
+import { PLATFORM_ORIGIN } from "@/lib/runtime-url-bindings";
 import { useState } from "react";
 import { Check, Copy, ExternalLink, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -332,7 +333,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
 export function McpHub() {
   const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
   const serverUrl =
-    typeof window !== "undefined" ? window.location.origin : "https://spineworkspace.com";
+    typeof window !== "undefined" ? window.location.origin : PLATFORM_ORIGIN;
   const mcpEndpoint = `${serverUrl}/api/mcp`;
 
   return (

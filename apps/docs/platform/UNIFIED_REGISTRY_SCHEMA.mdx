@@ -533,9 +533,11 @@ Credential Registry ←── Connector Registry
 
 ## Migration Path
 
+> **URL-P2-A (2026-10-07):** Runtime registry SSOT is under `config/capabilities/` (`mcp-global.json`, `capability-registry.json`). Paths under `infrastructure/config/` are transitional seed/metadata only — see `docs/canon/REPO-LAYOUT-CONFIG-MAP.md`.
+
 1. **Phase 1**: Populate credential registry from `infrastructure/secrets/registry.yaml` + Doppler
-2. **Phase 2**: Populate connector registry from `infrastructure/config/connectors/catalog.yaml`
-3. **Phase 3**: Populate MCP registry from `infrastructure/config/mcp/tools-registry.yaml`
-4. **Phase 4**: Populate ADK registry from `services/iw-agent-runtime` config
-5. **Phase 5**: Populate capability registry from `packages/core/capability-registry/types.ts` definitions
+2. **Phase 2**: Connector semantics — `config/capabilities/capability-registry.json`; legacy seed input `infrastructure/config/connectors/catalog.yaml` (DEDUPLICATE)
+3. **Phase 3**: MCP surface — `config/capabilities/mcp-global.json`; legacy `infrastructure/config/mcp/tools-registry.yaml` (DEDUPLICATE)
+4. **Phase 4**: ADK / agent runtime — align with capability registry + `packages/capability` (not standalone infra manifest authority)
+5. **Phase 5**: Capability contracts — `packages/capability` + registry JSON (not ad hoc types-only drift)
 6. **Phase 6**: Wire registry APIs: `/api/v1/registries/{type}` for discovery
