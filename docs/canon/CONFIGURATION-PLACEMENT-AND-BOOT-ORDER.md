@@ -94,6 +94,9 @@ The repository is a **pnpm/Turborepo** monorepo (`SpineInnovLabs/spineworkspace-
 | **`config/`** | **Product/platform YAML** — environments, deployments, fabric manifests, examples (`config/base.yaml` is the bootstrap anchor); **`config/platform-bindings.yaml`** + **`config/public-sites.yaml`** for if/then URL rules |
 | **`configs/`** | **Tooling monorepo layout** — templates, `turbo.json` / `tsconfig` mirrors, Wrangler templates — **not** runtime EffectiveConfig source |
 | **`config/capabilities/`**, **`config/profiles/`** | Legacy MCP/registry JSON — migrate into fabric kinds per `CONFIGURATION-FABRIC-CONTRACT.md` |
+| **`infrastructure/config/`** | Legacy second YAML tree — **inventory-only** (`config/infrastructure-config-inventory.json`, `check:infrastructure-config-fabric`); not EffectiveConfig input until migrated |
+
+**Monorepo + route map:** [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md) — `apps/` ↔ services, four routing layers (URL bindings, `DOMAIN_MAP`, web paths, gateway APIs), and product flow alignment.
 
 ### Placement by configuration type
 

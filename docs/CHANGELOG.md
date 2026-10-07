@@ -50,6 +50,8 @@ architecture decisions
   Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI
   Evidence: docs/evidence/2026-10-07/platform-url-bindings-p1.md
 
+- **[SPINE-DOC]** Canon map: `docs/canon/REPO-LAYOUT-CONFIG-MAP.md` — monorepo layout, config SSOT, four route layers, flows; linked from placement doc + canon README.
+  Proof: docs-only change; no runtime behavior affected
 - **[SPINE-OPS · SPINE-DOC]** URL-P2-A inventory: classify five `infrastructure/config` YAML files; `check:infrastructure-config-fabric` + CSV inventory generator.
 
   Proof: `pnpm run test:infrastructure-config-fabric` — 4/4; `pnpm run check:infrastructure-config-fabric` — OK; `pnpm run inventory:infrastructure-config` — 5 rows

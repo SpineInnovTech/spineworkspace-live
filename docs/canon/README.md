@@ -91,6 +91,9 @@ reconciliation.
 
 ## Other files in this directory
 
+- [`REPO-LAYOUT-CONFIG-MAP.md`](REPO-LAYOUT-CONFIG-MAP.md) —
+  monorepo roots vs `config/` / `configs/` / `infrastructure/config`, `apps/` ↔
+  services, DNS/path/gateway route layers, and runtime flow alignment.
 - [`CONFIGURATION-FABRIC-CONTRACT.md`](CONFIGURATION-FABRIC-CONTRACT.md) —
   declarative manifests, Configuration Compiler pipeline, kind registry, migration
   discipline (ADR-2026-10-06-01).
