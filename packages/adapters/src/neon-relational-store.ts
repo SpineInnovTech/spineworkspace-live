@@ -1,5 +1,5 @@
 import { createRelationalStoreAdapter, type RelationalSqlExecutor } from "./relational-store-core";
-import type { RelationalStoreAdapter } from "./store-contracts";
+import type { RelationalStoreAdapter, RelationalStoreBinding } from "./store-contracts";
 
 /**
  * Neon serverless `neon()` SQL function shape (parameterized query).
@@ -25,4 +25,12 @@ export function neonSqlExecutor(sql: NeonParameterizedSql): RelationalSqlExecuto
 /** Bind Neon serverless SQL to {@link RelationalStoreAdapter}. */
 export function createNeonRelationalStore(sql: NeonParameterizedSql): RelationalStoreAdapter {
   return createRelationalStoreAdapter(neonSqlExecutor(sql));
+}
+
+/** Neon HTTP transport — transactions are passthrough only (no BEGIN/COMMIT). */
+export function bindNeonRelationalStore(sql: NeonParameterizedSql): RelationalStoreBinding {
+  return {
+    adapter: createNeonRelationalStore(sql),
+    transactionSemantics: "passthrough",
+  };
 }

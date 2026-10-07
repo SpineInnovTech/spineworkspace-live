@@ -31,6 +31,13 @@ architecture decisions
   Trace: SPINE-DOC · SPINE-OPS
   Evidence: docs/canonical/adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md
 
+- **[SPINE-CTX · SPINE-OPS]** G-24 service wiring: Spine workbench binds `RelationalStoreAdapter` for canonical tenant registration on KPI/Signal/Work reads; vendor SDK isolated to `relational-store-binding.ts`; architecture **R24** + explicit `RelationalStoreBinding.transactionSemantics`.
+
+  Proof: `pnpm --filter @spineworkspace/spine test` — 35/35 pass; `pnpm --filter @spineworkspace/spine exec tsc --noEmit` — clean; `node scripts/check-architecture-boundaries.mjs` — R24 pass
+  Boundary: tagged-template SQL paths still use `workbenchPostgresSql`; no live Supabase second-host proof.
+  Trace: SPINE-CTX · SPINE-OPS
+  Evidence: docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (G-24)
+
 ### Fixed
 
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Config runtime binding closure (#343 P0/P1): static compiled URL env reads (no `process.env[name]` in client graphs); `platform_url` → `PLATFORM_ORIGIN` / `NEXT_PUBLIC_PLATFORM_*` separate from `WEB_APP_URL`; strict deployment env completeness tests for test/uat/prod.
