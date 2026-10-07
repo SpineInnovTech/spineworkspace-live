@@ -1,4 +1,4 @@
-import type { RelationalStoreAdapter } from "./store-contracts";
+import type { RelationalStoreAdapter, RelationalStoreBinding } from "./store-contracts";
 import {
   createRelationalStoreAdapter,
   type RelationalSqlExecutor,
@@ -42,6 +42,13 @@ export function createPgRelationalStore(client: PgQueryable): PgPostgresAdapter 
   return createRelationalStoreAdapter(clientExecutor(client));
 }
 
+export function bindPgRelationalStore(client: PgQueryable): RelationalStoreBinding {
+  return {
+    adapter: createPgRelationalStore(client),
+    transactionSemantics: "atomic",
+  };
+}
+
 /** Pool-backed store — checks out a dedicated client per transaction. */
 export function createPgPoolRelationalStore(pool: PgPoolConnectable): PgPostgresAdapter {
   const poolAdapter: RelationalStoreAdapter = {
@@ -68,6 +75,13 @@ export function createPgPoolRelationalStore(pool: PgPoolConnectable): PgPostgres
     },
   };
   return poolAdapter;
+}
+
+export function bindPgPoolRelationalStore(pool: PgPoolConnectable): RelationalStoreBinding {
+  return {
+    adapter: createPgPoolRelationalStore(pool),
+    transactionSemantics: "atomic",
+  };
 }
 
 export function pgPoolExecutor(pool: PgQueryable): RelationalSqlExecutor {
