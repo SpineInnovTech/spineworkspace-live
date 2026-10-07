@@ -6,11 +6,20 @@ export {
   type CacheStoreAdapter,
   type CacheStoreProviderId,
   type RelationalStoreAdapter,
+  type RelationalStoreBinding,
+  type RelationalTransactionSemantics,
   type RelationalStoreProviderId,
 } from "./store-contracts";
 export { type NeonAdapter } from "./neon";
-export { createNeonRelationalStore, neonSqlExecutor, type NeonParameterizedSql } from "./neon-relational-store";
 export {
+  bindNeonRelationalStore,
+  createNeonRelationalStore,
+  neonSqlExecutor,
+  type NeonParameterizedSql,
+} from "./neon-relational-store";
+export {
+  bindPgPoolRelationalStore,
+  bindPgRelationalStore,
   createPgRelationalStore,
   createPgPoolRelationalStore,
   pgPoolExecutor,

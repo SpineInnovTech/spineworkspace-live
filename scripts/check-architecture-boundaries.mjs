@@ -824,6 +824,45 @@ check("R20", "P0.5: mounted AI routes must not bypass authority chain", () => {
   return violations;
 });
 
+// Rule 24 (G-24): Plane-3 canonical packages and migrated spine workbench surface must not
+// import vendor DB SDKs or Neon-specific adapter entry points — use store contracts only.
+check(
+  "R24",
+  "Plane 3 / spine workbench must not import vendor relational DB SDKs (G-24)",
+  () => {
+    const violations = [];
+    const forbiddenImport =
+      /from\s+["'](@neondatabase\/serverless|@spineworkspace\/adapters\/neon(?:-relational-store)?)["']/;
+
+    const allowedVendorBindingFiles = new Set([
+      "services/spine/src/relational-store-binding.ts",
+    ]);
+
+    const scanRoots = [
+      join(ROOT, "packages/spine-schema/src"),
+      join(ROOT, "packages/spine-entities/src"),
+      join(ROOT, "packages/context-contracts/src"),
+      join(ROOT, "packages/capability/src"),
+      join(ROOT, "services/spine/src/neon-workbench.ts"),
+    ];
+
+    for (const root of scanRoots) {
+      scan(root, /\.ts$/, (file) => {
+        const rel = relative(ROOT, file);
+        if (allowedVendorBindingFiles.has(rel)) return;
+        const content = readFileSync(file, "utf-8");
+        const lines = content.split("\n");
+        for (const line of lines) {
+          if (forbiddenImport.test(line)) {
+            violations.push(`${rel}: forbidden vendor relational import: ${line.trim()}`);
+          }
+        }
+      });
+    }
+    return violations;
+  }
+);
+
 // Rule 23: Cloudflare substrate imports confined to adapters and workflow entrypoints (expand scan roots over time)
 check("R23", "Spine domain layers must not import Cloudflare worker bindings directly", () => {
   const violations = [];
