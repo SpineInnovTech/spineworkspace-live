@@ -17,28 +17,33 @@ function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unkn
 }
 
 export async function dispatchApproved(proposals: Proposal[], env: Env): Promise<string[]> {
-  const dispatched: string[] = [];
+  // Only dispatch eligible proposals; builds the message list once (O(n), no I/O).
+  const messages = proposals
+    .filter((p) => p.status === "approved" && !p.action.requiresApproval)
+    .map((p) => ({
+      body: {
+        proposal_id: p.id,
+        type: p.action.type,
+        target: p.action.target,
+        reasoning: p.action.reasoning,
+      },
+      id: p.id,
+    }));
 
-  for (const proposal of proposals) {
-    if (proposal.status === "approved" && !proposal.action.requiresApproval) {
-      // Direct dispatch to act queue
-      await env.ACT_QUEUE.send({
-        proposal_id: proposal.id,
-        type: proposal.action.type,
-        target: proposal.action.target,
-        reasoning: proposal.action.reasoning,
-      });
-      dispatched.push(proposal.id);
-    }
-  }
+  if (messages.length === 0) return [];
 
-  return dispatched;
+  // Batch send: one queue operation instead of N sequential awaits.
+  await env.ACT_QUEUE.sendBatch(messages.map((m) => ({ body: m.body })));
+
+  return messages.map((m) => m.id);
 }
 
 export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promise<void> {
-  // Check act queue / MCP for completion status
-  for (const id of dispatchedIds) {
-    try {
+  if (dispatchedIds.length === 0) return;
+
+  // Fan out status checks concurrently instead of awaiting each sequentially.
+  const results = await Promise.allSettled(
+    dispatchedIds.map(async (id) => {
       const status = await env.MCP_CONNECTOR.fetch(
         new Request("http://internal/invoke", {
           method: "POST",
@@ -55,11 +60,23 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
           ),
         })
       );
+      if (!status.ok) return null;
       const result: any = await status.json();
+      return { id, result };
+    })
+  );
 
-      if (result.status === "completed") {
-        // Propose memory update (does NOT write directly)
-        await env.PROPOSAL_QUEUE.send({
+  // Collect follow-up messages and send them in a single batch operation.
+  const followups: { body: Record<string, unknown> }[] = [];
+
+  for (const res of results) {
+    if (res.status !== "fulfilled" || !res.value) continue;
+    const { id, result } = res.value;
+
+    if (result.status === "completed") {
+      // Propose memory update (does NOT write directly)
+      followups.push({
+        body: {
           type: "memory_update",
           source: "twin_outcome",
           data: {
@@ -67,10 +84,12 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
             outcome: result.outcome,
             timestamp: new Date().toISOString(),
           },
-        });
-      } else if (result.status === "failed") {
-        // Escalate
-        await env.PROPOSAL_QUEUE.send({
+        },
+      });
+    } else if (result.status === "failed") {
+      // Escalate
+      followups.push({
+        body: {
           type: "escalation",
           source: "twin_monitor",
           data: {
@@ -78,10 +97,12 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
             error: result.error,
             requires_founder_attention: true,
           },
-        });
-      }
-    } catch (e) {
-      console.error(`Failed to monitor proposal ${id}:`, e);
+        },
+      });
     }
+  }
+
+  if (followups.length > 0) {
+    await env.PROPOSAL_QUEUE.sendBatch(followups);
   }
 }

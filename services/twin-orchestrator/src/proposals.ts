@@ -17,14 +17,8 @@ function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unkn
 }
 
 export async function generateProposals(reasoning: Reasoning, env: Env): Promise<Proposal[]> {
-  const proposals: Proposal[] = [];
-
-  for (const action of reasoning.suggestedActions) {
-    const proposal = await createProposal(action, env);
-    proposals.push(proposal);
-  }
-
-  return proposals;
+  // Create proposals concurrently instead of one sequential round-trip each.
+  return Promise.all(reasoning.suggestedActions.map((action) => createProposal(action, env)));
 }
 
 async function createProposal(action: ProposedAction, env: Env): Promise<Proposal> {

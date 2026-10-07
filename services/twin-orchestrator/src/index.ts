@@ -10,7 +10,7 @@ import { TwinState } from "./state";
 import { reasonAboutContext } from "./reasoning";
 import { generateProposals } from "./proposals";
 import { dispatchApproved, monitorOutcomes } from "./coordination";
-import type { Env, TwinContext, Reasoning } from "./types";
+import type { Env, TwinContext, Reasoning, Proposal } from "./types";
 import { buildTwinContext as buildContext } from "./context";
 
 export { TwinState };
@@ -445,12 +445,14 @@ async function coordinateApprovedActions(env: Env, tenantId: string): Promise<vo
     if (!proposalsRes.ok) return;
 
     const proposalsData: any = await proposalsRes.json();
-    const approved = proposalsData.proposals || [];
+    const approved: Proposal[] = proposalsData.proposals || [];
 
-    for (const proposal of approved) {
-      console.log("[Twin Coordinate] Dispatching action for proposal:", proposal.id);
-      // TODO: Wire to Act service in Phase 4
-    }
+    if (approved.length === 0) return;
+
+    // Dispatch approved proposals to the Act queue (batched in a single send).
+    console.log("[Twin Coordinate] Dispatching approved proposals:", approved.length);
+    const dispatched = await dispatchApproved(approved, env);
+    console.log("[Twin Coordinate] Dispatched proposal IDs:", dispatched);
   } catch (err) {
     console.error("[Twin Coordinate] Failed:", err);
   }
