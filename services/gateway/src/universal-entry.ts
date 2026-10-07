@@ -485,7 +485,7 @@ async function createWork(request: Request, db: EntryDb, actor: WorkActor): Prom
   };
   const entityStmt = db
     .prepare(
-      `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
+      `/* EDGE_PROJECTION_WRITE */ INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
        VALUES (?, ?, 'work', ?, 'active', ?, ?, 'manual', 'manual', ?, ?, ?)`
     )
     .bind(workId, actor.tenantId, title, JSON.stringify(meta), JSON.stringify(meta), workId, now, now);

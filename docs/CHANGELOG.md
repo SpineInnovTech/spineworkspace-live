@@ -22,7 +22,26 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS · SPINE-DOC]** Local release gates: `customer-zero-gate.sh` runs web Vitest in-package; exclude `.worktrees` from web Vitest; P0.6 certification architecture gate (R13/R18) green via gateway markers, harness literals, marketing canon copy, boundary checker test-path skip.
+
+  Proof: `bash scripts/customer-zero-gate.sh` — PASSED
+  Proof: `node scripts/verify-p0-6-certification.mjs` — LOCAL SUMMARY 24 pass, 0 fail
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` — all pass
+  Proof: `pnpm run test:architecture-r13` — R13 src/test skip + runtime scan regression
+  Boundary: T1–T3 TEST lane go-live still no-go; no deploy
+  Trace: SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md §3
+
 ### Added
+
+- **[SPINE-DOC · SPINE-OPS]** Tiered TEST lane E2E gap analysis (T1 API UAT, T2 Workbench E2E, T3 P0.6 C14): estate inventory, baseline proof table, go/no-go, closure sequence.
+
+  Proof: docs-only; local baselines recorded at `8da950e1f` in evidence artifact
+  Boundary: no test deploy, no live dry-run re-execution at write time
+  Trace: SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md
 
 - **[SPINE-DOC · SPINE-OPS]** G-24 slice: Neon + node-pg relational store factories on `RelationalStoreAdapter`; shared `runRelationalStoreContractSuite` behavioral tests in `@spineworkspace/adapters`.
 
