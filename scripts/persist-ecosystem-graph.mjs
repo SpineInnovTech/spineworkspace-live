@@ -21,7 +21,11 @@ import { createHash } from "node:crypto";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const GRAPH = join(ROOT, "config/capabilities/ecosystem-graph.json");
-const TENANT = process.env.IW_TENANT_ID || "iw-customer-zero";
+const TENANT = (process.env.IW_TENANT_ID || "").trim();
+if (!TENANT) {
+  console.error("IW_TENANT_ID is required — will not default to Customer Zero");
+  process.exit(1);
+}
 const SRC = "ecosystem-resolver";
 
 const graph = JSON.parse(readFileSync(GRAPH, "utf8"));

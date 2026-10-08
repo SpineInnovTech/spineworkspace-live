@@ -3,11 +3,14 @@ export interface Env {
   TWIN_STATE: DurableObjectNamespace;
 
   // Service Bindings
+  GATEWAY?: Fetcher;
   INTELLIGENCE: Fetcher;
   MCP_CONNECTOR: Fetcher;
   PIPELINE: Fetcher;
   CONTINUITY: Fetcher;
   KNOWLEDGE?: Fetcher;
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string | { get(): Promise<string> };
+  TWIN_SERVICE_PRINCIPAL_ID?: string;
 
   // Queues
   PROPOSAL_QUEUE: Queue;
@@ -38,6 +41,7 @@ export interface Env {
 
 export interface TwinContext {
   timestamp: string;
+  assembled?: Record<string, unknown>;
   memory: any;
   signals: any[];
   proposals: any[];

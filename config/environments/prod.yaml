@@ -9,6 +9,7 @@ deployment:
 infra_tool_wiring:
   identity:
     baseUrl: https://api.descope.com
+    projectId: P3HJyxnAdfub8F7R5kDaaYWyJWTW
   vault:
     site: https://app.infisical.com
     project_env: prod
@@ -33,7 +34,6 @@ features:
 
 identity:
   descope:
-    # Public Descope project id — set in deployment overlay or generated at deploy time
-    projectId: ""
+    projectId: P3HJyxnAdfub8F7R5kDaaYWyJWTW
     managementKey:
-      secretRef: DESCOPE_MANAGEMENT_KEY_PROD
+      secretRef: DESCOPE_MANAGEMENT_KEY

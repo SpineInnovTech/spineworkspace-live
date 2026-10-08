@@ -114,6 +114,7 @@ import {
   getEffectiveConfigBootState,
 } from "./effective-config-boot";
 import { buildSessionContext } from "./session-context";
+import { routeTwinMachineContextFetch } from "./twin-machine-context";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -238,6 +239,10 @@ export interface Env {
   EFFECTIVE_CONFIG_SHA?: string;
   /** `compiled` = fail closed on missing/invalid pin; default `legacy` = shadow only. */
   EFFECTIVE_CONFIG_AUTHORITY?: string;
+  /** When `"true"`, boot may load the fabric-compile embedded bundle. */
+  EFFECTIVE_CONFIG_USE_EMBEDDED?: string;
+  /** Bound Twin service principal — never derived from a missing header. */
+  TWIN_SERVICE_PRINCIPAL_ID?: string;
   /** Descope management key for server-side session validation. */
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
@@ -1459,6 +1464,10 @@ const handler = {
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    if (path === "/internal/v1/twin/context:fetch") {
+      return routeTwinMachineContextFetch(request, env);
     }
 
     // ── CORS ───────────────────────────────────���──────────────────────────

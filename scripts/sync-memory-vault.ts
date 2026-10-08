@@ -18,7 +18,11 @@ import { join, relative, extname, basename } from "node:path";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const TENANT_ID = "iw-customer-zero";
+const TENANT_ID = (process.env.IW_TENANT_ID || "").trim();
+if (!TENANT_ID) {
+  console.error("IW_TENANT_ID is required — will not default to Customer Zero");
+  process.exit(1);
+}
 const FOUNDER_USER_ID = "nirmal";
 const D1_DB = "spineworkspace-spine-cache";
 const MEMORY_ROOT = "/Users/nirmal/.iw-memory";

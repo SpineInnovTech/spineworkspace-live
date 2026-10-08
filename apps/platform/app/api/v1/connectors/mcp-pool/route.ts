@@ -27,7 +27,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { buildManifest, toClientConfig } from "@spineworkspace/connectors/mcp-pool";
 import { resolveActor } from "@/lib/server/session";
-import { verifyApiKey } from "@/lib/server/api-keys";
+import { verifyApiKeyBySecret } from "@/lib/server/api-keys";
 
 export const runtime = "nodejs";
 
@@ -40,10 +40,7 @@ export async function GET(req: NextRequest) {
   let authorized = !!actor;
 
   if (!authorized && bearerToken) {
-    // We don't know the tenant yet — try the customer-zero tenant (the only
-    // pre-published tenant for this endpoint). A future version can parse the
-    // JWT sub claim to extract tenantId before verifying.
-    const keyResult = verifyApiKey("iw-customer-zero", bearerToken);
+    const keyResult = verifyApiKeyBySecret(bearerToken);
     authorized = !!keyResult;
   }
 

@@ -123,17 +123,7 @@ export default function MCPPoolControlBoard() {
         },
       ]);
 
-      setTenantConfigs([
-        {
-          tenantId: "iw-customer-zero",
-          name: "Customer Zero",
-          plan: "enterprise",
-          capabilities: ["provider.list", "connectors.install", "tasks.create"],
-          connectors: ["github", "slack", "jira"],
-          governancePolicy: "internal-full-access",
-          status: "active",
-        },
-      ]);
+      setTenantConfigs([]);
 
       setLoading(false);
     }, 1000);

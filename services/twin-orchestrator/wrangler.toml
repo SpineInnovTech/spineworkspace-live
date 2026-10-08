@@ -27,8 +27,13 @@ route = { pattern = "twin.dev.spineworkspace.com", custom_domain = true }
 ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
 OBSERVE_INTERVAL_MINUTES = "5"
+TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 
 # Service bindings — Twin orchestrates via these
+[[services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway"
+
 [[services]]
 binding = "MCP_CONNECTOR"
 service = "spineworkspace-mcp-connector"
@@ -94,6 +99,16 @@ route = { pattern = "twin.test.spineworkspace.com", custom_domain = true }
 [env.test.vars]
 ENVIRONMENT = "test"
 LOG_LEVEL = "info"
+TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
+
+[[env.test.services]]
+binding = "GATEWAY"
+service = "gateway-test"
+
+[[env.test.secrets_store_secrets]]
+binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 [[env.test.services]]
 binding = "MCP_CONNECTOR"
@@ -145,6 +160,16 @@ route = { pattern = "twin.spineworkspace.com", custom_domain = true }
 [env.prod.vars]
 ENVIRONMENT = "prod"
 LOG_LEVEL = "warn"
+TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
+
+[[env.prod.services]]
+binding = "GATEWAY"
+service = "spineworkspace-gateway"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
