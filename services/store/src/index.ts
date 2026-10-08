@@ -12,6 +12,11 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
+import {
+  STORE_ASSERTION_HEADER,
+  verifyBearerToken,
+  verifyStoreAssertion,
+} from "./token-authority";
 
 type Bindings = {
   DB: D1Database;
@@ -21,32 +26,16 @@ type Bindings = {
   KNOWLEDGE_SERVICE_URL?: string; // Fallback (deprecated)
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;
+  OAUTH_HS256_SECRET?: string;
+  OAUTH_ISSUER?: string;
+  OAUTH_RESOURCE?: string;
+  DESCOPE_PROJECT_ID?: string;
 };
 
 type Variables = {
   requestId: string;
   tenantId: string;
 };
-
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  const parts = token.split(".");
-  if (parts.length < 2) return null;
-  try {
-    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const json = atob(padded);
-    return JSON.parse(json) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-function claimString(payload: Record<string, unknown>, keys: string[]): string {
-  for (const key of keys) {
-    const value = payload[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
-  }
-  return "";
-}
 
 // ============================================================================
 // File metadata row (D1 `files` table)
@@ -88,8 +77,8 @@ app.use("*", cors());
 app.use("*", secureHeaders());
 
 // Middleware for Request ID and Tenant ID.
-// Header is not a grant. Store accepts tenant only from a verified session
-// (Bearer forwarded by Gateway) or a matching service secret.
+// Header is not a grant. Bearer claims are read only after signature
+// verification. Machine callers present a short-lived store assertion.
 app.use("*", async (c, next) => {
   const requestId = c.req.header("x-request-id") || crypto.randomUUID();
   const correlationId = c.req.header("x-correlation-id") || requestId;
@@ -103,46 +92,41 @@ app.use("*", async (c, next) => {
   }
 
   const authorization = c.req.header("authorization");
-  const serviceSecret = c.req.header("x-service-secret");
-  const expectedSecret = c.env.SERVICE_SECRET;
-  const sessionOk = Boolean(authorization?.startsWith("Bearer "));
-  const serviceOk = Boolean(expectedSecret && serviceSecret && serviceSecret === expectedSecret);
-  if (!sessionOk && !serviceOk) {
-    return c.json({ error: "Unauthorized", code: "UNAUTHENTICATED" }, 401);
-  }
-
   const headerTenantId = c.req.header("x-tenant-id")?.trim() || "";
   const headerPrincipalId = c.req.header("x-user-id")?.trim() || "";
+  const presentedSecret = c.req.header("x-service-secret");
+  const expectedSecret = c.env.SERVICE_SECRET;
 
-  if (sessionOk && authorization) {
-    const payload = decodeJwtPayload(authorization.slice(7).trim());
-    if (!payload) {
-      return c.json({ error: "Unauthorized", code: "UNAUTHENTICATED" }, 401);
+  if (authorization?.startsWith("Bearer ")) {
+    const verified = await verifyBearerToken(
+      authorization.slice("Bearer ".length).trim(),
+      c.env,
+      headerTenantId
+    );
+    if (!verified.ok) {
+      return c.json({ error: verified.error, code: verified.code }, verified.status);
     }
-    const principalId = claimString(payload, ["sub"]);
-    const sessionTenantId = claimString(payload, ["tenant_id", "tenantId"]);
-    if (!principalId) {
-      return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
-    }
-    if (!sessionTenantId) {
-      return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
-    }
-    if (headerPrincipalId && headerPrincipalId !== principalId) {
+    if (headerPrincipalId && headerPrincipalId !== verified.principalId) {
       return c.json({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" }, 403);
     }
-    if (headerTenantId && headerTenantId !== sessionTenantId) {
-      return c.json({ error: "Tenant mismatch", code: "TENANT_MISMATCH" }, 403);
-    }
-    c.set("tenantId", sessionTenantId);
+    c.set("tenantId", verified.tenantId);
     await next();
     return;
   }
 
-  // Machine path: service secret is the credential; tenant is the bound header.
-  if (!headerTenantId) {
-    return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  const serviceOk = Boolean(expectedSecret && presentedSecret && presentedSecret === expectedSecret);
+  if (!serviceOk) {
+    return c.json({ error: "Unauthorized", code: "UNAUTHENTICATED" }, 401);
   }
-  c.set("tenantId", headerTenantId);
+  const assertion = c.req.header(STORE_ASSERTION_HEADER)?.trim() || "";
+  if (!assertion) {
+    return c.json({ error: "Unauthorized", code: "STORE_ASSERTION_REQUIRED" }, 401);
+  }
+  const verified = await verifyStoreAssertion(assertion, c.env, headerTenantId);
+  if (!verified.ok) {
+    return c.json({ error: verified.error, code: verified.code }, verified.status);
+  }
+  c.set("tenantId", verified.tenantId);
   await next();
 });
 

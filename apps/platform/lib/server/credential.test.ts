@@ -1,0 +1,77 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { verifyCredential } from "./credential";
+
+describe("verifyCredential", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.IW_GATEWAY_URL;
+    delete process.env.GATEWAY_URL;
+    delete process.env.NEXT_PUBLIC_IW_API_URL;
+  });
+
+  it("fails closed when Gateway is unreachable", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("connect ECONNREFUSED");
+      })
+    );
+
+    const result = await verifyCredential("session-token");
+
+    expect(result).toEqual({
+      ok: false,
+      error: "Identity authority is unreachable",
+      status: 503,
+    });
+  });
+
+  it("fails closed when no Gateway is configured", async () => {
+    const result = await verifyCredential("header.payload.sig");
+    expect(result).toEqual({
+      ok: false,
+      error: "Identity authority is not configured",
+      status: 503,
+    });
+  });
+
+  it("does not accept an unverified JWT payload", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    const payload = Buffer.from(
+      JSON.stringify({ sub: "attacker", tenant_id: "victim-tenant" })
+    ).toString("base64url");
+    const fetchMock = vi.fn(async () => new Response("no", { status: 401 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await verifyCredential(`eyJhbGciOiJub25lIn0.${payload}.sig`);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.status).toBe(401);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://gateway.test/api/v1/workbench/actor",
+      expect.objectContaining({
+        headers: { authorization: `Bearer eyJhbGciOiJub25lIn0.${payload}.sig` },
+      })
+    );
+  });
+
+  it("uses the tenant Gateway resolved, not a claim in the credential", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ actor_id: "user-1", tenant_id: "tenant-from-membership" })
+      )
+    );
+
+    const result = await verifyCredential("session-token");
+
+    expect(result).toEqual({
+      ok: true,
+      userId: "user-1",
+      tenantId: "tenant-from-membership",
+      profile: "operator",
+    });
+  });
+});

@@ -5,6 +5,7 @@ import {
   externalPrimaryWorkspaceId,
   externalWorkspaceTenantId,
   findTenantPrimaryWorkspaceId,
+  listPrincipalMemberships,
   provisionExternalWorkspace,
   type WorkspaceDb,
 } from "./external-workspace";
@@ -138,6 +139,15 @@ describe("provisionExternalWorkspace", () => {
     await expect(provisionExternalWorkspace(db, { userId: "user-p", email: "p@example.com" })).rejects.toThrow(
       "onboarding_membership_ambiguous"
     );
+  });
+
+  it("returns no grant for a missing principal or a revoked membership", async () => {
+    const { raw, db } = sqliteDb();
+    expect(await listPrincipalMemberships(db, "user-missing")).toEqual([]);
+    raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at) VALUES
+      ('mem-revoked', 'tenant-a', 'user-p', 'p@example.com', 'p', 'owner', 'revoked', 'x', 'x'),
+      ('mem-live', 'tenant-b', 'user-p', 'p@example.com', 'p', 'member', 'active', 'x', 'x')`);
+    expect(await listPrincipalMemberships(db, "user-p")).toEqual([{ tenantId: "tenant-b", role: "member" }]);
   });
 
   it("resolves the primary workspace for any tenant, including Customer Zero", async () => {

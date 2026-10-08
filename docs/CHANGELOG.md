@@ -22,6 +22,19 @@ architecture decisions
 
 ## [Unreleased]
 
+### Security
+
+- **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 or the configured Descope project's RS256 signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor and fails closed when Gateway is unset. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.
+
+  Proof: `pnpm exec vitest run services/store/src/store.test.ts services/store/src/token-authority.test.ts apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 24/24 pass
+  Proof: `pnpm exec vitest run lib/marketplace/connections-tenant.test.ts --config apps/web/vitest.config.ts` — 3/3 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts` — 15/15 pass
+  Proof: `pnpm exec tsc --noEmit -p services/store/tsconfig.json` — clean
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` — all boundaries pass
+  Boundary: TEST and production workers are not redeployed; migration 023 is not applied; Descope management health and T1–T3 remain NO-GO; a stolen `SERVICE_SECRET` can still mint a store assertion until it expires. Platform `tsc` reports 1 pre-existing error in `packages/config/src/expand-config-fabric.ts` (TS2322); none in the files this change touches
+  Trace: SPINE-SEC · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+
 ### Added
 
 - **[SPINE-AUTH · SPINE-SEC]** Many-to-many tenant membership: one principal can hold an independent role in each tenant. D1 `tenant_users.id` is the membership row; `principal_id` is the person. Unique keys are `(tenant_id, principal_id)` and `(tenant_id, email)`. Verified membership sync returns an explicit result and the sign-in path fails closed when the projection write does not land.
@@ -30,7 +43,7 @@ architecture decisions
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts src/workspace-spine-test-d1-shape.test.ts src/descope-auth.test.ts src/tenant-membership-profile.test.ts` — 56/56 pass
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/auth-me.test.ts src/oauth.test.ts src/auth-route-cors.test.ts` — 19/19 pass
   Proof: `pnpm --filter @spineworkspace/types exec tsc --noEmit` — clean
-  Boundary: migration is not applied to TEST or production D1; Cloudflare prod not deployed; unsigned-JWT, platform-session fallback, and marketplace `x-tenant-id` trust are still open; Flow D and Context Assembly are not certified
+  Boundary: migration is not applied to TEST or production D1; Cloudflare prod not deployed; Flow D and Context Assembly are not certified
   Trace: SPINE-AUTH · SPINE-SEC
   Evidence: docs/evidence/2026-10-08/many-to-many-tenant-membership.md
 
