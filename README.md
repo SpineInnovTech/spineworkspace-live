@@ -24,6 +24,16 @@ SPINEWORKSPACE
 
 The product is not a generic AI chat application, integration catalog, SaaS replacement, or autonomous-agent platform. It is a human–AI work environment constituted by the **Business Context Spine**.
 
+## Architecture
+
+For implementers: the full architecture map, operating model, and canonical documentation are in `docs/canonical/` and `docs/canon/`.
+
+**Mandatory architecture map:** [`docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) — YAML boot-first configuration, four flows (A–D), truth–context linking, human entry, and execution loop. Read after [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) (constitutional product rule).
+
+See [`docs/canon/README.md`](docs/canon/README.md) for the complete read order and operating pack index.
+
+---
+
 ## Business Context is the foundation
 
 > **The Spine gives work its business context.**
