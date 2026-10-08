@@ -50,7 +50,14 @@ architecture decisions
 
 ### Ops
 
-- **[SPINE-OPS · SPINE-DOC]** ADR-2026-10-08-03 accepted (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
+- **[SPINE-OPS · SPINE-DOC]** Codebase alignment audit against the consolidated ADR-2026-10-08-04: every layer and all ten invariants verified against real code. Aligned: unified entry (Spine Tools live, Bridge contracts), identity/activation, experience surfaces, intelligence/context components, Spine Fabric chain, capability/execution plane, and invariants 1–5, 7–10. Partial: invariant 6 (scoped communication — Bridge operations exist as protected internal capabilities with `context:share` scope, but the full purpose/actor/tenant/target/field-scope/permissions/expiry envelope is not uniformly enforced). Gaps requiring closure, in order: npm parity (19/29), Bridge distribution + cross-host handoff, Context Assembly + Twin live proof, execution closure live proof, then T1–T3 + MP-13. Alignment ≠ certification — code existing is not live proof.
+
+  Proof: `docs/evidence/2026-10-08/codebase-alignment-consolidated-architecture.md` — layer-by-layer and invariant-by-invariant verification with code references
+  Boundary: no runtime certification claimed; T1–T3 remain NO-GO; deployed runtime does not match this source
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/codebase-alignment-consolidated-architecture.md
+
+### Ops (earlier) (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
 
   Proof: `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md` recorded; adoption evidence with the telemetry finding in `docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md`
   Boundary: dashboard-side Workers Builds connection, Datadog removal, and telemetry retirement are sequenced operator work; no deployment performed
