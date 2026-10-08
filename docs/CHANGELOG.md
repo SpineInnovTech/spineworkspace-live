@@ -35,6 +35,7 @@ architecture decisions
   Boundary: TEST and production workers are not redeployed; migration 023 is not applied; Descope management health and T1–T3 remain NO-GO; a stolen `SERVICE_SECRET` can still mint a store assertion until it expires. Platform `tsc` reports 1 pre-existing error in `packages/config/src/expand-config-fabric.ts` (TS2322); none in the files this change touches
   Trace: SPINE-SEC · SPINE-AUTH
   Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+  Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
 
 ### Added
 

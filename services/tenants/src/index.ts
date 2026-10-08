@@ -482,14 +482,18 @@ app.get("/v1/tenants/:tenantId/users", async (c) => {
 
   try {
     const { results } = await c.env.DB.prepare(
-      `SELECT id, email, name, avatar_url, role, status, last_seen_at, metadata, created_at
-       FROM tenant_users WHERE tenant_id = ? ORDER BY created_at DESC`
+      // Shape-tolerant read: tenant_users may carry the tenants-service shape
+      // (with avatar_url) or the gateway-auth shape (without it) depending on
+      // which membership migration rebuilt the shared D1 database.
+      `SELECT * FROM tenant_users WHERE tenant_id = ? ORDER BY created_at DESC`
     )
       .bind(tenantId)
       .all();
 
-    // Parse metadata JSON for each user
+    // Parse metadata JSON for each user and keep the response contract stable
+    // across both membership shapes.
     const users = results.map((u: any) => ({
+      avatar_url: null,
       ...u,
       metadata: u.metadata ? JSON.parse(u.metadata) : {},
     }));
