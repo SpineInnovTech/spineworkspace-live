@@ -1,6 +1,9 @@
 /**
  * Spine Postgres access over Cloudflare Hyperdrive.
  *
+ * CANONICAL_SPINE_WRITER — governed Neon writes for spine_entities / spine_timeline
+ * (R13 file-level declaration; see scripts/check-architecture-boundaries.mjs).
+ *
  * Hyperdrive pools connections to the Neon Business Context Spine and exposes
  * a TCP Postgres connection string; it cannot be used with the Neon HTTP
  * driver, so this module uses node-postgres (`pg`, nodejs_compat).
@@ -43,15 +46,59 @@ export interface SpineEntityReadRequest {
 
 export type SpineEntityReader = (request: SpineEntityReadRequest) => Promise<SpineEntityRow[]>;
 
+type PooledPgClient = {
+  client: Client;
+  ready: Promise<void>;
+};
+
+/** One connected `pg` client per Hyperdrive connection string per isolate. */
+const hyperdriveClientPool = new Map<string, PooledPgClient>();
+
+function isPgConnectionError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const code = (err as NodeJS.ErrnoException).code;
+  return (
+    /connection terminated|ECONNRESET|ECONNREFUSED|ETIMEDOUT|socket hang up/i.test(err.message) ||
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT"
+  );
+}
+
+async function evictPooledClient(connectionString: string): Promise<void> {
+  const entry = hyperdriveClientPool.get(connectionString);
+  hyperdriveClientPool.delete(connectionString);
+  if (entry) {
+    await entry.client.end().catch(() => undefined);
+  }
+}
+
+/** Test-only: reset isolate pool between cases. */
+export async function resetHyperdriveClientPoolForTests(): Promise<void> {
+  const keys = [...hyperdriveClientPool.keys()];
+  await Promise.all(keys.map((key) => evictPooledClient(key)));
+}
+
 async function withClient<T>(hyperdrive: HyperdriveLike, run: (client: Client) => Promise<T>): Promise<T> {
-  const client = new Client({ connectionString: hyperdrive.connectionString });
-  await client.connect();
+  const connectionString = hyperdrive.connectionString;
+  let entry = hyperdriveClientPool.get(connectionString);
+  if (!entry) {
+    const client = new Client({ connectionString });
+    const ready = client.connect().catch(async (err) => {
+      await evictPooledClient(connectionString);
+      throw err;
+    });
+    entry = { client, ready };
+    hyperdriveClientPool.set(connectionString, entry);
+  }
+  await entry.ready;
   try {
-    return await run(client);
-  } finally {
-    // Hyperdrive owns the pooled origin connection; closing the client only
-    // releases this Worker-side socket.
-    await client.end().catch(() => undefined);
+    return await run(entry.client);
+  } catch (err) {
+    if (isPgConnectionError(err)) {
+      await evictPooledClient(connectionString);
+    }
+    throw err;
   }
 }
 

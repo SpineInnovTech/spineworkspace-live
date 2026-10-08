@@ -1,4 +1,5 @@
 import { Agent, callable } from "agents";
+import { requireAgentTenantId } from "../bound-identity";
 import type { Env } from "../types";
 
 interface SchemaVersion {
@@ -23,7 +24,7 @@ interface SchemaState {
  */
 export class SchemaAgent extends Agent<Env, SchemaState> {
   initialState: SchemaState = {
-    tenant_id: "iw-customer-zero",
+    tenant_id: "",
     active_entity_types: [],
     updated_at: new Date().toISOString(),
   };
@@ -57,7 +58,7 @@ export class SchemaAgent extends Agent<Env, SchemaState> {
     schema: Record<string, unknown>;
     provider_schema?: Record<string, unknown>;
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "schema-agent");
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
@@ -85,7 +86,7 @@ export class SchemaAgent extends Agent<Env, SchemaState> {
 
   @callable()
   async getSchemaDiff(params: { entity_type: string; candidate: Record<string, unknown> }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "schema-agent");
     const rows = this.sql<{ schema_json: string }>`
       SELECT schema_json FROM schema_registrations
       WHERE tenant_id = ${tenantId} AND entity_type = ${params.entity_type}
@@ -109,7 +110,7 @@ export class SchemaAgent extends Agent<Env, SchemaState> {
 
   @callable()
   async suggestMapping(params: { system_schema: Record<string, unknown>; entity_type?: string }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "schema-agent");
     const rows = this.sql<{ entity_type: string; schema_json: string }>`
       SELECT entity_type, schema_json FROM schema_registrations
       WHERE tenant_id = ${tenantId}

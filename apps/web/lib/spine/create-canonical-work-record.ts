@@ -5,7 +5,6 @@
 import { buildCanonicalWorkFromSpineRow } from "@/lib/spine-work-canonical";
 import { mapTaskStatusToSpineStatus, type TaskUiStatus } from "@/lib/spine-work-status";
 import {
-  defaultWorkOwnerId,
   fetchSpineTenantId,
   newWorkId,
   postCanonicalWorkToPipeline,
@@ -25,6 +24,21 @@ export type CreateCanonicalWorkInput = {
 export type CreateCanonicalWorkResult =
   | { ok: true; work_id: string; tenant_id: string; status: string }
   | { ok: false; error: string; status: number };
+
+function principalFromAuthorization(authorization: string | null): string {
+  if (!authorization?.startsWith("Bearer ")) return "";
+  const token = authorization.slice(7).trim();
+  const parts = token.split(".");
+  if (parts.length < 2) return "";
+  try {
+    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(padded);
+    const payload = JSON.parse(json) as { sub?: unknown };
+    return typeof payload.sub === "string" ? payload.sub.trim() : "";
+  } catch {
+    return "";
+  }
+}
 
 function gatewayOrigin(): string {
   return (
@@ -53,9 +67,17 @@ export async function createCanonicalWorkRecord(
   const spineStatus = mapTaskStatusToSpineStatus(uiStatus);
 
   try {
+    const ownerId = principalFromAuthorization(authorization);
+    if (!ownerId) {
+      return { ok: false, error: "unauthorized", status: 401 };
+    }
+
     const tenantProbe = await fetchSpineTenantId(origin, authorization);
-    if (tenantProbe.status === 403) {
-      return { ok: false, error: "projection_not_authorized", status: 403 };
+    if (tenantProbe.status === 401) {
+      return { ok: false, error: "unauthorized", status: 401 };
+    }
+    if (tenantProbe.status === 403 || !tenantProbe.tenantId) {
+      return { ok: false, error: "tenant_required", status: 403 };
     }
 
     const workId = newWorkId();
@@ -65,9 +87,9 @@ export async function createCanonicalWorkRecord(
         title,
         objective: input.objective?.trim() || title,
         work_type: "task",
-        owner_id: defaultWorkOwnerId,
+        owner_id: ownerId,
         initiator: "workbench",
-        current_holder: defaultWorkOwnerId,
+        current_holder: ownerId,
         priority: input.priority ?? "medium",
         department: input.department,
         status: spineStatus,

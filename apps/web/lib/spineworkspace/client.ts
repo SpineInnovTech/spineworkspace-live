@@ -34,9 +34,10 @@ export class SpineWorkspaceClient {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Authorization: `Bearer ${this.token}`,
-      "X-Tenant-ID": this.tenantId,
     };
-
+    if (this.tenantId) {
+      headers["X-Tenant-ID"] = this.tenantId;
+    }
     if (this.userId) {
       headers["X-User-ID"] = this.userId;
     }

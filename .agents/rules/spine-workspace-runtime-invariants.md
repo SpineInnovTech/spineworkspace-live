@@ -15,13 +15,13 @@
 - **Machine namespace:** `spineworkspace`
 - **GitHub:** `SpineInnovLabs/spineworkspace-live`
 - **Domain:** `spineworkspace.com`
-- **IntegrateWise LLP:** Historic/legal only until formal transition.
+- **IntegrateWise:** Retired brand. Not a live product or parent name. Leftover `integratewise-*` Cloudflare IDs are inventory only.
 
-### 2. No New IntegrateWise Namespace
+### 2. No New SpineWorkspace Namespace
 - Do not introduce new:
   - `integratewise`
-  - `IntegrateWise`
-  - `INTEGRATEWISE`
+  - `SpineWorkspace`
+  - `SPINEWORKSPACE`
   - `@integratewise/*`
   - `integratewise-*` infrastructure names
 - Existing legacy infrastructure identifiers may remain temporarily only where migration compatibility requires them.

@@ -1,0 +1,316 @@
+{
+  "gate": "UAT-0 Gate 4",
+  "topic": "customer-zero-workspace-identity",
+  "captured_at": "2026-10-05T21:53:00+05:30",
+  "repo_sha": "f3ae8f16cc9ae8a2d2ed1be8cb308fd5e4da2bd0",
+  "machine_id": "a4d844ca-e500-4a24-a4ff-d4925129fdc4",
+  "cf_account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "method": "Cloudflare API via MCP execute: read-only D1 SELECT + deployed worker bundle literal scan; repo code read. No secrets, no writes.",
+  "gate_posture": {
+    "gate1": "UNPINNED",
+    "gate2": "VERIFIED",
+    "gate3": "PARTIAL",
+    "gate4": "BLOCKED",
+    "uat0_freeze": "NOT_CREATED"
+  },
+  "canonical_workspace_id": "CONFLICT",
+  "tenant_id": "iw-customer-zero",
+  "sources": {
+    "test_d1": {
+      "uuid": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+      "cf_name": "integratewise-spine-test",
+      "wrangler_alias": "spineworkspace-spine-test",
+      "role": "primary authority (live DB)"
+    },
+    "prod_cache_d1": {
+      "uuid": "ed1f534a-df1e-4783-8a74-8d6d70d067ff",
+      "cf_name": "integratewise-spine-cache",
+      "role": "cross-reference only"
+    },
+    "canonical_test_d1": {
+      "uuid": "7ed968b2-0383-4262-90dc-525c9ade4936",
+      "cf_name": "integratewise-canonical-spine-test",
+      "role": "cross-reference only (no workspace column)"
+    },
+    "gateway_test": {
+      "version_id": "abecdb56-737d-44c6-8a48-2025e4cce216",
+      "deployed_ist": "2026-10-05 21:30:39 IST"
+    },
+    "context_fetch_test": {
+      "version_id": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+      "deployed_ist": "2026-10-05 21:29:28 IST"
+    },
+    "one_access": {
+      "workers": [
+        "one-access",
+        "one-access-test"
+      ],
+      "status": "NOT_DEPLOYED (CF 10007)"
+    }
+  },
+  "test_d1_results": {
+    "tenants_cz": {
+      "id": "iw-customer-zero",
+      "tenant_id": "iw-customer-zero",
+      "name": "Customer Zero",
+      "slug": "customer-zero",
+      "plan": "enterprise",
+      "status": "active",
+      "created_at_utc": "2026-08-17 16:14:48"
+    },
+    "tenants_total": 4,
+    "workspaces_cz_rows": 0,
+    "workspaces_exact_ws_iw_or_iw": 0,
+    "tenant_connections": [
+      {
+        "tenant_id": "iw-customer-zero",
+        "workspace_id": "iw-customer-zero",
+        "status": "healthy",
+        "authorization_status": "active",
+        "n": 224
+      }
+    ],
+    "tenant_integrations": [
+      {
+        "tenant_id": "iw-customer-zero",
+        "workspace_id": null,
+        "status": "active",
+        "n": 52
+      }
+    ],
+    "entity360_cache": [
+      {
+        "workspace_id": "iw-customer-zero",
+        "n": 1
+      }
+    ],
+    "entity_spine_rows": 0,
+    "tenant_view_registry_cz": [
+      {
+        "view_id": "accounts",
+        "status": "active",
+        "rowPolicy": {
+          "mode": "workspace_and_principal",
+          "workspaceField": "workspaceId"
+        }
+      },
+      {
+        "view_id": "tickets",
+        "status": "active",
+        "rowPolicy": {
+          "mode": "workspace_and_principal",
+          "workspaceField": "workspaceId"
+        }
+      }
+    ],
+    "tenant_users_cz": {
+      "active_owner": 1,
+      "active_admin": 2
+    },
+    "tenant_spine_config_cz_rows": 0
+  },
+  "prod_cache_d1_results": {
+    "tenants_cz": {
+      "id": "iw-customer-zero",
+      "name": "IntegrateWise",
+      "slug": "integratewise",
+      "status": "active"
+    },
+    "workspaces_cz": [
+      {
+        "id": "ws-default",
+        "name": "Default",
+        "type": "production"
+      },
+      {
+        "id": "ws-iw-customer-zero",
+        "name": "Customer Zero",
+        "type": "production"
+      }
+    ],
+    "tenant_connections": [
+      {
+        "workspace_id": "iw-customer-zero",
+        "status": "healthy",
+        "n": 5
+      }
+    ]
+  },
+  "deployed_runtime": {
+    "gateway_test_resolveCustomerZeroProfile": {
+      "tenant_id": "iw-customer-zero",
+      "org_id": "org-iw-customer-zero",
+      "team_id": "team-iw-customer-zero"
+    },
+    "context_fetch_claim_workspaceId_expr": "profileTeamId || profileOrgId",
+    "workbench_actor_workspace_id_expr": "profileTeamId || profileOrgId || tenantId",
+    "emitted_for_cz_human": "team-iw-customer-zero",
+    "emitted_for_cz_host": "org-iw-customer-zero",
+    "platform_discovery": "wsp_iw-customer-zero",
+    "context_fetch_row_filter": "json_extract(entity_spine.attributes_json,'$.workspaceId') = claim.workspaceId",
+    "bundle_literal_counts": {
+      "gateway-test": {
+        "ws-iw-customer-zero": 0,
+        "team-iw-customer-zero": 1,
+        "org-iw-customer-zero": 2,
+        "iw-customer-zero": 10
+      },
+      "context-fetch-test": {
+        "ws-iw-customer-zero": 0,
+        "team-iw-customer-zero": 0,
+        "org-iw-customer-zero": 0,
+        "iw-customer-zero": 0
+      },
+      "spineworkspace-spine-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 0
+      },
+      "integratewise-spine-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 0
+      },
+      "iw-agent-runtime-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 6
+      },
+      "webhook-ingress-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 1
+      },
+      "mcp-connector-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 1
+      },
+      "govern-test": {
+        "ws-iw-customer-zero": 0,
+        "iw-customer-zero": 0
+      }
+    }
+  },
+  "candidates": {
+    "ws-iw-customer-zero": {
+      "test_d1_workspaces": false,
+      "test_d1_data_rows": false,
+      "prod_cache_workspaces": true,
+      "emitted_by_gateway_test": false,
+      "repo": [
+        "services/tenants/migrations/0004_customer_zero.sql",
+        "docs/evidence/2026-10-03/customer-zero-readiness.md"
+      ]
+    },
+    "iw-customer-zero": {
+      "test_d1_workspaces": false,
+      "test_d1_data_rows": true,
+      "prod_cache_workspaces": false,
+      "emitted_by_gateway_test": "fallback only",
+      "repo": [
+        "scripts/p0-6-d1-freeze-candidates.mjs"
+      ]
+    },
+    "team-iw-customer-zero": {
+      "test_d1_workspaces": false,
+      "test_d1_data_rows": false,
+      "prod_cache_workspaces": false,
+      "emitted_by_gateway_test": true,
+      "repo": [
+        "services/gateway/src/customer-zero.ts"
+      ]
+    },
+    "org-iw-customer-zero": {
+      "test_d1_workspaces": false,
+      "test_d1_data_rows": false,
+      "prod_cache_workspaces": false,
+      "emitted_by_gateway_test": "host principals",
+      "repo": [
+        "services/gateway/src/index.ts"
+      ]
+    },
+    "ws-default": {
+      "prod_cache_workspaces": true,
+      "emitted_by_gateway_test": false
+    },
+    "wsp_iw-customer-zero": {
+      "emitted_by_gateway_test": "platform discovery only"
+    }
+  },
+  "freeze_fields": [
+    {
+      "field": "tenant_id",
+      "status": "VERIFIED",
+      "value": "iw-customer-zero",
+      "evidence": "test D1 tenants id=tenant_id; matches prod cache + CUSTOMER_ZERO_TENANT_ID + gateway-test bundle"
+    },
+    {
+      "field": "tenant_status",
+      "status": "VERIFIED",
+      "value": "active (enterprise)",
+      "evidence": "test D1 tenants"
+    },
+    {
+      "field": "tenant_display_name",
+      "status": "VERIFIED",
+      "value": "Customer Zero",
+      "note": "cross-lane drift: prod cache 'IntegrateWise'; repo migration 'SpineWorkspace (Customer Zero)'"
+    },
+    {
+      "field": "tenant_slug",
+      "status": "VERIFIED",
+      "value": "customer-zero",
+      "note": "cross-lane drift: prod cache 'integratewise'; repo migration 'iw-customer-zero'"
+    },
+    {
+      "field": "workspace_id",
+      "status": "CONFLICT",
+      "value": null,
+      "evidence": "no CZ workspaces row in test D1; data rows use iw-customer-zero; gateway-test emits team-iw-customer-zero; ws-iw-customer-zero only in prod cache + repo"
+    },
+    {
+      "field": "workspace_display_name",
+      "status": "MISSING",
+      "value": null,
+      "evidence": "no test-lane workspaces row"
+    },
+    {
+      "field": "workspace_status_type",
+      "status": "MISSING",
+      "value": null,
+      "evidence": "no test-lane workspaces row"
+    },
+    {
+      "field": "tenant_spine_config",
+      "status": "MISSING",
+      "value": null,
+      "evidence": "0 CZ rows in test D1"
+    },
+    {
+      "field": "live_authenticated_actor_probe",
+      "status": "BLOCKED",
+      "value": null,
+      "evidence": "requires real CZ session token; not executed"
+    }
+  ],
+  "resolution": {
+    "use_ws-iw-customer-zero": false,
+    "use_iw-customer-zero": "not without owner decision",
+    "use_team-iw-customer-zero": "not without owner decision",
+    "gate4": "BLOCKED",
+    "decision_options": [
+      "A: workspace=iw-customer-zero; align gateway CZ profile team/org; seed test workspaces row (matches 224 tenant_connections)",
+      "B: workspace=team-iw-customer-zero; seed workspaces row; re-key tenant_connections/entity360_cache/entity_spine attributes",
+      "C: workspace=ws-iw-customer-zero; seed test workspaces row; change gateway team_id; re-key tenant_connections"
+    ],
+    "common_requirement": "entity_spine hydration with attributes_json.workspaceId == chosen id"
+  },
+  "gate3_drift_unchanged": [
+    "D1 a57dcbee CF name integratewise-spine-test vs alias spineworkspace-spine-test",
+    "gateway-test SPINE->integratewise-spine-test; context-fetch-test SPINE->spineworkspace-spine-test",
+    "spineworkspace-hermes-test MISSING; live uses integratewise-hermes-test"
+  ],
+  "recommended_next": [
+    "Owner decision on canonical workspace id; seed test workspaces row + align gateway via reviewed PR",
+    "Re-run Gate 4 with authenticated /api/v1/workbench/actor probe",
+    "Gate 5 principals: pin 3 active CZ tenant_users against Descope + ensureCustomerZeroMembership keying"
+  ],
+  "freeze_yaml_written": false,
+  "secrets_included": false
+}

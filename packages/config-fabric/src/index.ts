@@ -27,9 +27,21 @@ export {
   type LensIndexEntry,
 } from "./load-effective-config.ts";
 export { loadLensManifestFiles, lensIndexFromManifests } from "./load-lens-manifests.ts";
-export { compiledDescopeProjectId, compiledGatewayPublicUrl } from "./compiled-slice.ts";
+export {
+  compiledDescopeProjectId,
+  compiledGatewayPublicUrl,
+  compiledIdentityAdapterId,
+  compiledIdentityProjectId,
+} from "./compiled-slice.ts";
 export {
   compileEffectiveConfig,
   type EffectiveConfigBundle,
   type CompileEffectiveConfigInput,
 } from "./compile-effective-config.ts";
+export {
+  compileGatewayServiceBindings,
+  formatWranglerServiceBindingsToml,
+  parseWranglerTestServiceBinding,
+  resolveWorkerDeployment,
+  type WranglerServiceBinding,
+} from "./wrangler-bindings.ts";

@@ -14,7 +14,7 @@ Authority today is **split** across YAML slice, JSON registries, TOML, TypeScrip
 | **0** | UAT cert independent of Fabric | `main` certification on code SHA | Keep fabric PRs off cert branch |
 | **F0** | Manifest contract | `config/schemas/manifest-envelope.v1.schema.json`, `config/examples/*` | Schemas for 10 fundamental kinds; ID/semver rules |
 | **F1** | Single compiler + hash + provenance | `packages/config/src/platform-config.ts`; `pnpm fabric:compile` (bootstrap) | Full pipeline in `packages/config-fabric/`; CI gate |
-| **F2** | Env/service/route SSOT | `config/base.yaml`, `environments/*`, `services/*`, `deployments/*` | Wire compiler output to Wrangler/Next; equivalence diff vs `env.ts` / client-env |
+| **F2** | Env/service/route SSOT | `config/base.yaml`, `environments/*` (`identity`, `vault`, `context`), `services/*`, `deployments/*`; `resolveSpineVaultContext()` | Add `bindings`, `infrastructure`, `projections.*.coverage`; wire compiler → Wrangler; equivalence diff vs `env.ts` / client-env |
 | **F3** | Semantic capability plane | `packages/capability/src/resolver.ts`, `config/capabilities/*`, `validate-capability-registry.mjs` | Feed resolver from compiled index; YAML manifests for MCP/host |
 | **F4** | Policy refs | `services/govern/` | Pilot `Policy` kind; remove one scattered role branch |
 | **F5** | Agents/skills/models | `model-routing.toml`, `config/profiles/*.json` | Manifest migration after F3 |

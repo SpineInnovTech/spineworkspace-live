@@ -38,6 +38,14 @@ function env(overrides: Record<string, unknown> = {}) {
   } as any;
 }
 
+function jwtWith(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${header}.${body}.sig`;
+}
+
+const MEMBERSHIP = jwtWith({ sub: "user-1", tenant_id: "tenant-1" });
+
 function mockFetch(responses: Record<string, unknown>) {
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url =
@@ -75,19 +83,101 @@ describe("Store Service", () => {
   });
 
   describe("POST /store/files", () => {
-    it("should reject requests without x-tenant-id", async () => {
+    it("should reject requests without authentication", async () => {
       mockFetch({});
       const res = await app.request(
         "/store/files",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "iw-customer-zero",
+          },
           body: JSON.stringify({ name: "test.pdf" }),
         },
         env()
       );
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(401);
+    });
+
+    it("should reject a Bearer token that is not a membership JWT", async () => {
+      mockFetch({});
+      const res = await app.request(
+        "/store/files",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer session",
+            "x-tenant-id": "tenant-1",
+          },
+          body: JSON.stringify({ name: "test.pdf" }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(401);
+    });
+
+    it("should reject authenticated requests without tenant context", async () => {
+      mockFetch({});
+      const res = await app.request(
+        "/store/files",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwtWith({ sub: "user-1" })}`,
+          },
+          body: JSON.stringify({ name: "test.pdf" }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ code: "TENANT_REQUIRED" });
+    });
+
+    it("should reject a forged tenant header that does not match the JWT", async () => {
+      mockFetch({});
+      const res = await app.request(
+        "/store/files",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${MEMBERSHIP}`,
+            "x-tenant-id": "tenant-b",
+          },
+          body: JSON.stringify({ name: "test.pdf" }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ code: "TENANT_MISMATCH" });
+    });
+
+    it("should reject a forged user header that does not match the JWT", async () => {
+      mockFetch({});
+      const res = await app.request(
+        "/store/files",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${MEMBERSHIP}`,
+            "x-tenant-id": "tenant-1",
+            "x-user-id": "attacker",
+          },
+          body: JSON.stringify({ name: "test.pdf" }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ code: "PRINCIPAL_MISMATCH" });
     });
 
     it("should reject invalid file metadata", async () => {
@@ -98,6 +188,7 @@ describe("Store Service", () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${MEMBERSHIP}`,
             "x-tenant-id": "tenant-1",
           },
           body: JSON.stringify({}), // missing required 'name'
@@ -116,6 +207,7 @@ describe("Store Service", () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${MEMBERSHIP}`,
             "x-tenant-id": "tenant-1",
           },
           body: JSON.stringify({ name: "test.pdf", content_type: "application/pdf" }),
@@ -129,14 +221,37 @@ describe("Store Service", () => {
       expect(body.data.file_id).toBeDefined();
       expect(body.data.upload_url).toContain("/upload");
     });
+
+    it("should accept a service-secret machine path with a bound tenant header", async () => {
+      mockFetch({ files: [{ id: "file-1" }] });
+      const res = await app.request(
+        "/store/files",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-service-secret": "sekrit",
+            "x-tenant-id": "tenant-1",
+          },
+          body: JSON.stringify({ name: "test.pdf" }),
+        },
+        env({ SERVICE_SECRET: "sekrit" })
+      );
+
+      expect(res.status).toBe(200);
+    });
   });
 
   describe("GET /store/files", () => {
     it("should reject without tenant", async () => {
       mockFetch({});
-      const res = await app.request("/store/files", {}, env());
+      const res = await app.request(
+        "/store/files",
+        { headers: { Authorization: `Bearer ${jwtWith({ sub: "user-1" })}` } },
+        env()
+      );
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(403);
     });
 
     it("should list files for a tenant", async () => {
@@ -146,7 +261,7 @@ describe("Store Service", () => {
       const res = await app.request(
         "/store/files",
         {
-          headers: { "x-tenant-id": "tenant-1" },
+          headers: { Authorization: `Bearer ${MEMBERSHIP}`, "x-tenant-id": "tenant-1" },
         },
         env()
       );
@@ -164,7 +279,7 @@ describe("Store Service", () => {
       const res = await app.request(
         "/store/files/nonexistent",
         {
-          headers: { "x-tenant-id": "tenant-1" },
+          headers: { Authorization: `Bearer ${MEMBERSHIP}`, "x-tenant-id": "tenant-1" },
         },
         env()
       );

@@ -31,8 +31,7 @@ export interface WorkerTenantOptions extends TenantResolutionOptions {
  * import { tenantMiddleware } from '@spineworkspace/tenancy/worker';
  *
  * app.use('*', tenantMiddleware({
- *   defaultTenantId: 'ten_demo' as TenantId,
- *   requireTenant: false,
+ *   requireTenant: true,
  * }));
  * ```
  */
@@ -84,7 +83,7 @@ export function getTenantFromContext<T extends TenantContextEnv>(
  * export default {
  *   async fetch(request: Request, env: Env): Promise<Response> {
  *     const tenantResult = await resolveTenantForWorker(request, {
- *       defaultTenantId: 'ten_demo' as TenantId,
+ *       requireTenant: true,
  *     });
  *
  *     if (!tenantResult.context) {

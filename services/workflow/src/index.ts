@@ -1266,7 +1266,7 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
 // Onboarding state - get current onboarding progress (D1 primary, DECISION 22)
 async function getOnboardingState(env: Env, tenantId: string): Promise<Response> {
   if (!tenantId) {
-    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), { status: 403 });
   }
 
   // D1 path
@@ -1347,7 +1347,7 @@ async function updateOnboardingState(
   request: Request
 ): Promise<Response> {
   if (!tenantId || !env.DB) {
-    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), { status: 403 });
   }
 
   const patch = (await request.json().catch(() => null)) as OnboardingPatch | null;
@@ -1752,7 +1752,7 @@ async function getTenantSpineConfigJson(env: Env, tenantId: string) {
 
 async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Response> {
   if (!tenantId) {
-    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), { status: 403 });
   }
   const config = await getTenantSpineConfigJson(env, tenantId);
   const resolvedSchema = await resolveTenantAdaptiveSchema({
@@ -1821,7 +1821,7 @@ async function getLinkKnowledgeUI(env: Env, tenantId: string): Promise<Response>
 /** §17.5 Strategic Hub: Goals and metrics for tenant (Rule 14 — trackable). */
 async function getGoalsAndMetrics(env: Env, tenantId: string): Promise<Response> {
   if (!tenantId) {
-    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), { status: 403 });
   }
   if (!env.DB) {
     return new Response(JSON.stringify({ goals: [], metrics: [] }), {
@@ -1956,7 +1956,17 @@ async function initializeWorkspace(
     body = {};
   }
 
-  const userId = request.headers.get("x-user-id") || body.userId || "system";
+  if (!tenantId.trim()) {
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), {
+      status: 403,
+    });
+  }
+  const userId = (request.headers.get("x-user-id") || "").trim();
+  if (!userId) {
+    return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
+      status: 401,
+    });
+  }
 
   try {
     const connectedApps = body.connectedApps || [];

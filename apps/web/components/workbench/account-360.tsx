@@ -137,15 +137,19 @@ export function EntitySynthesisReadinessPanel({
   freshness,
   coverage,
   accountName,
+  surfaceLabel = "Account Overview",
+  coverageReason,
 }: {
-  synthesis: EntitySynthesisReadiness;
+  synthesis?: EntitySynthesisReadiness;
   freshness: WorkbenchProjection["context"]["freshness"];
   coverage: DomainCoverage[];
   accountName?: string;
+  surfaceLabel?: string;
+  coverageReason?: string;
 }) {
   const { gaps, conflicts } = coverageSummary(coverage);
   const pct =
-    synthesis.bindingCoverage != null
+    synthesis?.bindingCoverage != null
       ? Math.round(synthesis.bindingCoverage * 100)
       : gaps.length === 0
         ? 100
@@ -164,15 +168,16 @@ export function EntitySynthesisReadinessPanel({
       className="h-full overflow-y-auto p-6 max-w-3xl mx-auto space-y-6"
     >
       <header className="border-b border-border pb-4">
-        <h1 className="text-xl font-semibold">Building context</h1>
+        <h1 className="text-xl font-semibold">{surfaceLabel}</h1>
         <p className="text-sm text-muted-foreground mt-1">
           {accountName
-            ? `The synthesized account story for ${accountName} is not ready yet.`
-            : "The synthesized account story is not ready yet."}
-          Connect sources and resolve gaps before treating this view as a complete 360.
+            ? `Cross-domain context for ${accountName} is not substantiated yet.`
+            : "Cross-domain context is not substantiated yet."}
+          {coverageReason ??
+            " Connect sources and resolve gaps before treating this view as Account 360."}
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          Stage: <span className="font-medium text-foreground">{synthesis.stage}</span>
+          Stage: <span className="font-medium text-foreground">{synthesis?.stage ?? "visibility"}</span>
           {" · "}
           Freshness:{" "}
           <span className={`font-medium ${freshnessTone[freshness] ?? ""}`}>
@@ -187,17 +192,17 @@ export function EntitySynthesisReadinessPanel({
           {pct}%
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          {synthesis.storyReady
+          {synthesis?.storyReady
             ? "Ready for synthesis"
             : "Partial — operational views (CS Today, lists, My Work) remain the day-1 entry."}
         </p>
       </div>
 
-      {synthesis.blockers.length > 0 && (
+      {(synthesis?.blockers.length ?? 0) > 0 && (
         <section>
           <h2 className="text-sm font-semibold mb-2">What is missing</h2>
           <ul className="space-y-2">
-            {synthesis.blockers.map((b) => (
+            {(synthesis?.blockers ?? []).map((b) => (
               <li
                 key={b.code}
                 className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm"
@@ -240,7 +245,7 @@ export function EntitySynthesisReadinessPanel({
         </section>
       )}
 
-      {gaps.length > 0 && synthesis.blockers.length === 0 && (
+      {gaps.length > 0 && (synthesis?.blockers.length ?? 0) === 0 && (
         <p className="text-sm text-muted-foreground">
           {gaps.length} coverage gap(s) — connect or refresh sources in Platform → Connected Ecosystem.
         </p>
@@ -253,7 +258,11 @@ export function EntitySynthesisReadinessPanel({
 
 export function Account360View({ projection }: { projection: WorkbenchProjection }) {
   const synthesis = projection.context.entitySynthesis;
-  if (synthesis && !synthesis.storyReady) {
+  const coverage = projection.context.projectionCoverage;
+  const surfaceLabel = coverage?.displayLabel ?? "Account Overview";
+  const claimSubstantiated = coverage?.claimSubstantiated ?? synthesis?.storyReady ?? false;
+
+  if (!claimSubstantiated) {
     const account = projection.entities.find((e) => e.entityType === "account");
     return (
       <EntitySynthesisReadinessPanel
@@ -261,6 +270,8 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
         freshness={projection.context.freshness}
         coverage={projection.context.coverage}
         accountName={account?.displayName}
+        surfaceLabel={surfaceLabel}
+        coverageReason={coverage?.reason}
       />
     );
   }
@@ -271,7 +282,7 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
   return (
     <div
       role="region"
-      aria-label="Account 360 workbench"
+      aria-label={`${surfaceLabel} workbench`}
       tabIndex={0}
       className="h-full overflow-y-auto p-6 space-y-6 max-w-7xl mx-auto"
     >
@@ -279,6 +290,7 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
       <div data-testid="workbench-context-header" className="border-b border-border pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
+            <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{surfaceLabel}</p>
             <h1 className="text-xl font-semibold">{account?.displayName ?? "Account"}</h1>
             <p className="text-sm text-muted-foreground">
               {String(account?.fields?.industry ?? "")} · Owner:{" "}

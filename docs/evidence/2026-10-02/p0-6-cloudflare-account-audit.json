@@ -2,7 +2,7 @@
   "program": "P0.6-cloudflare-account-audit",
   "captured_at": "2026-10-03T09:20:00Z",
   "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
-  "account_name": "IntegrateWise",
+  "account_name": "SpineWorkspace",
   "source": "Cloudflare MCP execute (authenticated session)",
   "release_sha": "171cd1f4",
   "required_workers": {

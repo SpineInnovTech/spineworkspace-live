@@ -1,12 +1,9 @@
 /**
- * Customer Zero provisioning — JIT membership for @spineworkspace.com users.
+ * Customer Zero membership sync — verified Descope tenant claim only.
+ * Email domain is not a tenant and does not grant owner/admin.
  */
 
-import {
-  CUSTOMER_ZERO_TENANT_ID,
-  CUSTOMER_ZERO_FOUNDER_EMAILS,
-  isCustomerZeroEmail,
-} from "@spineworkspace/types";
+import { CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
 import type { Env } from "./index";
 
 export interface CustomerZeroProfile {
@@ -18,39 +15,42 @@ export interface CustomerZeroProfile {
   awareness_profile_id: string;
 }
 
-export function resolveCustomerZeroProfile(email: string): CustomerZeroProfile {
-  const isFounder = (CUSTOMER_ZERO_FOUNDER_EMAILS as readonly string[]).includes(email);
+function roleFromClaims(roles?: readonly string[]): "owner" | "admin" | "member" {
+  if (roles?.includes("owner")) return "owner";
+  if (roles?.includes("admin")) return "admin";
+  return "member";
+}
+
+export function resolveCustomerZeroProfile(
+  email: string,
+  roles?: readonly string[]
+): CustomerZeroProfile {
   return {
     tenant_id: CUSTOMER_ZERO_TENANT_ID,
     org_id: "org-iw-customer-zero",
     team_id: "team-iw-customer-zero",
-    role: isFounder ? "owner" : "admin",
+    role: roleFromClaims(roles),
     department: "bizops",
     awareness_profile_id: "awareness-cz-founder",
   };
 }
 
 /**
- * Ensure a Customer Zero member exists in tenant_users. Membership is keyed
- * by the authenticated principal id (the identity authority's user id — for
- * Descope sessions, the JWT `sub`), which is what downstream resolvers query.
- * Allowed when the email is on the Customer Zero domain OR when the verified
- * Descope tenant membership already resolves to the CZ tenant.
- * Idempotent — safe on every authenticated request.
+ * Ensure a Customer Zero member exists in tenant_users when the verified
+ * identity already carries the CZ tenant claim. Email domain alone is not
+ * membership. Idempotent.
  */
 export async function ensureCustomerZeroMembership(
   env: Env,
   email: string,
   principalId: string,
-  opts?: { tenantId?: string | null }
+  opts?: { tenantId?: string | null; roles?: readonly string[] }
 ): Promise<void> {
-  const isMember =
-    isCustomerZeroEmail(email) || opts?.tenantId === CUSTOMER_ZERO_TENANT_ID;
-  if (!isMember || !env.DB || !principalId) return;
+  if (opts?.tenantId !== CUSTOMER_ZERO_TENANT_ID || !env.DB || !principalId) return;
 
-  const profile = resolveCustomerZeroProfile(email);
+  const profile = resolveCustomerZeroProfile(email, opts.roles);
   const now = new Date().toISOString();
-  const displayName = email.split("@")[0];
+  const displayName = email?.split("@")[0] || principalId;
   const metadata = JSON.stringify({
     customer_zero: true,
     department: profile.department,
@@ -65,10 +65,6 @@ export async function ensureCustomerZeroMembership(
       .bind(CUSTOMER_ZERO_TENANT_ID, now, now)
       .run();
 
-    // Portable upsert: the dev and test tenant stores enforce different unique
-    // constraints (tenant_id+email vs email), so UPDATE first and INSERT only
-    // when no row matched. `id` is re-keyed to the authenticated principal id
-    // so downstream resolvers can find the member by identity-authority id.
     const updated = await env.DB.prepare(
       `UPDATE tenant_users SET id = ?, role = ?, status = 'active', metadata = ?, updated_at = ?
         WHERE tenant_id = ? AND email = ?`
@@ -94,7 +90,7 @@ export async function ensureCustomerZeroMembership(
         .run();
     }
   } catch (err) {
-    console.error("[customer-zero] JIT membership failed:", err, { email });
+    console.error("[customer-zero] membership sync failed:", err, { email });
   }
 }
 

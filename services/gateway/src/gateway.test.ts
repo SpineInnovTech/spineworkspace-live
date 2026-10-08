@@ -134,8 +134,8 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
   } as any;
 }
 
-function createMockCtx(): ExecutionContext {
-  return { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as any;
+function createMockCtx(overrides: Record<string, unknown> = {}): ExecutionContext {
+  return { waitUntil: vi.fn(), passThroughOnException: vi.fn(), ...overrides } as any;
 }
 
 function createMockKv(initial: Record<string, string> = {}) {
@@ -199,11 +199,21 @@ describe("Gateway", () => {
   });
 
   describe("trusted capability actor", () => {
-    it("derives human identity and role from the verified session, ignoring browser role headers", async () => {
+    it("rejects a forged x-user-id that does not match the session principal", async () => {
       const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor", {
         headers: {
           authorization: `Bearer ${validToken}`,
           "x-user-id": "forged-user",
+        },
+      }), createMockEnv(), createMockCtx());
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" });
+    });
+
+    it("derives human identity and role from the verified session, ignoring browser role headers", async () => {
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor", {
+        headers: {
+          authorization: `Bearer ${validToken}`,
           "x-user-role": "Admin",
           "x-actor-roles": "Admin",
           "x-workspace-id": "forged-workspace",
@@ -317,13 +327,13 @@ describe("Gateway", () => {
       return { env, manifest, spineReads: () => spineReads };
     }
 
-    async function outerRequest(path: string, hostname: string, env: any) {
+    async function outerRequest(path: string, hostname: string, env: any, ctx: ExecutionContext = createMockCtx()) {
       return gateway.fetch(
         new Request(`https://gateway.spineworkspace.com${path}`, {
           headers: { Authorization: `Bearer ${validToken}`, Origin: `https://${hostname}` },
         }),
         env,
-        createMockCtx()
+        ctx
       );
     }
 
@@ -373,7 +383,7 @@ describe("Gateway", () => {
       expect(tracker.spineReads()).toBe(0);
     });
 
-    it("fails closed when PROJECTION_AUTHORITY is missing (falls back to local authority resolver)", async () => {
+    it("fails closed when PROJECTION_AUTHORITY is missing", async () => {
       const tracker = projectionEnv("sales.spineworkspace.com");
       delete tracker.env.PROJECTION_AUTHORITY;
       const response = await outerRequest(
@@ -381,10 +391,12 @@ describe("Gateway", () => {
         "sales.spineworkspace.com",
         tracker.env
       );
-      expect(response.status).toBe(403);
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toEqual({ error: "PROJECTION_AUTHORITY_UNAVAILABLE" });
+      expect(tracker.spineReads()).toBe(0);
     });
 
-    it("resolves audience locally when PROJECTION_AUDIENCE is missing", async () => {
+    it("fails closed when PROJECTION_AUDIENCE is missing", async () => {
       const tracker = projectionEnv("sales.spineworkspace.com");
       delete tracker.env.PROJECTION_AUDIENCE;
       const response = await outerRequest(
@@ -392,7 +404,63 @@ describe("Gateway", () => {
         "sales.spineworkspace.com",
         tracker.env
       );
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toEqual({ error: "PROJECTION_AUTHORITY_UNAVAILABLE" });
+      expect(tracker.spineReads()).toBe(0);
+    });
+
+    it("uses in-process resolvers on test when service bindings are broken", async () => {
+      const tracker = projectionEnv("sales.spineworkspace.com");
+      tracker.env.ENVIRONMENT = "test";
+      tracker.env.PROJECTION_AUTHORITY = {
+        fetch: vi.fn(async () => {
+          throw new Error("service-registry loopback unavailable");
+        }),
+      };
+      tracker.env.PROJECTION_AUDIENCE = {
+        fetch: vi.fn(async () => {
+          throw new Error("service-registry loopback unavailable");
+        }),
+      };
+      const response = await outerRequest(
+        "/api/v1/projections/compose/sales?view=pipeline",
+        "sales.spineworkspace.com",
+        tracker.env
+      );
+      const body = await response.json();
+      expect(body.error).not.toBe("PROJECTION_AUTHORITY_UNAVAILABLE");
+      expect(response.status).not.toBe(503);
+      expect(tracker.env.PROJECTION_AUTHORITY.fetch).not.toHaveBeenCalled();
+      expect(tracker.env.PROJECTION_AUDIENCE.fetch).not.toHaveBeenCalled();
+    });
+
+    it("uses ctx.exports loopback when env self-binding fetch fails", async () => {
+      const tracker = projectionEnv("sales.spineworkspace.com");
+      const loopbackAuthority = tracker.env.PROJECTION_AUTHORITY;
+      const loopbackAudience = tracker.env.PROJECTION_AUDIENCE;
+      tracker.env.PROJECTION_AUTHORITY = {
+        fetch: vi.fn(async () => {
+          throw new Error("service-registry loopback unavailable");
+        }),
+      };
+      tracker.env.PROJECTION_AUDIENCE = {
+        fetch: vi.fn(async () => {
+          throw new Error("service-registry loopback unavailable");
+        }),
+      };
+      const response = await outerRequest(
+        "/api/v1/projections/compose/sales?view=pipeline",
+        "sales.spineworkspace.com",
+        tracker.env,
+        createMockCtx({
+          exports: {
+            AuthorityResolver: loopbackAuthority,
+            AudienceResolver: loopbackAudience,
+          },
+        })
+      );
       expect(response.status).toBe(200);
+      expect(tracker.env.PROJECTION_AUTHORITY.fetch).not.toHaveBeenCalled();
     });
 
     it("counts every configured projection Spine database access operation", async () => {
@@ -724,7 +792,7 @@ describe("Gateway", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(403);
       const body = (await res.json()) as any;
       expect(body.error).toContain("tenant");
     });
@@ -905,7 +973,7 @@ describe("Gateway", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(403);
     });
   });
 

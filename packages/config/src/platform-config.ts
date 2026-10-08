@@ -9,6 +9,7 @@ import {
   loadPlatformBindingsDocument,
   resolvePlatformBindings,
 } from "./platform-bindings.ts";
+import { expandResourceTypeInstances } from "./expand-config-fabric.ts";
 
 export type PlatformConfigDocument = Record<string, unknown>;
 
@@ -31,7 +32,15 @@ export type ResolvedPlatformConfiguration = {
   bootstrap: { spineEnv?: string; spineConfigPath?: string; deployment?: string; service?: string };
 };
 
-const packageDir = dirname(fileURLToPath(import.meta.url));
+function packageRootFromModuleUrl(): string | null {
+  const url = import.meta.url;
+  if (typeof url !== "string" || url.length === 0) return null;
+  try {
+    return resolve(dirname(fileURLToPath(url)), "../../..");
+  } catch {
+    return null;
+  }
+}
 
 export function findPlatformConfigRoot(startDir = process.cwd()): string {
   let dir = resolve(startDir);
@@ -43,9 +52,9 @@ export function findPlatformConfigRoot(startDir = process.cwd()): string {
     if (parent === dir) break;
     dir = parent;
   }
-  // Monorepo package may resolve from packages/config/dist or src
-  const fromPackage = resolve(packageDir, "../../..");
-  if (existsSync(join(fromPackage, "config", "base.yaml"))) {
+  // Monorepo package may resolve from packages/config/dist or src (Node only — Workers omit import.meta.url).
+  const fromPackage = packageRootFromModuleUrl();
+  if (fromPackage && existsSync(join(fromPackage, "config", "base.yaml"))) {
     return fromPackage;
   }
   throw new Error(
@@ -114,9 +123,88 @@ export function serviceUrl(protocol: string, host: string): string {
   return `${normalized}://${host}`;
 }
 
+const PRODUCT_PUBLIC_ROOT = "spineworkspace.com";
+const RETIRED_PUBLIC_ROOTS = ["integratewise.ai"] as const;
+
+function hostnameFromHostOrUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes("${")) return null;
+  if (trimmed.includes("://")) {
+    try {
+      return new URL(trimmed).hostname;
+    } catch {
+      return null;
+    }
+  }
+  const host = trimmed.split("/")[0]?.split(":")[0];
+  return host && host.includes(".") ? host : null;
+}
+
+function isLocalDevHostname(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost");
+}
+
+function isOwnedProductHostname(hostname: string): boolean {
+  return /^(gateway|spine|mcp|app|auth|platform|govern|projection|context-fetch|activation)\./i.test(
+    hostname
+  );
+}
+
+/** Public product hosts compile under spineworkspace.com. integratewise.ai is retired. */
+export function assertPublicProductHosts(config: PlatformConfigDocument): void {
+  const root = (
+    ((config.domain as { root?: string } | undefined)?.root ?? PRODUCT_PUBLIC_ROOT) ||
+    PRODUCT_PUBLIC_ROOT
+  ).toLowerCase();
+  const offenders: string[] = [];
+
+  const visit = (value: unknown): void => {
+    if (typeof value === "string") {
+      const hostname = hostnameFromHostOrUrl(value)?.toLowerCase();
+      if (!hostname || isLocalDevHostname(hostname)) return;
+      const retired = RETIRED_PUBLIC_ROOTS.some(
+        (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+      );
+      const ownedOffRoot =
+        isOwnedProductHostname(hostname) && hostname !== root && !hostname.endsWith(`.${root}`);
+      if (retired || ownedOffRoot) offenders.push(hostname);
+      return;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    if (isPlainObject(value)) {
+      for (const item of Object.values(value)) visit(item);
+    }
+  };
+
+  visit(config.services);
+  visit(config.service_endpoints);
+  visit((config.bindings as { resolved?: unknown } | undefined)?.resolved);
+
+  if (offenders.length > 0) {
+    const unique = [...new Set(offenders)];
+    throw new Error(
+      `Public product hosts must be under ${root} (never integratewise.ai): ${unique.join(", ")}`
+    );
+  }
+}
+
 /** Materialize `services.*.url` and gateway `service.routes` auth hosts from templates. */
 export function materializeServiceHostsOnly(config: PlatformConfigDocument): PlatformConfigDocument {
   return materializeServiceHosts(config);
+}
+
+function materializeEndpointHost(
+  entry: Record<string, unknown>,
+  ctx: TemplateContext
+): Record<string, unknown> {
+  const template =
+    (typeof entry.hostTemplate === "string" && entry.hostTemplate) ||
+    (typeof entry.host === "string" && entry.host.includes("${") ? entry.host : undefined);
+  if (!template) return entry;
+  return { ...entry, host: renderHostTemplate(template, ctx) };
 }
 
 function materializeServiceHosts(config: PlatformConfigDocument): PlatformConfigDocument {
@@ -124,26 +212,26 @@ function materializeServiceHosts(config: PlatformConfigDocument): PlatformConfig
   const domain = (config.domain as TemplateContext["domain"]) ?? {};
   const ctx: TemplateContext = { env, domain };
   const protocol = domain.protocol ?? "https";
+  let next: PlatformConfigDocument = config;
 
   const services = config.services;
-  if (!isPlainObject(services)) {
-    return config;
+  if (isPlainObject(services)) {
+    const nextServices: Record<string, unknown> = { ...services };
+    for (const [key, entry] of Object.entries(services)) {
+      if (!isPlainObject(entry)) continue;
+      const hostTemplate = entry.hostTemplate;
+      if (typeof hostTemplate !== "string") continue;
+      const host = renderHostTemplate(hostTemplate, ctx);
+      nextServices[key] = {
+        ...entry,
+        host,
+        url: serviceUrl(protocol, host),
+      };
+    }
+    next = { ...next, services: nextServices };
   }
 
-  const nextServices: Record<string, unknown> = { ...services };
-  for (const [key, entry] of Object.entries(services)) {
-    if (!isPlainObject(entry)) continue;
-    const hostTemplate = entry.hostTemplate;
-    if (typeof hostTemplate !== "string") continue;
-    const host = renderHostTemplate(hostTemplate, ctx);
-    nextServices[key] = {
-      ...entry,
-      host,
-      url: serviceUrl(protocol, host),
-    };
-  }
-
-  const serviceBlock = config.service;
+  const serviceBlock = next.service;
   if (isPlainObject(serviceBlock)) {
     const routes = serviceBlock.routes;
     if (isPlainObject(routes)) {
@@ -159,11 +247,21 @@ function materializeServiceHosts(config: PlatformConfigDocument): PlatformConfig
           }
         }
       }
-      config = { ...config, service: { ...serviceBlock, routes: nextRoutes } };
+      next = { ...next, service: { ...serviceBlock, routes: nextRoutes } };
     }
   }
 
-  return { ...config, services: nextServices };
+  const endpoints = next.service_endpoints;
+  if (Array.isArray(endpoints)) {
+    next = {
+      ...next,
+      service_endpoints: endpoints.map((entry) =>
+        isPlainObject(entry) ? materializeEndpointHost(entry, ctx) : entry
+      ),
+    };
+  }
+
+  return next;
 }
 
 export function resolveEnvironmentFile(
@@ -179,9 +277,9 @@ export function resolveEnvironmentFile(
     return { path, spineEnv: name };
   }
 
-  const spineEnv = input.spineEnv ?? process.env.SPINE_ENV;
+  const spineEnv = input.spineEnv ?? process.env.SPINE_ENV ?? process.env.CONFIG_LANE;
   if (!spineEnv) {
-    throw new Error("Bootstrap requires SPINE_ENV or spineEnv / SPINE_CONFIG / spineConfigPath");
+    throw new Error("Bootstrap requires SPINE_ENV, CONFIG_LANE, or spineEnv / SPINE_CONFIG / spineConfigPath");
   }
 
   const path = join(configRoot, "config", "environments", `${spineEnv}.yaml`);
@@ -201,17 +299,24 @@ export function resolvePlatformConfiguration(
   let effective = loadYamlFile(basePath);
   layers.push("config/base.yaml");
 
+  const platformConfigPath = join(configRoot, "config", "config.yaml");
+  if (existsSync(platformConfigPath)) {
+    effective = deepMerge(effective, loadYamlFile(platformConfigPath));
+    layers.push("config/config.yaml");
+  }
+
   const { path: envPath, spineEnv } = resolveEnvironmentFile(configRoot, input);
   effective = deepMerge(effective, loadYamlFile(envPath));
   layers.push(envPath.startsWith(configRoot) ? envPath.slice(configRoot.length + 1) : envPath);
 
-  if (input.deployment) {
-    const deploymentPath = join(configRoot, "config", "deployments", `${input.deployment}.yaml`);
+  const deploymentName = input.deployment ?? process.env.CONFIG_DEPLOYMENT;
+  if (deploymentName) {
+    const deploymentPath = join(configRoot, "config", "deployments", `${deploymentName}.yaml`);
     if (!existsSync(deploymentPath)) {
-      throw new Error(`Unknown deployment "${input.deployment}" — missing ${deploymentPath}`);
+      throw new Error(`Unknown deployment "${deploymentName}" — missing ${deploymentPath}`);
     }
     effective = deepMerge(effective, loadYamlFile(deploymentPath));
-    layers.push(`config/deployments/${input.deployment}.yaml`);
+    layers.push(`config/deployments/${deploymentName}.yaml`);
   }
 
   if (input.service) {
@@ -240,9 +345,14 @@ export function resolvePlatformConfiguration(
   const ruleRoot = deepMerge(effective, { url_literals: bindingsDoc.url_literals ?? {} });
   const bindings = resolvePlatformBindings(configRoot, ruleRoot, spineEnv);
 
+  /** Behavioral fabric (config.yaml) — gateway consumer wiring; not overwritten by platform URL bindings. */
+  const fabricGatewayBindings = (effective.bindings as { gateway?: Record<string, unknown> } | undefined)
+    ?.gateway;
+
   effective = {
     ...effective,
     bindings: {
+      ...(fabricGatewayBindings ? { gateway: fabricGatewayBindings } : {}),
       environmentPicker: bindings.environmentPicker,
       flags: bindings.flags,
       resolved: bindings.resolved,
@@ -252,13 +362,16 @@ export function resolvePlatformConfiguration(
     },
   };
 
+  effective = expandResourceTypeInstances(effective);
+  assertPublicProductHosts(effective);
+
   return {
     effective,
     layers: [...layers, "config/platform-bindings.yaml", "config/public-sites.yaml"],
     bootstrap: {
       spineEnv,
       spineConfigPath: input.spineConfigPath,
-      deployment: input.deployment,
+      deployment: deploymentName ?? input.deployment,
       service: input.service,
     },
   };

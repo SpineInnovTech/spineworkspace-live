@@ -36,7 +36,7 @@ The first organization discovered is **SpineWorkspace itself**. The first user i
 ## 3. The Customer Zero stack
 
 ```text
-                    INTEGRATEWISE LLP
+                    SPINEWORKSPACE LLP
                      CUSTOMER ZERO
                           │
                           ▼

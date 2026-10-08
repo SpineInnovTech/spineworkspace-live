@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { EffectiveConfigBundle } from "./compile-effective-config.ts";
 import { loadGatewayWebRuntimeAuthority } from "./runtime-authority.ts";
+import { compileGatewayServiceBindings, parseWranglerTestServiceBinding } from "./wrangler-bindings.ts";
 
 export type EquivalenceComparison = {
   key: string;
@@ -93,6 +97,21 @@ export function verifyGatewayWebEquivalence(
       equal: descope === authority.values.descopeProjectId,
     },
   ];
+
+  const compiledPa = compileGatewayServiceBindings(bundle.effective).find(
+    (b) => b.binding === "PROJECTION_AUTHORITY",
+  );
+  const wranglerText = readFileSync(join(repoRoot, "services/gateway/wrangler.toml"), "utf8");
+  const wranglerPa = parseWranglerTestServiceBinding(wranglerText, "PROJECTION_AUTHORITY");
+  if (compiledPa && wranglerPa) {
+    comparisons.push({
+      key: "gateway.binding.PROJECTION_AUTHORITY.service",
+      compiled: compiledPa.service,
+      runtimeAuthority: wranglerPa.service,
+      authoritySource: "services/gateway/wrangler.toml [env.test.services] PROJECTION_AUTHORITY",
+      equal: compiledPa.service === wranglerPa.service,
+    });
+  }
 
   const result = comparisons.every((c) => c.equal) ? "PASS" : "FAIL";
   return {

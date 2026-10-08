@@ -1,11 +1,16 @@
 /**
  * Session identity for any signed-in person.
- * Customer Zero is one tenant. Every other person keeps their own tenant,
- * or is marked as needing a workspace before they can start work.
+ *
+ * Flow: authenticated principal → verified membership → that tenant.
+ * Email domain is not a tenant. Customer Zero is not a fallback.
  */
 
+import {
+  membershipTenantIdsFromClaims,
+  resolveActiveTenantFromMembership,
+} from "@spineworkspace/types";
+
 export const CUSTOMER_ZERO_TENANT_ID = "iw-customer-zero";
-const CUSTOMER_ZERO_DOMAIN = "spineworkspace.com";
 
 export interface SessionIdentity {
   userId: string | null;
@@ -15,34 +20,12 @@ export interface SessionIdentity {
   roles: string[];
   /** True when the person is authenticated and has no workspace yet. */
   needsWorkspace: boolean;
+  /** True when membership exists on more than one tenant and none is selected. */
+  needsTenantSelection: boolean;
 }
 
 function stringClaim(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
-}
-
-function tenantFromClaim(value: unknown): string | null {
-  if (typeof value === "string") {
-    const tenant = value.trim();
-    if (!tenant || tenant.includes("://") || tenant.includes(".")) return null;
-    return tenant;
-  }
-  if (!value || typeof value !== "object") return null;
-  const id = stringClaim((value as { id?: unknown; tenantId?: unknown }).id)
-    ?? stringClaim((value as { tenantId?: unknown }).tenantId);
-  return id;
-}
-
-function firstTenant(claims: Record<string, unknown>): string | null {
-  const direct = tenantFromClaim(claims.tenant_id) ?? tenantFromClaim(claims.tenantId);
-  if (direct) return direct;
-  const tenants = claims.tenants;
-  if (!Array.isArray(tenants)) return null;
-  for (const entry of tenants) {
-    const tenant = tenantFromClaim(entry);
-    if (tenant) return tenant;
-  }
-  return null;
 }
 
 export function externalWorkspaceTenantId(userId: string): string {
@@ -57,7 +40,15 @@ export function externalWorkspaceTenantId(userId: string): string {
 
 export function resolveSessionIdentity(claims: Record<string, unknown> | null): SessionIdentity {
   if (!claims) {
-    return { userId: null, email: null, name: null, tenantId: null, roles: [], needsWorkspace: false };
+    return {
+      userId: null,
+      email: null,
+      name: null,
+      tenantId: null,
+      roles: [],
+      needsWorkspace: false,
+      needsTenantSelection: false,
+    };
   }
   const email = stringClaim(claims.email)?.toLowerCase() ?? null;
   const userId = stringClaim(claims.sub) ?? stringClaim(claims.userId);
@@ -67,25 +58,21 @@ export function resolveSessionIdentity(claims: Record<string, unknown> | null): 
     : typeof claims.role === "string" && claims.role
       ? [claims.role]
       : [];
-  const domain = email?.split("@")[1];
-  if (domain === CUSTOMER_ZERO_DOMAIN) {
-    return {
-      userId,
-      email,
-      name,
-      tenantId: CUSTOMER_ZERO_TENANT_ID,
-      roles,
-      needsWorkspace: false,
-    };
-  }
-  const tenantId = firstTenant(claims);
+  const membershipTenantIds = membershipTenantIdsFromClaims(claims);
+  const selectedTenantId =
+    stringClaim(claims.dct) ?? stringClaim(claims.tenant_id) ?? stringClaim(claims.tenantId);
+  const active = resolveActiveTenantFromMembership({
+    membershipTenantIds,
+    selectedTenantId,
+  });
   return {
     userId,
     email,
     name,
-    tenantId,
+    tenantId: active.tenantId,
     roles,
-    needsWorkspace: Boolean(userId) && !tenantId,
+    needsWorkspace: Boolean(userId) && !active.tenantId && !active.needsTenantSelection,
+    needsTenantSelection: active.needsTenantSelection,
   };
 }
 

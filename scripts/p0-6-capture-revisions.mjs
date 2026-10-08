@@ -10,6 +10,7 @@
  *   node scripts/p0-6-capture-revisions.mjs --json
  *   node scripts/p0-6-capture-revisions.mjs --apply   # write runtime.* into freeze yaml
  *   node scripts/p0-6-capture-revisions.mjs --from-json docs/evidence/.../p0-6-runtime-revisions-live.json --verify
+ *   node scripts/p0-6-capture-revisions.mjs --lane test --json --out docs/evidence/2026-10-07/p0-6-test-runtime-revisions.json
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -25,12 +26,16 @@ const fromJsonIdx = process.argv.indexOf("--from-json");
 const fromJsonPath =
   fromJsonIdx >= 0 ? process.argv[fromJsonIdx + 1] : null;
 const fromEvidence = process.argv.includes("--from-evidence");
+const laneIdx = process.argv.indexOf("--lane");
+const lane = laneIdx >= 0 ? process.argv[laneIdx + 1] : "prod";
+const outIdx = process.argv.indexOf("--out");
+const outPath = outIdx >= 0 ? process.argv[outIdx + 1] : null;
 const evidencePath = join(
   root,
   "docs/evidence/2026-10-02/p0-6-cloudflare-account-audit.json"
 );
 
-const SERVICE_MAP = [
+const PROD_SERVICE_MAP = [
   { freezeField: "runtime.gateway_revision", worker: "spineworkspace-gateway" },
   { freezeField: "runtime.pipeline_revision", worker: "spineworkspace-pipeline" },
   { freezeField: "runtime.hermes_revision", worker: "spineworkspace-hermes" },
@@ -39,6 +44,21 @@ const SERVICE_MAP = [
   { freezeField: "runtime.continuity_revision", worker: "spineworkspace-continuity" },
   { freezeField: "runtime.intelligence_revision", worker: "spineworkspace-intelligence" },
 ];
+
+/** TEST lane workers — evidence JSON only; do not --apply into Customer Zero freeze yaml. */
+const TEST_SERVICE_MAP = [
+  { freezeField: null, worker: "gateway-test" },
+  { freezeField: null, worker: "pipeline-test" },
+  { freezeField: null, worker: "spineworkspace-spine-test" },
+  { freezeField: null, worker: "spineworkspace-workbench-test" },
+  { freezeField: null, worker: "context-fetch-test" },
+  { freezeField: null, worker: "continuity-test" },
+  { freezeField: null, worker: "integratewise-hermes-test" },
+  { freezeField: null, worker: "govern-test" },
+  { freezeField: null, worker: "mcp-connector-test" },
+];
+
+const SERVICE_MAP = lane === "test" ? TEST_SERVICE_MAP : PROD_SERVICE_MAP;
 
 const accountId =
   process.env.CLOUDFLARE_ACCOUNT_ID ?? "a1bbbb12a32cdbb68dd170b09fe8b5f3";
@@ -232,12 +252,38 @@ const failed = captures.filter((c) => !c.ok);
 
 let applied = [];
 if (apply && captured.length > 0) {
+  if (lane === "test") {
+    console.error("Refusing --apply for --lane test (use --out to archive TEST revisions only).");
+    process.exit(2);
+  }
   let freeze = readFileSync(freezePath, "utf8");
   for (const row of captured) {
+    if (!row.freeze_field) continue;
     freeze = patchYamlField(freeze, row.freeze_field, row.version_id);
     applied.push(row.freeze_field);
   }
   writeFileSync(freezePath, freeze, "utf8");
+}
+
+if (outPath && captured.length > 0) {
+  const absOut = outPath.startsWith("/") ? outPath : join(root, outPath);
+  const workers = {};
+  for (const row of captured) {
+    workers[row.worker] = {
+      version_id: row.version_id,
+      created_on: row.created_on ?? null,
+      source: row.source ?? null,
+    };
+  }
+  const artifact = {
+    lane,
+    captured_at: new Date().toISOString(),
+    account_id: accountId,
+    source: "p0-6-capture-revisions",
+    workers,
+    captures,
+  };
+  writeFileSync(absOut, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
 }
 
 let verifyReport = null;
@@ -260,8 +306,10 @@ if (verify) {
 
 const report = {
   program: "P0.6-capture-revisions",
+  lane,
   captured: captured.length,
   required: SERVICE_MAP.length,
+  out_path: outPath,
   auth_blocked: authBlocked,
   captures,
   applied_fields: applied,
@@ -278,8 +326,9 @@ if (jsonOut) {
 } else {
   console.log("=== P0.6 capture live worker revisions ===");
   for (const row of captures) {
+    const label = row.freeze_field ?? row.worker;
     const status = row.ok ? row.version_id : `FAIL (${row.error})`;
-    console.log(`${row.freeze_field}: ${status}`);
+    console.log(`${label}: ${status}`);
   }
   console.log("");
   console.log(`captured: ${report.captured}/${report.required}`);

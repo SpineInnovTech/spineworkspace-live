@@ -20,7 +20,9 @@ const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAUL
 const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
-import { resolveDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
+import type { VerifiedPrincipal } from "./descope-auth";
+import { resolveIdentityPrincipal } from "./identity-principal";
+import { profileFromMembershipRows } from "./tenant-membership-profile";
 
 /**
  * Route /api/v1/auth/* requests to the appropriate auth handler.
@@ -311,7 +313,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   // first so post-auth routing (apps/web resolvePostAuthReturnTo) works.
   const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY);
   if (descopeConfigured) {
-    const principal = await resolveDescopePrincipal(token, env);
+    const principal = await resolveIdentityPrincipal(token, env);
     if (principal) {
       return meResponseFromDescope(principal, env);
     }
@@ -377,12 +379,14 @@ export function buildMeResponse(input: {
   user: { id: string; email?: string; name?: string; role?: string };
   tenant: { id: string; name?: string | null; slug?: string | null; plan?: string | null } | null;
   tenantId: string | null;
+  needsTenantSelection?: boolean;
 }): Record<string, unknown> {
   return {
     user: input.user,
     tenant: input.tenant,
     tenant_id: input.tenantId,
     profile: { tenant_id: input.tenantId },
+    needsTenantSelection: Boolean(input.needsTenantSelection),
   };
 }
 
@@ -396,36 +400,66 @@ async function meResponseFromDescope(
   let email = principal.email || "";
   let name = principal.name || "";
 
+  if (principal.needsTenantSelection) {
+    return json(
+      buildMeResponse({
+        user: { id: principal.userId, email, name, role },
+        tenant: null,
+        tenantId: null,
+        needsTenantSelection: true,
+      })
+    );
+  }
+
   if (tenantsDb) {
-    // Prefer membership keyed by Descope sub; fall back to email (legacy rows).
-    let membership = await tenantsDb
-      .prepare(
-        `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id,
+    const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id,
                 t.name as tenant_name, t.slug, t.plan
          FROM tenant_users tu
          LEFT JOIN tenants t ON t.id = tu.tenant_id
-         WHERE tu.id = ? AND tu.status = 'active'
-         LIMIT 1`
-      )
-      .bind(principal.userId)
-      .first<Record<string, unknown>>();
+         WHERE tu.status = 'active' AND `;
+    let memberships =
+      (
+        await tenantsDb
+          .prepare(`${membershipQuery} tu.id = ?`)
+          .bind(principal.userId)
+          .all<Record<string, unknown>>()
+      ).results ?? [];
 
-    if (!membership && email) {
-      membership = await tenantsDb
-        .prepare(
-          `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id,
-                  t.name as tenant_name, t.slug, t.plan
-           FROM tenant_users tu
-           LEFT JOIN tenants t ON t.id = tu.tenant_id
-           WHERE tu.email = ? AND tu.status = 'active'
-           LIMIT 1`
-        )
-        .bind(email)
-        .first<Record<string, unknown>>();
+    if (memberships.length === 0 && email) {
+      memberships =
+        (
+          await tenantsDb
+            .prepare(`${membershipQuery} tu.email = ?`)
+            .bind(email)
+            .all<Record<string, unknown>>()
+        ).results ?? [];
+    }
+
+    const rows = memberships.map((row) => ({
+      id: typeof row.id === "string" ? row.id : undefined,
+      tenant_id: typeof row.tenant_id === "string" ? row.tenant_id : null,
+      role: typeof row.role === "string" ? row.role : null,
+    }));
+    const storeProfile = profileFromMembershipRows(rows, tenantId || null);
+    const membership = tenantId
+      ? memberships.find((row) => row.tenant_id === tenantId)
+      : memberships.find((row) => row.tenant_id === storeProfile.tenant_id);
+
+    if (!tenantId) {
+      if (storeProfile.needsTenantSelection) {
+        return json(
+          buildMeResponse({
+            user: { id: principal.userId, email, name, role },
+            tenant: null,
+            tenantId: null,
+            needsTenantSelection: true,
+          })
+        );
+      }
+      tenantId = storeProfile.tenant_id || "";
     }
 
     if (membership) {
-      tenantId = (membership.tenant_id as string) || tenantId;
       role = (membership.role as string) || role;
       email = (membership.email as string) || email;
       name = (membership.name as string) || name;

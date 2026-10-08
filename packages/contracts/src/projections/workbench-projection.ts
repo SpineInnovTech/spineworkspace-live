@@ -113,6 +113,26 @@ export interface EntitySynthesisReadiness {
   blockers: EntitySynthesisBlocker[];
 }
 
+/** Coverage-driven projection legitimacy (semantic context domains, not vendors). */
+export type ProjectionEligibilityState = "UNAVAILABLE" | "PARTIAL" | "READY";
+
+export interface ProjectionCoverageBlock {
+  projectionId: string;
+  eligibility: ProjectionEligibilityState;
+  /** Honest UI label — must not be "Account 360" unless eligibility is READY. */
+  displayLabel: string;
+  requiredContextDomains: string[];
+  supportingContextDomains: string[];
+  satisfiedDomains: string[];
+  missingRequiredDomains: string[];
+  missingSupportingDomains: string[];
+  coverage: number;
+  confidence: number;
+  reason: string;
+  /** When false, comprehensive projection chrome must not render. */
+  claimSubstantiated: boolean;
+}
+
 export interface WorkbenchContext {
   bundleId: string;
   generatedAt: string;
@@ -121,6 +141,8 @@ export interface WorkbenchContext {
   coverage: DomainCoverage[];
   /** Present on entity/account synthesis routes; omitted on list/today lenses. */
   entitySynthesis?: EntitySynthesisReadiness;
+  /** Tenant context-domain coverage for this projection's evidence claim. */
+  projectionCoverage?: ProjectionCoverageBlock;
 }
 
 // ─── View models ───────────────────────────────────────────────────────────

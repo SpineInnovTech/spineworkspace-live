@@ -44,6 +44,21 @@ export interface LiveProjectionResponse {
   lastSyncedAt: string;
 }
 
+function tenantFromAccessToken(token: string | null): string {
+  if (!token) return "";
+  const parts = token.split(".");
+  if (parts.length < 2) return "";
+  try {
+    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(padded)) as { tenant_id?: unknown; tenantId?: unknown };
+    if (typeof payload.tenant_id === "string" && payload.tenant_id.trim()) return payload.tenant_id.trim();
+    if (typeof payload.tenantId === "string" && payload.tenantId.trim()) return payload.tenantId.trim();
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 export class GatewayClient {
   private baseUrl: string;
 
@@ -62,18 +77,17 @@ export class GatewayClient {
   private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
     const token = typeof window !== "undefined" ? localStorage.getItem("iw_auth_token") : null;
-    const tenantId =
-      typeof window !== "undefined"
-        ? localStorage.getItem("iw_tenant_id") || "iw-customer-zero"
-        : "iw-customer-zero";
+    const tenantId = tenantFromAccessToken(token);
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      "x-tenant-id": tenantId,
       ...traceHeaders(options.method, options.headers as Record<string, string>),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...((options.headers as Record<string, string>) || {}),
     };
+    if (tenantId) {
+      headers["x-tenant-id"] = tenantId;
+    }
 
     const res = await fetch(url, {
       ...options,

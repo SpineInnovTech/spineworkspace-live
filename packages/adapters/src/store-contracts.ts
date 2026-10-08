@@ -29,6 +29,18 @@ export type AdapterPlane = (typeof ADAPTER_PLANE)[keyof typeof ADAPTER_PLANE];
  * Durable SQL-shaped structured storage (Postgres-family and compatible).
  * Maps to Business Context / control-plane relational rows per deployment ADR.
  */
+/**
+ * - `atomic`: `transaction()` runs BEGIN/COMMIT/ROLLBACK on a dedicated connection.
+ * - `passthrough`: `transaction()` invokes the callback on the same adapter without
+ *   database-level atomicity (e.g. Neon serverless HTTP — no multi-statement txn).
+ */
+export type RelationalTransactionSemantics = "atomic" | "passthrough";
+
+export interface RelationalStoreBinding {
+  adapter: RelationalStoreAdapter;
+  transactionSemantics: RelationalTransactionSemantics;
+}
+
 export interface RelationalStoreAdapter {
   query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]>;
   transaction<T>(fn: (client: RelationalStoreAdapter) => Promise<T>): Promise<T>;

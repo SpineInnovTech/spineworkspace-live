@@ -168,7 +168,7 @@ When a team uses SpineWorkspace, context flows continuously. Decisions are prese
 #### 1.4 Product Strategy
 
 **Category:** The Operational Continuity Platform  
-**Product:** IW Continuity Bridge  
+**Product:** SpineWorkspace Continuity  
 **Promise:** Nothing important is forgotten  
 **Action:** One click to total continuity / The last auth for endless continuity  
 **Proof:** One workbench. Full continuity. Zero context loss.  
@@ -1666,7 +1666,7 @@ This section maps every architecture document to the layer it serves and the que
 | **Supersedes**  | All previous "Platform Architecture" documents (those are the territory; this is the map)       |
 | **Next Review** | Quarterly or after major architectural decisions (DECISION 28+)                                 |
 | **Repository**  | https://github.com/NirmalPrinceJ/spineworkspace-live                                             |
-| **Product**     | IW Continuity Bridge                                                                            |
+| **Product**     | SpineWorkspace Continuity                                                                            |
 | **Category**    | The Operational Continuity Platform                                                             |
 
 ---

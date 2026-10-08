@@ -9,7 +9,7 @@ Last Verified: 2026-07-12
 
 ## 1. EXECUTIVE SUMMARY
 
-SpineWorkspace is building the IW Continuity Bridge — the Operational Continuity Platform that turns raw operational signals into canonical operational memory, allows intelligence to reason over that memory, proposes governed actions, executes approved actions, and preserves continuity.
+SpineWorkspace is building the SpineWorkspace Continuity — the Operational Continuity Platform that turns raw operational signals into canonical operational memory, allows intelligence to reason over that memory, proposes governed actions, executes approved actions, and preserves continuity.
 
 **The core thesis:** Every business tool today is an island. SpineWorkspace is the bridge that connects them all through a single Spine of canonical truth, enabling governed AI-powered continuity across every operational surface.
 
@@ -294,7 +294,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 
 **The Problem:** Businesses lose 20-30% of productivity to context switching between disconnected tools. Institutional memory dies with employee turnover.
 
-**The Solution:** IW Continuity Bridge — the Operational Continuity Platform that connects every business tool through a single Spine of canonical truth, enabling governed AI-powered continuity.
+**The Solution:** SpineWorkspace Continuity — the Operational Continuity Platform that connects every business tool through a single Spine of canonical truth, enabling governed AI-powered continuity.
 
 **Market:** $50B+ operational tools market (Salesforce, HubSpot, ServiceNow, Atlassian, etc.)
 

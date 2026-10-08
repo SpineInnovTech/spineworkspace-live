@@ -6,6 +6,7 @@
  * fixture data. It is NOT Customer Zero and NOT formal UAT data.
  *
  *   pnpm exec tsx scripts/uat/seed-demo-tenant.ts --oauth            # seed / re-seed (idempotent)
+ *   pnpm exec tsx scripts/uat/seed-demo-tenant.ts --oauth --skip-provision  # domain SQL + Descope bind only
  *   pnpm exec tsx scripts/uat/seed-demo-tenant.ts --oauth --counts   # row counts only
  *   pnpm exec tsx scripts/uat/seed-demo-tenant.ts --oauth --reset    # delete ONLY demo-tenant rows
  *   pnpm exec tsx scripts/uat/seed-demo-tenant.ts --print-sql        # print domain SQL, touch nothing
@@ -41,6 +42,9 @@ import {
   workspaceDbAdapter,
   type D1Options,
 } from "./test-lane-d1";
+
+/** Descope TEST project principal for owner@demo-uat-acme.example (see 0003_bind_demo_owner_descope_principal.sql). */
+export const DEMO_OWNER_DESCOPE_PRINCIPAL = "U3KIod3JhSNoudyQxZmyTESVJwRJ";
 
 export const DEMO = {
   principalId: "demo-uat-acme",
@@ -320,6 +324,22 @@ export function buildDomainSql(tables: Set<string>, tenantColumns: Set<string>):
   return out.join("\n");
 }
 
+/** Rebind seeded owner + continuity rows to the live Descope principal (idempotent). */
+function buildDescopeOwnerBindSql(): string {
+  const tid = sqlLiteral(DEMO.tenantId);
+  const placeholder = sqlLiteral(DEMO.principalId);
+  const descope = sqlLiteral(DEMO_OWNER_DESCOPE_PRINCIPAL);
+  return [
+    `DELETE FROM active_work_context WHERE tenant_id = ${tid} AND user_id = ${descope} AND EXISTS (SELECT 1 FROM active_work_context WHERE tenant_id = ${tid} AND user_id = ${placeholder});`,
+    `UPDATE tenant_users SET id = ${descope}, updated_at = datetime('now') WHERE tenant_id = ${tid} AND id = ${placeholder};`,
+    `UPDATE active_work_context SET user_id = ${descope} WHERE tenant_id = ${tid} AND user_id = ${placeholder};`,
+    `UPDATE decide_data SET owner = ${descope} WHERE tenant_id = ${tid} AND owner = ${placeholder};`,
+    `UPDATE entity_spine SET owner_user_id = ${descope} WHERE tenant_id = ${tid} AND owner_user_id = ${placeholder};`,
+    `UPDATE entity_spine SET attributes_json = replace(attributes_json, '"demo-uat-acme"', '"U3KIod3JhSNoudyQxZmyTESVJwRJ"') WHERE tenant_id = ${tid} AND instr(attributes_json, '"demo-uat-acme"') > 0;`,
+    `UPDATE spine_entities SET metadata = replace(metadata, '"demo-uat-acme"', '"U3KIod3JhSNoudyQxZmyTESVJwRJ"'), data = replace(data, '"demo-uat-acme"', '"U3KIod3JhSNoudyQxZmyTESVJwRJ"') WHERE tenant_id = ${tid} AND (instr(metadata, '"demo-uat-acme"') > 0 OR instr(data, '"demo-uat-acme"') > 0);`,
+  ].join("\n");
+}
+
 /** Tables a demo tenant can have rows in (seeded or written at runtime). Child tables first. */
 export const RESET_TABLES = [
   // Runtime artifacts written under the demo tenant by the dry run (context-fetch persists these).
@@ -464,8 +484,13 @@ async function main() {
     report.action = "reset";
     report.counts_after = counts(tables);
   } else {
-    report.provision = await provision();
+    if (flag("skip-provision")) {
+      report.provision = { skipped: true, reason: "existing demo tenant" };
+    } else {
+      report.provision = await provision();
+    }
     executeFile(buildDomainSql(tables, columns("tenants")), DEMO.tenantId, opts);
+    executeFile(buildDescopeOwnerBindSql(), DEMO.tenantId, opts);
     report.action = "seed";
     report.counts_after = counts(tables);
   }

@@ -120,7 +120,6 @@ export default function SignUpPage() {
       const data = await res.json();
       if (data.token) {
         localStorage.setItem("iw_api_token", data.token);
-        localStorage.setItem("iw_tenant_id", data.tenantId || "");
         window.location.href = data.redirectTo || "/onboarding";
       } else {
         setSuccess("Account created! Check your email to verify.");

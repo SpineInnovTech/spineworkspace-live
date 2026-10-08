@@ -51,7 +51,7 @@ function OrganizationsView() {
         <Stat label="Organizations" value="4" hint="2 on Enterprise" />
         <Stat label="Tenants" value="7" hint="All healthy" />
         <Stat label="Total users" value="271" delta="+18" trend="up" hint="this month" />
-        <Stat label="Customer Zero" value="Active" hint="iw-customer-zero" />
+        <Stat label="Membership" value="1:N" hint="one tenant, many users" />
       </StatRow>
       <DataTable
         caption="All organizations"

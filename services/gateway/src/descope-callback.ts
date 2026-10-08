@@ -11,7 +11,7 @@
 
 import { verifyJWT } from "./lib/jwt";
 import type { Env } from "./index";
-import { resolveDescopeProjectIdForRuntime } from "./effective-config-boot";
+import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -61,7 +61,7 @@ export async function descopeCallback(req: Request, env: Env): Promise<Response>
     }
 
     const jwt = await verifyJWT(token, undefined, undefined, undefined, undefined, {
-      descopeProjectId: resolveDescopeProjectIdForRuntime(env),
+      descopeProjectId: resolveIdentityProjectIdForRuntime(env),
     });
     if (!jwt.valid || !jwt.payload) {
       return jsonResponse({ error: "Invalid token" }, 401);
@@ -87,7 +87,7 @@ export async function descopeCallback(req: Request, env: Env): Promise<Response>
     }
 
     // ── 4. Resolve Descope credentials (never logged) ─────────────────
-    const descopeProjectId = resolveDescopeProjectIdForRuntime(env);
+    const descopeProjectId = resolveIdentityProjectIdForRuntime(env);
     const descopeManagementKey =
       typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
         ? await env.DESCOPE_MANAGEMENT_KEY.get()

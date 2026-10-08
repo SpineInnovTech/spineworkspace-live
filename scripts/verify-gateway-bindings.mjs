@@ -42,6 +42,9 @@ const TEST_ENV_ALLOWED_MISSING = new Set([
   "MARKETPLACE_INSTALLATION",
   "MCP_POOL",
   "TENANTS",
+  // One Access: co-hosted resolvers on gateway-test (ctx.exports + PROJECTION_INLINE_RESOLVERS).
+  "PROJECTION_AUTHORITY",
+  "PROJECTION_AUDIENCE",
 ]);
 
 // Route-table targets that are handled INSIDE the gateway (not service bindings).

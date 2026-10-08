@@ -5,6 +5,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   type ApiKeyRecord,
   findApiKeyByHash,
+  findApiKeyByHashAny,
   listApiKeys,
   revokeApiKey,
   saveApiKey,
@@ -103,6 +104,22 @@ export function verifyApiKey(tenantId: string, plaintext: string): VerifiedKey |
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
 
   touchApiKey(tenantId, record.id);
+  return { keyId: record.id, tenantId: record.tenantId, scopes: record.scopes };
+}
+
+/** Bound tenant comes from the key record, never from NEXT_PUBLIC_TENANT_ID. */
+export function verifyApiKeyBySecret(plaintext: string): VerifiedKey | null {
+  if (!plaintext.startsWith("iw_")) return null;
+
+  const hash = hashKey(plaintext);
+  const record = findApiKeyByHashAny(hash);
+  if (!record) return null;
+
+  const a = Buffer.from(record.hash, "hex");
+  const b = Buffer.from(hash, "hex");
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  touchApiKey(record.tenantId, record.id);
   return { keyId: record.id, tenantId: record.tenantId, scopes: record.scopes };
 }
 

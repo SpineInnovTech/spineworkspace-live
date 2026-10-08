@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { BlobStoreAdapter, CacheStoreAdapter, RelationalStoreAdapter } from "./store-contracts";
+import { createNeonRelationalStore } from "./neon-relational-store";
 import type { NeonAdapter } from "./neon";
+import type { PgPostgresAdapter } from "./pg-relational-store";
+import { createPgRelationalStore } from "./pg-relational-store";
 import type { RedisAdapter } from "./redis";
 import type { R2Adapter } from "./r2";
 import { asInfrastructureStoreBindings } from "./status";
@@ -8,12 +11,15 @@ import { asInfrastructureStoreBindings } from "./status";
 /** Structural assignability — provider-branded types must satisfy store contracts. */
 describe("store-contracts (plane 1)", () => {
   it("NeonAdapter satisfies RelationalStoreAdapter", () => {
-    const relational: RelationalStoreAdapter = {
-      query: async () => [],
-      transaction: async (fn) => fn(relational),
-    };
-    const neon: NeonAdapter = relational;
-    expect(neon).toBeDefined();
+    const neon: NeonAdapter = createNeonRelationalStore(async () => []);
+    expect(neon.query).toBeTypeOf("function");
+  });
+
+  it("PgPostgresAdapter satisfies RelationalStoreAdapter", () => {
+    const pg: PgPostgresAdapter = createPgRelationalStore({
+      query: async () => ({ rows: [] }),
+    });
+    expect(pg.transaction).toBeTypeOf("function");
   });
 
   it("RedisAdapter satisfies CacheStoreAdapter", () => {

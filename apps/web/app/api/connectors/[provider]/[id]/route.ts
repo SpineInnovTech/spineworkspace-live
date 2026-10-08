@@ -14,9 +14,14 @@ import type { TenantConnector } from "@/lib/types/connectors";
 const mockConnectors: Record<string, TenantConnector[]> = {};
 
 async function getTenantId(): Promise<string> {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
   if (!userId) throw new Error("Unauthorized");
-  return `tenant_${userId}`;
+  if (!orgId) {
+    const err = new Error("No tenant context");
+    (err as Error & { status: number }).status = 403;
+    throw err;
+  }
+  return orgId;
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {

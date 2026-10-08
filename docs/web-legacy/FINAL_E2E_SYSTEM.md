@@ -22,7 +22,7 @@ The SpineWorkspace Continuity Bridge is a multi-tenant continuity ecosystem that
 
 **Doctrine:** _Truth you own. AI you rent. Approval in between._
 
-**Product Name:** IW Continuity Bridge (DECISION 23 retired — "Platform" is the operational continuity platform, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).  
+**Product Name:** SpineWorkspace Continuity (DECISION 23 retired — "Platform" is the operational continuity platform, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).  
 **Category:** The Operational Continuity Platform
 
 ---
@@ -587,7 +587,7 @@ This split is possible because consumers reach context **through capabilities**,
 | §14.1 Storage/runtime (4 backends)                | **100% Cloudflare** — D1, DO, KV, R2, Vectorize, AI Search, Queues. No Supabase/Vercel/AWS/Neon.                                                                                                                                                                  | **Locked** |
 | §14.2 Auth model (Clerk vs JWT)                   | Internal: **API Keys (external) + JWT (internal)**, service bindings internal, same code path. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk/Stack Auth removed; Nango retained as dormant compatibility). | **Locked** |
 | §14.3 Frontend host                               | `apps/web` (Vite + React + shadcn/ui) on Cloudflare Pages. Not Next.js. Not Replit.                                                                                                                                                                               | **Locked** |
-| §14.4 Product framing ("not a platform")          | DECISION 23 **superseded**. Product = "IW Continuity Bridge"; Category = "The Operational Continuity Platform".                                                                                                                                                   | **Locked** |
+| §14.4 Product framing ("not a platform")          | DECISION 23 **superseded**. Product = "SpineWorkspace Continuity"; Category = "The Operational Continuity Platform".                                                                                                                                                   | **Locked** |
 | §14.5 Layer model (4-layer vs 10-layer vs L0-L3)  | **4-layer = conceptual law** (§2); **0-16 = physical topology** (§7); 10-layer and L0-L3 **retired**.                                                                                                                                                             | **Locked** |
 | §14.6 Capability-first APIs                       | Named endpoints: `entity/:type/:id`, `memory/query`, `twin/propose`, `signals`, `insights`, `predictions`, `handoff`, `stream` (WS), `mcp`, `health`.                                                                                                             | **Locked** |
 | §14.7 Domains                                     | `spineworkspace.com` (canonical). `integrate-voice.ai` (GTM landing) is a redirect to main.                                                                                                                                                                         | **Locked** |
@@ -729,7 +729,7 @@ flowchart TB
 | Level      | Line                                                                 |
 | ---------- | -------------------------------------------------------------------- |
 | Category   | The Operational Continuity Platform                                  |
-| Product    | IW Continuity Bridge                                                 |
+| Product    | SpineWorkspace Continuity                                                 |
 | Promise    | Nothing important is forgotten                                       |
 | Action     | The last auth for endless continuity / One click to total continuity |
 | Proof      | One workbench. Full continuity. Zero context loss.                   |

@@ -136,7 +136,6 @@ export default function SignInPage() {
       // Store token and redirect
       if (data.token) {
         localStorage.setItem("iw_api_token", data.token);
-        localStorage.setItem("iw_tenant_id", data.tenantId || "");
         window.location.href = data.redirectTo || "/work";
       }
     } catch {
