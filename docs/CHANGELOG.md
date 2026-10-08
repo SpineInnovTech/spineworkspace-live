@@ -22,6 +22,18 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS · SPINE-DOC]** `packages/config/src/expand-config-fabric.ts` typechecks clean: `traitMap` now narrows trait definitions to object entries instead of assigning a `Record<string, unknown>` to `Record<string, TraitDef>`. Malformed (non-object) trait definitions are dropped rather than spread, so a string trait value no longer spreads its characters into composable instances. Platform `tsc --noEmit` now reports zero errors.
+
+  Proof: `pnpm --filter @spineworkspace/config test` — 37/37 pass (13 files)
+  Proof: `pnpm --filter @spineworkspace/platform exec tsc --noEmit` — 0 errors
+  Proof: `pnpm exec vitest run apps/platform --config apps/platform/vitest.config.ts` — 10/10 pass
+  Proof: `pnpm exec vitest run apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 5/5 pass
+  Boundary: the config package's own `tsc` still carries 4 pre-existing errors in untouched files (`platform-bindings.ts`, `resolve-providers.ts`, `secure-properties.test.ts`); no deployment performed
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+
 ### Security
 
 - **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 issuer/audience/expiry or the configured Descope project's RS256 issuer, audience, and signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor, derives the profile from verified membership roles (only owner/admin reach `admin`; a plain member can no longer disconnect tenant-wide connections), and fails closed when Gateway is unset or unreachable. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.

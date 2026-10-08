@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { verifyCredential } from "./credential";
+import type { UserProfile } from "../env";
 
 describe("verifyCredential", () => {
   afterEach(() => {
@@ -77,15 +78,18 @@ describe("verifyCredential", () => {
 
   it("grants the admin profile only for owner or admin membership", async () => {
     process.env.IW_GATEWAY_URL = "https://gateway.test";
-    const respond = (roles: string[]) =>
-      vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", roles }));
-    vi.stubGlobal("fetch", respond(["owner"]));
-    expect((await verifyCredential("t")).profile).toBe("admin");
-    vi.stubGlobal("fetch", respond(["admin"]));
-    expect((await verifyCredential("t")).profile).toBe("admin");
-    vi.stubGlobal("fetch", respond(["member"]));
-    expect((await verifyCredential("t")).profile).toBe("member");
-    vi.stubGlobal("fetch", respond([]));
-    expect((await verifyCredential("t")).profile).toBe("member");
+    const profileFor = async (roles: string[]): Promise<UserProfile> => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", roles }))
+      );
+      const result = await verifyCredential("t");
+      if (!result.ok) throw new Error("expected verified credential");
+      return result.profile;
+    };
+    expect(await profileFor(["owner"])).toBe("admin");
+    expect(await profileFor(["admin"])).toBe("admin");
+    expect(await profileFor(["member"])).toBe("member");
+    expect(await profileFor([])).toBe("member");
   });
 });

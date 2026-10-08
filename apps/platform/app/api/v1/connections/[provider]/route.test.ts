@@ -15,8 +15,9 @@ vi.mock("@/lib/server/store", () => ({
 import { DELETE } from "@/app/api/v1/connections/[provider]/route";
 import { resolveActor } from "@/lib/server/session";
 import { profileFromGatewayRoles } from "@/lib/server/credential";
+import type { UserProfile } from "@/lib/env";
 
-function memberSession(profile: string) {
+function memberSession(profile: UserProfile) {
   return {
     userId: "user-1",
     tenantId: "tenant-a",
