@@ -1,6 +1,7 @@
 /**
- * A person who is not Customer Zero gets their own workspace tenant.
- * The id is derived from the authenticated principal, never from the request body.
+ * First-org onboarding for a principal with no verified membership yet.
+ * The tenant id is derived from the authenticated principal, never from the
+ * request body, and never from a default tenant constant.
  *
  * Provisioning writes, in order: tenants → tenant_spine_config → tenant_users
  * (owner) → workspaces (primary). Every write is INSERT OR IGNORE so re-running
@@ -9,6 +10,8 @@
  * `tenant_users.name` is NOT NULL), which previously left an orphan tenant and
  * a user stuck in onboarding.
  */
+
+import { FORBIDDEN_TENANT_FALLBACKS } from "@spineworkspace/types";
 
 export const CUSTOMER_ZERO_TENANT_ID = "iw-customer-zero";
 
@@ -28,13 +31,15 @@ export function externalWorkspaceTenantId(userId: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
   const tenantId = `tenant-${slug || "user"}`;
-  return tenantId === CUSTOMER_ZERO_TENANT_ID ? "tenant-external-user" : tenantId;
+  if ((FORBIDDEN_TENANT_FALLBACKS as readonly string[]).includes(tenantId)) {
+    return "tenant-external-user";
+  }
+  return tenantId;
 }
 
 /**
- * Primary workspace id for a non-Customer-Zero tenant. Deterministic so the
- * provisioning write is idempotent. Never used for Customer Zero, whose
- * canonical workspace id is an open decision (UAT-0 Gate 4).
+ * Primary workspace id for a tenant. Deterministic so the provisioning write
+ * is idempotent. Same rule for every tenant, including Customer Zero.
  */
 export function externalPrimaryWorkspaceId(tenantId: string): string {
   return `ws-${tenantId}`;
@@ -44,23 +49,27 @@ export async function findExternalWorkspace(
   db: WorkspaceDb,
   userId: string
 ): Promise<{ tenantId: string; role: string } | null> {
+  const count = await db
+    .prepare("SELECT COUNT(*) AS n FROM tenant_users WHERE id = ? AND status = 'active'")
+    .bind(userId)
+    .first<{ n?: number }>();
+  if (Number(count?.n) !== 1) return null;
   const row = await db
-    .prepare("SELECT tenant_id, role FROM tenant_users WHERE id = ? AND status = 'active' LIMIT 1")
+    .prepare("SELECT tenant_id, role FROM tenant_users WHERE id = ? AND status = 'active'")
     .bind(userId)
     .first<{ tenant_id?: string; role?: string }>();
-  if (!row?.tenant_id || row.tenant_id === CUSTOMER_ZERO_TENANT_ID) return null;
+  if (!row?.tenant_id) return null;
   return { tenantId: row.tenant_id, role: row.role || "member" };
 }
 
 /**
- * Resolve the primary `workspaces` row for a non-Customer-Zero tenant.
- * Customer Zero returns null on purpose: its workspace id is not decided.
+ * Resolve the primary `workspaces` row for a tenant.
  */
 export async function findTenantPrimaryWorkspaceId(
   db: WorkspaceDb,
   tenantId: string
 ): Promise<string | null> {
-  if (!tenantId || tenantId === CUSTOMER_ZERO_TENANT_ID) return null;
+  if (!tenantId) return null;
   try {
     const row = await db
       .prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1")
@@ -97,7 +106,7 @@ export async function provisionExternalWorkspace(
     .prepare("SELECT tenant_id FROM tenant_users WHERE id = ? AND status = 'active' LIMIT 1")
     .bind(input.userId)
     .first<{ tenant_id?: string }>();
-  if (existing?.tenant_id && existing.tenant_id !== CUSTOMER_ZERO_TENANT_ID) {
+  if (existing?.tenant_id) {
     // Tenants provisioned before the workspaces write existed get one now.
     const workspaceId = await ensurePrimaryWorkspace(db, existing.tenant_id, now);
     return { tenantId: existing.tenant_id, workspaceId, created: false, role: "owner" };

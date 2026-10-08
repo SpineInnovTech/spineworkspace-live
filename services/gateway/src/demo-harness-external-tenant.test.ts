@@ -127,15 +127,32 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
     ).toEqual({ n: 0 });
   });
 
-  it("keeps the Customer Zero demo identity on its existing profile ids (no workspaces row read)", async () => {
+  it("does not bind a Customer Zero email onto that tenant without membership", async () => {
     const raw = new DatabaseSync(":memory:");
     raw.exec(DDL);
+    const token = await demoToken("demo-cz", "demo@spineworkspace.com");
+    const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
+    expect(actor.status).toBe(403);
+    expect(await actor.json()).toMatchObject({ code: "TENANT_REQUIRED" });
+  });
+
+  it("uses Customer Zero only when membership and a workspace exist", async () => {
+    const raw = new DatabaseSync(":memory:");
+    raw.exec(DDL);
+    raw.exec(`
+      INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
+      VALUES ('iw-customer-zero', 'CZ', 'cz', 'free', 'active', '{}', '{}', 'x', 'x');
+      INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
+      VALUES ('demo-cz', 'iw-customer-zero', 'demo@spineworkspace.com', 'demo', 'owner', 'active', '{}', 'x', 'x');
+      INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
+      VALUES ('ws-iw-customer-zero', 'iw-customer-zero', 'Primary', 'x', 'x');
+    `);
     const token = await demoToken("demo-cz", "demo@spineworkspace.com");
     const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
     expect(actor.status).toBe(200);
     expect(await actor.json()).toMatchObject({
       tenant_id: "iw-customer-zero",
-      workspace_id: "team-iw-customer-zero",
+      workspace_id: "ws-iw-customer-zero",
     });
   });
 });

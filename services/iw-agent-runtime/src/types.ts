@@ -100,8 +100,6 @@ export interface Env {
   // Variables
   ENVIRONMENT: string;
   LOG_LEVEL: string;
-  /** @deprecated Never a tenant grant. Bind tenant from membership / initTwin. */
-  DEFAULT_TENANT_ID?: string;
   DEFAULT_CHAT_MODEL: string;
 
   // Optional JWT Secret for validating inbound tenant connections

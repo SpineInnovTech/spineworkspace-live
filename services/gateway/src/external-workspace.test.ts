@@ -111,10 +111,10 @@ describe("provisionExternalWorkspace", () => {
     expect(raw.prepare("SELECT COUNT(*) AS n FROM workspaces").get()).toEqual({ n: 0 });
   });
 
-  it("never resolves a workspace for Customer Zero", async () => {
+  it("resolves the primary workspace for any tenant, including Customer Zero", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
-      VALUES ('ws-should-not-be-read', '${CUSTOMER_ZERO_TENANT_ID}', 'x', 'x', 'x')`);
-    expect(await findTenantPrimaryWorkspaceId(db, CUSTOMER_ZERO_TENANT_ID)).toBeNull();
+      VALUES ('ws-should-be-read', '${CUSTOMER_ZERO_TENANT_ID}', 'x', 'x', 'x')`);
+    expect(await findTenantPrimaryWorkspaceId(db, CUSTOMER_ZERO_TENANT_ID)).toBe("ws-should-be-read");
   });
 });

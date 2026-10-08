@@ -24,6 +24,15 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC]** Dynamic Tenant Binding Fabric: every tenant, workspace, host, and capability binds at runtime from verified membership and Flow D — not from Customer Zero mappings, YAML tenant lists, or a first-customer special path. Customer Zero is an ordinary tenant. Twin entitlement, Base Workbench, and workspace resolution use the same rules for every tenant.
+
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/descope-auth.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts` — 43/43 pass
+  Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/auth/session-identity.test.ts` — 7/7 pass
+  Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-authority.test.ts` — 17/17 pass
+  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed; D1 `tenant_users.id` remains a single-row principal key (identity-layer M:N is Descope tenants + explicit selection)
+  Trace: SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC
+  Evidence: docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md
+
 - **[SPINE-AUTH · SPINE-OPS · SPINE-TWIN · SPINE-PROJ]** Single-operator vault + compiled TEST authority: Infisical `prod` is the only secret folder; TEST/dev/staging/local/uat overlays use Descope `P3HJyxn…` and `DESCOPE_MANAGEMENT_KEY`. Gateway TEST/prod pin `EFFECTIVE_CONFIG_AUTHORITY=compiled` with embedded fabric bundles. Twin Orient calls Gateway `/internal/v1/twin/context:fetch` with bound `svc:twin-orchestrator`. Remaining request-time CZ/`system` grants fail closed. Template KPIs do not emit `default_current`.
 
   Proof: `pnpm --filter @spineworkspace/config exec vitest run` — 37/37 pass
