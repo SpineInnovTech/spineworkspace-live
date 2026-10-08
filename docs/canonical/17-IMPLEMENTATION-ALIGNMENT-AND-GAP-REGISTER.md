@@ -34,6 +34,14 @@ tenant-scoped Context Assembly + governed execution). Remaining live
 This file is ALIGNMENT. It does not redefine architecture. The body below remains a 2026-08-31
 survey; new binding-fabric evidence lives in `docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md`.
 
+### Amendment 2026-10-08 — many-to-many membership persistence
+
+`tenant_users.id` is no longer the principal primary key. Membership is
+`(tenant_id, principal_id)` with `UNIQUE(tenant_id, email)`. Sync returns
+`{ ok: false }` on a failed projection and the Gateway sign-in path responds
+503. Identity-trust bypasses, Flow D certification, and Work-scoped Context
+Assembly remain open. Evidence: `docs/evidence/2026-10-08/many-to-many-tenant-membership.md`.
+
 ---
 
 ## Verdicts on the drifts named in the Founder Canon

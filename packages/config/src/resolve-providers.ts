@@ -45,8 +45,8 @@ export function resolveSecretPointer(cfg: PlatformConfigDocument, pointer: strin
   return undefined;
 }
 
-/** Resolve `${ENV_VAR}` or literal project id from YAML. */
-export function resolveConfigValue(cfg: PlatformConfigDocument, value: string | undefined): string | undefined {
+/** Resolve `${ENV_VAR}` or literal project id from YAML. The cfg argument is kept for call-site symmetry. */
+export function resolveConfigValue(_cfg: PlatformConfigDocument, value: string | undefined): string | undefined {
   if (!value?.trim()) return undefined;
   const v = value.trim();
   const m = v.match(/^\$\{([A-Z][A-Z0-9_]*)\}$/);

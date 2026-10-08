@@ -162,9 +162,9 @@ app.post("/v1/tenants", async (c) => {
     ).bind(tenantId, name, slug, plan, now, now),
 
     c.env.DB.prepare(
-      `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'owner', 'active', '{}', ?, ?)`
-    ).bind(userId, tenantId, email, name, now, now),
+      `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'owner', 'active', '{}', ?, ?)`
+    ).bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, name, now, now),
 
     c.env.DB.prepare(
       `INSERT INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
@@ -482,14 +482,18 @@ app.get("/v1/tenants/:tenantId/users", async (c) => {
 
   try {
     const { results } = await c.env.DB.prepare(
-      `SELECT id, email, name, avatar_url, role, status, last_seen_at, metadata, created_at
-       FROM tenant_users WHERE tenant_id = ? ORDER BY created_at DESC`
+      // Shape-tolerant read: tenant_users may carry the tenants-service shape
+      // (with avatar_url) or the gateway-auth shape (without it) depending on
+      // which membership migration rebuilt the shared D1 database.
+      `SELECT * FROM tenant_users WHERE tenant_id = ? ORDER BY created_at DESC`
     )
       .bind(tenantId)
       .all();
 
-    // Parse metadata JSON for each user
+    // Parse metadata JSON for each user and keep the response contract stable
+    // across both membership shapes.
     const users = results.map((u: any) => ({
+      avatar_url: null,
       ...u,
       metadata: u.metadata ? JSON.parse(u.metadata) : {},
     }));
@@ -562,10 +566,10 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
     });
 
     await c.env.DB.prepare(
-      `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
+      `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
     )
-      .bind(userId, tenantId, email, name || null, role, metadata, now, now)
+      .bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, name || null, role, metadata, now, now)
       .run();
 
     return c.json(
@@ -668,9 +672,9 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
 
   try {
     const user = await c.env.DB.prepare(
-      `SELECT role FROM tenant_users WHERE id = ? AND tenant_id = ?`
+      `SELECT role FROM tenant_users WHERE tenant_id = ? AND (principal_id = ? OR id = ?)`
     )
-      .bind(userId, tenantId)
+      .bind(tenantId, userId, userId)
       .first<{ role: string }>();
 
     if (!user) {
@@ -681,8 +685,10 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
       return c.json({ error: "Cannot remove the tenant owner" }, 400);
     }
 
-    await c.env.DB.prepare(`DELETE FROM tenant_users WHERE id = ? AND tenant_id = ?`)
-      .bind(userId, tenantId)
+    await c.env.DB.prepare(
+      `DELETE FROM tenant_users WHERE tenant_id = ? AND (principal_id = ? OR id = ?)`
+    )
+      .bind(tenantId, userId, userId)
       .run();
 
     return c.json({ success: true, deleted: true });

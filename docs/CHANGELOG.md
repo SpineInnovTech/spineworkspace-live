@@ -22,14 +22,52 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS · SPINE-DOC]** Local CI-gate repairs on the branch head: `packages/config` no longer re-exports the vault resolver from its public index (the runtime edge dragged `node:fs` through `platform-config.ts` into the platform client bundle and broke `next build`); `apps/web/lib/spine/fetch-business-context.ts` parenthesizes `??` mixed with `||` (SWC syntax error, web build red since `3ac820b9c`); the config-fabric wrangler-bindings test now asserts the deliberate test-env contract (PROJECTION_AUDIENCE loopback, CONTEXT_FETCH → context-fetch-test) instead of a removed binding; the four documented config-package type errors are fixed, so `@spineworkspace/config` typechecks clean. The regenerated embedded EffectiveConfig carries the current `codeSha` with unchanged config SHAs.
+
+  Proof: `pnpm run fabric:check` — full pass (validate, compile, verify-equivalence, governed-url-literals, wrangler-platform-urls, infrastructure-config-fabric, developer-entry-points-alignment, config-fabric 20/20)
+  Proof: `VITE_API_BASE_URL="" VITE_STREAM_URL="" pnpm exec turbo build` minus the six known-red packages — 44/44 tasks succeed
+  Proof: `pnpm --filter @spineworkspace/config exec tsc --noEmit` — clean; `pnpm --filter @spineworkspace/config test` — 37/37 pass
+  Proof: `pnpm --filter @spineworkspace/platform exec tsc --noEmit` — 0 errors; `pnpm --filter @spineworkspace/platform build` — succeeds
+  Proof: `pnpm run check:architecture` — pass; `pnpm run check:deployment-policy` / `check:external-hosting` / `check:governed-url-literals` / `check:infrastructure-config-fabric` / `check:developer-entry-points-alignment` — pass
+  Boundary: remaining known debts unchanged and pre-existing on `dev` (introduced by `3ac820b9c` or earlier): workbench-edge typecheck (3), gateway gateway.test.ts loopback-resolver test (1), capability spine-anchor tests, mcp-connector discovery-tools tests, web suite failures incl. create-canonical-work-record (branch diff for each failing surface is empty), apps/portfolio `next lint` CLI breakage, governed-chain known-red set. No deployment performed
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/local-gate-repairs.md
+
+### Security
+
+- **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 issuer/audience/expiry or the configured Descope project's RS256 issuer, audience, and signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor, derives the profile from verified membership roles (only owner/admin reach `admin`; a plain member can no longer disconnect tenant-wide connections), and fails closed when Gateway is unset or unreachable. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.
+
+  Proof: `pnpm exec vitest run services/store/src/store.test.ts services/store/src/token-authority.test.ts apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 27/27 pass
+  Proof: `pnpm exec vitest run apps/platform --config apps/platform/vitest.config.ts` — 10/10 pass (member and legacy-operator DELETE are 403; admin disconnects)
+  Proof: `pnpm exec vitest run lib/marketplace/connections-tenant.test.ts --config apps/web/vitest.config.ts` — 3/3 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts` — 15/15 pass
+  Proof: `pnpm exec tsc --noEmit -p services/store/tsconfig.json` — clean
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` — all boundaries pass
+  Boundary: TEST and production workers are not redeployed; migration 023 is not applied; Descope management health and T1–T3 remain NO-GO; a stolen `SERVICE_SECRET` can still mint a store assertion until it expires. Platform `tsc` reports 1 pre-existing error in `packages/config/src/expand-config-fabric.ts` (TS2322); none in the files this change touches
+  Trace: SPINE-SEC · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+  Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
+
 ### Added
+
+- **[SPINE-AUTH · SPINE-SEC]** Many-to-many tenant membership: one principal can hold an independent role in each tenant. D1 `tenant_users.id` is the membership row; `principal_id` is the person. Unique keys are `(tenant_id, principal_id)` and `(tenant_id, email)`. Verified membership sync returns an explicit result and the sign-in path fails closed when the projection write does not land.
+
+  Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-membership.test.ts src/tenant-authority.test.ts` — 20/20 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts src/workspace-spine-test-d1-shape.test.ts src/descope-auth.test.ts src/tenant-membership-profile.test.ts` — 56/56 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/auth-me.test.ts src/oauth.test.ts src/auth-route-cors.test.ts` — 19/19 pass
+  Proof: `pnpm --filter @spineworkspace/types exec tsc --noEmit` — clean
+  Boundary: migration is not applied to TEST or production D1; Cloudflare prod not deployed; Flow D and Context Assembly are not certified
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/many-to-many-tenant-membership.md
 
 - **[SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC]** Dynamic Tenant Binding Fabric: every tenant, workspace, host, and capability binds at runtime from verified membership and Flow D — not from Customer Zero mappings, YAML tenant lists, or a first-customer special path. Customer Zero is an ordinary tenant. Twin entitlement, Base Workbench, and workspace resolution use the same rules for every tenant.
 
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/descope-auth.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts` — 43/43 pass
   Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/auth/session-identity.test.ts` — 7/7 pass
   Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-authority.test.ts` — 17/17 pass
-  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed; D1 `tenant_users.id` remains a single-row principal key (identity-layer M:N is Descope tenants + explicit selection)
+  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed. D1 many-to-many membership is the entry above.
   Trace: SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC
   Evidence: docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md
 

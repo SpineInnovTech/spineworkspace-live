@@ -223,8 +223,10 @@ export async function getUserWithRoles(
   // If no explicit assignments, fall back to the role column on tenant_users
   if (roles.length === 0) {
     const userRow = await db
-      .prepare(`SELECT role FROM tenant_users WHERE id = ? AND tenant_id = ?`)
-      .bind(user_id, tenant_id)
+      .prepare(
+        `SELECT role FROM tenant_users WHERE tenant_id = ? AND (principal_id = ? OR id = ?)`
+      )
+      .bind(tenant_id, user_id, user_id)
       .first<{ role: string }>();
 
     if (userRow?.role) {

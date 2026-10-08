@@ -331,7 +331,7 @@ function buildDescopeOwnerBindSql(): string {
   const descope = sqlLiteral(DEMO_OWNER_DESCOPE_PRINCIPAL);
   return [
     `DELETE FROM active_work_context WHERE tenant_id = ${tid} AND user_id = ${descope} AND EXISTS (SELECT 1 FROM active_work_context WHERE tenant_id = ${tid} AND user_id = ${placeholder});`,
-    `UPDATE tenant_users SET id = ${descope}, updated_at = datetime('now') WHERE tenant_id = ${tid} AND id = ${placeholder};`,
+    `UPDATE tenant_users SET principal_id = ${descope}, updated_at = datetime('now') WHERE tenant_id = ${tid} AND (principal_id = ${placeholder} OR id = ${placeholder});`,
     `UPDATE active_work_context SET user_id = ${descope} WHERE tenant_id = ${tid} AND user_id = ${placeholder};`,
     `UPDATE decide_data SET owner = ${descope} WHERE tenant_id = ${tid} AND owner = ${placeholder};`,
     `UPDATE entity_spine SET owner_user_id = ${descope} WHERE tenant_id = ${tid} AND owner_user_id = ${placeholder};`,

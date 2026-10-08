@@ -27,10 +27,14 @@ describe("wrangler-bindings", () => {
     expect(resolveWorkerDeployment({ gateway: "gateway-test" }, "gateway")).toBe("gateway-test");
   });
 
-  it("parseWranglerTestServiceBinding reads PROJECTION_AUDIENCE on test", () => {
+  it("parseWranglerTestServiceBinding: PROJECTION_AUDIENCE is loopback on test, CONTEXT_FETCH targets the test worker", () => {
     const repoRoot = findPlatformConfigRoot();
     const wrangler = readFileSync(join(repoRoot, "services/gateway/wrangler.toml"), "utf8");
-    const audience = parseWranglerTestServiceBinding(wrangler, "PROJECTION_AUDIENCE");
-    expect(audience?.service).toBe("gateway-test");
+    // PROJECTION_AUTHORITY / PROJECTION_AUDIENCE are co-hosted on gateway-test
+    // via enable_ctx_exports + PROJECTION_INLINE_RESOLVERS — the [[env.test.services]]
+    // binding was deliberately removed, so the parser must not find it.
+    expect(parseWranglerTestServiceBinding(wrangler, "PROJECTION_AUDIENCE")).toBeUndefined();
+    const contextFetch = parseWranglerTestServiceBinding(wrangler, "CONTEXT_FETCH");
+    expect(contextFetch?.service).toBe("context-fetch-test");
   });
 });
