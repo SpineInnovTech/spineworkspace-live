@@ -6,6 +6,9 @@
  * ProjectionEngine remains the sole SharedWorkbench/profile composer.
  */
 
+import { nextActionsFor, resolveWorkbenchState, type EntryDb, type WorkbenchState } from "./universal-entry";
+import { internalErrorResponse } from "./lib/safe-error";
+import { isInternalCompanyTenant, requestedDomainFromRequest } from "./domain-grants";
 import {
   ProjectionCompositionError,
   ProjectionEngine,
@@ -25,7 +28,7 @@ import {
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
-import { createHyperdriveSpineEntityReader } from "./spine-postgres";
+import { createHyperdriveKpiRecordReader, createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
   type ExplicitViewPolicyReference,
@@ -626,7 +629,12 @@ function getEngine(env: Env): ProjectionEngine {
   // Inject the pooled Spine reader (Hyperdrive → Neon over TCP) so the shared
   // projection-engine package stays free of any DB driver dependency.
   const engineEnv = env.HYPERDRIVE
-    ? { ...env, SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE) }
+    ? {
+        ...env,
+        SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE),
+        // Canonical KPI observations (spine.kpi_records) for Business Context.
+        getCanonicalKpiRecords: createHyperdriveKpiRecordReader(env.HYPERDRIVE),
+      }
     : env;
   return new ProjectionEngine(engineEnv, projectionManifestSource);
 }
@@ -644,8 +652,25 @@ export async function routeProjectionRequest(
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/projections", "");
   const requestedViewPath = url.searchParams.get("view") ?? "";
-  // Explicit projection ID from query parameter (passed by web app)
-  const explicitProjection = url.searchParams.get("projection") ?? undefined;
+  // Domain = projection REQUEST (product topology): `?projection=` / `?domain=`
+  // > `x-spine-domain` (or web host hint) > the session's audience host. The
+  // request feeds projection compilation only; One Access grants decide.
+  const requestedDomain = requestedDomainFromRequest(request, {
+    param: url.searchParams.get("projection"),
+    host: authenticated.hostname,
+  });
+  if (requestedDomain.domain !== null) {
+    // Deny without leaking context: no profile, dimensions, workbench state or
+    // hint whether the domain exists. Internal-company domains never resolve
+    // for customer tenants, whatever their grants say.
+    if (requestedDomain.internalOnly && !isInternalCompanyTenant(env, authenticated.tenantId)) {
+      return domainNotPermitted();
+    }
+    if (!matchesTrustedDepartment(requestedDomain.domain, authenticated.departmentIds)) {
+      return domainNotPermitted();
+    }
+  }
+  const explicitProjection = requestedDomain.source === "host" ? undefined : requestedDomain.domain ?? undefined;
   const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);
   const authority = toProfileAuthority(authenticated);
   const engine = getEngine(env);
@@ -653,7 +678,14 @@ export async function routeProjectionRequest(
   try {
     if (path === "/profile" || path === "/profile/") {
       const profile = engine.resolveProfile(projectionRequest, authority);
-      return json({ profile }, profile.status === "unconfigured" ? 404 : 200);
+      const { state } = await resolveWorkbenchState(
+        (env as { DB?: EntryDb }).DB,
+        authenticated.tenantId
+      );
+      return json(
+        { profile, ...workbenchStateFields(state, profile.emptyState?.nextActions) },
+        profile.status === "unconfigured" ? 404 : 200
+      );
     }
 
     if (path === "/morning-context" || path === "/morning-context/") {
@@ -680,7 +712,17 @@ export async function routeProjectionRequest(
         return json({ error: "DEPARTMENT_NOT_PERMITTED" }, 403);
       }
       const result = await engine.compose(projectionRequest, authority);
-      return json(result);
+      const { state } = await resolveWorkbenchState(
+        (env as { DB?: EntryDb }).DB,
+        authenticated.tenantId
+      );
+      const emptyState = (result as { workbench?: { profile?: { emptyState?: { nextActions?: string[] } } } })
+        .workbench?.profile?.emptyState;
+      return json({
+        ...result,
+        ...workbenchStateFields(state, emptyState?.nextActions),
+        ...(emptyState ? { empty_state: emptyState } : {}),
+      });
     }
 
     if (path === "/governance/board" || path === "/governance/board/") {
@@ -699,8 +741,9 @@ export async function routeProjectionRequest(
     if (error instanceof ProjectionCompositionError) {
       return projectionCompositionErrorResponse(error);
     }
-    console.error(`[projections] Engine error on ${path}:`, error);
-    return json({ error: "Projection failed", detail: String(error) }, 500);
+    return internalErrorResponse(`gateway.projections${path}`, error, request, {
+      error: "Projection failed",
+    });
   }
 }
 
@@ -857,6 +900,26 @@ export function matchesTrustedDepartment(
     }
     return false;
   });
+}
+
+/** Unauthorized domain: a bare 403 that never echoes the domain or any projection context. */
+export function domainNotPermitted(): Response {
+  return new Response(JSON.stringify({ error: "DOMAIN_NOT_PERMITTED" }), {
+    status: 403,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
+}
+
+/** Universal entry: explicit Workbench state on every projection response. */
+function workbenchStateFields(state: WorkbenchState | null, extraActions?: readonly string[]) {
+  return {
+    workbench_state: state,
+    next_actions: [...new Set([...(extraActions ?? []), ...nextActionsFor(state)])],
+  };
 }
 
 function json(data: unknown, status = 200): Response {

@@ -24,7 +24,6 @@ const MANIFEST_TO_SSOT_VIEW: Record<string, Record<string, string>> = {
 const LEAN_NATIVE_ROLES = [
   { departmentId: "marketing" as const, domainId: "marketing", projectionId: "marketing" },
   { departmentId: "finance" as const, domainId: "finance", projectionId: "finance" },
-  { departmentId: "support" as const, domainId: "service", projectionId: "support" },
 ];
 
 describe("lean domain Work coverage (marketing, finance, support)", () => {

@@ -2,7 +2,7 @@
 
 **Class:** ALIGNMENT — this document **describes** the repository. It never defines architecture.
 Where it disagrees with
-[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), the
+[`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md), the
 disagreement is a gap to close in code.
 
 Part I maps the nine planes to real code. Part II is the ranked gap register.
@@ -333,6 +333,10 @@ start at `ADR-001` (`apps/docs/internal/adr/decision-register.md` 001–014, and
 **Addressed:** `docs/canonical/` now exists with the CANON / ALIGNMENT doctrine, source
 precedence, and date-namespaced ADR IDs that cannot collide with either legacy sequence. The two
 competing canonical documents are stamped superseded.
+
+**Further addressed (2026-10-06):** `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` is the
+mandatory full architecture map (`ADR-2026-10-06-03`); operating pack companions point to it;
+legacy slot `07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md` is a supersession pointer only.
 
 **Remaining:** merging the two legacy ADR sequences into this tree, and consolidating the three
 documentation roots. Both are disruptive moves that deserve their own change.
@@ -1182,3 +1186,103 @@ legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
 in gateway (pre-existing); `mcp.spineworkspace.com` well-known intercepted by
 account Access edge (`integratewise.cloudflareaccess.com` — unrenamable team
 domain); DO state fresh on new workers (namespaced, cannot share).
+
+---
+
+## G-22 · EffectiveConfig not loaded at Worker boot — **Verified (2026-10-08)**
+
+**Canon (target):** Platform boot compiles YAML manifests → **EffectiveConfiguration**
+(`env_config_sha`, `host_discovery_sha`); Gateway / Workbench edge and ingress routers read
+EffectiveConfig **before** tenant routing and projection binding (`07-FULL-ARCHITECTURE` §2;
+`CONFIGURATION-PLACEMENT-AND-BOOT-ORDER`; `ADR-2026-10-06-01`, `ADR-2026-10-06-03`).
+
+**Runtime (2026-10-08 — Verified):** 
+- **Gateway boot sequence**: `ensureEffectiveConfigBoot` → verify bundle SHA → fail-closed gate
+  - When `EFFECTIVE_CONFIG_AUTHORITY=compiled`: missing/mismatched `ENV_CONFIG_SHA` blocks traffic with HTTP 503 **before** Descope auth and route dispatch
+  - When `EFFECTIVE_CONFIG_AUTHORITY=legacy`: shadow mode logs mismatches without blocking
+  - Implementation: `services/gateway/src/effective-config-boot.ts` (line 97: `effectiveConfigBootBlocksTraffic`)
+- **Workbench read-only contract consumption**: Workbench operates as edge BFF route assembler only
+  - Zero occurrences of `compileEffectiveConfig` in workbench service (verified via grep)
+  - Reads pre-assembled contracts from `@spineworkspace/context-contracts`
+  - Resolves identity via Gateway service binding
+  - Implementation: `services/workbench/src/assembled-route.ts`
+- **Integration tests**: Gateway vitest suite passes (`services/gateway/src/effective-config-boot.test.ts`)
+
+**Evidence:** 
+- `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`, `runtime-alignment-session-order.md`
+- Lane 3 verification logs: fail-closed gate enforcement, workbench non-compilation audit (2026-10-08)
+- Gateway test suite execution: `pnpm --filter @spineworkspace/gateway test` (clean)
+
+**Status**: Canonical G-22 verified. Boot sequence: compile → pin → load → fail-closed gate operational.
+Workbench consumes read-only contracts via Gateway service binding.
+
+**Risk (mitigated):** Drift between documented boot order and Wrangler/env-only workers eliminated when 
+`EFFECTIVE_CONFIG_AUTHORITY=compiled` enabled per env.
+
+**Action (Completed):** Fail-closed path verified on Gateway. Cross-reference with ADR-2026-10-06-01 
+(configuration fabric) and §2-§3 of `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`.
+
+---
+
+## G-23 · Contributor entry-point surface vs architecture vocabulary — **OPEN**
+
+**Problem:** The repo’s **constitutional** architecture (Spine, fabric, govern → Hermes closure, memory
+planes, capability registry) is strong but **conceptually wide**. Without a thin, enforced developer
+surface, sophistication becomes onboarding tax.
+
+**Target:** Many concepts internally; **few documented entry points** for routine feature work
+(configuration, projections, capabilities, governance, context reads). See
+[`docs/canon/DEVELOPER-ENTRY-POINTS.md`](../canon/DEVELOPER-ENTRY-POINTS.md).
+
+**Evidence of direction (2026-10-07):** External assessment captured in
+`docs/evidence/2026-10-07/architecture-discipline-external-assessment.md`; P2-A layout canon +
+reference graph improve **ownership clarity**, not yet **API simplicity**.
+
+**Progression (do not close G-23 after Phase 1 alone):**
+
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| 1 | Blessed entry-point map (`DEVELOPER-ENTRY-POINTS.md`) | **Done** (2026-10-07) |
+| 2 | Usage / drift metrics (QUAL-* in TRACEABILITY); runtime infra-config bypass gate | **In progress** (`check:developer-entry-points-alignment`) |
+| 3 | Repeated deep-import / bypass analysis from code | **Open** |
+| 4 | Facades only where evidence demands (`getBusinessContext`, `getWork`, …) | **Open** |
+| 5 | Prove lower PR blast radius + onboarding path | **Open** |
+
+Facades are **not** created for elegance; add them when use-site evidence shows contributors repeatedly traversing internal architecture.
+
+**Status:** **OPEN** — Phase 1 shipped; discoverability ≠ API simplicity.
+
+---
+
+## G-24 · Relational store portability (plane 1) — **OPEN**
+
+**Problem:** Physical Spine placement is ADR-governed and logically provider-neutral, but
+`@spineworkspace/adapters` was shaped around Neon-branded types. Supabase Postgres, Azure PG,
+RDS, and Cockroach are not proven interchangeable implementations.
+
+**Target:** Plane 3 and services depend on `RelationalStoreAdapter` / `CacheStoreAdapter` /
+`BlobStoreAdapter` (`packages/adapters/src/store-contracts.ts`); deployments bind provider
+implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-planes-and-store-contracts.md).
+
+**Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
+`RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
+
+**Remaining:** Expand service wiring beyond the first canonical read gate; live proof on a
+non-Neon Postgres host (Supabase/Cockroach/RDS); Hyperdrive binding documented per
+deployment shape — not “customer DB replaces Spine logical authority.”
+
+**Evidence (2026-10-07, G-24 slice):** `createNeonRelationalStore`, `createPgRelationalStore` /
+`createPgPoolRelationalStore`; `runRelationalStoreContractSuite` behavioral tests (Neon + pg).
+
+**Evidence (2026-10-07, service wiring):** `services/spine/src/relational-store-binding.ts` binds
+`workbenchRelationalStore()` → `bindNeonRelationalStore` / `bindPgRelationalStore` (Hyperdrive);
+canonical KPI/Signal/Work tenant registration uses `RelationalStoreAdapter.query`. Architecture
+**R24** forbids vendor DB SDK imports on plane-3 canonical packages and `neon-workbench.ts`.
+`RelationalStoreBinding.transactionSemantics` documents atomic vs passthrough transactions.
+
+**Evidence (2026-10-07, wire transport parity):** Live integration test
+`relational-store-wire-parity.integration.test.ts` — `canonicalTenantRegisteredQuery`
+over Neon HTTP vs `pg` wire when `DATABASE_URL` + `G24_WIRE_DATABASE_URL` are set;
+`pnpm run check:g24-wire-parity`.
+
+**Status:** **PARTIAL**

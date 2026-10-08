@@ -1,6 +1,9 @@
 /**
  * Spine Postgres access over Cloudflare Hyperdrive.
  *
+ * CANONICAL_SPINE_WRITER — governed Neon writes for spine_entities / spine_timeline
+ * (R13 file-level declaration; see scripts/check-architecture-boundaries.mjs).
+ *
  * Hyperdrive pools connections to the Neon Business Context Spine and exposes
  * a TCP Postgres connection string; it cannot be used with the Neon HTTP
  * driver, so this module uses node-postgres (`pg`, nodejs_compat).
@@ -43,15 +46,59 @@ export interface SpineEntityReadRequest {
 
 export type SpineEntityReader = (request: SpineEntityReadRequest) => Promise<SpineEntityRow[]>;
 
+type PooledPgClient = {
+  client: Client;
+  ready: Promise<void>;
+};
+
+/** One connected `pg` client per Hyperdrive connection string per isolate. */
+const hyperdriveClientPool = new Map<string, PooledPgClient>();
+
+function isPgConnectionError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const code = (err as NodeJS.ErrnoException).code;
+  return (
+    /connection terminated|ECONNRESET|ECONNREFUSED|ETIMEDOUT|socket hang up/i.test(err.message) ||
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT"
+  );
+}
+
+async function evictPooledClient(connectionString: string): Promise<void> {
+  const entry = hyperdriveClientPool.get(connectionString);
+  hyperdriveClientPool.delete(connectionString);
+  if (entry) {
+    await entry.client.end().catch(() => undefined);
+  }
+}
+
+/** Test-only: reset isolate pool between cases. */
+export async function resetHyperdriveClientPoolForTests(): Promise<void> {
+  const keys = [...hyperdriveClientPool.keys()];
+  await Promise.all(keys.map((key) => evictPooledClient(key)));
+}
+
 async function withClient<T>(hyperdrive: HyperdriveLike, run: (client: Client) => Promise<T>): Promise<T> {
-  const client = new Client({ connectionString: hyperdrive.connectionString });
-  await client.connect();
+  const connectionString = hyperdrive.connectionString;
+  let entry = hyperdriveClientPool.get(connectionString);
+  if (!entry) {
+    const client = new Client({ connectionString });
+    const ready = client.connect().catch(async (err) => {
+      await evictPooledClient(connectionString);
+      throw err;
+    });
+    entry = { client, ready };
+    hyperdriveClientPool.set(connectionString, entry);
+  }
+  await entry.ready;
   try {
-    return await run(client);
-  } finally {
-    // Hyperdrive owns the pooled origin connection; closing the client only
-    // releases this Worker-side socket.
-    await client.end().catch(() => undefined);
+    return await run(entry.client);
+  } catch (err) {
+    if (isPgConnectionError(err)) {
+      await evictPooledClient(connectionString);
+    }
+    throw err;
   }
 }
 
@@ -76,6 +123,131 @@ export function createHyperdriveSpineEntityReader(hyperdrive: HyperdriveLike): S
       );
       return result.rows;
     });
+  };
+}
+
+// ─── Canonical KPI records (Projection Engine seam) ─────────────────────────
+// Injected as `getCanonicalKpiRecords` so Business Context KPIs in composed
+// projections come from the canonical plane (spine.kpi_records) instead of
+// template definitions. Same governance as the Spine service reader: active,
+// tenant-visible, internal/public only, bounded to the projection's domain.
+
+/** Projection department → canonical KPI domains it may surface. */
+const DEPARTMENT_KPI_DOMAINS: Readonly<Record<string, readonly string[]>> = {
+  CUSTOMER_SUCCESS: ["customersuccess"],
+  ACCOUNT_SUCCESS: ["customersuccess"],
+  TECHNICAL_ACCOUNT_SUCCESS: ["customersuccess"],
+  SALES: ["sales"],
+  REVOPS: ["revops"],
+  MARKETING: ["marketing"],
+  FINANCE: ["finance"],
+  SUPPORT: ["support"],
+  PRODUCT_ENGINEERING: ["product", "engineering"],
+  BIZOPS: ["operations"],
+  HUMAN_RESOURCES: ["people"],
+  LEGAL: ["legal"],
+};
+
+export function kpiDomainsForDepartment(department: string | null | undefined): string[] {
+  if (!department) return [];
+  const key = department.trim().toUpperCase().replace(/-/g, "_");
+  return Object.hasOwn(DEPARTMENT_KPI_DOMAINS, key) ? [...DEPARTMENT_KPI_DOMAINS[key]] : [];
+}
+
+export interface CanonicalKpiRecordRequest {
+  tenant_id: string;
+  department: string;
+}
+
+export interface CanonicalKpiRecord {
+  kpi_id: string;
+  tenant_id: string;
+  metric_name: string;
+  metric_key: string;
+  value: number;
+  target_value?: number;
+  unit?: string;
+  trend?: string;
+  direction?: string;
+  entity_type?: string;
+  entity_id?: string;
+  last_calculated_at?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+function isoOrUndefined(value: unknown): string | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const date = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+function finiteOrUndefined(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+export async function readCanonicalKpiRecords(
+  exec: PgExecutor,
+  request: CanonicalKpiRecordRequest
+): Promise<CanonicalKpiRecord[]> {
+  const domains = kpiDomainsForDepartment(request.department);
+  // No tenant or no mapped domain: nothing is authorized, nothing is read.
+  if (!request.tenant_id || domains.length === 0) return [];
+  const result = await exec<Record<string, unknown>>(
+    `SELECT kpi_id, tenant_id, metric_name, metric_key, value, target_value, unit,
+            trend, direction, entity_type, entity_id, last_calculated_at,
+            created_at, updated_at
+       FROM spine.kpi_records
+      WHERE tenant_id = $1
+        AND status_lifecycle = 'active'
+        AND LOWER(domain) = ANY($2::text[])
+        AND COALESCE(visibility_scope, 'tenant') = 'tenant'
+        AND COALESCE(classification, 'internal') IN ('internal', 'public')
+      ORDER BY updated_at DESC
+      LIMIT 50`,
+    [request.tenant_id, domains]
+  );
+  const records: CanonicalKpiRecord[] = [];
+  for (const row of result.rows) {
+    const value = finiteOrUndefined(row.value);
+    if (value === undefined || typeof row.kpi_id !== "string" || typeof row.metric_key !== "string") continue;
+    // Defence in depth: never surface a row outside the requested tenant.
+    if (row.tenant_id !== request.tenant_id) continue;
+    records.push({
+      kpi_id: row.kpi_id,
+      tenant_id: request.tenant_id,
+      metric_name: typeof row.metric_name === "string" ? row.metric_name : row.metric_key,
+      metric_key: row.metric_key,
+      value,
+      target_value: finiteOrUndefined(row.target_value),
+      unit: typeof row.unit === "string" ? row.unit : undefined,
+      trend: typeof row.trend === "string" ? row.trend : undefined,
+      direction: typeof row.direction === "string" ? row.direction : undefined,
+      entity_type: typeof row.entity_type === "string" ? row.entity_type : undefined,
+      entity_id: typeof row.entity_id === "string" ? row.entity_id : undefined,
+      last_calculated_at: isoOrUndefined(row.last_calculated_at),
+      created_at: isoOrUndefined(row.created_at),
+      updated_at: isoOrUndefined(row.updated_at),
+    });
+  }
+  return records;
+}
+
+export function createHyperdriveKpiRecordReader(
+  hyperdrive: HyperdriveLike
+): (request: CanonicalKpiRecordRequest) => Promise<CanonicalKpiRecord[]> {
+  return (request) => {
+    if (!request?.tenant_id || kpiDomainsForDepartment(request.department).length === 0) {
+      return Promise.resolve([]);
+    }
+    return withClient(hyperdrive, (client) =>
+      readCanonicalKpiRecords(async <T = Record<string, unknown>>(text: string, params?: unknown[]) => {
+        const result = await client.query(text, params);
+        return { rows: result.rows as T[] };
+      }, request)
+    );
   };
 }
 

@@ -29,7 +29,6 @@ import {
   MessageSquare,
   Phone,
   Plug,
-  Rocket,
   ScrollText,
   Shield,
   ShieldCheck,
@@ -70,11 +69,10 @@ export const ADMINISTRATION_NAV_ITEMS: NavItem[] = [
   { id: 'security', label: 'Security', icon: Shield },
 ]
 
-/** Platform + Administration + Admin / Paywall (shared IW chrome). */
+/** Platform surfaces (matches `WORKBENCH_SHELL` platform group — not Administration). */
 export const PLATFORM_NAV_ITEMS: NavItem[] = [
   { id: 'integration-manager', label: 'Integration Manager', icon: Plug },
   { id: 'connector-marketplace', label: 'Connector Marketplace', icon: Store },
-  { id: 'activation-hub', label: 'Activation Hub', icon: Rocket },
   { id: 'capability-manager', label: 'Capability Manager', icon: Boxes },
   { id: 'mcp-pool', label: 'MCP Pool', icon: Cable },
   { id: 'ai-models', label: 'AI Models', icon: Sparkles },
@@ -84,6 +82,10 @@ export const PLATFORM_NAV_ITEMS: NavItem[] = [
   { id: 'pipelines', label: 'Pipelines', icon: GitBranch },
   { id: 'governance', label: 'Governance', icon: Landmark },
   { id: 'observability', label: 'Observability', icon: Eye },
+]
+
+/** Administration + workspace controls (separate shell group, same on every host). */
+export const ADMINISTRATION_SHELL_NAV_ITEMS: NavItem[] = [
   ...ADMINISTRATION_NAV_ITEMS,
   { id: 'admin', label: 'Admin', icon: Settings },
   { id: 'paywall', label: 'Paywall', icon: CircleDollarSign },
@@ -116,7 +118,7 @@ const PERSONAL_NAV_ITEMS: NavItem[] = [
   { id: 'personal-activity', label: 'Activity', icon: Activity },
 ]
 
-/** Full IW sidebar for a role; Work items come from domain-views SSOT per department. */
+/** Full IW sidebar for a role; Work items come from composed `workMenu` (see ia-sidebar). */
 export function buildIwNavSections(workItems: NavItem[]): NavSection[] {
   return [
     {
@@ -148,6 +150,11 @@ export function buildIwNavSections(workItems: NavItem[]): NavSection[] {
       id: 'platform',
       label: 'Platform',
       items: PLATFORM_NAV_ITEMS,
+    },
+    {
+      id: 'administration',
+      label: 'Administration',
+      items: ADMINISTRATION_SHELL_NAV_ITEMS,
     },
   ]
 }

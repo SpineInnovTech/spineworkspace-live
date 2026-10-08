@@ -7,6 +7,7 @@ import {
   ADMINISTRATION_NAV_ITEMS,
   COMMON_NAV_ITEMS,
   PLATFORM_NAV_ITEMS,
+  PLATFORM_SURFACE_BY_ID,
   assertSidebarNavMatchesGrammar,
 } from "./sidebar-nav";
 
@@ -19,17 +20,16 @@ describe("sidebar-nav", () => {
     expect(() => assertSidebarNavMatchesGrammar()).not.toThrow();
   });
 
-  it("names Connected Ecosystem — never Connector Marketplace", () => {
-    expect(PLATFORM_NAV_ITEMS.some((i) => i.label === "Connected Ecosystem")).toBe(
-      true
+  it("names Connector Marketplace in Platform (product topology 2026-10-06)", () => {
+    expect(PLATFORM_NAV_ITEMS.find((i) => i.id === "connector-marketplace")?.label).toBe(
+      "Connector Marketplace"
     );
-    expect(
-      PLATFORM_NAV_ITEMS.some((i) => i.label.includes("Marketplace"))
-    ).toBe(false);
+    expect(PLATFORM_NAV_ITEMS.some((i) => i.label === "Connected Ecosystem")).toBe(false);
   });
 
-  it("ends administration with Plan & Usage and includes Admin and Paywall", () => {
-    expect(ADMINISTRATION_NAV_ITEMS.at(-1)?.label).toBe("Plan & Usage");
+  it("ends administration with Paywall and includes Admin", () => {
+    expect(ADMINISTRATION_NAV_ITEMS.at(-1)?.label).toBe("Paywall");
+    expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.label === "Plan & Usage")).toBe(false);
     expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.label === "Admin")).toBe(true);
     expect(ADMINISTRATION_NAV_ITEMS.some((i) => i.label === "Paywall")).toBe(true);
     expect(ADMINISTRATION_NAV_ITEMS.find((i) => i.label === "Paywall")?.href).toBe(
@@ -37,14 +37,22 @@ describe("sidebar-nav", () => {
     );
   });
 
-  it("maps live apps/platform control-plane paths where they exist", () => {
+  it("maps control-plane paths only for control_plane surfaces", () => {
     const byId = Object.fromEntries(
       PLATFORM_NAV_ITEMS.map((i) => [i.id, i.controlPlanePath])
     );
-    expect(byId["integration-manager"]).toBe("/connectors");
-    expect(byId["connected-ecosystem"]).toBe("/marketplace");
-    expect(byId["mcp-pool"]).toBe("/network/mcp");
+    expect(byId["integration-manager"]).toBeNull();
+    expect(byId["connector-marketplace"]).toBeNull();
+    expect(byId["mcp-pool"]).toBeNull();
+    expect(PLATFORM_NAV_ITEMS.some((i) => i.id === "activation-hub")).toBe(false);
     expect(byId["governance"]).toBe("/governance");
+    expect(byId["ai-models"]).toBe("/agents");
+  });
+
+  it("declares embedded vs planned platform surfaces", () => {
+    expect(PLATFORM_SURFACE_BY_ID["activation-hub"].mode).toBe("embedded");
+    const automation = PLATFORM_NAV_ITEMS.find((i) => i.id === "automation");
+    expect(automation?.surface.mode).toBe("planned");
   });
 
   it("uses the founder common labels on every host", () => {
@@ -52,7 +60,7 @@ describe("sidebar-nav", () => {
       "Activity Feed"
     );
     expect(COMMON_NAV_ITEMS.find((item) => item.id === "documents-shared")?.label).toBe(
-      "Documents Shared"
+      "Shared Documents"
     );
     expect(COMMON_NAV_ITEMS.find((item) => item.id === "knowledge-base")?.label).toBe(
       "Knowledge Base"
@@ -61,7 +69,7 @@ describe("sidebar-nav", () => {
       "Brainstorming Sessions"
     );
     expect(COMMON_NAV_ITEMS.find((item) => item.id === "my-activity")?.label).toBe(
-      "My Activity"
+      "Activity"
     );
     expect(() => assertSidebarNavMatchesGrammar()).not.toThrow();
   });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Seed spine_connector_catalog table in D1 from the YAML catalog
+ * Seed spine_connector_catalog table in D1 from the YAML catalog.
+ * Transitional seed (URL-P2-A) — SSOT: capability-registry + connector D1; not for runtime imports.
  */
 
 import { readFileSync } from "fs";

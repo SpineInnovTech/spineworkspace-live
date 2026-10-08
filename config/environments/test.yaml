@@ -1,0 +1,50 @@
+env:
+  name: test
+  deploy: test
+  lane: primary
+
+deployment:
+  lane: test
+
+infra_tool_wiring:
+  identity:
+    baseUrl: https://api.descope.com
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+  vault:
+    site: https://app.infisical.com
+    project_env: test
+  relational:
+    branch: test
+  cache:
+    namespace: spineworkspace-test
+  blob:
+    bucket: spineworkspace-evidence-test
+
+service_endpoints:
+  - id: gateway
+    host: gateway.${env.deploy}.${domain.root}
+  - id: spine-mcp
+    host: spine.${env.deploy}.${domain.root}
+  - id: govern-mcp
+    host: govern.${env.deploy}.${domain.root}
+  - id: projection-authority
+    host: projection.${env.deploy}.${domain.root}
+
+data:
+  spineDatabase: spineworkspace-spine-test
+  vectorIndex: spineworkspace-knowledge-test
+
+features:
+  productionWrites: false
+  demoAuth: false
+
+identity:
+  descope:
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    baseUrl: https://api.descope.com
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY
+
+context:
+  assertionSecret:
+    secretRef: CONTEXT_FETCH_ASSERTION_SECRET_TEST

@@ -114,6 +114,12 @@ function mergeViewIds(domainId: string): string[] {
   return [...modules, ...extras];
 }
 
+/**
+ * @deprecated For **sidebar Work topology**, use `composeWorkMenu` from
+ * `@spineworkspace/workbench-config` (gateway/profile `workMenu`). This inventory
+ * lists every domain-view module that exists — not the effective Work menu after
+ * relocations, permissions, or maturation.
+ */
 /** Work sidebar view ids: SSOT modules, plus route supplements except founder-preserved domains. */
 export function listDomainWorkViewIds(domainId: string): readonly string[] {
   if (FOUNDER_SSOT_ONLY_WORK_DOMAINS.has(domainId)) {
@@ -155,6 +161,7 @@ function projectionPackageAlignsWithDomain(
     return true;
   }
   if (spineProjectionId === "support" && primaryDomainId === "service") return true;
+  if (spineProjectionId === "service" && primaryDomainId === "service") return true;
   if (spineProjectionId === "businessops" && primaryDomainId === "bizops") return true;
   if (spineProjectionId === "productengineering" && primaryDomainId === "product-engineering") {
     return true;
@@ -257,6 +264,10 @@ export function listWorkSidebarModuleKeys(
   return keys;
 }
 
+/**
+ * Legacy compatibility: flat domain-view inventory as nav rows (IW workspace-shell).
+ * **Not** the product sidebar authority — see `composeWorkMenu` + `ia-sidebar`.
+ */
 export function buildWorkSidebarNavItems(
   departmentId: DepartmentId,
   industry: IndustryId

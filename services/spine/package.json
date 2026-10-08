@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
+    "@spineworkspace/adapters": "workspace:*",
     "@spineworkspace/spine-entities": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.24.0",
@@ -18,6 +19,8 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
+    "@types/pg": "^8.11.10",
+    "pg": "^8.23.0",
     "typescript": "^5.5.0",
     "vitest": "^2.1.0",
     "wrangler": "4.76.0"

@@ -1,0 +1,79 @@
+# Cross-host public marketing URLs (SSOT for apps/marketing ↔ InnovLabs marketing).
+# InnovLabs repo mirrors this file as config.yaml until repos share a package.
+# Trace: SPINE-OPS · SPINE-UI
+
+version: 1
+
+# Runtime flags — env vars override defaults (see url_rules).
+flags:
+  innovlabs_canonical_live:
+    default: false
+    from_env:
+      CANONICAL_REDIRECTS_ENABLED: ["true", "1", "yes"]
+      SPINE_INNOVLABS_CANONICAL_LIVE: ["true", "1", "yes"]
+
+environments:
+  prod:
+    spine_innovlabs:
+      public_url: https://spineinnovlabs.spineworkspace.com
+      canonical_url: https://spineinnovlabs.com
+      legacy_redirect_hosts:
+        - spineinnovlabs.spineworkspace.com
+        - www.spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+  test:
+    spine_innovlabs:
+      public_url: https://spineinnovlabs.spineworkspace.com
+      canonical_url: https://spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+  dev:
+    spine_innovlabs:
+      public_url: https://spineinnovlabs-marketing-dev.workers.dev
+      canonical_url: https://spineinnovlabs.com
+    spine_workspace:
+      apex: https://spineworkspace.com
+      app: https://app.spineworkspace.com
+      auth: https://auth.spineworkspace.com
+      domain_root: spineworkspace.com
+
+# If/then/else URL resolution (first matching `if` wins; terminal `else` required).
+url_rules:
+  spine_innovlabs_site:
+    - if: { env: prod, innovlabs_canonical_live: true }
+      then_ref: environments.prod.spine_innovlabs.canonical_url
+    - if: { env: prod, innovlabs_canonical_live: false }
+      then_ref: environments.prod.spine_innovlabs.public_url
+    - if: { env: test }
+      then_ref: environments.test.spine_innovlabs.public_url
+    - if: { env: dev }
+      then_ref: environments.dev.spine_innovlabs.public_url
+    - else_ref: environments.prod.spine_innovlabs.public_url
+
+  spine_workspace_apex:
+    - if: { env: [prod, test, dev] }
+      then_ref: environments.${env}.spine_workspace.apex
+    - else_ref: environments.prod.spine_workspace.apex
+
+  spine_workspace_app:
+    - if: { env: [prod, test, dev] }
+      then_ref: environments.${env}.spine_workspace.app
+    - else_ref: environments.prod.spine_workspace.app
+
+  spine_workspace_auth:
+    - if: { env: [prod, test, dev] }
+      then_ref: environments.${env}.spine_workspace.auth
+    - else_ref: environments.prod.spine_workspace.auth
+
+navigation:
+  innovlabs_product_cta: spine_workspace.apex
+  workspace_footer_parent: spine_innovlabs_site

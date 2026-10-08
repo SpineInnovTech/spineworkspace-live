@@ -7,7 +7,7 @@
 
 ## Declaration
 
-I have read the IntegrateWise constitutional documents.
+I have read the SpineInnovLabs constitutional documents.
 
 ## What changed
 

@@ -416,10 +416,13 @@ app.post("/knowledge/search/sessions", async (c) => {
 app.patch("/v1/knowledge/triage/:id", async (c) => {
   const correlationId = getCorrelationId(c);
   const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
+  const userId = (c.req.header("x-user-id") || "").trim();
 
   if (!tenantId) {
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
+    return errorResponse(c, correlationId, "TENANT_REQUIRED", "x-tenant-id header required", 403);
+  }
+  if (!userId) {
+    return errorResponse(c, correlationId, "PRINCIPAL_REQUIRED", "x-user-id header required", 401);
   }
 
   const triageId = c.req.param("id");
@@ -1689,7 +1692,10 @@ app.patch("/v1/triage/:id", async (c) => {
 
   const approvalStatus =
     action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
-  const userId = c.req.header("x-user-id") || "system";
+  const userId = (c.req.header("x-user-id") || "").trim();
+  if (!userId) {
+    return errorResponse(c, correlationId, "PRINCIPAL_REQUIRED", "x-user-id header required", 401);
+  }
 
   try {
     const sql = neon(c.env);

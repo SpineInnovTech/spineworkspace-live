@@ -3,7 +3,7 @@ name = "spineworkspace-gateway-dev"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
 
 # No custom-domain route at top level (dev): workers.dev default only.
 # gateway.spineworkspace.com is owned exclusively by [env.prod].
@@ -326,10 +326,17 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
-ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
-DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+# TEST lane: co-hosted AuthorityResolver/AudienceResolver on this worker (no external PA worker).
+# Inline entrypoints when ctx.exports loopback is unavailable; same process as gateway-test.
+PROJECTION_INLINE_RESOLVERS = "true"
+# Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
+ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com"
+# TEST lane moved to Descope project P3KImUawqbaEhUX8Ihoep2ojGTNt (2026-10-06); dev/prod stay on P3HJyxnAdfub8F7R5kDaaYWyJWTW
+# until the prod cutover is approved — see docs/operations/descope-project-p3kim-setup.md.
+DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # --- Descope (session validation) ---
+# Same Secrets Store name as dev/prod (operator uses one Infisical vault; lane = deploy target + D1).
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -343,11 +350,12 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 # Signs context-fetch requests for the test lane (pairs with context-fetch-test).
-# Same Secrets Store secret name as prod — operator must keep value provisioned.
+# Isolated TEST secret (matches live context-fetch-test 8b3cf339, Gate 2) —
+# must NOT share value with prod CONTEXT_FETCH_ASSERTION_SECRET.
 [[env.test.secrets_store_secrets]]
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
 
 # AI binding
 [env.test.ai]
@@ -381,13 +389,12 @@ service = "connector-sync-test"
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
+# SPINE → spineworkspace-spine-test (services/spine [env.test]): the canonical
+# KPI/Signal/Work readers over the Neon TEST plane. Replaces the legacy
+# integratewise-spine-test worker, which has no /api/v1/spine/kpis|signals|work.
 [[env.test.services]]
 binding = "SPINE"
-service = "integratewise-spine-test"
-
-# [[env.test.services]] — target does not exist yet (tranche-3 scope)
-# binding = "SPINE"
-# service = "spineworkspace-spine-test"
+service = "spineworkspace-spine-test"
 
 # Missing live worker (2026-10-05) — restore when workflow-test is provisioned
 # [[env.test.services]]
@@ -470,15 +477,11 @@ service = "twin-orchestrator-test"
 binding = "CONTEXT_FETCH"
 service = "context-fetch-test"
 
-[[env.test.services]]
-binding = "PROJECTION_AUTHORITY"
-service = "gateway-test"
-entrypoint = "AuthorityResolver"
+# PROJECTION_AUTHORITY / PROJECTION_AUDIENCE: co-hosted on gateway-test via
+# enable_ctx_exports + PROJECTION_INLINE_RESOLVERS (no self-service binding;
+# gateway-test#* fails at runtime without registry write).
 
-[[env.test.services]]
-binding = "PROJECTION_AUDIENCE"
-service = "gateway-test"
-entrypoint = "AudienceResolver"
+# [[env.test.services]] PROJECTION_AUDIENCE removed — use loopback/inline resolvers above.
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"

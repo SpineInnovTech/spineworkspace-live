@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export function Footer() {
   return (
@@ -11,7 +11,7 @@ export function Footer() {
           <div>
             <h3 className="text-xl font-semibold text-white mb-4">SpineWorkspace</h3>
             <p className="text-white/60 text-sm leading-relaxed">
-              The Operational Continuity Platform. One spine. Every operation. Governed.
+              {MARKETING_POSITIONING.tagline}
             </p>
           </div>
           <nav>
@@ -68,7 +68,7 @@ export function Footer() {
           <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} SpineWorkspace, Inc. All rights reserved.
           </p>
-          <p className="mt-1 text-xs text-white/40">Reasoning is rented. Continuity is owned.</p>
+          <p className="mt-1 text-xs text-white/40">{MARKETING_POSITIONING.tagline}</p>
         </div>
       </div>
     </footer>

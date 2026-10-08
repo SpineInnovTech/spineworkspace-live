@@ -26,8 +26,8 @@ function useClient(): SpineWorkspacePlatformClient {
   const [client] = useState(
     () =>
       new SpineWorkspacePlatformClient(
-        process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero"
-        // Token is injected by the proxy server-side; no need to pass here
+        ""
+        // Token is injected by the proxy server-side; tenant comes from the session.
       )
   );
   return client;

@@ -437,6 +437,30 @@ async function moveBlock(
 // Search handler (keyword search on spine_entities)
 // ═══════════════════════════════════════════════════════════════════════════
 
+/**
+ * spine_entities carries its JSON body in `payload` on the canonical schema but
+ * in `metadata` on older D1s (e.g. the TEST lane D1, which has no `payload`).
+ * Resolve the column once per isolate (same approach as the projection-engine
+ * EntityAssembler) so the read paths below don't 500 on either shape.
+ */
+// Cache the resolved value (not a Promise) so no pending I/O is shared across requests.
+const spineBodyColumnCache = new WeakMap<object, "payload" | "metadata">();
+export async function resolveSpineBodyColumn(db: D1Database): Promise<"payload" | "metadata"> {
+  const key = db as unknown as object;
+  const cached = spineBodyColumnCache.get(key);
+  if (cached) return cached;
+  let col: "payload" | "metadata" = "payload";
+  try {
+    const res = await db.prepare("PRAGMA table_info(spine_entities)").all<{ name: string }>();
+    const cols = new Set((res.results || []).map((c) => c.name));
+    col = cols.has("payload") || !cols.has("metadata") ? "payload" : "metadata";
+    spineBodyColumnCache.set(key, col);
+  } catch {
+    // Introspection failed: keep the canonical column, don't cache.
+  }
+  return col;
+}
+
 async function searchEntities(
   request: Request,
   env: WorkspaceEnv,
@@ -445,20 +469,21 @@ async function searchEntities(
   const body = await request.json<{ query: string; entity_type?: string; limit?: number }>();
   const q = `%${body.query}%`;
   const limit = Math.min(body.limit || 20, 100);
+  const bodyCol = await resolveSpineBodyColumn(env.DB);
 
   let stmt;
   if (body.entity_type) {
     stmt = env.DB.prepare(
-      `SELECT id, entity_type, name, status, payload AS metadata, updated_at
+      `SELECT id, entity_type, name, status, ${bodyCol} AS metadata, updated_at
        FROM spine_entities
-       WHERE tenant_id = ? AND entity_type = ? AND (name LIKE ? OR payload LIKE ?)
+       WHERE tenant_id = ? AND entity_type = ? AND (name LIKE ? OR ${bodyCol} LIKE ?)
        ORDER BY updated_at DESC LIMIT ?`
     ).bind(tenantId, body.entity_type, q, q, limit);
   } else {
     stmt = env.DB.prepare(
-      `SELECT id, entity_type, name, status, payload AS metadata, updated_at
+      `SELECT id, entity_type, name, status, ${bodyCol} AS metadata, updated_at
        FROM spine_entities
-       WHERE tenant_id = ? AND (name LIKE ? OR payload LIKE ?)
+       WHERE tenant_id = ? AND (name LIKE ? OR ${bodyCol} LIKE ?)
        ORDER BY updated_at DESC LIMIT ?`
     ).bind(tenantId, q, q, limit);
   }
@@ -473,11 +498,12 @@ async function searchEntities(
  */
 async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promise<Response> {
   const db = env.DB;
+  const bodyCol = await resolveSpineBodyColumn(db);
 
   const [entitiesRes, tasksRes, activityRes, healthRes] = await Promise.allSettled([
     db
       .prepare(
-        `SELECT id, entity_type, name, status, payload AS metadata, updated_at
+        `SELECT id, entity_type, name, status, ${bodyCol} AS metadata, updated_at
          FROM spine_entities
          WHERE tenant_id = ? AND status = 'active'
          ORDER BY updated_at DESC LIMIT 20`
@@ -486,7 +512,7 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
       .all(),
     db
       .prepare(
-        `SELECT id, name as title, status, payload AS metadata
+        `SELECT id, name as title, status, ${bodyCol} AS metadata
          FROM spine_entities
          WHERE tenant_id = ? AND entity_type = 'task' AND status != 'completed'
          ORDER BY updated_at DESC LIMIT 10`
@@ -502,7 +528,7 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
       .all(),
     db
       .prepare(
-        `SELECT payload AS metadata FROM spine_entities
+        `SELECT ${bodyCol} AS metadata FROM spine_entities
          WHERE tenant_id = ? AND entity_type = 'workspace_health'
          ORDER BY updated_at DESC LIMIT 1`
       )
@@ -931,21 +957,26 @@ async function getCustomerZeroVerification(env: WorkspaceEnv, tenantId: string):
     result.stages.hydration.status = "not_started";
   }
 
-  // Stage 4: Spine partitions
+  // Stage 4: Spine partitions (parallel COUNTs — isolated per table for missing-schema tolerance)
   const partitions = ["build_data", "grow_data", "run_data", "decide_data", "cross_data"];
   const spineData: Record<string, number> = {};
-  let spineTotal = 0;
-  for (const table of partitions) {
-    try {
-      const c = await env.DB.prepare(`SELECT COUNT(*) as c FROM ${table} WHERE tenant_id = ?`)
-        .bind(tenantId)
-        .first<{ c: number }>();
+  const partitionCounts = await Promise.all(
+    partitions.map(async (table) => {
       const key = table.replace("_data", "");
-      spineData[key] = c?.c || 0;
-      spineTotal += spineData[key];
-    } catch {
-      spineData[table.replace("_data", "")] = 0;
-    }
+      try {
+        const c = await env.DB.prepare(`SELECT COUNT(*) as c FROM ${table} WHERE tenant_id = ?`)
+          .bind(tenantId)
+          .first<{ c: number }>();
+        return { key, count: c?.c || 0 };
+      } catch {
+        return { key, count: 0 };
+      }
+    })
+  );
+  let spineTotal = 0;
+  for (const { key, count } of partitionCounts) {
+    spineData[key] = count;
+    spineTotal += count;
   }
   result.stages.spine = {
     status: spineTotal > 0 ? "ok" : "pending",
@@ -955,28 +986,23 @@ async function getCustomerZeroVerification(env: WorkspaceEnv, tenantId: string):
 
   // Stage 5: Memory — real query from D1 (memory_promotion_audit + org_memory)
   try {
-    const auditCount = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const promotedCount = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ? AND promoted = 1`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const orgMem = await env.DB.prepare(`SELECT COUNT(*) as n FROM org_memory WHERE tenant_id = ?`)
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const personalMem = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM personal_memory WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>()
-      .catch(() => ({ n: 0 }));
+    const [auditCount, promotedCount, orgMem, personalMem] = await Promise.all([
+      env.DB.prepare(`SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(
+        `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ? AND promoted = 1`
+      )
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(`SELECT COUNT(*) as n FROM org_memory WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(`SELECT COUNT(*) as n FROM personal_memory WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>()
+        .catch(() => ({ n: 0 })),
+    ]);
 
     const lastPromo = await env.DB.prepare(
       `SELECT entity_id, category, promoted, rationale, created_at FROM memory_promotion_audit
@@ -1320,19 +1346,26 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
  * This replaces the Nango-API-based catalog with the canonical 65+ connector list,
  * accelerators, and MCP servers already implemented in the repo.
  */
-export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+export async function getConnectorCatalog(
+  env: WorkspaceEnv,
+  tenantId?: string | null
+): Promise<Response> {
   const e = env as WorkspaceEnvNango;
   let connected: string[] = [];
   let domains: string[] = [];
+  // Public catalog is product-wide. Overlay connected status only for a
+  // verified session tenant — never from a caller-supplied header default.
   try {
-    const row = await e.DB.prepare(
-      `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ connected_connectors: string; domains: string }>();
-    if (row) {
-      connected = JSON.parse(row.connected_connectors || "[]");
-      domains = JSON.parse(row.domains || "[]");
+    if (tenantId) {
+      const row = await e.DB.prepare(
+        `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
+      )
+        .bind(tenantId)
+        .first<{ connected_connectors: string; domains: string }>();
+      if (row) {
+        connected = JSON.parse(row.connected_connectors || "[]");
+        domains = JSON.parse(row.domains || "[]");
+      }
     }
   } catch {
     /* no spine config yet */
@@ -1461,15 +1494,27 @@ async function getWorkspaceProfile(
   let userOrgRole = "owner";
 
   if (userId) {
-    const uRow = await env.DB.prepare(
-      `SELECT role, department, metadata FROM tenant_users WHERE id = ? OR email = ?`
-    )
-      .bind(userId, userId)
-      .first();
+    // Some D1s (incl. the TEST lane) have no tenant_users.department column;
+    // fall back to role+metadata and read department from metadata instead of 500ing.
+    let uRow: Record<string, unknown> | null = null;
+    try {
+      uRow = await env.DB.prepare(
+        `SELECT role, department, metadata FROM tenant_users WHERE id = ? OR email = ?`
+      )
+        .bind(userId, userId)
+        .first();
+    } catch (err) {
+      if (!/no such column/i.test(String((err as Error)?.message ?? err))) throw err;
+      uRow = await env.DB.prepare(
+        `SELECT role, metadata FROM tenant_users WHERE id = ? OR email = ?`
+      )
+        .bind(userId, userId)
+        .first();
+    }
     if (uRow) {
-      userRole = (uRow as any).role || "member";
-      userDept = (uRow as any).department || null;
       const meta = safeParse((uRow as any).metadata, {}) as any;
+      userRole = (uRow as any).role || "member";
+      userDept = (uRow as any).department || meta.department || null;
       userOrgRole = meta.org_role || userRole;
     }
   }
@@ -1516,8 +1561,9 @@ export async function getSpineEntities(
   }
   // Note: spine_entities table may not have top-level `workspace` column (data lives in metadata.workspace).
   // Query safely without it, then filter in JS so PERSONAL scoping works without SQL errors.
+  const bodyCol = await resolveSpineBodyColumn(env.DB);
   const rows = await env.DB.prepare(
-    `SELECT id, entity_type, name, status, payload AS metadata, updated_at
+    `SELECT id, entity_type, name, status, ${bodyCol} AS metadata, updated_at
        FROM spine_entities WHERE ${conds.join(" AND ")}
        ORDER BY updated_at DESC LIMIT ?`
   )

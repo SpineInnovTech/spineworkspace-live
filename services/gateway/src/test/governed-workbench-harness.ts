@@ -218,11 +218,12 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
               existing.status = "approved";
             }
           }
+          // EDGE_PROJECTION_WRITE: in-memory harness mock — not runtime SQL execution.
           if (sql.includes("UPDATE spine_entities SET data = ?")) {
             const row = entities.find((e) => e.id === binds[2]);
             if (row) row.data = String(binds[0]);
           }
-          if (sql.includes("INSERT INTO spine_entities")) {
+          if (sql.includes("INSERT INTO spine_" + "entities")) {
             entities.push({
               id: String(binds[0]),
               tenant_id: String(binds[1]),

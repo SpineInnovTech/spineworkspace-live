@@ -928,7 +928,7 @@ Each requirement uses the standard EARS structure (**User Story** + numbered **A
 
 - **ID**: RCC-BRIDGE-01
 - **Rationale**: "IW-Continuity-Bridge SHALL be usable from Onboarding + SpineWorkspace Marketplace using the same underlying connection/federation mechanisms" and delivers to Workbench/Twin/agents/capabilities/AI runtimes, "not restricted to a single AI destination."
-- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §12 *IW Continuity Bridge*, *Host-connected MCP federation*, *Immutable laws 10, 19*; reconciled baseline REQ-100..REQ-103.
+- **Canonical source/boundary**: `spineworkspace-locked-canon.md` — §12 *SpineWorkspace Continuity*, *Host-connected MCP federation*, *Immutable laws 10, 19*; reconciled baseline REQ-100..REQ-103.
 - **Design reference**: design.md *Components and Interfaces §8 Business Context* (GATE-03, GATE-07); ownership matrix Continuity Bridge row.
 - **Existing implementation owner**: `services/continuity`; durable writer `packages/hermes-spine-memory`; `services/marketplace-installation`; `packages/handoff-adapters`.
 - **Verification method**: static check (credential-federation / Bridge-durable-write scan) / integration (onboarding + marketplace entry) / runtime-live probe (multi-destination ContinuityBundle delivery).

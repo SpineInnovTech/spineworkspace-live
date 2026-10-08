@@ -1,0 +1,27 @@
+{
+  "gateway": "https://gateway.test.spineworkspace.com",
+  "ran_at": "2026-10-07T17:23:12.412Z",
+  "auth": "descope_otp_vault",
+  "deploy_state": "pre-inline-resolver-patch",
+  "summary": {
+    "pass": 8,
+    "fail": 5,
+    "blocked": 0,
+    "t1_go": false
+  },
+  "primary_blocker": "PROJECTION_AUTHORITY_UNAVAILABLE on steps 5, 5b, 5c, 6",
+  "secondary": "1b continuity active_entity_id null (seed/route drift; not PA)",
+  "steps_verdict": {
+    "1_auth_me": "PASS",
+    "1b_entry_northwind": "FAIL",
+    "2_onboarding": "PASS",
+    "3_workbench_actor": "PASS",
+    "4_workspace_profile": "PASS",
+    "5_projection_profile": "FAIL_503",
+    "6_projection_compose": "FAIL_503",
+    "7_context_fetch": "PASS",
+    "8_context_relationships": "PASS",
+    "9_pipeline_entities": "PASS",
+    "10_isolation": "PASS"
+  }
+}

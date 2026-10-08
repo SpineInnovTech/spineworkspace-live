@@ -654,7 +654,7 @@ Check `workspace-shell-new.tsx` path parsing logic. Ensure using `replace()` not
 
 - **Project:** SpineWorkspace — "Knowledge Workspace over the Spine, empowered by AI"
 - **Architecture:** v4.1 (March 23, 2026)
-- **Founder:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
+- **Founder:** Nirmal Prince J | Spine InnovLabs | Bengaluru, India
 - **Main Agent Instructions:** See `/Users/nirmal/Github/spineworkspace-live/AGENTS.md`
 
 ### Related Documentation

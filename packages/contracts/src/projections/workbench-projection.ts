@@ -91,12 +91,58 @@ export interface DomainCoverage {
   message?: string;
 }
 
+/**
+ * When an entity lens (e.g. Account 360) may present a full synthesized story.
+ * See ADR-2026-10-06-02 and docs/canonical/ENTITY-360-SYNTHESIS-MATURATION.md.
+ */
+export type EntityMaturationStage = "visibility" | "diagnosis" | "synthesis";
+
+export interface EntitySynthesisBlocker {
+  code: string;
+  message: string;
+  /** Same-origin remediation (connect, activate, open work item). */
+  remediationHref?: string;
+}
+
+export interface EntitySynthesisReadiness {
+  /** When false, UI must not render a complete Entity 360 narrative. */
+  storyReady: boolean;
+  stage: EntityMaturationStage;
+  /** Optional 0..1 rollup of expected bindings/coverage for this entity lens. */
+  bindingCoverage?: number;
+  blockers: EntitySynthesisBlocker[];
+}
+
+/** Coverage-driven projection legitimacy (semantic context domains, not vendors). */
+export type ProjectionEligibilityState = "UNAVAILABLE" | "PARTIAL" | "READY";
+
+export interface ProjectionCoverageBlock {
+  projectionId: string;
+  eligibility: ProjectionEligibilityState;
+  /** Honest UI label — must not be "Account 360" unless eligibility is READY. */
+  displayLabel: string;
+  requiredContextDomains: string[];
+  supportingContextDomains: string[];
+  satisfiedDomains: string[];
+  missingRequiredDomains: string[];
+  missingSupportingDomains: string[];
+  coverage: number;
+  confidence: number;
+  reason: string;
+  /** When false, comprehensive projection chrome must not render. */
+  claimSubstantiated: boolean;
+}
+
 export interface WorkbenchContext {
   bundleId: string;
   generatedAt: string;
   contentHash: string;
   freshness: ContextFreshness;
   coverage: DomainCoverage[];
+  /** Present on entity/account synthesis routes; omitted on list/today lenses. */
+  entitySynthesis?: EntitySynthesisReadiness;
+  /** Tenant context-domain coverage for this projection's evidence claim. */
+  projectionCoverage?: ProjectionCoverageBlock;
 }
 
 // ─── View models ───────────────────────────────────────────────────────────

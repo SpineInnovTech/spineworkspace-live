@@ -1,8 +1,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { relocationFor } from "@spineworkspace/workbench-config";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
-import { HomeIAView } from "@/components/views/home-ia-view";
-import { projectionHomeViewPath, resolveProjectionLabel } from "@/lib/projection-registry/registry";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
+import {
+  getViewCanvasBlocks,
+  projectionHomeViewPath,
+  resolveProjectionLabel,
+} from "@/lib/projection-registry/registry";
 import {
   loadProjectionRoute,
   type ProjectionRouteLoaderInput,
@@ -24,7 +29,7 @@ export default async function WorkViewPage({
   const segments = route.view;
 
   if (segments.join("/") === "home") {
-    return <HomeIAView />;
+    return <HomeIASurface />;
   }
 
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
@@ -38,6 +43,14 @@ export default async function WorkViewPage({
   const qualified = requestedProjection !== null && segments.length > 1;
   const viewPath = qualified ? segments.slice(1).join("/") : segments.join("/");
 
+  // Items that moved out of domain Work (Capabilities, Platform Health, Task
+  // Manager, Tasks Cards, People Team, Product Client/Views, API Portfolio,
+  // Intelligence Center) redirect to their new home in the topology.
+  const relocated = relocationFor(qualified ? requestedProjection : null, viewPath);
+  if (relocated) {
+    redirect(relocated.to.href);
+  }
+
   const result = await loadRoute({
     viewPath,
     projectionId: qualified ? requestedProjection : undefined,
@@ -50,5 +63,16 @@ export default async function WorkViewPage({
     );
   }
 
-  return <ProjectionRouteRuntime result={result} requestedViewPath={viewPath} />;
+  const canvasBlocks =
+    result.status === "ready"
+      ? getViewCanvasBlocks(result.profile.projectionId ?? "", result.view)
+      : undefined;
+
+  return (
+    <ProjectionRouteRuntime
+      result={result}
+      requestedViewPath={viewPath}
+      canvasBlocks={canvasBlocks}
+    />
+  );
 }

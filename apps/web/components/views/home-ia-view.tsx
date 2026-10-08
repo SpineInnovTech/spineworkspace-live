@@ -20,7 +20,8 @@
  * signals, work, or Twin responses.
  */
 
-import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   Target,
   TrendingUp,
@@ -38,17 +39,41 @@ import { useDepartment } from "@/components/providers/department-provider";
 import {
   DashboardSnapshotProvider,
   projectionScopeForSlug,
-  DomainDashboard,
-  FounderDashboard,
-  SalesDashboard,
-  CSDashboard,
-  MarketingDashboard,
-  FinanceDashboard,
-  OperationsDashboard,
-  ProductDashboard,
-  EngineeringDashboard,
-  AdminDashboard,
 } from "@/components/workbench/dashboards";
+import type { HomeBusinessContextInitial } from "@/lib/server/load-home-business-context";
+import type { BusinessContextPayload } from "@/lib/spine/fetch-business-context";
+import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+
+const DomainDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.DomainDashboard }))
+);
+const FounderDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.FounderDashboard }))
+);
+const SalesDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.SalesDashboard }))
+);
+const CSDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.CSDashboard }))
+);
+const MarketingDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.MarketingDashboard }))
+);
+const FinanceDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.FinanceDashboard }))
+);
+const OperationsDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.OperationsDashboard }))
+);
+const ProductDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.ProductDashboard }))
+);
+const EngineeringDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.EngineeringDashboard }))
+);
+const AdminDashboard = dynamic(() =>
+  import("@/components/workbench/dashboards").then((m) => ({ default: m.AdminDashboard }))
+);
 
 // ── Spine entity → view-model mapping ──────────────────────────────────────
 
@@ -158,6 +183,75 @@ function mapSignal(item: SpineItem): Signal {
   };
 }
 
+type LiveDataState = {
+  goals: Goal[];
+  signals: Signal[];
+  work: WorkItem[];
+  source: "spine" | "empty";
+  connected: boolean;
+  denied: boolean;
+};
+
+type RawContextState = {
+  kpis: SpineItem[];
+  signals: SpineItem[];
+  work: SpineItem[];
+  connected: boolean;
+  domain?: string;
+};
+
+const EMPTY_LIVE: LiveDataState = {
+  goals: [],
+  signals: [],
+  work: [],
+  source: "empty",
+  connected: false,
+  denied: false,
+};
+
+function liveStateFromPayload(
+  payload: BusinessContextPayload,
+  domain?: string
+): { liveData: LiveDataState; rawContext: RawContextState } {
+  const bc = payload.businessContext;
+  return {
+    liveData: {
+      goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
+      signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
+      work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
+      source: payload.source === "spine" ? "spine" : "empty",
+      connected: payload.degraded === false,
+      denied: false,
+    },
+    rawContext: {
+      kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
+      signals: Array.isArray(bc?.signals) ? bc.signals : [],
+      work: Array.isArray(bc?.work) ? bc.work : [],
+      connected: payload.degraded === false,
+      domain,
+    },
+  };
+}
+
+function bootFromInitial(initial?: HomeBusinessContextInitial): {
+  loading: boolean;
+  liveData: LiveDataState;
+  rawContext: RawContextState;
+} | null {
+  if (!initial) return null;
+  if (initial.denied) {
+    return {
+      loading: false,
+      liveData: { ...EMPTY_LIVE, denied: true },
+      rawContext: { kpis: [], signals: [], work: [], connected: false },
+    };
+  }
+  const scope = projectionScopeForSlug(initial.slug);
+  const domain = scope.kind === "domain" ? scope.domain : undefined;
+  const mapped = liveStateFromPayload(initial.payload, domain);
+  return { loading: false, ...mapped };
+}
+
 function mapWork(item: SpineItem): WorkItem {
   const d = item.data ?? {};
   // Canonical work_records: status in draft|ready|in_progress|waiting_*|
@@ -221,113 +315,91 @@ function Section({
 
 // ── Home view ──────────────────────────────────────────────────────────────
 
-export function HomeIAView() {
-  const { department, profile } = useDepartment();
-  const currentSlug = department?.slug || profile?.projectionId || "founder";
-
-  // Authorized Business Context projection — honest empty when nothing
-  // has been reported; fixtures are never substituted for missing data.
-  const [loading, setLoading] = useState(true);
-  const [liveData, setLiveData] = useState<{
-    goals: Goal[];
-    signals: Signal[];
-    work: WorkItem[];
-    source: "spine" | "empty";
-    /** canonical read plane health — drives the connection indicator */
-    connected: boolean;
-    /** tenant/role denial is distinct from outage or empty */
-    denied: boolean;
-  }>({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
-
-  // Raw canonical/edge rows retained for the mounted role dashboard — one
-  // fetch serves both the home overview and the dashboard projection.
-  const [rawContext, setRawContext] = useState<{
-    kpis: SpineItem[];
-    signals: SpineItem[];
-    work: SpineItem[];
-    connected: boolean;
-    domain?: string;
-  }>({ kpis: [], signals: [], work: [], connected: false });
+export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial } = {}) {
+  const boot = bootFromInitial(initial);
+  const { department, profile, profileState } = useDepartment();
+  const clientSlug = department?.slug || profile?.projectionId;
+  const resolvedSlug =
+    clientSlug ?? (profileState === "loading" ? initial?.slug : undefined) ?? initial?.slug;
 
   // Projection scope resolves server-side vocabulary only; an
   // unrecognized slug fails closed rather than widening to the
   // tenant-wide executive projection.
-  const scope = projectionScopeForSlug(currentSlug);
+  const scope = resolvedSlug ? projectionScopeForSlug(resolvedSlug) : { kind: "unknown" as const };
   const domain = scope.kind === "domain" ? scope.domain : undefined;
 
-  useEffect(() => {
-    let cancelled = false;
-    // Clear prior-domain state before the new fetch — the old
-    // projection must not linger while the next one loads.
-    setLoading(true);
-    setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
-    setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
-    // Reset the Twin conversation for the new projection — the greeting
-    // effect refuses to reseed while messages exist, so a stale prior-
-    // department thread must be dropped here. Abort any in-flight Twin
-    // request too: its completion would otherwise append a prior-domain
-    // answer into the freshly seeded thread.
-    twinAbort.current?.abort();
-    twinAbort.current = null;
-    setMessages([]);
-    setIsProcessing(false);
-    if (scope.kind === "unknown") {
-      setLoading(false);
-      return () => {
-        cancelled = true;
+  // Fetch home Business Context via assembled route
+  const { data, loading: routeLoading, error } = useAssembledRoute({
+    route: "home",
+    hydration: "operational",
+  });
+
+  // Derive loading state from route loading or profile loading
+  const loading = routeLoading || (profileState === "loading" && !clientSlug);
+
+  // Derive live data and raw context from assembled route data
+  const { liveData, rawContext } = useMemo<{
+    liveData: LiveDataState;
+    rawContext: RawContextState;
+  }>(() => {
+    // Use boot data if still loading and no data yet
+    if (loading && !data && boot) {
+      return { liveData: boot.liveData, rawContext: boot.rawContext };
+    }
+
+    // Handle denied/unavailable states
+    if (error?.status === 401 || error?.status === 403) {
+      return {
+        liveData: { ...EMPTY_LIVE, denied: true },
+        rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
-    const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
-    fetch(`/api/spine/business-context${qs}`)
-      .then((r) => {
-        if (r.status === 401 || r.status === 403) {
-          return { denied: true as const };
-        }
-        return r.ok ? r.json() : null;
-      })
-      .then((data: {
-        businessContext?: Record<string, SpineItem[]>;
-        source?: string;
-        degraded?: boolean;
-      } | { denied: true } | null) => {
-        if (cancelled) return;
-        if (!data) {
-          setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
-          return;
-        }
-        if ("denied" in data) {
-          setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: true });
-          return;
-        }
-        const bc = data.businessContext;
-        setLiveData({
-          goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
-          signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
-          work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
-          source: data.source === "spine" ? "spine" : "empty",
-          connected: data.degraded === false,
-          denied: false,
-        });
-        setRawContext({
-          kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-          signals: Array.isArray(bc?.signals) ? bc.signals : [],
-          work: Array.isArray(bc?.work) ? bc.work : [],
-          connected: data.degraded === false,
-          domain,
-        });
-      })
-      .catch(() => {
-        // A failed canonical fetch clears state — never leave the prior
-        // domain's records rendered under a new projection.
-        if (cancelled) return;
-        setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false, denied: false });
-        setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [domain, scope.kind]);
+    if (error || data?.degraded) {
+      return {
+        liveData: { ...EMPTY_LIVE, connected: false, denied: false },
+        rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
+      };
+    }
+
+    // Map assembled route data to view state
+    if (!data?.businessContext) {
+      return {
+        liveData: EMPTY_LIVE,
+        rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
+      };
+    }
+
+    const bc = data.businessContext;
+    return {
+      liveData: {
+        goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
+        signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
+        work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
+        source: data.source === "spine" ? "spine" : "empty",
+        connected: data.degraded === false,
+        denied: false,
+      },
+      rawContext: {
+        kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
+        signals: Array.isArray(bc?.signals) ? bc.signals : [],
+        work: Array.isArray(bc?.work) ? bc.work : [],
+        connected: data.degraded === false,
+        domain,
+      },
+    };
+  }, [data, loading, error, boot, domain]);
+
+  // Reset Twin conversation when projection changes
+  const prevDomainRef = useRef<string | undefined>(domain);
+  useEffect(() => {
+    if (prevDomainRef.current !== domain) {
+      twinAbort.current?.abort();
+      twinAbort.current = null;
+      setMessages([]);
+      setIsProcessing(false);
+      prevDomainRef.current = domain;
+    }
+  }, [domain]);
 
   const goals = liveData.goals;
   const signals = liveData.signals;

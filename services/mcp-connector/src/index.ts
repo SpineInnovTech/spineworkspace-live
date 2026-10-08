@@ -346,7 +346,7 @@ app.post("/oauth/register", async (c) => {
         body.client_name || "dynamic-mcp-client",
         JSON.stringify(body.redirect_uris || []),
         JSON.stringify(scopes),
-        "iw-customer-zero",
+        "",
         JSON.stringify(["authorization_code"])
       )
       .run();

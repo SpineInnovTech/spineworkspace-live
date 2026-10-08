@@ -1,0 +1,10 @@
+apiVersion: spineworkspace.io/v1
+kind: Lens
+metadata:
+  id: service
+  version: 0.1.0
+spec:
+  label: service
+  projectionId: service
+  hostTemplate: service.spineworkspace.com
+  descopeFlowRef: lens-service

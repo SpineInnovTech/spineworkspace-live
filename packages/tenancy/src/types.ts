@@ -14,8 +14,8 @@ export interface TenantContext {
   tenantId: TenantId;
   /** Tenant subdomain (if resolved from subdomain) */
   subdomain?: string;
-  /** Resolution method used */
-  method: "subdomain" | "header" | "jwt" | "default";
+  /** Resolution method used. Header is confirmation only; subdomain is a hint. */
+  method: "jwt" | "header" | "subdomain";
   /** Additional metadata */
   metadata?: Record<string, unknown>;
   /** Timestamp when context was resolved */
@@ -38,6 +38,10 @@ export enum TenantResolutionErrorCode {
   SUBDOMAIN_NOT_ALLOWED = "SUBDOMAIN_NOT_ALLOWED",
   /** Multiple tenant identifiers found (conflict) */
   CONFLICT = "TENANT_CONFLICT",
+  /** Caller header does not match the session tenant */
+  HEADER_MISMATCH = "TENANT_MISMATCH",
+  /** Caller header does not match the session principal */
+  PRINCIPAL_MISMATCH = "PRINCIPAL_MISMATCH",
 }
 
 /**
@@ -60,7 +64,9 @@ export type SubdomainLookupFn = (subdomain: string) => Promise<TenantId | null> 
  * Tenant resolution options
  */
 export interface TenantResolutionOptions {
-  /** Default tenant ID to use if resolution fails */
+  /**
+   * @deprecated Ignored. Missing membership must not resolve to a default tenant.
+   */
   defaultTenantId?: TenantId;
   /** Whether to throw error if tenant cannot be resolved */
   requireTenant?: boolean;

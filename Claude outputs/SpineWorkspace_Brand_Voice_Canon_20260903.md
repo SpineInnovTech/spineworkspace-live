@@ -3,7 +3,7 @@
 **Product:** SpineWorkspace · **Platform:** SpineWorkspace
 **Version:** 0.1 — _draft for founder review (not yet ratified)_
 **Date:** 3 September 2026
-**Owner:** Prince (Nirmal Prince J), Founder & CEO, IntegrateWise LLP
+**Owner:** Prince (Nirmal Prince J), Founder & CEO, Spine InnovLabs
 **Sources:** Founder Canon 6.0.0 (31 Aug 2026) · locked brand-messaging & vocabulary-governance decisions
 
 > **North star for the voice:**

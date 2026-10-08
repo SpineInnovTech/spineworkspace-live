@@ -40,7 +40,7 @@ describe("domain-estate inventory", () => {
   it("resolves aliases to canonical projection ids", () => {
     expect(estateProjectionIdForLabel("cs")).toBe("account-success");
     expect(estateProjectionIdForLabel("businessops")).toBe("operations");
-    expect(estateProjectionIdForLabel("service")).toBe("support");
+    expect(estateProjectionIdForLabel("service")).toBe("service");
     expect(estateProjectionIdForLabel("engineering")).toBe("productengineering");
   });
 
@@ -64,9 +64,10 @@ describe("domain-estate inventory", () => {
   it("locks the common sidebar primaries", () => {
     expect(FIXED_SIDEBAR_GRAMMAR).toEqual([
       "Home",
-      "Work",
+      "My Work",
       "Communications",
       "Personal",
+      "Work",
       "Platform",
       "Administration",
     ]);
@@ -89,7 +90,7 @@ describe("domain-estate inventory", () => {
   it("normalizes work-alias hosts to canonical projectionHint", () => {
     expect(parseEntryHostname("service.spineworkspace.com")).toMatchObject({
       kind: "projection",
-      projectionHint: "support",
+      projectionHint: "service",
     });
     expect(parseEntryHostname("businessops.spineworkspace.com")).toMatchObject({
       kind: "projection",
@@ -105,7 +106,7 @@ describe("domain-estate inventory", () => {
     });
     expect(parseEntryHostname("acme--service.spineworkspace.com")).toMatchObject({
       kind: "tenant-projection",
-      projectionHint: "support",
+      projectionHint: "service",
       tenantSlugHint: "acme",
     });
   });
@@ -116,14 +117,13 @@ describe("domain-estate inventory", () => {
       expect(estateProjectionIdForLabel(label)).toBeTruthy();
     }
     for (const label of FOUNDER_COMMON_HOSTS) {
-      expect(founderPlaneForLabel(label)).toBe("common");
       expect(estateProjectionIdForLabel(label)).toBeNull();
     }
+    for (const label of FOUNDER_COMMON_HOSTS) {
+      if (label === "admin") continue; // listed in both; internal wins (2026-10-06)
+      expect(founderPlaneForLabel(label)).toBe("common");
+    }
     for (const label of FOUNDER_INTERNAL_HOSTS) {
-      if (label === "admin") {
-        expect(founderPlaneForLabel(label)).toBe("common");
-        continue;
-      }
       expect(founderPlaneForLabel(label)).toBe("internal");
     }
     expect(founderPlaneForLabel("brandstore")).toBe("internal");
@@ -131,7 +131,7 @@ describe("domain-estate inventory", () => {
     expect(parseEntryHostname("businessops.spineworkspace.com").projectionHint).toBe(
       "operations"
     );
-    expect(parseEntryHostname("service.spineworkspace.com").projectionHint).toBe("support");
+    expect(parseEntryHostname("service.spineworkspace.com").projectionHint).toBe("service");
   });
 
   it("lists every alias as a work-alias surface", () => {

@@ -1,7 +1,9 @@
-# IntegrateWise Cursor Agent Rules (v3.8 — 2026-06-20)
+# SpineInnovLabs Cursor Agent Rules (v4.0 — 2026-10-08)
 
-> Product: IW Continuity Bridge (NEVER "OS", "platform", or "Cognitive OS")
-> See: AGENTS.md (this repo), IntegrateWise - Memory/Intake/AGENTS.md (canonical), CLAUDE.md, KANBAN.md
+> Parent: **Spine InnovLabs**
+> Product: **SpineWorkspace** (`spineworkspace.com`)
+> See: AGENTS.md (this repo), `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`, CLAUDE.md
+> Continuity notes live under `SpineInnovLabs - Memory/` (parent org memory folder, not the product name).
 
 ## MANDATORY ENTRY PROTOCOL (NEVER SKIP)
 
@@ -9,39 +11,42 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 1. Read these (in order):
    - AGENTS.md (repo root)
-   - IntegrateWise - Memory/Intake/AGENTS.md
+   - `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`
+   - `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`
+   - `docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md`
    - CLAUDE.md
-   - IntegrateWise - Memory/Conversation memory/KANBAN.md
-   - Most recent handoff in `IntegrateWise - Memory/Conversation memory/[today]/`
+   - Most recent handoff in `SpineInnovLabs - Memory/Conversation memory/[today]/`
 
 2. In your very first response (or when context is fresh), explicitly state:
-   **"I have read the IntegrateWise constitutional documents"**
+   **"I have read the SpineInnovLabs constitutional documents"**
 
-3. Check current Kanban state and resume from prior handoff — never start cold.
+3. Check current Kanban/handoff state and resume — never start cold.
 
-4. Only use the MCP server named `integratewise` (or `integratewise-full`) for Spine/memory/KB access. Never direct HTTP to mcp.integratewise.ai.
+4. Spine/memory/KB MCP is `iw-spine` at `https://mcp.spineworkspace.com/mcp`. `integratewise.ai` is retired — never use it as a product host.
 
 5. At end of every discrete task:
-   - Write a structured handoff document using the exact template in AGENTS.md
-   - Location: `IntegrateWise - Memory/Conversation memory/YYYY-MM-DD/session-[ts]-cursor-handoff.md`
-   - Update KANBAN.md (move items, mark progress)
-   - For any Spine reads/writes performed, append audit events to `.../audit-spine-[session].jsonl`
+   - Write a structured handoff using the template in AGENTS.md
+   - Location: `SpineInnovLabs - Memory/Conversation memory/YYYY-MM-DD/session-[ts]-cursor-handoff.md`
+   - Update KANBAN.md if that file exists
+   - For any Spine reads/writes, append audit events
    - Emit triage input only via the proper pipeline (never write org_memory or conversational_memory directly)
 
 **Violation of entry protocol = fragmented continuity. Do not proceed without the declaration.**
 
 ## Core Identity & Architecture (LOCKED)
 
-- The product **IS** the IW Continuity Bridge: shared governed context across AIs/tools/sessions, built on the Spine.
-- 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase in product path. Legacy references exist only during migration — do not add new Supabase logic, RLS talk, or dual-writes.
-- Twin runs in `services/iw-agent-runtime` (CF Agents SDK). No OpenWebUI, no VPS for product.
-- Auth: CF Gateway (RS256 JWT) for app; MCP OAuth 2.0 (client_credentials + bridge) for agents.
-- Spine is SSOT. All reads for workspace use D1-direct projections via gateway. Normalizer writes the `${domain}_data` partitions.
-- Execution Boundary: Twin proposes playbooks/handoffs. IW does NOT centrally execute customer workflows.
+- **Spine InnovLabs** is the parent company / org.
+- **SpineWorkspace** is the product and platform. Public product hosts are `*.spineworkspace.com`.
+- `integratewise.ai` is a retired domain, not a live product or parent host.
+- 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase in product path.
+- Twin runs in `services/iw-agent-runtime` (CF Agents SDK).
+- Auth: One Access / Descope session through Gateway. Customer Zero is one tenant, not a default.
+- Spine is Shared Business Context. Context Assembly is the governed runtime for Workbench and Twin.
+- Execution Boundary: Twin proposes. Govern → Hermes executes. IW-native adapters are exceptional.
 
 ## Hard Rules (Never Violate)
 
-- DO NOT reorganize, consolidate, or delete existing services/files without explicit founder instruction. Four rebuilds lost to this.
+- DO NOT reorganize, consolidate, or delete existing services/files without explicit founder instruction.
 - Never write credentials, tokens, IPs, or secrets into code, comments, docs, or logs.
 - Never deploy to prod without instruction. Use preview first. `unset CLOUDFLARE_API_TOKEN` before wrangler.
 - TypeScript/Node only. No Python.
@@ -50,18 +55,18 @@ Before ANY reasoning, plan, code edit, or tool use:
 
 ## Cursor MCP Usage
 
-- Primary server: `integratewise` (bridge to https://mcp.integratewise.ai with cursor-iw client)
+- Primary Spine MCP: `iw-spine` → `https://mcp.spineworkspace.com/mcp`
 - Use it for: kb.*, memory.read_*/search_*, spine.entity.*, signal.*, proposal.*, search.semantic
 - For writes that create proposals: `memory.propose` (routes through Triage). Never direct to org_memory.
 - After changes via MCP that affect continuity, produce handoff + triage.
 
 ## Development Conventions (Current)
 
-- Frontend: apps/web (Vite + React + Tailwind v4 + shadcn). See CLAUDE.md for L0–L7 layers.
-- Backend: services/gateway (entry), pipeline (Spine writer), connector, intelligence, knowledge, iw-agent-runtime.
-- Use D1 projections, not raw tool tables.
-- For any AI inference in product: Cloudflare AI Gateway (DECISION 26). Isolated demos only in scripts/*-demo.
-- Update locks (new DECISION in AGENTS.md) + handoff when making architectural changes.
+- Frontend: `apps/web` (Next.js workbench). See CLAUDE.md and `07` for layers.
+- Backend: `services/gateway` (entry), pipeline (Spine writer), connector, intelligence, knowledge, iw-agent-runtime.
+- Use D1 projections and Context Assembly; do not invent tenant defaults.
+- For any AI inference in product: Cloudflare AI Gateway. Isolated demos only in scripts/*-demo.
+- Update ADRs + handoff when making architectural changes.
 
 ## Agent @Modes (Optional)
 
@@ -75,7 +80,7 @@ Before ANY reasoning, plan, code edit, or tool use:
 ## Output Requirements
 
 - TypeScript strict. Prefer Zod for contracts.
-- All agent sessions produce a handoff + KANBAN update.
-- When in doubt: halt, re-read Intake/AGENTS.md, ask Nirmal. Do not assume.
+- All agent sessions produce a handoff.
+- When in doubt: halt, re-read `00` and Intake notes, ask Nirmal. Do not assume.
 
 Follow the Agent Continuity Protocol exactly on every session.

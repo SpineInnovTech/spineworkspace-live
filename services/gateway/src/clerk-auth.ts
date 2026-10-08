@@ -8,7 +8,6 @@
  * https://spineworkspace.com/clerk/.well-known/jwks.json
  */
 
-import { CUSTOMER_ZERO_DOMAIN, isCustomerZeroEmail } from "@spineworkspace/types";
 
 export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
 
@@ -58,8 +57,6 @@ export function mapClerkPrincipal(
 ): VerifiedPrincipal {
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const email = input.email?.toLowerCase();
-  const domain = email?.split("@")[1]?.toLowerCase();
-  const isCustomerZero = isCustomerZeroEmail(email, { domain: options.customerZeroDomain });
 
   let tenantId = "";
   let organizationId: string | undefined;
@@ -70,17 +67,10 @@ export function mapClerkPrincipal(
     roles = [input.org_role];
   }
 
-  if (isCustomerZero) {
-    tenantId = "iw-customer-zero";
-    organizationId = "spineworkspace";
-    if (!roles.length) roles = ["owner"];
-  } else if (input.org_id) {
-    // Use Clerk organization ID as tenant ID
+  // Clerk organization membership is the grant. Email domain is not a tenant.
+  if (input.org_id) {
     tenantId = input.org_id;
     organizationId = input.org_id;
-  } else if (domain && email) {
-    // Fallback: derive tenant from email domain
-    tenantId = `tenant-${email.split("@")[0]}`;
   }
 
   return {
@@ -99,17 +89,12 @@ export function mapClerkPrincipal(
 /**
  * Classify tenant from email (for unauthenticated contexts).
  */
-export function classifyTenantFromClerk(email?: string, customerZeroDomain?: string): {
+export function classifyTenantFromClerk(_email?: string, _customerZeroDomain?: string): {
   tenantId: string;
   organizationId?: string;
   roles: string[];
 } {
-  if (!email) return { tenantId: "", roles: [] };
-  if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
-    return { tenantId: "iw-customer-zero", organizationId: "spineworkspace", roles: ["owner"] };
-  }
-  const username = email.split("@")[0];
-  return { tenantId: `tenant-${username}`, roles: ["member"] };
+  return { tenantId: "", roles: [] };
 }
 
 /**

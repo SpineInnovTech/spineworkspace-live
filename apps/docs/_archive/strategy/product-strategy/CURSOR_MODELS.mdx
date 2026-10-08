@@ -75,7 +75,7 @@ In the chat input bar you can click the model name at any time to override for t
 
 1. New chat / Agent session
 2. Immediately verify the model sees the injected rules (ask "what is the mandatory declaration?").
-3. It should say something like: "I have read the SpineWorkspace constitutional documents" when it acts.
+3. It should say something like: "I have read the SpineInnovLabs constitutional documents" when it acts.
 
 ## Default Models + API Keys (Project Runtime)
 
@@ -163,7 +163,7 @@ The setup script (`setup-ai-mcp-clients.sh`) now covers Codex.
 - Recommended default for agent work: Claude 4 Sonnet (best for following the long IW protocol docs, handoff requirements, and rules we have injected in other tools).
 - For hard tasks: switch to o-series or Opus if available in the app.
 
-Start sessions in Codex with the declaration: "I have read the SpineWorkspace constitutional documents" and use the `spineworkspace` tool server for any Spine/memory/KB access.
+Start sessions in Codex with the declaration: "I have read the SpineInnovLabs constitutional documents" and use the `spineworkspace` tool server for any Spine/memory/KB access.
 
 Restart Codex after adding the MCP server.
 
@@ -175,7 +175,7 @@ This separation is intentional (and required by the architecture).
 
 Start a fresh chat and say:
 
-"Confirm you have read the SpineWorkspace constitutional documents and list the first three things you must do before editing code."
+"Confirm you have read the SpineInnovLabs constitutional documents and list the first three things you must do before editing code."
 
 A correctly configured strong model + our rules should respond with the proper protocol.
 

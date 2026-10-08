@@ -31,14 +31,37 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
-## Release control view — `f23c7fd1` (2 October 2026)
+## TEST lane go-live — tiered gaps (7 October 2026)
+
+Structured E2E gap analysis for Cloudflare **`[env.test]`** (`gateway.test.spineworkspace.com`,
+`spineworkspace-workbench-test`, test D1 / Neon pool) — **not** Customer Zero, **not** staging/production
+release certification.
+
+| Tier | Intent | Go/no-go @ certification SHA `690d9a35` (live operator run 2026-10-07) |
+| --- | --- | --- |
+| T1 API / UAT | Dry-run + seeded demo tenant on gateway-test | **No-go** — gateway **`5d8509f1`** loopback deploy + fabric/deploy readiness **Proven locally**; dry-run **Blocked** without `UAT_BEARER` / synced `DEMO_AUTH_SECRET`; prior 503/continuity not re-proven on this revision |
+| T2 Workbench E2E | Signed session + live Neon readback on test | **No-go** — workbench-test deployed; seed counts OK; no Neon readback / Playwright in agent session; ledger not promoted |
+| T3 P0.6 C14 | Renewal-risk loop with real providers | **No-go** — local harness **ready_for_live_execution**; TEST freeze gateway revision updated; not RUNTIME OBSERVED |
+
+Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md) · status: [`test-lane-certification-status.md`](evidence/2026-10-07/test-lane-certification-status.md)
+
+## Release control view — `58e3cb394` (6 October 2026)
 
 **Current go/no-go posture for continuity + goal progression:** **not
 release-ready** at pinned revision
-[`f23c7fd1`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/f23c7fd1fd038bb0ee09966d704bf816140b7d38).
+[`58e3cb394`](https://github.com/SpineInnovLabs/spineworkspace-live/commit/58e3cb394ffadf61edf019dc60e26367375fd5e2)
+(`origin/main` per master plan).
 
 Authoritative release-control document:
-[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md)
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-58e3cb394.md)
+
+**Historical assessment pin (2 October 2026):**
+[`docs/evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md`](evidence/2026-10-02/RELEASE-CONTROL-VIEW-f23c7fd1.md) —
+**Historical**; G01–G54 counts at `f23c7fd1` are lineage only.
+
+**Canonical implementation gaps (separate register):** G-01–G-22 in
+[`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md)
+(assessment G22 ≠ canonical G-22).
 
 Supporting assessment artifacts (same folder):
 
@@ -255,6 +278,39 @@ dedicated pass, not opportunistic. **Status: Pending.**
    debt, not a current runtime defect. Future commits affecting both a type
    contract and a consumer must land atomically or in dependency-first order
    (frozen rule in `AGENTS.md` — consumer never lands before its contract).
+
+8. **G-22 EffectiveConfig Worker boot (canonical)** — shadow load + compiled
+   fail-closed on `feat/runtime-alignment-g22` (`1c8387f5f`); register status
+   **Partial (shadow loaded)**. **Demonstrated locally** via `pnpm fabric:check`
+   and gateway/web vitest; **test deploy pin not proven**.
+   Evidence: `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`.
+
+## Platform URL SSOT — P1 closed / P2 register
+
+P1 (PR #342): compiler → EffectiveConfig → Wrangler + runtime consumers + CI gates.
+Evidence: `docs/evidence/2026-10-07/platform-url-bindings-p1.md`. Status: **Proven locally** pending merge + ops cleanup.
+
+| ID | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| **URL-P2-A** | `infrastructure/config/*` migrated, deprecated, or explicitly exempt | **In progress** | Manifest + reference graph (`graph:infrastructure-config`); layout canon `REPO-LAYOUT-CONFIG-MAP.md`; commit `b73c90b2d`; evidence `docs/evidence/2026-10-07/infrastructure-config-p2-a-inventory.md` |
+| **URL-P2-B** | Production uses strict compiled bindings (`SPINE_URL_BINDINGS_STRICT`) | **In progress** | Helper in `@spineworkspace/config/runtime-url-binding`; deploy injects vars + strict flag on prod |
+| **URL-P2-C** | GitHub branch protection matches Cloudflare/CircleCI only | **Blocked** | Vercel/Netlify required checks removed; evidence in ops runbook |
+
+Plan: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
+
+## Engineering quality program (architecture → daily dev)
+
+**Intent:** Move from “architecturally impressive” to **measurable complexity reduction** (see
+`docs/evidence/2026-10-07/architecture-discipline-external-assessment.md`). Percentile claims are
+**not** release criteria; these rows are.
+
+| ID | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| **G-23** | Documented developer entry points; PRs hook blessed APIs | **In progress** | `DEVELOPER-ENTRY-POINTS.md`; `check:developer-entry-points-alignment` blocks runtime `infrastructure/config` refs |
+| **QUAL-URL** | Governed product URL literals trend down | **Pending** | `check:governed-url-literals` + P2-B strict on prod |
+| **QUAL-DUP** | `infrastructure/config` authority shrinks | **In progress** | URL-P2-A inventory; parity baselines shrink over time |
+| **QUAL-EXEC** | No new govern bypass paths | **Integrated** | Govern → Hermes boundary (see G-22 era audits); extend on new routes |
+| **QUAL-ONBOARD** | “First safe PR” path documented | **In progress** | Entry points + `docs/canon/README.md` reading order |
 
 ## Boundary — changelog ≠ observability
 

@@ -20,8 +20,8 @@ decision lives in ADR-2026-09-28-01. This note is wording only.
   identifiers, code, domains and scanned user-facing surfaces;
   "Spine Workspace" is the informal prose rendering.
 - **Spine InnovLabs** — the parent company / org name (entity layer).
-- **IntegrateWise** — legacy/legal/historical terminology only.
-  Survives as IntegrateWise LLP pending the dedicated legal transition.
+- **SpineWorkspace** — legacy/legal/historical terminology only.
+  Survives as Spine InnovLabs pending the dedicated legal transition.
   It is never a product, platform or AI-system name.
 
 ## 2. One-line positioning
@@ -91,7 +91,7 @@ user-facing subset; this list is the normative definition):
   company brand rather than the legal/legacy entity
 - A second accepted product spelling of SpineWorkspace
 
-Permitted: `IntegrateWise LLP`, `@spineworkspace/*` package names,
+Permitted: `Spine InnovLabs`, `@spineworkspace/*` package names,
 tenant slugs, repository/service/deployment identifiers, URLs, and
 historical references clearly marked as lineage.
 

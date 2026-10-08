@@ -1,6 +1,10 @@
 import type { Env, TwinContext, Reasoning } from "./types";
 
-export async function reasonAboutContext(context: TwinContext, env: Env): Promise<Reasoning> {
+export async function reasonAboutContext(
+  context: TwinContext,
+  env: Env,
+  tenantId: string
+): Promise<Reasoning> {
   // Twin does NOT run inference. It delegates to Intelligence worker.
   const systemPrompt = `You are the Twin Cognitive Orchestrator.
 
@@ -38,7 +42,7 @@ Respond with JSON:
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-tenant-id": "iw-customer-zero",
+        "x-tenant-id": tenantId,
         "cf-worker": "twin-orchestrator",
       },
       body: JSON.stringify({

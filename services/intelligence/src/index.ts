@@ -40,6 +40,7 @@ type SignalQueueMessage = {
     activities?: unknown[];
   };
   payload?: {
+    user_id?: string;
     requires_approval?: boolean;
     auto_execute?: boolean;
     ai_analysis?: {
@@ -516,7 +517,14 @@ export default {
         try {
           const signal = msg.body as SignalQueueMessage;
           const correlationId = signal.signal_id || crypto.randomUUID();
-          const tenantId = signal.workspace_id || "default";
+          const tenantId = (signal.workspace_id || "").trim();
+          if (!tenantId) {
+            console.error("[Intelligence] TENANT_REQUIRED: signal has no tenant binding");
+            msg.ack();
+            continue;
+          }
+          const principalId =
+            typeof signal.payload?.user_id === "string" ? signal.payload.user_id.trim() : "";
 
           const cachedEntity =
             env.D1 && signal.spine_id
@@ -580,13 +588,13 @@ export default {
 
           let requiresApproval =
             Boolean(aiAnalysis?.requires_approval) || Boolean(signal?.payload?.requires_approval);
-          if (!requiresApproval && aiAnalysis?.recommended_action) {
+          if (!requiresApproval && aiAnalysis?.recommended_action && principalId) {
             const checkReq = new Request("http://internal/v1/check", {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
                 "x-tenant-id": tenantId,
-                "x-user-id": "system-signal-engine",
+                "x-user-id": principalId,
                 "x-correlation-id": correlationId,
                 "x-service-auth": env.SERVICE_SECRET || "internal-default",
               },
@@ -607,7 +615,7 @@ export default {
             }
           }
 
-          if (requiresApproval) {
+          if (requiresApproval && principalId) {
             // Create a governed proposal — the canonical cognition → ops bridge
             // Twin proposes. Triage governs. Human approves. Operator executes. Spine records.
             try {
@@ -616,7 +624,7 @@ export default {
                 headers: {
                   "Content-Type": "application/json",
                   "x-tenant-id": tenantId,
-                  "x-user-id": "system-twin",
+                  "x-user-id": principalId,
                   "x-correlation-id": correlationId,
                   "x-service-auth": env.SERVICE_SECRET || "internal-default",
                 },
@@ -1518,13 +1526,19 @@ async function handleSwarm(request: Request, env: Env): Promise<Response> {
         return new Response(JSON.stringify({ error: "records array required" }), { status: 400 });
       }
 
+      const userId = (request.headers.get("x-user-id") || "").trim();
+      if (!userId) {
+        return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
+          status: 401,
+        });
+      }
       const taskId = `bulk-${Date.now().toString(36)}`;
       const instance = await env.AGENT_COLONY.create({
         id: taskId,
         params: {
           taskId,
           tenantId,
-          userId: request.headers.get("x-user-id") || "system",
+          userId,
           sourceType: body.sourceType || "unknown",
           records: body.records,
           lineageId: request.headers.get("x-correlation-id") || taskId,

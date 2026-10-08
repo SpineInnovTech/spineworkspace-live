@@ -58,7 +58,7 @@ export interface Invariant {
  *   - docs/canonical/adr/ carries dated decisions that can supersede any of the above.
  */
 export const PRECEDENCE_ROOT = "docs/canonical/";
-export const ARCHIVE_PATHS = ["apps/docs/_archive/", "apps/web/public/docs/archive/"] as const;
+export const ARCHIVE_PATHS = ["apps/docs/_archive/", "docs/web-legacy/archive/"] as const;
 
 export const INVARIANTS: Record<string, Invariant> = {
   MODEL_CONTRACT: {

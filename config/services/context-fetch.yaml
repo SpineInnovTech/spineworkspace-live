@@ -1,0 +1,3 @@
+service:
+  id: context-fetch
+  bindingName: CONTEXT_FETCH

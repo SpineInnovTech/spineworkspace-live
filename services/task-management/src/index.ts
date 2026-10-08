@@ -89,9 +89,17 @@ export function buildApp(bindings: Bindings) {
     }
 
     try {
+      const tenantId = (context?.tenantId || "").trim();
+      const userId = (context?.userId || "").trim();
+      if (!tenantId) {
+        return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+      }
+      if (!userId) {
+        return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
+      }
       const ctx: HandlerContext = {
-        tenantId: context?.tenantId || (args?.tenantId as string) || "system",
-        userId: context?.userId || (args?.ownerId as string) || "system",
+        tenantId,
+        userId,
         correlationId: context?.correlationId,
       };
 

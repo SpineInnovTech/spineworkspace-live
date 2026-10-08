@@ -1,5 +1,10 @@
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
+import {
+  DOMAIN_REQUEST_HEADER,
+  estateProjectionIdForLabel,
+  type ResolvedProjectionProfile,
+  type ResolvedWorkView,
+} from "@spineworkspace/workbench-config";
 
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import {
@@ -8,8 +13,13 @@ import {
   parseAuthorizedProjectionPayload,
   parseResolvedProjectionProfile,
 } from "@/lib/projection-runtime-contract";
+import { PROJECTION_HINT_HEADER } from "@/lib/entry-context";
 import { getCorrelationId } from "@/lib/trace";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import {
+  configuredGatewayOrigin,
+  resolveGatewayFetcher,
+} from "@/lib/server/gateway-transport";
 
 export type ActiveContextState = "available" | "not_requested" | "unavailable" | "malformed";
 
@@ -32,6 +42,8 @@ export interface ProjectionRouteLoaderInput {
   requestHeaders: Headers;
   gatewayOrigin?: string;
   fetcher?: typeof fetch;
+  /** Lens door `?projection=` or entry host hint — non-authoritative; Gateway decides grants. */
+  projectionHint?: string | null;
   /**
    * Projection asserted by a /workspace/work/{projectionId}/{viewPath} route.
    * The projection is authority-bound, never path-selected — a mismatch
@@ -39,28 +51,11 @@ export interface ProjectionRouteLoaderInput {
    * a hint.
    */
   projectionId?: string;
+  /** When the caller already resolved the profile (e.g. My Work entry), skip a second GET. */
+  seedProfile?: ResolvedProjectionProfile;
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
-
-function configuredGatewayOrigin(explicit?: string): string | null {
-  const configured =
-    explicit ??
-    process.env.IW_GATEWAY_URL ??
-    process.env.GATEWAY_URL ??
-    process.env.NEXT_PUBLIC_IW_API_URL ??
-    "";
-  try {
-    const url = new URL(configured);
-    if (url.username || url.password || url.search || url.hash) return null;
-    if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
-      return null;
-    }
-    return url.origin;
-  } catch {
-    return null;
-  }
-}
 
 function gatewayHeaders(incoming: Headers): Headers {
   const forwarded = new Headers();
@@ -92,6 +87,21 @@ function selectedViewMatches(left: ResolvedWorkView | null, right: ResolvedWorkV
     left.kind === right.kind &&
     left.entity === right.entity
   );
+}
+
+function resolveLensProjectionHint(
+  requestHeaders: Headers,
+  explicitHint?: string | null
+): string | null {
+  const raw =
+    explicitHint?.trim() ||
+    requestHeaders.get("x-projection-query") ||
+    requestHeaders.get(PROJECTION_HINT_HEADER) ||
+    requestHeaders.get("x-projection-id") ||
+    requestHeaders.get(DOMAIN_REQUEST_HEADER);
+  if (!raw) return null;
+  const normalized = raw.trim().toLowerCase().replaceAll("_", "-");
+  return estateProjectionIdForLabel(normalized) ?? normalized;
 }
 
 function authorityMatches(
@@ -164,7 +174,17 @@ export async function loadMyWorkProjection(
   if (!requestOrigin) {
     return { status: "error", message: "The server Gateway target is not configured." };
   }
-  const fetcher = input.fetcher ?? fetch;
+  const fetcher = input.fetcher ?? await resolveGatewayFetcher();
+  const lensProjection = resolveLensProjectionHint(input.requestHeaders, input.projectionHint);
+  if (lensProjection) {
+    return loadProjectionRoute({
+      ...input,
+      viewPath: "dashboard",
+      projectionId: lensProjection,
+      gatewayOrigin: requestOrigin,
+      fetcher,
+    });
+  }
   const headers = gatewayHeaders(input.requestHeaders);
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   let profileResponse: Response;
@@ -197,6 +217,7 @@ export async function loadMyWorkProjection(
     ...input,
     viewPath: view.path,
     projectionId: profile.projectionId,
+    seedProfile: profile,
     gatewayOrigin: requestOrigin,
     fetcher,
   });
@@ -206,15 +227,16 @@ export async function loadProjectionRoute({
   viewPath,
   requestHeaders,
   gatewayOrigin,
-  fetcher = fetch,
+  fetcher: inputFetcher,
   projectionId,
+  seedProfile,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
   const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
     return { status: "error", message: "The server Gateway target is not configured." };
   }
+  const fetcher = inputFetcher ?? await resolveGatewayFetcher();
   const headers = gatewayHeaders(requestHeaders);
-  const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   // Pass projection ID so gateway can resolve it without hostname dependency.
   // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales")
   const resolvedProjectionId = projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
@@ -222,25 +244,39 @@ export async function loadProjectionRoute({
   const gatewayViewPath = resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
     ? viewPath.slice(resolvedProjectionId.length + 1)
     : viewPath;
-  profileUrl.searchParams.set("view", gatewayViewPath);
-  if (resolvedProjectionId) {
-    profileUrl.searchParams.set("projection", resolvedProjectionId);
+
+  let profile: ResolvedProjectionProfile | null = null;
+  if (
+    seedProfile &&
+    seedProfile.status === "configured" &&
+    seedProfile.projectionId &&
+    seedProfile.selectedView?.path === gatewayViewPath &&
+    (!projectionId || seedProfile.projectionId === projectionId)
+  ) {
+    profile = seedProfile;
+  } else {
+    const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
+    profileUrl.searchParams.set("view", gatewayViewPath);
+    if (resolvedProjectionId) {
+      profileUrl.searchParams.set("projection", resolvedProjectionId);
+    }
+
+    let profileResponse: Response;
+    try {
+      profileResponse = await fetcher(profileUrl, { headers, cache: "no-store" });
+    } catch {
+      return { status: "error", message: "The server projection profile is unavailable." };
+    }
+    const profileStatus = statusResult(profileResponse, "server projection profile");
+    if (profileStatus) return profileStatus;
+    const profileEnvelope = await jsonBody(profileResponse);
+    profile = parseResolvedProjectionProfile(
+      isRecord(profileEnvelope) && "profile" in profileEnvelope
+        ? profileEnvelope.profile
+        : profileEnvelope
+    );
   }
 
-  let profileResponse: Response;
-  try {
-    profileResponse = await fetcher(profileUrl, { headers, cache: "no-store" });
-  } catch {
-    return { status: "error", message: "The server projection profile is unavailable." };
-  }
-  const profileStatus = statusResult(profileResponse, "server projection profile");
-  if (profileStatus) return profileStatus;
-  const profileEnvelope = await jsonBody(profileResponse);
-  const profile = parseResolvedProjectionProfile(
-    isRecord(profileEnvelope) && "profile" in profileEnvelope
-      ? profileEnvelope.profile
-      : profileEnvelope
-  );
   const view = profile?.selectedView ?? null;
   if (
     !profile ||
@@ -266,63 +302,79 @@ export async function loadProjectionRoute({
   if (resolvedProjectionId) {
     composeUrl.searchParams.set("projection", resolvedProjectionId);
   }
-  let composeResponse: Response;
-  try {
-    composeResponse = await fetcher(composeUrl, { headers, cache: "no-store" });
-  } catch {
-    return { status: "error", message: "The authorized projection is unavailable." };
-  }
-  const composeStatus = statusResult(composeResponse, "authorized projection");
-  if (composeStatus) return composeStatus;
-  const payload = parseAuthorizedProjectionPayload(await jsonBody(composeResponse));
-  if (!payload) {
-    return { status: "error", message: "The Gateway returned an invalid projection envelope." };
-  }
-  if (!authorityMatches(profile, payload)) {
-    return {
-      status: "forbidden",
-      message: "The composed projection does not match the resolved server authority.",
-    };
-  }
+  type ContextFetchResult = {
+    activeContext: ActiveContextBundle | null;
+    activeContextState: ActiveContextState;
+  };
 
-  let activeContext: ActiveContextBundle | null = null;
-  let activeContextState: ActiveContextState = "not_requested";
-  if (profile.dimensions.activeEntityId) {
-    const contextUrl = new URL("/api/v1/context:fetch", requestOrigin);
-    const contextHeaders = new Headers(headers);
-    contextHeaders.set("content-type", "application/json");
+  const composePromise = (async (): Promise<
+    ProjectionRouteResult | { payload: AuthorizedProjectionPayload }
+  > => {
     try {
-      const contextResponse = await fetcher(contextUrl, {
-        method: "POST",
-        headers: contextHeaders,
-        cache: "no-store",
-        body: JSON.stringify({
-          projection: { projectionId: profile.projectionId, viewId: view.id },
-          selection: {
-            entityId: profile.dimensions.activeEntityId,
-            entityType: view.entity,
-          },
-          requestedScopes: ["entity", "evidence", "capabilities"],
-          relationshipDepth: 1,
-          returnState: {
-            route: `/workspace/work/${profile.projectionId}/${view.path}`,
-            projectionId: profile.projectionId,
-            selectionId: profile.dimensions.activeEntityId,
-            // The selected entity is the contextual owner. It comes from the
-            // authenticated Gateway profile, never from browser route state.
-            ownerId: profile.dimensions.activeEntityId,
-          },
-        }),
-      });
-      if (!contextResponse.ok) activeContextState = "unavailable";
-      else {
-        activeContext = parseActiveContextBundle(await jsonBody(contextResponse));
-        activeContextState = activeContext ? "available" : "malformed";
+      const composeResponse = await fetcher(composeUrl, { headers, cache: "no-store" });
+      const composeStatus = statusResult(composeResponse, "authorized projection");
+      if (composeStatus) return composeStatus;
+      const payload = parseAuthorizedProjectionPayload(await jsonBody(composeResponse));
+      if (!payload) {
+        return { status: "error", message: "The Gateway returned an invalid projection envelope." };
       }
+      if (!authorityMatches(profile!, payload)) {
+        return {
+          status: "forbidden",
+          message: "The composed projection does not match the resolved server authority.",
+        };
+      }
+      return { payload };
     } catch {
-      activeContextState = "unavailable";
+      return { status: "error", message: "The authorized projection is unavailable." };
     }
-  }
+  })();
+
+  const contextPromise: Promise<ContextFetchResult> = profile.dimensions.activeEntityId
+    ? (async () => {
+        const contextUrl = new URL("/api/v1/context:fetch", requestOrigin);
+        const contextHeaders = new Headers(headers);
+        contextHeaders.set("content-type", "application/json");
+        try {
+          const contextResponse = await fetcher(contextUrl, {
+            method: "POST",
+            headers: contextHeaders,
+            cache: "no-store",
+            body: JSON.stringify({
+              projection: { projectionId: profile.projectionId, viewId: view.id },
+              selection: {
+                entityId: profile.dimensions.activeEntityId,
+                entityType: view.entity,
+              },
+              requestedScopes: ["entity", "evidence", "capabilities"],
+              relationshipDepth: 1,
+              returnState: {
+                route: `/workspace/work/${profile.projectionId}/${view.path}`,
+                projectionId: profile.projectionId,
+                selectionId: profile.dimensions.activeEntityId,
+                ownerId: profile.dimensions.activeEntityId,
+              },
+            }),
+          });
+          if (!contextResponse.ok) {
+            return { activeContext: null, activeContextState: "unavailable" as const };
+          }
+          const activeContext = parseActiveContextBundle(await jsonBody(contextResponse));
+          return {
+            activeContext,
+            activeContextState: activeContext ? ("available" as const) : ("malformed" as const),
+          };
+        } catch {
+          return { activeContext: null, activeContextState: "unavailable" as const };
+        }
+      })()
+    : Promise.resolve({ activeContext: null, activeContextState: "not_requested" as const });
+
+  const [composeResult, contextResult] = await Promise.all([composePromise, contextPromise]);
+
+  if ("status" in composeResult) return composeResult;
+  const { payload } = composeResult;
+  const { activeContext, activeContextState } = contextResult;
 
   return {
     status: "ready",

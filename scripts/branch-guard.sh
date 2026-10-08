@@ -53,6 +53,38 @@ no_open_prs() {
 $open"
 }
 
+# While dev carries commits not on main, block new feature work — finish promotion
+# instead of opening another branch to "fix" conflicts (founder/agent rule 2026-10-07).
+promotion_debt_to_main() {
+  git fetch origin --quiet 2>/dev/null || true
+  local m d head count
+  m=$(ref origin/main || ref main)
+  d=$(ref origin/dev || ref dev)
+  head=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo "")
+  case "$head" in dev|staging) ok "on promotion lane branch ($head) — promotion debt check skipped"; return 0 ;; esac
+  [ -n "$m" ] && [ -n "$d" ] || return 0
+  count=$(git rev-list --count "$m..$d" 2>/dev/null || echo 0)
+  if [ "$count" -eq 0 ]; then
+    ok "no promotion debt (dev matches main)"
+    return 0
+  fi
+  if command -v gh >/dev/null 2>&1; then
+    if gh pr list --state open --base staging --head dev --limit 1 --json number \
+         -q '.[0].number' 2>/dev/null | grep -qE '^[0-9]+$'; then
+      ok "promotion in flight: dev→staging PR open ($count commits not on main yet)"
+      return 0
+    fi
+    if gh pr list --state open --base main --head staging --limit 1 --json number \
+         -q '.[0].number' 2>/dev/null | grep -qE '^[0-9]+$'; then
+      ok "promotion in flight: staging→main PR open ($count commits not on main yet)"
+      return 0
+    fi
+  fi
+  fail "promotion debt: dev is $count commit(s) ahead of main.
+Finish dev → staging → main for the current integration train before creating a new feature branch.
+Do NOT open a parallel feature branch to resolve conflicts or duplicate integration fixes."
+}
+
 no_stale_branches() {
   local b lane_unmerged="" other_unmerged="" merged=""
   for b in $(git for-each-ref refs/heads --format='%(refname:short)'); do
@@ -74,6 +106,7 @@ no_stale_branches() {
 pre_branch() {
   echo "— pre-branch checks —"
   sync_with_main
+  promotion_debt_to_main
   no_open_prs
   no_stale_branches
   ok "ready — create feature branches FROM dev:  git checkout -b <type>/<name> dev"

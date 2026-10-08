@@ -7,12 +7,27 @@ import {
 } from "./session-identity";
 
 describe("resolveSessionIdentity", () => {
-  it("keeps a Customer Zero email on the Customer Zero tenant", () => {
+  it("does not map a spineworkspace.com email onto Customer Zero", () => {
     expect(
       resolveSessionIdentity({ sub: "user-1", email: "ada@spineworkspace.com" })
     ).toMatchObject({
+      tenantId: null,
+      needsWorkspace: true,
+      needsTenantSelection: false,
+    });
+  });
+
+  it("uses Customer Zero only when it is the verified membership", () => {
+    expect(
+      resolveSessionIdentity({
+        sub: "user-1",
+        email: "ada@spineworkspace.com",
+        tenants: { "iw-customer-zero": {} },
+      })
+    ).toMatchObject({
       tenantId: CUSTOMER_ZERO_TENANT_ID,
       needsWorkspace: false,
+      needsTenantSelection: false,
     });
   });
 
@@ -26,6 +41,7 @@ describe("resolveSessionIdentity", () => {
     ).toMatchObject({
       tenantId: "tenant-acme",
       needsWorkspace: false,
+      needsTenantSelection: false,
     });
   });
 
@@ -38,6 +54,17 @@ describe("resolveSessionIdentity", () => {
     expect(identity.tenantId).toBeNull();
     expect(identity.needsWorkspace).toBe(true);
     expect(identity.tenantId).not.toBe(CUSTOMER_ZERO_TENANT_ID);
+  });
+
+  it("does not default a multi-tenant user onto Customer Zero or the first tenant", () => {
+    const identity = resolveSessionIdentity({
+      sub: "user-4",
+      email: "ada@spineworkspace.com",
+      tenants: { "tenant-acme": {}, "iw-customer-zero": {} },
+    });
+    expect(identity.tenantId).toBeNull();
+    expect(identity.needsTenantSelection).toBe(true);
+    expect(identity.needsWorkspace).toBe(false);
   });
 });
 

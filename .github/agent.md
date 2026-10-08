@@ -380,7 +380,7 @@ services/
 
 ## 16. Contact & Resources
 
-- **Company**: IntegrateWise LLP
+- **Company**: Spine InnovLabs
 - **Founded**: 2025
 - **Location**: Bengaluru, India
 - **Founder**: Nirmal Prince J

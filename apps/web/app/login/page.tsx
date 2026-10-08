@@ -19,7 +19,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ArrowRight, Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
+import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
+import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 /* ─── Domain label map ──────────────────────────────────────────── */
 
@@ -113,8 +115,7 @@ function DemoLoginButton({
 function LoginContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const next =
-    searchParams.get("next") || searchParams.get("returnTo") || undefined;
+  const next = pickReturnFromSearchParams(searchParams);
   const entryDomain = searchParams.get("entry_domain");
 
   const resolvedNext =
@@ -151,16 +152,7 @@ function LoginContent() {
       <div className="w-full max-w-sm space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="w-7 h-7 rounded"
-            />
-            <span className="font-semibold text-foreground tracking-tight text-sm">
-              SpineWorkspace
-            </span>
-          </Link>
+          <PlatformBrandLink />
           <h1 className="text-xl font-bold text-foreground">
             {domainLabel
               ? `Sign in to ${domainLabel}`

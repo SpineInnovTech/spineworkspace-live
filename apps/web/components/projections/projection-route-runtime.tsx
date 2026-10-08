@@ -8,6 +8,7 @@ import { useLayoutEffect, useState, type ComponentType } from "react";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 
 function RouteState({
   name,
@@ -83,9 +84,11 @@ function qaViewFor(viewPath?: string): ComponentType | null {
 export function ProjectionRouteRuntime({
   result,
   requestedViewPath,
+  canvasBlocks,
 }: {
   result: ProjectionRouteResult;
   requestedViewPath?: string;
+  canvasBlocks?: CanvasBlockDefinition[];
 }) {
   // SSR cannot see Playwright window.__WORKBENCH_* globals. Computing QaView
   // during the first client render mismatches the server RouteState HTML and
@@ -121,6 +124,7 @@ export function ProjectionRouteRuntime({
       authorityKey={result.authorityKey}
       profile={result.profile}
       view={result.view}
+      canvasBlocks={canvasBlocks}
       authorizedPayload={result.payload}
       activeContext={result.activeContext}
       activeContextState={result.activeContextState}

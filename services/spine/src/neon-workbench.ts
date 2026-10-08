@@ -3,16 +3,17 @@
  * Gateway, which supplies trusted tenant and actor headers.
  */
 
-import { neon } from "@neondatabase/serverless";
-import postgres from "postgres";
 import type { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 
-export interface NeonWorkbenchBindings {
-  DATABASE_URL?: string;
-  HYPERDRIVE?: { connectionString: string };
-}
+export type { NeonWorkbenchBindings } from "./relational-store-binding";
+import {
+  canonicalTenantRegisteredQuery,
+  type NeonWorkbenchBindings,
+  workbenchPostgresSql,
+  workbenchRelationalStore,
+} from "./relational-store-binding";
 
 interface DiscoveryPrincipal {
   userId: string;
@@ -157,18 +158,15 @@ function requireActor(request: Request): string {
   return actorId;
 }
 
-function database(env: NeonWorkbenchBindings): postgres.Sql {
-  // Hyperdrive connectionString speaks postgres wire protocol — use the
-  // postgres.js driver (tagged-template compatible with the neon client).
-  // env.DATABASE_URL (direct Neon serverless transport) remains the fallback.
-  if (env.HYPERDRIVE?.connectionString) {
-    return postgres(env.HYPERDRIVE.connectionString, { prepare: false });
-  }
-  if (!env.DATABASE_URL) throw new Error("spine_database_unavailable");
-  return neon(env.DATABASE_URL) as unknown as postgres.Sql;
+function database(env: NeonWorkbenchBindings) {
+  return workbenchPostgresSql(env);
 }
 
 type NeonSql = ReturnType<typeof database>;
+
+function workbenchStore(env: NeonWorkbenchBindings) {
+  return workbenchRelationalStore(env).adapter;
+}
 
 /* ── Projection authorization ───────────────────────────────────
  * Canonical read surfaces enforce effective domain grants server-side.
@@ -280,6 +278,18 @@ const JIT_ORG_ROLE: Record<string, string> = {
   admin: "role-platform-admin",
 };
 const JIT_DEFAULT_ROLE = "role-viewer";
+
+/**
+ * A tenant that was never registered in the canonical plane
+ * (platform.tenants) has no canonical KPI/Signal/Work records by
+ * construction — every canonical row FKs to platform.tenants. Such a
+ * request is an honest empty projection, not an outage: JIT membership
+ * would violate the FK and surface as a 500 ("read unavailable") for a
+ * brand-new workspace. Nothing is provisioned and nothing is read.
+ */
+function unregisteredTenantProjection(tenantId: string) {
+  return { data: [], tenant_id: tenantId, count: 0, canonical_tenant: "unregistered" as const };
+}
 
 async function ensureCanonicalMembership(
   sql: NeonSql,
@@ -617,7 +627,15 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const env = c.env as NeonWorkbenchBindings;
+      const sql = database(env);
+      const relational = workbenchStore(env);
+      if (resolveDomainParam(c.req.query("domain")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      if (!(await canonicalTenantRegisteredQuery(relational, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,
@@ -688,7 +706,15 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const env = c.env as NeonWorkbenchBindings;
+      const sql = database(env);
+      const relational = workbenchStore(env);
+      if (resolveDepartmentParam(c.req.query("department")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_department" }, 400);
+      }
+      if (!(await canonicalTenantRegisteredQuery(relational, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,
@@ -787,7 +813,15 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
-      const sql = database(c.env as NeonWorkbenchBindings);
+      const env = c.env as NeonWorkbenchBindings;
+      const sql = database(env);
+      const relational = workbenchStore(env);
+      if (resolveDomainParam(c.req.query("domain")?.trim()).kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      if (!(await canonicalTenantRegisteredQuery(relational, tenantId))) {
+        return c.json(unregisteredTenantProjection(tenantId));
+      }
       await ensureCanonicalMembership(
         sql,
         tenantId,
@@ -1198,7 +1232,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
   app.get("/api/v1/spine/discovery", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const actorId = c.req.raw.headers.get("x-user-id")?.trim() || "system";
+      const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
 
       const [

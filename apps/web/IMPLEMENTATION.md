@@ -3,7 +3,7 @@
 > **Status: STALE PLANNING ARTIFACT (2026-08-31).**
 > The "auto-approve ≥ 0.85" flows below contradict current doctrine: AUTO_APPROVE is deprecated
 > for organizational memory — all triage output is a pending candidate requiring governed review
-> (`apps/web/public/docs/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md`). Confidence never grants
+> (`docs/web-legacy/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md`). Confidence never grants
 > authority (Authority Law, ARCHITECTURE_LOCK_v2.md). "MCP Pool" below actually refers to the
 > IW-Spine-Network MCP client (`apps/web/lib/mcp-pool/client.ts`), not `services/mcp-pool`.
 > Read as history; the canonical contract is `docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`.

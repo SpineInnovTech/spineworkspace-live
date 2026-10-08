@@ -19,7 +19,7 @@ name: CI — Build & Validate
 
 on:
   pull_request:
-    branches: [main, staging]
+    branches: [main, staging, dev]
   push:
     branches: [main, staging]
 
@@ -55,6 +55,12 @@ jobs:
         run: |
           pnpm run test:deployment-policy
           pnpm run check:deployment-policy
+          pnpm run test:external-hosting
+          pnpm run check:external-hosting
+          pnpm run test:governed-url-literals
+          pnpm run check:governed-url-literals
+          pnpm run test:infrastructure-config-fabric
+          pnpm run check:infrastructure-config-fabric
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -120,6 +126,29 @@ jobs:
             --filter='!spineworkspace-store-service' \
             --filter='!spineworkspace-loader-service' \
             --filter='!@spineworkspace/integration-tests'
+
+  config-fabric:
+    name: Configuration Fabric bootstrap (F0/F2 shadow — hard gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fabric validate, compile, equivalence, unit tests
+        run: pnpm run fabric:check
 
   governed-chain:
     name: Governed execution chain + architecture boundaries (hard gate)

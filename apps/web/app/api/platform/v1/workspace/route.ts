@@ -39,7 +39,18 @@ export async function GET(request: NextRequest) {
   const missing: string[] = [];
 
   /* ---- Phase A: Authenticated principal + tenant resolution ---- */
-  const tenantId = await getTenantId();
+  let tenantId = "";
+  try {
+    tenantId = await getTenantId();
+  } catch (e) {
+    if (e instanceof GatewayError && (e.status === 401 || e.status === 403 || e.status === 503)) {
+      return NextResponse.json(
+        { error: e.message, code: e.status === 401 ? "UNAUTHENTICATED" : "TENANT_REQUIRED" },
+        { status: e.status === 503 ? 503 : e.status }
+      );
+    }
+    throw e;
+  }
 
   let principalName = "Workspace";
   try {

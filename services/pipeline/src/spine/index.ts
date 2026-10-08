@@ -1211,7 +1211,9 @@ export default {
       const parts = url.pathname.split("/");
       const candidateId = parts[4];
       const action = parts[5];
-      const userId = request.headers.get("x-user-id") || "system";
+      if (!tenantId) return json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+      const userId = (request.headers.get("x-user-id") || "").trim();
+      if (!userId) return json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
       const candidate = await db
         .prepare("SELECT * FROM merge_candidates WHERE id = ? AND tenant_id = ?")
