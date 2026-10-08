@@ -20,6 +20,20 @@ why one stays **Not verified** rather than being closed on inference.
 **Method:** every claim below was checked by reading the file it names. Claims that could not be
 closed by reading code are marked **Not verified** rather than inferred.
 
+### Amendment 2026-10-08 — Dynamic Tenant Binding Fabric (P0)
+
+Founder correction: a first-customer / payment-failure certification exercise is the wrong
+framing. SpineWorkspace must dynamically resolve and bind every tenant, workspace, connected
+host, and authorized capability. Customer Zero is an ordinary tenant on the same fabric.
+
+Canon: [`adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md`](adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md).
+Revised P0: **Dynamic Multi-Tenant Authority and Binding Closure** (One Access + Flow D +
+tenant-scoped Context Assembly + governed execution). Remaining live
+`if (tenantId === iw-customer-zero)` product branches are defects, not dogfood entitlements.
+
+This file is ALIGNMENT. It does not redefine architecture. The body below remains a 2026-08-31
+survey; new binding-fabric evidence lives in `docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md`.
+
 ---
 
 ## Verdicts on the drifts named in the Founder Canon

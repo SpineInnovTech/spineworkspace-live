@@ -87,7 +87,7 @@ Honest map against the repo. Not a claim of product completion.
 | **M2 Context Assembly** | MP-08, MP-12 foundations | `services/context-fetch` assembles `ActiveContextBundle`. Gateway injects One Access `{tenantId, principalId}` and rejects browser tenant mismatch. Receipt/freshness/uncertainty fields exist on the contract. Twin still has historical direct-store habits to finish eliminating. KPI `default_current` templates exist and are unused at emit (latent fabrication). | Assembly is **Code + partially Wired** for Workbench `context:fetch`. Not Live-proven as the sole Twin/agent context authority. |
 | **M3 Human–AI Work** | MP-09, MP-10 | Workbench shell + projection routes **code**. Account 360 menu gap observed on live TEST. Twin OODA **code**. | Views must wait on Work/Context contract. Not certified. |
 | **M4 Closed execution** | MP-11 | Capability → Govern → Hermes **code** is the strongest plane. Independent source read-back / reconcile / rehydrate not Live-proven. | Execution ≠ outcome. |
-| **M5 Certification** | MP-13 | T1 demo dry-run 11/14 last live attempt; T2 Neon `tenant-a` / CZ substitution forbidden; T3 C14 local harness PASS, live RUNTIME OBSERVED pending. | **NO-GO** until one real Work journey (payment-failure or equivalent) is live-proven. |
+| **M5 Certification** | MP-13 | T1 demo dry-run 11/14 last live attempt; T2 Neon `tenant-a` / CZ substitution forbidden; T3 C14 local harness PASS, live RUNTIME OBSERVED pending. | **NO-GO** until the generic tenant lifecycle and dynamic binding mechanism are live-proven for independently provisioned tenants. A payment-failure Work item is an example journey, not the definition of tenancy. |
 
 **Current execution priority (do not skip):** finish M0 (no silent tenant bind; compiled config as serving authority on TEST) → make MP-08 the integration center on real linked Work → then M3/M4 → MP-13.
 
@@ -266,7 +266,7 @@ T1–T3 TEST lane is **this workstream's first evidence set**, not the definitio
 | 13.11 | Evidence vs gap IDs — do not conflate | **Required.** Nine-lane “complete” summary is hygiene only. |
 | 13.12 | Controlled beta only after security + live-journey gates | **Blocked.** |
 
-**Acceptance:** One real customer enters, discovers the connected ecosystem, works from assembled context, executes an approved action, verifies the outcome, and resumes the same Work.
+**Acceptance:** Certify the generic tenant lifecycle and dynamic binding mechanism so the same product path works for any authorized tenant without tenant-specific code or deployment changes. UAT uses multiple independently provisioned tenants (different providers, shared users, multiple workspaces, revoked connections, attempted cross-tenant access). Customer Zero is one of those tenants, not a special implementation. A payment-failure Work item remains a useful example of Flows A–C + Context Assembly + governed execution; it does not define tenant certification.
 
 ---
 
@@ -287,7 +287,7 @@ Parallel work is allowed (Flow A adapters vs Flow C triage vs projection contrac
 
 ## 4. Canonical example: payment failure
 
-This is the primary acceptance scenario. An isolated API test does not replace it.
+This is an example Work journey on the Dynamic Tenant Binding Fabric — not a first-customer certification. An isolated API test does not replace a live tenant lifecycle proof.
 
 1. **Entry** — Finance user signs in; authorized My Work; opens payment-failure Work.
 2. **Observe** — Interaction requests Work-scoped context from Spine via Context Assembly.
@@ -315,7 +315,8 @@ Works for host-held capability or IW-native adapter. Never binds the user to Cus
 - A missing source is a gap, not permission to invent data.
 - One Work is the unit of coordination and continuity.
 - All consequential execution follows the governed route.
-- One tenant, many users. No header, email domain, or missing session invents a tenant.
+- Principal → Tenant is many-to-many via verified membership. A multi-tenant user must explicitly select an authorized active tenant. No header, email domain, YAML list, or missing session invents a tenant.
+- No live `DEFAULT_TENANT_ID`, hardcoded Customer Zero product branch, or tenant-specific onboarding.
 
 ---
 
@@ -332,4 +333,4 @@ The measure is the proportion of real Work interactions that complete this loop 
 1. Finish M0 remaining MP-02 pins (operator scripts, fixture UI, M2M envelope). Keep Class F tests as tests.
 2. Pin TEST gateway to compiled EffectiveConfig (`authority=compiled`) and prove fail-closed on SHA mismatch **live**.
 3. Extend MP-08 request/receipt with `work_id`, purpose, and config SHA; make Twin/agent callers use `context:fetch` only.
-4. Only then run MP-13 T1–T3 against `gateway.test.spineworkspace.com` for a real Work item — not Customer Zero as a product default.
+4. Only then run MP-13 against `gateway.test.spineworkspace.com` for the generic tenant lifecycle (multiple independently provisioned tenants) — not Customer Zero as a product default, and not a single payment-failure journey as the definition of tenancy.

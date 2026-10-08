@@ -197,10 +197,12 @@ describe("Base Workbench provisioning", () => {
     expect(settings.base_workbench.provisioned_at).toBe("2026-10-01T00:00:00.000Z");
   });
 
-  it("never writes Customer Zero", async () => {
+  it("provisions Base Workbench for any tenant, including Customer Zero", async () => {
     const { raw, db } = d1();
-    expect(await ensureBaseWorkbench(db, "iw-customer-zero", "anything", NOW)).toEqual({ provisioned: false });
-    expect(raw.prepare("SELECT count(*) AS n FROM tenant_view_registry").get()).toEqual({ n: 0 });
+    expect(await ensureBaseWorkbench(db, "iw-customer-zero", "anything", NOW)).toEqual({ provisioned: true });
+    expect(raw.prepare("SELECT count(*) AS n FROM tenant_view_registry WHERE tenant_id = 'iw-customer-zero'").get()).toEqual({
+      n: 1,
+    });
   });
 });
 
@@ -253,7 +255,7 @@ describe("Manual Work before any connector", () => {
     const { raw, db } = d1();
     seedNewWorkspace(raw);
     expect((await routeManualWorkRequest(req("POST", { title: "x" }), db, { ...owner, role: "member" })).status).toBe(403);
-    // Customer Zero: canonical workspace id undecided → never invented.
+    // Any tenant without a workspace stays 409 — workspace is not invented.
     expect((await routeManualWorkRequest(req("POST", { title: "x" }), db, { ...owner, tenantId: "iw-customer-zero", workspaceId: null })).status).toBe(409);
     expect((await routeManualWorkRequest(req("POST", { objective: "no title" }), db, owner)).status).toBe(400);
     expect((await routeManualWorkRequest(req("POST", { title: "x", due_date: "tomorrow" }), db, owner)).status).toBe(400);

@@ -6,6 +6,7 @@
  */
 
 import {
+  FORBIDDEN_TENANT_FALLBACKS,
   membershipTenantIdsFromClaims,
   resolveActiveTenantFromMembership,
 } from "@spineworkspace/types";
@@ -35,7 +36,10 @@ export function externalWorkspaceTenantId(userId: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
   const tenantId = `tenant-${slug || "user"}`;
-  return tenantId === CUSTOMER_ZERO_TENANT_ID ? "tenant-external-user" : tenantId;
+  if ((FORBIDDEN_TENANT_FALLBACKS as readonly string[]).includes(tenantId)) {
+    return "tenant-external-user";
+  }
+  return tenantId;
 }
 
 export function resolveSessionIdentity(claims: Record<string, unknown> | null): SessionIdentity {
