@@ -35,6 +35,8 @@
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join, relative } from "path";
 
+import { collectR13ViolationsForFile } from "./lib/architecture-r13-scan.mjs";
+
 const ROOT = join(import.meta.dirname, "..");
 const FAILURES = [];
 
@@ -428,29 +430,10 @@ check("R12", "Only the Capability Fabric defines the governance decision outcome
 // statement so the declaration is mechanically auditable.
 check("R13", "Canonical Spine SQL writes are confined to governed writers or declared edge projections", () => {
   const violations = [];
-  const allowedPrefixes = ["services/pipeline/", "services/spine/", "sql-migrations/"];
-  const pattern =
-    /(INSERT\s+(?:OR\s+\w+\s+)?INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO|UPSERT\s+INTO|UPSERT)\s+(spine_entities|spine_relationships|spine_timeline|spine_entity_resolution)/i;
-  // A module may instead declare itself a governed canonical writer at file
-  // level (CANONICAL_SPINE_WRITER) — reserved for the Neon write contract
-  // implementation; misuse is a review-visible lie, not a bypass.
-  const EDGE_MARKER = "EDGE_PROJECTION_WRITE";
-  const WRITER_MARKER = "CANONICAL_SPINE_WRITER";
   for (const root of ["services", "packages", "apps"]) {
     scan(join(ROOT, root), /\.(ts|tsx)$/, (file) => {
       const rel = relative(ROOT, file);
-      if (allowedPrefixes.some((p) => rel.startsWith(p))) return;
-      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
-      const lines = readFileSync(file, "utf-8").split("\n");
-      if (lines.slice(0, 120).some((l) => l.includes(WRITER_MARKER))) return;
-      lines.forEach((line, index) => {
-        if (!pattern.test(line)) return;
-        const window = lines.slice(Math.max(0, index - 2), index + 2).join("\n");
-        if (window.includes(EDGE_MARKER)) return;
-        violations.push(
-          `${rel}:${index + 1}: canonical Spine SQL write outside governed writers without EDGE_PROJECTION_WRITE declaration: ${line.trim().slice(0, 90)}`
-        );
-      });
+      violations.push(...collectR13ViolationsForFile(rel, readFileSync(file, "utf-8")));
     });
   }
   return violations;
@@ -699,10 +682,10 @@ check("R22", "Provider acknowledgement is not recorded as verified completion", 
 });
 
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
-// ADR-2026-09-28-01: "IntegrateWise" as a product/platform brand is retired —
-// the single canonical identity is "SpineWorkspace" (compact). "IntegrateWise"
-// remains valid only in legal/entity contexts ("IntegrateWise LLP") and code
-// identifiers (@spineworkspace/*, tenant slugs, URLs). The spaced form
+// ADR-2026-09-28-01 + 2026-10-08: "IntegrateWise" as a product/platform brand
+// is retired. Parent = Spine InnovLabs. Product = SpineWorkspace (compact).
+// Leftover integratewise-* Cloudflare names are inventory IDs, not product DNS.
+// The spaced form
 // "Spine Workspace" is informal prose only — still a violation in scanned
 // surfaces. Archive/outbox/extracted content is historical evidence, exempt.
 const INTEGRATEWISE_BRAND_PATTERNS = [
@@ -905,6 +888,54 @@ check("R23", "Spine domain layers must not import Cloudflare worker bindings dir
       for (const pattern of forbidden) {
         if (pattern.test(content)) {
           violations.push(`${rel}: forbidden Cloudflare substrate import (${pattern})`);
+          break;
+        }
+      }
+    });
+  }
+  return violations;
+});
+
+// Rule 24: orchestration must not call provider-specific secret/identity getters (adapter layer only)
+check("R24", "Orchestration avoids provider-named identity/secret resolvers", () => {
+  const violations = [];
+  const forbidden = [
+    /\bresolveDescopeProjectId\b/,
+    /\bresolveDescopeManagementKey\b/,
+    /\bgetInfisicalSecret\b/,
+    /\bopenNeon\s*\(/,
+    /\bcreateSalesforceClient\b/,
+  ];
+  const allowPath = (rel) =>
+    rel.includes("/adapters/") ||
+    rel.includes("descope-auth.ts") ||
+    rel.includes("descope-callback.ts") ||
+    rel.includes("identity-principal.ts") ||
+    rel.includes("resolve-descope-vault-secrets.ts") ||
+    rel.includes("resolve-identity-secrets.ts") ||
+    rel.includes("scripts/uat/") ||
+    rel.includes("scripts/manage-secrets.ts") ||
+    rel.includes("scripts/vault-get") ||
+    rel.includes("packages/descope-mcp/") ||
+    rel.includes("packages/omni-router/src/connector-registrations.ts") ||
+    rel.endsWith(".test.ts") ||
+    rel.endsWith(".test.tsx");
+
+  const scanRoots = [
+    join(ROOT, "services/gateway/src"),
+    join(ROOT, "apps/web"),
+    join(ROOT, "services/workbench/src"),
+    join(ROOT, "packages/config/src"),
+  ];
+
+  for (const root of scanRoots) {
+    scan(root, /\.(ts|tsx)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (allowPath(rel)) return;
+      const content = readFileSync(file, "utf-8");
+      for (const pattern of forbidden) {
+        if (pattern.test(content)) {
+          violations.push(`${rel}: provider-specific orchestration (${pattern})`);
           break;
         }
       }

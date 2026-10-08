@@ -29,7 +29,7 @@ run_suite() {
   echo ""
   echo "--- ${label} ---"
   local out
-  if ! out=$(pnpm exec vitest run "$@" 2>&1); then
+  if ! out=$(pnpm --filter @spineworkspace/web exec vitest run "$@" 2>&1); then
     FAILED=1
     printf '%s\n' "$out" | tail -20
     echo "❌ ${label} FAILED"
@@ -38,29 +38,30 @@ run_suite() {
   fi
 }
 
-WEB_CFG="--config apps/web/vitest.config.ts"
+# Vitest runs with cwd = apps/web so @testing-library/* resolves from web devDeps.
+WEB_CFG="--config vitest.config.ts"
 
 run_suite "Customer Zero harness + failure modes" \
   $WEB_CFG \
-  apps/web/lib/customer-zero/__tests__/proof-harness.test.ts \
-  apps/web/lib/customer-zero/__tests__/failure-modes.test.ts
+  lib/customer-zero/__tests__/proof-harness.test.ts \
+  lib/customer-zero/__tests__/failure-modes.test.ts
 
 run_suite "Onboarding guard (fail-closed)" \
   $WEB_CFG \
-  apps/web/lib/onboarding/server-state.test.ts \
-  apps/web/lib/onboarding/state-machine.test.ts
+  lib/onboarding/server-state.test.ts \
+  lib/onboarding/state-machine.test.ts
 
 run_suite "Governed context actions" \
   $WEB_CFG \
-  apps/web/components/context-actions/context-action-slot.test.tsx
+  components/context-actions/context-action-slot.test.tsx
 
 run_suite "Action Ledger state machine" \
   $WEB_CFG \
-  apps/web/lib/platform/__tests__/action-ledger.test.ts
+  lib/platform/__tests__/action-ledger.test.ts
 
 run_suite "Gateway BFF boundary" \
   $WEB_CFG \
-  apps/web/lib/gateway/proxy.test.ts
+  lib/gateway/proxy.test.ts
 
 echo ""
 echo "--- MCP pool external-profile parity ---"

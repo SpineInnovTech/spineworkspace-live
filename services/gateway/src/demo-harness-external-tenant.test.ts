@@ -93,7 +93,7 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
     const token = await demoToken("demo-uat-acme", "owner@demo-uat-acme.example");
 
     const before = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
-    expect(before.status).toBe(400); // no tenant yet → onboarding
+    expect(before.status).toBe(403); // no tenant yet → onboarding
 
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", token, "POST"), env(raw), ctx);
     expect(onboard.status).toBe(201);

@@ -424,8 +424,8 @@
     ],
     "keychain_descope_project_id": "P3FsuxiG33B1n0G6601XP9bn75Yp",
     "keychain_service_names": [
-      "IntegrateWise-DESCOPE_PROJECT_ID",
-      "IntegrateWise-DESCOPE_MANAGEMENT_KEY"
+      "SpineWorkspace-DESCOPE_PROJECT_ID",
+      "SpineWorkspace-DESCOPE_MANAGEMENT_KEY"
     ],
     "probe": {
       "call": "GET /v1/mgmt/user?loginid=<nonexistent> (read-only)",

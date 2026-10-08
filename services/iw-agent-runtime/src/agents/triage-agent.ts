@@ -1,4 +1,5 @@
 import { Agent, callable } from "agents";
+import { requireAgentTenantId } from "../bound-identity";
 import type { Env, SessionLogParams } from "../types";
 import { emitTriageInput } from "../ecosystem";
 
@@ -36,7 +37,7 @@ interface TriageState {
  */
 export class TriageAgent extends Agent<Env, TriageState> {
   initialState: TriageState = {
-    tenant_id: "iw-customer-zero",
+    tenant_id: "",
     rules: [
       { id: "approval", pattern: "approve", priority: 100, route: "governance" },
       { id: "decision", pattern: "decide", priority: 90, route: "proposal" },
@@ -82,7 +83,7 @@ export class TriageAgent extends Agent<Env, TriageState> {
     source?: string;
     metadata?: Record<string, unknown>;
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "triage-agent");
     const itemId = crypto.randomUUID();
     const now = new Date().toISOString();
     const kind = input.kind || "twin_session";
@@ -161,7 +162,7 @@ export class TriageAgent extends Agent<Env, TriageState> {
 
   @callable()
   async sweep(_payload?: { kind?: string }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "triage-agent");
     const now = new Date().toISOString();
 
     // Age out resolved items older than 24h from volatile state

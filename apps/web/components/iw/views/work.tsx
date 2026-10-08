@@ -6,8 +6,39 @@ import { useIntentCommand } from "@/components/core/hydration/use-intent-command
 import { useTwinContext } from "@/components/iw/twin/twin-context-provider"
 
 import { Line, LineChart, CartesianGrid, XAxis } from 'recharts'
-import * as Icons from 'lucide-react'
-import { Bot, Boxes, ChevronsUpDown, ExternalLink, Layers3, MapPinned, ScrollText } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpDown,
+  Bot,
+  Boxes,
+  BrainCog,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronsUpDown,
+  Circle,
+  CircleDashed,
+  Database,
+  ExternalLink,
+  File,
+  FileText,
+  Filter,
+  Layout,
+  LayoutDashboard,
+  Layers3,
+  Loader2,
+  MapPinned,
+  Maximize2,
+  MoreHorizontal,
+  Plus,
+  ScrollText,
+  Search,
+  Send,
+  Share2,
+  Sparkles,
+  User,
+  X,
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -66,13 +97,8 @@ import { domainRouteManifest } from '@/components/l1/domain-route-manifest'
 import { cn } from '@/lib/utils'
 import { UnifiedDepartmentWork } from '@/components/iw/views/unified-department-work'
 
-function Icon({ name, className }: { name: string; className?: string }) {
-  const maybeIcon = (Icons as Record<string, unknown>)[name]
-  const Cmp =
-    typeof maybeIcon === 'function'
-      ? (maybeIcon as React.ComponentType<{ className?: string }>)
-      : Icons.Circle
-  return <Cmp className={className} aria-hidden="true" />
+function Icon({ className }: { name: string; className?: string }) {
+  return <Circle className={className} aria-hidden="true" />
 }
 
 function RoleSwitcher() {
@@ -97,7 +123,7 @@ function RoleSwitcher() {
             >
               {candidateRole}
               {candidateRole === role ? (
-                <Icons.Check className="ml-auto size-4" aria-hidden="true" />
+                <Check className="ml-auto size-4" aria-hidden="true" />
               ) : null}
             </DropdownMenuItem>
           ))}
@@ -730,9 +756,9 @@ export function ProjectedWorkbench({
           }
           actions={
             <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => executeCommand({ action: "share" })}><Icons.Share2 className="mr-2 h-4 w-4" /> Share</Button>
+              <Button variant="outline" onClick={() => executeCommand({ action: "share" })}><Share2 className="mr-2 h-4 w-4" /> Share</Button>
               <Button onClick={handleCreateRecord} disabled={isExecuting}>
-                {isExecuting ? <Icons.Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Icons.Plus className="mr-2 h-4 w-4" />}
+                {isExecuting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 New Record
               </Button>
             </div>
@@ -747,19 +773,19 @@ export function ProjectedWorkbench({
               value="database" 
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-2 py-3 shadow-none data-[state=active]:shadow-none"
             >
-              <Icons.Database className="mr-2 h-4 w-4" /> Database
+              <Database className="mr-2 h-4 w-4" /> Database
             </TabsTrigger>
             <TabsTrigger 
               value="canvas" 
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-2 py-3 shadow-none data-[state=active]:shadow-none"
             >
-              <Icons.Layout className="mr-2 h-4 w-4" /> Canvas
+              <Layout className="mr-2 h-4 w-4" /> Canvas
             </TabsTrigger>
             <TabsTrigger 
               value="pages" 
               className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-2 py-3 shadow-none data-[state=active]:shadow-none"
             >
-              <Icons.FileText className="mr-2 h-4 w-4" /> Pages DB
+              <FileText className="mr-2 h-4 w-4" /> Pages DB
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -771,11 +797,11 @@ export function ProjectedWorkbench({
             <Card className="flex-1 flex flex-col shadow-sm border-muted">
               <CardHeader className="border-b py-3 px-4 flex flex-row justify-between items-center bg-card">
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="sm" className="h-8 text-muted-foreground"><Icons.Filter className="mr-2 h-4 w-4" /> Filter</Button>
-                  <Button variant="ghost" size="sm" className="h-8 text-muted-foreground"><Icons.ArrowUpDown className="mr-2 h-4 w-4" /> Sort</Button>
+                  <Button variant="ghost" size="sm" className="h-8 text-muted-foreground"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
+                  <Button variant="ghost" size="sm" className="h-8 text-muted-foreground"><ArrowUpDown className="mr-2 h-4 w-4" /> Sort</Button>
                 </div>
                 <div className="relative">
-                  <Icons.Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
+                  <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                   <input type="text" placeholder="Search records..." className="h-8 w-[200px] pl-8 text-sm bg-muted rounded-md border-none outline-none focus:ring-1 focus:ring-primary transition-all" />
                 </div>
               </CardHeader>
@@ -786,11 +812,11 @@ export function ProjectedWorkbench({
                       <th className="px-4 py-3 font-medium text-muted-foreground w-12 text-center">
                         <input type="checkbox" className="rounded border-muted-foreground/30" />
                       </th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground">Title <Icons.ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground">Status <Icons.ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground">Priority <Icons.ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground">Owner <Icons.ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground">Updated <Icons.ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Title <ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Status <ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Priority <ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Owner <ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Updated <ChevronDown className="inline-block w-3 h-3 ml-1"/></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -805,7 +831,7 @@ export function ProjectedWorkbench({
                         </td>
                         <td className="px-4 py-3 font-medium">
                           <div className="flex items-center gap-2">
-                            <Icons.File className="w-4 h-4 text-muted-foreground" />
+                            <File className="w-4 h-4 text-muted-foreground" />
                             {r.title}
                           </div>
                         </td>
@@ -834,7 +860,7 @@ export function ProjectedWorkbench({
                     ))}
                     <tr className="hover:bg-muted/30 transition-colors cursor-pointer" onClick={handleCreateRecord}>
                       <td className="px-4 py-3 text-center">
-                        <Icons.Plus className="w-4 h-4 text-muted-foreground mx-auto" />
+                        <Plus className="w-4 h-4 text-muted-foreground mx-auto" />
                       </td>
                       <td colSpan={5} className="px-4 py-3 text-muted-foreground">New Record...</td>
                     </tr>
@@ -847,12 +873,12 @@ export function ProjectedWorkbench({
               <Card className="w-[400px] flex flex-col shadow-lg border-primary/20 bg-background animate-in slide-in-from-right-8 duration-200">
                 <div className="flex items-center justify-between px-4 py-3 border-b">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Icons.FileText className="w-4 h-4" />
+                    <FileText className="w-4 h-4" />
                     <span>{records.find(r => r.id === selectedRow)?.id}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8"><Icons.Maximize2 className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRow(null)}><Icons.X className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8"><Maximize2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedRow(null)}><X className="w-4 h-4" /></Button>
                   </div>
                 </div>
                 <div className="flex-1 overflow-auto p-6 space-y-6">
@@ -873,7 +899,7 @@ export function ProjectedWorkbench({
                     </h2>
                     
                     <div className="grid grid-cols-3 gap-y-4 text-sm mb-8">
-                      <div className="text-muted-foreground flex items-center gap-2"><Icons.User className="w-4 h-4"/> Owner</div>
+                      <div className="text-muted-foreground flex items-center gap-2"><User className="w-4 h-4"/> Owner</div>
                       <div className="col-span-2 flex items-center gap-2">
                         <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
                           {records.find(r => r.id === selectedRow)?.owner.charAt(0)}
@@ -881,12 +907,12 @@ export function ProjectedWorkbench({
                         {records.find(r => r.id === selectedRow)?.owner}
                       </div>
 
-                      <div className="text-muted-foreground flex items-center gap-2"><Icons.CircleDashed className="w-4 h-4"/> Status</div>
+                      <div className="text-muted-foreground flex items-center gap-2"><CircleDashed className="w-4 h-4"/> Status</div>
                       <div className="col-span-2 cursor-pointer" onClick={() => executeCommand({ action: "update_status", entityId: selectedRow })}>
                         <Badge variant="secondary" className="hover:bg-primary/20">{records.find(r => r.id === selectedRow)?.status}</Badge>
                       </div>
 
-                      <div className="text-muted-foreground flex items-center gap-2"><Icons.Calendar className="w-4 h-4"/> Date</div>
+                      <div className="text-muted-foreground flex items-center gap-2"><Calendar className="w-4 h-4"/> Date</div>
                       <div className="col-span-2">Oct 24, 2025</div>
                     </div>
                   </div>
@@ -903,7 +929,7 @@ export function ProjectedWorkbench({
                 {/* Twin Active Operation Zone */}
                 <div className="p-4 border-t bg-primary/5">
                   <div className="flex items-center gap-2 mb-3">
-                    <Icons.BrainCog className="w-4 h-4 text-primary" />
+                    <BrainCog className="w-4 h-4 text-primary" />
                     <span className="text-xs font-semibold text-primary uppercase tracking-wider">Twin Co-worker</span>
                   </div>
                   <div className="flex flex-col gap-2">
@@ -912,7 +938,7 @@ export function ProjectedWorkbench({
                       className="w-full justify-start text-xs h-8 bg-background border-primary/20 hover:border-primary/50"
                       onClick={() => executeCommand({ action: "draft_update", entityId: selectedRow })}
                     >
-                      <Icons.Sparkles className="mr-2 h-3 w-3 text-primary" />
+                      <Sparkles className="mr-2 h-3 w-3 text-primary" />
                       Draft status update to stakeholders
                     </Button>
                     <Button 
@@ -920,7 +946,7 @@ export function ProjectedWorkbench({
                       className="w-full justify-start text-xs h-8 bg-background border-primary/20 hover:border-primary/50"
                       onClick={() => executeCommand({ action: "flag_risk", entityId: selectedRow })}
                     >
-                      <Icons.AlertTriangle className="mr-2 h-3 w-3 text-warning" />
+                      <AlertTriangle className="mr-2 h-3 w-3 text-warning" />
                       Flag potential timeline risk
                     </Button>
                     <div className="relative mt-2">
@@ -935,7 +961,7 @@ export function ProjectedWorkbench({
                           }
                         }}
                       />
-                      <Icons.Send className="absolute right-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                      <Send className="absolute right-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
                     </div>
                   </div>
                 </div>
@@ -948,14 +974,14 @@ export function ProjectedWorkbench({
           <div className="h-full flex items-center justify-center border-2 border-dashed rounded-xl bg-card">
             <div className="text-center max-w-md">
               <div className="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Icons.LayoutDashboard className="w-6 h-6" />
+                <LayoutDashboard className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold mb-2">Editable UI Canvas</h3>
               <p className="text-sm text-muted-foreground mb-6">
                 Drag and drop components to build custom tools connected to your Spine data. Similar to UI Bakery or Retool.
               </p>
               <Button onClick={() => executeCommand({ action: "create_canvas" })} disabled={isExecuting}>
-                {isExecuting ? <Icons.Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Icons.Plus className="mr-2 h-4 w-4" />}
+                {isExecuting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 Create Canvas App
               </Button>
             </div>
@@ -969,9 +995,9 @@ export function ProjectedWorkbench({
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <Icons.FileText className="w-5 h-5 text-primary" />
+                      <FileText className="w-5 h-5 text-primary" />
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"><Icons.MoreHorizontal className="w-4 h-4"/></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"><MoreHorizontal className="w-4 h-4"/></Button>
                   </div>
                   <h3 className="font-semibold mb-1">Project Specification {i}</h3>
                   <p className="text-xs text-muted-foreground mb-4">Last edited 2 hours ago by Sarah J.</p>

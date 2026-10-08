@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 
+import { expandResourceTypeInstances } from "@spineworkspace/config/expand-config-fabric";
 import {
   findPlatformConfigRoot,
   resolvePlatformConfiguration,
@@ -71,6 +72,8 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     deployment,
   });
 
+  const effective = expandResourceTypeInstances(resolved.effective);
+
   const deploymentVars = toDeploymentEnvVars(resolved);
 
   const lensLoaded = loadLensManifestFiles(configRoot);
@@ -88,7 +91,7 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
     fabric: "bootstrap",
     environment: spineEnv,
     deployment,
-    effective: resolved.effective,
+    effective,
     deploymentVars,
     manifestIds: manifests.map((m) => ({
       kind: m.kind,
@@ -115,7 +118,7 @@ export function compileEffectiveConfig(input: CompileEffectiveConfigInput = {}):
   ];
 
   return {
-    effective: resolved.effective,
+    effective,
     deploymentVars,
     layers: resolved.layers,
     bootstrap: resolved.bootstrap,

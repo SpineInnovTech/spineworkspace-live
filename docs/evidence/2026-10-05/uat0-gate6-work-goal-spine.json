@@ -1,0 +1,123 @@
+{
+  "program": "UAT-0",
+  "gate": 6,
+  "title": "Work / goal / KPI spine read path",
+  "captured_at": "2026-10-05T22:26:00+05:30",
+  "repo_sha": "a93ce068f530f221d8d179389656ad5d7b3b529b",
+  "merge_pr": 318,
+  "machine_id": "a4d844ca-e500-4a24-a4ff-d4925129fdc4",
+  "cf_account": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "runtime": {
+    "worker": "gateway-test",
+    "version_id": "18a48093-735e-4b22-844f-a2153c235397",
+    "deployed_at_utc": "2026-10-05T16:54:50.929926Z",
+    "deployed_at_ist": "2026-10-05 22:24:50 IST",
+    "deploy_cmd": "pnpm deploy:gateway:test -- --allow-wrangler-warnings",
+    "allow_wrangler_warnings": true,
+    "warnings_include": [
+      "GOVERN",
+      "BFF",
+      "ADMIN",
+      "BILLING",
+      "TENANTS",
+      "FOLDER_WATCHER",
+      "MCP_POOL",
+      "MARKETPLACE_INSTALLATION"
+    ],
+    "workers_invented": false,
+    "jwt_secret_rotated": false
+  },
+  "method": "read-only D1 SELECT/PRAGMA on a57dcbee via Cloudflare API; repo code read; gateway-test redeploy from #318 tip",
+  "writes": "gateway-test redeploy only; no D1/Neon writes; no freeze; no workspace_id invented; no JWT_SECRET rotation",
+  "freeze_created": false,
+  "gate_status": {
+    "gate1": "UNPINNED",
+    "gate2": "VERIFIED",
+    "gate3": "PARTIAL",
+    "gate4": "BLOCKED (workspace_id CONFLICT)",
+    "gate5": "PARTIAL",
+    "gate6": "MISSING"
+  },
+  "test_d1": {
+    "uuid": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+    "cf_name": "integratewise-spine-test",
+    "wrangler_alias": "spineworkspace-spine-test",
+    "entity_spine_count": 0,
+    "entity_spine_cz_count": 0,
+    "spine_entities_total": 874,
+    "spine_entities_cz": 872,
+    "spine_entities_goal": 0,
+    "spine_entities_kpi": 0,
+    "spine_entities_objective": 0,
+    "spine_entities_work": 2,
+    "spine_entities_work_ids": [
+      "ent_work_cz_storage_proof",
+      "ent_work_cz_hostkey_proof"
+    ],
+    "decide_data_goal_kpi": 0,
+    "decide_data_by_type": {
+      "commitment": 2
+    },
+    "entities_table_present": false,
+    "active_work_context_rows": 1,
+    "active_work_context_demo": {
+      "tenant_id": "iw-customer-zero",
+      "user_id": "user-cz-cert-operator",
+      "work_id": "wrk-renewal-review-001",
+      "entity_id": "acct_demo_001",
+      "note": "cert seed; entity not in entity_spine"
+    },
+    "cz_workspaces_rows": 0
+  },
+  "read_paths": {
+    "context_assembly": {
+      "status": "MISSING",
+      "entry": "POST /api/v1/context:fetch \u2192 context-fetch-test",
+      "storage": "entity_spine",
+      "objective_chain": "services/context-fetch/src/context-plan.ts resolveReadSnapshotObjectiveChain",
+      "blocker": "entity_spine=0; Gate 4 workspace claim undecided"
+    },
+    "mcp_business_context": {
+      "status": "MISSING",
+      "entry": "mcp-connector-test continuity-bridge get_goals/get_kpis/get_work",
+      "storage": "spine_entities entity_type goal|kpi|work",
+      "counts": {
+        "goal": 0,
+        "kpi": 0,
+        "work": 2
+      }
+    },
+    "workflow_bff_goals": {
+      "status": "MISSING",
+      "entry": "GET /api/v1/workspace/goals \u2192 BFF",
+      "code": "services/workflow/src/index.ts getGoalsAndMetrics",
+      "blocker": "env.test BFF/workflow-test binding commented (#318); decide_data goal/kpi=0; no entities table"
+    },
+    "neon_kpi_records": {
+      "status": "UNPROBED",
+      "entry": "GET /api/v1/spine/kpis \u2192 integratewise-spine-test neon-workbench",
+      "code": "services/spine/src/neon-workbench.ts",
+      "note": "separate Neon plane; not used to claim Gate 6 PASS"
+    },
+    "connected_ecosystem_facade": {
+      "status": "PARTIAL",
+      "entry": "GET /api/v1/workbench/connected-ecosystem",
+      "note": "read join only; 401 without session; no goal/KPI"
+    }
+  },
+  "ci_at_merge_318": {
+    "note": "UNSTABLE / pre-existing \u2014 same class as #316",
+    "examples": [
+      "Netlify Header/Pages/Redirect rules fail",
+      "Vercel account blocked / Hobby private-org / author access",
+      "CircleCI gate pending at merge"
+    ]
+  },
+  "next": {
+    "gate4_decision": "authoritative workspace_id + workspaces row",
+    "host_chain": "discover\u2192schema\u2192triage\u2192Work (PR #317)",
+    "principals": "Gate 5 account_success + approver; live actor probe after workspace decision",
+    "optional_bff": "provision workflow-test or fold goals into gateway/SPINE \u2014 do not invent worker ad hoc",
+    "data": "project goals/KPIs into entity_spine (or second honest context-fetch source)"
+  }
+}

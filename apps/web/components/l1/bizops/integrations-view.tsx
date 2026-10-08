@@ -1413,7 +1413,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
       p.accounts.some((a) => (a.displayName || a.fingerprint || "").toLowerCase().includes(q) || a.routes.some((r) => r.host.includes(q)))
   );
 
-  const tenantLabel = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+  const tenantLabel = process.env.NEXT_PUBLIC_TENANT_ID || "—";
   const authorityNames = (estate.authoritySet || [])
     .map(
       (a) =>

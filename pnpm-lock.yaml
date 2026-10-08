@@ -81,6 +81,8 @@ overrides:
   modern-tar@0.7.6: 0.7.7
   '@dotenvx/dotenvx@<1.61.6': '>=1.61.6'
   '@dotenvx/dotenvx@1.31.0': 1.75.1
+  handlebars@<4.7.10: '>=4.7.10'
+  handlebars@4.7.9: 4.7.10
 
 importers:
 
@@ -232,6 +234,9 @@ importers:
       '@descope/react-sdk':
         specifier: ^3.3.6
         version: 3.3.6(@reduxjs/toolkit@2.12.0(react@18.3.1))(@types/react@18.3.28)(immer@10.2.0)(preact@10.28.4)(react@18.3.1)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@spineworkspace/one-access-ui':
         specifier: workspace:*
         version: link:../../packages/one-access-ui
@@ -2014,6 +2019,9 @@ importers:
       '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../capability
+      '@spineworkspace/context-contracts':
+        specifier: workspace:*
+        version: link:../context-contracts
       '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
@@ -2156,6 +2164,9 @@ importers:
 
   packages/tenancy:
     dependencies:
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../types
       razorpay:
         specifier: ^2.9.2
         version: 2.9.6
@@ -3239,6 +3250,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260702.1
+      '@types/pg':
+        specifier: ^8.11.10
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.0
+        version: 8.23.0
       typescript:
         specifier: ^5.5.0
         version: 5.9.3
@@ -9482,9 +9499,6 @@ packages:
 
   '@types/pg@8.11.6':
     resolution: {integrity: sha512-/2WmmBXHLsfRqzfHW7BNZ8SbYzE8OSk7i3WjFYvfgRHj7S1xj+16Je5fUKv3lVdVzk/zn9TXOqf+avFCFIE0yQ==}
-
-  '@types/pg@8.18.0':
-    resolution: {integrity: sha512-gT+oueVQkqnj6ajGJXblFR4iavIXWsGAFCk3dP4Kki5+a9R4NMt0JARdk6s8cUKcfUoqP5dAtDSLU8xYUTFV+Q==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -21770,7 +21784,7 @@ snapshots:
   '@neondatabase/serverless@1.0.2':
     dependencies:
       '@types/node': 22.20.2
-      '@types/pg': 8.18.0
+      '@types/pg': 8.23.1
 
   '@neondatabase/serverless@1.1.0': {}
 
@@ -25313,14 +25327,8 @@ snapshots:
   '@types/pg@8.11.6':
     dependencies:
       '@types/node': 22.20.2
-      pg-protocol: 1.13.0
-      pg-types: 4.1.0
-
-  '@types/pg@8.18.0':
-    dependencies:
-      '@types/node': 22.20.2
       pg-protocol: 1.16.0
-      pg-types: 2.2.0
+      pg-types: 4.1.0
 
   '@types/pg@8.23.1':
     dependencies:

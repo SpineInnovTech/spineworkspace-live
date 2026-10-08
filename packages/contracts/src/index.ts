@@ -39,6 +39,9 @@ export * from "./mcp-project-config";
 // Availability contracts
 export * from "./availability";
 
+// Auth handoff (marketing return= → app session)
+export * from "./auth/return-to";
+
 // Error contracts
 export * from "./errors";
 

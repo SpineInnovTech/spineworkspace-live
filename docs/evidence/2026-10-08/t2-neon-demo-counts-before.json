@@ -1,0 +1,14 @@
+{
+  "tenant_id": "tenant-demo-uat-acme",
+  "target": "neon cz-test (ep-floral-mode-awdkcrir)",
+  "counts": {
+    "platform.tenants": 1,
+    "platform.tenant_users": 0,
+    "spine.kpi_records": 1,
+    "spine.signal_records": 3,
+    "spine.work_records": 2,
+    "spine.entities": 8,
+    "non_demo_fingerprint": 11
+  },
+  "non_demo_rows_unchanged": true
+}

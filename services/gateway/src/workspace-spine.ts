@@ -957,21 +957,26 @@ async function getCustomerZeroVerification(env: WorkspaceEnv, tenantId: string):
     result.stages.hydration.status = "not_started";
   }
 
-  // Stage 4: Spine partitions
+  // Stage 4: Spine partitions (parallel COUNTs — isolated per table for missing-schema tolerance)
   const partitions = ["build_data", "grow_data", "run_data", "decide_data", "cross_data"];
   const spineData: Record<string, number> = {};
-  let spineTotal = 0;
-  for (const table of partitions) {
-    try {
-      const c = await env.DB.prepare(`SELECT COUNT(*) as c FROM ${table} WHERE tenant_id = ?`)
-        .bind(tenantId)
-        .first<{ c: number }>();
+  const partitionCounts = await Promise.all(
+    partitions.map(async (table) => {
       const key = table.replace("_data", "");
-      spineData[key] = c?.c || 0;
-      spineTotal += spineData[key];
-    } catch {
-      spineData[table.replace("_data", "")] = 0;
-    }
+      try {
+        const c = await env.DB.prepare(`SELECT COUNT(*) as c FROM ${table} WHERE tenant_id = ?`)
+          .bind(tenantId)
+          .first<{ c: number }>();
+        return { key, count: c?.c || 0 };
+      } catch {
+        return { key, count: 0 };
+      }
+    })
+  );
+  let spineTotal = 0;
+  for (const { key, count } of partitionCounts) {
+    spineData[key] = count;
+    spineTotal += count;
   }
   result.stages.spine = {
     status: spineTotal > 0 ? "ok" : "pending",
@@ -981,28 +986,23 @@ async function getCustomerZeroVerification(env: WorkspaceEnv, tenantId: string):
 
   // Stage 5: Memory — real query from D1 (memory_promotion_audit + org_memory)
   try {
-    const auditCount = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const promotedCount = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ? AND promoted = 1`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const orgMem = await env.DB.prepare(`SELECT COUNT(*) as n FROM org_memory WHERE tenant_id = ?`)
-      .bind(tenantId)
-      .first<{ n: number }>();
-
-    const personalMem = await env.DB.prepare(
-      `SELECT COUNT(*) as n FROM personal_memory WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ n: number }>()
-      .catch(() => ({ n: 0 }));
+    const [auditCount, promotedCount, orgMem, personalMem] = await Promise.all([
+      env.DB.prepare(`SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(
+        `SELECT COUNT(*) as n FROM memory_promotion_audit WHERE tenant_id = ? AND promoted = 1`
+      )
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(`SELECT COUNT(*) as n FROM org_memory WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>(),
+      env.DB.prepare(`SELECT COUNT(*) as n FROM personal_memory WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ n: number }>()
+        .catch(() => ({ n: 0 })),
+    ]);
 
     const lastPromo = await env.DB.prepare(
       `SELECT entity_id, category, promoted, rationale, created_at FROM memory_promotion_audit
@@ -1346,19 +1346,26 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
  * This replaces the Nango-API-based catalog with the canonical 65+ connector list,
  * accelerators, and MCP servers already implemented in the repo.
  */
-export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+export async function getConnectorCatalog(
+  env: WorkspaceEnv,
+  tenantId?: string | null
+): Promise<Response> {
   const e = env as WorkspaceEnvNango;
   let connected: string[] = [];
   let domains: string[] = [];
+  // Public catalog is product-wide. Overlay connected status only for a
+  // verified session tenant — never from a caller-supplied header default.
   try {
-    const row = await e.DB.prepare(
-      `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
-    )
-      .bind(tenantId)
-      .first<{ connected_connectors: string; domains: string }>();
-    if (row) {
-      connected = JSON.parse(row.connected_connectors || "[]");
-      domains = JSON.parse(row.domains || "[]");
+    if (tenantId) {
+      const row = await e.DB.prepare(
+        `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
+      )
+        .bind(tenantId)
+        .first<{ connected_connectors: string; domains: string }>();
+      if (row) {
+        connected = JSON.parse(row.connected_connectors || "[]");
+        domains = JSON.parse(row.domains || "[]");
+      }
     }
   } catch {
     /* no spine config yet */

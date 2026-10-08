@@ -165,39 +165,14 @@ export async function GET(
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const userId = user?.id || "00000000-0000-0000-0000-000000000000"; // Demo user fallback
-    const tenantId = `tenant_${userId}`; // Tenant-level scoping
-
-    const { error: dbError } = await supabase.from("connectors").upsert(
-      {
-        tenant_id: tenantId, // TENANT-LEVEL SCOPE
-        user_id: userId,
-        provider,
-        status: "connected",
-        access_token: accessToken,
-        refresh_token: refreshToken,
-        expires_at: expiresAt?.toISOString(),
-        provider_user_id: providerUserId,
-        provider_workspace_id: workspaceId,
-        provider_workspace_name: workspaceName,
-        updated_at: new Date().toISOString(),
-      },
-      {
-        onConflict: "tenant_id,provider", // Unique per tenant, not per user
-      }
-    );
-
-    if (dbError) {
-      console.error(`[v0] Database error storing connector for tenant ${tenantId}:`, dbError);
+    const userId = user?.id;
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, { status: 401 });
     }
-
-    // Clear state cookie and redirect
-    const response = NextResponse.redirect(
-      `${request.nextUrl.origin}/integrations?connected=${provider}`
+    return NextResponse.json(
+      { error: "No tenant context", code: "TENANT_REQUIRED" },
+      { status: 403 }
     );
-    response.cookies.delete(`oauth_state_${provider}`);
-
-    return response;
   } catch (err) {
     console.error(`OAuth callback error for ${provider}:`, err);
     return NextResponse.redirect(`${request.nextUrl.origin}/integrations?error=callback_failed`);

@@ -1,0 +1,11 @@
+=== P0.6 capture live worker revisions ===
+runtime.gateway_revision: 66998bc6-7414-46e9-b883-e2bbff76b7f5
+runtime.pipeline_revision: 56c4ddfd-03a5-4e83-a9ad-9226392ced6c
+runtime.hermes_revision: 9464e2df-d998-457f-a1b8-e56ec43ad45e
+runtime.context_fetch_revision: fc0714fd-c6a1-4aae-8bdf-1b740431e835
+runtime.mcp_revision: 80e411c3-c35b-4c30-9081-84ed92b76965
+runtime.continuity_revision: 24eb9d47-4681-48f2-87f2-90093342cfd8
+runtime.intelligence_revision: e05b25fa-8e4e-400a-9ac3-6fd4103f5298
+
+captured: 7/7
+Run with --apply to write runtime.* into P0-6-PREFLIGHT-FREEZE.yaml

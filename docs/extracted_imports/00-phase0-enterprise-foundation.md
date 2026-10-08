@@ -5,7 +5,7 @@
 SpineWorkspace is an **Enterprise Integration** platform. The architecture must reflect MuleSoft best practices even though we're building in Next.js/TypeScript. This foundation must be established BEFORE building features.
 
 **Founder**: Nirmal Prince J - 12+ years MuleSoft Integration Architect
-**Company**: IntegrateWise LLP, Bengaluru
+**Company**: Spine InnovLabs, Bengaluru
 
 ---
 

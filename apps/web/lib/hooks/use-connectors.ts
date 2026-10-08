@@ -17,7 +17,7 @@ import type { TenantConnector } from "@/lib/types/connectors";
  */
 export function useTenantConnectors(filter?: { status?: string; provider?: string }) {
   const { session } = useAuthSession();
-  const tenantId = session?.user?.id ? `tenant_${session.user.id}` : null;
+  const tenantId = session?.tenantId || null;
 
   const {
     data: connectors = [],
@@ -38,7 +38,7 @@ export function useTenantConnectors(filter?: { status?: string; provider?: strin
  */
 export function useTenantConnector(connectorId: string | null) {
   const { session } = useAuthSession();
-  const tenantId = session?.user?.id ? `tenant_${session.user.id}` : null;
+  const tenantId = session?.tenantId || null;
 
   const {
     data: connector,
@@ -59,7 +59,7 @@ export function useTenantConnector(connectorId: string | null) {
  */
 export function useCreateConnector() {
   const { session } = useAuthSession();
-  const tenantId = session?.user?.id ? `tenant_${session.user.id}` : null;
+  const tenantId = session?.tenantId || null;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,7 +95,7 @@ export function useCreateConnector() {
  */
 export function useUpdateConnector(connectorId: string) {
   const { session } = useAuthSession();
-  const tenantId = session?.user?.id ? `tenant_${session.user.id}` : null;
+  const tenantId = session?.tenantId || null;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -131,7 +131,7 @@ export function useUpdateConnector(connectorId: string) {
  */
 export function useDeleteConnector() {
   const { session } = useAuthSession();
-  const tenantId = session?.user?.id ? `tenant_${session.user.id}` : null;
+  const tenantId = session?.tenantId || null;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -7,8 +7,8 @@ export default async function MyWorkPage({
 }: {
   searchParams: Promise<{ projection?: string }>;
 }) {
-  const { projection } = await searchParams;
-  const incoming = new Headers(await headers());
+  const [{ projection }, headerList] = await Promise.all([searchParams, headers()]);
+  const incoming = new Headers(headerList);
   if (projection?.trim()) {
     incoming.set("x-projection-query", projection.trim());
   }

@@ -1,0 +1,92 @@
+{
+  "program": "UAT-0",
+  "title": "Host-connected discovery path: host connected -> discover -> schema -> triage -> Work",
+  "captured_at": "2026-10-05T22:15:00+05:30",
+  "repo_sha": "f3ae8f16cc9ae8a2d2ed1be8cb308fd5e4da2bd0",
+  "machine_id": "a4d844ca-e500-4a24-a4ff-d4925129fdc4",
+  "cf_account": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "companion": "Gate 5 PR #315 (cross-reference only)",
+  "method": "read-only: CF API worker settings (names/types only), deployments, schedules, workflows, DO namespace object listing, bundle literal scans; D1 SELECT/PRAGMA on test D1 a57dcbee and canonical test D1 7ed968b2; unauthenticated GET /health and two 401 probes; repo read",
+  "writes": "none",
+  "freeze_created": false,
+  "agents_rpc_called": false,
+  "secret_values_reproduced": false,
+  "stage_status": {
+    "1_auth_login": "PARTIAL",
+    "2_host_connection_one_access_integration_manager": "PARTIAL",
+    "3_discovery_agent": "MISSING",
+    "4_spine_schema_agent": "MISSING",
+    "5_triage_on_host_context": "MISSING",
+    "6_work_context_assembly_flow_d": "MISSING"
+  },
+  "stages": {
+    "1_auth_login": {
+      "human_login": "PARTIAL / live session BLOCKED (Gate 5 B1-B4, PR #315)",
+      "host_credential": "VERIFIED historical: host_estate_reports devin attestation=principal stage=projected received 2026-09-28T17:22:59+05:30",
+      "host_key_role_drift": "D1 admin vs runtime host (Gate 5 S2)",
+      "agent_runtime_auth": "/agents/* bypasses Hono auth middleware (F2)"
+    },
+    "2_host_connection": {
+      "code": ["apps/web/app/api/onboarding/host-discovery/route.ts", "services/gateway/src/integrations.ts handleHostReport / handleGetHostEstate", "packages/types/src/host-connector-projection.ts completeManagedConnectionChain"],
+      "test_d1": {
+        "tenant_integrations": { "total": 52, "tenant": "iw-customer-zero", "origin": "host_composed", "status": "active", "by_host": { "codex": 37, "cursor": 12, "zed": 2, "devin": 1 }, "workspace_id_null": 52, "first": "2026-09-20T17:23:36+05:30", "last": "2026-09-28T17:22:59+05:30" },
+        "host_estate_reports": { "total": 1, "hosts": ["devin"], "unsigned_legacy_rows": 51 },
+        "tenant_mcp_servers": { "total": 56, "status": "pending_discovery" },
+        "tenant_fabric_objects": { "total": 105, "by_type": { "skill": 63, "workflow": 15, "plugin": 10, "context": 6, "chat_store": 4, "external_account": 4, "memory_store": 3 } },
+        "tenant_connections": { "total": 224, "status": "healthy", "workspace_id": "iw-customer-zero (=tenant_id)", "by_connector": { "managed:claude-code": 31, "managed:claude-desktop": 29, "managed:codex": 40, "managed:cursor": 50, "managed:devin": 12, "managed:opencode": 31, "managed:windsurf": 29, "managed:zed": 2 } },
+        "audit_integration_host_report": { "count": 12, "last": "2026-09-28T17:23:00+05:30" },
+        "tenant_spine_config": { "cz_rows": 0, "connected_connectors_column": false },
+        "connectors_table": "absent"
+      },
+      "gateway_test": { "version": "abecdb56-737d-44c6-8a48-2025e4cce216", "deployed": "2026-10-05T21:30:39+05:30", "CONNECTOR_SYNC": "unbound", "INTEGRATION_MANAGEMENT_MCP": "unbound", "MARKETPLACE_INSTALLATION": "unbound", "AGENT_RUNTIME": "iw-agent-runtime-test", "bundle_literals": { "host_estate_reports": 4, "projectHostConnector": 4, "completeManagedConnectionChain": 4, "workbench/connected-ecosystem": 3, "host_adapter": 3, "DISCOVERY_AGENT": 0 } },
+      "integration_manager": { "repo_target_env_test": "spineworkspace-integration-management-mcp-test (does not exist)", "deployed": "integratewise-integration-management-mcp-test (2026-09-18T16:55+05:30)", "status": "MISSING live binding" },
+      "one_access": { "deployed": false, "gateway": "inline AuthorityResolver shim (TODO-ONE-ACCESS)", "status": "MISSING live service" },
+      "silent_chain_failures": ["consent envelope (no connected_connectors column)", "connectors sync-plane row (table absent)", "hydration trigger (CONNECTOR_SYNC unbound)"]
+    },
+    "3_discovery_agent": {
+      "code": "services/iw-agent-runtime/src/agents/discovery-agent.ts",
+      "test_deploy": { "worker": "iw-agent-runtime-test", "version": "203f35cf-a7e4-4563-9bd0-3d99a04d7703", "deployed": "2026-08-25T16:03:34+05:30", "stale": true, "bundle_literals": { "tenant_integrations": 0, "connected_connectors": 0, "scanConnectedEcosystem": 0, "host_composed": 0, "assessContextCoverage": 0, "marketplace-items": 1, "CoworkerAgent": 12, "CollaborationLogAgent": 0, "ConfigurationAgent": 0 } },
+      "prod_cross_ref": { "worker": "spineworkspace-agent-runtime", "deployed": "2026-09-30T23:07:57+05:30", "has_new_discovery_code": true },
+      "do_instances": { "test": 0, "prod": 0 },
+      "callers": "none (gateway proxies only cognitive/twin, cognitive/brain, execution-packages)",
+      "catalog_lane": "pipeline-test has 0 marketplace-items literals",
+      "permit_envelope_on_test_d1": "would be null -> eligibility unresolved"
+    },
+    "4_schema_agent": {
+      "schema_agent_do": { "do_instances": { "test": 0, "prod": 0 }, "persistence": "DO-local SQLite only", "callers": "none", "input_from_discovery": false },
+      "web_onboarding_schema": "stub: derives JSON in memory, persists nothing (apps/web/app/api/onboarding/schema/route.ts)",
+      "schema_ai_service": "not deployed in any lane",
+      "tenant_schema_anchor": "tenant_spine_config.schema_version missing (Gate 5 B1)"
+    },
+    "5_triage": {
+      "runtime_triage_agent": { "do_instances": { "test": 0, "prod": 0 }, "classifier": "substring rules", "emits_to": "CONTINUITY /v1/continuity/events", "callers": "none" },
+      "intelligence_triage_workflow": { "workflow_name": "triage-workflow", "registered_script": "spineworkspace-intelligence (prod)", "modified": "2026-09-30T23:19:46+05:30", "instances_ever": 0, "intelligence_test_crons": [], "param_mismatch": "signal sweep sends {signal}; workflow expects {taskId,tenantId,payload}", "test_d1_signals_table": "absent" },
+      "knowledge_triage": { "cron": "0 * * * * (knowledge-test)", "scope": "inbox/memory consolidation, not discovery" },
+      "consumes_discovery": false
+    },
+    "6_work_context_flow_d": {
+      "flow_d_runtime": "none (FULL-STACK-WIRING-LEDGER: MISSING)",
+      "context_fetch_test": { "deployed": "2026-10-05T21:29:28+05:30", "reads": ["entity_spine", "tenant_view_registry", "entity360_projection_snapshots", "evidence_bound_ai_outputs", "external_identities", "source_links", "memory_entries"], "entity_spine_rows": 0, "tenant_view_registry_cz": 2, "missing_tables_on_test_d1": ["external_identities", "source_links", "memory_entries"] },
+      "spine_entities_legacy": { "total": 874, "ecosystem_rows": 868, "by_type": { "ecosystem.connection_route": 410, "ecosystem.auth_binding": 391, "ecosystem.provider": 57, "ecosystem.external_account": 9, "ecosystem.tenant": 1, "work": 2, "execution_evidence": 2, "account(non-CZ)": 2 }, "ecosystem_writer": "ecosystem-resolver", "ecosystem_written": "2026-09-21T00:13:41+05:30 (stored 2026-09-20 18:43:41 UTC)" },
+      "canonical_spine_test_d1": { "id": "7ed968b2-0383-4262-90dc-525c9ade4936", "spine_entities": 15, "spine_relationships": 0, "spine_timeline": 15 },
+      "active_work_context": { "rows": 1, "tenant": "iw-customer-zero", "entity": "acct_demo_001", "work": "wrk-renewal-review-001", "note": "demo seed" },
+      "connected_ecosystem_facade": "PARTIAL: in gateway-test bundle; joins tenant_integrations + active_work_context + spine_entities; 401 unauthenticated; not run with session; writes no Work",
+      "discovery_to_work_path": "MISSING"
+    }
+  },
+  "security_findings": {
+    "F1": { "severity": "high", "finding": "iw-agent-runtime-test JWT_SECRET bound as plain_text (value readable via settings API; not reproduced)", "action": "rotate + rebind as secret" },
+    "F2": { "severity": "high", "finding": "/agents/* routed to routeAgentRequest before auth middleware; workers.dev enabled on iw-agent-runtime-test and spineworkspace-agent-runtime; unauthenticated callable RPC (init/scan/triage) possible; not probed", "action": "gate /agents/* + disable workers.dev before redeploy" },
+    "F3": { "severity": "medium", "finding": "spineworkspace-agent-runtime (prod) has no JWT_SECRET binding -> Hono routes 503; /agents/* still open", "action": "bind secret or retire routes" }
+  },
+  "biggest_gaps": [
+    "G1 no orchestration: 0 DO instances for Discovery/Schema/Triage (test+prod); no caller; agents not chained",
+    "G2 test agent runtime stale (2026-08-25) vs main; redeploy only after F1/F2",
+    "G3 schema drift silently breaks host chain: connected_connectors/schema_version missing, connectors table absent, CONNECTOR_SYNC unbound",
+    "G4 schema stage is a stub; schema-ai undeployed; SchemaAgent DO-local only",
+    "G5 triage fragmented x3; test triage-workflow owned by prod script; no crons; payload mismatch",
+    "G6 discovered context in spine_entities, context-fetch reads entity_spine (0); workspace_id NULL / Gate 4 CONFLICT; no Flow D runtime; no Work write path",
+    "G7 one-access-test undeployed; Integration Manager binding missing (repo targets non-existent worker)",
+    "G8 only devin has signed host-estate report; 51/52 rows legacy unsigned"
+  ]
+}

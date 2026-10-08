@@ -69,8 +69,8 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_SPINE_PROVIDER: z.enum(["gateway-proxy", "direct"]).default("gateway-proxy"),
 
   // Workspace identity — same tenant/workspace everywhere
-  NEXT_PUBLIC_TENANT_ID: z.string().default("iw-customer-zero"),
-  NEXT_PUBLIC_WORKSPACE_ID: z.string().default("ws_core"),
+  NEXT_PUBLIC_TENANT_ID: z.string().optional().default(""),
+  NEXT_PUBLIC_WORKSPACE_ID: z.string().optional().default(""),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -124,7 +124,18 @@ export const getSpineEndpoint = (): string => getClientEnv().NEXT_PUBLIC_SPINE_E
 export const getSpineNetworkId = (): string => getClientEnv().NEXT_PUBLIC_SPINE_NETWORK_ID;
 export const getSpineProvider = (): ClientEnv["NEXT_PUBLIC_SPINE_PROVIDER"] =>
   getClientEnv().NEXT_PUBLIC_SPINE_PROVIDER;
-export const getTenantId = (): string => getClientEnv().NEXT_PUBLIC_TENANT_ID;
+const FORBIDDEN_PUBLIC_TENANTS = new Set([
+  "iw-customer-zero",
+  "tenant-demo",
+  "tenant_demo",
+  "tenant-a",
+]);
+
+export const getTenantId = (): string => {
+  const tenantId = getClientEnv().NEXT_PUBLIC_TENANT_ID;
+  if (!tenantId || FORBIDDEN_PUBLIC_TENANTS.has(tenantId)) return "";
+  return tenantId;
+};
 export const getWorkspaceId = (): string => getClientEnv().NEXT_PUBLIC_WORKSPACE_ID;
 export const getDefaultProfile = (): ClientEnv["NEXT_PUBLIC_DEFAULT_PROFILE"] =>
   getClientEnv().NEXT_PUBLIC_DEFAULT_PROFILE;
@@ -133,14 +144,15 @@ export const getAppVersion = (): string => getClientEnv().NEXT_PUBLIC_APP_VERSIO
 
 /**
  * Headers every cross-repo call to the platform should send.
- * Keeps tenant/workspace identity consistent across web, marketing,
- * platform, and agents.
+ * Tenant is session membership — never a public env grant.
  */
 export function getSharedRequestHeaders(): Record<string, string> {
   const env = getClientEnv();
-  return {
+  const headers: Record<string, string> = {
     "X-App-Version": env.NEXT_PUBLIC_APP_VERSION,
-    "X-Tenant-Id": env.NEXT_PUBLIC_TENANT_ID,
-    "X-Workspace-Id": env.NEXT_PUBLIC_WORKSPACE_ID,
   };
+  if (env.NEXT_PUBLIC_WORKSPACE_ID) {
+    headers["X-Workspace-Id"] = env.NEXT_PUBLIC_WORKSPACE_ID;
+  }
+  return headers;
 }

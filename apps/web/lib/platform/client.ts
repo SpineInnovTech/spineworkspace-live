@@ -121,8 +121,10 @@ export class SpineWorkspacePlatformClient {
   private headers(): HeadersInit {
     const h: Record<string, string> = {
       "Content-Type": "application/json",
-      "x-tenant-id": this.tenantId,
     };
+    if (this.tenantId) {
+      h["x-tenant-id"] = this.tenantId;
+    }
     if (this.token) {
       h["Authorization"] = `Bearer ${this.token}`;
     }
@@ -245,7 +247,7 @@ let _instance: SpineWorkspacePlatformClient | null = null;
 export function getPlatformClient(tenantId?: string, token?: string): SpineWorkspacePlatformClient {
   if (!_instance) {
     _instance = new SpineWorkspacePlatformClient(
-      tenantId || process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero",
+      tenantId || "",
       token
     );
   }

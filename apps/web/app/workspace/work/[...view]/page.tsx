@@ -2,8 +2,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { relocationFor } from "@spineworkspace/workbench-config";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
-import { HomeIAView } from "@/components/views/home-ia-view";
-import { projectionHomeViewPath, resolveProjectionLabel } from "@/lib/projection-registry/registry";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
+import {
+  getViewCanvasBlocks,
+  projectionHomeViewPath,
+  resolveProjectionLabel,
+} from "@/lib/projection-registry/registry";
 import {
   loadProjectionRoute,
   type ProjectionRouteLoaderInput,
@@ -25,7 +29,7 @@ export default async function WorkViewPage({
   const segments = route.view;
 
   if (segments.join("/") === "home") {
-    return <HomeIAView />;
+    return <HomeIASurface />;
   }
 
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
@@ -59,5 +63,16 @@ export default async function WorkViewPage({
     );
   }
 
-  return <ProjectionRouteRuntime result={result} requestedViewPath={viewPath} />;
+  const canvasBlocks =
+    result.status === "ready"
+      ? getViewCanvasBlocks(result.profile.projectionId ?? "", result.view)
+      : undefined;
+
+  return (
+    <ProjectionRouteRuntime
+      result={result}
+      requestedViewPath={viewPath}
+      canvasBlocks={canvasBlocks}
+    />
+  );
 }

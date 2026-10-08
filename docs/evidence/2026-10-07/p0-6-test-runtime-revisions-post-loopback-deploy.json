@@ -1,0 +1,14 @@
+{
+  "lane": "test",
+  "captured_at": "2026-10-07T15:17:35.721Z",
+  "source": "gateway deploy log (t1-gateway-test-deploy-projection-align.log); wrangler versions list unavailable in agent shell",
+  "certification_sha": "690d9a35de2c1ea192cd4dd0feb27dbeaeb55834",
+  "workers": {
+    "gateway-test": {
+      "version_id": "5d8509f1-ed3b-43e2-b54b-5e4214ed8a1e",
+      "deployed_at": "2026-10-07T15:17:35.721Z",
+      "notes": "PROJECTION_AUTHORITY external binding removed; One Access authority via enable_ctx_exports loopback on gateway-test"
+    }
+  },
+  "prior_archive": "docs/evidence/2026-10-07/p0-6-test-runtime-revisions-final.json"
+}

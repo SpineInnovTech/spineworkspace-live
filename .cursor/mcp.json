@@ -1,6 +1,23 @@
 {
   "_comment": "Cloud Agent MCP surface. Secrets resolve from Cursor environment secrets (INFISICAL_TOKEN) or Infisical iw-providers via the infisical MCP. Canonical registry: config/capabilities/mcp-global.json.",
   "mcpServers": {
+    "iw-spine": {
+      "url": "https://mcp.spineworkspace.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DESCOPE_HOST_KEY_CURSOR}",
+        "X-Tenant-ID": "iw-customer-zero",
+        "X-Organization-ID": "spineworkspace"
+      }
+    },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "devin": {
+      "url": "https://mcp.devin.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DEVIN_API_KEY}"
+      }
+    },
     "cloudflare": {
       "url": "https://mcp.cloudflare.com/mcp"
     },
@@ -16,6 +33,26 @@
     "cloudflare-observability": {
       "url": "https://observability.mcp.cloudflare.com/mcp"
     },
+    "cloudflare-browser": {
+      "url": "https://browser.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-containers": {
+      "url": "https://containers.mcp.cloudflare.com/mcp"
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@1.0.31"]
+    },
+    "deepwiki": {
+      "url": "https://mcp.deepwiki.com/mcp"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${HOME}/Github"],
+      "env": {
+        "FILESYSTEM_PATHS": "${HOME}/Github"
+      }
+    },
     "infisical": {
       "command": "npx",
       "args": ["-y", "@infisical/mcp"],
@@ -23,8 +60,43 @@
         "INFISICAL_AUTH_METHOD": "access-token"
       }
     },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "terraform": {
+      "command": "terraform-mcp-server",
+      "args": ["stdio"]
+    },
+    "Perplexity": {
+      "url": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}"
+      }
+    },
     "descope": {
       "url": "https://mcp.descope.com/mcp"
+    },
+    "google-drive": {
+      "url": "https://drivemcp.googleapis.com/mcp/v1"
+    },
+    "spineworkspace-docs": {
+      "url": "https://docs.spineworkspace.com/mcp"
+    },
+    "mintlify": {
+      "url": "https://mcp.mintlify.com/mcp"
+    },
+    "mintlify-index": {
+      "url": "https://index.mintlify.com"
+    },
+    "openaiDeveloperDocs": {
+      "url": "https://developers.openai.com/mcp"
+    },
+    "exa-code": {
+      "url": "https://mcp.exa.ai/mcp"
+    },
+    "iw-mcppool-http": {
+      "url": "http://127.0.0.1:3456/mcp"
     }
   }
 }

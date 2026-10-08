@@ -20,6 +20,7 @@
  */
 
 import { createHmac } from "node:crypto";
+import { verifyDemoHarnessToken } from "../../services/gateway/src/demo-harness-auth";
 
 const argv = process.argv.slice(2);
 const opt = (name: string) => {
@@ -59,6 +60,29 @@ const authMode = argv.includes("--no-auth")
       : "none";
 const token =
   authMode === "bearer" ? process.env.UAT_BEARER! : authMode === "demo-harness" ? demoToken(process.env.DEMO_AUTH_SECRET!) : null;
+
+// #region agent log
+function agentDebugLog(
+  hypothesisId: string,
+  location: string,
+  message: string,
+  data: Record<string, unknown>
+) {
+  fetch("http://127.0.0.1:7580/ingest/16c2b8a2-ee1c-4c41-afab-d176f8001235", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "2b7267" },
+    body: JSON.stringify({
+      sessionId: "2b7267",
+      hypothesisId,
+      location,
+      message,
+      data,
+      timestamp: Date.now(),
+      runId: process.env.UAT_DRY_RUN_ID ?? "pre-fix",
+    }),
+  }).catch(() => {});
+}
+// #endregion
 
 type Verdict = "PASS" | "FAIL" | "BLOCKED";
 interface Step {
@@ -107,6 +131,20 @@ const demoIds = (list: unknown): string[] =>
 
 async function main() {
   if (persona === "new") return mainNewPersona();
+  // #region agent log
+  const demoSecret = process.env.DEMO_AUTH_SECRET;
+  const localHarnessClaims =
+    authMode === "demo-harness" && token
+      ? await verifyDemoHarnessToken(token, demoSecret)
+      : null;
+  agentDebugLog("H1", "dry-run-demo-tenant.ts:main", "auth bootstrap", {
+    authMode,
+    hasToken: Boolean(token),
+    bearerLen: authMode === "bearer" && token ? token.length : 0,
+    demoSecretLen: demoSecret?.length ?? 0,
+    localHarnessVerify: localHarnessClaims ? "ok" : authMode === "demo-harness" ? "fail" : "n/a",
+  });
+  // #endregion
   {
     const p = "/api/v1/auth/me";
     const r = await call("GET", p);
@@ -127,6 +165,13 @@ async function main() {
         ? ["PASS", `decision=resume workbench_state=${r.json.workbench_state} active_entity=${r.json.continuity.active_entity_id}`]
         : ["FAIL", `unexpected ${r.status}`, r.json]
     );
+    // #region agent log
+    agentDebugLog("H2", "dry-run-demo-tenant.ts:entry", "GET /api/v1/entry", {
+      http: r.status,
+      error: typeof r.json?.error === "string" ? r.json.error : undefined,
+      decision: r.json?.decision,
+    });
+    // #endregion
   }
   {
     const p = "/api/v1/onboarding/workspace";
@@ -171,6 +216,13 @@ async function main() {
           ]
         : ["FAIL", `unexpected ${r.status}`, r.json]
     );
+    // #region agent log
+    agentDebugLog("H5", "dry-run-demo-tenant.ts:projection-profile", "GET projections/profile", {
+      http: r.status,
+      error: typeof r.json?.error === "string" ? r.json.error : r.json?.code,
+      profileStatus: r.json?.profile?.status,
+    });
+    // #endregion
   }
   {
     // Work = Base Work + the Account Success package; relocated items live elsewhere.

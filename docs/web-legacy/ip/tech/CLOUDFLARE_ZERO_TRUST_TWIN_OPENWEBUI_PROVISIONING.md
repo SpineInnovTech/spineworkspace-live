@@ -12,7 +12,7 @@
 > **Scope:** User provisioning, session handoff, and trusted identity flow for L3 Twin / OpenWebUI
 > **Architecture:** Cloudflare Zero Trust already implemented
 > **Auth Authority:** Cloudflare Access + Gateway D1 JWT
-> **Runtime Authority:** IW Continuity Bridge
+> **Runtime Authority:** SpineWorkspace Continuity
 > **Twin Surface:** ~~Open WebUI + Agent Zero~~ → Cloudflare-native (iw-agent-runtime)
 > **Rule:** OpenWebUI is not the identity authority. It is a trusted downstream runtime.
 
@@ -67,7 +67,7 @@ Gateway
   - creates Twin launch session
   │
   ▼
-IW Continuity Bridge
+SpineWorkspace Continuity
   - stores context key
   - hydrates Entity 360
   - controls Spine / Memory / Signals access
@@ -431,7 +431,7 @@ X-IW-Launch-JWT: eyJ...
 ```
 
 If stock OpenWebUI only consumes email/name headers, that is fine.
-Role, tenant, department, and context should be consumed by the IW Continuity Bridge, not by OpenWebUI's native RBAC.
+Role, tenant, department, and context should be consumed by the SpineWorkspace Continuity, not by OpenWebUI's native RBAC.
 
 ---
 
@@ -832,7 +832,7 @@ The user is carried into Twin by the Bridge.
 > **Date:** 2026-06-09
 > **Architecture Principle:** One Twin. One Spine. One Memory. One Bridge.
 > **Auth:** Cloudflare Zero Trust + Gateway D1 JWT
-> **Product:** IW Continuity Bridge
+> **Product:** SpineWorkspace Continuity
 > **Runtime Surface:** OpenWebUI + Agent Zero
 > **Operational Truth:** Cloudflare D1 spine_vault
 > **External Agent Door:** MCP
@@ -843,7 +843,7 @@ The user is carried into Twin by the Bridge.
 
 ```
 Tools → Nango → Connector Sync/Webhooks → Loader → Normalizer → Cloudflare Spine
-→ Signals + Memory + Intelligence → IW Continuity Bridge → L1/L2/L3/L4 Surfaces
+→ Signals + Memory + Intelligence → SpineWorkspace Continuity → L1/L2/L3/L4 Surfaces
 → Human Approves → Act → Tools → Spine Updates Again
 ```
 
@@ -951,11 +951,11 @@ The Normalizer turns every tool into one source-agnostic model.
 Nango protects all external credentials.
 The Intelligence layer turns state changes into signals and proposals.
 L2 manifests only entitled awareness.
-L3 Twin reasons through the IW Continuity Bridge.
+L3 Twin reasons through the SpineWorkspace Continuity.
 L4 projects governed organizational memory.
 MCP lets external agents reach the same Spine without becoming the runtime path.
 
-The user buys the IW Continuity Bridge: the guarantee that their AI, dashboards,
+The user buys the SpineWorkspace Continuity: the guarantee that their AI, dashboards,
 agents, memory, and tools all share one continuous context.
 
 Connect once. Normalize once. Render anywhere.

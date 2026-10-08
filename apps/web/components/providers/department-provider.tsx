@@ -11,12 +11,16 @@ import {
   projectionProfileClient,
   type ProjectionProfileClient,
 } from "@/lib/projection-profile-client";
-import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
+import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 
 import {
   getRoutedDepartmentProfileSnapshot,
   subscribeRoutedDepartmentProfile,
 } from "@/lib/department-profile-bridge";
+import {
+  isServerComposedWorkPath,
+  routedProfileMatchesPath,
+} from "@/lib/routed-profile-path";
 
 interface DepartmentSummary {
   slug: string;
@@ -85,6 +89,18 @@ export function DepartmentProvider({
 
   useEffect(() => {
     let current = true;
+
+    if (
+      routedProfile &&
+      isServerComposedWorkPath(pathname) &&
+      routedProfileMatchesPath(routedProfile, pathname)
+    ) {
+      setProfileState("ready");
+      return () => {
+        current = false;
+      };
+    }
+
     setProfile(null);
     setProfileState("loading");
 
@@ -178,7 +194,7 @@ export function DepartmentProvider({
     return () => {
       current = false;
     };
-  }, [departmentSlug, pathname, profileClient]);
+  }, [departmentSlug, pathname, profileClient, routedProfile]);
 
   const value = useMemo<DepartmentContextValue>(() => {
     if (
@@ -204,8 +220,8 @@ export function DepartmentProvider({
       workViews: activeProfile.navigation.work
         .filter(
           (view) =>
-            Boolean(getRuntimeDomainView(activeProfile.projectionId ?? "", view.id)) ||
-            Boolean(getRuntimeDomainView(activeProfile.projectionId ?? "", view.path))
+            hasRuntimeDomainView(activeProfile.projectionId ?? "", view.id) ||
+            hasRuntimeDomainView(activeProfile.projectionId ?? "", view.path)
         )
         .map((view) => ({
           ...view,

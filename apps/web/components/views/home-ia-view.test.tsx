@@ -3,7 +3,11 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/providers/department-provider", () => ({
-  useDepartment: () => ({ department: { slug: "sales", name: "Sales" }, profile: null }),
+  useDepartment: () => ({
+    department: { slug: "sales", name: "Sales" },
+    profile: null,
+    profileState: "ready",
+  }),
 }));
 
 vi.mock("@/components/workbench/dashboards", () => ({
@@ -82,6 +86,47 @@ describe("HomeIAView", () => {
       "Temporarily unavailable — the canonical read did not complete."
     );
     expect(unavail.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("hydrates from server initial without a client Business Context fetch", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <HomeIAView
+        initial={{
+          slug: "sales",
+          payload: {
+            source: "spine",
+            degraded: false,
+            domain: "Sales",
+            note: "",
+            counts: { goals: 1, kpis: 0, signals: 0, work: 0, evidence: 0 },
+            read_planes: {
+              goals: "edge",
+              kpis: "canonical",
+              signals: "canonical",
+              work: "canonical",
+              evidence: "edge",
+            },
+            businessContext: {
+              goals: [
+                {
+                  id: "goal-server",
+                  name: "Server goal",
+                  data: { kpi: "ARR", current_value: 1, target_value: 2, trend: "up" },
+                },
+              ],
+              kpis: [],
+              signals: [],
+              work: [],
+              evidence: [],
+            },
+          },
+        }}
+      />
+    );
+    expect(await screen.findByText("Server goal")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("renders honest empty states when no Business Context is reported", async () => {

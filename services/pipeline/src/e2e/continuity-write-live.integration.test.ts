@@ -14,8 +14,33 @@ describe.skipIf(!liveDatabaseUrl)("Live Neon continuity write (DATABASE_URL)", (
   it("writes a ContinuityRun for a valid execution_outcome envelope and readbacks row", async () => {
     const promotionId = `prm_live_${Date.now()}`;
     const correlationId = `corr_live_${Date.now()}`;
-    const tenantId = process.env.FULL_STACK_WIRING_TENANT_ID ?? "tenant-a";
+    // Use the existing tenant from the database
+    const tenantId = process.env.FULL_STACK_WIRING_TENANT_ID ?? "iw-customer-zero";
     const runId = `run-${promotionId}`;
+    const workId = `wrk_live_probe_${Date.now()}`;
+
+    // First, create the required work record to satisfy the FK constraint
+    const sql = neon(liveDatabaseUrl!);
+    await sql`
+      INSERT INTO spine.work_records (
+        id, work_id, tenant_id, work_type, title, objective,
+        owner_id, initiator, current_holder,
+        created_at, updated_at
+      ) VALUES (
+        ${crypto.randomUUID()},
+        ${workId},
+        ${tenantId},
+        'execution_outcome_probe',
+        'Live continuity write probe',
+        'Verify end-to-end continuity run write and readback',
+        'act_live_probe',
+        'pipeline_test',
+        'pipeline_test',
+        now(),
+        now()
+      )
+      ON CONFLICT (work_id) DO NOTHING
+    `;
 
     const msg = {
       stage: "normalize" as const,
@@ -32,7 +57,7 @@ describe.skipIf(!liveDatabaseUrl)("Live Neon continuity write (DATABASE_URL)", (
           tenantId,
           workspaceId: "wsp_revenue",
           actorId: "act_live_probe",
-          workId: "wrk_live_probe",
+          workId: workId,  // Use the work_id we just created
           entityId: "ent_live_probe",
           capabilityId: "crm.account.update",
           toolCapabilityId: "salesforce.account.update@3",
@@ -56,7 +81,6 @@ describe.skipIf(!liveDatabaseUrl)("Live Neon continuity write (DATABASE_URL)", (
       } as never)
     ).resolves.toBeUndefined();
 
-    const sql = neon(liveDatabaseUrl!);
     const rows = await sql`
       SELECT run_id, tenant_id, reconciliation_state, verification_state
       FROM spine.continuity_runs

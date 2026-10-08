@@ -12,7 +12,7 @@ import "./workspace-marketing.css";
 type Props = { lens: WorkspaceLens; fontClassName?: string };
 
 export function LensAuthDoor({ lens, fontClassName }: Props) {
-  const pageTitle = `Sign in to ${lens.title} · Spine Workspace`;
+  const pageTitle = `Sign in to ${lens.title} · SpineWorkspace`;
 
   return (
     <div className={`ws-site ws-door ${fontClassName ?? ""}`}>

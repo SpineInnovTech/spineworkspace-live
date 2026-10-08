@@ -317,9 +317,10 @@ export class SpineNetworkClient {
     }
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      "x-tenant-id": this.tenantId,
     };
-
+    if (this.tenantId) {
+      headers["x-tenant-id"] = this.tenantId;
+    }
     if (this.userId) {
       headers["x-user-id"] = this.userId;
     }

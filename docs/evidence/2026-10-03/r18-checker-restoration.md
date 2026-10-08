@@ -11,9 +11,9 @@ Rule R18 ("no retired canon terminology") was flagging 186 violations, all
 false positives. Root cause: the `integratewise→spineworkspace` repo-wide
 rename rewrote the retired-brand literal inside the checker itself, so the
 rule matched the canonical name (`SpineWorkspace platform`) instead of the
-retired one (`IntegrateWise platform`). Verified byte-identical retired ==
+retired one (`SpineWorkspace platform`). Verified byte-identical retired ==
 canon == pattern literal before the fix, and confirmed via
-`git show 88bd8fcc~1` that the pre-rename rule matched `IntegrateWise`.
+`git show 88bd8fcc~1` that the pre-rename rule matched `SpineWorkspace`.
 
 This is the same rename-collapse class as the hosts dual-domain bug
 (fixed separately): mechanical replacement destroyed a distinction the
@@ -22,14 +22,14 @@ code depended on.
 ## Fix (checker only — zero product files touched)
 
 `scripts/check-architecture-boundaries.mjs`: restored the retired literal
-to `IntegrateWise` in the comment, the four brand patterns, the baseline
+to `SpineWorkspace` in the comment, the four brand patterns, the baseline
 comment, and the violation message (byte-verified after edit). Kept
 `@spineworkspace/*` in the code-identifier exception (current form).
 The spaced-form (`Spine Workspace`) and `Coworker` sub-checks were
 already intact and are unchanged.
 
-The 9 remaining `IntegrateWise` occurrences in scanned dirs are legal
-footer/entity contexts (`IntegrateWise Inc.`, `IntegrateWise LLP`) that
+The 9 remaining `SpineWorkspace` occurrences in scanned dirs are legal
+footer/entity contexts (`Spine InnovLabs`, `Spine InnovLabs`) that
 match no brand pattern or fall under the LLP exception — correctly
 unflagged. (Whether footers should read Inc. or LLP is a legal nit, left
 alone.)

@@ -4,7 +4,7 @@
 // Manual, AI-generated, workflow, connector, scheduled, recurring tasks with dependencies and SLA.
 // Part of the Self-Organizing Workspace: tasks surface from Spine projections.
 
-import { useEffect, useState } from "react";
+import { useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import type { TaskUiStatus } from "@/lib/spine-work-status";
 import { ProjectionShell } from "@/components/projections/projection-shell";
+import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
 import {
   AlertCircle,
   ArrowRight,
@@ -534,54 +535,36 @@ export function TasksWorkbench({
   /** Tasks Cards is a view of Tasks (board), not separate navigation. */
   initialView?: "table" | "board";
 }) {
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "denied" | "unavailable">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<"table" | "board">(initialView);
   const [filter, setFilter] = useState<"all" | "mine" | "today" | "blocked">("all");
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const [reloadToken, setReloadToken] = useState(0);
   const [creatingTask, setCreatingTask] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/spine/business-context?mine=true")
-      .then(async (response) => {
-        if (response.status === 401 || response.status === 403) {
-          if (!cancelled) setLoadState("denied");
-          return null;
-        }
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<{
-          businessContext?: { work?: SpineWorkRow[] };
-          degraded?: boolean;
-        }>;
-      })
-      .then((data) => {
-        if (cancelled || data === null) return;
-        if (!data || data.degraded) {
-          setTasks([]);
-          setLoadState("unavailable");
-          return;
-        }
-        const mapped = (data.businessContext?.work ?? []).flatMap((row) => {
-          const task = mapWorkToTask(row);
-          return task ? [task] : [];
-        });
-        setTasks(mapped);
-        setLoadState(mapped.length === 0 ? "empty" : "ready");
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setTasks([]);
-          setLoadState("unavailable");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadToken]);
+  // Fetch tasks via assembled route
+  const { data, loading, error } = useAssembledRoute({
+    route: "tasks",
+    hydration: "operational",
+  });
+
+  // Derive tasks from assembled route data
+  const tasks = useMemo(() => {
+    if (!data?.businessContext?.work) return [];
+    return data.businessContext.work.flatMap((row: SpineWorkRow) => {
+      const task = mapWorkToTask(row);
+      return task ? [task] : [];
+    });
+  }, [data]);
+
+  // Compute load state from assembled route state
+  const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
+    if (loading) return "loading";
+    if (error?.status === 401 || error?.status === 403) return "denied";
+    if (error || data?.degraded) return "unavailable";
+    if (tasks.length === 0) return "empty";
+    return "ready";
+  }, [loading, error, data, tasks]);
 
   const selectedTask = tasks.find((t) => t.id === selectedId) ?? null;
 
@@ -614,7 +597,7 @@ export function TasksWorkbench({
         return;
       }
       setNewTaskTitle("");
-      setReloadToken((t) => t + 1);
+      // TODO: trigger refetch or use optimistic update when useAssembledRoute supports it
     } catch {
       setMutationError("Task create is unavailable.");
     } finally {
@@ -624,8 +607,6 @@ export function TasksWorkbench({
 
   const changeStatus = async (id: string, status: TaskStatus) => {
     setMutationError(null);
-    const previous = tasks;
-    setTasks((curr) => curr.map((t) => (t.id === id ? { ...t, status } : t)));
     try {
       const res = await fetch(`/api/spine/work/${encodeURIComponent(id)}`, {
         method: "PATCH",
@@ -633,17 +614,15 @@ export function TasksWorkbench({
         body: JSON.stringify({ status }),
       });
       if (res.status === 403) {
-        setTasks(previous);
         setMutationError("You are not permitted to update this task.");
         return;
       }
       if (!res.ok) {
-        setTasks(previous);
         setMutationError("Spine did not accept the work update.");
         return;
       }
+      // TODO: trigger refetch or use optimistic update when useAssembledRoute supports it
     } catch {
-      setTasks(previous);
       setMutationError("Spine work update is unavailable.");
     }
   };

@@ -126,8 +126,9 @@ identity.get("/v1/identity/candidates/:id", async (c) => {
 
 identity.post("/v1/identity/candidates/:id/merge", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const userId = (c.req.header("x-user-id") || "").trim();
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  if (!userId) return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
   const db = c.env.D1;
   if (!db) return c.json({ error: "D1 not available" }, 503);
@@ -177,8 +178,9 @@ identity.post("/v1/identity/candidates/:id/merge", async (c) => {
 
 identity.post("/v1/identity/candidates/:id/keep-separate", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const userId = (c.req.header("x-user-id") || "").trim();
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  if (!userId) return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
   const db = c.env.D1;
   if (!db) return c.json({ error: "D1 not available" }, 503);
@@ -208,8 +210,9 @@ identity.post("/v1/identity/candidates/:id/keep-separate", async (c) => {
 
 identity.post("/v1/identity/candidates/:id/defer", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const userId = (c.req.header("x-user-id") || "").trim();
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  if (!userId) return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
   const db = c.env.D1;
   if (!db) return c.json({ error: "D1 not available" }, 503);
