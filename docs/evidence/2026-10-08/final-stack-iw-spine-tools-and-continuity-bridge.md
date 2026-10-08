@@ -46,6 +46,14 @@ Breakdown: 19 core continuity/context/action tools + 5 projection readers (ADR-2
 - IW Spine Tools (MCP): **live** (29 tools through the gateway; npm artifact published with stale metadata to republish).
 - IW Continuity Bridge: **contracts exist; no npm package; distribution and end-to-end cross-host handoff not live-certified.** Operationalize with existing services — not a rebuild. Enters certification after T1–T3 (MP-13).
 
+## Consolidated architecture (founder, 2026-10-08)
+
+The essential design: **One Entry → One Access → Host Activation → Shared Workspace → Human and AI Work → Governed Execution → Verified Outcomes → Spine Fabric → Continuous Context.** The six canonical flow diagrams describe six connected operational flows, not six separate systems; ingestion, cognitive interpretation, execution, and memory promotion have distinct paths with distinct authorities. Ten frozen invariants (one authenticated entry; host-controlled connectivity; parallel work with separate continuity; separate truth and cognition; canonical writes through Pipeline; scoped communication; verified execution; reliable outbox propagation; no compulsory MCP hops; no duplicate authorities) are recorded in the ADR. The npm parity finding is verified in source: `iw-spine-network@1.0.0` declares **19 of the 29** ratified tools — the 10 later ADR-2026-09-27 reads are absent from the npm client.
+
+## Flow lineage
+
+Six pre-ADR-04 flow diagrams are preserved at `docs/canonical/adr/assets/adr-04-flow-*.png` (work allocation · ingestion pipeline · human/AI continuity · capability-first · simple loop · governed reconciliation). Their flows remain accurate as detail for the `07` redraw; their node names pre-date canon §3 (Coworker → Twin; Twin Workbench → AI Workbench), and none of them yet shows the unified entry pair — that is the delta this ADR adds.
+
 ## Not done
 
 - `07` full-map rows not yet redrawn for the two-interface naming (sequenced documentation work).
