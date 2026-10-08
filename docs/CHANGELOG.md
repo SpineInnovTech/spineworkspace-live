@@ -22,6 +22,16 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-AUTH · SPINE-SEC]** TEST D1 schema audit (read-only, Cloudflare API) found a third `tenant_users` shape on `spineworkspace-spine-test`: globally-unique `email`, `name NOT NULL`, no `principal_id`/`avatar_url`/`department`/`plan`. Neither migration 023 nor tenants 0011 can run against it. Migration `sql-migrations/d1/024_tenant_users_membership_live_shape.sql` rebuilds the live shape into the many-to-many membership (row `id`, backfilled `principal_id`, `UNIQUE(tenant_id, principal_id)` + `UNIQUE(tenant_id, email)`), and its test reconstructs the live DDL verbatim. Full pre-migration row backup captured outside the repository (contains PII — not committed).
+
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-users-live-shape-migration.test.ts src/tenant-users-migration.test.ts src/tenant-membership-sync.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/workspace-spine-test-d1-shape.test.ts` — 39/39 pass
+  Proof: gateway `tsc` — 0 errors in new files (38 pre-existing in untouched files, unchanged baseline)
+  Boundary: 024 is not yet applied to TEST D1; prod shape unverified (needs the same PRAGMA audit); tenants migration 0011 must be recorded superseded in the ledger when 024 lands; T1–T3 remain NO-GO
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
+
 ### Fixed
 
 - **[SPINE-OPS · SPINE-DOC]** Local CI-gate repairs on the branch head: `packages/config` no longer re-exports the vault resolver from its public index (the runtime edge dragged `node:fs` through `platform-config.ts` into the platform client bundle and broke `next build`); `apps/web/lib/spine/fetch-business-context.ts` parenthesizes `??` mixed with `||` (SWC syntax error, web build red since `3ac820b9c`); the config-fabric wrangler-bindings test now asserts the deliberate test-env contract (PROJECTION_AUDIENCE loopback, CONTEXT_FETCH → context-fetch-test) instead of a removed binding; the four documented config-package type errors are fixed, so `@spineworkspace/config` typechecks clean. The regenerated embedded EffectiveConfig carries the current `codeSha` with unchanged config SHAs.
