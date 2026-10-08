@@ -24,12 +24,22 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-AUTH · SPINE-SEC]** Many-to-many tenant membership: one principal can hold an independent role in each tenant. D1 `tenant_users.id` is the membership row; `principal_id` is the person. Unique keys are `(tenant_id, principal_id)` and `(tenant_id, email)`. Verified membership sync returns an explicit result and the sign-in path fails closed when the projection write does not land.
+
+  Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-membership.test.ts src/tenant-authority.test.ts` — 20/20 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts src/workspace-spine-test-d1-shape.test.ts src/descope-auth.test.ts src/tenant-membership-profile.test.ts` — 56/56 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/auth-me.test.ts src/oauth.test.ts src/auth-route-cors.test.ts` — 19/19 pass
+  Proof: `pnpm --filter @spineworkspace/types exec tsc --noEmit` — clean
+  Boundary: migration is not applied to TEST or production D1; Cloudflare prod not deployed; unsigned-JWT, platform-session fallback, and marketplace `x-tenant-id` trust are still open; Flow D and Context Assembly are not certified
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/many-to-many-tenant-membership.md
+
 - **[SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC]** Dynamic Tenant Binding Fabric: every tenant, workspace, host, and capability binds at runtime from verified membership and Flow D — not from Customer Zero mappings, YAML tenant lists, or a first-customer special path. Customer Zero is an ordinary tenant. Twin entitlement, Base Workbench, and workspace resolution use the same rules for every tenant.
 
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/descope-auth.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts` — 43/43 pass
   Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/auth/session-identity.test.ts` — 7/7 pass
   Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-authority.test.ts` — 17/17 pass
-  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed; D1 `tenant_users.id` remains a single-row principal key (identity-layer M:N is Descope tenants + explicit selection)
+  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed. D1 many-to-many membership is the entry above.
   Trace: SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC
   Evidence: docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md
 

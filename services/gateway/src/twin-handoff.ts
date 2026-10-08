@@ -139,9 +139,10 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
 
   try {
     const userRow = await env.DB.prepare(
-      `SELECT department, role, plan, status FROM tenant_users WHERE tenant_id = ? AND (id = ? OR email = ?) LIMIT 1`
+      `SELECT department, role, plan, status FROM tenant_users
+        WHERE tenant_id = ? AND (principal_id = ? OR id = ? OR email = ?) LIMIT 1`
     )
-      .bind(tenantId, userId, email)
+      .bind(tenantId, userId, userId, email)
       .first<{ department: string; role: string; plan: string; status: string }>();
 
     if (userRow) {

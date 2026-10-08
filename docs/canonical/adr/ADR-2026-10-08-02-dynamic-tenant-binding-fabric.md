@@ -51,7 +51,7 @@ Context Assembly → Workbench + Twin → Governed Execution
 
 | Binding | Cardinality | Source of authority |
 | --- | --- | --- |
-| Principal → Tenant | Many-to-many | Verified membership |
+| Principal → Tenant | Many-to-many | Verified membership. D1 `tenant_users` is the projection: `id` is the membership row, `principal_id` is the person, unique on `(tenant_id, principal_id)` and `(tenant_id, email)`. |
 | Tenant → Workspace | One-to-many | Runtime workspace registry |
 | Workspace → Connected Host | One-to-many | Authorized host registration |
 | Host → Provider/Connector | One-to-many | Host discovery + connection binding |
@@ -98,5 +98,7 @@ A payment-failure Work item remains a useful **example** of Flows A–C + Contex
 
 - Remaining live `if (tenantId === CUSTOMER_ZERO_TENANT_ID)` product branches are defects.
 - Twin entitlement, workspace resolution, My Work provision, and membership sync are generic.
+- Membership projection is fail-closed. `ensureVerifiedTenantMembership` returns an explicit result. A failed write does not continue as a successful session.
+- D1 migration `sql-migrations/d1/023_tenant_users_principal_membership.sql` backfills `principal_id` from the existing row id, then allows one principal to hold an independent role in each tenant.
 - MP-13 / T1–T3 prove the generic lifecycle on TEST, not Customer Zero as the product.
 - P0 is **Dynamic Multi-Tenant Authority and Binding Closure**: One Access + Flow D + tenant-scoped Context Assembly + governed execution together.

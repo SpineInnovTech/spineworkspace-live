@@ -16,9 +16,10 @@ export type MembershipProfile = {
 };
 
 /**
- * D1 `tenant_users` is 1:N. A LIMIT 1 query is a silent first-tenant /
- * Customer Zero fallback. Resolve the active tenant from the full membership
- * set: none → empty, one → that tenant, many → selected only if it is in the set.
+ * D1 `tenant_users` is many-to-many: UNIQUE(tenant_id, principal_id).
+ * A LIMIT 1 query is a silent first-tenant fallback. Resolve the active tenant
+ * from the full membership set: none → empty, one → that tenant, many →
+ * selected only if it is in the set.
  */
 export function profileFromMembershipRows(
   rows: readonly MembershipRow[],

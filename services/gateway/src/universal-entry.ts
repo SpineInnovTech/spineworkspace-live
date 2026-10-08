@@ -20,6 +20,7 @@ import {
   internalOnlyProjectionIds,
   type RequestedDomain,
 } from "@spineworkspace/workbench-config";
+import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import { allowedDomainsForRole } from "./domain-grants";
 
 
@@ -464,12 +465,15 @@ async function createWork(request: Request, db: EntryDb, actor: WorkActor): Prom
   const requestedOwner = cleanText(input.owner_id, 128);
   if (requestedOwner && requestedOwner !== actor.principalId) {
     const member = await db
-      .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND id = ? AND status = 'active' LIMIT 1")
-      .bind(actor.tenantId, requestedOwner)
-      .first<{ id?: string }>();
+      .prepare(
+        `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users
+          WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+      )
+      .bind(actor.tenantId, requestedOwner, requestedOwner)
+      .first<{ principal_id?: string }>();
     // Same response whether the user does not exist or is in another tenant.
-    if (!member?.id) return jsonResponse({ error: "OWNER_NOT_A_MEMBER" }, 400);
-    ownerId = requestedOwner;
+    if (!member?.principal_id) return jsonResponse({ error: "OWNER_NOT_A_MEMBER" }, 400);
+    ownerId = member.principal_id;
   }
 
   const now = new Date().toISOString();
@@ -673,12 +677,12 @@ async function loadActiveContinuityContext(
   try {
     const member = await db
       .prepare(
-        `SELECT id FROM tenant_users
+        `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users
             WHERE tenant_id = ? AND lower(email) = lower(?) AND status = 'active' LIMIT 1`
       )
       .bind(tenantId, email)
-      .first<{ id?: string }>();
-    const membershipPrincipal = member?.id?.trim();
+      .first<{ principal_id?: string }>();
+    const membershipPrincipal = member?.principal_id?.trim();
     if (membershipPrincipal && membershipPrincipal !== principalId) {
       row = await loadForUser(membershipPrincipal);
     }
@@ -698,11 +702,11 @@ export async function buildEntryDecision(
     try {
       const result = await db
         .prepare(
-          `SELECT tenant_id, role, status, id FROM tenant_users
-            WHERE id = ? OR (? <> '' AND lower(email) = lower(?))`
+          `SELECT tenant_id, role, status, id, principal_id FROM tenant_users
+            WHERE ${SQL_PRINCIPAL_MATCH} OR (? <> '' AND lower(email) = lower(?))`
         )
-        .bind(input.principalId, input.email, input.email)
-        .all<{ tenant_id: string; role: string; status: string; id: string }>();
+        .bind(input.principalId, input.principalId, input.email, input.email)
+        .all<{ tenant_id: string; role: string; status: string; id: string; principal_id?: string }>();
       const seen = new Set<string>();
       for (const row of result.results ?? []) {
         if (!row.tenant_id || seen.has(row.tenant_id)) continue;
@@ -711,7 +715,8 @@ export async function buildEntryDecision(
           tenant_id: row.tenant_id,
           role: row.role,
           status: row.status,
-          matched_by: row.id === input.principalId ? "principal" : "email",
+          matched_by:
+            row.principal_id === input.principalId || row.id === input.principalId ? "principal" : "email",
         });
       }
     } catch {

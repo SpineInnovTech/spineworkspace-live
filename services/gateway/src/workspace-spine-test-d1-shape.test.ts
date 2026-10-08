@@ -9,10 +9,11 @@ import { getSpineEntities, routeWorkspaceSpineRequest } from "./workspace-spine"
  * entity slice returned 500 there. Shapes mirror PRAGMA table_info on test D1.
  */
 const TEST_D1_DDL = `
-CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
+CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
+  email TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
   status TEXT NOT NULL DEFAULT 'active', metadata TEXT NOT NULL DEFAULT '{}',
-  created_at TEXT, updated_at TEXT);
+  created_at TEXT, updated_at TEXT,
+  UNIQUE(tenant_id, principal_id), UNIQUE(tenant_id, email));
 CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL,
   type TEXT NOT NULL DEFAULT 'production', settings TEXT NOT NULL DEFAULT '{}',
   created_at TEXT, updated_at TEXT);
@@ -48,8 +49,8 @@ const T = "tenant-demo-uat-acme";
 describe("workspace-spine on the TEST lane D1 shape", () => {
   it("GET /workspace/profile does not 500 without tenant_users.department", async () => {
     const { raw, db } = d1();
-    raw.exec(`INSERT INTO tenant_users (id, tenant_id, email, name, role, metadata)
-      VALUES ('demo-uat-acme', '${T}', 'owner@demo-uat-acme.example', 'Owner', 'owner', '{"department":"CUSTOMER_SUCCESS"}');
+    raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, metadata)
+      VALUES ('demo-uat-acme', '${T}', 'demo-uat-acme', 'owner@demo-uat-acme.example', 'Owner', 'owner', '{"department":"CUSTOMER_SUCCESS"}');
       INSERT INTO workspaces (id, tenant_id, name) VALUES ('ws-${T}', '${T}', 'Primary');
       INSERT INTO tenant_spine_config (tenant_id, domains, department) VALUES ('${T}', '["CUSTOMER_SUCCESS"]', 'CUSTOMER_SUCCESS');`);
     const res = await routeWorkspaceSpineRequest(

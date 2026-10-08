@@ -20,9 +20,10 @@ import { resolveRequestedDomain } from "@spineworkspace/workbench-config";
  * constraints, so silent INSERT failures would show up here.
  */
 const DDL = `
-CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', status TEXT NOT NULL DEFAULT 'active',
-  metadata TEXT NOT NULL DEFAULT '{}', created_at TEXT, updated_at TEXT);
+CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
+  email TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', status TEXT NOT NULL DEFAULT 'active',
+  metadata TEXT NOT NULL DEFAULT '{}', created_at TEXT, updated_at TEXT,
+  UNIQUE(tenant_id, principal_id), UNIQUE(tenant_id, email));
 CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL,
   type TEXT NOT NULL DEFAULT 'production', settings TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE spine_entities (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entity_type TEXT NOT NULL, name TEXT NOT NULL,
@@ -117,15 +118,15 @@ const DEMO = { tenantId: "tenant-demo-uat-acme", workspaceId: "ws-tenant-demo-ua
 const NOW = "2026-10-06T03:00:00.000Z";
 
 function seedNewWorkspace(raw: DatabaseSync) {
-  raw.prepare("INSERT INTO tenant_users (id, tenant_id, email, name, role) VALUES (?, ?, ?, ?, 'owner')").run(
-    NEW.principalId, NEW.tenantId, "new@example.test", "new");
+  raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
+    NEW.principalId, NEW.tenantId, NEW.principalId, "new@example.test", "new");
   raw.prepare("INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at) VALUES (?, ?, 'Primary', ?, ?)").run(
     NEW.workspaceId, NEW.tenantId, NOW, NOW);
 }
 
 function seedDemo(raw: DatabaseSync) {
-  raw.prepare("INSERT INTO tenant_users (id, tenant_id, email, name, role) VALUES (?, ?, ?, ?, 'owner')").run(
-    DEMO.principalId, DEMO.tenantId, "owner@demo-uat-acme.example", "Demo");
+  raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
+    DEMO.principalId, DEMO.tenantId, DEMO.principalId, "owner@demo-uat-acme.example", "Demo");
   raw.prepare("INSERT INTO spine_entities (id, tenant_id, entity_type, name, metadata) VALUES ('demo-uat-acme-acct-northwind', ?, 'account', 'Northwind Logistics (DEMO)', '{}')").run(DEMO.tenantId);
   raw.prepare(`INSERT INTO active_work_context (tenant_id, user_id, context_id, role, route, view_id, entity_id, work_id, event_type, event_id, occurred_at, updated_at, expires_at)
     VALUES (?, ?, 'ctx', 'owner', '/workspace/work/account-success/accounts', 'accounts', 'demo-uat-acme-acct-northwind', 'demo-uat-acme-work-save', 'entity_focus_set', 'e', ?, ?, '2099-01-01T00:00:00.000Z')`).run(
@@ -260,7 +261,7 @@ describe("Manual Work before any connector", () => {
     expect((await routeManualWorkRequest(req("POST", { objective: "no title" }), db, owner)).status).toBe(400);
     expect((await routeManualWorkRequest(req("POST", { title: "x", due_date: "tomorrow" }), db, owner)).status).toBe(400);
     // Owner from another tenant is indistinguishable from a non-existent one.
-    raw.prepare("INSERT INTO tenant_users (id, tenant_id, email, name, role) VALUES ('other', 'tenant-other', 'o@x.test', 'o', 'owner')").run();
+    raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES ('other', 'tenant-other', 'other', 'o@x.test', 'o', 'owner')").run();
     const foreign = await routeManualWorkRequest(req("POST", { title: "x", owner_id: "other" }), db, owner);
     const missing = await routeManualWorkRequest(req("POST", { title: "x", owner_id: "nobody" }), db, owner);
     expect([foreign.status, await foreign.text()]).toEqual([missing.status, await missing.text()]);

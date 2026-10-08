@@ -22,6 +22,7 @@ import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 import type { VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityPrincipal } from "./identity-principal";
+import { SQL_TENANT_PRINCIPAL_MATCH, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
 
 /**
@@ -94,9 +95,9 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     return json({ error: "email, password, and name are required" }, 400);
   }
 
-  // Use the tenants service (embedded) to create tenant + user
+  // A new tenant membership. Reuse the existing principal when this email
+  // already belongs to other tenants — signup must not mint a second person.
   const tenantId = crypto.randomUUID();
-  const userId = crypto.randomUUID();
   const workspaceId = crypto.randomUUID();
   const now = new Date().toISOString();
   const tenantSlug =
@@ -109,18 +110,16 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
   // Hash password (simple SHA-256 for edge — upgrade to bcrypt/argon2 for prod)
   const passwordHash = await hashPassword(password);
 
-  // Check if email already exists
   const tenantsDb = getTenantsDb(env);
   if (!tenantsDb) return json({ error: "Database not available" }, 503);
 
-  const existing = await tenantsDb
-    .prepare(`SELECT id FROM tenant_users WHERE email = ?`)
+  const existingPrincipal = await tenantsDb
+    .prepare(
+      `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users WHERE lower(email) = lower(?) LIMIT 1`
+    )
     .bind(email)
-    .first();
-
-  if (existing) {
-    return json({ error: "Email already registered" }, 409);
-  }
+    .first<{ principal_id?: string }>();
+  const userId = existingPrincipal?.principal_id || crypto.randomUUID();
 
   // Check slug uniqueness
   const slugExists = await tenantsDb
@@ -143,12 +142,13 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
 
     tenantsDb
       .prepare(
-        `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'owner', 'active', ?, ?, ?)`
+        `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 'owner', 'active', ?, ?, ?)`
       )
       .bind(
-        userId,
+        tenantMembershipRowId(tenantId, userId),
         tenantId,
+        userId,
         email,
         name,
         JSON.stringify({ password_hash: passwordHash }),
@@ -212,6 +212,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   }
 
   const { email, password } = body;
+  const requestedTenantId = typeof body.tenant_id === "string" ? body.tenant_id.trim() : "";
 
   if (!email || !password) {
     return json({ error: "email and password are required" }, 400);
@@ -220,30 +221,45 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   const tenantsDb = getTenantsDb(env);
   if (!tenantsDb) return json({ error: "Database not available" }, 503);
 
-  // Find user by email
-  const user = await tenantsDb
-    .prepare(
-      `SELECT tu.id, tu.tenant_id, tu.email, tu.name, tu.role, tu.metadata,
-              t.name as tenant_name, t.slug, t.plan
-       FROM tenant_users tu
-       JOIN tenants t ON t.id = tu.tenant_id
-       WHERE tu.email = ? AND tu.status = 'active'`
-    )
-    .bind(email)
-    .first<{
-      id: string;
-      tenant_id: string;
-      email: string;
-      name: string;
-      role: string;
-      metadata: string;
-      tenant_name: string;
-      slug: string;
-      plan: string;
-    }>();
+  const memberships =
+    (
+      await tenantsDb
+        .prepare(
+          `SELECT tu.id as membership_id, COALESCE(tu.principal_id, tu.id) as principal_id,
+                  tu.tenant_id, tu.email, tu.name, tu.role, tu.metadata,
+                  t.name as tenant_name, t.slug, t.plan
+           FROM tenant_users tu
+           JOIN tenants t ON t.id = tu.tenant_id
+           WHERE tu.email = ? AND tu.status = 'active'`
+        )
+        .bind(email)
+        .all<{
+          membership_id: string;
+          principal_id: string;
+          tenant_id: string;
+          email: string;
+          name: string;
+          role: string;
+          metadata: string;
+          tenant_name: string;
+          slug: string;
+          plan: string;
+        }>()
+    ).results ?? [];
 
-  if (!user) {
+  if (memberships.length === 0) {
     return json({ error: "Invalid credentials" }, 401);
+  }
+
+  let user = memberships[0];
+  if (memberships.length > 1) {
+    const selected = requestedTenantId
+      ? memberships.find((row) => row.tenant_id === requestedTenantId)
+      : undefined;
+    if (!selected) {
+      return json({ error: "TENANT_SELECTION_REQUIRED", code: "TENANT_SELECTION_REQUIRED" }, 403);
+    }
+    user = selected;
   }
 
   // Verify password
@@ -263,14 +279,14 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   // Update last_seen
   await tenantsDb
     .prepare(`UPDATE tenant_users SET last_seen_at = ? WHERE id = ?`)
-    .bind(new Date().toISOString(), user.id)
+    .bind(new Date().toISOString(), user.membership_id)
     .run();
 
   await auditLog(tenantsDb, {
     tenantId: user.tenant_id,
-    userId: user.id,
+    userId: user.principal_id,
     action: "auth.login",
-    resource: `user:${user.id}`,
+    resource: `user:${user.principal_id}`,
     detail: { email, provider: "password" },
     ipAddress: extractClientIp(request),
   });
@@ -280,7 +296,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
     {
       iss: authIssuer(env),
       aud: authAudience(env),
-      sub: user.id,
+      sub: user.principal_id,
       tenant_id: user.tenant_id,
       role: user.role,
       scope: "full",
@@ -292,7 +308,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
 
   return json({
     token,
-    user: { id: user.id, email: user.email, name: user.name, role: user.role },
+    user: { id: user.principal_id, email: user.email, name: user.name, role: user.role },
     tenant: { id: user.tenant_id, name: user.tenant_name, slug: user.slug, plan: user.plan },
   });
 }
@@ -343,9 +359,9 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
               t.id as tenant_id, t.name as tenant_name, t.slug, t.plan, t.settings
        FROM tenant_users tu
        JOIN tenants t ON t.id = tu.tenant_id
-       WHERE tu.id = ? AND tu.tenant_id = ?`
+       WHERE tu.tenant_id = ? AND (tu.principal_id = ? OR tu.id = ?)`
     )
-    .bind(userId, tenant_id)
+    .bind(tenant_id, userId, userId)
     .first();
 
   if (!user) {
@@ -353,21 +369,23 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   }
 
   const tenantId = (user as any).tenant_id as string;
-  return json(buildMeResponse({
-    user: {
-      id: (user as any).id,
-      email: (user as any).email,
-      name: (user as any).name,
-      role: (user as any).role ?? role,
-    },
-    tenant: {
-      id: tenantId,
-      name: (user as any).tenant_name,
-      slug: (user as any).slug,
-      plan: (user as any).plan,
-    },
-    tenantId,
-  }));
+  return json(
+    buildMeResponse({
+      user: {
+        id: userId,
+        email: (user as any).email,
+        name: (user as any).name,
+        role: (user as any).role ?? role,
+      },
+      tenant: {
+        id: tenantId,
+        name: (user as any).tenant_name,
+        slug: (user as any).slug,
+        plan: (user as any).plan,
+      },
+      tenantId,
+    })
+  );
 }
 
 /**
@@ -420,8 +438,8 @@ async function meResponseFromDescope(
     let memberships =
       (
         await tenantsDb
-          .prepare(`${membershipQuery} tu.id = ?`)
-          .bind(principal.userId)
+          .prepare(`${membershipQuery} (tu.principal_id = ? OR tu.id = ?)`)
+          .bind(principal.userId, principal.userId)
           .all<Record<string, unknown>>()
       ).results ?? [];
 
@@ -550,8 +568,10 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
 
   // Merge incoming patch into existing metadata JSON.
   const existing = await db
-    .prepare(`SELECT metadata, department FROM tenant_users WHERE id = ? AND tenant_id = ?`)
-    .bind(userId, tenant_id)
+    .prepare(
+      `SELECT metadata, department FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
+    )
+    .bind(tenant_id, userId, userId)
     .first<{ metadata: string | null; department: string | null }>();
 
   let metadata: Record<string, any> = {};
@@ -568,9 +588,9 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   await db
     .prepare(
       `UPDATE tenant_users SET metadata = ?, department = ?, updated_at = datetime('now')
-       WHERE id = ? AND tenant_id = ?`
+       WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
     )
-    .bind(JSON.stringify(merged), department, userId, tenant_id)
+    .bind(JSON.stringify(merged), department, tenant_id, userId, userId)
     .run();
 
   // Never echo sensitive fields (password hashes, tokens) back to the client.
@@ -874,25 +894,35 @@ async function upsertOAuthUserAndIssueJwt(
   const db = getTenantsDb(env);
   if (!db) throw new Error("Database not available");
 
-  const existing = await db
-    .prepare(
-      `SELECT tu.id, tu.tenant_id, tu.role FROM tenant_users tu WHERE tu.email = ? AND tu.status = 'active'`
-    )
-    .bind(email)
-    .first<{ id: string; tenant_id: string; role: string }>();
+  const existingRows =
+    (
+      await db
+        .prepare(
+          `SELECT tu.id, COALESCE(tu.principal_id, tu.id) as principal_id, tu.tenant_id, tu.role
+             FROM tenant_users tu WHERE tu.email = ? AND tu.status = 'active'`
+        )
+        .bind(email)
+        .all<{ id: string; principal_id: string; tenant_id: string; role: string }>()
+    ).results ?? [];
 
   let userId: string;
   let tenantId: string;
   let role: string;
 
-  if (existing) {
-    userId = existing.id;
-    tenantId = existing.tenant_id;
-    role = existing.role || "owner";
-    await db
-      .prepare(`UPDATE tenant_users SET last_seen_at = ? WHERE id = ?`)
-      .bind(new Date().toISOString(), userId)
-      .run();
+  if (existingRows.length > 0) {
+    const storeProfile = profileFromMembershipRows(existingRows, null);
+    userId = existingRows[0].principal_id;
+    tenantId = storeProfile.tenant_id || "";
+    role = storeProfile.role || "owner";
+    if (storeProfile.needsTenantSelection) {
+      tenantId = "";
+    }
+    for (const row of existingRows) {
+      await db
+        .prepare(`UPDATE tenant_users SET last_seen_at = ? WHERE id = ?`)
+        .bind(new Date().toISOString(), row.id)
+        .run();
+    }
   } else {
     userId = crypto.randomUUID();
     tenantId = crypto.randomUUID();
@@ -917,12 +947,13 @@ async function upsertOAuthUserAndIssueJwt(
         .bind(tenantId, displayName, slug, now, now),
       db
         .prepare(
-          `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 'owner', 'active', ?, ?, ?)`
+          `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'owner', 'active', ?, ?, ?)`
         )
         .bind(
-          userId,
+          tenantMembershipRowId(tenantId, userId),
           tenantId,
+          userId,
           email,
           displayName,
           JSON.stringify({ oauth_provider: provider }),

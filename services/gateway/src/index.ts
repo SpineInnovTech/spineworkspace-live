@@ -39,9 +39,10 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH, tenantMembershipRowId } from "@spineworkspace/types";
 import {
-  findExternalWorkspace,
   findTenantPrimaryWorkspaceId,
+  listPrincipalMemberships,
   provisionExternalWorkspace,
 } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
@@ -2330,18 +2331,32 @@ const handler = {
         // the tenant store, never from email domain onto Customer Zero.
         profile = await fetchProfileByEmail(user.email, env);
         if ((!profile || !profile.tenant_id) && env.DB) {
-          const workspace = await findExternalWorkspace(env.DB, user.id);
-          if (workspace) {
+          const memberships = await listPrincipalMemberships(env.DB, user.id);
+          if (memberships.length > 1) {
             profile = {
-              tenant_id: workspace.tenantId as any,
+              tenant_id: null,
               org_id: null,
               team_id: null,
-              role: workspace.role,
+              role: "member",
+              needsTenantSelection: true,
+            };
+          } else if (memberships.length === 1) {
+            profile = {
+              tenant_id: memberships[0].tenantId as any,
+              org_id: null,
+              team_id: null,
+              role: memberships[0].role,
             };
           }
         }
         if (!profile || !profile.tenant_id) {
-          profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+          profile = {
+            tenant_id: null,
+            org_id: null,
+            team_id: null,
+            role: "member",
+            needsTenantSelection: Boolean(profile?.needsTenantSelection),
+          };
         }
       } else if (
         (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) &&
@@ -2374,12 +2389,24 @@ const handler = {
             needsTenantSelection: true,
           };
         } else if (descopePrincipal.tenantId) {
-          await ensureVerifiedTenantMembership(env, {
+          const sync = await ensureVerifiedTenantMembership(env, {
             tenantId: descopePrincipal.tenantId,
             principalId: user.id,
             email: user.email,
             roles: descopePrincipal.roles,
           });
+          if (!sync.ok) {
+            return new Response(
+              JSON.stringify({ error: sync.code, message: sync.message, retryable: true }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                },
+              }
+            );
+          }
           const storeProfile = await fetchProfileByEmail(user.email, env, descopePrincipal.tenantId);
           const workspaceId = env.DB
             ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(() => null)
@@ -2396,13 +2423,21 @@ const handler = {
           profile = await fetchProfileByEmail(user.email, env);
           const needsSelection = Boolean(profile?.needsTenantSelection);
           if ((!profile || !profile.tenant_id) && !needsSelection && env.DB) {
-            const workspace = await findExternalWorkspace(env.DB, user.id);
-            if (workspace) {
+            const memberships = await listPrincipalMemberships(env.DB, user.id);
+            if (memberships.length > 1) {
               profile = {
-                tenant_id: workspace.tenantId as any,
+                tenant_id: null,
                 org_id: null,
                 team_id: null,
-                role: workspace.role,
+                role: descopePrincipal.roles?.[0] || "member",
+                needsTenantSelection: true,
+              };
+            } else if (memberships.length === 1) {
+              profile = {
+                tenant_id: memberships[0].tenantId as any,
+                org_id: null,
+                team_id: null,
+                role: memberships[0].role,
               };
             }
           }
@@ -2448,17 +2483,31 @@ const handler = {
         const tenantsDb = env.DB || null;
         if (tenantsDb) {
           try {
-            const dbProfile = await tenantsDb
-              .prepare(`SELECT role, tenant_id FROM tenant_users WHERE id = ?`)
-              .bind(user.id)
-              .first<{ role: string; tenant_id: string }>();
-
-            profile = {
-              tenant_id: (dbProfile?.tenant_id || payload.tenant_id || null) as any,
-              org_id: null,
-              team_id: null,
-              role: dbProfile?.role || payload.role || "member",
-            };
+            const memberships = await tenantsDb
+              .prepare(
+                `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
+                  WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+              )
+              .bind(user.id, user.id)
+              .all<{ id: string; tenant_id: string; role: string }>();
+            const rows = memberships.results ?? [];
+            if (rows.length === 0) {
+              profile = {
+                tenant_id: (payload.tenant_id || null) as any,
+                org_id: null,
+                team_id: null,
+                role: payload.role || "member",
+              };
+            } else {
+              const storeProfile = profileFromMembershipRows(rows, payload.tenant_id);
+              profile = {
+                tenant_id: (storeProfile.tenant_id || payload.tenant_id || null) as any,
+                org_id: null,
+                team_id: null,
+                role: storeProfile.role || payload.role || "member",
+                needsTenantSelection: storeProfile.needsTenantSelection,
+              };
+            }
           } catch {
             profile = {
               tenant_id: (payload.tenant_id || null) as any,
@@ -3415,34 +3464,42 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         }
       }
 
-      // 3. Look up membership by principal ID (the identity authority's user id)
-      const membership = await db
-        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND id = ? AND status = 'active' LIMIT 1")
-        .bind(tenantId, principalId)
+      // 3. Look up membership by principal in this tenant (many-to-many).
+      let membership = await db
+        .prepare(
+          `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+        )
+        .bind(tenantId, principalId, principalId)
         .first<{ role: string }>();
 
       if (!membership) {
-        // 3a. Auto-provision membership for authenticated Descope principal
-        // This creates the minimal membership record so the projection pipeline works.
-        // The principal passed Gateway JWT validation, so they are authenticated.
         try {
-          // Check if record already exists before inserting
           const existingMembership = await db
-            .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND id = ? LIMIT 1")
-            .bind(tenantId, principalId)
+            .prepare(`SELECT id FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} LIMIT 1`)
+            .bind(tenantId, principalId, principalId)
             .first();
 
           if (!existingMembership) {
             await db
               .prepare(
-                `INSERT INTO tenant_users (id, tenant_id, email, role, status, created_at, updated_at)
-                 VALUES (?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
+                `INSERT INTO tenant_users (id, tenant_id, principal_id, email, role, status, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
               )
-              .bind(principalId, tenantId, `${principalId}@descope.local`)
+              .bind(
+                tenantMembershipRowId(tenantId, principalId),
+                tenantId,
+                principalId,
+                `${principalId}@descope.local`
+              )
               .run();
           }
+          membership = await db
+            .prepare(
+              `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+            )
+            .bind(tenantId, principalId, principalId)
+            .first<{ role: string }>();
         } catch {
-          // If tenant_users table doesn't exist or insert fails, deny
           return new Response(JSON.stringify(DENY_GRANT), {
             status: 200,
             headers: { "Content-Type": "application/json" },
@@ -3450,8 +3507,15 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         }
       }
 
+      if (!membership) {
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
       // 4. Resolve real grants from membership
-      const resolvedRole = membership?.role ?? "member";
+      const resolvedRole = membership.role ?? "member";
 
       // 5. Resolve the connected/capability facet of the boundary from
       // authoritative planes: the connection registry, the activated runtime
@@ -3954,7 +4018,7 @@ async function fetchProfileByEmail(
   try {
     const result = await db
       .prepare(
-        `SELECT id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
+        `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
       )
       .bind(email)
       .all<{ id: string; tenant_id: string; role: string }>();
