@@ -22,6 +22,24 @@ architecture decisions
 
 ## [Unreleased]
 
+### Security
+
+- **[SPINE-SEC]** The telemetry service's `/api/logs` reader is fail-closed: every non-root path requires `x-service-secret` matching the worker's configured `SERVICE_SECRET`, a missing worker secret denies all reads, and `workers_dev = false` removes the public subdomain. The reader had been an unauthenticated `SELECT *` against the shared spine-cache D1. The Gateway's `TELEMETRY` binding is declared but never invoked, so no caller breaks.
+
+  Proof: `pnpm exec vitest run services/telemetry/src/index.test.ts --config vitest.config.ts` — 5/5 pass (unauthenticated 401, wrong secret 401, missing worker secret 401, authorized read 200, identity ping open)
+  Boundary: the deployed telemetry worker (if any) still runs the old build until redeployed; the raw D1 log store is a stopgap pending ADR-2026-10-08-03 retirement sequencing
+  Trace: SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
+
+### Ops
+
+- **[SPINE-OPS · SPINE-DOC]** ADR-2026-10-08-03 accepted (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
+
+  Proof: `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md` recorded; adoption evidence with the telemetry finding in `docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md`
+  Boundary: dashboard-side Workers Builds connection, Datadog removal, and telemetry retirement are sequenced operator work; no deployment performed
+  Trace: SPINE-OPS · SPINE-SEC · SPINE-DOC
+  Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
+
 ### Added
 
 - **[SPINE-AUTH · SPINE-SEC]** TEST D1 schema audit (read-only, Cloudflare API) found a third `tenant_users` shape on `spineworkspace-spine-test`: globally-unique `email`, `name NOT NULL`, no `principal_id`/`avatar_url`/`department`/`plan`. Neither migration 023 nor tenants 0011 can run against it. Migration `sql-migrations/d1/024_tenant_users_membership_live_shape.sql` rebuilds the live shape into the many-to-many membership (row `id`, backfilled `principal_id`, `UNIQUE(tenant_id, principal_id)` + `UNIQUE(tenant_id, email)`), and its test reconstructs the live DDL verbatim. Full pre-migration row backup captured outside the repository (contains PII — not committed).

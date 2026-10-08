@@ -1,10 +1,21 @@
 /**
  * SpineWorkspace Telemetry Service
- * Receives Cloudflare Worker tail logs and exposes a viewer endpoint.
+ *
+ * Receives Cloudflare Worker tail logs and (temporarily) exposes a
+ * service-secret-gated viewer. The viewer is a stopgap: the target state
+ * (ADR-2026-10-08-03) is Cloudflare-native log querying, and this raw D1
+ * reader is retired once retention and export requirements are confirmed.
+ *
+ * SECURITY: the fetch handler is fail-closed — every read requires
+ * `x-service-secret` matching the configured SERVICE_SECRET. There is no
+ * public log surface and no tenant-facing route; tenant observability goes
+ * through authenticated, tenant-scoped Spine projections.
  */
 
 export interface Env {
   LOGS_DB: D1Database;
+  /** Shared service secret — required for any read. */
+  SERVICE_SECRET?: string;
 }
 
 interface TailEvent {
@@ -45,9 +56,22 @@ export default {
     }
   },
 
-  // Log Viewer: exposes logs via simple HTTP API
+  // Log Viewer: service-secret-gated only. Never public, never tenant-facing.
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/") {
+      return new Response("SpineWorkspace Telemetry API", { status: 200 });
+    }
+
+    const secret = request.headers.get("x-service-secret") || "";
+    const expected = env.SERVICE_SECRET || "";
+    if (!expected || !secret || secret !== expected) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized. Log reads require the service secret." }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
 
     if (url.pathname === "/api/logs") {
       if (!env.LOGS_DB) {
@@ -74,6 +98,6 @@ export default {
       });
     }
 
-    return new Response("SpineWorkspace Telemetry API", { status: 200 });
+    return new Response("Not found", { status: 404 });
   },
 };
