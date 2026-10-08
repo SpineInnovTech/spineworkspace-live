@@ -1,22 +1,22 @@
-# SpineInnovLabs continuity Kanban — 2026-10-08 (post-merge)
+# SpineInnovLabs continuity Kanban — 2026-10-08 (post-024)
 
 ## Now
 
-- **PR #374 merged into `dev` at `4b99c59bc`.** Feature branch deleted. `main`/`staging` remain at `891254f75`.
-- Identity trust is code-closed on `dev`: many-to-many membership (`tenant_id`, `principal_id`), fail-closed membership sync, Store signature + audience verification + `x-store-assertion`, platform credential via Gateway with role-derived profile, Marketplace session-derived tenant.
-- Local CI-gate substitution is **green** (CircleCI out of credits): build 44/44, fabric:check, architecture, policy gates — `docs/evidence/2026-10-08/local-gate-repairs.md`. Three regressions from `3ac820b9c` repaired on the way.
-- T1–T3 remain **NO-GO**. Cloudflare prod **not** deployed. Migrations 023/0011 **not** applied to live D1.
+- **`dev` at `82dd38539`** — PRs #374 (identity trust + membership) and #375 (migration 024) merged. `main`/`staging` at `891254f75`.
+- **Migration `024` applied to `spineworkspace-spine-test`** (2026-10-08 ~19:20 UTC): `tenant_users` rebuilt to the many-to-many membership — `principal_id` backfilled from `id`, `UNIQUE(tenant_id, principal_id)` + `UNIQUE(tenant_id, email)`, global `UNIQUE(email)` gone, 10/10 rows preserved. Backup-first; verification between the copy and the destructive swap. Evidence: `docs/evidence/2026-10-08/membership-migration-decision-matrix.md`.
+- Live TEST audit found a third shape — `023` and tenants `0011` are both inapplicable there. No `d1_migrations` ledger exists on TEST (manual path is established); never run `wrangler d1 migrations apply` against this database.
+- Local CI-gate substitution green (build 44/44, fabric:check, architecture, policy). CircleCI out of credits.
+- T1–T3 remain **NO-GO**. Cloudflare prod **not** deployed.
 
 ## Next
 
-- TEST rollout per `docs/evidence/2026-10-08/membership-migration-decision-matrix.md`: backup TEST D1 → `PRAGMA table_info(tenant_users)` → apply exactly one rebuild (no `avatar_url` → `023`; `avatar_url` present → tenants `0011` only) → verify backfill + uniqueness → deploy TEST Gateway/Store/apps.
-- Restore Descope management health on TEST (vault `DESCOPE_PROJECT_ID`/`OAUTH_ISSUER`/`OAUTH_RESOURCE` still name retired strings), then T1 mint → multi-tenant T1–T3 UAT.
-- Remaining known debts (all pre-existing, empty branch diffs): workbench-edge typecheck, gateway loopback test, capability/mcp-connector anchors, web suite, portfolio `next lint`, governed-chain set.
+- Deploy TEST Gateway (embeds tenants), Store, and app builds onto the rebuilt shape; verify SHAs, bindings, health.
+- Restore Descope management health on TEST (vault identity strings still name retired values), then T1 mint → T2 → T3 (independent tenants, roles, revoked membership, cross-tenant denial).
+- Before any prod migration: run the same `PRAGMA` audit on `spineworkspace-spine-cache`.
 - Do not deploy Cloudflare prod. Do not start Slice 6.
 
 ## Waiting
 
-- CircleCI credits — gate cannot run remotely; local gate evidence is the substitute.
-- Descope management reachability on TEST.
-- Infisical MCP (CLI used; vault drift on identity strings unresolved).
-- D1 access for the TEST schema audit — operator step, not agent-executed.
+- CircleCI credits — local gate evidence is the substitute.
+- Descope management reachability on TEST; project selection in the connected session.
+- TEST Worker deploys require the deploy gate (manual, parameterized).
