@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "next build --webpack",
     "build:cf:test": "NEXT_PUBLIC_GATEWAY_URL=https://gateway.test.spineworkspace.com NEXT_PUBLIC_DESCOPE_PROJECT_ID=P3KImUawqbaEhUX8Ihoep2ojGTNt opennextjs-cloudflare build --env test",
     "deploy:cf:test": "pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
     "chatgpt:build": "pnpm --filter @spineworkspace/customer-zero-chatgpt-app build",

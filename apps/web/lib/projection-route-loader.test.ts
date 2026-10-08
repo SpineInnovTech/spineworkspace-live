@@ -236,9 +236,9 @@ describe("server projection route loader", () => {
     expect(result.view.path).toBe("tickets");
     expect(result.profile.projectionId).toBe("support");
     expect(requests[0]).toBe("https://gateway.spineworkspace.com/api/v1/projections/profile");
-    expect(requests).toContain(
-      "https://gateway.spineworkspace.com/api/v1/projections/profile?view=tickets&projection=support"
-    );
+    expect(
+      requests.filter((url) => url.includes("/api/v1/projections/profile")).length
+    ).toBe(1);
     expect(requests).toContain(
       "https://gateway.spineworkspace.com/api/v1/projections/compose/support?view=tickets&projection=support"
     );
@@ -441,6 +441,39 @@ describe("server projection route loader", () => {
       status: "error",
       message: "The server Gateway target is not configured.",
     });
+  });
+
+  it("overlaps compose and context:fetch when activeEntityId is set", async () => {
+    const authenticated = authority("tenant-a");
+    const selectedEntityId = "ticket-1";
+    const profile = configuredProfile(authenticated, selectedEntityId);
+    let composeStarted = false;
+    let contextStarted = false;
+    let overlapped = false;
+
+    const result = await loadProjectionRoute({
+      viewPath: "tickets",
+      requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+      gatewayOrigin: "https://gateway.spineworkspace.com",
+      fetcher: async (input) => {
+        const url = String(input);
+        if (url.includes("/projections/profile")) return Response.json({ profile });
+        if (url.includes("/projections/compose/")) {
+          composeStarted = true;
+          if (contextStarted) overlapped = true;
+          return Response.json(composedPayload(authenticated, profile));
+        }
+        if (url.includes("/context:fetch")) {
+          contextStarted = true;
+          if (composeStarted) overlapped = true;
+          return Response.json(contextBundle(authenticated, selectedEntityId));
+        }
+        return new Response(null, { status: 404 });
+      },
+    });
+
+    expect(result.status).toBe("ready");
+    expect(overlapped).toBe(true);
   });
 
   it("reports an upstream route 404 as a Gateway outage rather than a missing Work view", async () => {

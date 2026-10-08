@@ -20,7 +20,7 @@ INGESTION (happens once per tool):
   After this, the tool is a SOURCE ONLY. No agent reads it directly again.
 
 CONSUMPTION (happens every session, every agent):
-  Connect Claude / ChatGPT / any AI to the IW Continuity Bridge ONCE.
+  Connect Claude / ChatGPT / any AI to the SpineWorkspace Continuity ONCE.
   From then on the agent reads from SPINE MEMORY via MCP — never from the tool.
   MCP + ADK + Loader + Normalizer strip the tool logic; SSOT means only the
   Spine holds the data. Every agent sees the same truth. Memory persists.

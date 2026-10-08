@@ -64,7 +64,11 @@ import { Toaster } from '@/components/ui/sonner'
 
 import { TwinProvider } from "@/components/iw/twin/twin-context-provider"
 
+import { PlatformSignOutMenuItem } from '@/components/auth/platform-sign-out-menu-item'
+import { runPlatformSignOut } from '@/lib/auth/platform-sign-out'
 import { useAuth } from '@/lib/auth-context'
+
+const descopeProjectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID
 const STATIC_VIEWS: Record<string, () => React.JSX.Element> = {
   home: HomeView,
   ...WORKSPACE_PRIMITIVE_VIEWS,
@@ -311,10 +315,14 @@ function WorkspaceShellContent() {
                   <Settings aria-hidden="true" />
                   Preferences
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={signOut}>
-                  <LogOut aria-hidden="true" />
-                  Sign out
-                </DropdownMenuItem>
+                {descopeProjectId ? (
+                  <PlatformSignOutMenuItem mockSignOut={signOut} />
+                ) : (
+                  <DropdownMenuItem onClick={() => runPlatformSignOut(signOut)}>
+                    <LogOut aria-hidden="true" />
+                    Sign out
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>

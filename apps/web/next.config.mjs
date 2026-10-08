@@ -3,13 +3,27 @@ const nextConfig = {
   // Self-contained server for function-compute standalone deploys (zip: server.js at root).
   // Additive: does not affect Vercel/other deploy targets.
   output: "standalone",
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "recharts",
+      "date-fns",
+      "@radix-ui/react-icons",
+    ],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
-  transpilePackages: ["@spineworkspace/workbench-config", "@spineworkspace/workbenches"],
+  transpilePackages: [
+    "@spineworkspace/workbench-config",
+    "@spineworkspace/workbenches",
+    "@spineworkspace/context-contracts",
+    "@spineworkspace/contracts",
+    "@spineworkspace/projection-engine",
+  ],
   images: {
     unoptimized: true,
   },

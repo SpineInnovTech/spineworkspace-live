@@ -3,12 +3,12 @@
  * Returning customers with a tenant → workspace; new external users → onboarding.
  */
 
+import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { gatewayOrigin } from "@/lib/marketplace/gateway-bff";
 
 export function safeReturnTo(value: string | undefined | null): string {
-  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
-  return "/workspace";
+  return contractSafeReturnTo(value, "/workspace");
 }
 
 export async function resolvePostAuthReturnTo(

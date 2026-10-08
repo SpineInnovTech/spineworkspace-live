@@ -1,10 +1,12 @@
-# ADR-2026-09-04-04 — SpineWorkspace and SpineWorkspace separation
+# ADR-2026-09-04-04 — SpineWorkspace and IntegrateWise separation (historical)
 
-**Status:** SUPERSEDED by `ADR-2026-09-28-01` (2026-09-28) — the two-brand
-separation below was collapsed: **Spine Workspace** is now the single
-canonical identity for company, brand, product, and platform;
-"IntegrateWise" survives only as the legal/historical entity reference (superseded by ADR-2026-09-28-01; entity now Spine InnovLabs).
-Preserved here for history.
+**Status:** SUPERSEDED by `ADR-2026-09-28-01` (2026-09-28), then parent
+rename to **Spine InnovLabs** (2026-10-08). Preserved for history.
+
+This ADR originally split **SpineWorkspace** (product) from **IntegrateWise**
+(company). That split is retired: product is SpineWorkspace
+(`spineworkspace.com`); parent is Spine InnovLabs; IntegrateWise is not a
+live brand.
 
 ## Context
 
@@ -15,9 +17,7 @@ used the company name as the product name, corrupting positioning and vocabulary
 ## Decision
 
 - **SpineWorkspace** is the product and the daily working experience (`spineworkspace.com`).
-- **SpineWorkspace** is the company and the infrastructure platform (`spineworkspace.com`) that
-  connects the organization's software ecosystem, preserves governed business context and
-  continuity, composes SpineWorkspace for humans and AI, and coordinates authorized execution.
+- **Spine InnovLabs** is the parent company. IntegrateWise was the historical company name in this ADR.
 - SpineWorkspace is not the daily destination for most users; it is the substrate that makes the
   SpineWorkspace experience possible. Public-facing complexity is hidden unless the user is an
   authorized platform operator.

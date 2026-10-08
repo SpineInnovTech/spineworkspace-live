@@ -38,7 +38,7 @@ Owner: Founder
 
 Legal Identity
 
-- Company Name: IntegrateWise LLP
+- Company Name: Spine InnovLabs
 - Headquarters: Bengaluru, India
 
 Category

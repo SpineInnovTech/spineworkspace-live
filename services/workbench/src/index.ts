@@ -1,16 +1,21 @@
 /**
- * Spine Workbench Edge BFF — ADR-2026-10-03-01
+ * Spine Workbench Edge BFF — ADR-2026-10-03-01 + ADR-2026-10-07-02
  *
- * Browser → this Worker (Static Assets + thin BFF) → Service Binding → Gateway.
- * Must not become a second product backend.
+ * Browser → this Worker (Static Assets + Route Assembler) → Service Bindings.
+ * Route reads assemble internally (RelationalStoreAdapter / Spine bindings).
+ * Consequential mutations still proxy through Gateway → Govern → Hermes.
+ * Must not become a second product authority plane.
  */
 
-export interface WorkbenchEnv {
-  ASSETS?: Fetcher;
-  GATEWAY?: Fetcher;
-  /** Optional correlation / release metadata */
-  WORKBENCH_RELEASE?: string;
-}
+import {
+  handleAssembledRoute,
+  isAssembledRoutePath,
+  type WorkbenchRuntimePorts,
+} from "./assembled-route.js";
+import type { WorkbenchEnv } from "./env.js";
+
+export type { WorkbenchEnv } from "./env.js";
+export type { WorkbenchRuntimePorts };
 
 const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
@@ -60,7 +65,7 @@ export function bootstrapPayload(env: WorkbenchEnv, requestId: string) {
     session: null,
     workspace: null,
     capabilities: [] as string[],
-    rule: "Browser → Workbench Edge → Spine services",
+    rule: "Browser → Workbench Worker (one assembled route) → bindings / RelationalStoreAdapter",
   };
 }
 
@@ -114,7 +119,8 @@ export async function proxyToGateway(
 
 export async function handleWorkbenchRequest(
   request: Request,
-  env: WorkbenchEnv
+  env: WorkbenchEnv,
+  ports?: WorkbenchRuntimePorts
 ): Promise<Response> {
   const requestId = correlationId(request);
   const url = new URL(request.url);
@@ -156,7 +162,11 @@ export async function handleWorkbenchRequest(
     );
   }
 
-  // Edge BFF: all /api/* (except health above) → Gateway Service Binding.
+  if (isAssembledRoutePath(path)) {
+    return withSecurityHeaders(await handleAssembledRoute(request, env, requestId, ports), requestId);
+  }
+
+  // Mutations and remaining /api/* → Gateway (governed write path + compat reads).
   if (path === "/api" || path.startsWith("/api/")) {
     return proxyToGateway(request, env, requestId);
   }

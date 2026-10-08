@@ -16,6 +16,8 @@
 
 Implementation: `config/public-sites.yaml` (SSOT) defines `environments`, `flags`, and `url_rules` (if/then/else). Resolved at build/runtime by `apps/marketing/lib/resolve-public-site-urls.ts` → `public-site-urls.ts` → `workspace-lenses.ts`. InnovLabs marketing repo mirrors `config.yaml`.
 
+Full login/signup funnel (both repos, One Access, session exchange): [`PUBLIC-MARKETING-AUTH-FLOW.md`](./PUBLIC-MARKETING-AUTH-FLOW.md).
+
 **InnovLabs link target (prod):** `url_rules.spine_innovlabs_site` uses `public_url` until `CANONICAL_REDIRECTS_ENABLED` (or `SPINE_INNOVLABS_CANONICAL_LIVE`) is truthy, then `canonical_url` (`spineinnovlabs.com`).
 
 ## Outside this map (ops + workbench)

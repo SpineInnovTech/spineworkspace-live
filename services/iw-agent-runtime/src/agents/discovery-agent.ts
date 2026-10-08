@@ -1,4 +1,5 @@
 import { Agent, callable } from "agents";
+import { requireAgentTenantId } from "../bound-identity";
 import type { Env } from "../types";
 import {
   assessContextCoverage,
@@ -60,8 +61,8 @@ function emptyResult(tenantId: string, at: string): WorkScopedDiscoveryResult {
 
 export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
   initialState: DiscoveryState = {
-    tenant_id: "iw-customer-zero",
-    result: emptyResult("iw-customer-zero", new Date().toISOString()),
+    tenant_id: "",
+    result: emptyResult("", new Date().toISOString()),
     updated_at: new Date().toISOString(),
   };
 
@@ -105,7 +106,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
     entityRefs?: string[];
     neededContext?: ContextDomain[];
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "discovery-agent");
     const scanId = crypto.randomUUID();
     const now = new Date().toISOString();
 

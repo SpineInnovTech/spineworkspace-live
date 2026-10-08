@@ -272,7 +272,7 @@ All three layers meet in one complete view per entity. The AI reasons across all
 
 **Descriptive:**
 
-> "A Knowledge Workspace over the Spine, powered by AI — the IW Continuity Bridge."
+> "A Knowledge Workspace over the Spine, powered by AI — the SpineWorkspace Continuity."
 
 ### 6.1b Frozen launch narrative (canonical)
 

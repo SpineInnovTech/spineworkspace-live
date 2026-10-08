@@ -26,6 +26,20 @@ export { ReadinessCalculator } from "./resolvers/readiness-calculator";
 export { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
 export { KnowledgeEnricher, SignalEnricher } from "./enrichers/knowledge-enricher";
 export { GovernanceEvaluator } from "./evaluators/governance-evaluator";
+export {
+  ACCOUNT_360_COVERAGE_CONTRACT,
+  capabilityIdToContextDomains,
+  contractForProjection,
+  evaluateProjectionCoverage,
+  evaluateWorkbenchProjectionCoverage,
+  projectionClaimIsSubstantiated,
+  type ContextDomainEvidence,
+  type ContextDomainId,
+  type EvaluateProjectionCoverageInput,
+  type ProjectionCoverageContract,
+  type ProjectionCoverageEvaluation,
+  type ProjectionEligibilityState,
+} from "./evaluators/projection-coverage-evaluator";
 export { BusinessContextEnricher } from "./enrichers/business-context-enricher";
 export type {
   BusinessContext,

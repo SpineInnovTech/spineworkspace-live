@@ -9,7 +9,7 @@ Last Verified: 2026-07-12
 
 ## 1. EXECUTIVE SUMMARY
 
-SpineWorkspace is building the IW Continuity Bridge — the Operational Continuity Platform. We're looking for a technical co-founder to join as the engineering leader who will own the technical vision, architecture, and execution from seed through Series A.
+SpineWorkspace is building the SpineWorkspace Continuity — the Operational Continuity Platform. We're looking for a technical co-founder to join as the engineering leader who will own the technical vision, architecture, and execution from seed through Series A.
 
 **This is not a job. This is a partnership.**
 

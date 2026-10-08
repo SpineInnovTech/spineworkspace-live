@@ -1,6 +1,5 @@
 import type { CanonicalSignalPayload } from "./spine-signal-canonical";
 
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
 
 export async function fetchSpineSignalRow(
   origin: string,
@@ -18,10 +17,10 @@ export async function fetchSpineSignalRow(
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
-    return { row: null, tenantId: DEFAULT_TENANT, status: res.status };
+    return { row: null, tenantId: "", status: res.status };
   }
   const body = (await res.json()) as { data?: unknown; tenant_id?: string };
-  const tenantId = typeof body.tenant_id === "string" ? body.tenant_id : DEFAULT_TENANT;
+  const tenantId = typeof body.tenant_id === "string" ? body.tenant_id : "";
   const rows = Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [];
   const row =
     rows.find((r) => r.signal_id === signalId || r.id === signalId) ?? null;

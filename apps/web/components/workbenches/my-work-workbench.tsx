@@ -8,12 +8,13 @@
 // No fixture data — the list renders what canonical Spine Work returns,
 // and renders honestly empty when nothing has been reported.
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
+import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
 import {
   CheckCircle2,
   Clock,
@@ -70,107 +71,74 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
 export function MyWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
-  // Live Work from the canonical Spine read — owner-scoped (mine=true).
-  // `unavailable` and `denied` are distinct from empty: auth and degraded
-  // failures must never render as "no work reported".
-  const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
-  const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "denied" | "unavailable">("loading");
+  // Live Work from assembled route — owner-scoped via my-work route.
+  // Uses direct service bindings via /_workbench/assembled-route for 4-8x
+  // faster reads compared to sequential REST calls.
+  const { data, loading, error } = useAssembledRoute({
+    route: "my-work",
+    hydration: "operational",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/spine/business-context?mine=true")
-      .then(async (r) => {
-        if (r.status === 401 || r.status === 403) {
-          return { denied: true as const };
-        }
-        if (!r.ok) throw new Error(String(r.status));
-        return r.json() as Promise<{
-          businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
-          degraded?: boolean;
-          source?: string;
-        }>;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        if (!data) {
-          setLoadState("unavailable");
-          setLiveWork([]);
-          return;
-        }
-        if ("denied" in data) {
-          setLoadState("denied");
-          setLiveWork([]);
-          return;
-        }
-        if (data.degraded === true) {
-          // Canonical read plane failed/degraded — unavailable, not empty.
-          setLoadState("unavailable");
-          setLiveWork([]);
-          return;
-        }
-        const bc = data.businessContext;
-        if (Array.isArray(bc?.work)) {
-          // Canonical work_records rows — mapped through the route's
-          // {id, name, status, data} envelope (data carries work_type,
-          // priority, due_at, objective, owner_id, …).
-          const mapped = bc.work.map((w: { id?: string; name?: string; status?: string; data?: Record<string, unknown> }) => {
-            const d = w.data ?? {};
-            const wt = String(d.work_type ?? "");
-            const st = String(d.status ?? w.status ?? "");
-            const pr = String(d.priority ?? "medium");
-            const dueIso = typeof d.due_at === "string" ? d.due_at : undefined;
-            const dueDate = dueIso ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z") : null;
-            const related = Array.isArray(d.related_entity_ids)
-              ? d.related_entity_ids
-                  .map((e) =>
-                    typeof e === "string"
-                      ? e
-                      : e && typeof e === "object"
-                        ? String((e as Record<string, unknown>).id ?? "")
-                        : ""
-                  )
-                  .filter(Boolean)
-              : [];
-            return {
-              id: w.id,
-              kind: /approval|review/.test(wt) || st === "waiting_approval"
-                ? "approval"
-                : /queue/.test(wt)
-                  ? "queue"
-                  : wt === "deadline" || /renewal|milestone/.test(wt)
-                    ? "deadline"
-                    : "task",
-              title: w.name ?? "Work",
-              description: d.objective ?? d.next_action ?? "",
-              priority: pr === "urgent" ? "critical" : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
-              status: st === "in_progress" || st === "active" ? "in_progress"
-                : st === "blocked" ? "blocked"
-                : st === "review" || st === "waiting_approval" ? "review"
-                : st.startsWith("waiting") ? "waiting"
-                : "todo",
-              due: dueDate && !Number.isNaN(dueDate.getTime())
-                ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                : "—",
-              entity: "",
-              entityType: wt,
-              linkedEntities: related.map((id) => ({ id, name: id, type: "entity" })),
-            } as WorkItem;
-          });
-          setLiveWork(mapped);
-          setLoadState(mapped.length === 0 ? "empty" : "ready");
-        } else if (!cancelled) {
-          // Successful read, no Work rows — honest empty state.
-          setLiveWork([]);
-          setLoadState("empty");
-        }
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setLoadState("unavailable");
-        setLiveWork([]);
-      });
-    return () => { cancelled = true; };
-  }, []);
+  // Map assembled route response to WorkItem[] format
+  const liveWork = useMemo(() => {
+    if (!data?.businessContext?.work) return null;
+
+    return data.businessContext.work.map((w) => {
+      const d = w.data ?? {};
+      const wt = String(d.work_type ?? "");
+      const st = String(d.status ?? w.status ?? "");
+      const pr = String(d.priority ?? "medium");
+      const dueIso = typeof d.due_at === "string" ? d.due_at : undefined;
+      const dueDate = dueIso
+        ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z")
+        : null;
+      const related = Array.isArray(d.related_entity_ids)
+        ? d.related_entity_ids
+            .map((e) =>
+              typeof e === "string"
+                ? e
+                : e && typeof e === "object"
+                  ? String((e as Record<string, unknown>).id ?? "")
+                  : "",
+            )
+            .filter(Boolean)
+        : [];
+
+      return {
+        id: w.id,
+        kind: /approval|review/.test(wt) || st === "waiting_approval"
+          ? ("approval" as const)
+          : /queue/.test(wt)
+            ? ("queue" as const)
+            : wt === "deadline" || /renewal|milestone/.test(wt)
+              ? ("deadline" as const)
+              : ("task" as const),
+        title: w.name ?? "Work",
+        description: d.objective ?? d.next_action ?? "",
+        priority: pr === "urgent" ? ("critical" as const) : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
+        status: st === "in_progress" || st === "active" ? ("in_progress" as const)
+          : st === "blocked" ? ("blocked" as const)
+          : st === "review" || st === "waiting_approval" ? ("review" as const)
+          : st.startsWith("waiting") ? ("waiting" as const)
+          : ("todo" as const),
+        due: dueDate && !Number.isNaN(dueDate.getTime())
+          ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          : "—",
+        entity: "",
+        entityType: wt,
+        linkedEntities: related.map((id) => ({ id, name: id, type: "entity" })),
+      } as WorkItem;
+    });
+  }, [data]);
+
+  // Determine load state from hook response
+  const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
+    if (loading) return "loading";
+    if (error?.status === 401 || error?.status === 403) return "denied";
+    if (error || data?.degraded) return "unavailable";
+    if (!liveWork || liveWork.length === 0) return "empty";
+    return "ready";
+  }, [loading, error, data, liveWork]);
 
   const workItems = liveWork ?? [];
 

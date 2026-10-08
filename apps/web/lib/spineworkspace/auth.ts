@@ -28,13 +28,24 @@ export interface AuthSession {
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
 
-  const token = localStorage.getItem(STORAGE_KEY_TOKEN);
-  const tenantId = localStorage.getItem(STORAGE_KEY_TENANT);
-  const userId = localStorage.getItem(STORAGE_KEY_USER);
+  const token = localStorage.getItem(STORAGE_KEY_TOKEN) || localStorage.getItem("iw_auth_token");
+  if (!token) return null;
 
-  if (!token || !tenantId) return null;
+  const payload = parseJwt(token);
+  const tenantId =
+    typeof payload.tenant_id === "string" && payload.tenant_id.trim()
+      ? payload.tenant_id.trim()
+      : typeof payload.tenantId === "string" && payload.tenantId.trim()
+        ? payload.tenantId.trim()
+        : "";
+  const userId =
+    typeof payload.sub === "string" && payload.sub.trim()
+      ? payload.sub.trim()
+      : localStorage.getItem(STORAGE_KEY_USER) || undefined;
 
-  return { token, tenantId, userId: userId || undefined };
+  if (!tenantId) return null;
+
+  return { token, tenantId, userId };
 }
 
 /**

@@ -1,8 +1,13 @@
 # SpineWorkspace Architecture Remediation — Execution Complete
 
+> **Superseded as product-completion criteria (2026-10-08).**  
+> Lanes 1–3 are documentation and boot **hygiene**. They are not product completion.  
+> Execution authority: [`docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md`](../../canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md) and [`ADR-2026-10-08-01`](../../canonical/adr/ADR-2026-10-08-01-context-first-execution-plan.md).  
+> Keep this file as historical evidence of the nine-workstream run.
+
 **Execution Date**: 2026-10-08  
 **Final SHA**: `cce0337ca12feca9334988c4444470ad853e8db1`  
-**Status**: **Lanes 1-3 Complete; Lane 4 Partially Complete**
+**Status**: **HYGIENE ONLY — Lanes 1-3 Complete; Lane 4 Partially Complete. Product gate: NO-GO.**
 
 ## Execution Summary
 

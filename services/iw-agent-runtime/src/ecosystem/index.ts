@@ -1,3 +1,4 @@
+import { requireAgentTenantId } from "../bound-identity";
 import type { Env, EcosystemCallParams } from "../types";
 import { gatewayChat } from "./ai-gateway";
 import { aiSearch, conversationalSearch, contextFromHits } from "./ai-search";
@@ -102,7 +103,7 @@ export async function retrieveContext(
 }
 
 export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promise<unknown> {
-  const tenantId = call.tenant_id || env.DEFAULT_TENANT_ID;
+  const tenantId = requireAgentTenantId(call.tenant_id, "ecosystem");
 
   switch (call.target) {
     case "intelligence":

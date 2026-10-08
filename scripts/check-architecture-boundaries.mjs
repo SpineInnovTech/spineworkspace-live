@@ -682,10 +682,10 @@ check("R22", "Provider acknowledgement is not recorded as verified completion", 
 });
 
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
-// ADR-2026-09-28-01: "IntegrateWise" as a product/platform brand is retired —
-// the single canonical identity is "SpineWorkspace" (compact). "IntegrateWise"
-// remains valid only in legal/entity contexts ("IntegrateWise LLP") and code
-// identifiers (@spineworkspace/*, tenant slugs, URLs). The spaced form
+// ADR-2026-09-28-01 + 2026-10-08: "IntegrateWise" as a product/platform brand
+// is retired. Parent = Spine InnovLabs. Product = SpineWorkspace (compact).
+// Leftover integratewise-* Cloudflare names are inventory IDs, not product DNS.
+// The spaced form
 // "Spine Workspace" is informal prose only — still a violation in scanned
 // surfaces. Archive/outbox/extracted content is historical evidence, exempt.
 const INTEGRATEWISE_BRAND_PATTERNS = [
@@ -888,6 +888,54 @@ check("R23", "Spine domain layers must not import Cloudflare worker bindings dir
       for (const pattern of forbidden) {
         if (pattern.test(content)) {
           violations.push(`${rel}: forbidden Cloudflare substrate import (${pattern})`);
+          break;
+        }
+      }
+    });
+  }
+  return violations;
+});
+
+// Rule 24: orchestration must not call provider-specific secret/identity getters (adapter layer only)
+check("R24", "Orchestration avoids provider-named identity/secret resolvers", () => {
+  const violations = [];
+  const forbidden = [
+    /\bresolveDescopeProjectId\b/,
+    /\bresolveDescopeManagementKey\b/,
+    /\bgetInfisicalSecret\b/,
+    /\bopenNeon\s*\(/,
+    /\bcreateSalesforceClient\b/,
+  ];
+  const allowPath = (rel) =>
+    rel.includes("/adapters/") ||
+    rel.includes("descope-auth.ts") ||
+    rel.includes("descope-callback.ts") ||
+    rel.includes("identity-principal.ts") ||
+    rel.includes("resolve-descope-vault-secrets.ts") ||
+    rel.includes("resolve-identity-secrets.ts") ||
+    rel.includes("scripts/uat/") ||
+    rel.includes("scripts/manage-secrets.ts") ||
+    rel.includes("scripts/vault-get") ||
+    rel.includes("packages/descope-mcp/") ||
+    rel.includes("packages/omni-router/src/connector-registrations.ts") ||
+    rel.endsWith(".test.ts") ||
+    rel.endsWith(".test.tsx");
+
+  const scanRoots = [
+    join(ROOT, "services/gateway/src"),
+    join(ROOT, "apps/web"),
+    join(ROOT, "services/workbench/src"),
+    join(ROOT, "packages/config/src"),
+  ];
+
+  for (const root of scanRoots) {
+    scan(root, /\.(ts|tsx)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (allowPath(rel)) return;
+      const content = readFileSync(file, "utf-8");
+      for (const pattern of forbidden) {
+        if (pattern.test(content)) {
+          violations.push(`${rel}: provider-specific orchestration (${pattern})`);
           break;
         }
       }

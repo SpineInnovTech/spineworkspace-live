@@ -1,4 +1,4 @@
-# Detailed User Flows and System Paths — IW Continuity Bridge (v3.7)
+# Detailed User Flows and System Paths — SpineWorkspace Continuity (v3.7)
 
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md).
 >

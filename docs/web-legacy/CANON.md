@@ -49,7 +49,7 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 
 ## 2. Current truth, in one line
 
-- **Product name:** IW Continuity Bridge. Category is The Operational Continuity Platform (DECISION 23 retired — "Platform" is the category, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).
+- **Product name:** SpineWorkspace Continuity. Category is The Operational Continuity Platform (DECISION 23 retired — "Platform" is the category, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).
 - **Runtime:** 100% Cloudflare (D1/KV/R2/Vectorize/AI Search/Durable Objects). DECISION 22.
 - **Twin:** Cloudflare-native (`services/iw-agent-runtime`). No OpenWebUI, no Agent Zero.
 - **Workflows:** Cloudflare Workflows/Queues. No n8n as IW infra (n8n only as a customer-owned tool).
@@ -72,7 +72,7 @@ drift when you touch it. If a Tier B doc and Canon disagree, Canon wins.
 | Product catalog / features | `docs/public/product/**`      | `PRODUCT_ARCHITECTURE.md`                                     |
 
 "Knowledge workspace" as a plain-language descriptor is allowed in Tier B; the product **name** is
-IW Continuity Bridge.
+SpineWorkspace Continuity.
 
 ## Tier C — Historical / point-in-time (do NOT trust as current)
 

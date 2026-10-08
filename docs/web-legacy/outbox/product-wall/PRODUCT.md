@@ -21,7 +21,7 @@ SpineWorkspace is operational continuity infrastructure with governed intelligen
 
 It preserves unified operational context across fragmented systems, normalizes that context into canonical form, and allows intelligence and action to be proposed, governed, executed, and remembered.
 
-Product name in current canon: IW Continuity Bridge
+Product name in current canon: SpineWorkspace Continuity
 Category: The Operational Continuity Platform
 
 Jurisdiction: human operational context

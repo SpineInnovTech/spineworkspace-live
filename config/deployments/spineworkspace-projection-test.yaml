@@ -1,0 +1,20 @@
+# Deployment overlay — binds logical worker ids to Cloudflare script names.
+# Bootstrap: CONFIG_DEPLOYMENT=spineworkspace-projection-test (or deployment: spineworkspace-projection-test)
+
+deployment:
+  name: spineworkspace-projection-test
+  provider: cloudflare
+
+workers:
+  gateway:
+    deployment: spineworkspace-gateway-test
+  spine:
+    deployment: spineworkspace-spine-test
+  projection_authority:
+    deployment: projection-test
+  continuity:
+    deployment: spineworkspace-continuity-test
+  govern:
+    deployment: spineworkspace-govern-test
+  hermes:
+    deployment: spineworkspace-hermes-test

@@ -1,26 +1,26 @@
 /**
  * Tenant Resolution Logic
  *
- * Resolves tenant ID from:
- * 1. Header (x-tenant-id) - highest priority
- * 2. Subdomain (e.g., acme.example.com -> acme)
- * 3. JWT token (Authorization: Bearer <token>)
- * 4. Default fallback
+ * One Access order:
+ * 1. JWT / session tenant (grant)
+ * 2. Header (x-tenant-id) as a consistency check only
+ * 3. Subdomain is a projection hint, never a tenant grant
+ *
+ * Missing membership does not fall through to Customer Zero, demo, or defaultTenantId.
  */
 
 import type { TenantId } from "@spineworkspace/types";
-import { TenantIdUtils } from "@spineworkspace/types";
+import { assertTenantAuthority } from "@spineworkspace/types";
 import type {
   TenantContext,
   TenantResolutionOptions,
   TenantResolutionResult,
   JWTPayload,
-  TenantResolutionErrorCode,
 } from "./types";
+import { TenantResolutionErrorCode } from "./types";
 import {
   sanitizeError,
   normalizeTenantId,
-  matchesSubdomainPattern,
   parseJWTPayload,
   createLogger,
 } from "./utils";
@@ -105,10 +105,8 @@ export interface JWTTenantResult {
 /**
  * Extract tenant ID from JWT token.
  *
- * Supports multiple JWT payload formats:
- * - tenant_id
- * - tenantId
- * - sub (if it's a tenant ID)
+ * Membership claim only: `tenant_id` / `tenantId`. JWT `sub` is the principal,
+ * never the tenant — one tenant has many users.
  *
  * **SECURITY WARNING**: This function only base64-decodes the JWT payload; it
  * does **not** verify the token signature. In production you MUST verify the
@@ -137,34 +135,39 @@ export function extractTenantFromJWT(
 
   const payload = decoded as JWTPayload;
 
-  const tenantIdStr =
-    payload.tenant_id ||
-    payload.tenantId ||
-    (payload.sub && TenantIdUtils.is(payload.sub) ? payload.sub : null) ||
-    null;
+  const tenantIdStr = payload.tenant_id || payload.tenantId || null;
 
   return buildResult(tenantIdStr);
 }
 
+/** JWT `sub` is the authenticated principal. It is never a tenant id. */
+export function extractPrincipalFromJWT(token: string): string | null {
+  const decoded = parseJWTPayload(token);
+  if (!decoded) return null;
+  const sub = (decoded as JWTPayload).sub;
+  return typeof sub === "string" && sub.trim().length > 0 ? sub.trim() : null;
+}
+
+function toSessionTenantId(raw: string | null | undefined): TenantId | null {
+  if (!raw) return null;
+  const normalized = normalizeTenantId(raw);
+  if (!normalized) return null;
+  return normalized as TenantId;
+}
+
 /**
- * Resolve tenant from request
+ * Resolve tenant from the verified session.
  *
- * Priority order:
- * 1. Header (x-tenant-id) - highest priority
- * 2. Subdomain
- * 3. JWT token (Authorization header)
- * 4. Default tenant (if provided)
+ * Header may confirm the session tenant. Subdomain is a projection hint.
+ * `defaultTenantId` is ignored — it must not grant membership.
  */
 export async function resolveTenant(
   request: Request,
   options: TenantResolutionOptions = {}
 ): Promise<TenantResolutionResult> {
   const {
-    defaultTenantId,
     requireTenant = false,
     tenantHeaderName = "x-tenant-id",
-    allowedSubdomains,
-    subdomainLookup,
     baseDomain,
     debug = false,
     logger = createLogger(debug),
@@ -173,156 +176,95 @@ export async function resolveTenant(
   const log = logger;
 
   try {
-    // 1. Try header first (highest priority)
-    const tenantHeader = request.headers.get(tenantHeaderName);
-    if (tenantHeader) {
-      const normalized = normalizeTenantId(tenantHeader);
-      const tenantId = TenantIdUtils.tryTo(normalized);
-
-      if (tenantId) {
-        log(`Tenant resolved from header: ${tenantId}`);
-        return {
-          success: true,
-          context: {
-            tenantId,
-            method: "header",
-            metadata: { headerName: tenantHeaderName },
-            resolvedAt: new Date(),
-          },
-        };
-      } else {
-        log(`Invalid tenant ID format in header: ${normalized}`);
-        return {
-          success: false,
-          context: null,
-          error: "Invalid tenant ID format",
-          errorCode: TenantResolutionErrorCode.INVALID_FORMAT,
-        };
-      }
-    }
-
-    // 2. Try subdomain
-    const hostname = request.headers.get("host") || new URL(request.url).hostname;
-    if (hostname) {
-      const subdomain = extractTenantFromSubdomain(hostname, baseDomain);
-      if (subdomain) {
-        log(`Subdomain extracted: ${subdomain} from ${hostname}`);
-
-        // Validate against allowed subdomains if provided
-        if (allowedSubdomains && allowedSubdomains.length > 0) {
-          const isAllowed = allowedSubdomains.some((pattern) =>
-            matchesSubdomainPattern(subdomain, pattern)
-          );
-
-          if (!isAllowed) {
-            log(`Subdomain not allowed: ${subdomain}`);
-            return {
-              success: false,
-              context: null,
-              error: "Subdomain not allowed",
-              errorCode: TenantResolutionErrorCode.SUBDOMAIN_NOT_ALLOWED,
-            };
-          }
-        }
-
-        // Try to resolve tenant ID from subdomain
-        let tenantId: TenantId | null = null;
-
-        // First, try lookup function if provided
-        if (subdomainLookup) {
-          try {
-            const lookupResult = await subdomainLookup(subdomain);
-            tenantId = lookupResult ? TenantIdUtils.tryTo(lookupResult) : null;
-            log(`Subdomain lookup result: ${tenantId || "not found"}`);
-          } catch (error) {
-            log(`Subdomain lookup error: ${sanitizeError(error, debug)}`);
-            // Fall through to try UUID validation
-          }
-        }
-
-        // If no lookup function or lookup failed, try treating subdomain as UUID
-        if (!tenantId) {
-          tenantId = TenantIdUtils.tryTo(subdomain);
-        }
-
-        if (tenantId) {
-          log(`Tenant resolved from subdomain: ${tenantId}`);
-          return {
-            success: true,
-            context: {
-              tenantId,
-              subdomain,
-              method: "subdomain",
-              metadata: { hostname, subdomain },
-              resolvedAt: new Date(),
-            },
-          };
-        } else {
-          log(`Subdomain is not a valid tenant ID: ${subdomain}`);
-          // Continue to next resolution method
-        }
-      }
-    }
-
-    // 3. Try JWT token
     const authHeader = request.headers.get("authorization");
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      const token = authHeader.slice(7);
-      const tenantIdStr = extractTenantFromJWT(token);
+    const authenticated = Boolean(authHeader?.startsWith("Bearer "));
+    let sessionTenantId: string | null = null;
+    let sessionPrincipalId: string | null = null;
 
-      if (tenantIdStr) {
-        const tenantId = TenantIdUtils.tryTo(tenantIdStr);
-        if (tenantId) {
-          log(`Tenant resolved from JWT: ${tenantId}`);
-          return {
-            success: true,
-            context: {
-              tenantId,
-              method: "jwt",
-              metadata: { tokenPresent: true },
-              resolvedAt: new Date(),
-            },
-          };
-        } else {
-          log(`Invalid tenant ID format in JWT: ${tenantIdStr}`);
-          return {
-            success: false,
-            context: null,
-            error: "Invalid tenant ID format in token",
-            errorCode: TenantResolutionErrorCode.INVALID_FORMAT,
-          };
-        }
+    if (authenticated && authHeader) {
+      const token = authHeader.slice(7);
+      sessionPrincipalId = extractPrincipalFromJWT(token);
+      sessionTenantId = extractTenantFromJWT(token);
+      if (sessionTenantId) {
+        log(`Session tenant present: ${sessionTenantId}`);
       } else {
         log("JWT token present but no tenant ID found");
       }
     }
 
-    // 4. Use default tenant if provided
-    if (defaultTenantId) {
-      log(`Using default tenant: ${defaultTenantId}`);
+    const tenantHeader = request.headers.get(tenantHeaderName);
+    const authority = assertTenantAuthority({
+      authenticated,
+      sessionPrincipalId,
+      sessionTenantId,
+      headerPrincipalId: request.headers.get("x-user-id"),
+      headerTenantId: tenantHeader,
+      requireTenant,
+    });
+
+    if (!authority.ok) {
+      if (authority.code === "UNAUTHENTICATED" && !requireTenant && !tenantHeader) {
+        log("No authentication and no tenant grant");
+        return {
+          success: false,
+          context: null,
+          error: "No tenant identifier found",
+          errorCode: TenantResolutionErrorCode.NOT_FOUND,
+        };
+      }
+      if (authority.code === "UNAUTHENTICATED") {
+        return {
+          success: false,
+          context: null,
+          error: authority.message,
+          errorCode: TenantResolutionErrorCode.JWT_INVALID,
+        };
+      }
+      if (authority.code === "TENANT_MISMATCH") {
+        log(`Header tenant does not match session tenant`);
+        return {
+          success: false,
+          context: null,
+          error: authority.message,
+          errorCode: TenantResolutionErrorCode.HEADER_MISMATCH,
+        };
+      }
+      if (authority.code === "PRINCIPAL_MISMATCH") {
+        log(`Header principal does not match session principal`);
+        return {
+          success: false,
+          context: null,
+          error: authority.message,
+          errorCode: TenantResolutionErrorCode.PRINCIPAL_MISMATCH,
+        };
+      }
+      log(`Tenant resolution failed: ${authority.message}`);
       return {
-        success: true,
-        context: {
-          tenantId: defaultTenantId,
-          method: "default",
-          metadata: { fallback: true },
-          resolvedAt: new Date(),
-        },
+        success: false,
+        context: null,
+        error: authority.message,
+        errorCode: TenantResolutionErrorCode.NOT_FOUND,
       };
     }
 
-    // 5. No tenant resolved
-    const errorMessage = requireTenant
-      ? "Tenant could not be resolved from request"
-      : "No tenant identifier found";
-
-    log(`Tenant resolution failed: ${errorMessage}`);
+    const hostname = request.headers.get("host") || new URL(request.url).hostname;
+    const subdomain = hostname ? extractTenantFromSubdomain(hostname, baseDomain) : null;
 
     return {
-      success: false,
-      context: null,
-      error: errorMessage,
-      errorCode: TenantResolutionErrorCode.NOT_FOUND,
+      success: true,
+      context: {
+        tenantId: toSessionTenantId(authority.tenantId) as TenantId,
+        subdomain: subdomain || undefined,
+        method: "jwt",
+        metadata: {
+          headerName: tenantHeaderName,
+          headerConfirmed: Boolean(tenantHeader),
+          principalId: authority.principalId,
+          subdomainHint: subdomain || undefined,
+          defaultTenantIgnored: Boolean(options.defaultTenantId),
+        },
+        resolvedAt: new Date(),
+      },
     };
   } catch (error) {
     const errorMessage = sanitizeError(error, debug);

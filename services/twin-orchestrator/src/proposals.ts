@@ -16,18 +16,26 @@ function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unkn
   };
 }
 
-export async function generateProposals(reasoning: Reasoning, env: Env): Promise<Proposal[]> {
+export async function generateProposals(
+  reasoning: Reasoning,
+  env: Env,
+  tenantId: string
+): Promise<Proposal[]> {
   const proposals: Proposal[] = [];
 
   for (const action of reasoning.suggestedActions) {
-    const proposal = await createProposal(action, env);
+    const proposal = await createProposal(action, env, tenantId);
     proposals.push(proposal);
   }
 
   return proposals;
 }
 
-async function createProposal(action: ProposedAction, env: Env): Promise<Proposal> {
+async function createProposal(
+  action: ProposedAction,
+  env: Env,
+  tenantId: string
+): Promise<Proposal> {
   const proposal: Proposal = {
     id: `prop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     action,
@@ -42,12 +50,12 @@ async function createProposal(action: ProposedAction, env: Env): Promise<Proposa
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-tenant-id": "iw-customer-zero",
+          "x-tenant-id": tenantId,
           "cf-worker": "twin-orchestrator",
         },
         body: JSON.stringify(
-          mcpInvoke("iw-customer-zero", "proposal.create", {
-            tenant_id: "iw-customer-zero",
+          mcpInvoke(tenantId, "proposal.create", {
+            tenant_id: tenantId,
             proposal_id: proposal.id,
             type: action.type,
             target: action.target,
