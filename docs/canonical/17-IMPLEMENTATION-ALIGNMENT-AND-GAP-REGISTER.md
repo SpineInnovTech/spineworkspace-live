@@ -1267,8 +1267,8 @@ implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-pla
 **Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
 `RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
 
-**Remaining:** Expand service wiring beyond the first canonical read gate; live second-host
-proof (Supabase/Cockroach/RDS) beyond contract doubles; Hyperdrive binding documented per
+**Remaining:** Expand service wiring beyond the first canonical read gate; live proof on a
+non-Neon Postgres host (Supabase/Cockroach/RDS); Hyperdrive binding documented per
 deployment shape — not “customer DB replaces Spine logical authority.”
 
 **Evidence (2026-10-07, G-24 slice):** `createNeonRelationalStore`, `createPgRelationalStore` /
@@ -1279,5 +1279,10 @@ deployment shape — not “customer DB replaces Spine logical authority.”
 canonical KPI/Signal/Work tenant registration uses `RelationalStoreAdapter.query`. Architecture
 **R24** forbids vendor DB SDK imports on plane-3 canonical packages and `neon-workbench.ts`.
 `RelationalStoreBinding.transactionSemantics` documents atomic vs passthrough transactions.
+
+**Evidence (2026-10-07, wire transport parity):** Live integration test
+`relational-store-wire-parity.integration.test.ts` — `canonicalTenantRegisteredQuery`
+over Neon HTTP vs `pg` wire when `DATABASE_URL` + `G24_WIRE_DATABASE_URL` are set;
+`pnpm run check:g24-wire-parity`.
 
 **Status:** **PARTIAL**
