@@ -3,11 +3,11 @@
   "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it.",
   "environments": {
     "test": {
-      "sourceSha": "690d9a35de2c1ea192cd4dd0feb27dbeaeb55834",
-      "sourceConfigHash": "1e93e027280acb19310e1aa52341afec3dcd30297c3266600243b32624c84a38",
-      "artifactVersionId": "gateway-690d9a35de2c",
-      "bindingManifestHash": "7ec3a8b5c23a58c26e8a1df927d0b95235ce9fb1938c9f9a4880f5c37ca4910e",
-      "deployedAt": "2026-10-07T15:17:35.721Z",
+      "sourceSha": "4c86ad0c5d04732d7036fadbcb5b6211ca3bd3a2",
+      "sourceConfigHash": "a40459cb30e9d1c3524e11cc725fd3526de3e719a8b728e0d481a5892336f66c",
+      "artifactVersionId": "gateway-4c86ad0c5d04",
+      "bindingManifestHash": "50a4d99566d87b7632c11d5a84c6c4952917e63c18f2a46c108f48686060b9d8",
+      "deployedAt": "2026-10-08T09:29:27.499Z",
       "productionRoute": "gateway.test.spineworkspace.com",
       "routes": [
         "gateway.test.spineworkspace.com",

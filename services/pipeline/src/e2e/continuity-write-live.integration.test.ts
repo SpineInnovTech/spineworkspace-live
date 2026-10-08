@@ -15,7 +15,10 @@ describe.skipIf(!liveDatabaseUrl)("Live Neon continuity write (DATABASE_URL)", (
     const promotionId = `prm_live_${Date.now()}`;
     const correlationId = `corr_live_${Date.now()}`;
     // Use the existing tenant from the database
-    const tenantId = process.env.FULL_STACK_WIRING_TENANT_ID ?? "iw-customer-zero";
+    const tenantId = process.env.FULL_STACK_WIRING_TENANT_ID?.trim();
+    if (!tenantId) {
+      throw new Error("FULL_STACK_WIRING_TENANT_ID is required for live continuity write");
+    }
     const runId = `run-${promotionId}`;
     const workId = `wrk_live_probe_${Date.now()}`;
 

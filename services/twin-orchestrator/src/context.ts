@@ -1,30 +1,29 @@
 import type { Env, TwinContext } from "./types";
 
-// MCP tool invocation envelope
-function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unknown>) {
-  return {
-    request_id: `twin-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    actor: {
-      tenant_id: tenantId,
-      user_id: "twin-orchestrator",
-      roles: ["Admin"] as const,
-    },
-    tool: {
-      name: toolName,
-      arguments: args,
-    },
-  };
+const TWIN_SCOPES = ["memory", "entity", "evidence", "knowledge", "capabilities"] as const;
+
+async function resolveSecretString(raw: unknown): Promise<string> {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof (raw as { get?: unknown }).get === "function") {
+    return (raw as { get(): Promise<string> }).get();
+  }
+  return "";
 }
 
-// Service binding headers (cf-worker = internal trust assertion)
-const SERVICE_HEADERS = {
-  "cf-worker": "twin-orchestrator",
-};
-
-interface MCPResponse<T> {
-  [key: string]: T;
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/**
+ * Twin Orient reads ActiveContextBundle through Gateway context:fetch.
+ * Direct MCP / D1 / Neon / Vectorize reads are not Twin's assembly path.
+ */
 export async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext> {
   const now = new Date();
   const tid = tenantId.trim();
@@ -32,126 +31,67 @@ export async function buildTwinContext(env: Env, tenantId: string): Promise<Twin
     throw new Error("TENANT_REQUIRED: Twin has no verified tenant binding");
   }
 
-  // Parallel queries to infrastructure (Twin only reads)
-  const [memory, signals, proposals, spineHealth, continuityState, vectorSearch] =
-    await Promise.all([
-      // Query MCP: org memory search via /invoke
-      env.MCP_CONNECTOR.fetch(
-        new Request("http://internal/invoke", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-tenant-id": tid, ...SERVICE_HEADERS },
-          body: JSON.stringify(mcpInvoke(tid, "memory.search_org", { tenant_id: tid, limit: 20 })),
-        })
-      )
-        .then((r) => r.json() as Promise<MCPResponse<any[]>>)
-        .catch(() => ({ results: [] })),
+  const principalId = (env.TWIN_SERVICE_PRINCIPAL_ID ?? "").trim();
+  if (!principalId) {
+    throw new Error("PRINCIPAL_REQUIRED: Twin has no verified service principal");
+  }
+  if (!env.GATEWAY) {
+    throw new Error("GATEWAY_REQUIRED: Twin context assembly goes through Gateway");
+  }
 
-      // Query MCP: pending signals via /invoke
-      env.MCP_CONNECTOR.fetch(
-        new Request("http://internal/invoke", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-tenant-id": tid, ...SERVICE_HEADERS },
-          body: JSON.stringify(
-            mcpInvoke(tid, "spine.list_signals", { tenant_id: tid, status: "pending", limit: 50 })
-          ),
-        })
-      )
-        .then((r) => r.json() as Promise<MCPResponse<any[]>>)
-        .catch(() => ({ signals: [] })),
+  const gatewayAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  if (!gatewayAuth) {
+    throw new Error("TWIN_GATEWAY_AUTH_UNAVAILABLE");
+  }
 
-      // Query MCP: active proposals via /invoke
-      env.MCP_CONNECTOR.fetch(
-        new Request("http://internal/invoke", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-tenant-id": tid, ...SERVICE_HEADERS },
-          body: JSON.stringify(
-            mcpInvoke(tid, "spine.list_proposals", { tenant_id: tid, status: "pending", limit: 20 })
-          ),
-        })
-      )
-        .then((r) => r.json() as Promise<MCPResponse<any[]>>)
-        .catch(() => ({ proposals: [] })),
+  const response = await env.GATEWAY.fetch(
+    new Request("http://gateway/internal/v1/twin/context:fetch", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-iw-gateway-auth": gatewayAuth,
+        "x-tenant-id": tid,
+      },
+      body: JSON.stringify({
+        tenantId: tid,
+        requestedScopes: [...TWIN_SCOPES],
+        returnState: { purpose: "twin_observe" },
+      }),
+    })
+  );
 
-      // Query Pipeline: spine health / recent changes
-      env.PIPELINE.fetch(
-        new Request("http://internal/v1/spine/health", {
-          method: "GET",
-          headers: { "x-tenant-id": tid, ...SERVICE_HEADERS },
-        })
-      )
-        .then((r) => r.json() as Promise<Record<string, unknown>>)
-        .catch(() => ({ status: "unknown" })),
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`CONTEXT_FETCH_FAILED: Gateway returned ${response.status} ${detail.slice(0, 200)}`);
+  }
 
-      // Query Continuity: session state
-      env.CONTINUITY.fetch(
-        new Request("http://internal/v1/state", {
-          method: "GET",
-          headers: { "x-tenant-id": tid, ...SERVICE_HEADERS },
-        })
-      )
-        .then((r) => r.json() as Promise<Record<string, unknown>>)
-        .catch(() => ({ sessions: 0 })),
+  const assembled = asRecord(await response.json());
+  const memory = asRecord(assembled.memory);
+  const evidence = asRecord(assembled.evidence);
+  const knowledge = asRecord(assembled.knowledge);
+  const capabilities = asArray(assembled.capabilities);
+  const freshness = asRecord(assembled.freshness);
 
-      // Vector semantic search over memory/knowledge (new)
-      (async () => {
-        if (!env.VECTORIZE_INDEX) return { matches: [] };
-        try {
-          const query = "recent changes pending objectives strategic decisions";
-          // Embed query using Workers AI
-          if (!env.AI) return { matches: [] };
-          const embeddingResponse = await env.AI.run("@cf/baai/bge-base-en-v1.5", {
-            text: [query],
-          });
-          // Handle Workers AI response structure
-          const embedding = embeddingResponse as any;
-          const vector = embedding?.data?.[0] || new Array(768).fill(0);
-          const results = await env.VECTORIZE_INDEX.query(vector, {
-            topK: 10,
-            returnMetadata: true,
-          });
-          return { matches: results?.matches || [] };
-        } catch {
-          return { matches: [] };
-        }
-      })(),
-    ]);
-
-  // Determine time-based triggers
   const timeTriggers = [];
   const hour = now.getHours();
-  const lastBrief = await env.TWIN_KV?.get("last_morning_brief");
-
+  const lastBrief = await env.CACHE?.get("last_morning_brief");
   if (hour === 7 && (!lastBrief || !isToday(lastBrief))) {
     timeTriggers.push({ type: "morning_brief", reason: "7am schedule" });
   }
 
-  // Check for stale items (older than 24h)
-  const signalsData = signals as { signals?: any[] };
-  const pendingItems = (signalsData.signals || []).filter((s: any) => {
-    const age = now.getTime() - new Date(s.created_at).getTime();
-    return age > 24 * 60 * 60 * 1000;
-  });
-
-  if (pendingItems.length > 0) {
-    timeTriggers.push({
-      type: "staleness_review",
-      count: pendingItems.length,
-      reason: "Items pending > 24h",
-    });
-  }
-
   return {
     timestamp: now.toISOString(),
+    assembled,
     memory,
-    signals: signalsData.signals || [],
-    proposals: (proposals as { proposals?: any[] }).proposals || [],
-    spineChanges: spineHealth,
+    signals: asArray(evidence.signals ?? assembled.signals),
+    proposals: capabilities.filter((item) => asRecord(item).role === "agent_proposal"),
+    spineChanges: assembled.canonicalSpine ?? assembled.entityContext ?? {},
     operationsHealth: {
-      continuity_sessions: (continuityState as { sessions?: number }).sessions || 0,
-      pipeline_status: (spineHealth as { status?: string }).status,
+      continuity_sessions: freshness.continuity_sessions ?? 0,
+      pipeline_status: freshness.status ?? assembled.formation ?? "unknown",
     },
     timeTriggers,
-    vectorSearch: (vectorSearch as { matches?: any[] }).matches || [],
+    vectorSearch: asArray(knowledge.items ?? knowledge.results),
   };
 }
 

@@ -174,7 +174,7 @@ routes = [{ pattern = "mcp.test.spineworkspace.com", custom_domain = true }]
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"  # was "DescopeprojectId" (misnamed, old project)
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 # Infisical machine token for fetch_secret_refs (internal, adapter-scoped).
 [[env.test.secrets_store_secrets]]
@@ -259,7 +259,7 @@ MCP_OAUTH_REQUIRED = "true"
 # Keep public authorization disabled until Clerk organization membership is
 # verified by the Gateway and bound server-side to the consent transaction.
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
-DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"  # TEST lane → new Descope project (2026-10-06)
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-test"
 INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"

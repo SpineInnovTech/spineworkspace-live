@@ -27,7 +27,11 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SNAPSHOT = join(ROOT, "config/capabilities/continuity-graph.json");
 const REGISTRY = join(ROOT, "config/providers/provider-registry.json");
 const OUT = join(ROOT, "config/capabilities/ecosystem-graph.json");
-const TENANT = process.env.IW_TENANT_ID || "iw-customer-zero";
+const TENANT = (process.env.IW_TENANT_ID || "").trim();
+if (!TENANT) {
+  console.error("IW_TENANT_ID is required — will not default to Customer Zero");
+  process.exit(1);
+}
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const snap = readJson(SNAPSHOT);

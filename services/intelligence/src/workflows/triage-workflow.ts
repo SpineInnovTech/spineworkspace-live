@@ -7,11 +7,15 @@ type TriageParams = {
   taskId: string;
   payload: string;
   tenantId: string;
+  userId: string;
 };
 
 export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriageParams> {
   async run(event: WorkflowEvent<TriageParams>, step: WorkflowStep) {
-    const { taskId, payload, tenantId } = event.payload;
+    const { taskId, payload, tenantId, userId } = event.payload;
+    if (!tenantId?.trim() || !userId?.trim()) {
+      throw new Error("TENANT_REQUIRED and PRINCIPAL_REQUIRED — triage must bind both");
+    }
 
     // Step 1: Initialize the Cognitive Triage Agent
     const triageAgent = new TriageAgent(this.env);
@@ -24,7 +28,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
           taskId,
           objective: payload,
           tenantId,
-          userId: "system",
+          userId,
           priority: "high",
           context: {
             tenantId,

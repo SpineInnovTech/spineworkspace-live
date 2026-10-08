@@ -32,6 +32,7 @@ interface Bindings {
    * sent. Provisioned via `wrangler secret put MCP_POOL_API_KEY`.
    */
   MCP_POOL_API_KEY?: string;
+  TASK_SERVICE_PRINCIPAL_ID?: string;
   TASK_MANAGEMENT: Fetcher;
   ENVIRONMENT: string;
 }
@@ -472,6 +473,11 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     error?: string
   ): Promise<void> {
     if (!this.env.MCP_POOL) return;
+    const principalId = (this.env.TASK_SERVICE_PRINCIPAL_ID ?? "").trim();
+    if (!principalId || !task.tenantId) {
+      console.warn(`[SchedulerDO] skip notify for ${task.id}: bound principal and tenant are required`);
+      return;
+    }
     try {
       // Opt-in Pool bearer forwarding, same as invokeCapability.
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -490,7 +496,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
             error,
             tenantId: task.tenantId,
           },
-          context: { tenantId: task.tenantId, userId: "system" },
+          context: { tenantId: task.tenantId, userId: principalId },
         }),
         signal: AbortSignal.timeout(5000),
       });
