@@ -16,7 +16,8 @@ export function WorkspaceLanding({ fontClassName }: { fontClassName?: string }) 
     <div className={`ws-site ${fontClassName ?? ""}`}>
       <header className="ws-header">
         <span className="ws-logo">SpineWorkspace</span>
-        <a className="ws-header-link" href={AUTH_ORIGIN}>Sign in</a>
+        <a className="ws-header-link" href={`${AUTH_ORIGIN}/login`}>Sign in</a>
+        <a className="ws-header-link" href={`${AUTH_ORIGIN}/signup`}>Sign up</a>
       </header>
 
       <main className="ws-main">

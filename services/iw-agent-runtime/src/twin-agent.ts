@@ -4,6 +4,7 @@ import { getTwinProfile, ingestTwinTurn, searchTwinMemories } from "./ecosystem/
 import { assembleContinuity, continuityContext } from "./ecosystem/continuity";
 import { evaluateActivation } from "./activation";
 import { withAgentTurn } from "./tracing";
+import { requireAgentTenantId } from "./bound-identity";
 import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
 
 /**
@@ -84,8 +85,8 @@ Profile version: ${p.profile_version || 1}
 
 export class TwinAgent extends Agent<Env, TwinState> {
   initialState: TwinState = {
-    tenant_id: "iw-customer-zero",
-    user_id: "founder",
+    tenant_id: "",
+    user_id: "",
     session_id: undefined,
     last_brief: undefined,
     last_reasoning: undefined,
@@ -175,7 +176,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
   @callable()
   async chat(params: ChatParams) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
     const sessionId = params.session_id || this.state.session_id || crypto.randomUUID();
 
@@ -190,7 +191,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   }
 
   private async chatTurn(params: ChatParams, sessionId: string) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
 
     // 1. Continuity-first grounding + activation gate (R8 / R12).
@@ -380,7 +381,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
   @callable()
   async getMorningBrief(params?: { focus?: string }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
 
     return withAgentTurn(
@@ -406,7 +407,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   }
 
   private async morningBriefTurn(params?: { focus?: string }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
 
     const query =
@@ -459,7 +460,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
   @callable()
   async reason(params: { message: string; use_knowledge?: boolean; session_id?: string }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
     const sessionId = params.session_id || this.state.session_id || crypto.randomUUID();
 
@@ -476,7 +477,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
     use_knowledge?: boolean;
     session_id?: string;
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
 
     let retrieved = { context: "", count: 0 };
@@ -523,7 +524,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
 
   @callable()
   async propose(params: { title: string; summary: string; confidence?: number }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const proposalId = crypto.randomUUID();
     const now = new Date().toISOString();
 
@@ -591,7 +592,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
     instructions?: string;
     relatedProposalIds?: string[];
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const packageId = `epkg:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
     const now = new Date().toISOString();
 
@@ -674,7 +675,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   // ─── Reflection Loop ───────────────────────────────────────────────────────
 
   async dailyReflection(payload?: any) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
 
     return withAgentTurn(
       {
@@ -698,7 +699,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   }
 
   private async dailyReflectionTurn() {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const userId = this.state.user_id;
 
     console.log(`[Twin Reflection] Running daily reflection sweep for user ${userId}`);
@@ -759,7 +760,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
     kind?: SessionLogParams["kind"];
     source?: string;
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const sessionId = this.state.session_id || crypto.randomUUID();
     const userId = this.state.user_id;
 
@@ -776,7 +777,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   /** Orient / Ask your Twin: retrieve grounded context (no answer, just context). */
   @callable()
   async getContext(params: { message: string; use_knowledge?: boolean }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     const result = await retrieveContext(this.env, tenantId, params.message, {
       userId: this.state.user_id,
     });
@@ -802,7 +803,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
   /** Act / Approve Twin's Action: interact with TenantBrainDO governance gate. */
   @callable()
   async approveTwinAction(params: { approval_id: string; action: "approve" | "reject" }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "twin-agent");
     if (!this.env.TENANT_BRAIN) {
       return { success: false, error: "TenantBrain binding not available" };
     }

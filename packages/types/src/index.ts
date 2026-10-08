@@ -51,3 +51,4 @@ export * from "./task";
 export * from "./workbench-intelligence";
 export * from "./platform-stack";
 export * from "./host-connector-projection";
+export * from "./tenant-authority";

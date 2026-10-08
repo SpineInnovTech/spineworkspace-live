@@ -3,7 +3,7 @@
 ## What shipped
 
 - Worker `spineworkspace-gateway` deployed to production (Cloudflare account
-  IntegrateWise) from `services/gateway`.
+  SpineWorkspace) from `services/gateway`.
 - Version ID: `3a6510c3-ef14-4098-87c9-7b723cff0ace`
 - Triggers deployed: `gateway.spineworkspace.com`, `auth.spineworkspace.com`
   (custom domains, unchanged targets).
@@ -19,7 +19,7 @@ accepted by the founder and fixed in this change.
    current names, and the rule appears in no canonical doc.
 2. `services/mcp-connector/wrangler.toml` — `[env.prod] name` →
    `mcp-connector-prod` (the Platform Lock expectation; matches the binding
-   `services/connector` already uses for prod; `mcp.integratewise.ai` already
+   `services/connector` already uses for prod; `mcp.spineworkspace.com` already
    targets that Worker).
 3. `services/connector/wrangler.toml` — prod `INTEGRATION_MANAGEMENT`
    binding → `integratewise-integration-management-mcp-prod` (clears the

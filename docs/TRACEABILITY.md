@@ -37,13 +37,13 @@ Structured E2E gap analysis for Cloudflare **`[env.test]`** (`gateway.test.spine
 `spineworkspace-workbench-test`, test D1 / Neon pool) — **not** Customer Zero, **not** staging/production
 release certification.
 
-| Tier | Intent | Go/no-go @ analysis SHA `8da950e1f` |
+| Tier | Intent | Go/no-go @ certification SHA `690d9a35` (live operator run 2026-10-07) |
 | --- | --- | --- |
-| T1 API / UAT | Dry-run + seeded demo tenant on gateway-test | **No-go** — re-verify live + revision pin + F2 test pin |
-| T2 Workbench E2E | Signed session + live Neon readback on test | **No-go** — 0/15 ledger surfaces PROVEN |
-| T3 P0.6 C14 | Renewal-risk loop with real providers | **No-go** — Tier 2 + preflight freeze open |
+| T1 API / UAT | Dry-run + seeded demo tenant on gateway-test | **No-go** — gateway **`5d8509f1`** loopback deploy + fabric/deploy readiness **Proven locally**; dry-run **Blocked** without `UAT_BEARER` / synced `DEMO_AUTH_SECRET`; prior 503/continuity not re-proven on this revision |
+| T2 Workbench E2E | Signed session + live Neon readback on test | **No-go** — workbench-test deployed; seed counts OK; no Neon readback / Playwright in agent session; ledger not promoted |
+| T3 P0.6 C14 | Renewal-risk loop with real providers | **No-go** — local harness **ready_for_live_execution**; TEST freeze gateway revision updated; not RUNTIME OBSERVED |
 
-Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md)
+Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md) · status: [`test-lane-certification-status.md`](evidence/2026-10-07/test-lane-certification-status.md)
 
 ## Release control view — `58e3cb394` (6 October 2026)
 

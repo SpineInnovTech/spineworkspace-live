@@ -6,6 +6,8 @@ import { join } from "node:path";
 
 import { compileEffectiveConfig } from "@spineworkspace/config-fabric/compile";
 import {
+  compileGatewayServiceBindings,
+  formatWranglerServiceBindingsToml,
   verifyBootstrapCapabilityParity,
   verifyGatewayWebEquivalence,
 } from "@spineworkspace/config-fabric";
@@ -83,6 +85,33 @@ function main(): void {
   );
   writeFileSync(join(OUT_DIR, "equivalence-report.json"), JSON.stringify(equivalence, null, 2));
   writeFileSync(join(OUT_DIR, "capability-parity-report.json"), JSON.stringify(capabilityParity, null, 2));
+
+  const gatewayBindings = compileGatewayServiceBindings(bundle.effective);
+  const wranglerFragment = formatWranglerServiceBindingsToml(gatewayBindings);
+  writeFileSync(join(OUT_DIR, "gateway-service-bindings.toml.fragment"), wranglerFragment);
+  writeFileSync(
+    join(OUT_DIR, "gateway-service-bindings.json"),
+    JSON.stringify(gatewayBindings, null, 2),
+  );
+
+  // #region agent log
+  fetch("http://127.0.0.1:7580/ingest/16c2b8a2-ee1c-4c41-afab-d176f8001235", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "2b7267" },
+    body: JSON.stringify({
+      sessionId: "2b7267",
+      location: "scripts/fabric-compile.ts:bindings",
+      message: "compiled gateway service bindings",
+      data: {
+        spineEnv,
+        projectionAuthority: gatewayBindings.find((b) => b.binding === "PROJECTION_AUTHORITY"),
+        equivalence: equivalence.result,
+      },
+      timestamp: Date.now(),
+      hypothesisId: "compile-yaml-wrangler-drift",
+    }),
+  }).catch(() => {});
+  // #endregion
 
   console.log(
     `fabric:compile ok env=${spineEnv} effectiveConfigSha=${bundle.provenance.effectiveConfigSha.slice(0, 12)}… env=${bundle.provenance.envConfigSha.slice(0, 8)}… discovery=${bundle.provenance.hostDiscoverySha.slice(0, 8)}… equivalence=${equivalence.result} capabilityParity=${capabilityParity.result} → ${OUT_DIR}`

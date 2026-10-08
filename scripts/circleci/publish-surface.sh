@@ -70,8 +70,16 @@ case "$COMPONENT" in
       pnpm --filter @spineworkspace/marketing build
       project="spineworkspace-marketing"
       output="apps/marketing/out"
+    elif [ "$PAGES_TARGET" = "auth" ]; then
+      pnpm --filter @spineworkspace/one-access-auth build
+      if [ "$DRY_RUN" != "true" ]; then
+        fail "PAGES_TARGET=auth build OK but Pages publish is not wired (needs static/OpenNext output); use dry-run until ops adds deploy target"
+      fi
+      echo "dry run — built auth (one-access), not publishing."
+      rm -f /tmp/cc_release_planned
+      exit 0
     else
-      fail "invalid PAGES_TARGET: $PAGES_TARGET (web|marketing)"
+      fail "invalid PAGES_TARGET: $PAGES_TARGET (web|marketing|auth)"
     fi
 
     if [ "$DRY_RUN" = "true" ]; then

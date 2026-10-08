@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { extractSessionToken } from "@/lib/spineworkspace";
+import { safeReturnTo } from "@/lib/auth/post-auth-destination";
 
 /**
  * Identity Plane callback — the single return surface identity flows land on.
@@ -33,13 +35,13 @@ function AuthCallbackContent() {
       return;
     }
 
-    const next = searchParams.get("next") || searchParams.get("returnTo");
+    const next = pickReturnFromSearchParams(searchParams);
     fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         credential: token,
-        returnTo: next && next.startsWith("/") ? next : "/workspace",
+        returnTo: safeReturnTo(next),
       }),
     })
       .then(async (res) => {

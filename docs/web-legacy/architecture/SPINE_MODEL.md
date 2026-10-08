@@ -174,7 +174,7 @@ Signal/change → Intelligence (Think) → Proposal → S8 Governance (HARD GATE
 - No execution without an approval token (`x-approval-token`). HITL is mandatory for writes-back.
 - Promotion to `org_memory` is human-approved (L7 Governance Workbench).
 - Continuity Bridge (`services/continuity`) carries normalized, governed context across every AI,
-  tool, and session — this IS the product (IW Continuity Bridge, DECISION 23).
+  tool, and session — this IS the product (SpineWorkspace Continuity, DECISION 23).
 
 ---
 

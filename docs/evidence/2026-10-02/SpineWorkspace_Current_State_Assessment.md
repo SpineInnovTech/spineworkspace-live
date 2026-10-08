@@ -1,4 +1,4 @@
-**SpineWorkspace / IntegrateWise — continuity, Business Context and goal-progression assessment, 2 October 2026**
+**SpineWorkspace / SpineWorkspace — continuity, Business Context and goal-progression assessment, 2 October 2026**
 
 The primary assessment is whether **Spine preserves ongoing continuity while Business Context, business goals, evidence, priorities and Work move forward**. Humans and AI should resume from the same permitted current context across tools, sessions and handoffs, retaining what happened, why decisions were made, what remains open, and what should happen next. Role workbenches, chat, documents, canvases and templates are different surfaces over that common runtime.
 

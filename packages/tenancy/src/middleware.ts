@@ -32,8 +32,7 @@ export interface NextTenantOptions extends TenantResolutionOptions {
  * ```ts
  * export async function middleware(request: NextRequest) {
  *   const tenantMiddleware = createTenantMiddleware({
- *     defaultTenantId: 'ten_demo' as TenantId,
- *     requireTenant: false,
+ *     requireTenant: true,
  *   });
  *
  *   return tenantMiddleware(request);

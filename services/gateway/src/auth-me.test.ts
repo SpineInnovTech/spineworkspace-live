@@ -11,6 +11,7 @@ describe("buildMeResponse", () => {
     expect(body.tenant_id).toBe("tenant-ada");
     expect((body.profile as { tenant_id: string }).tenant_id).toBe("tenant-ada");
     expect((body.tenant as { id: string }).id).toBe("tenant-ada");
+    expect(body.needsTenantSelection).toBe(false);
   });
 
   it("returns null tenant_id for authenticated users without a workspace yet", () => {
@@ -22,5 +23,17 @@ describe("buildMeResponse", () => {
     expect(body.tenant_id).toBeNull();
     expect((body.profile as { tenant_id: null }).tenant_id).toBeNull();
     expect(body.tenant).toBeNull();
+    expect(body.needsTenantSelection).toBe(false);
+  });
+
+  it("does not default a multi-tenant user onto Customer Zero", () => {
+    const body = buildMeResponse({
+      user: { id: "U3", email: "ada@spineworkspace.com", role: "member" },
+      tenant: null,
+      tenantId: null,
+      needsTenantSelection: true,
+    });
+    expect(body.tenant_id).toBeNull();
+    expect(body.needsTenantSelection).toBe(true);
   });
 });

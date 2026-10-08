@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeIAView } from "@/components/views/home-ia-view";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
 
 export const metadata: Metadata = {
   title: "Home | Workspace",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function WorkspacePage() {
-  return <HomeIAView />;
+  return <HomeIASurface />;
 }

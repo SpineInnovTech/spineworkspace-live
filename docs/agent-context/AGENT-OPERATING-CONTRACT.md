@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED — binding on every AI agent, coding assistant and tool host working in this
 repository (MiMo, Claude, GPT, local agents, CI agents).
-**Authority:** downstream of `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`,
+**Authority:** downstream of `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`,
 `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` (mandatory architecture map),
 `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the ADRs under `docs/canonical/adr/`.
 
@@ -18,7 +18,7 @@ any change.
 Before proposing or implementing anything that touches product behavior, schemas, projections,
 connectors, memory, governance or execution:
 
-1. `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` — constitutional canon.
+1. `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` — constitutional canon.
 2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — mandatory full ASCII map
    (YAML boot-first, flows A–D, truth–context linking, human entry, execution loop; subordinate to `00`).
 3. `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` — the integrated operating model.

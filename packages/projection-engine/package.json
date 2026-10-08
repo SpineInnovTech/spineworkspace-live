@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/context-contracts": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "@spineworkspace/workbench-config": "workspace:*",

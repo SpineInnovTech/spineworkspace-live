@@ -17,7 +17,7 @@ PROPOSED SYSTEM — COMPLETE TECHNICAL SPECIFICATION
 AI-Powered Knowledge Workspace
 First application since 1945 to complete the loop of human approval
 and post-approval agent execution with audit rails and evidence backing
-IntegrateWise LLP
+Spine InnovLabs
 Version 1.0 | February 2026
 Confidential
 

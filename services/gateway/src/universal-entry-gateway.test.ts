@@ -110,8 +110,8 @@ describe("universal entry through the Gateway (fresh user)", () => {
     expect(entry0.status).toBe(200);
     expect(await entry0.json()).toMatchObject({ decision: "onboard", memberships: [], active_tenant: null });
     const denied = await gateway.fetch(call("/api/v1/projections/profile?view=accounts&projection=account-success", bearer), e, ctx);
-    expect(denied.status).toBe(400);
-    expect(await denied.json()).toEqual({ error: "No tenant context" });
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({ error: "No tenant context", code: "TENANT_REQUIRED" });
 
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     expect(onboard.status).toBe(201);

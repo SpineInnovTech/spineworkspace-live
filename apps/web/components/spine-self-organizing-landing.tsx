@@ -675,7 +675,7 @@ export function SpineSelfOrganizingLanding() {
                 className="w-5 h-5 rounded"
               />
               <span className="text-xs text-muted-foreground">
-                © 2026 IntegrateWise Inc.
+                © 2026 Spine InnovLabs
               </span>
             </div>
             <span className="text-xs text-muted-foreground">

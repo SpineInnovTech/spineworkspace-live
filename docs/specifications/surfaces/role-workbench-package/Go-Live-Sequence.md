@@ -2421,7 +2421,7 @@ Main Layout
 ┌────────────────────────────┬─────────────────────────────────────────────┐
 │ MCP Servers │ Selected Server │
 │ │ │
-│ IW Continuity Bridge │ Health: Healthy │
+│ SpineWorkspace Continuity │ Health: Healthy │
 │ GitHub MCP │ URL / version / transport │
 │ Notion MCP │ Authentication │
 │ Salesforce MCP │ Workspace bindings │
@@ -3918,7 +3918,7 @@ Customer Zero is not a separate schema. It is the first fully populated tenant u
 
 tenant:
 id: tnt_spineworkspace_customer_zero
-name: IntegrateWise LLP
+name: Spine InnovLabs
 industry: b2b_saas_continuity_platform
 schema_version: tenant-spine-v1
 governance_posture: approval_first
@@ -3970,7 +3970,7 @@ Each connection seeds connector capabilities, sync policy, health, cursors, sour
 
 7.4 Cross-Department Seed Entities
 
-- Company: IntegrateWise LLP.
+- Company: Spine InnovLabs.
 - Products: IW Spine Network, Connector Marketplace, Work-Bench, Continuity Bridge/Fabric.
 - Projects: Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
 - Customers/Prospects: Customer Zero plus realistic SaaS accounts and current founder-led opportunities.

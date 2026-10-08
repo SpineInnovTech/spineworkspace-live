@@ -1232,7 +1232,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
   app.get("/api/v1/spine/discovery", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
-      const actorId = c.req.raw.headers.get("x-user-id")?.trim() || "system";
+      const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
 
       const [

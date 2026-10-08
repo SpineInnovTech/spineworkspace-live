@@ -71,7 +71,7 @@ The UI steps are the _surface_; the constitutional phases below are the _system 
 | **5. Memory Activation**      | Conversational / org / personal memory begin accumulating via the continuity pipeline.                                                     | `services/continuity`                                   |
 | **6. Projection Generation**  | The Spine Context yields projections — nav, modules, entity views, metrics — per `PROJECTION_MODEL.md`.                                    | `lib/projection/*`, gateway projection endpoints        |
 | **7. Governance Activation**  | The HARD GATE is live: AI may think/propose, never act without approval (`x-approval-token`).                                              | `services/intelligence` / `govern`                      |
-| **8. Continuity Activation**  | Context is now shared across every AI, tool, and session — the IW Continuity Bridge is on.                                                 | `services/continuity`, `iw-agent-runtime`               |
+| **8. Continuity Activation**  | Context is now shared across every AI, tool, and session — the SpineWorkspace Continuity is on.                                                 | `services/continuity`, `iw-agent-runtime`               |
 | **Exit: Desk**                | The user arrives at their projected workbench (L1) with the Spine already populated.                                                       | `spineInitialized: true` → workspace                    |
 
 `STEP_TIMINGS` budget the visible path to ~2 minutes; Spine hydration runs as a tracked job

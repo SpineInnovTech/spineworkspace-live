@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 export interface OnboardingStep {
   id: number;
@@ -42,9 +43,12 @@ export function OnboardingLayout({
       <div className="w-full max-w-2xl">
         {/* Progress Bar */}
         <div className="mb-8 px-8 pt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-foreground">SpineWorkspace Setup</h1>
-            <span className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="space-y-3">
+              <PlatformBrandLink />
+              <h1 className="text-2xl font-bold text-foreground">Workspace setup</h1>
+            </div>
+            <span className="text-sm text-muted-foreground shrink-0">
               Step {currentStep} of {steps.length}
             </span>
           </div>

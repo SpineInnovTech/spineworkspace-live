@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import type { InteractionControl } from "@spineworkspace/workbench-config";
 
 export type TwinState = "silent" | "material_signal";
@@ -66,18 +73,21 @@ export function TwinProvider({
   const onToggle = useCallback(() => setActive((prev) => !prev), []);
   const onToggleMinimize = useCallback(() => setMinimized((prev) => !prev), []);
 
-  const value: TwinContextValue = {
-    active,
-    minimized,
-    twinState,
-    placement,
-    controls,
-    surface,
-    onOpen: onOpen ?? null,
-    onToggle,
-    onToggleMinimize,
-    setSurface,
-  };
+  const value = useMemo<TwinContextValue>(
+    () => ({
+      active,
+      minimized,
+      twinState,
+      placement,
+      controls,
+      surface,
+      onOpen: onOpen ?? null,
+      onToggle,
+      onToggleMinimize,
+      setSurface,
+    }),
+    [active, minimized, twinState, placement, controls, surface, onOpen, onToggle, onToggleMinimize]
+  );
 
   return <TwinContext.Provider value={value}>{children}</TwinContext.Provider>;
 }
