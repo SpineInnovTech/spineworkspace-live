@@ -33,6 +33,7 @@ import {
   AT_RISK,
   CONTACT,
   DEMO,
+  DEMO_OWNER_DESCOPE_PRINCIPAL,
   FIXTURE,
   GOAL,
   KPI,
@@ -47,12 +48,8 @@ import { assertNotProd, sqlLiteral } from "./test-lane-d1";
 
 /** cz-test compute endpoint (iw-evolutional-memory) — the only allowed target. */
 export const NEON_TEST_ENDPOINT = "ep-floral-mode-awdkcrir";
-/**
- * Demo owner's Descope test-project principal — the same binding as
- * services/context-fetch/ops/test-d1/0003_bind_demo_owner_descope_principal.sql.
- * Canonical Work ownership (`mine=true`) matches the gateway-verified x-user-id.
- */
-export const DEMO_OWNER_PRINCIPAL = "U3KIod3JhSNoudyQxZmyTESVJwRJ";
+/** @deprecated import DEMO_OWNER_DESCOPE_PRINCIPAL from seed-demo-tenant.ts */
+export const DEMO_OWNER_PRINCIPAL = DEMO_OWNER_DESCOPE_PRINCIPAL;
 const CUSTOMER_ZERO = /customer-zero|customer_zero/i;
 const DOMAIN = "CustomerSuccess";
 

@@ -64,7 +64,7 @@ SpineWorkspace Ecosystem
 │   ├── Shared Agent Home
 │   ├── Twin (proposes; never writes canonical Spine; never self-approves)
 │   ├── Skills, Agents, Workflows
-│   ├── IW Continuity Bridge (Work handoff, checkpoints, resume context)
+│   ├── SpineWorkspace Continuity (Work handoff, checkpoints, resume context)
 │   ├── Development Work
 │   └── Evidence / handoff / resume
 │
@@ -97,7 +97,7 @@ SpineWorkspace Ecosystem
 | **Capability Plane** (`packages/capability/`) | `CapabilityIntent` resolution, bound-capability selection (host → managed → IW-native)                 | Provider details leaking into Work/Twin/Spine contracts                                                                                |
 | **IW MCP Gateway**                            | Controlled agent/tool entry: session, protocol validation, filtered tool surface                       | Arbitrary tool authority                                                                                                               |
 | **IW MCP Pool**                               | Tool registry, discovery, policy-aware routing                                                         | Customer domain authority                                                                                                              |
-| **IW Continuity Bridge**                      | Work handoff, checkpoints, evidence references, resume context                                         | Canonical business-record ownership                                                                                                    |
+| **SpineWorkspace Continuity**                      | Work handoff, checkpoints, evidence references, resume context                                         | Canonical business-record ownership                                                                                                    |
 | **Connector Marketplace**                     | Packages, connector templates, activation/request flow                                                 | Raw credential access; automatic action                                                                                                |
 | **OmniRoute**                                 | External host/tool/provider route selection                                                            | Spine authority; direct user bypass                                                                                                    |
 | **Hermes**                                    | Governed dispatch, retries, outcome collection                                                         | Self-authorization                                                                                                                     |

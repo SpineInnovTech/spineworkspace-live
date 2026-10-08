@@ -29,10 +29,22 @@ Verify: `bash scripts/circleci/verify-deploy-environments.sh` (environments + co
 
 Pages build env (`NEXT_PUBLIC_*`, Cloudflare token) via Infisical `iw-providers` → CircleCI project vars → `scripts/circleci/publish-surface.sh`.
 
+After rotating **`CLOUDFLARE_API_TOKEN`** in Infisical, push to CircleCI (values never echoed):
+
+```bash
+bash scripts/circleci/verify-cloudflare-deploy-auth-from-infisical.sh
+bash scripts/circleci/sync-cloudflare-secrets-from-infisical.sh
+```
+
+Requires `CIRCLECI_PAT` or `CIRCLE_TOKEN` with permission to manage project env vars. Project slug: `.circleci/deploy-environments.json` → `project_slug`.
+
+Then trigger a release: `deploy_component=gateway`, `deploy_environment=test`, `dry_run=true` then `dry_run=false` (see [`MONOREPO_DEPLOYMENT_HYGIENE.md`](./MONOREPO_DEPLOYMENT_HYGIENE.md)).
+
 ---
 
 ## Checklist
 
+- [ ] `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` synced Infisical → CircleCI (`sync-cloudflare-secrets-from-infisical.sh`)  
 - [ ] CircleCI components: `services`, `gateway`, `pages` registered  
 - [ ] Datadog validate webhook live (`docs/evidence/2026-10-05/circleci-datadog-validation-live.md`)  
 - [ ] Complete GitHub/Vercel/Netlify **disconnect** ([`DECOMMISSION_VERCEL_NETLIFY.md`](./DECOMMISSION_VERCEL_NETLIFY.md)) — repo policy enforced via `pnpm run check:external-hosting`

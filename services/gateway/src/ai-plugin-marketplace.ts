@@ -239,35 +239,15 @@ export async function handleSessionBridge(request: Request, env: Env): Promise<R
       iw_access_token: string;
       context_snapshot?: any;
     } = await request.json();
-    const iw_tenant_id = `tenant_${body.ai_user_id}`;
-    const iw_user_id = `user_${body.ai_user_id}`;
-
-    if (env.DB) {
-      await env.DB.prepare(
-        `INSERT OR REPLACE INTO ai_session_bridges
-         (ai_platform, ai_session_id, ai_user_id, iw_tenant_id, iw_user_id, iw_access_token, context_snapshot, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
-      )
-        .bind(
-          body.ai_platform,
-          body.ai_session_id,
-          body.ai_user_id,
-          iw_tenant_id,
-          iw_user_id,
-          body.iw_access_token,
-          JSON.stringify(body.context_snapshot || {})
-        )
-        .run();
+    if (!body.ai_user_id || !body.iw_access_token) {
+      return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
     }
-
-    const tenantConfig = await getTenantConfig(env, iw_tenant_id);
-
-    return json({
-      iw_tenant_id,
-      iw_user_id,
-      iw_session_token: `iw_sess_${crypto.randomUUID()}`,
-      capabilities: ["search", "reasoning", "spine.query", "sync", "twin.ask"],
-      tenant_config: tenantConfig,
+    return new Response(JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
     });
   } catch (error: any) {
     console.error("[Session Bridge] Error:", error);

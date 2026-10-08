@@ -11,9 +11,8 @@ export function resolveWorkWriteMode(): WorkWriteMode {
   return raw === "patch" ? "patch" : "canonical";
 }
 
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
 const DEFAULT_OWNER =
-  process.env.CUSTOMER_ZERO_WORK_OWNER_ID || process.env.NEXT_PUBLIC_DEMO_OWNER_ID || "principal-demo";
+  process.env.CUSTOMER_ZERO_WORK_OWNER_ID || process.env.NEXT_PUBLIC_DEMO_OWNER_ID || "";
 
 export async function fetchSpineTenantId(
   origin: string,
@@ -30,11 +29,11 @@ export async function fetchSpineTenantId(
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
-    return { tenantId: DEFAULT_TENANT, status: res.status };
+    return { tenantId: "", status: res.status };
   }
   const body = (await res.json()) as { tenant_id?: string };
   return {
-    tenantId: typeof body.tenant_id === "string" ? body.tenant_id : DEFAULT_TENANT,
+    tenantId: typeof body.tenant_id === "string" ? body.tenant_id : "",
     status: 200,
   };
 }
@@ -61,10 +60,10 @@ export async function fetchSpineWorkRow(
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
-    return { row: null, tenantId: DEFAULT_TENANT, status: res.status };
+    return { row: null, tenantId: "", status: res.status };
   }
   const body = (await res.json()) as { data?: unknown; tenant_id?: string };
-  const tenantId = typeof body.tenant_id === "string" ? body.tenant_id : DEFAULT_TENANT;
+  const tenantId = typeof body.tenant_id === "string" ? body.tenant_id : "";
   const rows = Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [];
   const row =
     rows.find((r) => r.work_id === workId || r.id === workId) ?? null;

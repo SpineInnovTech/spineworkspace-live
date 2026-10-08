@@ -84,75 +84,11 @@ export function DashboardSnapshotProvider({
   );
 }
 
-/**
- * Sidebar slug → canonical KPIDomain. Founder/executive renders the
- * tenant-wide executive view (no domain filter); every other role is
- * scoped server-side to its canonical domain.
- */
-const SLUG_DOMAIN: Record<string, string> = {
-  sales: "Sales",
-  cs: "CustomerSuccess",
-  "customer-success": "CustomerSuccess",
-  "account-success": "CustomerSuccess",
-  success: "CustomerSuccess",
-  support: "Support",
-  "customer-support": "Support",
-  revops: "RevOps",
-  "rev-ops": "RevOps",
-  "revenue-operations": "RevOps",
-  marketing: "Marketing",
-  growth: "Marketing",
-  finance: "Finance",
-  finops: "Finance",
-  operations: "Operations",
-  ops: "Operations",
-  bizops: "Operations",
-  businessops: "Operations",
-  engineering: "Engineering",
-  technology: "Engineering",
-  productengineering: "Engineering",
-  eng: "Engineering",
-  product: "Product",
-  people: "People",
-  hr: "People",
-  "human-resources": "People",
-  legal: "Legal",
-  admin: "Platform",
-  administration: "Platform",
-  "it-admin": "Platform",
-  it: "Platform",
-  platform: "Platform",
-};
-
-export function domainForSlug(slug: string): string | undefined {
-  return SLUG_DOMAIN[slug];
-}
-
-/**
- * Slugs that legitimately render the tenant-wide executive projection.
- * Everything else must resolve to a canonical domain — an unrecognized
- * projection slug fails closed (renders nothing) instead of widening to
- * the founder view.
- */
-const TENANT_WIDE_SLUGS = new Set([
-  "founder",
-  "executive",
-  "strategy",
-  "ceo",
-  "owner",
-  "home",
-]);
-
-export type ProjectionScope =
-  | { kind: "tenant" }
-  | { kind: "domain"; domain: string }
-  | { kind: "unknown" };
-
-export function projectionScopeForSlug(slug: string): ProjectionScope {
-  if (TENANT_WIDE_SLUGS.has(slug)) return { kind: "tenant" };
-  const domain = domainForSlug(slug);
-  return domain ? { kind: "domain", domain } : { kind: "unknown" };
-}
+export {
+  domainForSlug,
+  projectionScopeForSlug,
+  type ProjectionScope,
+} from "@/lib/projection-scope";
 
 /* ── Canonical field mapping ──────────────────────────────────────── */
 

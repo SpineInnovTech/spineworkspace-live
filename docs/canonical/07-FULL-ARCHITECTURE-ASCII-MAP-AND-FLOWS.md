@@ -3,8 +3,8 @@
 **Class:** CANONICAL OPERATING MAP — consolidates Founder Canon, ADRs, and the agent operating pack into one read path.  
 **Status:** CURRENT (architecture narrative)  
 **Effective:** 2026-10-06  
-**Entities:** **SpineWorkspace** (product/platform) · **Spine InnovLabs** (parent org) · **IntegrateWise LLP** (legal/historical only in code identifiers)  
-**Authority:** Subordinate to [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) and [`adr/`](adr/). If this file conflicts with `00` or a binding ADR, `00`/ADR wins — file a gap, do not “fix” canon here.  
+**Entities:** **SpineWorkspace** (product/platform) · **Spine InnovLabs** (parent org) · **Spine InnovLabs** (legal/historical only in code identifiers)  
+**Authority:** Subordinate to [`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md) and [`adr/`](adr/). If this file conflicts with `00` or a binding ADR, `00`/ADR wins — file a gap, do not “fix” canon here.  
 **Changing the rules stated in `00` requires an ADR.** Changing this consolidation map requires keeping it aligned with `00`/ADRs and updating companion evidence in `docs/canon/`.
 
 **Mandatory read:** Every agent and engineer implementing product, ingress, config, or workbench behavior **reads this document** after `00` and before deep service code.  
@@ -468,7 +468,7 @@ Structural map only — see Phase-1 inventory and gap register for wire status.
 
 | Document | Use |
 | --- | --- |
-| [`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) | Constitutional product rule only |
+| [`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md) | Constitutional product rule only |
 | [`docs/canon/STEP-BY-STEP-OPERATING-MAP.md`](../canon/STEP-BY-STEP-OPERATING-MAP.md) | Steps 1–12 narrative + wire snapshot |
 | [`docs/canon/FOUR-FLOWS-LINKING-AND-YAML-MAP.md`](../canon/FOUR-FLOWS-LINKING-AND-YAML-MAP.md) | YAML plane + flow diagrams |
 | [`docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](../canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md) | Boot order, precedence, audit |
@@ -483,7 +483,7 @@ Structural map only — see Phase-1 inventory and gap register for wire status.
 
 ## 15. Agent mandatory read order (architecture slice)
 
-After **`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`** (then [`docs/canon/README.md`](../canon/README.md) index):
+After **`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`** (then [`docs/canon/README.md`](../canon/README.md) index):
 
 1. **This file** (`07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`)
 2. [`docs/canon/STEP-BY-STEP-OPERATING-MAP.md`](../canon/STEP-BY-STEP-OPERATING-MAP.md)

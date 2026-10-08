@@ -1,4 +1,44 @@
 export * from "./src/entity-context";
 export * from "./src/active-context";
 export * from "./src/gateway-assertion";
+export {
+  ACCOUNT_360_COVERAGE_CONTRACT,
+  buildContextDomainEvidence,
+  capabilityIdToContextDomains,
+  domainsFromCapabilityIds,
+  evaluateProjectionCoverage,
+  projectionClaimIsSubstantiated,
+  type ContextDomainEvidence,
+  type ContextDomainId,
+  type ProjectionCoverageContract,
+  type ProjectionCoverageEvaluation,
+  type ProjectionEligibilityState,
+} from "./src/projection-coverage-contract";
 export { assembleEntity360, assess, assessEntity360Formation } from "./src/entity360-formation";
+export {
+  ACCOUNT_360_MATURITY,
+  ACCOUNT_360_REQUIREMENTS,
+  assembleWorkbenchRoute,
+  CACHE_TTL_SECONDS,
+  enableAvailableRequirements,
+  getAccountContext,
+  getKpisForEntity,
+  getOpenWork,
+  getSignalsForEntity,
+  MY_WORK_DAY1_REQUIREMENTS,
+  MY_WORK_REQUIREMENTS,
+  pendingRequirementKeys,
+  requirementsForHydration,
+  sliceToolAvailability,
+  WORKBENCH_MUTATION_PATH,
+  WORKBENCH_ROUTE_SLOS,
+  type AssembleWorkbenchRouteInput,
+  type AssembledOpenWork,
+  type AssembledWorkbenchRoute,
+  type HydrationLevel,
+  type RouteDataRequirements,
+  type RouteRequirementMaturity,
+  type WorkbenchInternalBindings,
+  type WorkbenchRelationalStore,
+  type WorkbenchRouteIdentity,
+} from "./src/workbench-route-assembly";

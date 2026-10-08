@@ -1,0 +1,15 @@
+# TEST lane preflight freeze (operator-scaffolded 2026-10-07)
+# Does NOT replace Customer Zero freeze at docs/evidence/2026-10-02/P0-6-PREFLIGHT-FREEZE.yaml
+program: P0.6
+lane: test
+certification_sha: 690d9a35de2c1ea192cd4dd0feb27dbeaeb55834
+tenant_scope: tenant-demo-uat-acme
+frozen_at: 2026-10-07T10:10:00Z
+runtime:
+  gateway_revision: 5d8509f1-ed3b-43e2-b54b-5e4214ed8a1e
+  spine_revision: dfa3fa07-e473-48fd-93d1-de47bb6a1f17
+  workbench_revision: a11dd023-3551-478d-9d06-3877d2f289db
+source: docs/evidence/2026-10-07/p0-6-test-runtime-revisions-final.json
+boundary:
+  - Revision ids captured via wrangler OAuth; gateway version from deploy log when wrangler list lags.
+  - CRM/support/communication provider fields intentionally null for TEST demo tenant path.

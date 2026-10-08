@@ -22,6 +22,79 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-DOC · SPINE-AUTH]** Identity lock: parent Spine InnovLabs, product SpineWorkspace (`spineworkspace.com`). Agent declaration is “I have read the SpineInnovLabs constitutional documents.” Continuity folder is `SpineInnovLabs - Memory/`. Canon is `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`. `integratewise.ai` is compiler-rejected.
+
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass (tree)
+  Proof: `pnpm --filter @spineworkspace/config exec vitest run src/public-hosts.test.ts` — 4/4 pass (tree)
+  Boundary: not live until commit + deploy; Cloudflare `integratewise-*` worker/D1/KV/R2/queue/index names stay inventory IDs
+  Trace: SPINE-DOC · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-08/public-host-spineworkspace-lock.md
+
+- **[SPINE-AUTH · SPINE-SEC]** Sign-in membership: authenticated principal → verified membership → that tenant. Customer Zero is not a fallback. Multi-tenant sessions without a selected member get `TENANT_SELECTION_REQUIRED`, not the first `tenant_users` row.
+
+  Proof: `pnpm exec vitest run packages/types/src/tenant-authority.test.ts` — 17/17 pass
+  Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/auth/session-identity.test.ts` — 7/7 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/descope-auth.test.ts src/tenant-membership-profile.test.ts src/descope-host-key-tenants.test.ts src/auth-me.test.ts` — 19/19 pass
+  Boundary: tree tests do not prove the deployed gateway
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/p0-tenant-user-membership-pair.md
+
+- **[SPINE-DOC · SPINE-PROJ]** Context-first master implementation plan: Context Assembly is the governed runtime (Workbench, Twin, agents, projection, continuity). Nine-lane commit/boot/SHA plan is hygiene, not product completion. Status vocabulary: target / code / wired / live-proven.
+
+  Proof: docs-only change; no runtime behavior affected
+  Boundary: does not mark T1–T3 or M2 Live-proven; does not deploy
+  Trace: SPINE-DOC · SPINE-PROJ
+  Evidence: docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md, docs/canonical/adr/ADR-2026-10-08-01-context-first-execution-plan.md
+
+- **[SPINE-AUTH · SPINE-UI]** Public marketing auth funnel: shared `return=` normalization in `@spineworkspace/contracts`; web login/signup/callback and post-auth `safeReturnTo`; `apps/auth` `/login` and `/signup` with handoff to `app…/auth/callback`; workspace sign-out clears `iw_session` and redirects to One Access.
+
+  Proof: `pnpm --filter @spineworkspace/contracts exec vitest run src/auth/return-to.test.ts` — 6/6 pass
+  Proof: `pnpm exec vitest run middleware.test.ts` (apps/marketing) — 8/8 pass
+  Proof: `pnpm --filter @spineworkspace/one-access-auth typecheck` — clean (after contracts build)
+  Boundary: `PAGES_TARGET=auth` CI publish remains build-only until static/OpenNext output; InnovLabs Worker prod deploy not performed in this change set
+  Trace: SPINE-AUTH · SPINE-UI
+  Evidence: docs/evidence/2026-10-08/marketing-auth-funnel-e2e.md
+
+### Fixed
+
+- **[SPINE-OPS · SPINE-PROJ]** TEST lane projection inventory + deploy gates: `cloudflare-test.yaml` uses worker script **`projection-test`**; config-fabric omits external `PROJECTION_AUTHORITY` service binding (One Access authority on gateway via `enable_ctx_exports`); deploy readiness allows missing PA on test with documented loopback path.
+
+  Proof: `pnpm --filter @spineworkspace/config-fabric test` — 20/20 pass
+  Proof: `SPINE_ENV=test pnpm fabric:check` — PASS (`docs/evidence/2026-10-07/t1-fabric-check-post-pa-loopback.log`)
+  Proof: `node scripts/p0-6-deploy-readiness.mjs` — `ready_for_deploy_attempt: true`
+  Proof: `pnpm run release:deploy -- --environment test --service gateway --allow-wrangler-warnings` — gateway-test `5d8509f1-ed3b-43e2-b54b-5e4214ed8a1e`
+  Boundary: T1/T2/T3 tiers remain **NO-GO** until live dry-run PASS with valid session; `projection-test` worker deploy still blocked (module format)
+  Trace: SPINE-OPS · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-07/test-lane-certification-status.md
+
+- **[SPINE-AUTH · SPINE-PROJ · SPINE-OPS]** TEST gateway projection authority loopback: prefer `ctx.exports` for co-hosted `AuthorityResolver`/`AudienceResolver`; deploy-safe `platform-config` module init; entry continuity resolves via email-bound membership principal; idempotent demo Descope owner bind in seed/0003.
+
+  Proof: `pnpm exec vitest run src/gateway.test.ts -t loopback` — PASS (services/gateway)
+  Proof: `pnpm exec vitest run src/universal-entry.test.ts -t continuity` — PASS
+  Proof: `wrangler deploy -c services/gateway/wrangler.toml --env test` — gateway-test version `aaa4534d-d4b4-4d1e-8194-daa2b22eb330`
+  Boundary: T1 dry-run not re-run (no `UAT_BEARER`/`DEMO_AUTH_SECRET` in session); T1 ≠ GO until live step table PASS
+  Trace: SPINE-AUTH · SPINE-PROJ · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/t1-gateway-loopback-deploy.md
+
+### Added
+
+- **[SPINE-PROJ · SPINE-UI]** Projection Coverage Contract for Account 360: semantic context-domain eligibility (`UNAVAILABLE` / `PARTIAL` / `READY`), honest UI labels (Account Overview / Account Context / Account 360), Projection Engine mapper enforcement, Workbench assembler `projectionCoverage` payload.
+
+  Proof: `pnpm --filter @spineworkspace/context-contracts test` — projection-coverage + route assembly
+  Proof: `pnpm --filter @spineworkspace/projection-engine test` — coverage evaluator + mapper
+  Boundary: normalized-domain input from Spine not yet wired live; capability ids drive evaluation today.
+  Trace: SPINE-PROJ · SPINE-UI
+  Evidence: docs/canonical/adr/ADR-2026-10-07-02-workbench-route-assembly.md
+
+- **[SPINE-DOC · SPINE-OPS]** TEST lane live certification execution evidence (2026-10-07): 9/9 worker revisions, gateway-test F2 pin, partial T1 dry-run, workbench-test deploy, T3 local harness — explicit **T1/T2/T3 NO-GO** with product blockers (projection authority 503, continuity resume, `UAT_BEARER`).
+
+  Proof: docs-only; artifacts under `docs/evidence/2026-10-07/`
+  Boundary: not Release-ready; overall TEST go-live **NO-GO**; platform-config deploy fix is PR #360
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/test-lane-certification-status.md
+
 ### Fixed
 
 - **[SPINE-OPS]** `platform-config` lazy package-root resolution so Cloudflare Worker upload no longer throws on missing `import.meta.url` (validation error 10021 / `fileURLToPath`).
@@ -65,6 +138,13 @@ architecture decisions
   Boundary: tagged-template SQL paths still use `workbenchPostgresSql`; no live Supabase second-host proof.
   Trace: SPINE-CTX · SPINE-OPS
   Evidence: docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (G-24)
+
+- **[SPINE-OPS · SPINE-DOC]** G-24 wire transport parity probe: live vitest compares `canonicalTenantRegisteredQuery` on Neon HTTP vs `pg` wire (`G24_WIRE_DATABASE_URL`) on the same branch; `check:g24-wire-parity` skips without secrets.
+
+  Proof: `pnpm --filter @spineworkspace/spine exec vitest run` — 35 pass + 1 skipped (wire parity without env); `pnpm --filter @spineworkspace/spine exec tsc --noEmit` — clean; `pnpm run check:g24-wire-parity` — SKIP without env
+  Boundary: no Supabase/non-Neon host yet; G-24 remains PARTIAL; no Worker runtime switch to wire.
+  Trace: G-24 · SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-07/g24-wire-transport-parity.md
 
 ### Fixed
 
@@ -1917,7 +1997,7 @@ architecture decisions
   live pointer to the founder canon
   (`00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md` never existed in git).
   Repointed 17 references across 10 live authority docs to the real
-  `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`. Historical records, ADRs,
+  `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`. Historical records, ADRs,
   and the superseded manual intentionally untouched.
 
   Proof: docs-only change; `grep` for the dangling name across the 10 files — 0 matches; target file exists
@@ -1928,7 +2008,7 @@ architecture decisions
 - **[SPINE-SEC / SPINE-DOC]** R18 checker restoration: the repo-wide rename
   had rewritten the retired-brand literal inside the rule itself, so R18
   flagged the canonical name (186 false positives). Restored the
-  `IntegrateWise`-as-brand patterns with byte verification; all
+  `SpineWorkspace`-as-brand patterns with byte verification; all
   architecture boundaries pass and the P0.6 local gate moves to 21 pass /
   2 known-fail. No product files touched.
 
@@ -2036,7 +2116,7 @@ architecture decisions
   Trace: SPINE-OPS · SPINE-AUTH
 
 - **[SPINE-OPS]** P0.6 Cloudflare account audit evidence + context-fetch prod binding fix:
-  `p0-6-cloudflare-account-audit.json` records IntegrateWise account worker
+  `p0-6-cloudflare-account-audit.json` records SpineWorkspace account worker
   inventory (context-fetch missing); `context-fetch/wrangler.toml` duplicates
   D1/KV/Vectorize/DO bindings under `env.prod` so deploy carries gateway bindings.
 
@@ -3284,9 +3364,9 @@ architecture decisions
 
 - **[SPINE-DOC]** Canonical identity block now records the full hierarchy:
   **Spine InnovLabs** (parent company / GitHub org) → **SpineWorkspace**
-  (product/platform) → IntegrateWise (legal/historical only), per founder
+  (product/platform) → SpineWorkspace (legal/historical only), per founder
   direction 2026-09-30 and ADR-2026-09-28-01. Applied to
-  `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`,
+  `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`,
   `01-SPINEWORKSPACE-OPERATING-MODEL.md`, and the `AGENTS.md` identity
   paragraph.
   - Proof: docs-only wording change; no runtime behavior affected.

@@ -1,5 +1,5 @@
 import {
-  compiledDescopeProjectId,
+  compiledIdentityProjectId,
   parseEffectiveConfigJson,
   verifyPinnedSha,
   type ParsedEffectiveConfigBundle,
@@ -105,14 +105,21 @@ export function resetEffectiveConfigBootForTests(): void {
   bootState = null;
 }
 
-/** F2 narrow slice: compiled authority overrides Wrangler vars when boot loaded. */
-export function resolveDescopeProjectIdForRuntime(
-  env: EffectiveConfigBootEnv & { DESCOPE_PROJECT_ID?: string }
+/** Compiled authority overrides Wrangler vars when boot loaded. */
+export function resolveIdentityProjectIdForRuntime(
+  env: EffectiveConfigBootEnv & { AUTH_PROVIDER_PROJECT_ID?: string; DESCOPE_PROJECT_ID?: string },
 ): string | undefined {
   const state = bootState;
   if (state?.authority === "compiled" && state.status === "loaded" && state.bundle) {
-    const fromBundle = compiledDescopeProjectId(state.bundle);
+    const fromBundle = compiledIdentityProjectId(state.bundle);
     if (fromBundle) return fromBundle;
   }
-  return env.DESCOPE_PROJECT_ID;
+  return env.AUTH_PROVIDER_PROJECT_ID ?? env.DESCOPE_PROJECT_ID;
+}
+
+/** @deprecated use resolveIdentityProjectIdForRuntime */
+export function resolveDescopeProjectIdForRuntime(
+  env: EffectiveConfigBootEnv & { DESCOPE_PROJECT_ID?: string },
+): string | undefined {
+  return resolveIdentityProjectIdForRuntime(env);
 }

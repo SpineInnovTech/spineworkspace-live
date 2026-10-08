@@ -731,7 +731,7 @@ import React from 'react';
 export default function App() {
   return (
     <div style={{ padding: '24px', fontFamily: 'sans-serif' }}>
-      <h1>IW Continuity Bridge Workbench</h1>
+      <h1>SpineWorkspace Continuity Workbench</h1>
       <p>Modular Operating Lens projection client</p>
     </div>
   );

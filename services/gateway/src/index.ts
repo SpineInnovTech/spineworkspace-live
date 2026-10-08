@@ -64,8 +64,10 @@ import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import { verifyDemoHarnessToken } from "./demo-harness-auth";
-import { resolveDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
-import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
+import type { VerifiedPrincipal } from "./descope-auth";
+import { resolveIdentityPrincipal } from "./identity-principal";
+import { CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
+import { profileFromMembershipRows } from "./tenant-membership-profile";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import {
   getActivatedWorkbenchRuntimeEvidence,
@@ -542,11 +544,43 @@ function getTenantId(request: Request): string | undefined {
   return request.headers.get("x-tenant-id") || undefined;
 }
 
-function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
+function asServiceFetcher(value: unknown): Fetcher | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  if (typeof (value as { fetch?: unknown }).fetch !== "function") return undefined;
+  return value as Fetcher;
+}
+
+/**
+ * Co-hosted One Access resolvers live on this Worker. Cloudflare `ctx.exports`
+ * is the supported loopback (enable_ctx_exports). Wrangler may still list
+ * `env.PROJECTION_AUTHORITY = gateway-test#AuthorityResolver`, but that
+ * self-binding requires a service-registry write deploy cannot perform — the
+ * Fetcher is present and then fails at runtime (live TEST 503).
+ */
+function loopbackResolverFetcher(
+  ctx: ExecutionContext | undefined,
+  exportName: "AuthorityResolver" | "AudienceResolver"
+): Fetcher | undefined {
+  const exported = (ctx as { exports?: Record<string, unknown> } | undefined)?.exports?.[exportName];
+  if (typeof exported === "function") {
+    try {
+      return asServiceFetcher((exported as () => unknown)()) ?? asServiceFetcher(exported);
+    } catch {
+      return asServiceFetcher(exported);
+    }
+  }
+  return asServiceFetcher(exported);
+}
+
+function projectionAuthorityPorts(
+  env: Env,
+  requestOrigin?: string,
+  ctx?: ExecutionContext
+): ProjectionAuthorityPorts {
   const allowInlineResolvers =
-    env.PROJECTION_INLINE_RESOLVERS === "true" || env.PROJECTION_INLINE_RESOLVERS === "1";
-  // Loopback bindings (env.PROJECTION_*) require a service-registry write the
-  // deploy token can't perform; optional in-process entrypoints when explicitly enabled.
+    env.PROJECTION_INLINE_RESOLVERS === "true" ||
+    env.PROJECTION_INLINE_RESOLVERS === "1" ||
+    env.ENVIRONMENT === "test";
   const entrypointFallback = <T extends WorkerEntrypoint<Env>>(
     cls: new (ctx: ExecutionContext, env: Env) => T
   ): Fetcher =>
@@ -556,12 +590,29 @@ function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionA
         return ep.fetch!(new Request(input, init));
       },
     }) as unknown as Fetcher;
-  const authorityBinding =
-    env.PROJECTION_AUTHORITY ??
-    (allowInlineResolvers ? entrypointFallback(AuthorityResolver) : undefined);
-  const audienceBinding =
-    env.PROJECTION_AUDIENCE ??
-    (allowInlineResolvers ? entrypointFallback(AudienceResolver) : undefined);
+  const coHostedResolver = (
+    exportName: "AuthorityResolver" | "AudienceResolver",
+    entrypoint: typeof AuthorityResolver | typeof AudienceResolver,
+    envBinding: Fetcher | undefined
+  ): Fetcher | undefined => {
+    const loopback = loopbackResolverFetcher(ctx, exportName);
+    const inline = allowInlineResolvers ? entrypointFallback(entrypoint) : undefined;
+    // TEST: skip broken gateway-test#* service bindings; prefer loopback then in-process resolvers.
+    if (allowInlineResolvers) {
+      return loopback ?? inline ?? envBinding;
+    }
+    return loopback ?? envBinding ?? inline;
+  };
+  const authorityBinding = coHostedResolver(
+    "AuthorityResolver",
+    AuthorityResolver,
+    env.PROJECTION_AUTHORITY
+  );
+  const audienceBinding = coHostedResolver(
+    "AudienceResolver",
+    AudienceResolver,
+    env.PROJECTION_AUDIENCE
+  );
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -1171,8 +1222,7 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
 
   // Connector catalog (available connectors for discovery) — D1-direct, no Supabase
   if (rewrittenPath === "/api/v1/connectors/catalog") {
-    const catalogTenant = request.headers.get("x-tenant-id") || "iw-customer-zero";
-    return getConnectorCatalog(env as Env & { DB: D1Database }, catalogTenant);
+    return getConnectorCatalog(env as Env & { DB: D1Database });
   }
 
   // Support legacy/pluralized frontend connector routes.
@@ -1368,7 +1418,7 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
 }
 
 const handler = {
-  async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
     const hostname = url.hostname;
@@ -1384,11 +1434,7 @@ const handler = {
     // browser to block the response outright — surfacing as "Unable to load
     // connectors" in the onboarding connectors step.
     if (path === "/api/v1/connectors/catalog" && request.method === "GET") {
-      const catalogTenant = request.headers.get("x-tenant-id") || "iw-customer-zero";
-      const catalogResponse = await getConnectorCatalog(
-        env as Env & { DB: D1Database },
-        catalogTenant
-      );
+      const catalogResponse = await getConnectorCatalog(env as Env & { DB: D1Database });
       const catalogAllowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGINS);
       const corsResponse = new Response(catalogResponse.body, catalogResponse);
       return applyCorsHeaders(corsResponse, request, catalogAllowedOrigins, { credentials: true });
@@ -1678,8 +1724,7 @@ const handler = {
       };
       for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
         if (path.startsWith(routePrefix)) {
-          const userId =
-            request.headers.get("x-user-id") || request.headers.get("x-tenant-id") || ip;
+          const userId = request.headers.get("x-user-id") || `ip:${ip}`;
           const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
           const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
           if (aiCount >= maxPerMin) {
@@ -1992,7 +2037,19 @@ const handler = {
           },
         });
       }
-      const userId = request.headers.get("x-user-id") || "system";
+      const userId = request.headers.get("x-user-id");
+      if (!userId) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
+      }
       const role = request.headers.get("x-user-role") || "member";
       const routingCtx = resolver.buildContext(tenantCtx, userId, role);
 
@@ -2243,21 +2300,9 @@ const handler = {
       email = verified.email;
       user = { id: `user-cf-${email.split("@")[0]}`, email };
 
-      // Customer Zero: @spineworkspace.com → iw-customer-zero (enterprise, all layers)
-      const domain = email.split("@")[1];
-      if (domain === "spineworkspace.com") {
-        await ensureCustomerZeroMembership(env, email, user.id);
-        const cz = resolveCustomerZeroProfile(email);
-        profile = {
-          tenant_id: cz.tenant_id as any,
-          org_id: cz.org_id as any,
-          team_id: cz.team_id as any,
-          role: cz.role,
-        };
-      } else {
-        // Query profile for external custom domains
-        profile = await fetchProfileByEmail(email, env);
-      }
+      // Cloudflare Access authenticates the person. It does not grant a tenant.
+      // Membership is loaded from the tenant store, never from email domain.
+      profile = await fetchProfileByEmail(email, env);
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
 
@@ -2273,40 +2318,30 @@ const handler = {
 
       if (demoClaims) {
         user = { id: demoClaims.sub, email: demoClaims.email };
-        if (isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN })) {
-          await ensureCustomerZeroMembership(env, user.email, user.id);
-          const cz = resolveCustomerZeroProfile(user.email);
-          profile = {
-            tenant_id: cz.tenant_id as any,
-            org_id: cz.org_id as any,
-            team_id: cz.team_id as any,
-            role: cz.role,
-          };
-        } else {
-          // A non-Customer-Zero demo identity resolves exactly like any other
-          // external user: its own tenant membership, or no tenant yet (so
-          // onboarding provisions one). It is never mapped onto Customer Zero.
-          profile = await fetchProfileByEmail(user.email, env);
-          if ((!profile || !profile.tenant_id) && env.DB) {
-            const workspace = await findExternalWorkspace(env.DB, user.id);
-            if (workspace) {
-              profile = {
-                tenant_id: workspace.tenantId as any,
-                org_id: null,
-                team_id: null,
-                role: workspace.role,
-              };
-            }
-          }
-          if (!profile || !profile.tenant_id) {
-            profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+        // Demo harness identities resolve like any other user: membership from
+        // the tenant store, never from email domain onto Customer Zero.
+        profile = await fetchProfileByEmail(user.email, env);
+        if ((!profile || !profile.tenant_id) && env.DB) {
+          const workspace = await findExternalWorkspace(env.DB, user.id);
+          if (workspace) {
+            profile = {
+              tenant_id: workspace.tenantId as any,
+              org_id: null,
+              team_id: null,
+              role: workspace.role,
+            };
           }
         }
-      } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
-        // 1. Descope — canonical identity authority (frozen architecture)
-        const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
+        if (!profile || !profile.tenant_id) {
+          profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+        }
+      } else if (
+        (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) &&
+        env.DESCOPE_MANAGEMENT_KEY
+      ) {
+        const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
-          return new Response(JSON.stringify({ error: "Invalid Descope session token" }), {
+          return new Response(JSON.stringify({ error: "Invalid identity session token" }), {
             status: 401,
             headers: {
               "Content-Type": "application/json",
@@ -2317,32 +2352,49 @@ const handler = {
 
         user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
 
-        // Customer Zero: identity is on the CZ domain OR the verified Descope
-        // token already carries membership in the CZ tenant. Tenant authority
-        // comes from Descope membership, not the email domain alone.
-        const isCzPrincipal =
-          isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN }) ||
-          descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
+        // Sign-in: authenticated principal → verified membership → that tenant.
+        // Customer Zero is not a fallback. A D1 LIMIT 1 row is not a default.
+        const isCzPrincipal = descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
         const isHostPrincipal =
           !user.email && descopePrincipal.roles?.includes("host");
         if (isHostPrincipal) resolvedHostAdapter = descopePrincipal.hostAdapter;
-        if (isCzPrincipal) {
+        if (descopePrincipal.needsTenantSelection) {
+          profile = {
+            tenant_id: null,
+            org_id: null,
+            team_id: null,
+            role: descopePrincipal.roles?.[0] || "member",
+            needsTenantSelection: true,
+          };
+        } else if (isCzPrincipal) {
           await ensureCustomerZeroMembership(env, user.email, user.id, {
             tenantId: descopePrincipal.tenantId,
+            roles: descopePrincipal.roles,
           });
           // Host access keys (no email) are a distinct identity class — they
           // get CZ tenant membership for scope, but never the human CZ
           // profile role (a runtime credential must not resolve to admin).
-          const cz = isHostPrincipal ? null : resolveCustomerZeroProfile(user.email);
+          const cz = isHostPrincipal
+            ? null
+            : resolveCustomerZeroProfile(user.email, descopePrincipal.roles);
           profile = {
             tenant_id: CUSTOMER_ZERO_TENANT_ID as any,
             org_id: "org-iw-customer-zero" as any,
             team_id: cz?.team_id as any,
             role: isHostPrincipal ? "host" : cz!.role,
           };
+        } else if (descopePrincipal.tenantId) {
+          const storeProfile = await fetchProfileByEmail(user.email, env, descopePrincipal.tenantId);
+          profile = {
+            tenant_id: descopePrincipal.tenantId as any,
+            org_id: (descopePrincipal.organizationId || null) as any,
+            team_id: storeProfile?.team_id ?? null,
+            role: storeProfile?.role || descopePrincipal.roles?.[0] || "member",
+          };
         } else {
           profile = await fetchProfileByEmail(user.email, env);
-          if ((!profile || !profile.tenant_id) && env.DB) {
+          const needsSelection = Boolean(profile?.needsTenantSelection);
+          if ((!profile || !profile.tenant_id) && !needsSelection && env.DB) {
             const workspace = await findExternalWorkspace(env.DB, user.id);
             if (workspace) {
               profile = {
@@ -2354,13 +2406,12 @@ const handler = {
             }
           }
           if (!profile || !profile.tenant_id) {
-            // Descope tenant binding when D1 does not have the user yet.
-            // An empty binding stays empty. It is not rewritten to Customer Zero.
             profile = {
-              tenant_id: (descopePrincipal.tenantId || null) as any,
-              org_id: (descopePrincipal.organizationId || null) as any,
+              tenant_id: null,
+              org_id: null,
               team_id: null,
               role: descopePrincipal.roles?.[0] || "member",
+              needsTenantSelection: needsSelection,
             };
           }
         }
@@ -2445,9 +2496,27 @@ const handler = {
     const profileOrgId = profile?.org_id || null;
     const profileTeamId = profile?.team_id || null;
 
+    if (!user?.id) {
+      return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
+
+    const headerUserId = request.headers.get("x-user-id");
+    if (headerUserId && headerUserId !== user.id) {
+      return new Response(
+        JSON.stringify({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" }),
+        {
+          status: 403,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        }
+      );
+    }
+
     // Validate tenant isolation
     if (headerTenantId && profileTenantId && headerTenantId !== profileTenantId) {
-      return new Response(JSON.stringify({ error: "Tenant mismatch" }), {
+      return new Response(JSON.stringify({ error: "Tenant mismatch", code: "TENANT_MISMATCH" }), {
         status: 403,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
@@ -2518,6 +2587,7 @@ const handler = {
     }
 
     const tenantId = profileTenantId;
+    const needsTenantSelection = Boolean((profile as { needsTenantSelection?: boolean } | null)?.needsTenantSelection);
 
     // Workspace scope for actor / context / projection claims. Customer Zero
     // keeps its profile team/org ids (Gate 4 decision pending; nothing new is
@@ -2590,10 +2660,16 @@ const handler = {
           }
         );
       }
-      return new Response(JSON.stringify({ error: "No tenant context" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      return new Response(
+        JSON.stringify({
+          error: needsTenantSelection ? "Tenant selection required" : "No tenant context",
+          code: needsTenantSelection ? "TENANT_SELECTION_REQUIRED" : "TENANT_REQUIRED",
+        }),
+        {
+          status: 403,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        }
+      );
     }
 
     // Rate limit check
@@ -3146,10 +3222,22 @@ const handler = {
               principalId: user.id,
             },
             requestOrigin,
-            projectionAuthorityPorts(env, requestOrigin)
+            projectionAuthorityPorts(env, requestOrigin, ctx)
           );
           if (resolution.status !== "ok") {
             const status = resolution.status === "forbidden" ? 403 : 503;
+            console.error(
+              JSON.stringify({
+                event:
+                  resolution.status === "forbidden"
+                    ? "projection_audience_mismatch"
+                    : "projection_authority_unavailable",
+                has_env_authority: Boolean(env.PROJECTION_AUTHORITY),
+                has_env_audience: Boolean(env.PROJECTION_AUDIENCE),
+                has_loopback_authority: Boolean(loopbackResolverFetcher(ctx, "AuthorityResolver")),
+                has_loopback_audience: Boolean(loopbackResolverFetcher(ctx, "AudienceResolver")),
+              })
+            );
             return new Response(
               JSON.stringify({
                 error:
@@ -3860,19 +3948,23 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
  * (written by auth.ts signup). Mirrors the auth.ts login query.
  * Returns the legacy profile shape; org_id/team_id are not modeled in D1 (null).
  */
-async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
+async function fetchProfileByEmail(
+  email: string,
+  env: Env,
+  selectedTenantId?: string | null
+): Promise<any> {
   const db = (env as any).DB as D1Database | undefined;
-  if (!db) return null;
+  if (!db || !email) return null;
   try {
-    const row = await db
+    const result = await db
       .prepare(
-        `SELECT id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active' LIMIT 1`
+        `SELECT id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
       )
       .bind(email)
-      .first<{ id: string; tenant_id: string; role: string }>();
-
-    if (!row) return null;
-    return { tenant_id: row.tenant_id, id: row.id, org_id: null, team_id: null, role: row.role };
+      .all<{ id: string; tenant_id: string; role: string }>();
+    const rows = result.results ?? [];
+    if (rows.length === 0) return null;
+    return profileFromMembershipRows(rows, selectedTenantId);
   } catch (err) {
     console.error("[Gateway] Failed to retrieve profile by email from D1:", err);
     return null;
@@ -3880,4 +3972,4 @@ async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
 }
 
 // ─── DESCOPE SESSION VALIDATION ────────────────────────────────────────────────
-// resolveDescopePrincipal lives in ./descope-auth (shared with /api/v1/auth/me).
+// resolveIdentityPrincipal delegates to ./descope-auth for descope adapter (shared with /api/v1/auth/me).

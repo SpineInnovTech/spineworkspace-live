@@ -125,10 +125,54 @@ export async function destroySession(): Promise<void> {
 // Clerk's JWKS endpoint using CLERK_SECRET_KEY, then look up the canonical
 // tenant membership from the tenants service (Gateway service binding).
 //
-// Development/preview path: accept any non-empty credential and use the
-// configured tenant defaults. This keeps the shell functional before Clerk
-// is fully wired.
+// Tenant and principal come from verified credential claims or a bound
+// API key record. NEXT_PUBLIC_TENANT_ID is never a grant.
 // ---------------------------------------------------------------------------
+
+const FORBIDDEN_TENANTS = new Set([
+  "iw-customer-zero",
+  "tenant-demo",
+  "tenant_demo",
+  "tenant-a",
+]);
+const FORBIDDEN_PRINCIPALS = new Set([
+  "system",
+  "system-agent",
+  "system-twin",
+  "principal-demo",
+  "usr_preview",
+]);
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const json = Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString(
+      "utf8"
+    );
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function claimString(payload: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = payload[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+function membershipFromCredential(credential: string): { principalId: string; tenantId: string } | null {
+  const payload = decodeJwtPayload(credential);
+  if (!payload) return null;
+  const principalId = claimString(payload, ["sub", "user_id"]);
+  const tenantId = claimString(payload, ["tenant_id", "tenantId", "org_id"]);
+  if (!principalId || FORBIDDEN_PRINCIPALS.has(principalId)) return null;
+  if (!tenantId || FORBIDDEN_TENANTS.has(tenantId)) return null;
+  return { principalId, tenantId };
+}
 
 export type VerifyCredentialResult =
   | { ok: true; userId: string; tenantId: string; profile: UserProfile }
@@ -162,10 +206,17 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
       if (!data.user_id || data.status !== "active") {
         return { ok: false, error: "Session is not active.", status: 401 };
       }
+      const membership = membershipFromCredential(credential);
+      if (!membership) {
+        return { ok: false, error: "No tenant context", status: 403 };
+      }
+      if (membership.principalId !== data.user_id) {
+        return { ok: false, error: "Principal mismatch", status: 403 };
+      }
       return {
         ok: true,
         userId: data.user_id,
-        tenantId: process.env.NEXT_PUBLIC_TENANT_ID ?? "iw-customer-zero",
+        tenantId: membership.tenantId,
         profile: "operator",
       };
     } catch {
@@ -177,23 +228,24 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
     }
   }
 
-  // Development / preview fallback: accept any non-empty credential.
-  // The client still cannot choose userId or tenantId — they come from env.
   if (!credential || credential.length < 4) {
     return { ok: false, error: "Credential too short.", status: 400 };
   }
+  const membership = membershipFromCredential(credential);
+  if (!membership) {
+    return { ok: false, error: "No tenant context", status: 403 };
+  }
   return {
     ok: true,
-    userId: `usr_${credential.slice(0, 12).replace(/[^a-zA-Z0-9]/g, "")}`,
-    tenantId: process.env.NEXT_PUBLIC_TENANT_ID ?? "iw-customer-zero",
+    userId: membership.principalId,
+    tenantId: membership.tenantId,
     profile: "operator",
   };
 }
 
 /**
  * Resolve the caller for an API route: session cookie first, then bearer
- * API key. Falls back to the configured default tenant in preview so the
- * platform shell remains usable without sign-in.
+ * API key whose tenant is bound on the key record.
  */
 export interface RequestActor {
   userId: string;
@@ -215,9 +267,8 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
 
   const auth = request.headers.get("authorization");
   if (auth?.startsWith("Bearer iw_")) {
-    const { verifyApiKey } = await import("./api-keys");
-    const tenantId = process.env.NEXT_PUBLIC_TENANT_ID ?? "iw-customer-zero";
-    const verified = verifyApiKey(tenantId, auth.slice("Bearer ".length));
+    const { verifyApiKeyBySecret } = await import("./api-keys");
+    const verified = verifyApiKeyBySecret(auth.slice("Bearer ".length));
     if (verified) {
       return {
         userId: `key:${verified.keyId}`,
@@ -227,16 +278,6 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
       };
     }
     return null;
-  }
-
-  // Preview fallback: keep the shell functional before auth is wired to Clerk.
-  if (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEBUG === "true") {
-    return {
-      userId: "usr_preview",
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID ?? "iw-customer-zero",
-      profile: "operator",
-      via: "preview-default",
-    };
   }
 
   return null;

@@ -643,6 +643,52 @@ export type ActivationLoader = (
   tenantId: string
 ) => Promise<{ activated: boolean; manifest_version: string | null }>;
 
+type ActiveContinuityRow = {
+  work_id?: string | null;
+  entity_id?: string | null;
+  route?: string | null;
+  updated_at?: string | null;
+};
+
+/** Resolve live Work context for entry/continuity (principal first, then email-bound membership id). */
+async function loadActiveContinuityContext(
+  db: EntryDb,
+  tenantId: string,
+  principalId: string,
+  email: string
+): Promise<ActiveContinuityRow | null> {
+  const expiresAfter = new Date().toISOString();
+  const loadForUser = (userId: string) =>
+    db
+      .prepare(
+        `SELECT work_id, entity_id, route, updated_at FROM active_work_context
+            WHERE tenant_id = ? AND user_id = ? AND expires_at > ? LIMIT 1`
+      )
+      .bind(tenantId, userId, expiresAfter)
+      .first<ActiveContinuityRow>();
+
+  let row = await loadForUser(principalId);
+  if (row) return row;
+
+  if (!email) return null;
+  try {
+    const member = await db
+      .prepare(
+        `SELECT id FROM tenant_users
+            WHERE tenant_id = ? AND lower(email) = lower(?) AND status = 'active' LIMIT 1`
+      )
+      .bind(tenantId, email)
+      .first<{ id?: string }>();
+    const membershipPrincipal = member?.id?.trim();
+    if (membershipPrincipal && membershipPrincipal !== principalId) {
+      row = await loadForUser(membershipPrincipal);
+    }
+  } catch {
+    return null;
+  }
+  return row ?? null;
+}
+
 export async function buildEntryDecision(
   db: EntryDb | undefined,
   input: EntryInput,
@@ -707,13 +753,7 @@ export async function buildEntryDecision(
   let activation: { activated: boolean; manifest_version: string | null } = { activated: false, manifest_version: null };
   if (db) {
     try {
-      const row = await db
-        .prepare(
-          `SELECT work_id, entity_id, route, updated_at FROM active_work_context
-            WHERE tenant_id = ? AND user_id = ? AND expires_at > ? LIMIT 1`
-        )
-        .bind(tenantId, input.principalId, new Date().toISOString())
-        .first<{ work_id?: string | null; entity_id?: string | null; route?: string | null; updated_at?: string | null }>();
+      const row = await loadActiveContinuityContext(db, tenantId, input.principalId, input.email);
       if (row) {
         continuity = {
           active_work_id: row.work_id ?? null,

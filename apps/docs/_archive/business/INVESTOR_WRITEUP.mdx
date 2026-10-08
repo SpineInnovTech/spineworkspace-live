@@ -63,7 +63,7 @@ Every business runs on 5–200 tools. Nobody has a single view. The human become
 
 **Trust line:** Every AI remembers. Only SpineWorkspace remembers the truth.
 
-**Not:** An OS, a platform, a tool, or a SaaS dashboard. It is a Knowledge Workspace over the Spine, powered by AI — the IW Continuity Bridge.
+**Not:** An OS, a platform, a tool, or a SaaS dashboard. It is a Knowledge Workspace over the Spine, powered by AI — the SpineWorkspace Continuity.
 
 ### What It Does (Plain Language)
 

@@ -17,7 +17,6 @@ head_sampling_rate = 1
 [vars]
 ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
-DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
 # SUPERMEMORY_API_KEY: Worker secret for Twin cross-session memory (wrangler secret put SUPERMEMORY_API_KEY).
@@ -124,7 +123,6 @@ name = "iw-agent-runtime-test"
 [env.test.vars]
 ENVIRONMENT = "test"
 LOG_LEVEL = "debug"
-DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
 # SUPERMEMORY_API_KEY: Worker secret for Twin cross-session memory (wrangler secret put SUPERMEMORY_API_KEY).
@@ -204,7 +202,6 @@ name = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
-DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # JWT_SECRET / SUPERMEMORY_API_KEY: wrangler secret put (prod). Twin prefers CONTINUITY
 # binding for historical recall; direct SUPERMEMORY_API_KEY is local-dev fallback only.

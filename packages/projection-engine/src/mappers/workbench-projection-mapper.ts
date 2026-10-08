@@ -37,9 +37,15 @@ import type {
   DomainCoverage,
   ContextFreshness,
   ActionLifecycleState,
+  EntitySynthesisReadiness,
+  ProjectionCoverageBlock,
 } from "@spineworkspace/contracts";
 
 import type { SharedWorkbench, Signal, AvailableAction, Proposal, SpineEntity } from "../types";
+import {
+  evaluateWorkbenchProjectionCoverage,
+  projectionClaimIsSubstantiated,
+} from "../evaluators/projection-coverage-evaluator";
 
 // ─── Freshness / coverage resolution ────────────────────────────────────────
 
@@ -397,6 +403,52 @@ export interface MapWorkbenchProjectionOptions {
   route?: { entityRef?: string; workRef?: string; viewId?: string };
 }
 
+function mapProjectionCoverage(
+  wb: SharedWorkbench,
+  viewId: string | undefined
+): ProjectionCoverageBlock | undefined {
+  const projectionId = viewId ?? (wb.profile?.selectedView as { id?: string } | null)?.id ?? "account-360";
+  const evaluation = evaluateWorkbenchProjectionCoverage({
+    projectionId,
+    capabilities: wb.capabilities ?? [],
+  });
+  if (!evaluation) return undefined;
+  return {
+    projectionId: evaluation.contract.projectionId,
+    eligibility: evaluation.eligibility,
+    displayLabel: evaluation.displayLabel,
+    requiredContextDomains: evaluation.contract.requiredContextDomains,
+    supportingContextDomains: evaluation.contract.supportingContextDomains,
+    satisfiedDomains: evaluation.satisfiedDomains,
+    missingRequiredDomains: evaluation.missingRequiredDomains,
+    missingSupportingDomains: evaluation.missingSupportingDomains,
+    coverage: evaluation.coverage,
+    confidence: evaluation.confidence,
+    reason: evaluation.reason,
+    claimSubstantiated: projectionClaimIsSubstantiated(evaluation),
+  };
+}
+
+function entitySynthesisFromCoverage(
+  coverage: ProjectionCoverageBlock | undefined,
+  existing?: EntitySynthesisReadiness
+): EntitySynthesisReadiness | undefined {
+  if (!coverage) return existing;
+  const blockers =
+    existing?.blockers ??
+    coverage.missingRequiredDomains.map((domain) => ({
+      code: `context_domain_missing:${domain}`,
+      message: `Required context domain not substantiated: ${domain}`,
+      remediationHref: "/platform/connected-ecosystem",
+    }));
+  return {
+    storyReady: coverage.claimSubstantiated,
+    stage: coverage.claimSubstantiated ? "synthesis" : coverage.eligibility === "PARTIAL" ? "diagnosis" : "visibility",
+    bindingCoverage: coverage.coverage,
+    blockers: coverage.claimSubstantiated ? (existing?.blockers ?? []) : blockers,
+  };
+}
+
 /**
  * Derive a browser-safe WorkbenchProjection from a canonical SharedWorkbench.
  * This is the deterministic derivation the contract relationship requires.
@@ -405,6 +457,8 @@ export function mapToWorkbenchProjection(
   wb: SharedWorkbench,
   opts?: MapWorkbenchProjectionOptions
 ): WorkbenchProjection {
+  const projectionCoverage = mapProjectionCoverage(wb, opts?.route?.viewId);
+  const entitySynthesis = entitySynthesisFromCoverage(projectionCoverage, undefined);
   return {
     projectionVersion: "v1",
     workspace: {
@@ -421,6 +475,8 @@ export function mapToWorkbenchProjection(
       contentHash: wb.provenance?.projection_version ?? "",
       freshness: resolveFreshness(wb),
       coverage: resolveCoverage(wb),
+      projectionCoverage,
+      entitySynthesis,
     },
     kpis: mapKpis(wb),
     signals: mapSignals(wb),

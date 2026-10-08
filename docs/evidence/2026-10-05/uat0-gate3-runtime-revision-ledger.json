@@ -1,0 +1,719 @@
+{
+  "title": "UAT-0 Gate 3 runtime revision ledger",
+  "captured_at_ist": "2026-10-05 21:47:59 IST",
+  "captured_at_utc": "2026-10-05T16:17:59Z",
+  "machine": {
+    "machineId": "a4d844ca-e500-4a24-a4ff-d4925129fdc4",
+    "label": "Nirmals-MacBook-Air.local"
+  },
+  "repo": {
+    "path": "/Users/nirmal/Github/spineworkspace-live",
+    "branch_base": "main",
+    "git_sha": "f3ae8f16cc9ae8a2d2ed1be8cb308fd5e4da2bd0",
+    "git_sha_short": "f3ae8f16c",
+    "note": "origin/main tip unchanged from Gate 2; deploy source for Gate 2 provisioned workers was this SHA (plus local wrangler secret_name patches committed on Gate 2 evidence branch)."
+  },
+  "gates": {
+    "gate_1": "UNPINNED",
+    "gate_2": "VERIFIED",
+    "gate_3": "PARTIAL",
+    "freeze": "NOT_CREATED"
+  },
+  "cloudflare_account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "evidence_method": "Cloudflare MCP execute \u2192 GET workers/scripts/{name}/settings|versions|deployments|routes|subdomain; GET d1/database. Secret values omitted; only secret_name / store_id recorded.",
+  "d1": {
+    "test_spine": {
+      "uuid": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+      "cloudflare_name": "integratewise-spine-test",
+      "wrangler_database_name_alias": "spineworkspace-spine-test",
+      "note": "Same UUID used by spineworkspace-spine-test, integratewise-spine-test, gateway-test, context-fetch-test, and most test-lane workers"
+    },
+    "test_canonical_spine": {
+      "uuid": "7ed968b2-0383-4262-90dc-525c9ade4936",
+      "cloudflare_name": "integratewise-canonical-spine-test"
+    },
+    "prod_spine_cache": {
+      "uuid": "ed1f534a-df1e-4783-8a74-8d6d70d067ff",
+      "cloudflare_name": "integratewise-spine-cache"
+    },
+    "prod_spine": {
+      "uuid": "08d9f306-0f89-435a-8141-45097e3a0769",
+      "cloudflare_name": "integratewise-spine-prod"
+    }
+  },
+  "dual_spine_drift": {
+    "status": "PARTIAL",
+    "shared_d1_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+    "shared_d1_cloudflare_name": "integratewise-spine-test",
+    "workers": {
+      "spineworkspace-spine-test": {
+        "version_id": "7536b0af-e6fc-4654-ac8c-8b037c44009e",
+        "bound_from": [
+          "context-fetch-test.SPINE"
+        ]
+      },
+      "integratewise-spine-test": {
+        "version_id": "5892b2a9-7a5c-4e38-8428-030e61948cf3",
+        "bound_from": [
+          "gateway-test.SPINE"
+        ]
+      }
+    },
+    "assessment": "Both workers exist and share D1 a57dcbee. Test context-fetch uses canonical spineworkspace-spine-test; gateway-test still binds legacy integratewise-spine-test."
+  },
+  "release_check_core_services": [
+    "pipeline",
+    "connector",
+    "mcp-connector",
+    "connector-sync",
+    "knowledge",
+    "continuity",
+    "intelligence",
+    "hermes"
+  ],
+  "release_check_gateway": "gateway",
+  "test_lane_workers": [
+    {
+      "script_name": "gateway-test",
+      "lane": "test",
+      "service_source": "services/gateway/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "abecdb56-737d-44c6-8a48-2025e4cce216",
+      "version_number": 47,
+      "deployment_id": "30bb7650-4d24-42ea-8088-a938eb155dd0",
+      "last_modified_utc": "2026-10-05T16:00:37.212792Z",
+      "last_modified_ist": "2026-10-05 21:30:37 IST",
+      "source": "wrangler",
+      "routes": [
+        {
+          "pattern": "auth.test.integratewise.ai/*",
+          "id": "67a8a3f7a6a345d7a76380c74a60562e"
+        }
+      ],
+      "workers_dev_subdomain_enabled": false,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "CONTEXT_FETCH": "context-fetch-test",
+        "SPINE": "integratewise-spine-test",
+        "PIPELINE": "pipeline-test",
+        "HERMES": "integratewise-hermes-test",
+        "INTELLIGENCE": "intelligence-test",
+        "KNOWLEDGE": "knowledge-test",
+        "CONTINUITY": "continuity-test",
+        "MCP_CONNECTOR": "mcp-connector-test",
+        "CONNECTOR": "connector-test",
+        "SIGNALS": "integratewise-signals-test",
+        "HUB_CONTROLLER": "hub-controller-api-test",
+        "AGENT_RUNTIME": "iw-agent-runtime-test",
+        "TWIN_ORCHESTRATOR": "twin-orchestrator-test",
+        "WEBHOOK_INGRESS": "webhook-ingress-test"
+      },
+      "assertion_secret_store_name": "CONTEXT_FETCH_ASSERTION_SECRET_TEST",
+      "notes": "SPINE still legacy integratewise-spine-test (dual-worker drift). CONTEXT_FETCH isolated to context-fetch-test (Gate 2).",
+      "evidence": "CF GET /workers/scripts/gateway-test/settings + /versions + /deployments + /routes"
+    },
+    {
+      "script_name": "context-fetch-test",
+      "lane": "test",
+      "service_source": "services/context-fetch/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+      "version_number": 1,
+      "deployment_id": "74928b8f-46c1-44f8-b42c-7e28c4aa1547",
+      "last_modified_utc": "2026-10-05T15:59:28.436667Z",
+      "last_modified_ist": "2026-10-05 21:29:28 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "SPINE": "spineworkspace-spine-test",
+        "PIPELINE": "pipeline-test"
+      },
+      "vectorize": "spineworkspace-knowledge",
+      "assertion_secret_store_name": "CONTEXT_FETCH_ASSERTION_SECRET_TEST",
+      "notes": "Canonical Spine path for test. Shares D1 a57dcbee with integratewise-spine-test.",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "spineworkspace-spine-test",
+      "lane": "test",
+      "service_source": "services/spine/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "7536b0af-e6fc-4654-ac8c-8b037c44009e",
+      "version_number": 1,
+      "deployment_id": "c9e90ff5-42e3-46d5-85ca-0787e2ed0db6",
+      "last_modified_utc": "2026-10-05T15:57:43.424165Z",
+      "last_modified_ist": "2026-10-05 21:27:43 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {},
+      "notes": "Provisioned Gate 2. Wrangler database_name alias spineworkspace-spine-test maps to CF D1 name integratewise-spine-test (same UUID).",
+      "evidence": "CF GET settings/versions/deployments; D1 list"
+    },
+    {
+      "script_name": "integratewise-spine-test",
+      "lane": "test",
+      "service_source": "legacy / still bound by gateway-test SPINE",
+      "status": "PARTIAL",
+      "version_id": "5892b2a9-7a5c-4e38-8428-030e61948cf3",
+      "version_number": 3,
+      "deployment_id": "19f556d6-b333-4170-b253-ba9ce8d04827",
+      "last_modified_utc": "2026-09-16T03:26:16.989433Z",
+      "last_modified_ist": "2026-09-16 08:56:16 IST",
+      "source": "api",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {},
+      "notes": "DUAL SPINE drift: still live; gateway-test SPINE \u2192 this worker. Shares D1 a57dcbee with spineworkspace-spine-test. Hard-keep per Gate 2.",
+      "evidence": "CF GET settings/versions/deployments; gateway-test SPINE binding"
+    },
+    {
+      "script_name": "pipeline-test",
+      "lane": "test",
+      "service_source": "services/pipeline (release:check CORE)",
+      "status": "VERIFIED",
+      "version_id": "d496684f-c217-4a88-973f-d94b0c7b83bc",
+      "version_number": 25,
+      "deployment_id": "a04ec4be-0411-4eba-8539-95ca265c2d5e",
+      "last_modified_utc": "2026-09-16T13:35:36.322144Z",
+      "last_modified_ist": "2026-09-16 19:05:36 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": false,
+      "d1": [
+        {
+          "binding": "CACHE_DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        },
+        {
+          "binding": "CANONICAL_SPINE_DB",
+          "database_id": "7ed968b2-0383-4262-90dc-525c9ade4936"
+        }
+      ],
+      "key_service_bindings": {
+        "INTELLIGENCE": "intelligence-test",
+        "KNOWLEDGE": "knowledge-test",
+        "MCP": "mcp-connector-test",
+        "SPINE": "pipeline-test"
+      },
+      "notes": "No integratewise-pipeline-test / spineworkspace-pipeline-test live. SPINE self-binds to pipeline-test.",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "intelligence-test",
+      "lane": "test",
+      "service_source": "services/intelligence/wrangler.toml [env.test]",
+      "status": "PARTIAL",
+      "version_id": "f6ea07b5-d7d9-4aeb-8659-984eb801aead",
+      "version_number": 8,
+      "deployment_id": "fa57586d-dfaa-4f99-8dc6-94a9c19d7adf",
+      "last_modified_utc": "2026-09-18T09:34:26.668093Z",
+      "last_modified_ist": "2026-09-18 15:04:26 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": false,
+      "d1": [
+        {
+          "binding": "D1",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "CONNECTOR": "connector-test",
+        "KNOWLEDGE": "knowledge-test",
+        "PIPELINE": "pipeline-test"
+      },
+      "notes": "Live bindings lack CAPABILITY_GOVERN\u2192govern-test and HERMES\u2192spineworkspace-hermes-test declared in wrangler [env.test] (repo tip); live deploy predates isolation patch. Not redeployed this Gate.",
+      "evidence": "CF GET settings vs services/intelligence/wrangler.toml"
+    },
+    {
+      "script_name": "govern-test",
+      "lane": "test",
+      "service_source": "services/govern (intelligence CAPABILITY_GOVERN target)",
+      "status": "VERIFIED",
+      "version_id": "148f2e3c-31ad-4d06-84a4-6ca481c305be",
+      "version_number": 5,
+      "deployment_id": "60f52251-465d-4e6a-ab82-f98628e7fb45",
+      "last_modified_utc": "2026-09-18T11:31:50.732742Z",
+      "last_modified_ist": "2026-09-18 17:01:50 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        },
+        {
+          "binding": "CONNECTIONS_DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "INTEGRATION_MANAGEMENT": "integratewise-integration-management-mcp-test"
+      },
+      "notes": "Live and in inventory.",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "integratewise-hermes-test",
+      "lane": "test",
+      "service_source": "LIVE name; wrangler [env.test] declares spineworkspace-hermes-test (MISSING)",
+      "status": "PARTIAL",
+      "version_id": "397e98e9-49fd-4d11-a6be-f7e154a6ea48",
+      "version_number": 6,
+      "deployment_id": "06463051-6d07-456b-82b9-2167899a3d6c",
+      "last_modified_utc": "2026-09-18T11:32:14.16316Z",
+      "last_modified_ist": "2026-09-18 17:02:14 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [],
+      "key_service_bindings": {
+        "GOVERN": "govern-test",
+        "CONNECTOR": "connector-test",
+        "CONTINUITY": "continuity-test",
+        "KNOWLEDGE": "knowledge-test",
+        "PIPELINE": "pipeline-test",
+        "SPINE": "pipeline-test"
+      },
+      "notes": "Name drift: gateway-test HERMES \u2192 integratewise-hermes-test. Wrangler wants spineworkspace-hermes-test which does NOT exist (10007). Hard-keep legacy.",
+      "evidence": "CF GET; missing spineworkspace-hermes-test confirmed 10007"
+    },
+    {
+      "script_name": "spineworkspace-hermes-test",
+      "lane": "test",
+      "service_source": "services/hermes/wrangler.toml [env.test]",
+      "status": "MISSING",
+      "version_id": null,
+      "version_number": null,
+      "deployment_id": null,
+      "last_modified_utc": null,
+      "last_modified_ist": null,
+      "source": null,
+      "routes": [],
+      "workers_dev_subdomain_enabled": null,
+      "d1": [],
+      "key_service_bindings": {},
+      "notes": "Declared in wrangler; not provisioned. Live traffic uses integratewise-hermes-test.",
+      "evidence": "CF API 10007 Worker does not exist"
+    },
+    {
+      "script_name": "continuity-test",
+      "lane": "test",
+      "service_source": "services/continuity/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "4acc93eb-5dba-4524-9e04-cc41a9a53e56",
+      "version_number": 12,
+      "deployment_id": "d5c410d7-1401-4be9-b149-960d898d29e9",
+      "last_modified_utc": "2026-09-18T02:26:34.8397Z",
+      "last_modified_ist": "2026-09-18 07:56:34 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "KNOWLEDGE": "knowledge-test",
+        "PIPELINE": "pipeline-test"
+      },
+      "notes": "",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "knowledge-test",
+      "lane": "test",
+      "service_source": "services/knowledge (release:check CORE)",
+      "status": "VERIFIED",
+      "version_id": "97f6536a-3b7d-438f-989b-0ca59b7c09a6",
+      "version_number": 8,
+      "deployment_id": "57679f64-d709-445b-85bb-f5e269dd709a",
+      "last_modified_utc": "2026-09-18T05:05:23.924741Z",
+      "last_modified_ist": "2026-09-18 10:35:23 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "PIPELINE": "pipeline-test",
+        "THINK": "intelligence-test",
+        "IQ_HUB": "knowledge-test"
+      },
+      "vectorize": "integratewise-knowledge",
+      "notes": "Vectorize still integratewise-knowledge (not spineworkspace-knowledge).",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "mcp-connector-test",
+      "lane": "test",
+      "service_source": "services/mcp-connector/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "ee9a097a-6254-446b-829b-3da6d615d918",
+      "version_number": 24,
+      "deployment_id": "457adef2-e3b3-45d2-9530-e7511d5deb69",
+      "last_modified_utc": "2026-09-28T11:17:34.51038Z",
+      "last_modified_ist": "2026-09-28 16:47:34 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": false,
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "AGENT_RUNTIME": "iw-agent-runtime-test",
+        "CONTINUITY": "continuity-test",
+        "GOVERN": "govern-test",
+        "INTELLIGENCE": "intelligence-test",
+        "KNOWLEDGE": "knowledge-test",
+        "PIPELINE": "pipeline-test"
+      },
+      "notes": "",
+      "evidence": "CF GET settings/versions/deployments"
+    },
+    {
+      "script_name": "connector-test",
+      "lane": "test",
+      "service_source": "services/connector/wrangler.toml [env.test]",
+      "status": "VERIFIED",
+      "version_id": "957cccfb-b876-41b6-9ee1-99308241e516",
+      "version_number": 7,
+      "deployment_id": "979aaa04-adcc-4972-9e22-7ad44deaf698",
+      "last_modified_utc": "2026-08-25T10:26:03.023939Z",
+      "last_modified_ist": "2026-08-25 15:56:03 IST",
+      "source": "wrangler",
+      "routes": [],
+      "workers_dev_subdomain_enabled": true,
+      "d1": [
+        {
+          "binding": "EDGE_DB",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "key_service_bindings": {
+        "KNOWLEDGE": "knowledge-test",
+        "MCP": "mcp-connector-test",
+        "LOADER": "integratewise-loader-staging",
+        "STORE": "integratewise-store-staging"
+      },
+      "notes": "LOADER/STORE still staging-named workers (Gate 2 keep).",
+      "evidence": "CF GET settings/versions/deployments"
+    }
+  ],
+  "additional_test_inventory": [
+    {
+      "script_name": "hub-controller-api-test",
+      "lane": "test",
+      "status": "PARTIAL",
+      "version_id": "4df1f966-dd84-440b-9e75-70ce2b4eb9cc",
+      "notes": "Version live; settings returned zero bindings (opaque/empty) \u2014 PARTIAL.",
+      "evidence": "CF GET settings + versions + deployments",
+      "key_service_bindings": {},
+      "d1": [],
+      "version_number": 1,
+      "deployment_id": "9e195aa8-9a41-43a7-bcd8-3aac11f84d60",
+      "last_modified_utc": "2026-08-17T14:34:10.507486Z",
+      "last_modified_ist": "2026-08-17 20:04:10 IST"
+    },
+    {
+      "script_name": "iw-agent-runtime-test",
+      "lane": "test",
+      "status": "VERIFIED",
+      "version_id": "203f35cf-a7e4-4563-9bd0-3d99a04d7703",
+      "notes": "Gateway AGENT_RUNTIME target. Bindings + version verified.",
+      "evidence": "CF GET settings + versions + deployments",
+      "key_service_bindings": {
+        "CONNECTOR": "connector-test",
+        "CONTINUITY": "continuity-test",
+        "INTELLIGENCE": "intelligence-test",
+        "KNOWLEDGE": "knowledge-test",
+        "PIPELINE": "pipeline-test"
+      },
+      "d1": [
+        {
+          "binding": "D1",
+          "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+        }
+      ],
+      "version_number": 6,
+      "deployment_id": "9ad77d72-77d9-4f8a-bc2e-b45ad7f3b95d",
+      "last_modified_utc": "2026-08-25T10:33:33.316783Z",
+      "last_modified_ist": "2026-08-25 16:03:33 IST"
+    },
+    {
+      "script_name": "integratewise-signals-test",
+      "lane": "test",
+      "status": "VERIFIED",
+      "version_id": "baac43c3-ac7f-4b9b-a6d6-38139dcc4cbf",
+      "notes": "Hard-keep. SIGNALS_DB c5126c74-\u2026 (integratewise-signals-test). Version verified.",
+      "evidence": "CF GET settings + versions + deployments",
+      "key_service_bindings": {
+        "PIPELINE": "pipeline-test"
+      },
+      "d1": [
+        {
+          "binding": "SIGNALS_DB",
+          "database_id": "c5126c74-9318-405b-9dd7-bc75b039b137"
+        }
+      ],
+      "version_number": 10,
+      "deployment_id": "7bd1a307-c77b-4660-878d-37e947f9e91a",
+      "last_modified_utc": "2026-09-16T02:48:11.195452Z",
+      "last_modified_ist": "2026-09-16 08:18:11 IST"
+    },
+    {
+      "status": "VERIFIED",
+      "version_id": "873b5200-95a5-440a-a3b4-d2bc48971d26",
+      "version_number": 1,
+      "deployment_id": "b4d787e5-777f-40d6-b5a5-106b19df3bb0",
+      "last_modified_utc": "2026-08-17T14:34:26.855236Z",
+      "notes": "gateway-test TWIN_ORCHESTRATOR target; version only (bindings not fully expanded).",
+      "key_service_bindings": {},
+      "d1": [],
+      "lane": "test",
+      "evidence": "CF GET versions/deployments",
+      "script_name": "twin-orchestrator-test",
+      "last_modified_ist": "2026-08-17 20:04:26 IST"
+    },
+    {
+      "status": "VERIFIED",
+      "version_id": "54aaf1ba-d493-49d9-9c8a-dc5c25565e32",
+      "version_number": 2,
+      "deployment_id": "c2f67109-f1cf-44b4-a48e-fd367769427e",
+      "last_modified_utc": "2026-09-15T16:57:29.344619Z",
+      "notes": "gateway-test WEBHOOK_INGRESS target; version only.",
+      "key_service_bindings": {},
+      "d1": [],
+      "lane": "test",
+      "evidence": "CF GET versions/deployments",
+      "script_name": "webhook-ingress-test",
+      "last_modified_ist": "2026-09-15 22:27:29 IST"
+    }
+  ],
+  "prod_contrast": [
+    {
+      "script_name": "spineworkspace-gateway",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "682c90c6-5fc2-477a-9838-0b3a62c1cf4b",
+      "version_number": 7,
+      "last_modified_utc": "2026-10-03T09:31:52.273977Z",
+      "last_modified_ist": "2026-10-03 15:01:52 IST",
+      "key_service_bindings": {
+        "CONTEXT_FETCH": "spineworkspace-context-fetch",
+        "assertion_secret_store_name": "CONTEXT_FETCH_ASSERTION_SECRET"
+      },
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        }
+      ],
+      "notes": "Prod contrast only \u2014 not UAT freeze pin."
+    },
+    {
+      "script_name": "spineworkspace-context-fetch",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "2df2c0f4-bc49-4bf1-bb56-4541997b5ffe",
+      "version_number": 3,
+      "last_modified_utc": "2026-10-03T09:31:53.999552Z",
+      "last_modified_ist": "2026-10-03 15:01:53 IST",
+      "key_service_bindings": {
+        "SPINE": "spineworkspace-spine"
+      },
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        }
+      ],
+      "assertion_secret_store_name": "CONTEXT_FETCH_ASSERTION_SECRET",
+      "notes": "Prod D1 is integratewise-spine-cache (ed1f534a), not prod spine uuid 08d9f306 (that is on spineworkspace-spine)."
+    },
+    {
+      "script_name": "spineworkspace-spine",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "edf6616e-c988-4aa9-a10f-86f4b4900651",
+      "version_number": 5,
+      "last_modified_utc": "2026-09-30T09:48:33.12821Z",
+      "last_modified_ist": "2026-09-30 15:18:33 IST",
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "08d9f306-0f89-435a-8141-45097e3a0769"
+        }
+      ],
+      "key_service_bindings": {},
+      "notes": ""
+    },
+    {
+      "script_name": "spineworkspace-pipeline",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "980ecefe-1b7b-43e2-9696-6b7c475e50b4",
+      "version_number": 2,
+      "last_modified_utc": "2026-09-30T17:48:17.415106Z",
+      "last_modified_ist": "2026-09-30 23:18:17 IST",
+      "d1": [
+        {
+          "binding": "CACHE_DB",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        },
+        {
+          "binding": "CANONICAL_SPINE_DB",
+          "database_id": "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
+        }
+      ],
+      "key_service_bindings": {
+        "INTELLIGENCE": "spineworkspace-intelligence",
+        "KNOWLEDGE": "spineworkspace-knowledge",
+        "MCP": "spineworkspace-mcp-connector"
+      },
+      "notes": "MCP target still spineworkspace-mcp-connector (legacy inventory name) vs mcp-connector-prod identity in release:check."
+    },
+    {
+      "script_name": "spineworkspace-hermes",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "e21f7475-8a5e-4266-8edd-041e72213953",
+      "version_number": 3,
+      "last_modified_utc": "2026-09-30T10:38:32.915677Z",
+      "last_modified_ist": "2026-09-30 16:08:32 IST",
+      "key_service_bindings": {
+        "SPINE": "spineworkspace-spine",
+        "GOVERN": "spineworkspace-govern",
+        "PIPELINE": "pipeline-prod"
+      },
+      "d1": [],
+      "notes": ""
+    },
+    {
+      "script_name": "spineworkspace-continuity",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "d5823004-bd64-4092-8651-0c3234700f29",
+      "version_number": 2,
+      "last_modified_utc": "2026-09-30T10:42:19.963788Z",
+      "last_modified_ist": "2026-09-30 16:12:19 IST",
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        }
+      ],
+      "key_service_bindings": {
+        "KNOWLEDGE": "knowledge-prod",
+        "PIPELINE": "pipeline-prod"
+      },
+      "notes": ""
+    },
+    {
+      "script_name": "spineworkspace-intelligence",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "911e0615-debd-46c8-8a0e-bd2871436287",
+      "version_number": 2,
+      "last_modified_utc": "2026-09-30T17:49:32.389457Z",
+      "last_modified_ist": "2026-09-30 23:19:32 IST",
+      "d1": [
+        {
+          "binding": "D1",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        }
+      ],
+      "key_service_bindings": {
+        "CONNECTOR": "connector-prod",
+        "KNOWLEDGE": "knowledge-prod",
+        "PIPELINE": "pipeline-prod"
+      },
+      "notes": ""
+    },
+    {
+      "script_name": "mcp-connector-prod",
+      "lane": "prod",
+      "status": "VERIFIED",
+      "version_id": "dc916af0-a9b4-4947-a152-a7b9661ecfce",
+      "version_number": 11,
+      "last_modified_utc": "2026-07-19T15:10:55.35842Z",
+      "last_modified_ist": "2026-07-19 20:40:55 IST",
+      "d1": [
+        {
+          "binding": "DB",
+          "database_id": "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+        }
+      ],
+      "key_service_bindings": {
+        "PIPELINE": "pipeline-prod",
+        "KNOWLEDGE": "knowledge-prod",
+        "INTELLIGENCE": "intelligence-prod"
+      },
+      "notes": ""
+    }
+  ],
+  "summary": {
+    "verified": [
+      "gateway-test",
+      "context-fetch-test",
+      "spineworkspace-spine-test",
+      "pipeline-test",
+      "govern-test",
+      "continuity-test",
+      "knowledge-test",
+      "mcp-connector-test",
+      "connector-test"
+    ],
+    "partial": [
+      "integratewise-spine-test",
+      "intelligence-test",
+      "integratewise-hermes-test",
+      "hub-controller-api-test"
+    ],
+    "missing": [
+      "spineworkspace-hermes-test"
+    ],
+    "additional_verified": [
+      "iw-agent-runtime-test",
+      "integratewise-signals-test",
+      "twin-orchestrator-test",
+      "webhook-ingress-test"
+    ]
+  },
+  "recommended_next": "Gate 4 workspace identity"
+}

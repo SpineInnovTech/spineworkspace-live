@@ -384,4 +384,24 @@ describe("mapToWorkbenchProjection — internal model → browser DTO", () => {
     const b = mapToWorkbenchProjection(wb);
     expect(a).toEqual(b);
   });
+
+  it("sets projectionCoverage and gates entity synthesis for account-360", () => {
+    const wb = makeWorkbench({
+      capabilities: [
+        {
+          id: "crm.account.read",
+          name: "CRM read",
+          description: "",
+          category: "crm",
+          status: "available",
+          required_connectors: [],
+          connected_connectors: ["hubspot"],
+        },
+      ],
+    });
+    const p = mapToWorkbenchProjection(wb, { route: { viewId: "account-360", entityRef: "acme-corp" } });
+    expect(p.context.projectionCoverage?.displayLabel).toBe("Account Overview");
+    expect(p.context.projectionCoverage?.claimSubstantiated).toBe(false);
+    expect(p.context.entitySynthesis?.storyReady).toBe(false);
+  });
 });

@@ -1,4 +1,4 @@
-# Canonical State — IW Continuity Bridge Launch Control
+# Canonical State — SpineWorkspace Continuity Launch Control
 
 > **Last Updated:** 2026-06-18T21:13:00+05:30  
 > **Status:** Authoritative Active State  

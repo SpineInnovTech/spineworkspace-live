@@ -10,7 +10,7 @@
  *   --apply                       perform writes (default is --dry-run)
  *   --confirm-project <id>        must equal DESCOPE_PROJECT_ID when --apply
  *   --keys-out <path>             REQUIRED to mint access keys; cleartext keys are written ONLY here (mode 600)
- *   --host-tenant <id>            Descope tenant host keys bind to (default: iw-customer-zero)
+ *   --host-tenant <id>            Descope tenant host keys bind to (required; never defaults to Customer Zero)
  *   --key-ttl-days <n>            access-key expiry (default 365; 0 = never)
  *   --test-users <a,b,…>          create Descope TEST users (verified email) if missing
  *   --enable-otp                  enable email OTP (needed for test-user OTP sessions; flow UX unchanged)
@@ -57,8 +57,11 @@ const opt = (n: string) => {
   return eq ? eq.slice(n.length + 3) : undefined;
 };
 
-const PROJECT = (process.env.DESCOPE_PROJECT_ID || "").trim();
-const KEY = (process.env.DESCOPE_MANAGEMENT_KEY || "").trim();
+function trimSecret(value: string): string {
+  return value.trim().replace(/^['"]+|['"]+$/g, "");
+}
+const PROJECT = trimSecret(process.env.DESCOPE_PROJECT_ID || "");
+const KEY = trimSecret(process.env.DESCOPE_MANAGEMENT_KEY || "");
 const BASE = (process.env.DESCOPE_BASE_URL || "https://api.descope.com").replace(/\/+$/, "");
 const APPLY = flag("apply") && !flag("dry-run");
 
@@ -288,7 +291,10 @@ async function main() {
   if (!PROJECT || !KEY) throw new Error("DESCOPE_PROJECT_ID and DESCOPE_MANAGEMENT_KEY must be set (env)");
   if (APPLY && opt("confirm-project") !== PROJECT) throw new Error("--apply requires --confirm-project <DESCOPE_PROJECT_ID>");
   const repoRoot = resolve(opt("repo-root") || process.cwd());
-  const tenant = opt("host-tenant") || "iw-customer-zero";
+  const tenant = opt("host-tenant");
+  if (!tenant) {
+    throw new Error("--host-tenant is required (a real tenant id). Customer Zero is not a default.");
+  }
   const keysOut = opt("keys-out");
   const users = (opt("test-users") || "").split(",").map((s) => s.trim()).filter(Boolean);
 

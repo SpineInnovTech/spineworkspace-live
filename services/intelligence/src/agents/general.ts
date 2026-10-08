@@ -232,6 +232,16 @@ export class ExecutorAgent extends BaseAgent {
 
     // MCP Tool Formatting: e.g., target: crm_surface -> mcp://crm_surface
     const mcpTarget = action.target.startsWith("mcp://") ? action.target : `mcp://${action.target}`;
+    const tenantId = (task.tenantId || "").trim();
+    const userId = (task.userId || "").trim();
+    if (!tenantId || !userId) {
+      return {
+        agentId: this.agentId,
+        output: { error: "membership_required" },
+        confidence: 0,
+        reasoning: "Executor requires a bound tenant and principal",
+      };
+    }
 
     // Inject Lineage into Correlation ID
     const correlationId = task.lineageId || crypto.randomUUID();
@@ -243,8 +253,8 @@ export class ExecutorAgent extends BaseAgent {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-tenant-id": task.tenantId,
-          "x-user-id": task.userId || "system-agent",
+          "x-tenant-id": tenantId,
+          "x-user-id": userId,
           "x-correlation-id": correlationId,
           "x-service-secret": this.env.GOVERN_SERVICE_SECRET || "",
         },
@@ -301,8 +311,8 @@ export class ExecutorAgent extends BaseAgent {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-tenant-id": task.tenantId,
-            "x-user-id": task.userId || "system-agent",
+            "x-tenant-id": tenantId,
+            "x-user-id": userId,
             "x-correlation-id": correlationId,
           },
           body: JSON.stringify({

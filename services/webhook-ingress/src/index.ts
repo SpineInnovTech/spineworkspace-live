@@ -571,8 +571,14 @@ app.post("/webhooks/nango", async (c) => {
     const connectionId = payload.connectionId || payload.connection_id;
     const provider = payload.provider || payload.providerConfigKey || "unknown";
 
-    // Resolve tenant from connection ID (format: tenant_id or custom mapping)
-    const tenantId = connectionId || "iw-customer-zero";
+    // Nango connection ids are `{tenantId}:{provider}`. A connection id is not a tenant.
+    const tenantId =
+      typeof connectionId === "string" && connectionId.includes(":")
+        ? connectionId.slice(0, connectionId.indexOf(":")).trim()
+        : "";
+    if (!tenantId) {
+      return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+    }
 
     console.log(`[Nango Webhook] ${eventType} from ${provider} for tenant ${tenantId}`);
 

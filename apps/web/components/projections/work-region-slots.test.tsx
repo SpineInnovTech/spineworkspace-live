@@ -25,22 +25,7 @@ vi.mock("@/components/l1/domain-view-runtime-registry", () => ({
 vi.mock("@/components/canvas/interactive-canvas-surface", () => ({
   InteractiveCanvasSurface: () => <div data-testid="canvas-surface" />,
 }));
-vi.mock("@/lib/projection-registry/registry", () => ({
-  getProjectionOrNull: (id: string) =>
-    id === "sales"
-      ? {
-          id: "sales",
-          views: [
-            {
-              id: "pipeline",
-              path: "pipeline",
-              label: "Pipeline",
-              canvas: [{ id: "board", type: "table", title: "Deal board" }],
-            },
-          ],
-        }
-      : null,
-}));
+const salesPipelineCanvas = [{ id: "board", type: "table" as const, title: "Deal board" }];
 vi.mock("@/lib/api-client", () => ({
   ApiError: class ApiError extends Error {
     status: number;
@@ -237,6 +222,7 @@ describe("WorkRegionSlots", () => {
         authorityKey="k-canvas"
         profile={profile}
         view={{ ...view, id: "pipeline", path: "pipeline", entity: "opportunity", label: "Pipeline" }}
+        canvasBlocks={salesPipelineCanvas}
         authorizedPayload={entityPayload}
         activeContext={null}
         activeContextState="not_requested"

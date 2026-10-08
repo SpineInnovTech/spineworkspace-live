@@ -28,6 +28,26 @@ type Variables = {
   tenantId: string;
 };
 
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(padded);
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function claimString(payload: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = payload[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
 // ============================================================================
 // File metadata row (D1 `files` table)
 // ============================================================================
@@ -67,14 +87,62 @@ const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 app.use("*", cors());
 app.use("*", secureHeaders());
 
-// Middleware for Request ID and Tenant ID
+// Middleware for Request ID and Tenant ID.
+// Header is not a grant. Store accepts tenant only from a verified session
+// (Bearer forwarded by Gateway) or a matching service secret.
 app.use("*", async (c, next) => {
   const requestId = c.req.header("x-request-id") || crypto.randomUUID();
   const correlationId = c.req.header("x-correlation-id") || requestId;
-  const tenantId = c.req.header("x-tenant-id");
   c.set("requestId", requestId);
   c.res.headers.set("x-correlation-id", correlationId);
-  if (tenantId) c.set("tenantId", tenantId);
+
+  const path = new URL(c.req.url).pathname;
+  if (path === "/" && c.req.method === "GET") {
+    await next();
+    return;
+  }
+
+  const authorization = c.req.header("authorization");
+  const serviceSecret = c.req.header("x-service-secret");
+  const expectedSecret = c.env.SERVICE_SECRET;
+  const sessionOk = Boolean(authorization?.startsWith("Bearer "));
+  const serviceOk = Boolean(expectedSecret && serviceSecret && serviceSecret === expectedSecret);
+  if (!sessionOk && !serviceOk) {
+    return c.json({ error: "Unauthorized", code: "UNAUTHENTICATED" }, 401);
+  }
+
+  const headerTenantId = c.req.header("x-tenant-id")?.trim() || "";
+  const headerPrincipalId = c.req.header("x-user-id")?.trim() || "";
+
+  if (sessionOk && authorization) {
+    const payload = decodeJwtPayload(authorization.slice(7).trim());
+    if (!payload) {
+      return c.json({ error: "Unauthorized", code: "UNAUTHENTICATED" }, 401);
+    }
+    const principalId = claimString(payload, ["sub"]);
+    const sessionTenantId = claimString(payload, ["tenant_id", "tenantId"]);
+    if (!principalId) {
+      return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
+    }
+    if (!sessionTenantId) {
+      return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+    }
+    if (headerPrincipalId && headerPrincipalId !== principalId) {
+      return c.json({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" }, 403);
+    }
+    if (headerTenantId && headerTenantId !== sessionTenantId) {
+      return c.json({ error: "Tenant mismatch", code: "TENANT_MISMATCH" }, 403);
+    }
+    c.set("tenantId", sessionTenantId);
+    await next();
+    return;
+  }
+
+  // Machine path: service secret is the credential; tenant is the bound header.
+  if (!headerTenantId) {
+    return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  }
+  c.set("tenantId", headerTenantId);
   await next();
 });
 
@@ -111,7 +179,7 @@ app.get("/", (c) =>
  */
 app.post("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
 
   const body = await c.req.json();
   const parsed = CreateFileSchema.safeParse(body);
@@ -163,7 +231,7 @@ app.put("/store/files/:id/upload", async (c) => {
   const fileId = c.req.param("id");
   const content = await c.req.arrayBuffer();
 
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
 
   try {
     // 1. Check the file record exists (D1)
@@ -203,7 +271,7 @@ app.put("/store/files/:id/upload", async (c) => {
 app.get("/store/files/:id", async (c) => {
   const tenantId = c.get("tenantId");
   const fileId = c.req.param("id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
 
   const file = await c.env.DB.prepare(`SELECT * FROM files WHERE id = ? AND tenant_id = ? LIMIT 1`)
     .bind(fileId, tenantId)
@@ -218,7 +286,7 @@ app.get("/store/files/:id", async (c) => {
  */
 app.get("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
 
   const { results } = await c.env.DB.prepare(
     `SELECT * FROM files WHERE tenant_id = ? ORDER BY created_at DESC`
@@ -235,7 +303,7 @@ app.get("/store/files", async (c) => {
  */
 app.post("/v1/store/upload", async (c) => {
   const tenantId = c.get("tenantId");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
 
   try {
     const formData = await c.req.formData();

@@ -77,8 +77,15 @@ Recorded at `8da950e1f` on 2026-10-07 (local clone). **Re-run (gate fixes, worki
 | `bash scripts/customer-zero-gate.sh` | **PASS** | **Was FAIL** — web Vitest via `pnpm --filter @spineworkspace/web exec vitest`, exclude `.worktrees/**` |
 | `node scripts/check-architecture-boundaries.mjs --strict` | **PASS** | Re-run standalone after fixes |
 | `pnpm run check:customer-zero-local-proofs` | **Not run** | Requires web `:3000` + mock gateway `:8786` — out of scope for this doc-only pass |
-| Live `dry-run-demo-tenant.ts` @ gateway.test | **Not run** | Requires operator network + optional `UAT_BEARER` — re-verify required for T1 exit |
-| `node scripts/p0-6-capture-revisions.mjs` (test workers) | **Not run** | T1-G1 — needs Cloudflare API / operator |
+| Live `dry-run-demo-tenant.ts` @ gateway.test | **Partial** (2026-10-07) | Demo harness: **8 PASS / 5 FAIL / 1 BLOCKED** — `t1-dry-run-demo-persona.json`; `new` persona: 8/5/0 — `t1-dry-run-new-persona-summary.json` |
+| `node scripts/p0-6-capture-revisions.mjs` (test workers) | **Proven** (2026-10-07) | **9/9** via wrangler OAuth — `p0-6-test-runtime-revisions-final.json` |
+| `pnpm fabric:check` + `deploy:gateway:test` | **Proven** (2026-10-07) | `t1-f2-pin-evidence.md`; F2 `source_config_hash` on `gateway-test` |
+| `seed-demo-tenant.ts --oauth --counts` | **Proven** (2026-10-07) | `t1-seed-demo-tenant.log` (operator-local log; not committed) |
+| `spineworkspace-workbench-test` deploy | **Proven** (2026-10-07) | `t2-workbench-e2e-pass.md` — no Neon/Playwright |
+| Neon readback + Playwright (T2) | **Not run** | `DATABASE_URL` unset in operator shell |
+| Descope `UAT_BEARER` full matrix | **Not run** | Demo-harness only for dry-run auth |
+
+**Certification SHA for live operator run:** `690d9a35de2c1ea192cd4dd0feb27dbeaeb55834`
 
 ---
 
@@ -86,9 +93,10 @@ Recorded at `8da950e1f` on 2026-10-07 (local clone). **Re-run (gate fixes, worki
 
 | Tier | Status | Rationale |
 | --- | --- | --- |
-| **T1 Minimum API UAT** | **No-go** (re-verify required) | Prior Phase 1 PASS on older gateway SHA; T1-G1 revision pin and T1-G2 F2 compiled pin on test not proven at current SHA |
-| **T2 Workbench E2E** | **No-go** | 0/15 ledger surfaces PROVEN; no test web deployment; Playwright suites target mock gateway |
-| **T3 P0.6 C14** | **No-go** | Preflight freeze template not populated for test; Tier 2 prerequisites open |
+| **T1 Minimum API UAT** | **No-go** | Infrastructure + deploy gates passed; dry-run executed but **503 projection authority**, **continuity null on resume**, and **auth/me** not proven with Descope `UAT_BEARER` — see `t1-uat-pass.md` |
+| **T2 Workbench E2E** | **No-go** | Workbench-test deployed; **0/15** ledger surfaces Demonstrated; projection path still blocked; Neon readback / Playwright not run |
+| **T3 P0.6 C14** | **No-go** | TEST preflight freeze scaffold only; C14 **local harness** — not RUNTIME OBSERVED (`t3-c14-runtime-observed.md`) |
+| **Overall TEST go-live** | **No-go** | T1/T2/T3 all **NO-GO**; operator access blockers cleared |
 | **Platform Release-ready** | **No-go** | [`TRACEABILITY.md`](../../TRACEABILITY.md) — not release-ready at pinned main view |
 
 ---

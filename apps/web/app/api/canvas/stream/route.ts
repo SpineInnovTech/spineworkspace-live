@@ -6,12 +6,25 @@
  */
 
 import { NextRequest } from "next/server";
+import { GatewayError, getTenantId } from "@/lib/gateway/proxy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
-  const tenantId = request.headers.get("x-tenant-id") || "iw-customer-zero";
+  let tenantId = "";
+  try {
+    tenantId = await getTenantId();
+  } catch (e) {
+    const status = e instanceof GatewayError ? e.status : 403;
+    return new Response(
+      JSON.stringify({
+        error: e instanceof GatewayError ? e.message : "No tenant context",
+        code: status === 401 ? "UNAUTHENTICATED" : "TENANT_REQUIRED",
+      }),
+      { status, headers: { "Content-Type": "application/json" } }
+    );
+  }
   const domain = request.nextUrl.searchParams.get("domain") || "general";
 
   const encoder = new TextEncoder();
