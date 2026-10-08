@@ -3201,7 +3201,10 @@ export async function invokeHandler(c: Context) {
         }
         // Register by writing a connection record to personal_memory or org (for founder OS or tenant)
         const scope = input.is_personal ? "personal" : "org";
-        const userId = input.user_id || (input.is_personal ? "nirmal" : "system");
+        const userId = String(input.user_id ?? "").trim();
+        if (!userId) {
+          throw new Error("user_id is required; coda.connect_doc does not mint a principal");
+        }
         const connectionRecord = {
           type: "coda_connection",
           doc_id: input.coda_doc_id,

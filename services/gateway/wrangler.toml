@@ -331,9 +331,11 @@ ENABLE_SIGNALS = "true"
 PROJECTION_INLINE_RESOLVERS = "true"
 # Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
 ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com"
-# TEST lane moved to Descope project P3KImUawqbaEhUX8Ihoep2ojGTNt (2026-10-06); dev/prod stay on P3HJyxnAdfub8F7R5kDaaYWyJWTW
-# until the prod cutover is approved — see docs/operations/descope-project-p3kim-setup.md.
-DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+# Single operator vault (Infisical prod). TEST is a deploy target, not a second identity project.
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+EFFECTIVE_CONFIG_AUTHORITY = "compiled"
+EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
+TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 
 # --- Descope (session validation) ---
 # Same Secrets Store name as dev/prod (operator uses one Infisical vault; lane = deploy target + D1).
@@ -349,13 +351,11 @@ binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
-# Signs context-fetch requests for the test lane (pairs with context-fetch-test).
-# Isolated TEST secret (matches live context-fetch-test 8b3cf339, Gate 2) —
-# must NOT share value with prod CONTEXT_FETCH_ASSERTION_SECRET.
+# Signs context-fetch requests (same Secrets Store name as prod — one operator vault).
 [[env.test.secrets_store_secrets]]
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
 # AI binding
 [env.test.ai]
@@ -549,6 +549,9 @@ ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com
 # Descope — canonical identity authority. Public project identifier;
 # management key bound from the Secrets Store below.
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+EFFECTIVE_CONFIG_AUTHORITY = "compiled"
+EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
+TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 
 # AI binding
 [env.prod.ai]

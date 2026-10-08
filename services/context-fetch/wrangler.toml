@@ -104,7 +104,7 @@ head_sampling_rate = 1
 [[env.test.secrets_store_secrets]]
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET_TEST"
+secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
 # ─── Production deploy target (gateway binds CONTEXT_FETCH → this name) ───
 # Bindings are NOT inherited from top-level — duplicate under env.prod (C00 deploy gap).

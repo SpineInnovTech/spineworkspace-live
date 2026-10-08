@@ -13,12 +13,35 @@ import { dispatchApproved, monitorOutcomes } from "./coordination";
 import type { Env } from "./types";
 import { buildTwinContext as buildContext } from "./context";
 
-function membershipFromTwinHeaders(c: {
+async function resolveSecretString(raw: unknown): Promise<string> {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof (raw as { get?: unknown }).get === "function") {
+    return (raw as { get(): Promise<string> }).get();
+  }
+  return "";
+}
+
+function secretsEqual(left: string, right: string): boolean {
+  if (!left || !right || left.length !== right.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < left.length; i++) {
+    mismatch |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return mismatch === 0;
+}
+
+async function membershipFromTwinHeaders(c: {
+  env: Env;
   req: { header: (name: string) => string | undefined };
   json: (body: unknown, init?: { status: number }) => Response;
 }) {
+  const expectedAuth = await resolveSecretString(c.env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  const presentedAuth = (c.req.header("x-iw-gateway-auth") || "").trim();
+  if (!expectedAuth || !secretsEqual(presentedAuth, expectedAuth)) {
+    return { error: c.json({ error: "Unauthorized", code: "TWIN_GATEWAY_AUTH_REQUIRED" }, { status: 401 }) };
+  }
   const tenantId = (c.req.header("x-tenant-id") || "").trim();
-  const principalId = (c.req.header("x-user-id") || "").trim();
+  const principalId = (c.req.header("x-user-id") || c.env.TWIN_SERVICE_PRINCIPAL_ID || "").trim();
   if (!principalId) {
     return { error: c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, { status: 401 }) };
   }
@@ -85,7 +108,7 @@ app.get("/health", (c) => {
 // ============================================================================
 
 app.post("/v1/twin/observe", async (c) => {
-  const membership = membershipFromTwinHeaders(c);
+  const membership = await membershipFromTwinHeaders(c);
   if ("error" in membership) return membership.error;
   const { tenantId } = membership;
 
@@ -114,7 +137,7 @@ app.post("/v1/twin/observe", async (c) => {
 // ============================================================================
 
 app.post("/v1/chat/completions", async (c) => {
-  const membership = membershipFromTwinHeaders(c);
+  const membership = await membershipFromTwinHeaders(c);
   if ("error" in membership) return membership.error;
   const { tenantId, principalId: userId } = membership;
   const body = await c.req.json();

@@ -75,13 +75,11 @@ interface DomainModelTemplate {
       suffix: string;
       name: string;
       target_value: number;
-      default_current: number;
       unit: string;
       kpis: Array<{
         suffix: string;
         name: string;
         target_value: number;
-        default_current: number;
         unit: string;
         trend: "up" | "down" | "flat";
         direction: "higher_is_better" | "lower_is_better";
@@ -147,14 +145,12 @@ export class BusinessContextEnricher {
               suffix: "goal_arr_target",
               name: "Reach $400K MRR by end of fiscal cycle",
               target_value: 400000,
-              default_current: 316000,
               unit: "USD",
               kpis: [
                 {
                   suffix: "arr",
                   name: "Annual Recurring Revenue",
                   target_value: 5000000,
-                  default_current: 3800000,
                   unit: "USD",
                   trend: "up",
                   direction: "higher_is_better",
@@ -164,7 +160,6 @@ export class BusinessContextEnricher {
                   suffix: "mrr",
                   name: "Monthly Recurring Revenue",
                   target_value: 400000,
-                  default_current: 316000,
                   unit: "USD",
                   trend: "up",
                   direction: "higher_is_better",
@@ -176,14 +171,12 @@ export class BusinessContextEnricher {
               suffix: "goal_burn_runway",
               name: "Maintain 18+ months operating cash runway",
               target_value: 18,
-              default_current: 22,
               unit: "months",
               kpis: [
                 {
                   suffix: "runway",
                   name: "Cash Runway",
                   target_value: 18,
-                  default_current: 22,
                   unit: "months",
                   trend: "flat",
                   direction: "higher_is_better",
@@ -192,7 +185,6 @@ export class BusinessContextEnricher {
                   suffix: "burn_rate",
                   name: "Net Monthly Cash Burn",
                   target_value: 60000,
-                  default_current: 48000,
                   unit: "USD",
                   trend: "flat",
                   direction: "lower_is_better",
@@ -212,14 +204,12 @@ export class BusinessContextEnricher {
               suffix: "goal_nps",
               name: "Maintain customer Net Promoter Score above 60",
               target_value: 60,
-              default_current: 64,
               unit: "score",
               kpis: [
                 {
                   suffix: "nps",
                   name: "Net Promoter Score",
                   target_value: 60,
-                  default_current: 64,
                   unit: "score",
                   trend: "up",
                   direction: "higher_is_better",
@@ -228,7 +218,6 @@ export class BusinessContextEnricher {
                   suffix: "team_size",
                   name: "Total Active Headcount",
                   target_value: 45,
-                  default_current: 38,
                   unit: "people",
                   trend: "up",
                   direction: "higher_is_better",
@@ -253,14 +242,12 @@ export class BusinessContextEnricher {
               suffix: "goal_pipeline_coverage",
               name: "Maintain 4.0x Pipeline Coverage ($4.8M active pipeline)",
               target_value: 4800000,
-              default_current: 3950000,
               unit: "USD",
               kpis: [
                 {
                   suffix: "pipeline_value",
                   name: "Total Open Pipeline Value",
                   target_value: 4800000,
-                  default_current: 3950000,
                   unit: "USD",
                   trend: "up",
                   direction: "higher_is_better",
@@ -270,7 +257,6 @@ export class BusinessContextEnricher {
                   suffix: "win_rate",
                   name: "Opportunity Win Rate",
                   target_value: 28,
-                  default_current: 26,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -282,14 +268,12 @@ export class BusinessContextEnricher {
               suffix: "goal_velocity",
               name: "Shorten sales cycle length to under 45 days",
               target_value: 45,
-              default_current: 52,
               unit: "days",
               kpis: [
                 {
                   suffix: "sales_cycle_days",
                   name: "Average Sales Cycle Days",
                   target_value: 45,
-                  default_current: 52,
                   unit: "days",
                   trend: "down",
                   direction: "lower_is_better",
@@ -298,7 +282,6 @@ export class BusinessContextEnricher {
                   suffix: "quota_attainment",
                   name: "Team Quota Attainment",
                   target_value: 100,
-                  default_current: 88,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -323,14 +306,12 @@ export class BusinessContextEnricher {
               suffix: "goal_health_score",
               name: "Average health score > 80 across all active accounts",
               target_value: 80,
-              default_current: 78,
               unit: "score",
               kpis: [
                 {
                   suffix: "customer_health_score",
                   name: "Average Customer Health Score",
                   target_value: 80,
-                  default_current: 78,
                   unit: "score",
                   trend: "up",
                   direction: "higher_is_better",
@@ -340,7 +321,6 @@ export class BusinessContextEnricher {
                   suffix: "nrr",
                   name: "Net Revenue Retention",
                   target_value: 115,
-                  default_current: 112,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -352,14 +332,12 @@ export class BusinessContextEnricher {
               suffix: "goal_grr",
               name: "Maintain 95%+ Gross Revenue Retention across all cohorts",
               target_value: 95,
-              default_current: 94,
               unit: "%",
               kpis: [
                 {
                   suffix: "grr",
                   name: "Gross Revenue Retention",
                   target_value: 95,
-                  default_current: 94,
                   unit: "%",
                   trend: "flat",
                   direction: "higher_is_better",
@@ -368,7 +346,6 @@ export class BusinessContextEnricher {
                   suffix: "time_to_value",
                   name: "Onboarding Time to Value",
                   target_value: 21,
-                  default_current: 28,
                   unit: "days",
                   trend: "down",
                   direction: "lower_is_better",
@@ -393,14 +370,12 @@ export class BusinessContextEnricher {
               suffix: "goal_dso",
               name: "Reduce Days Sales Outstanding below 35 days",
               target_value: 35,
-              default_current: 42,
               unit: "days",
               kpis: [
                 {
                   suffix: "dso",
                   name: "Days Sales Outstanding",
                   target_value: 35,
-                  default_current: 42,
                   unit: "days",
                   trend: "down",
                   direction: "lower_is_better",
@@ -410,7 +385,6 @@ export class BusinessContextEnricher {
                   suffix: "gross_margin",
                   name: "Non-GAAP Gross Margin",
                   target_value: 82,
-                  default_current: 81,
                   unit: "%",
                   trend: "flat",
                   direction: "higher_is_better",
@@ -421,14 +395,12 @@ export class BusinessContextEnricher {
               suffix: "goal_overdue_ar",
               name: "Zero invoices past 60-day aging bucket",
               target_value: 0,
-              default_current: 12500,
               unit: "USD",
               kpis: [
                 {
                   suffix: "overdue_ar",
                   name: "Total Overdue Accounts Receivable",
                   target_value: 0,
-                  default_current: 12500,
                   unit: "USD",
                   trend: "down",
                   direction: "lower_is_better",
@@ -438,7 +410,6 @@ export class BusinessContextEnricher {
                   suffix: "cash_flow",
                   name: "Net Operating Cash Flow",
                   target_value: 120000,
-                  default_current: 95000,
                   unit: "USD",
                   trend: "up",
                   direction: "higher_is_better",
@@ -463,14 +434,12 @@ export class BusinessContextEnricher {
               suffix: "goal_sla_rate",
               name: "Maintain overall SLA compliance above 98%",
               target_value: 98,
-              default_current: 96.5,
               unit: "%",
               kpis: [
                 {
                   suffix: "sla_compliance",
                   name: "SLA Compliance Rate",
                   target_value: 98,
-                  default_current: 96.5,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -480,7 +449,6 @@ export class BusinessContextEnricher {
                   suffix: "first_response_time_mins",
                   name: "First Response Time",
                   target_value: 15,
-                  default_current: 18,
                   unit: "mins",
                   trend: "down",
                   direction: "lower_is_better",
@@ -492,14 +460,12 @@ export class BusinessContextEnricher {
               suffix: "goal_csat",
               name: "Support CSAT rating above 92%",
               target_value: 92,
-              default_current: 94,
               unit: "%",
               kpis: [
                 {
                   suffix: "csat",
                   name: "Support Customer Satisfaction",
                   target_value: 92,
-                  default_current: 94,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -508,7 +474,6 @@ export class BusinessContextEnricher {
                   suffix: "ticket_resolution_time_hrs",
                   name: "Average Ticket Resolution Time",
                   target_value: 8,
-                  default_current: 9.5,
                   unit: "hrs",
                   trend: "down",
                   direction: "lower_is_better",
@@ -533,14 +498,12 @@ export class BusinessContextEnricher {
               suffix: "goal_mqls",
               name: "Generate 250 Marketing Qualified Leads monthly",
               target_value: 250,
-              default_current: 215,
               unit: "leads",
               kpis: [
                 {
                   suffix: "mql",
                   name: "Marketing Qualified Leads (MQL)",
                   target_value: 250,
-                  default_current: 215,
                   unit: "leads",
                   trend: "up",
                   direction: "higher_is_better",
@@ -550,7 +513,6 @@ export class BusinessContextEnricher {
                   suffix: "pipeline_generated",
                   name: "Marketing Sourced Pipeline",
                   target_value: 3500000,
-                  default_current: 2800000,
                   unit: "USD",
                   trend: "up",
                   direction: "higher_is_better",
@@ -561,14 +523,12 @@ export class BusinessContextEnricher {
               suffix: "goal_cac_efficiency",
               name: "Keep blended CAC below $4,500 with ROAS > 3.5x",
               target_value: 4500,
-              default_current: 4200,
               unit: "USD",
               kpis: [
                 {
                   suffix: "cac",
                   name: "Customer Acquisition Cost",
                   target_value: 4500,
-                  default_current: 4200,
                   unit: "USD",
                   trend: "down",
                   direction: "lower_is_better",
@@ -577,7 +537,6 @@ export class BusinessContextEnricher {
                   suffix: "roas",
                   name: "Return on Ad Spend",
                   target_value: 3.5,
-                  default_current: 3.2,
                   unit: "ratio",
                   trend: "up",
                   direction: "higher_is_better",
@@ -601,14 +560,12 @@ export class BusinessContextEnricher {
               suffix: "goal_uptime_mttr",
               name: "Achieve 99.95% uptime with sub-30 minute MTTR",
               target_value: 99.95,
-              default_current: 99.98,
               unit: "%",
               kpis: [
                 {
                   suffix: "uptime",
                   name: "Core Platform Service Uptime",
                   target_value: 99.95,
-                  default_current: 99.98,
                   unit: "%",
                   trend: "flat",
                   direction: "higher_is_better",
@@ -618,7 +575,6 @@ export class BusinessContextEnricher {
                   suffix: "mttr",
                   name: "Mean Time to Recover (MTTR)",
                   target_value: 30,
-                  default_current: 24,
                   unit: "mins",
                   trend: "down",
                   direction: "lower_is_better",
@@ -630,14 +586,12 @@ export class BusinessContextEnricher {
               suffix: "goal_delivery_speed",
               name: "Deploy to production > 5 times per week with < 5% failure",
               target_value: 5,
-              default_current: 8,
               unit: "deploys/wk",
               kpis: [
                 {
                   suffix: "deployment_frequency",
                   name: "Production Deployment Frequency",
                   target_value: 5,
-                  default_current: 8,
                   unit: "deploys/wk",
                   trend: "up",
                   direction: "higher_is_better",
@@ -646,7 +600,6 @@ export class BusinessContextEnricher {
                   suffix: "change_failure_rate",
                   name: "Change Failure Rate",
                   target_value: 5,
-                  default_current: 3.8,
                   unit: "%",
                   trend: "down",
                   direction: "lower_is_better",
@@ -670,14 +623,12 @@ export class BusinessContextEnricher {
               suffix: "goal_automation_rate",
               name: "Reach 85% autonomous execution across active workflows",
               target_value: 85,
-              default_current: 79,
               unit: "%",
               kpis: [
                 {
                   suffix: "automation_rate",
                   name: "Autonomous Process Execution Rate",
                   target_value: 85,
-                  default_current: 79,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -687,7 +638,6 @@ export class BusinessContextEnricher {
                   suffix: "cycle_time",
                   name: "Average Process Cycle Time",
                   target_value: 48,
-                  default_current: 52,
                   unit: "hrs",
                   trend: "down",
                   direction: "lower_is_better",
@@ -713,14 +663,12 @@ export class BusinessContextEnricher {
               suffix: "goal_time_to_hire",
               name: "Time to hire under 30 days for approved requisitions",
               target_value: 30,
-              default_current: 34,
               unit: "days",
               kpis: [
                 {
                   suffix: "time_to_hire",
                   name: "Time to Hire",
                   target_value: 30,
-                  default_current: 34,
                   unit: "days",
                   trend: "down",
                   direction: "lower_is_better",
@@ -730,7 +678,6 @@ export class BusinessContextEnricher {
                   suffix: "attrition",
                   name: "Annualized Voluntary Attrition Rate",
                   target_value: 8,
-                  default_current: 6.5,
                   unit: "%",
                   trend: "flat",
                   direction: "lower_is_better",
@@ -755,14 +702,12 @@ export class BusinessContextEnricher {
               suffix: "goal_review_cycle",
               name: "Standard contract turnaround under 3 business days",
               target_value: 3,
-              default_current: 4.2,
               unit: "days",
               kpis: [
                 {
                   suffix: "days_to_close",
                   name: "Contract Turnaround Time",
                   target_value: 3,
-                  default_current: 4.2,
                   unit: "days",
                   trend: "down",
                   direction: "lower_is_better",
@@ -772,7 +717,6 @@ export class BusinessContextEnricher {
                   suffix: "compliance_score",
                   name: "Security & Governance Compliance Score",
                   target_value: 100,
-                  default_current: 98,
                   unit: "%",
                   trend: "flat",
                   direction: "higher_is_better",
@@ -797,14 +741,12 @@ export class BusinessContextEnricher {
               suffix: "goal_sprint_velocity",
               name: "Sprint velocity > 85 story points with scope churn < 10%",
               target_value: 85,
-              default_current: 82,
               unit: "points",
               kpis: [
                 {
                   suffix: "sprint_velocity",
                   name: "Sprint Story Points Completed",
                   target_value: 85,
-                  default_current: 82,
                   unit: "points",
                   trend: "up",
                   direction: "higher_is_better",
@@ -814,7 +756,6 @@ export class BusinessContextEnricher {
                   suffix: "on_time_milestones",
                   name: "On-Time Milestone Hit Rate",
                   target_value: 95,
-                  default_current: 92,
                   unit: "%",
                   trend: "up",
                   direction: "higher_is_better",
@@ -839,14 +780,12 @@ export class BusinessContextEnricher {
               suffix: "goal_focus_time",
               name: "Achieve 4+ hours of uninterrupted Deep Work daily",
               target_value: 4,
-              default_current: 3.2,
               unit: "hrs/day",
               kpis: [
                 {
                   suffix: "focus_hours",
                   name: "Daily Deep Focus Hours",
                   target_value: 4,
-                  default_current: 3.2,
                   unit: "hrs/day",
                   trend: "up",
                   direction: "higher_is_better",
@@ -856,7 +795,6 @@ export class BusinessContextEnricher {
                   suffix: "tasks_done",
                   name: "Strategic Priorities Completed this Week",
                   target_value: 15,
-                  default_current: 12,
                   unit: "tasks",
                   trend: "up",
                   direction: "higher_is_better",

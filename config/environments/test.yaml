@@ -9,10 +9,10 @@ deployment:
 infra_tool_wiring:
   identity:
     baseUrl: https://api.descope.com
-    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    projectId: P3HJyxnAdfub8F7R5kDaaYWyJWTW
   vault:
     site: https://app.infisical.com
-    project_env: test
+    project_env: prod
   relational:
     branch: test
   cache:
@@ -40,11 +40,11 @@ features:
 
 identity:
   descope:
-    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
+    projectId: P3HJyxnAdfub8F7R5kDaaYWyJWTW
     baseUrl: https://api.descope.com
     managementKey:
       secretRef: DESCOPE_MANAGEMENT_KEY
 
 context:
   assertionSecret:
-    secretRef: CONTEXT_FETCH_ASSERTION_SECRET_TEST
+    secretRef: CONTEXT_FETCH_ASSERTION_SECRET

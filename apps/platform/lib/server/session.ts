@@ -129,12 +129,7 @@ export async function destroySession(): Promise<void> {
 // API key record. NEXT_PUBLIC_TENANT_ID is never a grant.
 // ---------------------------------------------------------------------------
 
-const FORBIDDEN_TENANTS = new Set([
-  "iw-customer-zero",
-  "tenant-demo",
-  "tenant_demo",
-  "tenant-a",
-]);
+const FORBIDDEN_TENANTS = new Set(["tenant-demo", "tenant_demo", "tenant-a"]);
 const FORBIDDEN_PRINCIPALS = new Set([
   "system",
   "system-agent",

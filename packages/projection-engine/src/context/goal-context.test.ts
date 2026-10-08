@@ -7,6 +7,26 @@ import {
 } from "./goal-context";
 
 describe("fabrication guard", () => {
+  it("emits template KPIs with null current — never a default_current stand-in", () => {
+    const kpi = buildDefinitionKpi(
+      {
+        suffix: "nrr",
+        name: "NRR",
+        target_value: 110,
+        unit: "%",
+        trend: "flat",
+        direction: "higher_is_better",
+      },
+      "goal-1",
+      "tenant-a",
+      "CUSTOMER_SUCCESS"
+    );
+    expect(kpi.current_value).toBeNull();
+    expect(kpi.value_state).toBe("source_required");
+    expect(kpi.provenance?.source).toBe("template_definition");
+    expect(kpi).not.toHaveProperty("default_current");
+  });
+
   it("flags template-derived KPIs that carry factual current values", () => {
     const violations = findFabricatedFacts(
       [

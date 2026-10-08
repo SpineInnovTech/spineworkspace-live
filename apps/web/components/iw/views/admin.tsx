@@ -63,40 +63,7 @@ function OrganizationsView() {
           { key: 'plan', label: 'Plan' },
           { key: 'status', label: 'Status' },
         ]}
-        rows={[
-          {
-            name: 'SpineWorkspace (Customer Zero)',
-            id: 'iw-customer-zero',
-            tenants: '3',
-            users: '24',
-            plan: <Badge variant="outline">Enterprise</Badge>,
-            status: <StatusBadge tone="positive">Active</StatusBadge>,
-          },
-          {
-            name: 'Northwind Health',
-            id: 'northwind-health',
-            tenants: '1',
-            users: '142',
-            plan: <Badge variant="outline">Enterprise</Badge>,
-            status: <StatusBadge tone="positive">Active</StatusBadge>,
-          },
-          {
-            name: 'Acme Logistics',
-            id: 'acme-logistics',
-            tenants: '2',
-            users: '67',
-            plan: <Badge variant="outline">Growth</Badge>,
-            status: <StatusBadge tone="positive">Active</StatusBadge>,
-          },
-          {
-            name: 'Brightline Finance',
-            id: 'brightline-fin',
-            tenants: '1',
-            users: '38',
-            plan: <Badge variant="outline">Growth</Badge>,
-            status: <StatusBadge tone="warning">In review</StatusBadge>,
-          },
-        ]}
+        rows={[]}
       />
     </div>
   )

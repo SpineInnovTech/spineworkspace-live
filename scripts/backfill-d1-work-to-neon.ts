@@ -31,7 +31,11 @@ import { writeCanonicalEntity, type CanonicalEntityWrite, type PgExecutor } from
 const DRY_RUN = !process.argv.includes("--commit");
 const EXPORT_FLAG = process.argv.indexOf("--d1-export");
 const EXPORT_PATH = EXPORT_FLAG > -1 ? process.argv[EXPORT_FLAG + 1] : "/tmp/d1-work-export.json";
-const TENANT = process.env.BACKFILL_TENANT || "iw-customer-zero";
+const TENANT = (process.env.BACKFILL_TENANT || "").trim();
+if (!TENANT) {
+  console.error("BACKFILL_TENANT is required — will not default to Customer Zero");
+  process.exit(1);
+}
 const RUN_ID = `backfill-d1-work-${new Date().toISOString().slice(0, 10)}`;
 
 interface D1Row {
