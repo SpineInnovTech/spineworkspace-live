@@ -97,6 +97,15 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-OPS]** `platform-config` lazy package-root resolution so Cloudflare Worker upload no longer throws on missing `import.meta.url` (validation error 10021 / `fileURLToPath`).
+
+  Proof: `pnpm --filter @spineworkspace/config test` — 20/20 pass
+  Proof: `pnpm fabric:check` — pass
+  Proof: `pnpm run deploy:gateway:test -- --allow-wrangler-warnings` — gateway-test upload OK (version `33a60e29-2591-492d-95fa-5a9834886a2b`)
+  Boundary: T1/T2/T3 TEST certification unchanged; projection-authority 503 and continuity gaps remain
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-07/platform-config-gateway-test-deploy-validation.md
+
 - **[SPINE-OPS · SPINE-DOC]** Local release gates: `customer-zero-gate.sh` runs web Vitest in-package; exclude `.worktrees` from web Vitest; P0.6 certification architecture gate (R13/R18) green via gateway markers, harness literals, marketing canon copy, boundary checker test-path skip.
 
   Proof: `bash scripts/customer-zero-gate.sh` — PASSED
