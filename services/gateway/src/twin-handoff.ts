@@ -133,31 +133,30 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
   }
 
   // ─── Resolve user profile from D1 ───────────────────────────────────────
+  // Reads only columns that exist in the rebuilt membership schema (024).
+  // Fail closed: a missing membership row or a D1 failure denies the handoff —
+  // gateway-resolved role alone is not tenant authority.
 
   let department = "bizops";
   let groups: string[] = [];
 
   try {
     const userRow = await env.DB.prepare(
-      `SELECT department, role, plan, status FROM tenant_users
+      `SELECT role, status FROM tenant_users
         WHERE tenant_id = ? AND (principal_id = ? OR id = ? OR email = ?) LIMIT 1`
     )
       .bind(tenantId, userId, userId, email)
-      .first<{ department: string; role: string; plan: string; status: string }>();
+      .first<{ role: string; status: string }>();
 
-    if (userRow) {
-      if (userRow.status === "disabled") {
-        return json({ error: "User is disabled. Twin access denied." }, 403);
-      }
-      department = userRow.department || department;
-      groups = [userRow.role, userRow.department, "all-employees"].filter(Boolean);
-    } else {
-      // User not in tenant_users yet — use gateway-resolved role
-      groups = [role, "all-employees"];
+    if (!userRow) {
+      return json({ error: "No tenant membership. Tenant authority requires verified membership." }, 403);
     }
+    if (userRow.status === "disabled") {
+      return json({ error: "User is disabled. Twin access denied." }, 403);
+    }
+    groups = [userRow.role || role, "all-employees"].filter(Boolean);
   } catch {
-    // D1 query failed — proceed with defaults from gateway headers
-    groups = [role, "all-employees"];
+    return json({ error: "Membership resolution unavailable. Twin access denied." }, 503);
   }
 
   // ─── Create session + context ───────────────────────────────────────────

@@ -523,6 +523,11 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
     return c.json({ error: "email is required" }, 400);
   }
 
+  // tenant_users.name is NOT NULL — an invitation without a display name
+  // derives one from the email local-part instead of writing NULL.
+  const displayName =
+    (typeof name === "string" && name.trim()) || email.split("@")[0] || "member";
+
   try {
     // Check plan limits
     const context = await resolveTenantContext(c.req.raw, c.env);
@@ -569,7 +574,7 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
       `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
     )
-      .bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, name || null, role, metadata, now, now)
+      .bind(`mem:${tenantId}:${userId}`, tenantId, userId, email, displayName, role, metadata, now, now)
       .run();
 
     return c.json(
@@ -635,7 +640,7 @@ app.post("/v1/invitations/accept", async (c) => {
     await c.env.DB.prepare(
       `UPDATE tenant_users SET status = 'active', name = COALESCE(?, name), metadata = ?, updated_at = ? WHERE id = ?`
     )
-      .bind(name || null, JSON.stringify(updatedMeta), now, user.id)
+      .bind(typeof name === "string" && name.trim() ? name.trim() : null, JSON.stringify(updatedMeta), now, user.id)
       .run();
 
     return c.json({
