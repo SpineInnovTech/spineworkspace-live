@@ -10,7 +10,7 @@ import {
  * workspace authority, or role. A valid token without a trusted tenant
  * binding returns empty tenantId — never a fabricated tenant from email.
  *
- * Customer Zero is granted only when the Descope `tenants` claim includes it.
+ * A tenant is granted only when the Descope `tenants` claim includes it.
  */
 
 export type Surface = "spineworkspace-web" | "spineworkspace-api" | "iw-mcp";
@@ -50,8 +50,6 @@ export interface DescopePrincipal {
 export interface MapDescopePrincipalOptions {
   surface: Surface;
   now?: number;
-  /** Kept for call-site compatibility. Email domain is not a tenant grant. */
-  customerZeroDomain?: string;
 }
 
 export interface ValidateDescopeOptions {
@@ -71,7 +69,7 @@ export function mapDescopePrincipal(
     selectedTenantId: input.selectedTenantId,
   });
   const tenantId = active.tenantId ?? "";
-  const organizationId = tenantId === "iw-customer-zero" ? "spineworkspace" : undefined;
+  const organizationId = undefined;
 
   // Host identity class (canon 26): a principal with no email carrying a
   // tenant binding is a Descope access key — a runtime, not a human.
@@ -163,7 +161,6 @@ export async function resolveDescopePrincipal(
         };
         return mapDescopePrincipal(principal, {
           surface: "spineworkspace-web",
-          customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN,
         });
       }
     } catch {
@@ -195,7 +192,6 @@ export async function resolveDescopePrincipal(
         };
         return mapDescopePrincipal(principal, {
           surface: "spineworkspace-web",
-          customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN,
         });
       }
     }

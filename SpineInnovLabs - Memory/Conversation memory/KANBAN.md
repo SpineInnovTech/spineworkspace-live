@@ -2,21 +2,20 @@
 
 ## Now
 
-- Feature `fix/prod-vault-compiled-authority-context-fetch` committed and opened as a PR into `dev`.
-- Compiled EffectiveConfig is **live on TEST** (`authority=compiled`, `envConfigSha=a6d9e8ac…`, gateway-test `1cf71e01-3d02-44b0-a00b-8abfbb1d10d1`).
-- T1–T3 remain **NO-GO** (`/api/v1/descope/health` unreachable).
+- Feature `fix/dynamic-tenant-binding-fabric` (from even `dev` `062716c91`): Dynamic Tenant Binding Fabric is P0. Customer Zero is an ordinary tenant. Remaining live CZ product branches removed (membership sync, workspace, Base Workbench, Twin entitlement, Descope org stamp).
+- Lanes even at `062716c91` until this branch merges. Compiled EffectiveConfig still live on TEST.
+- T1–T3 remain **NO-GO** (`/api/v1/descope/health` unreachable). Cloudflare prod **not** deployed.
 
 ## Next
 
-- Merge the feature PR into `dev` when review/CI allows. Then `dev → staging → main` (never `--delete-branch` on those lane heads).
-- Delete the feature branch **after** merge, not at PR create.
-- Restore Descope management health on TEST, then T1 membership journey (CZ only if that is the membership).
+- Commit/PR this branch to `dev` when asked.
+- Restore Descope management health on TEST, then prove the **generic** tenant lifecycle (multiple independently provisioned tenants). Customer Zero only if it is a verified membership.
 - Redeploy Twin TEST for live `context:fetch`.
 - Do not deploy Cloudflare prod. Do not start Slice 6.
 
 ## Waiting
 
-- Infisical MCP (CLI used previously; do not echo values). Vault `DESCOPE_PROJECT_ID` still names retired TEST project.
+- Infisical MCP. Vault `DESCOPE_PROJECT_ID` still names retired TEST project.
 - Infisical `test` folder empty — operator uses `prod` folder for all lanes.
 - JFrog Artifactory routing NOT READY — no `pnpm install`.
-- CI `startup_failure` on `main` is a known open defect; local targeted proofs substitute for this PR.
+- CI `startup_failure` on `main` is a known open defect.

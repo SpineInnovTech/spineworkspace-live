@@ -22,7 +22,6 @@ import {
 } from "@spineworkspace/workbench-config";
 import { allowedDomainsForRole } from "./domain-grants";
 
-import { CUSTOMER_ZERO_TENANT_ID } from "./external-workspace";
 
 export interface EntryStatement {
   bind(...args: unknown[]): EntryStatement;
@@ -208,9 +207,9 @@ export const BASE_MY_WORK_VIEW = {
 } as const;
 
 /**
- * Idempotently provision the Base Workbench for a (non-Customer-Zero)
- * workspace: the "my-work" view-registry contract so Work can be created and
- * assembled before any connector, plus a marker on the workspace settings.
+ * Idempotently provision the Base Workbench for a tenant workspace: the
+ * "my-work" view-registry contract so Work can be created and assembled
+ * before any connector, plus a marker on the workspace settings.
  * Best effort — never throws (onboarding must not fail on it).
  */
 export async function ensureBaseWorkbench(
@@ -219,7 +218,7 @@ export async function ensureBaseWorkbench(
   workspaceId: string | null,
   now = new Date().toISOString()
 ): Promise<{ provisioned: boolean }> {
-  if (!tenantId || tenantId === CUSTOMER_ZERO_TENANT_ID) return { provisioned: false };
+  if (!tenantId) return { provisioned: false };
   const v = BASE_MY_WORK_VIEW;
   let provisioned = false;
   try {
@@ -773,7 +772,7 @@ export async function buildEntryDecision(
       // activation plane unavailable → reported as not activated
     }
   }
-  const baseProvisioned = db && tenantId !== CUSTOMER_ZERO_TENANT_ID ? await isBaseWorkbenchProvisioned(db, tenantId) : false;
+  const baseProvisioned = db && tenantId ? await isBaseWorkbenchProvisioned(db, tenantId) : false;
 
   return {
     identity,

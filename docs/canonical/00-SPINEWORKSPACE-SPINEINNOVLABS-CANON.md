@@ -168,7 +168,30 @@ re-ingestion → verification → reconciliation → governed Spine update → r
 
 ## 5. Platform stack
 
-What SpineWorkspace provides beneath the product:
+What SpineWorkspace provides beneath the product.
+
+**Dynamic Tenant Binding Fabric** ([`adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md`](adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md)): One Access authenticates a principal. A runtime membership lookup binds that principal to an authorized tenant and workspace — never a static default, YAML membership list, or Customer Zero fallback. Flow D turns discovered hosts, connectors, MCP, agents, tools, and capability grants into usable bindings only after ownership, consent, scope, and policy are verified. Context Assembly, Workbench, Twin, and governed execution then run inside that tenant's isolated Spine Fabric. Customer Zero is an ordinary tenant on this fabric. Compiled configuration defines platform behavior; runtime bindings define each tenant's authorized estate.
+
+```text
+One Access — Authenticated Principal
+        │
+        ▼
+Dynamic Tenant / Workspace Resolver
+  (runtime membership — no static default tenant)
+        │
+        ├── Tenant A → Workspace(s) → discovered hosts + approved bindings
+        ├── Tenant B → Workspace(s) → discovered hosts + approved bindings
+        └── Tenant N → Workspace(s) → discovered hosts + approved bindings
+        │
+        ▼
+Flow D — Host · Connector · MCP · Agent · Tool · Capability · Grants
+        │
+        ▼
+Shared Spine Fabric (logically isolated per tenant)
+        │
+        ▼
+Context Assembly → Workbench + Twin → Governed Execution
+```
 
 ```text
 IW One Auth
@@ -262,4 +285,5 @@ Everything in the Aug 1 freeze not listed above is **retained** as the implement
 - [`07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) — **mandatory** full ASCII map: YAML boot-first, four definitive flows, truth–context linking, human entry, execution loop (consolidates operating pack; subordinate to this `00` file; adopted by [`adr/ADR-2026-10-06-03-mandatory-full-architecture-map.md`](adr/ADR-2026-10-06-03-mandatory-full-architecture-map.md))
 - [`README.md`](README.md) — the CANON / ALIGNMENT doctrine and source precedence
 - [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — evidence-only gap register (includes **G-22** EffectiveConfig boot)
+- [`adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md`](adr/ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md) — Dynamic Tenant Binding Fabric (generic tenant lifecycle; Customer Zero is not a special product path)
 - [`adr/`](adr/) — the decisions that produced this document

@@ -37,7 +37,7 @@ A merged PR, a passing local test, or a documented SHA is not product completion
 
 1. **Execution order is M0 → M5** as defined in the context-first master plan: trusted foundation (compiled config + One Access isolation), then connected business context (flows D/A/B/C + Work graph), then Context Assembly as the primary workstream, then Workbench/Twin consumption, then the closed execution loop, then certification of a real Work journey.
 2. **Status vocabulary is mandatory.** Every workstream item is reported as target / code present / wired / live-proven. “Implemented” without a live journey is not “done.”
-3. **Customer Zero is one tenant.** It is not a product default, header fallback, or host-key default.
+3. **Customer Zero is one ordinary tenant** on the Dynamic Tenant Binding Fabric ([ADR-2026-10-08-02](ADR-2026-10-08-02-dynamic-tenant-binding-fabric.md)). It is not a product default, header fallback, host-key default, or a special first-customer implementation.
 4. **Public product hosts are `*.spineworkspace.com`.** Parent is Spine InnovLabs. `integratewise.ai` is a retired domain, not a live product or parent host.
 5. **Do not add role-specific views or additional agent implementations** as the next milestone until Context Assembly and governed execution are demonstrably connected on real Work.
 6. **The prior nine-lane completion summary is hygiene evidence**, not a production gate.
@@ -45,5 +45,5 @@ A merged PR, a passing local test, or a documented SHA is not product completion
 ## Consequences
 
 - Agents follow [`CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md`](../CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md) after reading `00` and `07`.
-- TEST lane T1–T3 remains a certification slice of MP-13, not the whole roadmap.
+- TEST lane T1–T3 remains evidence of the generic tenant lifecycle, not a first-customer special path.
 - Gap register entries (including G-22) stay evidence of a slice; they do not close M2 or M5.
