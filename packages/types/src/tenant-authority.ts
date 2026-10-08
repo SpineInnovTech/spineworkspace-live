@@ -1,14 +1,17 @@
 /**
  * One Access principal + tenant authority.
  *
- * Model: one tenant, many users. `tenant_users` is the membership table.
+ * Model: principal → tenant is many-to-many. `tenant_users` is the membership
+ * projection. A user belonging to multiple tenants must explicitly select an
+ * authorized active tenant.
  * - principalId is the authenticated user (JWT `sub` / identity user id)
- * - tenantId is the tenant that user is a member of
+ * - tenantId is the selected authorized tenant
  * They are independent identifiers. A user id is never a tenant id.
  *
  * Flow: authenticated principal → verified membership → active tenant.
  * `x-user-id` and `x-tenant-id` may only confirm those values. They never grant.
  * Missing membership is never Customer Zero, demo, or a user-derived tenant.
+ * Customer Zero is an ordinary tenant when it is a verified membership.
  */
 
 export const TENANT_HEADER_NAME = "x-tenant-id";

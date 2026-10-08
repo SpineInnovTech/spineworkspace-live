@@ -15,7 +15,6 @@
  * existing gateway session and resolves context by `ctx` key.
  */
 
-import { isCustomerZeroTenant } from "@spineworkspace/types";
 import { signJWT } from "./lib/jwt";
 import type { Env } from "./index";
 
@@ -109,22 +108,28 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
     return json({ error: "Missing required field: domain" }, 400);
   }
 
-  // Customer Zero always has Twin entitlement (enterprise dogfood tenant)
-  if (!isCustomerZeroTenant(tenantId)) {
+  try {
+    const tenantRow = await env.DB.prepare(
+      `SELECT plan, settings FROM tenants WHERE id = ?`
+    )
+      .bind(tenantId)
+      .first<{ plan?: string; settings?: string }>();
+    const plan = tenantRow?.plan || "free";
+    let twinEnabled = false;
     try {
-      const tenantRow = await env.DB.prepare(`SELECT plan FROM tenants WHERE id = ?`)
-        .bind(tenantId)
-        .first<{ plan: string }>();
-      const plan = tenantRow?.plan || "free";
-      if (plan === "free") {
-        return json(
-          { error: "Twin not available on free plan. Upgrade to access L3 Twin Workbench." },
-          403
-        );
-      }
+      const settings = tenantRow?.settings ? JSON.parse(tenantRow.settings) : {};
+      twinEnabled = Boolean(settings?.twin_enabled);
     } catch {
-      /* proceed if plan lookup fails */
+      twinEnabled = false;
     }
+    if (plan === "free" && !twinEnabled) {
+      return json(
+        { error: "Twin not available on free plan. Upgrade to access L3 Twin Workbench." },
+        403
+      );
+    }
+  } catch {
+    /* proceed if plan lookup fails */
   }
 
   // ─── Resolve user profile from D1 ───────────────────────────────────────

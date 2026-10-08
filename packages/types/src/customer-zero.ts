@@ -1,6 +1,7 @@
 /**
- * Customer Zero — SpineWorkspace operating on SpineWorkspace (founder dogfood tenant).
- * Canonical tenant id used across Spine, Memory, MCP, and Twin runtime.
+ * Customer Zero — founder dogfood tenant id.
+ * It is an ordinary tenant on the Dynamic Tenant Binding Fabric, not a product
+ * default. Keep the id for denylist / fixtures. Do not branch live grants on it.
  */
 
 /** Canonical Customer Zero tenant id (D1, MCP, continuity-tool-server). */

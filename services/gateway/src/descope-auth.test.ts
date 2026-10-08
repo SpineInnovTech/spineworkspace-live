@@ -86,7 +86,7 @@ describe("Descope auth adapter", () => {
       { surface: "spineworkspace-web" }
     );
     expect(principal.tenantId).toBe("iw-customer-zero");
-    expect(principal.organizationId).toBe("spineworkspace");
+    expect(principal.organizationId).toBeUndefined();
   });
 
   it("resolves tenant binding for host access keys without email (canon 26)", () => {
@@ -101,7 +101,7 @@ describe("Descope auth adapter", () => {
     );
 
     expect(principal.tenantId).toBe("iw-customer-zero");
-    expect(principal.organizationId).toBe("spineworkspace");
+    expect(principal.organizationId).toBeUndefined();
     expect(principal.roles).toEqual(["host"]);
   });
 

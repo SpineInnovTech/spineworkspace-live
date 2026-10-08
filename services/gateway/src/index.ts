@@ -61,13 +61,12 @@ import {
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
-import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import { verifyDemoHarnessToken } from "./demo-harness-auth";
 import type { VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityPrincipal } from "./identity-principal";
-import { CUSTOMER_ZERO_TENANT_ID } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
+import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import {
   getActivatedWorkbenchRuntimeEvidence,
@@ -2362,8 +2361,7 @@ const handler = {
         user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
 
         // Sign-in: authenticated principal → verified membership → that tenant.
-        // Customer Zero is not a fallback. A D1 LIMIT 1 row is not a default.
-        const isCzPrincipal = descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
+        // No tenant-specific branch. A D1 LIMIT 1 row is not a default.
         const isHostPrincipal =
           !user.email && descopePrincipal.roles?.includes("host");
         if (isHostPrincipal) resolvedHostAdapter = descopePrincipal.hostAdapter;
@@ -2375,30 +2373,24 @@ const handler = {
             role: descopePrincipal.roles?.[0] || "member",
             needsTenantSelection: true,
           };
-        } else if (isCzPrincipal) {
-          await ensureCustomerZeroMembership(env, user.email, user.id, {
+        } else if (descopePrincipal.tenantId) {
+          await ensureVerifiedTenantMembership(env, {
             tenantId: descopePrincipal.tenantId,
+            principalId: user.id,
+            email: user.email,
             roles: descopePrincipal.roles,
           });
-          // Host access keys (no email) are a distinct identity class — they
-          // get CZ tenant membership for scope, but never the human CZ
-          // profile role (a runtime credential must not resolve to admin).
-          const cz = isHostPrincipal
-            ? null
-            : resolveCustomerZeroProfile(user.email, descopePrincipal.roles);
-          profile = {
-            tenant_id: CUSTOMER_ZERO_TENANT_ID as any,
-            org_id: "org-iw-customer-zero" as any,
-            team_id: cz?.team_id as any,
-            role: isHostPrincipal ? "host" : cz!.role,
-          };
-        } else if (descopePrincipal.tenantId) {
           const storeProfile = await fetchProfileByEmail(user.email, env, descopePrincipal.tenantId);
+          const workspaceId = env.DB
+            ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(() => null)
+            : null;
           profile = {
             tenant_id: descopePrincipal.tenantId as any,
             org_id: (descopePrincipal.organizationId || null) as any,
-            team_id: storeProfile?.team_id ?? null,
-            role: storeProfile?.role || descopePrincipal.roles?.[0] || "member",
+            team_id: storeProfile?.team_id ?? workspaceId,
+            role: isHostPrincipal
+              ? "host"
+              : storeProfile?.role || descopePrincipal.roles?.[0] || "member",
           };
         } else {
           profile = await fetchProfileByEmail(user.email, env);
@@ -2539,14 +2531,10 @@ const handler = {
         });
       }
       if (profileTenantId) {
-        // Existing tenant: surface its primary workspace too (null for Customer Zero,
-        // whose canonical workspace_id is still an open Gate 4 decision).
         const existingWorkspaceId = env.DB
           ? await findTenantPrimaryWorkspaceId(env.DB, profileTenantId).catch(() => null)
           : null;
-        // Universal entry: every non-CZ workspace has a Base Workbench
-        // (idempotent backfill for tenants provisioned before it existed).
-        if (env.DB && existingWorkspaceId && profileTenantId !== CUSTOMER_ZERO_TENANT_ID) {
+        if (env.DB && existingWorkspaceId) {
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
         }
         return new Response(
@@ -2598,9 +2586,8 @@ const handler = {
     const tenantId = profileTenantId;
     const needsTenantSelection = Boolean((profile as { needsTenantSelection?: boolean } | null)?.needsTenantSelection);
 
-    // Workspace scope for actor / context / projection claims. Customer Zero
-    // keeps its profile team/org ids (Gate 4 decision pending; nothing new is
-    // invented here). Any other tenant uses its provisioned `workspaces` row.
+    // Workspace scope: verified profile team/org, else the tenant's primary
+    // workspaces row. Same rule for every tenant.
     let resolvedWorkspaceId: string | null | undefined;
     const resolveWorkspaceScope = async (): Promise<string | null> => {
       if (resolvedWorkspaceId !== undefined) return resolvedWorkspaceId;
