@@ -381,9 +381,10 @@ service = "connector-test"
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-[[env.test.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"

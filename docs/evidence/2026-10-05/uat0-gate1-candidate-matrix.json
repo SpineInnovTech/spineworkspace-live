@@ -1,0 +1,94 @@
+{
+  "gate": "UAT-0 Gate 1 re-proof",
+  "assessed_at": "2026-10-05T20:00:00+05:30",
+  "machine": "Nirmals-MacBook-Air.local",
+  "repo": "SpineInnovLabs/spineworkspace-live",
+  "repo_path": "/Users/nirmal/Github/spineworkspace-live",
+  "circleci_project_slug": "circleci/56de6307-ac6e-4364-af3e-95d1f0eaab00/21501f76-cc18-4833-8889-07789b496d1f",
+  "tips": {
+    "origin/main": "c9aba1c02e5baefd3e02fc0c316b852aac30cdda",
+    "origin/dev": "829a68165b9cea3d880227af1a89f547fa67333f"
+  },
+  "decision": "BLOCKED_PENDING_FIX",
+  "chosen_sha": null,
+  "freeze_file_touched": false,
+  "candidates": [
+    {
+      "sha": "c9aba1c02e5baefd3e02fc0c316b852aac30cdda",
+      "role": "main_tip",
+      "distance_commits_behind_tip": 0,
+      "ci": {
+        "bootstrap-deploy-environments": "success",
+        "gate": "failure",
+        "release-validate": "failure",
+        "overall_commit_status": "failure"
+      },
+      "local_release_check_test_lane": "FAIL",
+      "release_check_failures": [
+        "mcp-connector isolation: prod name mcp-connector-prod (expected spineworkspace-mcp-connector)",
+        "intelligence: test/prod share service=spineworkspace-govern and service=spineworkspace-hermes",
+        "gateway: test/prod share spineworkspace-context-fetch (coordinator)",
+        "CI image risk: validate-platform-deployment.sh calls rg; cimg/node may lack rg"
+      ],
+      "deploy_evidence": "CircleCI deployments for this SHA (services/gateway/pages) all status=failed; no successful formal test/UAT deploy",
+      "runtime_ledger_for_sha": false,
+      "pin_ok": false
+    },
+    {
+      "sha": "39ee22b39430233cd55c9d47a64f7bddda8da397",
+      "role": "freeze_sha_P0-6-PREFLIGHT",
+      "distance_commits_behind_tip": 270,
+      "ci": {
+        "circleci_commit_statuses": [],
+        "overall_commit_status": "failure"
+      },
+      "local_release_check_test_lane": "not_revalidated_stale",
+      "deploy_evidence": "Freeze records runtime revisions for Customer Zero era; not a formal CircleCI test-lane deploy of this SHA for current UAT-0 re-proof",
+      "runtime_ledger_for_sha": "freeze yaml references this release_sha (historical); not reusable as current UAT pin",
+      "pin_ok": false,
+      "why_not": "270 commits behind tip; tip not auto-pin; stale relative to current release:check surface"
+    },
+    {
+      "sha": "122bd8bdcf83f57e72e762fe570d4b02f109b85b",
+      "role": "trace_sha",
+      "distance_commits_behind_tip": 243,
+      "ci": {
+        "circleci_commit_statuses": [],
+        "overall_commit_status": "failure"
+      },
+      "local_release_check_test_lane": "not_revalidated_stale",
+      "deploy_evidence": "none for current UAT-0 re-proof test lane",
+      "runtime_ledger_for_sha": false,
+      "pin_ok": false,
+      "why_not": "243 behind tip; no green release:check/deploy evidence for UAT pin"
+    },
+    {
+      "sha": "6db643b9592d7db9aa563f0200fab932f9bbb06d",
+      "role": "audit_sha_release_readiness",
+      "distance_commits_behind_tip": 241,
+      "ci": {
+        "circleci_commit_statuses": [],
+        "overall_commit_status": "failure"
+      },
+      "local_release_check_test_lane": "not_revalidated_stale",
+      "deploy_evidence": "p0-6-release-readiness-audit records this as release_sha historically; no current formal test-lane deploy for UAT-0 re-proof",
+      "runtime_ledger_for_sha": "audit artifacts only",
+      "pin_ok": false,
+      "why_not": "241 behind tip; historical audit only; cannot pin for new UAT exercise"
+    }
+  ],
+  "recent_main_green_notes": [
+    "a97da667b: gate=success (pipeline succeeded) but not tip; no successful CircleCI deployment record for test-lane UAT",
+    "178fc7f62: gate=success; same — no successful formal test/UAT deploy of that SHA",
+    "All recent CircleCI list_deployments entries for project show status=failed (c9aba1c, 9f8f826, 61172739, 3925e0fd)"
+  ],
+  "minimal_fix_before_any_pin": [
+    "Align services/mcp-connector/wrangler.toml [env.prod] name to spineworkspace-mcp-connector (or update Platform Lock expectation only if intentional rename is approved)",
+    "Disjoint intelligence test/prod service bindings (spineworkspace-govern, spineworkspace-hermes) — give test lane distinct targets",
+    "Disjoint gateway test/prod binding for spineworkspace-context-fetch",
+    "Ensure release:check CI lane has rg available (install ripgrep on cimg/node job or replace rg with grep -E in validate-platform-deployment.sh)",
+    "Land fix on main; re-run release-validate + gate; only then re-evaluate Gate1 pin on the new tip (or a proven green SHA)"
+  ],
+  "gate2_prerequisite": "Do not start Gate2 deploy until Gate1 can PIN_CANDIDATE after green release:check test-lane on a specific SHA. Minimal path: land release:check wrangler/CI fixes → green ci/circleci:release-validate (and gate) on main → re-run Gate1 to pin that SHA.",
+  "open_prs_for_fix_at_assessment": []
+}
