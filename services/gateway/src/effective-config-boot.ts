@@ -5,6 +5,8 @@ import {
   type ParsedEffectiveConfigBundle,
 } from "@spineworkspace/config-fabric";
 
+import { EMBEDDED_EFFECTIVE_CONFIG_BY_ENV } from "./generated/effective-config-embedded";
+
 export type EffectiveConfigAuthority = "legacy" | "compiled";
 
 export type EffectiveConfigBootState = {
@@ -22,6 +24,8 @@ export type EffectiveConfigBootEnv = {
   ENV_CONFIG_SHA?: string;
   EFFECTIVE_CONFIG_SHA?: string;
   EFFECTIVE_CONFIG_AUTHORITY?: string;
+  EFFECTIVE_CONFIG_USE_EMBEDDED?: string;
+  ENVIRONMENT?: string;
 };
 
 const BOOT_KV_KEY = "bundle";
@@ -31,12 +35,21 @@ function resolveAuthority(env: EffectiveConfigBootEnv): EffectiveConfigAuthority
   return raw === "compiled" ? "compiled" : "legacy";
 }
 
+function embeddedBundleFor(environment: string | undefined): string | null {
+  const lane = (environment ?? "test").toLowerCase();
+  const key = lane === "production" ? "prod" : lane;
+  return EMBEDDED_EFFECTIVE_CONFIG_BY_ENV[key] ?? EMBEDDED_EFFECTIVE_CONFIG_BY_ENV.test ?? null;
+}
+
 async function loadBundleJson(env: EffectiveConfigBootEnv): Promise<string | null> {
   if (env.EFFECTIVE_CONFIG_JSON) {
     return env.EFFECTIVE_CONFIG_JSON;
   }
   if (env.EFFECTIVE_CONFIG_KV) {
     return await env.EFFECTIVE_CONFIG_KV.get(BOOT_KV_KEY);
+  }
+  if ((env.EFFECTIVE_CONFIG_USE_EMBEDDED ?? "").toLowerCase() === "true") {
+    return embeddedBundleFor(env.ENVIRONMENT);
   }
   return null;
 }

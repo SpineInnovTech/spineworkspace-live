@@ -78,7 +78,7 @@ script_name = "spineworkspace-task-management-dev"
 # customer-zero profile. Deploys as spineworkspace-task-management-test and is the
 # TASK_MANAGEMENT target for spineworkspace-mcp-pool-test.
 [env.test]
-vars = { ENVIRONMENT = "test" }
+vars = { ENVIRONMENT = "test", TASK_SERVICE_PRINCIPAL_ID = "svc:task-management" }
 
 [[env.test.d1_databases]]
 binding = "TASK_DB"
@@ -107,7 +107,7 @@ class_name = "SchedulerDO"
 script_name = "spineworkspace-task-management-test"
 
 [env.prod]
-vars = { ENVIRONMENT = "production" }
+vars = { ENVIRONMENT = "production", TASK_SERVICE_PRINCIPAL_ID = "svc:task-management" }
 
 [[env.prod.d1_databases]]
 binding = "TASK_DB"

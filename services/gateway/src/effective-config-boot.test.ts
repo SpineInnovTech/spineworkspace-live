@@ -60,4 +60,24 @@ describe("effective-config-boot", () => {
     expect(state.status).toBe("loaded");
     expect(effectiveConfigBootBlocksTraffic(state)).toBe(false);
   });
+
+  it("compiled authority without embed flag still fails closed when bundle is absent", async () => {
+    const state = await ensureEffectiveConfigBoot({
+      EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      EFFECTIVE_CONFIG_USE_EMBEDDED: "false",
+    });
+    expect(state.status).toBe("failed");
+    expect(effectiveConfigBootBlocksTraffic(state)).toBe(true);
+  });
+
+  it("compiled authority loads the TEST embedded bundle when the embed flag is on", async () => {
+    const state = await ensureEffectiveConfigBoot({
+      EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      EFFECTIVE_CONFIG_USE_EMBEDDED: "true",
+      ENVIRONMENT: "test",
+    });
+    expect(state.status).toBe("loaded");
+    expect(effectiveConfigBootBlocksTraffic(state)).toBe(false);
+    expect(state.bundle?.provenance.environment).toBe("test");
+  });
 });

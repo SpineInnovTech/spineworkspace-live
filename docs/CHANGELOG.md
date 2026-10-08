@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-AUTH · SPINE-OPS · SPINE-TWIN · SPINE-PROJ]** Single-operator vault + compiled TEST authority: Infisical `prod` is the only secret folder; TEST/dev/staging/local/uat overlays use Descope `P3HJyxn…` and `DESCOPE_MANAGEMENT_KEY`. Gateway TEST/prod pin `EFFECTIVE_CONFIG_AUTHORITY=compiled` with embedded fabric bundles. Twin Orient calls Gateway `/internal/v1/twin/context:fetch` with bound `svc:twin-orchestrator`. Remaining request-time CZ/`system` grants fail closed. Template KPIs do not emit `default_current`.
+
+  Proof: `pnpm --filter @spineworkspace/config exec vitest run` — 37/37 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/effective-config-boot.test.ts src/twin-machine-context.test.ts src/context-fetch.test.ts` — 15/15 pass
+  Proof: `pnpm exec vitest run services/twin-orchestrator/src/context.test.ts` — 3/3 pass
+  Proof: `pnpm --filter @spineworkspace/projection-engine exec vitest run src/context/goal-context.test.ts` — 4/4 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass
+  Proof: `SPINE_ENV=test pnpm fabric:verify-equivalence` — PASS
+  Proof: live `GET https://gateway.test.spineworkspace.com/api/v1/platform/effective-config/health` — `status=loaded` `authority=compiled` `environment=test` `envConfigSha=a6d9e8ac…` (gateway-test version `1cf71e01-3d02-44b0-a00b-8abfbb1d10d1`)
+  Proof: live unauthenticated `/api/v1/auth/me` — 401; Twin `context:fetch` without gateway auth — 401 `TWIN_GATEWAY_AUTH_REQUIRED`
+  Boundary: Cloudflare prod not deployed; Descope management health on TEST is unreachable so T1 session mint is still NO-GO; Twin/context-fetch workers not redeployed this pass; Infisical `DESCOPE_PROJECT_ID` key still names the retired TEST project while worker vars use `P3HJyxn…`
+  Trace: SPINE-AUTH · SPINE-OPS · SPINE-TWIN · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-08/prod-vault-compiled-authority.md
+
 ### Fixed
 
 - **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Config runtime binding closure (#343 P0/P1): static compiled URL env reads (no `process.env[name]` in client graphs); `platform_url` → `PLATFORM_ORIGIN` / `NEXT_PUBLIC_PLATFORM_*` separate from `WEB_APP_URL`; strict deployment env completeness tests for test/uat/prod.

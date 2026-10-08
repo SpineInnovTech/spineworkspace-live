@@ -13,6 +13,7 @@ type Bindings = {
   DATABASE_URL: string;
   ENVIRONMENT: string;
   ADMIN_API_KEY?: string;
+  ADMIN_SERVICE_PRINCIPAL_ID?: string;
   JWT_SECRET?: string;
   ZENDESK_SUBDOMAIN?: string;
   ZENDESK_EMAIL?: string;
@@ -228,7 +229,7 @@ app.use("/v1/*", async (c, next) => {
   // Check API Key first (static key)
   if (c.env.ADMIN_API_KEY && apiKey === c.env.ADMIN_API_KEY) {
     c.set("isAdmin", true);
-    c.set("adminId", "system");
+    c.set("adminId", c.env.ADMIN_SERVICE_PRINCIPAL_ID?.trim() || "svc:admin");
     await next();
     return;
   }

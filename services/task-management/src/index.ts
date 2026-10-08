@@ -143,9 +143,17 @@ export function buildApp(bindings: Bindings) {
         return c.json({ error: `Unknown tool: ${toolName}` }, 400);
       }
       try {
+        const tenantId = String(c.req.header("x-tenant-id") ?? "").trim();
+        const userId = String(c.req.header("x-user-id") ?? "").trim();
+        if (!tenantId || !userId) {
+          return c.json(
+            { error: "TENANT_REQUIRED and PRINCIPAL_REQUIRED — machine jobs must bind both" },
+            401
+          );
+        }
         const ctx: HandlerContext = {
-          tenantId: "system",
-          userId: "system",
+          tenantId,
+          userId,
         };
         const result = await handler(
           store,
