@@ -30,6 +30,7 @@ type Bindings = {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
   DESCOPE_PROJECT_ID?: string;
+  DESCOPE_AUDIENCE?: string;
 };
 
 type Variables = {

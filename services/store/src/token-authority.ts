@@ -15,6 +15,8 @@ export interface StoreAuthEnv {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
   DESCOPE_PROJECT_ID?: string;
+  /** Expected aud for Descope-issued RS256 tokens. Defaults to the project id. */
+  DESCOPE_AUDIENCE?: string;
 }
 
 export type StoreAuthFailure = {
@@ -247,6 +249,12 @@ export async function verifyBearerToken(
     const projectId = env.DESCOPE_PROJECT_ID?.trim() || "";
     const issuer = claimString(payload, ["iss"]);
     if (!projectId || descopeIssuerProjectId(issuer) !== projectId) {
+      return { ok: false, status: 401, code: "UNAUTHENTICATED", error: "Unauthorized" };
+    }
+    // Descope session JWTs carry the project id as aud. A token minted for
+    // another application or resource is rejected before its key is fetched.
+    const expectedAudience = env.DESCOPE_AUDIENCE?.trim() || projectId;
+    if (!audienceMatches(payload, expectedAudience)) {
       return { ok: false, status: 401, code: "UNAUTHENTICATED", error: "Unauthorized" };
     }
     const jwk = await descopeJwk(projectId, claimString(header, ["kid"]));

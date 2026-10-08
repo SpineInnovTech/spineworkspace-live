@@ -16,7 +16,13 @@ import { GATEWAY_ORIGIN } from "./runtime-url-bindings";
  * Profile Types & Routing
  * ========================================================================== */
 
-export type UserProfile = "operator" | "integrator" | "admin" | "analyst" | "guest";
+export type UserProfile =
+  | "operator"
+  | "integrator"
+  | "admin"
+  | "analyst"
+  | "guest"
+  | "member";
 
 export interface ProfileConfig {
   profile: UserProfile;
@@ -210,6 +216,14 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
       role: "Guest",
       permissions: ["work.read"],
     },
+    member: {
+      profile: "member",
+      workspaceId,
+      tenantId,
+      spineNetworkId,
+      role: "Member",
+      permissions: ["work.read"],
+    },
   };
 
   // Connector defaults
@@ -390,6 +404,7 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
         admin: "/admin",
         analyst: "/marketplace",
         guest: "/",
+        member: "/my-work",
       },
     },
 

@@ -81,6 +81,39 @@ describe("verifyBearerToken", () => {
     });
     expect(result).toMatchObject({ ok: false, status: 401, code: "UNAUTHENTICATED" });
   });
+
+  it("rejects a Descope token minted for another application audience", async () => {
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const body = Buffer.from(
+      JSON.stringify(
+        claims({
+          iss: "https://api.descope.com/v1/apps/Pconfigured",
+          aud: "another-app-resource",
+        })
+      )
+    ).toString("base64url");
+    const result = await verifyBearerToken(`${header}.${body}.sig`, {
+      DESCOPE_PROJECT_ID: "Pconfigured",
+    });
+    expect(result).toMatchObject({ ok: false, status: 401, code: "UNAUTHENTICATED" });
+  });
+
+  it("rejects a Descope token whose audience does not match DESCOPE_AUDIENCE", async () => {
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const body = Buffer.from(
+      JSON.stringify(
+        claims({
+          iss: "https://api.descope.com/v1/apps/Pconfigured",
+          aud: "Pconfigured",
+        })
+      )
+    ).toString("base64url");
+    const result = await verifyBearerToken(`${header}.${body}.sig`, {
+      DESCOPE_PROJECT_ID: "Pconfigured",
+      DESCOPE_AUDIENCE: "store-audience",
+    });
+    expect(result).toMatchObject({ ok: false, status: 401, code: "UNAUTHENTICATED" });
+  });
 });
 
 describe("verifyStoreAssertion", () => {

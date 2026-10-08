@@ -61,7 +61,7 @@ describe("verifyCredential", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({ actor_id: "user-1", tenant_id: "tenant-from-membership" })
+        Response.json({ actor_id: "user-1", tenant_id: "tenant-from-membership", roles: ["member"] })
       )
     );
 
@@ -71,7 +71,21 @@ describe("verifyCredential", () => {
       ok: true,
       userId: "user-1",
       tenantId: "tenant-from-membership",
-      profile: "operator",
+      profile: "member",
     });
+  });
+
+  it("grants the admin profile only for owner or admin membership", async () => {
+    process.env.IW_GATEWAY_URL = "https://gateway.test";
+    const respond = (roles: string[]) =>
+      vi.fn(async () => Response.json({ actor_id: "user-1", tenant_id: "tenant-a", roles }));
+    vi.stubGlobal("fetch", respond(["owner"]));
+    expect((await verifyCredential("t")).profile).toBe("admin");
+    vi.stubGlobal("fetch", respond(["admin"]));
+    expect((await verifyCredential("t")).profile).toBe("admin");
+    vi.stubGlobal("fetch", respond(["member"]));
+    expect((await verifyCredential("t")).profile).toBe("member");
+    vi.stubGlobal("fetch", respond([]));
+    expect((await verifyCredential("t")).profile).toBe("member");
   });
 });

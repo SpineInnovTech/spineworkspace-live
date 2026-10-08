@@ -24,9 +24,10 @@ architecture decisions
 
 ### Security
 
-- **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 or the configured Descope project's RS256 signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor and fails closed when Gateway is unset. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.
+- **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 issuer/audience/expiry or the configured Descope project's RS256 issuer, audience, and signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor, derives the profile from verified membership roles (only owner/admin reach `admin`; a plain member can no longer disconnect tenant-wide connections), and fails closed when Gateway is unset or unreachable. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.
 
-  Proof: `pnpm exec vitest run services/store/src/store.test.ts services/store/src/token-authority.test.ts apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 24/24 pass
+  Proof: `pnpm exec vitest run services/store/src/store.test.ts services/store/src/token-authority.test.ts apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 27/27 pass
+  Proof: `pnpm exec vitest run apps/platform --config apps/platform/vitest.config.ts` — 10/10 pass (member and legacy-operator DELETE are 403; admin disconnects)
   Proof: `pnpm exec vitest run lib/marketplace/connections-tenant.test.ts --config apps/web/vitest.config.ts` — 3/3 pass
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts` — 15/15 pass
   Proof: `pnpm exec tsc --noEmit -p services/store/tsconfig.json` — clean

@@ -1,12 +1,16 @@
 /**
  * Platform credential check.
  *
- * Identity authority is the Gateway session. This module does not decode a
- * JWT, fall back to Clerk, or accept a credential because it is non-empty.
+ * Identity and authority come from the Gateway session. This module does not
+ * decode a JWT, fall back to Clerk, or accept a credential because it is
+ * non-empty. The platform profile is derived from Gateway-verified membership
+ * roles — never defaulted.
  */
 
+import type { UserProfile } from "../env";
+
 export type VerifyCredentialResult =
-  | { ok: true; userId: string; tenantId: string; profile: "operator" }
+  | { ok: true; userId: string; tenantId: string; profile: UserProfile }
   | { ok: false; error: string; status?: number };
 
 function gatewayOrigin(): string {
@@ -16,6 +20,15 @@ function gatewayOrigin(): string {
     process.env.NEXT_PUBLIC_IW_API_URL ||
     ""
   ).replace(/\/$/, "");
+}
+
+/**
+ * Platform profile from Gateway-verified membership roles.
+ * Only a tenant owner or admin reaches "admin". Everything else — including
+ * an unknown role — is an ordinary member.
+ */
+export function profileFromGatewayRoles(roles: readonly unknown[]): UserProfile {
+  return roles.some((role) => role === "owner" || role === "admin") ? "admin" : "member";
 }
 
 export async function verifyCredential(credential: string): Promise<VerifyCredentialResult> {
@@ -39,6 +52,7 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
   const actor = (await response.json().catch(() => null)) as {
     actor_id?: unknown;
     tenant_id?: unknown;
+    roles?: unknown;
   } | null;
   if (!actor || typeof actor.actor_id !== "string" || !actor.actor_id) {
     return { ok: false, error: "Invalid or expired credential.", status: 401 };
@@ -46,10 +60,11 @@ export async function verifyCredential(credential: string): Promise<VerifyCreden
   if (typeof actor.tenant_id !== "string" || !actor.tenant_id) {
     return { ok: false, error: "No tenant context", status: 403 };
   }
+  const roles = Array.isArray(actor.roles) ? actor.roles : [];
   return {
     ok: true,
     userId: actor.actor_id,
     tenantId: actor.tenant_id,
-    profile: "operator",
+    profile: profileFromGatewayRoles(roles),
   };
 }
