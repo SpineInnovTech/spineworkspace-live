@@ -500,7 +500,7 @@ Capability Fabric may expose authorized capability availability to the Runtime b
 
 Do not build a second generic router or AI ecosystem in SpineWorkspace.
 
-### 12. IW Continuity Bridge — federate capabilities and continuity
+### 12. SpineWorkspace Continuity — federate capabilities and continuity
 
 The Continuity Bridge is the federation gateway connecting ChatGPT, Claude, Kiro, Perplexity, Gemini, Hermes, Twin, MCP ecosystems, and native capabilities to SpineWorkspace.
 

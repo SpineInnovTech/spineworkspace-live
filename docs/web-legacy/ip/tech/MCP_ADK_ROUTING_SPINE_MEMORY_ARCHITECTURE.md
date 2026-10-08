@@ -47,7 +47,7 @@ The LLM only ever reads from **Spine Cache**, assembled on demand from Main
 Memory, delivered via **MCP**, resolved by the **ADK** against the tenant's
 schema. Tools push to Spine once. Agents pull from Spine forever.
 
-> The product is the **IW Continuity Bridge**. MCP + ADK + Gateway + Spine
+> The product is the **SpineWorkspace Continuity**. MCP + ADK + Gateway + Spine
 > Cache + Memory are the layers that make the Bridge work. Connect an AI to the
 > Bridge once; every authorized source becomes normalized, governed, and
 > remembered. M×N tool connections collapse to 1:N.
@@ -106,11 +106,11 @@ The Gateway is **first** on the inbound (write) direction and **between MCP and
 ADK** on the outbound (LLM-initiated) direction. Both are correct; they are
 different directions of the same pipe.
 
-> **How this maps to the IW Continuity Bridge.** This document describes the
+> **How this maps to the SpineWorkspace Continuity.** This document describes the
 > _internal composition_ of the Bridge. The Twin's runtime client — the
 > `continuity-tool-server` — is what speaks the Memory/Session MCP channels into
 > `services/pipeline` and the Spine Cache. So "the LLM reads via MCP" (this doc)
-> and "the Twin reads via the IW Continuity Bridge" (`ARCHITECTURE_AND_DATA_FLOW.md`)
+> and "the Twin reads via the SpineWorkspace Continuity" (`ARCHITECTURE_AND_DATA_FLOW.md`)
 > are the same statement at two levels of zoom: MCP is the _interface_, the
 > Continuity Bridge is the _composed product_. The public `mcp.spineworkspace.com`
 > endpoint is the same interface exposed to **external** agents (Claude, ChatGPT)
@@ -124,7 +124,7 @@ Gateway, where auth, tenant resolution, and policy are enforced. Capability
 resolution on an unauthenticated request reveals nothing and changes nothing.
 
 **The Bridge ↔ MCP relationship (reconciles `ARCHITECTURE_AND_DATA_FLOW.md`).**
-The product is the IW Continuity Bridge. MCP is the _internal interface_ the
+The product is the SpineWorkspace Continuity. MCP is the _internal interface_ the
 Bridge exposes; it is not a separate product. The Twin reaches this interface
 through its `continuity-tool-server`, which is the Twin's MCP/Session client into
 the Bridge (`continuity-tool-server → pipeline → Spine Cache`). The public

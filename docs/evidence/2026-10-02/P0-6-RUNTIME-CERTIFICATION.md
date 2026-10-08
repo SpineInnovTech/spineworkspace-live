@@ -89,7 +89,7 @@ deploy_readiness.ready_for_deploy_attempt: true
 
 ### Live Cloudflare account audit (2026-10-03)
 
-Re-audited IntegrateWise account via Cloudflare MCP. Evidence:
+Re-audited SpineWorkspace account via Cloudflare MCP. Evidence:
 [`p0-6-cloudflare-account-audit.json`](p0-6-cloudflare-account-audit.json).
 
 | Worker | Status | Version |

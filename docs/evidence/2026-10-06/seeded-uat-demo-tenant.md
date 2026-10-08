@@ -158,7 +158,7 @@ The user approved creating a Descope **test user** with the keychain `DESCOPE_MA
 | Check | Result |
 | --- | --- |
 | Descope project trusted by `gateway-test` (`services/gateway/wrangler.toml` `[env.test] DESCOPE_PROJECT_ID`) | `P3HJyxnAdfub8F7R5kDaaYWyJWTW`. **The same id is set for `[env.dev]`, `[env.test]` and `[env.prod]`** (one shared project). |
-| Keychain items | `IntegrateWise-DESCOPE_PROJECT_ID` = `P3FsuxiG33B1n0G6601XP9bn75Yp` (the legacy IntegrateWise project, referenced only in archived docs and `infrastructure/secrets/registry.yaml`). `scripts/load-keychain.sh` looks for `SpineWorkspace-*` names, which don't exist in the keychain. |
+| Keychain items | `SpineWorkspace-DESCOPE_PROJECT_ID` = `P3FsuxiG33B1n0G6601XP9bn75Yp` (the legacy SpineWorkspace project, referenced only in archived docs and `infrastructure/secrets/registry.yaml`). `scripts/load-keychain.sh` looks for `SpineWorkspace-*` names, which don't exist in the keychain. |
 | Read-only probe `GET /v1/mgmt/user?loginid=<nonexistent>` with the keychain key | Against `P3HJ…`: **401 E111005 "Management key does not match project"**. Against `P3Fsux…`: 400 (key valid there). |
 
 Result: the only available management key belongs to a different Descope project, so the live walk was not run. Live steps 1–10 stay **BLOCKED (401, no session)**. `gateway-test` is unchanged at `069a4872-1e7c-4088-ae8b-dc12130021f6`; nothing was redeployed and no D1 writes were made.

@@ -112,9 +112,9 @@
 
 ---
 
-## The Product Is the IW Continuity Bridge
+## The Product Is the SpineWorkspace Continuity
 
-The thing a user actually buys and uses is the **IW Continuity Bridge** — the
+The thing a user actually buys and uses is the **SpineWorkspace Continuity** — the
 continuity of context across every tool, every session, every agent. The Twin
 (Agent Zero + Open WebUI + Grok-4.3 + x.ai voice) is the _surface_ of the Bridge.
 The Spine, Memory, and connectors are the _substance_ behind it.
@@ -125,7 +125,7 @@ forward so your AI speaks first, every time.
 ```
 WHAT THE BRIDGE IS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  IW Continuity Bridge = the live link between the user's Twin and the Spine.
+  SpineWorkspace Continuity = the live link between the user's Twin and the Spine.
   Runtime path:  Twin (Hostinger) → continuity-tool-server → services/pipeline
                  → Spine (D1 vault) + Memory (AI Search) + Signals
   It is NOT the raw MCP server. MCP is one transport underneath the Bridge.
@@ -256,7 +256,7 @@ CHANNEL 2B — VIA MCP (native speakers, already structured)
     → DO NOT go through Loader/Normalizer (already structured)
     → CANNOT write to Spine directly
     → NOTE: the Twin (Agent Zero) does NOT use this path — it reads via the
-      IW Continuity Bridge (continuity-tool-server → pipeline). MCP is for
+      SpineWorkspace Continuity (continuity-tool-server → pipeline). MCP is for
       agents OUTSIDE the Bridge reaching the same Spine.
 
 
@@ -352,7 +352,7 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
   5. DASHBOARD       → Real data from D1 (user sees something in <10 seconds)
   6. FULL BACKFILL   → Background (Mode 3, agent swarm, isolated queue)
   7. ONGOING SYNC    → Webhooks + 5-min delta cron (Mode 2)
-  8. TWIN ACTIVATES  → Reads Spine + Memory via the IW Continuity Bridge
+  8. TWIN ACTIVATES  → Reads Spine + Memory via the SpineWorkspace Continuity
                        (continuity-tool-server → pipeline). MCP is the external path.
 ```
 
@@ -855,7 +855,7 @@ EXTERNAL USERS (customers):
 │  Runtime: Agent Zero + Open WebUI                                            │
 │  Model: Grok-4.3 (default) — swappable to any LLM                          │
 │  Voice: x.ai (Kokoro TTS + Whisper STT)                                     │
-│  Data: reads Spine via the IW Continuity Bridge (continuity → pipeline)      │
+│  Data: reads Spine via the SpineWorkspace Continuity (continuity → pipeline)      │
 │  Memory: 6 layers assembled at session start                                 │
 │  Tools: spine.*, memory.*, book.* (exposed through the Bridge; MCP for ext.) │
 │                                                                              │
@@ -906,7 +906,7 @@ ALL FIVE LAYERS:
   Use the same gateway (gateway.dev.spineworkspace.com)
   Share one Memory (org_memory, conversational, personal)
   Authenticated by the same JWT (CF Access)
-  Connected via the IW Continuity Bridge (MCP underneath; mcp.spineworkspace.com for external agents)
+  Connected via the SpineWorkspace Continuity (MCP underneath; mcp.spineworkspace.com for external agents)
 
   L0 = how you ENTER (onboarding → first value)
   L1 = where you WORK (Personal + Work toggle)
@@ -1103,5 +1103,5 @@ SCENARIO: User opens their Work dashboard. Where does every pixel come from?
 
 ---
 
-_One Twin. One Spine. One Memory. One Bridge (IW Continuity Bridge). One Loop._
+_One Twin. One Spine. One Memory. One Bridge (SpineWorkspace Continuity). One Loop._
 _Normalize once, render anywhere. The system never starts cold._

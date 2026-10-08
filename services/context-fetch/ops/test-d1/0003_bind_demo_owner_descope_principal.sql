@@ -10,6 +10,12 @@
 -- PROJECTION_AUTHORITY_UNAVAILABLE. Scoped strictly to tenant-demo-uat-acme;
 -- the tenant/workspace ids (derived from the placeholder at provisioning) are
 -- unchanged. Idempotent: a second run matches 0 rows.
+DELETE FROM active_work_context
+  WHERE tenant_id = 'tenant-demo-uat-acme' AND user_id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ'
+    AND EXISTS (
+      SELECT 1 FROM active_work_context
+      WHERE tenant_id = 'tenant-demo-uat-acme' AND user_id = 'demo-uat-acme'
+    );
 UPDATE tenant_users SET id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ', updated_at = datetime('now')
   WHERE tenant_id = 'tenant-demo-uat-acme' AND id = 'demo-uat-acme';
 UPDATE active_work_context SET user_id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ'

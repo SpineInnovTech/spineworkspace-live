@@ -1,7 +1,7 @@
 # docs/canon — Agent-Ready Operating Pack
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
-**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` >
+**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` >
 ADRs > `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` > this pack > generated
 reports/audits.
 **Purpose:** Give any coding agent — Devin, Cursor, MiMo, CI agents — one short,
@@ -50,27 +50,29 @@ it conflicts with a binding canonical contract or ADR:
 
 ## Required reading order
 
-1. [`../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) —
+1. [`../canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](../canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md) —
    constitutional product rule (SpineWorkspace / Spine InnovLabs).
 2. [`../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md) —
    **full ASCII map** — YAML boot-first, flows A–D, linking, human entry, execution loop (mandatory).
-3. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
+3. [`../canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md`](../canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md) —
+   **execution plan** (ADR-2026-10-08-01). Context Assembly is the central runtime. Hygiene commits are not product completion.
+4. [`SHARED-BUSINESS-CONTEXT-DIAGRAM.md`](SHARED-BUSINESS-CONTEXT-DIAGRAM.md) —
    canonical diagram labels (**Context**, not "operational truth") for decks and agents.
-4. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
+5. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
    the authority chain.
-5. [`STEP-BY-STEP-OPERATING-MAP.md`](STEP-BY-STEP-OPERATING-MAP.md) — numbered steps 1–12 + wire snapshot.
-6. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
+6. [`STEP-BY-STEP-OPERATING-MAP.md`](STEP-BY-STEP-OPERATING-MAP.md) — numbered steps 1–12 + wire snapshot.
+7. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
    missing-context flow, and the development-agent flow.
-7. [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md) — how the Spine
+8. [`SPINE_COMPOUNDING_ASSET.md`](SPINE_COMPOUNDING_ASSET.md) — how the Spine
    grows with the user; anchors for AI proposals, HITL, workflows, and reconciliation.
-8. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
+9. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
    profiles, environment matrix, and One Access claims.
-9. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
+10. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
    every service/package: owner, boundary, dependencies, profile access, status.
-10. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
+11. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
    product ships (Plugin Marketplace), where it runs (on top of
    host-controlled environments), and the repo ownership split.
-11. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+12. Then repository-local READMEs, ADRs, contracts, and tests for the area you
    are changing.
 
 Then the mandatory behavioral contract:
@@ -79,12 +81,13 @@ Then the mandatory behavioral contract:
 ## The final architecture principle
 
 ```text
-SpineWorkspace is the product surface.
+Spine InnovLabs is the parent company.
+SpineWorkspace is the product (`spineworkspace.com`).
 Spine is the business-context and Work authority.
 One Access (OneAuth) is the identity and authorization authority.
-IW MCP Gateway is the controlled agent/tool entry point.
-IW MCP Pool is the capability discovery and routing fabric.
-IW Continuity Bridge is the Work/session continuity layer.
+MCP Gateway (`mcp.spineworkspace.com`) is the controlled agent/tool entry point.
+MCP Pool is the capability discovery and routing fabric.
+Continuity is the Work/session continuity layer inside SpineWorkspace.
 Connector Marketplace is the discovery and activation surface.
 OmniRoute routes governed access to the connected ecosystem.
 Infrastructure makes those contracts operational.

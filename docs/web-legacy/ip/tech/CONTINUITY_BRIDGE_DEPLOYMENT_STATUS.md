@@ -10,7 +10,7 @@
 ## 1. Purpose
 
 The single source of truth for **what is deployed, where, and how it is reached**
-for the IW Continuity Bridge and its MCP interface. If a setup guide or onboarding
+for the SpineWorkspace Continuity and its MCP interface. If a setup guide or onboarding
 doc disagrees with this file, this file wins.
 
 ---
@@ -18,7 +18,7 @@ doc disagrees with this file, this file wins.
 ## 2. Current State
 
 ```
-✅ IW Continuity Bridge          LIVE (Twin → continuity-tool-server → pipeline → Spine)
+✅ SpineWorkspace Continuity          LIVE (Twin → continuity-tool-server → pipeline → Spine)
 ✅ MCP interface                 LIVE — 20 tools, zero figma.* (purged 2026-06-06)
 ✅ Gateway                       LIVE — gateway.dev.spineworkspace.com
 ✅ Pipeline (sole Spine writer)  LIVE — pipeline.dev.spineworkspace.com (SERVICE_SECRET)
@@ -87,7 +87,7 @@ Supabase:       NEVER an auth path. Fortress DATA record only.
 ## 6. Continuity Bridge Composition
 
 ```
-IW Continuity Bridge = MCP + Gateway + Spine + Normalizer + Memory + Governance
+SpineWorkspace Continuity = MCP + Gateway + Spine + Normalizer + Memory + Governance
 
 The Bridge is the product. MCP is one interface inside it.
 

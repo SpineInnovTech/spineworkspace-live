@@ -3,7 +3,7 @@ name = "spineworkspace-gateway-dev"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
 
 # No custom-domain route at top level (dev): workers.dev default only.
 # gateway.spineworkspace.com is owned exclusively by [env.prod].
@@ -326,6 +326,9 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
+# TEST lane: co-hosted AuthorityResolver/AudienceResolver on this worker (no external PA worker).
+# Inline entrypoints when ctx.exports loopback is unavailable; same process as gateway-test.
+PROJECTION_INLINE_RESOLVERS = "true"
 # Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
 ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com"
 # TEST lane moved to Descope project P3KImUawqbaEhUX8Ihoep2ojGTNt (2026-10-06); dev/prod stay on P3HJyxnAdfub8F7R5kDaaYWyJWTW
@@ -333,11 +336,11 @@ ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # --- Descope (session validation) ---
-# Test-only secret: the shared DESCOPE_MANAGEMENT_KEY belongs to the prod/dev project.
+# Same Secrets Store name as dev/prod (operator uses one Infisical vault; lane = deploy target + D1).
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 # Private assertion shared with mcp-connector — authenticates the
 # gateway-forwarded actor headers (host tools facade, continuity bridge).
@@ -378,9 +381,10 @@ service = "connector-test"
 binding = "MCP_CONNECTOR"
 service = "mcp-connector-test"
 
-[[env.test.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-test"
+# Gate2: target worker missing live — commented to allow gateway-test redeploy
+# [[env.test.services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -474,15 +478,11 @@ service = "twin-orchestrator-test"
 binding = "CONTEXT_FETCH"
 service = "context-fetch-test"
 
-[[env.test.services]]
-binding = "PROJECTION_AUTHORITY"
-service = "gateway-test"
-entrypoint = "AuthorityResolver"
+# PROJECTION_AUTHORITY / PROJECTION_AUDIENCE: co-hosted on gateway-test via
+# enable_ctx_exports + PROJECTION_INLINE_RESOLVERS (no self-service binding;
+# gateway-test#* fails at runtime without registry write).
 
-[[env.test.services]]
-binding = "PROJECTION_AUDIENCE"
-service = "gateway-test"
-entrypoint = "AudienceResolver"
+# [[env.test.services]] PROJECTION_AUDIENCE removed — use loopback/inline resolvers above.
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"

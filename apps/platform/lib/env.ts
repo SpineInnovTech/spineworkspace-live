@@ -161,7 +161,11 @@ export function loadEnvironmentConfig(): EnvironmentConfig {
 
   // Shared identity values reused across every profile
   const workspaceId = shared.NEXT_PUBLIC_WORKSPACE_ID;
-  const tenantId = shared.NEXT_PUBLIC_TENANT_ID;
+  const tenantId = ["iw-customer-zero", "tenant-demo", "tenant_demo", "tenant-a"].includes(
+    shared.NEXT_PUBLIC_TENANT_ID
+  )
+    ? ""
+    : shared.NEXT_PUBLIC_TENANT_ID;
   const spineNetworkId = shared.NEXT_PUBLIC_SPINE_NETWORK_ID;
 
   // Profile configuration

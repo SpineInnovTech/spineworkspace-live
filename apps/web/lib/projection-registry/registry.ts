@@ -1,4 +1,4 @@
-import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
+import type { CanvasBlockDefinition, ProjectionId, ProjectionManifest, ViewManifest } from "./types";
 import { HOST_TO_PROJECTION } from "./hosts";
 import { completeProjectionManifest } from "./complete-manifest";
 import { founder as founderBase } from "./work/founder";
@@ -120,6 +120,15 @@ export function getViewByPath(projectionId: ProjectionId, viewPath: string): Vie
   return manifest.views.find((v) => v.path === viewPath) ?? null;
 }
 
+export function getViewCanvasBlocks(
+  projectionId: string,
+  view: { id: string; path: string }
+): CanvasBlockDefinition[] | undefined {
+  const manifest = getProjectionOrNull(projectionId);
+  return manifest?.views.find((candidate) => candidate.id === view.id || candidate.path === view.path)
+    ?.canvas;
+}
+
 export function getAllProjectionIds(): ProjectionId[] {
   return CANONICAL_PROJECTIONS.map((p) => p.id);
 }
@@ -147,5 +156,10 @@ export function getAllProjections(): ProjectionManifest[] {
   return CANONICAL_PROJECTIONS;
 }
 
-export { type ProjectionId, type ProjectionManifest, type ViewManifest } from "./types";
+export {
+  type CanvasBlockDefinition,
+  type ProjectionId,
+  type ProjectionManifest,
+  type ViewManifest,
+} from "./types";
 export { resolveProjectionFromHost, isReservedHost, HOST_TO_PROJECTION } from "./hosts";

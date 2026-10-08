@@ -2,6 +2,12 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { POST } from "./route";
 
+function jwtWith(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${header}.${body}.sig`;
+}
+
 describe("POST /api/spine/work", () => {
   const originalFetch = global.fetch;
 
@@ -34,7 +40,10 @@ describe("POST /api/spine/work", () => {
     const res = await POST(
       new Request("http://localhost/api/spine/work", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer ok" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwtWith({ sub: "user-ada", tenant_id: "tenant-demo" })}`,
+        },
         body: JSON.stringify({ title: "New renewal follow-up" }),
       })
     );

@@ -21,7 +21,7 @@ The Integration Manager is **not a separate service**. It is a **pattern** imple
 
 The SpineWorkspace Continuity Bridge is an OODA Engine for Business Continuity. It preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents through one stable continuity contract.
 
-**Product Name:** IW Continuity Bridge  
+**Product Name:** SpineWorkspace Continuity  
 **Category:** The Operational Continuity Platform  
 **Core Promise:** One JWT. One SSE connection. One Bridge. The Bridge connects to everything else.
 

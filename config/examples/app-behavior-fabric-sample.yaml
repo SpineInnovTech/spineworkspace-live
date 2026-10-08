@@ -1,0 +1,97 @@
+# NON-AUTHORITATIVE — app-behavior slice sample (surfaces, routing, govern, models).
+# Full platform SSOT lives in config/base.yaml + environments/* + deployments/*
+# per docs/canon/CONFIGURATION-FABRIC-CONTRACT.md.
+#
+# Governing idea: known adapter/route/policy instances are YAML-only; code registers types.
+
+version: 1
+
+runtime:
+  config_path_env: CONFIG_PATH
+  fail_on_unknown_keys: true
+  reload: on_change
+
+env:
+  database_url: DATABASE_URL
+  session_secret: SESSION_SECRET
+  internal_auth_issuer: INTERNAL_AUTH_ISSUER
+  salesforce_client_id: SALESFORCE_CLIENT_ID
+  salesforce_client_secret: SALESFORCE_CLIENT_SECRET
+
+visibility:
+  default: public
+  gates:
+    public:
+      auth: none
+    internal:
+      auth: staff
+      roles: [staff, ops, admin]
+    admin:
+      auth: staff
+      roles: [admin]
+
+features:
+  search: true
+  internal_docs: true
+  govern_gate: true
+  entity_360: true
+
+surfaces:
+  - id: spine
+    path: /spine
+    title: Spine
+    visibility: public
+    source: content/public/spine
+  - id: entity-360
+    path: /entity-360
+    title: Entity 360
+    visibility: public
+    source: content/public/entity-360
+    enabled_by: features.entity_360
+
+routing:
+  rules:
+    - match: /internal/**
+      gate: internal
+      handler: docs
+    - match: /api/govern/**
+      gate: internal
+      handler: govern
+    - match: /api/**
+      gate: public
+      handler: api
+    - match: /**
+      gate: public
+      handler: docs
+
+connectors:
+  - id: salesforce
+    adapter: salesforce
+    enabled: true
+    auth:
+      clientIdRef: env.salesforce_client_id
+      clientSecretRef: env.salesforce_client_secret
+  - id: webhook-ingress
+    adapter: cloudflare-webhook
+    enabled: true
+
+govern:
+  enabled_by: features.govern_gate
+  default_tier: review
+  tiers:
+    - id: auto
+      auto_approve: true
+      max_risk: low
+    - id: review
+      auto_approve: false
+      approver_roles: [ops, admin]
+
+models:
+  default: fast
+  aliases:
+    fast:
+      provider: groq
+      model: llama-3.3-70b-versatile
+  providers:
+    groq:
+      api_key_env: GROQ_API_KEY

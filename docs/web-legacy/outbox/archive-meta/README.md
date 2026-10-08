@@ -127,5 +127,5 @@ The contract bridge between the two repositories is `packages/types`. When AI Wo
 
 ---
 
-**Company:** IntegrateWise LLP, Bengaluru, India
+**Company:** Spine InnovLabs, Bengaluru, India
 **Founder & CEO:** Nirmal Prince J

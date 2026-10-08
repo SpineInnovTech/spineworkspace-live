@@ -60,7 +60,7 @@ interface ConfigurationAgentState {
  */
 export class ConfigurationAgent extends Agent<Env, ConfigurationAgentState> {
   initialState: ConfigurationAgentState = {
-    tenant_id: "iw-customer-zero",
+    tenant_id: "",
     updated_at: new Date().toISOString(),
   };
 

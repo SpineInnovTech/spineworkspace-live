@@ -41,8 +41,8 @@ export function useSpineNetworkClient() {
     // This will be injected by the app context
     return new SpineNetworkClient({
       mpcUrl: process.env.NEXT_PUBLIC_MCP_POOL_URL || "https://mcp.spineworkspace.com",
-      tenantId: process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero",
-      userId: process.env.NEXT_PUBLIC_USER_ID,
+      tenantId: "",
+      userId: undefined,
     });
   });
 

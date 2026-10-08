@@ -1,0 +1,76 @@
+{
+  "snapshot_at_ist": "2026-10-05T21:26:00+05:30",
+  "repo_sha": "f3ae8f16cc9ae8a2d2ed1be8cb308fd5e4da2bd0",
+  "inventory_before": 97,
+  "free_plan_cap": 100,
+  "verdicts": {
+    "integratewise-think": {
+      "verdict": "KEEP",
+      "why": "custom domain think.integratewise.ai; 8182 invocations/30d"
+    },
+    "integratewise-core-ai-chat": {
+      "verdict": "DELETE_SAFE",
+      "why": "no inbound/routes/cron; 0 traffic; no repo wrangler bind"
+    },
+    "integratewise-anthropic-mcp-prod": {
+      "verdict": "KEEP",
+      "why": "prod-named MCP; no spineworkspace twin in inventory"
+    },
+    "integratewise-perplexity-mcp-prod": {
+      "verdict": "KEEP",
+      "why": "prod-named MCP; 1 invocation/30d"
+    },
+    "integratewise-marketplace-installation-dev": {
+      "verdict": "DELETE_SAFE",
+      "why": "legacy name; 0 traffic; no inbound"
+    },
+    "integratewise-loader-staging": {
+      "verdict": "KEEP",
+      "why": "live connector-test LOADER binding"
+    },
+    "integratewise-store-staging": {
+      "verdict": "KEEP",
+      "why": "live connector-test STORE binding"
+    },
+    "integratewise-mcp-pool-dev": {
+      "verdict": "DELETE_SAFE",
+      "why": "no inbound; 0 traffic; outbound-only"
+    },
+    "integratewise-task-management-test": {
+      "verdict": "DELETE_SAFE_AFTER_MCP_POOL_DEV",
+      "why": "only inbound from integratewise-mcp-pool-dev"
+    }
+  },
+  "delete_order": [
+    "integratewise-core-ai-chat",
+    "integratewise-marketplace-installation-dev",
+    "integratewise-mcp-pool-dev",
+    "integratewise-task-management-test"
+  ],
+  "hard_keep": [
+    "integratewise-spine-test",
+    "integratewise-hermes-test",
+    "integratewise-signals-test"
+  ],
+  "gateway_test_service_bindings": {
+    "SPINE": "integratewise-spine-test",
+    "HERMES": "integratewise-hermes-test",
+    "SIGNALS": "integratewise-signals-test",
+    "CONTEXT_FETCH": null
+  },
+  "inventory_after_deletes": 93,
+  "inventory_after_provision": 95,
+  "deleted": [
+    "integratewise-core-ai-chat",
+    "integratewise-marketplace-installation-dev",
+    "integratewise-mcp-pool-dev",
+    "integratewise-task-management-test"
+  ],
+  "kept": [
+    "integratewise-think",
+    "integratewise-anthropic-mcp-prod",
+    "integratewise-perplexity-mcp-prod",
+    "integratewise-loader-staging",
+    "integratewise-store-staging"
+  ]
+}

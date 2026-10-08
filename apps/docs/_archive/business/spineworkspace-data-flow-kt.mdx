@@ -11,7 +11,7 @@ Field Value
 Document SpineWorkspace Data Flow KT
 Version v1.2
 Date 2026-03-23
-Owner IntegrateWise LLP
+Owner Spine InnovLabs
 Audience Product, Engineering, AI, Connector, Workflow, GTM
 Scope End-to-end data flow from landing and onboarding through Spine, Workspace, Cognitive, approval, action, and re-ingestion
 Canonical runtime path Landing → Auth → L0 Onboarding → L1 Workspace → L2 Cognitive → L3 Platform

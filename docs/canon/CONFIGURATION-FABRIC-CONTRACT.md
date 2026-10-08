@@ -16,6 +16,198 @@
 5. **One compiler** produces Effective Configuration; services consume compiled output.
 6. **Generated deploy vars** (Wrangler, `NEXT_PUBLIC_*`) are outputs, not sources of truth.
 
+### Behavioral SSOT (logical stack, not one physical file)
+
+The platform **YAML configuration stack** is the only behavioral source of truth. A configuration change must **not** require mirrored literals in application code, Wrangler, or deploy scripts.
+
+```text
+config/base.yaml
+    + config/environments/<lane>.yaml
+    + config/deployments/<deployment>.yaml   (optional)
+    + config/services/<service>.yaml         (optional)
+        ↓
+resolvePlatformConfiguration()  →  (future) validate + compile
+        ↓
+EffectiveConfiguration
+        ↓
+runtime + generated artifacts only
+```
+
+**Hard invariant:** a *known* behavior or binding change is **YAML-only**. Code changes are reserved for registering a **new** adapter/handler/gate **type**; every subsequent instance of that type is YAML-only.
+
+### Provider resolution (locked)
+
+For every swappable provider:
+
+```text
+Code names the role.
+YAML names the provider.
+Registry resolves the implementation.
+Adapter executes it.
+```
+
+**Invariants:**
+
+- **Provider names are configuration values, not orchestration vocabulary.** Application code must not expose provider-specific getters (`resolveDescopeProjectId`, `openNeon`, `createSalesforceClient`, …). It consumes semantic configuration via `resolve(effectiveConfig())` from `@spineworkspace/config` (see `packages/config/src/resolve-providers.ts`).
+- **Cloudflare binding names are runtime contracts; their deployment targets remain configuration-driven.** Code may read `env.PROJECTION_AUTHORITY`, `env.CACHE`, `env.EVIDENCE_BUCKET`, `env.SPINE_EVENTS`, and other generated binding names. It must not embed worker hostnames or deployment script names — those come from `workers.*.deployment` and the compiler/Wrangler outputs.
+- **Cloudflare-native primitives** (KV/R2/Queues) are strongly bound runtime interfaces (`infra_tool_wiring.cache|blob|queue.binding`), not swappable `adapter` fields.
+- **Vendor names** (`descope`, `neon`, `salesforce`, …) may appear only in: (1) YAML adapter/provider values, (2) adapter implementation packages (`packages/adapters/*`, connector packages), (3) the provider registry (`packages/config/src/provider-registry.ts`).
+
+Changing a **registered** provider: YAML edit → compile → deploy. Adding a **new adapter type** is the only code change.
+
+### Two Mule mechanisms — do not mix (locked)
+
+| Mechanism | What it secures | Spine YAML / code |
+| --- | --- | --- |
+| RAML **`secured` trait** | The method — **who may call** | `traits.*`, `resource_types.*`, `gate` on routes/endpoints |
+| **Secure configuration properties** | The **secret value** — password, token, key | `secrets.access: secure::`, `secure_property_bindings`, `secrets.entries[].secretRef: secure::…` |
+
+- **Access policy** composes from `traits` + `resource_types` (see `expandResourceTypeInstances` in `@spineworkspace/config/expand-config-fabric`). Orchestration checks auth/tenant/govern — not vault fetches.
+- **Secret values** resolve through `secure::logical.path` → `secure_property_bindings` → `env.*` → vault key name at deploy/runtime. Git holds **names and refs only**; `${SECURE_KEY}` / `INFISICAL_TOKEN` bootstrap at deploy; values live in the vault adapter (`infra_tool_wiring.vault.adapter`).
+- Code must not call provider-specific secret getters; it resolves pointers via `resolveSecretPointer` / `resolveVaultSecretName`.
+
+Reference sample for *app-behavior slice* (surfaces, routing, govern tiers, model aliases): `config/examples/app-behavior-fabric-sample.yaml` — illustrative only; not the full platform SSOT until expanded below.
+
+---
+
+## Platform envelope (`config/config.yaml`)
+
+The **canonical section inventory** for SpineWorkspace lives in `config/config.yaml` (merged after `config/base.yaml`, before environment overlays). It declares where each domain is defined during migration:
+
+| Section in `config.yaml` | You configure |
+| --- | --- |
+| `connectors` | Connector instances → adapter ids |
+| `objectMappings` | Source → Spine field/entity maps |
+| `tools` | Tool manifests + capability links |
+| `apiEndpoints` | HTTP API routes and gateway route packs |
+| `mcp` | MCP server registry and service wiring |
+| `routes` | Public sites, platform bindings, fabric routes |
+| `plugins` | Marketplace / ecosystem plugins |
+| `skills` | Skill packages |
+| `workflows` | Declarative workflow graphs |
+| `agents` | Agent definitions |
+| `models` | Model aliases and provider env refs |
+| `workers` | Logical Cloudflare Worker ids |
+| `serviceEndpoints` | Service host templates and URLs |
+| `environment` | Environment variable **names** (not values) |
+| `secrets` | Vault target + secretRef rules |
+| `infrastructure` | DB/KV/R2/vector adapters and binding names |
+| `bindings` | Inter-service Worker binding graph |
+| `capabilities` | Semantic capability catalog |
+| `hosts` | Host adapters (Cursor, Claude Code, …) |
+| `identity` | Auth / Descope (values in env overlays) |
+| `projections` / `govern` / `features` | Work surfaces, policy, flags |
+
+Adding a **known** connector, route, tool, MCP entry, or binding must be an edit to this stack (or the manifest path it points at)—not a new hardcoded branch in services.
+
+---
+
+## Target effective-config top-level shape (platform SSOT)
+
+The governing statement “change config → behavior changes” is **binding** but **not yet true** for every domain. Expand manifests until this envelope is complete; do not weaken the rule.
+
+| Section | Purpose | Repo slice today |
+| --- | --- | --- |
+| `runtime` | Provider, reload, fail-on-unknown | Partial (`base.yaml`) |
+| `env` | Lane identity; secret **names** only | Partial (`environments/*`) |
+| `identity` | Descope / One Access refs | Partial (`identity.descope` in env YAML) |
+| `vault` | Infisical project/env/path | Partial (`vault.infisical` in `base.yaml`) |
+| `hosts` | Host adapters, access-key secret refs | Legacy `config/hosts/` + bootstrap JSON |
+| `infrastructure` | relational / KV / R2 adapters + `secretRef` / binding names | Wrangler + migrations (drift) |
+| `services` | Logical service ids + host templates | Partial (`base.yaml`) |
+| `bindings` | Gateway → projection authority, spine, continuity, govern, … | Wrangler service bindings (drift) |
+| `features` | Feature flags | Partial (env YAML) |
+| `visibility` / `surfaces` / `routing` | Docs/app surfaces, ordered routes | Sample only (examples) |
+| `connectors` | Connector **instances** → registered adapter ids | JSON registries + `services/connector` |
+| `capabilities` | Semantic capability catalog | `config/capabilities/`, `packages/capability` |
+| `projections` | Workbench views + **coverage / eligibility** | TS contracts + partial YAML; not unified |
+| `context` | Context assembly, assertion secrets | Partial (`context` in env YAML) |
+| `continuity` | Resume / entity binding policy | Code + D1 (not fabric yet) |
+| `govern` | Policy tiers | Sample in app-behavior example |
+| `models` | Model aliases; provider keys via env refs | TOML + profiles JSON (drift) |
+| `deployment` | Worker names, routes, revision identity | `deployments/*` + Wrangler (equivalence pending) |
+
+**503 / binding mismatches** (e.g. projection authority unavailable) must become visible as:
+
+```text
+canonical YAML bindings  ≠  compiled artifact  ≠  deployed Worker revision
+```
+
+not as scattered literals across Wrangler and TypeScript.
+
+### Identity (target pattern)
+
+Environment overlay — no project id in Wrangler as authority:
+
+```yaml
+identity:
+  provider: descope
+  descope:
+    projectId: <lane-specific>
+    baseUrl: https://api.descope.com
+    hostTenant: iw-customer-zero
+    managementKey:
+      secretRef: DESCOPE_MANAGEMENT_KEY
+    # issuer, jwks, discovery: compiled from projectId + baseUrl or explicit refs
+```
+
+Flow: **YAML → effective config → generated Wrangler/Next vars → gateway runtime**.
+
+### Service bindings (target pattern)
+
+```yaml
+services:
+  gateway:
+    id: gateway
+  projection_authority:
+    id: projection-authority
+
+bindings:
+  gateway:
+    projection_authority:
+      service: projection-authority
+    spine:
+      service: spine
+```
+
+Deployment overlay supplies Cloudflare **deployment name** / binding target; compiler emits Wrangler fragments for equivalence checks.
+
+### Infrastructure (target pattern)
+
+```yaml
+infrastructure:
+  relational:
+    adapter: neon
+    connection:
+      secretRef: DATABASE_URL
+  cache:
+    adapter: cloudflare-kv
+    binding: CACHE
+```
+
+Changing `adapter` switches implementation when the adapter type is already registered in code.
+
+### Projections and coverage (Account 360 and Work)
+
+A feature flag alone is insufficient (e.g. `features.entity_360: true`). Declarative **coverage + eligibility** belongs under `projections`:
+
+```yaml
+projections:
+  entity_360:
+    enabled: true
+    coverage:
+      required: [customer, commercial, support, communications, work]
+      supporting: [product_usage, documents, meetings, goals, kpis]
+    eligibility:
+      minimum_required_coverage: 1.0
+```
+
+Runtime evaluates: configured projection + tenant sources + normalized context + policy → `eligible` | `partial` | `unavailable`. See `packages/context-contracts` projection coverage contracts for the product path; fabric must **declare** the policy, not duplicate computation in UI.
+
+### Connector instances
+
+Instances reference registered `adapter` ids and **semantic** auth refs — never unrelated env keys (e.g. `auth_ref: env.database_url` for Salesforce is invalid). Prefer `secretRef` / named env map entries aligned with `vault` and `env` sections.
+
 ---
 
 ## Manifest envelope

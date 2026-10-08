@@ -471,9 +471,9 @@ const initialState: State = {
   twinDismissed: [],
 }
 
-const DEFAULT_RUNTIME_TENANT_ID = 'tenant-demo'
-const DEFAULT_RUNTIME_WORKSPACE_ID = 'workspace-one'
-const DEFAULT_RUNTIME_USER_ID = 'local-user'
+const DEFAULT_RUNTIME_TENANT_ID = ''
+const DEFAULT_RUNTIME_WORKSPACE_ID = ''
+const DEFAULT_RUNTIME_USER_ID = ''
 const COMMAND_JOURNAL_LIMIT = 60
 
 function buildAuthorizedProjectionIds(state: State) {

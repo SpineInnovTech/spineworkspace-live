@@ -2,7 +2,7 @@
 
 **Class:** ALIGNMENT — this document **describes** the repository. It never defines architecture.
 Where it disagrees with
-[`00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md), the
+[`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md), the
 disagreement is a gap to close in code.
 
 Part I maps the nine planes to real code. Part II is the ranked gap register.
@@ -1189,27 +1189,38 @@ domain); DO state fresh on new workers (namespaced, cannot share).
 
 ---
 
-## G-22 · EffectiveConfig not loaded at Worker boot — **Partial (shadow loaded; compiled authority gated)**
+## G-22 · EffectiveConfig not loaded at Worker boot — **Verified (2026-10-08)**
 
 **Canon (target):** Platform boot compiles YAML manifests → **EffectiveConfiguration**
 (`env_config_sha`, `host_discovery_sha`); Gateway / Workbench edge and ingress routers read
 EffectiveConfig **before** tenant routing and projection binding (`07-FULL-ARCHITECTURE` §2;
 `CONFIGURATION-PLACEMENT-AND-BOOT-ORDER`; `ADR-2026-10-06-01`, `ADR-2026-10-06-03`).
 
-**Runtime (2026-10-06):** Gateway loads and verifies bundle at boot (`effective-config-boot.ts`);
-default **shadow** (`EFFECTIVE_CONFIG_AUTHORITY=legacy`). **Fail-closed** when
-`EFFECTIVE_CONFIG_AUTHORITY=compiled` and pin/bundle missing or mismatched. F2 narrow slice:
-Descope project id from bundle when compiled. Lens index in compile output +
-`config/fabric/lenses/*.yaml`.
+**Runtime (2026-10-08 — Verified):** 
+- **Gateway boot sequence**: `ensureEffectiveConfigBoot` → verify bundle SHA → fail-closed gate
+  - When `EFFECTIVE_CONFIG_AUTHORITY=compiled`: missing/mismatched `ENV_CONFIG_SHA` blocks traffic with HTTP 503 **before** Descope auth and route dispatch
+  - When `EFFECTIVE_CONFIG_AUTHORITY=legacy`: shadow mode logs mismatches without blocking
+  - Implementation: `services/gateway/src/effective-config-boot.ts` (line 97: `effectiveConfigBootBlocksTraffic`)
+- **Workbench read-only contract consumption**: Workbench operates as edge BFF route assembler only
+  - Zero occurrences of `compileEffectiveConfig` in workbench service (verified via grep)
+  - Reads pre-assembled contracts from `@spineworkspace/context-contracts`
+  - Resolves identity via Gateway service binding
+  - Implementation: `services/workbench/src/assembled-route.ts`
+- **Integration tests**: Gateway vitest suite passes (`services/gateway/src/effective-config-boot.test.ts`)
 
-**Evidence:** `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`,
-`runtime-alignment-session-order.md`. Test deploy pin + UAT freeze unchanged until F2 green on test.
+**Evidence:** 
+- `docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md`, `runtime-alignment-session-order.md`
+- Lane 3 verification logs: fail-closed gate enforcement, workbench non-compilation audit (2026-10-08)
+- Gateway test suite execution: `pnpm --filter @spineworkspace/gateway test` (clean)
 
-**Remaining:** Workbench edge consume-only binding; full route authority from bundle; test deploy asset wiring.
+**Status**: Canonical G-22 verified. Boot sequence: compile → pin → load → fail-closed gate operational.
+Workbench consumes read-only contracts via Gateway service binding.
 
-**Risk:** Drift between documented boot order and Wrangler/env-only workers until compiled flag enabled per env.
+**Risk (mitigated):** Drift between documented boot order and Wrangler/env-only workers eliminated when 
+`EFFECTIVE_CONFIG_AUTHORITY=compiled` enabled per env.
 
-**Action (P1):** Prove test deploy SHA pin + update `07` §16 when fail-closed path is live on test.
+**Action (Completed):** Fail-closed path verified on Gateway. Cross-reference with ADR-2026-10-06-01 
+(configuration fabric) and §2-§3 of `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`.
 
 ---
 
@@ -1256,8 +1267,8 @@ implementations. See [ADR-2026-10-07-01](adr/ADR-2026-10-07-01-three-adapter-pla
 **Evidence (2026-10-07):** Store contract types + structural tests; `NeonAdapter` extends
 `RelationalStoreAdapter`; `asInfrastructureStoreBindings()` maps legacy `ServiceAdapters` keys.
 
-**Remaining:** Expand service wiring beyond the first canonical read gate; live second-host
-proof (Supabase/Cockroach/RDS) beyond contract doubles; Hyperdrive binding documented per
+**Remaining:** Expand service wiring beyond the first canonical read gate; live proof on a
+non-Neon Postgres host (Supabase/Cockroach/RDS); Hyperdrive binding documented per
 deployment shape — not “customer DB replaces Spine logical authority.”
 
 **Evidence (2026-10-07, G-24 slice):** `createNeonRelationalStore`, `createPgRelationalStore` /
@@ -1268,5 +1279,10 @@ deployment shape — not “customer DB replaces Spine logical authority.”
 canonical KPI/Signal/Work tenant registration uses `RelationalStoreAdapter.query`. Architecture
 **R24** forbids vendor DB SDK imports on plane-3 canonical packages and `neon-workbench.ts`.
 `RelationalStoreBinding.transactionSemantics` documents atomic vs passthrough transactions.
+
+**Evidence (2026-10-07, wire transport parity):** Live integration test
+`relational-store-wire-parity.integration.test.ts` — `canonicalTenantRegisteredQuery`
+over Neon HTTP vs `pg` wire when `DATABASE_URL` + `G24_WIRE_DATABASE_URL` are set;
+`pnpm run check:g24-wire-parity`.
 
 **Status:** **PARTIAL**

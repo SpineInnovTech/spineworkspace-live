@@ -7,6 +7,21 @@ domain:
 
 runtime:
   provider: cloudflare
+  fail_on_unknown_keys: true
+  reload: on_change
+  overlay_order:
+    - base
+    - config
+    - environment
+    - deployment
+
+# Operator secrets vault (Infisical). Scripts resolve projectId/env/path from here — not hardcoded in code.
+vault:
+  infisical:
+    slug: iw-providers
+    projectId: 6b21acb7-79c9-48bf-82e7-bf1a4dc9c031
+    environment: prod
+    path: /
 
 services:
   gateway:

@@ -6,6 +6,7 @@
  * Agents / Workflows / Twin-OODA appear when the projection declares them.
  */
 
+import dynamic from "next/dynamic";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
@@ -20,10 +21,16 @@ import { type AuthorizedProjectionPayload } from "@/components/projections/domai
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type { ActiveContextState } from "@/lib/projection-route-loader";
-import { InteractiveCanvasSurface } from "@/components/canvas/interactive-canvas-surface";
+const InteractiveCanvasSurface = dynamic(
+  () =>
+    import("@/components/canvas/interactive-canvas-surface").then((m) => ({
+      default: m.InteractiveCanvasSurface,
+    })),
+  { ssr: false }
+);
 import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
-import { getProjectionOrNull } from "@/lib/projection-registry/registry";
+import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { ApiError } from "@/lib/api-client";
 import {
   approveWorkbenchCapabilityPlan,
@@ -302,7 +309,7 @@ function CanvasSlot({
 }: {
   projectionId: string;
   view: ResolvedWorkView;
-  blocks: NonNullable<ReturnType<typeof getProjectionOrNull>>["views"][number]["canvas"];
+  blocks?: CanvasBlockDefinition[];
   authorizedPayload: AuthorizedProjectionPayload;
 }) {
   const canvasBlocks = blocks ?? [];
@@ -580,6 +587,7 @@ function MemorySlot({
 export function WorkRegionSlots({
   profile,
   view,
+  canvasBlocks,
   authorizedPayload,
   activeContext,
   activeContextState,
@@ -587,6 +595,7 @@ export function WorkRegionSlots({
 }: {
   profile: ResolvedProjectionProfile;
   view: ResolvedWorkView;
+  canvasBlocks?: CanvasBlockDefinition[];
   authorizedPayload: AuthorizedProjectionPayload;
   activeContext: ActiveContextBundle | null;
   activeContextState: ActiveContextState;
@@ -595,14 +604,6 @@ export function WorkRegionSlots({
   useLayoutEffect(() => {
     publishRoutedDepartmentProfile(profile);
   }, [profile]);
-
-  const registryView = useMemo(() => {
-    const manifest = getProjectionOrNull(profile.projectionId ?? "");
-    return (
-      manifest?.views.find((candidate) => candidate.id === view.id || candidate.path === view.path) ??
-      null
-    );
-  }, [profile.projectionId, view.id, view.path]);
 
   const slots = useMemo(() => {
     // Views + Canvas + Memory are first-class on every Work host.
@@ -701,7 +702,7 @@ export function WorkRegionSlots({
           <CanvasSlot
             projectionId={profile.projectionId ?? ""}
             view={view}
-            blocks={registryView?.canvas}
+            blocks={canvasBlocks}
             authorizedPayload={authorizedPayload}
           />
         ) : null}

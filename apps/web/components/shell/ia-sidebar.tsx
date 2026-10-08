@@ -38,7 +38,7 @@ import {
   type ShellItem,
 } from "@spineworkspace/workbench-config";
 import { useDepartment } from "@/components/providers/department-provider";
-import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
+import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
 
@@ -174,7 +174,8 @@ export function workNavItems(profile: ResolvedProjectionProfile | null | undefin
   const renders = (viewId: string | undefined, href: string) => {
     const path = href.split("/").filter(Boolean).at(-1) ?? "";
     return Boolean(
-      (viewId && getRuntimeDomainView(projectionId, viewId)) || getRuntimeDomainView(projectionId, path)
+      (viewId && hasRuntimeDomainView(projectionId, viewId)) ||
+      hasRuntimeDomainView(projectionId, path)
     );
   };
   return menu.items.flatMap((item): NavItem[] => {

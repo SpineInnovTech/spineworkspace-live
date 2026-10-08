@@ -17,7 +17,7 @@ Multiple operating-pack documents (`STEP-BY-STEP-OPERATING-MAP`, `FOUR-FLOWS-LIN
 
 ## Decision
 
-1. **`docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`** is the **mandatory full ASCII architecture map**, subordinate only to `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`.
+1. **`docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`** is the **mandatory full ASCII architecture map**, subordinate only to `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`.
 2. **Mandatory read order** for every implementation agent (after `00`):
    - `07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`
    - Then `docs/canon/README.md` and companions named in `07` §15–§16.

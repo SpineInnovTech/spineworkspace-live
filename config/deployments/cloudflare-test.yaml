@@ -9,3 +9,7 @@ workers:
   contextFetch: context-fetch-test
   pipeline: pipeline-test
   hermes: spineworkspace-hermes-test
+  spine: spineworkspace-spine-test
+  projection_authority: projection-test
+  continuity: continuity-test
+  govern: spineworkspace-govern-test

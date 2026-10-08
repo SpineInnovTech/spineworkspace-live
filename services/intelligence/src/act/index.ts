@@ -104,7 +104,8 @@ app.get("/health", (c) =>
  */
 app.post("/execute", async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const tenantId = c.req.header("x-tenant-id") || (body as any).tenant_id;
+  const tenantId = (c.req.header("x-tenant-id") || "").trim();
+  const userId = (c.req.header("x-user-id") || "").trim();
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
   const approvalToken = (body as any).approval_token || c.req.header("x-approval-token");
 
@@ -119,7 +120,8 @@ app.post("/execute", async (c) => {
     );
   }
 
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  if (!userId) return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
   const actionId = (body as any).action_id;
   const actionProposalId = (body as any).action_proposal_id;
@@ -213,7 +215,7 @@ app.post("/execute", async (c) => {
         headers: {
           "Content-Type": "application/json",
           "x-tenant-id": tenantId,
-          "x-user-id": "system-agent",
+          "x-user-id": userId,
           "x-correlation-id": correlationId,
           "x-service-secret": c.env.GOVERN_SERVICE_SECRET || "",
         },

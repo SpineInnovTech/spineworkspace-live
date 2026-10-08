@@ -93,17 +93,21 @@ export async function GET(request: Request) {
       return NextResponse.json({ authenticated: false, user: null });
     }
     const roles = Array.isArray(decoded.roles) ? decoded.roles as string[] : ["admin"];
+    const demoIdentity = resolveSessionIdentity({
+      sub: decoded.sub,
+      email: decoded.email,
+      tenant_id: decoded.tenant_id,
+      tenants: decoded.tenants,
+    });
     return NextResponse.json({
       authenticated: true,
       user: {
         userId: decoded.sub ?? null,
         email: decoded.email ?? null,
         name: decoded.name ?? null,
-        tenantId: resolveSessionIdentity({
-        sub: decoded.sub,
-        email: decoded.email,
-        tenant_id: decoded.tenant_id,
-      }).tenantId,
+        tenantId: demoIdentity.tenantId,
+        needsWorkspace: demoIdentity.needsWorkspace,
+        needsTenantSelection: demoIdentity.needsTenantSelection,
         roles,
         permissions: [],
         accessibleDomains: resolveAccessibleDomains(roles),
@@ -146,6 +150,7 @@ export async function GET(request: Request) {
           name: identity.name,
           tenantId: identity.tenantId,
           needsWorkspace: identity.needsWorkspace,
+          needsTenantSelection: identity.needsTenantSelection,
           roles: identity.roles,
           permissions,
           accessibleDomains,

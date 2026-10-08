@@ -801,7 +801,7 @@ export function SpineSelfOrganizingLanding() {
               Docs
             </Link>
           </div>
-          <div>© 2026 IntegrateWise Inc. All rights reserved.</div>
+          <div>© 2026 Spine InnovLabs All rights reserved.</div>
         </div>
       </footer>
     </div>

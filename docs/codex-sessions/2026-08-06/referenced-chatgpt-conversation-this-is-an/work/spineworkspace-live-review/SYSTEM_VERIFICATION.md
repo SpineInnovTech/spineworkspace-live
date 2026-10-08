@@ -133,7 +133,7 @@ SELECT COUNT(*) FROM public.spine_connector_registry;
    - Published: YES
    - Description: Full continuity network activation
 
-2. **IW Continuity Bridge** (iw-continuity-bridge)
+2. **SpineWorkspace Continuity** (iw-continuity-bridge)
    - Kind: Plugin
    - Version: 1.0.0
    - Onboarding Trigger: YES

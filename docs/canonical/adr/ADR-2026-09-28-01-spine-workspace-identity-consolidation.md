@@ -54,12 +54,9 @@ continuously assembled business context is the product.
 
 ## Explicitly not changed
 
-- **Legal entity.** Spine InnovLabs is the parent company / org name
-  (founder direction 2026-09-30). Registered legal wording
-  ("IntegrateWise LLP") stands until the formal legal transition
-  completes; documents that need the entity may use "SpineWorkspace, a
-  Spine InnovLabs product" or retain the registered-entity wording where
-  legal formality is required.
+- **Legal entity.** Public parent name is Spine InnovLabs (founder
+  direction 2026-09-30, restated 2026-10-08). Product is SpineWorkspace.
+  IntegrateWise is not a live brand.
 - **Code identifiers.** Package names (`@spineworkspace/*`), repo names,
   service identifiers, and the tenant slug `spineworkspace` remain until a
   dedicated mechanical migration. Prose and product vocabulary use
@@ -70,7 +67,7 @@ continuously assembled business context is the product.
 ## Consequences
 
 - Canonical docs, glossaries, ADRs, and agent output use the hierarchy
-  above; "SpineWorkspace" appears only in legal/historical contexts.
+  above; IntegrateWise appears only as a retired/historical name.
 - `18-CANONICAL-GLOSSARY.md` §Company/product terms updated accordingly.
 - Prior phrasing ("SpineWorkspace platform powers SpineWorkspace") is
   retired: SpineWorkspace is the platform.

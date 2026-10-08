@@ -46,8 +46,8 @@
 @[Spine Workspace Canonical Runtime & Naming Invariants](.agents/rules/spine-workspace-runtime-invariants.md)
 
 ### Core Constraints & Invariants Summary
-1. **Canonical Hierarchy**: Parent: Spine InnovLabs | Brand/Product: Spine Workspace | Machine namespace: `spineworkspace` | GitHub: `SpineInnovLabs/spineworkspace-live` | Domain: `spineworkspace.com` | IntegrateWise LLP: Historic/legal only.
-2. **No New IntegrateWise Namespace**: No new `integratewise`, `@integratewise/*`, or `integratewise-*` names. All new runtime/infra must use `spineworkspace-*`.
+1. **Canonical Hierarchy**: Parent: Spine InnovLabs | Brand/Product: Spine Workspace | Machine namespace: `spineworkspace` | GitHub: `SpineInnovLabs/spineworkspace-live` | Domain: `spineworkspace.com` | Spine InnovLabs: Historic/legal only.
+2. **No New SpineWorkspace Namespace**: No new `integratewise`, `@integratewise/*`, or `integratewise-*` names. All new runtime/infra must use `spineworkspace-*`.
 3. **No Blind Renames**: Never use repo-wide `sed` against live D1/KV/R2/queues/DO/secrets/tenants. Follow: discover → classify → replacement → rebind → verify → drain → retire.
 4. **External Systems Remain Source Authority**: Salesforce/GitHub/Gmail/Stripe remain source truth. Spine = governed operational context; Supermemory = continuity context.
 5. **Host Connected Environment Is First-Class**: Host = execution environment (ChatGPT, Claude, Devin, Cursor, Kiro, Copilot). Persist broad capability classes + provenance/authority/health.

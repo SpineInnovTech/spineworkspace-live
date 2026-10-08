@@ -1,0 +1,129 @@
+{
+  "lane": "test",
+  "captured_at": "2026-10-07T09:57:50.383Z",
+  "account_id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "source": "p0-6-capture-revisions",
+  "workers": {
+    "gateway-test": {
+      "version_id": "388709a9-aea5-421b-afbd-863be255483b",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "pipeline-test": {
+      "version_id": "d769a981-fb8d-44ec-858c-d3f4591ac1e0",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "spineworkspace-spine-test": {
+      "version_id": "7536b0af-e6fc-4654-ac8c-8b037c44009e",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "context-fetch-test": {
+      "version_id": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "continuity-test": {
+      "version_id": "a87bab3a-8c6f-4f56-8858-b6cadc9104ec",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "integratewise-hermes-test": {
+      "version_id": "903a9e78-5804-4904-aa31-1f59e15886ff",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "govern-test": {
+      "version_id": "a71b1351-6ac6-4caa-b345-3b01544474fb",
+      "created_on": null,
+      "source": "wrangler"
+    },
+    "mcp-connector-test": {
+      "version_id": "3e5e4227-a838-4020-8e88-9c45f32aca18",
+      "created_on": null,
+      "source": "wrangler"
+    }
+  },
+  "captures": [
+    {
+      "freeze_field": null,
+      "worker": "gateway-test",
+      "ok": true,
+      "version_id": "388709a9-aea5-421b-afbd-863be255483b",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "pipeline-test",
+      "ok": true,
+      "version_id": "d769a981-fb8d-44ec-858c-d3f4591ac1e0",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "spineworkspace-spine-test",
+      "ok": true,
+      "version_id": "7536b0af-e6fc-4654-ac8c-8b037c44009e",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "spineworkspace-workbench-test",
+      "ok": false,
+      "version_id": null,
+      "error": "  🪵  Logs were written to \"/Users/nirmal/.wrangler/logs/wrangler-2026-10-07_09-57-39_614.log\""
+    },
+    {
+      "freeze_field": null,
+      "worker": "context-fetch-test",
+      "ok": true,
+      "version_id": "8b3cf339-c2ab-4176-90b1-0514d04a5d44",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "continuity-test",
+      "ok": true,
+      "version_id": "a87bab3a-8c6f-4f56-8858-b6cadc9104ec",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "integratewise-hermes-test",
+      "ok": true,
+      "version_id": "903a9e78-5804-4904-aa31-1f59e15886ff",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "govern-test",
+      "ok": true,
+      "version_id": "a71b1351-6ac6-4caa-b345-3b01544474fb",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    },
+    {
+      "freeze_field": null,
+      "worker": "mcp-connector-test",
+      "ok": true,
+      "version_id": "3e5e4227-a838-4020-8e88-9c45f32aca18",
+      "created_on": null,
+      "error": null,
+      "source": "wrangler"
+    }
+  ]
+}

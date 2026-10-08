@@ -355,6 +355,26 @@ describe("Entry decision", () => {
     expect(entry.continuity).toMatchObject({ active_entity_id: "demo-uat-acme-acct-northwind", active_work_id: "demo-uat-acme-work-save" });
   });
 
+  it("continuity resolves via email when JWT sub differs from stored user_id (Descope bind)", async () => {
+    const { raw, db } = d1();
+    seedDemo(raw);
+    raw.prepare("UPDATE tenant_users SET id = ? WHERE tenant_id = ?").run(DEMO.principalId, DEMO.tenantId);
+    raw.prepare("UPDATE active_work_context SET user_id = ? WHERE tenant_id = ?").run(DEMO.principalId, DEMO.tenantId);
+    const entry = await buildEntryDecision(db, {
+      principalId: "demo-uat-acme",
+      email: "owner@demo-uat-acme.example",
+      identityKind: "human",
+      hostAdapter: null,
+      activeTenantId: DEMO.tenantId,
+      activeWorkspaceId: DEMO.workspaceId,
+      role: "owner",
+    });
+    expect(entry.continuity).toMatchObject({
+      active_entity_id: "demo-uat-acme-acct-northwind",
+      active_work_id: "demo-uat-acme-work-save",
+    });
+  });
+
   it("workbench state helper tolerates a missing store", async () => {
     expect(await resolveWorkbenchState(undefined, "t")).toEqual({ state: null, counts: null });
   });
