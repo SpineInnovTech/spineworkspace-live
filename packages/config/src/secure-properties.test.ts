@@ -23,7 +23,8 @@ describe("secure-properties", () => {
       spineEnv: "test",
       configRoot: findPlatformConfigRoot(),
     });
-    expect(effective.secrets?.access).toBe("secure::");
-    expect(String(effective.secrets?.key)).toBe("${SECURE_KEY}");
+    const secrets = (effective.secrets ?? {}) as { access?: unknown; key?: unknown };
+    expect(secrets.access).toBe("secure::");
+    expect(String(secrets.key)).toBe("${SECURE_KEY}");
   });
 });

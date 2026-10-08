@@ -72,6 +72,4 @@ export {
   secretsBootstrapKeyEnv,
 } from "./secure-properties.ts";
 
-export { resolveVaultSecretName } from "./resolve-vault-secret-name.ts";
-
 export { expandResourceTypeInstances } from "./expand-config-fabric.ts";

@@ -56,10 +56,10 @@ export type FetchBusinessContextResult =
 function gatewayOrigin(): string {
   return (
     configuredGatewayOrigin() ??
-    process.env.IW_GATEWAY_URL ||
-    process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "http://localhost:8786"
+    (process.env.IW_GATEWAY_URL ||
+      process.env.GATEWAY_URL ||
+      process.env.NEXT_PUBLIC_IW_API_URL ||
+      "http://localhost:8786")
   );
 }
 

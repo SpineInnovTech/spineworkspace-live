@@ -24,15 +24,16 @@ architecture decisions
 
 ### Fixed
 
-- **[SPINE-OPS · SPINE-DOC]** `packages/config/src/expand-config-fabric.ts` typechecks clean: `traitMap` now narrows trait definitions to object entries instead of assigning a `Record<string, unknown>` to `Record<string, TraitDef>`. Malformed (non-object) trait definitions are dropped rather than spread, so a string trait value no longer spreads its characters into composable instances. Platform `tsc --noEmit` now reports zero errors.
+- **[SPINE-OPS · SPINE-DOC]** Local CI-gate repairs on the branch head: `packages/config` no longer re-exports the vault resolver from its public index (the runtime edge dragged `node:fs` through `platform-config.ts` into the platform client bundle and broke `next build`); `apps/web/lib/spine/fetch-business-context.ts` parenthesizes `??` mixed with `||` (SWC syntax error, web build red since `3ac820b9c`); the config-fabric wrangler-bindings test now asserts the deliberate test-env contract (PROJECTION_AUDIENCE loopback, CONTEXT_FETCH → context-fetch-test) instead of a removed binding; the four documented config-package type errors are fixed, so `@spineworkspace/config` typechecks clean. The regenerated embedded EffectiveConfig carries the current `codeSha` with unchanged config SHAs.
 
-  Proof: `pnpm --filter @spineworkspace/config test` — 37/37 pass (13 files)
-  Proof: `pnpm --filter @spineworkspace/platform exec tsc --noEmit` — 0 errors
-  Proof: `pnpm exec vitest run apps/platform --config apps/platform/vitest.config.ts` — 10/10 pass
-  Proof: `pnpm exec vitest run apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 5/5 pass
-  Boundary: the config package's own `tsc` still carries 4 pre-existing errors in untouched files (`platform-bindings.ts`, `resolve-providers.ts`, `secure-properties.test.ts`); no deployment performed
+  Proof: `pnpm run fabric:check` — full pass (validate, compile, verify-equivalence, governed-url-literals, wrangler-platform-urls, infrastructure-config-fabric, developer-entry-points-alignment, config-fabric 20/20)
+  Proof: `VITE_API_BASE_URL="" VITE_STREAM_URL="" pnpm exec turbo build` minus the six known-red packages — 44/44 tasks succeed
+  Proof: `pnpm --filter @spineworkspace/config exec tsc --noEmit` — clean; `pnpm --filter @spineworkspace/config test` — 37/37 pass
+  Proof: `pnpm --filter @spineworkspace/platform exec tsc --noEmit` — 0 errors; `pnpm --filter @spineworkspace/platform build` — succeeds
+  Proof: `pnpm run check:architecture` — pass; `pnpm run check:deployment-policy` / `check:external-hosting` / `check:governed-url-literals` / `check:infrastructure-config-fabric` / `check:developer-entry-points-alignment` — pass
+  Boundary: remaining known debts unchanged and pre-existing on `dev` (introduced by `3ac820b9c` or earlier): workbench-edge typecheck (3), gateway gateway.test.ts loopback-resolver test (1), capability spine-anchor tests, mcp-connector discovery-tools tests, web suite failures incl. create-canonical-work-record (branch diff for each failing surface is empty), apps/portfolio `next lint` CLI breakage, governed-chain known-red set. No deployment performed
   Trace: SPINE-OPS
-  Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+  Evidence: docs/evidence/2026-10-08/local-gate-repairs.md
 
 ### Security
 
