@@ -31,7 +31,15 @@ architecture decisions
   Trace: SPINE-SEC · SPINE-OPS
   Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
 
-### Security (runtime, 2026-10-08 ~16:05Z)
+### Ops
+
+- **[SPINE-OPS · SPINE-DOC]** ADR-2026-10-08-04 accepted (founder decision): the final technology stack names **two interfaces** over one Spine Fabric, One Access, governance boundary, and one logical network entry — **IW Spine Tools (MCP)** (governed access to context, knowledge, memory, Work, capabilities) and **IW Continuity Bridge** (governed communication, context sharing, state relay, agent handoffs, continuity across tools, platforms, AI hosts, sessions — a communication and continuity layer, not merely an MCP server; transports include MCP, A2A, ACP, APIs, events). Factual reconciliation: the enforced public surface is **29** ratified semantic tools (19 core + 10 ratified reads) — the founder doc's "24" and the R9 label's "19" were both stale; the gate label is corrected without changing the enforced list. npm check: `iw-spine-network@1.0.0` is published (2026-08-20) with stale metadata (retired IntegrateWise brand, 19-tool description) — corrected republish sequenced; `iw-continuity-bridge` is not on npm (publication gated on Bridge certification). Canon §3 vocabulary amended under the ADR.
+
+  Proof: `docs/canonical/adr/ADR-2026-10-08-04-iw-spine-tools-and-iw-continuity-bridge.md`; canon `00` §3 vocabulary rows added; `docs/evidence/2026-10-08/final-stack-iw-spine-tools-and-continuity-bridge.md` maps both interfaces to real code and records the npm registry facts
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` re-run after the label correction — all boundaries pass
+  Boundary: IW Continuity Bridge distribution and cross-host handoff are not live-certified; `iw-spine-network` metadata republish sequenced; `07` map rows not yet redrawn; T1–T3 remain NO-GO
+  Trace: SPINE-DOC · SPINE-CAP
+  Evidence: docs/evidence/2026-10-08/final-stack-iw-spine-tools-and-continuity-bridge.md
 
 - **[SPINE-SEC]** Runtime exposure **closed live**: the deployed telemetry worker was still the pre-fix build and served `GET /api/logs` unauthenticated (HTTP 200, raw `worker_logs` rows) at `spineworkspace-telemetry.connect-a1b.workers.dev`. The workers.dev subdomain was disabled via the Cloudflare API (`{"enabled": false}` — the PATCH method is rejected for the user-token auth scheme; POST `/subdomain` is the working call) and the closure was verified live (404) plus authoritatively (`enabled: false, previews_enabled: false`). Retained `worker_logs` rows in spine-cache D1 remain for the ADR-03 purge decision.
 

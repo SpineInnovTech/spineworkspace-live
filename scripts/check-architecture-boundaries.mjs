@@ -15,7 +15,7 @@
  * 7. UI never imports a provider SDK
  * 8. Hermes reaches providers only through the connector binding
  * 9. Only the Pipeline writes canonical Spine entities
- * 10. The public MCP surface is exactly the 19 semantic tools
+ * 10. The public MCP surface is exactly the 29 semantic tools
  * 11. Connector credentials never reach a client bundle
  * 12. No production path fabricates a successful result from a failure
  * 13. Only the Capability Fabric defines the governance decision outcome
@@ -264,8 +264,8 @@ check("R8", "Only the Pipeline writes canonical Spine entities", () => {
   return violations;
 });
 
-// Rule 9: the public MCP surface is exactly the 19 semantic tools.
-check("R9", "Public MCP surface is exactly the 19 semantic tools", () => {
+// Rule 9: the public MCP surface is exactly the 29 semantic tools.
+check("R9", "Public MCP surface is exactly the 29 semantic tools", () => {
   const violations = [];
   const file = join(ROOT, "services/mcp-connector/src/continuity-bridge.ts");
   const content = readFileSync(file, "utf-8");
