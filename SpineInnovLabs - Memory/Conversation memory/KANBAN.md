@@ -1,20 +1,21 @@
-# SpineInnovLabs continuity Kanban — 2026-10-08 (post-024 apply, pre-deploy)
+# SpineInnovLabs continuity Kanban — 2026-10-08 evening (post-ADR-03)
 
 ## Now
 
-- **`dev` at `93ddcc50f`** — PRs #374–#378 merged. `main`/`staging` at `891254f75`.
-- Migration `024` **applied to `spineworkspace-spine-test`** (window 13:57:25Z–14:01:15Z / 19:27–19:31 IST; earlier "~19:20 UTC" stamp corrected per review). Backup-first; verified.
-- Schema-compatibility fixes landed on the working tree (pending commit/PR): AuthorityResolver never auto-provisions membership (deny-by-default; was INSERTing from the request pair and omitting NOT NULL `name`), tenants invitations derive a display name instead of writing NULL, twin-handoff reads only existing columns and now denies disabled/no-member principals and fails closed on D1 errors (the old catch silently skipped the disabled check). Regression tests: gateway 50/50, tenants 6/6.
-- Local CI-gate substitution green. CircleCI out of credits. T1–T3 **NO-GO**. Cloudflare prod **not** deployed.
-- MCP estate check (user request): new user-level servers — github, HubSpot, Neon, Perplexity, supermemory, GitKraken live; Sanity needsAuth (later removed); iw-mcppool-http failed (localhost daemon `127.0.0.1:3456` not running — registry records it as local-only); notebooks/visualization/data-agent-kit (GCP extension) failed; registry coverage gaps: gitkraken/gitlens, kilo, visualization, notebooks, data-agent-kit not in `mcp-global.json`. `.kilo/` gitignored (PR #378). Canonical gateway `mcp.spineworkspace.com` responds 401 unauthenticated (correct fail-closed). Cloudflare MCP plugin was removed from the session mid-day.
+- **`dev` at `24703312b`** — PRs #374–#380 merged. `main`/`staging` at `891254f75`.
+- **ADR-2026-10-08-03 accepted** (founder decision): Workers Builds replaces CircleCI as the CI/CD default for both repositories (service-scoped builds; governed production promotion preserved); Cloudflare Observability is the default platform; Spine audit evidence stays separate; Datadog removal gated on a proven rollback drill; MCP single-entry; telemetry retirement sequenced. `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md`.
+- **Telemetry fail-closed landed**: `/api/logs` requires the service secret (missing worker secret denies), `workers_dev = false`. Finding: it had been an unauthenticated `SELECT *` against the shared spine-cache D1. Gateway `TELEMETRY` binding is declared but never invoked — no caller breaks. 5/5 tests.
+- Migration `024` applied to `spineworkspace-spine-test` (window 13:57:25Z–14:01:15Z). Schema-compat fixes + resolver deny-by-default landed (PR #379). Backup outside the repo is the rollback artifact.
+- T1–T3 **NO-GO**. Cloudflare prod **not** deployed. TEST Workers still run pre-fix builds.
 
 ## Next
 
-- Land the schema-compat fixes (this tree), then deploy TEST Gateway (embeds tenants), Store, and app builds.
-- Restore Descope management health on TEST → T1 → T2 → T3.
-- Before any prod migration: same `PRAGMA` audit on `spineworkspace-spine-cache`. Never run `wrangler d1 migrations apply` on TEST (no ledger exists; manual path established).
-- Rotate the Neon credential that was pasted into chat (password exposed); store the replacement via Infisical `iw-providers`, not chat.
+1. Operator: connect both repos to Workers Builds in the Cloudflare dashboard (spinemarketing first, non-production validation, then spineworkspace-live service-scoped builds with path filters). Keep production promotion governed per ADR-03.
+2. Deploy TEST Gateway/Store/apps (post-024 + post-schema-compat code).
+3. Restore Descope management health → T1 → T2 → T3.
+4. Cloudflare-native observability enablement (logs/traces/Issues/alerts) across prod Workers; release-evidence + rollback drill before Datadog removal.
+5. Prod `PRAGMA` audit before any prod migration. Never `wrangler d1 migrations apply` on TEST.
 
 ## Waiting
 
-- CircleCI credits; Descope management reachability; TEST Worker deploy gate (manual, parameterized).
+- CircleCI credits (superseded by ADR-03 direction); Descope management; deploy gate (manual/parameterized); Neon credential rotation (pasted in chat — treat as exposed; store replacement in Infisical).
