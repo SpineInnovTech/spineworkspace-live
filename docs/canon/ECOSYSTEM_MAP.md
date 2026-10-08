@@ -3,6 +3,8 @@
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
 **Answers:** _"After SpineWorkspace, what exists, how does it work together,
 and what does each part own?"_
+**Mandatory architecture map:** [`../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](../canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md)
+(YAML / EffectiveConfig boot-first, flows A–D, linking, entry, execution — read after `00`).
 **Companion:** root [`ECOSYSTEM.md`](../../ECOSYSTEM.md) (repo registry,
 four-plane infrastructure, Write Law, Language Law — propagated to every repo).
 
@@ -62,7 +64,7 @@ SpineWorkspace Ecosystem
 │   ├── Shared Agent Home
 │   ├── Twin (proposes; never writes canonical Spine; never self-approves)
 │   ├── Skills, Agents, Workflows
-│   ├── IW Continuity Bridge (Work handoff, checkpoints, resume context)
+│   ├── SpineWorkspace Continuity (Work handoff, checkpoints, resume context)
 │   ├── Development Work
 │   └── Evidence / handoff / resume
 │
@@ -95,7 +97,7 @@ SpineWorkspace Ecosystem
 | **Capability Plane** (`packages/capability/`) | `CapabilityIntent` resolution, bound-capability selection (host → managed → IW-native)                 | Provider details leaking into Work/Twin/Spine contracts                                                                                |
 | **IW MCP Gateway**                            | Controlled agent/tool entry: session, protocol validation, filtered tool surface                       | Arbitrary tool authority                                                                                                               |
 | **IW MCP Pool**                               | Tool registry, discovery, policy-aware routing                                                         | Customer domain authority                                                                                                              |
-| **IW Continuity Bridge**                      | Work handoff, checkpoints, evidence references, resume context                                         | Canonical business-record ownership                                                                                                    |
+| **SpineWorkspace Continuity**                      | Work handoff, checkpoints, evidence references, resume context                                         | Canonical business-record ownership                                                                                                    |
 | **Connector Marketplace**                     | Packages, connector templates, activation/request flow                                                 | Raw credential access; automatic action                                                                                                |
 | **OmniRoute**                                 | External host/tool/provider route selection                                                            | Spine authority; direct user bypass                                                                                                    |
 | **Hermes**                                    | Governed dispatch, retries, outcome collection                                                         | Self-authorization                                                                                                                     |

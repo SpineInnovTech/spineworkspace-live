@@ -59,20 +59,38 @@ export async function getAuthToken(): Promise<string> {
 }
 
 /**
- * Resolve the tenant ID for the current request.
+ * Read tenant membership from the access token. Never mint `tenant_${userId}`.
+ * One tenant has many users; user id is not a tenant id.
  */
 export async function getTenantId(): Promise<string> {
-  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-  if (clerkKey) {
-    try {
-      const { auth } = await import("@clerk/nextjs/server");
-      const { userId } = await auth();
-      if (userId) return `tenant_${userId}`;
-    } catch {}
+  const token = await getAuthToken().catch(() => "");
+  const claims = decodeAccessTokenClaims(token);
+  const tenantId = claims?.tenant_id || claims?.tenantId || claims?.org_id;
+  if (!tenantId) {
+    throw new GatewayError("No tenant context", 403, "/auth/tenant");
   }
+  return tenantId;
+}
 
-  return "tenant_demo";
+function decodeAccessTokenClaims(token: string): {
+  tenant_id?: string;
+  tenantId?: string;
+  org_id?: string;
+  sub?: string;
+} | null {
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const json = Buffer.from(parts[1], "base64url").toString("utf8");
+    return JSON.parse(json) as {
+      tenant_id?: string;
+      tenantId?: string;
+      org_id?: string;
+      sub?: string;
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**

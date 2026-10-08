@@ -1,5 +1,7 @@
 import {
   boundProjectionContextLimits,
+  composeWorkMenu,
+  connectorCategoriesFor,
   createEmptyProjectionProfile,
   resolveCommonNavigation,
   resolveEcosystemNavigation,
@@ -64,8 +66,19 @@ export class ProjectionProfileResolver {
     const requestedManifestView = requestedPath
       ? manifest.views.find((view) => normalizeViewPath(view.path) === requestedPath)
       : (manifest.views.find((view) => view.path === manifest.homeView) ?? manifest.views[0]);
+    // Authorization (role/department/permission/entitlement/capability) is
+    // evaluated separately from the view's context requirement: a missing
+    // active entity / active Work is an empty state, never a denial.
+    const authorizedRequestedView =
+      requestedManifestView && authorizesView(requestedManifestView, manifest, request, authority)
+        ? requestedManifestView
+        : null;
     const selectedManifestView = requestedManifestView
-      ? (permittedViews.find((view) => view.id === requestedManifestView.id) ?? null)
+      ? (permittedViews.find((view) => view.id === requestedManifestView.id) ??
+        authorizedRequestedView)
+      : null;
+    const unmetRequirement = selectedManifestView
+      ? unmetContextRequirement(selectedManifestView, request)
       : null;
 
     const status = !requestedManifestView
@@ -77,6 +90,18 @@ export class ProjectionProfileResolver {
 
     return {
       status,
+      ...(unmetRequirement
+        ? {
+            emptyState: {
+              state: "awaiting_context" as const,
+              requirement: unmetRequirement,
+              nextActions:
+                unmetRequirement === "active_work"
+                  ? ["create_work", "select_work"]
+                  : ["select_entity", "connect_source", "import_data", "create_work"],
+            },
+          }
+        : {}),
       projectionId: host.projectionId,
       dimensions,
       navigation: {
@@ -100,6 +125,20 @@ export class ProjectionProfileResolver {
       workflows: resolveBindings(manifest.workflows, authority),
       pipelines: resolveBindings(manifest.pipelines ?? [], authority),
       interactionPolicy: resolveInteractionPolicy(authority),
+      // Work = Base Work + this domain's package, limited to the views
+      // authorized above (never widened), + connector availability.
+      workMenu: composeWorkMenu({
+        domain: host.projectionId,
+        roleIds: request.roleIds,
+        departmentIds: request.departmentIds,
+        permittedViews: work.map((view) => ({ id: view.id, label: view.label, path: view.path })),
+        connectorCategories: authority.oneAccess
+          ? connectorCategoriesFor(
+              authority.oneAccess.confirmedConnections.map((connection) => connection.providerConfigKey)
+            )
+          : undefined,
+        tenantConfig: null,
+      }),
     };
   }
 }
@@ -125,6 +164,28 @@ function permitsView(
   request: ProjectionRequest,
   authority: ProjectionProfileAuthority
 ): boolean {
+  return (
+    authorizesView(view, manifest, request, authority) &&
+    unmetContextRequirement(view, request) === null
+  );
+}
+
+function unmetContextRequirement(
+  view: ProjectionSourceView,
+  request: ProjectionRequest
+): "active_entity" | "active_work" | null {
+  if (view.contextRequirement === "active_entity" && !request.activeEntityId) return "active_entity";
+  if (view.contextRequirement === "active_work" && !request.activeWorkId) return "active_work";
+  return null;
+}
+
+/** Pure authorization: never consults data presence (active entity / Work). */
+function authorizesView(
+  view: ProjectionSourceView,
+  manifest: ProjectionSourceManifest,
+  request: ProjectionRequest,
+  authority: ProjectionProfileAuthority
+): boolean {
   const roleRules = view.roleRules ?? manifest.roleRules;
   const departmentRules = view.departmentRules ?? manifest.departmentRules ?? [];
 
@@ -139,8 +200,6 @@ function permitsView(
   ) {
     return false;
   }
-  if (view.contextRequirement === "active_entity" && !request.activeEntityId) return false;
-  if (view.contextRequirement === "active_work" && !request.activeWorkId) return false;
   return true;
 }
 

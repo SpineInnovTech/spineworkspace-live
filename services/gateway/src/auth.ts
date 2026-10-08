@@ -10,6 +10,7 @@
  */
 
 import { signJWT, verifyJWT } from "./lib/jwt";
+import { internalErrorResponse } from "./lib/safe-error";
 
 // Auth issuer/audience — canonical defaults for the SpineWorkspace deployment;
 // every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
@@ -19,6 +20,9 @@ const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAUL
 const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
+import type { VerifiedPrincipal } from "./descope-auth";
+import { resolveIdentityPrincipal } from "./identity-principal";
+import { profileFromMembershipRows } from "./tenant-membership-profile";
 
 /**
  * Route /api/v1/auth/* requests to the appropriate auth handler.
@@ -68,8 +72,7 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
 
     return json({ error: "Unknown auth endpoint" }, 404);
   } catch (err: any) {
-    console.error("[routeAuthRequest Error]:", err);
-    return json({ error: err?.message || String(err), stack: err?.stack }, 500);
+    return internalErrorResponse("gateway.auth", err, request, { error: "Authentication error" });
   }
 }
 
@@ -305,12 +308,24 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   }
 
   const token = authHeader.slice(7);
+
+  // When Descope is configured (gateway-test / prod), accept Descope sessions
+  // first so post-auth routing (apps/web resolvePostAuthReturnTo) works.
+  const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY);
+  if (descopeConfigured) {
+    const principal = await resolveIdentityPrincipal(token, env);
+    if (principal) {
+      return meResponseFromDescope(principal, env);
+    }
+  }
+
   const result = await verifyJWT(
     token,
     authIssuer(env),
     authAudience(env),
     undefined,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { descopeProjectId: env.DESCOPE_PROJECT_ID }
   );
 
   if (!result.valid || !result.payload) {
@@ -337,20 +352,163 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
     return json({ error: "User not found" }, 404);
   }
 
-  return json({
+  const tenantId = (user as any).tenant_id as string;
+  return json(buildMeResponse({
     user: {
       id: (user as any).id,
       email: (user as any).email,
       name: (user as any).name,
-      role: (user as any).role,
+      role: (user as any).role ?? role,
     },
     tenant: {
-      id: (user as any).tenant_id,
+      id: tenantId,
       name: (user as any).tenant_name,
       slug: (user as any).slug,
       plan: (user as any).plan,
     },
-  });
+    tenantId,
+  }));
+}
+
+/**
+ * Shape shared by legacy JWT and Descope `/auth/me` responses.
+ * Web `resolvePostAuthReturnTo` reads `tenant_id` / `profile.tenant_id`
+ * (not only nested `tenant.id`).
+ */
+export function buildMeResponse(input: {
+  user: { id: string; email?: string; name?: string; role?: string };
+  tenant: { id: string; name?: string | null; slug?: string | null; plan?: string | null } | null;
+  tenantId: string | null;
+  needsTenantSelection?: boolean;
+}): Record<string, unknown> {
+  return {
+    user: input.user,
+    tenant: input.tenant,
+    tenant_id: input.tenantId,
+    profile: { tenant_id: input.tenantId },
+    needsTenantSelection: Boolean(input.needsTenantSelection),
+  };
+}
+
+async function meResponseFromDescope(
+  principal: VerifiedPrincipal,
+  env: Env
+): Promise<Response> {
+  const tenantsDb = getTenantsDb(env);
+  let tenantId = principal.tenantId || "";
+  let role = principal.roles[0] || "member";
+  let email = principal.email || "";
+  let name = principal.name || "";
+
+  if (principal.needsTenantSelection) {
+    return json(
+      buildMeResponse({
+        user: { id: principal.userId, email, name, role },
+        tenant: null,
+        tenantId: null,
+        needsTenantSelection: true,
+      })
+    );
+  }
+
+  if (tenantsDb) {
+    const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id,
+                t.name as tenant_name, t.slug, t.plan
+         FROM tenant_users tu
+         LEFT JOIN tenants t ON t.id = tu.tenant_id
+         WHERE tu.status = 'active' AND `;
+    let memberships =
+      (
+        await tenantsDb
+          .prepare(`${membershipQuery} tu.id = ?`)
+          .bind(principal.userId)
+          .all<Record<string, unknown>>()
+      ).results ?? [];
+
+    if (memberships.length === 0 && email) {
+      memberships =
+        (
+          await tenantsDb
+            .prepare(`${membershipQuery} tu.email = ?`)
+            .bind(email)
+            .all<Record<string, unknown>>()
+        ).results ?? [];
+    }
+
+    const rows = memberships.map((row) => ({
+      id: typeof row.id === "string" ? row.id : undefined,
+      tenant_id: typeof row.tenant_id === "string" ? row.tenant_id : null,
+      role: typeof row.role === "string" ? row.role : null,
+    }));
+    const storeProfile = profileFromMembershipRows(rows, tenantId || null);
+    const membership = tenantId
+      ? memberships.find((row) => row.tenant_id === tenantId)
+      : memberships.find((row) => row.tenant_id === storeProfile.tenant_id);
+
+    if (!tenantId) {
+      if (storeProfile.needsTenantSelection) {
+        return json(
+          buildMeResponse({
+            user: { id: principal.userId, email, name, role },
+            tenant: null,
+            tenantId: null,
+            needsTenantSelection: true,
+          })
+        );
+      }
+      tenantId = storeProfile.tenant_id || "";
+    }
+
+    if (membership) {
+      role = (membership.role as string) || role;
+      email = (membership.email as string) || email;
+      name = (membership.name as string) || name;
+      return json(
+        buildMeResponse({
+          user: {
+            id: principal.userId,
+            email,
+            name,
+            role,
+          },
+          tenant: tenantId
+            ? {
+                id: tenantId,
+                name: (membership.tenant_name as string) || null,
+                slug: (membership.slug as string) || null,
+                plan: (membership.plan as string) || null,
+              }
+            : null,
+          tenantId: tenantId || null,
+        })
+      );
+    }
+
+    if (tenantId) {
+      const tenant = await tenantsDb
+        .prepare(`SELECT id, name, slug, plan FROM tenants WHERE id = ? LIMIT 1`)
+        .bind(tenantId)
+        .first<{ id: string; name: string; slug: string; plan: string }>();
+      return json(
+        buildMeResponse({
+          user: { id: principal.userId, email, name, role },
+          tenant: tenant
+            ? { id: tenant.id, name: tenant.name, slug: tenant.slug, plan: tenant.plan }
+            : { id: tenantId, name: null, slug: null, plan: null },
+          tenantId,
+        })
+      );
+    }
+  }
+
+  // Authenticated Descope user with no tenant yet → web sends them to onboarding.
+  return json(
+    buildMeResponse({
+      user: { id: principal.userId, email, name, role },
+      tenant: null,
+      tenantId: null,
+    })
+  );
 }
 
 // ============================================================================

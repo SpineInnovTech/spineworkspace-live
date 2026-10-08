@@ -1,0 +1,10 @@
+=== P0.6 deploy readiness ===
+[PASS] gateway-bindings
+[PASS] agent-runtime-bindings
+[PASS] c00-prod-worker-declarations
+[PASS] continuity-supermemory-secret-documented
+[PASS] g15-d1-migration-present
+[PASS] continuity-prod-worker-name
+[PASS] context-fetch-prod-env
+[PASS] agent-runtime-continuity-binding
+ready_for_deploy_attempt: true

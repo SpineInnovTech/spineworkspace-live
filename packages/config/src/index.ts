@@ -44,3 +44,34 @@ export function getFeatureFlags(): FeatureFlags {
 export function isFeatureEnabled(_flag: string): boolean {
   return false;
 }
+
+// Platform YAML / compiler slice: import `@spineworkspace/config/platform-config`
+// (Node-only — not re-exported here to avoid Next.js client bundles pulling fs/path).
+
+/** Semantic provider slots from merged config — Node/scripts/workers only; not for client bundles. */
+export {
+  resolve,
+  resolveConfigValue,
+  resolveEnvLogicalName,
+  resolveSecretPointer,
+  type ProviderResolver,
+} from "./resolve-providers.ts";
+
+export {
+  getProviderAdapter,
+  registerProviderAdapter,
+  requireProviderAdapter,
+  type ProviderAdapterFactory,
+} from "./provider-registry.ts";
+
+export {
+  SECURE_PROPERTY_PREFIX,
+  isSecurePropertyPointer,
+  resolveSecurePropertyBinding,
+  secretsAccessPrefix,
+  secretsBootstrapKeyEnv,
+} from "./secure-properties.ts";
+
+export { resolveVaultSecretName } from "./resolve-vault-secret-name.ts";
+
+export { expandResourceTypeInstances } from "./expand-config-fabric.ts";

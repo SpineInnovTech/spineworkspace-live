@@ -1,0 +1,7 @@
+service:
+  id: web
+  bindingName: WEB
+
+build:
+  publicGatewayUrlFrom: services.gateway.url
+  publicDescopeProjectIdFrom: identity.descope.projectId

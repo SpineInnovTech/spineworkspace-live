@@ -1,5 +1,6 @@
-export interface R2Adapter {
-  put(key: string, body: Buffer, contentType: string): Promise<void>;
-  get(key: string): Promise<Buffer | null>;
+import type { BlobStoreAdapter } from "./store-contracts";
+
+/** Cloudflare R2 binding — implements {@link BlobStoreAdapter}. */
+export interface R2Adapter extends BlobStoreAdapter {
   signedGetUrl(key: string, expiresInSeconds: number): Promise<string>;
 }

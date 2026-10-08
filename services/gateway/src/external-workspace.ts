@@ -1,6 +1,13 @@
 /**
  * A person who is not Customer Zero gets their own workspace tenant.
  * The id is derived from the authenticated principal, never from the request body.
+ *
+ * Provisioning writes, in order: tenants → tenant_spine_config → tenant_users
+ * (owner) → workspaces (primary). Every write is INSERT OR IGNORE so re-running
+ * onboarding is idempotent. The owner membership is verified after the writes:
+ * `INSERT OR IGNORE` silently skips a row that violates NOT NULL (live test D1
+ * `tenant_users.name` is NOT NULL), which previously left an orphan tenant and
+ * a user stuck in onboarding.
  */
 
 export const CUSTOMER_ZERO_TENANT_ID = "iw-customer-zero";
@@ -24,6 +31,15 @@ export function externalWorkspaceTenantId(userId: string): string {
   return tenantId === CUSTOMER_ZERO_TENANT_ID ? "tenant-external-user" : tenantId;
 }
 
+/**
+ * Primary workspace id for a non-Customer-Zero tenant. Deterministic so the
+ * provisioning write is idempotent. Never used for Customer Zero, whose
+ * canonical workspace id is an open decision (UAT-0 Gate 4).
+ */
+export function externalPrimaryWorkspaceId(tenantId: string): string {
+  return `ws-${tenantId}`;
+}
+
 export async function findExternalWorkspace(
   db: WorkspaceDb,
   userId: string
@@ -36,20 +52,61 @@ export async function findExternalWorkspace(
   return { tenantId: row.tenant_id, role: row.role || "member" };
 }
 
+/**
+ * Resolve the primary `workspaces` row for a non-Customer-Zero tenant.
+ * Customer Zero returns null on purpose: its workspace id is not decided.
+ */
+export async function findTenantPrimaryWorkspaceId(
+  db: WorkspaceDb,
+  tenantId: string
+): Promise<string | null> {
+  if (!tenantId || tenantId === CUSTOMER_ZERO_TENANT_ID) return null;
+  try {
+    const row = await db
+      .prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1")
+      .bind(tenantId)
+      .first<{ id?: string }>();
+    return row?.id || null;
+  } catch {
+    return null;
+  }
+}
+
+async function ensurePrimaryWorkspace(
+  db: WorkspaceDb,
+  tenantId: string,
+  now: string
+): Promise<string> {
+  const workspaceId = externalPrimaryWorkspaceId(tenantId);
+  await db
+    .prepare(
+      `INSERT OR IGNORE INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
+       VALUES (?, ?, 'Primary', 'production', ?, ?, ?)`
+    )
+    .bind(workspaceId, tenantId, JSON.stringify({ provisioned_by: "onboarding" }), now, now)
+    .run();
+  return (await findTenantPrimaryWorkspaceId(db, tenantId)) ?? workspaceId;
+}
+
 export async function provisionExternalWorkspace(
   db: WorkspaceDb,
-  input: { userId: string; email: string }
-): Promise<{ tenantId: string; created: boolean; role: "owner" }> {
+  input: { userId: string; email: string; name?: string }
+): Promise<{ tenantId: string; workspaceId: string; created: boolean; role: "owner" }> {
+  const now = new Date().toISOString();
   const existing = await db
     .prepare("SELECT tenant_id FROM tenant_users WHERE id = ? AND status = 'active' LIMIT 1")
     .bind(input.userId)
     .first<{ tenant_id?: string }>();
   if (existing?.tenant_id && existing.tenant_id !== CUSTOMER_ZERO_TENANT_ID) {
-    return { tenantId: existing.tenant_id, created: false, role: "owner" };
+    // Tenants provisioned before the workspaces write existed get one now.
+    const workspaceId = await ensurePrimaryWorkspace(db, existing.tenant_id, now);
+    return { tenantId: existing.tenant_id, workspaceId, created: false, role: "owner" };
   }
 
   const tenantId = externalWorkspaceTenantId(input.userId);
-  const now = new Date().toISOString();
+  // tenant_users.email is globally UNIQUE and NOT NULL on the live stores.
+  const email = input.email || `${input.userId}@no-email.invalid`;
+  const name = input.name || email.split("@")[0] || input.userId;
   await db
     .prepare(
       `INSERT OR IGNORE INTO tenants (id, name, slug, plan, status, created_at, updated_at)
@@ -57,6 +114,17 @@ export async function provisionExternalWorkspace(
     )
     .bind(tenantId, input.email || tenantId, tenantId, now, now)
     .run();
+  // Best effort: stores that carry the canonical `tenants.tenant_id` alias
+  // (context-fetch resolves tenants by it) get it populated. Stores without
+  // the column ignore this.
+  try {
+    await db
+      .prepare("UPDATE tenants SET tenant_id = ? WHERE id = ? AND tenant_id IS NULL")
+      .bind(tenantId, tenantId)
+      .run();
+  } catch {
+    // column absent on this store
+  }
   await db
     .prepare(
       `INSERT OR IGNORE INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
@@ -66,10 +134,23 @@ export async function provisionExternalWorkspace(
     .run();
   await db
     .prepare(
-      `INSERT OR IGNORE INTO tenant_users (id, tenant_id, email, role, status, created_at, updated_at)
-       VALUES (?, ?, ?, 'owner', 'active', ?, ?)`
+      `INSERT OR IGNORE INTO tenant_users (id, tenant_id, email, name, role, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'owner', 'active', ?, ?)`
     )
-    .bind(input.userId, tenantId, input.email, now, now)
+    .bind(input.userId, tenantId, email, name, now, now)
     .run();
-  return { tenantId, created: true, role: "owner" };
+
+  const membership = await db
+    .prepare("SELECT tenant_id FROM tenant_users WHERE id = ? AND status = 'active' LIMIT 1")
+    .bind(input.userId)
+    .first<{ tenant_id?: string }>();
+  if (membership?.tenant_id !== tenantId) {
+    // Most likely the email already belongs to another tenant (UNIQUE), or a
+    // NOT NULL column is missing. Fail loudly instead of returning a tenant
+    // the caller cannot be resolved into.
+    throw new Error("onboarding_membership_not_created");
+  }
+
+  const workspaceId = await ensurePrimaryWorkspace(db, tenantId, now);
+  return { tenantId, workspaceId, created: true, role: "owner" };
 }

@@ -1,0 +1,6 @@
+deployment:
+  id: local
+  provider: local
+
+runtime:
+  provider: local

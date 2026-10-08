@@ -35,7 +35,11 @@ export async function dispatchApproved(proposals: Proposal[], env: Env): Promise
   return dispatched;
 }
 
-export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promise<void> {
+export async function monitorOutcomes(
+  dispatchedIds: string[],
+  env: Env,
+  tenantId: string
+): Promise<void> {
   // Check act queue / MCP for completion status
   for (const id of dispatchedIds) {
     try {
@@ -44,12 +48,12 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-tenant-id": "iw-customer-zero",
+            "x-tenant-id": tenantId,
             "cf-worker": "twin-orchestrator",
           },
           body: JSON.stringify(
-            mcpInvoke("iw-customer-zero", "proposal.status", {
-              tenant_id: "iw-customer-zero",
+            mcpInvoke(tenantId, "proposal.status", {
+              tenant_id: tenantId,
               proposal_id: id,
             })
           ),

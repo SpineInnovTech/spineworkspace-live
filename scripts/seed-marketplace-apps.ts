@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** Transitional seed (URL-P2-A) — legacy catalog YAML; marketplace JSON + platform-bindings are packaging SSOT. */
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { parse } from "yaml";

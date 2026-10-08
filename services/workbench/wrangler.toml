@@ -1,5 +1,11 @@
-# Spine Workbench Edge — ADR-2026-10-03-01
-# Browser → this Worker (Static Assets + thin BFF) → Service Binding → Gateway
+# Spine Workbench Edge — ADR-2026-10-03-01 + ADR-2026-10-07-02
+# Browser → this Worker (Static Assets + Route Assembler)
+# Reads: Service Bindings + RelationalStoreAdapter (not client REST fan-out)
+# Writes: still proxy GATEWAY → Govern → Hermes
+#
+# Optional future bindings (do not add until those Workers are deploy-proven):
+#   SPINE / CONTEXT / CAPABILITY / CONTINUITY service bindings
+#   Hyperdrive → RelationalStoreAdapter factory (never raw Neon in this Worker)
 #
 # Fortress deploy identities:
 #   dev  (default) → spineworkspace-workbench-dev  → spineworkspace-gateway-dev

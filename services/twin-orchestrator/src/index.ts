@@ -10,8 +10,23 @@ import { TwinState } from "./state";
 import { reasonAboutContext } from "./reasoning";
 import { generateProposals } from "./proposals";
 import { dispatchApproved, monitorOutcomes } from "./coordination";
-import type { Env, TwinContext, Reasoning } from "./types";
+import type { Env } from "./types";
 import { buildTwinContext as buildContext } from "./context";
+
+function membershipFromTwinHeaders(c: {
+  req: { header: (name: string) => string | undefined };
+  json: (body: unknown, init?: { status: number }) => Response;
+}) {
+  const tenantId = (c.req.header("x-tenant-id") || "").trim();
+  const principalId = (c.req.header("x-user-id") || "").trim();
+  if (!principalId) {
+    return { error: c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, { status: 401 }) };
+  }
+  if (!tenantId) {
+    return { error: c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, { status: 403 }) };
+  }
+  return { tenantId, principalId };
+}
 
 export { TwinState };
 
@@ -70,12 +85,14 @@ app.get("/health", (c) => {
 // ============================================================================
 
 app.post("/v1/twin/observe", async (c) => {
-  const tenantId = c.req.header("x-tenant-id") || "iw-customer-zero";
+  const membership = membershipFromTwinHeaders(c);
+  if ("error" in membership) return membership.error;
+  const { tenantId } = membership;
 
   try {
-    const context = await buildTwinContext(c.env, tenantId);
-    const reasoning = await reasonAboutContext(context, c.env);
-    const proposals = await generateProposals(reasoning, c.env);
+    const context = await buildContext(c.env, tenantId);
+    const reasoning = await reasonAboutContext(context, c.env, tenantId);
+    const proposals = await generateProposals(reasoning, c.env, tenantId);
 
     return c.json({
       success: true,
@@ -97,15 +114,16 @@ app.post("/v1/twin/observe", async (c) => {
 // ============================================================================
 
 app.post("/v1/chat/completions", async (c) => {
-  const tenantId = c.req.header("x-tenant-id") || "iw-customer-zero";
-  const userId = c.req.header("x-user-id") || "system";
+  const membership = membershipFromTwinHeaders(c);
+  if ("error" in membership) return membership.error;
+  const { tenantId, principalId: userId } = membership;
   const body = await c.req.json();
 
   try {
     const { messages, model, stream = false, tools, tool_choice, ...options } = body;
 
     // Build Twin context
-    const context = await buildTwinContext(c.env, tenantId);
+    const context = await buildContext(c.env, tenantId);
 
     // Build system prompt
     const systemPrompt = buildTwinSystemPrompt({
@@ -276,41 +294,36 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
   console.log(`[Twin Orchestrator] Scheduled trigger: ${cron}`);
 
   try {
-    const tenantId = "iw-customer-zero";
-
-    // Step 1: Build context (observe all systems)
-    const context = await buildTwinContext(env, tenantId);
-    console.log("[Twin] Context built:", {
-      memory_items: context.memory?.results?.length || 0,
-      signals: context.signals?.length || 0,
-      proposals: context.proposals?.length || 0,
-    });
-
-    // Step 2: Reason about context
-    const reasoning = await reasonAboutContext(context, env);
-    console.log("[Twin] Reasoning complete:", {
-      observations: reasoning.observations.length,
-      concerns: reasoning.risks.length,
-      suggested_actions: reasoning.suggestedActions.length,
-    });
-
-    // Step 3: Generate proposals (if any actions suggested)
-    if (reasoning.suggestedActions.length > 0) {
-      const proposals = await generateProposals(reasoning, env);
-      console.log("[Twin] Proposals created:", proposals.length);
+    const tenantIds = await listTwinEnabledTenants(env);
+    if (tenantIds.length === 0) {
+      console.log("[Twin] No twin-enabled tenants bound; skipping observe loop");
+      return;
     }
 
-    // Step 4: Check for approved proposals and coordinate execution
-    await coordinateApprovedActions(env, tenantId);
+    for (const tenantId of tenantIds) {
+      const context = await buildContext(env, tenantId);
+      console.log("[Twin] Context built:", {
+        tenant_id: tenantId,
+        memory_items: context.memory?.results?.length || 0,
+        signals: context.signals?.length || 0,
+        proposals: context.proposals?.length || 0,
+      });
 
-    // Step 5: Monitor ongoing executions
-    const checkpoint = await getCheckpoint(env);
-    await monitorOutcomes(checkpoint.pendingProposals || [], env);
+      const reasoning = await reasonAboutContext(context, env, tenantId);
+      if (reasoning.suggestedActions.length > 0) {
+        const proposals = await generateProposals(reasoning, env, tenantId);
+        console.log("[Twin] Proposals created:", proposals.length);
+      }
 
-    // Update last observe timestamp
-    await env.CACHE.put(`twin:last_observe:${tenantId}`, new Date().toISOString(), {
-      expirationTtl: 86400,
-    });
+      await coordinateApprovedActions(env, tenantId);
+
+      const checkpoint = await getCheckpoint(env);
+      await monitorOutcomes(checkpoint.pendingProposals || [], env, tenantId);
+
+      await env.CACHE.put(`twin:last_observe:${tenantId}`, new Date().toISOString(), {
+        expirationTtl: 86400,
+      });
+    }
 
     console.log("[Twin] Observe loop complete");
   } catch (err: any) {
@@ -318,106 +331,19 @@ export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> 
   }
 }
 
-// ============================================================================
-// Internal Functions for Scheduled Loop
-// ============================================================================
-
-async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext> {
-  const now = new Date();
-
-  const mcpInvoke = (toolName: string, args: Record<string, unknown>) => ({
-    request_id: `twin-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    actor: { tenant_id: tenantId, user_id: "twin-orchestrator", roles: ["Admin"] as const },
-    tool: { name: toolName, arguments: args },
-  });
-
-  const SERVICE_HEADERS = { "cf-worker": "twin-orchestrator" };
-
-  const mcpFetch = (toolName: string, args: Record<string, unknown>) =>
-    env.MCP_CONNECTOR.fetch(
-      new Request("http://internal/invoke", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": tenantId,
-          ...SERVICE_HEADERS,
-        },
-        body: JSON.stringify(mcpInvoke(toolName, { tenant_id: tenantId, ...args })),
-      })
-    );
-
-  const [memory, signals, proposals, spineHealth, continuityState] = await Promise.all([
-    mcpFetch("memory.search_org", { query: "recent changes pending objectives", limit: 20 })
-      .then((r) => r.json() as Promise<{ results: any[] }>)
-      .catch(() => ({ results: [] })),
-
-    mcpFetch("signal.list", { status: "pending", limit: 50 })
-      .then((r) => r.json() as Promise<{ signals: any[] }>)
-      .catch(() => ({ signals: [] })),
-
-    mcpFetch("proposal.list", { status: "pending", limit: 20 })
-      .then((r) => r.json() as Promise<{ proposals: any[] }>)
-      .catch(() => ({ proposals: [] })),
-
-    env.PIPELINE.fetch(
-      new Request("http://internal/v1/spine/health", {
-        method: "GET",
-        headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
-      })
-    )
-      .then((r) => r.json() as Promise<{ status: string }>)
-      .catch(() => ({ status: "unknown" })),
-
-    env.CONTINUITY.fetch(
-      new Request("http://internal/v1/state", {
-        method: "GET",
-        headers: { "x-tenant-id": tenantId, "cf-worker": "twin-orchestrator" },
-      })
-    )
-      .then((r) => r.json() as Promise<{ sessions: number }>)
-      .catch(() => ({ sessions: 0 })),
-  ]);
-
-  const timeTriggers = [];
-  const hour = now.getHours();
-  const lastBrief = await env.TWIN_KV?.get("last_morning_brief");
-
-  if (hour === 7 && (!lastBrief || !isToday(lastBrief))) {
-    timeTriggers.push({ type: "morning_brief", reason: "7am schedule" });
+async function listTwinEnabledTenants(env: Env): Promise<string[]> {
+  if (!env.D1) return [];
+  try {
+    const rows = await env.D1.prepare(
+      `SELECT id FROM tenants
+       WHERE status = 'active'
+         AND json_extract(settings, '$.twin_enabled') = 1`
+    ).all<{ id: string }>();
+    return (rows.results || []).map((row) => row.id).filter(Boolean);
+  } catch (err) {
+    console.error("[Twin] Failed to list twin-enabled tenants:", err);
+    return [];
   }
-
-  const pendingItems = (signals.signals || []).filter((s: any) => {
-    const age = now.getTime() - new Date(s.created_at).getTime();
-    return age > 24 * 60 * 60 * 1000;
-  });
-
-  if (pendingItems.length > 0) {
-    timeTriggers.push({
-      type: "staleness_review",
-      count: pendingItems.length,
-      reason: "Items pending > 24h",
-    });
-  }
-
-  return {
-    timestamp: now.toISOString(),
-    memory,
-    signals: signals.signals || [],
-    proposals: proposals.proposals || [],
-    spineChanges: spineHealth,
-    operationsHealth: {
-      continuity_sessions: continuityState.sessions || 0,
-      pipeline_status: spineHealth.status,
-    },
-    timeTriggers,
-    vectorSearch: [],
-  };
-}
-
-function isToday(isoString: string): boolean {
-  const d = new Date(isoString);
-  const now = new Date();
-  return d.toDateString() === now.toDateString();
 }
 
 async function coordinateApprovedActions(env: Env, tenantId: string): Promise<void> {

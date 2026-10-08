@@ -24,6 +24,7 @@ export {
   getTenantContext,
   extractTenantFromSubdomain,
   extractTenantFromJWT,
+  extractPrincipalFromJWT,
   type JWTTenantResult,
 } from "./resolver";
 

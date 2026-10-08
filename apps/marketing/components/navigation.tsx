@@ -4,18 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { X, Menu } from "lucide-react";
 
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+
 const navLinks = [
-  { label: "Platform", href: "/platform" },
   { label: "Product", href: "/product" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Resources", href: "/resources" },
-  { label: "Company", href: "/company" },
+  { label: "Trust", href: "/security" },
   { label: "Pricing", href: "/pricing" },
 ];
 
 const ctaLinks = [
-  { label: "Sign In", href: "/auth" },
-  { label: "Explore SpineWorkspace", href: "https://activation.spineworkspace.com" },
+  { label: MARKETING_POSITIONING.signIn.label, href: MARKETING_POSITIONING.signIn.href },
+  { label: MARKETING_POSITIONING.access.label, href: MARKETING_POSITIONING.access.href },
 ];
 
 export function Navigation() {

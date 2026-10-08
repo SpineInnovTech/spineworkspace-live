@@ -43,7 +43,7 @@ const L1_FOLDER_BY_PROJECTION = {
   "account-success": "account-success",
   "technical-account-success": "technical-account-success",
   support: "support",
-  service: "support",
+  service: "service",
   marketing: "marketing",
   content: "content",
   finance: "finance",

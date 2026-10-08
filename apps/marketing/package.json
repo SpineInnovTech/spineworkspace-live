@@ -6,11 +6,14 @@
     "dev": "next dev -p 5001 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 5001",
+    "test": "vitest run middleware.test.ts lib/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@spineworkspace/config": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/workbench-config": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^13.1.0",
@@ -29,7 +32,8 @@
     "@types/react-dom": "^19",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^2.1.0"
   },
   "pnpm": {
     "overrides": {

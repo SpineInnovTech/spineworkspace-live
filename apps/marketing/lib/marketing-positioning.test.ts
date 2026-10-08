@@ -1,34 +1,36 @@
 import { describe, it, expect } from "vitest";
-import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { MARKETING_CAPABILITY_AREAS, MARKETING_POSITIONING } from "./marketing-positioning";
 
 describe("Marketing Positioning", () => {
   it("has correct company name", () => {
-    expect(MARKETING_POSITIONING.companyName).toBe("SpineWorkspace");
+    expect(MARKETING_POSITIONING.companyName).toBe("Spine InnovLabs");
   });
 
   it("has correct product name", () => {
     expect(MARKETING_POSITIONING.productName).toBe("SpineWorkspace");
   });
 
-  it("has correct category", () => {
-    expect(MARKETING_POSITIONING.category).toBe("The Self-Organizing Workspace");
+  it("has work-centered category", () => {
+    expect(MARKETING_POSITIONING.category).toBe("The connected workspace for people and AI");
   });
 
-  it("has correct platform category", () => {
-    expect(MARKETING_POSITIONING.platformCategory).toBe("Operational Continuity Platform");
-  });
-
-  it("has correct tagline", () => {
-    expect(MARKETING_POSITIONING.tagline).toBe("One spine. Every operation. Governed.");
+  it("has doctrine tagline", () => {
+    expect(MARKETING_POSITIONING.tagline).toBe("Context you own. AI you rent. Approval in between.");
   });
 
   it("has correct access CTA", () => {
     expect(MARKETING_POSITIONING.access.label).toBe("Start Workspace Free");
-    expect(MARKETING_POSITIONING.access.href).toBe("https://activation.spineworkspace.com");
+    expect(MARKETING_POSITIONING.access.href).toBe("https://spineworkspace.com");
   });
 
-  it("has correct summary", () => {
-    expect(MARKETING_POSITIONING.summary).toContain("Not a dashboard");
-    expect(MARKETING_POSITIONING.summary).toContain("compiled projection of work");
+  it("summary describes workspace breadth not account-only", () => {
+    expect(MARKETING_POSITIONING.summary).toContain("AI Twin");
+    expect(MARKETING_POSITIONING.summary).not.toContain("Not a dashboard");
+  });
+
+  it("lists six capability areas for homepage breadth", () => {
+    expect(MARKETING_CAPABILITY_AREAS).toHaveLength(6);
+    expect(MARKETING_CAPABILITY_AREAS.map((a) => a.title)).toContain("Daily work");
+    expect(MARKETING_CAPABILITY_AREAS.map((a) => a.title)).toContain("Your AI Twin");
   });
 });

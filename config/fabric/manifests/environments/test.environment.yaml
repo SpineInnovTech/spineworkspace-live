@@ -1,0 +1,11 @@
+apiVersion: spineworkspace.io/v1
+kind: Environment
+metadata:
+  id: test
+  version: 1.0.0
+  owner: platform
+spec:
+  deploy: test
+  name: test
+  lane: primary
+  domainRoot: spineworkspace.com

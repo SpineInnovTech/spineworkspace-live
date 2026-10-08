@@ -29,3 +29,8 @@ next-env.d.ts
 /.clerk/
 .superdesign
 .superdesign/tmp/
+
+# OpenNext for Cloudflare build output / wrangler state
+/.open-next/
+/.wrangler/
+.dev.vars*

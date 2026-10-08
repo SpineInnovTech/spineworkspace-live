@@ -14,7 +14,7 @@
  * Design: honest states. Never celebrate when nothing was found.
  */
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { getHostLogo } from "@/lib/host-logos";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 interface DiscoveredHost {
   id: string;
@@ -98,7 +99,9 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
       }
     }
 
-    runDiscovery();
+    startTransition(() => {
+      void runDiscovery();
+    });
     return () => {
       cancelled = true;
     };
@@ -188,6 +191,7 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-2xl mx-auto px-6 py-16 space-y-8">
+        <PlatformBrandLink />
         {/* Header — different copy based on discovery results */}
         <div className="space-y-3">
           {hasAnything ? (

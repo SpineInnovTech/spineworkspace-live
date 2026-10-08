@@ -12,12 +12,14 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
+import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 function SignupContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const next = searchParams.get("next") || "/onboarding";
+  const next = pickReturnFromSearchParams(searchParams) ?? "/onboarding";
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 
   useEffect(() => {
@@ -40,21 +42,16 @@ function SignupContent() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-block">
-            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-4">
-              <span className="text-xl font-bold text-primary-foreground">S</span>
-            </div>
-          </Link>
-          <h1 className="text-2xl font-bold text-foreground">SpineWorkspace</h1>
-          <p className="text-sm text-muted-foreground">Create your workspace account</p>
+        <div className="space-y-2">
+          <PlatformBrandLink className="mb-2" />
+          <h1 className="text-2xl font-bold text-foreground">Create your workspace account</h1>
+          <p className="text-sm text-muted-foreground">
+            Your identity authority provisions the account and returns you to workspace setup.
+          </p>
         </div>
 
         <Card className="p-6 space-y-4">
           <DescopeSignIn next={next} />
-          <p className="text-xs text-muted-foreground text-center">
-            Your identity authority provisions the account and returns you to workspace setup.
-          </p>
         </Card>
 
         <div className="text-center text-sm text-muted-foreground space-y-2">

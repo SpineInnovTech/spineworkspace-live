@@ -27,6 +27,9 @@ export * from "./events";
 // Capability contracts
 export * from "./capabilities";
 
+// Platform evidence + shell bindings
+export * from "./platform";
+
 // Tenant MCP Pool configuration
 export * from "./tenant-mcp-pool";
 
@@ -35,6 +38,9 @@ export * from "./mcp-project-config";
 
 // Availability contracts
 export * from "./availability";
+
+// Auth handoff (marketing return= → app session)
+export * from "./auth/return-to";
 
 // Error contracts
 export * from "./errors";

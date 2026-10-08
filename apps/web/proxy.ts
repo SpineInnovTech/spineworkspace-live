@@ -6,7 +6,11 @@ import {
   TENANT_SLUG_HINT_HEADER,
   parseEntryHostname,
 } from "./lib/entry-context";
-import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
+import {
+  DOMAIN_CLASS_HEADER,
+  DOMAIN_REQUEST_HEADER,
+  resolveRequestedDomain,
+} from "@spineworkspace/workbench-config";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
@@ -15,9 +19,9 @@ import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/serve
  *   Runs first on every request. Hostname-derived hints are injected as
  *   request headers but are never authority — they are requests, not decisions.
  *
- * Phase B (onboarding guard):
- *   Authenticated navigation into work surfaces requires completed onboarding.
- *   Missing or tampered cookie means incomplete (fail-closed).
+ * Phase B (session guard):
+ *   When identity is configured, guarded routes require a session credential.
+ *   Onboarding is optional bench configuration — never a gate before My Work.
  *
  * Guarded: /workspace, /app, /inbox, /platform.
  * Exempt: /, /onboarding, /api, _next, static assets, favicon, docs.
@@ -25,6 +29,14 @@ import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/serve
 
 const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
 const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding", "/login", "/signup"]);
+
+/** When false, authenticated users reach workspace without onboarding cookie (dev/test default). */
+function workEntryStrictOnboarding(): boolean {
+  const explicit = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+  if (explicit === "true") return true;
+  if (explicit === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
 
 function isGuarded(pathname: string): boolean {
   if (PUBLIC_ROOT_PATHS.has(pathname)) return false;
@@ -58,18 +70,37 @@ export async function proxy(request: NextRequest) {
 
   // Canon IA §7: annotate only — never redirect, rewrite, or block.
   // Projection subdomains carry their hint as request headers; the
-  // /entry/* landing pages remain directly addressable.
-  if (entry.projectionHint) {
+  // /entry/* landing pages remain directly addressable. Every mapped host
+  // (work / common / internal — DOMAIN_MAP) is annotated with the requested
+  // domain and its class. Annotations are requests, never authority: the
+  // Gateway (One Access) decides, and internal hosts never resolve for
+  // customer tenants. Client-supplied copies are always stripped.
+  const requested = resolveRequestedDomain({ host });
+  const entryHeaders = [...STRIPPED_ENTRY_HEADERS, DOMAIN_REQUEST_HEADER, DOMAIN_CLASS_HEADER];
+  const spoofed = entryHeaders.some((header) => request.headers.has(header));
+  if (entry.projectionHint || requested.domainClass || spoofed) {
     responseHeaders = new Headers(request.headers);
-    for (const header of STRIPPED_ENTRY_HEADERS) responseHeaders.delete(header);
-    responseHeaders.set("x-projection-id", entry.projectionHint);
-    responseHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
+    for (const header of entryHeaders) responseHeaders.delete(header);
+    if (entry.projectionHint) {
+      responseHeaders.set("x-projection-id", entry.projectionHint);
+      responseHeaders.set(PROJECTION_HINT_HEADER, entry.projectionHint);
+    }
     if (entry.tenantSlugHint) {
       responseHeaders.set(TENANT_SLUG_HINT_HEADER, entry.tenantSlugHint);
     }
+    if (requested.domain) responseHeaders.set(DOMAIN_REQUEST_HEADER, requested.domain);
+    if (requested.domainClass) responseHeaders.set(DOMAIN_CLASS_HEADER, requested.domainClass);
   }
 
-  /* --- Phase B: session + onboarding guards --- */
+  // Mirror the (non-authoritative) annotation on the response so the host →
+  // domain/class tagging is observable at the edge. Never authority.
+  const tag = <T extends NextResponse>(response: T): T => {
+    if (requested.domain) response.headers.set(DOMAIN_REQUEST_HEADER, requested.domain);
+    if (requested.domainClass) response.headers.set(DOMAIN_CLASS_HEADER, requested.domainClass);
+    return response;
+  };
+
+  /* --- Phase B: session guard (no onboarding gate) --- */
   if (isGuarded(pathname)) {
     // Session gate: when the identity authority is configured, guarded
     // surfaces require a session credential (iw_session platform cookie or
@@ -86,28 +117,28 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
-      return NextResponse.redirect(url);
+      return tag(NextResponse.redirect(url));
     }
 
     // Onboarding gate: required for workspace routes when identity is configured.
     // In preview mode (no Descope), skip — the workspace is accessible for
     // visual verification and development. The onboarding flow works without
     // Descope but the HMAC-signed cookie requires completing the full flow.
-    if (identityConfigured) {
+    if (identityConfigured && workEntryStrictOnboarding()) {
       const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
       if (!state || !state.completed) {
         const url = request.nextUrl.clone();
         url.pathname = "/onboarding";
         url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
-        return NextResponse.redirect(url);
+        return tag(NextResponse.redirect(url));
       }
     }
   }
 
   if (responseHeaders) {
-    return NextResponse.next({ request: { headers: responseHeaders } });
+    return tag(NextResponse.next({ request: { headers: responseHeaders } }));
   }
-  return NextResponse.next();
+  return tag(NextResponse.next());
 }
 
 export const config = {

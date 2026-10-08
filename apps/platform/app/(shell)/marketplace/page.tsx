@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { MCP_GATEWAY_URL } from "@/lib/runtime-url-bindings";
 import { marketplace, extendedCatalog, spineTools } from "@/lib/data";
 
 export const metadata = {
@@ -205,12 +206,12 @@ export default function MarketplacePage() {
             </h2>
           </div>
           <a
-            href="https://mcp.spineworkspace.com"
+            href={MCP_GATEWAY_URL}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1 text-xs text-primary hover:underline"
           >
-            mcp.spineworkspace.com
+            {new URL(MCP_GATEWAY_URL).host}
             <ArrowUpRight className="size-3" />
           </a>
         </div>

@@ -96,6 +96,16 @@ export function findApiKeyByHash(tenantId: string, hash: string): ApiKeyRecord |
   return undefined;
 }
 
+export function findApiKeyByHashAny(hash: string): ApiKeyRecord | undefined {
+  if (!globalStore.__iwTenantStores) return undefined;
+  for (const store of globalStore.__iwTenantStores.values()) {
+    for (const key of store.apiKeys.values()) {
+      if (key.hash === hash && !key.revokedAt) return key;
+    }
+  }
+  return undefined;
+}
+
 export function revokeApiKey(tenantId: string, keyId: string): boolean {
   const key = tenantStore(tenantId).apiKeys.get(keyId);
   if (!key || key.revokedAt) return false;

@@ -1400,8 +1400,9 @@ app.get("/v1/insights/workflow-ideas", async (c) => {
 // ----------------------------------------------------------------------------
 app.post("/v1/twin/act", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
-  const userId = c.req.header("x-user-id") || "system";
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const userId = (c.req.header("x-user-id") || "").trim();
+  if (!tenantId) return c.json({ error: "No tenant context", code: "TENANT_REQUIRED" }, 403);
+  if (!userId) return c.json({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }, 401);
 
   const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
 

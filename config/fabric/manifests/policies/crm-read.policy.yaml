@@ -1,0 +1,14 @@
+apiVersion: spineworkspace.io/v1
+kind: Policy
+metadata:
+  id: crm-read
+  version: 1.0.0
+  owner: platform
+spec:
+  capability: crm.account.read
+  grants:
+    owner: allow
+    admin: allow
+    manager: allow
+    member: allow
+    viewer: deny

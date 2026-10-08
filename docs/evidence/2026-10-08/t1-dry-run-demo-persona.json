@@ -1,0 +1,689 @@
+{"ok":true,"step":"session_minted","loginId":"owner@demo-uat-acme.example","persona":"demo","claims":{"sub":"U3KIod3JhSNoudyQxZmyTESVJwRJ","iss":"https://api.descope.com/v1/apps/P3KImUawqbaEhUX8Ihoep2ojGTNt","exp":1791444449},"gateway":"https://gateway.test.spineworkspace.com"}
+{
+  "gateway": "https://gateway.test.spineworkspace.com",
+  "persona": "demo",
+  "auth_mode": "bearer",
+  "tenant_id": "tenant-demo-uat-acme",
+  "ran_at": "2026-10-08T07:17:53.880Z",
+  "steps": [
+    {
+      "step": "1. auth/me resolves tenant",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "tenant_id=tenant-demo-uat-acme"
+    },
+    {
+      "step": "1b. entry decision resumes into Northwind",
+      "method": "GET",
+      "path": "/api/v1/entry",
+      "http": 200,
+      "verdict": "FAIL",
+      "reason": "unexpected 200",
+      "evidence": {
+        "identity": {
+          "principal_id": "U3KIod3JhSNoudyQxZmyTESVJwRJ",
+          "email": "owner@demo-uat-acme.example",
+          "kind": "human",
+          "host_adapter": null
+        },
+        "memberships": [
+          {
+            "tenant_id": "tenant-demo-uat-acme",
+            "role": "owner",
+            "status": "active",
+            "matched_by": "principal"
+          }
+        ],
+        "active_tenant": "tenant-demo-uat-acme",
+        "active_workspace": "ws-tenant-demo-uat-acme",
+        "role": "owner",
+        "requested_domain": null,
+        "requested_domain_class": null,
+        "requested_domain_permitted": null,
+        "allowed_domains": [
+          "account-success",
+          "sales",
+          "founder",
+          "founderops",
+          "operations",
+          "ops",
+          "finance",
+          "revops",
+          "marketing",
+          "content",
+          "campaigns",
+          "productengineering",
+          "product",
+          "support",
+          "service",
+          "legal",
+          "humanresources",
+          "personal",
+          "business-intelligence",
+          "book-of-records",
+          "knowledge-management"
+        ],
+        "connections_count": 0,
+        "activation_state": {
+          "activated": true,
+          "manifest_version": "tenant-spine-runtime-wiring:1:2026-10-06T01:53:30.105Z:empty"
+        },
+        "decision": "resume",
+        "workbench_state": "partially_populated",
+        "base_workbench": {
+          "version": "base-workbench.v2",
+          "shell_version": "workbench-shell.v1",
+          "groups": [
+            {
+              "id": "home",
+              "label": "Home",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "home",
+                  "label": "Home",
+                  "href": "/workspace/home",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "my-work",
+              "label": "My Work",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "inbox",
+                  "label": "Inbox",
+                  "href": "/workspace/inbox",
+                  "status": "available"
+                },
+                {
+                  "id": "tasks",
+                  "label": "Tasks",
+                  "href": "/workspace/tasks",
+                  "status": "available"
+                },
+                {
+                  "id": "queue",
+                  "label": "My Queue",
+                  "href": "/workspace/queue",
+                  "status": "available"
+                },
+                {
+                  "id": "approvals",
+                  "label": "Approvals",
+                  "href": "/workspace/approvals",
+                  "status": "available"
+                },
+                {
+                  "id": "notifications",
+                  "label": "Notifications",
+                  "href": "/workspace/notifications",
+                  "status": "available"
+                },
+                {
+                  "id": "recent-work",
+                  "label": "Recent Work",
+                  "href": "/workspace/recent-work",
+                  "status": "available"
+                },
+                {
+                  "id": "favorites",
+                  "label": "Favorites",
+                  "href": "/workspace/favorites",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "communications",
+              "label": "Communications",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "activity-feed",
+                  "label": "Activity Feed",
+                  "href": "/workspace/communications/activity",
+                  "status": "available"
+                },
+                {
+                  "id": "email",
+                  "label": "Email",
+                  "href": "/workspace/communications/email",
+                  "status": "available"
+                },
+                {
+                  "id": "calendar",
+                  "label": "Calendar",
+                  "href": "/workspace/communications/calendar",
+                  "status": "available"
+                },
+                {
+                  "id": "meetings",
+                  "label": "Meetings",
+                  "href": "/workspace/communications/meetings",
+                  "status": "available"
+                },
+                {
+                  "id": "chat",
+                  "label": "Chat",
+                  "href": "/workspace/communications/chat",
+                  "status": "available"
+                },
+                {
+                  "id": "calls",
+                  "label": "Calls",
+                  "href": "/workspace/communications/calls",
+                  "status": "available"
+                },
+                {
+                  "id": "documents-shared",
+                  "label": "Shared Documents",
+                  "href": "/workspace/communications/documents",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "personal",
+              "label": "Personal",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "notes",
+                  "label": "Notes",
+                  "href": "/workspace/personal/notes",
+                  "status": "available"
+                },
+                {
+                  "id": "knowledge-base",
+                  "label": "Knowledge Base",
+                  "href": "/workspace/personal/knowledge",
+                  "status": "available"
+                },
+                {
+                  "id": "brainstorming",
+                  "label": "Brainstorming Sessions",
+                  "href": "/workspace/personal/brainstorming",
+                  "status": "available"
+                },
+                {
+                  "id": "my-activity",
+                  "label": "Activity",
+                  "href": "/workspace/personal/activity",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "work",
+              "label": "Work",
+              "adaptive": true,
+              "items": [
+                {
+                  "id": "all-work",
+                  "label": "All Work",
+                  "href": "/workspace/my-work",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "platform",
+              "label": "Platform",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "integration-manager",
+                  "label": "Integration Manager",
+                  "href": "/platform/integration-manager",
+                  "status": "available"
+                },
+                {
+                  "id": "connector-marketplace",
+                  "label": "Connector Marketplace",
+                  "href": "/platform/connector-marketplace",
+                  "status": "available"
+                },
+                {
+                  "id": "capability-manager",
+                  "label": "Capability Manager",
+                  "href": "/platform/capability-manager",
+                  "status": "available"
+                },
+                {
+                  "id": "mcp-pool",
+                  "label": "MCP Pool",
+                  "href": "/platform/mcp-pool",
+                  "status": "available"
+                },
+                {
+                  "id": "ai-models",
+                  "label": "AI Models",
+                  "href": "/platform/ai-models",
+                  "status": "available"
+                },
+                {
+                  "id": "knowledge",
+                  "label": "Knowledge",
+                  "href": "/platform/knowledge",
+                  "status": "available"
+                },
+                {
+                  "id": "memory-continuity",
+                  "label": "Memory & Continuity",
+                  "href": "/platform/memory-continuity",
+                  "status": "available"
+                },
+                {
+                  "id": "automation",
+                  "label": "Automation",
+                  "href": "/platform/automation",
+                  "status": "planned"
+                },
+                {
+                  "id": "pipelines",
+                  "label": "Pipelines",
+                  "href": "/platform/pipelines",
+                  "status": "planned"
+                },
+                {
+                  "id": "governance",
+                  "label": "Governance",
+                  "href": "/platform/governance",
+                  "status": "available"
+                },
+                {
+                  "id": "observability",
+                  "label": "Observability",
+                  "href": "/platform/observability",
+                  "status": "available"
+                }
+              ]
+            },
+            {
+              "id": "administration",
+              "label": "Administration",
+              "adaptive": false,
+              "items": [
+                {
+                  "id": "organizations",
+                  "label": "Organizations",
+                  "href": "/admin/organizations",
+                  "status": "available"
+                },
+                {
+                  "id": "users",
+                  "label": "Users",
+                  "href": "/admin/users",
+                  "status": "available"
+                },
+                {
+                  "id": "roles",
+                  "label": "Roles",
+                  "href": "/admin/roles",
+                  "status": "available"
+                },
+                {
+                  "id": "permissions",
+                  "label": "Permissions",
+                  "href": "/admin/permissions",
+                  "status": "available"
+                },
+                {
+                  "id": "audit",
+                  "label": "Audit",
+                  "href": "/admin/audit",
+                  "status": "available"
+                },
+                {
+                  "id": "billing",
+                  "label": "Billing",
+                  "href": "/admin/billing",
+                  "status": "available"
+                },
+                {
+                  "id": "deployments",
+                  "label": "Deployments",
+                  "href": "/admin/deployments",
+                  "status": "available"
+                },
+                {
+                  "id": "api-keys",
+                  "label": "API Keys",
+                  "href": "/admin/api-keys",
+                  "status": "available"
+                },
+                {
+                  "id": "security",
+                  "label": "Security",
+                  "href": "/admin/security",
+                  "status": "available"
+                },
+                {
+                  "id": "admin-console",
+                  "label": "Admin",
+                  "href": "/admin",
+                  "status": "available"
+                },
+                {
+                  "id": "paywall",
+                  "label": "Paywall",
+                  "href": "/admin/paywall",
+                  "status": "available"
+                }
+              ]
+            }
+          ],
+          "modules": [
+            "home.home",
+            "my-work.inbox",
+            "my-work.tasks",
+            "my-work.queue",
+            "my-work.approvals",
+            "my-work.notifications",
+            "my-work.recent-work",
+            "my-work.favorites",
+            "communications.activity-feed",
+            "communications.email",
+            "communications.calendar",
+            "communications.meetings",
+            "communications.chat",
+            "communications.calls",
+            "communications.documents-shared",
+            "personal.notes",
+            "personal.knowledge-base",
+            "personal.brainstorming",
+            "personal.my-activity",
+            "work.all-work",
+            "platform.integration-manager",
+            "platform.connector-marketplace",
+            "platform.capability-manager",
+            "platform.mcp-pool",
+            "platform.ai-models",
+            "platform.knowledge",
+            "platform.memory-continuity",
+            "platform.automation",
+            "platform.pipelines",
+            "platform.governance",
+            "platform.observability",
+            "administration.organizations",
+            "administration.users",
+            "administration.roles",
+            "administration.permissions",
+            "administration.audit",
+            "administration.billing",
+            "administration.deployments",
+            "administration.api-keys",
+            "administration.security",
+            "administration.admin-console",
+            "administration.paywall"
+          ],
+          "provisioned": true
+        },
+        "continuity": {
+          "active_work_id": "work-71435fd5-dfad-4980-b116-06390a9cf395",
+          "active_entity_id": null,
+          "route": "/workspace/my-work",
+          "updated_at": "2026-10-07T10:08:24.797Z"
+        },
+        "next_actions": [
+          "connect_source",
+          "create_work"
+        ]
+      }
+    },
+    {
+      "step": "2. onboarding provisions / returns own tenant",
+      "method": "POST",
+      "path": "/api/v1/onboarding/workspace",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "tenant_id=tenant-demo-uat-acme created=false workspace_id=ws-tenant-demo-uat-acme",
+      "evidence": {
+        "tenant_id": "tenant-demo-uat-acme",
+        "workspace_id": "ws-tenant-demo-uat-acme",
+        "created": false,
+        "role": "owner"
+      }
+    },
+    {
+      "step": "3. workbench actor carries provisioned workspace",
+      "method": "GET",
+      "path": "/api/v1/workbench/actor",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "workspace_id=ws-tenant-demo-uat-acme roles=[\"owner\"]",
+      "evidence": {
+        "actor_id": "U3KIod3JhSNoudyQxZmyTESVJwRJ",
+        "actor_type": "human",
+        "tenant_id": "tenant-demo-uat-acme",
+        "workspace_id": "ws-tenant-demo-uat-acme",
+        "roles": [
+          "owner"
+        ]
+      }
+    },
+    {
+      "step": "4. Work profile (tenant_spine_config + workspaces)",
+      "method": "GET",
+      "path": "/api/v1/workspace/profile",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "workspace=ws-tenant-demo-uat-acme department=account-success role=owner",
+      "evidence": {
+        "tenantId": "tenant-demo-uat-acme",
+        "tenant_id": "tenant-demo-uat-acme",
+        "role": "owner",
+        "department": "account-success",
+        "org_role": "owner",
+        "domain": "account-success",
+        "workspace": {
+          "id": "ws-tenant-demo-uat-acme",
+          "name": "Acme Demo Workspace (Seeded UAT)",
+          "type": "production"
+        },
+        "spine": {
+          "domain": "account-success",
+          "department": "account-success",
+          "domains": [
+            "account-success"
+          ],
+          "industry": "saas",
+          "connectedConnectors": [],
+          "tier": "free",
+          "hydratedAt": "2026-10-06T01:53:30.105Z"
+        }
+      }
+    },
+    {
+      "step": "5. Work projection profile resolves (Work list entry)",
+      "method": "GET",
+      "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+      "http": 200,
+      "verdict": "FAIL",
+      "reason": "status=configured workspaceId=ws-tenant-demo-uat-acme activeEntityId=null",
+      "evidence": {
+        "dimensions": {
+          "tenantId": "tenant-demo-uat-acme",
+          "workspaceId": "ws-tenant-demo-uat-acme",
+          "principalId": "U3KIod3JhSNoudyQxZmyTESVJwRJ",
+          "hostname": "account-success.spineworkspace.com",
+          "roleIds": [
+            "owner"
+          ],
+          "departmentIds": [
+            "account-success",
+            "sales",
+            "founder",
+            "founderops",
+            "operations",
+            "businessops",
+            "bizops",
+            "ops",
+            "finance",
+            "revops",
+            "marketing",
+            "content",
+            "campaigns",
+            "engineering",
+            "productengineering",
+            "product",
+            "support",
+            "service",
+            "legal",
+            "humanresources",
+            "personal",
+            "business-intelligence",
+            "book-of-records",
+            "knowledge-management"
+          ],
+          "industryId": "saas",
+          "activeEntityId": null,
+          "activeWorkId": "work-71435fd5-dfad-4980-b116-06390a9cf395",
+          "policySnapshotId": "membership-v1"
+        },
+        "selectedView": "accounts"
+      }
+    },
+    {
+      "step": "5b. Work menu = Base Work + account-success package",
+      "method": "GET",
+      "path": "/api/v1/projections/profile?view=accounts&projection=account-success",
+      "http": 200,
+      "verdict": "FAIL",
+      "reason": "unexpected 200",
+      "evidence": {
+        "packages": [
+          "base",
+          "account-success"
+        ],
+        "items": [
+          "all-work",
+          "cs-today",
+          "account-health",
+          "at-risk",
+          "account-team",
+          "cs-meetings",
+          "engagement-log",
+          "cs-decision-log",
+          "success-plans",
+          "initiatives",
+          "strategic-objectives",
+          "stakeholder-outcomes",
+          "value-streams",
+          "risk-register",
+          "business-context",
+          "insights",
+          "company-growth"
+        ]
+      }
+    },
+    {
+      "step": "5c. Ungranted domain ⇒ 403 with no context",
+      "method": "GET",
+      "path": "/api/v1/projections/profile?view=dashboard&projection=technical-account-success",
+      "http": 403,
+      "verdict": "PASS",
+      "reason": "403 DOMAIN_NOT_PERMITTED, body keys=[error]"
+    },
+    {
+      "step": "5d. Entry reports requested_domain + allowed_domains",
+      "method": "GET",
+      "path": "/api/v1/entry",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "requested_domain=account-success allowed_domains=21",
+      "evidence": {
+        "allowed_domains": [
+          "account-success",
+          "sales",
+          "founder",
+          "founderops",
+          "operations",
+          "ops",
+          "finance",
+          "revops",
+          "marketing",
+          "content",
+          "campaigns",
+          "productengineering",
+          "product",
+          "support",
+          "service",
+          "legal",
+          "humanresources",
+          "personal",
+          "business-intelligence",
+          "book-of-records",
+          "knowledge-management"
+        ]
+      }
+    },
+    {
+      "step": "6. Work list compose shows seeded entities",
+      "method": "GET",
+      "path": "/api/v1/projections/compose/account-success?view=accounts&projection=account-success",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "10 demo entities in composed Work view",
+      "evidence": {
+        "ids": [
+          "demo-uat-acme-acct-northwind",
+          "demo-uat-acme-acct-globex",
+          "demo-uat-acme-acct-initech",
+          "demo-uat-acme-contact-cfo",
+          "demo-uat-acme-signal-usage-drop",
+          "demo-uat-acme-signal-champion-left",
+          "demo-uat-acme-signal-nps-dip",
+          "demo-uat-acme-task-exec-call",
+          "demo-uat-acme-work-renewal-save",
+          "demo-uat-acme-ticket-sla-breach"
+        ],
+        "workspace_id": "ws-tenant-demo-uat-acme",
+        "source_tenants": [
+          "tenant-demo-uat-acme"
+        ]
+      }
+    },
+    {
+      "step": "7. Context Assembly (Work page call: entity+evidence)",
+      "method": "POST",
+      "path": "/api/v1/context:fetch",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "anchor entity assembled from entity_spine with seeded evidence",
+      "evidence": {
+        "contextId": "60509a4a-9a90-41fb-8cee-7139a6a84c03",
+        "evidenceRefs": 1
+      }
+    },
+    {
+      "step": "8. Context Assembly relationships (ticket + contact)",
+      "method": "POST",
+      "path": "/api/v1/context:fetch",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "related demo entities: demo-uat-acme-contact-cfo, demo-uat-acme-ticket-sla-breach"
+    },
+    {
+      "step": "9. Dashboard creamy entities (D1 spine_entities)",
+      "method": "GET",
+      "path": "/api/v1/pipeline/entities?limit=5",
+      "http": 200,
+      "verdict": "PASS",
+      "reason": "4 demo entities"
+    },
+    {
+      "step": "10. Isolation: demo session cannot claim Customer Zero",
+      "method": "GET",
+      "path": "/api/v1/workbench/actor",
+      "http": 403,
+      "verdict": "PASS",
+      "reason": "Tenant mismatch → 403"
+    }
+  ]
+}

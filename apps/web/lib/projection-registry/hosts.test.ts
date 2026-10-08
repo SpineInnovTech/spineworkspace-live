@@ -89,7 +89,7 @@ describe("resolveProjectionFromHost (canonical subdomain = projectionId)", () =>
   it("normalizes legacy shorthand to canonical projections", () => {
     expect(resolveProjectionFromHost("cs.spineworkspace.com")).toBe("account-success");
     expect(resolveProjectionFromHost("businessops.spineworkspace.com")).toBe("operations");
-    expect(resolveProjectionFromHost("service.spineworkspace.com")).toBe("support");
+    expect(resolveProjectionFromHost("service.spineworkspace.com")).toBe("service");
     expect(resolveProjectionFromHost("engineering.spineworkspace.com")).toBe("productengineering");
   });
 

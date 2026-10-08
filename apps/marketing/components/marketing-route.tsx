@@ -1,5 +1,16 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
+import { MarketingClaimBanner } from "@/components/marketing-claim-banner";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import {
+  EXAMPLE_SOURCE_CATEGORIES,
+  MARKETING_DEFAULT_PAGE,
+  MARKETING_ROUTE_OVERRIDES,
+  SOLUTION_SLUG_ALIASES,
+  WORK_LENS_POINTS,
+  solutionFromTaxonomy,
+  type MarketingPageContent,
+} from "@/lib/marketing-site-copy";
 
 const routes: Record<
   string,
@@ -528,6 +539,7 @@ const solutions: Record<
 };
 
 function SuiteNav() {
+  const { access, signIn } = MARKETING_POSITIONING;
   return (
     <nav className="suite-nav">
       <div className="suite-nav-inner">
@@ -538,45 +550,27 @@ function SuiteNav() {
           <span>SPINEWORKSPACE</span>
         </Link>
         <div className="suite-links">
-          <Link href="/platform">Platform</Link>
-          <Link className="suite-nav-product" href="/spine-workspace">
-            <span className="suite-product-dot" />
-            SpineWorkspace
-          </Link>
+          <Link href="/product">Product</Link>
+          <Link href="/how-it-works">How it works</Link>
+          <Link href="/solutions">Solutions</Link>
           <span className="suite-dropdown">
-            Workbenches <ChevronDown size={13} />
+            Work lenses <ChevronDown size={13} />
             <span className="suite-menu">
+              <Link href="/solutions/customer-success">Account success</Link>
               <Link href="/solutions/sales">Sales</Link>
-              <Link href="/solutions/marketing">Marketing</Link>
-              <Link href="/solutions/cs">Customer success</Link>
-              <Link href="/solutions/technical-account-success">Technical account success</Link>
               <Link href="/solutions/finance">Finance</Link>
               <Link href="/solutions/revops">RevOps</Link>
-              <Link href="/solutions/businessops">Business ops</Link>
-              <Link href="/solutions/content">Content</Link>
-              <Link href="/solutions/service">Service</Link>
-              <Link href="/solutions/productengineering">Product & engineering</Link>
-              <Link href="/solutions/support">Support</Link>
-              <Link href="/solutions/personal">Personal</Link>
+              <Link href="/solutions/product-engineering">Product & engineering</Link>
+              <Link href="/solutions/customer-support">Support</Link>
+              <Link href="/solutions/founders">Leadership</Link>
             </span>
           </span>
-          <span className="suite-dropdown">
-            Explore <ChevronDown size={13} />
-            <span className="suite-menu">
-              <Link href="/use-cases">Use cases</Link>
-              <Link href="/architecture">Architecture</Link>
-              <Link href="/governance">Governance</Link>
-              <Link href="/resources">Resources</Link>
-              <Link href="/blog">Journal</Link>
-            </span>
-          </span>
-          <Link href="/integrations">Integrations</Link>
-          <Link href="/security">Security</Link>
+          <Link href="/security">Trust</Link>
           <Link href="/pricing">Pricing</Link>
-          <Link href="/auth">Sign in</Link>
+          <Link href={signIn.href}>Sign in</Link>
         </div>
-        <Link className="button button-primary suite-nav-cta" href="/contact">
-          Talk to us <ArrowUpRight size={15} />
+        <Link className="button button-primary suite-nav-cta" href={access.href}>
+          {access.label} <ArrowUpRight size={15} />
         </Link>
       </div>
     </nav>
@@ -593,22 +587,22 @@ function SuiteFooter() {
           </span>
           <span>SPINEWORKSPACE</span>
         </Link>
-        <p>The Operational Continuity Platform.</p>
+        <p>{MARKETING_POSITIONING.tagline}</p>
       </div>
       <div className="suite-footer-links">
         <div>
           <span className="mono">PLATFORM</span>
-          <Link href="/platform">SpineWorkspace</Link>
-          <Link href="/security">Trust center</Link>
-          <Link href="/integrations">Integrations</Link>
-          <Link href="/architecture">Architecture</Link>
+          <Link href="/product">Product</Link>
+          <Link href="/how-it-works">How it works</Link>
+          <Link href="/security">Trust</Link>
+          <Link href="/integrations">Compatibility</Link>
           <Link href="/governance">Governance</Link>
         </div>
         <div>
-          <span className="mono">PRODUCT</span>
-          <Link href="/spine-workspace">SpineWorkspace</Link>
-          <Link href="/activation">Activation</Link>
+          <span className="mono">GET STARTED</span>
+          <Link href={MARKETING_POSITIONING.access.href}>Start Workspace Free</Link>
           <Link href="/demo">Guided demo</Link>
+          <Link href="/contact">Contact</Link>
         </div>
         <div>
           <span className="mono">WORKBENCHES</span>
@@ -628,41 +622,70 @@ function SuiteFooter() {
       </div>
       <div className="suite-footer-bottom">
         <span>© 2026 SpineWorkspace</span>
-        <span>Context. Capability. Continuity.</span>
+        <span>{MARKETING_POSITIONING.tagline}</span>
       </div>
     </footer>
   );
 }
 
-export function MarketingRoute({ slug }: { slug: string[] }) {
+function legacySolutionContent(solutionKey: string): MarketingPageContent | null {
+  const resolved = solutions[SOLUTION_SLUG_ALIASES[solutionKey] ?? solutionKey];
+  if (!resolved) return null;
+  return {
+    eyebrow: `Work lens · ${resolved.name}`,
+    title: resolved.title,
+    description: resolved.description,
+    points: resolved.points,
+    integrations: resolved.integrations ?? EXAMPLE_SOURCE_CATEGORIES,
+    cta: MARKETING_POSITIONING.access.label,
+    ctaHref: MARKETING_POSITIONING.access.href,
+  };
+}
+
+function resolvePageContent(slug: string[]): MarketingPageContent {
   const key = slug.join("/");
-  const solutionKey = slug[0] === "solutions" ? slug[1] : slug[0];
-  const solution = solutions[solutionKey];
-  const content = solution
-    ? {
-        eyebrow: solution.name,
-        title: solution.title,
-        description: solution.description,
-        points: solution.points,
-        integrations: solution.integrations,
-        metrics: solution.metrics,
-        cta: "Start free",
-      }
-    : (routes[key] ?? {
-        eyebrow: "SpineWorkspace",
-        title: "One spine. Every operation. Governed.",
-        description:
-          "Turn fragmented tools into a living context layer for clearer decisions, governed execution, and continuous memory.",
-        points: [
-          "Context that follows the work",
-          "Actions governed by policy",
-          "Reality reconciled at the source",
-        ],
-        cta: "Start free",
-      });
+  if (MARKETING_ROUTE_OVERRIDES[key]) return MARKETING_ROUTE_OVERRIDES[key];
+
+  if (slug[0] === "solutions" && slug.length === 1) {
+    return MARKETING_ROUTE_OVERRIDES.solutions;
+  }
+
+  if (slug[0] === "solutions" && slug[1]) {
+    const fromTaxonomy = solutionFromTaxonomy(slug[1]);
+    if (fromTaxonomy) return fromTaxonomy;
+    const legacy = legacySolutionContent(slug[1]);
+    if (legacy) return legacy;
+  }
+
+  const route = routes[key];
+  if (route) {
+    return {
+      eyebrow: route.eyebrow,
+      title: route.title,
+      description: route.description,
+      points: route.points,
+      integrations: route.integrations,
+      cta: route.cta,
+      ctaHref: MARKETING_POSITIONING.access.href,
+    };
+  }
+
+  return MARKETING_DEFAULT_PAGE;
+}
+
+export function MarketingRoute({ slug }: { slug: string[] }) {
+  const content = resolvePageContent(slug);
+  const isSolution = slug[0] === "solutions" && slug.length > 1;
+  const ctaHref =
+    content.ctaHref ??
+    (content.cta === MARKETING_POSITIONING.signIn.label
+      ? MARKETING_POSITIONING.signIn.href
+      : MARKETING_POSITIONING.access.href);
+
   return (
     <main className="route-page">
       <SuiteNav />
+      <MarketingClaimBanner />
       <section className="route-hero">
         <div className="route-copy">
           <span className="eyebrow">
@@ -671,21 +694,18 @@ export function MarketingRoute({ slug }: { slug: string[] }) {
           <h1>{content.title}</h1>
           <p>{content.description}</p>
           <div className="route-actions">
-            <Link
-              className="button button-primary"
-              href={
-                solution
-                  ? "/activation"
-                  : key === "spine-workspace" || key === "demo"
-                    ? "/demo"
-                    : "/contact"
-              }
-            >
+            <Link className="button button-primary" href={ctaHref}>
               {content.cta} <ArrowUpRight size={16} />
             </Link>
-            <Link className="button button-ghost" href="/spine-workspace">
-              Explore SpineWorkspace
-            </Link>
+            {content.secondaryCta ? (
+              <Link className="button button-ghost" href={content.secondaryCta.href}>
+                {content.secondaryCta.label}
+              </Link>
+            ) : (
+              <Link className="button button-ghost" href="/">
+                Overview
+              </Link>
+            )}
           </div>
         </div>
         <div className="route-orbit" aria-label="Governed operational context visualization">
@@ -706,9 +726,9 @@ export function MarketingRoute({ slug }: { slug: string[] }) {
         <div>
           <span className="eyebrow">Built into the flow</span>
           <h2>
-            {solution
-              ? "The workbench for the work that matters."
-              : "Make the next decision with the whole picture."}
+            {isSolution
+              ? "One workspace. Context shaped for this lens."
+              : "Work first. Context that earns trust over time."}
           </h2>
         </div>
         <div className="route-points">
@@ -720,18 +740,24 @@ export function MarketingRoute({ slug }: { slug: string[] }) {
           ))}
         </div>
       </section>
-      {(solution || content.integrations) && (
+      {(isSolution || content.integrations) && (
         <section className="route-proof">
           <div>
-            <span className="section-label mono">CONNECTED SYSTEMS</span>
-            <p>{content.integrations}</p>
+            <span className="section-label mono">EXAMPLE SOURCE CATEGORIES</span>
+            <p>{content.integrations ?? EXAMPLE_SOURCE_CATEGORIES}</p>
           </div>
           <div>
-            <span className="section-label mono">OUTCOMES</span>
-            <p>{content.metrics}</p>
+            <span className="section-label mono">GOVERNED FLOW</span>
+            <p>Proposed · Approved · Executed · Verified — where enabled for your environment.</p>
           </div>
         </section>
       )}
+      <section className="route-proof route-proof-secondary">
+        <div>
+          <span className="section-label mono">WORK LENS</span>
+          <p>{WORK_LENS_POINTS.join(" · ")}</p>
+        </div>
+      </section>
       <SuiteFooter />
     </main>
   );

@@ -31,6 +31,11 @@ source_provenance:
 
 # SpineWorkspace — Canonical Operating Model
 
+> **Architecture map:** For the mandatory full ASCII consolidation (YAML boot-first, four flows,
+> linking, human entry, execution loop), read
+> [`07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`](07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md)
+> after [`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`](00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md).
+
 > **One Workspace. All Connected Software. Business Context. Shared Work. Human + AI Working Together.**
 >
 > **Humans govern. AI helps. Spine preserves continuity.**

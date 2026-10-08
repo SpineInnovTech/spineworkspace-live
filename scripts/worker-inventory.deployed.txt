@@ -1,5 +1,6 @@
 connector
 connector-prod
+connector-sync-test
 connector-test
 context-fetch-test
 continuity

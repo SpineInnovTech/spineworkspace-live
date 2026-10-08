@@ -7,15 +7,20 @@ import {
   type ResolvedWorkView,
 } from "@spineworkspace/workbench-config";
 import {
+  ProjectionDomainDeniedError,
   projectionProfileClient,
   type ProjectionProfileClient,
 } from "@/lib/projection-profile-client";
-import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
+import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 
 import {
   getRoutedDepartmentProfileSnapshot,
   subscribeRoutedDepartmentProfile,
 } from "@/lib/department-profile-bridge";
+import {
+  isServerComposedWorkPath,
+  routedProfileMatchesPath,
+} from "@/lib/routed-profile-path";
 
 interface DepartmentSummary {
   slug: string;
@@ -28,12 +33,21 @@ export interface WorkViewDefinition extends ResolvedWorkView {
   icon: string;
 }
 
+/**
+ * Why there is (or is not) a resolved projection profile. A host whose domain
+ * the principal is not granted (Gateway 403 DOMAIN_NOT_PERMITTED) is a final
+ * answer, not a pending one — the shell must say so instead of "resolving".
+ */
+export type ProjectionProfileState = "loading" | "ready" | "denied" | "unavailable";
+
 interface DepartmentContextValue {
   department: DepartmentSummary | null;
   slug: string | null;
   workViews: WorkViewDefinition[];
   profile: ResolvedProjectionProfile | null;
   isDepartmentResolved: boolean;
+  /** Optional for test doubles; absent means "loading". */
+  profileState?: ProjectionProfileState;
 }
 
 const DepartmentContext = createContext<DepartmentContextValue>({
@@ -42,6 +56,7 @@ const DepartmentContext = createContext<DepartmentContextValue>({
   workViews: [],
   profile: null,
   isDepartmentResolved: false,
+  profileState: "loading",
 });
 
 interface DepartmentProviderProps {
@@ -64,6 +79,7 @@ export function DepartmentProvider({
 }: DepartmentProviderProps) {
   const pathname = usePathname();
   const [profile, setProfile] = useState<ResolvedProjectionProfile | null>(null);
+  const [profileState, setProfileState] = useState<ProjectionProfileState>("loading");
   const routedProfile = useSyncExternalStore(
     subscribeRoutedDepartmentProfile,
     getRoutedDepartmentProfileSnapshot,
@@ -73,7 +89,20 @@ export function DepartmentProvider({
 
   useEffect(() => {
     let current = true;
+
+    if (
+      routedProfile &&
+      isServerComposedWorkPath(pathname) &&
+      routedProfileMatchesPath(routedProfile, pathname)
+    ) {
+      setProfileState("ready");
+      return () => {
+        current = false;
+      };
+    }
+
     setProfile(null);
+    setProfileState("loading");
 
     // Visual-QA mode: the injected WorkbenchProjection carries navigation;
     // synthesize the profile from it so the shell renders its stable
@@ -102,6 +131,7 @@ export function DepartmentProvider({
           entity: "account",
           description: i.label,
         }));
+      setProfileState("ready");
       setProfile({
         status: "configured",
         projectionId: "account-success" as any,
@@ -137,8 +167,13 @@ export function DepartmentProvider({
     void profileClient
       .getProfile(initialView, projectionId)
       .then(async (initial) => {
-        if (!current || initial.status !== "configured" || !initial.selectedView) return;
+        if (!current) return;
+        if (initial.status !== "configured" || !initial.selectedView) {
+          setProfileState("unavailable");
+          return;
+        }
         setProfile(initial);
+        setProfileState("ready");
         const isCommon = initial.navigation.common.some((item) => item.href === pathname);
         if (isCommon || initial.selectedView.path === requestedView) return;
         if (!initial.navigation.work.some((view) => view.path === requestedView)) return;
@@ -151,13 +186,15 @@ export function DepartmentProvider({
           setProfile(selected);
         }
       })
-      .catch(() => {
-        if (current) setProfile(null);
+      .catch((error: unknown) => {
+        if (!current) return;
+        setProfile(null);
+        setProfileState(error instanceof ProjectionDomainDeniedError ? "denied" : "unavailable");
       });
     return () => {
       current = false;
     };
-  }, [departmentSlug, pathname, profileClient]);
+  }, [departmentSlug, pathname, profileClient, routedProfile]);
 
   const value = useMemo<DepartmentContextValue>(() => {
     if (
@@ -172,6 +209,8 @@ export function DepartmentProvider({
         workViews: [],
         profile: null,
         isDepartmentResolved: false,
+        // A routed (server-composed) profile always wins over client state.
+        profileState: routedProfile ? "ready" : profileState === "ready" ? "unavailable" : profileState,
       };
     }
     const name = projectionName(activeProfile.projectionId);
@@ -181,8 +220,8 @@ export function DepartmentProvider({
       workViews: activeProfile.navigation.work
         .filter(
           (view) =>
-            Boolean(getRuntimeDomainView(activeProfile.projectionId ?? "", view.id)) ||
-            Boolean(getRuntimeDomainView(activeProfile.projectionId ?? "", view.path))
+            hasRuntimeDomainView(activeProfile.projectionId ?? "", view.id) ||
+            hasRuntimeDomainView(activeProfile.projectionId ?? "", view.path)
         )
         .map((view) => ({
           ...view,
@@ -191,8 +230,9 @@ export function DepartmentProvider({
         })),
       profile: activeProfile,
       isDepartmentResolved: true,
+      profileState: "ready",
     };
-  }, [activeProfile]);
+  }, [activeProfile, profileState, routedProfile]);
 
   return <DepartmentContext.Provider value={value}>{children}</DepartmentContext.Provider>;
 }

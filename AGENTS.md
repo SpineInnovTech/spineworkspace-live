@@ -13,9 +13,11 @@ canonical everywhere; "Spine Workspace" is informal prose only).
 **Spine InnovLabs** is the parent company / org name — the entity layer
 above SpineWorkspace (founder direction 2026-09-30).
 Code identifiers keep `@spineworkspace/*`, repo/service names, and the
-`spineworkspace` tenant slug pending mechanical migration. "IntegrateWise"
-survives only as the legal/historical entity reference (IntegrateWise LLP)
-and in code identifiers.
+`spineworkspace` tenant slug. Leftover `integratewise-*` Cloudflare resource
+names are inventory IDs, not product DNS. `integratewise.ai` is not a live host.
+
+**Agent declaration (mandatory):** "I have read the SpineInnovLabs constitutional documents"
+Parent = Spine InnovLabs. Product = SpineWorkspace (`spineworkspace.com`).
 
 > **SpineWorkspace:** the self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory — the workspace around continuously assembled business context is the product.
 >
@@ -34,15 +36,19 @@ and in code identifiers.
 Before proposing or implementing anything that touches product behavior,
 schemas, projections, connectors, memory, governance, or execution:
 
-1. `docs/canon/README.md` — the agent-ready operating pack index
-2. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
-3. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
-4. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
-5. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
-6. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
-7. `docs/canonical/` — 00 canon, 01 operating model, 18 glossary, ADRs, 17 gap register
-8. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
-9. Repository-local README, contracts, and tests for the area being changed
+1. `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovLabs)
+2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
+3. `docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md` — execution plan after `07` (Context Assembly is the product mechanism; ADR-2026-10-08-01). A merged PR is not product completion.
+4. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)
+5. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
+6. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
+7. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
+8. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
+9. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
+10. `docs/canonical/` — 01 operating model, 18 glossary, ADRs (`ADR-2026-10-06-03` adopts `07`; `ADR-2026-10-08-01` adopts the execution plan), 17 gap register
+11. `.devin/memory/BRAIN.md` — curated current-state brain; daily logs in `.devin/memory/YYYY-MM-DD.md`
+12. Repository-local README, contracts, and tests for the area being changed
+13. Public marketing copy: `docs/marketing/README.md` and `apps/marketing/lib/marketing-positioning.ts` before editing `apps/marketing`
 
 ### Source-of-truth order
 
@@ -50,7 +56,7 @@ When sources conflict, higher wins:
 
 ```text
 Founder Canon / founder decisions
-> docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md + ADRs
+> docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md + ADRs
 > docs/canonical/01 operating model + downstream canonical specs
 > docs/canon/ operating pack + frozen contracts / Book of Record
 > repository docs and ADRs
@@ -376,14 +382,20 @@ Rules (they apply to every agent working in this repo):
 
 1. **Cut every feature branch from `dev`, never from `main` or `staging`.**
 2. **Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`.**
-   It fails unless: `dev` contains current `origin/main`, there are **zero open
-   PRs**, and there are no unmerged local feature branches (merged leftovers are
-   only warned). Sync with `git checkout dev && git merge main && git push`.
+   It fails unless: `dev` contains current `origin/main`, **`dev` has no
+   promotion debt to `main`** (or a `dev→staging` / `staging→main` PR is already
+   open), there are **zero open PRs**, and there are no unmerged local feature
+   branches (merged leftovers are only warned). Sync with
+   `git checkout dev && git merge main && git push`.
 3. **PRs go up one lane at a time:** `feature → dev`, `dev → staging`,
    `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`.
    Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`.
 4. **Close/resolve every open PR and local feature branch before starting new
    work** — merge each through its proper lane; do not shortcut into `main`.
+   **No parallel integration fixes:** if an integration train (feature → `dev`)
+   is not yet promoted to `main`, do **not** create another feature branch to
+   resolve conflicts or fix integration drift — finish **`dev → staging → main`**
+   for that train first (`branch-guard.sh` enforces promotion debt).
 5. **Testing gates:** feature→dev needs the affected local suites green;
    dev→staging needs CI green (when available) + affected suites;
    staging→main needs `live-verification` (manual workflow) green for

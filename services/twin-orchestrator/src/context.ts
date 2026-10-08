@@ -25,9 +25,12 @@ interface MCPResponse<T> {
   [key: string]: T;
 }
 
-export async function buildTwinContext(env: Env, tenantId?: string): Promise<TwinContext> {
+export async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext> {
   const now = new Date();
-  const tid = tenantId || "iw-customer-zero";
+  const tid = tenantId.trim();
+  if (!tid) {
+    throw new Error("TENANT_REQUIRED: Twin has no verified tenant binding");
+  }
 
   // Parallel queries to infrastructure (Twin only reads)
   const [memory, signals, proposals, spineHealth, continuityState, vectorSearch] =

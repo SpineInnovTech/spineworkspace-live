@@ -1,3 +1,4 @@
+import { composeWorkMenu } from "./work-packages";
 import type {
   ProjectionContextLimits,
   ProjectionDimensions,
@@ -59,6 +60,8 @@ export function createEmptyProjectionProfile(
       twinState: "silent",
       controls: [],
     },
+    // No authorized domain projection ⇒ Work is Base Work only.
+    workMenu: composeWorkMenu({ domain: null, roleIds: dimensions.roleIds ?? [], departmentIds: [], permittedViews: [] }),
   };
 }
 

@@ -1,4 +1,5 @@
 import { Agent, callable } from "agents";
+import { requireAgentTenantId } from "../bound-identity";
 import type { Env } from "../types";
 
 interface TuningRun {
@@ -27,7 +28,7 @@ interface AutotunerState {
  */
 export class AdaptiveAutotunerAgent extends Agent<Env, AutotunerState> {
   initialState: AutotunerState = {
-    tenant_id: "iw-customer-zero",
+    tenant_id: "",
     runs: [],
     patterns: [],
     updated_at: new Date().toISOString(),
@@ -64,7 +65,7 @@ export class AdaptiveAutotunerAgent extends Agent<Env, AutotunerState> {
     feedback: string;
     outcome?: "better" | "same" | "worse";
   }) {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "adaptive-autotuner");
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
@@ -104,7 +105,7 @@ export class AdaptiveAutotunerAgent extends Agent<Env, AutotunerState> {
 
   @callable()
   async recommend(target: "profile" | "prompt" | "routing") {
-    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const tenantId = requireAgentTenantId(this.state.tenant_id, "adaptive-autotuner");
     const runs = this.state.runs.filter((r) => r.target === target);
     const better = runs.filter((r) => r.outcome === "better").length;
     const worse = runs.filter((r) => r.outcome === "worse").length;

@@ -1,0 +1,35 @@
+{
+  "tenant_id": "tenant-demo-uat-acme",
+  "workspace_id": "ws-tenant-demo-uat-acme",
+  "principal_id": "demo-uat-acme",
+  "d1": "integratewise-spine-test (a57dcbee-…)",
+  "provision": {
+    "skipped": true,
+    "reason": "existing demo tenant"
+  },
+  "action": "seed",
+  "counts_after": {
+    "tenants": 1,
+    "tenant_users": 1,
+    "workspaces": 1,
+    "tenant_spine_config": 1,
+    "spine_entities": 16,
+    "spine_entity_links": 12,
+    "entity_spine": 14,
+    "spine_relationships": 2,
+    "source_links": 4,
+    "tenant_view_registry": 3,
+    "active_work_context": 1,
+    "decide_data": 2
+  },
+  "customer_zero_rows_unchanged": true,
+  "customer_zero_fingerprint": {
+    "tenant_users": 3,
+    "spine_entities": 872,
+    "entity_spine": 0,
+    "tenant_view_registry": 2,
+    "active_work_context": 1,
+    "workspaces": 0,
+    "tenant_spine_config": 0
+  }
+}

@@ -15,10 +15,6 @@
     "dev": "tsc --watch"
   },
   "dependencies": {},
-  "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.0.0"
-  },
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -47,6 +43,27 @@
     "./status": {
       "types": "./src/status.ts",
       "import": "./src/status.ts"
+    },
+    "./store-contracts": {
+      "types": "./src/store-contracts.ts",
+      "import": "./src/store-contracts.ts"
+    },
+    "./relational-store": {
+      "types": "./src/relational-store-core.ts",
+      "import": "./src/relational-store-core.ts"
+    },
+    "./neon-relational-store": {
+      "types": "./src/neon-relational-store.ts",
+      "import": "./src/neon-relational-store.ts"
+    },
+    "./pg-relational-store": {
+      "types": "./src/pg-relational-store.ts",
+      "import": "./src/pg-relational-store.ts"
     }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.1.9"
   }
 }

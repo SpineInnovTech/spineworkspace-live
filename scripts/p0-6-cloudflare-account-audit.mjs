@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Audit IntegrateWise Cloudflare account for P0.6 certification workers.
+ * Audit SpineWorkspace Cloudflare account for P0.6 certification workers.
  *
  * Uses CLOUDFLARE_API_TOKEN when set; otherwise exits 2 with operator guidance.
  * Does not print secrets.

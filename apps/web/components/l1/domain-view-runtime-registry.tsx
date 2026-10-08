@@ -3,6 +3,11 @@
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { SSOT_DOMAIN_VIEW_LOADERS } from "@/components/domain-views/domain-view-ssot-loaders.generated";
+import {
+  DOMAIN_ID_ALIASES,
+  PROJECTION_TO_DOMAIN,
+  VIEW_ALIASES,
+} from "@/components/l1/domain-view-runtime-index";
 
 const load = (loader: () => Promise<{ [key: string]: any }>, name: string) =>
   dynamic(() => loader().then((m) => ({ default: m[name] })), { ssr: false });
@@ -428,180 +433,12 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
 };
 
-/**
- * Projection ID → internal domain ID aliases.
- * Maps projection IDs (used in /workspace/work/{projectionId}/{view})
- * to internal domain IDs (used in runtimeDomainViewMap).
- * Thin/missing Work hosts nest onto parent L1 surfaces (nest-under-parent).
- */
-const PROJECTION_TO_DOMAIN: Record<string, string> = {
-  sales: "salesops",
-  cs: "account-success",
-  "account-success": "account-success",
-  operations: "bizops",
-  businessops: "bizops",
-  productengineering: "product-engineering",
-  product: "product-engineering",
-  engineering: "product-engineering",
-  support: "service",
-  service: "service",
-  founder: "founderops",
-  founderops: "founderops",
-  "business-intelligence": "business-intelligence",
-  campaigns: "campaigns",
-  "knowledge-management": "knowledge-management",
-  humanresources: "humanresources",
-  legal: "legal",
-  ops: "ops",
-  content: "content",
-  marketing: "marketing",
-  /** Internal org memory browser reuses Book of Records L1 surfaces */
-  orgmemory: "book-of-records",
-  brandstore: "brandstore",
-  personal: "personal",
-  revops: "revops",
-};
-
-/**
- * Semantic remaps for declared Work view ids onto existing L1 surfaces.
- * Prefer nearest specialized component over DomainViewShell fallback.
- */
-const VIEW_ALIASES: Record<string, Record<string, string>> = {
-  ops: {
-    security: "vulnerabilities",
-    devices: "systems",
-    network: "data-flow",
-    software: "licenses",
-    access: "admin",
-    vendors: "systems",
-    requests: "incidents",
-    runbooks: "settings",
-    "on-call": "incidents",
-    audits: "settings",
-    analytics: "dashboard",
-  },
-  salesops: {
-    accounts: "clients",
-    leads: "contacts",
-    forecast: "analytics",
-    opportunities: "pipeline",
-  },
-  finance: {
-    "invoice-approvals": "invoices",
-    budgets: "budget",
-    subscriptions: "revenue",
-    payroll: "expenses",
-    banking: "reports",
-    tax: "reports",
-    compliance: "reports",
-  },
-  service: {
-    customers: "customers",
-    sla: "sla-dashboard",
-    "sla-tracker": "sla-dashboard",
-    satisfaction: "satisfaction",
-    csat: "satisfaction",
-    queue: "tickets",
-    cases: "tickets",
-    escalations: "escalations",
-  },
-  founderops: {
-    "company-overview": "founder-ops",
-    "strategic-hub": "strategy-leadership",
-    "strategic-priorities": "strategy-leadership",
-    revenue: "ceo",
-    "pipeline-overview": "ceo",
-    "command-center": "dashboard",
-    metrics: "ceo",
-    analytics: "coo",
-    "agent-activity": "founder-ops",
-  },
-  "product-engineering": {
-    deployments: "releases",
-    "code-reviews": "architecture",
-    adoption: "analytics",
-  },
-  "account-success": {
-    accounts: "cs-accounts-hub",
-    "cs-accounts-hub": "cs-accounts-hub",
-    "csm-accounts-hub": "csm-accounts-hub",
-    renewals: "success-plans",
-    "risk-matrix": "risk-register",
-    expansion: "company-growth",
-    "at-risk": "account-health",
-  },
-  bizops: {
-    projects: "operations-center",
-    utilization: "metrics",
-    sla: "operations-center",
-    exceptions: "operations-center",
-    velocity: "metrics",
-    resources: "operations-center",
-    schedule: "calendar",
-    work: "operations-center",
-    "command-center": "command-center",
-  },
-  personal: {
-    "founder-today": "founder-today",
-    "founder-projects": "founder-projects",
-    "founder-decisions": "founder-decisions",
-  },
-  marketing: {
-    "email-studio": "email-studio",
-    audiences: "audiences",
-    "marketing-calendar": "marketing-calendar",
-    launches: "launches",
-  },
-  campaigns: {
-    "active-campaigns": "campaigns",
-    "campaign-builder": "campaigns",
-    "content-library": "content",
-    audience: "forms",
-    performance: "attribution",
-  },
-  "business-intelligence": {
-    dashboards: "dashboard",
-    reports: "analytics",
-    "data-explorer": "data-sources",
-  },
-  "knowledge-management": {
-    "knowledge-hub": "knowledge-management",
-    articles: "knowledge",
-    documents: "knowledge",
-    policies: "knowledge-management",
-    procedures: "knowledge-management",
-    taxonomy: "knowledge-management",
-  },
-  "technical-account-success": {
-    implementations: "accounts",
-    "integration-health": "accounts",
-    "api-portfolio": "accounts",
-    "technical-reviews": "accounts",
-    escalations: "accounts",
-    connectors: "accounts",
-    inbox: "tasks",
-    memory: "tasks",
-  },
-  "book-of-records": {
-    entities: "dashboard",
-    projects: "episodes",
-    "audit-trail": "lineage",
-    reconciliation: "compliance",
-  },
-};
-
 function viewKeyCandidates(viewId: string): string[] {
   const trimmed = viewId.trim().replace(/^\/+|\/+$/g, "");
   if (!trimmed) return [];
   const base = trimmed.includes("/") ? trimmed.split("/").pop()! : trimmed;
   return base === trimmed ? [trimmed] : [trimmed, base];
 }
-
-/** App-route domain ids that share another domain's L1 view map. */
-const DOMAIN_ID_ALIASES: Record<string, string> = {
-  founder: "founderops",
-  product: "product-engineering",
-};
 
 export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
   const domains = [

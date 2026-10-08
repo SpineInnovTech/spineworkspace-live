@@ -108,7 +108,13 @@ export class TenantBrainDO extends DurableObject<Env> {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    const tenantId = request.headers.get("x-tenant-id") || "iw-customer-zero";
+    const tenantId = (request.headers.get("x-tenant-id") || "").trim();
+    if (!tenantId) {
+      return new Response(
+        JSON.stringify({ error: "No tenant context", code: "TENANT_REQUIRED" }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
+      );
+    }
 
     // Initialize tenant state row if not present
     this.state.storage.sql.exec(

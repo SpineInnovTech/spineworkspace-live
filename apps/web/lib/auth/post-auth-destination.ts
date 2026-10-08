@@ -3,12 +3,12 @@
  * Returning customers with a tenant → workspace; new external users → onboarding.
  */
 
+import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { gatewayOrigin } from "@/lib/marketplace/gateway-bff";
 
 export function safeReturnTo(value: string | undefined | null): string {
-  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
-  return "/workspace";
+  return contractSafeReturnTo(value, "/workspace");
 }
 
 export async function resolvePostAuthReturnTo(
@@ -26,8 +26,10 @@ export async function resolvePostAuthReturnTo(
     const me = (await response.json()) as {
       tenant_id?: string;
       profile?: { tenant_id?: string };
+      tenant?: { id?: string };
     };
-    const tenantId = me.tenant_id ?? me.profile?.tenant_id;
+    // Prefer top-level tenant_id (gateway buildMeResponse); accept nested shapes.
+    const tenantId = me.tenant_id ?? me.profile?.tenant_id ?? me.tenant?.id;
     if (tenantId) return next;
     const encoded = encodeURIComponent(next);
     return `/onboarding/welcome?next=${encoded}`;

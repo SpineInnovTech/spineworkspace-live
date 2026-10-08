@@ -8,7 +8,23 @@
  * provider metadata.
  */
 
+import type {
+  ConnectedEcosystemEstate,
+  ConnectedEcosystemIntegrationEvidence,
+  ConnectedEcosystemResponse,
+  ConnectedEcosystemRouteEvidence,
+  ConnectedEcosystemWorkContext,
+} from "@spineworkspace/contracts";
 import { getActivatedWorkbenchRuntimeEvidence } from "./workbench-capabilities";
+
+export type {
+  ConnectedEcosystemEstate,
+  ConnectedEcosystemIntegrationEvidence,
+  ConnectedEcosystemRelationshipSummary,
+  ConnectedEcosystemResponse,
+  ConnectedEcosystemRouteEvidence,
+  ConnectedEcosystemWorkContext,
+} from "@spineworkspace/contracts";
 
 export interface ConnectedEcosystemActor {
   tenantId: string;
@@ -17,114 +33,7 @@ export interface ConnectedEcosystemActor {
 
 export interface ConnectedEcosystemEnv {
   DB?: D1Database;
-}
-
-export interface ConnectedEcosystemRouteEvidence {
-  /** Stable product capability contract, not a provider endpoint. */
-  capabilityId: string;
-  provider: string;
-  contribution: string;
-  capabilities: readonly string[];
-  /** Human-readable governed path; no URLs, connection IDs, or credentials. */
-  path: readonly string[];
-  health: {
-    state: "active" | "connected";
-    source: "tenant_integration_registry";
-  };
-}
-
-export interface ConnectedEcosystemIntegrationEvidence {
-  provider: string;
-  activatedCapabilityIds: readonly string[];
-  health: "active" | "connected";
-}
-
-export type ConnectedEcosystemWorkContext =
-  | {
-      state: "active";
-      contextId: string;
-      route: string;
-      viewId: string;
-      entity?: { id: string; type: string };
-    }
-  | { state: "none" }
-  | { state: "unavailable" };
-
-export interface ConnectedEcosystemRelationshipSummary {
-  verification: "verified";
-  entity: { id: string; type: string };
-  relationshipCount: number;
-  byType: ReadonlyArray<{ type: string; count: number }>;
-}
-
-/**
- * Frontend-safe response type for GET /api/v1/workbench/connected-ecosystem.
- * It intentionally omits activated manifest IDs because their internal
- * fingerprint can include connection identifiers used only by the Gateway.
- */
-export interface ConnectedEcosystemResponse {
-  version: "connected-ecosystem-evidence.v1";
-  generatedAt: string;
-  activation: {
-    source: "bootstrap" | "tenant_spine_config";
-    configVersion: string;
-    routeCount: number;
-  };
-  routes: readonly ConnectedEcosystemRouteEvidence[];
-  integrations: readonly ConnectedEcosystemIntegrationEvidence[];
-  activeWorkContext: ConnectedEcosystemWorkContext;
-  /** Present only when the focused entity is verified in the tenant Spine. */
-  verifiedRelationshipSummary?: ConnectedEcosystemRelationshipSummary;
-  /**
-   * Resolved Connected Ecosystem estate (canon 28/29) — providers, external
-   * accounts, auth bindings, and physical routes discovered on real hosts.
-   * Frontend-safe: identities, statuses, evidence counts — never credentials,
-   * secret values, or raw provider tokens.
-   */
-  estate?: ConnectedEcosystemEstate;
-}
-
-export interface ConnectedEcosystemEstate {
-  generatedAt: string;
-  authoritySet: ReadonlyArray<Record<string, unknown>>;
-  principals: readonly string[];
-  bindingsByStatus: Record<string, number>;
-  routesByStatus: Record<string, number>;
-  providers: ReadonlyArray<{
-    id: string;
-    name: string;
-    category?: string;
-    declared: boolean;
-    accounts: ReadonlyArray<{
-      fingerprint: string | null;
-      displayName?: string;
-      accountType?: string;
-      confidence?: number;
-      ecosystemState?: string;
-      routes: ReadonlyArray<{
-        routeId: string;
-        host: string;
-        accessSurface: string;
-        serverId: string;
-        routeStatus: string;
-        classification: string;
-        confidence?: number;
-        authBindingId?: string;
-        evidenceCount: number;
-      }>;
-    }>;
-  }>;
-  bindings: ReadonlyArray<{
-    id: string;
-    provider: string;
-    principalId: string;
-    externalAccountId?: string;
-    authType: string;
-    credentialOwner: string;
-    status: string;
-    hosts: readonly string[];
-    routeCount: number;
-  }>;
+  MCP_POOL?: Fetcher;
 }
 
 const CAPABILITY_EVIDENCE: Record<

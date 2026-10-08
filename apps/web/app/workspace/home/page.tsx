@@ -1,4 +1,4 @@
-import { HomeIAView } from "@/components/views/home-ia-view";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeIAView />;
+  return <HomeIASurface />;
 }

@@ -181,7 +181,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
         <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-5 h-5 rounded" />
-            <span className="text-xs text-muted-foreground">© 2026 IntegrateWise Inc.</span>
+            <span className="text-xs text-muted-foreground">© 2026 Spine InnovLabs</span>
           </div>
           <span className="text-xs text-muted-foreground">Context you own. AI you rent. Approval in between.</span>
         </div>
