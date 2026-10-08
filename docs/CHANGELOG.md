@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS · SPINE-AUTH · SPINE-UI]** Config runtime binding closure (#343 P0/P1): static compiled URL env reads (no `process.env[name]` in client graphs); `platform_url` → `PLATFORM_ORIGIN` / `NEXT_PUBLIC_PLATFORM_*` separate from `WEB_APP_URL`; strict deployment env completeness tests for test/uat/prod.
+
+  Proof: `pnpm --filter @spineworkspace/config exec vitest run` — 17/17 pass
+  Boundary: Netlify/Vercel external disconnect is policy-gated only; G-24 second relational adapter deferred.
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/canon/PLATFORM-URL-BINDINGS.md
+
 ### Added
 
 - **[SPINE-DOC · SPINE-AUTH]** Identity lock: parent Spine InnovLabs, product SpineWorkspace (`spineworkspace.com`). Agent declaration is “I have read the SpineInnovLabs constitutional documents.” Continuity folder is `SpineInnovLabs - Memory/`. Canon is `00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`. `integratewise.ai` is compiler-rejected.
