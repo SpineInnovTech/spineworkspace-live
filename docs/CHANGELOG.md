@@ -31,6 +31,15 @@ architecture decisions
   Trace: SPINE-SEC · SPINE-OPS
   Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
 
+### Security (runtime, 2026-10-08 ~16:05Z)
+
+- **[SPINE-SEC]** Runtime exposure **closed live**: the deployed telemetry worker was still the pre-fix build and served `GET /api/logs` unauthenticated (HTTP 200, raw `worker_logs` rows) at `spineworkspace-telemetry.connect-a1b.workers.dev`. The workers.dev subdomain was disabled via the Cloudflare API (`{"enabled": false}` — the PATCH method is rejected for the user-token auth scheme; POST `/subdomain` is the working call) and the closure was verified live (404) plus authoritatively (`enabled: false, previews_enabled: false`). Retained `worker_logs` rows in spine-cache D1 remain for the ADR-03 purge decision.
+
+  Proof: `docs/evidence/2026-10-08/telemetry-runtime-exposure-remediated.md` — probe timeline, disable call, live 404 re-probe, authoritative setting
+  Boundary: deployed worker code is still the old build (redeploy with `workers_dev = false` at the next deploy); unauthenticated read counts during the exposure window (2026-06-02 → 2026-10-08) not yet reviewed; retained D1 rows not purged
+  Trace: SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/telemetry-runtime-exposure-remediated.md
+
 ### Ops
 
 - **[SPINE-OPS · SPINE-DOC]** ADR-2026-10-08-03 accepted (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
