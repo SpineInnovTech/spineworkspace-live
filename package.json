@@ -202,7 +202,9 @@
       "modern-tar@<0.7.7": ">=0.7.7",
       "modern-tar@0.7.6": "0.7.7",
       "@dotenvx/dotenvx@<1.61.6": ">=1.61.6",
-      "@dotenvx/dotenvx@1.31.0": "1.75.1"
+      "@dotenvx/dotenvx@1.31.0": "1.75.1",
+      "handlebars@<4.7.10": ">=4.7.10",
+      "handlebars@4.7.9": "4.7.10"
     }
   },
   "dependencies": {
