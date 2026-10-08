@@ -51,7 +51,7 @@ CREATE TABLE tenant_users (
 1. ~~CircleCI green~~ — substituted by the local gate (credits exhausted), see `local-gate-repairs.md`.
 2. ~~Backup~~ — done (see above).
 3. ~~`PRAGMA table_info`~~ — done: live shape is the third shape; `024` applies.
-4. **`024` APPLIED to `spineworkspace-spine-test` on 2026-10-08 ~19:20 UTC** (statement-by-statement via the Cloudflare API, row-preservation verified between the copy and the destructive swap; pre-migration row-count 10 re-confirmed immediately before).
+4. **`024` APPLIED to `spineworkspace-spine-test` on 2026-10-08, between 13:57:25Z and 14:01:15Z (19:27–19:31 IST)** — the window bounded by the PR #375 merge commit clock and the docs commit that recorded it (statement-by-statement via the Cloudflare API, row-preservation verified between the copy and the destructive swap; pre-migration row-count 10 re-confirmed immediately before). Correction 2026-10-08: an earlier draft of this ledger said "~19:20 UTC", which was not clock-derived and misread IST as UTC; the review finding was correct.
 5. **Post-verification (passed)**: 10/10 rows preserved, all `active`; `principal_id` NOT NULL and backfilled from `id` on every row (legacy CZ row `K3JxIbbz…` confirmed); `UNIQUE(tenant_id, principal_id)` + `UNIQUE(tenant_id, email)` present; global `UNIQUE(email)` gone; indexes `idx_tenant_users_{tenant,email,principal}` created. The one-principal-in-two-tenants live proof happens in T1 UAT through the sync path (schema-level proof is in the 024 test).
 6. **Migration-ledger finding**: no `d1_migrations` table exists on TEST — every schema change there has been applied manually. There is no ledger entry to supersede; the hazard is that a future `wrangler d1 migrations apply` (tenants `migrations_dir`) would attempt `0001…0011` against the rebuilt table and fail. Keep TEST schema changes on the manual/API path and treat the tenants migrations dir as historical lineage.
 7. Deploy TEST Gateway (embeds tenants), Store, and app builds — next gated step.
@@ -64,6 +64,6 @@ CREATE TABLE tenant_users (
 ## Not proven
 
 - The prod `spineworkspace-spine-cache` shape (needs the same `PRAGMA` audit before any prod migration).
-- **Applied state: `024` IS applied to `spineworkspace-spine-test`** (2026-10-08 ~19:20 UTC) with row preservation verified before and after; the pre-migration backup is the rollback artifact (restore by re-creating the live-shape DDL and re-inserting the 10 backed-up rows).
+- **Applied state: `024` IS applied to `spineworkspace-spine-test`** (2026-10-08, window 13:57:25Z–14:01:15Z / 19:27–19:31 IST) with row preservation verified before and after; the pre-migration backup is the rollback artifact (restore by re-creating the live-shape DDL and re-inserting the 10 backed-up rows).
 - TEST Workers still run the pre-024 build — the membership code path expects `principal_id`, which now exists on TEST; TEST Gateway/Store redeploy is the next step, not yet done.
 - T1–T3 remain NO-GO.

@@ -28,7 +28,7 @@ architecture decisions
 
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-users-live-shape-migration.test.ts src/tenant-users-migration.test.ts src/tenant-membership-sync.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/workspace-spine-test-d1-shape.test.ts` — 39/39 pass
   Proof: gateway `tsc` — 0 errors in new files (38 pre-existing in untouched files, unchanged baseline)
-  Boundary: 024 is applied to TEST D1 (2026-10-08 ~19:20 UTC, backup-first, verified); prod shape unverified (needs the same PRAGMA audit); TEST Workers not yet redeployed onto the rebuilt shape; T1–T3 remain NO-GO
+  Boundary: 024 is applied to TEST D1 (2026-10-08, window 13:57:25Z–14:01:15Z, backup-first, verified; earlier "~19:20 UTC" stamp corrected); prod shape unverified (needs the same PRAGMA audit); TEST Workers not yet redeployed onto the rebuilt shape; T1–T3 remain NO-GO
   Trace: SPINE-AUTH · SPINE-SEC
   Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
 

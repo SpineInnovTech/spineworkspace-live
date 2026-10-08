@@ -39,7 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH, tenantMembershipRowId } from "@spineworkspace/types";
+import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   listPrincipalMemberships,
@@ -3415,6 +3415,8 @@ async function loadActiveWorkContext(
  * Security posture: DENY BY DEFAULT.
  * - Bootstrap tenant_spine_config with empty grants (metadata only)
  * - Does NOT assign roles, permissions, or capabilities
+ * - Does NOT auto-provision membership — membership exists only through the
+ *   Descope-verified sign-in sync path; an unknown pair is denied
  * - ProjectionAuthorityGrant requires real server-side membership resolution
  * - Unknown tenant → bootstrap metadata, NOT permissive default
  */
@@ -3473,38 +3475,16 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         .first<{ role: string }>();
 
       if (!membership) {
-        try {
-          const existingMembership = await db
-            .prepare(`SELECT id FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} LIMIT 1`)
-            .bind(tenantId, principalId, principalId)
-            .first();
-
-          if (!existingMembership) {
-            await db
-              .prepare(
-                `INSERT INTO tenant_users (id, tenant_id, principal_id, email, role, status, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
-              )
-              .bind(
-                tenantMembershipRowId(tenantId, principalId),
-                tenantId,
-                principalId,
-                `${principalId}@descope.local`
-              )
-              .run();
-          }
-          membership = await db
-            .prepare(
-              `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
-            )
-            .bind(tenantId, principalId, principalId)
-            .first<{ role: string }>();
-        } catch {
-          return new Response(JSON.stringify(DENY_GRANT), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
+        // Deny by default: no membership row is never auto-provisioned here.
+        // Membership is created exclusively by the Descope-verified sign-in
+        // sync path (ensureVerifiedTenantMembership); the authority resolver
+        // only reads it. Creating a membership from the request's
+        // (tenantId, principalId) pair would mint tenant authority from an
+        // unverified pair.
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
       if (!membership) {
