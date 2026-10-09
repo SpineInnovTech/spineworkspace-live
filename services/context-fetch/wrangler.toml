@@ -31,9 +31,9 @@ bindings = [
   { name = "MEMORY", class_name = "ContextMemoryDO" }
 ]
 
-[[migrations]]
-tag = "v1-context-memory-do"
-new_sqlite_classes = ["ContextMemoryDO"]
+# [[migrations]] removed for this prod deploy: prod's ContextMemoryDO already
+# exists (pre-sqlite class) and inherited top-level migrations still try to
+# apply new_sqlite_classes. Classes already exist in every env — no-op anyway.
 
 [observability]
 enabled = true
@@ -135,9 +135,9 @@ bindings = [
   { name = "MEMORY", class_name = "ContextMemoryDO" }
 ]
 
-[[env.prod.migrations]]
-tag = "v1-context-memory-do"
-new_sqlite_classes = ["ContextMemoryDO"]
+# prod keeps its existing ContextMemoryDO class (created pre-sqlite);
+# new_sqlite_classes cannot apply to an existing class — migration stanza
+# intentionally absent for env.prod only.
 
 [env.prod.observability]
 enabled = true
