@@ -165,7 +165,7 @@ service = "connector-test"
 
 [[env.test.services]]
 binding = "CONNECTOR_SYNC"
-service = "spineworkspace-connector-sync-test"
+service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
