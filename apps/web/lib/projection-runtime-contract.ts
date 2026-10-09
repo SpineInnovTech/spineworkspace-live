@@ -542,5 +542,32 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     return null;
   }
 
+  if (value.receipt !== undefined) {
+    if (
+      !isRecord(value.receipt) ||
+      (value.receipt.configSha !== null && !isString(value.receipt.configSha)) ||
+      !["compiled", "legacy", "unknown"].includes(value.receipt.configAuthority as string) ||
+      !isString(value.receipt.policyId) ||
+      !isString(value.receipt.policyVersion) ||
+      !isString(value.receipt.assembledAt) ||
+      !Array.isArray(value.receipt.sourceRefs) ||
+      !value.receipt.sourceRefs.every((ref) => isString(ref))
+    ) {
+      return null;
+    }
+  }
+
+  if (value.workRoot !== undefined && value.workRoot !== null) {
+    if (
+      !isRecord(value.workRoot) ||
+      !isString(value.workRoot.workId) ||
+      !isString(value.workRoot.title) ||
+      !isString(value.workRoot.status) ||
+      value.workRoot.source !== "spine_work_item"
+    ) {
+      return null;
+    }
+  }
+
   return value as unknown as ActiveContextBundle;
 }

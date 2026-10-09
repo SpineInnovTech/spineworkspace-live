@@ -85,7 +85,11 @@ import {
   routePlatformDiscoveryRequest,
 } from "./platform-catalog";
 import { handleWorkspaceDiscovery } from "./platform-discovery";
-import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
+import {
+  contextConfigPinFromEnv,
+  deriveContextPermissions,
+  routeContextFetchRequest,
+} from "./context-fetch";
 import {
   buildEntryDecision,
   contextEmptyStateResponse,
@@ -2818,7 +2822,8 @@ const handler = {
           roles: [role],
           permissions: deriveContextPermissions(role),
         },
-        contextAssertionSecret
+        contextAssertionSecret,
+        contextConfigPinFromEnv(env)
       );
       // No data is a valid state: "view not provisioned" / "nothing to assemble
       // for this selection" become 200 + explicit state. Denials stay 403.

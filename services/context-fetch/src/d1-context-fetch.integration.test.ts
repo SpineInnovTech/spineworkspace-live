@@ -228,6 +228,15 @@ function formedBundle(): ActiveContextBundle {
     freshness: { status: "live", sources: [] },
     uncertainty: { items: [], unresolvedLinkCount: 0 },
     returnState: { route: "/accounts" },
+    assemblyIntent: { purpose: "context_assembly" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: "2026-08-09T00:00:00.000Z",
+      sourceRefs: [],
+    },
     expiresAt: "2099-01-01T00:00:00.000Z",
   };
 }
@@ -434,6 +443,29 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     "2026-08-09T00:00:00.000Z"
   );
 
+  db.prepare(
+    `INSERT INTO work_items (
+       work_item_id, tenant_id, entity_spine_id, workspace_id, department_key, object_type,
+       title, description, status, priority, owner_user_id, due_at,
+       custom_fields_json, provenance_json, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', '{}', ?, ?)`
+  ).run(
+    "work-renewal-1",
+    "tenant-a",
+    "account-a",
+    "workspace-a",
+    "support",
+    "renewal",
+    "Renewal recovery",
+    "Recover the at-risk renewal",
+    "open",
+    "high",
+    "principal-a",
+    "2026-08-10T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
+  );
+
   const insertMemory = db.prepare(
     `INSERT INTO memory_entries (
       memory_id, tenant_id, workspace_id, user_id, subject_spine_id, memory_scope,
@@ -485,6 +517,7 @@ function plan(overrides: Partial<ContextPlan> = {}): ContextPlan {
     selectedEntityType: "account",
     scopes: ["entity", "memory"],
     relationshipDepth: 0,
+    assemblyIntent: { purpose: "context_assembly" },
     ...overrides,
   };
 }
@@ -1492,5 +1525,67 @@ describe("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
     expect(
       bundle.uncertainty.items.filter((item) => item.code.startsWith("canonical_spine_"))
     ).toEqual([]);
+  });
+});
+
+describe("Work-root assembly and config receipt", () => {
+  let db: InstanceType<typeof DatabaseSync>;
+
+  beforeEach(() => {
+    db = setupDatabase();
+  });
+
+  it("loads the tenant-scoped Work row as the graph root", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, purpose: "workbench_view", workId: "work-renewal-1" });
+
+    expect(bundle.workRoot).toMatchObject({
+      workId: "work-renewal-1",
+      title: "Renewal recovery",
+      status: "open",
+      priority: "high",
+      linkedEntityId: "account-a",
+      source: "spine_work_item",
+    });
+    expect(bundle.workRoot?.neighborhood.entityIds).toContain("account-a");
+    expect(bundle.receipt.configSha).toBeNull();
+    expect(bundle.receipt.configAuthority).toBe("unknown");
+    expect(bundle.freshness.sources.map((source) => source.sourceRef)).toContain(
+      "work:work-renewal-1"
+    );
+  });
+
+  it("does not invent a Work row and records the gap", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, workId: "work-does-not-exist" });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_unresolved" })
+    );
+  });
+
+  it("stamps Gateway hop SHA on the receipt and rejects a non-hex pin", async () => {
+    const sha = "c".repeat(64);
+    const pinned = await createContextFetchService(
+      createD1ContextFetchPorts({
+        DB: makeD1(db),
+        EFFECTIVE_CONFIG_SHA: sha,
+        EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      })
+    ).fetch(identity(), request);
+    expect(pinned.receipt.configSha).toBe(sha);
+    expect(pinned.receipt.configAuthority).toBe("compiled");
+
+    const garbage = await createContextFetchService(
+      createD1ContextFetchPorts({
+        DB: makeD1(db),
+        EFFECTIVE_CONFIG_SHA: "not-a-sha",
+        EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      })
+    ).fetch(identity(), request);
+    expect(garbage.receipt.configSha).toBeNull();
+    expect(garbage.receipt.configAuthority).toBe("unknown");
   });
 });
