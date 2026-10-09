@@ -369,6 +369,22 @@ binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
+# Governed capability chain on TEST (E2E-01 fix 1). Existing Secrets Store
+# entries, same names other services use — no new secrets, no value changes.
+# NANGO_SECRET_KEY: user-confirmed non-prod Nango environment (2026-10-09);
+# signs Nango-backed plans (resolvePlanSigningSecret) and enables provider
+# runtime resolution. SERVICE_SECRET: Govern → Hermes governed dispatch
+# (canDispatchViaGovernedChain). dev/prod gateway bindings intentionally unchanged.
+[[env.test.secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
+
 # AI binding
 [env.test.ai]
 binding = "AI"
