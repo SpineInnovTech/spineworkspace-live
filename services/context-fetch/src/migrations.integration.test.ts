@@ -14,8 +14,8 @@ const migration0002 = readFileSync(
   resolve(migrationsDirectory, "0002_active_context_operational.sql"),
   "utf8"
 );
-const migration0003 = readFileSync(
-  resolve(migrationsDirectory, "0003_context_invalidation.sql"),
+const migration0004 = readFileSync(
+  resolve(migrationsDirectory, "0004_context_invalidation.sql"),
   "utf8"
 );
 // Exact 0001 from pre-Task-5 repository commit a1b2b8d9abcdfa58674b20c8bc2bb3ae54d4bd3c.
@@ -51,7 +51,7 @@ describe("Active Context migrations", () => {
 
     db.exec(migration0001);
     db.exec(migration0002);
-    db.exec(migration0003);
+    db.exec(migration0004);
 
     expect(existingTables(db)).toEqual([...ACTIVE_CONTEXT_TABLES].sort());
   });
@@ -64,8 +64,8 @@ describe("Active Context migrations", () => {
 
     db.exec(migration0002);
     db.exec(migration0002);
-    db.exec(migration0003);
-    db.exec(migration0003);
+    db.exec(migration0004);
+    db.exec(migration0004);
 
     expect(existingTables(db)).toEqual([...ACTIVE_CONTEXT_TABLES].sort());
   });

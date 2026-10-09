@@ -51,8 +51,19 @@ function snapshotTarget(tenantId: string, row: SnapshotRow): ContextCacheTarget 
   };
 }
 
+/** D1 bind-variable budget per statement (leave room for tenant_id). */
+const D1_IN_CHUNK = 80;
+
 function placeholders(count: number, start: number): string {
   return Array.from({ length: count }, (_, index) => `?${start + index}`).join(", ");
+}
+
+function chunkIds(ids: string[]): string[][] {
+  const chunks: string[][] = [];
+  for (let index = 0; index < ids.length; index += D1_IN_CHUNK) {
+    chunks.push(ids.slice(index, index + D1_IN_CHUNK));
+  }
+  return chunks;
 }
 
 export async function applyContextInvalidation(
@@ -109,26 +120,28 @@ export async function applyContextInvalidation(
   ].sort();
 
   const statements: D1PreparedStatement[] = [];
-  if (deletedSnapshotIds.length) {
+  for (const ids of chunkIds(deletedSnapshotIds)) {
     statements.push(
       db
         .prepare(
           `DELETE FROM view_context_snapshots
-            WHERE tenant_id = ?1 AND context_id IN (${placeholders(deletedSnapshotIds.length, 2)})`
+            WHERE tenant_id = ?1 AND context_id IN (${placeholders(ids.length, 2)})`
         )
-        .bind(event.tenantId, ...deletedSnapshotIds)
+        .bind(event.tenantId, ...ids)
     );
   }
   if (matched360.length) {
     const snapshotIds = matched360.map((row) => row.projection_snapshot_id);
-    statements.push(
-      db
-        .prepare(
-          `DELETE FROM entity360_projection_snapshots
-            WHERE tenant_id = ?1 AND projection_snapshot_id IN (${placeholders(snapshotIds.length, 2)})`
-        )
-        .bind(event.tenantId, ...snapshotIds)
-    );
+    for (const ids of chunkIds(snapshotIds)) {
+      statements.push(
+        db
+          .prepare(
+            `DELETE FROM entity360_projection_snapshots
+              WHERE tenant_id = ?1 AND projection_snapshot_id IN (${placeholders(ids.length, 2)})`
+          )
+          .bind(event.tenantId, ...ids)
+      );
+    }
   }
   statements.push(
     db

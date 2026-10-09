@@ -309,7 +309,7 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
   for (const file of [
     "0001_tenant_linked_views.sql",
     "0002_active_context_operational.sql",
-    "0003_context_invalidation.sql",
+    "0004_context_invalidation.sql",
   ]) {
     db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
   }
