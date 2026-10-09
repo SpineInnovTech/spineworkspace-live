@@ -11,6 +11,10 @@
 // selected entity, this returns null. Callers must keep chainComplete:false
 // (honest partial) rather than fabricate an objective/goal/rank.
 
+import type {
+  ContextRankContribution,
+  ContextRanking,
+} from "@spineworkspace/context-contracts";
 import type { BusinessContext } from "../enrichers/business-context-enricher";
 import type { BusinessGoal, BusinessKPI, BusinessObjective } from "../types/index";
 
@@ -312,15 +316,55 @@ export interface KpiHealthInput {
   lowerIsBetter?: boolean;
 }
 
+export type RankingSignalOrigin = "pipeline" | "typescript_intelligence" | "ai";
+export type RankingSignalSeverity = "critical" | "high" | "medium" | "low" | "info";
+
+export interface RankingSignalInput {
+  signalId: string;
+  type: string;
+  severity: RankingSignalSeverity;
+  origin: RankingSignalOrigin;
+  evidenceRefs?: string[];
+  stale?: boolean;
+}
+
 /** Signals that feed the business-priority ranking of an entity's work. */
 export interface PriorityRankingInput {
   objectivePriority?: ObjectivePriority;
   kpis?: KpiHealthInput[];
-  /** Nearest due date on the entity's Work (ISO 8601), if any. */
+  /** Nearest due date on authorized Work (ISO 8601). Ignored unless authorizedWork. */
   workDueDate?: string;
   /** Evaluation instant (defaults to now) for due-date proximity. */
   now?: Date;
+  /** Authorized Work id. Only consumed when authorizedWork is true. */
+  workId?: string;
+  /** Work.priority label — ranking input, never presented as the rank. */
+  workPriorityLabel?: string;
+  /**
+   * True only after tenant/workspace isolation resolved Work.
+   * Unauthorized Work fields are ignored (fail-closed).
+   */
+  authorizedWork?: boolean;
+  /** Requested workId when isolation failed or Work was missing. */
+  requestedWorkId?: string;
+  /** Entity-level due date; Work dueAt wins on conflict. */
+  entityDueDate?: string;
+  signals?: RankingSignalInput[];
+  relatedEntityCount?: number;
+  relationshipDepthApplied?: number;
+  relationshipDepthRequested?: number;
+  evidenceRefs?: string[];
+  freshnessStatus?: "live" | "recent" | "stale" | "historical" | "mixed" | "unknown";
+  configSha?: string | null;
 }
+
+export const RANKING_BUDGET = {
+  maxSignals: 20,
+  maxRelatedEntities: 25,
+  maxEvidenceRefs: 50,
+  maxRelationshipDepth: 4,
+  maxInterpretedPoints: 8,
+} as const;
 
 const OBJECTIVE_PRIORITY_WEIGHT: Record<ObjectivePriority, number> = {
   critical: 40,
@@ -329,66 +373,424 @@ const OBJECTIVE_PRIORITY_WEIGHT: Record<ObjectivePriority, number> = {
   low: 4,
 };
 
-/**
- * Compute a business-priority rank (1 = highest) for an entity's work.
- *
- * Ranking rule (explicit, tested):
- *   score = objectivePriorityWeight
- *         + kpiBreachSeverity  (how far any governing KPI is from target)
- *         + dueDateUrgency     (nearer/overdue Work due dates score higher)
- *
- * The rank buckets the score:
- *   score ≥ 60 → 1, ≥ 40 → 2, ≥ 20 → 3, ≥ 5 → 4, else 5.
- *
- * Returns `undefined` when NO ranking input exists — never a guessed rank.
- */
-export function computePriorityRank(input: PriorityRankingInput): number | undefined {
-  const hasObjective = Boolean(input.objectivePriority);
-  const kpis = input.kpis ?? [];
-  // A KPI is a business-priority input only when its breach can be assessed:
-  // a health_score, or both a current and target value. A lone current value
-  // carries no priority signal, so it must not, by itself, produce a rank.
-  const hasKpi = kpis.some(
-    (k) =>
-      typeof k.healthScore === "number" ||
-      (typeof k.currentValue === "number" && typeof k.targetValue === "number")
-  );
-  const hasDue = Boolean(input.workDueDate && Number.isFinite(Date.parse(input.workDueDate)));
+const WORK_PRIORITY_LABEL_WEIGHT: Record<string, number> = {
+  critical: 12,
+  urgent: 12,
+  high: 8,
+  medium: 4,
+  low: 1,
+};
 
-  if (!hasObjective && !hasKpi && !hasDue) return undefined;
+const SIGNAL_SEVERITY_WEIGHT: Record<RankingSignalSeverity, number> = {
+  critical: 20,
+  high: 12,
+  medium: 6,
+  low: 2,
+  info: 0,
+};
 
-  let score = 0;
+const SIGNAL_SEVERITY_ORDER: Record<RankingSignalSeverity, number> = {
+  critical: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+  info: 0,
+};
 
-  if (input.objectivePriority) {
-    score += OBJECTIVE_PRIORITY_WEIGHT[input.objectivePriority];
-  }
-
-  // KPI breach severity: 0..30 based on the worst governing KPI.
-  let worstBreach = 0;
-  for (const kpi of kpis) {
-    const breach = kpiBreachSeverity(kpi);
-    if (breach > worstBreach) worstBreach = breach;
-  }
-  score += worstBreach;
-
-  // Due-date urgency: overdue/imminent Work raises priority (0..25).
-  if (hasDue) {
-    const now = input.now ?? new Date();
-    const dueMs = Date.parse(input.workDueDate as string);
-    const days = (dueMs - now.getTime()) / 86_400_000;
-    if (days <= 0)
-      score += 25; // overdue
-    else if (days <= 3) score += 18;
-    else if (days <= 7) score += 12;
-    else if (days <= 30) score += 6;
-    else score += 2;
-  }
-
+function bucketRank(score: number): number {
   if (score >= 60) return 1;
   if (score >= 40) return 2;
   if (score >= 20) return 3;
   if (score >= 5) return 4;
   return 5;
+}
+
+function dueDatePoints(days: number): number {
+  if (days <= 0) return 25;
+  if (days <= 3) return 18;
+  if (days <= 7) return 12;
+  if (days <= 30) return 6;
+  return 2;
+}
+
+function relationshipPoints(count: number): number {
+  if (count <= 0) return 0;
+  if (count <= 2) return 3;
+  if (count <= 5) return 6;
+  return 8;
+}
+
+function evidencePoints(count: number): number {
+  if (count <= 0) return 0;
+  if (count <= 2) return 2;
+  return 4;
+}
+
+function freshnessPoints(
+  status: PriorityRankingInput["freshnessStatus"]
+): { points: number; detail: string } | null {
+  if (status === "stale") return { points: 8, detail: "stale sources require attention" };
+  if (status === "historical") return { points: 4, detail: "historical sources" };
+  if (status === "mixed") return { points: 3, detail: "mixed freshness" };
+  if (status === "recent") return { points: 1, detail: "recent sources" };
+  if (status === "live") return { points: 0, detail: "live sources" };
+  return null;
+}
+
+function isAssessableKpi(kpi: KpiHealthInput): boolean {
+  return (
+    typeof kpi.healthScore === "number" ||
+    (typeof kpi.currentValue === "number" && typeof kpi.targetValue === "number")
+  );
+}
+
+function sortContributions(contributions: ContextRankContribution[]): ContextRankContribution[] {
+  return [...contributions].sort((a, b) => {
+    const byKey = a.key.localeCompare(b.key);
+    if (byKey !== 0) return byKey;
+    return a.detail.localeCompare(b.detail);
+  });
+}
+
+function uniqueSorted(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Full Context Ranker (08.6). Work-root-first, deterministic, explainable.
+ *
+ * Primary inputs (can produce a rank): authorized Work due/label, objective,
+ * assessable KPI, deterministic (non-AI) signals.
+ * Secondary (only once a primary exists): relationships, evidence, freshness,
+ * interpreted AI signals (capped; never sole authority).
+ *
+ * Returns rank undefined when no primary input exists — never a guessed rank.
+ * Identical authorized inputs + pinned configSha + evaluation instant → identical output.
+ */
+export function rankContext(input: PriorityRankingInput): ContextRanking {
+  const now = input.now ?? new Date();
+  const evaluatedAt = now.toISOString();
+  const missing: string[] = [];
+  const conflicts: ContextRanking["conflicts"] = [];
+  const contributions: ContextRankContribution[] = [];
+
+  const relatedRaw = Math.max(0, input.relatedEntityCount ?? 0);
+  const relatedConsidered = Math.min(relatedRaw, RANKING_BUDGET.maxRelatedEntities);
+  const evidenceRaw = uniqueSorted(input.evidenceRefs ?? []);
+  const evidenceConsidered = evidenceRaw.slice(0, RANKING_BUDGET.maxEvidenceRefs);
+  const signalsSorted = [...(input.signals ?? [])].sort((a, b) =>
+    a.signalId.localeCompare(b.signalId)
+  );
+  const signalsConsidered = signalsSorted.slice(0, RANKING_BUDGET.maxSignals);
+  const depthApplied = Math.max(0, input.relationshipDepthApplied ?? 0);
+  const depthRequested = Math.max(0, input.relationshipDepthRequested ?? depthApplied);
+  const depthCapped =
+    depthRequested > depthApplied || depthApplied > RANKING_BUDGET.maxRelationshipDepth;
+
+  const bounded: ContextRanking["bounded"] = {
+    relatedEntitiesConsidered: relatedConsidered,
+    relatedEntitiesCapped: relatedRaw > RANKING_BUDGET.maxRelatedEntities,
+    signalsConsidered: signalsConsidered.length,
+    signalsCapped: signalsSorted.length > RANKING_BUDGET.maxSignals,
+    evidenceConsidered: evidenceConsidered.length,
+    evidenceCapped: evidenceRaw.length > RANKING_BUDGET.maxEvidenceRefs,
+    relationshipDepthApplied: Math.min(depthApplied, RANKING_BUDGET.maxRelationshipDepth),
+    relationshipDepthCapped: depthCapped,
+  };
+
+  const isolated = Boolean(input.requestedWorkId && !input.authorizedWork);
+  if (isolated) {
+    missing.push("work_root");
+  }
+
+  const consumeWork = Boolean(input.authorizedWork) && !isolated;
+  const workDue =
+    !isolated && input.workDueDate && Number.isFinite(Date.parse(input.workDueDate))
+      ? input.workDueDate
+      : undefined;
+  const entityDue =
+    input.entityDueDate && Number.isFinite(Date.parse(input.entityDueDate))
+      ? input.entityDueDate
+      : undefined;
+
+  if (consumeWork && workDue && entityDue && workDue !== entityDue) {
+    conflicts.push({
+      code: "due_date_conflict",
+      summary: "Work dueAt takes precedence over entity due_date",
+    });
+  }
+
+  // Work-root-first: authorized Work dueAt wins. Entity due is used when Work
+  // has no due, or when Work was not the ranking root.
+  const scoredDue = consumeWork ? (workDue ?? entityDue) : entityDue;
+
+  const workLabel = consumeWork ? input.workPriorityLabel?.trim().toLowerCase() : undefined;
+  const workLabelPoints = workLabel ? (WORK_PRIORITY_LABEL_WEIGHT[workLabel] ?? 0) : 0;
+  if (consumeWork && workLabel && workLabelPoints === 0) {
+    missing.push("work_priority_unmapped");
+  }
+
+  const kpis = input.kpis ?? [];
+  const hasKpi = kpis.some(isAssessableKpi);
+  if (kpis.length > 0 && !hasKpi) missing.push("kpi_unassessable");
+  if (!input.objectivePriority) missing.push("objective");
+  if (!scoredDue) missing.push("due_date");
+  if (!workLabel && consumeWork) missing.push("work_priority_label");
+  if (signalsSorted.length === 0) missing.push("signals");
+  if ((input.evidenceRefs ?? []).length === 0) missing.push("evidence");
+  if (!input.freshnessStatus || input.freshnessStatus === "unknown") missing.push("freshness");
+
+  const deterministicSignals = signalsConsidered.filter((signal) => signal.origin !== "ai");
+  const interpretedSignals = signalsConsidered.filter((signal) => signal.origin === "ai");
+
+  const hasDeterministicSignal = deterministicSignals.some(
+    (signal) => !signal.stale && signal.severity !== "info"
+  );
+  const hasPrimary = Boolean(
+    input.objectivePriority ||
+      hasKpi ||
+      scoredDue ||
+      (consumeWork && workLabelPoints > 0) ||
+      hasDeterministicSignal
+  );
+
+  if (!hasPrimary) {
+    if (interpretedSignals.length > 0) missing.push("interpreted_signals_only");
+    return {
+      score: 0,
+      ...(consumeWork && input.workId ? { workId: input.workId } : {}),
+      ...(input.requestedWorkId && !consumeWork ? {} : {}),
+      configSha: input.configSha ?? null,
+      contributions: [],
+      missing: uniqueSorted(missing),
+      conflicts,
+      bounded,
+      evaluatedAt,
+    };
+  }
+
+  let score = 0;
+
+  if (input.objectivePriority) {
+    const points = OBJECTIVE_PRIORITY_WEIGHT[input.objectivePriority];
+    score += points;
+    contributions.push({
+      key: "objective_priority",
+      points,
+      detail: input.objectivePriority,
+      source: "goal",
+      authority: "spine",
+      evidenceRefs: [],
+    });
+  }
+
+  let worstBreach = 0;
+  for (const kpi of kpis) {
+    const breach = kpiBreachSeverity(kpi);
+    if (breach > worstBreach) worstBreach = breach;
+  }
+  if (hasKpi) {
+    score += worstBreach;
+    contributions.push({
+      key: "kpi_breach",
+      points: worstBreach,
+      detail: "worst governing KPI shortfall",
+      source: "kpi",
+      authority: "spine",
+      evidenceRefs: [],
+    });
+  }
+
+  if (consumeWork && workLabel) {
+    contributions.push({
+      key: "work_priority_label",
+      points: workLabelPoints,
+      detail: workLabel,
+      source: "work",
+      authority: "work",
+      evidenceRefs: input.workId ? [`work:${input.workId}`] : [],
+    });
+    score += workLabelPoints;
+  }
+
+  if (scoredDue) {
+    const dueMs = Date.parse(scoredDue);
+    const days = (dueMs - now.getTime()) / 86_400_000;
+    const points = dueDatePoints(days);
+    score += points;
+    contributions.push({
+      key: "due_date_urgency",
+      points,
+      detail: days <= 0 ? "overdue" : `days_until_due:${Math.ceil(days)}`,
+      source: "work",
+      authority: consumeWork && workDue ? "work" : "spine",
+      evidenceRefs: consumeWork && input.workId ? [`work:${input.workId}`] : [],
+    });
+  }
+
+  const signalsByType = new Map<string, RankingSignalInput[]>();
+  for (const signal of deterministicSignals) {
+    const group = signalsByType.get(signal.type) ?? [];
+    group.push(signal);
+    signalsByType.set(signal.type, group);
+  }
+  let worstDeterministic = 0;
+  const signalEvidence: string[] = [];
+  for (const [type, group] of [...signalsByType.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const live = group.filter((signal) => !signal.stale);
+    const stale = group.filter((signal) => signal.stale);
+    for (const signal of stale) {
+      conflicts.push({
+        code: "stale_signal",
+        summary: `Signal ${signal.signalId} is stale and was not scored`,
+      });
+    }
+    if (live.length === 0) continue;
+    const uniqueSeverities = new Set(live.map((signal) => signal.severity));
+    if (uniqueSeverities.size > 1) {
+      conflicts.push({
+        code: "conflicting_signals",
+        summary: `Signal type ${type} has conflicting severities; worst severity was scored`,
+      });
+    }
+    const worst = live.reduce((current, signal) =>
+      SIGNAL_SEVERITY_ORDER[signal.severity] > SIGNAL_SEVERITY_ORDER[current.severity]
+        ? signal
+        : current
+    );
+    const points = SIGNAL_SEVERITY_WEIGHT[worst.severity];
+    if (points > worstDeterministic) worstDeterministic = points;
+    signalEvidence.push(
+      ...live.flatMap((signal) => [
+        `signal:${signal.signalId}`,
+        ...(signal.evidenceRefs ?? []),
+      ])
+    );
+  }
+  if (hasDeterministicSignal) {
+    score += worstDeterministic;
+    contributions.push({
+      key: "signal_severity",
+      points: worstDeterministic,
+      detail: "worst deterministic signal",
+      source: "signal",
+      authority: "spine",
+      evidenceRefs: uniqueSorted(signalEvidence).slice(0, RANKING_BUDGET.maxEvidenceRefs),
+    });
+  }
+
+  const relPoints = relationshipPoints(relatedConsidered);
+  if (relPoints > 0) {
+    score += relPoints;
+    contributions.push({
+      key: "relationship_proximity",
+      points: relPoints,
+      detail: `related:${relatedConsidered}`,
+      source: "relationship",
+      authority: "spine",
+      evidenceRefs: [],
+    });
+  }
+
+  const evPoints = evidencePoints(evidenceConsidered.length);
+  if (evPoints > 0) {
+    score += evPoints;
+    contributions.push({
+      key: "evidence_support",
+      points: evPoints,
+      detail: `evidence:${evidenceConsidered.length}`,
+      source: "evidence",
+      authority: "spine",
+      evidenceRefs: evidenceConsidered,
+    });
+  }
+
+  const fresh = freshnessPoints(input.freshnessStatus);
+  if (fresh && fresh.points > 0) {
+    score += fresh.points;
+    contributions.push({
+      key: "freshness_attention",
+      points: fresh.points,
+      detail: fresh.detail,
+      source: "freshness",
+      authority: "spine",
+      evidenceRefs: [],
+    });
+  } else if (fresh && fresh.points === 0 && input.freshnessStatus === "live") {
+    contributions.push({
+      key: "freshness_attention",
+      points: 0,
+      detail: fresh.detail,
+      source: "freshness",
+      authority: "spine",
+      evidenceRefs: [],
+    });
+  }
+
+  let interpretedRaw = 0;
+  const interpretedEvidence: string[] = [];
+  for (const signal of interpretedSignals) {
+    if (signal.stale) {
+      conflicts.push({
+        code: "stale_signal",
+        summary: `Interpreted signal ${signal.signalId} is stale and was not scored`,
+      });
+      continue;
+    }
+    interpretedRaw += SIGNAL_SEVERITY_WEIGHT[signal.severity];
+    interpretedEvidence.push(`signal:${signal.signalId}`, ...(signal.evidenceRefs ?? []));
+    if (consumeWork && workLabelPoints > 0) {
+      const workBand = workLabel ?? "";
+      const workIsLow = workBand === "low" || workBand === "medium";
+      if (workIsLow && (signal.severity === "critical" || signal.severity === "high")) {
+        conflicts.push({
+          code: "interpreted_signal_conflicts_with_work",
+          summary: `Interpreted signal ${signal.signalId} (${signal.severity}) conflicts with Work.priority ${workBand}; Work authority is preserved`,
+        });
+      }
+    }
+  }
+  const interpretedPoints = Math.min(interpretedRaw, RANKING_BUDGET.maxInterpretedPoints);
+  if (interpretedSignals.length > 0) {
+    score += interpretedPoints;
+    contributions.push({
+      key: "interpreted_signals",
+      points: interpretedPoints,
+      detail:
+        interpretedRaw > RANKING_BUDGET.maxInterpretedPoints
+          ? `capped:${interpretedRaw}->${interpretedPoints}`
+          : `ai:${interpretedPoints}`,
+      source: "signal",
+      authority: "interpreted",
+      evidenceRefs: uniqueSorted(interpretedEvidence).slice(0, RANKING_BUDGET.maxEvidenceRefs),
+    });
+  }
+
+  const rank = bucketRank(score);
+  return {
+    rank,
+    score,
+    ...(consumeWork && input.workId ? { workId: input.workId } : {}),
+    configSha: input.configSha ?? null,
+    contributions: sortContributions(contributions),
+    missing: uniqueSorted(missing),
+    conflicts: [...conflicts].sort((a, b) => {
+      const byCode = a.code.localeCompare(b.code);
+      return byCode !== 0 ? byCode : a.summary.localeCompare(b.summary);
+    }),
+    bounded,
+    evaluatedAt,
+  };
+}
+
+/**
+ * Compute a business-priority rank (1 = highest) for an entity's work.
+ *
+ * Delegates to rankContext (08.6). Returns `undefined` when NO primary ranking
+ * input exists — never a guessed rank. Work.priority is never this number.
+ */
+export function computePriorityRank(input: PriorityRankingInput): number | undefined {
+  return rankContext(input).rank;
 }
 
 /** 0..30 severity of a KPI missing its target (health-score aware). */

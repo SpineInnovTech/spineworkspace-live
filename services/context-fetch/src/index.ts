@@ -50,7 +50,13 @@ import type {
   UnresolvedEntityLink,
 } from "@spineworkspace/types";
 
-import type { ChainRelatedEntity } from "@spineworkspace/projection-engine";
+import {
+  RANKING_BUDGET,
+  type ChainRelatedEntity,
+  type RankingSignalInput,
+  type RankingSignalOrigin,
+  type RankingSignalSeverity,
+} from "@spineworkspace/projection-engine";
 
 import {
   ContextFetchError,
@@ -495,6 +501,77 @@ async function loadWorkRoot(
   }
 
   return { workRoot, uncertainties };
+}
+
+interface SignalRow {
+  signal_id: string;
+  subject_spine_id: string;
+  signal_type: string;
+  severity: string;
+  origin_json: string;
+  expires_at: string | null;
+}
+
+function parseRankingSeverity(value: string): RankingSignalSeverity | undefined {
+  if (
+    value === "critical" ||
+    value === "high" ||
+    value === "medium" ||
+    value === "low" ||
+    value === "info"
+  ) {
+    return value;
+  }
+  return undefined;
+}
+
+function parseRankingOrigin(originJson: string): RankingSignalOrigin {
+  const origin = parseJson<Record<string, unknown>>(originJson, {});
+  const generated = typeof origin.generated_by === "string" ? origin.generated_by : "";
+  if (generated === "ai") return "ai";
+  if (generated === "typescript_intelligence") return "typescript_intelligence";
+  return "pipeline";
+}
+
+async function loadSignals(
+  db: D1Database,
+  tenantId: string,
+  subjectIds: string[],
+  now: Date
+): Promise<RankingSignalInput[]> {
+  const uniqueIds = [...new Set(subjectIds.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (!uniqueIds.length) return [];
+  const placeholders = uniqueIds.map(() => "?").join(", ");
+  const rows = await db
+    .prepare(
+      `SELECT signal_id, subject_spine_id, signal_type, severity, origin_json, expires_at
+         FROM signals
+        WHERE tenant_id = ?
+          AND status = 'open'
+          AND subject_spine_id IN (${placeholders})
+        ORDER BY signal_id
+        LIMIT ?`
+    )
+    .bind(tenantId, ...uniqueIds, RANKING_BUDGET.maxSignals)
+    .all<SignalRow>();
+
+  return (rows.results)
+    .map((row) => {
+      const severity = parseRankingSeverity(row.severity);
+      if (!severity) return null;
+      const expiresAt = row.expires_at ? Date.parse(row.expires_at) : Number.NaN;
+      const stale = Number.isFinite(expiresAt) && expiresAt < now.getTime();
+      const signal: RankingSignalInput = {
+        signalId: row.signal_id,
+        type: row.signal_type,
+        severity,
+        origin: parseRankingOrigin(row.origin_json),
+        evidenceRefs: [`signal:${row.signal_id}`, `entity:${row.subject_spine_id}`],
+        ...(stale ? { stale: true } : {}),
+      };
+      return signal;
+    })
+    .filter((signal): signal is RankingSignalInput => signal !== null);
 }
 
 function getPath(value: Record<string, JsonValue>, path: string[]): JsonValue | undefined {
@@ -1397,6 +1474,7 @@ export function createD1ContextFetchPorts(
         aiOutputs,
         canonicalResult,
         workRootResult,
+        rankingSignals,
       ] = await Promise.all([
         loadExternalIdentities(env.DB, plan.tenantId, entityIds),
         loadSourceLinks(env.DB, plan.tenantId, entityIds),
@@ -1405,6 +1483,7 @@ export function createD1ContextFetchPorts(
         loadAiOutputs(env.DB, plan),
         loadCanonicalSpine(env, plan),
         loadWorkRoot(env.DB, plan),
+        loadSignals(env.DB, plan.tenantId, entityIds, now),
       ]);
       let memory = loadedMemory.memory;
       const memoryGroundingSources = loadedMemory.sources;
@@ -1710,6 +1789,7 @@ export function createD1ContextFetchPorts(
         ],
         objectiveChain,
         workRoot: workRootResult.workRoot,
+        signals: rankingSignals,
         ...(canonicalResult.canonicalSpine
           ? { canonicalSpine: canonicalResult.canonicalSpine }
           : {}),

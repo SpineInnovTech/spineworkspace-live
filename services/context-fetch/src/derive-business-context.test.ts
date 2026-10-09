@@ -106,6 +106,7 @@ describe("resolveReadSnapshotObjectiveChain", () => {
       goalId: "goal-a",
       goalLabel: "Average health score > 80",
       priorityRank: 2,
+      objectivePriority: "critical",
     });
   });
 });

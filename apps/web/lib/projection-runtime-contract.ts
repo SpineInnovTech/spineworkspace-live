@@ -569,5 +569,20 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     }
   }
 
+  if (value.ranking !== undefined) {
+    if (
+      !isRecord(value.ranking) ||
+      (value.ranking.rank !== undefined && typeof value.ranking.rank !== "number") ||
+      typeof value.ranking.score !== "number" ||
+      !Array.isArray(value.ranking.contributions) ||
+      !Array.isArray(value.ranking.missing) ||
+      !Array.isArray(value.ranking.conflicts) ||
+      !isRecord(value.ranking.bounded) ||
+      !isString(value.ranking.evaluatedAt)
+    ) {
+      return null;
+    }
+  }
+
   return value as unknown as ActiveContextBundle;
 }

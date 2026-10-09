@@ -1554,6 +1554,13 @@ describe("Work-root assembly and config receipt", () => {
     expect(bundle.freshness.sources.map((source) => source.sourceRef)).toContain(
       "work:work-renewal-1"
     );
+    expect(bundle.ranking?.workId).toBe("work-renewal-1");
+    expect(bundle.ranking?.rank).toBe(bundle.workRoot?.priorityRank);
+    expect(bundle.workRoot?.priority).toBe("high");
+    expect(bundle.ranking?.rank).not.toBe(bundle.workRoot?.priority);
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      true
+    );
   });
 
   it("does not invent a Work row and records the gap", async () => {
@@ -1586,6 +1593,11 @@ describe("Work-root assembly and config receipt", () => {
       expect.objectContaining({ code: "work_root_unresolved" })
     );
     expect(bundle.selection.entityId).toBe("account-b");
+    expect(bundle.ranking?.missing).toContain("work_root");
+    expect(bundle.ranking?.workId).toBeUndefined();
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      false
+    );
   });
 
   it("keeps Work as the root when the selected entity is a neighborhood member", async () => {
@@ -1635,5 +1647,54 @@ describe("Work-root assembly and config receipt", () => {
     ).fetch(identity(), request);
     expect(garbage.receipt.configSha).toBeNull();
     expect(garbage.receipt.configAuthority).toBe("unknown");
+  });
+
+  it("ranks tenant-scoped neighborhood signals deterministically with the Work root", async () => {
+    db.prepare(
+      `INSERT INTO entity_spine
+         (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+          lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+       VALUES (?, 'tenant-a', 'signal', ?, 'Renewal risk', 'active', '{}', '{}', ?, ?, NULL)`
+    ).run(
+      "signal-renewal-1",
+      "signal-renewal-1",
+      "2026-08-09T00:00:00.000Z",
+      "2026-08-09T00:00:00.000Z"
+    );
+    db.prepare(
+      `INSERT INTO signals (
+         signal_id, tenant_id, entity_spine_id, subject_spine_id, signal_type, category,
+         title, severity, status, dimensions_json, origin_json, detected_at
+       ) VALUES (?, 'tenant-a', ?, 'account-a', 'renewal_risk', 'risk', 'Renewal at risk',
+         'high', 'open', '{}', ?, '2026-08-09T00:00:00.000Z')`
+    ).run(
+      "sig-renewal-1",
+      "signal-renewal-1",
+      JSON.stringify({ generated_by: "pipeline" })
+    );
+
+    const sha = "d".repeat(64);
+    const ports = createD1ContextFetchPorts({
+      DB: makeD1(db),
+      EFFECTIVE_CONFIG_SHA: sha,
+      EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+    });
+    const service = createContextFetchService({
+      ...ports,
+      now: () => new Date("2026-08-09T10:00:00.000Z"),
+    });
+    const first = await service.fetch(identity(), {
+      ...request,
+      workId: "work-renewal-1",
+    });
+    const second = await service.fetch(identity(), {
+      ...request,
+      workId: "work-renewal-1",
+    });
+
+    expect(first.ranking?.configSha).toBe(sha);
+    expect(JSON.stringify(first.ranking)).toBe(JSON.stringify(second.ranking));
+    expect(first.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(true);
+    expect(first.ranking?.contributions.some((item) => item.key === "due_date_urgency")).toBe(true);
   });
 });

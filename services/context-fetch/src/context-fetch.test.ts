@@ -298,6 +298,118 @@ describe("bounded context fetch", () => {
     expect(
       bundle.uncertainty.items.some((item) => item.code === "work_root_unresolved")
     ).toBe(false);
+    expect(bundle.ranking).toBeDefined();
+    expect(bundle.ranking?.workId).toBe("work-renewal-1");
+    expect(bundle.ranking?.rank).toBe(bundle.workRoot?.priorityRank);
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      true
+    );
+    expect(bundle.ranking?.contributions.find((item) => item.key === "work_priority_label")?.detail).toBe(
+      "high"
+    );
+  });
+
+  it("does not rank unauthorized Work and records work_root as missing", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-missing",
+    });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.ranking?.missing).toContain("work_root");
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      false
+    );
+  });
+
+  it("combines Work, signals, evidence and freshness into an explained rank", async () => {
+    const dueAt = "2026-08-10T00:00:00.000Z";
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "high",
+            dueAt,
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+          signals: [
+            {
+              signalId: "sig-renewal",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["evidence-1"],
+            },
+          ],
+        })
+      )
+    );
+    const first = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    const second = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    expect(first.ranking?.rank).toBeDefined();
+    expect(JSON.stringify(first.ranking)).toBe(JSON.stringify(second.ranking));
+    expect(first.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(true);
+    expect(first.ranking?.contributions.some((item) => item.key === "evidence_support")).toBe(true);
+    expect(first.workRoot?.priority).toBe("high");
+    expect(first.workRoot?.dueAt).toBe(dueAt);
+    expect(first.workRoot?.priorityRank).not.toBe(first.workRoot?.priority);
+  });
+
+  it("does not let AI signals silently replace Work authority", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "low",
+            dueAt: "2026-09-09T00:00:00.000Z",
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+          signals: [
+            {
+              signalId: "sig-ai",
+              type: "churn",
+              severity: "critical",
+              origin: "ai",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-renewal-1",
+    });
+    const work = bundle.ranking?.contributions.find((item) => item.key === "work_priority_label");
+    const interpreted = bundle.ranking?.contributions.find(
+      (item) => item.key === "interpreted_signals"
+    );
+    expect(work?.detail).toBe("low");
+    expect(work?.authority).toBe("work");
+    expect(interpreted?.authority).toBe("interpreted");
+    expect(interpreted?.points).toBeLessThanOrEqual(8);
+    expect(
+      bundle.ranking?.conflicts.some((item) => item.code === "interpreted_signal_conflicts_with_work")
+    ).toBe(true);
   });
 
   it("records explicit uncertainty when workId is requested but Work is unavailable", async () => {
