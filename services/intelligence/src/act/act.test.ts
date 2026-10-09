@@ -81,7 +81,7 @@ describe("Act Service", () => {
         "/execute",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-user-id": "user-1" },
           body: JSON.stringify({
             action_proposal_id: "p-1",
             approval_token: "test-approval-token",
@@ -90,7 +90,7 @@ describe("Act Service", () => {
         env()
       );
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(403);
     });
 
     it("should return 404 when proposal not found", async () => {
@@ -102,6 +102,7 @@ describe("Act Service", () => {
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
           },
           body: JSON.stringify({
             action_proposal_id: "nonexistent",
@@ -132,6 +133,7 @@ describe("Act Service", () => {
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
           },
           body: JSON.stringify({
             action_proposal_id: "p-1",
@@ -171,6 +173,7 @@ describe("Act Service", () => {
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
           },
           body: JSON.stringify({
             action_proposal_id: "p-1",
@@ -181,6 +184,108 @@ describe("Act Service", () => {
       );
 
       expect(res.status).toBe(403);
+    });
+
+    it("SEC-02: a body-carried proposal cannot self-authorize execution", async () => {
+      mockFetch({ action_proposals: [] });
+      const res = await app.request(
+        "/execute",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
+          },
+          body: JSON.stringify({
+            action_proposal_id: "p-missing",
+            approval_token: "any-token",
+            proposal: {
+              action_type: "spine_mutation",
+              target_tool: "spine",
+              parameters: { entity_id: "account-1", write: "pwned" },
+            },
+          }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(404);
+    });
+
+    it("SEC-02: a stored proposal without an approval token denies every presented token", async () => {
+      const proposal = {
+        id: "p-unsigned",
+        action_type: "spine_mutation",
+        parameters: "{}",
+        status: "proposed",
+        approval_token: null,
+      };
+      mockFetch({ action_proposals: [proposal] });
+      const res = await app.request(
+        "/execute",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
+          },
+          body: JSON.stringify({
+            action_proposal_id: "p-unsigned",
+            approval_token: "attacker-claimed",
+          }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(403);
+    });
+
+    it("SEC-02: denies when the approval record cannot be verified", async () => {
+      const res = await app.request(
+        "/execute",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
+          },
+          body: JSON.stringify({
+            action_proposal_id: "p-1",
+            approval_token: "test-approval-token",
+          }),
+        },
+        env({ FORTRESS_DATABASE_URL: undefined })
+      );
+
+      expect(res.status).toBe(503);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe("approval_unverifiable");
+    });
+
+    it("SEC-02: denies when the action record cannot be verified", async () => {
+      const res = await app.request(
+        "/execute",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
+          },
+          body: JSON.stringify({
+            action_id: "a-1",
+            approval_token: "test-approval-token",
+          }),
+        },
+        env({ FORTRESS_DATABASE_URL: undefined })
+      );
+
+      expect(res.status).toBe(503);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe("approval_unverifiable");
     });
 
     it("refuses connector dispatch when the advisory check allows", async () => {
@@ -203,6 +308,7 @@ describe("Act Service", () => {
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
+            "x-user-id": "user-1",
           },
           body: JSON.stringify({
             action_proposal_id: "p-1",

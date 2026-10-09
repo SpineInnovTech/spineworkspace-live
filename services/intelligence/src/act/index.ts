@@ -132,72 +132,64 @@ app.post("/execute", async (c) => {
 
     // Path 1: HITL — from actions table (workflow handleApproval → ACT_QUEUE)
     if (actionId) {
-      if (c.env.FORTRESS_DATABASE_URL) {
-        const actions = await supabaseQuery(
-          c.env.FORTRESS_DATABASE_URL,
-          c.env.FORTRESS_DATABASE_AUTH_TOKEN,
-          "actions",
-          `id=eq.${actionId}&tenant_id=eq.${tenantId}`
+      // SEC-02: the presented token must verify against the stored record.
+      // A body-carried proposal can never be self-authorized.
+      if (!c.env.FORTRESS_DATABASE_URL) {
+        return c.json(
+          {
+            error: "approval_unverifiable",
+            message: "No truth database bound — approval cannot be verified. Execution denied.",
+          },
+          503
         );
-        const row = actions?.[0];
-        if (row) {
-          if (row.status !== "approved") return c.json({ error: "Action not approved" }, 403);
-          if (row.approval_token !== approvalToken) {
-            return c.json({ error: "Invalid approval token" }, 403);
-          }
-          proposal = {
-            id: row.id,
-            action_type: row.action_type || row.type,
-            target_tool: row.target_tool || "spine",
-            parameters: row.parameters || row.payload || {},
-            entity_id: row.payload?.entity_id || row.payload?.spine_id,
-            entity_type: row.payload?.entity_type,
-          };
-        } else if (!(body as any).analysis && !(body as any).proposal) {
-          return c.json({ error: "Action not found" }, 404);
-        }
       }
-      if (!proposal && ((body as any).analysis || (body as any).proposal)) {
-        const p = (body as any).proposal || (body as any).analysis;
-        proposal = {
-          id: actionId,
-          action_type: p.action_type || "spine_mutation",
-          target_tool: p.target_tool || "spine",
-          parameters: p.parameters || p || {},
-          entity_id: p.entity_id || actionId,
-          entity_type: "proposal",
-        };
+      const actions = await supabaseQuery(
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
+        "actions",
+        `id=eq.${actionId}&tenant_id=eq.${tenantId}`
+      );
+      const row = actions?.[0];
+      if (!row) return c.json({ error: "Action not found" }, 404);
+      if (row.status !== "approved") return c.json({ error: "Action not approved" }, 403);
+      if (!row.approval_token || row.approval_token !== approvalToken) {
+        return c.json({ error: "Invalid approval token" }, 403);
       }
+      proposal = {
+        id: row.id,
+        action_type: row.action_type || row.type,
+        target_tool: row.target_tool || "spine",
+        parameters: row.parameters || row.payload || {},
+        entity_id: row.payload?.entity_id || row.payload?.spine_id,
+        entity_type: row.payload?.entity_type,
+      };
       source = "actions";
     }
     // Path 2: Think — from action_proposals table (Flow C)
     else if (actionProposalId) {
-      if (c.env.FORTRESS_DATABASE_URL) {
-        const proposals = await supabaseQuery(
-          c.env.FORTRESS_DATABASE_URL,
-          c.env.FORTRESS_DATABASE_AUTH_TOKEN,
-          "action_proposals",
-          `id=eq.${actionProposalId}&tenant_id=eq.${tenantId}`
+      if (!c.env.FORTRESS_DATABASE_URL) {
+        return c.json(
+          {
+            error: "approval_unverifiable",
+            message: "No truth database bound — approval cannot be verified. Execution denied.",
+          },
+          503
         );
-        proposal = proposals?.[0];
-        if (proposal) {
-          if (proposal.approval_token && proposal.approval_token !== approvalToken) {
-            return c.json({ error: "Invalid approval token" }, 403);
-          }
-        } else if (!(body as any).analysis && !(body as any).proposal) {
-          return c.json({ error: "Action proposal not found in Spine" }, 404);
-        }
       }
-      if (!proposal && ((body as any).analysis || (body as any).proposal)) {
-        const p = (body as any).proposal || (body as any).analysis;
-        proposal = {
-          id: actionProposalId,
-          action_type: p.action_type || "spine_mutation",
-          target_tool: p.target_tool || "spine",
-          parameters: p.parameters || p,
-          entity_id: p.entity_id || actionProposalId,
-          entity_type: "proposal",
-        };
+      const proposals = await supabaseQuery(
+        c.env.FORTRESS_DATABASE_URL,
+        c.env.FORTRESS_DATABASE_AUTH_TOKEN,
+        "action_proposals",
+        `id=eq.${actionProposalId}&tenant_id=eq.${tenantId}`
+      );
+      proposal = proposals?.[0];
+      if (!proposal) {
+        return c.json({ error: "Action proposal not found in Spine" }, 404);
+      }
+      // A stored proposal without an approval token was never approved —
+      // no presented token may pass. An empty token is not a wildcard.
+      if (!proposal.approval_token || proposal.approval_token !== approvalToken) {
+        return c.json({ error: "Invalid approval token" }, 403);
       }
       source = "action_proposals";
     } else {
