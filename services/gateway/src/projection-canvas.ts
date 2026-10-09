@@ -152,10 +152,12 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
       return result(401, { error: "CANVAS_SESSION_REQUIRED" });
     }
     const env = this.env;
+    const tStart = Date.now();
     const session = await this.resolveCanvasSession(input.bearerToken);
     if (!session) {
       return result(403, { error: "CANVAS_SESSION_DENIED" });
     }
+    const sessionMs = Date.now() - tStart;
     // Audience binding is mandatory on this boundary: without a caller origin
     // the shared resolver would skip the hostname comparison, so an empty
     // origin is a denial, not a pass.
@@ -167,6 +169,7 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     if (input.correlationId) headers.set("x-correlation-id", input.correlationId);
 
     if (input.op === "projections" || input.op === "canvas") {
+      const tAuthority = Date.now();
       const resolution = await resolveAuthenticatedProjectionContext(
         {
           tenantId: session.tenantId,
@@ -176,6 +179,7 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
         requestOrigin,
         projectionAuthorityPorts(env, requestOrigin, this.ctx)
       );
+      const authorityMs = Date.now() - tAuthority;
       if (resolution.status !== "ok") {
         return result(
           resolution.status === "forbidden" ? 403 : 503,
@@ -189,7 +193,12 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
       }
 
       if (input.op === "canvas") {
-        return this.queryCanvas(input, session, resolution.context, headers);
+        return this.queryCanvas(input, session, resolution.context, headers, {
+          sessionMs,
+          authorityMs,
+          startedAt: tStart,
+          correlationId: input.correlationId,
+        });
       }
 
       const path = typeof input.path === "string" && input.path.startsWith("/") ? input.path : "/profile";
@@ -260,7 +269,8 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     input: ProjectionCanvasQuery,
     session: CanvasSession,
     context: AuthenticatedProjectionContext,
-    headers: Headers
+    headers: Headers,
+    base: { sessionMs: number; authorityMs: number; startedAt: number; correlationId?: string }
   ): Promise<ProjectionCanvasResult> {
     const env = this.env;
     const spec = isRecord(input.canvas) ? input.canvas : {};
@@ -291,7 +301,9 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
       if (viewPath) profileQuery.set("view", viewPath);
       if (projectionId) profileQuery.set("projection", projectionId);
       const profileSuffix = profileQuery.size ? `?${profileQuery}` : "";
+      const tProfile = Date.now();
       const profileResult = await projectionGet(`/profile${profileSuffix}`);
+      const profileMs = Date.now() - tProfile;
       if (profileResult.status !== 200) return profileResult;
 
       const profile = unwrapProfile(profileResult.body);
@@ -336,10 +348,12 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           )
         : Promise.resolve(null);
 
+      const tCompose = Date.now();
       const [composeResult, contextResponse] = await Promise.all([
         composePromise,
         contextPromise,
       ]);
+      const composeMs = Date.now() - tCompose;
       if (composeResult.status !== 200) return composeResult;
 
       let activeContext: unknown = null;
@@ -352,11 +366,29 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           : null;
       }
 
+      const timings = {
+        sessionMs: base.sessionMs,
+        authorityMs: base.authorityMs,
+        profileMs,
+        composeMs,
+        totalMs: Date.now() - base.startedAt,
+      };
+      console.log(
+        JSON.stringify({
+          tag: "canvas_rpc",
+          op: "canvas",
+          correlationId: base.correlationId ?? null,
+          tenantId: session.tenantId,
+          projectionId: profile.projectionId ?? null,
+          timings,
+        })
+      );
       return result(200, {
         profile: profileResult.body,
         payload: composeResult.body,
         activeContext,
         activeContextState,
+        meta: { transport: "canvas-rpc", timings, correlationId: base.correlationId ?? null },
       });
     };
 

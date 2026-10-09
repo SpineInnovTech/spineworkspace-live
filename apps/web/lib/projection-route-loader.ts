@@ -34,6 +34,8 @@ export type ProjectionRouteResult =
       activeContext: ActiveContextBundle | null;
       activeContextState: ActiveContextState;
       authorityKey: string;
+      /** Present on the consolidated RPC path — canvas.* timings + transport marker. */
+      meta?: { transport?: string; timings?: Record<string, number>; correlationId?: string | null };
     }
   | { status: "forbidden"; message: string }
   | { status: "not_found"; message: string }
@@ -197,10 +199,13 @@ export async function loadMyWorkProjection(
   const headers = gatewayHeaders(input.requestHeaders);
 
   // One governed canvas query answers the whole home view when bound.
+  // `x-canvas-transport: rest` forces the multi-read path — measurement escape
+  // hatch only; governed decisions are identical on both transports.
+  const canvasDisabled = input.requestHeaders.get("x-canvas-transport") === "rest";
   const myWorkCanvas =
     input.canvas !== undefined
       ? input.canvas
-      : input.fetcher
+      : input.fetcher || canvasDisabled
         ? null
         : await resolveProjectionCanvasBinding();
   if (myWorkCanvas) {
@@ -336,6 +341,11 @@ async function loadProjectionRouteCanvas(
     activeContextState = activeContext ? "available" : "malformed";
   }
 
+  const meta =
+    isRecord(body.meta) && body.meta.transport === "canvas-rpc"
+      ? (body.meta as { transport: string; timings?: Record<string, number>; correlationId?: string | null })
+      : undefined;
+
   return {
     status: "ready",
     profile,
@@ -344,6 +354,7 @@ async function loadProjectionRouteCanvas(
     activeContext,
     activeContextState,
     authorityKey: authorityKey(profile, view),
+    meta,
   };
 }
 
@@ -372,10 +383,11 @@ export async function loadProjectionRoute({
 
   // One governed canvas query answers the whole view when the binding exists —
   // an explicit fetcher means a test/dev override, so stay on the multi-read path.
+  const canvasOff = requestHeaders.get("x-canvas-transport") === "rest";
   const canvasBinding =
     inputCanvas !== undefined
       ? inputCanvas
-      : inputFetcher
+      : inputFetcher || canvasOff
         ? null
         : await resolveProjectionCanvasBinding();
   if (canvasBinding) {
