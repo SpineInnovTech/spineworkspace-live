@@ -88,7 +88,10 @@ import {
   loadContextAssemblyDashboard,
   recordContextAssemblyTrace,
 } from "./context-assembly-trace.js";
-import { applyContextInvalidation } from "./context-invalidation.js";
+import {
+  applyContextInvalidation,
+  isTargetSupersededByInvalidation,
+} from "./context-invalidation.js";
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
 import type { ContextAssemblyTrace } from "@spineworkspace/context-contracts";
 
@@ -572,7 +575,7 @@ async function loadSignals(
     .bind(tenantId, ...uniqueIds, RANKING_BUDGET.maxSignals)
     .all<SignalRow>();
 
-  return (rows.results)
+  return rows.results
     .map((row) => {
       const severity = parseRankingSeverity(row.severity);
       if (!severity) return null;
@@ -641,9 +644,7 @@ async function loadRelated(
   let rowBindIdx = esTenantIdx + 1;
   if (access.workspaceField) {
     if (!access.workspaceId) return [];
-    rowPredicates.push(
-      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
-    );
+    rowPredicates.push(`json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`);
     rowBindings.push(jsonPath(access.workspaceField), access.workspaceId);
     rowBindIdx += 2;
   }
@@ -651,9 +652,7 @@ async function loadRelated(
     access.principalField &&
     access.roles.some((role) => access.principalRestrictedRoles.includes(role))
   ) {
-    rowPredicates.push(
-      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
-    );
+    rowPredicates.push(`json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`);
     rowBindings.push(jsonPath(access.principalField), access.principalId);
     rowBindIdx += 2;
   }
@@ -897,10 +896,9 @@ interface LoadedMemory {
   sources: Map<string, MemoryGroundingSource>;
 }
 
-function memoryItemGovernance(approvalId: string | null | undefined): Pick<
-  MemoryItem,
-  "role" | "governanceState"
-> {
+function memoryItemGovernance(
+  approvalId: string | null | undefined
+): Pick<MemoryItem, "role" | "governanceState"> {
   if (approvalId) {
     return { role: "approved_memory", governanceState: "approved" };
   }
@@ -1778,7 +1776,11 @@ export function createD1ContextFetchPorts(
       );
       memory = groundingReassess.memory;
       if (groundingReassess.persistUpdates.length > 0) {
-        await persistMemoryGroundingUpdates(env.DB, plan.tenantId, groundingReassess.persistUpdates);
+        await persistMemoryGroundingUpdates(
+          env.DB,
+          plan.tenantId,
+          groundingReassess.persistUpdates
+        );
         await persistHotMemoryGroundingUpdates(
           env.MEMORY,
           plan.tenantId,
@@ -1818,6 +1820,22 @@ export function createD1ContextFetchPorts(
     },
 
     async persist(bundle): Promise<void> {
+      // CTX-03 generation guard: an assembly that read its sources before a
+      // matching invalidation event must not resurrect a stale snapshot.
+      const superseded = await isTargetSupersededByInvalidation(
+        env.DB,
+        {
+          tenantId: bundle.tenantId,
+          workspaceId: bundle.principal.workspaceId ?? null,
+          principalId: bundle.principal.principalId,
+          entityId: bundle.selection.entityId,
+          workId: bundle.assemblyIntent.workId,
+          configSha: bundle.receipt.configSha,
+        },
+        bundle.receipt.assembledAt
+      );
+      if (superseded) return;
+
       const createdAt = new Date().toISOString();
       const statements: D1PreparedStatement[] = [
         env.DB.prepare(
@@ -2250,8 +2268,7 @@ export class ContextMemoryDO extends DurableObject<Env> {
     const contentRecord = body.content_record as Record<string, JsonValue>;
     const ownership = await this.withClaimedScopeOwner(owner, async (transaction) => {
       const key = `${scope}:entries`;
-      const entries =
-        (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
+      const entries = (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
       const index = entries.findIndex(
         (entry) => String(entry.memoryId ?? entry.memory_id) === memoryId
       );
