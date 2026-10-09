@@ -53,41 +53,20 @@ interface ProposalAction {
 }
 
 /**
- * Derive the next bounded action from the Work entity itself. An explicit
- * `data.proposed_action` authored in Spine always wins; otherwise infer
- * from providers/finding. Returns null when no Spine-authored rule applies;
- * the caller then derives the action from the Work's assembled evidence
- * (deriveEvidenceAction) — never from invention.
+ * Only an explicit action authored on the Work overrides assembled evidence.
+ * Provider names and title keywords describe context, not an action contract.
  */
-function deriveAction(
-  work: { name?: string; status?: string; data: Record<string, unknown> }
-): ProposalAction | null {
-  const explicit = work.data.proposed_action as
+function authoredAction(data: Record<string, unknown>): ProposalAction | null {
+  const explicit = data.proposed_action as
     | { kind?: string; target?: string; params?: Record<string, unknown>; capabilities?: string[] }
     | undefined;
-  if (explicit?.kind && explicit?.target) {
-    return {
-      kind: String(explicit.kind),
-      target: String(explicit.target),
-      params: (explicit.params as Record<string, unknown>) || {},
-      capabilities: (explicit.capabilities || []).map(String),
-    };
-  }
-
-  const providers = ((work.data.providers as string[]) || []).map(String);
-  const objective = String(work.data.objective || "");
-  const hasDeploymentContext =
-    (providers.includes("cloudflare-api") || providers.includes("github")) &&
-    /main|deployment|production/i.test(objective + (work.name || ""));
-  if (hasDeploymentContext) {
-    return {
-      kind: "deployment.drift.verify",
-      target: `${work.name || "production"} — production deployment vs canonical main`,
-      params: { branch: "main" },
-      capabilities: ["repo.read", "infrastructure.inspect"],
-    };
-  }
-  return null;
+  if (!explicit?.kind || !explicit?.target) return null;
+  return {
+    kind: String(explicit.kind),
+    target: String(explicit.target),
+    params: (explicit.params as Record<string, unknown>) || {},
+    capabilities: (explicit.capabilities || []).map(String),
+  };
 }
 
 // ─── Evidence-grounded proposal (Observe → Orient → Propose) ─────────────────
@@ -382,7 +361,7 @@ export async function handleTwinPropose(
     providerConfigKey: b.providerConfigKey,
   }));
   const action =
-    deriveAction({ name: work.name, status: work.status, data: workData }) ??
+    authoredAction(workData) ??
     deriveEvidenceAction({ id: workId, name: work.name, data: workData }, context, boundCapabilities);
 
   if (action.capabilities.length === 0) {
