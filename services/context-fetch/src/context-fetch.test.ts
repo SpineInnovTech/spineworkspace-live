@@ -291,7 +291,10 @@ describe("bounded context fetch", () => {
     expect(bundle.workRoot?.workId).toBe("work-renewal-1");
     expect(bundle.workRoot?.source).toBe("spine_work_item");
     expect(bundle.workRoot?.neighborhood.entityIds).toEqual(["account-1"]);
+    expect(bundle.workRoot?.priority).toBe("high");
+    expect(bundle.workRoot?.dueAt).toBe(dueAt);
     expect(bundle.workRoot?.priorityRank).toBeDefined();
+    expect(bundle.workRoot?.priorityRank).not.toBe(bundle.workRoot?.priority);
     expect(
       bundle.uncertainty.items.some((item) => item.code === "work_root_unresolved")
     ).toBe(false);

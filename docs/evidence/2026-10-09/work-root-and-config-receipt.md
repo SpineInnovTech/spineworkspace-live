@@ -13,6 +13,16 @@ Redaction-first. Local proof on `feat/close-code-gaps-tool-parity-assembly`. Not
 | 08.8 config SHA | `ActiveContextBundle.receipt.configSha` | 64-hex via `parseConfigSha`; absent/malformed → `null` + authority `unknown` |
 | Hop pin | Gateway / Twin Orient set `x-iw-effective-config-sha` only when SHA is present | Browser body never supplies SHA |
 
+## Review follow-up (mismatch and hop hygiene)
+
+After independent review of `6df826173`, added D1 coverage that:
+
+- Workspace-b cannot assemble workspace-a Work as a root (`work_root_unresolved`, no fallback)
+- Selecting a neighborhood entity keeps Work as the root and records `work_root_anchor_mismatch`
+- Gateway does not forward a browser-supplied `configSha`
+
+`Work.priority` remains the Work-item string; `dueAt` remains the due date; `priorityRank` is a separate overlay.
+
 ## Proof actually run (pre-commit)
 
 ```text
@@ -23,7 +33,7 @@ pnpm exec vitest run \
   services/context-fetch/src/d1-context-fetch.integration.test.ts \
   services/gateway/src/context-fetch.test.ts \
   --config vitest.config.ts
-→ 74/74 pass
+→ 77/77 pass after mismatch, workspace isolation, and hop-hygiene tests
 
 pnpm exec vitest run \
   --config apps/web/vitest.config.ts --dir apps/web \

@@ -1566,6 +1566,54 @@ describe("Work-root assembly and config receipt", () => {
     );
   });
 
+  it("does not use another workspace's Work as the graph root", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(
+      identity({
+        principalId: "principal-b",
+        sessionId: "session-b",
+        workspaceId: "workspace-b",
+      }),
+      {
+        ...request,
+        selection: { entityId: "account-b", entityType: "account" },
+        workId: "work-renewal-1",
+      }
+    );
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_unresolved" })
+    );
+    expect(bundle.selection.entityId).toBe("account-b");
+  });
+
+  it("keeps Work as the root when the selected entity is a neighborhood member", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(
+      identity({
+        principalId: "admin-a",
+        roles: ["admin"],
+      }),
+      {
+        ...request,
+        selection: { entityId: "account-shared", entityType: "account" },
+        workId: "work-renewal-1",
+      }
+    );
+    expect(bundle.workRoot).toMatchObject({
+      workId: "work-renewal-1",
+      linkedEntityId: "account-a",
+      priority: "high",
+    });
+    expect(bundle.workRoot?.dueAt).toBe("2026-08-10T00:00:00.000Z");
+    expect(bundle.selection.entityId).toBe("account-shared");
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_anchor_mismatch" })
+    );
+  });
+
   it("stamps Gateway hop SHA on the receipt and rejects a non-hex pin", async () => {
     const sha = "c".repeat(64);
     const pinned = await createContextFetchService(

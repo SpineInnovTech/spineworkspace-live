@@ -182,4 +182,23 @@ describe("Gateway context-fetch boundary", () => {
     const unknown = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[1][0] as Request;
     expect(unknown.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBeNull();
   });
+
+  it("does not forward a browser-supplied configuration SHA", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-1" }))),
+    } as unknown as Fetcher;
+    const sha = "e".repeat(64);
+
+    await routeContextFetchRequest(
+      request(body({ configSha: sha, configAuthority: "compiled" })),
+      binding,
+      oneAccess,
+      ASSERTION_SECRET,
+      { configSha: null, configAuthority: "unknown" }
+    );
+
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(forwarded.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBeNull();
+    expect(await forwarded.json()).toEqual(body());
+  });
 });
