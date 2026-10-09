@@ -7,8 +7,8 @@
 
 | ID | Summary | Primary touchpoints | Branch lane |
 |----|---------|---------------------|-------------|
-| **CTX-02** | Related-entity fan-out on invalidation/assembly | `services/context-fetch/src/context-invalidation.ts`, projection-engine | `feat/ctx-02-*` from `dev` |
-| **CTX-03** | Cache generations / concurrency | context-fetch D1 schema + assembly | `feat/ctx-03-*` from `dev` |
+| ~~**CTX-02**~~ | ~~Related-entity fan-out~~ — **LANDED early via PR #395** (2026-10-09) | `services/context-fetch/src/context-invalidation.ts` | merged to `dev` |
+| ~~**CTX-03**~~ | ~~Invalidation-generation guard~~ — **LANDED early via PR #395** (2026-10-09) | context-fetch persist path | merged to `dev` |
 | **G-26** | Fleet compiled EffectiveConfig default | gateway config fabric, `docs/TRACEABILITY.md` | `feat/g26-*` from `dev` |
 | **MCP-01** | 29-tool parity / republication | mcp-connector, `config/capabilities/mcp-global.json` | `feat/mcp-01-*` from `dev` |
 | **MP-13 T1–T3** | Certification | `scripts/uat/`, live-verification workflow | dedicated cert train |
@@ -21,8 +21,10 @@
 
 ## Wave 0 closure checklist
 
-- [x] SEC-01 + scoped CTX-01 merged
-- [x] SEC-02 merged
-- [x] AUTH-01 merged (local + honest TEST-lane BLOCKED where unauthenticated)
+- [x] SEC-01 + scoped CTX-01 merged (#392)
+- [x] SEC-02 merged (#393, hardened by #394)
+- [x] AUTH-01 merged (local + honest TEST-lane BLOCKED where unauthenticated) (#396)
+- [x] OPS-01 prep merged (#397)
+- [x] CTX-02/CTX-03 landed early (#395) — verified 80/80 context-fetch suite + architecture boundaries
 - [ ] OPS-01 founder rotation + post-smoke green
 - [ ] TRACEABILITY rows updated for above
