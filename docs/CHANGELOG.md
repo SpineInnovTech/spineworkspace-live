@@ -22,6 +22,10 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Synchronize `dev` with `main` at `fd2d34a0` (PR #412 merge of staging). Source merge is complete; dev carries zero divergence. Deployment and E2E certification remain the open release gates: provider access verification, Workers Builds cutover, TEST deploy, durable Work recovery, Twin/routing honesty, production hosting, gateway type-error backlog, MCP parity, continuity/observability, E2E-01, rollback + production activation.
+  Proof: `git rev-list origin/dev..origin/main` = 0 after fast-forward
+  Boundary: no deployment performed; live provider access unverified
+
 - **[SPINE-TWIN · SPINE-CAP]** Derive inferred Twin proposals from Work evidence and connected capabilities even when titles mention deployment/production. Explicit authored actions retain resolver and approval behavior.
   Proof: two regressions reproduced before the fix; 13 focused proposal tests and 599 gateway tests passed, 5 skipped; independent review clean
   Boundary: no deployment or E2E certification; 34 baseline type errors and missing-context/persistence findings remain open
