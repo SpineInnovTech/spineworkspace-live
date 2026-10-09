@@ -216,10 +216,64 @@ export interface WorkRootContext {
   ownerUserId?: string;
   assigneeUserId?: string;
   updatedAt: string;
-  /** From computePriorityRank; omitted when no ranking input exists. */
+  /** From rankContext; omitted when no ranking input exists. Not Work.priority. */
   priorityRank?: number;
   neighborhood: WorkRootNeighborhood;
   source: "spine_work_item";
+}
+
+/** Ranking input origin. Interpreted (AI) signals cannot be the sole rank authority. */
+export type ContextRankAuthority = "work" | "spine" | "interpreted";
+
+export type ContextRankSource =
+  | "work"
+  | "goal"
+  | "kpi"
+  | "signal"
+  | "relationship"
+  | "evidence"
+  | "freshness";
+
+export interface ContextRankContribution {
+  key: string;
+  points: number;
+  detail: string;
+  source: ContextRankSource;
+  authority: ContextRankAuthority;
+  evidenceRefs: string[];
+}
+
+export interface ContextRankConflict {
+  code: string;
+  summary: string;
+}
+
+export interface ContextRankBounds {
+  relatedEntitiesConsidered: number;
+  relatedEntitiesCapped: boolean;
+  signalsConsidered: number;
+  signalsCapped: boolean;
+  evidenceConsidered: number;
+  evidenceCapped: boolean;
+  relationshipDepthApplied: number;
+  relationshipDepthCapped: boolean;
+}
+
+/**
+ * Deterministic Work/context ranking explanation (08.6).
+ * Identical authorized inputs + the same pinned configSha produce identical output.
+ * `rank` is a 1–5 bucket; it is never Work.priority and never a due-date label.
+ */
+export interface ContextRanking {
+  rank?: number;
+  score: number;
+  workId?: string;
+  configSha: string | null;
+  contributions: ContextRankContribution[];
+  missing: string[];
+  conflicts: ContextRankConflict[];
+  bounded: ContextRankBounds;
+  evaluatedAt: string;
 }
 
 const CONFIG_SHA_RE = /^[a-f0-9]{64}$/;
@@ -397,6 +451,11 @@ export interface ActiveContextBundle {
    * Null when Work was not requested or could not be loaded.
    */
   workRoot?: WorkRootContext | null;
+  /**
+   * Always stamped by Context Assembly (08.6). Rank is omitted when no primary
+   * ranking input exists — never a fabricated priority.
+   */
+  ranking?: ContextRanking;
   /** Business-context alignment of the selected entity (Tier-0; optional for
    *  backward compatibility — assemblers populate it, consumers may rely on it). */
   businessContext?: BusinessContextAlignment | null;

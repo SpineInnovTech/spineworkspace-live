@@ -25,6 +25,7 @@ import {
   type FreshnessSource,
   type FreshnessSummary,
   type JsonValue,
+  type ContextRanking,
   type KnowledgeContext,
   type MemoryScopes,
   type PolicySnapshot,
@@ -38,9 +39,12 @@ import type {
 
 import {
   computePriorityRank,
+  rankContext,
   resolveObjectiveChain,
   type ChainRelatedEntity,
   type KpiHealthInput,
+  type PriorityRankingInput,
+  type RankingSignalInput,
 } from "@spineworkspace/projection-engine";
 
 import { gateEntity360 } from "./entity360-gate.js";
@@ -89,6 +93,8 @@ export interface ContextReadSnapshot {
   canonicalSpine?: CanonicalSpineContext | null;
   /** Tenant-scoped Work row when assemblyIntent.workId is set. */
   workRoot?: WorkRootContext | null;
+  /** Tenant-scoped neighborhood signals feeding 08.6 ranking. */
+  signals?: RankingSignalInput[];
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -251,6 +257,7 @@ export interface ResolvedObjectiveChain {
   goalLabel: string;
   /** 1 = highest business priority among the domain's objectives. */
   priorityRank: number;
+  objectivePriority?: "critical" | "high" | "medium" | "low";
 }
 
 function kpiHealthFromAttributes(attributes: Record<string, unknown>): KpiHealthInput[] {
@@ -314,7 +321,9 @@ export function resolveReadSnapshotObjectiveChain(
   const priorityRank = computePriorityRank({
     objectivePriority: resolved.objectivePriority,
     kpis: kpiHealthFromAttributes(attributes),
-    workDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
+    // G-12 overlay has no authorized Work root. Entity due_date is entityDueDate;
+    // workDueDate is ignored unless authorizedWork is true.
+    entityDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
     now,
   });
 
@@ -326,6 +335,7 @@ export function resolveReadSnapshotObjectiveChain(
     goalId: resolved.goalId,
     goalLabel: resolved.goalLabel ?? resolved.goalId,
     priorityRank,
+    ...(resolved.objectivePriority ? { objectivePriority: resolved.objectivePriority } : {}),
   };
 }
 
@@ -419,28 +429,52 @@ export function deriveBusinessContext(
   };
 }
 
-function overlayWorkPriorityRank(
-  workRoot: WorkRootContext,
-  businessContext: BusinessContextAlignment | null,
-  now: Date
-): { workRoot: WorkRootContext; businessContext: BusinessContextAlignment | null } {
-  const kpis: KpiHealthInput[] = (businessContext?.kpis ?? []).map((kpi) => ({
+function entityDueDateFromSelection(selectionFields: Record<string, JsonValue>): string | undefined {
+  const attributes =
+    selectionFields.attributes && typeof selectionFields.attributes === "object"
+      ? (selectionFields.attributes as Record<string, unknown>)
+      : {};
+  return typeof attributes.due_date === "string" ? attributes.due_date : undefined;
+}
+
+function assembleContextRanking(input: {
+  workRoot: WorkRootContext | null;
+  requestedWorkId?: string;
+  businessContext: BusinessContextAlignment | null;
+  objectivePriority?: "critical" | "high" | "medium" | "low";
+  signals: RankingSignalInput[];
+  relatedEntityCount: number;
+  relationshipDepthApplied: number;
+  relationshipDepthRequested: number;
+  evidenceRefs: string[];
+  freshness: { status: NonNullable<PriorityRankingInput["freshnessStatus"]> };
+  configSha: string | null;
+  entityDueDate?: string;
+  now: Date;
+}): ContextRanking {
+  const kpis: KpiHealthInput[] = (input.businessContext?.kpis ?? []).map((kpi) => ({
     ...(typeof kpi.currentValue === "number" ? { currentValue: kpi.currentValue } : {}),
     ...(typeof kpi.targetValue === "number" ? { targetValue: kpi.targetValue } : {}),
     ...(typeof kpi.healthScore === "number" ? { healthScore: kpi.healthScore } : {}),
   }));
-  const rank = computePriorityRank({
+  return rankContext({
+    now: input.now,
+    objectivePriority: input.objectivePriority,
     kpis,
-    workDueDate: workRoot.dueAt,
-    now,
+    authorizedWork: Boolean(input.workRoot),
+    workId: input.workRoot?.workId,
+    requestedWorkId: input.requestedWorkId,
+    workPriorityLabel: input.workRoot?.priority,
+    workDueDate: input.workRoot?.dueAt,
+    entityDueDate: input.entityDueDate,
+    signals: input.signals,
+    relatedEntityCount: input.relatedEntityCount,
+    relationshipDepthApplied: input.relationshipDepthApplied,
+    relationshipDepthRequested: input.relationshipDepthRequested,
+    evidenceRefs: input.evidenceRefs,
+    freshnessStatus: input.freshness.status as PriorityRankingInput["freshnessStatus"],
+    configSha: input.configSha,
   });
-  if (rank === undefined) {
-    return { workRoot, businessContext };
-  }
-  return {
-    workRoot: { ...workRoot, priorityRank: rank },
-    businessContext: businessContext ? { ...businessContext, priorityRank: rank } : businessContext,
-  };
 }
 
 export function createContextFetchService(ports: ContextFetchPorts) {
@@ -542,11 +576,6 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           snapshot.selectionFields,
           snapshot.objectiveChain
         );
-        if (workRoot) {
-          const ranked = overlayWorkPriorityRank(workRoot, businessContext, now);
-          workRoot = ranked.workRoot;
-          businessContext = ranked.businessContext;
-        }
         const pin = ports.readConfigPin();
         const receipt = buildContextAssemblyReceipt({
           pin,
@@ -555,6 +584,27 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           assembledAt: now.toISOString(),
           sourceRefs: snapshot.freshnessSources.map((source) => source.sourceRef),
         });
+        const ranking = assembleContextRanking({
+          workRoot,
+          requestedWorkId: plan.assemblyIntent.workId,
+          businessContext,
+          objectivePriority: snapshot.objectiveChain?.objectivePriority,
+          signals: snapshot.signals ?? [],
+          relatedEntityCount: outboundEntityContext.resolvedRelatedEntities.length,
+          relationshipDepthApplied: plan.relationshipDepth,
+          relationshipDepthRequested: request.relationshipDepth,
+          evidenceRefs: boundedEvidence.evidence.items.map((item) => item.evidenceId),
+          freshness: { status: freshness.status },
+          configSha: pin.configSha,
+          entityDueDate: entityDueDateFromSelection(snapshot.selectionFields),
+          now,
+        });
+        if (ranking.rank !== undefined) {
+          if (workRoot) workRoot = { ...workRoot, priorityRank: ranking.rank };
+          if (businessContext) {
+            businessContext = { ...businessContext, priorityRank: ranking.rank };
+          }
+        }
         const bundle: ActiveContextBundle = {
           contextId: ports.newContextId(),
           tenantId: identity.tenantId,
@@ -601,6 +651,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           assemblyIntent: plan.assemblyIntent,
           receipt,
           workRoot,
+          ranking,
           businessContext,
           ...(snapshot.canonicalSpine ? { canonicalSpine: snapshot.canonicalSpine } : {}),
           expiresAt: ports.expiresAt(now),

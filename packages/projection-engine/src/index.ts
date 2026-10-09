@@ -10,6 +10,8 @@ export { RelationshipResolver } from "./resolvers/relationship-resolver";
 export {
   resolveObjectiveChain,
   computePriorityRank,
+  rankContext,
+  RANKING_BUDGET,
   OBJECTIVE_CHAIN_EDGES,
 } from "./resolvers/objective-chain-resolver";
 export type {
@@ -20,6 +22,9 @@ export type {
   ResolvedObjectiveChain,
   KpiHealthInput,
   PriorityRankingInput,
+  RankingSignalInput,
+  RankingSignalOrigin,
+  RankingSignalSeverity,
 } from "./resolvers/objective-chain-resolver";
 export { CapabilityResolver } from "./resolvers/capability-resolver";
 export { ReadinessCalculator } from "./resolvers/readiness-calculator";

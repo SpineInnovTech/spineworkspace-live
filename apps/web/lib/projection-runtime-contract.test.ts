@@ -190,4 +190,35 @@ describe("projection runtime Active Context parser", () => {
 
     expect(parseActiveContextBundle(body)).toBeNull();
   });
+
+  it("accepts a ranking explanation when present", () => {
+    const body = activeContextBody() as Record<string, unknown>;
+    body.ranking = {
+      rank: 3,
+      score: 26,
+      workId: "work-renewal-1",
+      configSha: null,
+      contributions: [],
+      missing: [],
+      conflicts: [],
+      bounded: {
+        relatedEntitiesConsidered: 0,
+        relatedEntitiesCapped: false,
+        signalsConsidered: 0,
+        signalsCapped: false,
+        evidenceConsidered: 0,
+        evidenceCapped: false,
+        relationshipDepthApplied: 0,
+        relationshipDepthCapped: false,
+      },
+      evaluatedAt: "2026-08-09T08:00:00.000Z",
+    };
+    expect(parseActiveContextBundle(body)).not.toBeNull();
+  });
+
+  it("rejects a malformed ranking member", () => {
+    const body = activeContextBody() as Record<string, unknown>;
+    body.ranking = { score: "high" };
+    expect(parseActiveContextBundle(body)).toBeNull();
+  });
 });

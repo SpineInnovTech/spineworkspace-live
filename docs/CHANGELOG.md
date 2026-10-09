@@ -24,6 +24,15 @@ architecture decisions
 
 ### Context
 
+- **[SPINE-CTX · SPINE-WORK]** Full Context Ranker (08.6): Context Assembly stamps a deterministic `ranking` explanation on every bundle. Ranking is Work-root-first after tenant/workspace isolation; due date, Work.priority label, goals/KPIs, signals, relationships, evidence, and freshness are scored as disclosed inputs. `Work.priority` and `dueAt` stay source fields — they are never the presented rank. Interpreted (AI) signals are capped and cannot be the sole rank authority or silently replace Work. Missing, stale, and conflicting signals are explicit. Neighborhood expansion is budget-capped. Identical authorized inputs and the same pinned config SHA produce identical ranking JSON.
+
+  Proof: `pnpm exec vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/derive-business-context.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 102/102 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/lib/projection-runtime-contract.test.ts apps/web/components/context-actions/context-action-slot.test.tsx apps/web/components/projections/domain-view-shell.test.tsx apps/web/components/projections/signal-priority-rank.test.ts` — 65/65 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #388; no merge/deploy
+  Trace: SPINE-CTX · SPINE-WORK · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/context-ranker.md
+
 - **[SPINE-CTX · SPINE-WORK]** Context Assembly now treats tenant-scoped Work as the graph root and stamps a configuration SHA on every context receipt. Missing or workspace-inaccessible Work is `work_root_unresolved` with no fallback to unrelated context; a Work/entity mismatch is `work_root_anchor_mismatch` without silent retargeting. Neighborhood is disclosed as IDs. `receipt.configSha` is a validated 64-hex pin or `null`. Work.priority and dueAt remain source fields; optional `priorityRank` is overlay only (08.6 Full Ranker is not this change).
 
   Proof: `pnpm exec vitest run packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/gateway/src/context-fetch.test.ts --config vitest.config.ts` — 74/74 pass
