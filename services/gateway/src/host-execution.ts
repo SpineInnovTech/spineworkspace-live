@@ -16,11 +16,12 @@
  * mirror services/intelligence/src/handoff — one contract, one store, so the
  * return loop is identical whichever worker serves it.
  *
- *   POST /api/v1/handoff/prepare   — resolve host route, create package
- *   GET  /api/v1/handoff/pending   — host pull surface (approved work)
- *   POST /api/v1/handoff/:id/claim — host marks EXECUTING
- *   POST /api/v1/handoff/outcome   — host reports result + evidence
- *   GET  /api/v1/handoff/:id/state — reconciliation view (state + history)
+ *   POST /api/v1/handoff/prepare    — resolve host route, create package
+ *   POST /api/v1/handoff/:id/approve — human approves/rejects write-class
+ *   GET  /api/v1/handoff/pending    — host pull surface (approved work)
+ *   POST /api/v1/handoff/:id/claim  — host marks EXECUTING
+ *   POST /api/v1/handoff/outcome    — host reports result + evidence
+ *   GET  /api/v1/handoff/:id/state  — reconciliation view (state + history)
  */
 
 import {
@@ -470,6 +471,66 @@ async function handleClaim(
   );
   if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
   return json({ package_id: packageId, state: "EXECUTING", from_state: t.from });
+}
+
+async function handleApprove(
+  env: HostExecutionEnv,
+  actor: HostExecutionActor,
+  packageId: string,
+  request: Request
+): Promise<Response> {
+  const db = env.DB;
+  if (!db) return json({ error: "host_execution_unavailable" }, 503);
+  // Approval is the human governance step: host-class actors never approve —
+  // their surface is pending/claim/outcome only.
+  if (actor.hostAdapter || actor.role === "host") {
+    return json({ error: "host_cannot_approve" }, 403);
+  }
+  if (actor.role !== "owner" && actor.role !== "admin") {
+    return json({ error: "approval_role_denied" }, 403);
+  }
+  const body = (await request.json().catch(() => null)) as {
+    decision?: string;
+    reason?: string;
+  } | null;
+  const decision = String(body?.decision || "approved").trim();
+  if (decision !== "approved" && decision !== "rejected") {
+    return json({ error: "decision must be approved|rejected" }, 400);
+  }
+  const owned = await db
+    .prepare("SELECT package_id FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
+    .bind(packageId, actor.tenantId)
+    .first<{ package_id: string }>();
+  if (!owned) return json({ error: "handoff_not_found" }, 404);
+  const to: HandoffState = decision === "approved" ? "APPROVED" : "CANCELLED";
+  const reason =
+    String(body?.reason || "").trim() ||
+    `human ${decision} write-class execution`;
+  const t = await transition(db, packageId, to, `principal:${actor.userId}`, reason);
+  if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
+  try {
+    await db
+      .prepare(
+        `INSERT INTO governance_audit_log
+           (id, tenant_id, action_id, user_id, decision, reason, action_type, metadata, correlation_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'handoff.approve', ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.tenantId,
+        packageId,
+        actor.userId,
+        decision === "approved" ? "allowed" : "denied",
+        reason,
+        JSON.stringify({ decision, to }),
+        packageId,
+        new Date().toISOString()
+      )
+      .run();
+  } catch {
+    // audit best-effort, same contract as prepare
+  }
+  return json({ package_id: packageId, state: to, from_state: t.from });
 }
 
 async function handleOutcome(
@@ -1043,6 +1104,10 @@ export async function routeHostExecutionRequest(
   }
   if (path === "/outcome" && request.method === "POST") {
     return handleOutcome(env, actor, request);
+  }
+  const approveMatch = path.match(/^\/([0-9a-f-]{36})\/approve$/);
+  if (approveMatch && request.method === "POST") {
+    return handleApprove(env, actor, approveMatch[1], request);
   }
   const claimMatch = path.match(/^\/([0-9a-f-]{36})\/claim$/);
   if (claimMatch && request.method === "POST") {
