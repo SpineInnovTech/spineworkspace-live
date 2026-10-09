@@ -40,16 +40,8 @@ function SignupContent() {
   }
 
   return (
-    <AuthHeroShell
-      eyebrow="The business-context workspace"
-      headline={
-        <>
-          Bring people, AI, and business context into the{" "}
-          <span className="text-primary">same workspace.</span>
-        </>
-      }
-      subcopy="Connect the tools you already use, so humans and AI can understand what matters, coordinate work, and move business goals forward."
-    >
+    <AuthHeroShell caption="Create your account and provision your workspace.">
+
       <div className="space-y-5">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-foreground">Create your workspace account</h2>

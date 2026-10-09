@@ -149,20 +149,14 @@ function LoginContent() {
 
   return (
     <AuthHeroShell
-      eyebrow="SpineWorkspace by Spine InnovLabs"
-      headline={
+      caption={
         domainLabel
-          ? `Sign in to ${domainLabel}`
-          : "Move business goals forward. Together."
-      }
-      subcopy={
-        domainLabel
-          ? `Your workspace context will be ${
+          ? `Sign in to continue to ${domainLabel} — your workspace context will be ${
               entryDomain === "personal"
                 ? "your personal space"
                 : `the ${domainLabel} domain`
             }.`
-          : "People and their Twin work from the same business context — across the tools your team already uses."
+          : "Sign in to continue to your workspace."
       }
     >
       <div className="space-y-5">

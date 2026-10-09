@@ -12,14 +12,10 @@ import type { ReactNode } from "react";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 export function AuthHeroShell({
-  eyebrow,
-  headline,
-  subcopy,
+  caption,
   children,
 }: {
-  eyebrow: string;
-  headline: ReactNode;
-  subcopy?: string;
+  caption?: string;
   children: ReactNode;
 }) {
   return (
@@ -40,23 +36,31 @@ export function AuthHeroShell({
         }}
       />
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
-        {/* Left — brand + headline */}
-        <div className="flex flex-1 flex-col justify-center gap-6 px-6 py-10 lg:px-12">
+        {/* Left — product brand block, not marketing */}
+        <div className="flex flex-1 flex-col justify-center gap-5 px-6 py-10 lg:px-12">
           <PlatformBrandLink />
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-            {eyebrow}
+            SpineWorkspace by Spine InnovLabs
           </p>
-          <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-            {headline}
-          </h1>
-          {subcopy ? (
-            <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-              {subcopy}
+          {caption ? (
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              {caption}
             </p>
           ) : null}
-          <p className="text-xs text-muted-foreground">
-            Humans govern the business. AI helps the business work.
-          </p>
+          <ul className="flex max-w-md flex-col gap-2 text-xs text-muted-foreground">
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Business context
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Governed work
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Connected capabilities
+            </li>
+          </ul>
         </div>
 
         {/* Right — auth card */}
