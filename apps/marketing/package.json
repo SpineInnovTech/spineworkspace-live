@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start -p 5001",
     "test": "vitest run middleware.test.ts lib/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:cf:test": "opennextjs-cloudflare build --env test",
+    "build:cf:prod": "opennextjs-cloudflare build --env prod",
+    "deploy:cf:test": "pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
+    "deploy:cf:prod": "pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -33,7 +37,9 @@
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3",
-    "vitest": "^2.1.0"
+    "vitest": "^2.1.0",
+    "@opennextjs/cloudflare": "^1.20.8",
+    "wrangler": "4.134.0"
   },
   "pnpm": {
     "overrides": {
