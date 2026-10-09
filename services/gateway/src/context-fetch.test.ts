@@ -8,6 +8,7 @@ import {
 import {
   deriveContextPermissions,
   routeContextFetchRequest,
+  routeContextTracesRequest,
   type OneAccessContext,
 } from "./context-fetch.js";
 
@@ -149,6 +150,7 @@ describe("Gateway context-fetch boundary", () => {
       "evidence:read",
       "capability:read",
       "entity360:degraded:read",
+      "platform:read",
     ]);
   });
 
@@ -200,5 +202,73 @@ describe("Gateway context-fetch boundary", () => {
     const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
     expect(forwarded.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBeNull();
     expect(await forwarded.json()).toEqual(body());
+  });
+});
+
+describe("Gateway context:traces boundary", () => {
+  const platformAccess: OneAccessContext = {
+    ...oneAccess,
+    roles: ["owner"],
+    permissions: ["context:read", "platform:read"],
+  };
+
+  it("rejects a member without platform:read before hopping", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+    const response = await routeContextTracesRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/context:traces", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }),
+      binding,
+      oneAccess,
+      ASSERTION_SECRET
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "PLATFORM_READ_REQUIRED" });
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects a browser tenant that conflicts with the One Access session", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+    const response = await routeContextTracesRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/context:traces", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tenantId: "tenant-attacker" }),
+      }),
+      binding,
+      platformAccess,
+      ASSERTION_SECRET
+    );
+    expect(response.status).toBe(403);
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("forwards a tenant-stamped traces hop and ignores browser identity fields", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ tenantId: "tenant-a", traces: [] }))),
+    } as unknown as Fetcher;
+    const response = await routeContextTracesRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/context:traces", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tenantId: "tenant-a", principalId: "attacker" }),
+      }),
+      binding,
+      platformAccess,
+      ASSERTION_SECRET
+    );
+    expect(response.status).toBe(200);
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-a/context:traces");
+    expect(await forwarded.text()).toBe("{}");
+    const claim = await verifyContextGatewayAssertion(
+      ASSERTION_SECRET,
+      forwarded.headers.get("x-iw-context-assertion") ?? ""
+    );
+    expect(claim?.path).toBe("/v1/tenants/tenant-a/context:traces");
+    expect(claim?.tenantId).toBe("tenant-a");
+    expect(claim?.principalId).toBe("principal-1");
   });
 });

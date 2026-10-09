@@ -55,7 +55,8 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   },
   observability: {
     title: "Observability",
-    description: "Runtime health is not loaded from a live source on this page.",
+    description:
+      "Context assembly traces for this tenant — latency, exclusions, config version, misses, and auth failures. Other tenants are not listed.",
   },
 };
 
@@ -71,6 +72,7 @@ import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
 import { getControlPlaneUrl } from "@/lib/platform/control-plane-origin";
 import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosystem-view";
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
+import { ContextAssemblyDashboard } from "@/components/platform/context-assembly-dashboard";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
@@ -259,6 +261,15 @@ export default function PlatformDynamicPage() {
       <div className="p-6">
         <PlatformSectionHeader {...config} />
         <McpPoolPanel />
+      </div>
+    );
+  }
+
+  if (sectionKey === "observability") {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <ContextAssemblyDashboard />
       </div>
     );
   }

@@ -83,13 +83,22 @@ import {
   type TrustedContextIdentity,
 } from "./request-validator.js";
 import { hasCompleteStoredProvenanceFreshness } from "./entity360-gate.js";
+import {
+  loadContextAssemblyDashboard,
+  recordContextAssemblyTrace,
+} from "./context-assembly-trace.js";
 import { applyContextInvalidation } from "./context-invalidation.js";
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
+import type { ContextAssemblyTrace } from "@spineworkspace/context-contracts";
 
 export { resolveActiveTenant } from "./resolve-active-tenant.js";
 
 export { ContextFetchError, createContextFetchService } from "./context-plan.js";
 export { applyContextInvalidation } from "./context-invalidation.js";
+export {
+  loadContextAssemblyDashboard,
+  recordContextAssemblyTrace,
+} from "./context-assembly-trace.js";
 export type { ContextFetchPorts, ContextPlan, ContextReadSnapshot } from "./context-plan.js";
 export type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./request-validator.js";
 
@@ -198,6 +207,14 @@ const PERMISSION_BY_SCOPE: Partial<Record<ContextScope, string>> = {
   ai_output: "evidence:read",
   capabilities: "capability:read",
 };
+
+async function recordTraceBestEffort(env: Env, trace: ContextAssemblyTrace): Promise<void> {
+  try {
+    await recordContextAssemblyTrace(env.DB, trace);
+  } catch {
+    /* observability must not fail assembly */
+  }
+}
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -1959,7 +1976,9 @@ async function trustedIdentity(
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const match = url.pathname.match(/^\/v1\/tenants\/([^/]+)\/(context:fetch|context:invalidate)$/);
+    const match = url.pathname.match(
+      /^\/v1\/tenants\/([^/]+)\/(context:fetch|context:invalidate|context:traces)$/
+    );
     if (!match || request.method !== "POST") return json({ error: "NOT_FOUND" }, 404);
 
     const tenantId = decodeURIComponent(match[1]);
@@ -1977,7 +1996,32 @@ export default {
     }
     const trusted = await trustedIdentity(request, tenantId, assertionSecret, rawBody, env.DB);
     if (!trusted.identity) {
+      // Unsigned / untrusted hops must not write into the URL tenant's
+      // context_fetch_runs — workers.dev remains reachable.
       return json({ error: trusted.error }, trusted.status ?? 401);
+    }
+
+    if (route === "context:traces") {
+      if (!trusted.identity.permissions.includes("platform:read")) {
+        return json({ error: "PLATFORM_READ_REQUIRED" }, 403);
+      }
+      if (rawBody.trim()) {
+        try {
+          const payload = JSON.parse(rawBody) as unknown;
+          const record =
+            payload && typeof payload === "object" && !Array.isArray(payload)
+              ? (payload as Record<string, unknown>)
+              : null;
+          if (record && typeof record.tenantId === "string" && record.tenantId !== tenantId) {
+            return json({ error: "TENANT_MISMATCH" }, 403);
+          }
+        } catch {
+          return json({ error: "INVALID_REQUEST" }, 400);
+        }
+      }
+      return json(await loadContextAssemblyDashboard(env.DB, tenantId), 200, {
+        "cache-control": "private, no-store",
+      });
     }
 
     if (route === "context:invalidate") {
@@ -2006,12 +2050,26 @@ export default {
     const identity = trusted.identity;
     let body: AuthorizedContextFetchRequest;
     const correlationId = request.headers.get("x-correlation-id") ?? crypto.randomUUID();
+    const startedAt = Date.now();
     try {
       body = parseAuthorizedContextFetchRequest(JSON.parse(rawBody) as unknown, {
         rejectIdentityFields: true,
       });
     } catch (error) {
       const contextError = error as { code?: string; message?: string; status?: number };
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        status: "failed",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: [],
+        configSha: null,
+        configAuthority: "unknown",
+        missReason: contextError.code ?? "INVALID_REQUEST",
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       return json(
         { error: contextError.code ?? "INVALID_REQUEST", message: contextError.message },
         contextError.status ?? 400
@@ -2027,6 +2085,19 @@ export default {
         identity,
         body
       );
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        contextId: bundle.contextId,
+        status: "assembled",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: bundle.uncertainty.items.map((item) => item.code),
+        configSha: bundle.receipt.configSha,
+        configAuthority: bundle.receipt.configAuthority,
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       return json(bundle, 200, {
         "cache-control": "private, no-store",
         "x-iw-context-id": bundle.contextId,
@@ -2040,6 +2111,19 @@ export default {
               500,
               error instanceof Error ? error.message : String(error)
             );
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        status: contextError.status === 403 ? "denied" : "failed",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: [],
+        configSha: null,
+        configAuthority: "unknown",
+        missReason: contextError.code,
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       if (contextError.status >= 500) {
         console.error("[context-fetch] request failed", {
           correlationId,

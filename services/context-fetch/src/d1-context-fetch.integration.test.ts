@@ -25,6 +25,7 @@ import contextFetchWorker, {
   applyContextInvalidation,
   createContextFetchService,
   createD1ContextFetchPorts,
+  recordContextAssemblyTrace,
   type Env as ContextFetchAdapterEnv,
 } from "./index.js";
 import { readFileSync } from "node:fs";
@@ -1829,5 +1830,100 @@ describe("Work-root assembly and config receipt", () => {
     expect(ok.status).toBe(200);
     const payload = (await ok.json()) as { deletedSnapshotIds: string[] };
     expect(payload.deletedSnapshotIds).toContain("context-atomic");
+  });
+
+  it("lists only this tenant's assembly traces and records auth failures", async () => {
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+    db.prepare(
+      `INSERT INTO tenants (tenant_id, tenant_slug, legal_name, status, region, data_residency, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      "tenant-b",
+      "tenant-b",
+      "Tenant B",
+      "active",
+      "auto",
+      "auto",
+      "2026-08-09T00:00:00.000Z",
+      "2026-08-09T00:00:00.000Z"
+    );
+    const d1 = makeD1(db);
+    await recordContextAssemblyTrace(d1, {
+      fetchRunId: "run-a",
+      tenantId: "tenant-a",
+      principalId: "principal-a",
+      status: "assembled",
+      latencyMs: 12,
+      exclusions: ["work_root_unresolved"],
+      configSha: null,
+      configAuthority: "unknown",
+      startedAt: "2026-10-09T00:00:00.000Z",
+      completedAt: "2026-10-09T00:00:00.012Z",
+    });
+    await recordContextAssemblyTrace(d1, {
+      fetchRunId: "run-b",
+      tenantId: "tenant-b",
+      principalId: "principal-b",
+      status: "assembled",
+      latencyMs: 9,
+      exclusions: [],
+      configSha: null,
+      configAuthority: "unknown",
+      startedAt: "2026-10-09T00:00:00.000Z",
+      completedAt: "2026-10-09T00:00:00.009Z",
+    });
+
+    const unsigned = await contextFetchWorker.fetch(
+      new Request("https://context.internal/v1/tenants/tenant-a/context:fetch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: workerBody,
+      }),
+      workerEnv
+    );
+    expect(unsigned.status).toBe(401);
+
+    const memberTraces = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:traces" },
+        { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(memberTraces.status).toBe(403);
+
+    const traces = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:traces", permissions: ["platform:read"] },
+        { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(traces.status).toBe(200);
+    const dashboard = (await traces.json()) as {
+      tenantId: string;
+      traces: Array<{ fetchRunId: string; tenantId: string; status: string; authFailure?: string }>;
+    };
+    expect(dashboard.tenantId).toBe("tenant-a");
+    expect(dashboard.traces.every((row) => row.tenantId === "tenant-a")).toBe(true);
+    expect(dashboard.traces.some((row) => row.fetchRunId === "run-b")).toBe(false);
+    expect(dashboard.traces.some((row) => row.status === "auth_failure")).toBe(false);
+    expect(dashboard.traces.some((row) => row.fetchRunId === "run-a")).toBe(true);
+
+    const mismatchBody = JSON.stringify({ tenantId: "tenant-b" });
+    const mismatch = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        {
+          path: "/v1/tenants/tenant-a/context:traces",
+          permissions: ["platform:read"],
+        },
+        { body: mismatchBody, requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(mismatch.status).toBe(403);
   });
 });
