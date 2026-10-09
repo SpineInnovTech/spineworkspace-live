@@ -53,6 +53,13 @@ connectors, memory, governance or execution:
    verification, not big-bang rewrites.
 7. **Report honestly.** If a test fails, say so with the output. If a step was skipped, say so.
    Never claim clean-scan or production readiness without evidence.
+8. **E2E-first founder priority.** Apply the binding operational directive
+   [`E2E-FIRST-DELIVERY-DOCTRINE.md`](../canon/E2E-FIRST-DELIVERY-DOCTRINE.md): one
+   complete, founder-accepted end-to-end user journey before routine secret rotation,
+   API-key churn or unrelated vault/infrastructure hygiene. Maintain current security and
+   authorization controls. A verified compromised credential, credential directly blocking
+   E2E, or immediately material security requirement warrants only the smallest safe fix;
+   resume the same E2E path afterward.
 
 ## 4. Change protocol for canon
 
