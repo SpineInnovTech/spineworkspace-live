@@ -3,11 +3,11 @@
   "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it.",
   "environments": {
     "test": {
-      "sourceSha": "eda88acbcb0671dad4e7815be5cd57e9736faedc",
-      "sourceConfigHash": "c5af4c66938868afce48b4e9ad2bffd3b8eb77318631a8ce94d5c9ee09912d10",
-      "artifactVersionId": "gateway-eda88acbcb06",
+      "sourceSha": "c3dd0b588bdc29cca46786d14bd128c1ede13679",
+      "sourceConfigHash": "40ef57cb648e5c8a295a77f82c7b815c8c25e174bd55c95cdd9f8acb30651deb",
+      "artifactVersionId": "gateway-c3dd0b588bdc",
       "bindingManifestHash": "c07a6f818417ab16b9ff7832ec555d2629b558d2ce667b04c28e66a146aef134",
-      "deployedAt": "2026-10-09T11:37:24.188Z",
+      "deployedAt": "2026-10-09T13:04:41.732Z",
       "productionRoute": "gateway.test.spineworkspace.com",
       "routes": [
         "gateway.test.spineworkspace.com",
@@ -29,22 +29,30 @@
   },
   "test_2026_10_09": {
     "workers": {
-      "gateway-test": "ed2753f0-4ae1-4751-8d10-e2291bf3ace2",
+      "gateway-test": "7ea3b048-e8bb-49b7-97a8-3e74fbc33768",
       "context-fetch-test": "02159aef-e82c-48de-a184-bc63ba36c2ea",
-      "spineworkspace-web-test": "f45072d2-dcc1-4744-b69a-e2c6391beed6",
+      "spineworkspace-web-test": "a29f154c-8d30-47af-901f-ca6ebb7cbff6",
       "workflow-test": "64bf4781-0ae7-432d-9a32-fef6df2509fe",
       "pipeline-test": "7c52bc9a-7ee2-4a99-a600-322b9595392b"
     },
     "accepted_wrangler_warnings": [
-      "gateway-test: BFF/MCP_POOL/MARKETPLACE_INSTALLATION service bindings unresolvable in env.test \u2014 live deployment already lacks them; no behavior change (approved --allow-wrangler-warnings)",
-      "pipeline-test: BFF\u2192workflow-test resolved after workflow-test created; remaining warnings are missing optional test env bindings consistent with live config"
+      "gateway-test: BFF/MCP_POOL/MARKETPLACE_INSTALLATION service bindings unresolvable in env.test — live deployment already lacks them; no behavior change (approved --allow-wrangler-warnings)",
+      "pipeline-test: BFF→workflow-test resolved after workflow-test created; remaining warnings are missing optional test env bindings consistent with live config"
     ],
     "d1_migrations_applied": [
       "0003",
       "0004",
       "0005",
-      "0006"
+      "0006",
+      "102"
     ],
-    "note": "migration 0006 applied first via D1 API to heal FK mismatch, then wrangler applied 0003-0006 cleanly"
+    "note": "migration 0006 applied first via D1 API to heal FK mismatch, then wrangler applied 0003-0006 cleanly; 102 (org_memory.approved_content_hash) applied to fix memory-promotion approve on TEST",
+    "gate_b_proof": {
+      "package_id": "ff48cbb7-db91-4b3d-9937-5b5e2f085def",
+      "chain": "PROPOSED→APPROVED (human POST /api/v1/handoff/:id/approve, added in #417) →EXECUTING (host claim) →COMPLETED",
+      "reconciled": true,
+      "evidence_entity": "ent_ev_ff48cbb7db914b3d",
+      "verified_at": "2026-10-09T13:05Z"
+    }
   }
 }
