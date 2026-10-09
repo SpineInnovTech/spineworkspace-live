@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { validateBindings, circleCiConfigPresent } from "./check-cloudflare-build-bindings.mjs";
+
+const manifest = () => JSON.parse(readFileSync("config/deployments/cloudflare-workers-builds.json", "utf8"));
+
+test("native bindings target explicit workers and environments", () => {
+  assert.deepEqual(validateBindings(manifest()), []);
+});
+test("production binding cannot activate a version on push", () => {
+  const value = manifest();
+  value.bindings.find(binding => binding.environment === "prod").deployCommand = "pnpm exec wrangler deploy --env prod";
+  assert.ok(validateBindings(value).some(error => error.includes("inactive production")));
+});
+test("production cannot follow an unreviewed feature branch", () => {
+  const value = manifest();
+  value.bindings.find(binding => binding.environment === "prod").branch = "dev";
+  assert.ok(validateBindings(value).some(error => error.includes("branch")));
+});
+test("shared dependency changes cannot be omitted from build triggers", () => {
+  const value = manifest();
+  value.bindings[0].pathIncludes = ["services/gateway/**"];
+  assert.ok(validateBindings(value).some(error => error.includes("packages/**")));
+});
+test("a CircleCI config reappearing is detected", () => {
+  const root = mkdtempSync(join(tmpdir(), "native-ci-"));
+  try {
+    assert.equal(circleCiConfigPresent(root), false);
+    mkdirSync(join(root, ".circleci"));
+    writeFileSync(join(root, ".circleci/config.yml"), "version: 2.1\n");
+    assert.equal(circleCiConfigPresent(root), true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("a removed Worker binding is detected", () => {
+  const value = manifest();
+  value.bindings.pop();
+  assert.ok(validateBindings(value).some(error => error.includes("Missing native build binding")));
+});

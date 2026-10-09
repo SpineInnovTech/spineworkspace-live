@@ -1,14 +1,19 @@
 # Interpreting GitHub PR checks (SpineWorkspace)
 
-**Trace:** SPINE-OPS  
-**Canonical hosting:** **Cloudflare** (Workers + Pages / Static Assets) — see [`cloudflare-platform-strategy.md`](./cloudflare-platform-strategy.md) and [`MONOREPO_DEPLOYMENT_HYGIENE.md`](./MONOREPO_DEPLOYMENT_HYGIENE.md).
+Trace: SPINE-OPS
 
-| Check family | Meaning for this repo |
-|--------------|------------------------|
-| **CircleCI `ci/circleci: gate`** | Authoritative build/test gate for merge readiness |
-| **GitHub Actions `CI — Build & Validate`** | Validate-only; includes deployment + external-hosting policy |
-| **Vercel / Netlify** | **Should not appear** — legacy; disconnect per [`DECOMMISSION_VERCEL_NETLIFY.md`](./DECOMMISSION_VERCEL_NETLIFY.md). Not deploy truth. |
-| **GitHub Actions `startup_failure`** | Workflow did not start jobs — inspect `.github/workflows` separately from CircleCI |
-| **Cursor agents (neutral)** | Did not run (e.g. spending limit) — not a code verdict |
+Cloudflare Workers Builds is the selected build and deployment provider. Repository
+CircleCI configuration and helper scripts were retired on 2026-10-09.
 
-For merges, prefer **CircleCI green + `pnpm run check:external-hosting` + targeted tests** for the changed surface. Do not block on Vercel Hobby / Netlify account errors once integrations are removed.
+| Check family | Meaning |
+| --- | --- |
+| Cloudflare Workers Builds | Service-scoped build/deployment evidence when the live repository connections have been configured and the jobs actually run |
+| Legacy CircleCI checks | Retired; a pending or missing check does not establish build success |
+| GitHub Actions validation | Supplemental source/policy checks; `startup_failure` with zero jobs proves no application checks |
+| Vercel / Netlify | Legacy integrations; hosting errors do not prove native deployment |
+| Cursor agents (neutral) | No execution; no code verdict |
+
+Keep dev → staging → main, targeted tests, policy checks, and the E2E-01 live gate
+for journey changes. Remove only CircleCI-specific required checks once replacement
+checks are verified. Repository configuration does not alter protected-branch settings.
+See [the cutover runbook](./cloudflare-native-ci-cutover.md) for external access gaps.

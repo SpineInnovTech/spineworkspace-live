@@ -29,11 +29,11 @@ provider-management-mcp `src/index.ts`; apps/mcp-servers `gateway/request-contex
 apps/web `api/auth/me`, `api/auth/session`, `api/connections/descope`, `login`, `signup`, `onboarding`,
 `providers/descope-auth-provider.tsx`, `proxy.ts` (all `NEXT_PUBLIC_DESCOPE_PROJECT_ID`, no fallback);
 `packages/descope-mcp`; scripts `p0-6-one-access-descope-confirm.mjs`, `load-keychain.sh`.
-Web build value comes from CI: CircleCI `VITE_DESCOPE_PROJECT_ID` → `NEXT_PUBLIC_DESCOPE_PROJECT_ID`
-(`scripts/circleci/publish-surface.sh`) and GitHub `secrets.VITE_DESCOPE_PROJECT_ID`
-(`.github/workflows/deploy-cloudflare.yml`). The Pages build always publishes project `spineworkspace`
-(app.spineworkspace.com) — **there is no separate test web deployment in repo config**, so switching the web
-app's project id is effectively a prod change.
+Web build value comes from the Cloudflare TEST build script and matching Wrangler
+TEST environment. GitHub validation may use `secrets.VITE_DESCOPE_PROJECT_ID`
+(`.github/workflows/deploy-cloudflare.yml`). The legacy Pages path publishes project
+`spineworkspace` (app.spineworkspace.com); the native web Worker has a separate explicit
+TEST environment in `apps/web/wrangler.jsonc`. No production web Worker environment is defined.
 
 **Fixed in this change (gateway code):**
 - `lib/jwt.ts` `verifyJWT` took the JWKS project from the token's own `iss`, so an RS256 JWT minted by **any**

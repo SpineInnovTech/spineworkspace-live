@@ -33,6 +33,7 @@ test("scopes installation and tests to the selected service before a dry-run", (
   const result = run("context-fetch", "test", "build");
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.calls, /--filter @spineworkspace\/context-fetch\.\.\. .*install --frozen-lockfile/);
+  assert.match(result.calls, /run check:cloudflare-build-bindings/);
   assert.match(result.calls, /--filter @spineworkspace\/context-fetch test/);
   assert.match(result.calls, /wrangler deploy .*--env test --dry-run/);
 });

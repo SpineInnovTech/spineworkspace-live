@@ -1,0 +1,163 @@
+{
+  "schema": "spineworkspace/cloudflare-workers-builds/v1",
+  "repository": "SpineInnovLabs/spineworkspace-live",
+  "nodeVersion": "22",
+  "packageManager": "pnpm@10.4.1",
+  "bindings": [
+    {
+      "worker": "gateway-test",
+      "service": "gateway",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway test deploy",
+      "pathIncludes": [
+        "services/gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**",
+        "services/admin/**",
+        "services/billing/**",
+        "services/tenants/**",
+        "services/pipeline/src/canonical/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-gateway",
+      "service": "gateway",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh gateway prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh gateway prod upload",
+      "pathIncludes": [
+        "services/gateway/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**",
+        "services/admin/**",
+        "services/billing/**",
+        "services/tenants/**",
+        "services/pipeline/src/canonical/**"
+      ]
+    },
+    {
+      "worker": "context-fetch-test",
+      "service": "context-fetch",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch test deploy",
+      "pathIncludes": [
+        "services/context-fetch/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-context-fetch",
+      "service": "context-fetch",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh context-fetch prod upload",
+      "pathIncludes": [
+        "services/context-fetch/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
+    },
+    {
+      "worker": "pipeline-test",
+      "service": "pipeline",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh pipeline test build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh pipeline test deploy",
+      "pathIncludes": [
+        "services/pipeline/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-pipeline",
+      "service": "pipeline",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "bash scripts/cloudflare-workers-build.sh pipeline prod build",
+      "deployCommand": "bash scripts/cloudflare-workers-build.sh pipeline prod upload",
+      "pathIncludes": [
+        "services/pipeline/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
+    },
+    {
+      "worker": "spineworkspace-web-test",
+      "service": "web",
+      "environment": "test",
+      "branch": "dev",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/web build:cf:test",
+      "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env test",
+      "pathIncludes": [
+        "apps/web/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
+    }
+  ]
+}
