@@ -215,8 +215,18 @@ const PERMISSION_BY_SCOPE: Partial<Record<ContextScope, string>> = {
 async function recordTraceBestEffort(env: Env, trace: ContextAssemblyTrace): Promise<void> {
   try {
     await recordContextAssemblyTrace(env.DB, trace);
-  } catch {
-    /* observability must not fail assembly */
+  } catch (error) {
+    // Observability must not fail assembly — but a trace that cannot be
+    // stored must be visible (a silent FK mismatch kept context:traces empty).
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        code: "context_trace_record_failed",
+        tenantId: trace.tenantId,
+        fetchRunId: trace.fetchRunId,
+        detail: error instanceof Error ? error.message : String(error),
+      })
+    );
   }
 }
 
