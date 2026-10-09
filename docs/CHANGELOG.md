@@ -24,6 +24,13 @@ architecture decisions
 
 ### Security
 
+- **[SPINE-OPS · SPINE-CTX]** Gateway default worker vars pin `EFFECTIVE_CONFIG_AUTHORITY=compiled` and the embedded bundle, matching env.test and env.prod. Unset authority in code stays legacy. This is not G-26 fleet activation.
+
+  Proof: `cd services/gateway && pnpm exec vitest run src/effective-config-wrangler.test.ts src/effective-config-boot.test.ts` — 9/9 pass
+  Boundary: no deploy; other workers unchanged; T1–T3, secret rotation, MCP republication unchanged
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-09/architecture-gap-closure-ledger.md
+
 - **[SPINE-OPS · SPINE-SEC]** OPS-01 G-14 rotation prep: checklist and post-rotation smoke scripts (env key presence + test-lane HTTP probes); prep doc reconciliation note; gap register G-14 hooks. No rotation performed.
 
   Proof: `node scripts/ops/g14-pre-rotation-checklist.mjs` — exit 2 locally (expected without Class A env)
