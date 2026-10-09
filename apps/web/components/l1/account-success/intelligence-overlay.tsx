@@ -137,7 +137,7 @@ export function IntelligenceOverlay({ isOpen, onClose, contextEntity }: Intellig
               onClick={() => setActiveTab(tab.id)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors"
               style={{
-                backgroundColor: activeTab === tab.id ? "rgba(45, 90, 61,0.15)" : "transparent",
+                backgroundColor: activeTab === tab.id ? "color-mix(in srgb, var(--iw-success) 15%, transparent)" : "transparent",
                 color: activeTab === tab.id ? "var(--iw-success)" : "rgba(255,255,255,0.5)",
                 fontWeight: activeTab === tab.id ? 600 : 400,
               }}
@@ -319,7 +319,7 @@ function ContextTab() {
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full capitalize"
                 style={{
-                  backgroundColor: "rgba(45, 90, 61,0.15)",
+                  backgroundColor: "color-mix(in srgb, var(--iw-success) 15%, transparent)",
                   color: "var(--iw-success)",
                   fontWeight: 600,
                 }}
@@ -491,7 +491,7 @@ function KnowledgeTab() {
                       key={s}
                       className="text-[10px] px-2 py-0.5 rounded-full cursor-pointer"
                       style={{
-                        backgroundColor: "rgba(184, 148, 63,0.1)",
+                        backgroundColor: "color-mix(in srgb, var(--iw-primary) 10%, transparent)",
                         color: "rgba(255,255,255,0.5)",
                       }}
                     >
@@ -618,7 +618,7 @@ function SignalsTab() {
                   <button
                     className="text-[10px] px-2 py-0.5 rounded-full"
                     style={{
-                      backgroundColor: "rgba(45, 90, 61,0.15)",
+                      backgroundColor: "color-mix(in srgb, var(--iw-success) 15%, transparent)",
                       color: "var(--iw-success)",
                       fontWeight: 600,
                     }}
@@ -741,9 +741,9 @@ function EvidenceTab() {
   const chain = proj?.evidenceChain || proj?.evidence_chain || [];
 
   const typeStyle: Record<string, { color: string; bg: string }> = {
-    source: { color: "var(--iw-success)", bg: "rgba(45, 90, 61,0.1)" },
+    source: { color: "var(--iw-success)", bg: "color-mix(in srgb, var(--iw-success) 10%, transparent)" },
     transform: { color: "var(--iw-primary)", bg: "rgba(255,152,0,0.1)" },
-    ai: { color: "var(--iw-primary)", bg: "rgba(184, 148, 63,0.1)" },
+    ai: { color: "var(--iw-primary)", bg: "color-mix(in srgb, var(--iw-primary) 10%, transparent)" },
     insight: { color: "var(--iw-success)", bg: "rgba(0,200,83,0.1)" },
   };
 
@@ -816,7 +816,7 @@ function EvidenceTab() {
             <button
               className="flex-1 text-[11px] py-2 rounded-lg text-center"
               style={{
-                backgroundColor: "rgba(45, 90, 61,0.1)",
+                backgroundColor: "color-mix(in srgb, var(--iw-success) 10%, transparent)",
                 color: "var(--iw-success)",
                 fontWeight: 600,
               }}
@@ -862,7 +862,7 @@ function IQHubTab() {
 
   const statusColors: Record<string, { bg: string; text: string }> = {
     connected: { bg: "rgba(0,200,83,0.15)", text: "var(--iw-success)" },
-    syncing: { bg: "rgba(61, 122, 80,0.15)", text: "var(--iw-success)" },
+    syncing: { bg: "color-mix(in srgb, var(--iw-success) 15%, transparent)", text: "var(--iw-success)" },
     error: { bg: "rgba(244,67,54,0.15)", text: "var(--iw-danger)" },
     paused: { bg: "rgba(255,152,0,0.15)", text: "var(--iw-primary)" },
   };
@@ -1013,7 +1013,7 @@ function IQHubTab() {
             <p
               className="text-[10px] mt-3 p-2 rounded-lg"
               style={{
-                backgroundColor: "rgba(184, 148, 63,0.1)",
+                backgroundColor: "color-mix(in srgb, var(--iw-primary) 10%, transparent)",
                 color: "rgba(255,255,255,0.5)",
               }}
             >

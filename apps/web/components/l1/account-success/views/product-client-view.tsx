@@ -203,7 +203,7 @@ function MaturityBar({ current, target }: { current: number; target: number }) {
                 i + 1 <= current
                   ? "var(--iw-success)"
                   : i + 1 <= target
-                    ? "rgba(61,122,80,0.15)"
+                    ? "color-mix(in srgb, var(--iw-success) 15%, transparent)"
                     : "rgba(0,0,0,0.05)",
               border: i + 1 === Math.ceil(target) ? "1px dashed var(--iw-success)" : "none",
             }}
@@ -421,8 +421,8 @@ export function ProductClientView() {
                             ca.account.healthScore >= 80
                               ? "rgba(34,197,94,0.1)"
                               : ca.account.healthScore >= 60
-                                ? "rgba(245,158,11,0.1)"
-                                : "rgba(239,68,68,0.1)",
+                                ? "color-mix(in srgb, var(--iw-warning) 10%, transparent)"
+                                : "color-mix(in srgb, var(--iw-danger) 10%, transparent)",
                         }}
                       >
                         <span
@@ -669,8 +669,8 @@ export function ProductClientView() {
                                     o.healthIndicator === "Green"
                                       ? "rgba(34,197,94,0.1)"
                                       : o.healthIndicator === "Amber"
-                                        ? "rgba(245,158,11,0.1)"
-                                        : "rgba(239,68,68,0.1)",
+                                        ? "color-mix(in srgb, var(--iw-warning) 10%, transparent)"
+                                        : "color-mix(in srgb, var(--iw-danger) 10%, transparent)",
                                   color:
                                     o.healthIndicator === "Green"
                                       ? "var(--iw-success)"

@@ -12,14 +12,10 @@ import type { ReactNode } from "react";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 
 export function AuthHeroShell({
-  eyebrow,
-  headline,
-  subcopy,
+  caption,
   children,
 }: {
-  eyebrow: string;
-  headline: ReactNode;
-  subcopy?: string;
+  caption?: string;
   children: ReactNode;
 }) {
   return (
@@ -40,23 +36,31 @@ export function AuthHeroShell({
         }}
       />
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
-        {/* Left — brand + headline */}
-        <div className="flex flex-1 flex-col justify-center gap-6 px-6 py-10 lg:px-12">
+        {/* Left — product brand block, not marketing */}
+        <div className="flex flex-1 flex-col justify-center gap-5 px-6 py-10 lg:px-12">
           <PlatformBrandLink />
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-            {eyebrow}
+            SpineWorkspace by Spine InnovLabs
           </p>
-          <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-            {headline}
-          </h1>
-          {subcopy ? (
-            <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-              {subcopy}
+          {caption ? (
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              {caption}
             </p>
           ) : null}
-          <p className="text-xs text-muted-foreground">
-            Humans govern the business. AI helps the business work.
-          </p>
+          <ul className="flex max-w-md flex-col gap-2 text-xs text-muted-foreground">
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Business context
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Governed work
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Connected capabilities
+            </li>
+          </ul>
         </div>
 
         {/* Right — auth card */}
@@ -64,7 +68,7 @@ export function AuthHeroShell({
           <div
             className="w-full max-w-md rounded-2xl border bg-card/80 p-6 backdrop-blur-sm"
             style={{
-              borderColor: "var(--iw-glass-border, rgba(37,99,235,0.10))",
+              borderColor: "var(--iw-glass-border, color-mix(in srgb, var(--iw-info) 10%, transparent))",
               boxShadow: "var(--iw-shadow-hero, 0 8px 30px rgba(30,124,232,0.10), 0 2px 8px rgba(10,37,64,0.06))",
             }}
           >
