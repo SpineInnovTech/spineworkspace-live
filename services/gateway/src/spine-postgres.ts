@@ -457,3 +457,57 @@ export async function probeSpinePostgres(
     };
   }
 }
+
+// ─── Canonical tenant registration ──────────────────────────────────────────
+// Every canonical Spine row (tenant_users, work_records, kpi_records,
+// continuity_runs …) FKs to platform.tenants. One Access provisions the
+// tenant in the D1 edge plane; this registers the same tenant id in the
+// canonical plane so the Spine stops answering `canonical_tenant:
+// "unregistered"`. Generic by construction: id/slug/canonical_id are the
+// tenant id, settings stay '{}', no tenant-specific configuration is written.
+// Idempotent: an existing row is never mutated.
+
+export interface CanonicalTenantRegistration {
+  tenantId: string;
+  /** Display name; defaults to the tenant id. Never used as authority. */
+  name?: string | null;
+}
+
+export interface CanonicalTenantRegistrationResult {
+  tenantId: string;
+  /** true when this call inserted the row; false when it already existed */
+  created: boolean;
+}
+
+export async function registerCanonicalTenant(
+  exec: PgExecutor,
+  registration: CanonicalTenantRegistration
+): Promise<CanonicalTenantRegistrationResult> {
+  const tenantId = registration.tenantId?.trim();
+  if (!tenantId) throw new Error("canonical_tenant_id_required");
+  const name = registration.name?.trim() || tenantId;
+  const inserted = await exec<{ id: string }>(
+    `INSERT INTO platform.tenants (id, canonical_id, name, slug, status)
+       VALUES ($1, $1, $2, $1, 'active')
+     ON CONFLICT DO NOTHING
+     RETURNING id`,
+    [tenantId, name]
+  );
+  if (inserted.rows.length > 0) return { tenantId, created: true };
+  const existing = await exec<{ id: string }>(`SELECT id FROM platform.tenants WHERE id = $1 LIMIT 1`, [tenantId]);
+  // A conflict on slug/canonical_id with a *different* id is not ours to resolve.
+  if (!existing.rows[0]) throw new Error("canonical_tenant_conflict");
+  return { tenantId, created: false };
+}
+
+export function createCanonicalTenantRegistrar(
+  hyperdrive: HyperdriveLike
+): (registration: CanonicalTenantRegistration) => Promise<CanonicalTenantRegistrationResult> {
+  return (registration) =>
+    withClient(hyperdrive, (client) =>
+      registerCanonicalTenant(async <T = Record<string, unknown>>(text: string, params?: unknown[]) => {
+        const result = await client.query(text, params);
+        return { rows: result.rows as T[] };
+      }, registration)
+    );
+}

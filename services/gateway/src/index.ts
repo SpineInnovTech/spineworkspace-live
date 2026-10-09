@@ -122,6 +122,7 @@ import {
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
 import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
+import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -2589,12 +2590,15 @@ const handler = {
         if (env.DB && existingWorkspaceId) {
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
         }
+        // Backfill: tenants onboarded before canonical registration existed.
+        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: profileTenantId });
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
             workspace_id: existingWorkspaceId,
             created: false,
             role: profile?.role ?? "member",
+            canonical_tenant: canonicalTenant,
           }),
           { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
         );
@@ -2619,12 +2623,14 @@ const handler = {
         });
       }
       const baseWorkbench = await ensureBaseWorkbench(env.DB, workspace.tenantId, workspace.workspaceId);
+      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: workspace.tenantId });
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
           workspace_id: workspace.workspaceId,
           created: workspace.created,
           role: workspace.role,
+          canonical_tenant: canonicalTenant,
           base_workbench_provisioned: baseWorkbench.provisioned,
           workbench_state: workspace.created ? "new_workspace" : undefined,
         }),
@@ -2660,6 +2666,13 @@ const handler = {
         });
       }
       const entryTenantId = tenantId || null;
+      if (entryTenantId && resolvedHostAdapter == null) {
+        // Idempotent backfill of the canonical tenant (memoised per isolate);
+        // never delays or fails the entry decision.
+        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: entryTenantId }).then(() => undefined);
+        if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
+        else await canonicalBackfill;
+      }
       const entry = await buildEntryDecision(
         env.DB,
         {
@@ -2794,12 +2807,18 @@ const handler = {
 
     // Manual Work (no connector required): GET = My Work, POST = create.
     if (url.pathname === "/api/v1/work" || url.pathname === "/api/v1/work/") {
-      const workResponse = await routeManualWorkRequest(enrichedRequest, env.DB, {
-        tenantId,
-        principalId: user.id,
-        role: profile?.role || "member",
-        workspaceId: await resolveWorkspaceScope(),
-      });
+      const workResponse = await routeManualWorkRequest(
+        enrichedRequest,
+        env.DB,
+        {
+          tenantId,
+          principalId: user.id,
+          role: profile?.role || "member",
+          workspaceId: await resolveWorkspaceScope(),
+        },
+        // Canonical write-through (Neon via Hyperdrive) after the D1 edge projection.
+        (work) => persistManualWorkCanonical(env.HYPERDRIVE, work)
+      );
       const corsWork = new Response(workResponse.body, workResponse);
       corsWork.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsWork.headers.set("Access-Control-Allow-Credentials", "true");
