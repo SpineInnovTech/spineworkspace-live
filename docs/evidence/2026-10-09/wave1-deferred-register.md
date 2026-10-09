@@ -1,7 +1,7 @@
 # Wave 1 register items — explicit NO-GO until Wave 0 closed
 
 **Date:** 2026-10-09  
-**Prerequisite:** SEC-01, CTX-01 (#392), SEC-02 (#393), AUTH-01 (#396), OPS-01 prep merged; **OPS-01 rotation executed** and G-14 evidence attached.
+**Prerequisite for leaving NO-GO:** an accepted TEST-lane two-tenant session (not 401 audience) and Class B rotation evidence. Those rows do not exist. G-26, MCP-01, and T1–T3 stay NO-GO.
 
 ## Deferred work (separate branches)
 
@@ -26,5 +26,5 @@
 - [x] AUTH-01 merged (local + honest TEST-lane BLOCKED where unauthenticated) (#396)
 - [x] OPS-01 prep merged (#397)
 - [x] CTX-02/CTX-03 landed early (#395) — verified 80/80 context-fetch suite + architecture boundaries
-- [ ] OPS-01 founder rotation + post-smoke green
-- [ ] TRACEABILITY rows updated for above
+- [ ] OPS-01 Class B dashboard rotation + TEST gateway accepts the vault Descope project (Class A claims already present; `/health` 200; `auth/me` 401 audience)
+- [ ] G-26, MCP-01, T1–T3 — still NO-GO until the row above exists

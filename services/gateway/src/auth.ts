@@ -21,6 +21,7 @@ const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || 
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 import type { VerifiedPrincipal } from "./descope-auth";
+import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { SQL_TENANT_PRINCIPAL_MATCH, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
@@ -341,7 +342,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
     authAudience(env),
     undefined,
     env.OAUTH_HS256_SECRET,
-    { descopeProjectId: env.DESCOPE_PROJECT_ID }
+    { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
   );
 
   if (!result.valid || !result.payload) {
@@ -547,7 +548,8 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
     authIssuer(env),
     authAudience(env),
     undefined,
-    env.OAUTH_HS256_SECRET
+    env.OAUTH_HS256_SECRET,
+    { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
   );
 
   if (!result.valid || !result.payload) {

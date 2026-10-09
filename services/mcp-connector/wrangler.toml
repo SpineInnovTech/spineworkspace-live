@@ -259,7 +259,8 @@ MCP_OAUTH_REQUIRED = "true"
 # Keep public authorization disabled until Clerk organization membership is
 # verified by the Gateway and bound server-side to the consent transaction.
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
-DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+# TEST lane identity. Dev and prod stay on the previous project until prod cutover.
+DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 ORG_ID = "spineworkspace"
 CLIENT_ID = "mcp-connector-test"
 INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"

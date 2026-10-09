@@ -117,6 +117,7 @@ import {
   ensureEffectiveConfigBoot,
   effectiveConfigBootBlocksTraffic,
   getEffectiveConfigBootState,
+  resolveIdentityProjectIdForRuntime,
 } from "./effective-config-boot";
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
@@ -1632,7 +1633,7 @@ const handler = {
           expectedAudience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
         );
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
@@ -2160,7 +2161,7 @@ const handler = {
         "https://app.spineworkspace.com",
         oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2466,7 +2467,7 @@ const handler = {
           "https://app.spineworkspace.com",
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
         );
 
         if (!result.valid || !result.payload) {

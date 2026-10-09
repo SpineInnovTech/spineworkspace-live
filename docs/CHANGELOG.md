@@ -24,6 +24,15 @@ architecture decisions
 
 ### Security
 
+- **[SPINE-OPS · SPINE-AUTH]** G-14 Class A verify on the vault Descope project: eight host keys including `devin` already carry `host_adapter`. No re-mint. Two TEST-lane sessions mint and are rejected by `gateway.test` with invalid audience. G-26, MCP-01, and T1–T3 stay NO-GO.
+
+  Proof: `bootstrap-project.ts --host-tenant=iw-customer-zero --verify` — dry-run, all eight keys `host_adapter` set, e2e user session ok
+  Proof: `GATEWAY_URL=https://gateway.test.spineworkspace.com node scripts/ops/g14-post-rotation-smoke.mjs` — `/health` 200
+  Proof: two-tenant `auth/me` + discovery — both 401 `Invalid audience` (demo tenant and `uat-new-2026-10-09@spineworkspace.test`)
+  Boundary: Class B dashboards and history purge not run; no deploy; no MCP republication; no T1–T3
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-09/ops-01-g14-rotation.md · docs/evidence/2026-10-09/auth-01-live-tenant-acceptance.md
+
 - **[SPINE-OPS · SPINE-CTX]** Gateway default worker vars pin `EFFECTIVE_CONFIG_AUTHORITY=compiled` and the embedded bundle, matching env.test and env.prod. Unset authority in code stays legacy. This is not G-26 fleet activation.
 
   Proof: `cd services/gateway && pnpm exec vitest run src/effective-config-wrangler.test.ts src/effective-config-boot.test.ts` — 9/9 pass

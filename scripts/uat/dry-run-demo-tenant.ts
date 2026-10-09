@@ -110,6 +110,19 @@ async function call(method: string, path: string, body?: unknown, extraHeaders: 
     json = JSON.parse(text);
   } catch {
     json = text.slice(0, 300);
+    if (path.includes("/compose/")) {
+      const { writeFileSync } = await import("node:fs");
+      writeFileSync(
+        "/tmp/n6-compose-debug.txt",
+        [
+          `status=${res.status}`,
+          `content-type=${res.headers.get("content-type")}`,
+          `cf-ray=${res.headers.get("cf-ray")}`,
+          `server=${res.headers.get("server")}`,
+          text.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[jwt]").slice(0, 4000),
+        ].join("\n")
+      );
+    }
   }
   return { status: res.status, json };
 }

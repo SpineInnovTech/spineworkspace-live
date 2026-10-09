@@ -486,8 +486,13 @@ CI-unverified.
 
 **2026-10-09 (OPS-01):** Verification hooks landed (`scripts/ops/g14-pre-rotation-checklist.mjs`,
 `scripts/ops/g14-post-rotation-smoke.mjs`; evidence
-`docs/evidence/2026-10-09/ops-01-g14-rotation.md`). **Rotation not executed** — still
-**Blocked on founder action** per `docs/ops/G14-SECRET-ROTATION-PREP.md`.
+`docs/evidence/2026-10-09/ops-01-g14-rotation.md`).
+
+**2026-10-09 (Class A verify):** On the vault Descope project, all eight `iw-host-*` keys
+already carry `host_adapter` and `iw-customer-zero:host` (explicit `--host-tenant`, including
+`devin`). No re-mint and no deactivation. Class B dashboard rotations and the history purge
+were not run. TEST gateway `/health` is 200; minted sessions for two test users are **401
+Invalid audience**. G-14 stays **In progress**, not Release-ready.
 
 Operational blockers carried from the 2026-09-20 session state; not re-verified
 against providers today:
