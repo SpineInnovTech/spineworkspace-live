@@ -4016,3 +4016,13 @@ Weekly rollup of the 27 pull requests merged to `main` between
 **Path:** `SPINE-CTX → SPINE-KPI → SPINE-SIG → SPINE-WORK → SPINE-UI`
 
 **Status:** Implemented and tested; not yet exercised by live runtime traffic.
+
+## 2026-10-09 — TEST environment deployment (steps 4–5)
+
+- Provider access verified: Infisical `iw-providers` (105 secrets), Cloudflare account `a1bbbb12` (token active), Neon `ep-floral-mode` (CZ-test, 46 spine tables) + `ep-polished-meadow` (main, 47 spine tables).
+- D1 `integratewise-spine-test` migrations applied: context-fetch `0003`–`0006` (incl. `0006_tenants_tenant_id_unique` — applied first to heal the pre-existing `context_invalidation_events → tenants` FK mismatch).
+- Deployed: `context-fetch-test` v`02159aef-e82c-48de-a184-bc63ba36c2ea`, `gateway-test` v`ed2753f0-4ae1-4751-8d10-e2291bf3ace2` (verify green), `spineworkspace-web-test` v`f45072d2-dcc1-4744-b69a-e2c6391beed6` (19 custom domains 200).
+- Config fixes merged: pipeline env.test `KV_CACHE`+`AI` mirror; workflow env.test R2 `FILES` unbound (R2 disabled on plan); context-contracts `.js`→extensionless import; prod web `env.prod` (PR #416).
+- Housekeeping: deleted legacy workers `pipeline` (Jun-5) + `integratewise-spine` (Feb-10).
+- PENDING: `pipeline-test` redeploy blocked — its `BFF` binding needs worker `workflow-test`, which can't be created: account reports 100/100 Free-plan workers despite 97 listed (quota counter discrepancy — needs plan upgrade or dashboard quota check). `pipeline-test` still serves stale `pipeline.test.integratewise.ai`.
+- PENDING: Workers Builds pipelines (7→8) + CircleCI disconnect are dashboard-side; `mcp-pool-test`/`marketplace-installation-test` don't exist (gateway deploys approved with `--allow-wrangler-warnings` since live bindings already lack them).
