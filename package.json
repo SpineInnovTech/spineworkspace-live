@@ -21,6 +21,7 @@
     "check:generated-spreadsheets": "pnpm --filter @spineworkspace/spreadsheet-importer check:generated",
     "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
     "verify:total-end-state": "node --test scripts/verify-total-end-state-contract.test.mjs",
+    "check:cloudflare-build-bindings": "node scripts/check-cloudflare-build-bindings.mjs",
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
     "check:external-hosting": "node scripts/check-external-hosting-bindings.mjs",
     "check:governed-url-literals": "node scripts/check-governed-url-literals.mjs",

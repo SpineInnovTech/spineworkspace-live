@@ -1,7 +1,7 @@
 # ADR-2026-10-08-03 — Cloudflare-native CI/CD and observability substrate
 
 **Class:** ARCHITECTURE DECISION
-**Status:** ACCEPTED (founder decision, 2026-10-08) — implementation sequenced below, not yet executed
+**Status:** ACCEPTED (founder decision, 2026-10-08); workspace repository CI wiring retired 2026-10-09, live cutover unverified
 **Supersedes:** CircleCI as the primary CI/CD dependency; Datadog as the default observability provider
 **Preserves:** Spine-governed release policy, governed audit evidence, and the Capability-First execution boundary
 
@@ -26,7 +26,7 @@ This extends — not replaces — `CLOUDFLARE_SUBSTRATE_AND_SPINE_RUNTIME.md`.
 - The release orchestrator remains canonical for production: `pnpm run release:deploy -- --environment prod --service gateway --confirm-production` with test-release evidence.
 - Protected production Workers build and upload **versions without activation** (`wrangler versions upload`); promotion is a separate authorized operation.
 - The 20-minute Workers Builds timeout forbids full-repository builds: dependency-aware, service-scoped builds only.
-- The CircleCI deployment policy (no publishing on push; manual, parameterized production with confirmation + evidence) is preserved in spirit by the Workers Builds configuration; `.circleci/` is disabled only after both repositories demonstrate successful native builds, deployments, and a real rollback recovery.
+- The CircleCI deployment policy (no publishing on push; manual, parameterized production with confirmation + evidence) is preserved in spirit by the Workers Builds configuration; native builds, deployments, and rollback recovery remain required live evidence. On 2026-10-09 the user explicitly instructed immediate removal of CircleCI bindings for `spineworkspace-live`, superseding the earlier wait condition for this repository only.
 - Marketing: replace the CircleCI-specific checker, configure Sanity build-time credentials in Cloudflare, keep production smoke verification and a rollback procedure.
 
 ## 2. Observability — Cloudflare default, Spine evidence separate
@@ -65,7 +65,7 @@ P0: remove synchronous MCP/telemetry hops from the request path; resolve identit
 1. Enable Cloudflare logs, traces, Issues, and alerts across production Workers; normalize trace IDs and tenant-safe correlation metadata.
 2. Replace Datadog release validation with a Cloudflare-native release-evidence and health-check workflow; **test protected promotion and a real rollback before removing Datadog credentials**.
 3. Connect `spinemarketing` to Workers Builds; validate a non-production build; cut over from CircleCI.
-4. Move `spineworkspace-live` service builds to Workers Builds with path filters; retire `.circleci/` only after both repos demonstrate builds, deployments, and rollback recovery.
+4. Move `spineworkspace-live` service builds to Workers Builds with path filters; workspace repository wiring is retired under the 2026-10-09 instruction; complete remote disconnect and prove native builds, deployments, and rollback recovery. Marketing retirement remains separately conditional.
 5. Consolidate observability adapters; retire the raw telemetry store after retention/security confirmation.
 6. Profile Gateway/One Access/context-assembly/route hydration; remove confirmed redundant operations; expose tenant-scoped observability through Spine.
 
