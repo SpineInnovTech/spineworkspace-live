@@ -484,6 +484,11 @@ CI-unverified.
 
 ## G-14 · Live data plane gated on pending secret rotation — **HIGH** (carried forward)
 
+**2026-10-09 (OPS-01):** Verification hooks landed (`scripts/ops/g14-pre-rotation-checklist.mjs`,
+`scripts/ops/g14-post-rotation-smoke.mjs`; evidence
+`docs/evidence/2026-10-09/ops-01-g14-rotation.md`). **Rotation not executed** — still
+**Blocked on founder action** per `docs/ops/G14-SECRET-ROTATION-PREP.md`.
+
 Operational blockers carried from the 2026-09-20 session state; not re-verified
 against providers today:
 
