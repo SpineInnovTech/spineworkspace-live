@@ -98,7 +98,8 @@
         { "pattern": "activation.spineworkspace.com", "custom_domain": true },
         { "pattern": "platform.spineworkspace.com", "custom_domain": true },
         { "pattern": "marketplace.spineworkspace.com", "custom_domain": true },
-        { "pattern": "connector.spineworkspace.com", "custom_domain": true }
+        { "pattern": "connector.spineworkspace.com", "custom_domain": true },
+        { "pattern": "app.spineworkspace.com", "custom_domain": true }
       ],
       "vars": {
         "ENVIRONMENT": "production",
