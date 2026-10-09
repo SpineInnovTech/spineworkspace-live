@@ -32,6 +32,14 @@ architecture decisions
   Trace: SPINE-SEC · SPINE-CTX · SPINE-PROJ
   Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
 
+- **[SPINE-SEC · SPINE-TWIN · SPINE-GOV · SPINE-MEM]** SEC-02 quarantine: Flow C stages org-memory candidates via `memory.propose` only (no direct `memory.upsert_org` or fabricated approval). Twin act documents distinct Govern→Hermes execution paths; static authority tests guard against ACT bypass and upsert shortcuts.
+
+  Proof: `pnpm exec vitest run services/intelligence/src/think/context-to-truth.test.ts services/intelligence/src/think/cognitive-brain.authority.test.ts services/intelligence/src/agents/specialized/twin-orchestrator.authority.test.ts services/intelligence/src/think/twin-governed-act.test.ts services/intelligence/src/think/twin-act-governed-http.integration.test.ts services/intelligence/src/think/twin-governed-act.integration.test.ts --config vitest.config.ts` — 17/17 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass
+  Boundary: local proof only; not Live-proven; no merge/deploy; AUTH-01 and OPS-01 unchanged
+  Trace: SPINE-SEC · SPINE-TWIN · SPINE-GOV · SPINE-MEM
+  Evidence: docs/evidence/2026-10-09/sec-02-twin-govern-quarantine.md
+
 ### Context
 
 - **[SPINE-CTX]** CTX-01 bounded invalidation: derived snapshot deletes are tenant/workspace/cause-scoped in SQL with `LIMIT 80` paging. Source events match `selected_spine_id`; Work/approval also match bundle `workId`. Entity 360 deletes by `anchor_spine_id` (or paged tenant-wide config only). Migration `0005_context_invalidation_indexes.sql` adds lookup indexes. Matcher remains a safety filter.
@@ -41,8 +49,6 @@ architecture decisions
   Boundary: related-entity fan-out (CTX-02) and invalidation generations (CTX-03) are not this change; not Live-proven; no deploy
   Trace: SPINE-CTX · SPINE-PROJ
   Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
-
-### Context
 
 - **[SPINE-CTX · SPINE-OPS · SPINE-UI]** Context Dashboard (08.12): Context Assembly records tenant-scoped traces (latency, exclusions, config version, misses, auth failures) into `context_fetch_runs`. Gateway `POST /api/v1/context:traces` hops with One Access identity. Platform Observability lists this tenant's traces and invalidation events. Fabricated runtime-health numbers are not rendered.
 

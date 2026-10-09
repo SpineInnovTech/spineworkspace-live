@@ -60,6 +60,12 @@ describe("Context-to-Truth Endpoint", () => {
   });
 
   it("should process messages and return extracted data", async () => {
+    const connectorFetch = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    const envWithConnector = {
+      ...baseEnv,
+      CONNECTOR: { fetch: connectorFetch },
+    };
+
     // Mock AI response with extracted data
     mockFetch.mockImplementation(async (url: string) => {
       const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
@@ -89,6 +95,14 @@ describe("Context-to-Truth Endpoint", () => {
                     recommendations: [
                       { action: "Schedule call", reasoning: "Hot lead", priority: "high" },
                     ],
+                    memories: [
+                      {
+                        memory_type: "insight",
+                        memory_key: "deal.john",
+                        memory_value: "John is evaluating a $50k expansion.",
+                        confidence_score: 0.8,
+                      },
+                    ],
                     summary: "Discussed a potential deal with John Doe.",
                   }),
                 },
@@ -113,7 +127,7 @@ describe("Context-to-Truth Endpoint", () => {
       context: { domain: "SALES", entity_type: "deal" },
     });
 
-    const res = await cognitiveBrain.fetch(req, baseEnv);
+    const res = await cognitiveBrain.fetch(req, envWithConnector);
     expect(res.status).toBe(200);
 
     const body = (await res.json()) as any;
@@ -124,6 +138,18 @@ describe("Context-to-Truth Endpoint", () => {
     expect(body.extracted.summary).toBeTruthy();
     expect(body).toHaveProperty("session_id");
     expect(body).toHaveProperty("correlation_id");
+
+    const invokeBodies = connectorFetch.mock.calls
+      .map((call) => {
+        const req = call[0] as Request;
+        const url = typeof req === "string" ? req : req.url;
+        return url.includes("mcp/invoke") ? req : null;
+      })
+      .filter(Boolean) as Request[];
+    expect(invokeBodies.length).toBeGreaterThan(0);
+    const payloads = await Promise.all(invokeBodies.map((r) => r.json()));
+    expect(payloads.some((p: any) => p.tool?.name === "memory.propose")).toBe(true);
+    expect(payloads.some((p: any) => p.tool?.name === "memory.upsert_org")).toBe(false);
   });
 
   it("should use fallback extraction when AI fails", async () => {
