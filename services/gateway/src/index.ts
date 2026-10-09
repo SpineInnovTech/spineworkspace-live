@@ -123,6 +123,7 @@ import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
 import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
 import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
+import { handleContinuityStatus } from "./continuity-status";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -2803,6 +2804,17 @@ const handler = {
       }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
       });
+    }
+
+    // Continuity status (bare collection path; the continuity service only
+    // serves sub-resources, so this was a forwarded 404).
+    if ((url.pathname === "/api/v1/continuity" || url.pathname === "/api/v1/continuity/") && request.method === "GET") {
+      const continuityStatus = await handleContinuityStatus(env.DB, { tenantId, principalId: user.id });
+      const corsContinuity = new Response(continuityStatus.body, continuityStatus);
+      corsContinuity.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsContinuity.headers.set("Access-Control-Allow-Credentials", "true");
+      corsContinuity.headers.set("Vary", "Origin");
+      return corsContinuity;
     }
 
     // Manual Work (no connector required): GET = My Work, POST = create.

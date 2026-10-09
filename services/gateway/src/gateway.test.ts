@@ -299,6 +299,17 @@ describe("Gateway", () => {
       expect(disabled.every((item) => item.reasonDisabled !== "Your access level could not be established for this workspace.")).toBe(true);
     });
 
+    it("answers GET /api/v1/continuity in the Gateway instead of forwarding to a 404", async () => {
+      const continuity = { fetch: vi.fn(() => new Response("not found", { status: 404 })) };
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/continuity", {
+        headers: { authorization: `Bearer ${validToken}` },
+      }), createMockEnv({ CONTINUITY: continuity }), createMockCtx());
+      expect(continuity.fetch).not.toHaveBeenCalled();
+      const body = await response.json() as { contract: string; tenant_id: string };
+      expect(body.contract).toBe("continuity-status.v1");
+      expect(body.tenant_id).toBe("t1");
+    });
+
     it("rejects an unauthenticated actor request", async () => {
       const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor"), createMockEnv(), createMockCtx());
       expect(response.status).toBe(401);
