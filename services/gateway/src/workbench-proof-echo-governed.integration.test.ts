@@ -48,7 +48,7 @@ function manifestVersion(): string {
 function workbenchDb(parameters: string) {
   const db = {
     prepare: vi.fn((sql: string) => ({
-      bind: (...binds: unknown[]) => ({
+      bind: (..._binds: unknown[]) => ({
         all: vi.fn(async () => {
           if (sql.includes("FROM tenant_integrations")) {
             return {
@@ -136,7 +136,11 @@ describe("spine.proof.echo governed approve", () => {
     );
 
     const chainDb = new ChainDb();
-    chainDb.seedConnection({ ...SPINE_PROOF_CONNECTION, tenant_id: TENANT, workspace_id: WORKSPACE });
+    chainDb.seedConnection({
+      ...SPINE_PROOF_CONNECTION,
+      tenant_id: TENANT,
+      workspace_id: WORKSPACE,
+    });
     const provider = new ProviderTransport();
 
     const governEnv = {
@@ -154,7 +158,12 @@ describe("spine.proof.echo governed approve", () => {
       fetch: (request: Request) =>
         connectorApp.fetch(
           request,
-          { EDGE_DB: chainDb, LOADER: provider.fetch, SERVICE_SECRET, ENVIRONMENT: "test" } as never,
+          {
+            EDGE_DB: chainDb,
+            LOADER: provider.fetch,
+            SERVICE_SECRET,
+            ENVIRONMENT: "test",
+          } as never,
           executionContext().ctx as never
         ),
     };

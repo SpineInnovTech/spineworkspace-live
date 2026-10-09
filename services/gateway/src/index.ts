@@ -241,6 +241,8 @@ export interface Env {
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
   /** Descope project id for server-side session validation. */
   DESCOPE_PROJECT_ID?: string;
+  /** Identity-provider project id alias used by the generic auth-provider branch. */
+  AUTH_PROVIDER_PROJECT_ID?: string;
   /** JSON bundle from fabric:compile (bundle.json) — shadow/compiled boot (G-22). */
   EFFECTIVE_CONFIG_JSON?: string;
   EFFECTIVE_CONFIG_KV?: KVNamespace;
@@ -382,12 +384,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api", "HUB_CONTROLLER"],
 ];
 
-const WEBHOOK_INGRESS_PROVIDERS = new Set([
-  "hubspot",
-  "salesforce",
-  "github",
-  "slack-workflow",
-]);
+const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "slack-workflow"]);
 const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "hubspot",
   "salesforce",
@@ -575,7 +572,9 @@ function loopbackResolverFetcher(
   ctx: ExecutionContext | undefined,
   exportName: "AuthorityResolver" | "AudienceResolver"
 ): Fetcher | undefined {
-  const exported = (ctx as { exports?: Record<string, unknown> } | undefined)?.exports?.[exportName];
+  const exported = (ctx as { exports?: Record<string, unknown> } | undefined)?.exports?.[
+    exportName
+  ];
   if (typeof exported === "function") {
     try {
       return asServiceFetcher((exported as () => unknown)()) ?? asServiceFetcher(exported);
@@ -2057,16 +2056,13 @@ const handler = {
       }
       const userId = request.headers.get("x-user-id");
       if (!userId) {
-        return new Response(
-          JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }),
-          {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          }
-        );
+        return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
       }
       const role = request.headers.get("x-user-role") || "member";
       const routingCtx = resolver.buildContext(tenantCtx, userId, role);
@@ -2085,13 +2081,10 @@ const handler = {
             : result.error === "CONNECTOR_SYNCING"
               ? 202
               : 403;
-      return new Response(
-        JSON.stringify({ ...result, resolution_class: "legacy_introspection" }),
-        {
-          status,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-        }
-      );
+      return new Response(JSON.stringify({ ...result, resolution_class: "legacy_introspection" }), {
+        status,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
     }
 
     if (
@@ -2163,8 +2156,8 @@ const handler = {
         "https://auth.spineworkspace.com",
         "https://app.spineworkspace.com",
         oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET,
-          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
+        env.OAUTH_HS256_SECRET,
+        { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2291,7 +2284,13 @@ const handler = {
     // hub-controller-api is not an unauthenticated bypass.
 
     let user = { id: "", email: "" };
-    let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+    let profile: {
+      tenant_id: string | null;
+      org_id: string | null;
+      team_id: string | null;
+      role: string;
+      needsTenantSelection?: boolean;
+    } = { tenant_id: null, org_id: null, team_id: null, role: "member" };
     // Set inside the Descope branch when a host access key resolves — carries
     // the minted adapter identity for the trusted forwarding channel.
     let resolvedHostAdapter: string | undefined;
@@ -2382,8 +2381,7 @@ const handler = {
 
         // Sign-in: authenticated principal → verified membership → that tenant.
         // No tenant-specific branch. A D1 LIMIT 1 row is not a default.
-        const isHostPrincipal =
-          !user.email && descopePrincipal.roles?.includes("host");
+        const isHostPrincipal = !user.email && descopePrincipal.roles?.includes("host");
         if (isHostPrincipal) resolvedHostAdapter = descopePrincipal.hostAdapter;
         if (descopePrincipal.needsTenantSelection) {
           profile = {
@@ -2412,9 +2410,15 @@ const handler = {
               }
             );
           }
-          const storeProfile = await fetchProfileByEmail(user.email, env, descopePrincipal.tenantId);
+          const storeProfile = await fetchProfileByEmail(
+            user.email,
+            env,
+            descopePrincipal.tenantId
+          );
           const workspaceId = env.DB
-            ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(() => null)
+            ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(
+                () => null
+              )
             : null;
           profile = {
             tenant_id: descopePrincipal.tenantId as any,
@@ -2564,7 +2568,10 @@ const handler = {
         JSON.stringify({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" }),
         {
           status: 403,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         }
       );
     }
@@ -2581,7 +2588,10 @@ const handler = {
       if (!user?.id) {
         return new Response(JSON.stringify({ error: "authentication_required" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       if (profileTenantId) {
@@ -2592,7 +2602,9 @@ const handler = {
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
         }
         // Backfill: tenants onboarded before canonical registration existed.
-        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: profileTenantId });
+        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
+          tenantId: profileTenantId,
+        });
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
@@ -2601,13 +2613,22 @@ const handler = {
             role: profile?.role ?? "member",
             canonical_tenant: canonicalTenant,
           }),
-          { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
         );
       }
       if (!env.DB) {
         return new Response(JSON.stringify({ error: "workspace_store_unavailable" }), {
           status: 503,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       let workspace: Awaited<ReturnType<typeof provisionExternalWorkspace>>;
@@ -2618,13 +2639,25 @@ const handler = {
         });
       } catch (err) {
         console.error("[onboarding] workspace provisioning failed:", err);
-        return new Response(JSON.stringify({ error: "workspace_provisioning_failed", retryable: false }), {
-          status: 409,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-        });
+        return new Response(
+          JSON.stringify({ error: "workspace_provisioning_failed", retryable: false }),
+          {
+            status: 409,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
       }
-      const baseWorkbench = await ensureBaseWorkbench(env.DB, workspace.tenantId, workspace.workspaceId);
-      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: workspace.tenantId });
+      const baseWorkbench = await ensureBaseWorkbench(
+        env.DB,
+        workspace.tenantId,
+        workspace.workspaceId
+      );
+      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
+        tenantId: workspace.tenantId,
+      });
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
@@ -2637,13 +2670,18 @@ const handler = {
         }),
         {
           status: workspace.created ? 201 : 200,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         }
       );
     }
 
     const tenantId = profileTenantId;
-    const needsTenantSelection = Boolean((profile as { needsTenantSelection?: boolean } | null)?.needsTenantSelection);
+    const needsTenantSelection = Boolean(
+      (profile as { needsTenantSelection?: boolean } | null)?.needsTenantSelection
+    );
 
     // Workspace scope: verified profile team/org, else the tenant's primary
     // workspaces row. Same rule for every tenant.
@@ -2656,13 +2694,23 @@ const handler = {
       }
       return resolvedWorkspaceId;
     };
-    const workspaceUnresolvedResponse = () => new Response(
-      JSON.stringify({ error: "Workspace scope could not be resolved", code: "WORKSPACE_UNRESOLVED" }),
-      { status: 409, headers: {
-        "Content-Type": "application/json", "Cache-Control": "no-store",
-        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin",
-      } }
-    );
+    const workspaceUnresolvedResponse = () =>
+      new Response(
+        JSON.stringify({
+          error: "Workspace scope could not be resolved",
+          code: "WORKSPACE_UNRESOLVED",
+        }),
+        {
+          status: 409,
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
+          },
+        }
+      );
 
     // Universal entry decision (onboard | resume). Answered before the
     // no-tenant rejection: having no membership is a valid state.
@@ -2670,14 +2718,19 @@ const handler = {
       if (!user?.id) {
         return new Response(JSON.stringify({ error: "authentication_required" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       const entryTenantId = tenantId || null;
       if (entryTenantId && resolvedHostAdapter == null) {
         // Idempotent backfill of the canonical tenant (memoised per isolate);
         // never delays or fails the entry decision.
-        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: entryTenantId }).then(() => undefined);
+        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, {
+          tenantId: entryTenantId,
+        }).then(() => undefined);
         if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
         else await canonicalBackfill;
       }
@@ -2699,7 +2752,8 @@ const handler = {
           const evidence = await getActivatedWorkbenchRuntimeEvidence(env.DB, activeTenant);
           return {
             activated: Boolean(evidence.manifest),
-            manifest_version: (evidence.manifest as { manifestVersion?: string } | null)?.manifestVersion ?? null,
+            manifest_version:
+              (evidence.manifest as { manifestVersion?: string } | null)?.manifestVersion ?? null,
           };
         }
       );
@@ -2736,7 +2790,10 @@ const handler = {
         }),
         {
           status: 403,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         }
       );
     }
@@ -2800,26 +2857,43 @@ const handler = {
     if (url.pathname === "/api/v1/workbench/actor" && request.method === "GET") {
       if ((profile?.role || "").toLowerCase() === "host") {
         return new Response(JSON.stringify({ error: "human_session_required" }), {
-          status: 403, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          status: 403,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       const actorWorkspaceId = await resolveWorkspaceScope();
       if (!actorWorkspaceId) return workspaceUnresolvedResponse();
-      return new Response(JSON.stringify({
-        actor_id: user.id,
-        actor_type: "human",
-        tenant_id: tenantId,
-        workspace_id: actorWorkspaceId,
-        roles: [profile?.role || "member"],
-      }), {
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      return new Response(
+        JSON.stringify({
+          actor_id: user.id,
+          actor_type: "human",
+          tenant_id: tenantId,
+          workspace_id: actorWorkspaceId,
+          roles: [profile?.role || "member"],
+        }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        }
+      );
     }
 
     // Continuity status (bare collection path; the continuity service only
     // serves sub-resources, so this was a forwarded 404).
-    if ((url.pathname === "/api/v1/continuity" || url.pathname === "/api/v1/continuity/") && request.method === "GET") {
-      const continuityStatus = await handleContinuityStatus(env.DB, { tenantId, principalId: user.id });
+    if (
+      (url.pathname === "/api/v1/continuity" || url.pathname === "/api/v1/continuity/") &&
+      request.method === "GET"
+    ) {
+      const continuityStatus = await handleContinuityStatus(env.DB, {
+        tenantId,
+        principalId: user.id,
+      });
       const corsContinuity = new Response(continuityStatus.body, continuityStatus);
       corsContinuity.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsContinuity.headers.set("Access-Control-Allow-Credentials", "true");
@@ -2871,8 +2945,9 @@ const handler = {
       );
       // No data is a valid state: "view not provisioned" / "nothing to assemble
       // for this selection" become 200 + explicit state. Denials stay 403.
-      const contextResult = await contextEmptyStateResponse(contextResponse, async () =>
-        (await resolveWorkbenchState(env.DB, tenantId)).state
+      const contextResult = await contextEmptyStateResponse(
+        contextResponse,
+        async () => (await resolveWorkbenchState(env.DB, tenantId)).state
       );
       const corsResponse = new Response(contextResult.body, contextResult);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
@@ -2913,8 +2988,10 @@ const handler = {
       buildSessionContext({
         principal: null,
         hostAdapter: resolvedHostAdapter,
-        effectiveConfig:
-          getEffectiveConfigBootState() ?? { status: "unconfigured", authority: "legacy" },
+        effectiveConfig: getEffectiveConfigBootState() ?? {
+          status: "unconfigured",
+          authority: "legacy",
+        },
       });
       const intResp = await routeIntegrationRequest(enrichedRequest, env, {
         userId: user.id,
@@ -3103,9 +3180,10 @@ const handler = {
     // already carries the resolved host identity; the connector trusts it
     // only via the private Gateway assertion. Public MCP stays OAuth-only.
     if (url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST") {
-      const toolBody = (await enrichedRequest.clone().json().catch(() => null)) as
-        | { name?: string; arguments?: Record<string, unknown> }
-        | null;
+      const toolBody = (await enrichedRequest
+        .clone()
+        .json()
+        .catch(() => null)) as { name?: string; arguments?: Record<string, unknown> } | null;
       if (!toolBody?.name || typeof toolBody.name !== "string") {
         return new Response(JSON.stringify({ error: "tools/call requires {name, arguments}" }), {
           status: 400,
@@ -3157,10 +3235,7 @@ const handler = {
         hostAdapter: resolvedHostAdapter,
       });
       if (hostExecutionResponse) {
-        const corsHostExecution = new Response(
-          hostExecutionResponse.body,
-          hostExecutionResponse
-        );
+        const corsHostExecution = new Response(hostExecutionResponse.body, hostExecutionResponse);
         corsHostExecution.headers.set("Access-Control-Allow-Origin", corsOrigin);
         corsHostExecution.headers.set("Access-Control-Allow-Credentials", "true");
         corsHostExecution.headers.set("Vary", "Origin");
@@ -3189,54 +3264,53 @@ const handler = {
           DB: env.DB,
           // Twin orients on the Work's assembled context under the caller's
           // own One Access authority (same boundary as /api/v1/context:fetch).
-          assembleWorkContext: env.CONTEXT_FETCH && twinAssertionSecret
-            ? async (workId) => {
-                const scopes = ["entity", "relationships", "evidence", "capabilities"].filter((scope) =>
-                  scope === "evidence"
-                    ? twinPermissions.includes("evidence:read")
-                    : scope === "capabilities"
-                      ? twinPermissions.includes("capability:read")
-                      : true
-                );
-                const assembled = await Promise.race([
-                  routeContextFetchRequest(
-                    new Request(new URL("/api/v1/context:fetch", request.url).toString(), {
-                      method: "POST",
-                      headers: { "content-type": "application/json" },
-                      body: JSON.stringify({
-                        requestedScopes: scopes,
-                        selection: { entityId: workId, entityType: "work" },
-                        workId,
-                        purpose: "twin_proposal",
-                        returnState: { route: "/api/v1/twin/propose", purpose: "twin_proposal" },
+          assembleWorkContext:
+            env.CONTEXT_FETCH && twinAssertionSecret
+              ? async (workId) => {
+                  const scopes = ["entity", "relationships", "evidence", "capabilities"].filter(
+                    (scope) =>
+                      scope === "evidence"
+                        ? twinPermissions.includes("evidence:read")
+                        : scope === "capabilities"
+                          ? twinPermissions.includes("capability:read")
+                          : true
+                  );
+                  const assembled = await Promise.race([
+                    routeContextFetchRequest(
+                      new Request(new URL("/api/v1/context:fetch", request.url).toString(), {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({
+                          requestedScopes: scopes,
+                          selection: { entityId: workId, entityType: "work" },
+                          workId,
+                          purpose: "twin_proposal",
+                          returnState: { route: "/api/v1/twin/propose", purpose: "twin_proposal" },
+                        }),
                       }),
-                    }),
-                    env.CONTEXT_FETCH,
-                    {
-                      tenantId,
-                      principalId: user.id,
-                      sessionId: `one-access:${user.id}`,
-                      ...(twinWorkspaceId ? { workspaceId: twinWorkspaceId } : {}),
-                      roles: [twinRole],
-                      permissions: twinPermissions,
-                    },
-                    twinAssertionSecret,
-                    contextConfigPinFromEnv(env)
-                  ),
-                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
-                ]);
-                if (!assembled || !assembled.ok) return null;
-                return (await assembled.json().catch(() => null)) as unknown;
-              }
-            : undefined,
+                      env.CONTEXT_FETCH,
+                      {
+                        tenantId,
+                        principalId: user.id,
+                        sessionId: `one-access:${user.id}`,
+                        ...(twinWorkspaceId ? { workspaceId: twinWorkspaceId } : {}),
+                        roles: [twinRole],
+                        permissions: twinPermissions,
+                      },
+                      twinAssertionSecret,
+                      contextConfigPinFromEnv(env)
+                    ),
+                    new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+                  ]);
+                  if (!assembled || !assembled.ok) return null;
+                  return (await assembled.json().catch(() => null)) as unknown;
+                }
+              : undefined,
         },
         { tenantId, userId: user.id, role: twinRole }
       );
       if (twinProposalResponse) {
-        const corsTwinProposal = new Response(
-          twinProposalResponse.body,
-          twinProposalResponse
-        );
+        const corsTwinProposal = new Response(twinProposalResponse.body, twinProposalResponse);
         corsTwinProposal.headers.set("Access-Control-Allow-Origin", corsOrigin);
         corsTwinProposal.headers.set("Access-Control-Allow-Credentials", "true");
         corsTwinProposal.headers.set("Vary", "Origin");
@@ -3365,7 +3439,11 @@ const handler = {
         }
         if (parsed && Array.isArray(parsed.entities) && parsed.entities.length === 0) {
           const { state } = await resolveWorkbenchState(env.DB, tenantId);
-          entBody = JSON.stringify({ ...parsed, workbench_state: state, next_actions: nextActionsFor(state) });
+          entBody = JSON.stringify({
+            ...parsed,
+            workbench_state: state,
+            next_actions: nextActionsFor(state),
+          });
         }
       }
       const corsResp = new Response(entBody, entResp);
@@ -3570,9 +3648,7 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       // 1. Check if tenant exists
       const existing = await db
-        .prepare(
-          "SELECT tenant_id, domains, industry FROM tenant_spine_config WHERE tenant_id = ?"
-        )
+        .prepare("SELECT tenant_id, domains, industry FROM tenant_spine_config WHERE tenant_id = ?")
         .bind(tenantId)
         .first<{ tenant_id: string; domains: string; industry?: string | null }>();
 
@@ -3587,7 +3663,7 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
             .bind(
               tenantId,
               JSON.stringify([]), // No domains until membership resolves
-              "unknown",          // Industry unknown until verified
+              "unknown", // Industry unknown until verified
               "1",
               "free"
             )
@@ -3671,7 +3747,10 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         activeEntityId: activeContext.entityId,
         activeWorkId: activeContext.workId,
         permissions: roleGrant.permissions,
-        entitlements: roleGrant.departments.flatMap((id) => [`${id}-workbench`, `${id}-governance`]),
+        entitlements: roleGrant.departments.flatMap((id) => [
+          `${id}-workbench`,
+          `${id}-governance`,
+        ]),
         effectiveCapabilities,
         fieldPolicy: fieldPolicyForRole(resolvedRole),
         contextLimits: {
@@ -3730,7 +3809,11 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 export class AudienceResolver extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     try {
-      const body = await request.json() as { tenantId?: string; workspaceId?: string; principalId?: string };
+      const body = (await request.json()) as {
+        tenantId?: string;
+        workspaceId?: string;
+        principalId?: string;
+      };
 
       // Derive hostname from the request origin header passed by the gateway.
       // When no origin is present (server-side fetch), use the gateway's own hostname.
@@ -3744,13 +3827,10 @@ export class AudienceResolver extends WorkerEntrypoint<Env> {
         }
       }
 
-      return new Response(
-        JSON.stringify({ hostname }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      return new Response(JSON.stringify({ hostname }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     } catch {
       return new Response(JSON.stringify(null), {
         status: 200,
@@ -3773,10 +3853,7 @@ export default {
     try {
       const url = new URL(request.url);
       const boot = await ensureEffectiveConfigBoot(env);
-      if (
-        effectiveConfigBootBlocksTraffic(boot) &&
-        !isEffectiveConfigExemptPath(url.pathname)
-      ) {
+      if (effectiveConfigBootBlocksTraffic(boot) && !isEffectiveConfigExemptPath(url.pathname)) {
         console.error(
           JSON.stringify({
             event: "effective_config_boot_blocked",

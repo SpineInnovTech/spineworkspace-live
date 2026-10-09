@@ -57,7 +57,10 @@ export function governedGatewayPublicJwk(): string {
 }
 
 export function createGatewayTestCtx(): ExecutionContext {
-  return { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as ExecutionContext;
+  return {
+    waitUntil: vi.fn(),
+    passThroughOnException: vi.fn(),
+  } as unknown as ExecutionContext;
 }
 
 export async function mintGovernedGatewayJwt(
@@ -171,17 +174,14 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
           if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {
             return (
               entities.find(
-                (e) =>
-                  e.tenant_id === binds[0] &&
-                  (e.source_id === binds[1] || e.id === binds[2])
+                (e) => e.tenant_id === binds[0] && (e.source_id === binds[1] || e.id === binds[2])
               ) || null
             );
           }
           if (sql.includes("FROM spine_entities") && sql.includes("source = 'salesforce'")) {
             return (
               entities.find(
-                (e) =>
-                  e.tenant_id === binds[0] && e.id === binds[1] && e.source === "salesforce"
+                (e) => e.tenant_id === binds[0] && e.id === binds[1] && e.source === "salesforce"
               ) || null
             );
           }
@@ -194,8 +194,7 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
           if (sql.includes("SELECT source_id") && sql.includes("FROM spine_entities")) {
             return (
               entities.find(
-                (e) =>
-                  e.tenant_id === binds[0] && e.id === binds[1] && e.source === "salesforce"
+                (e) => e.tenant_id === binds[0] && e.id === binds[1] && e.source === "salesforce"
               ) || null
             );
           }
@@ -203,12 +202,15 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
         }),
         run: vi.fn(async () => {
           if (sql.includes("INSERT INTO action_proposals")) {
-            const row: GovernedProposalRow = governedProposalForTenant({
-              id: String(binds[0]),
-              action_type: String(binds[2]),
-              status: "pending",
-              parameters: String(binds[3]),
-            }, String(binds[1] ?? governedTenantId));
+            const row: GovernedProposalRow = governedProposalForTenant(
+              {
+                id: String(binds[0]),
+                action_type: String(binds[2]),
+                status: "pending",
+                parameters: String(binds[3]),
+              },
+              String(binds[1] ?? governedTenantId)
+            );
             proposals.set(String(binds[0]), row);
           }
           if (sql.includes("UPDATE action_proposals")) {
@@ -282,7 +284,7 @@ export function buildGovernedChainServices() {
     APPROVAL_SIGNING_SECRET,
   };
   const govern = {
-    fetch: (request: Request) =>
+    fetch: async (request: Request) =>
       governRuntime.fetch(request, governEnv as never, executionContext().ctx as never),
   };
 
@@ -293,7 +295,7 @@ export function buildGovernedChainServices() {
     ENVIRONMENT: "test",
   };
   const connector = {
-    fetch: (request: Request) =>
+    fetch: async (request: Request) =>
       connectorApp.fetch(request, connectorEnv as never, executionContext().ctx as never),
   };
 
@@ -306,7 +308,7 @@ export function buildGovernedChainServices() {
   };
   const pipelineWaitUntil = executionContext();
   const pipeline = {
-    fetch: (request: Request) =>
+    fetch: async (request: Request) =>
       pipelineWorker.fetch(request, pipelineEnv as never, pipelineWaitUntil.ctx as never),
   };
 
@@ -320,7 +322,7 @@ export function buildGovernedChainServices() {
     EXECUTION_META: { get: async () => null, put: async () => {} },
   };
   const hermes = {
-    fetch: (request: Request) =>
+    fetch: async (request: Request) =>
       hermesApp.fetch(request, hermesEnv as never, hermesWaitUntil.ctx as never),
   };
 
@@ -331,7 +333,9 @@ export function buildGovernedChainServices() {
     pipeline,
     promotionQueue,
     promotionCache,
-    settleHermesWaitUntil: () => hermesWaitUntil.settled(),
+    settleHermesWaitUntil: async () => {
+      await hermesWaitUntil.settled();
+    },
   };
 }
 
@@ -453,7 +457,8 @@ export async function startGovernedGatewayHttpServer(
   env: ReturnType<typeof buildGovernedGatewayEnv>,
   gatewayFetch: (
     request: Request,
-    env: unknown,
+    // Caller passes its own env shape (gateway Env, harness env); forwarded `as never`.
+    env: any,
     ctx: ExecutionContext
   ) => Response | Promise<Response>,
   options: GovernedGatewayHttpServerOptions = {}

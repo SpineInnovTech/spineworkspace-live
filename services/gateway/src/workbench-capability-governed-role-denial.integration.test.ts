@@ -70,7 +70,8 @@ describe("Workbench capability role denial (HTTP JWT)", () => {
   });
 
   it("returns forbidden when viewer role attempts any approve", async () => {
-    const { ...proposal } = await buildGovernedSalesforceProposal("wcp-viewer-deny");
+    const { execution: _execution, ...proposal } =
+      await buildGovernedSalesforceProposal("wcp-viewer-deny");
     const { db } = createGovernedApproveDb(proposal);
     const { govern, hermes } = buildGovernedChainServices();
     const env = buildGovernedGatewayEnv(db, govern, hermes, {

@@ -230,7 +230,7 @@ function getCapabilitiesForConnector(connectorId: string): string[] {
   return capabilities[connectorId] || ["read", "write"];
 }
 
-export async function handleSessionBridge(request: Request, env: Env): Promise<Response> {
+export async function handleSessionBridge(request: Request, _env: Env): Promise<Response> {
   try {
     const body: {
       ai_platform: string;

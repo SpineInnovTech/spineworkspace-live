@@ -122,7 +122,7 @@ const STAGES: Stage[] = [
  * `message_version` flows through from the original queue message so it
  * is preserved when re-enqueuing between stages.
  */
-interface PipelineMessage {
+export interface PipelineMessage {
   /** Message schema version — preserved from incoming PipelineQueueMessage */
   message_version?: number;
   stage: Stage;

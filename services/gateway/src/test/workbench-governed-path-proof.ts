@@ -81,9 +81,11 @@ export async function setupGovernedPathProof(
 
   const cacheDeletes: string[] = [];
   const cache = {
-    delete: options.cacheDelete ?? (async (key: string) => {
-      cacheDeletes.push(key);
-    }),
+    delete:
+      options.cacheDelete ??
+      (async (key: string) => {
+        cacheDeletes.push(key);
+      }),
   };
 
   const jwt = await mintGovernedGatewayJwt();
@@ -162,7 +164,7 @@ export async function approveViaGatewayRoute(
     governedActor
   );
   const body = (response ? await response.json() : {}) as GovernedApproveBody;
-  return { response, body };
+  return { response: response ?? undefined, body };
 }
 
 export type GovernedPathProofExpectations = {
@@ -193,8 +195,7 @@ export async function assertWorkbenchGovernedPathProof(
   expect(result.body.status).toBe("reconciled");
   expect(result.body.reconciled).toBe(true);
   expect(result.body.verification?.state).toBe("reconciled");
-  const verifiedAt =
-    result.body.verification?.verified_at ?? result.body.verification?.verifiedAt;
+  const verifiedAt = result.body.verification?.verified_at ?? result.body.verification?.verifiedAt;
   expect(verifiedAt).toBeTruthy();
 
   expect(ctx.nangoProxy).not.toHaveBeenCalled();
