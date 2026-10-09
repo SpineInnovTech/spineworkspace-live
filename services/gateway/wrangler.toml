@@ -456,6 +456,13 @@ service = "integratewise-integration-management-mcp-test"
 binding = "HERMES"
 service = "integratewise-hermes-test"
 
+# GOVERN → govern-test (services/govern [env.test]; live, D1 spineworkspace-spine-test).
+# Never bind prod spineworkspace-govern here. The governed Govern → Hermes chain
+# stays inert on TEST until SERVICE_SECRET is bound (canDispatchViaGovernedChain).
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
+
 # [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "CONTINUITY"
