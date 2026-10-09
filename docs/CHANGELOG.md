@@ -24,6 +24,17 @@ architecture decisions
 
 ### Context
 
+- **[SPINE-CTX · SPINE-OPS · SPINE-UI]** Context Dashboard (08.12): Context Assembly records tenant-scoped traces (latency, exclusions, config version, misses, auth failures) into `context_fetch_runs`. Gateway `POST /api/v1/context:traces` hops with One Access identity. Platform Observability lists this tenant's traces and invalidation events. Fabricated runtime-health numbers are not rendered.
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/context-assembly-trace.test.ts packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/gateway/src/context-fetch.test.ts --config vitest.config.ts` — 61/61 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/components/platform/context-assembly-dashboard.test.tsx apps/web/app/platform/[section]/context-dashboard.test.tsx` — 3/3 pass
+  Proof: `pnpm exec vitest run services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts packages/context-contracts/src/active-context.test.ts --config vitest.config.ts` — 33/33 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #390; no merge/deploy
+  Trace: SPINE-CTX · SPINE-OPS · SPINE-UI
+  Evidence: docs/evidence/2026-10-09/context-dashboard.md
+  Evidence: docs/evidence/2026-10-09/mp-08-go-integration-cert.md
+
 - **[SPINE-CTX · SPINE-PROJ]** Context Invalidation Bus (08.10): derived Active Context / Entity 360 snapshots are cached; source, permission, Work, approval, and config events delete only matching derived rows after tenant then workspace isolation. Work and other source tables are not deleted. Identical events produce identical cache keys. Gateway approval hops `context:invalidate` internally — the browser has no invalidate surface.
 
   Proof: `pnpm exec vitest run packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts --config vitest.config.ts` — 51/51 pass

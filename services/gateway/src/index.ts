@@ -89,6 +89,7 @@ import {
   contextConfigPinFromEnv,
   deriveContextPermissions,
   routeContextFetchRequest,
+  routeContextTracesRequest,
 } from "./context-fetch";
 import {
   buildEntryDecision,
@@ -2835,6 +2836,33 @@ const handler = {
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
       corsResponse.headers.set("Vary", "Origin");
       return corsResponse;
+    }
+
+    if (url.pathname === "/api/v1/context:traces") {
+      const role = profile?.role || "member";
+      const tracesWorkspaceId = await resolveWorkspaceScope();
+      const tracesAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const tracesResponse = await routeContextTracesRequest(
+        enrichedRequest,
+        env.CONTEXT_FETCH,
+        {
+          tenantId,
+          principalId: user.id,
+          sessionId: `one-access:${user.id}`,
+          ...(tracesWorkspaceId ? { workspaceId: tracesWorkspaceId } : {}),
+          roles: [role],
+          permissions: deriveContextPermissions(role),
+        },
+        tracesAssertionSecret
+      );
+      const corsTraces = new Response(tracesResponse.body, tracesResponse);
+      corsTraces.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsTraces.headers.set("Access-Control-Allow-Credentials", "true");
+      corsTraces.headers.set("Vary", "Origin");
+      return corsTraces;
     }
 
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────

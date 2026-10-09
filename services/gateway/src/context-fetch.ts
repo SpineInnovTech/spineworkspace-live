@@ -217,3 +217,69 @@ export async function routeContextFetchRequest(
     })
   );
 }
+
+/**
+ * Browser-facing assembly-trace read. Gateway injects One Access tenant;
+ * the worker never trusts a browser tenant claim.
+ */
+export async function routeContextTracesRequest(
+  request: Request,
+  binding: Fetcher | undefined,
+  oneAccess: OneAccessContext,
+  gatewayAssertion: string | undefined
+): Promise<Response> {
+  if (request.method !== "POST") {
+    return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+  }
+  if (!binding) {
+    return json({ error: "CONTEXT_FETCH_UNAVAILABLE" }, 503);
+  }
+  if (!gatewayAssertion) {
+    return json({ error: "CONTEXT_FETCH_AUTH_UNAVAILABLE" }, 503);
+  }
+
+  let input: unknown = {};
+  try {
+    const raw = await request.text();
+    if (raw.trim()) input = JSON.parse(raw) as unknown;
+  } catch {
+    return json({ error: "INVALID_REQUEST" }, 400);
+  }
+  if (!isRecord(input)) return json({ error: "INVALID_REQUEST" }, 400);
+  if (containsDirectAccess(input)) {
+    return json({ error: "DIRECT_STORE_ACCESS_REJECTED" }, 400);
+  }
+  if (typeof input.tenantId === "string" && input.tenantId !== oneAccess.tenantId) {
+    return json({ error: "TENANT_MISMATCH" }, 403);
+  }
+
+  const forwardedBody = "{}";
+  const path = `/v1/tenants/${encodeURIComponent(oneAccess.tenantId)}/context:traces`;
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const claim: ContextGatewayAssertionClaim = {
+    version: "context-gateway.v1",
+    nonce: crypto.randomUUID(),
+    issuedAt,
+    expiresAt: issuedAt + 30,
+    method: "POST",
+    path,
+    bodyDigest: await digestContextRequestBody(forwardedBody),
+    tenantId: oneAccess.tenantId,
+    principalId: oneAccess.principalId,
+    sessionId: oneAccess.sessionId,
+    ...(oneAccess.workspaceId ? { workspaceId: oneAccess.workspaceId } : {}),
+    roles: [...oneAccess.roles],
+    permissions: [...oneAccess.permissions],
+  };
+  return binding.fetch(
+    new Request(`https://context-fetch.internal${path}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-iw-gateway-context": "active-context.v1",
+        "x-iw-context-assertion": await signContextGatewayAssertion(gatewayAssertion, claim),
+      },
+      body: forwardedBody,
+    })
+  );
+}

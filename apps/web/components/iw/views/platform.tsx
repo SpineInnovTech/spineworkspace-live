@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
+import { ContextAssemblyDashboard } from '@/components/platform/context-assembly-dashboard'
+
 import { RealGovernanceView } from './governance-view'
 
 import { RealAiModelsView } from './ai-models-view'
@@ -639,31 +641,9 @@ function ObservabilityView() {
     <>
       <PageHeader
         title="Observability"
-        description="Live health across the runtime: gateway, MCP pool, pipelines, and AI dispatch."
+        description="Context assembly traces for this tenant — latency, exclusions, config version, misses, and auth failures. Other tenants are not listed."
       />
-      <StatRow>
-        <Stat label="Gateway Uptime" value="99.98%" hint="30-day" />
-        <Stat label="Schema Resolution" value="180ms" hint="p95, target <500ms" />
-        <Stat label="Open Alerts" value="1" delta="-3" trend="down" hint="since yesterday" />
-        <Stat label="Error Rate" value="0.12%" hint="all services" />
-      </StatRow>
-      <DataTable
-        caption="Service health"
-        columns={[
-          { key: 'service', label: 'Service' },
-          { key: 'p95', label: 'P95 Latency' },
-          { key: 'errors', label: 'Error Rate', className: 'hidden md:table-cell' },
-          { key: 'throughput', label: 'Throughput', className: 'hidden lg:table-cell' },
-          { key: 'status', label: 'Status' },
-        ]}
-        rows={[
-          { service: 'API Gateway', p95: '96ms', errors: '0.02%', throughput: '412 rps', status: <StatusBadge tone="positive">Healthy</StatusBadge> },
-          { service: 'Schema Resolver', p95: '180ms', errors: '0.00%', throughput: '86 rps', status: <StatusBadge tone="positive">Healthy</StatusBadge> },
-          { service: 'MCP Pool', p95: '240ms', errors: '0.40%', throughput: '124 rps', status: <StatusBadge tone="positive">Healthy</StatusBadge> },
-          { service: 'Artifact Extraction', p95: '2.1s', errors: '1.8%', throughput: '9 rps', status: <StatusBadge tone="warning">Backlog</StatusBadge> },
-          { service: 'Projection Builder', p95: '340ms', errors: '0.05%', throughput: '48 rps', status: <StatusBadge tone="positive">Healthy</StatusBadge> },
-        ]}
-      />
+      <ContextAssemblyDashboard />
     </>
   )
 }
