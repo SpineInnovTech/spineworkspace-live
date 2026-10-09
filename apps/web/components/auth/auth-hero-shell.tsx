@@ -60,9 +60,9 @@ export function AuthHeroShell({
         </div>
 
         {/* Right — auth card */}
-        <div className="flex w-full items-center justify-center px-6 py-10 lg:w-[440px] lg:px-10">
+        <div className="flex w-full items-center justify-center px-6 py-10 lg:w-[480px] lg:px-8">
           <div
-            className="w-full max-w-sm rounded-2xl border bg-card/80 p-6 backdrop-blur-sm"
+            className="w-full max-w-md rounded-2xl border bg-card/80 p-6 backdrop-blur-sm"
             style={{
               borderColor: "var(--iw-glass-border, rgba(37,99,235,0.10))",
               boxShadow: "var(--iw-shadow-hero, 0 8px 30px rgba(30,124,232,0.10), 0 2px 8px rgba(10,37,64,0.06))",
