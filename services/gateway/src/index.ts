@@ -3152,11 +3152,62 @@ const handler = {
     // Returns a bounded proposal whose prepare_body feeds the governed
     // /api/v1/handoff/prepare seam. Twin proposes; the human confirms.
     if (url.pathname === "/api/v1/twin/propose") {
-      const twinProposalResponse = await routeTwinProposalRequest(enrichedRequest, env, {
-        tenantId,
-        userId: user.id,
-        role: profile?.role || "member",
-      });
+      const twinRole = profile?.role || "member";
+      const twinPermissions = deriveContextPermissions(twinRole);
+      const twinWorkspaceId = await resolveWorkspaceScope();
+      const twinAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const twinProposalResponse = await routeTwinProposalRequest(
+        enrichedRequest,
+        {
+          DB: env.DB,
+          // Twin orients on the Work's assembled context under the caller's
+          // own One Access authority (same boundary as /api/v1/context:fetch).
+          assembleWorkContext: env.CONTEXT_FETCH && twinAssertionSecret
+            ? async (workId) => {
+                const scopes = ["entity", "relationships", "evidence", "capabilities"].filter((scope) =>
+                  scope === "evidence"
+                    ? twinPermissions.includes("evidence:read")
+                    : scope === "capabilities"
+                      ? twinPermissions.includes("capability:read")
+                      : true
+                );
+                const assembled = await Promise.race([
+                  routeContextFetchRequest(
+                    new Request(new URL("/api/v1/context:fetch", request.url).toString(), {
+                      method: "POST",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify({
+                        requestedScopes: scopes,
+                        selection: { entityId: workId, entityType: "work" },
+                        workId,
+                        purpose: "twin_proposal",
+                        returnState: { route: "/api/v1/twin/propose", purpose: "twin_proposal" },
+                      }),
+                    }),
+                    env.CONTEXT_FETCH,
+                    {
+                      tenantId,
+                      principalId: user.id,
+                      sessionId: `one-access:${user.id}`,
+                      ...(twinWorkspaceId ? { workspaceId: twinWorkspaceId } : {}),
+                      roles: [twinRole],
+                      permissions: twinPermissions,
+                    },
+                    twinAssertionSecret,
+                    contextConfigPinFromEnv(env)
+                  ),
+                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+                ]);
+                if (!assembled || !assembled.ok) return null;
+                return (await assembled.json().catch(() => null)) as unknown;
+              }
+            : undefined,
+        },
+        { tenantId, userId: user.id, role: twinRole }
+      );
       if (twinProposalResponse) {
         const corsTwinProposal = new Response(
           twinProposalResponse.body,
