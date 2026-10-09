@@ -21,7 +21,7 @@ import { ArrowRight, Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
-import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
+import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 /* ─── Domain label map ──────────────────────────────────────────── */
 
@@ -148,28 +148,30 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-6">
-        {/* Header */}
-        <div className="space-y-2">
-          <PlatformBrandLink />
-          <h1 className="text-xl font-bold text-foreground">
-            {domainLabel
-              ? `Sign in to ${domainLabel}`
-              : "Sign in to your workspace"}
-          </h1>
-          {domainLabel && (
-            <p className="text-xs text-muted-foreground">
-              Your workspace context will be{" "}
-              {entryDomain === "personal"
+    <AuthHeroShell
+      eyebrow="SpineWorkspace by Spine InnovLabs"
+      headline={
+        domainLabel
+          ? `Sign in to ${domainLabel}`
+          : "Move business goals forward. Together."
+      }
+      subcopy={
+        domainLabel
+          ? `Your workspace context will be ${
+              entryDomain === "personal"
                 ? "your personal space"
-                : `the ${domainLabel} domain`}
-            </p>
-          )}
-        </div>
+                : `the ${domainLabel} domain`
+            }.`
+          : "People and their Twin work from the same business context — across the tools your team already uses."
+      }
+    >
+      <div className="space-y-5">
+        <h2 className="text-lg font-semibold text-foreground">
+          Sign in to your workspace
+        </h2>
 
         {/* Descope widget */}
-        <div className="rounded-lg border border-border bg-card p-5">
+        <div className="rounded-lg border border-border bg-card p-4">
           <DescopeSignIn next={resolvedNext} />
         </div>
 
@@ -202,7 +204,7 @@ function LoginContent() {
           </p>
         </div>
       </div>
-    </div>
+    </AuthHeroShell>
   );
 }
 
