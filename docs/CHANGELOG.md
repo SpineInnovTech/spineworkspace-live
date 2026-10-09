@@ -22,6 +22,39 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-DOC]** Record E2E merge scope, local checks and the corrected whitespace result for the documentation-only main-to-dev synchronization.
+  Proof: 14 web tests and 4 native helper tests passed; feature whitespace check passed; doctrine sync preserved two flagged existing Markdown hard breaks
+  Boundary: source integration evidence only; no live certification or deployment
+  Evidence: docs/evidence/2026-10-09/e2e01-merge-preparation.md
+
+### Architecture alignment and TEST identity parity
+
+- **[SPINE-AUTH · SPINE-OPS · SPINE-DOC]** Reconcile the supplied architecture map with current source and branches, record the complete E2E gap backlog, and align TEST web Worker identity variables with the existing TEST YAML, browser build and gateway. This removes a deployment configuration mismatch on the fresh-user path.
+
+  Proof: JSONC/YAML browser/server/build/gateway identity parity passed; ranking 19 passed; MCP surface 6 passed; specialized Twin authority/dispatch 3 passed
+  Boundary: no deployment; production login still 402; live E2E-01 remains unproven; source recovery and proposal findings remain open
+  Trace: SPINE-AUTH · SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-09/e2e01-architecture-assessment.md
+
+### Deployment access recovery preparation
+
+- **[SPINE-OPS · SPINE-SEC]** Retain the read-only Infisical MCP access diagnostic and setup instructions in the repository so cloud tasks can diagnose missing vault authentication without exposing credentials. The helper restricts tools, masks secret values and reports status metadata.
+
+  Proof: syntax and SDK module resolution checks passed; missing/invalid authentication paths exit 2 with status metadata
+  Boundary: live vault, Cloudflare and Neon authentication remain unverified; environment draft requirements are separate from Git; no deployment or rotation
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-09/deployment-access-recovery.md
+
+### E2E-01 native release preparation
+
+- **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Gateway workspace-scoped ingress now rejects unresolved runtime workspace identity instead of substituting the tenant ID. Cloudflare Workers Builds gets service-scoped validation commands, TEST publication through existing release checks, and inactive production version uploads. This advances generic signup/onboarding isolation and native deployment preparation.
+
+  Proof: native TEST builds — gateway 597 passed / 5 skipped; context-fetch 100 passed; pipeline 247 passed / 139 skipped; all three Wrangler dry-runs exited 0
+  Proof: `node --test scripts/cloudflare-workers-build.test.mjs` — 4 passed; gateway typecheck — 34 baseline errors, zero new diagnostics
+  Boundary: no live deployment or migration; Cloudflare tools/auth unavailable; E2E-01 and production readiness remain unproven
+  Trace: SPINE-AUTH · SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-09/e2e01-native-build-preparation.md
+
 ### Security
 
 - **[SPINE-OPS · SPINE-AUTH]** G-14 Class A verify on the vault Descope project: eight host keys including `devin` already carry `host_adapter`. No re-mint. Two TEST-lane sessions mint and are rejected by `gateway.test` with invalid audience. G-26, MCP-01, and T1–T3 stay NO-GO.

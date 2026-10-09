@@ -121,6 +121,9 @@ import {
 } from "./effective-config-boot";
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
+import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
+import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
+import { handleContinuityStatus } from "./continuity-status";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -1649,7 +1652,7 @@ const handler = {
         const payload = result.payload;
 
         // Enrich headers and route to connector
-        const enrichedHeaders = new Headers(request.headers);
+        const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
         enrichedHeaders.set("x-tenant-id", payload.tenant_id);
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
@@ -2181,11 +2184,7 @@ const handler = {
 
       // Never pass caller-controlled identity through to the trusted connector
       // assertion. The signed JWT is the only source for these fields.
-      const enrichedHeaders = new Headers(request.headers);
-      enrichedHeaders.delete("x-tenant-id");
-      enrichedHeaders.delete("x-user-id");
-      enrichedHeaders.delete("x-user-role");
-      enrichedHeaders.delete("x-oauth-scope");
+      const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
       enrichedHeaders.set("x-tenant-id", result.payload.tenant_id);
       enrichedHeaders.set("x-user-id", result.payload.sub);
       enrichedHeaders.set("x-user-role", result.payload.role || "Member");
@@ -2592,12 +2591,15 @@ const handler = {
         if (env.DB && existingWorkspaceId) {
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
         }
+        // Backfill: tenants onboarded before canonical registration existed.
+        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: profileTenantId });
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
             workspace_id: existingWorkspaceId,
             created: false,
             role: profile?.role ?? "member",
+            canonical_tenant: canonicalTenant,
           }),
           { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
         );
@@ -2622,12 +2624,14 @@ const handler = {
         });
       }
       const baseWorkbench = await ensureBaseWorkbench(env.DB, workspace.tenantId, workspace.workspaceId);
+      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: workspace.tenantId });
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
           workspace_id: workspace.workspaceId,
           created: workspace.created,
           role: workspace.role,
+          canonical_tenant: canonicalTenant,
           base_workbench_provisioned: baseWorkbench.provisioned,
           workbench_state: workspace.created ? "new_workspace" : undefined,
         }),
@@ -2652,6 +2656,13 @@ const handler = {
       }
       return resolvedWorkspaceId;
     };
+    const workspaceUnresolvedResponse = () => new Response(
+      JSON.stringify({ error: "Workspace scope could not be resolved", code: "WORKSPACE_UNRESOLVED" }),
+      { status: 409, headers: {
+        "Content-Type": "application/json", "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin",
+      } }
+    );
 
     // Universal entry decision (onboard | resume). Answered before the
     // no-tenant rejection: having no membership is a valid state.
@@ -2663,6 +2674,13 @@ const handler = {
         });
       }
       const entryTenantId = tenantId || null;
+      if (entryTenantId && resolvedHostAdapter == null) {
+        // Idempotent backfill of the canonical tenant (memoised per isolate);
+        // never delays or fails the entry decision.
+        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: entryTenantId }).then(() => undefined);
+        if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
+        else await canonicalBackfill;
+      }
       const entry = await buildEntryDecision(
         env.DB,
         {
@@ -2752,21 +2770,27 @@ const handler = {
     // headers are deleted first so a caller-supplied value can never pass
     // through when the verified profile lacks that claim — downstream
     // services treat these headers as trusted assertions.
-    const enrichedHeaders = new Headers(request.headers);
+    const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
-    enrichedHeaders.delete("x-org-id");
+    // Navigation/operate authority derives only from the verified membership role.
+    enrichedHeaders.set("x-actor-access", accessLevelForRole(profile?.role || "member"));
     if (profileOrgId) {
       enrichedHeaders.set("x-org-id", profileOrgId);
     }
-    enrichedHeaders.delete("x-team-id");
     if (profileTeamId) {
       enrichedHeaders.set("x-team-id", profileTeamId);
     }
-    enrichedHeaders.delete("x-user-email");
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
+    }
+    // Workspace scope is server-resolved (same rule as /workbench/actor). A
+    // caller-supplied x-workspace-id is only a signal that scope is needed.
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      enrichedHeaders.set("x-workspace-id", workspaceId);
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -2780,25 +2804,43 @@ const handler = {
         });
       }
       const actorWorkspaceId = await resolveWorkspaceScope();
+      if (!actorWorkspaceId) return workspaceUnresolvedResponse();
       return new Response(JSON.stringify({
         actor_id: user.id,
         actor_type: "human",
         tenant_id: tenantId,
-        workspace_id: actorWorkspaceId || tenantId,
+        workspace_id: actorWorkspaceId,
         roles: [profile?.role || "member"],
       }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
+    // Continuity status (bare collection path; the continuity service only
+    // serves sub-resources, so this was a forwarded 404).
+    if ((url.pathname === "/api/v1/continuity" || url.pathname === "/api/v1/continuity/") && request.method === "GET") {
+      const continuityStatus = await handleContinuityStatus(env.DB, { tenantId, principalId: user.id });
+      const corsContinuity = new Response(continuityStatus.body, continuityStatus);
+      corsContinuity.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsContinuity.headers.set("Access-Control-Allow-Credentials", "true");
+      corsContinuity.headers.set("Vary", "Origin");
+      return corsContinuity;
+    }
+
     // Manual Work (no connector required): GET = My Work, POST = create.
     if (url.pathname === "/api/v1/work" || url.pathname === "/api/v1/work/") {
-      const workResponse = await routeManualWorkRequest(enrichedRequest, env.DB, {
-        tenantId,
-        principalId: user.id,
-        role: profile?.role || "member",
-        workspaceId: await resolveWorkspaceScope(),
-      });
+      const workResponse = await routeManualWorkRequest(
+        enrichedRequest,
+        env.DB,
+        {
+          tenantId,
+          principalId: user.id,
+          role: profile?.role || "member",
+          workspaceId: await resolveWorkspaceScope(),
+        },
+        // Canonical write-through (Neon via Hyperdrive) after the D1 edge projection.
+        (work) => persistManualWorkCanonical(env.HYPERDRIVE, work)
+      );
       const corsWork = new Response(workResponse.body, workResponse);
       corsWork.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsWork.headers.set("Access-Control-Allow-Credentials", "true");
@@ -3004,9 +3046,11 @@ const handler = {
     }
 
     if (url.pathname.startsWith("/api/v1/workbench/template-instances")) {
+      const templateWorkspaceId = await resolveWorkspaceScope();
+      if (!templateWorkspaceId) return workspaceUnresolvedResponse();
       const templateResponse = await routeTemplateInstanceRequest(enrichedRequest, env, {
         tenantId,
-        workspaceId: profileTeamId || profileOrgId || tenantId,
+        workspaceId: templateWorkspaceId,
         userId: user.id,
         role: profile?.role || "member",
         policySnapshotId: "membership-v1",
@@ -3132,11 +3176,62 @@ const handler = {
     // Returns a bounded proposal whose prepare_body feeds the governed
     // /api/v1/handoff/prepare seam. Twin proposes; the human confirms.
     if (url.pathname === "/api/v1/twin/propose") {
-      const twinProposalResponse = await routeTwinProposalRequest(enrichedRequest, env, {
-        tenantId,
-        userId: user.id,
-        role: profile?.role || "member",
-      });
+      const twinRole = profile?.role || "member";
+      const twinPermissions = deriveContextPermissions(twinRole);
+      const twinWorkspaceId = await resolveWorkspaceScope();
+      const twinAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const twinProposalResponse = await routeTwinProposalRequest(
+        enrichedRequest,
+        {
+          DB: env.DB,
+          // Twin orients on the Work's assembled context under the caller's
+          // own One Access authority (same boundary as /api/v1/context:fetch).
+          assembleWorkContext: env.CONTEXT_FETCH && twinAssertionSecret
+            ? async (workId) => {
+                const scopes = ["entity", "relationships", "evidence", "capabilities"].filter((scope) =>
+                  scope === "evidence"
+                    ? twinPermissions.includes("evidence:read")
+                    : scope === "capabilities"
+                      ? twinPermissions.includes("capability:read")
+                      : true
+                );
+                const assembled = await Promise.race([
+                  routeContextFetchRequest(
+                    new Request(new URL("/api/v1/context:fetch", request.url).toString(), {
+                      method: "POST",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify({
+                        requestedScopes: scopes,
+                        selection: { entityId: workId, entityType: "work" },
+                        workId,
+                        purpose: "twin_proposal",
+                        returnState: { route: "/api/v1/twin/propose", purpose: "twin_proposal" },
+                      }),
+                    }),
+                    env.CONTEXT_FETCH,
+                    {
+                      tenantId,
+                      principalId: user.id,
+                      sessionId: `one-access:${user.id}`,
+                      ...(twinWorkspaceId ? { workspaceId: twinWorkspaceId } : {}),
+                      roles: [twinRole],
+                      permissions: twinPermissions,
+                    },
+                    twinAssertionSecret,
+                    contextConfigPinFromEnv(env)
+                  ),
+                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+                ]);
+                if (!assembled || !assembled.ok) return null;
+                return (await assembled.json().catch(() => null)) as unknown;
+              }
+            : undefined,
+        },
+        { tenantId, userId: user.id, role: twinRole }
+      );
       if (twinProposalResponse) {
         const corsTwinProposal = new Response(
           twinProposalResponse.body,
@@ -3294,10 +3389,12 @@ const handler = {
       if (url.pathname.startsWith(prefix)) {
         let projectionContext: AuthenticatedProjectionContext | undefined;
         if (target === "INTERNAL_PROJECTIONS") {
+          const projectionWorkspaceId = await resolveWorkspaceScope();
+          if (!projectionWorkspaceId) return workspaceUnresolvedResponse();
           const resolution = await resolveAuthenticatedProjectionContext(
             {
               tenantId,
-              workspaceId: (await resolveWorkspaceScope()) || tenantId,
+              workspaceId: projectionWorkspaceId,
               principalId: user.id,
             },
             requestOrigin,

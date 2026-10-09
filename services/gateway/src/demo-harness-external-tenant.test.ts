@@ -107,6 +107,8 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
       // is best effort and never blocks onboarding.
       base_workbench_provisioned: false,
       workbench_state: "new_workspace",
+      // No HYPERDRIVE in this fixture: canonical registration is reported, never faked.
+      canonical_tenant: "unbound",
     });
 
     const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);

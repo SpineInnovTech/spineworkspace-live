@@ -315,6 +315,15 @@ port = 8786
 # Deploy: wrangler deploy --env=test
 # ═══════════════════════════════════════════════
 
+# Accepted wrangler warnings on env.test (decision 2026-10-09, until go-live):
+# ADMIN, BFF, BILLING, TENANTS, FOLDER_WATCHER, MCP_POOL and MARKETPLACE_INSTALLATION
+# are bound at the top level (dev) but intentionally NOT on env.test: their TEST
+# workers do not exist and will not be provisioned before go-live, and TEST must
+# never bind a prod worker. PROJECTION_AUTHORITY / PROJECTION_AUDIENCE are served
+# in-process on TEST (PROJECTION_INLINE_RESOLVERS). TEST gateway deploys therefore
+# run `pnpm run release:deploy -- --environment test --service gateway
+# --allow-wrangler-warnings`, only when the warning set is exactly these 9.
+# Any new warning is a real gap: fix it, do not widen this list.
 [env.test]
 name = "gateway-test"
 routes = [
@@ -359,6 +368,22 @@ secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 binding = "CONTEXT_FETCH_ASSERTION_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+
+# Governed capability chain on TEST (E2E-01 fix 1). Existing Secrets Store
+# entries, same names other services use — no new secrets, no value changes.
+# NANGO_SECRET_KEY: user-confirmed non-prod Nango environment (2026-10-09);
+# signs Nango-backed plans (resolvePlanSigningSecret) and enables provider
+# runtime resolution. SERVICE_SECRET: Govern → Hermes governed dispatch
+# (canDispatchViaGovernedChain). dev/prod gateway bindings intentionally unchanged.
+[[env.test.secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
 
 # AI binding
 [env.test.ai]
@@ -455,6 +480,13 @@ service = "integratewise-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
 service = "integratewise-hermes-test"
+
+# GOVERN → govern-test (services/govern [env.test]; live, D1 spineworkspace-spine-test).
+# Never bind prod spineworkspace-govern here. The governed Govern → Hermes chain
+# stays inert on TEST until SERVICE_SECRET is bound (canDispatchViaGovernedChain).
+[[env.test.services]]
+binding = "GOVERN"
+service = "govern-test"
 
 # [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]

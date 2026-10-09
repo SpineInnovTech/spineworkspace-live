@@ -711,10 +711,11 @@ export async function routeProjectionRequest(
       if (!matchesTrustedDepartment(requestedDepartment, authenticated.departmentIds)) {
         return json({ error: "DEPARTMENT_NOT_PERMITTED" }, 403);
       }
-      const result = await engine.compose(projectionRequest, authority);
-      const { state } = await resolveWorkbenchState(
-        (env as { DB?: EntryDb }).DB,
-        authenticated.tenantId
+      const deadlineMs = composeDeadlineMs(env);
+      const result = await withProjectionDeadline(engine.compose(projectionRequest, authority), deadlineMs);
+      const { state } = await withProjectionDeadline(
+        resolveWorkbenchState((env as { DB?: EntryDb }).DB, authenticated.tenantId),
+        deadlineMs
       );
       const emptyState = (result as { workbench?: { profile?: { emptyState?: { nextActions?: string[] } } } })
         .workbench?.profile?.emptyState;
@@ -726,7 +727,10 @@ export async function routeProjectionRequest(
     }
 
     if (path === "/governance/board" || path === "/governance/board/") {
-      const result = await engine.compose(projectionRequest, authority);
+      const result = await withProjectionDeadline(
+        engine.compose(projectionRequest, authority),
+        composeDeadlineMs(env)
+      );
       return json({
         governance: result.workbench.governance,
         capabilities: result.workbench.capabilities,
@@ -741,10 +745,45 @@ export async function routeProjectionRequest(
     if (error instanceof ProjectionCompositionError) {
       return projectionCompositionErrorResponse(error);
     }
+    if (error instanceof ProjectionDeadlineError) {
+      console.error(`[gateway.projections${path}] composition deadline exceeded after ${error.deadlineMs}ms`);
+      return json({ error: "PROJECTION_TIMEOUT" }, 504);
+    }
     return internalErrorResponse(`gateway.projections${path}`, error, request, {
       error: "Projection failed",
     });
   }
+}
+
+/** Default wall-clock budget for one composition (all upstream reads included). */
+export const DEFAULT_COMPOSE_DEADLINE_MS = 15_000;
+
+class ProjectionDeadlineError extends Error {
+  constructor(readonly deadlineMs: number) {
+    super("PROJECTION_TIMEOUT");
+    this.name = "ProjectionDeadlineError";
+  }
+}
+
+function composeDeadlineMs(env: Env): number {
+  const raw = Number((env as { PROJECTION_COMPOSE_DEADLINE_MS?: string | number }).PROJECTION_COMPOSE_DEADLINE_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_COMPOSE_DEADLINE_MS;
+}
+
+/**
+ * Bound a composition by a timer. A dependency that never settles (stalled
+ * socket, cross-request I/O) would otherwise be cancelled by the Workers
+ * runtime as "code had hung" — an HTML 500 outside every JSON error path.
+ * The pending timer keeps the request alive long enough to answer in JSON.
+ */
+function withProjectionDeadline<T>(promise: Promise<T>, deadlineMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new ProjectionDeadlineError(deadlineMs)), deadlineMs);
+  });
+  return Promise.race([promise, deadline]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
 }
 
 function projectionCompositionErrorResponse(error: ProjectionCompositionError): Response {
