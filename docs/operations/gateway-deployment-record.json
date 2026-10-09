@@ -26,5 +26,25 @@
         "auth.spineworkspace.com"
       ]
     }
+  },
+  "test_2026_10_09": {
+    "workers": {
+      "gateway-test": "ed2753f0-4ae1-4751-8d10-e2291bf3ace2",
+      "context-fetch-test": "02159aef-e82c-48de-a184-bc63ba36c2ea",
+      "spineworkspace-web-test": "f45072d2-dcc1-4744-b69a-e2c6391beed6",
+      "workflow-test": "64bf4781-0ae7-432d-9a32-fef6df2509fe",
+      "pipeline-test": "7c52bc9a-7ee2-4a99-a600-322b9595392b"
+    },
+    "accepted_wrangler_warnings": [
+      "gateway-test: BFF/MCP_POOL/MARKETPLACE_INSTALLATION service bindings unresolvable in env.test \u2014 live deployment already lacks them; no behavior change (approved --allow-wrangler-warnings)",
+      "pipeline-test: BFF\u2192workflow-test resolved after workflow-test created; remaining warnings are missing optional test env bindings consistent with live config"
+    ],
+    "d1_migrations_applied": [
+      "0003",
+      "0004",
+      "0005",
+      "0006"
+    ],
+    "note": "migration 0006 applied first via D1 API to heal FK mismatch, then wrangler applied 0003-0006 cleanly"
   }
 }
