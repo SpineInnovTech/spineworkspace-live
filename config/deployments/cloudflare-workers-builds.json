@@ -158,6 +158,27 @@
         "scripts/**",
         ".circleci/**"
       ]
+    },
+    {
+      "worker": "spineworkspace-web",
+      "service": "web",
+      "environment": "prod",
+      "branch": "main",
+      "rootDirectory": ".",
+      "buildCommand": "pnpm --filter @spineworkspace/web build:cf:prod",
+      "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod",
+      "pathIncludes": [
+        "apps/web/**",
+        "packages/**",
+        "config/**",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+        ".npmrc",
+        ".node-version",
+        "scripts/**",
+        ".circleci/**"
+      ]
     }
   ]
 }
