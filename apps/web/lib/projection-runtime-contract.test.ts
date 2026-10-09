@@ -129,6 +129,15 @@ function activeContextBody() {
       selectionId: "opportunity-1",
       owner: { kind: "record", id: "opportunity-1" },
     },
+    assemblyIntent: { purpose: "workbench_view" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: "2026-08-09T08:00:00.000Z",
+      sourceRefs: [],
+    },
     expiresAt: "2026-08-09T09:00:00.000Z",
   };
 }

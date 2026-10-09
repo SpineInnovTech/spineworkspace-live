@@ -42,6 +42,8 @@ describe("7.4 · ActiveContextBundle is the single ContinuityBundle realization"
       "freshness",
       "uncertainty",
       "returnState",
+      "assemblyIntent",
+      "receipt",
       "expiresAt",
     ];
     // Compile-time shape probe: assign a fully-populated stub and read back.

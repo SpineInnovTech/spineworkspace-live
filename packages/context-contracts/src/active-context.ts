@@ -168,6 +168,107 @@ export interface PolicySnapshot {
   allowedScopes: ContextScope[];
 }
 
+/** Gateway → context-fetch hop headers. Never accepted from the browser body. */
+export const EFFECTIVE_CONFIG_SHA_HEADER = "x-iw-effective-config-sha";
+export const EFFECTIVE_CONFIG_AUTHORITY_HEADER = "x-iw-effective-config-authority";
+
+export type ConfigAuthority = "compiled" | "legacy" | "unknown";
+
+export interface ContextConfigPin {
+  /** SHA-256 hex of EffectiveConfig. Null when unknown — never invented. */
+  configSha: string | null;
+  configAuthority: ConfigAuthority;
+}
+
+/**
+ * Context receipt (08.8): which policy/config assembled this bundle, and from
+ * which sources. `configSha` is null when the runtime has no pin.
+ */
+export interface ContextAssemblyReceipt {
+  configSha: string | null;
+  configAuthority: ConfigAuthority;
+  policyId: string;
+  policyVersion: string;
+  assembledAt: string;
+  sourceRefs: string[];
+}
+
+/** Neighborhood disclosed when Work is the graph root. IDs only — not extra fetch. */
+export interface WorkRootNeighborhood {
+  entityIds: string[];
+  accountId?: string;
+}
+
+/**
+ * Work-root assembly (08.3). Present only when `assemblyIntent.workId` resolved
+ * to a tenant-scoped `work_items` row. Missing Work is uncertainty, not a stub.
+ */
+export interface WorkRootContext {
+  workId: string;
+  title: string;
+  status: string;
+  priority: string;
+  dueAt?: string;
+  linkedEntityId: string;
+  accountId?: string;
+  departmentKey?: string;
+  objectType?: string;
+  ownerUserId?: string;
+  assigneeUserId?: string;
+  updatedAt: string;
+  /** From computePriorityRank; omitted when no ranking input exists. */
+  priorityRank?: number;
+  neighborhood: WorkRootNeighborhood;
+  source: "spine_work_item";
+}
+
+const CONFIG_SHA_RE = /^[a-f0-9]{64}$/;
+
+export function parseConfigSha(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  return CONFIG_SHA_RE.test(normalized) ? normalized : null;
+}
+
+export function parseConfigAuthority(value: unknown): ConfigAuthority {
+  if (typeof value !== "string") return "unknown";
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "compiled" || normalized === "legacy" || normalized === "unknown") {
+    return normalized;
+  }
+  return "unknown";
+}
+
+export function resolveConfigPin(configSha: unknown, configAuthority: unknown): ContextConfigPin {
+  const sha = parseConfigSha(configSha);
+  if (!sha) {
+    return { configSha: null, configAuthority: "unknown" };
+  }
+  const authority = parseConfigAuthority(configAuthority);
+  return {
+    configSha: sha,
+    configAuthority: authority === "unknown" ? "legacy" : authority,
+  };
+}
+
+export function buildContextAssemblyReceipt(input: {
+  pin: ContextConfigPin;
+  policyId: string;
+  policyVersion: string;
+  assembledAt: string;
+  sourceRefs: string[];
+}): ContextAssemblyReceipt {
+  const sourceRefs = [...new Set(input.sourceRefs.filter(Boolean))];
+  return {
+    configSha: input.pin.configSha,
+    configAuthority: input.pin.configSha ? input.pin.configAuthority : "unknown",
+    policyId: input.policyId,
+    policyVersion: input.policyVersion,
+    assembledAt: input.assembledAt,
+    sourceRefs,
+  };
+}
+
 export interface FreshnessSource {
   sourceRef: string;
   observedAt: string;
@@ -207,6 +308,20 @@ export interface ReturnState {
   scrollOffset?: number;
   owner?: ContextualReturnOwner;
   [key: string]: JsonValue | undefined;
+}
+
+/** First-class assembly request: why this bundle exists and what it may be used for. */
+export interface AssemblyTemporalScope {
+  from?: string;
+  to?: string;
+  lookbackDays?: number;
+}
+
+export interface AssemblyIntent {
+  purpose: string;
+  workId?: string;
+  intendedCapability?: string;
+  temporalScope?: AssemblyTemporalScope;
 }
 
 /**
@@ -273,6 +388,15 @@ export interface ActiveContextBundle {
   freshness: FreshnessSummary;
   uncertainty: UncertaintySummary;
   returnState: ReturnState;
+  /** Always populated by Context Assembly. Purpose is never inferred from storage. */
+  assemblyIntent: AssemblyIntent;
+  /** Always stamped by the assembler. configSha is null when the pin is unknown. */
+  receipt: ContextAssemblyReceipt;
+  /**
+   * Set when `assemblyIntent.workId` resolved to a tenant-scoped Work row.
+   * Null when Work was not requested or could not be loaded.
+   */
+  workRoot?: WorkRootContext | null;
   /** Business-context alignment of the selected entity (Tier-0; optional for
    *  backward compatibility — assemblers populate it, consumers may rely on it). */
   businessContext?: BusinessContextAlignment | null;

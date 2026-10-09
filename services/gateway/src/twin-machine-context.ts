@@ -1,10 +1,16 @@
-import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
+import {
+  contextConfigPinFromEnv,
+  deriveContextPermissions,
+  routeContextFetchRequest,
+} from "./context-fetch";
 
 export type TwinMachineContextEnv = {
   GATEWAY_CONNECTOR_AUTH_SECRET?: string | { get(): Promise<string> };
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
   CONTEXT_FETCH?: Fetcher;
   TWIN_SERVICE_PRINCIPAL_ID?: string;
+  EFFECTIVE_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
 };
 
 function json(body: unknown, status: number): Response {
@@ -81,6 +87,14 @@ export async function routeTwinMachineContextFetch(
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       tenantId,
+      purpose: typeof body.purpose === "string" ? body.purpose : "twin_observe",
+      ...(typeof body.workId === "string" ? { workId: body.workId } : {}),
+      ...(typeof body.intendedCapability === "string"
+        ? { intendedCapability: body.intendedCapability }
+        : {}),
+      ...(typeof body.temporalScope === "object" && body.temporalScope
+        ? { temporalScope: body.temporalScope }
+        : {}),
       requestedScopes: Array.isArray(body.requestedScopes)
         ? body.requestedScopes
         : ["memory", "entity", "evidence", "knowledge", "capabilities"],
@@ -102,6 +116,7 @@ export async function routeTwinMachineContextFetch(
       roles: ["twin"],
       permissions: deriveContextPermissions("owner"),
     },
-    assertionSecret
+    assertionSecret,
+    contextConfigPinFromEnv(env)
   );
 }

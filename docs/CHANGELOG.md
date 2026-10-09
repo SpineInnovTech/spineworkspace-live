@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+### Context
+
+- **[SPINE-CTX · SPINE-WORK]** Context Assembly now treats tenant-scoped Work as the graph root and stamps a configuration SHA on every context receipt. Missing or workspace-inaccessible Work is `work_root_unresolved` with no fallback to unrelated context; a Work/entity mismatch is `work_root_anchor_mismatch` without silent retargeting. Neighborhood is disclosed as IDs. `receipt.configSha` is a validated 64-hex pin or `null`. Work.priority and dueAt remain source fields; optional `priorityRank` is overlay only (08.6 Full Ranker is not this change).
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/gateway/src/context-fetch.test.ts --config vitest.config.ts` — 74/74 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/lib/projection-runtime-contract.test.ts apps/web/components/context-actions/context-action-slot.test.tsx apps/web/components/projections/domain-view-shell.test.tsx` — 58/58 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; no merge to `dev`; 08.6/08.10/08.12/G-26 not in this change
+  Trace: SPINE-CTX · SPINE-WORK · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/work-root-and-config-receipt.md
+
 ### Security
 
 - **[SPINE-SEC]** The telemetry service's `/api/logs` reader is fail-closed: every non-root path requires `x-service-secret` matching the worker's configured `SERVICE_SECRET`, a missing worker secret denies all reads, and `workers_dev = false` removes the public subdomain. The reader had been an unauthenticated `SELECT *` against the shared spine-cache D1. The Gateway's `TELEMETRY` binding is declared but never invoked, so no caller breaks.

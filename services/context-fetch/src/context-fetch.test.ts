@@ -166,6 +166,7 @@ function ports(
     now: () => new Date(NOW),
     newContextId: () => "context-1",
     expiresAt: () => EXPIRES_AT,
+    readConfigPin: () => ({ configSha: null, configAuthority: "unknown" as const }),
     ...overrides,
   };
 }
@@ -210,6 +211,108 @@ describe("bounded context fetch", () => {
     );
 
     expect(error.status).toBe(400);
+  });
+
+  it("stamps first-class assembly intent onto every bundle", async () => {
+    const service = createContextFetchService(ports());
+
+    const bundle = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+      intendedCapability: "crm.account.update",
+      temporalScope: { lookbackDays: 14 },
+    });
+
+    expect(bundle.assemblyIntent).toEqual({
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+      intendedCapability: "crm.account.update",
+      temporalScope: { lookbackDays: 14 },
+    });
+  });
+
+  it("defaults assembly purpose when the caller omitted it", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.assemblyIntent).toEqual({ purpose: "context_assembly" });
+  });
+
+  it("stamps a context receipt with null config SHA when the pin is unknown", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.receipt).toEqual({
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: NOW,
+      sourceRefs: ["crm:account-1"],
+    });
+    expect(bundle.workRoot).toBeNull();
+  });
+
+  it("stamps the EffectiveConfig SHA from the pin and never invents one", async () => {
+    const sha = "a".repeat(64);
+    const service = createContextFetchService(
+      ports(snapshot(), {
+        readConfigPin: () => ({ configSha: sha, configAuthority: "compiled" }),
+      })
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.receipt.configSha).toBe(sha);
+    expect(bundle.receipt.configAuthority).toBe("compiled");
+  });
+
+  it("loads Work as the graph root when the read snapshot resolved workId", async () => {
+    const dueAt = "2026-08-10T00:00:00.000Z";
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "high",
+            dueAt,
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    expect(bundle.workRoot?.workId).toBe("work-renewal-1");
+    expect(bundle.workRoot?.source).toBe("spine_work_item");
+    expect(bundle.workRoot?.neighborhood.entityIds).toEqual(["account-1"]);
+    expect(bundle.workRoot?.priority).toBe("high");
+    expect(bundle.workRoot?.dueAt).toBe(dueAt);
+    expect(bundle.workRoot?.priorityRank).toBeDefined();
+    expect(bundle.workRoot?.priorityRank).not.toBe(bundle.workRoot?.priority);
+    expect(
+      bundle.uncertainty.items.some((item) => item.code === "work_root_unresolved")
+    ).toBe(false);
+  });
+
+  it("records explicit uncertainty when workId is requested but Work is unavailable", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-missing",
+    });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({
+        code: "work_root_unresolved",
+        sourceRefs: ["work:work-missing"],
+      })
+    );
   });
 
   it("caps relationship traversal at the authorized policy depth", async () => {

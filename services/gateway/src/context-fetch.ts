@@ -6,7 +6,11 @@
 
 import {
   digestContextRequestBody,
+  EFFECTIVE_CONFIG_AUTHORITY_HEADER,
+  EFFECTIVE_CONFIG_SHA_HEADER,
+  resolveConfigPin,
   signContextGatewayAssertion,
+  type ContextConfigPin,
   type ContextGatewayAssertionClaim,
   type ContextScope,
 } from "@spineworkspace/context-contracts";
@@ -58,6 +62,10 @@ const FORWARD_KEYS = [
   "requestedScopes",
   "relationshipDepth",
   "returnState",
+  "purpose",
+  "workId",
+  "intendedCapability",
+  "temporalScope",
 ] as const;
 
 const SCOPE_PERMISSION: Partial<Record<ContextScope, string>> = {
@@ -135,11 +143,19 @@ function sanitizeBrowserRequest(
  * The one browser-to-context boundary. It accepts only bounded selection and
  * projection input, then injects identity and authority from One Access.
  */
+export function contextConfigPinFromEnv(env: {
+  EFFECTIVE_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
+}): ContextConfigPin {
+  return resolveConfigPin(env.EFFECTIVE_CONFIG_SHA, env.EFFECTIVE_CONFIG_AUTHORITY);
+}
+
 export async function routeContextFetchRequest(
   request: Request,
   binding: Fetcher | undefined,
   oneAccess: OneAccessContext,
-  gatewayAssertion: string | undefined
+  gatewayAssertion: string | undefined,
+  configPin?: ContextConfigPin | null
 ): Promise<Response> {
   if (request.method !== "POST") {
     return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -189,6 +205,10 @@ export async function routeContextFetchRequest(
     permissions: [...oneAccess.permissions],
   };
   headers.set("x-iw-context-assertion", await signContextGatewayAssertion(gatewayAssertion, claim));
+  if (configPin?.configSha) {
+    headers.set(EFFECTIVE_CONFIG_SHA_HEADER, configPin.configSha);
+    headers.set(EFFECTIVE_CONFIG_AUTHORITY_HEADER, configPin.configAuthority);
+  }
   return binding.fetch(
     new Request(url.toString(), {
       method: "POST",

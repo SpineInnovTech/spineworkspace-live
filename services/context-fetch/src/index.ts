@@ -21,9 +21,13 @@ import type {
   MemoryItem,
   MemoryScopes,
   PolicySnapshot,
+  WorkRootContext,
 } from "@spineworkspace/context-contracts";
 import {
   digestContextRequestBody,
+  EFFECTIVE_CONFIG_AUTHORITY_HEADER,
+  EFFECTIVE_CONFIG_SHA_HEADER,
+  resolveConfigPin,
   verifyContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
 } from "@spineworkspace/context-contracts";
@@ -91,6 +95,9 @@ export interface Env {
   VECTORIZE?: VectorizeIndex;
   /** Context-only HMAC key; requests fail closed without it. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
+  /** Observational EffectiveConfig pin. Null SHA when unset — never invented. */
+  EFFECTIVE_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
 }
 
 interface EntityRow {
@@ -389,6 +396,105 @@ async function loadEntity(
     throw new ContextFetchError("ENTITY_TYPE_MISMATCH", 409);
   }
   return row;
+}
+
+interface WorkItemRow {
+  work_item_id: string;
+  tenant_id: string;
+  entity_spine_id: string;
+  workspace_id: string;
+  department_key: string;
+  object_type: string;
+  account_id: string | null;
+  title: string;
+  status: string;
+  priority: string;
+  owner_user_id: string | null;
+  assignee_user_id: string | null;
+  due_at: string | null;
+  updated_at: string;
+}
+
+async function loadWorkRoot(
+  db: D1Database,
+  plan: ContextPlan
+): Promise<{ workRoot: WorkRootContext | null; uncertainties: EntityContextUncertainty[] }> {
+  const workId = plan.assemblyIntent.workId?.trim();
+  if (!workId) return { workRoot: null, uncertainties: [] };
+
+  const row = await db
+    .prepare(
+      `SELECT work_item_id, tenant_id, entity_spine_id, workspace_id, department_key,
+              object_type, account_id, title, status, priority, owner_user_id,
+              assignee_user_id, due_at, updated_at
+         FROM work_items
+        WHERE tenant_id = ? AND work_item_id = ?`
+    )
+    .bind(plan.tenantId, workId)
+    .first<WorkItemRow>();
+
+  if (!row) {
+    return {
+      workRoot: null,
+      uncertainties: [
+        {
+          code: "work_root_unresolved",
+          summary: `Work ${workId} was requested but is not available in this tenant.`,
+          sourceRefs: [`work:${workId}`],
+        },
+      ],
+    };
+  }
+
+  if (plan.workspaceId && row.workspace_id && row.workspace_id !== plan.workspaceId) {
+    return {
+      workRoot: null,
+      uncertainties: [
+        {
+          code: "work_root_unresolved",
+          summary: `Work ${workId} was requested but is not available in this workspace.`,
+          sourceRefs: [`work:${workId}`],
+        },
+      ],
+    };
+  }
+
+  const entityIds = [row.entity_spine_id];
+  if (row.account_id && row.account_id !== row.entity_spine_id) {
+    entityIds.push(row.account_id);
+  }
+
+  const workRoot: WorkRootContext = {
+    workId: row.work_item_id,
+    title: row.title,
+    status: row.status,
+    priority: row.priority,
+    linkedEntityId: row.entity_spine_id,
+    updatedAt: row.updated_at,
+    neighborhood: {
+      entityIds,
+      ...(row.account_id ? { accountId: row.account_id } : {}),
+    },
+    source: "spine_work_item",
+    ...(row.due_at ? { dueAt: row.due_at } : {}),
+    ...(row.account_id ? { accountId: row.account_id } : {}),
+    ...(row.department_key ? { departmentKey: row.department_key } : {}),
+    ...(row.object_type ? { objectType: row.object_type } : {}),
+    ...(row.owner_user_id ? { ownerUserId: row.owner_user_id } : {}),
+    ...(row.assignee_user_id ? { assigneeUserId: row.assignee_user_id } : {}),
+  };
+
+  const uncertainties: EntityContextUncertainty[] = [];
+  if (row.entity_spine_id !== plan.selectedEntityId) {
+    uncertainties.push({
+      code: "work_root_anchor_mismatch",
+      summary:
+        "Work is the graph root; the selected entity is a neighborhood member, not a replacement Work.",
+      sourceRefs: [`work:${workId}`, `entity:${plan.selectedEntityId}`],
+    });
+  }
+
+  return { workRoot, uncertainties };
 }
 
 function getPath(value: Record<string, JsonValue>, path: string[]): JsonValue | undefined {
@@ -1231,7 +1337,10 @@ async function loadCanonicalSpine(env: Env, plan: ContextPlan): Promise<Canonica
   }
 }
 
-export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
+export function createD1ContextFetchPorts(
+  env: Env,
+  pin = resolveConfigPin(env.EFFECTIVE_CONFIG_SHA, env.EFFECTIVE_CONFIG_AUTHORITY)
+): ContextFetchPorts {
   let view: ViewConfiguration | null = null;
   let access: CompiledViewAccess | null = null;
 
@@ -1287,6 +1396,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         loadedMemory,
         aiOutputs,
         canonicalResult,
+        workRootResult,
       ] = await Promise.all([
         loadExternalIdentities(env.DB, plan.tenantId, entityIds),
         loadSourceLinks(env.DB, plan.tenantId, entityIds),
@@ -1294,6 +1404,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         loadMemory(env, plan, compiledAccess),
         loadAiOutputs(env.DB, plan),
         loadCanonicalSpine(env, plan),
+        loadWorkRoot(env.DB, plan),
       ]);
       let memory = loadedMemory.memory;
       const memoryGroundingSources = loadedMemory.sources;
@@ -1505,6 +1616,19 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
             },
           ]
         : [];
+      const workFreshnessSources: FreshnessSource[] = workRootResult.workRoot
+        ? [
+            {
+              sourceRef: `work:${workRootResult.workRoot.workId}`,
+              observedAt: workRootResult.workRoot.updatedAt,
+              status: freshnessStatus(
+                workRootResult.workRoot.updatedAt,
+                now,
+                view!.freshnessPolicy
+              ),
+            },
+          ]
+        : [];
       const freshnessSources = [
         ...spineFreshnessSources,
         ...provenanceFreshnessSources,
@@ -1512,6 +1636,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         ...knowledgeFreshnessSources,
         ...memoryFreshnessSources,
         ...canonicalFreshnessSources,
+        ...workFreshnessSources,
       ].filter(
         (source, index, sources) =>
           sources.findIndex(
@@ -1581,8 +1706,10 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           ...disclosedUncertainties,
           ...groundingReassess.uncertainties,
           ...(canonicalResult.uncertainty ? [canonicalResult.uncertainty] : []),
+          ...workRootResult.uncertainties,
         ],
         objectiveChain,
+        workRoot: workRootResult.workRoot,
         ...(canonicalResult.canonicalSpine
           ? { canonicalSpine: canonicalResult.canonicalSpine }
           : {}),
@@ -1642,6 +1769,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
     now: () => new Date(),
     newContextId: () => crypto.randomUUID(),
     expiresAt: (now) => new Date(now.getTime() + 15 * 60_000).toISOString(),
+    readConfigPin: () => pin,
   };
 }
 
@@ -1785,7 +1913,11 @@ export default {
     }
 
     try {
-      const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      const pin = resolveConfigPin(
+        request.headers.get(EFFECTIVE_CONFIG_SHA_HEADER) ?? env.EFFECTIVE_CONFIG_SHA,
+        request.headers.get(EFFECTIVE_CONFIG_AUTHORITY_HEADER) ?? env.EFFECTIVE_CONFIG_AUTHORITY
+      );
+      const bundle = await createContextFetchService(createD1ContextFetchPorts(env, pin)).fetch(
         identity,
         body
       );

@@ -196,12 +196,12 @@ Reusable runtime (`services/context-fetch` + Gateway One Access injection). Not 
 | --- | --- | --- |
 | 08.1 | `ActiveContextBundle` request: actor, tenant/workspace, purpose, `work_id`, projection, capability, temporal scope | **Partial Code.** Bundle + projection/selection exist. `work_id` / purpose / intended capability / temporal scope are not first-class on every request. |
 | 08.2 | Authority before retrieval; deny cross-tenant / cross-Work / unauthorized memory | **Partial Wired.** Gateway stamps One Access tenant; mismatch 403. Work-scope deny not complete. |
-| 08.3 | Business graph: Work, entities, lifecycle, goals, KPIs, signals, neighborhood | **Partial Code.** Entity + objective chain + KPI alignment exist; Work-root assembly incomplete. |
+| 08.3 | Business graph: Work, entities, lifecycle, goals, KPIs, signals, neighborhood | **Code.** Tenant-scoped Work-root from D1 `work_items` when `assemblyIntent.workId` is set. Missing or workspace-inaccessible Work → `work_root_unresolved` with no fallback. Entity mismatch → `work_root_anchor_mismatch` (Work stays the root). Neighborhood disclosed as IDs. `Work.priority` and `dueAt` remain source fields; optional `priorityRank` is overlay only. Not Live-proven. |
 | 08.4 | Evidence with provenance and governance state | **Partial Code.** Evidence scopes on bundle. |
 | 08.5 | Continuity: approved org memory vs personal vs agent checkpoints — do not merge authority | **Partial Code.** Memory scopes exist; authority merge risk remains. |
 | 08.6 | Relevance ranking | **Partial Code.** Relationship depth + priority rank. Not a full ranker. |
 | 08.7 | Minimum sufficient context; explicit gaps | **Partial Code.** Uncertainty + formation assessment. Must never fill with `default_current`. |
-| 08.8 | Context receipt: source IDs, scope, policy/config revision, freshness, gaps | **Partial Code.** Freshness + policy snapshot + contextId. Config SHA on receipt not universal. |
+| 08.8 | Context receipt: source IDs, scope, policy/config revision, freshness, gaps | **Code.** Every assembled bundle stamps `receipt`. `configSha` is a validated 64-hex EffectiveConfig pin or `null` — never invented from a missing or malformed pin. Gateway and Twin Orient forward the hop pin only when SHA is present. Not Live-proven. |
 | 08.9 | Same assembly authority for Workbench projections and Twin/agent bounded context | **Partial Wired** for Workbench. Twin must not bypass with D1/Neon/R2/vector direct reads. |
 | 08.10 | Cache derived bundles only; invalidate on source, permission, Work, approval, config change | **Partial Code.** TTL/expiresAt; invalidation not a complete bus. |
 | 08.11 | Partial-but-truthful on unavailable sources; never fabricate | **Partial Code.** Degraded Entity 360 path. Latent KPI templates must stay unused or be deleted. |

@@ -12,10 +12,13 @@
 import {
   assembleEntity360,
   assessEntity360Formation,
+  buildContextAssemblyReceipt,
   createEntityContext,
   type ActiveContextBundle,
+  type AssemblyIntent,
   type BusinessContextAlignment,
   type CanonicalSpineContext,
+  type ContextConfigPin,
   type ContextScope,
   type EffectiveCapability,
   type EvidenceContext,
@@ -25,6 +28,7 @@ import {
   type KnowledgeContext,
   type MemoryScopes,
   type PolicySnapshot,
+  type WorkRootContext,
 } from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationInput,
@@ -61,6 +65,7 @@ export interface ContextPlan {
   selectedEntityType?: string;
   scopes: ContextScope[];
   relationshipDepth: number;
+  assemblyIntent: AssemblyIntent;
 }
 
 export interface ContextReadSnapshot {
@@ -82,6 +87,8 @@ export interface ContextReadSnapshot {
   objectiveChain?: ResolvedObjectiveChain | null;
   /** Neon canonical row for this tenant, when the Spine service answered. */
   canonicalSpine?: CanonicalSpineContext | null;
+  /** Tenant-scoped Work row when assemblyIntent.workId is set. */
+  workRoot?: WorkRootContext | null;
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -102,6 +109,8 @@ export interface ContextFetchPorts {
   now(): Date;
   newContextId(): string;
   expiresAt(now: Date): string;
+  /** Observational pin only. Null SHA when the runtime has no compiled pin. */
+  readConfigPin(): ContextConfigPin;
 }
 
 export class ContextFetchError extends ContextRequestError {}
@@ -410,6 +419,30 @@ export function deriveBusinessContext(
   };
 }
 
+function overlayWorkPriorityRank(
+  workRoot: WorkRootContext,
+  businessContext: BusinessContextAlignment | null,
+  now: Date
+): { workRoot: WorkRootContext; businessContext: BusinessContextAlignment | null } {
+  const kpis: KpiHealthInput[] = (businessContext?.kpis ?? []).map((kpi) => ({
+    ...(typeof kpi.currentValue === "number" ? { currentValue: kpi.currentValue } : {}),
+    ...(typeof kpi.targetValue === "number" ? { targetValue: kpi.targetValue } : {}),
+    ...(typeof kpi.healthScore === "number" ? { healthScore: kpi.healthScore } : {}),
+  }));
+  const rank = computePriorityRank({
+    kpis,
+    workDueDate: workRoot.dueAt,
+    now,
+  });
+  if (rank === undefined) {
+    return { workRoot, businessContext };
+  }
+  return {
+    workRoot: { ...workRoot, priorityRank: rank },
+    businessContext: businessContext ? { ...businessContext, priorityRank: rank } : businessContext,
+  };
+}
+
 export function createContextFetchService(ports: ContextFetchPorts) {
   return {
     async fetch(
@@ -450,6 +483,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             : {}),
           scopes: request.requestedScopes,
           relationshipDepth: Math.min(request.relationshipDepth, policy.maximumRelationshipDepth),
+          assemblyIntent: request.assemblyIntent ?? { purpose: "context_assembly" },
         };
         const snapshot = await ports.read(plan);
         const entityContext = createEntityContext(snapshot.entityInput);
@@ -486,11 +520,41 @@ export function createContextFetchService(ports: ContextFetchPorts) {
         if (gated.degradedFreshness) {
           freshness.degradedEntity360 = gated.degradedFreshness;
         }
+        const workUncertainties: EntityContextUncertainty[] = [];
+        let workRoot = snapshot.workRoot ?? null;
+        const alreadyUnresolved = snapshot.uncertainties.some(
+          (item) => item.code === "work_root_unresolved"
+        );
+        if (plan.assemblyIntent.workId && !workRoot && !alreadyUnresolved) {
+          workUncertainties.push({
+            code: "work_root_unresolved",
+            summary: `Work ${plan.assemblyIntent.workId} was requested but is not available in this tenant scope.`,
+            sourceRefs: [`work:${plan.assemblyIntent.workId}`],
+          });
+        }
         const uncertainty = dedupeUncertainty([
           ...entityContext.uncertainties,
           ...snapshot.uncertainties,
           ...boundedEvidence.uncertainties,
+          ...workUncertainties,
         ]);
+        let businessContext = deriveBusinessContext(
+          snapshot.selectionFields,
+          snapshot.objectiveChain
+        );
+        if (workRoot) {
+          const ranked = overlayWorkPriorityRank(workRoot, businessContext, now);
+          workRoot = ranked.workRoot;
+          businessContext = ranked.businessContext;
+        }
+        const pin = ports.readConfigPin();
+        const receipt = buildContextAssemblyReceipt({
+          pin,
+          policyId: policy.policyId,
+          policyVersion: policy.version,
+          assembledAt: now.toISOString(),
+          sourceRefs: snapshot.freshnessSources.map((source) => source.sourceRef),
+        });
         const bundle: ActiveContextBundle = {
           contextId: ports.newContextId(),
           tenantId: identity.tenantId,
@@ -534,7 +598,10 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
-          businessContext: deriveBusinessContext(snapshot.selectionFields, snapshot.objectiveChain),
+          assemblyIntent: plan.assemblyIntent,
+          receipt,
+          workRoot,
+          businessContext,
           ...(snapshot.canonicalSpine ? { canonicalSpine: snapshot.canonicalSpine } : {}),
           expiresAt: ports.expiresAt(now),
         };

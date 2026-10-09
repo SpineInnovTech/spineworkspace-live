@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { verifyContextGatewayAssertion } from "@spineworkspace/context-contracts";
+import {
+  EFFECTIVE_CONFIG_AUTHORITY_HEADER,
+  EFFECTIVE_CONFIG_SHA_HEADER,
+  verifyContextGatewayAssertion,
+} from "@spineworkspace/context-contracts";
 
 import {
   deriveContextPermissions,
@@ -96,6 +100,32 @@ describe("Gateway context-fetch boundary", () => {
     expect(await forwarded.json()).toEqual(body());
   });
 
+  it("forwards first-class assembly intent fields to context-fetch", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-1" }))),
+    } as unknown as Fetcher;
+    const payload = body({
+      purpose: "workbench_view",
+      workId: "work-1",
+      intendedCapability: "crm.account.update",
+      temporalScope: { lookbackDays: 7 },
+    });
+
+    const response = await routeContextFetchRequest(
+      request(payload),
+      binding,
+      oneAccess,
+      ASSERTION_SECRET
+    );
+
+    expect(response.status).toBe(200);
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(await forwarded.json()).toEqual({
+      ...payload,
+      tenantId: "tenant-a",
+    });
+  });
+
   it("rejects browser requests for direct storage or provider access", async () => {
     const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
 
@@ -129,5 +159,46 @@ describe("Gateway context-fetch boundary", () => {
 
     expect(response.status).toBe(503);
     expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("forwards a known EffectiveConfig pin and omits SHA when unknown", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-1" }))),
+    } as unknown as Fetcher;
+    const sha = "d".repeat(64);
+
+    await routeContextFetchRequest(request(), binding, oneAccess, ASSERTION_SECRET, {
+      configSha: sha,
+      configAuthority: "compiled",
+    });
+    const pinned = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(pinned.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBe(sha);
+    expect(pinned.headers.get(EFFECTIVE_CONFIG_AUTHORITY_HEADER)).toBe("compiled");
+
+    await routeContextFetchRequest(request(), binding, oneAccess, ASSERTION_SECRET, {
+      configSha: null,
+      configAuthority: "unknown",
+    });
+    const unknown = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[1][0] as Request;
+    expect(unknown.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBeNull();
+  });
+
+  it("does not forward a browser-supplied configuration SHA", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-1" }))),
+    } as unknown as Fetcher;
+    const sha = "e".repeat(64);
+
+    await routeContextFetchRequest(
+      request(body({ configSha: sha, configAuthority: "compiled" })),
+      binding,
+      oneAccess,
+      ASSERTION_SECRET,
+      { configSha: null, configAuthority: "unknown" }
+    );
+
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(forwarded.headers.get(EFFECTIVE_CONFIG_SHA_HEADER)).toBeNull();
+    expect(await forwarded.json()).toEqual(body());
   });
 });
