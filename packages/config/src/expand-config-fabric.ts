@@ -10,8 +10,16 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function traitMap(cfg: PlatformConfigDocument): Record<string, TraitDef> {
-  const raw = getConfigPath(cfg, "traits");
-  return asRecord(raw) ?? {};
+  const raw = asRecord(getConfigPath(cfg, "traits"));
+  if (!raw) return {};
+  const traits: Record<string, TraitDef> = {};
+  for (const [id, value] of Object.entries(raw)) {
+    const def = asRecord(value);
+    // A trait definition must be an object; non-object entries are dropped
+    // rather than spread (a string would otherwise spread its characters).
+    if (def) traits[id] = def;
+  }
+  return traits;
 }
 
 function resourceTypeMap(cfg: PlatformConfigDocument): Record<string, ResourceTypeDef> {

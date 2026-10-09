@@ -29,7 +29,7 @@ vars = { DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
 vars = { ENVIRONMENT = "development", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
 
 [env.test]
-vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
+vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"

@@ -153,6 +153,15 @@ function activeContext(overrides: Partial<ActiveContextBundle> = {}): ActiveCont
       selectionId: "opportunity-1",
       ownerId: "opportunity-1",
     },
+    assemblyIntent: { purpose: "workbench_view" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: "2026-08-09T08:00:00.000Z",
+      sourceRefs: [],
+    },
     expiresAt: "2026-08-09T09:00:00.000Z",
     ...overrides,
   };

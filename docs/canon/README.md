@@ -78,6 +78,10 @@ it conflicts with a binding canonical contract or ADR:
 Then the mandatory behavioral contract:
 [`docs/agent-context/AGENT-OPERATING-CONTRACT.md`](../agent-context/AGENT-OPERATING-CONTRACT.md).
 
+## Current founder execution priority
+
+**[E2E-First Delivery Doctrine](E2E-FIRST-DELIVERY-DOCTRINE.md)** (2026-10-09): one verified and founder-accepted generic user journey has priority over routine secret rotation, API-key churn and optional credential/vault cleanup. Keep immediate verified security risks and genuinely blocking credentials contained with the smallest safe fix. This is an operational sequencing directive, not a change to the constitutional identity, governance or security model.
+
 ## The final architecture principle
 
 ```text

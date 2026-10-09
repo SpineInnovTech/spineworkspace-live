@@ -63,9 +63,9 @@ export async function DELETE(
   if (!actor) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (actor.profile !== "admin" && actor.profile !== "operator") {
+  if (actor.profile !== "admin") {
     return NextResponse.json(
-      { error: "Only admins and operators can disconnect shared apps" },
+      { error: "Only tenant admins can disconnect shared apps" },
       { status: 403 }
     );
   }

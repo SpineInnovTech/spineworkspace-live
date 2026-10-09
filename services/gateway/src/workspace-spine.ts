@@ -1499,16 +1499,18 @@ async function getWorkspaceProfile(
     let uRow: Record<string, unknown> | null = null;
     try {
       uRow = await env.DB.prepare(
-        `SELECT role, department, metadata FROM tenant_users WHERE id = ? OR email = ?`
+        `SELECT role, department, metadata FROM tenant_users
+          WHERE tenant_id = ? AND (principal_id = ? OR id = ? OR email = ?)`
       )
-        .bind(userId, userId)
+        .bind(tenantId, userId, userId, userId)
         .first();
     } catch (err) {
       if (!/no such column/i.test(String((err as Error)?.message ?? err))) throw err;
       uRow = await env.DB.prepare(
-        `SELECT role, metadata FROM tenant_users WHERE id = ? OR email = ?`
+        `SELECT role, metadata FROM tenant_users
+          WHERE tenant_id = ? AND (principal_id = ? OR id = ? OR email = ?)`
       )
-        .bind(userId, userId)
+        .bind(tenantId, userId, userId, userId)
         .first();
     }
     if (uRow) {

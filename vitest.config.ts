@@ -17,6 +17,7 @@ export default defineConfig({
       "**/.iw/**",
       "**/.agents/**",
       "**/.{git,cache,output,temp}/**",
+      "**/.kilo/**",
       // PR #43 integration/E2E suites — require deployed infra
       "**/tests/e2e/**",
       "**/tests/edge/**",

@@ -18,6 +18,9 @@ import * as barrel from "../index";
 import {
   resolveObjectiveChain as directResolveObjectiveChain,
   computePriorityRank as directComputePriorityRank,
+  rankContext as directRankContext,
+  classifyRankingOrigin as directClassifyRankingOrigin,
+  isTrustedRankingOrigin as directIsTrustedRankingOrigin,
 } from "./objective-chain-resolver";
 
 describe("projection-engine barrel re-exports (context-fetch drift guard)", () => {
@@ -31,5 +34,19 @@ describe("projection-engine barrel re-exports (context-fetch drift guard)", () =
   it("re-exports computePriorityRank from the package entry", () => {
     expect(typeof (barrel as Record<string, unknown>).computePriorityRank).toBe("function");
     expect((barrel as Record<string, unknown>).computePriorityRank).toBe(directComputePriorityRank);
+  });
+
+  it("re-exports rankContext from the package entry", () => {
+    expect(typeof (barrel as Record<string, unknown>).rankContext).toBe("function");
+    expect((barrel as Record<string, unknown>).rankContext).toBe(directRankContext);
+  });
+
+  it("re-exports classifyRankingOrigin and isTrustedRankingOrigin", () => {
+    expect((barrel as Record<string, unknown>).classifyRankingOrigin).toBe(
+      directClassifyRankingOrigin
+    );
+    expect((barrel as Record<string, unknown>).isTrustedRankingOrigin).toBe(
+      directIsTrustedRankingOrigin
+    );
   });
 });

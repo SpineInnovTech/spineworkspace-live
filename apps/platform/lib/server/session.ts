@@ -4,6 +4,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 import type { UserProfile } from "../env";
+import { verifyCredential } from "./credential";
+
+export { verifyCredential };
 
 /**
  * Shared session layer.
@@ -28,11 +31,11 @@ export interface SessionPayload {
 }
 
 function secret(): string {
-  return (
-    process.env.AUTH_SHARED_SECRET ??
-    // Deterministic dev fallback — replace via platform env for production.
-    "iw-dev-shared-secret-do-not-use-in-production"
-  );
+  const value = process.env.AUTH_SHARED_SECRET;
+  if (!value) {
+    throw new Error("AUTH_SHARED_SECRET is required");
+  }
+  return value;
 }
 
 function sign(data: string): string {
@@ -111,131 +114,6 @@ export async function destroySession(): Promise<void> {
     ...(process.env.AUTH_COOKIE_DOMAIN ? { domain: process.env.AUTH_COOKIE_DOMAIN } : {}),
     maxAge: 0,
   });
-}
-
-// ---------------------------------------------------------------------------
-// Credential verification
-//
-// Phase 3 (One Auth): the session route no longer accepts client-supplied
-// userId / tenantId / profile. Instead, it calls verifyCredential() which
-// validates the provider-issued token server-side and returns authoritative
-// identity. The client cannot influence who gets signed in.
-//
-// Production path (TODO Phase 4): verify the Clerk session token against
-// Clerk's JWKS endpoint using CLERK_SECRET_KEY, then look up the canonical
-// tenant membership from the tenants service (Gateway service binding).
-//
-// Tenant and principal come from verified credential claims or a bound
-// API key record. NEXT_PUBLIC_TENANT_ID is never a grant.
-// ---------------------------------------------------------------------------
-
-const FORBIDDEN_TENANTS = new Set(["tenant-demo", "tenant_demo", "tenant-a"]);
-const FORBIDDEN_PRINCIPALS = new Set([
-  "system",
-  "system-agent",
-  "system-twin",
-  "principal-demo",
-  "usr_preview",
-]);
-
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  const parts = token.split(".");
-  if (parts.length < 2) return null;
-  try {
-    const json = Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString(
-      "utf8"
-    );
-    return JSON.parse(json) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-function claimString(payload: Record<string, unknown>, keys: string[]): string {
-  for (const key of keys) {
-    const value = payload[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
-  }
-  return "";
-}
-
-function membershipFromCredential(credential: string): { principalId: string; tenantId: string } | null {
-  const payload = decodeJwtPayload(credential);
-  if (!payload) return null;
-  const principalId = claimString(payload, ["sub", "user_id"]);
-  const tenantId = claimString(payload, ["tenant_id", "tenantId", "org_id"]);
-  if (!principalId || FORBIDDEN_PRINCIPALS.has(principalId)) return null;
-  if (!tenantId || FORBIDDEN_TENANTS.has(tenantId)) return null;
-  return { principalId, tenantId };
-}
-
-export type VerifyCredentialResult =
-  | { ok: true; userId: string; tenantId: string; profile: UserProfile }
-  | { ok: false; error: string; status?: number };
-
-export async function verifyCredential(credential: string): Promise<VerifyCredentialResult> {
-  // Production path: validate with Clerk.
-  if (process.env.NODE_ENV === "production" && process.env.CLERK_SECRET_KEY) {
-    try {
-      // TODO: replace with @clerk/backend verifyToken() once installed.
-      // For now, perform a lightweight claims check against the Clerk Backend API.
-      const res = await fetch(
-        `https://api.clerk.com/v1/sessions/${encodeURIComponent(credential)}/verify`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}`,
-            "Content-Type": "application/json",
-          },
-          // Edge/Node cache must be bypassed — this is an auth call.
-          cache: "no-store",
-        }
-      );
-      if (!res.ok) {
-        return { ok: false, error: "Invalid or expired credential.", status: 401 };
-      }
-      const data = (await res.json()) as {
-        user_id?: string;
-        status?: string;
-      };
-      if (!data.user_id || data.status !== "active") {
-        return { ok: false, error: "Session is not active.", status: 401 };
-      }
-      const membership = membershipFromCredential(credential);
-      if (!membership) {
-        return { ok: false, error: "No tenant context", status: 403 };
-      }
-      if (membership.principalId !== data.user_id) {
-        return { ok: false, error: "Principal mismatch", status: 403 };
-      }
-      return {
-        ok: true,
-        userId: data.user_id,
-        tenantId: membership.tenantId,
-        profile: "operator",
-      };
-    } catch {
-      return {
-        ok: false,
-        error: "Credential verification failed. Try signing in again.",
-        status: 500,
-      };
-    }
-  }
-
-  if (!credential || credential.length < 4) {
-    return { ok: false, error: "Credential too short.", status: 400 };
-  }
-  const membership = membershipFromCredential(credential);
-  if (!membership) {
-    return { ok: false, error: "No tenant context", status: 403 };
-  }
-  return {
-    ok: true,
-    userId: membership.principalId,
-    tenantId: membership.tenantId,
-    profile: "operator",
-  };
 }
 
 /**

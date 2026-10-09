@@ -107,4 +107,37 @@ describe("POST /v1/twin/act governed HTTP", () => {
     expect(provider.dispatches).toHaveLength(1);
     expect(actFetch).not.toHaveBeenCalled();
   });
+
+  it("returns 503 and never calls ACT when Govern/Hermes bindings are absent", async () => {
+    const actFetch = vi.fn(async () => new Response("must not run", { status: 500 }));
+    const request = new Request("http://intelligence/v1/twin/act", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": TENANT,
+        "x-user-id": ACTOR,
+        "x-actor-role": "Manager",
+      },
+      body: JSON.stringify({
+        action_key: "update_account",
+        draft_only: false,
+        parameters: { accountId: "001XK0042", fields: { Industry: "Renewal" } },
+      }),
+    });
+
+    const response = await cognitiveBrain.fetch(request, {
+      GOVERN: null,
+      CAPABILITY_GOVERN: undefined,
+      HERMES: undefined,
+      ACT: { fetch: actFetch },
+      SERVICE_SECRET,
+      ENVIRONMENT: "test",
+    } as never);
+
+    const body = (await response.json()) as { executed?: boolean; reason?: string };
+    expect(response.status).toBe(503);
+    expect(body.executed).toBe(false);
+    expect(body.reason).toBe("governed_execution_unavailable");
+    expect(actFetch).not.toHaveBeenCalled();
+  });
 });

@@ -186,10 +186,10 @@ async function loadPrincipal(
 ): Promise<PrincipalRow | null> {
   const row = await db
     .prepare(
-      `SELECT id, tenant_id, role, status, metadata FROM tenant_users
-        WHERE id = ? AND tenant_id = ? AND status = 'active' LIMIT 1`
+      `SELECT COALESCE(principal_id, id) AS id, tenant_id, role, status, metadata FROM tenant_users
+        WHERE tenant_id = ? AND (principal_id = ? OR id = ?) AND status = 'active' LIMIT 1`
     )
-    .bind(identity.principalId, identity.tenantId)
+    .bind(identity.tenantId, identity.principalId, identity.principalId)
     .first<Record<string, string | null>>();
   if (!row) return null;
   const meta = row.metadata ? (JSON.parse(row.metadata) as Record<string, unknown>) : {};

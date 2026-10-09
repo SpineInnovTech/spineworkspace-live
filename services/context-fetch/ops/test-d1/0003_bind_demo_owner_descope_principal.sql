@@ -4,20 +4,18 @@
 -- Descope user id U3KIod3JhSNoudyQxZmyTESVJwRJ).
 --
 -- Why: the seed provisioned the owner under the placeholder principal
--- `demo-uat-acme`. auth/me resolves tenants by email (works), but the
--- AuthorityResolver keys membership on tenant_users.id = JWT sub, so the live
--- owner session fell into auto-provision (which fails on test D1) →
--- PROJECTION_AUTHORITY_UNAVAILABLE. Scoped strictly to tenant-demo-uat-acme;
--- the tenant/workspace ids (derived from the placeholder at provisioning) are
--- unchanged. Idempotent: a second run matches 0 rows.
+-- `demo-uat-acme`. Membership is keyed by (tenant_id, principal_id). Bind the
+-- verified Descope principal onto that membership without rewriting the row id.
+-- Scoped strictly to tenant-demo-uat-acme. Idempotent.
 DELETE FROM active_work_context
   WHERE tenant_id = 'tenant-demo-uat-acme' AND user_id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ'
     AND EXISTS (
       SELECT 1 FROM active_work_context
       WHERE tenant_id = 'tenant-demo-uat-acme' AND user_id = 'demo-uat-acme'
     );
-UPDATE tenant_users SET id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ', updated_at = datetime('now')
-  WHERE tenant_id = 'tenant-demo-uat-acme' AND id = 'demo-uat-acme';
+UPDATE tenant_users SET principal_id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ', updated_at = datetime('now')
+  WHERE tenant_id = 'tenant-demo-uat-acme'
+    AND (principal_id = 'demo-uat-acme' OR id = 'demo-uat-acme');
 UPDATE active_work_context SET user_id = 'U3KIod3JhSNoudyQxZmyTESVJwRJ'
   WHERE tenant_id = 'tenant-demo-uat-acme' AND user_id = 'demo-uat-acme';
 UPDATE decide_data SET owner = 'U3KIod3JhSNoudyQxZmyTESVJwRJ'

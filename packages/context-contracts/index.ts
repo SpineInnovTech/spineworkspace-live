@@ -1,6 +1,8 @@
 export * from "./src/entity-context";
 export * from "./src/active-context";
 export * from "./src/gateway-assertion";
+export * from "./src/context-invalidation";
+export * from "./src/context-assembly-trace";
 export {
   ACCOUNT_360_COVERAGE_CONTRACT,
   buildContextDomainEvidence,

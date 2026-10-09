@@ -177,6 +177,31 @@ export interface VerifyJWTOptions {
  * Project id from a Descope issuer: `https://api.descope.com/v1/apps/<P>` or
  * `…/v1/apps/agentic/<P>/<server>`. Returns "" for anything else.
  */
+function audienceValues(aud: unknown): string[] {
+  if (typeof aud === "string" && aud.length > 0) return [aud];
+  if (Array.isArray(aud)) return aud.filter((value): value is string => typeof value === "string" && value.length > 0);
+  return [];
+}
+
+function audienceErrorValue(aud: unknown): string {
+  const values = audienceValues(aud);
+  return values.length > 0 ? values.join(",") : "missing";
+}
+
+/** No `aud` is allowed. A present `aud` must be the expected audience, a SpineWorkspace/Descope URL, or the Descope project id carried by `iss`. */
+export function descopeAudienceAllowed(aud: unknown, iss: string | undefined, expectedAudience: string): boolean {
+  const values = audienceValues(aud);
+  if (values.length === 0) return true;
+  const issuerProject = iss ? descopeIssuerProjectId(iss) : "";
+  return values.some(
+    (value) =>
+      value === expectedAudience ||
+      value.includes("spineworkspace") ||
+      value.includes("descope") ||
+      (issuerProject.length > 0 && value === issuerProject)
+  );
+}
+
 export function descopeIssuerProjectId(iss: string): string {
   try {
     const u = new URL(iss);
@@ -246,9 +271,12 @@ export async function verifyJWT(
     if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("spineworkspace") && !payload.iss.includes("descope")) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
-    // Accept Descope audience or SpineWorkspace audience
-    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("spineworkspace") && !payload.aud.includes("descope")) {
-      return { valid: false, error: `Invalid audience: ${payload.aud}` };
+    // Descope session tokens set `aud` to the project id (the OIDC client id).
+    // That id does not contain "descope". Accept it only when it matches the
+    // project named by a Descope issuer; the project-binding check below still
+    // requires that project to be this deployment's DESCOPE_PROJECT_ID.
+    if (!descopeAudienceAllowed(payload.aud, payload.iss, expectedAudience)) {
+      return { valid: false, error: `Invalid audience: ${audienceErrorValue(payload.aud)}` };
     }
 
     const dataBytes = new TextEncoder().encode(`${headerB64}.${payloadB64}`);

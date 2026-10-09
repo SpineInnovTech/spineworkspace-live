@@ -63,6 +63,24 @@ describe("verifyJWT Descope project binding", () => {
     expect(descopeIssuerProjectId(`https://evil.example/descope/v1/apps/${TRUSTED}`)).toBe("");
   });
 
+  it("accepts a Descope session whose audience is the project id", async () => {
+    const project = "P3KImAudProject000000000000";
+    const { kp, jwk } = await keypair("k-aud");
+    mockJwks({ [project]: [jwk] });
+    const token = await sign(kp.privateKey, "k-aud", { ...claims(project), aud: project });
+    const r = await verifyJWT(token, undefined, undefined, undefined, undefined, { descopeProjectId: project });
+    expect(r.valid).toBe(true);
+  });
+
+  it("rejects a Descope token whose audience is not the issuer project", async () => {
+    const project = "P3KImBadAudProject0000000000";
+    const { kp, jwk } = await keypair("k-bad-aud");
+    mockJwks({ [project]: [jwk] });
+    const token = await sign(kp.privateKey, "k-bad-aud", { ...claims(project), aud: "https://evil.example" });
+    const r = await verifyJWT(token, undefined, undefined, undefined, undefined, { descopeProjectId: project });
+    expect(r).toMatchObject({ valid: false, error: "Invalid audience: https://evil.example" });
+  });
+
   it("accepts a token from the configured project", async () => {
     const { kp, jwk } = await keypair("k-trusted");
     mockJwks({ [TRUSTED]: [jwk] });

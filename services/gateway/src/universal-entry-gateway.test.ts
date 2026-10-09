@@ -14,9 +14,10 @@ const DDL = `
 CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NULL, plan TEXT NOT NULL DEFAULT 'free',
   status TEXT NOT NULL DEFAULT 'active', settings TEXT NOT NULL DEFAULT '{}', metadata TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, tenant_id TEXT);
-CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'member', status TEXT NOT NULL DEFAULT 'active', metadata TEXT NOT NULL DEFAULT '{}',
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_seen_at TEXT);
+CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
+  email TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', status TEXT NOT NULL DEFAULT 'active',
+  metadata TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_seen_at TEXT,
+  UNIQUE(tenant_id, principal_id), UNIQUE(tenant_id, email));
 CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'production',
   settings TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, industry TEXT, department TEXT,
@@ -184,4 +185,57 @@ describe("universal entry through the Gateway (fresh user)", () => {
     const listB = (await (await gateway.fetch(call("/api/v1/work?scope=all", b), e, ctx)).json()) as any;
     expect(listB.items).toEqual([]);
   });
+
+  it("fails closed when workspace scope is missing instead of using the tenant id", async () => {
+    const raw = new DatabaseSync(":memory:");
+    raw.exec(DDL);
+    const e = env(raw);
+    const bearer = await token("missing-workspace", "missing@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    raw.exec("DELETE FROM workspaces");
+    for (const path of [
+      "/api/v1/workbench/actor",
+      "/api/v1/workbench/template-instances",
+      "/api/v1/projections/profile?view=accounts&projection=account-success",
+    ]) {
+      const response = await gateway.fetch(call(path, bearer), e, ctx);
+      expect(response.status, path).toBe(409);
+      expect(await response.json()).toMatchObject({ code: "WORKSPACE_UNRESOLVED" });
+    }
+    const forwarded = vi.fn(async () => new Response("unexpected forwarding"));
+    const response = await gateway.fetch(
+      call("/api/v1/intelligence/ping", bearer, "GET", undefined, { "x-workspace-id": "forged-workspace" }),
+      { ...e, INTELLIGENCE: { fetch: forwarded } }, ctx
+    );
+    expect(response.status).toBe(409);
+    expect(forwarded).not.toHaveBeenCalled();
+  });
+
+  it("stamps the runtime workspace instead of accepting a forged workspace header", async () => {
+    const raw = new DatabaseSync(":memory:");
+    raw.exec(DDL);
+    const e = env(raw);
+    const bearer = await token("workspace-owner", "owner@example.test");
+    const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    const provisioned = await onboard.json() as { workspace_id: string; tenant_id: string };
+    const response = await gateway.fetch(
+      call("/api/v1/workbench/actor", bearer, "GET", undefined, {
+        "x-workspace-id": "forged-workspace", "x-user-role": "admin", "x-actor-access": "admin",
+      }), e, ctx
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      workspace_id: provisioned.workspace_id, tenant_id: provisioned.tenant_id, roles: ["owner"],
+    });
+    const forwarded = vi.fn(async (request: Request) => Response.json({
+      workspace: request.headers.get("x-workspace-id"), access: request.headers.get("x-actor-access"),
+    }));
+    const proxyResponse = await gateway.fetch(
+      call("/api/v1/intelligence/ping", bearer, "GET", undefined, { "x-workspace-id": "forged-workspace" }),
+      { ...e, INTELLIGENCE: { fetch: forwarded } }, ctx
+    );
+    expect(proxyResponse.status).toBe(200);
+    expect(await proxyResponse.json()).toEqual({ workspace: provisioned.workspace_id, access: "admin" });
+  });
+
 });

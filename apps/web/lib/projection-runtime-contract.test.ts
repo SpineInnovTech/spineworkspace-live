@@ -129,6 +129,15 @@ function activeContextBody() {
       selectionId: "opportunity-1",
       owner: { kind: "record", id: "opportunity-1" },
     },
+    assemblyIntent: { purpose: "workbench_view" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: "2026-08-09T08:00:00.000Z",
+      sourceRefs: [],
+    },
     expiresAt: "2026-08-09T09:00:00.000Z",
   };
 }
@@ -179,6 +188,37 @@ describe("projection runtime Active Context parser", () => {
     const body = activeContextBody();
     mutate(body);
 
+    expect(parseActiveContextBundle(body)).toBeNull();
+  });
+
+  it("accepts a ranking explanation when present", () => {
+    const body = activeContextBody() as Record<string, unknown>;
+    body.ranking = {
+      rank: 3,
+      score: 26,
+      workId: "work-renewal-1",
+      configSha: null,
+      contributions: [],
+      missing: [],
+      conflicts: [],
+      bounded: {
+        relatedEntitiesConsidered: 0,
+        relatedEntitiesCapped: false,
+        signalsConsidered: 0,
+        signalsCapped: false,
+        evidenceConsidered: 0,
+        evidenceCapped: false,
+        relationshipDepthApplied: 0,
+        relationshipDepthCapped: false,
+      },
+      evaluatedAt: "2026-08-09T08:00:00.000Z",
+    };
+    expect(parseActiveContextBundle(body)).not.toBeNull();
+  });
+
+  it("rejects a malformed ranking member", () => {
+    const body = activeContextBody() as Record<string, unknown>;
+    body.ranking = { score: "high" };
     expect(parseActiveContextBundle(body)).toBeNull();
   });
 });
