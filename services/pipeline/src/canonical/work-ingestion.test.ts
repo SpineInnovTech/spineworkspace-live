@@ -9,7 +9,12 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { ingestWork, verifyWorkChain, resolvedSignalId, normalizedRecordToWork } from "./work-ingestion";
+import {
+  ingestWork,
+  verifyWorkChain,
+  resolvedSignalId,
+  normalizedRecordToWork,
+} from "./work-ingestion";
 import { getCanonicalType } from "./entity-type-map";
 import type { CanonicalWorkRecord } from "./work-continuity-writer";
 
@@ -17,8 +22,9 @@ import type { CanonicalWorkRecord } from "./work-continuity-writer";
 function makeNeonSql() {
   const queries: string[] = [];
   const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
-    queries.push(strings.join("?").replace(/\s+/g, " ").trim());
-    return Promise.resolve([] as any[]);
+    const q = strings.join("?").replace(/\s+/g, " ").trim();
+    queries.push(q);
+    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as any[]));
   };
   (handler as any).queries = queries;
   return handler as any;
@@ -154,12 +160,12 @@ describe("ingestWork", () => {
   });
 
   it("chain linkage is non-fatal to the Work write", async () => {
-    let call = 0;
-    const flakySql = ((_strings: TemplateStringsArray, ..._values: unknown[]) => {
-      call++;
-      // First call = Work insert (succeeds); subsequent chain calls throw.
-      if (call === 1) return Promise.resolve([] as any[]);
-      return Promise.reject(new Error("chain write failed"));
+    const flakySql = ((strings: TemplateStringsArray, ..._values: unknown[]) => {
+      const q = strings.join("?");
+      // Work insert + post-write readback succeed; chain calls throw.
+      if (q.includes("kpi_signal_links")) return Promise.reject(new Error("chain write failed"));
+      if (q.includes("SELECT")) return Promise.resolve([{ ok: 1 }] as any[]);
+      return Promise.resolve([] as any[]);
     }) as any;
 
     const result = await ingestWork(flakySql, sampleWork({ resolves_signal_id: "sig-x" }));

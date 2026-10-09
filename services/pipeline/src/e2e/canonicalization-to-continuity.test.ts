@@ -43,6 +43,17 @@ function makeNeonSql() {
   const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
     const query = strings.join("").trim().toUpperCase();
     calls.push(query.substring(0, 50));
+    // Canonical writers' post-write readback selects from the spine.*
+    // record tables — answer present so the write is confirmed; other
+    // reads stay empty.
+    const READBACK_TABLES = [
+      "SPINE.WORK_RECORDS",
+      "SPINE.DECISION_RECORDS",
+      "SPINE.COMMITMENT_RECORDS",
+      "SPINE.CONTINUITY_RUNS",
+    ];
+    if (query.startsWith("SELECT") && READBACK_TABLES.some((t) => query.includes(t)))
+      return Promise.resolve([{ ok: 1 }] as any[]);
     if (query.startsWith("SELECT")) return Promise.resolve([] as any[]);
     return Promise.resolve([] as any[]);
   };
@@ -270,8 +281,10 @@ describe("E2E: Canonicalization-to-Continuity", () => {
     // Capture full queries so we can assert chain_state transitions.
     const queries: string[] = [];
     const chainSql = ((strings: TemplateStringsArray, ..._values: unknown[]) => {
-      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
-      return Promise.resolve([] as any[]);
+      const q = strings.join("?").replace(/\s+/g, " ").trim();
+      queries.push(q);
+      // Post-write readback must see the row for the write to confirm.
+      return Promise.resolve(q.startsWith("SELECT") ? [{ ok: 1 }] : ([] as any[]));
     }) as any;
 
     // KPI breach → Signal (link created as 'signal_created').

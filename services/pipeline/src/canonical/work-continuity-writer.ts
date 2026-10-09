@@ -127,11 +127,19 @@ export interface CanonicalContinuityRun {
   metadata?: Record<string, unknown>;
 }
 
+import {
+  bumpWorkRetryAttempt,
+  markWorkRetrySucceeded,
+  persistWorkRetryIntent,
+} from "./work-retry-outbox";
+
 export interface WorkWriteResult {
   success: boolean;
   record_type: "work" | "decision" | "commitment" | "continuity_run";
   record_id: string;
   neon_written: boolean;
+  /** True when a failed write left a durable retry intent (d1 configured). */
+  retry_persisted?: boolean;
   error?: string;
 }
 
@@ -143,11 +151,19 @@ type NeonSqlFunction = (
 // ─── Work Canonical Writer ──────────────────────────────────────────────────
 
 export class WorkCanonicalWriter {
-  constructor(private readonly neonSql: NeonSqlFunction) {}
+  constructor(
+    private readonly neonSql: NeonSqlFunction,
+    private readonly d1?: D1Database
+  ) {}
 
   async write(work: CanonicalWorkRecord): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
+    // Durable retry intent — persisted BEFORE the Neon attempt so a crash
+    // mid-write still leaves the record recoverable (see work-retry-outbox).
+    const retryId = this.d1
+      ? await persistWorkRetryIntent(this.d1, "work", work.work_id, work.tenant_id, work)
+      : null;
 
     try {
       await this.neonSql`
@@ -216,13 +232,24 @@ export class WorkCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
+      const readback = await this.neonSql`
+        SELECT work_id FROM spine.work_records
+        WHERE work_id = ${work.work_id} AND tenant_id = ${work.tenant_id} LIMIT 1
+      `;
+      if (readback.length === 0) {
+        throw new Error(`canonical readback failed: work ${work.work_id} absent after write`);
+      }
+      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
+
       return { success: true, record_type: "work", record_id: work.work_id, neon_written: true };
     } catch (err: any) {
+      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
       return {
         success: false,
         record_type: "work",
         record_id: work.work_id,
         neon_written: false,
+        retry_persisted: Boolean(this.d1 && retryId),
         error: err.message,
       };
     }
@@ -232,11 +259,23 @@ export class WorkCanonicalWriter {
 // ─── Decision Canonical Writer ──────────────────────────────────────────────
 
 export class DecisionCanonicalWriter {
-  constructor(private readonly neonSql: NeonSqlFunction) {}
+  constructor(
+    private readonly neonSql: NeonSqlFunction,
+    private readonly d1?: D1Database
+  ) {}
 
   async write(decision: CanonicalDecisionRecord): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
+    const retryId = this.d1
+      ? await persistWorkRetryIntent(
+          this.d1,
+          "decision",
+          decision.decision_id,
+          decision.tenant_id,
+          decision
+        )
+      : null;
 
     try {
       await this.neonSql`
@@ -265,6 +304,17 @@ export class DecisionCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
+      const readback = await this.neonSql`
+        SELECT decision_id FROM spine.decision_records
+        WHERE decision_id = ${decision.decision_id} AND tenant_id = ${decision.tenant_id} LIMIT 1
+      `;
+      if (readback.length === 0) {
+        throw new Error(
+          `canonical readback failed: decision ${decision.decision_id} absent after write`
+        );
+      }
+      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
+
       return {
         success: true,
         record_type: "decision",
@@ -272,11 +322,13 @@ export class DecisionCanonicalWriter {
         neon_written: true,
       };
     } catch (err: any) {
+      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
       return {
         success: false,
         record_type: "decision",
         record_id: decision.decision_id,
         neon_written: false,
+        retry_persisted: Boolean(this.d1 && retryId),
         error: err.message,
       };
     }
@@ -286,11 +338,23 @@ export class DecisionCanonicalWriter {
 // ─── Commitment Canonical Writer ────────────────────────────────────────────
 
 export class CommitmentCanonicalWriter {
-  constructor(private readonly neonSql: NeonSqlFunction) {}
+  constructor(
+    private readonly neonSql: NeonSqlFunction,
+    private readonly d1?: D1Database
+  ) {}
 
   async write(commitment: CanonicalCommitmentRecord): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
+    const retryId = this.d1
+      ? await persistWorkRetryIntent(
+          this.d1,
+          "commitment",
+          commitment.commitment_id,
+          commitment.tenant_id,
+          commitment
+        )
+      : null;
 
     try {
       await this.neonSql`
@@ -316,6 +380,17 @@ export class CommitmentCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
+      const readback = await this.neonSql`
+        SELECT commitment_id FROM spine.commitment_records
+        WHERE commitment_id = ${commitment.commitment_id} AND tenant_id = ${commitment.tenant_id} LIMIT 1
+      `;
+      if (readback.length === 0) {
+        throw new Error(
+          `canonical readback failed: commitment ${commitment.commitment_id} absent after write`
+        );
+      }
+      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
+
       return {
         success: true,
         record_type: "commitment",
@@ -323,11 +398,13 @@ export class CommitmentCanonicalWriter {
         neon_written: true,
       };
     } catch (err: any) {
+      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
       return {
         success: false,
         record_type: "commitment",
         record_id: commitment.commitment_id,
         neon_written: false,
+        retry_persisted: Boolean(this.d1 && retryId),
         error: err.message,
       };
     }
@@ -337,11 +414,17 @@ export class CommitmentCanonicalWriter {
 // ─── ContinuityRun Canonical Writer ─────────────────────────────────────────
 
 export class ContinuityRunCanonicalWriter {
-  constructor(private readonly neonSql: NeonSqlFunction) {}
+  constructor(
+    private readonly neonSql: NeonSqlFunction,
+    private readonly d1?: D1Database
+  ) {}
 
   async write(run: CanonicalContinuityRun): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
+    const retryId = this.d1
+      ? await persistWorkRetryIntent(this.d1, "continuity_run", run.run_id, run.tenant_id, run)
+      : null;
 
     try {
       await this.neonSql`
@@ -393,6 +476,15 @@ export class ContinuityRunCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
+      const readback = await this.neonSql`
+        SELECT run_id FROM spine.continuity_runs
+        WHERE run_id = ${run.run_id} AND tenant_id = ${run.tenant_id} LIMIT 1
+      `;
+      if (readback.length === 0) {
+        throw new Error(`canonical readback failed: run ${run.run_id} absent after write`);
+      }
+      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
+
       return {
         success: true,
         record_type: "continuity_run",
@@ -400,11 +492,13 @@ export class ContinuityRunCanonicalWriter {
         neon_written: true,
       };
     } catch (err: any) {
+      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
       return {
         success: false,
         record_type: "continuity_run",
         record_id: run.run_id,
         neon_written: false,
+        retry_persisted: Boolean(this.d1 && retryId),
         error: err.message,
       };
     }

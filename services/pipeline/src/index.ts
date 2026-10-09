@@ -48,6 +48,8 @@ import {
   drainPromotionOutbox,
   markOutboxReady,
 } from "./canonical/promotion-outbox";
+import { drainWorkRetryOutbox } from "./canonical/work-retry-outbox";
+import type { WorkWriteResult } from "./canonical/work-continuity-writer";
 import {
   promoteExecutionOutcome,
   type PromotionEnv,
@@ -2588,7 +2590,7 @@ export default {
         const neonSql = (await import("@neondatabase/serverless")).neon(
           (await resolveDatabaseUrl(env)) as string
         );
-        const writer = new ContinuityRunCanonicalWriter(neonSql as any);
+        const writer = new ContinuityRunCanonicalWriter(neonSql as any, env.CACHE_DB);
         const advanced = await writer.appendStage(
           tenantId,
           body.run_id,
@@ -2677,7 +2679,7 @@ export default {
           );
         }
 
-        const writer = new ContinuityRunCanonicalWriter(neonSql as any);
+        const writer = new ContinuityRunCanonicalWriter(neonSql as any, env.CACHE_DB);
         const result = await writer.write(run);
 
         if (!result.success) {
@@ -2725,7 +2727,7 @@ export default {
         const neonSql = (await import("@neondatabase/serverless")).neon(
           (await resolveDatabaseUrl(env)) as string
         );
-        const service = new WorkSignalChainService(neonSql as any);
+        const service = new WorkSignalChainService(neonSql as any, env.CACHE_DB);
         const result = await service.createWorkForSignal(work, body.source_signal_id);
 
         if (!result.work.success) {
@@ -2800,7 +2802,7 @@ export default {
         const neonSql = (await import("@neondatabase/serverless")).neon(
           (await resolveDatabaseUrl(env)) as string
         );
-        const service = new WorkSignalChainService(neonSql as any);
+        const service = new WorkSignalChainService(neonSql as any, env.CACHE_DB);
         await service.verifyWorkForSignal(tenantId, body.source_signal_id);
 
         // Verified outcome → reconciliation_completed trigger: the condition
@@ -2957,7 +2959,8 @@ export default {
                 promotedToWork = true;
                 const workResult = await ingestWork(
                   canonicalSql,
-                  normalizedRecordToWork(rec as any, tenantId || undefined)
+                  normalizedRecordToWork(rec as any, tenantId || undefined),
+                  env.CACHE_DB
                 );
                 if (!workResult.success) {
                   console.warn(
@@ -3326,6 +3329,32 @@ export default {
       const r = await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE);
       if (r.sent || r.failed || r.orphaned) {
         console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));
+      }
+      // Work canonical retry drain — replays pending canonical-write intents
+      // whose Neon write failed (or never confirmed) before a restart.
+      const dbUrl = await resolveDatabaseUrl(env);
+      if (dbUrl) {
+        const neonSql = (await import("@neondatabase/serverless")).neon(dbUrl);
+        const {
+          WorkCanonicalWriter,
+          DecisionCanonicalWriter,
+          CommitmentCanonicalWriter,
+          ContinuityRunCanonicalWriter,
+        } = await import("./canonical/work-continuity-writer");
+        const writers = {
+          work: new WorkCanonicalWriter(neonSql as never),
+          decision: new DecisionCanonicalWriter(neonSql as never),
+          commitment: new CommitmentCanonicalWriter(neonSql as never),
+          continuity_run: new ContinuityRunCanonicalWriter(neonSql as never),
+        };
+        const wr = await drainWorkRetryOutbox(env.CACHE_DB, (type, payload) =>
+          (writers[type].write as (p: unknown) => Promise<WorkWriteResult>)(payload)
+        );
+        if (wr.replayed || wr.failed || wr.exhausted) {
+          console.log(
+            JSON.stringify({ event: "work_retry_drain", ...wr, ts: new Date().toISOString() })
+          );
+        }
       }
     } catch (err: any) {
       console.error(`[pipeline] scheduled outbox drain failed: ${err?.message || err}`);

@@ -158,7 +158,8 @@ export function resolvedSignalId(
  */
 export async function ingestWork(
   neonSql: NeonSqlFunction,
-  work: CanonicalWorkRecord & { resolves_signal_id?: string }
+  work: CanonicalWorkRecord & { resolves_signal_id?: string },
+  d1?: D1Database
 ): Promise<WorkIngestionResult> {
   // Guard: this entry point is for Work-typed records only. getCanonicalType
   // for "work" is "Work"; asserting keeps generic entity handling in the
@@ -170,7 +171,7 @@ export async function ingestWork(
     );
   }
 
-  const workWriter = new WorkCanonicalWriter(neonSql);
+  const workWriter = new WorkCanonicalWriter(neonSql, d1);
   const writeResult = await workWriter.write(work);
 
   const result: WorkIngestionResult = { ...writeResult };
