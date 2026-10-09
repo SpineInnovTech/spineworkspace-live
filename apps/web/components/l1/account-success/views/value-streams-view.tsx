@@ -215,7 +215,7 @@ export function ValueStreamsView() {
                   className="text-xs"
                   style={{
                     fontWeight: 600,
-                    color: v.customerSatisfactionImpact === "High" ? "#22c55e" : "#b8943f",
+                    color: v.customerSatisfactionImpact === "High" ? "var(--iw-success)" : "var(--iw-primary)",
                   }}
                 >
                   {v.customerSatisfactionImpact}

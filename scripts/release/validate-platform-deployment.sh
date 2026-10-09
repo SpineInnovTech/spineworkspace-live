@@ -175,15 +175,13 @@ for service in "${TARGET_SERVICES[@]}"; do
     continue
   fi
 
-  if [[ "$ENVIRONMENT" == "prod" && "$name" != *-prod ]]; then
-    # The Gateway worker keeps its long-lived production name. Renaming it
-    # would recreate the trust boundary this release path is required to leave
-    # alone. Every other core Worker still uses the -prod suffix.
-    if [[ "$service" != "gateway" || "$name" != "spineworkspace-gateway" ]]; then
-      echo "FAIL  ${service}: prod Worker must end in -prod (found ${name})"
-      failed=1
-      continue
-    fi
+  if [[ "$ENVIRONMENT" == "prod" && "$name" != *-prod && "$name" != spineworkspace-* ]]; then
+    # Prod workers either keep the legacy -prod suffix or carry the canonical
+    # spineworkspace-* fleet name (ADR-2026-09-28-01: gateway, pipeline,
+    # context-fetch, intelligence already live as spineworkspace-* on prod).
+    echo "FAIL  ${service}: prod Worker must end in -prod or be spineworkspace-* (found ${name})"
+    failed=1
+    continue
   fi
 
   echo "OK    ${service} -> ${name}"

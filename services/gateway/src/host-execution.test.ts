@@ -632,4 +632,98 @@ describe("Host execution route", () => {
     );
     expect(ev!.status).toBe("host_reported_success");
   });
+
+  const proposedPackage = {
+    package_id: "ff48cbb7-db91-4b3d-9937-5b5e2f085def",
+    tenant_id: "tenant-cz",
+    adapter_target: "host:devin",
+    state: "PROPOSED",
+    payload_json: JSON.stringify({ action: { kind: "repo.write", target: "x" } }),
+  };
+
+  function approveRequest(id: string, body: unknown): Request {
+    return new Request(`https://gw/api/v1/handoff/${id}/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("owner approves a PROPOSED write-class package", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "approved" }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(body.state).toBe("APPROVED");
+    expect(body.from_state).toBe("PROPOSED");
+    const audit = (db as unknown as { _inserted: { table: string; binds: unknown[] }[] })._inserted.find(
+      (i) => i.table.includes("INSERT INTO governance_audit_log")
+    );
+    expect(audit).toBeTruthy();
+    expect(audit!.binds[4]).toBe("allowed"); // decision column
+  });
+
+  it("owner rejection cancels a PROPOSED package", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "rejected", reason: "out of scope" }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(body.state).toBe("CANCELLED");
+  });
+
+  it("denies approval to non-owner roles", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "approved" }),
+      { DB: db },
+      { ...actor, role: "member" }
+    );
+    expect(res?.status).toBe(403);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(body.error).toBe("approval_role_denied");
+  });
+
+  it("host actors can never approve", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "approved" }),
+      { DB: db },
+      { ...actor, role: "host", hostAdapter: "devin" }
+    );
+    expect(res?.status).toBe(403);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(body.error).toBe("host_cannot_approve");
+  });
+
+  it("approving a terminal package is an invalid transition", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage, state: "COMPLETED" }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "approved" }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(409);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(String(body.error)).toContain("invalid_transition");
+  });
+
+  it("another tenant cannot see the package to approve", async () => {
+    const db = createDb({ packages: [{ ...proposedPackage }] });
+    const res = await routeHostExecutionRequest(
+      approveRequest(proposedPackage.package_id, { decision: "approved" }),
+      { DB: db },
+      { ...actor, tenantId: "tenant-other" }
+    );
+    expect(res?.status).toBe(404);
+    const body = (await res!.json()) as Record<string, unknown>;
+    expect(body.error).toBe("handoff_not_found");
+  });
 });

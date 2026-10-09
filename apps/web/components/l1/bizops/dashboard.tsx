@@ -92,7 +92,7 @@ function recToApproval(rec: L2Recommendation): PendingApproval {
 const MODULES = [
   { id: "strategic-hub", label: "Strategic Hub", icon: Target, color: "var(--iw-gold)" },
   { id: "metrics", label: "Metrics", icon: BarChart3, color: "var(--iw-forest-mid)" },
-  { id: "brainstorm", label: "Brainstorm", icon: Brain, color: "#b8943f" },
+  { id: "brainstorm", label: "Brainstorm", icon: Brain, color: "var(--iw-primary)" },
   { id: "website", label: "Website", icon: Globe, color: "var(--iw-teal)" },
   { id: "crm", label: "CRM", icon: Users, color: "var(--iw-warning)" },
   { id: "marketing", label: "Marketing", icon: Megaphone, color: "var(--iw-pink)" },
@@ -101,7 +101,7 @@ const MODULES = [
   { id: "sales-hub", label: "Sales Hub", icon: TrendingUp, color: "var(--iw-success)" },
   { id: "clients", label: "Clients", icon: Briefcase, color: "var(--iw-forest-mid)" },
   { id: "tasks", label: "Tasks", icon: CheckCircle, color: "var(--iw-warning)" },
-  { id: "knowledge-hub", label: "Knowledge", icon: BookOpen, color: "#b8943f" },
+  { id: "knowledge-hub", label: "Knowledge", icon: BookOpen, color: "var(--iw-primary)" },
   { id: "integrations", label: "Integrations", icon: Database, color: "var(--iw-success)" },
   { id: "ops-command-center", label: "Command Center", icon: Zap, color: "var(--iw-danger)" },
 ];
@@ -193,7 +193,7 @@ export function BizOpsDashboard() {
     "var(--iw-forest-mid)",
     "var(--iw-gold)",
     "var(--iw-warning)",
-    "#b8943f",
+    "var(--iw-primary)",
     "var(--iw-success)",
   ];
 

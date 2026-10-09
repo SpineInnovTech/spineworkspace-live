@@ -27,17 +27,17 @@ const domainLabels: Record<string, string> = {
 const domainColors: Record<string, string> = {
   "account-success": "#10B981",
   bizops: "#6366F1",
-  finance: "#F59E0B",
-  "it-admin": "#EF4444",
+  finance: "var(--iw-warning)",
+  "it-admin": "var(--iw-danger)",
   leads: "#F97316",
   marketing: "#EC4899",
   personal: "#8B5CF6",
   procurement: "#14B8A6",
-  "product-engineering": "#3B82F6",
+  "product-engineering": "var(--iw-info)",
   revops: "#06B6D4",
   salesops: "#A855F7",
-  service: "#22C55E",
-  "student-teacher": "#F59E0B",
+  service: "var(--iw-success)",
+  "student-teacher": "var(--iw-warning)",
 };
 
 export default function DomainsPage() {
@@ -72,7 +72,7 @@ export default function DomainsPage() {
                       ) : (
                         <div
                           className="w-3 h-3 rounded-full mt-1.5"
-                          style={{ backgroundColor: domainColors[internalId] ?? "#6B7280" }}
+                          style={{ backgroundColor: domainColors[internalId] ?? "var(--iw-text-muted)" }}
                         />
                       );
                     })()}

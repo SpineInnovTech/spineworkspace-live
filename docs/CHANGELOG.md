@@ -22,6 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Governed production activation on spineworkspace.com (2026-10-09): `spineworkspace-web` created and deployed for the first time (v2e998f6e, 21 custom domains incl. `app.spineworkspace.com` — resolving the "paused application": the hostname previously resolved to a disabled Vercel deployment returning 402 DEPLOYMENT_DISABLED); `spineworkspace-gateway` v4602eda4 (carries #417 approve endpoint); `spineworkspace-pipeline` v44fcbd9d; `spineworkspace-context-fetch` v17c2d867. Rollback proof verified bidirectionally on gateway-test before activation. Prod D1 healed to parity (0005/0006/102 applied directly; wrangler `d1 migrations apply` unusable — prod `d1_migrations` table has divergent file names and context-fetch `0003` fails on legacy schema). Six stale vercel-dns CNAMEs deleted so custom domains could attach; apex/www remain on the live Vercel marketing site pending an apps/marketing hosting decision. Config fixes shipped with this activation: context-fetch prod DO migration stanza removed (existing `ContextMemoryDO` predates sqlite classes — `new_sqlite_classes` cannot apply to an existing class, error 10074); release validator updated to accept canonical `spineworkspace-*` prod worker names (estate uses them; gateway env.prod already binds `spineworkspace-pipeline`).
+
+- **[SPINE-GOV · SPINE-EXEC]** Mount the missing human-approval seam for write-class handoff packages: `POST /api/v1/handoff/:id/approve` (PR #417). `PROPOSED→APPROVED` was a legal state transition no endpoint could fire, so write-class packages stalled at `PROPOSED` forever. Owner/admin-only (host actors and members denied), `decision:"rejected"`→CANCELLED, `governance_audit_log` row per decision. Web BFF forwards `POST /api/handoff/{id}/approve` (human surface; claim/outcome stay host-plane).
+  Proof: 19/19 host-execution tests (6 new); live TEST run approved package `ff48cbb7-…` PROPOSED→APPROVED→EXECUTING→COMPLETED with `reconciled:true` + evidence entity `ent_ev_ff48cbb7db914b3d`, closing the E2E-01 Gate B governed-execution chain at API level
+  Boundary: fresh-tenant UI still lacks a prepare entry point (no Work entity/Twin proposal); browser-side approve surface not yet wired into an Approvals UI
+
+- **[SPINE-OPS]** TEST deploy completed: `gateway-test` 7ea3b048 (redeployed with #417), `context-fetch-test` 02159aef, `spineworkspace-web-test` a29f154c (post proxy.ts fix), `workflow-test` 64bf4781, `pipeline-test` 7c52bc9a — all live on `*.test.spineworkspace.com`. D1 `integratewise-spine-test` migrations 0003–0006 + 102 (`org_memory.approved_content_hash`, fixes memory-promotion Approve) applied. Legacy integratewise-era workers deleted to free the 100-worker quota; 12 remain bound by `spine-mcp-gateway-prod`.
+  Proof: `/health` 200 on all TEST routes; 19/19 custom domains 200; D1 pragma confirms column; E2E-01 Gate A PASS (auth→onboarding→workbench→returning-user), Gate B chain proven via API
+  Boundary: Workers Builds pipelines + CircleCI disconnect are console-side only; x-correlation-id propagation absent (cf-ray only); Descope host keys still not configured
+
+- **[SPINE-OPS]** Synchronize `dev` with `main` at `fd2d34a0` (PR #412 merge of staging). Source merge is complete; dev carries zero divergence. Deployment and E2E certification remain the open release gates: provider access verification, Workers Builds cutover, TEST deploy, durable Work recovery, Twin/routing honesty, production hosting, gateway type-error backlog, MCP parity, continuity/observability, E2E-01, rollback + production activation.
+  Proof: `git rev-list origin/dev..origin/main` = 0 after fast-forward
+  Boundary: no deployment performed; live provider access unverified
+
 - **[SPINE-TWIN · SPINE-CAP]** Derive inferred Twin proposals from Work evidence and connected capabilities even when titles mention deployment/production. Explicit authored actions retain resolver and approval behavior.
   Proof: two regressions reproduced before the fix; 13 focused proposal tests and 599 gateway tests passed, 5 skipped; independent review clean
   Boundary: no deployment or E2E certification; 34 baseline type errors and missing-context/persistence findings remain open
@@ -4160,3 +4174,22 @@ Weekly rollup of the 27 pull requests merged to `main` between
 **Path:** `SPINE-CTX → SPINE-KPI → SPINE-SIG → SPINE-WORK → SPINE-UI`
 
 **Status:** Implemented and tested; not yet exercised by live runtime traffic.
+
+## 2026-10-09 — TEST environment deployment (steps 4–5)
+
+- Provider access verified: Infisical `iw-providers` (105 secrets), Cloudflare account `a1bbbb12` (token active), Neon `ep-floral-mode` (CZ-test, 46 spine tables) + `ep-polished-meadow` (main, 47 spine tables).
+- D1 `integratewise-spine-test` migrations applied: context-fetch `0003`–`0006` (incl. `0006_tenants_tenant_id_unique` — applied first to heal the pre-existing `context_invalidation_events → tenants` FK mismatch).
+- Deployed: `context-fetch-test` v`02159aef`, `gateway-test` v`ed2753f0` (verify green), `spineworkspace-web-test` v`f45072d2` (19 custom domains 200), `workflow-test` v`64bf4781` (new worker; CONNECTOR_SYNC binding fixed to connector-sync-test), `pipeline-test` v`7c52bc9a` (pipeline.test.spineworkspace.com + 7 queue triggers).
+- Config fixes merged: pipeline env.test `KV_CACHE`+`AI` mirror; workflow env.test R2 `FILES` unbound (R2 disabled on plan); context-contracts `.js`→extensionless import; prod web `env.prod` (PR #416).
+- Housekeeping: deleted legacy workers `pipeline` (Jun-5) + `integratewise-spine` (Feb-10).
+- RESOLVED: worker quota freed by deleting 5 legacy workers (pipeline, integratewise-spine, integratewise-anthropic-mcp-prod, integratewise-perplexity-mcp-prod, ops-ai-bridge). `pipeline.test` custom domain live — /health 200 after edge propagation.
+- PENDING: Workers Builds pipelines (7→8) + CircleCI disconnect are dashboard-side; `mcp-pool-test`/`marketplace-installation-test` don't exist (gateway deploys approved with `--allow-wrangler-warnings` since live bindings already lack them).
+
+### 2026-10-09 — Step 11 continuity + observability proof (TEST)
+
+- **Observability (verified live)**: all TEST workers `observability.enabled`; logs enabled + persist on gateway-test, context-fetch-test, spineworkspace-web-test, workflow-test, pipeline-test. Traces enabled on gateway-test (0.1), context-fetch-test (1.0), workflow-test (0.1), pipeline-test (0.1); web-test traces disabled (OpenNext constraint).
+- **Cross-host handoff**: `handoff_packages` + `handoff_state_log` in TEST D1 (`integratewise-spine-test`); gateway `host-execution.ts` + `canonical-resolution.resolveHostExecutionRoutes` verified in code.
+- **Memory scopes**: `org_memory`, `personal_memory`, `memory_entries`, `memory_promotion_requests`, `memory_promotion_audit` present in TEST D1 — org vs personal scope separation structural.
+- **Persisted traces**: `context_fetch_runs` + `context_invalidation_events` in TEST D1 (0 rows pre-E2E — expected).
+- **Descope host keys**: `DESCOPE_HOST_KEY_*` present in Infisical `iw-providers` for 8 adapters (claude-code, claude-desktop, codex, cursor, devin, opencode, windsurf, zed); resolved via mcp-connector `requiredSecretRefs`. Correctness proven by E2E host-consent.
+- **Alerting**: Cloudflare-side alert policies not yet configured — flag for post-E2E.

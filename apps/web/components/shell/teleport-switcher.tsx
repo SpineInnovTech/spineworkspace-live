@@ -68,7 +68,7 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     host: "sales.spineworkspace.com",
     icon: TrendingUp,
     category: "revenue",
-    color: "#3b82f6",
+    color: "var(--iw-info)",
     description: "Revenue Pipeline, Deal Velocity & MEDDPICC",
     primaryTwin: "Sales Twin",
     views: [
@@ -132,7 +132,7 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     host: "finance.spineworkspace.com",
     icon: BadgeDollarSign,
     category: "executive",
-    color: "#f59e0b",
+    color: "var(--iw-warning)",
     description: "ARR Waterfall, ASC 606 & Bank Reconciliation",
     primaryTwin: "Finance Twin",
     views: [
@@ -229,7 +229,7 @@ export const TELEPORT_DOMAINS: TeleportDomain[] = [
     host: "personal.spineworkspace.com",
     icon: Layers,
     category: "operations",
-    color: "#f59e0b",
+    color: "var(--iw-warning)",
     description: "Personal Tasks, Notes & Calendar",
     primaryTwin: "Personal Twin",
     views: [

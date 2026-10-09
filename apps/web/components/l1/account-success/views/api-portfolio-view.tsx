@@ -24,9 +24,9 @@ import {
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const typeColors: Record<string, string> = {
-  System: "#3d7a50",
-  Process: "#b8943f",
-  Experience: "#3d7a50",
+  System: "var(--iw-success)",
+  Process: "var(--iw-primary)",
+  Experience: "var(--iw-success)",
 };
 
 export function ApiPortfolioView() {
@@ -97,13 +97,13 @@ export function ApiPortfolioView() {
       <div className="space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Total APIs", value: total.toString(), color: "#3d7a50", icon: Code },
-            { label: "Healthy", value: healthy.toString(), color: "#22c55e", icon: Wifi },
-            { label: "Warning", value: warning.toString(), color: "#b8943f", icon: Activity },
+            { label: "Total APIs", value: total.toString(), color: "var(--iw-success)", icon: Code },
+            { label: "Healthy", value: healthy.toString(), color: "var(--iw-success)", icon: Wifi },
+            { label: "Warning", value: warning.toString(), color: "var(--iw-primary)", icon: Activity },
             {
               label: "Critical",
               value: (critical + offline).toString(),
-              color: "#ef4444",
+              color: "var(--iw-danger)",
               icon: WifiOff,
             },
           ].map((c) => (
@@ -251,7 +251,7 @@ export function ApiPortfolioView() {
                       <span
                         style={{
                           fontWeight: 600,
-                          color: a.avgResponseTimeMs > a.slaTargetMs ? "#ef4444" : "#22c55e",
+                          color: a.avgResponseTimeMs > a.slaTargetMs ? "var(--iw-danger)" : "var(--iw-success)",
                         }}
                       >
                         {a.avgResponseTimeMs}
@@ -264,10 +264,10 @@ export function ApiPortfolioView() {
                         fontWeight: 600,
                         color:
                           a.slaCompliancePercent >= 99
-                            ? "#22c55e"
+                            ? "var(--iw-success)"
                             : a.slaCompliancePercent >= 95
-                              ? "#b8943f"
-                              : "#ef4444",
+                              ? "var(--iw-primary)"
+                              : "var(--iw-danger)",
                       }}
                     >
                       {a.slaCompliancePercent}%
@@ -278,10 +278,10 @@ export function ApiPortfolioView() {
                         fontWeight: 600,
                         color:
                           a.errorRatePercent > 0.5
-                            ? "#ef4444"
+                            ? "var(--iw-danger)"
                             : a.errorRatePercent > 0.1
-                              ? "#b8943f"
-                              : "#22c55e",
+                              ? "var(--iw-primary)"
+                              : "var(--iw-success)",
                       }}
                     >
                       {a.errorRatePercent}%
@@ -290,7 +290,7 @@ export function ApiPortfolioView() {
                       className="px-3 py-2.5"
                       style={{
                         fontWeight: 600,
-                        color: a.uptimePercent >= 99.9 ? "#22c55e" : "#b8943f",
+                        color: a.uptimePercent >= 99.9 ? "var(--iw-success)" : "var(--iw-primary)",
                       }}
                     >
                       {a.uptimePercent}%

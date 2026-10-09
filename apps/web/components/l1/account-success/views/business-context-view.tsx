@@ -9,10 +9,10 @@ import { getAccountName, type BusinessContext } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const maturityColors: Record<string, string> = {
-  Nascent: "#ef4444",
-  Developing: "#b8943f",
-  Advancing: "#3d7a50",
-  Leading: "#22c55e",
+  Nascent: "var(--iw-danger)",
+  Developing: "var(--iw-primary)",
+  Advancing: "var(--iw-success)",
+  Leading: "var(--iw-success)",
 };
 
 export function BusinessContextView() {

@@ -14,7 +14,7 @@ export function validateBindings(manifest) {
   if (manifest.schema !== "spineworkspace/cloudflare-workers-builds/v1") errors.push("Unsupported native binding schema");
   if (manifest.repository !== "SpineInnovLabs/spineworkspace-live") errors.push("Unexpected repository binding");
   if (!Array.isArray(manifest.bindings) || !manifest.bindings.length) return [...errors, "No native build bindings"];
-  const requiredBindings = new Set(["gateway/test", "gateway/prod", "context-fetch/test", "context-fetch/prod", "pipeline/test", "pipeline/prod", "web/test"]);
+  const requiredBindings = new Set(["gateway/test", "gateway/prod", "context-fetch/test", "context-fetch/prod", "pipeline/test", "pipeline/prod", "web/test", "web/prod"]);
   const workers = new Set();
   for (const binding of manifest.bindings) {
     const { worker, service, environment, branch, rootDirectory, buildCommand, deployCommand, pathIncludes } = binding;
@@ -27,12 +27,11 @@ export function validateBindings(manifest) {
     if (branch !== (environment === "test" ? "dev" : "main")) errors.push(`${worker}: invalid build branch`);
     if (rootDirectory !== ".") errors.push(`${worker}: build must use repository root`);
     const expectedBuild = service === "web"
-      ? "pnpm --filter @spineworkspace/web build:cf:test"
+      ? `pnpm --filter @spineworkspace/web build:cf:${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} build`;
     const expectedDeploy = service === "web"
-      ? "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env test"
+      ? `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env ${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} ${environment === "prod" ? "upload" : "deploy"}`;
-    if (service === "web" && environment !== "test") errors.push(`${worker}: production web configuration is not defined`);
     if (buildCommand !== expectedBuild) errors.push(`${worker}: service-scoped build command required`);
     if (deployCommand !== expectedDeploy) errors.push(`${worker}: explicit TEST or inactive production command required`);
     for (const required of ["packages/**", "config/**", "pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", ".npmrc", ".node-version", "scripts/**", ".circleci/**"]) {

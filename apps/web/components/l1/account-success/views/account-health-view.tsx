@@ -144,7 +144,7 @@ export function AccountHealthView() {
       <div
         className="rounded-2xl overflow-hidden"
         style={{
-          background: "linear-gradient(135deg, var(--iw-domain-cs) 0%, #2d5a3d 50%, #1a3a2a 100%)",
+          background: "linear-gradient(135deg, var(--iw-domain-cs) 0%, var(--iw-success) 50%, #1a3a2a 100%)",
           boxShadow: "0 4px 20px rgba(16, 185, 129, 0.2)",
         }}
       >
@@ -392,12 +392,12 @@ export function AccountHealthView() {
                         style={{
                           color:
                             account.renewalRiskLevel === "Critical"
-                              ? "#ef4444"
+                              ? "var(--iw-danger)"
                               : account.renewalRiskLevel === "High"
-                                ? "#b8943f"
+                                ? "var(--iw-primary)"
                                 : account.renewalRiskLevel === "Medium"
-                                  ? "#b8943f"
-                                  : "#22c55e",
+                                  ? "var(--iw-primary)"
+                                  : "var(--iw-success)",
                         }}
                       >
                         {account.renewalRiskLevel}

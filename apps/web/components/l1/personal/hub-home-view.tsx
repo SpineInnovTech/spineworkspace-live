@@ -129,8 +129,8 @@ export function HubHomeView() {
           className="rounded-xl p-6 mb-8 border"
           style={{
             background:
-              "linear-gradient(135deg, rgba(61, 122, 80, 0.12) 0%, rgba(199, 159, 74, 0.08) 100%)",
-            borderColor: "rgba(61, 122, 80, 0.22)",
+              "linear-gradient(135deg, color-mix(in srgb, var(--iw-success) 12%, transparent) 0%, color-mix(in srgb, var(--iw-primary) 8%, transparent) 100%)",
+            borderColor: "color-mix(in srgb, var(--iw-success) 22%, transparent)",
           }}
         >
           <div className="flex items-start gap-4">
@@ -178,7 +178,7 @@ export function HubHomeView() {
               <button
                 type="button"
                 onClick={() => router.push("/personal/goals")}
-                className="text-sm font-medium text-[#3d7a50] hover:text-[#5e9277]"
+                className="text-sm font-medium text-[var(--iw-success)] hover:text-[var(--iw-success)]"
               >
                 View all
               </button>

@@ -50,16 +50,16 @@
 
   --radius: 8px;
 
-  /* Sidebar — white with blue active state from design image */
-  --sidebar: var(--iw-bg-card);                 /* #FFFFFF */
+  /* Sidebar — ice-blue rail, white active pill, white work pane (founder spec) */
+  --sidebar: var(--iw-ice);                     /* #EAF4FF */
   --sidebar-foreground: var(--iw-text-secondary);
   --sidebar-primary: var(--iw-primary);
   --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-primary-soft);     /* #EFF6FF */
+  --sidebar-accent: var(--iw-bg-card);          /* white active pill on ice */
   --sidebar-accent-foreground: var(--iw-info-text); /* #1E40AF */
   --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: var(--iw-bg-sunken);
+  --sidebar-muted: color-mix(in srgb, var(--iw-primary) 6%, var(--iw-ice));
 }
 
 /* Dark mode — references design system dark tokens */

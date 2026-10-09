@@ -65,25 +65,25 @@ function normalizePriority(p: string | undefined): Task["priority"] {
 }
 
 const statusConfig = {
-  todo: { label: "To Do", color: "var(--iw-signal-info)", bg: "rgba(61, 122, 80, 0.15)" },
+  todo: { label: "To Do", color: "var(--iw-signal-info)", bg: "color-mix(in srgb, var(--iw-success) 15%, transparent)" },
   inProgress: {
     label: "In Progress",
     color: "var(--iw-signal-warning)",
-    bg: "rgba(245, 158, 11, 0.15)",
+    bg: "color-mix(in srgb, var(--iw-warning) 15%, transparent)",
   },
-  review: { label: "Review", color: "#b8943f", bg: "rgba(184, 148, 63, 0.15)" },
+  review: { label: "Review", color: "var(--iw-primary)", bg: "color-mix(in srgb, var(--iw-primary) 15%, transparent)" },
   done: { label: "Done", color: "var(--iw-signal-success)", bg: "rgba(16, 185, 129, 0.15)" },
 };
 
 const priorityConfig = {
   critical: {
     color: "var(--iw-signal-critical)",
-    bg: "rgba(239, 68, 68, 0.15)",
+    bg: "color-mix(in srgb, var(--iw-danger) 15%, transparent)",
     label: "Critical",
   },
-  high: { color: "var(--iw-signal-warning)", bg: "rgba(245, 158, 11, 0.15)", label: "High" },
-  medium: { color: "var(--iw-signal-info)", bg: "rgba(61, 122, 80, 0.15)", label: "Medium" },
-  low: { color: "#8A8580", bg: "rgba(158, 158, 158, 0.15)", label: "Low" },
+  high: { color: "var(--iw-signal-warning)", bg: "color-mix(in srgb, var(--iw-warning) 15%, transparent)", label: "High" },
+  medium: { color: "var(--iw-signal-info)", bg: "color-mix(in srgb, var(--iw-success) 15%, transparent)", label: "Medium" },
+  low: { color: "var(--iw-text-muted)", bg: "rgba(158, 158, 158, 0.15)", label: "Low" },
 };
 
 const categoryIcons: Record<string, React.ReactNode> = {
@@ -198,8 +198,8 @@ export function TasksCardsView() {
         className="rounded-2xl overflow-hidden"
         style={{
           background:
-            "linear-gradient(135deg, var(--iw-signal-info) 0%, #2d5a3d 50%, #1a3a2a 100%)",
-          boxShadow: "0 4px 20px rgba(61, 122, 80, 0.2)",
+            "linear-gradient(135deg, var(--iw-signal-info) 0%, var(--iw-success) 50%, #1a3a2a 100%)",
+          boxShadow: "0 4px 20px color-mix(in srgb, var(--iw-success) 20%, transparent)",
         }}
       >
         <div className="p-6 text-white">
@@ -386,7 +386,7 @@ export function TasksCardsView() {
                 {task.linkedEntity && (
                   <div
                     className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 mb-3"
-                    style={{ backgroundColor: "rgba(61, 122, 80, 0.1)" }}
+                    style={{ backgroundColor: "color-mix(in srgb, var(--iw-success) 10%, transparent)" }}
                   >
                     <Link2 size={12} style={{ color: "var(--iw-signal-info)" }} />
                     <span

@@ -102,7 +102,7 @@ export interface CanonicalWriteResult {
 
 // ─── D1 Database Interface (minimal) ────────────────────────────────────────
 
-interface D1Database {
+interface MinimalD1Database {
   prepare(query: string): D1PreparedStatement;
 }
 
@@ -142,7 +142,7 @@ export type NeonSqlFunction = (
  */
 export function validateBoundaryGuard(
   neonSql: NeonSqlFunction | undefined,
-  d1: D1Database | undefined
+  d1: MinimalD1Database | undefined
 ): { valid: boolean; error?: string } {
   if (!neonSql) {
     return {
@@ -170,7 +170,7 @@ export function validateBoundaryGuard(
 
 export class CanonicalSpineWriter {
   private neonSql: NeonSqlFunction;
-  private d1?: D1Database;
+  private d1?: MinimalD1Database;
   private mappingResolver?: MappingResolver;
   private classifyProviderObject?: ProviderObjectClassifier;
 
@@ -189,7 +189,7 @@ export class CanonicalSpineWriter {
    */
   constructor(
     neonSql: NeonSqlFunction,
-    d1?: D1Database,
+    d1?: MinimalD1Database,
     mappingResolver?: MappingResolver,
     classifyProviderObject?: ProviderObjectClassifier
   ) {

@@ -10,11 +10,11 @@
 import { Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
-import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
+import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 function SignupContent() {
   const searchParams = useSearchParams();
@@ -40,21 +40,21 @@ function SignupContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-md space-y-6">
-        <div className="space-y-2">
-          <PlatformBrandLink className="mb-2" />
-          <h1 className="text-2xl font-bold text-foreground">Create your workspace account</h1>
-          <p className="text-sm text-muted-foreground">
+    <AuthHeroShell caption="Create your account and provision your workspace.">
+
+      <div className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-foreground">Create your workspace account</h2>
+          <p className="text-xs text-muted-foreground">
             Your identity authority provisions the account and returns you to workspace setup.
           </p>
         </div>
 
-        <Card className="p-6 space-y-4">
+        <Card className="p-5 space-y-4 border-border">
           <DescopeSignIn next={next} />
         </Card>
 
-        <div className="text-center text-sm text-muted-foreground space-y-2">
+        <div className="text-center text-xs text-muted-foreground space-y-2">
           <p>
             Already have an account?{" "}
             <Link href="/login" className="text-primary hover:underline">
@@ -68,7 +68,7 @@ function SignupContent() {
           </p>
         </div>
       </div>
-    </div>
+    </AuthHeroShell>
   );
 }
 

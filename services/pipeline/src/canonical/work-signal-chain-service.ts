@@ -50,8 +50,8 @@ export class WorkSignalChainService {
   private readonly workWriter: WorkCanonicalWriter;
   private readonly chainWriter: KPISignalChainWriter;
 
-  constructor(neonSql: NeonSqlFunction) {
-    this.workWriter = new WorkCanonicalWriter(neonSql);
+  constructor(neonSql: NeonSqlFunction, d1?: D1Database) {
+    this.workWriter = new WorkCanonicalWriter(neonSql, d1);
     this.chainWriter = new KPISignalChainWriter(neonSql);
   }
 

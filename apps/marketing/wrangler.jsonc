@@ -1,0 +1,54 @@
+// apps/marketing on Cloudflare Workers via OpenNext (@opennextjs/cloudflare).
+//
+// The marketing site is the public surface of spineworkspace.com. It was
+// previously served from a Vercel deployment that can no longer ship (Vercel
+// account blocked) — this worker is the governed replacement so apex/www run
+// on Cloudflare like every other app.
+//
+// Deployable environments:
+//   env.test → spineworkspace-marketing-test on marketing-site.test.spineworkspace.com
+//   env.prod → spineworkspace-marketing on spineworkspace.com + www.spineworkspace.com
+//
+// Build + deploy:  pnpm --filter @spineworkspace/marketing deploy:cf:test | deploy:cf:prod
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spineworkspace-marketing-local",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "env": {
+    "test": {
+      "name": "spineworkspace-marketing-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      // Dedicated staging hostname — marketing.test.spineworkspace.com is the
+      // marketing DOMAIN view inside the workbench (apps/web), not this site.
+      "routes": [
+        { "pattern": "marketing-site.test.spineworkspace.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "test"
+      }
+    },
+    "prod": {
+      "name": "spineworkspace-marketing",
+      "workers_dev": false,
+      "preview_urls": false,
+      // apex + www only — all app/domain hostnames stay on spineworkspace-web.
+      "routes": [
+        { "pattern": "spineworkspace.com", "custom_domain": true },
+        { "pattern": "www.spineworkspace.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production"
+      }
+    }
+  }
+}

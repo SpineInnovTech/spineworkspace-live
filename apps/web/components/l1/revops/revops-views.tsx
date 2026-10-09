@@ -63,7 +63,7 @@ export function PipelineView() {
     name: dealStageConfig[s.stage]?.label || s.stage,
     value: s.count,
     amount: s.value,
-    fill: dealStageConfig[s.stage]?.color || "#8a8580",
+    fill: dealStageConfig[s.stage]?.color || "var(--iw-text-muted)",
   }));
 
   return (
@@ -134,7 +134,7 @@ export function PipelineView() {
                         className="h-full rounded-lg flex items-center px-3 transition-all"
                         style={{
                           width: `${Math.max(pct, 10)}%`,
-                          backgroundColor: cfg?.color || "#8a8580",
+                          backgroundColor: cfg?.color || "var(--iw-text-muted)",
                         }}
                       >
                         <span className="text-white text-xs" style={{ fontWeight: 600 }}>
@@ -183,7 +183,7 @@ export function PipelineView() {
                 <span
                   className="text-[10px] px-2 py-0.5 rounded-full inline-flex w-fit"
                   style={{
-                    backgroundColor: `${dealStageConfig[d.stage]?.color || "#8a8580"}20`,
+                    backgroundColor: `${dealStageConfig[d.stage]?.color || "var(--iw-text-muted)"}20`,
                     color: dealStageConfig[d.stage]?.color,
                     fontWeight: 600,
                   }}

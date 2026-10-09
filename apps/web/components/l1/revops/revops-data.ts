@@ -202,6 +202,6 @@ export function nrrColor(nrr: number): string {
 export function riskColor(risk: string): string {
   if (risk === "low") return "var(--iw-success)";
   if (risk === "medium") return "var(--iw-warning)";
-  if (risk === "high") return "#b8943f";
+  if (risk === "high") return "var(--iw-primary)";
   return "var(--iw-danger)";
 }

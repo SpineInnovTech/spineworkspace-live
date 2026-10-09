@@ -58,11 +58,11 @@ const DOC_ICONS: Record<string, typeof FileText> = {
 };
 
 const DOC_COLORS: Record<string, string> = {
-  document: "#3B82F6",
-  pdf: "#EF4444",
+  document: "var(--iw-info)",
+  pdf: "var(--iw-danger)",
   image: "#10B981",
-  spreadsheet: "#22C55E",
-  presentation: "#F59E0B",
+  spreadsheet: "var(--iw-success)",
+  presentation: "var(--iw-warning)",
   report: "#8B5CF6",
   contract: "#06B6D4",
   invoice: "#EC4899",
@@ -73,7 +73,7 @@ function getDocIcon(type: string): typeof FileText {
 }
 
 function getDocColor(type: string): string {
-  return DOC_COLORS[type.toLowerCase()] ?? "#6B7280";
+  return DOC_COLORS[type.toLowerCase()] ?? "var(--iw-text-muted)";
 }
 
 function formatFileSize(bytes?: number): string {

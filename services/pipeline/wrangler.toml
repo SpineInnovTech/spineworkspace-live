@@ -282,9 +282,18 @@ id = "544e126e70624b8087a5dc7b7491d3b0"
 binding = "SCHEMA_CACHE"
 id = "18f20cce477a4e92a6be398074d21449"
 
+[[env.test.kv_namespaces]]
+binding = "KV_CACHE"
+id = "18f20cce477a4e92a6be398074d21449"
+
 # [[env.test.ai_search_namespaces]]
 # binding = "AI_SEARCH"
 # namespace = "default"
+
+# Workers AI binding — mirrors the top-level [ai] binding so env.test
+# deployments carry it (env config does not inherit top-level bindings).
+[env.test.ai]
+binding = "AI"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT

@@ -42,63 +42,63 @@ const STATUS_CONFIG: Record<
 > = {
   pending_auth: {
     icon: CloudOff,
-    color: "text-[#8a8580]",
-    bg: "bg-[#ebe5d8]",
+    color: "text-[var(--iw-text-muted)]",
+    bg: "bg-[var(--iw-bg-secondary)]",
     label: "Auth Required",
   },
   connected: {
     icon: CheckCircle2,
-    color: "text-[#3d7a50]",
-    bg: "bg-[#3d7a50]/10",
+    color: "text-[var(--iw-success)]",
+    bg: "bg-[var(--iw-success)]/10",
     label: "Connected",
   },
   initializing: {
     icon: Loader2,
-    color: "text-[#2d5a3d]",
-    bg: "bg-[#2d5a3d]/10",
+    color: "text-[var(--iw-success)]",
+    bg: "bg-[var(--iw-success)]/10",
     label: "Initializing",
   },
   syncing_creamy: {
     icon: RefreshCw,
-    color: "text-[#2d5a3d]",
-    bg: "bg-[#2d5a3d]/10",
+    color: "text-[var(--iw-success)]",
+    bg: "bg-[var(--iw-success)]/10",
     label: "Creamy Sync",
   },
-  healthy: { icon: CheckCircle2, color: "text-[#3d7a50]", bg: "bg-[#3d7a50]/10", label: "Healthy" },
+  healthy: { icon: CheckCircle2, color: "text-[var(--iw-success)]", bg: "bg-[var(--iw-success)]/10", label: "Healthy" },
   syncing_delta: {
     icon: RefreshCw,
-    color: "text-[#2d5a3d]",
-    bg: "bg-[#2d5a3d]/10",
+    color: "text-[var(--iw-success)]",
+    bg: "bg-[var(--iw-success)]/10",
     label: "Delta Sync",
   },
   syncing_full: {
     icon: RefreshCw,
-    color: "text-[#2d5a3d]",
-    bg: "bg-[#2d5a3d]/10",
+    color: "text-[var(--iw-success)]",
+    bg: "bg-[var(--iw-success)]/10",
     label: "Full Sync",
   },
   degraded: {
     icon: AlertTriangle,
-    color: "text-[#B8943F]",
-    bg: "bg-[#B8943F]/10",
+    color: "text-[var(--iw-primary)]",
+    bg: "bg-[var(--iw-primary)]/10",
     label: "Degraded",
   },
   reauth_required: {
     icon: CloudOff,
-    color: "text-[#c79f4a]",
-    bg: "bg-[#c79f4a]/10",
+    color: "text-[var(--iw-primary)]",
+    bg: "bg-[var(--iw-primary)]/10",
     label: "Re-auth",
   },
-  paused: { icon: PauseCircle, color: "text-[#8a8580]", bg: "bg-[#ebe5d8]", label: "Paused" },
-  failed: { icon: AlertTriangle, color: "text-[#c79f4a]", bg: "bg-[#c79f4a]/10", label: "Failed" },
+  paused: { icon: PauseCircle, color: "text-[var(--iw-text-muted)]", bg: "bg-[var(--iw-bg-secondary)]", label: "Paused" },
+  failed: { icon: AlertTriangle, color: "text-[var(--iw-primary)]", bg: "bg-[var(--iw-primary)]/10", label: "Failed" },
   disconnected: {
     icon: CloudOff,
-    color: "text-[#8a8580]",
-    bg: "bg-[#ebe5d8]",
+    color: "text-[var(--iw-text-muted)]",
+    bg: "bg-[var(--iw-bg-secondary)]",
     label: "Disconnected",
   },
-  error: { icon: AlertTriangle, color: "text-[#c79f4a]", bg: "bg-[#c79f4a]/10", label: "Error" },
-  pending: { icon: Loader2, color: "text-[#8a8580]", bg: "bg-[#ebe5d8]", label: "Pending" },
+  error: { icon: AlertTriangle, color: "text-[var(--iw-primary)]", bg: "bg-[var(--iw-primary)]/10", label: "Error" },
+  pending: { icon: Loader2, color: "text-[var(--iw-text-muted)]", bg: "bg-[var(--iw-bg-secondary)]", label: "Pending" },
 };
 
 function formatRelativeTime(dateStr?: string): string {
@@ -131,7 +131,7 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
     return (
       <button
         onClick={() => onClick?.(connector)}
-        className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#ebe5d8] hover:border-[#d8d0c0] hover:bg-[#f4f0e8] transition text-left w-full"
+        className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[var(--iw-bg-secondary)] hover:border-[#d8d0c0] hover:bg-[var(--iw-bg-secondary)] transition text-left w-full"
       >
         <div
           className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}
@@ -139,7 +139,7 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
           <Icon className={`w-4 h-4 ${config.color}`} />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[12px] font-semibold text-[#0e1410] truncate capitalize">
+          <div className="text-[12px] font-semibold text-[var(--iw-text-primary)] truncate capitalize">
             {connector.provider}
           </div>
           <div className="flex items-center gap-1">
@@ -154,7 +154,7 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
   return (
     <button
       onClick={() => onClick?.(connector)}
-      className="flex flex-col p-4 rounded-xl border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm hover:bg-[#f4f0e8] transition text-left w-full"
+      className="flex flex-col p-4 rounded-xl border border-[var(--iw-bg-secondary)] hover:border-[#d8d0c0] hover:shadow-sm hover:bg-[var(--iw-bg-secondary)] transition text-left w-full"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
@@ -164,11 +164,11 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
             <Icon className={`w-5 h-5 ${config.color}`} />
           </div>
           <div>
-            <div className="text-[13px] font-bold text-[#0e1410] capitalize">
+            <div className="text-[13px] font-bold text-[var(--iw-text-primary)] capitalize">
               {connector.provider}
             </div>
             {connector.provider_workspace_name && (
-              <div className="text-[11px] text-[#8a8580] truncate max-w-[140px]">
+              <div className="text-[11px] text-[var(--iw-text-muted)] truncate max-w-[140px]">
                 {connector.provider_workspace_name}
               </div>
             )}
@@ -181,25 +181,25 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
       </div>
 
       <div className="grid grid-cols-2 gap-2 mt-auto">
-        <div className="p-2 rounded-lg bg-[#f4f0e8]">
-          <div className="text-[9px] text-[#8a8580] uppercase font-bold tracking-wider">
+        <div className="p-2 rounded-lg bg-[var(--iw-bg-secondary)]">
+          <div className="text-[9px] text-[var(--iw-text-muted)] uppercase font-bold tracking-wider">
             Last Sync
           </div>
-          <div className="text-[11px] font-semibold text-[#0e1410]">
+          <div className="text-[11px] font-semibold text-[var(--iw-text-primary)]">
             {formatRelativeTime(connector.last_sync_at)}
           </div>
         </div>
-        <div className="p-2 rounded-lg bg-[#f4f0e8]">
-          <div className="text-[9px] text-[#8a8580] uppercase font-bold tracking-wider">Status</div>
-          <div className="text-[11px] font-semibold text-[#0e1410] capitalize">
+        <div className="p-2 rounded-lg bg-[var(--iw-bg-secondary)]">
+          <div className="text-[9px] text-[var(--iw-text-muted)] uppercase font-bold tracking-wider">Status</div>
+          <div className="text-[11px] font-semibold text-[var(--iw-text-primary)] capitalize">
             {connector.sync_enabled ? "Enabled" : "Disabled"}
           </div>
         </div>
       </div>
 
       {connector.sync_error && (
-        <div className="mt-2 p-2 rounded-lg bg-[#c79f4a]/5 border border-[#c79f4a]/20">
-          <div className="text-[10px] text-[#c79f4a] font-medium">{connector.sync_error}</div>
+        <div className="mt-2 p-2 rounded-lg bg-[var(--iw-primary)]/5 border border-[var(--iw-primary)]/20">
+          <div className="text-[10px] text-[var(--iw-primary)] font-medium">{connector.sync_error}</div>
         </div>
       )}
     </button>

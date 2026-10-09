@@ -6,7 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { handleExecutionOutcome } from "../../pipeline/src/normalizer/index";
+import { handleExecutionOutcome, type PipelineMessage } from "../../pipeline/src/normalizer/index";
 
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import {
@@ -81,7 +81,7 @@ function makeQuarantineDb(captured: { sql: string; params: unknown[] }[]) {
 }
 
 async function approveGovernedPromotion(planId: string) {
-  const { ...proposal } = await buildGovernedSalesforceProposal(planId);
+  const { execution: _execution, ...proposal } = await buildGovernedSalesforceProposal(planId);
   const { db } = createGovernedApproveDb(proposal);
   const { govern, hermes, promotionQueue, settleHermesWaitUntil } = buildGovernedChainServices();
 
@@ -107,14 +107,7 @@ async function approveGovernedPromotion(planId: string) {
   expect(approveResponse?.status).toBe(200);
   await settleHermesWaitUntil();
   expect(promotionQueue.messages).toHaveLength(1);
-  return promotionQueue.messages[0] as {
-    stage: string;
-    tenant_id: string;
-    source: string;
-    source_type: string;
-    payload: Record<string, unknown>;
-    metadata: { trace_id: string; attempt: number; received_at: string };
-  };
+  return promotionQueue.messages[0] as PipelineMessage;
 }
 
 describe("Workbench promotion → normalizer execution-outcome gate", () => {

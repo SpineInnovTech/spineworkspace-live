@@ -9,11 +9,11 @@ import { getAccountName, type EngagementLog } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const sentimentColors: Record<string, string> = {
-  "Very Positive": "#22c55e",
+  "Very Positive": "var(--iw-success)",
   Positive: "#8fb3a0",
-  Neutral: "#5e9277",
-  Negative: "#b8943f",
-  Concerning: "#ef4444",
+  Neutral: "var(--iw-success)",
+  Negative: "var(--iw-primary)",
+  Concerning: "var(--iw-danger)",
 };
 
 export function EngagementLogView() {

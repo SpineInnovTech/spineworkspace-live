@@ -6,7 +6,7 @@
  * Isolation (tenant, then workspace) runs before any key is considered a match.
  */
 
-import { parseConfigSha } from "./active-context.js";
+import { parseConfigSha } from "./active-context";
 
 export const CONTEXT_INVALIDATION_CAUSES = [
   "source",

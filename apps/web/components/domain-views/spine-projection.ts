@@ -14,24 +14,24 @@ export function formatCurrency(value: number, compact?: boolean): string {
 }
 
 export function healthColor(score: number): string {
-  if (score >= 80) return "var(--iw-success, #22c55e)";
+  if (score >= 80) return "var(--iw-success, var(--iw-success))";
   if (score >= 50) return "var(--iw-warning, #eab308)";
-  return "var(--iw-danger, #ef4444)";
+  return "var(--iw-danger, var(--iw-danger))";
 }
 
 export function trendColor(value: number): string {
-  if (value > 0) return "var(--iw-success, #22c55e)";
-  if (value < 0) return "var(--iw-danger, #ef4444)";
-  return "var(--iw-muted, #8a8580)";
+  if (value > 0) return "var(--iw-success, var(--iw-success))";
+  if (value < 0) return "var(--iw-danger, var(--iw-danger))";
+  return "var(--iw-muted, var(--iw-text-muted))";
 }
 
 export const dealStageConfig: Record<string, { label: string; color: string }> = {
-  prospect: { label: "Prospect", color: "#3d7a50" },
-  qualify: { label: "Qualify", color: "#b8943f" },
-  proposal: { label: "Proposal", color: "#B8943F" },
-  negotiate: { label: "Negotiate", color: "#d4ac5a" },
-  "closed-won": { label: "Closed Won", color: "#22c55e" },
-  "closed-lost": { label: "Closed Lost", color: "#ef4444" },
+  prospect: { label: "Prospect", color: "var(--iw-success)" },
+  qualify: { label: "Qualify", color: "var(--iw-primary)" },
+  proposal: { label: "Proposal", color: "var(--iw-primary)" },
+  negotiate: { label: "Negotiate", color: "var(--iw-primary)" },
+  "closed-won": { label: "Closed Won", color: "var(--iw-success)" },
+  "closed-lost": { label: "Closed Lost", color: "var(--iw-danger)" },
 };
 
 export const activityTypeConfig: Record<string, { label: string; icon: string }> = {

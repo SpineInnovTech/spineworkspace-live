@@ -11,6 +11,7 @@ import {
   DOMAIN_REQUEST_HEADER,
   resolveRequestedDomain,
 } from "@spineworkspace/workbench-config";
+import { ONBOARDING_COOKIE, decodeOnboardingState } from "./lib/onboarding/server-state";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.

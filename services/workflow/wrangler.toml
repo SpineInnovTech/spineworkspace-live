@@ -148,9 +148,12 @@ id = "86bba61e74da40f3973c395b39f8e0f0"
 binding = "RATE_LIMIT"
 id = "4a54bcf8dbf04afaaa49a860e7fa8908"
 
-[[env.test.r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-staging"
+# R2 is disabled on this account's plan — FILES stays unbound under env.test.
+# hitl.ts guards every use with `if (this.env.FILES)`; audit-record writes are
+# skipped, never crash. Re-enable by restoring this block once R2 is enabled:
+# [[env.test.r2_buckets]]
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-staging"
 
 [[env.test.services]]
 binding = "SPINE"
@@ -162,7 +165,7 @@ service = "connector-test"
 
 [[env.test.services]]
 binding = "CONNECTOR_SYNC"
-service = "spineworkspace-connector-sync-test"
+service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
