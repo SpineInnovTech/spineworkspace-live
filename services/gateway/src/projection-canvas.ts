@@ -24,7 +24,11 @@ import {
 } from "./context-fetch";
 import { findTenantPrimaryWorkspaceId } from "./external-workspace";
 import { resolveIdentityPrincipal } from "./identity-principal";
-import { resolveAuthenticatedProjectionContext, routeProjectionRequest } from "./projections";
+import {
+  resolveAuthenticatedProjectionContext,
+  routeProjectionRequest,
+  type AuthenticatedProjectionContext,
+} from "./projections";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { contextEmptyStateResponse, resolveWorkbenchState } from "./universal-entry";
 import { projectionAuthorityPorts } from "./index";
@@ -39,7 +43,7 @@ const CANVAS_INTERNAL_ORIGIN = "https://projection-canvas.internal";
  * the same query shape.
  */
 export interface ProjectionCanvasQuery {
-  op: "projections" | "context";
+  op: "projections" | "context" | "canvas";
   /** Descope session JWT — verified inside this boundary; never trusted. */
   bearerToken: string;
   /** Origin of the calling app (audience binding); empty skips the check. */
@@ -49,6 +53,18 @@ export interface ProjectionCanvasQuery {
   path?: string;
   /** op "context": the bounded selection/projection input object. */
   body?: unknown;
+  /**
+   * op "canvas": the consolidated governed read — one RPC answers the whole
+   * workbench view (profile + composed payload + active context) inside a
+   * single session/authority resolution, instead of the workbench
+   * orchestrating three separate queries.
+   */
+  canvas?: {
+    /** View path under the projection (e.g. "dashboard", "tickets"). */
+    viewPath?: string;
+    /** Authority-bound projection id when the route asserts one. */
+    projectionId?: string;
+  };
 }
 
 export interface ProjectionCanvasResult {
@@ -65,11 +81,32 @@ async function jsonResult(response: Response): Promise<ProjectionCanvasResult> {
   return { status: response.status, body };
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
 interface CanvasSession {
   tenantId: string;
   principalId: string;
   workspaceId: string;
   role: string;
+}
+
+/**
+ * Loose view of the profile envelope — enough to drive compose/context
+ * without re-declaring the full workbench contract inside the boundary.
+ * The workbench still runs its own strict parsers on the returned blocks.
+ */
+interface CanvasProfileShape {
+  status?: string;
+  projectionId?: string;
+  selectedView?: { id?: string; path?: string; entity?: string } | null;
+  dimensions?: { activeEntityId?: string | null } | null;
+}
+
+function unwrapProfile(envelope: unknown): CanvasProfileShape | null {
+  const candidate =
+    isRecord(envelope) && "profile" in envelope ? envelope.profile : envelope;
+  return isRecord(candidate) ? (candidate as CanvasProfileShape) : null;
 }
 
 export class ProjectionCanvas extends WorkerEntrypoint<Env> {
@@ -123,8 +160,7 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     const headers = new Headers({ "content-type": "application/json" });
     if (input.correlationId) headers.set("x-correlation-id", input.correlationId);
 
-    if (input.op === "projections") {
-      const path = typeof input.path === "string" && input.path.startsWith("/") ? input.path : "/profile";
+    if (input.op === "projections" || input.op === "canvas") {
       const resolution = await resolveAuthenticatedProjectionContext(
         {
           tenantId: session.tenantId,
@@ -145,6 +181,12 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           }
         );
       }
+
+      if (input.op === "canvas") {
+        return this.queryCanvas(input, session, resolution.context, headers);
+      }
+
+      const path = typeof input.path === "string" && input.path.startsWith("/") ? input.path : "/profile";
       const request = new Request(`${CANVAS_INTERNAL_ORIGIN}/api/v1/projections${path}`, {
         method: "GET",
         headers,
@@ -153,35 +195,177 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     }
 
     if (input.op === "context") {
-      const assertionSecret =
-        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
-          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
-          : env.CONTEXT_FETCH_ASSERTION_SECRET;
-      const request = new Request(`${CANVAS_INTERNAL_ORIGIN}/api/v1/context:fetch`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(input.body ?? {}),
-      });
-      const response = await routeContextFetchRequest(
-        request,
-        env.CONTEXT_FETCH,
-        {
-          tenantId: session.tenantId,
-          principalId: session.principalId,
-          sessionId: `one-access:${session.principalId}`,
-          workspaceId: session.workspaceId,
-          roles: [session.role],
-          permissions: deriveContextPermissions(session.role),
-        },
-        assertionSecret,
-        contextConfigPinFromEnv(env)
-      );
-      const enriched = await contextEmptyStateResponse(response, async () =>
-        (await resolveWorkbenchState(env.DB, session.tenantId)).state
-      );
-      return jsonResult(enriched);
+      return jsonResult(await this.fetchActiveContext(input.body ?? {}, session, headers));
     }
 
     return result(400, { error: "CANVAS_QUERY_UNKNOWN_OP" });
+  }
+
+  /**
+   * Context fetch inside the canvas boundary — same sanitization, assertion
+   * signing, and empty-state enrichment as op "context".
+   */
+  private async fetchActiveContext(
+    body: unknown,
+    session: CanvasSession,
+    headers: Headers
+  ): Promise<Response> {
+    const env = this.env;
+    const assertionSecret =
+      typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+        ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+        : env.CONTEXT_FETCH_ASSERTION_SECRET;
+    const request = new Request(`${CANVAS_INTERNAL_ORIGIN}/api/v1/context:fetch`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body ?? {}),
+    });
+    const response = await routeContextFetchRequest(
+      request,
+      env.CONTEXT_FETCH,
+      {
+        tenantId: session.tenantId,
+        principalId: session.principalId,
+        sessionId: `one-access:${session.principalId}`,
+        workspaceId: session.workspaceId,
+        roles: [session.role],
+        permissions: deriveContextPermissions(session.role),
+      },
+      assertionSecret,
+      contextConfigPinFromEnv(env)
+    );
+    return contextEmptyStateResponse(response, async () =>
+      (await resolveWorkbenchState(env.DB, session.tenantId)).state
+    );
+  }
+
+  /**
+   * Consolidated canvas read: one RPC resolves session + authority once, then
+   * runs the full governed read — profile resolution → composed view payload →
+   * active-context fetch — inside that single authority scope and returns the
+   * authorized canvas blocks together. The workbench still validates the
+   * returned profile/payload against the route's asserted projection.
+   *
+   * Mirrors the workbench loader's sequencing: when no projection is asserted
+   * and the resolved profile is unconfigured, the Personal projection is the
+   * entry surface.
+   */
+  private async queryCanvas(
+    input: ProjectionCanvasQuery,
+    session: CanvasSession,
+    context: AuthenticatedProjectionContext,
+    headers: Headers
+  ): Promise<ProjectionCanvasResult> {
+    const env = this.env;
+    const spec = isRecord(input.canvas) ? input.canvas : {};
+    const requestedViewPath =
+      typeof spec.viewPath === "string" && spec.viewPath ? spec.viewPath : undefined;
+    const requestedProjectionId =
+      typeof spec.projectionId === "string" && spec.projectionId
+        ? spec.projectionId
+        : undefined;
+
+    const projectionGet = async (path: string): Promise<ProjectionCanvasResult> =>
+      jsonResult(
+        await routeProjectionRequest(
+          new Request(`${CANVAS_INTERNAL_ORIGIN}/api/v1/projections${path}`, {
+            method: "GET",
+            headers,
+          }),
+          env,
+          context
+        )
+      );
+
+    const attempt = async (
+      viewPath: string | undefined,
+      projectionId: string | undefined
+    ): Promise<ProjectionCanvasResult> => {
+      const profileQuery = new URLSearchParams();
+      if (viewPath) profileQuery.set("view", viewPath);
+      if (projectionId) profileQuery.set("projection", projectionId);
+      const profileSuffix = profileQuery.size ? `?${profileQuery}` : "";
+      const profileResult = await projectionGet(`/profile${profileSuffix}`);
+      if (profileResult.status !== 200) return profileResult;
+
+      const profile = unwrapProfile(profileResult.body);
+      const view = profile?.selectedView ?? null;
+      if (
+        !profile ||
+        profile.status !== "configured" ||
+        !profile.projectionId ||
+        !view?.path
+      ) {
+        return result(200, {
+          profile: profileResult.body,
+          payload: null,
+          activeContext: null,
+          activeContextState: "not_requested",
+        });
+      }
+
+      const composeQuery = new URLSearchParams({ view: view.path });
+      if (projectionId) composeQuery.set("projection", projectionId);
+      const composePromise = projectionGet(
+        `/compose/${encodeURIComponent(profile.projectionId)}?${composeQuery}`
+      );
+
+      const activeEntityId = profile.dimensions?.activeEntityId ?? null;
+      const contextPromise = activeEntityId
+        ? this.fetchActiveContext(
+            {
+              projection: { projectionId: profile.projectionId, viewId: view.id },
+              selection: { entityId: activeEntityId, entityType: view.entity },
+              requestedScopes: ["entity", "evidence", "capabilities"],
+              relationshipDepth: 1,
+              returnState: {
+                route: `/workspace/work/${profile.projectionId}/${view.path}`,
+                projectionId: profile.projectionId,
+                selectionId: activeEntityId,
+                ownerId: activeEntityId,
+              },
+            },
+            session,
+            headers
+          )
+        : Promise.resolve(null);
+
+      const [composeResult, contextResponse] = await Promise.all([
+        composePromise,
+        contextPromise,
+      ]);
+      if (composeResult.status !== 200) return composeResult;
+
+      let activeContext: unknown = null;
+      let activeContextState: "available" | "not_requested" | "unavailable" =
+        "not_requested";
+      if (contextResponse) {
+        activeContextState = contextResponse.ok ? "available" : "unavailable";
+        activeContext = contextResponse.ok
+          ? await contextResponse.json().catch(() => null)
+          : null;
+      }
+
+      return result(200, {
+        profile: profileResult.body,
+        payload: composeResult.body,
+        activeContext,
+        activeContextState,
+      });
+    };
+
+    const primary = await attempt(requestedViewPath, requestedProjectionId);
+    // My Work entry: no asserted projection and an unconfigured profile lands
+    // on the Personal projection — same fallback the loader applies.
+    if (!requestedProjectionId && primary.status === 200) {
+      const body = primary.body;
+      if (isRecord(body) && body.payload === null) {
+        const profile = unwrapProfile(body.profile);
+        if (!profile || profile.status !== "configured") {
+          return attempt("dashboard", "personal");
+        }
+      }
+    }
+    return primary;
   }
 }
