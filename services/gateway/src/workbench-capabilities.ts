@@ -28,7 +28,11 @@ import {
   type GatewayCapabilitySurface,
 } from "./canonical-resolution";
 import { createNangoClient, NangoClient } from "./lib/nango-client";
-import { GOVERNED_WORKBENCH_CAPABILITY_IDS, verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
+import {
+  GOVERNED_WORKBENCH_CAPABILITY_IDS,
+  verifyOutcome,
+  type OutcomeVerification,
+} from "@spineworkspace/capability";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 import {
   canDispatchViaGovernedChain,
@@ -44,10 +48,7 @@ import {
   verificationFromHermesPayload,
   type HermesExecutePayload,
 } from "./workbench-hermes-closure";
-import {
-  approvalContextInvalidationEvent,
-  hopContextInvalidation,
-} from "./context-invalidate";
+import { approvalContextInvalidationEvent, hopContextInvalidation } from "./context-invalidate";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -147,8 +148,8 @@ interface WorkbenchCapabilityDefinition {
   title: string;
   description: string;
   provider: string;
-  category: "crm" | "communication" | "productivity" | "project";
-  risk: "medium" | "high";
+  category: "crm" | "communication" | "productivity" | "project" | "internal";
+  risk: "medium" | "high" | "low";
   inputFields: readonly InputField[];
   inputSchema: z.ZodType<Record<string, unknown>>;
   isContextCompatible?: (
@@ -814,7 +815,9 @@ export async function workbenchCapabilitySurface(
           ? isReadCapabilityId(binding.capabilityId)
             ? "read"
             : "medium"
-          : definition?.risk || "high",
+          : definition?.risk === "low"
+            ? "medium"
+            : definition?.risk || "high",
       providerConfigKeys: binding.providerConfigKeys,
     };
   });
@@ -1134,11 +1137,7 @@ function reporterObservedEffectsFromReference(
       const issueKey = reference.issueKey ?? reference.key;
       const issueId = reference.issueId ?? reference.id;
       const targetId =
-        typeof issueKey === "string"
-          ? issueKey
-          : typeof issueId === "string"
-            ? issueId
-            : undefined;
+        typeof issueKey === "string" ? issueKey : typeof issueId === "string" ? issueId : undefined;
       if (targetId) {
         effects.push({
           kind: "crm_task",
@@ -1296,11 +1295,7 @@ async function reconcileWorkbenchOutcome(
     verification.state !== "reconciled" &&
     verification.state !== "promoted" &&
     verification.expectedCount > 0;
-  const evStatus = verified
-    ? "verified"
-    : contradicted
-      ? "contradicted"
-      : "provider_acknowledged";
+  const evStatus = verified ? "verified" : contradicted ? "contradicted" : "provider_acknowledged";
   const evData = {
     plan_id: planId,
     capability_id: execution.capabilityId,
@@ -1453,7 +1448,12 @@ async function verifyAndReconcileWorkbenchExecution(
   });
 
   const semanticCapabilityId = WORKBENCH_SEMANTIC_CAPABILITY[input.execution.capabilityId];
-  const target = await resolveVerificationTarget(db, actor.tenantId, input.execution, input.reference);
+  const target = await resolveVerificationTarget(
+    db,
+    actor.tenantId,
+    input.execution,
+    input.reference
+  );
   const verifyPackage = {
     package_id: input.planId,
     created_at: input.execution.preparedAt,
@@ -1501,9 +1501,7 @@ async function verifyAndReconcileWorkbenchExecution(
   );
   await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
-  const closureStatus = reconciled
-    ? "reconciled"
-    : closureStatusFromVerification(verification);
+  const closureStatus = reconciled ? "reconciled" : closureStatusFromVerification(verification);
 
   return { closureStatus, verification, reconciled, evidenceEntityId };
 }
@@ -1589,9 +1587,7 @@ async function closeWorkbenchHermesExecution(
   );
   await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
-  const closureStatus = reconciled
-    ? "reconciled"
-    : closureStatusFromVerification(verification);
+  const closureStatus = reconciled ? "reconciled" : closureStatusFromVerification(verification);
 
   return { closureStatus, verification, reconciled, evidenceEntityId };
 }
@@ -1973,7 +1969,9 @@ async function approvePlan(
       throw new CapabilityError(
         supported ? 503 : 409,
         supported ? "governed_execution_unavailable" : "capability_not_on_governed_chain",
-        supported ? "The governed execution route is unavailable." : "That capability is not on the governed execution chain."
+        supported
+          ? "The governed execution route is unavailable."
+          : "That capability is not on the governed execution chain."
       );
     }
 
@@ -2027,7 +2025,11 @@ async function approvePlan(
         }
         const semanticId = WORKBENCH_SEMANTIC_CAPABILITY[execution.capabilityId];
         if (!semanticId) {
-          throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
+          throw new CapabilityError(
+            409,
+            "unrecognized_plan",
+            "That capability plan is not executable."
+          );
         }
         const clientCorrelation =
           request.headers.get("x-correlation-id")?.trim() ||
@@ -2042,7 +2044,11 @@ async function approvePlan(
           workspaceId: deriveWorkspaceId(actor),
         });
       } else {
-        throw new CapabilityError(503, "governed_execution_unavailable", "The governed execution route is unavailable.");
+        throw new CapabilityError(
+          503,
+          "governed_execution_unavailable",
+          "The governed execution route is unavailable."
+        );
       }
       const reference = resultReference(execution.capabilityId, providerResult, {
         salesforceAccountRef,
