@@ -12,7 +12,7 @@ The user-facing product, not credentials administration or a green configuration
 
 ## 2. The prioritized journey
 
-1. A previously unknown user can **sign up** through One Access and receive the correct tenant/workspace membership, never a default or Customer Zero fallback.
+1. A previously unknown user can **sign up** through One Access, complete the necessary first-run onboarding, and receive the correct tenant/workspace membership, never a default or Customer Zero fallback.
 2. The user can **enter My Work immediately** with authorized views; no mandatory connector-shopping or setup wizard blocks work.
 3. The user can **discover and authorize a host/capability** within actual permissions, without redundant credential collection merely to switch hosts.
 4. Spine builds **source-labeled business context**, related Work, and relevant goal/KPI/signal state without fabricating data or claiming missing sources are connected.
