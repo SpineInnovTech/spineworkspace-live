@@ -537,7 +537,7 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
       (await resolveDatabaseUrl(env)) as string
     );
     const { ContinuityRunCanonicalWriter } = await import("../canonical/work-continuity-writer");
-    const writer = new ContinuityRunCanonicalWriter(neonSql as never);
+    const writer = new ContinuityRunCanonicalWriter(neonSql as never, env.D1);
     const now = new Date().toISOString();
     const promotionId = String(payload.promotion_id);
     const result = await writer.write({

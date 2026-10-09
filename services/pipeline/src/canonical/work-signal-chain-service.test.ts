@@ -20,8 +20,10 @@ interface CapturedQuery {
 function makeCapturingNeonSql() {
   const queries: CapturedQuery[] = [];
   const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
-    queries.push({ sql: strings.join("?"), values });
-    return Promise.resolve([] as Record<string, unknown>[]);
+    const q = strings.join("?");
+    queries.push({ sql: q, values });
+    // Canonical writers read back the row after INSERT to confirm it landed.
+    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as Record<string, unknown>[]));
   };
   return { sql: handler as any, queries };
 }

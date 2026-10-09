@@ -19,8 +19,10 @@ import type {
 } from "./work-continuity-writer";
 
 function makeNeonSql() {
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
-    return Promise.resolve([] as any[]);
+  const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
+    const q = strings.join("?");
+    // Readback queries must see the row so the write is confirmed.
+    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as any[]));
   };
   return handler as any;
 }
@@ -274,15 +276,19 @@ describe("WorkCanonicalWriter upsert continuity fields (G51)", () => {
   it("refreshes mutable continuity fields on conflict", async () => {
     const queries: string[] = [];
     const sql = ((strings: TemplateStringsArray) => {
-      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
-      return Promise.resolve([]);
+      const q = strings.join("?").replace(/\s+/g, " ").trim();
+      queries.push(q);
+      return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : []);
     }) as any;
     const writer = new WorkCanonicalWriter(sql);
     await writer.write(
       sampleWork({
         objective: "Updated renewal objective",
         related_kpi_ids: ["kpi-nrr-002"],
-        context_contract: { work_id: "work-renewal-001", snapshot_timestamp: "2026-10-02T00:00:00.000Z" },
+        context_contract: {
+          work_id: "work-renewal-001",
+          snapshot_timestamp: "2026-10-02T00:00:00.000Z",
+        },
         last_context_at: "2026-10-02T12:00:00.000Z",
         previous_holder: "user-cs-lead",
         continuity_thread_id: "thread-renewal-001",
