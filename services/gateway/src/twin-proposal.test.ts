@@ -78,12 +78,18 @@ const productionHealthWork = {
     objective: "Keep the production SpineWorkspace deployment aligned with canonical main.",
     providers: ["github", "cloudflare-api"],
     finding: "Production deployment is disabled and not aligned with canonical main.",
+    proposed_action: {
+      kind: "deployment.drift.verify",
+      target: "Production Deployment Health — production deployment vs canonical main",
+      params: { branch: "main" },
+      capabilities: ["repo.read", "infrastructure.inspect"],
+    },
     last_execution: { handoff_id: "635b84f8", status: "partial", host: "devin", observed_at: "2026-09-24T08:40:00Z" },
   }),
 };
 
 describe("Twin proposal", () => {
-  it("proposes deployment verification bound to activated managed capabilities", async () => {
+  it("honors an authored deployment verification through activated managed capabilities", async () => {
     const db = createDb({
       integrations: managedIntegrations,
       connectedConnectors: permit,
