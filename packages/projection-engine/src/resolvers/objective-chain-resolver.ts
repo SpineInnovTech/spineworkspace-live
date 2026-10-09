@@ -316,8 +316,33 @@ export interface KpiHealthInput {
   lowerIsBetter?: boolean;
 }
 
-export type RankingSignalOrigin = "pipeline" | "typescript_intelligence" | "ai";
+export type RankingSignalOrigin =
+  | "pipeline"
+  | "typescript_intelligence"
+  | "ai"
+  | "uncertain";
 export type RankingSignalSeverity = "critical" | "high" | "medium" | "low" | "info";
+
+const TRUSTED_RANKING_ORIGINS = new Set<RankingSignalOrigin>([
+  "pipeline",
+  "typescript_intelligence",
+]);
+
+/**
+ * SEC-01: classify signal provenance. Only exact trusted generators become
+ * deterministic authority. Missing, empty, malformed, or invented generators
+ * are `uncertain` — never promoted to pipeline.
+ */
+export function classifyRankingOrigin(generatedBy: unknown): RankingSignalOrigin {
+  if (generatedBy === "pipeline") return "pipeline";
+  if (generatedBy === "typescript_intelligence") return "typescript_intelligence";
+  if (generatedBy === "ai") return "ai";
+  return "uncertain";
+}
+
+export function isTrustedRankingOrigin(origin: RankingSignalOrigin): boolean {
+  return TRUSTED_RANKING_ORIGINS.has(origin);
+}
 
 export interface RankingSignalInput {
   signalId: string;
@@ -460,7 +485,7 @@ function uniqueSorted(values: string[]): string[] {
  * Full Context Ranker (08.6). Work-root-first, deterministic, explainable.
  *
  * Primary inputs (can produce a rank): authorized Work due/label, objective,
- * assessable KPI, deterministic (non-AI) signals.
+ * assessable KPI, trusted (pipeline / typescript_intelligence) signals.
  * Secondary (only once a primary exists): relationships, evidence, freshness,
  * interpreted AI signals (capped; never sole authority).
  *
@@ -540,10 +565,23 @@ export function rankContext(input: PriorityRankingInput): ContextRanking {
   if ((input.evidenceRefs ?? []).length === 0) missing.push("evidence");
   if (!input.freshnessStatus || input.freshnessStatus === "unknown") missing.push("freshness");
 
-  const deterministicSignals = signalsConsidered.filter((signal) => signal.origin !== "ai");
+  const trustedSignals = signalsConsidered.filter((signal) =>
+    isTrustedRankingOrigin(signal.origin)
+  );
   const interpretedSignals = signalsConsidered.filter((signal) => signal.origin === "ai");
+  const uncertainSignals = signalsConsidered.filter((signal) => signal.origin === "uncertain");
 
-  const hasDeterministicSignal = deterministicSignals.some(
+  if (uncertainSignals.length > 0) {
+    missing.push("signal_origin_uncertain");
+    for (const signal of uncertainSignals) {
+      conflicts.push({
+        code: "uncertain_signal_origin",
+        summary: `Signal ${signal.signalId} has untrusted origin and was not scored`,
+      });
+    }
+  }
+
+  const hasDeterministicSignal = trustedSignals.some(
     (signal) => !signal.stale && signal.severity !== "info"
   );
   const hasPrimary = Boolean(
@@ -629,7 +667,7 @@ export function rankContext(input: PriorityRankingInput): ContextRanking {
   }
 
   const signalsByType = new Map<string, RankingSignalInput[]>();
-  for (const signal of deterministicSignals) {
+  for (const signal of trustedSignals) {
     const group = signalsByType.get(signal.type) ?? [];
     group.push(signal);
     signalsByType.set(signal.type, group);

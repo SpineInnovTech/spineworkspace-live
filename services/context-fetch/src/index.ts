@@ -52,6 +52,7 @@ import type {
 
 import {
   RANKING_BUDGET,
+  classifyRankingOrigin,
   type ChainRelatedEntity,
   type RankingSignalInput,
   type RankingSignalOrigin,
@@ -546,10 +547,7 @@ function parseRankingSeverity(value: string): RankingSignalSeverity | undefined 
 
 function parseRankingOrigin(originJson: string): RankingSignalOrigin {
   const origin = parseJson<Record<string, unknown>>(originJson, {});
-  const generated = typeof origin.generated_by === "string" ? origin.generated_by : "";
-  if (generated === "ai") return "ai";
-  if (generated === "typescript_intelligence") return "typescript_intelligence";
-  return "pipeline";
+  return classifyRankingOrigin(origin.generated_by);
 }
 
 async function loadSignals(

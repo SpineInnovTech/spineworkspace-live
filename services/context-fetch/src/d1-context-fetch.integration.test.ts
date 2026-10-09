@@ -311,6 +311,7 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     "0001_tenant_linked_views.sql",
     "0002_active_context_operational.sql",
     "0004_context_invalidation.sql",
+    "0005_context_invalidation_indexes.sql",
   ]) {
     db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
   }
@@ -1704,6 +1705,41 @@ describe("Work-root assembly and config receipt", () => {
     expect(first.ranking?.contributions.some((item) => item.key === "due_date_urgency")).toBe(true);
   });
 
+  it("does not promote missing or fabricated signal origins to pipeline authority", async () => {
+    for (const [spineId, signalId, originJson] of [
+      ["signal-missing-1", "sig-missing-1", "{}"],
+      ["signal-fake-1", "sig-fake-1", JSON.stringify({ generated_by: "admin" })],
+      ["signal-pipe-2", "sig-pipe-2", JSON.stringify({ generated_by: "pipeline" })],
+    ] as const) {
+      db.prepare(
+        `INSERT INTO entity_spine
+           (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+            lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+         VALUES (?, 'tenant-a', 'signal', ?, ?, 'active', '{}', '{}', ?, ?, NULL)`
+      ).run(spineId, spineId, signalId, "2026-08-09T00:00:00.000Z", "2026-08-09T00:00:00.000Z");
+      db.prepare(
+        `INSERT INTO signals (
+           signal_id, tenant_id, entity_spine_id, subject_spine_id, signal_type, category,
+           title, severity, status, dimensions_json, origin_json, detected_at
+         ) VALUES (?, 'tenant-a', ?, 'account-a', 'renewal_risk', 'risk', ?,
+           'critical', 'open', '{}', ?, '2026-08-09T00:00:00.000Z')`
+      ).run(signalId, spineId, signalId, originJson);
+    }
+
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, workId: "work-renewal-1" });
+
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("signal:sig-pipe-2");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-missing-1");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-fake-1");
+    expect(bundle.ranking?.conflicts.some((item) => item.code === "uncertain_signal_origin")).toBe(
+      true
+    );
+  });
+
   it("invalidates derived snapshots on source change without deleting Work", async () => {
     const d1 = makeD1(db);
     const ports = createD1ContextFetchPorts({ DB: d1 });
@@ -1788,6 +1824,39 @@ describe("Work-root assembly and config receipt", () => {
       .prepare("SELECT context_id FROM view_context_snapshots ORDER BY context_id")
       .all() as Array<{ context_id: string }>;
     expect(remaining.map((row) => row.context_id)).toEqual(["ctx-b", "ctx-foreign"]);
+  });
+
+  it("invalidates only the selected entity snapshot inside the same workspace", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-entity-a",
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-entity-b",
+      selection: { ...formedBundle().selection, entityId: "account-b" },
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-other" },
+      entity360: null,
+    });
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      workspaceId: "workspace-a",
+      entityId: "account-a",
+    });
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toEqual(["ctx-entity-a"]);
+    const remaining = db
+      .prepare("SELECT context_id FROM view_context_snapshots ORDER BY context_id")
+      .all() as Array<{ context_id: string }>;
+    expect(remaining.map((row) => row.context_id)).toEqual(["ctx-entity-b"]);
   });
 
   it("rejects a cross-tenant invalidate hop and accepts a signed tenant-scoped hop", async () => {
