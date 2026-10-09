@@ -42,8 +42,12 @@ describe("7.4 · ActiveContextBundle is the single ContinuityBundle realization"
       "freshness",
       "uncertainty",
       "returnState",
+      "assemblyIntent",
+      "receipt",
       "expiresAt",
     ];
+    const assemblerRequired: Array<keyof ActiveContextBundle> = [...required, "ranking"];
+    expect(assemblerRequired.includes("ranking")).toBe(true);
     // Compile-time shape probe: assign a fully-populated stub and read back.
     const shapeProbe = (bundle: ActiveContextBundle) => required.every((k) => k in bundle);
     expect(typeof shapeProbe).toBe("function");

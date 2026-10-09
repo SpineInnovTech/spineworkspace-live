@@ -1,0 +1,70 @@
+/**
+ * Platform credential check.
+ *
+ * Identity and authority come from the Gateway session. This module does not
+ * decode a JWT, fall back to Clerk, or accept a credential because it is
+ * non-empty. The platform profile is derived from Gateway-verified membership
+ * roles — never defaulted.
+ */
+
+import type { UserProfile } from "../env";
+
+export type VerifyCredentialResult =
+  | { ok: true; userId: string; tenantId: string; profile: UserProfile }
+  | { ok: false; error: string; status?: number };
+
+function gatewayOrigin(): string {
+  return (
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    ""
+  ).replace(/\/$/, "");
+}
+
+/**
+ * Platform profile from Gateway-verified membership roles.
+ * Only a tenant owner or admin reaches "admin". Everything else — including
+ * an unknown role — is an ordinary member.
+ */
+export function profileFromGatewayRoles(roles: readonly unknown[]): UserProfile {
+  return roles.some((role) => role === "owner" || role === "admin") ? "admin" : "member";
+}
+
+export async function verifyCredential(credential: string): Promise<VerifyCredentialResult> {
+  const gateway = gatewayOrigin();
+  if (!gateway) {
+    return { ok: false, error: "Identity authority is not configured", status: 503 };
+  }
+  const authorization = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
+  let response: Response;
+  try {
+    response = await fetch(`${gateway}/api/v1/workbench/actor`, {
+      headers: { authorization },
+      cache: "no-store",
+    });
+  } catch {
+    return { ok: false, error: "Identity authority is unreachable", status: 503 };
+  }
+  if (!response.ok) {
+    return { ok: false, error: "Invalid or expired credential.", status: 401 };
+  }
+  const actor = (await response.json().catch(() => null)) as {
+    actor_id?: unknown;
+    tenant_id?: unknown;
+    roles?: unknown;
+  } | null;
+  if (!actor || typeof actor.actor_id !== "string" || !actor.actor_id) {
+    return { ok: false, error: "Invalid or expired credential.", status: 401 };
+  }
+  if (typeof actor.tenant_id !== "string" || !actor.tenant_id) {
+    return { ok: false, error: "No tenant context", status: 403 };
+  }
+  const roles = Array.isArray(actor.roles) ? actor.roles : [];
+  return {
+    ok: true,
+    userId: actor.actor_id,
+    tenantId: actor.tenant_id,
+    profile: profileFromGatewayRoles(roles),
+  };
+}

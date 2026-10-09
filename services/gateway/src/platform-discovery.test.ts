@@ -46,27 +46,29 @@ function createDb() {
 
 describe("Workspace Discovery connected tools", () => {
   it("exposes only tools backed by currently activated connection routes", async () => {
+    const connectorFetch = vi.fn();
+    const env = {
+      DB: createDb(),
+      BFF: { fetch: vi.fn(async () => Response.json({ pending: 0, urgent: 0 })) },
+      KNOWLEDGE: {
+        fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
+      },
+      SPINE: {
+        fetch: vi.fn(async () =>
+          Response.json({
+            success: true,
+            count: 12,
+            data: new Array(12).fill({ status: "available" }),
+          })
+        ),
+      },
+      CONNECTOR: { fetch: connectorFetch },
+    };
     const response = await handleWorkspaceDiscovery(
       new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
         headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
       }),
-      {
-        DB: createDb(),
-        BFF: { fetch: vi.fn(async () => Response.json({ pending: 0, urgent: 0 })) },
-        KNOWLEDGE: {
-          fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
-        },
-        SPINE: {
-          fetch: vi.fn(async () =>
-            Response.json({
-              success: true,
-              count: 12,
-              data: new Array(12).fill({ status: "available" }),
-            })
-          ),
-        },
-        CONNECTOR: { fetch: vi.fn() },
-      } as any
+      env as any
     );
     const body = (await response.json()) as any;
 
@@ -89,6 +91,7 @@ describe("Workspace Discovery connected tools", () => {
     ]);
     expect(JSON.stringify(body)).not.toContain("salesforce-private");
     expect(JSON.stringify(body)).not.toContain("slack-private");
+    expect(connectorFetch).not.toHaveBeenCalled();
   });
 
   it("reports the catalog count as unresolved when the registry is unavailable", async () => {

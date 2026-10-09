@@ -972,43 +972,48 @@ Respond ONLY with valid JSON.`;
       }
     }
 
-    // ── Step 2.5: Write insights to org_memory ──
-    // Twin writes organizational knowledge to shared memory
-    // This enables all agents and surfaces to access Twin's insights
-    if (memories.length > 0) {
+    // ── Step 2.5: Stage org-memory candidates via Triage (memory.propose only) ──
+    // SEC-02: never bypass Governance with direct upsert_org or fabricated approval.
+    const flowCActorUserId = (c.req.header("x-user-id") || "").trim() || "flow_c_session";
+    if (memories.length > 0 && c.env.CONNECTOR) {
       try {
         for (const memory of memories) {
-          if (memory.memory_type === "insight" || memory.memory_type === "decision") {
-            await c.env.CONNECTOR?.fetch(
-              new Request("http://connector/v1/mcp/invoke", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "x-tenant-id": tenantId,
-                  "x-correlation-id": correlationId,
-                },
-                body: JSON.stringify({
-                  request_id: crypto.randomUUID(),
-                  actor: { tenant_id: tenantId, user_id: "twin", roles: ["Admin"] },
-                  tool: {
-                    name: "memory.upsert_org",
-                    arguments: {
-                      tenant_id: tenantId,
-                      category: "twin-insight",
-                      key: memory.memory_key || `insight.${sessionId.slice(0, 8)}`,
-                      content: memory.memory_value || "",
-                      source: "twin",
-                      confidence: memory.confidence_score || 0.7,
-                      governance_state: "approved",
-                    },
+          if (memory.memory_type !== "insight" && memory.memory_type !== "decision") continue;
+          const contentType = memory.memory_type === "decision" ? "decision" : "insight";
+          const title =
+            memory.memory_key || `${contentType}.${sessionId.slice(0, 8)}`;
+          await c.env.CONNECTOR.fetch(
+            new Request("http://connector/v1/mcp/invoke", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-tenant-id": tenantId,
+                "x-correlation-id": correlationId,
+              },
+              body: JSON.stringify({
+                request_id: crypto.randomUUID(),
+                actor: { tenant_id: tenantId, user_id: flowCActorUserId, roles: [] },
+                tool: {
+                  name: "memory.propose",
+                  arguments: {
+                    tenant_id: tenantId,
+                    content_type: contentType,
+                    title,
+                    body: memory.memory_value || "",
+                    target_layer: "organisational",
+                    target_entity_type: context?.entity_type,
+                    target_entity_id: context?.entity_id,
+                    confidence: memory.confidence_score || 0.7,
+                    source_context: `flow_c.session:${sessionId}`,
+                    tags: ["flow_c", "twin-session"],
                   },
-                }),
-              })
-            );
-          }
+                },
+              }),
+            })
+          );
         }
       } catch {
-        console.warn("[FlowC] org_memory write failed (non-blocking)");
+        console.warn("[FlowC] memory.propose failed (non-blocking)");
       }
     }
 
@@ -1489,25 +1494,31 @@ app.post("/v1/twin/act", async (c) => {
       });
     }
 
-    const result = await executeTwinGovernedAct({
-      ...c.env,
-      CANONICAL_GOVERN: c.env.CANONICAL_GOVERN ?? c.env.CAPABILITY_GOVERN,
-    }, {
-      tenantId,
-      workspaceId: c.req.header("x-workspace-id") || undefined,
-      userId,
-      role,
-      actionKey: action_key,
-      entityType: entity_type,
-      entityId: entity_id,
-      parameters: parameters && typeof parameters === "object" ? parameters : {},
-    });
-    return c.json({
-      ...result.body,
-      execution_path: "govern_prepare_hermes",
-      link_knowledge_ui: linkKnowledgeUI,
-      generated_at: new Date().toISOString(),
-    }, result.status as 200);
+    const result = await executeTwinGovernedAct(
+      {
+        ...c.env,
+        CANONICAL_GOVERN: c.env.CANONICAL_GOVERN ?? c.env.CAPABILITY_GOVERN,
+      },
+      {
+        tenantId,
+        workspaceId: c.req.header("x-workspace-id") || undefined,
+        userId,
+        role,
+        actionKey: action_key,
+        entityType: entity_type,
+        entityId: entity_id,
+        parameters: parameters && typeof parameters === "object" ? parameters : {},
+      }
+    );
+    return c.json(
+      {
+        ...result.body,
+        execution_path: "govern_prepare_hermes_direct",
+        link_knowledge_ui: linkKnowledgeUI,
+        generated_at: new Date().toISOString(),
+      },
+      result.status as 200
+    );
 
   } catch (err: any) {
     const status = typeof err?.status === "number" ? err.status : 500;

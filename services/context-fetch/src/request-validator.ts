@@ -1,4 +1,6 @@
 import type {
+  AssemblyIntent,
+  AssemblyTemporalScope,
   ContextScope,
   ProjectionContext,
   ReturnState,
@@ -21,6 +23,11 @@ export interface AuthorizedContextFetchRequest {
   requestedScopes: ContextScope[];
   relationshipDepth: number;
   returnState: ReturnState;
+  purpose?: string;
+  workId?: string;
+  intendedCapability?: string;
+  temporalScope?: AssemblyTemporalScope;
+  assemblyIntent?: AssemblyIntent;
 }
 
 const SCOPES = new Set<ContextScope>([
@@ -41,6 +48,11 @@ const ALLOWED_REQUEST_KEYS = new Set([
   "requestedScopes",
   "relationshipDepth",
   "returnState",
+  "purpose",
+  "workId",
+  "intendedCapability",
+  "temporalScope",
+  "assemblyIntent",
 ]);
 
 const DIRECT_ACCESS_KEYS = new Set([
@@ -144,6 +156,23 @@ export function parseAuthorizedContextFetchRequest(
     );
   }
 
+  const temporalScope = parseTemporalScope(input.temporalScope);
+  const workId = optionalBoundedString(input.workId, "workId", 240);
+  const intendedCapability = optionalBoundedString(input.intendedCapability, "intendedCapability", 160);
+  const explicitPurpose = optionalBoundedString(input.purpose, "purpose", 200);
+  const returnPurpose =
+    typeof returnState.purpose === "string"
+      ? optionalBoundedString(returnState.purpose, "returnState.purpose", 200)
+      : undefined;
+  const purpose = explicitPurpose ?? returnPurpose ?? "context_assembly";
+
+  const assemblyIntent: AssemblyIntent = {
+    purpose,
+    ...(workId ? { workId } : {}),
+    ...(intendedCapability ? { intendedCapability } : {}),
+    ...(temporalScope ? { temporalScope } : {}),
+  };
+
   return {
     tenantId: input.tenantId === undefined ? undefined : requiredString(input.tenantId, "tenantId"),
     projection: {
@@ -164,5 +193,70 @@ export function parseAuthorizedContextFetchRequest(
       ...(returnState as ReturnState),
       route: requiredString(returnState.route, "returnState.route"),
     },
+    ...(explicitPurpose ? { purpose: explicitPurpose } : {}),
+    ...(workId ? { workId } : {}),
+    ...(intendedCapability ? { intendedCapability } : {}),
+    ...(temporalScope ? { temporalScope } : {}),
+    assemblyIntent,
   };
+}
+
+function optionalBoundedString(value: unknown, field: string, max: number): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new ContextRequestError("INVALID_REQUEST", 400, `${field} must be a non-empty string`);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length > max) {
+    throw new ContextRequestError("INVALID_REQUEST", 400, `${field} exceeds ${max} characters`);
+  }
+  return trimmed;
+}
+
+function parseTemporalScope(value: unknown): AssemblyTemporalScope | undefined {
+  if (value === undefined || value === null) return undefined;
+  const scope = record(value);
+  const allowed = new Set(["from", "to", "lookbackDays"]);
+  const unknown = Object.keys(scope).filter((key) => !allowed.has(key));
+  if (unknown.length) {
+    throw new ContextRequestError(
+      "INVALID_REQUEST",
+      400,
+      `Unknown temporalScope fields: ${unknown.join(", ")}`
+    );
+  }
+
+  const parsed: AssemblyTemporalScope = {};
+  if (scope.from !== undefined) {
+    parsed.from = requiredIsoTimestamp(scope.from, "temporalScope.from");
+  }
+  if (scope.to !== undefined) {
+    parsed.to = requiredIsoTimestamp(scope.to, "temporalScope.to");
+  }
+  if (scope.lookbackDays !== undefined) {
+    const days = Number(scope.lookbackDays);
+    if (!Number.isInteger(days) || days < 0 || days > 3650) {
+      throw new ContextRequestError(
+        "INVALID_REQUEST",
+        400,
+        "temporalScope.lookbackDays must be an integer from 0 to 3650"
+      );
+    }
+    parsed.lookbackDays = days;
+  }
+  if (parsed.from && parsed.to && Date.parse(parsed.from) > Date.parse(parsed.to)) {
+    throw new ContextRequestError(
+      "INVALID_REQUEST",
+      400,
+      "temporalScope.from must be before temporalScope.to"
+    );
+  }
+  return parsed;
+}
+
+function requiredIsoTimestamp(value: unknown, field: string): string {
+  if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
+    throw new ContextRequestError("INVALID_REQUEST", 400, `${field} must be an ISO timestamp`);
+  }
+  return new Date(value).toISOString();
 }

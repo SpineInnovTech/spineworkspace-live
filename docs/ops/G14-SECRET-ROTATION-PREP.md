@@ -6,6 +6,15 @@ history purge, or credential invalidation has been performed. Execution
 is gated on: (a) G-13 Actions restored, (b) explicit founder approval of
 the destructive sections (§5, §6).
 
+**OPS-01 reconciliation (2026-10-09):** Class A/B key *names* in §1 remain the
+canonical checklist. Post-rotation smoke:
+`scripts/ops/g14-post-rotation-smoke.mjs`. Evidence:
+`docs/evidence/2026-10-09/ops-01-g14-rotation.md`.
+
+**Class A verify (2026-10-09):** Dry-run `--verify --host-tenant=iw-customer-zero` found
+all eight host keys already claimed. No `--apply`, no `--remint`, no Infisical write-back.
+Class B dashboards and §§5–§6 history purge are still not executed.
+
 **Register scope (source:** `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` G-14**):**
 pending secret rotation + coordinated history-purge decision for the
 burned `DEFAULT_HS256_KEY` literal + re-mint of `DESCOPE_HOST_KEY_*`

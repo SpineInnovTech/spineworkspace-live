@@ -41,12 +41,11 @@ export async function GET(request: Request) {
  * POST — issue the shared session cookie.
  *
  * Security contract (from architecture docs and security review):
- * - The client supplies a provider-issued `credential` (Clerk session token
- *   or one-time authorization code). It NEVER submits authoritative identity
- *   claims (userId, tenantId, profile, role) — those are derived server-side.
- * - `verifyCredential()` validates the credential against Clerk/Gateway and
- *   returns the canonical session payload. In development/preview, it accepts
- *   a non-empty credential and uses the configured tenant defaults.
+ * - The client supplies a Gateway-verified credential. It never submits
+ *   authoritative identity claims (userId, tenantId, profile, role).
+ * - `verifyCredential()` asks Gateway `/api/v1/workbench/actor` for the
+ *   principal and tenant. A missing Gateway, or an unverified credential,
+ *   fails closed.
  *
  * An optional `returnTo` may be provided; it is validated server-side and
  * echoed back for the browser to use as a redirect target.
@@ -66,7 +65,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Missing credential. Submit a provider-issued Clerk session token or one-time authorization code.",
+          "Missing credential. Submit the Gateway session credential.",
       },
       { status: 400, headers: NO_STORE }
     );

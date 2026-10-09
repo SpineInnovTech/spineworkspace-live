@@ -1,21 +1,18 @@
-# SpineInnovLabs continuity Kanban — 2026-10-08
+# SpineInnovLabs continuity Kanban — 2026-10-09 (remaining gaps)
 
 ## Now
 
-- Feature `fix/dynamic-tenant-binding-fabric` (from even `dev` `062716c91`): Dynamic Tenant Binding Fabric is P0. Customer Zero is an ordinary tenant. Remaining live CZ product branches removed (membership sync, workspace, Base Workbench, Twin entitlement, Descope org stamp).
-- Lanes even at `062716c91` until this branch merges. Compiled EffectiveConfig still live on TEST.
-- T1–T3 remain **NO-GO** (`/api/v1/descope/health` unreachable). Cloudflare prod **not** deployed.
+- `dev` @ `575c4c579` (through #399). Working tree has the remaining-gaps evidence update (uncommitted).
+- **G-14 Class A:** vault Descope project already has eight `iw-host-*` keys with `host_adapter`, including `devin`. No re-mint. No deactivation.
+- **AUTH-01 live:** two test-user sessions minted. `gateway.test` `/health` 200. `auth/me` and discovery **401 Invalid audience**.
+- **G-26, MCP-01, T1–T3:** NO-GO. Those evidence rows do not exist.
 
 ## Next
 
-- Commit/PR this branch to `dev` when asked.
-- Restore Descope management health on TEST, then prove the **generic** tenant lifecycle (multiple independently provisioned tenants). Customer Zero only if it is a verified membership.
-- Redeploy Twin TEST for live `context:fetch`.
-- Do not deploy Cloudflare prod. Do not start Slice 6.
+1. Cut the TEST gateway over to the vault Descope project (deploy), then re-run the two-tenant matrix until `auth/me` stamps two distinct tenants.
+2. Class B provider dashboard rotations (OmniRoute, Neon, ZAI, Perplexity, SuperhumanDocs, AWS/Kiro). History purge stays approval-gated.
+3. Only after those rows exist: G-26 fleet default, MCP-01, T1–T3.
 
 ## Waiting
 
-- Infisical MCP. Vault `DESCOPE_PROJECT_ID` still names retired TEST project.
-- Infisical `test` folder empty — operator uses `prod` folder for all lanes.
-- JFrog Artifactory routing NOT READY — no `pnpm install`.
-- CI `startup_failure` on `main` is a known open defect.
+- No preview/prod deploy in this pass. Compiled EffectiveConfig is not the fleet default. MCP was not republished.

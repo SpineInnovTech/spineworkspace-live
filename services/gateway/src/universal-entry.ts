@@ -14,12 +14,14 @@
  * active_work_context, tenant_integrations). Customer Zero is never written.
  */
 
+import type { ManualWorkCanonicalInput } from "./canonical-registration";
 import {
   workbenchShellManifest,
   workbenchShellModuleIds,
   internalOnlyProjectionIds,
   type RequestedDomain,
 } from "@spineworkspace/workbench-config";
+import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import { allowedDomainsForRole } from "./domain-grants";
 
 
@@ -401,14 +403,22 @@ function toWorkItem(row: WorkRow) {
 }
 
 /** GET/POST /api/v1/work — My Work list + manual Work creation. */
+/**
+ * Canonical persistence hook for a created manual Work. The D1 write above is
+ * the edge projection; the canonical Neon write runs after it and never fails
+ * the request (its state is reported on the response).
+ */
+export type ManualWorkCanonicalPersist = (work: ManualWorkCanonicalInput) => Promise<unknown>;
+
 export async function routeManualWorkRequest(
   request: Request,
   db: EntryDb | undefined,
-  actor: WorkActor
+  actor: WorkActor,
+  persistCanonical?: ManualWorkCanonicalPersist
 ): Promise<Response> {
   if (!db) return jsonResponse({ error: "WORK_STORE_UNAVAILABLE" }, 503);
   if (request.method === "GET") return listWork(request, db, actor);
-  if (request.method === "POST") return createWork(request, db, actor);
+  if (request.method === "POST") return createWork(request, db, actor, persistCanonical);
   return jsonResponse({ error: "METHOD_NOT_ALLOWED" }, 405);
 }
 
@@ -439,7 +449,12 @@ async function listWork(request: Request, db: EntryDb, actor: WorkActor): Promis
   });
 }
 
-async function createWork(request: Request, db: EntryDb, actor: WorkActor): Promise<Response> {
+async function createWork(
+  request: Request,
+  db: EntryDb,
+  actor: WorkActor,
+  persistCanonical?: ManualWorkCanonicalPersist
+): Promise<Response> {
   if (!WORK_WRITE_ROLES.has(actor.role)) return jsonResponse({ error: "WORK_WRITE_FORBIDDEN" }, 403);
   if (!actor.workspaceId) {
     // e.g. Customer Zero, whose canonical workspace id is an open Gate 4
@@ -464,12 +479,15 @@ async function createWork(request: Request, db: EntryDb, actor: WorkActor): Prom
   const requestedOwner = cleanText(input.owner_id, 128);
   if (requestedOwner && requestedOwner !== actor.principalId) {
     const member = await db
-      .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND id = ? AND status = 'active' LIMIT 1")
-      .bind(actor.tenantId, requestedOwner)
-      .first<{ id?: string }>();
+      .prepare(
+        `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users
+          WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+      )
+      .bind(actor.tenantId, requestedOwner, requestedOwner)
+      .first<{ principal_id?: string }>();
     // Same response whether the user does not exist or is in another tenant.
-    if (!member?.id) return jsonResponse({ error: "OWNER_NOT_A_MEMBER" }, 400);
-    ownerId = requestedOwner;
+    if (!member?.principal_id) return jsonResponse({ error: "OWNER_NOT_A_MEMBER" }, 400);
+    ownerId = member.principal_id;
   }
 
   const now = new Date().toISOString();
@@ -587,11 +605,32 @@ async function createWork(request: Request, db: EntryDb, actor: WorkActor): Prom
     }
   }
 
+  let canonical: unknown = undefined;
+  if (persistCanonical) {
+    try {
+      canonical = await persistCanonical({
+        workId,
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        title,
+        objective,
+        dueDate,
+        ownerId,
+        createdBy: actor.principalId,
+        status: "active",
+        createdAt: now,
+      });
+    } catch (err) {
+      canonical = { state: "pending", reason: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
   return jsonResponse(
     {
       work: toWorkItem({ id: workId, name: title, status: "active", metadata: JSON.stringify(meta), created_at: now, updated_at: now }),
       note_linked: noteLinked,
       continuity_set: continuitySet,
+      ...(canonical !== undefined ? { canonical } : {}),
       context: { projection: { projectionId: "base", viewId: BASE_MY_WORK_VIEW.view_id }, selection: { entityId: workId, entityType: "work" } },
     },
     201
@@ -673,12 +712,12 @@ async function loadActiveContinuityContext(
   try {
     const member = await db
       .prepare(
-        `SELECT id FROM tenant_users
+        `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users
             WHERE tenant_id = ? AND lower(email) = lower(?) AND status = 'active' LIMIT 1`
       )
       .bind(tenantId, email)
-      .first<{ id?: string }>();
-    const membershipPrincipal = member?.id?.trim();
+      .first<{ principal_id?: string }>();
+    const membershipPrincipal = member?.principal_id?.trim();
     if (membershipPrincipal && membershipPrincipal !== principalId) {
       row = await loadForUser(membershipPrincipal);
     }
@@ -698,11 +737,11 @@ export async function buildEntryDecision(
     try {
       const result = await db
         .prepare(
-          `SELECT tenant_id, role, status, id FROM tenant_users
-            WHERE id = ? OR (? <> '' AND lower(email) = lower(?))`
+          `SELECT tenant_id, role, status, id, principal_id FROM tenant_users
+            WHERE ${SQL_PRINCIPAL_MATCH} OR (? <> '' AND lower(email) = lower(?))`
         )
-        .bind(input.principalId, input.email, input.email)
-        .all<{ tenant_id: string; role: string; status: string; id: string }>();
+        .bind(input.principalId, input.principalId, input.email, input.email)
+        .all<{ tenant_id: string; role: string; status: string; id: string; principal_id?: string }>();
       const seen = new Set<string>();
       for (const row of result.results ?? []) {
         if (!row.tenant_id || seen.has(row.tenant_id)) continue;
@@ -711,7 +750,8 @@ export async function buildEntryDecision(
           tenant_id: row.tenant_id,
           role: row.role,
           status: row.status,
-          matched_by: row.id === input.principalId ? "principal" : "email",
+          matched_by:
+            row.principal_id === input.principalId || row.id === input.principalId ? "principal" : "email",
         });
       }
     } catch {

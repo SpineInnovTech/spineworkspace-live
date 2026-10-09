@@ -58,8 +58,8 @@
         "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
         "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
         "GATEWAY_URL": "https://gateway.test.spineworkspace.com",
-        "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3HJyxnAdfub8F7R5kDaaYWyJWTW",
-        "DESCOPE_PROJECT_ID": "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
       "services": [
         {

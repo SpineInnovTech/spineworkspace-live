@@ -21,9 +21,13 @@ import type {
   MemoryItem,
   MemoryScopes,
   PolicySnapshot,
+  WorkRootContext,
 } from "@spineworkspace/context-contracts";
 import {
   digestContextRequestBody,
+  EFFECTIVE_CONFIG_AUTHORITY_HEADER,
+  EFFECTIVE_CONFIG_SHA_HEADER,
+  resolveConfigPin,
   verifyContextGatewayAssertion,
   type ContextGatewayAssertionClaim,
 } from "@spineworkspace/context-contracts";
@@ -46,7 +50,14 @@ import type {
   UnresolvedEntityLink,
 } from "@spineworkspace/types";
 
-import type { ChainRelatedEntity } from "@spineworkspace/projection-engine";
+import {
+  RANKING_BUDGET,
+  classifyRankingOrigin,
+  type ChainRelatedEntity,
+  type RankingSignalInput,
+  type RankingSignalOrigin,
+  type RankingSignalSeverity,
+} from "@spineworkspace/projection-engine";
 
 import {
   ContextFetchError,
@@ -73,11 +84,25 @@ import {
   type TrustedContextIdentity,
 } from "./request-validator.js";
 import { hasCompleteStoredProvenanceFreshness } from "./entity360-gate.js";
+import {
+  loadContextAssemblyDashboard,
+  recordContextAssemblyTrace,
+} from "./context-assembly-trace.js";
+import {
+  applyContextInvalidation,
+  isTargetSupersededByInvalidation,
+} from "./context-invalidation.js";
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
+import type { ContextAssemblyTrace } from "@spineworkspace/context-contracts";
 
 export { resolveActiveTenant } from "./resolve-active-tenant.js";
 
 export { ContextFetchError, createContextFetchService } from "./context-plan.js";
+export { applyContextInvalidation } from "./context-invalidation.js";
+export {
+  loadContextAssemblyDashboard,
+  recordContextAssemblyTrace,
+} from "./context-assembly-trace.js";
 export type { ContextFetchPorts, ContextPlan, ContextReadSnapshot } from "./context-plan.js";
 export type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./request-validator.js";
 
@@ -91,6 +116,9 @@ export interface Env {
   VECTORIZE?: VectorizeIndex;
   /** Context-only HMAC key; requests fail closed without it. */
   CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
+  /** Observational EffectiveConfig pin. Null SHA when unset — never invented. */
+  EFFECTIVE_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
 }
 
 interface EntityRow {
@@ -183,6 +211,24 @@ const PERMISSION_BY_SCOPE: Partial<Record<ContextScope, string>> = {
   ai_output: "evidence:read",
   capabilities: "capability:read",
 };
+
+async function recordTraceBestEffort(env: Env, trace: ContextAssemblyTrace): Promise<void> {
+  try {
+    await recordContextAssemblyTrace(env.DB, trace);
+  } catch (error) {
+    // Observability must not fail assembly — but a trace that cannot be
+    // stored must be visible (a silent FK mismatch kept context:traces empty).
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        code: "context_trace_record_failed",
+        tenantId: trace.tenantId,
+        fetchRunId: trace.fetchRunId,
+        detail: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
+}
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -391,6 +437,173 @@ async function loadEntity(
   return row;
 }
 
+interface WorkItemRow {
+  work_item_id: string;
+  tenant_id: string;
+  entity_spine_id: string;
+  workspace_id: string;
+  department_key: string;
+  object_type: string;
+  account_id: string | null;
+  title: string;
+  status: string;
+  priority: string;
+  owner_user_id: string | null;
+  assignee_user_id: string | null;
+  due_at: string | null;
+  updated_at: string;
+}
+
+async function loadWorkRoot(
+  db: D1Database,
+  plan: ContextPlan
+): Promise<{ workRoot: WorkRootContext | null; uncertainties: EntityContextUncertainty[] }> {
+  const workId = plan.assemblyIntent.workId?.trim();
+  if (!workId) return { workRoot: null, uncertainties: [] };
+
+  const row = await db
+    .prepare(
+      `SELECT work_item_id, tenant_id, entity_spine_id, workspace_id, department_key,
+              object_type, account_id, title, status, priority, owner_user_id,
+              assignee_user_id, due_at, updated_at
+         FROM work_items
+        WHERE tenant_id = ? AND work_item_id = ?`
+    )
+    .bind(plan.tenantId, workId)
+    .first<WorkItemRow>();
+
+  if (!row) {
+    return {
+      workRoot: null,
+      uncertainties: [
+        {
+          code: "work_root_unresolved",
+          summary: `Work ${workId} was requested but is not available in this tenant.`,
+          sourceRefs: [`work:${workId}`],
+        },
+      ],
+    };
+  }
+
+  if (plan.workspaceId && row.workspace_id && row.workspace_id !== plan.workspaceId) {
+    return {
+      workRoot: null,
+      uncertainties: [
+        {
+          code: "work_root_unresolved",
+          summary: `Work ${workId} was requested but is not available in this workspace.`,
+          sourceRefs: [`work:${workId}`],
+        },
+      ],
+    };
+  }
+
+  const entityIds = [row.entity_spine_id];
+  if (row.account_id && row.account_id !== row.entity_spine_id) {
+    entityIds.push(row.account_id);
+  }
+
+  const workRoot: WorkRootContext = {
+    workId: row.work_item_id,
+    title: row.title,
+    status: row.status,
+    priority: row.priority,
+    linkedEntityId: row.entity_spine_id,
+    updatedAt: row.updated_at,
+    neighborhood: {
+      entityIds,
+      ...(row.account_id ? { accountId: row.account_id } : {}),
+    },
+    source: "spine_work_item",
+    ...(row.due_at ? { dueAt: row.due_at } : {}),
+    ...(row.account_id ? { accountId: row.account_id } : {}),
+    ...(row.department_key ? { departmentKey: row.department_key } : {}),
+    ...(row.object_type ? { objectType: row.object_type } : {}),
+    ...(row.owner_user_id ? { ownerUserId: row.owner_user_id } : {}),
+    ...(row.assignee_user_id ? { assigneeUserId: row.assignee_user_id } : {}),
+  };
+
+  const uncertainties: EntityContextUncertainty[] = [];
+  if (row.entity_spine_id !== plan.selectedEntityId) {
+    uncertainties.push({
+      code: "work_root_anchor_mismatch",
+      summary:
+        "Work is the graph root; the selected entity is a neighborhood member, not a replacement Work.",
+      sourceRefs: [`work:${workId}`, `entity:${plan.selectedEntityId}`],
+    });
+  }
+
+  return { workRoot, uncertainties };
+}
+
+interface SignalRow {
+  signal_id: string;
+  subject_spine_id: string;
+  signal_type: string;
+  severity: string;
+  origin_json: string;
+  expires_at: string | null;
+}
+
+function parseRankingSeverity(value: string): RankingSignalSeverity | undefined {
+  if (
+    value === "critical" ||
+    value === "high" ||
+    value === "medium" ||
+    value === "low" ||
+    value === "info"
+  ) {
+    return value;
+  }
+  return undefined;
+}
+
+function parseRankingOrigin(originJson: string): RankingSignalOrigin {
+  const origin = parseJson<Record<string, unknown>>(originJson, {});
+  return classifyRankingOrigin(origin.generated_by);
+}
+
+async function loadSignals(
+  db: D1Database,
+  tenantId: string,
+  subjectIds: string[],
+  now: Date
+): Promise<RankingSignalInput[]> {
+  const uniqueIds = [...new Set(subjectIds.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (!uniqueIds.length) return [];
+  const placeholders = uniqueIds.map(() => "?").join(", ");
+  const rows = await db
+    .prepare(
+      `SELECT signal_id, subject_spine_id, signal_type, severity, origin_json, expires_at
+         FROM signals
+        WHERE tenant_id = ?
+          AND status = 'open'
+          AND subject_spine_id IN (${placeholders})
+        ORDER BY signal_id
+        LIMIT ?`
+    )
+    .bind(tenantId, ...uniqueIds, RANKING_BUDGET.maxSignals)
+    .all<SignalRow>();
+
+  return rows.results
+    .map((row) => {
+      const severity = parseRankingSeverity(row.severity);
+      if (!severity) return null;
+      const expiresAt = row.expires_at ? Date.parse(row.expires_at) : Number.NaN;
+      const stale = Number.isFinite(expiresAt) && expiresAt < now.getTime();
+      const signal: RankingSignalInput = {
+        signalId: row.signal_id,
+        type: row.signal_type,
+        severity,
+        origin: parseRankingOrigin(row.origin_json),
+        evidenceRefs: [`signal:${row.signal_id}`, `entity:${row.subject_spine_id}`],
+        ...(stale ? { stale: true } : {}),
+      };
+      return signal;
+    })
+    .filter((signal): signal is RankingSignalInput => signal !== null);
+}
+
 function getPath(value: Record<string, JsonValue>, path: string[]): JsonValue | undefined {
   let cursor: JsonValue = value;
   for (const segment of path) {
@@ -441,9 +654,7 @@ async function loadRelated(
   let rowBindIdx = esTenantIdx + 1;
   if (access.workspaceField) {
     if (!access.workspaceId) return [];
-    rowPredicates.push(
-      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
-    );
+    rowPredicates.push(`json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`);
     rowBindings.push(jsonPath(access.workspaceField), access.workspaceId);
     rowBindIdx += 2;
   }
@@ -451,9 +662,7 @@ async function loadRelated(
     access.principalField &&
     access.roles.some((role) => access.principalRestrictedRoles.includes(role))
   ) {
-    rowPredicates.push(
-      `json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`
-    );
+    rowPredicates.push(`json_extract(es.attributes_json, ?${rowBindIdx}) = ?${rowBindIdx + 1}`);
     rowBindings.push(jsonPath(access.principalField), access.principalId);
     rowBindIdx += 2;
   }
@@ -697,10 +906,9 @@ interface LoadedMemory {
   sources: Map<string, MemoryGroundingSource>;
 }
 
-function memoryItemGovernance(approvalId: string | null | undefined): Pick<
-  MemoryItem,
-  "role" | "governanceState"
-> {
+function memoryItemGovernance(
+  approvalId: string | null | undefined
+): Pick<MemoryItem, "role" | "governanceState"> {
   if (approvalId) {
     return { role: "approved_memory", governanceState: "approved" };
   }
@@ -1231,7 +1439,10 @@ async function loadCanonicalSpine(env: Env, plan: ContextPlan): Promise<Canonica
   }
 }
 
-export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
+export function createD1ContextFetchPorts(
+  env: Env,
+  pin = resolveConfigPin(env.EFFECTIVE_CONFIG_SHA, env.EFFECTIVE_CONFIG_AUTHORITY)
+): ContextFetchPorts {
   let view: ViewConfiguration | null = null;
   let access: CompiledViewAccess | null = null;
 
@@ -1287,6 +1498,8 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         loadedMemory,
         aiOutputs,
         canonicalResult,
+        workRootResult,
+        rankingSignals,
       ] = await Promise.all([
         loadExternalIdentities(env.DB, plan.tenantId, entityIds),
         loadSourceLinks(env.DB, plan.tenantId, entityIds),
@@ -1294,6 +1507,8 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         loadMemory(env, plan, compiledAccess),
         loadAiOutputs(env.DB, plan),
         loadCanonicalSpine(env, plan),
+        loadWorkRoot(env.DB, plan),
+        loadSignals(env.DB, plan.tenantId, entityIds, now),
       ]);
       let memory = loadedMemory.memory;
       const memoryGroundingSources = loadedMemory.sources;
@@ -1505,6 +1720,19 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
             },
           ]
         : [];
+      const workFreshnessSources: FreshnessSource[] = workRootResult.workRoot
+        ? [
+            {
+              sourceRef: `work:${workRootResult.workRoot.workId}`,
+              observedAt: workRootResult.workRoot.updatedAt,
+              status: freshnessStatus(
+                workRootResult.workRoot.updatedAt,
+                now,
+                view!.freshnessPolicy
+              ),
+            },
+          ]
+        : [];
       const freshnessSources = [
         ...spineFreshnessSources,
         ...provenanceFreshnessSources,
@@ -1512,6 +1740,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
         ...knowledgeFreshnessSources,
         ...memoryFreshnessSources,
         ...canonicalFreshnessSources,
+        ...workFreshnessSources,
       ].filter(
         (source, index, sources) =>
           sources.findIndex(
@@ -1557,7 +1786,11 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
       );
       memory = groundingReassess.memory;
       if (groundingReassess.persistUpdates.length > 0) {
-        await persistMemoryGroundingUpdates(env.DB, plan.tenantId, groundingReassess.persistUpdates);
+        await persistMemoryGroundingUpdates(
+          env.DB,
+          plan.tenantId,
+          groundingReassess.persistUpdates
+        );
         await persistHotMemoryGroundingUpdates(
           env.MEMORY,
           plan.tenantId,
@@ -1581,8 +1814,11 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
           ...disclosedUncertainties,
           ...groundingReassess.uncertainties,
           ...(canonicalResult.uncertainty ? [canonicalResult.uncertainty] : []),
+          ...workRootResult.uncertainties,
         ],
         objectiveChain,
+        workRoot: workRootResult.workRoot,
+        signals: rankingSignals,
         ...(canonicalResult.canonicalSpine
           ? { canonicalSpine: canonicalResult.canonicalSpine }
           : {}),
@@ -1594,6 +1830,22 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
     },
 
     async persist(bundle): Promise<void> {
+      // CTX-03 generation guard: an assembly that read its sources before a
+      // matching invalidation event must not resurrect a stale snapshot.
+      const superseded = await isTargetSupersededByInvalidation(
+        env.DB,
+        {
+          tenantId: bundle.tenantId,
+          workspaceId: bundle.principal.workspaceId ?? null,
+          principalId: bundle.principal.principalId,
+          entityId: bundle.selection.entityId,
+          workId: bundle.assemblyIntent.workId,
+          configSha: bundle.receipt.configSha,
+        },
+        bundle.receipt.assembledAt
+      );
+      if (superseded) return;
+
       const createdAt = new Date().toISOString();
       const statements: D1PreparedStatement[] = [
         env.DB.prepare(
@@ -1642,6 +1894,7 @@ export function createD1ContextFetchPorts(env: Env): ContextFetchPorts {
     now: () => new Date(),
     newContextId: () => crypto.randomUUID(),
     expiresAt: (now) => new Date(now.getTime() + 15 * 60_000).toISOString(),
+    readConfigPin: () => pin,
   };
 }
 
@@ -1749,10 +2002,13 @@ async function trustedIdentity(
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const match = url.pathname.match(/^\/v1\/tenants\/([^/]+)\/context:fetch$/);
+    const match = url.pathname.match(
+      /^\/v1\/tenants\/([^/]+)\/(context:fetch|context:invalidate|context:traces)$/
+    );
     if (!match || request.method !== "POST") return json({ error: "NOT_FOUND" }, 404);
 
     const tenantId = decodeURIComponent(match[1]);
+    const route = match[2];
     const assertionSecret =
       typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
         ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
@@ -1766,18 +2022,80 @@ export default {
     }
     const trusted = await trustedIdentity(request, tenantId, assertionSecret, rawBody, env.DB);
     if (!trusted.identity) {
+      // Unsigned / untrusted hops must not write into the URL tenant's
+      // context_fetch_runs — workers.dev remains reachable.
       return json({ error: trusted.error }, trusted.status ?? 401);
     }
-    const identity = trusted.identity;
 
+    if (route === "context:traces") {
+      if (!trusted.identity.permissions.includes("platform:read")) {
+        return json({ error: "PLATFORM_READ_REQUIRED" }, 403);
+      }
+      if (rawBody.trim()) {
+        try {
+          const payload = JSON.parse(rawBody) as unknown;
+          const record =
+            payload && typeof payload === "object" && !Array.isArray(payload)
+              ? (payload as Record<string, unknown>)
+              : null;
+          if (record && typeof record.tenantId === "string" && record.tenantId !== tenantId) {
+            return json({ error: "TENANT_MISMATCH" }, 403);
+          }
+        } catch {
+          return json({ error: "INVALID_REQUEST" }, 400);
+        }
+      }
+      return json(await loadContextAssemblyDashboard(env.DB, tenantId), 200, {
+        "cache-control": "private, no-store",
+      });
+    }
+
+    if (route === "context:invalidate") {
+      let payload: unknown;
+      try {
+        payload = JSON.parse(rawBody) as unknown;
+      } catch {
+        return json({ error: "INVALID_REQUEST" }, 400);
+      }
+      const record =
+        payload && typeof payload === "object" && !Array.isArray(payload)
+          ? (payload as Record<string, unknown>)
+          : null;
+      if (record && typeof record.tenantId === "string" && record.tenantId !== tenantId) {
+        return json({ error: "TENANT_MISMATCH" }, 403);
+      }
+      const result = await applyContextInvalidation(
+        env.DB,
+        record ? { ...record, tenantId } : { tenantId },
+        new Date()
+      );
+      if ("error" in result) return json({ error: result.error }, result.status);
+      return json(result, 200, { "cache-control": "private, no-store" });
+    }
+
+    const identity = trusted.identity;
     let body: AuthorizedContextFetchRequest;
     const correlationId = request.headers.get("x-correlation-id") ?? crypto.randomUUID();
+    const startedAt = Date.now();
     try {
       body = parseAuthorizedContextFetchRequest(JSON.parse(rawBody) as unknown, {
         rejectIdentityFields: true,
       });
     } catch (error) {
       const contextError = error as { code?: string; message?: string; status?: number };
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        status: "failed",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: [],
+        configSha: null,
+        configAuthority: "unknown",
+        missReason: contextError.code ?? "INVALID_REQUEST",
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       return json(
         { error: contextError.code ?? "INVALID_REQUEST", message: contextError.message },
         contextError.status ?? 400
@@ -1785,10 +2103,27 @@ export default {
     }
 
     try {
-      const bundle = await createContextFetchService(createD1ContextFetchPorts(env)).fetch(
+      const pin = resolveConfigPin(
+        request.headers.get(EFFECTIVE_CONFIG_SHA_HEADER) ?? env.EFFECTIVE_CONFIG_SHA,
+        request.headers.get(EFFECTIVE_CONFIG_AUTHORITY_HEADER) ?? env.EFFECTIVE_CONFIG_AUTHORITY
+      );
+      const bundle = await createContextFetchService(createD1ContextFetchPorts(env, pin)).fetch(
         identity,
         body
       );
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        contextId: bundle.contextId,
+        status: "assembled",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: bundle.uncertainty.items.map((item) => item.code),
+        configSha: bundle.receipt.configSha,
+        configAuthority: bundle.receipt.configAuthority,
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       return json(bundle, 200, {
         "cache-control": "private, no-store",
         "x-iw-context-id": bundle.contextId,
@@ -1802,6 +2137,19 @@ export default {
               500,
               error instanceof Error ? error.message : String(error)
             );
+      await recordTraceBestEffort(env, {
+        fetchRunId: crypto.randomUUID(),
+        tenantId,
+        principalId: identity.principalId,
+        status: contextError.status === 403 ? "denied" : "failed",
+        latencyMs: Math.max(0, Date.now() - startedAt),
+        exclusions: [],
+        configSha: null,
+        configAuthority: "unknown",
+        missReason: contextError.code,
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: new Date().toISOString(),
+      });
       if (contextError.status >= 500) {
         console.error("[context-fetch] request failed", {
           correlationId,
@@ -1930,8 +2278,7 @@ export class ContextMemoryDO extends DurableObject<Env> {
     const contentRecord = body.content_record as Record<string, JsonValue>;
     const ownership = await this.withClaimedScopeOwner(owner, async (transaction) => {
       const key = `${scope}:entries`;
-      const entries =
-        (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
+      const entries = (await transaction.get<Array<Record<string, JsonValue>>>(key)) ?? [];
       const index = entries.findIndex(
         (entry) => String(entry.memoryId ?? entry.memory_id) === memoryId
       );

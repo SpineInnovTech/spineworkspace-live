@@ -16,7 +16,6 @@ import {
 
 export type PlatformConfigDocument = Record<string, unknown>;
 import {
-  loadPublicSitesDocument,
   resolvePublicSiteUrls,
   type PublicSitesBindings,
 } from "./public-sites-bridge.ts";

@@ -111,11 +111,12 @@ Business Need / Signal / Work / Twin / Host
         → Spine (context, KPI, Signal, Work, projection refresh)
 ```
 
-Known conformance gap (Phase-1 inventory, 2026-09-11): a specialized
-Intelligence Twin path directly executes model-produced MCP steps, bypassing
-the Twin→proposal→Governance→ExecutionPlan→Hermes boundary. This is a P0
-violation tracked in the `17-` gap register — do not extend that path; route
-new work through the governed path.
+**SEC-02 posture (2026-10-09):** The specialized Twin orchestrator prepares
+playbooks only (no raw MCP mutation). Flow C session extraction stages
+organizational memory through `memory.propose` (Triage), not direct
+`memory.upsert_org` or fabricated approval. Twin `/v1/twin/act` with
+`draft_only=false` routes through Govern prepare → Hermes only. Do not
+reintroduce ACT-worker or connector invoke shortcuts for consequential work.
 
 ## 5. Memory and continuity flow
 

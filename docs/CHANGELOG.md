@@ -22,14 +22,241 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-DOC]** Record successful dev/staging integration, the failed-to-start live verification run, and merge-message metadata corrections without rewriting published history.
+  Proof: session commit ancestry verified on dev and staging; documentation whitespace check passed
+  Boundary: main gate and live certification remain pending
+  Evidence: docs/evidence/2026-10-09/e2e01-merge-preparation.md
+
+- **[SPINE-OPS · SPINE-DOC]** Record E2E merge scope, local checks and the corrected whitespace result for the documentation-only main-to-dev synchronization.
+  Proof: 14 web tests and 4 native helper tests passed; feature whitespace check passed; doctrine sync preserved two flagged existing Markdown hard breaks
+  Boundary: source integration evidence only; no live certification or deployment
+  Evidence: docs/evidence/2026-10-09/e2e01-merge-preparation.md
+
+### Architecture alignment and TEST identity parity
+
+- **[SPINE-AUTH · SPINE-OPS · SPINE-DOC]** Reconcile the supplied architecture map with current source and branches, record the complete E2E gap backlog, and align TEST web Worker identity variables with the existing TEST YAML, browser build and gateway. This removes a deployment configuration mismatch on the fresh-user path.
+
+  Proof: JSONC/YAML browser/server/build/gateway identity parity passed; ranking 19 passed; MCP surface 6 passed; specialized Twin authority/dispatch 3 passed
+  Boundary: no deployment; production login still 402; live E2E-01 remains unproven; source recovery and proposal findings remain open
+  Trace: SPINE-AUTH · SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-09/e2e01-architecture-assessment.md
+
+### Deployment access recovery preparation
+
+- **[SPINE-OPS · SPINE-SEC]** Retain the read-only Infisical MCP access diagnostic and setup instructions in the repository so cloud tasks can diagnose missing vault authentication without exposing credentials. The helper restricts tools, masks secret values and reports status metadata.
+
+  Proof: syntax and SDK module resolution checks passed; missing/invalid authentication paths exit 2 with status metadata
+  Boundary: live vault, Cloudflare and Neon authentication remain unverified; environment draft requirements are separate from Git; no deployment or rotation
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-09/deployment-access-recovery.md
+
+### E2E-01 native release preparation
+
+- **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Gateway workspace-scoped ingress now rejects unresolved runtime workspace identity instead of substituting the tenant ID. Cloudflare Workers Builds gets service-scoped validation commands, TEST publication through existing release checks, and inactive production version uploads. This advances generic signup/onboarding isolation and native deployment preparation.
+
+  Proof: native TEST builds — gateway 597 passed / 5 skipped; context-fetch 100 passed; pipeline 247 passed / 139 skipped; all three Wrangler dry-runs exited 0
+  Proof: `node --test scripts/cloudflare-workers-build.test.mjs` — 4 passed; gateway typecheck — 34 baseline errors, zero new diagnostics
+  Boundary: no live deployment or migration; Cloudflare tools/auth unavailable; E2E-01 and production readiness remain unproven
+  Trace: SPINE-AUTH · SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-09/e2e01-native-build-preparation.md
+
+### Security
+
+- **[SPINE-OPS · SPINE-AUTH]** G-14 Class A verify on the vault Descope project: eight host keys including `devin` already carry `host_adapter`. No re-mint. Two TEST-lane sessions mint and are rejected by `gateway.test` with invalid audience. G-26, MCP-01, and T1–T3 stay NO-GO.
+
+  Proof: `bootstrap-project.ts --host-tenant=iw-customer-zero --verify` — dry-run, all eight keys `host_adapter` set, e2e user session ok
+  Proof: `GATEWAY_URL=https://gateway.test.spineworkspace.com node scripts/ops/g14-post-rotation-smoke.mjs` — `/health` 200
+  Proof: two-tenant `auth/me` + discovery — both 401 `Invalid audience` (demo tenant and `uat-new-2026-10-09@spineworkspace.test`)
+  Boundary: Class B dashboards and history purge not run; no deploy; no MCP republication; no T1–T3
+  Trace: SPINE-OPS · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-09/ops-01-g14-rotation.md · docs/evidence/2026-10-09/auth-01-live-tenant-acceptance.md
+
+- **[SPINE-OPS · SPINE-CTX]** Gateway default worker vars pin `EFFECTIVE_CONFIG_AUTHORITY=compiled` and the embedded bundle, matching env.test and env.prod. Unset authority in code stays legacy. This is not G-26 fleet activation.
+
+  Proof: `cd services/gateway && pnpm exec vitest run src/effective-config-wrangler.test.ts src/effective-config-boot.test.ts` — 9/9 pass
+  Boundary: no deploy; other workers unchanged; T1–T3, secret rotation, MCP republication unchanged
+  Trace: SPINE-OPS · SPINE-CTX
+  Evidence: docs/evidence/2026-10-09/architecture-gap-closure-ledger.md
+
+- **[SPINE-OPS · SPINE-SEC]** OPS-01 G-14 rotation prep: checklist and post-rotation smoke scripts (env key presence + test-lane HTTP probes); prep doc reconciliation note; gap register G-14 hooks. No rotation performed.
+
+  Proof: `node scripts/ops/g14-pre-rotation-checklist.mjs` — exit 2 locally (expected without Class A env)
+  Proof: `GATEWAY_URL=https://gateway.test.spineworkspace.com node scripts/ops/g14-post-rotation-smoke.mjs` — health PASS
+  Boundary: founder Class A/B rotation and history purge not executed; Infisical inventory diff founder-only
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-09/ops-01-g14-rotation.md
+
+- **[SPINE-AUTH · SPINE-CTX · SPINE-GOV · SPINE-TWIN]** AUTH-01 live tenant acceptance (local + TEST-lane probes): multi-tenant One Access stamping on gateway context fetch, twin machine context, workbench capability JWT denial, discovery read-only (no connector execution hop), Twin act 503 when Govern/Hermes unbound (ACT never called). UAT scripts `auth-01-discovery-readonly-probe.ts` and dry-run without bearer record honest BLOCKED on test lane.
+
+  Proof: `pnpm exec vitest run services/gateway/src/context-fetch.test.ts services/gateway/src/twin-machine-context.test.ts services/gateway/src/platform-discovery.test.ts services/intelligence/src/think/twin-act-governed-http.integration.test.ts services/intelligence/src/think/twin-governed-act.test.ts --config vitest.config.ts` — pass
+  Proof: `cd services/gateway && pnpm exec vitest run src/workbench-capability-governed-tenant-denial.integration.test.ts` — 1/1 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass
+  Boundary: TEST-lane JWT matrix BLOCKED without UAT_BEARER; not Live-proven end-to-end; no deploy; OPS-01 unchanged until merged
+  Trace: SPINE-AUTH · SPINE-CTX · SPINE-GOV · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-09/auth-01-live-tenant-acceptance.md
+
+- **[SPINE-SEC · SPINE-CTX]** SEC-01 fail-closed ranking origin: unknown, missing, malformed, and fabricated `generated_by` values classify as `uncertain` and never become `pipeline`. Only `pipeline` and `typescript_intelligence` score as deterministic authority. AI-only sets still cannot produce a primary rank. Ranking explanations drop policy-redacted field names and leaked evidence refs.
+
+  Proof: `./node_modules/.bin/vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/context-invalidation.query.test.ts services/context-fetch/src/migrations.integration.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 116/116 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; no merge/deploy; SEC-02, AUTH-01, OPS-01, CTX-02/03, G-26, MCP-01, T1–T3 unchanged
+  Trace: SPINE-SEC · SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
+
+- **[SPINE-SEC · SPINE-TWIN · SPINE-GOV · SPINE-MEM]** SEC-02 quarantine: Flow C stages org-memory candidates via `memory.propose` only (no direct `memory.upsert_org` or fabricated approval). Twin act documents distinct Govern→Hermes execution paths; static authority tests guard against ACT bypass and upsert shortcuts.
+
+  Proof: `pnpm exec vitest run services/intelligence/src/think/context-to-truth.test.ts services/intelligence/src/think/cognitive-brain.authority.test.ts services/intelligence/src/agents/specialized/twin-orchestrator.authority.test.ts services/intelligence/src/think/twin-governed-act.test.ts services/intelligence/src/think/twin-act-governed-http.integration.test.ts services/intelligence/src/think/twin-governed-act.integration.test.ts --config vitest.config.ts` — 17/17 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass
+  Boundary: local proof only; not Live-proven; no merge/deploy; AUTH-01 and OPS-01 unchanged
+  Trace: SPINE-SEC · SPINE-TWIN · SPINE-GOV · SPINE-MEM
+  Evidence: docs/evidence/2026-10-09/sec-02-twin-govern-quarantine.md
+
+### Context
+
+- **[SPINE-CTX]** CTX-01 bounded invalidation: derived snapshot deletes are tenant/workspace/cause-scoped in SQL with `LIMIT 80` paging. Source events match `selected_spine_id`; Work/approval also match bundle `workId`. Entity 360 deletes by `anchor_spine_id` (or paged tenant-wide config only). Migration `0005_context_invalidation_indexes.sql` adds lookup indexes. Matcher remains a safety filter.
+
+  Proof: same 116/116 suite as SEC-01
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: related-entity fan-out (CTX-02) and invalidation generations (CTX-03) are not this change; not Live-proven; no deploy
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
+
+- **[SPINE-CTX · SPINE-OPS · SPINE-UI]** Context Dashboard (08.12): Context Assembly records tenant-scoped traces (latency, exclusions, config version, misses, auth failures) into `context_fetch_runs`. Gateway `POST /api/v1/context:traces` hops with One Access identity. Platform Observability lists this tenant's traces and invalidation events. Fabricated runtime-health numbers are not rendered.
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/context-assembly-trace.test.ts packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/gateway/src/context-fetch.test.ts --config vitest.config.ts` — 61/61 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/components/platform/context-assembly-dashboard.test.tsx apps/web/app/platform/[section]/context-dashboard.test.tsx` — 3/3 pass
+  Proof: `pnpm exec vitest run services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts packages/context-contracts/src/active-context.test.ts --config vitest.config.ts` — 33/33 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #390 as PR #391; no merge/deploy
+  Trace: SPINE-CTX · SPINE-OPS · SPINE-UI
+  Evidence: docs/evidence/2026-10-09/context-dashboard.md
+  Evidence: docs/evidence/2026-10-09/mp-08-go-integration-cert.md
+
+- **[SPINE-CTX · SPINE-PROJ]** Context Invalidation Bus (08.10): derived Active Context / Entity 360 snapshots are cached; source, permission, Work, approval, and config events delete only matching derived rows after tenant then workspace isolation. Work and other source tables are not deleted. Identical events produce identical cache keys. Gateway approval hops `context:invalidate` internally — the browser has no invalidate surface.
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts --config vitest.config.ts` — 51/51 pass
+  Proof: `pnpm exec vitest run services/gateway/src/context-fetch.test.ts services/gateway/src/workbench-hermes-closure.test.ts services/context-fetch/src/context-fetch.test.ts --config vitest.config.ts` — 36/36 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #389; no merge/deploy
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/context-invalidation-bus.md
+
+- **[SPINE-CTX · SPINE-WORK]** Full Context Ranker (08.6): Context Assembly stamps a deterministic `ranking` explanation on every bundle. Ranking is Work-root-first after tenant/workspace isolation; due date, Work.priority label, goals/KPIs, signals, relationships, evidence, and freshness are scored as disclosed inputs. `Work.priority` and `dueAt` stay source fields — they are never the presented rank. Interpreted (AI) signals are capped and cannot be the sole rank authority or silently replace Work. Missing, stale, and conflicting signals are explicit. Neighborhood expansion is budget-capped. Identical authorized inputs and the same pinned config SHA produce identical ranking JSON.
+
+  Proof: `pnpm exec vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/derive-business-context.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 102/102 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/lib/projection-runtime-contract.test.ts apps/web/components/context-actions/context-action-slot.test.tsx apps/web/components/projections/domain-view-shell.test.tsx apps/web/components/projections/signal-priority-rank.test.ts` — 65/65 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #388; no merge/deploy
+  Trace: SPINE-CTX · SPINE-WORK · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/context-ranker.md
+
+- **[SPINE-CTX · SPINE-WORK]** Context Assembly now treats tenant-scoped Work as the graph root and stamps a configuration SHA on every context receipt. Missing or workspace-inaccessible Work is `work_root_unresolved` with no fallback to unrelated context; a Work/entity mismatch is `work_root_anchor_mismatch` without silent retargeting. Neighborhood is disclosed as IDs. `receipt.configSha` is a validated 64-hex pin or `null`. Work.priority and dueAt remain source fields; optional `priorityRank` is overlay only (08.6 Full Ranker is not this change).
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/gateway/src/context-fetch.test.ts --config vitest.config.ts` — 74/74 pass
+  Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/lib/projection-runtime-contract.test.ts apps/web/components/context-actions/context-action-slot.test.tsx apps/web/components/projections/domain-view-shell.test.tsx` — 58/58 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; no merge to `dev`; 08.6/08.10/08.12/G-26 not in this change
+  Trace: SPINE-CTX · SPINE-WORK · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/work-root-and-config-receipt.md
+
+### Security
+
+- **[SPINE-SEC]** The telemetry service's `/api/logs` reader is fail-closed: every non-root path requires `x-service-secret` matching the worker's configured `SERVICE_SECRET`, a missing worker secret denies all reads, and `workers_dev = false` removes the public subdomain. The reader had been an unauthenticated `SELECT *` against the shared spine-cache D1. The Gateway's `TELEMETRY` binding is declared but never invoked, so no caller breaks.
+
+  Proof: `pnpm exec vitest run services/telemetry/src/index.test.ts --config vitest.config.ts` — 5/5 pass (unauthenticated 401, wrong secret 401, missing worker secret 401, authorized read 200, identity ping open)
+  Boundary: the deployed telemetry worker (if any) still runs the old build until redeployed; the raw D1 log store is a stopgap pending ADR-2026-10-08-03 retirement sequencing
+  Trace: SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
+
+### Ops
+
+- **[SPINE-OPS · SPINE-DOC]** ADR-2026-10-08-04 accepted (founder decision): the final technology stack names **two interfaces** over one Spine Fabric, One Access, governance boundary, and one logical network entry — **IW Spine Tools (MCP)** (governed access to context, knowledge, memory, Work, capabilities) and **IW Continuity Bridge** (governed communication, context sharing, state relay, agent handoffs, continuity across tools, platforms, AI hosts, sessions — a communication and continuity layer, not merely an MCP server; transports include MCP, A2A, ACP, APIs, events). Factual reconciliation: the enforced public surface is **29** ratified semantic tools (19 core + 10 ratified reads) — the founder doc's "24" and the R9 label's "19" were both stale; the gate label is corrected without changing the enforced list. npm check: `iw-spine-network@1.0.0` is published (2026-08-20) with stale metadata (retired IntegrateWise brand, 19-tool description) — corrected republish sequenced; `iw-continuity-bridge` is not on npm (publication gated on Bridge certification). Canon §3 vocabulary amended under the ADR.
+
+  Proof: `docs/canonical/adr/ADR-2026-10-08-04-iw-spine-tools-and-iw-continuity-bridge.md`; canon `00` §3 vocabulary rows added; `docs/evidence/2026-10-08/final-stack-iw-spine-tools-and-continuity-bridge.md` maps both interfaces to real code and records the npm registry facts
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` re-run after the label correction — all boundaries pass
+  Boundary: IW Continuity Bridge distribution and cross-host handoff are not live-certified; `iw-spine-network` metadata republish sequenced; `07` map rows not yet redrawn; T1–T3 remain NO-GO
+  Trace: SPINE-DOC · SPINE-CAP
+  Evidence: docs/evidence/2026-10-08/final-stack-iw-spine-tools-and-continuity-bridge.md
+
+- **[SPINE-SEC]** Runtime exposure **closed live**: the deployed telemetry worker was still the pre-fix build and served `GET /api/logs` unauthenticated (HTTP 200, raw `worker_logs` rows) at `spineworkspace-telemetry.connect-a1b.workers.dev`. The workers.dev subdomain was disabled via the Cloudflare API (`{"enabled": false}` — the PATCH method is rejected for the user-token auth scheme; POST `/subdomain` is the working call) and the closure was verified live (404) plus authoritatively (`enabled: false, previews_enabled: false`). Retained `worker_logs` rows in spine-cache D1 remain for the ADR-03 purge decision.
+
+  Proof: `docs/evidence/2026-10-08/telemetry-runtime-exposure-remediated.md` — probe timeline, disable call, live 404 re-probe, authoritative setting
+  Boundary: deployed worker code is still the old build (redeploy with `workers_dev = false` at the next deploy); unauthenticated read counts during the exposure window (2026-06-02 → 2026-10-08) not yet reviewed; retained D1 rows not purged
+  Trace: SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/telemetry-runtime-exposure-remediated.md
+
+### Ops
+
+- **[SPINE-OPS · SPINE-DOC]** Codebase alignment audit against the consolidated ADR-2026-10-08-04: every layer and all ten invariants verified against real code. Aligned: unified entry (Spine Tools live, Bridge contracts), identity/activation, experience surfaces, intelligence/context components, Spine Fabric chain, capability/execution plane, and invariants 1–5, 7–10. Partial: invariant 6 (scoped communication — Bridge operations exist as protected internal capabilities with `context:share` scope, but the full purpose/actor/tenant/target/field-scope/permissions/expiry envelope is not uniformly enforced). Gaps requiring closure, in order: npm parity (19/29), Bridge distribution + cross-host handoff, Context Assembly + Twin live proof, execution closure live proof, then T1–T3 + MP-13. Alignment ≠ certification — code existing is not live proof.
+
+  Proof: `docs/evidence/2026-10-08/codebase-alignment-consolidated-architecture.md` — layer-by-layer and invariant-by-invariant verification with code references
+  Boundary: no runtime certification claimed; T1–T3 remain NO-GO; deployed runtime does not match this source
+  Trace: SPINE-DOC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/codebase-alignment-consolidated-architecture.md
+
+### Ops (earlier) (founder decision): Cloudflare Workers Builds replaces CircleCI as the CI/CD default for both repositories — service-scoped builds only (20-minute timeout), production promotion stays governed (`release:deploy` + confirm-production + evidence; `wrangler versions upload` without activation for protected services); Cloudflare Observability becomes the default platform while governed audit evidence stays in Spine; Datadog is removed only after a proven Cloudflare-native validation and rollback drill; the MCP estate stays discoverable through the single logical Spine entry and never becomes compulsory runtime hops; the raw telemetry store is retired only after native-querying and R2-archive confirmation.
+
+  Proof: `docs/canonical/adr/ADR-2026-10-08-03-cloudflare-native-cicd-and-observability.md` recorded; adoption evidence with the telemetry finding in `docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md`
+  Boundary: dashboard-side Workers Builds connection, Datadog removal, and telemetry retirement are sequenced operator work; no deployment performed
+  Trace: SPINE-OPS · SPINE-SEC · SPINE-DOC
+  Evidence: docs/evidence/2026-10-08/cloudflare-native-cicd-adoption.md
+
 ### Added
+
+- **[SPINE-AUTH · SPINE-SEC]** TEST D1 schema audit (read-only, Cloudflare API) found a third `tenant_users` shape on `spineworkspace-spine-test`: globally-unique `email`, `name NOT NULL`, no `principal_id`/`avatar_url`/`department`/`plan`. Neither migration 023 nor tenants 0011 can run against it. Migration `sql-migrations/d1/024_tenant_users_membership_live_shape.sql` rebuilds the live shape into the many-to-many membership (row `id`, backfilled `principal_id`, `UNIQUE(tenant_id, principal_id)` + `UNIQUE(tenant_id, email)`), and its test reconstructs the live DDL verbatim. Full pre-migration row backup captured outside the repository (contains PII — not committed).
+
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-users-live-shape-migration.test.ts src/tenant-users-migration.test.ts src/tenant-membership-sync.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/workspace-spine-test-d1-shape.test.ts` — 39/39 pass
+  Proof: gateway `tsc` — 0 errors in new files (38 pre-existing in untouched files, unchanged baseline)
+  Boundary: 024 is applied to TEST D1 (2026-10-08, window 13:57:25Z–14:01:15Z, backup-first, verified; earlier "~19:20 UTC" stamp corrected); prod shape unverified (needs the same PRAGMA audit); TEST Workers not yet redeployed onto the rebuilt shape; T1–T3 remain NO-GO
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
+
+### Fixed
+
+- **[SPINE-OPS · SPINE-DOC]** Local CI-gate repairs on the branch head: `packages/config` no longer re-exports the vault resolver from its public index (the runtime edge dragged `node:fs` through `platform-config.ts` into the platform client bundle and broke `next build`); `apps/web/lib/spine/fetch-business-context.ts` parenthesizes `??` mixed with `||` (SWC syntax error, web build red since `3ac820b9c`); the config-fabric wrangler-bindings test now asserts the deliberate test-env contract (PROJECTION_AUDIENCE loopback, CONTEXT_FETCH → context-fetch-test) instead of a removed binding; the four documented config-package type errors are fixed, so `@spineworkspace/config` typechecks clean. The regenerated embedded EffectiveConfig carries the current `codeSha` with unchanged config SHAs.
+
+  Proof: `pnpm run fabric:check` — full pass (validate, compile, verify-equivalence, governed-url-literals, wrangler-platform-urls, infrastructure-config-fabric, developer-entry-points-alignment, config-fabric 20/20)
+  Proof: `VITE_API_BASE_URL="" VITE_STREAM_URL="" pnpm exec turbo build` minus the six known-red packages — 44/44 tasks succeed
+  Proof: `pnpm --filter @spineworkspace/config exec tsc --noEmit` — clean; `pnpm --filter @spineworkspace/config test` — 37/37 pass
+  Proof: `pnpm --filter @spineworkspace/platform exec tsc --noEmit` — 0 errors; `pnpm --filter @spineworkspace/platform build` — succeeds
+  Proof: `pnpm run check:architecture` — pass; `pnpm run check:deployment-policy` / `check:external-hosting` / `check:governed-url-literals` / `check:infrastructure-config-fabric` / `check:developer-entry-points-alignment` — pass
+  Boundary: remaining known debts unchanged and pre-existing on `dev` (introduced by `3ac820b9c` or earlier): workbench-edge typecheck (3), gateway gateway.test.ts loopback-resolver test (1), capability spine-anchor tests, mcp-connector discovery-tools tests, web suite failures incl. create-canonical-work-record (branch diff for each failing surface is empty), apps/portfolio `next lint` CLI breakage, governed-chain known-red set. No deployment performed
+  Trace: SPINE-OPS
+  Evidence: docs/evidence/2026-10-08/local-gate-repairs.md
+
+### Security
+
+- **[SPINE-SEC · SPINE-AUTH]** Store, platform session, and Marketplace connections no longer treat an unverified token or a caller-supplied tenant as authority. Store verifies HS256 issuer/audience/expiry or the configured Descope project's RS256 issuer, audience, and signature before reading claims, and machine calls need a short-lived `x-store-assertion` whose tenant is inside the signature. Platform `verifyCredential` asks Gateway for the actor, derives the profile from verified membership roles (only owner/admin reach `admin`; a plain member can no longer disconnect tenant-wide connections), and fails closed when Gateway is unset or unreachable. The Marketplace connections route uses the authenticated tenant; `?tenant=` can only confirm it. The platform session secret no longer falls back to a source literal.
+
+  Proof: `pnpm exec vitest run services/store/src/store.test.ts services/store/src/token-authority.test.ts apps/platform/lib/server/credential.test.ts --config vitest.config.ts` — 27/27 pass
+  Proof: `pnpm exec vitest run apps/platform --config apps/platform/vitest.config.ts` — 10/10 pass (member and legacy-operator DELETE are 403; admin disconnects)
+  Proof: `pnpm exec vitest run lib/marketplace/connections-tenant.test.ts --config apps/web/vitest.config.ts` — 3/3 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/external-workspace.test.ts src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts` — 15/15 pass
+  Proof: `pnpm exec tsc --noEmit -p services/store/tsconfig.json` — clean
+  Proof: `node scripts/check-architecture-boundaries.mjs --strict` — all boundaries pass
+  Boundary: TEST and production workers are not redeployed; migration 023 is not applied; Descope management health and T1–T3 remain NO-GO; a stolen `SERVICE_SECRET` can still mint a store assertion until it expires. Platform `tsc` reports 1 pre-existing error in `packages/config/src/expand-config-fabric.ts` (TS2322); none in the files this change touches
+  Trace: SPINE-SEC · SPINE-AUTH
+  Evidence: docs/evidence/2026-10-08/identity-trust-fail-closed.md
+  Evidence: docs/evidence/2026-10-08/membership-migration-decision-matrix.md
+
+### Added
+
+- **[SPINE-AUTH · SPINE-SEC]** Many-to-many tenant membership: one principal can hold an independent role in each tenant. D1 `tenant_users.id` is the membership row; `principal_id` is the person. Unique keys are `(tenant_id, principal_id)` and `(tenant_id, email)`. Verified membership sync returns an explicit result and the sign-in path fails closed when the projection write does not land.
+
+  Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-membership.test.ts src/tenant-authority.test.ts` — 20/20 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/tenant-users-migration.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts src/workspace-spine-test-d1-shape.test.ts src/descope-auth.test.ts src/tenant-membership-profile.test.ts` — 56/56 pass
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/auth-me.test.ts src/oauth.test.ts src/auth-route-cors.test.ts` — 19/19 pass
+  Proof: `pnpm --filter @spineworkspace/types exec tsc --noEmit` — clean
+  Boundary: migration is not applied to TEST or production D1; Cloudflare prod not deployed; Flow D and Context Assembly are not certified
+  Trace: SPINE-AUTH · SPINE-SEC
+  Evidence: docs/evidence/2026-10-08/many-to-many-tenant-membership.md
 
 - **[SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC]** Dynamic Tenant Binding Fabric: every tenant, workspace, host, and capability binds at runtime from verified membership and Flow D — not from Customer Zero mappings, YAML tenant lists, or a first-customer special path. Customer Zero is an ordinary tenant. Twin entitlement, Base Workbench, and workspace resolution use the same rules for every tenant.
 
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/tenant-membership-sync.test.ts src/descope-auth.test.ts src/external-workspace.test.ts src/universal-entry.test.ts src/demo-harness-external-tenant.test.ts src/universal-entry-gateway.test.ts` — 43/43 pass
   Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/auth/session-identity.test.ts` — 7/7 pass
   Proof: `pnpm --filter @spineworkspace/types exec vitest run src/tenant-authority.test.ts` — 17/17 pass
-  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed; D1 `tenant_users.id` remains a single-row principal key (identity-layer M:N is Descope tenants + explicit selection)
+  Boundary: T1–T3 still NO-GO (Descope management unreachable on TEST); Cloudflare prod not deployed. D1 many-to-many membership is the entry above.
   Trace: SPINE-AUTH · SPINE-CAP · SPINE-GOV · SPINE-DOC
   Evidence: docs/evidence/2026-10-08/dynamic-tenant-binding-fabric.md
 

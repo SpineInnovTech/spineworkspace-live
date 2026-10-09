@@ -13,7 +13,7 @@ describe("vault-context", () => {
     expect(ctx.infisical.projectId.length).toBeGreaterThan(10);
     expect(ctx.infisical.slug).toBe("iw-providers");
     expect(ctx.infisical.environment).toBe("prod");
-    expect(ctx.descope.projectId).toMatch(/^P3HJyxn/);
+    expect(ctx.descope.projectId).toMatch(/^P3KIm/);
     expect(ctx.descope.managementKeySecretRef).toBe("DESCOPE_MANAGEMENT_KEY");
   });
 

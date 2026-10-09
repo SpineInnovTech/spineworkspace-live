@@ -13,10 +13,11 @@ CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NUL
   plan TEXT NOT NULL DEFAULT 'free', status TEXT NOT NULL DEFAULT 'active',
   settings TEXT NOT NULL DEFAULT '{}', metadata TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, tenant_id TEXT);
-CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
+CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL,
+  email TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
   status TEXT NOT NULL DEFAULT 'active', metadata TEXT NOT NULL DEFAULT '{}',
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_seen_at TEXT);
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_seen_at TEXT,
+  UNIQUE(tenant_id, principal_id), UNIQUE(tenant_id, email));
 CREATE TABLE workspaces (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL,
   type TEXT NOT NULL DEFAULT 'production', settings TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -106,6 +107,8 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
       // is best effort and never blocks onboarding.
       base_workbench_provisioned: false,
       workbench_state: "new_workspace",
+      // No HYPERDRIVE in this fixture: canonical registration is reported, never faked.
+      canonical_tenant: "unbound",
     });
 
     const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
@@ -142,8 +145,8 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
     raw.exec(`
       INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
       VALUES ('iw-customer-zero', 'CZ', 'cz', 'free', 'active', '{}', '{}', 'x', 'x');
-      INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
-      VALUES ('demo-cz', 'iw-customer-zero', 'demo@spineworkspace.com', 'demo', 'owner', 'active', '{}', 'x', 'x');
+      INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)
+      VALUES ('demo-cz', 'iw-customer-zero', 'demo-cz', 'demo@spineworkspace.com', 'demo', 'owner', 'active', '{}', 'x', 'x');
       INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
       VALUES ('ws-iw-customer-zero', 'iw-customer-zero', 'Primary', 'x', 'x');
     `);

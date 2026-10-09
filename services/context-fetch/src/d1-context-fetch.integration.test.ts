@@ -22,8 +22,10 @@ import type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./re
 import type { ContextPlan } from "./context-plan.js";
 import contextFetchWorker, {
   ContextMemoryDO,
+  applyContextInvalidation,
   createContextFetchService,
   createD1ContextFetchPorts,
+  recordContextAssemblyTrace,
   type Env as ContextFetchAdapterEnv,
 } from "./index.js";
 import { readFileSync } from "node:fs";
@@ -70,7 +72,11 @@ function makeD1(
         },
         async all<T>() {
           const { sql: execSql, params: execParams } = sqliteParamsForD1(sql, params);
-          return { results: db.prepare(execSql).all(...execParams) as T[], success: true, meta: {} };
+          return {
+            results: db.prepare(execSql).all(...execParams) as T[],
+            success: true,
+            meta: {},
+          };
         },
         async run() {
           if (options.failSql?.test(sql)) throw new Error("sensitive adapter write failure");
@@ -228,6 +234,15 @@ function formedBundle(): ActiveContextBundle {
     freshness: { status: "live", sources: [] },
     uncertainty: { items: [], unresolvedLinkCount: 0 },
     returnState: { route: "/accounts" },
+    assemblyIntent: { purpose: "context_assembly" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: "2026-08-09T00:00:00.000Z",
+      sourceRefs: [],
+    },
     expiresAt: "2099-01-01T00:00:00.000Z",
   };
 }
@@ -296,7 +311,12 @@ function tamperAssertionAuthority(
 
 function setupDatabase(): InstanceType<typeof DatabaseSync> {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_tenant_linked_views.sql", "0002_active_context_operational.sql"]) {
+  for (const file of [
+    "0001_tenant_linked_views.sql",
+    "0002_active_context_operational.sql",
+    "0004_context_invalidation.sql",
+    "0005_context_invalidation_indexes.sql",
+  ]) {
     db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
   }
   db.prepare(
@@ -434,6 +454,29 @@ function setupDatabase(): InstanceType<typeof DatabaseSync> {
     "2026-08-09T00:00:00.000Z"
   );
 
+  db.prepare(
+    `INSERT INTO work_items (
+       work_item_id, tenant_id, entity_spine_id, workspace_id, department_key, object_type,
+       title, description, status, priority, owner_user_id, due_at,
+       custom_fields_json, provenance_json, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', '{}', ?, ?)`
+  ).run(
+    "work-renewal-1",
+    "tenant-a",
+    "account-a",
+    "workspace-a",
+    "support",
+    "renewal",
+    "Renewal recovery",
+    "Recover the at-risk renewal",
+    "open",
+    "high",
+    "principal-a",
+    "2026-08-10T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z",
+    "2026-08-09T00:00:00.000Z"
+  );
+
   const insertMemory = db.prepare(
     `INSERT INTO memory_entries (
       memory_id, tenant_id, workspace_id, user_id, subject_spine_id, memory_scope,
@@ -485,6 +528,7 @@ function plan(overrides: Partial<ContextPlan> = {}): ContextPlan {
     selectedEntityType: "account",
     scopes: ["entity", "memory"],
     relationshipDepth: 0,
+    assemblyIntent: { purpose: "context_assembly" },
     ...overrides,
   };
 }
@@ -678,7 +722,9 @@ describe("D1 context authorization boundary", () => {
     expect(bundle.principal.workspaceId).toBe("workspace-a");
     expect(bundle.selection.fields.displayLabel).toBe("Account A");
     expect(
-      db.prepare("SELECT tenant_id, workspace_id, selected_spine_id FROM view_context_snapshots").get()
+      db
+        .prepare("SELECT tenant_id, workspace_id, selected_spine_id FROM view_context_snapshots")
+        .get()
     ).toEqual({
       tenant_id: "tenant-a",
       workspace_id: "workspace-a",
@@ -1492,5 +1538,563 @@ describe("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
     expect(
       bundle.uncertainty.items.filter((item) => item.code.startsWith("canonical_spine_"))
     ).toEqual([]);
+  });
+});
+
+describe("Work-root assembly and config receipt", () => {
+  let db: InstanceType<typeof DatabaseSync>;
+
+  beforeEach(() => {
+    db = setupDatabase();
+  });
+
+  it("loads the tenant-scoped Work row as the graph root", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, purpose: "workbench_view", workId: "work-renewal-1" });
+
+    expect(bundle.workRoot).toMatchObject({
+      workId: "work-renewal-1",
+      title: "Renewal recovery",
+      status: "open",
+      priority: "high",
+      linkedEntityId: "account-a",
+      source: "spine_work_item",
+    });
+    expect(bundle.workRoot?.neighborhood.entityIds).toContain("account-a");
+    expect(bundle.receipt.configSha).toBeNull();
+    expect(bundle.receipt.configAuthority).toBe("unknown");
+    expect(bundle.freshness.sources.map((source) => source.sourceRef)).toContain(
+      "work:work-renewal-1"
+    );
+    expect(bundle.ranking?.workId).toBe("work-renewal-1");
+    expect(bundle.ranking?.rank).toBe(bundle.workRoot?.priorityRank);
+    expect(bundle.workRoot?.priority).toBe("high");
+    expect(bundle.ranking?.rank).not.toBe(bundle.workRoot?.priority);
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      true
+    );
+  });
+
+  it("does not invent a Work row and records the gap", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, workId: "work-does-not-exist" });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_unresolved" })
+    );
+  });
+
+  it("does not use another workspace's Work as the graph root", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(
+      identity({
+        principalId: "principal-b",
+        sessionId: "session-b",
+        workspaceId: "workspace-b",
+      }),
+      {
+        ...request,
+        selection: { entityId: "account-b", entityType: "account" },
+        workId: "work-renewal-1",
+      }
+    );
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_unresolved" })
+    );
+    expect(bundle.selection.entityId).toBe("account-b");
+    expect(bundle.ranking?.missing).toContain("work_root");
+    expect(bundle.ranking?.workId).toBeUndefined();
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      false
+    );
+  });
+
+  it("keeps Work as the root when the selected entity is a neighborhood member", async () => {
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(
+      identity({
+        principalId: "admin-a",
+        roles: ["admin"],
+      }),
+      {
+        ...request,
+        selection: { entityId: "account-shared", entityType: "account" },
+        workId: "work-renewal-1",
+      }
+    );
+    expect(bundle.workRoot).toMatchObject({
+      workId: "work-renewal-1",
+      linkedEntityId: "account-a",
+      priority: "high",
+    });
+    expect(bundle.workRoot?.dueAt).toBe("2026-08-10T00:00:00.000Z");
+    expect(bundle.selection.entityId).toBe("account-shared");
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({ code: "work_root_anchor_mismatch" })
+    );
+  });
+
+  it("stamps Gateway hop SHA on the receipt and rejects a non-hex pin", async () => {
+    const sha = "c".repeat(64);
+    const pinned = await createContextFetchService(
+      createD1ContextFetchPorts({
+        DB: makeD1(db),
+        EFFECTIVE_CONFIG_SHA: sha,
+        EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      })
+    ).fetch(identity(), request);
+    expect(pinned.receipt.configSha).toBe(sha);
+    expect(pinned.receipt.configAuthority).toBe("compiled");
+
+    const garbage = await createContextFetchService(
+      createD1ContextFetchPorts({
+        DB: makeD1(db),
+        EFFECTIVE_CONFIG_SHA: "not-a-sha",
+        EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+      })
+    ).fetch(identity(), request);
+    expect(garbage.receipt.configSha).toBeNull();
+    expect(garbage.receipt.configAuthority).toBe("unknown");
+  });
+
+  it("ranks tenant-scoped neighborhood signals deterministically with the Work root", async () => {
+    db.prepare(
+      `INSERT INTO entity_spine
+         (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+          lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+       VALUES (?, 'tenant-a', 'signal', ?, 'Renewal risk', 'active', '{}', '{}', ?, ?, NULL)`
+    ).run(
+      "signal-renewal-1",
+      "signal-renewal-1",
+      "2026-08-09T00:00:00.000Z",
+      "2026-08-09T00:00:00.000Z"
+    );
+    db.prepare(
+      `INSERT INTO signals (
+         signal_id, tenant_id, entity_spine_id, subject_spine_id, signal_type, category,
+         title, severity, status, dimensions_json, origin_json, detected_at
+       ) VALUES (?, 'tenant-a', ?, 'account-a', 'renewal_risk', 'risk', 'Renewal at risk',
+         'high', 'open', '{}', ?, '2026-08-09T00:00:00.000Z')`
+    ).run("sig-renewal-1", "signal-renewal-1", JSON.stringify({ generated_by: "pipeline" }));
+
+    const sha = "d".repeat(64);
+    const ports = createD1ContextFetchPorts({
+      DB: makeD1(db),
+      EFFECTIVE_CONFIG_SHA: sha,
+      EFFECTIVE_CONFIG_AUTHORITY: "compiled",
+    });
+    const service = createContextFetchService({
+      ...ports,
+      now: () => new Date("2026-08-09T10:00:00.000Z"),
+    });
+    const first = await service.fetch(identity(), {
+      ...request,
+      workId: "work-renewal-1",
+    });
+    const second = await service.fetch(identity(), {
+      ...request,
+      workId: "work-renewal-1",
+    });
+
+    expect(first.ranking?.configSha).toBe(sha);
+    expect(JSON.stringify(first.ranking)).toBe(JSON.stringify(second.ranking));
+    expect(first.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(true);
+    expect(first.ranking?.contributions.some((item) => item.key === "due_date_urgency")).toBe(true);
+  });
+
+  it("does not promote missing or fabricated signal origins to pipeline authority", async () => {
+    for (const [spineId, signalId, originJson] of [
+      ["signal-missing-1", "sig-missing-1", "{}"],
+      ["signal-fake-1", "sig-fake-1", JSON.stringify({ generated_by: "admin" })],
+      ["signal-pipe-2", "sig-pipe-2", JSON.stringify({ generated_by: "pipeline" })],
+    ] as const) {
+      db.prepare(
+        `INSERT INTO entity_spine
+           (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+            lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+         VALUES (?, 'tenant-a', 'signal', ?, ?, 'active', '{}', '{}', ?, ?, NULL)`
+      ).run(spineId, spineId, signalId, "2026-08-09T00:00:00.000Z", "2026-08-09T00:00:00.000Z");
+      db.prepare(
+        `INSERT INTO signals (
+           signal_id, tenant_id, entity_spine_id, subject_spine_id, signal_type, category,
+           title, severity, status, dimensions_json, origin_json, detected_at
+         ) VALUES (?, 'tenant-a', ?, 'account-a', 'renewal_risk', 'risk', ?,
+           'critical', 'open', '{}', ?, '2026-08-09T00:00:00.000Z')`
+      ).run(signalId, spineId, signalId, originJson);
+    }
+
+    const bundle = await createContextFetchService(
+      createD1ContextFetchPorts({ DB: makeD1(db) })
+    ).fetch(identity(), { ...request, workId: "work-renewal-1" });
+
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("signal:sig-pipe-2");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-missing-1");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-fake-1");
+    expect(bundle.ranking?.conflicts.some((item) => item.code === "uncertain_signal_origin")).toBe(
+      true
+    );
+  });
+
+  it("invalidates derived snapshots on source change without deleting Work", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+    };
+    await ports.persist(bundle);
+    const workBefore = db
+      .prepare("SELECT COUNT(*) AS count FROM work_items WHERE tenant_id = 'tenant-a'")
+      .get() as { count: number };
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      workspaceId: "workspace-a",
+      entityId: "account-a",
+    });
+
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toContain("context-atomic");
+    expect(result.deletedEntity360Anchors).toContain("account-a");
+    expect(db.prepare("SELECT COUNT(*) AS count FROM view_context_snapshots").get()).toEqual({
+      count: 0,
+    });
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM entity360_projection_snapshots").get()
+    ).toEqual({ count: 0 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM work_items WHERE tenant_id = 'tenant-a'").get()
+    ).toEqual(workBefore);
+    await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
+  });
+
+  it("CTX-02: source invalidation fans out to relationship neighbors' snapshots", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    // account-neighbor is declared related to account-a; its derived snapshot
+    // embeds account-a and must be invalidated when account-a changes.
+    db.prepare(
+      `INSERT INTO entity_spine
+         (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+          lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+       VALUES ('account-neighbor', 'tenant-a', 'account', 'account-neighbor', 'Neighbor',
+         'active', '{}', '{}', '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
+    ).run();
+    db.prepare(
+      `INSERT INTO spine_relationships
+         (relationship_id, tenant_id, source_spine_id, target_spine_id, relationship_type,
+          relationship_data_json, provenance_json, valid_from, created_at, valid_to)
+       VALUES ('rel-neighbor', 'tenant-a', 'account-neighbor', 'account-a', 'related_to',
+         '{}', '{}', '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
+    ).run();
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-neighbor",
+      selection: { entityId: "account-neighbor", entityType: "account", fields: {} },
+      entity360: null,
+    });
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      entityId: "account-a",
+    });
+
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toContain("ctx-neighbor");
+  });
+
+  it("CTX-03: an invalidation during assembly prevents persisting a stale snapshot", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      contextId: "ctx-stale",
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    };
+    // Assembly read sources at 2026-08-09T00:00:00Z; the invalidation landed after.
+    db.prepare(
+      `INSERT INTO context_invalidation_events (
+         event_id, tenant_id, workspace_id, cause, work_id, entity_id, principal_id,
+         config_sha, keys_json, deleted_snapshot_ids_json, deleted_entity360_anchors_json, created_at
+       ) VALUES (
+         'evt-during-assembly', 'tenant-a', NULL, 'source', NULL, 'account-a', NULL,
+         NULL, '[]', '[]', '[]', '2026-08-09T01:00:00.000Z'
+       )`
+    ).run();
+
+    await ports.persist(bundle);
+
+    expect(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM view_context_snapshots WHERE context_id = 'ctx-stale'"
+        )
+        .get()
+    ).toEqual({ count: 0 });
+  });
+
+  it("CTX-03: a bundle assembled after the invalidation still persists", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      contextId: "ctx-fresh",
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+      receipt: {
+        ...formedBundle().receipt,
+        assembledAt: "2026-08-10T00:00:00.000Z",
+      },
+    };
+    db.prepare(
+      `INSERT INTO context_invalidation_events (
+         event_id, tenant_id, workspace_id, cause, work_id, entity_id, principal_id,
+         config_sha, keys_json, deleted_snapshot_ids_json, deleted_entity360_anchors_json, created_at
+       ) VALUES (
+         'evt-before-assembly', 'tenant-a', NULL, 'source', NULL, 'account-a', NULL,
+         NULL, '[]', '[]', '[]', '2026-08-09T01:00:00.000Z'
+       )`
+    ).run();
+
+    await ports.persist(bundle);
+
+    expect(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM view_context_snapshots WHERE context_id = 'ctx-fresh'"
+        )
+        .get()
+    ).toEqual({ count: 1 });
+  });
+
+  it("keeps another workspace and another tenant's derived cache", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-a",
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-b",
+      selection: { ...formedBundle().selection, entityId: "account-b" },
+      principal: {
+        ...formedBundle().principal,
+        principalId: "principal-b",
+        workspaceId: "workspace-b",
+      },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-other" },
+      entity360: null,
+    });
+    db.prepare(
+      `INSERT INTO tenants (tenant_id, tenant_slug, legal_name, status, region, data_residency, created_at, updated_at)
+       VALUES ('tenant-b', 'tenant-b', 'Tenant B', 'active', 'auto', 'auto',
+               '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z')`
+    ).run();
+    db.prepare(
+      `INSERT INTO view_context_snapshots (
+         context_id, tenant_id, workspace_id, principal_id, source_view_id, target_view_id,
+         selected_spine_id, context_bundle_json, policy_snapshot_json, freshness_summary_json,
+         return_state_json, created_at, expires_at
+       ) VALUES (
+         'ctx-foreign', 'tenant-b', NULL, 'principal-x', 'accounts', NULL, NULL,
+         '{}', '{}', '{}', '{}', '2026-08-09T00:00:00.000Z', '2099-01-01T00:00:00.000Z'
+       )`
+    ).run();
+
+    await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "work",
+      workspaceId: "workspace-a",
+      workId: "work-renewal-1",
+    });
+
+    const remaining = db
+      .prepare("SELECT context_id FROM view_context_snapshots ORDER BY context_id")
+      .all() as Array<{ context_id: string }>;
+    expect(remaining.map((row) => row.context_id)).toEqual(["ctx-b", "ctx-foreign"]);
+  });
+
+  it("invalidates only the selected entity snapshot inside the same workspace", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-entity-a",
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-entity-b",
+      selection: { ...formedBundle().selection, entityId: "account-b" },
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-other" },
+      entity360: null,
+    });
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      workspaceId: "workspace-a",
+      entityId: "account-a",
+    });
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toEqual(["ctx-entity-a"]);
+    const remaining = db
+      .prepare("SELECT context_id FROM view_context_snapshots ORDER BY context_id")
+      .all() as Array<{ context_id: string }>;
+    expect(remaining.map((row) => row.context_id)).toEqual(["ctx-entity-b"]);
+  });
+
+  it("rejects a cross-tenant invalidate hop and accepts a signed tenant-scoped hop", async () => {
+    const ports = createD1ContextFetchPorts({ DB: makeD1(db) });
+    await ports.persist({
+      ...formedBundle(),
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+    });
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+
+    const mismatchBody = JSON.stringify({
+      tenantId: "tenant-b",
+      cause: "source",
+      entityId: "account-a",
+    });
+    const mismatch = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:invalidate" },
+        { body: mismatchBody, requestPath: "/v1/tenants/tenant-a/context:invalidate" }
+      ),
+      workerEnv
+    );
+    expect(mismatch.status).toBe(403);
+
+    const okBody = JSON.stringify({
+      tenantId: "tenant-a",
+      cause: "permission",
+      principalId: "principal-a",
+    });
+    const ok = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:invalidate" },
+        { body: okBody, requestPath: "/v1/tenants/tenant-a/context:invalidate" }
+      ),
+      workerEnv
+    );
+    expect(ok.status).toBe(200);
+    const payload = (await ok.json()) as { deletedSnapshotIds: string[] };
+    expect(payload.deletedSnapshotIds).toContain("context-atomic");
+  });
+
+  it("lists only this tenant's assembly traces and records auth failures", async () => {
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+    db.prepare(
+      `INSERT INTO tenants (tenant_id, tenant_slug, legal_name, status, region, data_residency, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      "tenant-b",
+      "tenant-b",
+      "Tenant B",
+      "active",
+      "auto",
+      "auto",
+      "2026-08-09T00:00:00.000Z",
+      "2026-08-09T00:00:00.000Z"
+    );
+    const d1 = makeD1(db);
+    await recordContextAssemblyTrace(d1, {
+      fetchRunId: "run-a",
+      tenantId: "tenant-a",
+      principalId: "principal-a",
+      status: "assembled",
+      latencyMs: 12,
+      exclusions: ["work_root_unresolved"],
+      configSha: null,
+      configAuthority: "unknown",
+      startedAt: "2026-10-09T00:00:00.000Z",
+      completedAt: "2026-10-09T00:00:00.012Z",
+    });
+    await recordContextAssemblyTrace(d1, {
+      fetchRunId: "run-b",
+      tenantId: "tenant-b",
+      principalId: "principal-b",
+      status: "assembled",
+      latencyMs: 9,
+      exclusions: [],
+      configSha: null,
+      configAuthority: "unknown",
+      startedAt: "2026-10-09T00:00:00.000Z",
+      completedAt: "2026-10-09T00:00:00.009Z",
+    });
+
+    const unsigned = await contextFetchWorker.fetch(
+      new Request("https://context.internal/v1/tenants/tenant-a/context:fetch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: workerBody,
+      }),
+      workerEnv
+    );
+    expect(unsigned.status).toBe(401);
+
+    const memberTraces = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:traces" },
+        { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(memberTraces.status).toBe(403);
+
+    const traces = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:traces", permissions: ["platform:read"] },
+        { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(traces.status).toBe(200);
+    const dashboard = (await traces.json()) as {
+      tenantId: string;
+      traces: Array<{ fetchRunId: string; tenantId: string; status: string; authFailure?: string }>;
+    };
+    expect(dashboard.tenantId).toBe("tenant-a");
+    expect(dashboard.traces.every((row) => row.tenantId === "tenant-a")).toBe(true);
+    expect(dashboard.traces.some((row) => row.fetchRunId === "run-b")).toBe(false);
+    expect(dashboard.traces.some((row) => row.status === "auth_failure")).toBe(false);
+    expect(dashboard.traces.some((row) => row.fetchRunId === "run-a")).toBe(true);
+
+    const mismatchBody = JSON.stringify({ tenantId: "tenant-b" });
+    const mismatch = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        {
+          path: "/v1/tenants/tenant-a/context:traces",
+          permissions: ["platform:read"],
+        },
+        { body: mismatchBody, requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(mismatch.status).toBe(403);
   });
 });

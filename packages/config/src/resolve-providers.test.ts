@@ -12,7 +12,7 @@ describe("resolve-providers", () => {
     const r = resolve(effective);
     expect(r.infra.identity.adapter).toBe("descope");
     expect(r.infra.vault.adapter).toBe("infisical");
-    expect(r.infra.identity.projectId).toMatch(/^P3HJyxn/);
+    expect(r.infra.identity.projectId).toMatch(/^P3KIm/);
     expect(r.infra.relational.adapter).toBe("neon");
     expect(r.infra.relational.branch).toBe("test");
     expect(r.infra.relational.connectionSecretName).toBe("DATABASE_URL");

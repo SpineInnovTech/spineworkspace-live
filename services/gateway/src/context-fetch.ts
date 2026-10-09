@@ -6,7 +6,11 @@
 
 import {
   digestContextRequestBody,
+  EFFECTIVE_CONFIG_AUTHORITY_HEADER,
+  EFFECTIVE_CONFIG_SHA_HEADER,
+  resolveConfigPin,
   signContextGatewayAssertion,
+  type ContextConfigPin,
   type ContextGatewayAssertionClaim,
   type ContextScope,
 } from "@spineworkspace/context-contracts";
@@ -27,6 +31,7 @@ const OWNER_PERMISSIONS = [
   "evidence:read",
   "capability:read",
   "entity360:degraded:read",
+  "platform:read",
 ] as const;
 
 const DIRECT_ACCESS_KEYS = new Set([
@@ -58,6 +63,10 @@ const FORWARD_KEYS = [
   "requestedScopes",
   "relationshipDepth",
   "returnState",
+  "purpose",
+  "workId",
+  "intendedCapability",
+  "temporalScope",
 ] as const;
 
 const SCOPE_PERMISSION: Partial<Record<ContextScope, string>> = {
@@ -135,11 +144,19 @@ function sanitizeBrowserRequest(
  * The one browser-to-context boundary. It accepts only bounded selection and
  * projection input, then injects identity and authority from One Access.
  */
+export function contextConfigPinFromEnv(env: {
+  EFFECTIVE_CONFIG_SHA?: string;
+  EFFECTIVE_CONFIG_AUTHORITY?: string;
+}): ContextConfigPin {
+  return resolveConfigPin(env.EFFECTIVE_CONFIG_SHA, env.EFFECTIVE_CONFIG_AUTHORITY);
+}
+
 export async function routeContextFetchRequest(
   request: Request,
   binding: Fetcher | undefined,
   oneAccess: OneAccessContext,
-  gatewayAssertion: string | undefined
+  gatewayAssertion: string | undefined,
+  configPin?: ContextConfigPin | null
 ): Promise<Response> {
   if (request.method !== "POST") {
     return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -189,10 +206,83 @@ export async function routeContextFetchRequest(
     permissions: [...oneAccess.permissions],
   };
   headers.set("x-iw-context-assertion", await signContextGatewayAssertion(gatewayAssertion, claim));
+  if (configPin?.configSha) {
+    headers.set(EFFECTIVE_CONFIG_SHA_HEADER, configPin.configSha);
+    headers.set(EFFECTIVE_CONFIG_AUTHORITY_HEADER, configPin.configAuthority);
+  }
   return binding.fetch(
     new Request(url.toString(), {
       method: "POST",
       headers,
+      body: forwardedBody,
+    })
+  );
+}
+
+/**
+ * Browser-facing assembly-trace read. Gateway injects One Access tenant;
+ * the worker never trusts a browser tenant claim.
+ */
+export async function routeContextTracesRequest(
+  request: Request,
+  binding: Fetcher | undefined,
+  oneAccess: OneAccessContext,
+  gatewayAssertion: string | undefined
+): Promise<Response> {
+  if (request.method !== "POST") {
+    return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+  }
+  if (!binding) {
+    return json({ error: "CONTEXT_FETCH_UNAVAILABLE" }, 503);
+  }
+  if (!gatewayAssertion) {
+    return json({ error: "CONTEXT_FETCH_AUTH_UNAVAILABLE" }, 503);
+  }
+  if (!oneAccess.permissions.includes("platform:read")) {
+    return json({ error: "PLATFORM_READ_REQUIRED" }, 403);
+  }
+
+  let input: unknown = {};
+  try {
+    const raw = await request.text();
+    if (raw.trim()) input = JSON.parse(raw) as unknown;
+  } catch {
+    return json({ error: "INVALID_REQUEST" }, 400);
+  }
+  if (!isRecord(input)) return json({ error: "INVALID_REQUEST" }, 400);
+  if (containsDirectAccess(input)) {
+    return json({ error: "DIRECT_STORE_ACCESS_REJECTED" }, 400);
+  }
+  if (typeof input.tenantId === "string" && input.tenantId !== oneAccess.tenantId) {
+    return json({ error: "TENANT_MISMATCH" }, 403);
+  }
+
+  const forwardedBody = "{}";
+  const path = `/v1/tenants/${encodeURIComponent(oneAccess.tenantId)}/context:traces`;
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const claim: ContextGatewayAssertionClaim = {
+    version: "context-gateway.v1",
+    nonce: crypto.randomUUID(),
+    issuedAt,
+    expiresAt: issuedAt + 30,
+    method: "POST",
+    path,
+    bodyDigest: await digestContextRequestBody(forwardedBody),
+    tenantId: oneAccess.tenantId,
+    principalId: oneAccess.principalId,
+    sessionId: oneAccess.sessionId,
+    ...(oneAccess.workspaceId ? { workspaceId: oneAccess.workspaceId } : {}),
+    roles: [...oneAccess.roles],
+    permissions: [...oneAccess.permissions],
+  };
+  return binding.fetch(
+    new Request(`https://context-fetch.internal${path}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-iw-gateway-context": "active-context.v1",
+        "x-iw-context-assertion": await signContextGatewayAssertion(gatewayAssertion, claim),
+      },
       body: forwardedBody,
     })
   );

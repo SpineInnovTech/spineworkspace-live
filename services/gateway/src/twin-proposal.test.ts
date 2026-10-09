@@ -119,7 +119,7 @@ describe("Twin proposal", () => {
     expect(res?.status).toBe(404);
   });
 
-  it("says no_executable_proposal instead of fabricating", async () => {
+  it("returns an explicitly non-executable proposal when no capability is bound for the Work", async () => {
     const db = createDb({
       integrations: managedIntegrations,
       connectedConnectors: permit,
@@ -139,9 +139,17 @@ describe("Twin proposal", () => {
       { DB: db },
       actor
     );
-    const body = (await res!.json()) as { proposal: null; reason: string };
-    expect(body.proposal).toBeNull();
-    expect(body.reason).toBe("no_executable_proposal");
+    const body = (await res!.json()) as {
+      proposal: { executable: boolean; non_executable_reason: string; capabilities: string[]; prepare_body: unknown; governance: { approval: string } };
+      reason: string;
+    };
+    expect(body.reason).toBe("no_bound_capability");
+    expect(body.proposal.executable).toBe(false);
+    expect(body.proposal.non_executable_reason).toBe("no_bound_capability");
+    // github/cloudflare are bound, but the Work names "hr": nothing is borrowed.
+    expect(body.proposal.capabilities).toEqual([]);
+    expect(body.proposal.prepare_body).toBeNull();
+    expect(body.proposal.governance.approval).toBe("not_executable");
   });
 
   it("marks write-class proposals as requires_approval", async () => {

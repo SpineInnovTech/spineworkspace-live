@@ -166,6 +166,7 @@ function ports(
     now: () => new Date(NOW),
     newContextId: () => "context-1",
     expiresAt: () => EXPIRES_AT,
+    readConfigPin: () => ({ configSha: null, configAuthority: "unknown" as const }),
     ...overrides,
   };
 }
@@ -210,6 +211,304 @@ describe("bounded context fetch", () => {
     );
 
     expect(error.status).toBe(400);
+  });
+
+  it("stamps first-class assembly intent onto every bundle", async () => {
+    const service = createContextFetchService(ports());
+
+    const bundle = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+      intendedCapability: "crm.account.update",
+      temporalScope: { lookbackDays: 14 },
+    });
+
+    expect(bundle.assemblyIntent).toEqual({
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+      intendedCapability: "crm.account.update",
+      temporalScope: { lookbackDays: 14 },
+    });
+  });
+
+  it("defaults assembly purpose when the caller omitted it", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.assemblyIntent).toEqual({ purpose: "context_assembly" });
+  });
+
+  it("stamps a context receipt with null config SHA when the pin is unknown", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.receipt).toEqual({
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-1",
+      policyVersion: "1",
+      assembledAt: NOW,
+      sourceRefs: ["crm:account-1"],
+    });
+    expect(bundle.workRoot).toBeNull();
+  });
+
+  it("stamps the EffectiveConfig SHA from the pin and never invents one", async () => {
+    const sha = "a".repeat(64);
+    const service = createContextFetchService(
+      ports(snapshot(), {
+        readConfigPin: () => ({ configSha: sha, configAuthority: "compiled" }),
+      })
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.receipt.configSha).toBe(sha);
+    expect(bundle.receipt.configAuthority).toBe("compiled");
+  });
+
+  it("loads Work as the graph root when the read snapshot resolved workId", async () => {
+    const dueAt = "2026-08-10T00:00:00.000Z";
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "high",
+            dueAt,
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    expect(bundle.workRoot?.workId).toBe("work-renewal-1");
+    expect(bundle.workRoot?.source).toBe("spine_work_item");
+    expect(bundle.workRoot?.neighborhood.entityIds).toEqual(["account-1"]);
+    expect(bundle.workRoot?.priority).toBe("high");
+    expect(bundle.workRoot?.dueAt).toBe(dueAt);
+    expect(bundle.workRoot?.priorityRank).toBeDefined();
+    expect(bundle.workRoot?.priorityRank).not.toBe(bundle.workRoot?.priority);
+    expect(
+      bundle.uncertainty.items.some((item) => item.code === "work_root_unresolved")
+    ).toBe(false);
+    expect(bundle.ranking).toBeDefined();
+    expect(bundle.ranking?.workId).toBe("work-renewal-1");
+    expect(bundle.ranking?.rank).toBe(bundle.workRoot?.priorityRank);
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      true
+    );
+    expect(bundle.ranking?.contributions.find((item) => item.key === "work_priority_label")?.detail).toBe(
+      "high"
+    );
+  });
+
+  it("does not rank unauthorized Work and records work_root as missing", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-missing",
+    });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.ranking?.missing).toContain("work_root");
+    expect(bundle.ranking?.contributions.some((item) => item.key === "work_priority_label")).toBe(
+      false
+    );
+  });
+
+  it("combines Work, signals, evidence and freshness into an explained rank", async () => {
+    const dueAt = "2026-08-10T00:00:00.000Z";
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "high",
+            dueAt,
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+          signals: [
+            {
+              signalId: "sig-renewal",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["evidence-1"],
+            },
+          ],
+        })
+      )
+    );
+    const first = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    const second = await service.fetch(identity, {
+      ...request,
+      purpose: "workbench_view",
+      workId: "work-renewal-1",
+    });
+    expect(first.ranking?.rank).toBeDefined();
+    expect(JSON.stringify(first.ranking)).toBe(JSON.stringify(second.ranking));
+    expect(first.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(true);
+    expect(first.ranking?.contributions.some((item) => item.key === "evidence_support")).toBe(true);
+    expect(first.workRoot?.priority).toBe("high");
+    expect(first.workRoot?.dueAt).toBe(dueAt);
+    expect(first.workRoot?.priorityRank).not.toBe(first.workRoot?.priority);
+  });
+
+  it("does not let AI signals silently replace Work authority", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          workRoot: {
+            workId: "work-renewal-1",
+            title: "Renewal recovery",
+            status: "open",
+            priority: "low",
+            dueAt: "2026-09-09T00:00:00.000Z",
+            linkedEntityId: "account-1",
+            updatedAt: NOW,
+            neighborhood: { entityIds: ["account-1"] },
+            source: "spine_work_item",
+          },
+          signals: [
+            {
+              signalId: "sig-ai",
+              type: "churn",
+              severity: "critical",
+              origin: "ai",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-renewal-1",
+    });
+    const work = bundle.ranking?.contributions.find((item) => item.key === "work_priority_label");
+    const interpreted = bundle.ranking?.contributions.find(
+      (item) => item.key === "interpreted_signals"
+    );
+    expect(work?.detail).toBe("low");
+    expect(work?.authority).toBe("work");
+    expect(interpreted?.authority).toBe("interpreted");
+    expect(interpreted?.points).toBeLessThanOrEqual(8);
+    expect(
+      bundle.ranking?.conflicts.some((item) => item.code === "interpreted_signal_conflicts_with_work")
+    ).toBe(true);
+  });
+
+  it("does not let missing or fabricated signal origins determine rank", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-missing",
+              type: "churn",
+              severity: "critical",
+              origin: "uncertain",
+            },
+            {
+              signalId: "sig-fake",
+              type: "risk",
+              severity: "critical",
+              origin: "uncertain",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.ranking?.rank).toBeUndefined();
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    expect(bundle.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(
+      false
+    );
+  });
+
+  it("scores trusted pipeline signals and excludes untrusted origins from authority", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-pipe",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["evidence-1"],
+            },
+            {
+              signalId: "sig-fake",
+              type: "renewal_risk",
+              severity: "critical",
+              origin: "uncertain",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.ranking?.rank).toBeDefined();
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("signal:sig-pipe");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-fake");
+  });
+
+  it("redacts policy-protected field names from ranking explanations", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-pipe",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["secret", "evidence-1"],
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    const rankingJson = JSON.stringify(bundle.ranking);
+    expect(rankingJson).not.toContain("secret");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("evidence-1");
+    expect(severity?.evidenceRefs).not.toContain("secret");
+    expect(bundle.selection.fields).toEqual({ name: "Account One" });
+  });
+
+  it("records explicit uncertainty when workId is requested but Work is unavailable", async () => {
+    const service = createContextFetchService(ports());
+    const bundle = await service.fetch(identity, {
+      ...request,
+      workId: "work-missing",
+    });
+    expect(bundle.workRoot).toBeNull();
+    expect(bundle.uncertainty.items).toContainEqual(
+      expect.objectContaining({
+        code: "work_root_unresolved",
+        sourceRefs: ["work:work-missing"],
+      })
+    );
   });
 
   it("caps relationship traversal at the authorized policy depth", async () => {

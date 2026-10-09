@@ -12,19 +12,24 @@
 import {
   assembleEntity360,
   assessEntity360Formation,
+  buildContextAssemblyReceipt,
   createEntityContext,
   type ActiveContextBundle,
+  type AssemblyIntent,
   type BusinessContextAlignment,
   type CanonicalSpineContext,
+  type ContextConfigPin,
   type ContextScope,
   type EffectiveCapability,
   type EvidenceContext,
   type FreshnessSource,
   type FreshnessSummary,
   type JsonValue,
+  type ContextRanking,
   type KnowledgeContext,
   type MemoryScopes,
   type PolicySnapshot,
+  type WorkRootContext,
 } from "@spineworkspace/context-contracts";
 import type {
   Entity360FormationInput,
@@ -34,9 +39,12 @@ import type {
 
 import {
   computePriorityRank,
+  rankContext,
   resolveObjectiveChain,
   type ChainRelatedEntity,
   type KpiHealthInput,
+  type PriorityRankingInput,
+  type RankingSignalInput,
 } from "@spineworkspace/projection-engine";
 
 import { gateEntity360 } from "./entity360-gate.js";
@@ -61,6 +69,7 @@ export interface ContextPlan {
   selectedEntityType?: string;
   scopes: ContextScope[];
   relationshipDepth: number;
+  assemblyIntent: AssemblyIntent;
 }
 
 export interface ContextReadSnapshot {
@@ -82,6 +91,10 @@ export interface ContextReadSnapshot {
   objectiveChain?: ResolvedObjectiveChain | null;
   /** Neon canonical row for this tenant, when the Spine service answered. */
   canonicalSpine?: CanonicalSpineContext | null;
+  /** Tenant-scoped Work row when assemblyIntent.workId is set. */
+  workRoot?: WorkRootContext | null;
+  /** Tenant-scoped neighborhood signals feeding 08.6 ranking. */
+  signals?: RankingSignalInput[];
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -102,6 +115,8 @@ export interface ContextFetchPorts {
   now(): Date;
   newContextId(): string;
   expiresAt(now: Date): string;
+  /** Observational pin only. Null SHA when the runtime has no compiled pin. */
+  readConfigPin(): ContextConfigPin;
 }
 
 export class ContextFetchError extends ContextRequestError {}
@@ -129,6 +144,41 @@ function redactPath(value: unknown, path: string[], replacement: unknown = undef
     return true;
   }
   return redactPath(record[segment], remaining, replacement);
+}
+
+function rankingTextLeaks(value: string, redactedFields: string[]): boolean {
+  const haystack = value.toLowerCase();
+  return redactedFields.some((field) => {
+    const full = field.toLowerCase();
+    if (full && haystack.includes(full)) return true;
+    const leaf = field.split(".").filter(Boolean).at(-1)?.toLowerCase();
+    return Boolean(leaf && leaf.length >= 4 && haystack.includes(leaf));
+  });
+}
+
+function redactRankingExplanation(
+  ranking: ContextRanking,
+  redactedFields: string[]
+): ContextRanking {
+  if (!redactedFields.length) return ranking;
+  return {
+    ...ranking,
+    contributions: ranking.contributions.map((contribution) => ({
+      ...contribution,
+      detail: rankingTextLeaks(contribution.detail, redactedFields)
+        ? "[REDACTED]"
+        : contribution.detail,
+      evidenceRefs: contribution.evidenceRefs.filter(
+        (ref) => !rankingTextLeaks(ref, redactedFields)
+      ),
+    })),
+    conflicts: ranking.conflicts.map((conflict) => ({
+      ...conflict,
+      summary: rankingTextLeaks(conflict.summary, redactedFields)
+        ? "[REDACTED]"
+        : conflict.summary,
+    })),
+  };
 }
 
 function applyBundleRedaction(
@@ -164,6 +214,9 @@ function applyBundleRedaction(
 
     // Existing view contracts express selection fields relative to `fields`.
     redactPath(result.selection.fields, path);
+  }
+  if (result.ranking) {
+    result.ranking = redactRankingExplanation(result.ranking, redactedFields);
   }
   return result;
 }
@@ -242,6 +295,7 @@ export interface ResolvedObjectiveChain {
   goalLabel: string;
   /** 1 = highest business priority among the domain's objectives. */
   priorityRank: number;
+  objectivePriority?: "critical" | "high" | "medium" | "low";
 }
 
 function kpiHealthFromAttributes(attributes: Record<string, unknown>): KpiHealthInput[] {
@@ -305,7 +359,9 @@ export function resolveReadSnapshotObjectiveChain(
   const priorityRank = computePriorityRank({
     objectivePriority: resolved.objectivePriority,
     kpis: kpiHealthFromAttributes(attributes),
-    workDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
+    // G-12 overlay has no authorized Work root. Entity due_date is entityDueDate;
+    // workDueDate is ignored unless authorizedWork is true.
+    entityDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
     now,
   });
 
@@ -317,6 +373,7 @@ export function resolveReadSnapshotObjectiveChain(
     goalId: resolved.goalId,
     goalLabel: resolved.goalLabel ?? resolved.goalId,
     priorityRank,
+    ...(resolved.objectivePriority ? { objectivePriority: resolved.objectivePriority } : {}),
   };
 }
 
@@ -410,6 +467,54 @@ export function deriveBusinessContext(
   };
 }
 
+function entityDueDateFromSelection(selectionFields: Record<string, JsonValue>): string | undefined {
+  const attributes =
+    selectionFields.attributes && typeof selectionFields.attributes === "object"
+      ? (selectionFields.attributes as Record<string, unknown>)
+      : {};
+  return typeof attributes.due_date === "string" ? attributes.due_date : undefined;
+}
+
+function assembleContextRanking(input: {
+  workRoot: WorkRootContext | null;
+  requestedWorkId?: string;
+  businessContext: BusinessContextAlignment | null;
+  objectivePriority?: "critical" | "high" | "medium" | "low";
+  signals: RankingSignalInput[];
+  relatedEntityCount: number;
+  relationshipDepthApplied: number;
+  relationshipDepthRequested: number;
+  evidenceRefs: string[];
+  freshness: { status: NonNullable<PriorityRankingInput["freshnessStatus"]> };
+  configSha: string | null;
+  entityDueDate?: string;
+  now: Date;
+}): ContextRanking {
+  const kpis: KpiHealthInput[] = (input.businessContext?.kpis ?? []).map((kpi) => ({
+    ...(typeof kpi.currentValue === "number" ? { currentValue: kpi.currentValue } : {}),
+    ...(typeof kpi.targetValue === "number" ? { targetValue: kpi.targetValue } : {}),
+    ...(typeof kpi.healthScore === "number" ? { healthScore: kpi.healthScore } : {}),
+  }));
+  return rankContext({
+    now: input.now,
+    objectivePriority: input.objectivePriority,
+    kpis,
+    authorizedWork: Boolean(input.workRoot),
+    workId: input.workRoot?.workId,
+    requestedWorkId: input.requestedWorkId,
+    workPriorityLabel: input.workRoot?.priority,
+    workDueDate: input.workRoot?.dueAt,
+    entityDueDate: input.entityDueDate,
+    signals: input.signals,
+    relatedEntityCount: input.relatedEntityCount,
+    relationshipDepthApplied: input.relationshipDepthApplied,
+    relationshipDepthRequested: input.relationshipDepthRequested,
+    evidenceRefs: input.evidenceRefs,
+    freshnessStatus: input.freshness.status as PriorityRankingInput["freshnessStatus"],
+    configSha: input.configSha,
+  });
+}
+
 export function createContextFetchService(ports: ContextFetchPorts) {
   return {
     async fetch(
@@ -450,6 +555,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             : {}),
           scopes: request.requestedScopes,
           relationshipDepth: Math.min(request.relationshipDepth, policy.maximumRelationshipDepth),
+          assemblyIntent: request.assemblyIntent ?? { purpose: "context_assembly" },
         };
         const snapshot = await ports.read(plan);
         const entityContext = createEntityContext(snapshot.entityInput);
@@ -486,11 +592,57 @@ export function createContextFetchService(ports: ContextFetchPorts) {
         if (gated.degradedFreshness) {
           freshness.degradedEntity360 = gated.degradedFreshness;
         }
+        const workUncertainties: EntityContextUncertainty[] = [];
+        let workRoot = snapshot.workRoot ?? null;
+        const alreadyUnresolved = snapshot.uncertainties.some(
+          (item) => item.code === "work_root_unresolved"
+        );
+        if (plan.assemblyIntent.workId && !workRoot && !alreadyUnresolved) {
+          workUncertainties.push({
+            code: "work_root_unresolved",
+            summary: `Work ${plan.assemblyIntent.workId} was requested but is not available in this tenant scope.`,
+            sourceRefs: [`work:${plan.assemblyIntent.workId}`],
+          });
+        }
         const uncertainty = dedupeUncertainty([
           ...entityContext.uncertainties,
           ...snapshot.uncertainties,
           ...boundedEvidence.uncertainties,
+          ...workUncertainties,
         ]);
+        let businessContext = deriveBusinessContext(
+          snapshot.selectionFields,
+          snapshot.objectiveChain
+        );
+        const pin = ports.readConfigPin();
+        const receipt = buildContextAssemblyReceipt({
+          pin,
+          policyId: policy.policyId,
+          policyVersion: policy.version,
+          assembledAt: now.toISOString(),
+          sourceRefs: snapshot.freshnessSources.map((source) => source.sourceRef),
+        });
+        const ranking = assembleContextRanking({
+          workRoot,
+          requestedWorkId: plan.assemblyIntent.workId,
+          businessContext,
+          objectivePriority: snapshot.objectiveChain?.objectivePriority,
+          signals: snapshot.signals ?? [],
+          relatedEntityCount: outboundEntityContext.resolvedRelatedEntities.length,
+          relationshipDepthApplied: plan.relationshipDepth,
+          relationshipDepthRequested: request.relationshipDepth,
+          evidenceRefs: boundedEvidence.evidence.items.map((item) => item.evidenceId),
+          freshness: { status: freshness.status },
+          configSha: pin.configSha,
+          entityDueDate: entityDueDateFromSelection(snapshot.selectionFields),
+          now,
+        });
+        if (ranking.rank !== undefined) {
+          if (workRoot) workRoot = { ...workRoot, priorityRank: ranking.rank };
+          if (businessContext) {
+            businessContext = { ...businessContext, priorityRank: ranking.rank };
+          }
+        }
         const bundle: ActiveContextBundle = {
           contextId: ports.newContextId(),
           tenantId: identity.tenantId,
@@ -534,7 +686,11 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
-          businessContext: deriveBusinessContext(snapshot.selectionFields, snapshot.objectiveChain),
+          assemblyIntent: plan.assemblyIntent,
+          receipt,
+          workRoot,
+          ranking,
+          businessContext,
           ...(snapshot.canonicalSpine ? { canonicalSpine: snapshot.canonicalSpine } : {}),
           expiresAt: ports.expiresAt(now),
         };

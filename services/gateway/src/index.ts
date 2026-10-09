@@ -39,9 +39,10 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
+import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
-  findExternalWorkspace,
   findTenantPrimaryWorkspaceId,
+  listPrincipalMemberships,
   provisionExternalWorkspace,
 } from "./external-workspace";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
@@ -84,7 +85,12 @@ import {
   routePlatformDiscoveryRequest,
 } from "./platform-catalog";
 import { handleWorkspaceDiscovery } from "./platform-discovery";
-import { deriveContextPermissions, routeContextFetchRequest } from "./context-fetch";
+import {
+  contextConfigPinFromEnv,
+  deriveContextPermissions,
+  routeContextFetchRequest,
+  routeContextTracesRequest,
+} from "./context-fetch";
 import {
   buildEntryDecision,
   contextEmptyStateResponse,
@@ -111,9 +117,13 @@ import {
   ensureEffectiveConfigBoot,
   effectiveConfigBootBlocksTraffic,
   getEffectiveConfigBootState,
+  resolveIdentityProjectIdForRuntime,
 } from "./effective-config-boot";
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
+import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
+import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
+import { handleContinuityStatus } from "./continuity-status";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -1626,7 +1636,7 @@ const handler = {
           expectedAudience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
         );
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
@@ -1642,7 +1652,7 @@ const handler = {
         const payload = result.payload;
 
         // Enrich headers and route to connector
-        const enrichedHeaders = new Headers(request.headers);
+        const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
         enrichedHeaders.set("x-tenant-id", payload.tenant_id);
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
@@ -2154,7 +2164,7 @@ const handler = {
         "https://app.spineworkspace.com",
         oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2174,11 +2184,7 @@ const handler = {
 
       // Never pass caller-controlled identity through to the trusted connector
       // assertion. The signed JWT is the only source for these fields.
-      const enrichedHeaders = new Headers(request.headers);
-      enrichedHeaders.delete("x-tenant-id");
-      enrichedHeaders.delete("x-user-id");
-      enrichedHeaders.delete("x-user-role");
-      enrichedHeaders.delete("x-oauth-scope");
+      const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
       enrichedHeaders.set("x-tenant-id", result.payload.tenant_id);
       enrichedHeaders.set("x-user-id", result.payload.sub);
       enrichedHeaders.set("x-user-role", result.payload.role || "Member");
@@ -2330,18 +2336,32 @@ const handler = {
         // the tenant store, never from email domain onto Customer Zero.
         profile = await fetchProfileByEmail(user.email, env);
         if ((!profile || !profile.tenant_id) && env.DB) {
-          const workspace = await findExternalWorkspace(env.DB, user.id);
-          if (workspace) {
+          const memberships = await listPrincipalMemberships(env.DB, user.id);
+          if (memberships.length > 1) {
             profile = {
-              tenant_id: workspace.tenantId as any,
+              tenant_id: null,
               org_id: null,
               team_id: null,
-              role: workspace.role,
+              role: "member",
+              needsTenantSelection: true,
+            };
+          } else if (memberships.length === 1) {
+            profile = {
+              tenant_id: memberships[0].tenantId as any,
+              org_id: null,
+              team_id: null,
+              role: memberships[0].role,
             };
           }
         }
         if (!profile || !profile.tenant_id) {
-          profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+          profile = {
+            tenant_id: null,
+            org_id: null,
+            team_id: null,
+            role: "member",
+            needsTenantSelection: Boolean(profile?.needsTenantSelection),
+          };
         }
       } else if (
         (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) &&
@@ -2374,12 +2394,24 @@ const handler = {
             needsTenantSelection: true,
           };
         } else if (descopePrincipal.tenantId) {
-          await ensureVerifiedTenantMembership(env, {
+          const sync = await ensureVerifiedTenantMembership(env, {
             tenantId: descopePrincipal.tenantId,
             principalId: user.id,
             email: user.email,
             roles: descopePrincipal.roles,
           });
+          if (!sync.ok) {
+            return new Response(
+              JSON.stringify({ error: sync.code, message: sync.message, retryable: true }),
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                },
+              }
+            );
+          }
           const storeProfile = await fetchProfileByEmail(user.email, env, descopePrincipal.tenantId);
           const workspaceId = env.DB
             ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(() => null)
@@ -2396,13 +2428,21 @@ const handler = {
           profile = await fetchProfileByEmail(user.email, env);
           const needsSelection = Boolean(profile?.needsTenantSelection);
           if ((!profile || !profile.tenant_id) && !needsSelection && env.DB) {
-            const workspace = await findExternalWorkspace(env.DB, user.id);
-            if (workspace) {
+            const memberships = await listPrincipalMemberships(env.DB, user.id);
+            if (memberships.length > 1) {
               profile = {
-                tenant_id: workspace.tenantId as any,
+                tenant_id: null,
                 org_id: null,
                 team_id: null,
-                role: workspace.role,
+                role: descopePrincipal.roles?.[0] || "member",
+                needsTenantSelection: true,
+              };
+            } else if (memberships.length === 1) {
+              profile = {
+                tenant_id: memberships[0].tenantId as any,
+                org_id: null,
+                team_id: null,
+                role: memberships[0].role,
               };
             }
           }
@@ -2426,7 +2466,7 @@ const handler = {
           "https://app.spineworkspace.com",
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
         );
 
         if (!result.valid || !result.payload) {
@@ -2448,17 +2488,31 @@ const handler = {
         const tenantsDb = env.DB || null;
         if (tenantsDb) {
           try {
-            const dbProfile = await tenantsDb
-              .prepare(`SELECT role, tenant_id FROM tenant_users WHERE id = ?`)
-              .bind(user.id)
-              .first<{ role: string; tenant_id: string }>();
-
-            profile = {
-              tenant_id: (dbProfile?.tenant_id || payload.tenant_id || null) as any,
-              org_id: null,
-              team_id: null,
-              role: dbProfile?.role || payload.role || "member",
-            };
+            const memberships = await tenantsDb
+              .prepare(
+                `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
+                  WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+              )
+              .bind(user.id, user.id)
+              .all<{ id: string; tenant_id: string; role: string }>();
+            const rows = memberships.results ?? [];
+            if (rows.length === 0) {
+              profile = {
+                tenant_id: (payload.tenant_id || null) as any,
+                org_id: null,
+                team_id: null,
+                role: payload.role || "member",
+              };
+            } else {
+              const storeProfile = profileFromMembershipRows(rows, payload.tenant_id);
+              profile = {
+                tenant_id: (storeProfile.tenant_id || payload.tenant_id || null) as any,
+                org_id: null,
+                team_id: null,
+                role: storeProfile.role || payload.role || "member",
+                needsTenantSelection: storeProfile.needsTenantSelection,
+              };
+            }
           } catch {
             profile = {
               tenant_id: (payload.tenant_id || null) as any,
@@ -2537,12 +2591,15 @@ const handler = {
         if (env.DB && existingWorkspaceId) {
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
         }
+        // Backfill: tenants onboarded before canonical registration existed.
+        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: profileTenantId });
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
             workspace_id: existingWorkspaceId,
             created: false,
             role: profile?.role ?? "member",
+            canonical_tenant: canonicalTenant,
           }),
           { status: 200, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin } }
         );
@@ -2567,12 +2624,14 @@ const handler = {
         });
       }
       const baseWorkbench = await ensureBaseWorkbench(env.DB, workspace.tenantId, workspace.workspaceId);
+      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: workspace.tenantId });
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
           workspace_id: workspace.workspaceId,
           created: workspace.created,
           role: workspace.role,
+          canonical_tenant: canonicalTenant,
           base_workbench_provisioned: baseWorkbench.provisioned,
           workbench_state: workspace.created ? "new_workspace" : undefined,
         }),
@@ -2597,6 +2656,13 @@ const handler = {
       }
       return resolvedWorkspaceId;
     };
+    const workspaceUnresolvedResponse = () => new Response(
+      JSON.stringify({ error: "Workspace scope could not be resolved", code: "WORKSPACE_UNRESOLVED" }),
+      { status: 409, headers: {
+        "Content-Type": "application/json", "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin",
+      } }
+    );
 
     // Universal entry decision (onboard | resume). Answered before the
     // no-tenant rejection: having no membership is a valid state.
@@ -2608,6 +2674,13 @@ const handler = {
         });
       }
       const entryTenantId = tenantId || null;
+      if (entryTenantId && resolvedHostAdapter == null) {
+        // Idempotent backfill of the canonical tenant (memoised per isolate);
+        // never delays or fails the entry decision.
+        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, { tenantId: entryTenantId }).then(() => undefined);
+        if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
+        else await canonicalBackfill;
+      }
       const entry = await buildEntryDecision(
         env.DB,
         {
@@ -2697,21 +2770,27 @@ const handler = {
     // headers are deleted first so a caller-supplied value can never pass
     // through when the verified profile lacks that claim — downstream
     // services treat these headers as trusted assertions.
-    const enrichedHeaders = new Headers(request.headers);
+    const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
-    enrichedHeaders.delete("x-org-id");
+    // Navigation/operate authority derives only from the verified membership role.
+    enrichedHeaders.set("x-actor-access", accessLevelForRole(profile?.role || "member"));
     if (profileOrgId) {
       enrichedHeaders.set("x-org-id", profileOrgId);
     }
-    enrichedHeaders.delete("x-team-id");
     if (profileTeamId) {
       enrichedHeaders.set("x-team-id", profileTeamId);
     }
-    enrichedHeaders.delete("x-user-email");
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
+    }
+    // Workspace scope is server-resolved (same rule as /workbench/actor). A
+    // caller-supplied x-workspace-id is only a signal that scope is needed.
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      enrichedHeaders.set("x-workspace-id", workspaceId);
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -2725,25 +2804,43 @@ const handler = {
         });
       }
       const actorWorkspaceId = await resolveWorkspaceScope();
+      if (!actorWorkspaceId) return workspaceUnresolvedResponse();
       return new Response(JSON.stringify({
         actor_id: user.id,
         actor_type: "human",
         tenant_id: tenantId,
-        workspace_id: actorWorkspaceId || tenantId,
+        workspace_id: actorWorkspaceId,
         roles: [profile?.role || "member"],
       }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
+    // Continuity status (bare collection path; the continuity service only
+    // serves sub-resources, so this was a forwarded 404).
+    if ((url.pathname === "/api/v1/continuity" || url.pathname === "/api/v1/continuity/") && request.method === "GET") {
+      const continuityStatus = await handleContinuityStatus(env.DB, { tenantId, principalId: user.id });
+      const corsContinuity = new Response(continuityStatus.body, continuityStatus);
+      corsContinuity.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsContinuity.headers.set("Access-Control-Allow-Credentials", "true");
+      corsContinuity.headers.set("Vary", "Origin");
+      return corsContinuity;
+    }
+
     // Manual Work (no connector required): GET = My Work, POST = create.
     if (url.pathname === "/api/v1/work" || url.pathname === "/api/v1/work/") {
-      const workResponse = await routeManualWorkRequest(enrichedRequest, env.DB, {
-        tenantId,
-        principalId: user.id,
-        role: profile?.role || "member",
-        workspaceId: await resolveWorkspaceScope(),
-      });
+      const workResponse = await routeManualWorkRequest(
+        enrichedRequest,
+        env.DB,
+        {
+          tenantId,
+          principalId: user.id,
+          role: profile?.role || "member",
+          workspaceId: await resolveWorkspaceScope(),
+        },
+        // Canonical write-through (Neon via Hyperdrive) after the D1 edge projection.
+        (work) => persistManualWorkCanonical(env.HYPERDRIVE, work)
+      );
       const corsWork = new Response(workResponse.body, workResponse);
       corsWork.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsWork.headers.set("Access-Control-Allow-Credentials", "true");
@@ -2769,7 +2866,8 @@ const handler = {
           roles: [role],
           permissions: deriveContextPermissions(role),
         },
-        contextAssertionSecret
+        contextAssertionSecret,
+        contextConfigPinFromEnv(env)
       );
       // No data is a valid state: "view not provisioned" / "nothing to assemble
       // for this selection" become 200 + explicit state. Denials stay 403.
@@ -2781,6 +2879,33 @@ const handler = {
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
       corsResponse.headers.set("Vary", "Origin");
       return corsResponse;
+    }
+
+    if (url.pathname === "/api/v1/context:traces") {
+      const role = profile?.role || "member";
+      const tracesWorkspaceId = await resolveWorkspaceScope();
+      const tracesAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const tracesResponse = await routeContextTracesRequest(
+        enrichedRequest,
+        env.CONTEXT_FETCH,
+        {
+          tenantId,
+          principalId: user.id,
+          sessionId: `one-access:${user.id}`,
+          ...(tracesWorkspaceId ? { workspaceId: tracesWorkspaceId } : {}),
+          roles: [role],
+          permissions: deriveContextPermissions(role),
+        },
+        tracesAssertionSecret
+      );
+      const corsTraces = new Response(tracesResponse.body, tracesResponse);
+      corsTraces.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsTraces.headers.set("Access-Control-Allow-Credentials", "true");
+      corsTraces.headers.set("Vary", "Origin");
+      return corsTraces;
     }
 
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
@@ -2921,9 +3046,11 @@ const handler = {
     }
 
     if (url.pathname.startsWith("/api/v1/workbench/template-instances")) {
+      const templateWorkspaceId = await resolveWorkspaceScope();
+      if (!templateWorkspaceId) return workspaceUnresolvedResponse();
       const templateResponse = await routeTemplateInstanceRequest(enrichedRequest, env, {
         tenantId,
-        workspaceId: profileTeamId || profileOrgId || tenantId,
+        workspaceId: templateWorkspaceId,
         userId: user.id,
         role: profile?.role || "member",
         policySnapshotId: "membership-v1",
@@ -3049,11 +3176,62 @@ const handler = {
     // Returns a bounded proposal whose prepare_body feeds the governed
     // /api/v1/handoff/prepare seam. Twin proposes; the human confirms.
     if (url.pathname === "/api/v1/twin/propose") {
-      const twinProposalResponse = await routeTwinProposalRequest(enrichedRequest, env, {
-        tenantId,
-        userId: user.id,
-        role: profile?.role || "member",
-      });
+      const twinRole = profile?.role || "member";
+      const twinPermissions = deriveContextPermissions(twinRole);
+      const twinWorkspaceId = await resolveWorkspaceScope();
+      const twinAssertionSecret =
+        typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
+          ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
+          : env.CONTEXT_FETCH_ASSERTION_SECRET;
+      const twinProposalResponse = await routeTwinProposalRequest(
+        enrichedRequest,
+        {
+          DB: env.DB,
+          // Twin orients on the Work's assembled context under the caller's
+          // own One Access authority (same boundary as /api/v1/context:fetch).
+          assembleWorkContext: env.CONTEXT_FETCH && twinAssertionSecret
+            ? async (workId) => {
+                const scopes = ["entity", "relationships", "evidence", "capabilities"].filter((scope) =>
+                  scope === "evidence"
+                    ? twinPermissions.includes("evidence:read")
+                    : scope === "capabilities"
+                      ? twinPermissions.includes("capability:read")
+                      : true
+                );
+                const assembled = await Promise.race([
+                  routeContextFetchRequest(
+                    new Request(new URL("/api/v1/context:fetch", request.url).toString(), {
+                      method: "POST",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify({
+                        requestedScopes: scopes,
+                        selection: { entityId: workId, entityType: "work" },
+                        workId,
+                        purpose: "twin_proposal",
+                        returnState: { route: "/api/v1/twin/propose", purpose: "twin_proposal" },
+                      }),
+                    }),
+                    env.CONTEXT_FETCH,
+                    {
+                      tenantId,
+                      principalId: user.id,
+                      sessionId: `one-access:${user.id}`,
+                      ...(twinWorkspaceId ? { workspaceId: twinWorkspaceId } : {}),
+                      roles: [twinRole],
+                      permissions: twinPermissions,
+                    },
+                    twinAssertionSecret,
+                    contextConfigPinFromEnv(env)
+                  ),
+                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+                ]);
+                if (!assembled || !assembled.ok) return null;
+                return (await assembled.json().catch(() => null)) as unknown;
+              }
+            : undefined,
+        },
+        { tenantId, userId: user.id, role: twinRole }
+      );
       if (twinProposalResponse) {
         const corsTwinProposal = new Response(
           twinProposalResponse.body,
@@ -3211,10 +3389,12 @@ const handler = {
       if (url.pathname.startsWith(prefix)) {
         let projectionContext: AuthenticatedProjectionContext | undefined;
         if (target === "INTERNAL_PROJECTIONS") {
+          const projectionWorkspaceId = await resolveWorkspaceScope();
+          if (!projectionWorkspaceId) return workspaceUnresolvedResponse();
           const resolution = await resolveAuthenticatedProjectionContext(
             {
               tenantId,
-              workspaceId: (await resolveWorkspaceScope()) || tenantId,
+              workspaceId: projectionWorkspaceId,
               principalId: user.id,
             },
             requestOrigin,
@@ -3366,6 +3546,8 @@ async function loadActiveWorkContext(
  * Security posture: DENY BY DEFAULT.
  * - Bootstrap tenant_spine_config with empty grants (metadata only)
  * - Does NOT assign roles, permissions, or capabilities
+ * - Does NOT auto-provision membership — membership exists only through the
+ *   Descope-verified sign-in sync path; an unknown pair is denied
  * - ProjectionAuthorityGrant requires real server-side membership resolution
  * - Unknown tenant → bootstrap metadata, NOT permissive default
  */
@@ -3415,43 +3597,36 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         }
       }
 
-      // 3. Look up membership by principal ID (the identity authority's user id)
-      const membership = await db
-        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND id = ? AND status = 'active' LIMIT 1")
-        .bind(tenantId, principalId)
+      // 3. Look up membership by principal in this tenant (many-to-many).
+      let membership = await db
+        .prepare(
+          `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+        )
+        .bind(tenantId, principalId, principalId)
         .first<{ role: string }>();
 
       if (!membership) {
-        // 3a. Auto-provision membership for authenticated Descope principal
-        // This creates the minimal membership record so the projection pipeline works.
-        // The principal passed Gateway JWT validation, so they are authenticated.
-        try {
-          // Check if record already exists before inserting
-          const existingMembership = await db
-            .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND id = ? LIMIT 1")
-            .bind(tenantId, principalId)
-            .first();
+        // Deny by default: no membership row is never auto-provisioned here.
+        // Membership is created exclusively by the Descope-verified sign-in
+        // sync path (ensureVerifiedTenantMembership); the authority resolver
+        // only reads it. Creating a membership from the request's
+        // (tenantId, principalId) pair would mint tenant authority from an
+        // unverified pair.
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
 
-          if (!existingMembership) {
-            await db
-              .prepare(
-                `INSERT INTO tenant_users (id, tenant_id, email, role, status, created_at, updated_at)
-                 VALUES (?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
-              )
-              .bind(principalId, tenantId, `${principalId}@descope.local`)
-              .run();
-          }
-        } catch {
-          // If tenant_users table doesn't exist or insert fails, deny
-          return new Response(JSON.stringify(DENY_GRANT), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
+      if (!membership) {
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
       // 4. Resolve real grants from membership
-      const resolvedRole = membership?.role ?? "member";
+      const resolvedRole = membership.role ?? "member";
 
       // 5. Resolve the connected/capability facet of the boundary from
       // authoritative planes: the connection registry, the activated runtime
@@ -3954,7 +4129,7 @@ async function fetchProfileByEmail(
   try {
     const result = await db
       .prepare(
-        `SELECT id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
+        `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active'`
       )
       .bind(email)
       .all<{ id: string; tenant_id: string; role: string }>();
