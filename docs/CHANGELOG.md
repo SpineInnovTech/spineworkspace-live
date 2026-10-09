@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Retire CircleCI repository configuration and helper scripts under the explicit user instruction; add a checked seven-worker Cloudflare Builds specification and a build-time drift guard. TEST follows dev; production uploads remain inactive.
+  Proof: 15 focused tests passed; seven-worker binding and deployment-policy checks passed; shell syntax and whitespace checks passed
+  Boundary: live native bindings, remote CircleCI disconnect, web build execution and E2E certification remain unverified
+  Evidence: docs/evidence/2026-10-09/cloudflare-native-ci-retirement.md
+
 - **[SPINE-OPS · SPINE-DOC]** Record successful dev/staging integration, the failed-to-start live verification run, and merge-message metadata corrections without rewriting published history.
   Proof: session commit ancestry verified on dev and staging; documentation whitespace check passed
   Boundary: main gate and live certification remain pending

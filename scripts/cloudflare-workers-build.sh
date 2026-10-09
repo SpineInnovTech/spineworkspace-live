@@ -29,6 +29,7 @@ PACKAGE="@spineworkspace/$SERVICE"
 
 if [[ "$ACTION" == build ]]; then
   pnpm --filter "$PACKAGE..." --filter @spineworkspace/spine-schema install --frozen-lockfile
+  pnpm run check:cloudflare-build-bindings
   pnpm --filter @spineworkspace/contracts build
   pnpm --filter @spineworkspace/projection-engine build
   pnpm --filter @spineworkspace/spine-schema build

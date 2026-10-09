@@ -12,9 +12,11 @@ and the pinned `pnpm@10.4.1` from `package.json`. Provision the pinned package m
 in the build image before invoking the commands. Keep credentials in Cloudflare's
 build settings; do not place them in repository files or build command arguments.
 
-For the diagnostic run, select `fix/e2e01-journey` explicitly on the TEST Workers.
-After the fixes are reviewed and merged, use `dev` for TEST builds and `main` for
-production builds, following the existing dev → staging → main release train.
+Use `dev` for TEST builds and `main` for inactive production version uploads,
+following dev → staging → main. The complete seven-worker specification is
+[`config/deployments/cloudflare-workers-builds.json`](../../config/deployments/cloudflare-workers-builds.json).
+It records dashboard settings; Cloudflare does not automatically import this file.
+Run `pnpm run check:cloudflare-build-bindings` to detect source drift.
 
 | Existing TEST Worker | Build command | Deploy command |
 | --- | --- | --- |
@@ -45,8 +47,10 @@ This uploads an inactive version. The helper refuses production `deploy`.
 Activation requires E2E-01 TEST evidence and the canonical guarded release process;
 do not enable automatic production activation in Workers Builds.
 
-Keep CircleCI configuration until native builds, deployments, and rollback recovery
-are proven, as required by the ADR. These commands do not invoke CircleCI.
+CircleCI repository wiring was retired on 2026-10-09 under the user's explicit
+instruction, superseding the earlier conditional retirement sequence for this repo.
+Remote CircleCI disconnect and native dashboard connection remain separate tasks;
+see [the cutover runbook](./cloudflare-native-ci-cutover.md).
 
 ## Live diagnostic order
 
@@ -70,7 +74,7 @@ dashboard pipeline connection and all live deployment steps remain unverified.
 The production application login returned HTTP 402 / Deployment Paused from its
 current host. Deploying backend Workers does not restore that application surface.
 `apps/web/wrangler.jsonc` contains a TEST-only web Worker and no production web
-environment. Its TEST Descope variables differ from `build:cf:test` and the TEST
-gateway; resolve that mismatch before treating browser signup as a release pass.
+environment. Its TEST Descope variables now match `build:cf:test` and the TEST
+gateway in source. Live browser signup remains unverified.
 Canonical persistence recovery and Twin evidence/authority findings also remain
 open. This document is deployment preparation, not production readiness evidence.
