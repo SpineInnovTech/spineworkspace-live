@@ -315,6 +315,15 @@ port = 8786
 # Deploy: wrangler deploy --env=test
 # ═══════════════════════════════════════════════
 
+# Accepted wrangler warnings on env.test (decision 2026-10-09, until go-live):
+# ADMIN, BFF, BILLING, TENANTS, FOLDER_WATCHER, MCP_POOL and MARKETPLACE_INSTALLATION
+# are bound at the top level (dev) but intentionally NOT on env.test: their TEST
+# workers do not exist and will not be provisioned before go-live, and TEST must
+# never bind a prod worker. PROJECTION_AUTHORITY / PROJECTION_AUDIENCE are served
+# in-process on TEST (PROJECTION_INLINE_RESOLVERS). TEST gateway deploys therefore
+# run `pnpm run release:deploy -- --environment test --service gateway
+# --allow-wrangler-warnings`, only when the warning set is exactly these 9.
+# Any new warning is a real gap: fix it, do not widen this list.
 [env.test]
 name = "gateway-test"
 routes = [
