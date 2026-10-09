@@ -203,7 +203,7 @@ Reusable runtime (`services/context-fetch` + Gateway One Access injection). Not 
 | 08.7 | Minimum sufficient context; explicit gaps | **Partial Code.** Uncertainty + formation assessment. Must never fill with `default_current`. |
 | 08.8 | Context receipt: source IDs, scope, policy/config revision, freshness, gaps | **Code.** Every assembled bundle stamps `receipt`. `configSha` is a validated 64-hex EffectiveConfig pin or `null` — never invented from a missing or malformed pin. Gateway and Twin Orient forward the hop pin only when SHA is present. Not Live-proven. |
 | 08.9 | Same assembly authority for Workbench projections and Twin/agent bounded context | **Partial Wired** for Workbench. Twin must not bypass with D1/Neon/R2/vector direct reads. |
-| 08.10 | Cache derived bundles only; invalidate on source, permission, Work, approval, config change | **Partial Code.** TTL/expiresAt; invalidation not a complete bus. |
+| 08.10 | Cache derived bundles only; invalidate on source, permission, Work, approval, config change | **Code.** Derived `view_context_snapshots` / Entity 360 snapshots are the only cache. `applyContextInvalidation` isolates tenant then workspace, then deletes matching derived rows for source, permission, Work, approval, and config events. Source tables including `work_items` are untouched. Gateway approval/Hermes closure hops `context:invalidate` when `CONTEXT_FETCH` is bound. Not Live-proven. |
 | 08.11 | Partial-but-truthful on unavailable sources; never fabricate | **Partial Code.** Degraded Entity 360 path. Latent KPI templates must stay unused or be deleted. |
 | 08.12 | Observability: latency, exclusions, version, misses, auth failures | **Partial Code.** Not a live assembly trace dashboard. |
 

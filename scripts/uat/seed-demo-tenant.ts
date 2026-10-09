@@ -343,6 +343,7 @@ function buildDescopeOwnerBindSql(): string {
 /** Tables a demo tenant can have rows in (seeded or written at runtime). Child tables first. */
 export const RESET_TABLES = [
   // Runtime artifacts written under the demo tenant by the dry run (context-fetch persists these).
+  "context_invalidation_events",
   "view_context_snapshots",
   "source_links",
   "external_identities",

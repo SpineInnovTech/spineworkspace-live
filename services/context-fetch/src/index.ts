@@ -83,11 +83,13 @@ import {
   type TrustedContextIdentity,
 } from "./request-validator.js";
 import { hasCompleteStoredProvenanceFreshness } from "./entity360-gate.js";
+import { applyContextInvalidation } from "./context-invalidation.js";
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
 
 export { resolveActiveTenant } from "./resolve-active-tenant.js";
 
 export { ContextFetchError, createContextFetchService } from "./context-plan.js";
+export { applyContextInvalidation } from "./context-invalidation.js";
 export type { ContextFetchPorts, ContextPlan, ContextReadSnapshot } from "./context-plan.js";
 export type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./request-validator.js";
 
@@ -1957,10 +1959,11 @@ async function trustedIdentity(
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const match = url.pathname.match(/^\/v1\/tenants\/([^/]+)\/context:fetch$/);
+    const match = url.pathname.match(/^\/v1\/tenants\/([^/]+)\/(context:fetch|context:invalidate)$/);
     if (!match || request.method !== "POST") return json({ error: "NOT_FOUND" }, 404);
 
     const tenantId = decodeURIComponent(match[1]);
+    const route = match[2];
     const assertionSecret =
       typeof env.CONTEXT_FETCH_ASSERTION_SECRET === "object"
         ? await env.CONTEXT_FETCH_ASSERTION_SECRET.get()
@@ -1976,8 +1979,31 @@ export default {
     if (!trusted.identity) {
       return json({ error: trusted.error }, trusted.status ?? 401);
     }
-    const identity = trusted.identity;
 
+    if (route === "context:invalidate") {
+      let payload: unknown;
+      try {
+        payload = JSON.parse(rawBody) as unknown;
+      } catch {
+        return json({ error: "INVALID_REQUEST" }, 400);
+      }
+      const record =
+        payload && typeof payload === "object" && !Array.isArray(payload)
+          ? (payload as Record<string, unknown>)
+          : null;
+      if (record && typeof record.tenantId === "string" && record.tenantId !== tenantId) {
+        return json({ error: "TENANT_MISMATCH" }, 403);
+      }
+      const result = await applyContextInvalidation(
+        env.DB,
+        record ? { ...record, tenantId } : { tenantId },
+        new Date()
+      );
+      if ("error" in result) return json({ error: result.error }, result.status);
+      return json(result, 200, { "cache-control": "private, no-store" });
+    }
+
+    const identity = trusted.identity;
     let body: AuthorizedContextFetchRequest;
     const correlationId = request.headers.get("x-correlation-id") ?? crypto.randomUUID();
     try {

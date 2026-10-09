@@ -44,6 +44,10 @@ import {
   verificationFromHermesPayload,
   type HermesExecutePayload,
 } from "./workbench-hermes-closure";
+import {
+  approvalContextInvalidationEvent,
+  hopContextInvalidation,
+} from "./context-invalidate";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -54,6 +58,8 @@ export interface WorkbenchCapabilityEnv {
   GOVERN?: Fetcher;
   HERMES?: Fetcher;
   SERVICE_SECRET?: string | { get(): Promise<string> };
+  CONTEXT_FETCH?: Fetcher;
+  CONTEXT_FETCH_ASSERTION_SECRET?: string | { get(): Promise<string> };
 }
 
 export interface WorkbenchCapabilityActor {
@@ -1493,12 +1499,37 @@ async function verifyAndReconcileWorkbenchExecution(
       input.execution.activeContext.entityId
     )
   );
+  await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
   const closureStatus = reconciled
     ? "reconciled"
     : closureStatusFromVerification(verification);
 
   return { closureStatus, verification, reconciled, evidenceEntityId };
+}
+
+async function invalidateAssembledContextAfterApproval(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  entityId?: string
+): Promise<void> {
+  if (!entityId) return;
+  await hopContextInvalidation(
+    env,
+    {
+      tenantId: actor.tenantId,
+      principalId: actor.userId,
+      sessionId: actor.userId,
+      ...(actor.workspaceId ? { workspaceId: actor.workspaceId } : {}),
+      roles: [actor.role],
+      permissions: ["context:read"],
+    },
+    approvalContextInvalidationEvent({
+      tenantId: actor.tenantId,
+      workspaceId: actor.workspaceId ?? deriveWorkspaceId(actor),
+      entityId,
+    })
+  ).catch(() => undefined);
 }
 
 async function closeWorkbenchHermesExecution(
@@ -1556,6 +1587,7 @@ async function closeWorkbenchHermesExecution(
       input.execution.activeContext.entityId
     )
   );
+  await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
   const closureStatus = reconciled
     ? "reconciled"
