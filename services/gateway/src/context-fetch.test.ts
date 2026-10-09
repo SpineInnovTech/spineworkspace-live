@@ -205,6 +205,59 @@ describe("Gateway context-fetch boundary", () => {
   });
 });
 
+describe("AUTH-01 multi-tenant One Access stamping", () => {
+  it("stamps tenant-b from One Access when the browser sends a different tenantId", async () => {
+    const tenantB: OneAccessContext = {
+      tenantId: "tenant-b",
+      principalId: "principal-b",
+      sessionId: "one-access:principal-b",
+      workspaceId: "workspace-b",
+      roles: ["member"],
+      permissions: ["context:read", "evidence:read"],
+    };
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-b" }))),
+    } as unknown as Fetcher;
+
+    const response = await routeContextFetchRequest(
+      request(body({ tenantId: "tenant-a" })),
+      binding,
+      tenantB,
+      ASSERTION_SECRET
+    );
+
+    expect(response.status).toBe(403);
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
+  it("forwards tenant-b context hops with assertion tenantId tenant-b", async () => {
+    const tenantB: OneAccessContext = {
+      tenantId: "tenant-b",
+      principalId: "principal-b",
+      sessionId: "one-access:principal-b",
+      workspaceId: "workspace-b",
+      roles: ["member"],
+      permissions: ["context:read", "evidence:read"],
+    };
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "context-b" }))),
+    } as unknown as Fetcher;
+    const payload = body({ tenantId: "tenant-b" });
+
+    const response = await routeContextFetchRequest(request(payload), binding, tenantB, ASSERTION_SECRET);
+
+    expect(response.status).toBe(200);
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-b/context:fetch");
+    const claim = await verifyContextGatewayAssertion(
+      ASSERTION_SECRET,
+      forwarded.headers.get("x-iw-context-assertion") ?? ""
+    );
+    expect(claim?.tenantId).toBe("tenant-b");
+    expect(claim?.principalId).toBe("principal-b");
+  });
+});
+
 describe("Gateway context:traces boundary", () => {
   const platformAccess: OneAccessContext = {
     ...oneAccess,
