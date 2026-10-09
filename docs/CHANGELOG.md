@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+### Deployment access recovery preparation
+
+- **[SPINE-OPS · SPINE-SEC]** Retain the read-only Infisical MCP access diagnostic and setup instructions in the repository so cloud tasks can diagnose missing vault authentication without exposing credentials. The helper restricts tools, masks secret values and reports status metadata.
+
+  Proof: syntax and SDK module resolution checks passed; missing/invalid authentication paths exit 2 with status metadata
+  Boundary: live vault, Cloudflare and Neon authentication remain unverified; environment draft requirements are separate from Git; no deployment or rotation
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-09/deployment-access-recovery.md
+
 ### E2E-01 native release preparation
 
 - **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Gateway workspace-scoped ingress now rejects unresolved runtime workspace identity instead of substituting the tenant ID. Cloudflare Workers Builds gets service-scoped validation commands, TEST publication through existing release checks, and inactive production version uploads. This advances generic signup/onboarding isolation and native deployment preparation.
