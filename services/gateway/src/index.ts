@@ -121,6 +121,7 @@ import {
 } from "./effective-config-boot";
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
+import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -1649,7 +1650,7 @@ const handler = {
         const payload = result.payload;
 
         // Enrich headers and route to connector
-        const enrichedHeaders = new Headers(request.headers);
+        const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
         enrichedHeaders.set("x-tenant-id", payload.tenant_id);
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
@@ -2181,11 +2182,7 @@ const handler = {
 
       // Never pass caller-controlled identity through to the trusted connector
       // assertion. The signed JWT is the only source for these fields.
-      const enrichedHeaders = new Headers(request.headers);
-      enrichedHeaders.delete("x-tenant-id");
-      enrichedHeaders.delete("x-user-id");
-      enrichedHeaders.delete("x-user-role");
-      enrichedHeaders.delete("x-oauth-scope");
+      const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
       enrichedHeaders.set("x-tenant-id", result.payload.tenant_id);
       enrichedHeaders.set("x-user-id", result.payload.sub);
       enrichedHeaders.set("x-user-role", result.payload.role || "Member");
@@ -2752,21 +2749,25 @@ const handler = {
     // headers are deleted first so a caller-supplied value can never pass
     // through when the verified profile lacks that claim — downstream
     // services treat these headers as trusted assertions.
-    const enrichedHeaders = new Headers(request.headers);
+    const enrichedHeaders = stripClientTrustHeaders(new Headers(request.headers));
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
-    enrichedHeaders.delete("x-org-id");
+    // Navigation/operate authority derives only from the verified membership role.
+    enrichedHeaders.set("x-actor-access", accessLevelForRole(profile?.role || "member"));
     if (profileOrgId) {
       enrichedHeaders.set("x-org-id", profileOrgId);
     }
-    enrichedHeaders.delete("x-team-id");
     if (profileTeamId) {
       enrichedHeaders.set("x-team-id", profileTeamId);
     }
-    enrichedHeaders.delete("x-user-email");
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
+    }
+    // Workspace scope is server-resolved (same rule as /workbench/actor). A
+    // caller-supplied x-workspace-id is only a signal that scope is needed.
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
+      enrichedHeaders.set("x-workspace-id", (await resolveWorkspaceScope()) || tenantId);
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);

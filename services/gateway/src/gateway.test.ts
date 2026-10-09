@@ -226,6 +226,79 @@ describe("Gateway", () => {
       });
     });
 
+    it("strips client trust headers and stamps x-actor-access from the verified member role", async () => {
+      const env = createMockEnv();
+      const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
+        headers: {
+          authorization: `Bearer ${validToken}`,
+          "x-actor-access": "admin",
+          "x-actor-roles": "Admin",
+          "x-actor-permissions": "*",
+          "x-service-secret": "forged",
+          "x-iw-gateway-auth": "forged",
+          "x-iw-context-assertion": "forged",
+          "cf-worker": "forged",
+          "x-workspace-id": "forged-workspace",
+        },
+      }), env, createMockCtx());
+      expect(response.status).toBe(200);
+      const forwarded = env.INTELLIGENCE.fetch.mock.calls[0][0] as Request;
+      expect(forwarded.headers.get("x-actor-access")).toBe("operate");
+      expect(forwarded.headers.get("x-user-role")).toBe("member");
+      expect(forwarded.headers.get("x-actor-roles")).toBeNull();
+      expect(forwarded.headers.get("x-actor-permissions")).toBeNull();
+      expect(forwarded.headers.get("x-service-secret")).toBeNull();
+      expect(forwarded.headers.get("x-iw-gateway-auth")).toBeNull();
+      expect(forwarded.headers.get("x-iw-context-assertion")).toBeNull();
+      expect(forwarded.headers.get("cf-worker")).toBeNull();
+      expect(forwarded.headers.get("x-workspace-id")).toBe("t1");
+    });
+
+    it("stamps admin access for a verified owner even when the client claims less", async () => {
+      const ownerToken = await signJWT({
+        iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+        sub: "owner-1", tenant_id: "t1", role: "owner", scope: "mcp:tools",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }, process.env.OAUTH_PRIVATE_KEY);
+      const env = createMockEnv();
+      await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/intelligence/ping", {
+        headers: { authorization: `Bearer ${ownerToken}`, "x-actor-access": "read" },
+      }), env, createMockCtx());
+      const forwarded = env.INTELLIGENCE.fetch.mock.calls[0][0] as Request;
+      expect(forwarded.headers.get("x-actor-access")).toBe("admin");
+    });
+
+    it("discovery navigation follows the verified role, not a client x-actor-access header", async () => {
+      const ownerToken = await signJWT({
+        iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+        sub: "owner-1", tenant_id: "t1", role: "owner", scope: "mcp:tools",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }, process.env.OAUTH_PRIVATE_KEY);
+      const viewerToken = await signJWT({
+        iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+        sub: "viewer-1", tenant_id: "t1", role: "viewer", scope: "mcp:tools",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }, process.env.OAUTH_PRIVATE_KEY);
+      const discover = async (token: string, headers: Record<string, string> = {}) => {
+        const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
+          headers: { authorization: `Bearer ${token}`, ...headers },
+        }), createMockEnv(), createMockCtx());
+        expect(response.status).toBe(200);
+        type Nav = Array<{ items: Array<{ visibility?: string; reasonDisabled?: string }> }>;
+        const body = await response.json() as { navigation?: Nav; data?: { navigation: Nav } };
+        const navigation = body.navigation ?? body.data?.navigation ?? [];
+        return navigation.flatMap((section) => section.items);
+      };
+      const ownerItems = await discover(ownerToken);
+      expect(ownerItems.length).toBeGreaterThan(0);
+      expect(ownerItems.filter((item) => item.visibility === "disabled")).toHaveLength(0);
+
+      const spoofedViewerItems = await discover(viewerToken, { "x-actor-access": "admin" });
+      const disabled = spoofedViewerItems.filter((item) => item.visibility === "disabled");
+      expect(disabled.length).toBeGreaterThan(0);
+      expect(disabled.every((item) => item.reasonDisabled !== "Your access level could not be established for this workspace.")).toBe(true);
+    });
+
     it("rejects an unauthenticated actor request", async () => {
       const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor"), createMockEnv(), createMockCtx());
       expect(response.status).toBe(401);
