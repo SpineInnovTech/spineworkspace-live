@@ -23,7 +23,7 @@
   /* ===== Borders ===== */
   --iw-border: #E5E7EB;             /* Card borders, table lines, dividers */
   --iw-border-strong: #D1D5DB;      /* Emphasized borders */
-  --iw-border-accent: rgba(37, 99, 235, 0.2); /* Blue accent border */
+  --iw-border-accent: rgba(30, 124, 232, 0.2); /* Blue accent border */
 
   /* ===== Text ===== */
   --iw-text-primary: #0A2540;       /* Deep navy — headings, primary content (2026-10 hero design) */
@@ -35,7 +35,7 @@
   /* ===== Hero / glass surfaces (2026-10 design system) ===== */
   --iw-bg-hero: linear-gradient(160deg, #EAF4FF 0%, #F7FBFF 55%, #FFFFFF 100%);
   --iw-glass: rgba(255, 255, 255, 0.72);
-  --iw-glass-border: rgba(37, 99, 235, 0.10);
+  --iw-glass-border: rgba(30, 124, 232, 0.10);
   --iw-ice: #EAF4FF;                 /* Ice-blue tint fills */
   --iw-shadow-hero: 0 8px 30px rgba(30, 124, 232, 0.10), 0 2px 8px rgba(10, 37, 64, 0.06);
   --iw-shadow-card-hover: 0 12px 40px rgba(30, 124, 232, 0.14), 0 2px 8px rgba(10, 37, 64, 0.08);
@@ -58,7 +58,7 @@
   --iw-info: #2563EB;               /* Info accent */
   --iw-info-fill: #DBEAFE;          /* Badge background */
   --iw-info-text: #1E40AF;          /* Badge text */
-  --iw-info-soft: rgba(37, 99, 235, 0.08);
+  --iw-info-soft: rgba(30, 124, 232, 0.08);
 
   /* "Not started" — gray fill + dark gray text */
   --iw-neutral-fill: #F3F4F6;      /* Badge background */
@@ -99,7 +99,7 @@
   --iw-text-tertiary: var(--iw-text-muted);
 
   /* ===== Focus ===== */
-  --iw-ring: #2563EB;
+  --iw-ring: #1E7CE8;
 
   /* ===== Typography ===== */
   --iw-font-sans:
@@ -174,7 +174,7 @@
 
   --iw-border: #262B35;
   --iw-border-strong: #343B47;
-  --iw-border-accent: rgba(37, 99, 235, 0.3);
+  --iw-border-accent: rgba(30, 124, 232, 0.3);
 
   --iw-text-primary: #E6E8EC;
   --iw-text-secondary: #9AA3B2;

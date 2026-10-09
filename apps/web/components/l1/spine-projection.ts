@@ -96,12 +96,12 @@ export function priorityColor(p: string): string {
 // ─── Stage / Status Helpers ──────────────────────────────────────────────────
 
 export const dealStageConfig: Record<string, { label: string; color: string; order: number }> = {
-  prospect: { label: "Prospect", color: "#3d7a50", order: 0 },
-  qualify: { label: "Qualify", color: "#b8943f", order: 1 },
-  proposal: { label: "Proposal", color: "#B8943F", order: 2 },
-  negotiate: { label: "Negotiate", color: "#d4ac5a", order: 3 },
-  "closed-won": { label: "Closed Won", color: "#3D7A50", order: 4 },
-  "closed-lost": { label: "Closed Lost", color: "#8B2020", order: 5 },
+  prospect: { label: "Prospect", color: "var(--iw-success)", order: 0 },
+  qualify: { label: "Qualify", color: "var(--iw-primary)", order: 1 },
+  proposal: { label: "Proposal", color: "var(--iw-primary)", order: 2 },
+  negotiate: { label: "Negotiate", color: "var(--iw-primary)", order: 3 },
+  "closed-won": { label: "Closed Won", color: "var(--iw-success)", order: 4 },
+  "closed-lost": { label: "Closed Lost", color: "var(--iw-danger)", order: 5 },
 };
 
 export const activityTypeConfig: Record<string, { label: string; color: string; icon: string }> = {

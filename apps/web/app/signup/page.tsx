@@ -10,7 +10,7 @@
 import { Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";

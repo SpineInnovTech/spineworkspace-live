@@ -1,0 +1,11 @@
+/* SpineWorkspace 2026-10 design system — foundation tokens */
+@import "@spineworkspace/design-system/styles.css";
+
+html,
+body {
+  margin: 0;
+  font-family: var(--iw-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  background: var(--iw-bg-primary);
+  color: var(--iw-text-primary);
+  min-height: 100vh;
+}

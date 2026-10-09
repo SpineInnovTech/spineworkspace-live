@@ -27,13 +27,13 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 type ViewMode = "grid" | "list";
 
 const typeIcons: Record<string, { icon: React.ReactNode; color: string }> = {
-  pdf: { icon: <FileText className="w-5 h-5" />, color: "#8B2020" },
-  docx: { icon: <FileText className="w-5 h-5" />, color: "#3d7a50" },
-  xlsx: { icon: <FileSpreadsheet className="w-5 h-5" />, color: "#3D7A50" },
-  pptx: { icon: <Presentation className="w-5 h-5" />, color: "#B8943F" },
-  csv: { icon: <FileSpreadsheet className="w-5 h-5" />, color: "#3D7A50" },
-  png: { icon: <Image className="w-5 h-5" />, color: "#b8943f" },
-  jpg: { icon: <Image className="w-5 h-5" />, color: "#b8943f" },
+  pdf: { icon: <FileText className="w-5 h-5" />, color: "var(--iw-danger)" },
+  docx: { icon: <FileText className="w-5 h-5" />, color: "var(--iw-success)" },
+  xlsx: { icon: <FileSpreadsheet className="w-5 h-5" />, color: "var(--iw-success)" },
+  pptx: { icon: <Presentation className="w-5 h-5" />, color: "var(--iw-primary)" },
+  csv: { icon: <FileSpreadsheet className="w-5 h-5" />, color: "var(--iw-success)" },
+  png: { icon: <Image className="w-5 h-5" />, color: "var(--iw-primary)" },
+  jpg: { icon: <Image className="w-5 h-5" />, color: "var(--iw-primary)" },
 };
 
 const spaceColors: Record<string, string> = {
@@ -147,7 +147,7 @@ function DocGrid({ docs }: { docs: CSMDocument[] }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
       {docs.map((doc) => {
-        const ti = typeIcons[doc.type] || { icon: <File className="w-5 h-5" />, color: "#6b665f" };
+        const ti = typeIcons[doc.type] || { icon: <File className="w-5 h-5" />, color: "var(--iw-text-muted)" };
         return (
           <div
             key={doc.id}
@@ -218,7 +218,7 @@ function DocList({ docs }: { docs: CSMDocument[] }) {
         <span />
       </div>
       {docs.map((doc) => {
-        const ti = typeIcons[doc.type] || { icon: <File className="w-4 h-4" />, color: "#6b665f" };
+        const ti = typeIcons[doc.type] || { icon: <File className="w-4 h-4" />, color: "var(--iw-text-muted)" };
         return (
           <div
             key={doc.id}

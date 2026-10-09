@@ -14,7 +14,7 @@ export default function TenantLandingPage() {
   // Apply tenant branding via CSS variables
   const brandingStyle = tenant?.branding
     ? {
-        "--primary-color": tenant.branding.primaryColor || "#3B82F6",
+        "--primary-color": tenant.branding.primaryColor || "var(--iw-info)",
         "--background-color": tenant.branding.backgroundColor || "#F0F9FF",
       }
     : {};

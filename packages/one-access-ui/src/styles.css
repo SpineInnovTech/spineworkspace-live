@@ -1,29 +1,32 @@
-/* One Access Design Tokens & Global Styles */
+/* One Access Design Tokens & Global Styles — mapped onto the SpineWorkspace
+   2026-10 design system (@spineworkspace/design-system foundation). */
+
+@import "@spineworkspace/design-system/styles.css";
 
 :root {
-  --oa-background: #f7f6f3;
-  --oa-foreground: #1c1c1a;
-  --oa-card: #ffffff;
-  --oa-card-foreground: #1c1c1a;
-  --oa-popover: #ffffff;
-  --oa-popover-foreground: #1c1c1a;
-  --oa-primary: #1f6f43;
-  --oa-primary-foreground: #f7f6f3;
-  --oa-secondary: #eceae4;
-  --oa-secondary-foreground: #1c1c1a;
-  --oa-muted: #efede8;
-  --oa-muted-foreground: #6b6b64;
-  --oa-accent: #e4e9e5;
-  --oa-accent-foreground: #1c1c1a;
-  --oa-destructive: #b3382e;
-  --oa-destructive-foreground: #f7f6f3;
-  --oa-success: #2f7d4f;
-  --oa-warning: #b07a1e;
-  --oa-info: #2f5f8a;
-  --oa-border: #ddd9d0;
-  --oa-input: #ddd9d0;
-  --oa-ring: #1f6f43;
-  --oa-radius: 0.5rem;
+  --oa-background: var(--iw-bg-primary);
+  --oa-foreground: var(--iw-text-primary);
+  --oa-card: var(--iw-bg-card);
+  --oa-card-foreground: var(--iw-text-primary);
+  --oa-popover: var(--iw-bg-card);
+  --oa-popover-foreground: var(--iw-text-primary);
+  --oa-primary: var(--iw-primary);
+  --oa-primary-foreground: var(--iw-primary-foreground);
+  --oa-secondary: var(--iw-bg-secondary);
+  --oa-secondary-foreground: var(--iw-text-primary);
+  --oa-muted: var(--iw-bg-secondary);
+  --oa-muted-foreground: var(--iw-text-muted);
+  --oa-accent: var(--iw-primary-soft);
+  --oa-accent-foreground: var(--iw-primary);
+  --oa-destructive: var(--iw-danger);
+  --oa-destructive-foreground: var(--iw-text-inverse);
+  --oa-success: var(--iw-success);
+  --oa-warning: var(--iw-warning);
+  --oa-info: var(--iw-info);
+  --oa-border: var(--iw-border);
+  --oa-input: var(--iw-border);
+  --oa-ring: var(--iw-primary);
+  --oa-radius: var(--iw-radius);
 
   --background: var(--oa-background);
   --foreground: var(--oa-foreground);
@@ -49,28 +52,28 @@
 
 /* Forest ink (dark) */
 .dark {
-  --oa-background: #101311;
-  --oa-foreground: #eceae4;
-  --oa-card: #161a17;
-  --oa-card-foreground: #eceae4;
-  --oa-popover: #1a1f1b;
-  --oa-popover-foreground: #eceae4;
-  --oa-primary: #4caf7d;
-  --oa-primary-foreground: #101311;
-  --oa-secondary: #1f2420;
-  --oa-secondary-foreground: #eceae4;
-  --oa-muted: #1c211d;
-  --oa-muted-foreground: #8f948c;
-  --oa-accent: #222a24;
-  --oa-accent-foreground: #eceae4;
-  --oa-destructive: #e5484d;
-  --oa-destructive-foreground: #eceae4;
-  --oa-success: #46a758;
-  --oa-warning: #d3a04a;
-  --oa-info: #5b8fc0;
-  --oa-border: #262c27;
-  --oa-input: #262c27;
-  --oa-ring: #4caf7d;
+  --oa-background: var(--iw-bg-primary);
+  --oa-foreground: var(--iw-text-primary);
+  --oa-card: var(--iw-bg-card);
+  --oa-card-foreground: var(--iw-text-primary);
+  --oa-popover: var(--iw-bg-elevated);
+  --oa-popover-foreground: var(--iw-text-primary);
+  --oa-primary: var(--iw-primary);
+  --oa-primary-foreground: var(--iw-primary-foreground);
+  --oa-secondary: var(--iw-bg-secondary);
+  --oa-secondary-foreground: var(--iw-text-primary);
+  --oa-muted: var(--iw-bg-secondary);
+  --oa-muted-foreground: var(--iw-text-muted);
+  --oa-accent: var(--iw-primary-soft);
+  --oa-accent-foreground: var(--iw-primary);
+  --oa-destructive: var(--iw-danger);
+  --oa-destructive-foreground: var(--iw-text-inverse);
+  --oa-success: var(--iw-success);
+  --oa-warning: var(--iw-warning);
+  --oa-info: var(--iw-info);
+  --oa-border: var(--iw-border);
+  --oa-input: var(--iw-border);
+  --oa-ring: var(--iw-primary);
 }
 
 body {

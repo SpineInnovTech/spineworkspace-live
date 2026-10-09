@@ -201,11 +201,11 @@ function MaturityBar({ current, target }: { current: number; target: number }) {
             style={{
               background:
                 i + 1 <= current
-                  ? "#3d7a50"
+                  ? "var(--iw-success)"
                   : i + 1 <= target
                     ? "rgba(61,122,80,0.15)"
                     : "rgba(0,0,0,0.05)",
-              border: i + 1 === Math.ceil(target) ? "1px dashed #3d7a50" : "none",
+              border: i + 1 === Math.ceil(target) ? "1px dashed var(--iw-success)" : "none",
             }}
           />
           <span className="text-[7px] text-muted-foreground">{i + 1}</span>
@@ -276,42 +276,42 @@ export function ProductClientView() {
             label: "Total Client ARR",
             value: formatCurrency(m.totalARR),
             sub: `${m.accounts.length} accounts`,
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             icon: <BarChart3 className="w-4 h-4" />,
           },
           {
             label: "Avg Health Score",
             value: m.avgHealth.toString(),
             sub: m.avgHealth >= 75 ? "Portfolio Healthy" : "Needs Attention",
-            color: m.avgHealth >= 75 ? "#22c55e" : "#b8943f",
+            color: m.avgHealth >= 75 ? "var(--iw-success)" : "var(--iw-primary)",
             icon: <Heart className="w-4 h-4" />,
           },
           {
             label: "APIs in Production",
             value: m.totalAPIs.toString(),
             sub: `${m.healthyAPIs}/${m.totalAPIs} healthy`,
-            color: "#b8943f",
+            color: "var(--iw-primary)",
             icon: <Wifi className="w-4 h-4" />,
           },
           {
             label: "Monthly Transactions",
             value: formatNumber(m.totalTxns),
             sub: "Across all clients",
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             icon: <Activity className="w-4 h-4" />,
           },
           {
             label: "Value Delivered",
             value: formatCurrency(m.totalValueDelivered),
             sub: `${m.totalCapabilities} capabilities`,
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             icon: <Zap className="w-4 h-4" />,
           },
           {
             label: "Avg Maturity",
             value: `${m.avgMaturity}/5`,
             sub: "Platform adoption depth",
-            color: "#b8943f",
+            color: "var(--iw-primary)",
             icon: <Layers className="w-4 h-4" />,
           },
         ].map((k) => (
@@ -431,10 +431,10 @@ export function ProductClientView() {
                             fontWeight: 700,
                             color:
                               ca.account.healthScore >= 80
-                                ? "#22c55e"
+                                ? "var(--iw-success)"
                                 : ca.account.healthScore >= 60
-                                  ? "#b8943f"
-                                  : "#ef4444",
+                                  ? "var(--iw-primary)"
+                                  : "var(--iw-danger)",
                           }}
                         >
                           {ca.account.healthScore}
@@ -455,7 +455,7 @@ export function ProductClientView() {
                         <p className="text-[10px] text-muted-foreground">
                           {ca.apis.length} APIs · {ca.caps.length} Caps
                         </p>
-                        <p className="text-[10px]" style={{ fontWeight: 500, color: "#b8943f" }}>
+                        <p className="text-[10px]" style={{ fontWeight: 500, color: "var(--iw-primary)" }}>
                           {formatNumber(ca.txnVolume)} txns/mo
                         </p>
                       </div>
@@ -477,10 +477,10 @@ export function ProductClientView() {
                             width: `${Math.min(100, ca.adoptionDepth)}%`,
                             background:
                               ca.adoptionDepth >= 80
-                                ? "#22c55e"
+                                ? "var(--iw-success)"
                                 : ca.adoptionDepth >= 50
-                                  ? "#3d7a50"
-                                  : "#b8943f",
+                                  ? "var(--iw-success)"
+                                  : "var(--iw-primary)",
                           }}
                         />
                       </div>
@@ -571,10 +571,10 @@ export function ProductClientView() {
                                   style={{
                                     background:
                                       a.healthStatus === "Healthy"
-                                        ? "#22c55e"
+                                        ? "var(--iw-success)"
                                         : a.healthStatus === "Warning"
-                                          ? "#b8943f"
-                                          : "#ef4444",
+                                          ? "var(--iw-primary)"
+                                          : "var(--iw-danger)",
                                   }}
                                 />
                                 <div className="min-w-0 flex-1">
@@ -595,10 +595,10 @@ export function ProductClientView() {
                                     fontWeight: 600,
                                     background:
                                       a.apiType === "System"
-                                        ? "#3d7a50"
+                                        ? "var(--iw-success)"
                                         : a.apiType === "Process"
-                                          ? "#b8943f"
-                                          : "#3d7a50",
+                                          ? "var(--iw-primary)"
+                                          : "var(--iw-success)",
                                   }}
                                 >
                                   {a.apiType}
@@ -637,7 +637,7 @@ export function ProductClientView() {
                               <div className="text-right">
                                 <p
                                   className="text-[10px]"
-                                  style={{ fontWeight: 600, color: "#3d7a50" }}
+                                  style={{ fontWeight: 600, color: "var(--iw-success)" }}
                                 >
                                   {formatCurrency(v.totalBusinessValueUsd)}
                                 </p>
@@ -673,10 +673,10 @@ export function ProductClientView() {
                                         : "rgba(239,68,68,0.1)",
                                   color:
                                     o.healthIndicator === "Green"
-                                      ? "#22c55e"
+                                      ? "var(--iw-success)"
                                       : o.healthIndicator === "Amber"
-                                        ? "#b8943f"
-                                        : "#ef4444",
+                                        ? "var(--iw-primary)"
+                                        : "var(--iw-danger)",
                                 }}
                               >
                                 {o.progressPercent}%
@@ -763,10 +763,10 @@ export function ProductClientView() {
                           fontWeight: 700,
                           color:
                             ca.account.healthScore >= 80
-                              ? "#22c55e"
+                              ? "var(--iw-success)"
                               : ca.account.healthScore >= 60
-                                ? "#b8943f"
-                                : "#ef4444",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-danger)",
                         }}
                       >
                         {ca.account.healthScore}
@@ -782,14 +782,14 @@ export function ProductClientView() {
                       <td className="px-3 py-2.5">
                         {ca.avgMaturity}/{ca.targetMaturity}
                       </td>
-                      <td className="px-3 py-2.5" style={{ fontWeight: 600, color: "#3d7a50" }}>
+                      <td className="px-3 py-2.5" style={{ fontWeight: 600, color: "var(--iw-success)" }}>
                         {formatCurrency(ca.valueDelivered)}
                       </td>
                       <td
                         className="px-3 py-2.5"
                         style={{
                           fontWeight: 600,
-                          color: ca.objProgress >= 60 ? "#22c55e" : "#b8943f",
+                          color: ca.objProgress >= 60 ? "var(--iw-success)" : "var(--iw-primary)",
                         }}
                       >
                         {ca.objProgress}%
@@ -798,7 +798,7 @@ export function ProductClientView() {
                         className="px-3 py-2.5"
                         style={{
                           fontWeight: 600,
-                          color: ca.outcomeRate >= 60 ? "#22c55e" : "#b8943f",
+                          color: ca.outcomeRate >= 60 ? "var(--iw-success)" : "var(--iw-primary)",
                         }}
                       >
                         {ca.outcomeRate}%
@@ -810,7 +810,7 @@ export function ProductClientView() {
                               className="h-full rounded-full"
                               style={{
                                 width: `${Math.min(100, ca.adoptionDepth)}%`,
-                                background: "#3d7a50",
+                                background: "var(--iw-success)",
                               }}
                             />
                           </div>
@@ -881,7 +881,7 @@ export function ProductClientView() {
               {
                 label: "Growing Together",
                 desc: "Health improving + deep adoption",
-                color: "#22c55e",
+                color: "var(--iw-success)",
                 clients: clientAdoptions.filter(
                   (c) => c.account.healthScoreTrend3M === "Improving" && c.adoptionDepth >= 50
                 ),
@@ -889,7 +889,7 @@ export function ProductClientView() {
               {
                 label: "Underutilized",
                 desc: "Health improving + shallow adoption",
-                color: "#3d7a50",
+                color: "var(--iw-success)",
                 clients: clientAdoptions.filter(
                   (c) => c.account.healthScoreTrend3M === "Improving" && c.adoptionDepth < 50
                 ),
@@ -897,7 +897,7 @@ export function ProductClientView() {
               {
                 label: "At Risk",
                 desc: "Health declining + deep adoption",
-                color: "#b8943f",
+                color: "var(--iw-primary)",
                 clients: clientAdoptions.filter(
                   (c) => c.account.healthScoreTrend3M === "Declining" && c.adoptionDepth >= 50
                 ),
@@ -905,7 +905,7 @@ export function ProductClientView() {
               {
                 label: "Churning",
                 desc: "Health declining + shallow adoption",
-                color: "#ef4444",
+                color: "var(--iw-danger)",
                 clients: clientAdoptions.filter(
                   (c) => c.account.healthScoreTrend3M === "Declining" && c.adoptionDepth < 50
                 ),

@@ -97,9 +97,9 @@ export function ServiceAnalyticsView() {
               <Area
                 type="monotone"
                 dataKey="avg"
-                fill="var(--iw-success, #3d7a50)"
+                fill="var(--iw-success, var(--iw-success))"
                 fillOpacity={0.1}
-                stroke="var(--iw-success, #3d7a50)"
+                stroke="var(--iw-success, var(--iw-success))"
               />
             </AreaChart>
           </ResponsiveContainer>

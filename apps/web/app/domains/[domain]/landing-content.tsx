@@ -56,7 +56,7 @@ const domainMeta: Record<
     tagline: "Campaigns, content, and attribution — from awareness to pipeline.",
     description:
       "Plan, execute, and measure marketing campaigns across channels. Content library, attribution modeling, and lead scoring connected to your marketing stack.",
-    color: "#F59E0B",
+    color: "var(--iw-warning)",
     icon: "📣",
     capabilities: [
       "Campaign planning and execution",
@@ -72,7 +72,7 @@ const domainMeta: Record<
     tagline: "Revenue, expenses, and financial operations — governed.",
     description:
       "Track revenue, manage expenses, process invoices, and maintain financial health. Real-time visibility into cash flow, budgets, and forecasts.",
-    color: "#F59E0B",
+    color: "var(--iw-warning)",
     icon: "💰",
     capabilities: [
       "Revenue tracking and recognition",
@@ -88,7 +88,7 @@ const domainMeta: Record<
     tagline: "Roadmap, sprints, and releases — from idea to production.",
     description:
       "Manage the product lifecycle from feature requests through development, testing, and release. Connected to your code repositories and CI/CD pipelines.",
-    color: "#3B82F6",
+    color: "var(--iw-info)",
     icon: "🛠️",
     capabilities: [
       "Product roadmap with prioritization",
@@ -136,7 +136,7 @@ const domainMeta: Record<
     tagline: "Tickets, satisfaction, and service delivery — measured.",
     description:
       "Manage support tickets, track customer satisfaction, enforce SLAs, and maintain service quality. Connected to your support and communication tools.",
-    color: "#22C55E",
+    color: "var(--iw-success)",
     icon: "🎫",
     capabilities: [
       "Ticket management with SLA tracking",
@@ -152,7 +152,7 @@ const domainMeta: Record<
     tagline: "Systems, security, and infrastructure — governed.",
     description:
       "Manage IT infrastructure, track incidents, monitor security posture, and maintain compliance. Visibility into systems, devices, and software licenses.",
-    color: "#EF4444",
+    color: "var(--iw-danger)",
     icon: "🔧",
     capabilities: [
       "System health monitoring",
@@ -216,7 +216,7 @@ const domainMeta: Record<
     tagline: "Students, courses, and learning outcomes — tracked.",
     description:
       "Manage students, courses, assignments, and gradebooks. Track learning outcomes and at-risk students across your educational programs.",
-    color: "#F59E0B",
+    color: "var(--iw-warning)",
     icon: "🎓",
     capabilities: [
       "Student roster management",

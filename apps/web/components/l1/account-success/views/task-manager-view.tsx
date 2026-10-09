@@ -124,10 +124,10 @@ export function TaskManagerView() {
                         style={{
                           color:
                             t.status === "Done"
-                              ? "#22c55e"
+                              ? "var(--iw-success)"
                               : t.status === "Overdue"
-                                ? "#ef4444"
-                                : "#6b665f",
+                                ? "var(--iw-danger)"
+                                : "var(--iw-text-muted)",
                         }}
                       />
                       <span
@@ -148,7 +148,7 @@ export function TaskManagerView() {
                       <span
                         style={{
                           fontWeight: 500,
-                          color: t.status === "Overdue" ? "#ef4444" : "inherit",
+                          color: t.status === "Overdue" ? "var(--iw-danger)" : "inherit",
                         }}
                       >
                         {t.dueDate}

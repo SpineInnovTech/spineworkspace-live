@@ -17,7 +17,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { ArrowRight, Loader2, FlaskConical } from "lucide-react";
+import { Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { DescopeSignIn } from "@/components/auth/descope-flow";

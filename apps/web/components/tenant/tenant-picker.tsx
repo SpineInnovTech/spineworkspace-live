@@ -129,8 +129,8 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
                             tenant.status === "active"
                               ? "#10B981"
                               : tenant.status === "provisioning"
-                                ? "#F59E0B"
-                                : "#EF4444",
+                                ? "var(--iw-warning)"
+                                : "var(--iw-danger)",
                         }}
                       ></span>
                       <span className="text-xs text-muted-foreground capitalize">

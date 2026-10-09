@@ -15,7 +15,8 @@
     "react-dom": "^18.3.0",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/spine-schema": "workspace:*",
-    "@spineworkspace/kernel": "workspace:*"
+    "@spineworkspace/kernel": "workspace:*",
+    "@spineworkspace/design-system": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

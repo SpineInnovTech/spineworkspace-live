@@ -236,11 +236,11 @@ function useCompanyMetrics() {
 // ─── Color helpers ─────────────────────────────────────────────────────────
 
 const tierColors: Record<string, string> = {
-  Enterprise: "#3d7a50",
-  Growth: "#3d7a50",
-  Standard: "#b8943f",
+  Enterprise: "var(--iw-success)",
+  Growth: "var(--iw-success)",
+  Standard: "var(--iw-primary)",
 };
-const vertColors = ["#3d7a50", "#b8943f", "#3d7a50", "#3d7a50", "#b8943f", "#ef4444", "#d4ac5a"];
+const vertColors = ["var(--iw-success)", "var(--iw-primary)", "var(--iw-success)", "var(--iw-success)", "var(--iw-primary)", "var(--iw-danger)", "var(--iw-primary)"];
 
 // ─── Component ─────────────────────────────────────────────────────────────
 
@@ -317,28 +317,28 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             label: "Total ARR",
             value: formatCurrency(m.totalARR),
             icon: <DollarSign className="w-4 h-4" />,
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             sub: `${m.accounts.length} accounts`,
           },
           {
             label: "Avg Health",
             value: m.avgHealthScore.toString(),
             icon: <Star className="w-4 h-4" />,
-            color: m.avgHealthScore >= 75 ? "#22c55e" : "#b8943f",
+            color: m.avgHealthScore >= 75 ? "var(--iw-success)" : "var(--iw-primary)",
             sub: `${m.atRiskAccounts} at risk`,
           },
           {
             label: "Value Delivered",
             value: formatCurrency(m.totalValueDelivered),
             icon: <TrendingUp className="w-4 h-4" />,
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             sub: "To all clients",
           },
           {
             label: "ROI Realized",
             value: formatCurrency(m.totalRealizedBenefit),
             icon: <ArrowUpRight className="w-4 h-4" />,
-            color: "#b8943f",
+            color: "var(--iw-primary)",
             sub: `of ${formatCurrency(m.totalExpectedBenefit)} expected`,
           },
         ].map((k) => (
@@ -364,19 +364,19 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
           </h3>
           <div className="grid grid-cols-3 gap-3">
             <div className="text-center p-3 rounded-lg bg-iw-red/5 border border-iw-red/20">
-              <p className="text-lg" style={{ fontWeight: 700, color: "#ef4444" }}>
+              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-danger)" }}>
                 {m.criticalRenewals.length}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase">Critical</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-iw-gold/5 border border-iw-gold/20">
-              <p className="text-lg" style={{ fontWeight: 700, color: "#b8943f" }}>
+              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-primary)" }}>
                 {formatCurrency(m.renewalARRNext30)}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase">ARR due 30d</p>
             </div>
             <div className="text-center p-3 rounded-lg bg-iw-slate-mid/5 border border-iw-slate-mid/20">
-              <p className="text-lg" style={{ fontWeight: 700, color: "#3d7a50" }}>
+              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-success)" }}>
                 {formatCurrency(m.renewalARRNext90)}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase">ARR due 90d</p>
@@ -398,10 +398,10 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       style={{
                         background:
                           a.renewalRiskLevel === "Critical"
-                            ? "#ef4444"
+                            ? "var(--iw-danger)"
                             : a.renewalRiskLevel === "Medium"
-                              ? "#b8943f"
-                              : "#22c55e",
+                              ? "var(--iw-primary)"
+                              : "var(--iw-success)",
                       }}
                     />
                     <span style={{ fontWeight: 500 }}>{a.accountName}</span>
@@ -432,7 +432,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               <div className="flex items-center gap-2">
                 <Shield className="w-8 h-8 text-iw-red/60" />
                 <div>
-                  <p className="text-lg" style={{ fontWeight: 700, color: "#ef4444" }}>
+                  <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-danger)" }}>
                     {m.criticalRisks}
                   </p>
                   <p className="text-[10px] text-muted-foreground">Critical / {m.openRisks} open</p>
@@ -449,7 +449,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-8 h-8 text-iw-forest-bright/60" />
                 <div>
-                  <p className="text-lg" style={{ fontWeight: 700, color: "#22c55e" }}>
+                  <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-success)" }}>
                     {m.onTrackInit}/{m.totalInitiatives}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
@@ -479,7 +479,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               <div className="flex-1">
                 <div className="flex justify-between text-[10px] mb-1">
                   <span className="text-muted-foreground">Realized</span>
-                  <span style={{ fontWeight: 600, color: "#3d7a50" }}>
+                  <span style={{ fontWeight: 600, color: "var(--iw-success)" }}>
                     {formatCurrency(m.totalRealizedBenefit)}
                   </span>
                 </div>
@@ -577,7 +577,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                   <div key={tier} className="flex items-center gap-3">
                     <div
                       className="w-3 h-3 rounded-sm flex-shrink-0"
-                      style={{ background: tierColors[tier] || "#5a5550" }}
+                      style={{ background: tierColors[tier] || "var(--iw-text-secondary)" }}
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
@@ -593,7 +593,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           className="h-full rounded-full"
                           style={{
                             width: `${(data.arr / m.totalARR) * 100}%`,
-                            background: tierColors[tier] || "#5a5550",
+                            background: tierColors[tier] || "var(--iw-text-secondary)",
                           }}
                         />
                       </div>
@@ -629,7 +629,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       <span>
                         {data.count} acct{data.count > 1 ? "s" : ""}
                       </span>
-                      <span style={{ fontWeight: 600, color: "#3d7a50" }}>
+                      <span style={{ fontWeight: 600, color: "var(--iw-success)" }}>
                         {formatCurrency(data.arr)}
                       </span>
                     </div>
@@ -650,10 +650,10 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Total ARR", value: formatCurrency(m.totalARR), color: "#3d7a50" },
-          { label: "Total ACV", value: formatCurrency(m.totalACV), color: "#b8943f" },
-          { label: "Active Accounts", value: m.activeAccounts.toString(), color: "#22c55e" },
-          { label: "At Risk", value: m.atRiskAccounts.toString(), color: "#ef4444" },
+          { label: "Total ARR", value: formatCurrency(m.totalARR), color: "var(--iw-success)" },
+          { label: "Total ACV", value: formatCurrency(m.totalACV), color: "var(--iw-primary)" },
+          { label: "Active Accounts", value: m.activeAccounts.toString(), color: "var(--iw-success)" },
+          { label: "At Risk", value: m.atRiskAccounts.toString(), color: "var(--iw-danger)" },
         ].map((k) => (
           <div key={k.label} className="rounded-xl border border-border bg-card p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{k.label}</p>
@@ -713,7 +713,7 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                         className="px-1.5 py-0.5 rounded text-[9px] text-white"
                         style={{
                           fontWeight: 600,
-                          background: tierColors[a.contractType] || "#5a5550",
+                          background: tierColors[a.contractType] || "var(--iw-text-secondary)",
                         }}
                       >
                         {a.contractType}
@@ -729,10 +729,10 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                         fontWeight: 700,
                         color:
                           a.healthScore >= 80
-                            ? "#22c55e"
+                            ? "var(--iw-success)"
                             : a.healthScore >= 60
-                              ? "#b8943f"
-                              : "#ef4444",
+                              ? "var(--iw-primary)"
+                              : "var(--iw-danger)",
                       }}
                     >
                       {a.healthScore}
@@ -751,9 +751,9 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           style={{
                             color:
                               a.healthScoreChange > 0
-                                ? "#22c55e"
+                                ? "var(--iw-success)"
                                 : a.healthScoreChange < 0
-                                  ? "#ef4444"
+                                  ? "var(--iw-danger)"
                                   : undefined,
                           }}
                         >
@@ -771,10 +771,10 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           fontWeight: 600,
                           color:
                             a.daysToRenewal <= 30
-                              ? "#ef4444"
+                              ? "var(--iw-danger)"
                               : a.daysToRenewal <= 90
-                                ? "#b8943f"
-                                : "#22c55e",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-success)",
                         }}
                       >
                         {a.daysToRenewal}d
@@ -793,10 +793,10 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                                 : "rgba(34,197,94,0.1)",
                           color:
                             a.renewalRiskLevel === "Critical"
-                              ? "#ef4444"
+                              ? "var(--iw-danger)"
                               : a.renewalRiskLevel === "Medium"
-                                ? "#b8943f"
-                                : "#22c55e",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-success)",
                         }}
                       >
                         {a.renewalRiskLevel}
@@ -811,7 +811,7 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                             a.accountStatus === "Active"
                               ? "rgba(34,197,94,0.1)"
                               : "rgba(239,68,68,0.1)",
-                          color: a.accountStatus === "Active" ? "#22c55e" : "#ef4444",
+                          color: a.accountStatus === "Active" ? "var(--iw-success)" : "var(--iw-danger)",
                         }}
                       >
                         {a.accountStatus}
@@ -838,25 +838,25 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
           {
             label: "Total Tasks",
             value: m.totalTasks.toString(),
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             sub: `${m.completedTasks} done`,
           },
           {
             label: "Overdue",
             value: m.overdueTasks.toString(),
-            color: "#ef4444",
+            color: "var(--iw-danger)",
             sub: `${m.criticalTasks} critical`,
           },
           {
             label: "Engagements",
             value: m.totalEngagements.toString(),
-            color: "#b8943f",
+            color: "var(--iw-primary)",
             sub: `Avg sentiment ${m.avgSentiment.toFixed(1)}/5`,
           },
           {
             label: "Open Risks",
             value: m.openRisks.toString(),
-            color: "#b8943f",
+            color: "var(--iw-primary)",
             sub: `${m.criticalRisks} critical`,
           },
         ].map((k) => (
@@ -897,12 +897,12 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                     style={{
                       background:
                         t.status === "Overdue"
-                          ? "#ef4444"
+                          ? "var(--iw-danger)"
                           : t.status === "In Progress"
-                            ? "#3d7a50"
+                            ? "var(--iw-success)"
                             : t.status === "Done"
-                              ? "#22c55e"
-                              : "#5a5550",
+                              ? "var(--iw-success)"
+                              : "var(--iw-text-secondary)",
                     }}
                   />
                   <div className="flex-1 min-w-0">
@@ -916,7 +916,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       <span>·</span>
                       <span
                         style={{
-                          color: t.status === "Overdue" ? "#ef4444" : undefined,
+                          color: t.status === "Overdue" ? "var(--iw-danger)" : undefined,
                           fontWeight: t.status === "Overdue" ? 600 : 400,
                         }}
                       >
@@ -936,10 +936,10 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                                 : "rgba(61,122,80,0.1)",
                           color:
                             t.priority === "Critical"
-                              ? "#ef4444"
+                              ? "var(--iw-danger)"
                               : t.priority === "High"
-                                ? "#b8943f"
-                                : "#3d7a50",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-success)",
                         }}
                       >
                         {t.priority}
@@ -980,11 +980,11 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               .sort((a, b) => b.engagementDate.localeCompare(a.engagementDate))
               .map((e) => {
                 const sentimentColors: Record<string, string> = {
-                  "Very Positive": "#22c55e",
-                  Positive: "#3d7a50",
-                  Neutral: "#5a5550",
-                  Negative: "#b8943f",
-                  Concerning: "#ef4444",
+                  "Very Positive": "var(--iw-success)",
+                  Positive: "var(--iw-success)",
+                  Neutral: "var(--iw-text-secondary)",
+                  Negative: "var(--iw-primary)",
+                  Concerning: "var(--iw-danger)",
                 };
                 return (
                   <div
@@ -1047,10 +1047,10 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {m.generatedInsightsData.map((ins) => {
             const statusColors: Record<string, string> = {
-              New: "#3d7a50",
-              Acknowledged: "#b8943f",
-              Actioned: "#22c55e",
-              Dismissed: "#5a5550",
+              New: "var(--iw-success)",
+              Acknowledged: "var(--iw-primary)",
+              Actioned: "var(--iw-success)",
+              Dismissed: "var(--iw-text-secondary)",
             };
             return (
               <div
@@ -1147,13 +1147,13 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
       {/* Team KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Active CSMs", value: m.activeCSMs.toString(), color: "#3d7a50" },
-          { label: "Avg Accounts/CSM", value: m.avgAccPerCSM.toString(), color: "#b8943f" },
-          { label: "Avg ARR/CSM", value: formatCurrency(m.avgARRPerCSM), color: "#3d7a50" },
+          { label: "Active CSMs", value: m.activeCSMs.toString(), color: "var(--iw-success)" },
+          { label: "Avg Accounts/CSM", value: m.avgAccPerCSM.toString(), color: "var(--iw-primary)" },
+          { label: "Avg ARR/CSM", value: formatCurrency(m.avgARRPerCSM), color: "var(--iw-success)" },
           {
             label: "Portfolio Health",
             value: m.avgHealthScore.toString(),
-            color: m.avgHealthScore >= 75 ? "#22c55e" : "#b8943f",
+            color: m.avgHealthScore >= 75 ? "var(--iw-success)" : "var(--iw-primary)",
           },
         ].map((k) => (
           <div key={k.label} className="rounded-xl border border-border bg-card p-3">
@@ -1197,10 +1197,10 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                     fontWeight: 600,
                     color:
                       csm.workloadScore > 80
-                        ? "#ef4444"
+                        ? "var(--iw-danger)"
                         : csm.workloadScore > 50
-                          ? "#b8943f"
-                          : "#22c55e",
+                          ? "var(--iw-primary)"
+                          : "var(--iw-success)",
                   }}
                 >
                   {csm.workloadScore}
@@ -1213,10 +1213,10 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                     width: `${Math.min(100, csm.workloadScore)}%`,
                     background:
                       csm.workloadScore > 80
-                        ? "#ef4444"
+                        ? "var(--iw-danger)"
                         : csm.workloadScore > 50
-                          ? "#b8943f"
-                          : "#22c55e",
+                          ? "var(--iw-primary)"
+                          : "var(--iw-success)",
                   }}
                 />
               </div>
@@ -1233,7 +1233,7 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               <div className="text-center">
                 <p
                   className="text-sm"
-                  style={{ fontWeight: 700, color: csm.overdueCount > 0 ? "#ef4444" : "#22c55e" }}
+                  style={{ fontWeight: 700, color: csm.overdueCount > 0 ? "var(--iw-danger)" : "var(--iw-success)" }}
                 >
                   {csm.overdueCount}
                 </p>
@@ -1248,7 +1248,7 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
               <div className="text-center">
                 <p
                   className="text-sm"
-                  style={{ fontWeight: 700, color: csm.riskCount > 0 ? "#b8943f" : "#22c55e" }}
+                  style={{ fontWeight: 700, color: csm.riskCount > 0 ? "var(--iw-primary)" : "var(--iw-success)" }}
                 >
                   {csm.riskCount}
                 </p>
@@ -1275,10 +1275,10 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                         style={{
                           background:
                             acc.healthScore >= 80
-                              ? "#22c55e"
+                              ? "var(--iw-success)"
                               : acc.healthScore >= 60
-                                ? "#b8943f"
-                                : "#ef4444",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-danger)",
                         }}
                       />
                       <span style={{ fontWeight: 500 }}>{acc.accountName.split(" ")[0]}</span>
@@ -1287,10 +1287,10 @@ function TeamTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           fontWeight: 700,
                           color:
                             acc.healthScore >= 80
-                              ? "#22c55e"
+                              ? "var(--iw-success)"
                               : acc.healthScore >= 60
-                                ? "#b8943f"
-                                : "#ef4444",
+                                ? "var(--iw-primary)"
+                                : "var(--iw-danger)",
                         }}
                       >
                         {acc.healthScore}

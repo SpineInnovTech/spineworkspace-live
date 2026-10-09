@@ -130,22 +130,22 @@ export function AccountMasterView() {
           {
             label: "Total ARR",
             value: formatCurrency(accountMasterData.reduce((s, a) => s + a.arr, 0)),
-            color: "#3d7a50",
+            color: "var(--iw-success)",
           },
           {
             label: "Avg Health",
             value: `${Math.round(accountMasterData.reduce((s, a) => s + a.healthScore, 0) / accountMasterData.length)}`,
-            color: "#22c55e",
+            color: "var(--iw-success)",
           },
           {
             label: "At Risk",
             value: `${accountMasterData.filter((a) => a.renewalRiskLevel === "Critical" || a.renewalRiskLevel === "High").length}`,
-            color: "#ef4444",
+            color: "var(--iw-danger)",
           },
           {
             label: "Avg Days to Renewal",
             value: `${Math.round(accountMasterData.reduce((s, a) => s + a.daysToRenewal, 0) / accountMasterData.length)}`,
-            color: "#b8943f",
+            color: "var(--iw-primary)",
           },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-3">

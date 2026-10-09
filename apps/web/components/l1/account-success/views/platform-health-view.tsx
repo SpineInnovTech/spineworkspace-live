@@ -87,9 +87,9 @@ export function PlatformHealthView() {
       {/* Health Summary */}
       <div className="flex items-center gap-3">
         {[
-          { label: "Healthy", count: healthCounts.Healthy, color: "#22c55e" },
-          { label: "Warning", count: healthCounts.Warning, color: "#b8943f" },
-          { label: "Critical", count: healthCounts.Critical, color: "#ef4444" },
+          { label: "Healthy", count: healthCounts.Healthy, color: "var(--iw-success)" },
+          { label: "Warning", count: healthCounts.Warning, color: "var(--iw-primary)" },
+          { label: "Critical", count: healthCounts.Critical, color: "var(--iw-danger)" },
         ].map((h) => (
           <div
             key={h.label}

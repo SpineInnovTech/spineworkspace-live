@@ -61,7 +61,7 @@ function MetricCard({
   trend,
   trendLabel,
   icon,
-  color = "#3d7a50",
+  color = "var(--iw-success)",
   isLoading,
 }: MetricCardProps) {
   if (isLoading) {
@@ -466,7 +466,7 @@ export function ExecutiveDashboardWired() {
           trend="up"
           trendLabel={`${summary.totalAccounts} active accounts`}
           icon={<Target className="w-5 h-5" />}
-          color="#22c55e"
+          color="var(--iw-success)"
           isLoading={isLoading}
         />
         <MetricCard
@@ -475,7 +475,7 @@ export function ExecutiveDashboardWired() {
           trend={summary.atRiskAccounts > 0 ? "down" : "stable"}
           trendLabel={`${summary.atRiskAccounts} accounts flagged`}
           icon={<AlertTriangle className="w-5 h-5" />}
-          color="#ef4444"
+          color="var(--iw-danger)"
           isLoading={isLoading}
         />
         <MetricCard
@@ -484,7 +484,7 @@ export function ExecutiveDashboardWired() {
           trend="up"
           trendLabel={`${renewals.length} renewals tracked`}
           icon={<TrendingUp className="w-5 h-5" />}
-          color="#b8943f"
+          color="var(--iw-primary)"
           isLoading={isLoading}
         />
         <MetricCard
@@ -493,7 +493,7 @@ export function ExecutiveDashboardWired() {
           trend={summary.avgHealth >= 7 ? "up" : "down"}
           trendLabel={summary.avgHealth >= 7 ? "Healthy" : "Needs improvement"}
           icon={<CheckSquare className="w-5 h-5" />}
-          color="#3d7a50"
+          color="var(--iw-success)"
           isLoading={isLoading}
         />
       </div>
